@@ -160,7 +160,7 @@ internal class MosaicPainter(private val context: Context, private val look: Tou
     private val tiles = listOf(
         Tile(Kind.IMAGE, R.drawable.image_icon_white_24dp), Tile(Kind.VIDEO, R.drawable.video_icon_white_24dp),
         Tile(Kind.AUDIO, R.drawable.audio_icon_white_24dp), Tile(Kind.DOCUMENT, R.drawable.document_icon_white_24dp),
-        Tile(null, 0), Tile(Kind.DOWNLOAD, R.drawable.download_icon_white_24dp), Tile(Kind.ARCHIVE, R.drawable.archive_icon_white_24dp),
+        Tile(null, 0), Tile(Kind.TOOLS, R.drawable.apps_icon_white_24dp), Tile(Kind.ARCHIVE, R.drawable.archive_icon_white_24dp),
         Tile(Kind.SAFE, R.drawable.lock_icon_white_24dp), Tile(Kind.APP, R.drawable.android_icon_white_24dp)
     )
     private val random = Random(3)
@@ -268,7 +268,7 @@ class TourSignView @JvmOverloads constructor(context: Context, attrs: AttributeS
     private fun tones(look: TourLook) = listOf(StudioTone.VIOLET, StudioTone.CYAN, StudioTone.BLUE).map { look.tone(it) }
 
     internal fun setLook(look: TourLook) {
-        sign = SignPainter(tones(look), if (burst) 1f else 0.38f)
+        sign = SignPainter(tones(look), if (burst) 0.6f else 0f)
         mosaic = if (burst) null else MosaicPainter(context, look)
         sparks = BurstPainter(tones(look))
         updateSize()
@@ -310,7 +310,7 @@ class TourSignView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateSize()
 
-    private fun signSize() = mosaic?.let { it.cell * 0.96f } ?: minOf(width * 0.50f, height * 0.50f, 233 * resources.displayMetrics.density)
+    private fun signSize() = mosaic?.let { it.cell } ?: minOf(width * 0.36f, height * 0.36f, 178 * resources.displayMetrics.density)
 
     private fun updateSize() {
         mosaic?.setSize(minOf(width.toFloat(), height * 0.98f, 480 * resources.displayMetrics.density))

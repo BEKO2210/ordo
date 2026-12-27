@@ -139,6 +139,7 @@
                         style="@style/Widget.Ordo.TourNote"
                         android:layout_marginTop="0dp"
                         android:paddingTop="@dimen/phi_13"
+                        android:paddingBottom="@dimen/phi_5"
                         android:text="@string/tour_command_note" />
                 </me.zhanghai.android.files.home.tour.TourPage>
             </androidx.core.widget.NestedScrollView>
@@ -203,6 +204,7 @@
                         android:id="@+id/accessText"
                         style="@style/Widget.Ordo.TourText"
                         android:accessibilityLiveRegion="polite"
+                        android:paddingTop="@dimen/phi_13"
                         android:paddingBottom="@dimen/phi_8"
                         tools:text="@string/tour_access_switch" />
                 </me.zhanghai.android.files.home.tour.TourPage>
@@ -233,12 +235,27 @@
                             android:text="@string/tour_ready_text" />
                     </LinearLayout>
 
-                    <me.zhanghai.android.files.home.tour.TourSignView
-                        android:id="@+id/readySign"
+                    <!-- The chosen home screen in small, and the sign that uncovers it. -->
+                    <FrameLayout
+                        android:id="@+id/readyPicture"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:minHeight="220dp" />
+                        android:clipChildren="false"
+                        android:minHeight="260dp">
+
+                        <me.zhanghai.android.files.home.tour.HomePreview
+                            android:id="@+id/readyHome"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center" />
+
+                        <me.zhanghai.android.files.home.tour.TourSignView
+                            android:id="@+id/readySign"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:elevation="21dp"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
                 </me.zhanghai.android.files.home.tour.TourPage>
             </androidx.core.widget.NestedScrollView>
         </FrameLayout>

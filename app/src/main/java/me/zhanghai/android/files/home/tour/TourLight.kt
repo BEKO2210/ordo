@@ -51,8 +51,10 @@ internal data class TourLook(val isNew: Boolean, val worldId: Int) {
         else -> world?.tone(2)?.at(ColourWorld.TEXT_AT) ?: StudioTone.BLUE.tone(null).deep
     }
 
-    /** The same accent for thin things on the page itself, where the button's colour would be too dark at night. */
-    fun accentOnPage(context: Context): Int = if (isNew && context.isNight) accentTone(context).light else accent(context)
+    /** The same accent for thin things on the page itself; its light tone only where it would sink into a dark page (3:1). */
+    fun accentOnPage(context: Context): Int = accent(context).takeIf {
+        ColorUtils.calculateContrast(it, ColorUtils.setAlphaComponent(context.getColorByAttr(android.R.attr.colorBackground), 255)) >= 3
+    } ?: accentTone(context).light
 
     fun onAccent(context: Context): Int =
         if (isNew || ColorUtils.calculateContrast(Color.WHITE, classicAccent(context)) >= 4.5) Color.WHITE else 0xFF0B1218.toInt()

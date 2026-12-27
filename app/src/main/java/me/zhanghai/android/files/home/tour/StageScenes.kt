@@ -119,7 +119,17 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
     private val flat = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; strokeWidth = 2.5f * dp }
     private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    private val arrow = icon(R.drawable.image_editor_compare_icon_24dp).apply { setTint(0xFF1E293B.toInt()) }
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000 }
+    private val arrow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 2.5f * dp; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; color = 0xFF1E293B.toInt()
+    }
+    private val arrows = Path().apply {
+        for (side in listOf(-1, 1)) {
+            moveTo(side * 6 * dp, -5 * dp)
+            lineTo(side * 11 * dp, 0f)
+            lineTo(side * 6 * dp, 5 * dp)
+        }
+    }
     private val ground = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x990E0F11.toInt() }
     private val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 14 * dp; typeface = Typeface.DEFAULT_BOLD }
     private val before = single(R.string.tour_before)
@@ -135,9 +145,9 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
         flat.shader = photo.paint.shader
         // Little colour and little contrast, as an old phone would take it.
         flat.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
-            setSaturation(0.22f)
+            setSaturation(0.34f)
             postConcat(ColorMatrix(floatArrayOf(
-                0.62f, 0f, 0f, 0f, 52f, 0f, 0.62f, 0f, 0f, 54f, 0f, 0f, 0.62f, 0f, 58f, 0f, 0f, 0f, 1f, 0f
+                0.72f, 0f, 0f, 0f, 44f, 0f, 0.72f, 0f, 0f, 45f, 0f, 0f, 0.72f, 0f, 47f, 0f, 0f, 0f, 1f, 0f
             )))
         })
         photo.paint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.18f) })
@@ -151,18 +161,23 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
             clipRect(x, 0f, w, h)
             drawRect(photo.rect, photo.paint)
         }
+        canvas.drawRect(x - 2.25f * dp, 0f, x + 2.25f * dp, h, rim)
         canvas.drawLine(x, 0f, x, h, line)
-        canvas.drawCircle(x, h / 2, 18 * dp, knob)
-        arrow.draw(canvas, x, h / 2, 20 * dp, 1f)
-        label(canvas, before, 14 * dp, phase(seconds, 1.0f, 0.4f))
-        label(canvas, after, w - 14 * dp - after.width - 24 * dp, phase(seconds, 1.0f, 0.4f))
+        canvas.drawCircle(x, h / 2, 23 * dp, rim)
+        canvas.drawCircle(x, h / 2, 21 * dp, knob)
+        canvas.withSave {
+            translate(x, h / 2)
+            drawPath(arrows, arrow)
+        }
+        label(canvas, before, 18 * dp, phase(seconds, 1.0f, 0.4f))
+        label(canvas, after, w - 18 * dp - after.width - 24 * dp, phase(seconds, 1.0f, 0.4f))
     }
 
     /** On a dark ground of its own: the photo below may have any colour. */
     private fun label(canvas: Canvas, text: StaticLayout, left: Float, seen: Float) {
         if (seen <= 0f) return
         val tall = 30 * dp
-        val top = h - 14 * dp - tall
+        val top = h - 18 * dp - tall
         ground.alpha = (0x99 * seen).toInt()
         words.alpha = (255 * seen).toInt()
         canvas.drawRoundRect(left, top, left + text.width + 24 * dp, top + tall, tall / 2, tall / 2, ground)
@@ -248,8 +263,9 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
     // The button of the assistant's own sheet.
     private val agree = context.getString(R.string.ai_confirm_format, context.getString(CONFIRM), ROWS)
     private val agreeText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = onAccent; textSize = 16 * dp; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
+        color = look.accentOnPage(context); textSize = 16 * dp; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
     }
+    private val agreeGround = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.accentOnPage(context).withAlpha(0.16f) }
     private var layout: StaticLayout? = null
     private val folder = icon(R.drawable.directory_icon_white_24dp).apply { setTint(look.accentOnPage(context)) }
     private val song = look.tone(StudioTone.ORANGE).let { KindTileDrawable(it, icon(R.drawable.audio_icon_white_24dp)) }
@@ -299,7 +315,7 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
             val press = 1 - 0.06f * (softPhase(seconds, 1.25f, 0.1f) - softPhase(seconds, 1.38f, 0.15f))
             val middle = plan.top + row * (ROWS + 1.60f)
             scale(press, press, plan.centerX(), middle)
-            drawRoundRect(plan.left + row * 0.27f, middle - row * 0.36f, plan.right - row * 0.27f, middle + row * 0.36f, row * 0.36f, row * 0.36f, bubble)
+            drawRoundRect(plan.left + row * 0.27f, middle - row * 0.36f, plan.right - row * 0.27f, middle + row * 0.36f, row * 0.36f, row * 0.36f, agreeGround)
             drawText(agree, plan.centerX(), middle + agreeText.textSize * 0.35f, agreeText)
         }
     }

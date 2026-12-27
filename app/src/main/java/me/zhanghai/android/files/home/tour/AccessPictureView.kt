@@ -85,7 +85,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
 
     private fun run() {
         clock.cancel()
-        // Only full motion shows the finger, and again and again; else the finger points at the switch.
+        // Only full motion shows the finger, and again and again; else the switch is simply as it should be.
         if (!isGranted && Motion.full && isShown) clock.start() else seconds = STILL
         invalidate()
     }
@@ -185,8 +185,11 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         val seen = phase(seconds, 0.35f, 0.3f) * (1 - gone)
         if (seen > 0f) {
             val press = 1 - 0.18f * (softPhase(seconds, PRESS - 0.12f, 0.12f) - softPhase(seconds, PRESS + 0.05f, 0.2f))
-            finger.color = ink.withAlpha(0.45f * seen)
+            finger.color = Color.WHITE.withAlpha(0.92f * seen)
             canvas.drawCircle(mix(24 * unit, 0f, near), mix(80 * unit, 0f, near), 17 * unit * press, finger)
+            touch.color = on.color.withAlpha(seen)
+            touch.strokeWidth = 3 * unit
+            canvas.drawCircle(mix(24 * unit, 0f, near), mix(80 * unit, 0f, near), 17 * unit * press, touch)
         }
         val ring = phase(seconds, PRESS, 0.5f)
         if (ring > 0f && ring < 1f) {
@@ -200,7 +203,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         const val APP_NAME = "Ordo"
         const val LOOP = 3.4f
         const val PRESS = 1.05f
-        // The finger is on its way to the switch, which is still off.
-        const val STILL = 0.62f
+        // The switch as it should be, and no finger.
+        const val STILL = 2.2f
     }
 }

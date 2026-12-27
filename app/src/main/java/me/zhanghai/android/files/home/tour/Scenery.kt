@@ -172,17 +172,17 @@ internal enum class Scenery(
             val down = random.nextFloat()
             val y = shore + (h - shore) * down
             val long = w * (0.02f + 0.10f * random.nextFloat()) * (0.4f + down)
-            paint.color = (if (it % 3 == 0) front else sky[3]).withAlpha(0.10f + 0.10f * random.nextFloat())
+            paint.color = (if (it % 3 == 0) front else sky[3]).withAlpha(0.06f + 0.07f * random.nextFloat())
             val x = random.nextFloat() * w
             canvas.drawRoundRect(x, y, x + long, y + h * 0.0035f * (0.6f + down), 4f, 4f, paint)
         }
-        repeat(46) {
-            val down = it / 46f
+        repeat(110) {
+            val down = it / 110f
             val y = shore + (h - shore) * down * 0.92f
-            val long = w * (0.02f + 0.10f * random.nextFloat()) * (0.5f + 0.7f * down)
+            val long = w * (0.012f + 0.055f * random.nextFloat()) * (0.5f + 0.8f * down)
             val x = sunX + (random.nextFloat() - 0.5f) * w * (0.04f + 0.13f * down)
-            paint.color = sun.withAlpha((0.80f - 0.55f * down) * (0.5f + 0.5f * random.nextFloat()))
-            canvas.drawRoundRect(x - long / 2, y, x + long / 2, y + h * 0.006f, 6f, 6f, paint)
+            paint.color = sun.withAlpha((0.62f - 0.42f * down) * (0.35f + 0.65f * random.nextFloat()))
+            canvas.drawRoundRect(x - long / 2, y, x + long / 2, y + h * (0.0022f + 0.0022f * down), 4f, 4f, paint)
         }
     }
 

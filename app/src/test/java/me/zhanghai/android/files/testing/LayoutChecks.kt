@@ -89,9 +89,9 @@ private fun labelProblems(view: TextView): List<String> {
             text.subSequence(layout.getLineStart(it), layout.getLineEnd(it))
         }
     }
-    // A chip draws its text itself, inside its own drawable.
+    // A chip draws its text itself, inside its own drawable. The space at the end of a line may stand outside.
     val room = view.width - view.totalPaddingLeft - view.totalPaddingRight
-    if (view !is Chip && view.width > 0 && lines.any { layout.getLineWidth(it) > room + 1 }) {
+    if (view !is Chip && view.width > 0 && lines.any { layout.getLineMax(it) > room + 1 }) {
         problems += "wider than its room of $room px"
     }
     return problems

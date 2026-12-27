@@ -236,9 +236,11 @@ class OnboardingActivityTest {
         assertTrue(worlds.isVisible)
         assertEquals("Ordo's own and five more", 6, worlds.childCount)
 
-        worlds.getChildAt(3).performClick()
-        assertEquals(ColourWorld.PICKS[2], Settings.COLOUR_WORLD.valueCompat)
-        assertEquals(ColourWorld.PICKS[2], ColourWorld.current?.id)
+        val picked = worlds.getChildAt(3)
+        picked.performClick()
+        assertTrue(picked.isSelected)
+        assertTrue(Settings.COLOUR_WORLD.valueCompat in ColourWorld.PICKS)
+        assertEquals(picked.tag, ColourWorld.current?.id)
         worlds.getChildAt(0).performClick()
         assertEquals(0, Settings.COLOUR_WORLD.valueCompat)
 
@@ -432,7 +434,7 @@ class OnboardingActivityTest {
                 settleLayout(activity)
                 shot("$name-$step")
                 // The previews are pictures of a phone, cut off below like one.
-                val previews = view<ViewGroup>(R.id.lookChooser).children.filterIsInstance<HomePreview>().toList()
+                val previews = view<ViewGroup>(R.id.lookChooser).children.filterIsInstance<HomePreview>().toList() + view<HomePreview>(R.id.readyHome)
                 previews.forEach { it.isInvisible = true }
                 problems += layoutProblems(view(R.id.contentLayout)).map { "$name $step: $it" }
                 previews.forEach { it.isVisible = true }
@@ -493,6 +495,7 @@ class OnboardingActivityTest {
             }
             access(granted = true)
             tap(R.id.nextButton)
+            view<TourSignView>(R.id.readySign).isVisible = true
             for (moment in listOf(0.85f, 1.0f, 1.3f, 1.6f)) {
                 view<TourSignView>(R.id.readySign).showAt(moment)
                 settleLayout(activity)

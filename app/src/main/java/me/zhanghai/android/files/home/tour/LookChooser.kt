@@ -21,6 +21,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isInvisible
@@ -30,7 +31,7 @@ import androidx.dynamicanimation.animation.SpringAnimation
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.design.ColourWorldSheet
-import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ordoSpring
@@ -144,7 +145,18 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
     /** Without the colour worlds the phones move into the middle of the free height. */
     private fun settle(): Float = if (chosen.isNew) 0f else worldsHeight() / 2f
 
-    private fun worldsHeight() = worldsTitle.measuredHeight + worlds.measuredHeight + (ABOVE_WORLDS * dp).toInt()
+    /** For the layout side by side: the colour worlds with their headline, to stand among the words. */
+    fun takeWorlds(): View {
+        removeView(worldsTitle)
+        removeView(worlds)
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(worldsTitle, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            addView(worlds, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+    }
+
+    private fun worldsHeight() = if (worlds.parent !== this) 0 else worldsTitle.measuredHeight + worlds.measuredHeight + (ABOVE_WORLDS * dp).toInt()
 
     private fun SpringAnimation.goTo(value: Float, moves: Boolean) {
         if (moves) return animateToFinalPosition(value)
@@ -166,9 +178,8 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
         words = options.maxOf { it.name.measuredHeight + it.hint.measuredHeight } + (WORDS_TOP * dp).toInt()
         val whole = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY)
-        worldsTitle.measure(whole, MeasureSpec.UNSPECIFIED)
-        worlds.measure(whole, MeasureSpec.UNSPECIFIED)
-        val phone = minOf(half, (h - words - worldsHeight() - TOP * dp) / HomePreview.ASPECT, MOST * dp).coerceAtLeast(1f)
+        if (worlds.parent === this) for (view in listOf(worldsTitle, worlds)) view.measure(whole, MeasureSpec.UNSPECIFIED)
+        val phone = minOf(half, (h - words - worldsHeight() - 3 * TOP * dp) / HomePreview.ASPECT, MOST * dp).coerceAtLeast(1f)
         for (option in options) {
             option.phone.measure(
                 MeasureSpec.makeMeasureSpec(phone.toInt(), MeasureSpec.EXACTLY),
@@ -199,6 +210,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             // Laid out anew (another size, another font): in its place at once.
             for (spring in option.places) if (!spring.isRunning) spring.goTo(settle(), moves = false)
         }
+        if (worlds.parent !== this) return
         var below = top + phone.measuredHeight + words + (ABOVE_WORLDS * dp).toInt()
         worldsTitle.layout(0, below, width, below + worldsTitle.measuredHeight)
         below += worldsTitle.measuredHeight
@@ -218,8 +230,8 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
 /** Ordo's own colours and five colour worlds, as round samples in one row. */
 class WorldRow @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
-    android.widget.LinearLayout(context, attrs) {
-    private val worlds = listOf(0) + ColourWorld.PICKS.take(5)
+    LinearLayout(context, attrs) {
+    private val worlds = listOf(0) + listOf(0, 1, 3, 5, 6).map { ColourWorld.PICKS[it] }
     private var chosen = 0
 
     var onChoose: (worldId: Int) -> Unit = {}
@@ -258,7 +270,7 @@ class WorldRow @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private class SampleDrawable(context: Context, private val world: ColourWorld?) : Drawable() {
         private val dp = context.dpToDimension(1f)
         private val colours = world?.let { w -> IntArray(ColourWorld.STEPS) { w.tone(it).at(0.25f) } }
-            ?: listOf(Kind.DOCUMENT, Kind.TOOLS, Kind.IMAGE).map { it.tone(context, null).at(0.25f) }.toIntArray()
+            ?: StudioTone.BLUE.tone(null).let { intArrayOf(it.at(0.25f), it.deep) }
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE

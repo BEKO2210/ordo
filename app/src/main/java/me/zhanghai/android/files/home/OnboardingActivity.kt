@@ -180,7 +180,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         val metrics = resources.displayMetrics
         val isWide = metrics.widthPixels > metrics.heightPixels
         // On a tablet a page of its own size in the middle, larger than on a phone and with larger letters.
-        val widest = dpToDimensionPixelSize(if (isWide) 1160 else 680)
+        val widest = dpToDimensionPixelSize(if (isWide) 1080 else 680)
         val highest = dpToDimensionPixelSize(if (isWide) 760 else 1100)
         binding.contentLayout.updateLayoutParams<FrameLayout.LayoutParams> {
             if (metrics.widthPixels > widest) width = widest
@@ -199,6 +199,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
                 topMargin = -footer
                 marginEnd = side + (column - width) / 2
             }
+            (binding.lookTitle.parent as ViewGroup).addView(binding.lookChooser.takeWorlds().apply { setPadding(0, side, 0, 0) })
             for (page in pages.values) ((page as ViewGroup).getChildAt(0) as TourPage).apply {
                 this.footer = footer
                 makeColumn()
@@ -211,7 +212,8 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         }
         (binding.stage.parent as TourPage).pictureAspect = 1.55f
         (binding.lookChooser.parent as TourPage).pictureAspect = 1.75f
-        (binding.accessPicture.parent as TourPage).pictureAspect = 0.85f
+        (binding.accessPicture.parent as TourPage).apply { pictureAspect = 0.74f; pictureBias = 0.2f }
+        (binding.readyPicture.parent as TourPage).pictureAspect = 1.6f
         pillColour = look.accent(this)
         pill.cornerRadius = dpToDimension(28f)
         binding.nextButton.background = pill
@@ -273,6 +275,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         showLight(animate)
         binding.lookChooser.choose(look, animate)
         for (sign in listOf(binding.welcomeSign, binding.readySign)) sign.setLook(look)
+        binding.readyHome.show(look)
         binding.accessPicture.setLook(look)
         val accent = look.accentOnPage(this)
         for ((view, icon) in listOf(
@@ -396,6 +399,8 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             }
             TourStep.READY -> {
                 binding.readySign.translationY = 0f
+                // Without motion nothing uncovers the home screen: it simply stands there.
+                binding.readySign.isInvisible = !Motion.any
                 binding.readySign.play()
                 end()
             }
@@ -424,6 +429,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         }
     }
 
+    /** The sign flies up from the home screen it covered, then the real one takes the place of the small one. */
     private fun leave() {
         if (isLeaving) return
         isLeaving = true

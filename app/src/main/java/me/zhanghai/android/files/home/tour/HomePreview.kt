@@ -248,8 +248,10 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private fun screenScale(width: Int) = (width - 2 * bezelWidth(width)) / (SCREEN_WIDTH * density)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
+        val most = MeasureSpec.getSize(widthMeasureSpec)
+        // Free in its width, it takes the one that belongs to its height.
+        val w = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) most else minOf(most, (h / ASPECT).toInt())
         setMeasuredDimension(w, h)
         if (!::screen.isInitialized || w == 0) return
         val wide = MeasureSpec.makeMeasureSpec((SCREEN_WIDTH * density).toInt(), MeasureSpec.EXACTLY)
@@ -279,7 +281,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         edge.strokeWidth = density
         edge.shader = LinearGradient(0f, 0f, 0f, h, 0x99FFFFFF.toInt(), 0x33FFFFFF, Shader.TileMode.CLAMP)
         // What goes on below leaves softly instead of being cut through.
-        fade.shader = LinearGradient(0f, h * 0.78f, 0f, h * 0.95f, base.withAlpha(0f), base, Shader.TileMode.CLAMP)
+        fade.shader = LinearGradient(0f, h * 0.74f, 0f, h * 0.93f, base.withAlpha(0f), base, Shader.TileMode.CLAMP)
         clip.rewind()
         clip.addRoundRect(inset, inset, w - inset, h - inset, radius - inset, radius - inset, Path.Direction.CW)
         player?.setSize(w - 2 * inset, scale * density)
@@ -327,7 +329,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     companion object {
         /** The width of the screen the preview shows, in dp: so narrow that everything on it stays readable. */
-        private const val SCREEN_WIDTH = 236f
+        private const val SCREEN_WIDTH = 246f
         private const val FREE = 106_600_000_000L
         /** Height of the phone for its width of 1. */
         const val ASPECT = 2.22f

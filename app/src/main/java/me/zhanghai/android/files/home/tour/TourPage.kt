@@ -33,6 +33,9 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     /** The most height the picture gets for its width of 1. */
     var pictureAspect = 1.35f
 
+    /** Where the picture stands in the height that is left, 0 at the headline, 1 at the button. */
+    var pictureBias = 0.38f
+
     /** What the button and the dots take below the words when these stand beside the picture. */
     var footer = 0
 
@@ -47,7 +50,8 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     fun makeColumn() {
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
+            // Down at the button, one group with it.
+            gravity = Gravity.BOTTOM
         }
         for (view in listOfNotNull(words, foot)) {
             removeView(view)
@@ -95,7 +99,7 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         place(words, 0, 0)
         val below = foot?.measuredHeight ?: 0
         // Picture and foot are one group, a little nearer to the headline than to the button.
-        val top = words.measuredHeight + ((h - words.measuredHeight - below - picture.measuredHeight) * 0.38f).toInt()
+        val top = words.measuredHeight + ((h - words.measuredHeight - below - picture.measuredHeight) * pictureBias).toInt()
         place(picture, 0, top)
         foot?.let { place(it, (w - it.measuredWidth) / 2, top + picture.measuredHeight) }
     }
