@@ -6,9 +6,9 @@
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingStart="@dimen/space_gutter"
+    android:paddingStart="?ordoGutter"
     android:paddingTop="@dimen/phi_21"
-    android:paddingEnd="@dimen/space_gutter"
+    android:paddingEnd="?ordoGutter"
     android:paddingBottom="@dimen/phi_8">
 
     <include

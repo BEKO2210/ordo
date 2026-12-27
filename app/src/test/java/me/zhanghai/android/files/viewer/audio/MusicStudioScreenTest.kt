@@ -517,20 +517,29 @@ class MusicStudioScreenTest {
 
     @Test
     @Config(qualifiers = PHONE_DARK)
-    fun theClassicScreensHaveNoneOfIt() {
+    fun theClassicScreensHaveNoneOfIt() = classicScreens("classic")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-port-notnight-xhdpi")
+    fun theClassicScreensInTheLight() = classicScreens("classic-light")
+
+    private fun classicScreens(name: String) {
         Settings.DESIGN.putValue("classic")
         play()
         val library = library()
         assertNull(library.findViewById<View>(R.id.recentCovers))
         assertNotNull(library.findViewById<View>(R.id.appBar).background)
         assertEquals(songs.size + 1, library.list().adapter!!.itemCount)
-        shot("classic-library", library)
+        shot("$name-library", library)
         val player = player()
         assertFalse(player.findViewById<View>(R.id.seekBar) is WaveformSeekSlider)
         assertNull(player.findViewById<View>(R.id.studioScroll))
         val menu = player.findViewById<Toolbar>(R.id.toolbar).menu
         for (id in listOf(R.id.actionCast, R.id.actionOutput, R.id.actionSound)) assertTrue(menu.findItem(id).isVisible)
-        shot("classic-player", player)
+        shot("$name-player", player)
+        player.findViewById<View>(R.id.queueChip).performClick()
+        settle(player)
+        shot("$name-queue", player, dialogWindow(player, PlayerQueueSheet.TAG))
     }
 
     private companion object {

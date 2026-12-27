@@ -310,6 +310,15 @@ class VideoLookTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE_LIGHT)
+    fun theClassicLibraryInTheLight() {
+        Settings.DESIGN.putValue("classic")
+        val activity = library()
+        activity.pictures()
+        shoot("library-classic-light", activity.window)
+    }
+
+    @Test
     fun theClassicLibraryKeepsItsShelf() {
         Settings.DESIGN.putValue("classic")
         val activity = library()

@@ -50,6 +50,7 @@ import me.zhanghai.android.files.databinding.VideoLibraryRowBinding
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
+import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
@@ -396,7 +397,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val density = resources.displayMetrics.density
         val windowWidthDp = resources.configuration.screenWidthDp
         val width = binding.root.width.takeIf { it > 0 } ?: (windowWidthDp * density).toInt()
-        val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
+        val gutter = getDimensionPixelSizeByAttr(R.attr.ordoGutter)
         side = look?.margin() ?: if (windowWidthDp >= 600) {
             maxOf(gutter, (width - (musicContentWidthDp(windowWidthDp) * density).toInt()) / 2)
         } else {

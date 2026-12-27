@@ -8,9 +8,9 @@
     android:layout_height="wrap_content"
     android:id="@+id/actionsRow"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/space_gutter"
+    android:paddingStart="?ordoGutter"
     android:paddingTop="@dimen/phi_8"
-    android:paddingEnd="@dimen/space_gutter"
+    android:paddingEnd="?ordoGutter"
     android:paddingBottom="@dimen/phi_8">
 
     <com.google.android.material.button.MaterialButton
