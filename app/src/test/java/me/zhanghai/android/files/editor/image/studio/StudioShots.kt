@@ -42,8 +42,8 @@ internal class StudioShots(private val folder: File) {
         session("de-w411dp-h891dp-xxhdpi", 1f, "wide", "lake.jpg", listOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS))
         session("de-w360dp-h740dp-xxhdpi", 1f, "small", "dog.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOCAL))
         session("de-w320dp-h640dp-xhdpi", 2f, "font200", "dog.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS, Tool.CROP, Tool.DETAIL))
-        session("de-w891dp-h411dp-land-xxhdpi", 1f, "side", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS))
-        session("de-w1280dp-h800dp-land-xhdpi", 1f, "tablet", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS))
+        session("de-w891dp-h411dp-land-xxhdpi", 1f, "side", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS, Tool.CROP, Tool.CURVES))
+        session("de-w1280dp-h800dp-land-xhdpi", 1f, "tablet", "lake.jpg", listOf(Tool.AI, Tool.LIGHT, Tool.LOOKS, Tool.CROP, Tool.LOCAL, Tool.CURVES, Tool.HSL, Tool.GRADING))
     }
 
     private fun session(qualifiers: String, font: Float, name: String, photo: String, tools: List<Tool>) {

@@ -89,8 +89,8 @@ internal class LookCardView(context: Context, tone: KindTone) : FrameLayout(cont
     private val nameSize = name.textSize
     private var nameWidth = 0
 
-    /** In a grid the chosen card keeps its size, so the rows stay in line. */
-    var grows = true
+    /** In a column under each other the cards lie flat and keep their size. */
+    var flat = false
 
     /** The width it gets in its row, margins included; the chosen one is [GROWTH] wider. */
     var cell = 0
@@ -116,9 +116,9 @@ internal class LookCardView(context: Context, tone: KindTone) : FrameLayout(cont
 
     private fun size(now: Float) {
         val base = (if (cell > 0) cell else leastWidth) - 2 * margin
-        val more = if (grows) now else 0f
+        val more = if (flat) 0f else now
         card.layoutParams.width = (base + context.dpToDimension(GROWTH) * more).roundToInt()
-        card.layoutParams.height = (context.dpToDimension(142) + context.dpToDimension(22) * more).roundToInt()
+        card.layoutParams.height = (context.dpToDimension(if (flat) 104 else 142) + context.dpToDimension(22) * more).roundToInt()
         card.layoutParams = card.layoutParams
         val fit = if (nameWidth == 0) 1f else ((base - 2f * inside) / nameWidth).coerceIn(SMALLEST, 1f)
         name.setTextSize(TypedValue.COMPLEX_UNIT_PX, nameSize * fit)

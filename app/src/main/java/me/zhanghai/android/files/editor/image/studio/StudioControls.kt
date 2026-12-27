@@ -9,8 +9,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RadialGradient
-import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -128,10 +126,13 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, to
 
 /**
  * One adjustment as a ring that shows its value, with the number inside and the name below. The chosen one is a larger, filled
- * knob whose pointer stands at the value; its number stands on the ruler, once and large.
+ * knob whose pointer stands at the value; its number stands on the ruler, once and large. [inList] puts the name beside the
+ * ring, for the slim column of a wide screen.
  */
 @SuppressLint("ViewConstructor")
-internal class StudioDialView(context: Context, name: String, private val tone: KindTone) : LinearLayout(context) {
+internal class StudioDialView(
+    context: Context, name: String, private val tone: KindTone, inList: Boolean = false
+) : LinearLayout(context) {
     private val ring = RingDialView(context).apply {
         this.tone = this@StudioDialView.tone
         typeface = ResourcesCompat.getFont(context, R.font.ordo_display)
@@ -143,7 +144,6 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val label = studioLabel(context, name).apply { maxLines = 2 }
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pointer = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
         strokeWidth = context.dpToDimension(3.5f)
@@ -165,13 +165,23 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
     fun linesAt(width: Int) = label.linesAt(width)
 
     init {
-        orientation = VERTICAL
-        gravity = Gravity.CENTER_HORIZONTAL
-        setWillNotDraw(false)
-        val size = context.dpToDimensionPixelSize(74)
-        setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(5))
-        addView(ring, LayoutParams(size, size))
-        addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        if (inList) {
+            gravity = Gravity.CENTER_VERTICAL
+            val edge = context.dpToDimensionPixelSize(4)
+            setPadding(edge, edge, edge, edge)
+            val size = context.dpToDimensionPixelSize(52)
+            addView(ring, LayoutParams(size, size))
+            label.gravity = Gravity.START
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            addView(label, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = context.dpToDimensionPixelSize(10) })
+        } else {
+            orientation = VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(5))
+            val size = context.dpToDimensionPixelSize(74)
+            addView(ring, LayoutParams(size, size))
+            addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
         contentDescription = name
         isClickable = true
         isFocusable = true
@@ -207,22 +217,6 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
         chosen.to(if (selected) 1f else 0f)
     }
 
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        super.onLayout(changed, l, t, r, b)
-        glow.shader = RadialGradient(
-            ring.left + ring.width / 2f, ring.top + ring.height / 2f, maxOf(1f, ring.width * GLOW),
-            intArrayOf(ColorUtils.setAlphaComponent(tone.light, 0x40), ColorUtils.setAlphaComponent(tone.light, 0)),
-            floatArrayOf(.8f, 1f), Shader.TileMode.CLAMP
-        )
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        if (progress <= 0f) return
-        glow.alpha = (progress * 255).toInt()
-        canvas.drawCircle(ring.left + ring.width / 2f, ring.top + ring.height / 2f, ring.width * GLOW, glow)
-    }
-
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         if (progress <= 0f) return
@@ -240,7 +234,6 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
 
     private companion object {
         const val SMALL = 58f / 74f
-        const val GLOW = .56f
     }
 }
 

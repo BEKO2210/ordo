@@ -378,7 +378,8 @@ class ImageEditorFragment : Fragment() {
     /** True while the panel stands beside a tall enough picture: rows wrap there instead of scrolling sideways. */
     private val isSidePanel: Boolean
         get() = binding.workArea != null && !panelAtBottom &&
-            sidePanelHasRoom(resources.configuration.screenHeightDp)
+            // The new design's column scrolls what a low window cannot hold.
+            (studio != null || sidePanelHasRoom(resources.configuration.screenHeightDp))
 
     private val panelAtBottom: Boolean
         get() = defaultSharedPreferences.getBoolean(KEY_PANEL_BOTTOM, false)
@@ -402,7 +403,7 @@ class ImageEditorFragment : Fragment() {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         } else {
             LinearLayout.LayoutParams(
-                resources.getDimensionPixelSize(R.dimen.image_editor_side_panel_width),
+                studio?.columnWidth ?: resources.getDimensionPixelSize(R.dimen.image_editor_side_panel_width),
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
@@ -456,26 +457,33 @@ class ImageEditorFragment : Fragment() {
         }
         // A landscape phone keeps the rail but is too low for the title, wrapped chips and the upright wheel: the
         // wheel got no height at all (A15, 15.12.2026). It keeps the scrolling chip row and the flat wheel.
+        studio?.dropChoiceList()
         if (isSidePanel) {
             val title = panelTitle ?: TextView(requireContext()).apply {
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
                 setTextColor(requireContext().getColorByAttr(android.R.attr.textColorPrimary))
                 setPadding(dp(16), dp(16), dp(16), dp(8))
                 isFocusable = false
-                if (studio != null) setTextAppearance(R.style.TextAppearance_Ordo_Studio_Title)
+                if (studio != null) {
+                    setTextAppearance(R.style.TextAppearance_Ordo_Studio_Title)
+                    setPadding(dp(13), dp(5), dp(13), dp(8))
+                    isVisible = sidePanelHasRoom(resources.configuration.screenHeightDp)
+                }
             }.also { panelTitle = it }
             title.text = getString(tool.label)
             if (title.parent == null) controls.addView(title, 0, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ))
             choiceRow.isSingleLine = false
-            controls.addView(choiceRow, controls.indexOfChild(binding.choiceScroll), LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = dp(16); marginEnd = dp(16) })
+            val margin = dp(if (studio == null) 16 else 8)
+            controls.addView(
+                studio?.choiceList(choiceRow) ?: choiceRow, controls.indexOfChild(binding.choiceScroll), LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = margin; marginEnd = margin }
+            )
             binding.choiceScroll.isVisible = false
             // The wheel stands upright and fills the panel's height: + above, − below, like a desktop jog wheel.
-            // The new design keeps it flat: name and value stand on it.
-            arrangeRuler(upright = studio == null)
+            arrangeRuler(upright = true)
         } else {
             panelTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
             choiceRow.isSingleLine = true
@@ -489,7 +497,10 @@ class ImageEditorFragment : Fragment() {
 
     private fun arrangeRuler(upright: Boolean) {
         val row = binding.rulerRow
+        for (view in listOf(binding.minus, binding.ruler, binding.plus)) (view.parent as? ViewGroup)?.removeView(view)
         row.removeAllViews()
+        // The new design keeps the scale flat: name and value stand on it.
+        if (upright) studio?.let { return it.stackRuler() }
         row.orientation = if (upright) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         row.gravity = if (upright) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
         binding.ruler.vertical = upright
@@ -597,6 +608,11 @@ class ImageEditorFragment : Fragment() {
                 left = navigation.left, right = navigation.right,
                 bottom = panelPaddingBottom + navigation.bottom
             )
+            // The last tool of the rail must not stand under the navigation bar.
+            toolRail?.apply {
+                clipToPadding = false
+                updatePadding(right = navigation.right, bottom = navigation.bottom)
+            }
             windowInsets
         }
         ViewCompat.requestApplyInsets(binding.root)
@@ -1084,6 +1100,11 @@ class ImageEditorFragment : Fragment() {
         }
 
         val local = currentLocal()
+        // In the slim column what is done with an area stands under the areas.
+        val areaRow = contextRow
+        val slim = studio != null && isSidePanel && locals.isNotEmpty()
+        @Suppress("NAME_SHADOWING")
+        val contextRow = if (!slim) areaRow else LinearLayout(requireContext()).apply { gravity = Gravity.CENTER_VERTICAL }
         if (local != null) {
             if (studio == null) contextRow.addView(contextDivider())
             if (local.mask !is WholePictureMask) contextRow.addView(maskVisibilityButton())
@@ -1098,12 +1119,18 @@ class ImageEditorFragment : Fragment() {
             })
         }
         // In the new design the areas and their buttons are one group beside compare.
-        if (studio != null && locals.isNotEmpty()) studio?.let { it.slot(it.cluster(contextRow)) }
+        if (studio != null && locals.isNotEmpty()) studio?.let {
+            it.slot(it.cluster(if (!slim) areaRow else LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(areaRow)
+                addView(contextRow)
+            }))
+        }
         else panel.addView(contextRow, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             if (locals.isEmpty()) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
-        binding.specialControl.addView(panel, ViewGroup.LayoutParams(
+        binding.specialControl.addView(if (slim) studio!!.filling(panel) else panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         if (local == null && studio != null) {
@@ -1142,6 +1169,7 @@ class ImageEditorFragment : Fragment() {
             adjustment = adjustmentChoices[index]; configureRuler()
         }
         if (isSidePanel) {
+            if (studio != null) adjustmentRow.isSingleLine = false
             panel.addView(adjustmentRow, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
@@ -1610,7 +1638,7 @@ class ImageEditorFragment : Fragment() {
             AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp), importLook
         )
         if (isSidePanel) {
-            binding.specialControl.addView(lookButtons?.let { studio!!.scrollingLooks(row, it) } ?: row, ViewGroup.LayoutParams(
+            binding.specialControl.addView(lookButtons?.let { studio!!.looksColumn(row, it) } ?: row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         } else {
             val buttons = lookButtons
@@ -1859,7 +1887,9 @@ class ImageEditorFragment : Fragment() {
                 }
             }
             row.addView(swatch, if (isSidePanel) {
-                LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) }
+                // Four in a line of the slim column.
+                if (studio != null) LinearLayout.LayoutParams(dp(47), dp(48))
+                else LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) }
             } else {
                 LinearLayout.LayoutParams(dp(46), dp(48), 1f) // 46 dp holds the 23 dp selection ring
             })

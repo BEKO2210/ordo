@@ -295,6 +295,58 @@ class EditorStudioTest {
         assertEquals("0,00", ruler.stateDescription)
     }
 
+    /** The owner saw the glow of a dial end in a square: whatever marks the chosen item must have faded out before its edge. */
+    @Test
+    fun nothingOfTheChosenItemReachesTheEdgeOfItsView() {
+        launch()
+        val tone = me.zhanghai.android.files.design.StudioTone.GOLD.tone()
+        val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(activity, R.drawable.palette_icon_white_24dp)!!
+        val picture = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
+        val ruler = me.zhanghai.android.files.editor.image.ValueRulerView(activity).also {
+            it.tone = tone
+            it.value = .4f
+            it.contentDescription = "Belichtung"
+        }
+        val items = mapOf(
+            "dial" to StudioDialView(activity, "Belichtung", tone).apply { show(.4f, "+40") },
+            "dial in the column" to StudioDialView(activity, "Belichtung", tone, inList = true).apply { show(-.4f, "-40") },
+            "tool" to StudioToolView(activity, "Licht", icon, tone),
+            "look" to LookCardView(activity, tone).apply { bind("Warm", picture); lookSelected = true },
+            "ruler" to ruler
+        )
+        for ((name, view) in items) {
+            view.isSelected = true
+            val width = if (name == "ruler" || "column" in name) 600 else 330
+            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                if (name == "ruler") View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY) else 0)
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            val drawn = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(drawn))
+            val edge = (0 until view.width).flatMap { listOf(it to 0, it to view.height - 1) } +
+                (0 until view.height).flatMap { listOf(0 to it, view.width - 1 to it) }
+            val left = edge.filter { (x, y) -> drawn.getPixel(x, y) ushr 24 != 0 }
+            assertEquals("$name is drawn up to its edge at ${left.take(5)}", 0, left.size)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
+    fun theColumnIsSlimAndEndsAboveTheNavigationBar() {
+        launch()
+        val bars = androidx.core.view.WindowInsetsCompat.Builder()
+            .setInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars(), androidx.core.graphics.Insets.of(0, 0, 0, 96)).build()
+        androidx.core.view.ViewCompat.dispatchApplyWindowInsets(view(R.id.studioFrame), bars)
+        settle()
+        val rail = view<ViewGroup>(R.id.toolRow).parent as View
+        val density = activity.resources.displayMetrics.density
+        assertTrue((rail.width + view<View>(R.id.controls).width) / density <= 300)
+        val place = IntArray(2).also(rail::getLocationInWindow)
+        assertTrue(place[1] + rail.height <= activity.window.decorView.height - 96)
+        // Whole tools only, at rest.
+        val item = view<ViewGroup>(R.id.toolRow).getChildAt(0)
+        assertTrue((rail.height - 16 * density) % item.height < 12)
+    }
+
     @Test
     fun theRingFillsFromTheMiddleOrFromEmpty() {
         assertEquals(.5f, dialShare(-2f, 2f, 0f, 1f), 1e-4f)
