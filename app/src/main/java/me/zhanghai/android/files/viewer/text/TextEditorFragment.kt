@@ -118,6 +118,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         ThemedFastScroller.create(binding.scrollView)
         // Manually save and restore state in view model to avoid TransactionTooLargeException.
         binding.textEdit.isSaveEnabled = false
+        if (args.readOnly) {
+            binding.textEdit.keyListener = null
+            binding.textEdit.setTextIsSelectable(true)
+        }
         val textEditSavedState = viewModel.removeEditTextSavedState()
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)

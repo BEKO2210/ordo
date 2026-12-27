@@ -60,7 +60,7 @@ class SubtitleStore private constructor(private val preferences: SharedPreferenc
     }
 
     companion object {
-        private const val PREFERENCES_NAME = "video_subtitles"
+        internal const val PREFERENCES_NAME = "video_subtitles"
         private const val KEY_PREFIX = "film|"
         private const val KEY_STYLE = "style"
         private const val FIELD = '\u001e'

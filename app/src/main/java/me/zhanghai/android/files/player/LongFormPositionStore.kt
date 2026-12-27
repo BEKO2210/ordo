@@ -19,36 +19,39 @@ import org.json.JSONObject
  */
 class LongFormPositionStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-    private var entriesCache: List<Entry>? = null
+    // With the text it was read from: the player's store must not write back what another one forgot (VaultTraces).
+    private var entriesCache: Pair<String?, List<Entry>>? = null
 
-    @Synchronized
-    fun read(): List<Entry> = entriesCache
-        ?: decode(preferences.getString(KEY_POSITIONS, null)).also { entriesCache = it }
+    fun read(): List<Entry> = synchronized(LOCK) {
+        val stored = preferences.getString(KEY_POSITIONS, null)
+        entriesCache?.takeIf { it.first == stored }?.let { return it.second }
+        decode(stored).also { entriesCache = stored to it }
+    }
+
+    private fun write(entries: List<Entry>) {
+        val stored = encode(entries)
+        entriesCache = stored to entries
+        preferences.edit { putString(KEY_POSITIONS, stored) }
+    }
 
     /** The stored position of [pathUri]; one whose file is gone ([exists]) is dropped on the way. */
-    @Synchronized
-    fun find(pathUri: String, exists: (String) -> Boolean): Entry? {
+    fun find(pathUri: String, exists: (String) -> Boolean): Entry? = synchronized(LOCK) {
         val entry = read().find { it.pathUri == pathUri } ?: return null
         if (exists(pathUri)) return entry
         forget(pathUri)
-        return null
+        null
     }
 
-    @Synchronized
-    fun save(pathUri: String, positionMs: Long, durationMs: Long, nowMs: Long) {
+    fun save(pathUri: String, positionMs: Long, durationMs: Long, nowMs: Long): Unit = synchronized(LOCK) {
         val updated = update(read(), pathUri, positionMs, durationMs, nowMs)
         if (updated == read()) return
-        entriesCache = updated
-        preferences.edit { putString(KEY_POSITIONS, encode(updated)) }
+        write(updated)
     }
 
-    @Synchronized
-    fun forget(pathUri: String) {
+    fun forget(pathUri: String): Unit = synchronized(LOCK) {
         val entries = read()
         if (entries.none { it.pathUri == pathUri }) return
-        val updated = entries.filter { it.pathUri != pathUri }
-        entriesCache = updated
-        preferences.edit { putString(KEY_POSITIONS, encode(updated)) }
+        write(entries.filter { it.pathUri != pathUri })
     }
 
     data class Entry(val pathUri: String, val positionMs: Long, val durationMs: Long, val savedMs: Long)
@@ -56,6 +59,8 @@ class LongFormPositionStore(context: Context) {
     companion object {
         private const val PREFERENCES_NAME = "audio_long_form_positions"
         private const val KEY_POSITIONS = "positions"
+        // For all instances: the player and a move into the vault have one each.
+        private val LOCK = Any()
         internal const val MAX_ENTRIES = 300
         internal const val LONG_FORM_MIN_MS = 20 * 60_000L
         /** A stored position is only worth continuing at when it is further in than this. */

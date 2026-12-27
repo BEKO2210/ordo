@@ -65,6 +65,9 @@ abstract class FileJob {
     /** The folder that is incomplete when the process dies in the middle of this job. */
     internal open val unfinishedTarget: Path? = null
 
+    /** Its questions name files of the vault, so their dialogs stay out of screenshots, see [hideVaultNames]. */
+    internal open val namesVaultFiles: Boolean = false
+
     /** What this job did, for the user who waited for it; null when the result is plain to see. */
     internal open fun summary(): String? = null
 }

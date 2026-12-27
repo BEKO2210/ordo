@@ -6,9 +6,12 @@
 package me.zhanghai.android.files.viewer.audio
 
 import java.io.File
+import java.io.IOException
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -79,6 +82,46 @@ class PlaylistsTest {
         start.countDown()
         threads.forEach { it.join() }
         assertEquals(400, store.read("Together.m3u8").size)
+    }
+
+    /** The list changed and the song got another name meanwhile: it still comes back, once, on a line of its own. */
+    @Test
+    fun aSongTakenOutComesBackIntoAChangedList() {
+        store.dir.mkdirs()
+        val list = File(store.dir, "Mix.m3u8")
+        list.writeText("#EXTM3U\n../a.mp3\n#EXTINF:9,B\n../b.mp3")
+        val entries = store.entriesOf("Mix.m3u8", song("b.mp3"))
+        store.takeOut("Mix.m3u8", song("b.mp3"))
+        assertEquals("#EXTM3U\n../a.mp3\n", list.readText())
+
+        list.writeText("#EXTM3U\n../c.mp3")
+        store.putBack("Mix.m3u8", song("b (1).mp3"), entries)
+        assertEquals("#EXTM3U\n../c.mp3\n#EXTINF:9,B\n../b (1).mp3\n", list.readText())
+        store.putBack("Mix.m3u8", song("b (1).mp3"), entries)
+        assertEquals(listOf(song("c.mp3"), song("b (1).mp3")), store.read("Mix.m3u8"))
+
+        list.writeText("#EXTM3U\n../a.mp3\n../c.mp3\n../d.mp3\n")
+        store.putBack("Mix.m3u8", song("b.mp3"), entries)
+        assertEquals("#EXTM3U\n../a.mp3\n#EXTINF:9,B\n../b.mp3\n../c.mp3\n../d.mp3\n", list.readText())
+
+        store.delete("Mix.m3u8")
+        store.putBack("Mix.m3u8", song("b.mp3"), entries)
+        assertFalse(list.exists())
+    }
+
+    /** Another app saved the list in its own character set meanwhile: no line with "?" in place of the name. */
+    @Test
+    fun aSongTheListCannotSpellStaysOutOfIt() {
+        store.dir.mkdirs()
+        val list = File(store.dir, "Mix.m3u")
+        list.writeText("#EXTM3U\n../夜.mp3\n../Grün.mp3\n")
+        val entries = store.entriesOf("Mix.m3u", song("夜.mp3"))
+        val german = "#EXTM3U\n../Grün.mp3\n".toByteArray(charset("windows-1252"))
+        list.writeBytes(german)
+
+        assertThrows(IOException::class.java) { store.putBack("Mix.m3u", song("夜.mp3"), entries) }
+
+        assertArrayEquals(german, list.readBytes())
     }
 
     @Test

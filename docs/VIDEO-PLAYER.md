@@ -179,6 +179,9 @@ Tresor nicht); der Player-Bildschirm ist dann `FLAG_SECURE` (keine Bildschirmfot
 Benachrichtigung oder Bild-im-Bild mit einem Tresor-Video. Der Dateiname verlässt den Tresor nicht: das Medien-Item
 hat die ID `ordo-vault:///<id>` und den Titel „Tresor-Video“, kein Cover, das Format nur als MIME-Typ; MediaSession,
 Sperrbildschirm, Benachrichtigungs-Listener und Bluetooth sehen nur das (Test `VaultVideosTest`).
+Was Ordo sich vor dem Verschieben zu einem Film gemerkt hat (Stelle, Gesehen-Marke, Untertitel- und Bildwahl), geht verschlüsselt mit
+in den Tresor und kommt mit dem Film an seinen alten Platz zurück. Läuft der Film gerade, etwa als Ton im Hintergrund,
+spielt der nächste; nach dem letzten schließt sich der Player.
 
 ## Gerätetest
 
