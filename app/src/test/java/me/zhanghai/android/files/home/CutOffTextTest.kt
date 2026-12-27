@@ -10,13 +10,14 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.FileSize
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 /** Long words of other languages on the new home screen: smaller, but whole (seen on a 411 dp phone, 26.12.2026). */
@@ -26,7 +27,7 @@ class CutOffTextTest {
     private fun shown(layout: Int, id: Int, width: Int, text: (android.content.Context) -> String): Pair<String, String> {
         useRobolectricApplication()
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java)
-        activity.get().setTheme(R.style.Theme_MaterialFiles)
+        activity.get().setTheme(R.style.Theme_MaterialFiles_Material3)
         val root = LayoutInflater.from(activity.setup().get()).inflate(layout, null)
         val view = root.findViewById<TextView>(id)
         val wanted = text(activity.get())
@@ -43,17 +44,26 @@ class CutOffTextTest {
         return wanted to wanted.substring(0, line.getLineEnd(0) - line.getEllipsisCount(0))
     }
 
-    @Test
-    @Config(qualifiers = "ru-w411dp-h891dp-xxhdpi")
-    fun theFreeSpaceKeepsItsUnit() {
-        val (wanted, line) = shown(R.layout.home_golden_storage, R.id.storageFree, 377) { it.getString(R.string.home_storage_free, "30,10 ГБ") }
-        assertEquals(wanted, line)
+    private val languages = listOf(
+        "en", "de", "bn", "es", "fr", "hi", "in", "ja", "pt", "ru", "zh-rCN", "zh-rTW"
+    )
+
+    private fun inEveryLanguage(layout: Int, id: Int, width: Int, text: (android.content.Context) -> String) {
+        val cut = languages.mapNotNull { language ->
+            RuntimeEnvironment.setQualifiers("$language-w411dp-h891dp-xxhdpi")
+            val (wanted, line) = shown(layout, id, width, text)
+            "$language: $line of $wanted".takeIf { line != wanted }
+        }
+        assertEquals(emptyList<String>(), cut)
     }
 
     @Test
-    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
-    fun aTileKeepsItsWholeName() {
-        val (wanted, line) = shown(R.layout.home_golden_tile, R.id.nameText, 118) { it.getString(R.string.home_category_downloads) }
-        assertEquals(wanted, line)
+    fun theFreeSpaceKeepsItsUnit() = inEveryLanguage(R.layout.home_golden_storage, R.id.storageFree, 377) {
+        it.getString(R.string.home_storage_free, FileSize(301_000_000_000).formatHumanReadable(it))
+    }
+
+    @Test
+    fun aTileKeepsItsWholeName() = inEveryLanguage(R.layout.home_golden_tile, R.id.nameText, 118) {
+        it.getString(R.string.home_category_downloads)
     }
 }

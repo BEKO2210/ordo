@@ -255,7 +255,7 @@
     <string name="headphones_correction_more">Показано %1$d из %2$d. Продолжайте ввод, чтобы уточнить поиск.</string>
     <string name="headphones_correction_count">Моделей: %1$d</string>
     <string name="home_storage_open">Открыть</string>
-    <string name="home_storage_analyze">Анализировать</string>
+    <string name="home_storage_analyze">Анализ</string>
     <string name="image_editor_title">Редактировать изображение</string>
     <string name="image_editor_crop">Обрезка и поворот</string>
     <string name="image_editor_crop_tool">Обрезка</string>
