@@ -272,9 +272,9 @@ check_or_abort "the AI tool opens" tool "KI|AI"
 if ui wait "Die Bild-KI braucht ein 64-Bit-Gerät.|The picture AI needs a 64-bit device." 3; then
     echo "SKIP image AI (no 64-bit runtime on this device)"; finish
 fi
-ui has "KI-Studio|AI studio" && NEW=1
+ui has "KI-Werkzeuge|AI tools" && NEW=1
 # The new design opens the AI studio first, which offers this step as a card; in the classic one it is chosen already.
-chip "Antippen|Tap to select" >/dev/null
+chip "Antippen|Tap to select|Ausschneiden|Cut out" >/dev/null
 check "Tap to select is the first mode, with its hint" ui wait "Tipp an, was bleiben soll. Jedes Antippen erweitert die Auswahl.|Tap what you want to keep. Each tap adds to the selection.|Tippe an, was bleiben soll|Tap what should stay" 6
 check "Save cut-out waits for a selection" eval 'ui disabled "$SAVE" || { [ -n "$NEW" ] && ! ui has "$SAVE"; }'
 check_or_abort "a tap on the vase asks to download MobileSAM" ask_after tap_vase
@@ -289,7 +289,7 @@ echo "INFO image-ai tap app: $(applog)"
 verify "a-freigestellt.png: alpha, the vase kept, the wall clear" cutout a-freigestellt.png
 
 # ---- 2 Cut-out of the main subject (BiRefNet_lite or u2netp)
-check_or_abort "Find subject asks to download its model" ask_after chip "Motiv finden|Find subject|Motiv freistellen|Cut out subject"
+check_or_abort "Find subject asks to download its model" ask_after chip "Motiv finden|Find subject|Hintergrund entfernen|Remove background"
 check_or_abort "$SUBJECT_MODEL downloads and passes its check" download "$SUBJECT_MODEL"
 a logcat -c; pss_start subject; t=$(now)
 check_or_abort "the subject is found (Save cut-out turns on)" eventually 300 cutout_ready
@@ -345,7 +345,7 @@ echo "INFO image-ai upscale app: $(applog)"
 verify "a-x4.jpg is four times the capped input and looks like the original" upscale a-x4.jpg
 
 # ---- 6 Remove AI models (in Tap mode: its panel has no other "Remove" button)
-chip "Antippen|Tap to select" >/dev/null
+chip "Antippen|Tap to select|Ausschneiden|Cut out" >/dev/null
 # The new design has it in the overflow menu.
 ui texts | grep -qE "KI-Modelle entfernen|Remove AI models" || { ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7; }
 REMOVE=$(ui texts | sed -n 's/^\(\(KI-Modelle entfernen\|Remove AI models\) ([^|]*)\)|.*/\1/p' | head -1)

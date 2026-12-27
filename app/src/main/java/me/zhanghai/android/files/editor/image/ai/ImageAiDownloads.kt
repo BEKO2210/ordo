@@ -26,7 +26,7 @@ import me.zhanghai.android.files.ai.CommandModel.State
  * the download with its progress and a cancel button, and checks the file, as the command model's setup does.
  */
 fun Fragment.withImageAiModel(
-    model: ImageAiModel, title: Int, view: ((onCancel: () -> Unit) -> ModelDownloadView)? = null, action: () -> Unit
+    model: ImageAiModel, title: Int, studio: ModelDownloadStudio? = null, action: () -> Unit
 ) {
     val context = requireContext().applicationContext
     viewLifecycleOwner.lifecycleScope.launch {
@@ -37,18 +37,19 @@ fun Fragment.withImageAiModel(
         }
         when (state) {
             State.Ready -> action()
-            State.Missing, is State.Failed -> askToDownload(model, title, state as? State.Failed, missing, free, view, action)
-            else -> followDownload(model, title, view, action)
+            State.Missing, is State.Failed -> askToDownload(model, title, state as? State.Failed, missing, free, studio, action)
+            else -> followDownload(model, title, studio, action)
         }
     }
 }
 
 private fun Fragment.askToDownload(
     model: ImageAiModel, title: Int, failed: State.Failed?, missing: Long, free: Long,
-    view: ((() -> Unit) -> ModelDownloadView)?, action: () -> Unit
+    studio: ModelDownloadStudio?, action: () -> Unit
 ) {
     val size = Formatter.formatShortFileSize(requireContext(), missing)
     if (free < missing + SPARE_SPACE) {
+        studio?.run { return downloadView(title) {}.fail(getString(R.string.ai_download_no_space)) }
         MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_no_space)
             .setPositiveButton(android.R.string.ok, null).show()
         return
@@ -64,21 +65,24 @@ private fun Fragment.askToDownload(
         }
         append(getString(R.string.image_editor_ai_download_text, size))
     }
+    studio?.run { return askToDownload(title, message, size) { mobileData -> start(model, title, mobileData, studio, action) } }
     MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(message)
-        .setPositiveButton(getString(R.string.image_editor_ai_download, size)) { _, _ -> start(model, title, false, view, action) }
-        .setNeutralButton(R.string.ai_mobile_data) { _, _ -> start(model, title, true, view, action) }
+        .setPositiveButton(getString(R.string.image_editor_ai_download, size)) { _, _ -> start(model, title, false, null, action) }
+        .setNeutralButton(R.string.ai_mobile_data) { _, _ -> start(model, title, true, null, action) }
         .setNegativeButton(R.string.image_editor_cancel, null)
         .show()
 }
 
 private fun Fragment.start(
-    model: ImageAiModel, title: Int, mobileData: Boolean, view: ((() -> Unit) -> ModelDownloadView)?, action: () -> Unit
+    model: ImageAiModel, title: Int, mobileData: Boolean, studio: ModelDownloadStudio?, action: () -> Unit
 ) {
     if (!isAdded) return
     val context = requireContext().applicationContext
     viewLifecycleOwner.lifecycleScope.launch {
         if (ImageAiModels.startDownload(context, model, mobileData)) {
-            followDownload(model, title, view, action)
+            followDownload(model, title, studio, action)
+        } else if (studio != null) {
+            studio.downloadView(title) {}.fail(getString(R.string.ai_download_failed))
         } else {
             MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_failed)
                 .setPositiveButton(android.R.string.ok, null).show()
@@ -88,7 +92,7 @@ private fun Fragment.start(
 
 /** Polls the download while the editor is open; the download itself runs on without it, like the command model's. */
 private fun Fragment.followDownload(
-    model: ImageAiModel, title: Int, view: ((() -> Unit) -> ModelDownloadView)?, action: () -> Unit
+    model: ImageAiModel, title: Int, studio: ModelDownloadStudio?, action: () -> Unit
 ) {
     val context = requireContext().applicationContext
     var cancelled = false
@@ -97,7 +101,7 @@ private fun Fragment.followDownload(
         viewLifecycleOwner.lifecycleScope.launch { ImageAiModels.cancel(context, model) }
         Unit
     }
-    val shown = view?.invoke(onCancel) ?: DownloadDialog(requireContext(), title, onCancel)
+    val shown = studio?.downloadView(title, onCancel) ?: DownloadDialog(requireContext(), title, onCancel)
     viewLifecycleOwner.lifecycleScope.launch {
         // Leaving the editor (or turning it) ends only this view of the download, never the download.
         try {
@@ -144,6 +148,12 @@ private fun Fragment.followDownload(
             throw e
         }
     }
+}
+
+/** The new design's own way to ask for a download and to show it; without it both are dialogs. */
+interface ModelDownloadStudio {
+    fun askToDownload(title: Int, message: CharSequence, size: String, onStart: (mobileData: Boolean) -> Unit)
+    fun downloadView(title: Int, onCancel: () -> Unit): ModelDownloadView
 }
 
 /** Where a download is shown: the dialog of the classic design, or the card of the picture studio. */

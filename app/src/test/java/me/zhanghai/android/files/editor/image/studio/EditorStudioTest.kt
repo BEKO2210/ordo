@@ -239,12 +239,15 @@ class EditorStudioTest {
         assertTrue(view<View>(R.id.toolScroll).isShown)
         open(Tool.EFFECTS)
         assertFalse("the dock makes room", view<View>(R.id.toolScroll).isShown)
+        for (id in listOf(R.id.studioClose, R.id.studioMore, R.id.studioSave)) assertFalse("one way out", view<View>(id).isShown)
+        assertTrue(view<View>(R.id.studioUndo).isShown && view<View>(R.id.studioRedo).isShown)
         repeat(3) { view<View>(R.id.plus).performClick() }
         settle()
         assertEquals(1, model.uiState.value.recipe.operations.size)
         tapOnBar("Abbrechen")
         assertTrue(model.uiState.value.recipe.operations.isEmpty())
         assertTrue("back at the dock", view<View>(R.id.toolScroll).isShown)
+        assertTrue(view<View>(R.id.studioSave).isShown)
         assertTrue("and Undo brings it back", model.uiState.value.canUndo)
 
         open(Tool.EFFECTS)
@@ -358,10 +361,13 @@ class EditorStudioTest {
     fun theChosenLookKeepsItsCardAndShowsItsStrength() {
         launch()
         open(Tool.LOOKS)
+        assertEquals("all there at once", 9, view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().count())
+        val first = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().toList()
         waitFor { model.uiState.value.looks.let { looks -> looks.isNotEmpty() && looks.all { it.bitmap != null } } }
         settle()
         fun cards() = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().toList()
         val before = cards()
+        assertEquals("the pictures come into the tiles that are there", first, before)
         val warm = before.first { it.contentDescription == "Warm" }
         warm.performClick()
         settle()
@@ -409,11 +415,81 @@ class EditorStudioTest {
         assertEquals("0,0°", ruler.stateDescription)
     }
 
+    @Test
+    fun aSwipeAcrossTheRulerCoversAboutAThirdAndASlowOneSingleSteps() {
+        launch()
+        val ruler = view<me.zhanghai.android.files.editor.image.ValueRulerView>(R.id.ruler)
+        fun drag(way: Float, millis: Long): Float {
+            val moves = 40
+            for (index in 0..moves + 1) {
+                val action = when (index) { 0 -> 0; moves + 1 -> 1; else -> 2 } // down, up, move
+                val share = minOf(index, moves) / moves.toFloat()
+                // A finger that rests before it lifts, so nothing runs on.
+                val time = 1000 + (millis * share).toLong() + if (index > moves) 500 else 0
+                val event = android.view.MotionEvent.obtain(1000, time, action, ruler.width / 2f + way / 2 - way * share, 20f, 0)
+                ruler.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            settle()
+            return ruler.value
+        }
+        val swept = drag(ruler.width.toFloat(), 700)
+        assertEquals("of a range of 4", 4 / 3f, swept, .45f)
+        ruler.value = 0f
+        val density = activity.resources.displayMetrics.density
+        val slow = drag(60 * density, 3000)
+        assertTrue("$slow", slow > 0f && slow < .12f)
+    }
+
+    @Test
+    fun filterLightAndColourLeaveThePhotoWhereItIs() {
+        launch()
+        val places = listOf(Tool.LIGHT, Tool.LOOKS, Tool.COLOR, Tool.LIGHT).map {
+            open(it)
+            settle()
+            view<View>(R.id.controls).height to view<View>(R.id.preview).paddingBottom
+        }
+        assertEquals("$places", 1, places.toSet().size)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
+    fun besideThePhotoTheRulerStandsUnderTheChosenAdjustment() {
+        launch()
+        val list = view<ViewGroup>(R.id.choiceRow)
+        for (name in listOf("Belichtung", "Lichter")) {
+            val option = list.children.single { it.contentDescription == name }
+            option.performClick()
+            settle()
+            assertEquals(list.indexOfChild(option) + 1, list.indexOfChild(view(R.id.rulerRow)))
+        }
+        open(Tool.CROP)
+        assertTrue(view<View>(R.id.rulerRow).isShown)
+        assertEquals(view<View>(R.id.controls), view<View>(R.id.rulerRow).parent)
+    }
+
+    @Test
+    fun aDownloadIsAskedForInTheStudioAndTheAnswerCounts() {
+        launch()
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val studio = fragment.javaClass.getDeclaredField("studio").apply { isAccessible = true }.get(fragment) as EditorStudio
+        val answers = mutableListOf<Boolean>()
+        fun words() = view<View>(R.id.studioFrame).all().filter { it.isShown }.filterIsInstance<TextView>()
+        for (word in listOf("Herunterladen (14 MB)", "Über mobile Daten laden", "Abbrechen")) {
+            studio.askToDownload(R.string.image_editor_ai_erase, "Das Modell", "14 MB") { answers += it }
+            settle()
+            words().single { it.text.toString() == word }.performClick()
+            settle()
+            assertTrue("the sheet is gone", words().none { it.text.toString() == word })
+        }
+        assertEquals(listOf(false, true), answers)
+    }
+
     /** The owner saw the glow of a dial end in a square: whatever marks the chosen item must have faded out before its edge. */
     @Test
     fun nothingOfTheChosenItemReachesTheEdgeOfItsView() {
         launch()
-        val accent = me.zhanghai.android.files.design.StudioTone.VIOLET.tone()
+        val accent = STUDIO_ACCENT
         val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(activity, R.drawable.palette_icon_white_24dp)!!
         val picture = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         val ruler = me.zhanghai.android.files.editor.image.ValueRulerView(activity).also {

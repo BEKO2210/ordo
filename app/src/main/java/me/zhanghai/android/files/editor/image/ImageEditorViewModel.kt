@@ -259,6 +259,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun prepareLookPreviews(immediate: Boolean = true) {
         if (!::editor.isInitialized) return
         lookPreviewsActive = true
+        // The new design has all tiles at once, before their pictures are ready.
+        if (Settings.isNewDesign) mutableUiState.update { it.copy(looks = looks, savedLooks = savedLooks) }
         val baseRecipe = lookPreviewBaseRecipe(editor.recipe)
         val sameBase = baseRecipe == lookPreviewRecipe
         if (sameBase && lookBasePreview != null &&

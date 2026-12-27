@@ -333,7 +333,7 @@ class ImageEditorFragment : Fragment() {
                             val x = (event.x - bounds.left) / bounds.width()
                             val y = (event.y - bounds.top) / bounds.height()
                             view.performClick()
-                            withModel(ImageAiModel.MOBILE_SAM, R.string.image_editor_ai_tap) {
+                            withModel(ImageAiModel.MOBILE_SAM, if (studio == null) R.string.image_editor_ai_tap else R.string.image_editor_ai_card_tap) {
                                 model.cutoutTap(x, y)
                             }
                         }
@@ -930,7 +930,7 @@ class ImageEditorFragment : Fragment() {
 
     /** Runs [action] with [model] on the device; the new design shows a download in its own card. */
     private fun withModel(model: ImageAiModel, title: Int, action: () -> Unit) =
-        withImageAiModel(model, title, studio?.let { studio -> { cancel -> studio.downloadView(title, cancel) } }, action)
+        withImageAiModel(model, title, studio, action)
 
     private fun findSubject(ramBytes: Long) {
         val auto = ImageAiModel.autoCutout(ramBytes, true)
@@ -1678,6 +1678,7 @@ class ImageEditorFragment : Fragment() {
             // The new design's cards grow and shrink when another is chosen: only the classic row is built anew for that.
             val chosen = selectedLutId.takeIf { studio == null }
             add("none:${System.identityHashCode(state.lookBasePreview)}:${chosen == null}")
+            if (studio != null) add("photo:${System.identityHashCode(state.originalPreview)}")
             looks.forEach {
                 add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == chosen}")
             }
@@ -1688,6 +1689,24 @@ class ImageEditorFragment : Fragment() {
             if (studio != null) selectLook(binding.specialControl)
             saveLookButton?.let(::restSaveLook)
             return
+        }
+        // The new design has all tiles from the start, on the photo as it is, and fades the finished pictures in.
+        val photo = if (studio == null) state.lookBasePreview else state.lookBasePreview ?: state.originalPreview
+        val waiting = studio != null && looks.isEmpty() && state.originalPreview == null
+        val shown = if (waiting) BuiltInLookGenerator.keys.map { LookPreview(it, it, it, null) } else looks
+        fun nameOf(look: LookPreview) = look.key?.let(::lookLabel) ?: look.title
+        if (studio != null) {
+            val pictures = listOf(NO_LOOK_TAG to photo) + state.savedLooks.map { SAVED_LOOK_TAG + it.look.id to (it.bitmap ?: photo) } +
+                shown.map { it.lutId to (it.bitmap ?: photo) }
+            val names = listOf(getString(R.string.image_editor_look_none)) + state.savedLooks.map { it.look.name } + shown.map(::nameOf)
+            val tiles = lookTiles.dropLast(2)
+            if (binding.specialControl.childCount > 0 && tiles.map { it.tag to it.contentDescription } == pictures.map { it.first }.zip(names)) {
+                renderedLookSignature = signature
+                tiles.forEachIndexed { index, tile -> tile.show(pictures[index].second) }
+                selectLook(binding.specialControl)
+                saveLookButton?.let(::restSaveLook)
+                return
+            }
         }
         val scrolled = binding.specialControl.findViewById<View>(R.id.looksScroll)?.scrollX ?: 0
         renderedLookSignature = signature
@@ -1725,7 +1744,7 @@ class ImageEditorFragment : Fragment() {
                 marginEnd = if (studio == null) dp(8) else 0
             })
         }
-        addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, state.lookBasePreview) {
+        addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, photo) {
             selectedLutId = null
             model.clearLook()
             selectLook(row)
@@ -1756,7 +1775,7 @@ class ImageEditorFragment : Fragment() {
         }
         if (studio == null) addSaveTile()
         state.savedLooks.forEach { saved ->
-            addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
+            addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap ?: photo.takeIf { studio != null }) {
                 model.applySavedLook(saved.look)
                 selectedLutId = current<LutOperation>()?.lutId
                 selectLook(row)
@@ -1770,9 +1789,9 @@ class ImageEditorFragment : Fragment() {
                 )
             }
         }
-        looks.forEach { look ->
-            val label = look.key?.let(::lookLabel) ?: look.title
-            addTile(label, look.lutId, look.bitmap) {
+        shown.forEach { look ->
+            addTile(nameOf(look), look.lutId, look.bitmap ?: photo.takeIf { studio != null }) {
+                if (waiting) return@addTile
                 selectedLutId = look.lutId
                 val strength = current<LutOperation>()?.strength ?: 1f
                 model.set(LutOperation(look.lutId, strength))
@@ -1785,6 +1804,7 @@ class ImageEditorFragment : Fragment() {
             getString(R.string.image_editor_import_lut), IMPORT_LOOK_TAG, null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp), importLook
         )
+        lookTiles = row.children.filterIsInstance<LookCardView>().toList()
         if (isSidePanel) {
             binding.specialControl.addView(studio?.looksColumn(row) ?: row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1798,6 +1818,8 @@ class ImageEditorFragment : Fragment() {
     }
 
     private var saveLookButton: View? = null
+    /** The tiles of the new design; the last two save and import. */
+    private var lookTiles = emptyList<LookCardView>()
 
     /** Nothing picture-independent to keep yet (only a crop, say): saving rests. */
     private fun restSaveLook(view: View) {
@@ -1921,7 +1943,7 @@ class ImageEditorFragment : Fragment() {
                 Triple(R.string.image_editor_flip, R.drawable.studio_flip_icon_24dp) { flip.performClick(); Unit }
             ), ::chooseAspect)
         }
-        binding.specialControl.addView(if (studio != null && isSidePanel) studio.filling(row) else row, ViewGroup.LayoutParams(
+        binding.specialControl.addView(if (studio != null && isSidePanel && !sidePanelHasRoom(resources.configuration.screenHeightDp)) studio.filling(row) else row, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             // Beside the picture the ratio chips wrap, so the row grows with them.
             if (isSidePanel || studio != null) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
@@ -2198,11 +2220,6 @@ class ImageEditorFragment : Fragment() {
         // does not jump when a Look is picked.
         listOf(binding.rulerRow, binding.valueText).forEach { view ->
             if (view.visibility != View.GONE) view.visibility = if (lookMissing) View.INVISIBLE else View.VISIBLE
-        }
-        // In the new design the panel glides, so the empty rows can go.
-        if (studio != null && spec == Adjustment.LUT_STRENGTH) {
-            binding.rulerRow.isVisible = !lookMissing
-            binding.valueText.isVisible = !lookMissing
         }
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))

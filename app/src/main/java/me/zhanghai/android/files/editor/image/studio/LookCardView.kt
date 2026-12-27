@@ -11,17 +11,19 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.LookTile
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -35,14 +37,19 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
     private val gap = context.dpToDimensionPixelSize(2)
     private val picture = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
+    }
+    private val before = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+    private val tile = FrameLayout(context).apply {
         setBackgroundColor(RAISED)
         clipToRoundRect(radius)
+        addView(picture)
+        addView(before)
     }
     private val label = studioLabel(context, "").apply { maxLines = 2 }
     private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = context.dpToDimension(3)
-        color = StudioTone.VIOLET.tone().light
+        color = STUDIO_ACCENT.light
     }
     private val frameArea = RectF()
     private var progress = 0f
@@ -72,7 +79,7 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(gap, gap, gap, gap)
         val width = if (wide) LayoutParams.MATCH_PARENT else context.dpToDimensionPixelSize(72)
-        addView(picture, LayoutParams(width, context.dpToDimensionPixelSize(if (wide) 84 else 88)))
+        addView(tile, LayoutParams(width, context.dpToDimensionPixelSize(if (wide) 84 else 88)))
         addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = context.dpToDimensionPixelSize(5)
             bottomMargin = context.dpToDimensionPixelSize(if (wide) 8 else 2)
@@ -92,12 +99,23 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
         picture.scaleType = ImageView.ScaleType.CENTER
     }
 
+    /** Another picture of the same look comes in while the one before fades out over it. */
+    fun show(bitmap: Bitmap?) {
+        val old = (picture.drawable as? BitmapDrawable)?.bitmap
+        if (old === bitmap) return
+        picture.setImageBitmap(bitmap)
+        if (!Motion.any || old == null) return
+        before.setImageBitmap(old)
+        before.alpha = 1f
+        before.animate().alpha(0f).setDuration(340).withEndAction { before.setImageDrawable(null) }.start()
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         if (progress <= 0f) return
         frame.alpha = (255 * progress).toInt()
         val half = frame.strokeWidth / 2
-        frameArea.set(picture.left + half, picture.top + half, picture.right - half, picture.bottom - half)
+        frameArea.set(tile.left + half, tile.top + half, tile.right - half, tile.bottom - half)
         canvas.drawRoundRect(frameArea, radius - half, radius - half, frame)
     }
 

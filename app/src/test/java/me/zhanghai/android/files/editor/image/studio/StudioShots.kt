@@ -157,6 +157,10 @@ internal class StudioShots(private val folder: File) {
         page.show(AiStudioState(false, emptyMap(), 0))
         settle()
         shot("phone-ai-unsupported")
+        studio.askToDownload(R.string.image_editor_ai_erase, activity.getString(R.string.image_editor_ai_download_text, "14 MB"), "14 MB") {}
+        settle()
+        shot("phone-ai-download")
+        studio.onBack()
         val download = studio.downloadView(R.string.image_editor_ai_subject) {}
         download.show("67 MB von 183 MB", .37f)
         settle()

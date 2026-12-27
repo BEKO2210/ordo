@@ -57,6 +57,7 @@ import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
+import me.zhanghai.android.files.editor.image.ai.ModelDownloadStudio
 import me.zhanghai.android.files.editor.image.ai.ModelDownloadView
 import me.zhanghai.android.files.editor.image.sidePanelHasRoom
 import me.zhanghai.android.files.ui.Motion
@@ -85,7 +86,7 @@ internal class EditorStudio(
     private val frame: FrameLayout,
     private val binding: ImageEditorFragmentBinding,
     private val host: Host
-) {
+) : ModelDownloadStudio {
     interface Host {
         val preview: Bitmap?
         val showingOriginal: Boolean
@@ -107,7 +108,7 @@ internal class EditorStudio(
 
     private val context = frame.context
     /** The one colour of the studio: its deep tone fills what is active, its light one draws how far a value is set. */
-    val accent = StudioTone.VIOLET.tone()
+    val accent = STUDIO_ACCENT
 
     private val content = frame.findViewById<FrameLayout>(R.id.studioContent)
     private val bar = frame.findViewById<LinearLayout>(R.id.studioBar)
@@ -180,7 +181,8 @@ internal class EditorStudio(
         val saveWidth = save.paint.measureText(save.text.toString()).roundToInt() + save.paddingStart + save.paddingEnd + dp(10)
         val icon = dp(48)
         val room = bar.width - bar.paddingStart - bar.paddingEnd - saveWidth - 2 * icon
-        val icons = room / icon
+        val own = toolBar.isVisible
+        val icons = if (own) 2 else room / icon
         undo.isVisible = icons >= 1
         redo.isVisible = icons >= 2
         historyFits = icons >= 1
@@ -207,10 +209,7 @@ internal class EditorStudio(
                 if (original.isCheckable) item.isChecked = original.isChecked
             }
             menu.findItem(R.id.action_export).setTitle(R.string.image_editor_save_copy)
-            if (tool == Tool.LIGHT || tool == Tool.CURVES) {
-                menu.add(0, HISTOGRAM, 98, R.string.image_editor_histogram).setCheckable(true).isChecked = showsHistogram
-                menu.add(0, CLIPPING, 98, R.string.image_editor_show_clipping).setCheckable(true).isChecked = histogram.isActivated
-            }
+            if (tool == Tool.LIGHT) menu.addHistogram()
             // The models are seldom removed: not a button between the tools.
             val models = aiState?.downloaded ?: 0
             if (models > 0) menu.add(0, REMOVE_MODELS, 99, context.getString(
@@ -219,11 +218,6 @@ internal class EditorStudio(
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     REMOVE_MODELS -> host.onRemoveModels(models)
-                    HISTOGRAM -> {
-                        showsHistogram = !showsHistogram
-                        placeHistogram()
-                    }
-                    CLIPPING -> histogram.performClick()
                     else -> source.performIdentifierAction(it.itemId, 0)
                 }
                 true
@@ -323,6 +317,9 @@ internal class EditorStudio(
     private fun showBar(own: Boolean) {
         val changed = toolBar.isVisible != own
         toolBar.isVisible = own
+        // Inside a tool X and tick are the only ways out: what concerns the whole picture waits until then.
+        for (view in listOf<View>(frame.findViewById(R.id.studioClose), frame.findViewById(R.id.studioMore), save)) view.isVisible = !own
+        fitBar()
         if (!inColumn) dock.isVisible = !own
         if (changed) reveal(if (own) toolBar else dock)
     }
@@ -370,8 +367,11 @@ internal class EditorStudio(
         bandPills = emptyList()
         endSplit()
         // Before the tool fills the panel: it may have a bar of its own.
-        if (tool in DOCKED) showBar(false) else toolBar(tool.plainName, host::cancelTool, host::keepTool)
+        if (tool in DOCKED) showBar(false) else toolBar(tool.plainName, host::cancelTool, host::keepTool,
+            if (tool == Tool.CURVES) { anchor -> menu(anchor) { addHistogram() } } else null)
+        panel.reserved = if (tool in REACHED && !inColumn) dockedHeight else 0
         panel.crossFade {
+            bringRulerHome()
             binding.ruler.accent = accent.light
             titleRuler(true)
             action.removeAllViews()
@@ -494,6 +494,16 @@ internal class EditorStudio(
         get() = me.zhanghai.android.files.app.defaultSharedPreferences.getBoolean(KEY_HISTOGRAM, false)
         set(value) = me.zhanghai.android.files.app.defaultSharedPreferences.edit().putBoolean(KEY_HISTOGRAM, value).apply()
 
+    private fun android.view.Menu.addHistogram() {
+        add(0, 0, 98, R.string.image_editor_histogram).setCheckable(true).setChecked(showsHistogram).setOnMenuItemClickListener {
+            showsHistogram = !showsHistogram
+            placeHistogram()
+            true
+        }
+        add(0, 0, 98, R.string.image_editor_show_clipping).setCheckable(true).setChecked(histogram.isActivated)
+            .setOnMenuItemClickListener { histogram.performClick() }
+    }
+
     private fun placeHistogram() {
         binding.histogramControl.isVisible = showsHistogram && (tool == Tool.LIGHT || tool == Tool.CURVES)
     }
@@ -504,6 +514,7 @@ internal class EditorStudio(
 
     fun clearStep() {
         options = emptyList()
+        bringRulerHome()
         action.removeAllViews()
         action.isVisible = false
         binding.choiceRow.removeAllViews()
@@ -643,8 +654,34 @@ internal class EditorStudio(
     private fun select(index: Int) = options.forEachIndexed { position, (_, option) ->
         option.isSelected = position == index
         if (position != index) return@forEachIndexed
-        option.strip?.centre(option)
-            ?: option.post { option.requestRectangleOnScreen(android.graphics.Rect(0, 0, option.width, option.height), !Motion.any) }
+        if (inColumn) placeRuler(option)
+        option.strip?.centre(option) ?: option.post {
+            option.requestRectangleOnScreen(android.graphics.Rect(0, 0, option.width, option.height + binding.rulerRow.height), !Motion.any)
+        }
+    }
+
+    private val rulerPlace = binding.rulerRow.layoutParams
+
+    /** In the column the ruler stands right under the adjustment it sets. */
+    private fun placeRuler(option: View) {
+        val list = option.parent as ViewGroup
+        (binding.rulerRow.parent as? ViewGroup)?.removeView(binding.rulerRow)
+        list.addView(binding.rulerRow, list.indexOfChild(option) + 1, ChipGroup.LayoutParams(MATCH_PARENT, rulerHeight))
+    }
+
+    private fun bringRulerHome() {
+        if (binding.rulerRow.parent === panel) return
+        (binding.rulerRow.parent as? ViewGroup)?.removeView(binding.rulerRow)
+        panel.addView(binding.rulerRow, panel.indexOfChild(action), rulerPlace)
+    }
+
+    /** Filter, light and colour take the same height, that of the tallest: the photo stays where it is between them. */
+    private val dockedHeight by lazy {
+        val card = LookCardView(context, wide = false).apply { bind(context.getString(R.string.image_editor_save_look), null) }
+        card.measure(View.MeasureSpec.makeMeasureSpec(card.leastWidth, View.MeasureSpec.EXACTLY), 0)
+        val special = binding.specialControl
+        val margins = (rulerPlace as ViewGroup.MarginLayoutParams).topMargin + binding.valueText.layoutParams.height
+        special.paddingTop + special.paddingBottom + card.measuredHeight + margins + rulerHeight
     }
 
     fun refreshValues() {
@@ -791,6 +828,8 @@ internal class EditorStudio(
     /** All looks of one size, a whole number of them in sight; what is done with looks stands behind them. */
     fun looksStrip(row: LinearLayout): View = strip(row, 14).apply {
         id = R.id.looksScroll
+        // Whole tiles are in sight: a wide fade would darken the picture of the last one.
+        setFadingEdgeLength(dp(4))
         leastCell = row.children.filterIsInstance<LookCardView>().maxOf { it.leastWidth }
     }
 
@@ -900,7 +939,7 @@ internal class EditorStudio(
         }
         val fade = PanelFadeDrawable()
         panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            if (onPhoto) fade.place(panel.paddingTop, if (binding.rulerRow.isVisible) binding.rulerRow.top else panel.paddingTop)
+            if (onPhoto) fade.place(panel.paddingTop, if (binding.rulerRow.visibility != View.GONE) binding.rulerRow.top else panel.paddingTop)
             fitStage()
         }
         if (onPhoto) panel.background = fade
@@ -916,7 +955,7 @@ internal class EditorStudio(
         val top = if (touched || inColumn && sidePanelHasRoom(context.resources.configuration.screenHeightDp)) binding.appBar.height else 0
         val bottom = when {
             !onPhoto -> 0
-            touched || !binding.rulerRow.isVisible -> panel.height - panel.paddingTop
+            touched || binding.rulerRow.visibility == View.GONE -> panel.height - panel.paddingTop
             else -> panel.height - binding.rulerRow.top
         }.coerceAtLeast(0)
         val preview = binding.preview
@@ -1091,6 +1130,11 @@ internal class EditorStudio(
         setTextColor(0xFFFFFFFF.toInt())
     }
 
+    private fun wordButton(text: Int, onClick: () -> Unit) = mainButton(text, onClick).apply {
+        background = null
+        setTextColor(0xFFFFFFFF.toInt())
+    }
+
     // Cards: a model that loads, a copy that is written, and what came of it. The picture stays in sight above them.
 
     private var workCard: StudioCard? = null
@@ -1165,7 +1209,23 @@ internal class EditorStudio(
         }
     }
 
-    fun downloadView(title: Int, onCancel: () -> Unit): ModelDownloadView = object : ModelDownloadView {
+    override fun askToDownload(title: Int, message: CharSequence, size: String, onStart: (Boolean) -> Unit) {
+        closeCard(downloadCard)
+        val close = {
+            closeCard(downloadCard)
+            downloadCard = null
+        }
+        val answer = { mobileData: Boolean -> close(); onStart(mobileData) }
+        downloadCard = openCard().apply {
+            head(R.drawable.studio_download_icon_24dp, context.getString(title))
+            ask(message, close,
+                mainButton(title) { answer(false) }.apply { text = context.getString(R.string.image_editor_ai_download, size) },
+                wordButton(R.string.image_editor_ai_mobile_data) { answer(true) },
+                wordButton(R.string.image_editor_cancel, close))
+        }
+    }
+
+    override fun downloadView(title: Int, onCancel: () -> Unit): ModelDownloadView = object : ModelDownloadView {
         private val stop = {
             close()
             onCancel()
@@ -1215,8 +1275,6 @@ internal class EditorStudio(
         /** A press this long is a look at the original, a shorter one a tap. */
         const val HOLD_MILLIS = 220L
         const val REMOVE_MODELS = 100
-        const val HISTOGRAM = 101
-        const val CLIPPING = 102
         const val KEY_HISTOGRAM = "studio_histogram"
 
         /** These stay one tap apart, so the dock stays; the AI studio is a page of its own above it. */
@@ -1224,6 +1282,8 @@ internal class EditorStudio(
 
         /** Tools that are worked with on the picture itself. */
         val TOUCHED = setOf(Tool.CROP, Tool.HEAL, Tool.LOCAL, Tool.AI)
+        /** One tap apart, with the photo untouched: their panels are of one height. */
+        val REACHED = setOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS)
         val STRIPS = setOf(Tool.LOOKS, Tool.LOCAL, Tool.CROP, Tool.AI)
     }
 }

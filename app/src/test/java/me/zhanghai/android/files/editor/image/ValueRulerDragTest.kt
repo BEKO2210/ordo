@@ -31,6 +31,13 @@ class ValueRulerDragTest {
     }
 
     @Test
+    fun aSlowFingerIsFineAndAFastOneCoarse() {
+        assertEquals(.3f, dragGain(20f), 1e-6f)
+        assertEquals(1f, dragGain(240f), 1e-6f)
+        assertEquals(1.6f, dragGain(3000f), 1e-6f)
+    }
+
+    @Test
     fun withoutAHoldTheScaleShowsItsPosition() {
         assertEquals(.42f, heldValue(raw = .42f, neutral = 0f, hold = 0f), 1e-6f)
         assertEquals(.42f, rawValue(.42f, 0f, 0f), 1e-6f)

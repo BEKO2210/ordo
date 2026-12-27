@@ -83,6 +83,19 @@ internal class StudioCard(context: Context, private val accent: me.zhanghai.andr
         ViewCompat.setAccessibilityLiveRegion(title, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
     }
 
+    /** A question: what it means, and its answers one below the other. */
+    fun ask(text: CharSequence, onClose: () -> Unit, vararg answers: View) {
+        detail.text = text
+        bar.isVisible = false
+        onDismiss = onClose
+        // A tap beside the card says no, as beside any sheet.
+        setOnClickListener { onClose() }
+        val card = (getChildAt(0) as LinearLayout).apply { isClickable = true }
+        for (answer in answers) card.addView(answer, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+            topMargin = context.dpToDimensionPixelSize(if (answer === answers[0]) 17 else 4)
+        })
+    }
+
     private fun line(style: Int, size: Float) = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, style)
         textSize = size

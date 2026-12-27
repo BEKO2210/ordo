@@ -24,7 +24,7 @@ import me.zhanghai.android.files.editor.image.histogramOf
 /** What the AI studio offers. The two that need no model work on every device. */
 internal enum class AiCard(val title: Int, val text: Int, val icon: Int, val needsModel: Boolean = true) {
     CUTOUT(R.string.image_editor_ai_card_cutout, R.string.image_editor_ai_card_cutout_text, R.drawable.studio_person_icon_24dp),
-    TAP(R.string.image_editor_ai_tap, R.string.image_editor_ai_card_tap_text,
+    TAP(R.string.image_editor_ai_card_tap, R.string.image_editor_ai_card_tap_text,
         R.drawable.studio_tap_icon_24dp),
     ERASE(R.string.image_editor_ai_erase, R.string.image_editor_ai_card_erase_text, R.drawable.studio_eraser_icon_24dp),
     UPSCALE(R.string.image_editor_ai_upscale, R.string.image_editor_ai_card_upscale_text,

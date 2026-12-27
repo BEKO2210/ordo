@@ -143,10 +143,17 @@ internal class AiStepFlow(
         ) { if (ui.exportProgress != null) model.cancelExport() else model.clearCutout() }
     }
 
+    /** The step is called as on its card; the classic design keeps its own names. */
+    private fun titleOf(mode: AiMode) = when (mode) {
+        AiMode.SUBJECT -> AiCard.CUTOUT.title
+        AiMode.TAP -> AiCard.TAP.title
+        else -> mode.label
+    }
+
     private fun show(mode: AiMode, state: State) {
         studio.clearStep()
         studio.working(state == State.WORKING)
-        val title = mode.label
+        val title = titleOf(mode)
         when (state) {
             State.MAKE -> {
                 studio.toolBar(title, ::cancel, null, menu(mode))
@@ -239,7 +246,7 @@ internal class AiStepFlow(
 
     private fun find() {
         val auto = ImageAiModel.autoCutout(ramBytes, true)
-        host.withModel(auto, R.string.image_editor_ai_subject) { model.cutoutAuto(auto) }
+        host.withModel(auto, titleOf(AiMode.SUBJECT)) { model.cutoutAuto(auto) }
     }
 
     /** What a step can also do, but nobody needs to know at first. */

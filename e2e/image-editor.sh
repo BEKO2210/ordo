@@ -155,8 +155,8 @@ open_editor() {
     ui wait "Bearbeiten|Edit" 8 >/dev/null && ui tap "Bearbeiten|Edit" >/dev/null || return 1
     wait_on editor.image.ImageEditorActivity 8 && ui wait "Zuschnitt|Crop" 10 >/dev/null && sleep 1.5
 }
-overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.7; }
-save_and_leave() { ui tap "Speichern|Save" >/dev/null; wait_on viewer.image.ImageViewerActivity 8; }
+overflow() { to_dock; ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.7; }
+save_and_leave() { to_dock; ui tap "Speichern|Save" >/dev/null; wait_on viewer.image.ImageViewerActivity 8; }
 pin() { ui "$1" "Bereich $2, $3, ausgewählt|Bereich $2, $3|Local $2, $4, selected|Local $2, $4"; }
 # Any pin: the row of pins scrolls sideways when the panel is narrow (the side panel is 360 dp with six controls beside them).
 PIN_ANY=""

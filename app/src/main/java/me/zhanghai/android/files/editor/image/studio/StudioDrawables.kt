@@ -26,6 +26,7 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
+import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -37,6 +38,9 @@ internal const val RAISED = 0xFF26282C.toInt()
 /** The ground of a sign. */
 internal const val CIRCLE = 0xD926282C.toInt()
 internal const val HAIRLINE = 0x14FFFFFF
+/** The blue-violet that is the new design's accent, in its light and its deep tone. */
+internal val STUDIO_ACCENT = KindTone(0xFFB1BCFF.toInt(), 0xFF4C59C7.toInt())
+
 /** The part of the photo a tool takes, while it is chosen. */
 internal const val MASK_TINT = 0x8CD9379B.toInt()
 /** Signs and names that are not chosen: 7 : 1 on a bar. */

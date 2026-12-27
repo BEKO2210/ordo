@@ -94,7 +94,16 @@ class ValueRulerView @JvmOverloads constructor(
     private var velocityTracker: VelocityTracker? = null
     private val minimumFling = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val maximumFling = ViewConfiguration.get(context).scaledMaximumFlingVelocity
-    private val pixelsPerStep = STEP_DP * resources.displayMetrics.density
+    /** New design: the ruler's width spans at most a third of the range, so one swipe gets somewhere on a long one. */
+    private val pixelsPerStep: Float
+        get() {
+            val usual = STEP_DP * resources.displayMetrics.density
+            val steps = (maximum - minimum) / step
+            return if (accent == null || width == 0) usual else minOf(usual, width * SWIPES_PER_RANGE / steps)
+        }
+    private var lastMove = 0L
+    /** The finger's speed in dp per second, evened out over the last moves. */
+    private var speed = 0f
     private var settling = false
     private var releasedToParent = false
     private var lastTap = 0L
@@ -160,15 +169,18 @@ class ValueRulerView @JvmOverloads constructor(
         if (titled) drawTitle(canvas, header, density)
 
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
-        val position = shown / step
+        // On a long range a tick stands for several steps, or they would run into one another.
+        val every = TICK_STEPS.first { it * pixelsPerStep >= 7 * density || it == TICK_STEPS.last() }
+        val tickWidth = pixelsPerStep * every
+        val position = shown / (step * every)
         val first = floor(position).toInt()
         val top = header + 7 * density
-        val count = (centre / pixelsPerStep).toInt() + 2
+        val count = (centre / tickWidth).toInt() + 2
         for (index in first - count..first + count) {
-            val tick = index * step
+            val tick = index * step * every
             // The scale ends where the range ends.
             if (tick < minimum - step / 2 || tick > maximum + step / 2) continue
-            val x = centre + (index - position) * pixelsPerStep
+            val x = centre + (index - position) * tickWidth
             val near = (1f - abs(x - centre) / centre).coerceIn(0f, 1f).let { it * (2f - it) }
             val major = index % 5 == 0
             tickPaint.color = 0xffffff or ((if (major) 0xD9 else 0x66) * near).roundToInt().shl(24)
@@ -254,6 +266,8 @@ class ValueRulerView @JvmOverloads constructor(
                 downX = along(event)
                 downY = across(event)
                 lastX = along(event)
+                lastMove = event.eventTime
+                speed = 0f
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -278,7 +292,12 @@ class ValueRulerView @JvmOverloads constructor(
                     }
                 }
                 if (active) {
-                    moveTo(raw + (lastX - along(event)) / pixelsPerStep * step)
+                    val way = lastX - along(event)
+                    val millis = (event.eventTime - lastMove).coerceAtLeast(1)
+                    val now = abs(way) / resources.displayMetrics.density / millis * 1000
+                    speed = if (speed == 0f) now else speed * .6f + now * .4f
+                    lastMove = event.eventTime
+                    moveTo(raw + way * (if (accent == null) 1f else dragGain(speed)) / pixelsPerStep * step)
                     lastX = along(event)
                 }
                 return active
@@ -323,8 +342,10 @@ class ValueRulerView @JvmOverloads constructor(
 
     override fun performClick(): Boolean = super.performClick()
 
-    /** The neutral value holds for one step's width, but only on a scale that runs through it. */
-    private fun holdWidth() = if (neutral > minimum && neutral < maximum) step else 0f
+    /** The neutral value holds for [STEP_DP], at least one step, but only on a scale that runs through it. */
+    private fun holdWidth() = if (neutral > minimum && neutral < maximum) {
+        step * (STEP_DP * resources.displayMetrics.density / pixelsPerStep).roundToInt()
+    } else 0f
 
     /** Moves the scale to [newRaw]: the value follows to the nearest step, with a tick for each step passed. */
     private fun moveTo(newRaw: Float) {
@@ -453,3 +474,10 @@ internal fun rawValue(value: Float, neutral: Float, hold: Float): Float {
 internal const val STEP_DP = 10f
 
 private const val SNAP_MILLIS = 150
+
+private const val SWIPES_PER_RANGE = 3
+private val TICK_STEPS = listOf(1, 2, 5, 10, 20, 50)
+
+/** How far a drag at [speed] dp per second moves the scale: a slow finger sets single steps, a fast one crosses the range. */
+internal fun dragGain(speed: Float): Float =
+    if (speed < 240f) .3f + .7f * ((speed - 40f) / 200f).coerceIn(0f, 1f) else 1f + .6f * ((speed - 240f) / 960f).coerceAtMost(1f)

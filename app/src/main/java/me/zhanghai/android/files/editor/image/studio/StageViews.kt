@@ -26,6 +26,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -127,7 +128,23 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
     }
     private val cancel = button(R.drawable.studio_close_icon_24dp, R.string.image_editor_cancel)
     private val more = button(R.drawable.image_editor_more_vert_icon_24dp, androidx.appcompat.R.string.abc_action_menu_overflow_description)
-    private val done = button(R.drawable.studio_check_icon_24dp, R.string.backup_done_action)
+    private val done = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
+        setTextColor(0xFFFFFFFF.toInt())
+        setText(R.string.backup_done_action)
+        contentDescription = text
+        gravity = Gravity.CENTER
+        maxLines = 1
+        val size = context.dpToDimensionPixelSize(24)
+        setCompoundDrawables(null, context.sign(R.drawable.studio_check_icon_24dp).apply { setBounds(0, 0, size, size); setTint(0xFFFFFFFF.toInt()) }, null, null)
+        minWidth = context.dpToDimensionPixelSize(48)
+        minHeight = minWidth
+        setPadding(context.dpToDimensionPixelSize(4), context.dpToDimensionPixelSize(3), context.dpToDimensionPixelSize(4), 0)
+        isClickable = true
+        isFocusable = true
+        accessibilityDelegate = ButtonRole
+        springOnTouch()
+    }
     private val balance = View(context)
 
     init {
@@ -141,7 +158,7 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
         addView(balance, LayoutParams(size, 1))
         addView(name, LayoutParams(0, size, 1f))
         addView(more, LayoutParams(size, size))
-        addView(done, LayoutParams(size, size))
+        addView(done, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         isClickable = true
     }
 
@@ -162,7 +179,11 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
         done.visibility = if (onDone != null) View.VISIBLE else if (onMore != null) View.GONE else View.INVISIBLE
         more.setOnClickListener { onMore?.invoke(it) }
         more.isVisible = onMore != null
-        balance.isVisible = onMore != null && onDone != null
+        balance.isVisible = done.isVisible || onMore == null
+        done.measure(0, 0)
+        val place = context.dpToDimensionPixelSize(48)
+        balance.layoutParams.width = done.measuredWidth - if (onMore == null) place else 0
+        balance.requestLayout()
     }
 }
 
