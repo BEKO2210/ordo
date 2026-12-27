@@ -70,6 +70,13 @@ class StorageLookTest : NewDesignScreens() {
             val activity = launch<AnalysisActivity>(AnalysisActivity.createIntent(RuntimeEnvironment.getApplication(), root.path, page))
             idleMainUntil { !activity.findViewById<View>(R.id.scanView).isVisible }
             shoot(activity, "analysis-${page ?: "overview"}", look, sound = false)
+            if (page == "large") {
+                val list = activity.findViewById<RecyclerView>(R.id.recyclerView)
+                list.getChildAt(0).performLongClick()
+                settle(activity)
+                list.getChildAt(1).performClick()
+                shoot(activity, "analysis-selected", look, sound = false)
+            }
             if (page == null) {
                 activity.findViewById<View>(R.id.overview).scrollBy(0, 2_000)
                 shoot(activity, "analysis-overview-2", look, sound = false)
@@ -94,6 +101,11 @@ class StorageLookTest : NewDesignScreens() {
             val activity = launch<TrashActivity>()
             idleMainUntil { activity.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount > 3 }
             shoot(activity, "trash", look, sound = false)
+            val list = activity.findViewById<RecyclerView>(R.id.recyclerView)
+            list.getChildAt(0).performClick()
+            settle(activity)
+            list.getChildAt(1).performClick()
+            shoot(activity, "trash-selected", look, sound = false)
         }
     }
 

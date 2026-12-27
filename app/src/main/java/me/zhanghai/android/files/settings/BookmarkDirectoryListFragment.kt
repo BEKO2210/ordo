@@ -19,6 +19,7 @@ import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropM
 import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
 import java8.nio.file.Path
 import me.zhanghai.android.files.databinding.BookmarkDirectoryListFragmentBinding
+import me.zhanghai.android.files.design.asMainAction
 import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -73,7 +74,10 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         }
         wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
         binding.recyclerView.adapter = wrappedAdapter
-        if (Settings.isNewDesign) binding.recyclerView.asOneCard(isColumn = true)
+        if (Settings.isNewDesign) {
+            binding.recyclerView.asOneCard(isColumn = true)
+            binding.fab.asMainAction()
+        }
         binding.recyclerView.itemAnimator = DraggableItemAnimator()
         dragDropManager.attachRecyclerView(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(

@@ -5,16 +5,20 @@
 
 package me.zhanghai.android.files.design
 
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
@@ -52,7 +56,7 @@ private fun ViewGroup.dressSections() {
     }
 }
 
-/** On a wide screen the headings with their cards stand in two columns, the longer ones where there is room. */
+/** On a wide screen the headings with their cards stand in two columns, left and right in turn. */
 private fun ViewGroup.layInColumns() {
     val columns = List(2) { LinearLayout(context).apply { orientation = LinearLayout.VERTICAL } }
     val sections = mutableListOf<MutableList<View>>()
@@ -62,20 +66,39 @@ private fun ViewGroup.layInColumns() {
         sections.last() += child
     }
     removeAllViews()
-    val spec = View.MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels / 2, View.MeasureSpec.EXACTLY)
-    val heights = IntArray(columns.size)
-    for (section in sections) {
-        val index = heights.indices.minBy { heights[it] }
-        for (view in section) {
-            columns[index].addView(view)
-            view.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            heights[index] += view.measuredHeight
-        }
-    }
+    sections.forEachIndexed { index, section -> section.forEach { columns[index % 2].addView(it) } }
     columns.forEach { it.dressSections() }
     val row = LinearLayout(context).apply { isBaselineAligned = false }
     columns.forEach { row.addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)) }
     addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+}
+
+/** The buttons below a form: what one came for is a pill of its own, the others stand below it in this row. */
+fun Button.asMainOfForm() {
+    val bar = parent as LinearLayout
+    val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    val others = bar.children.filter { it !== this }.toList()
+    bar.removeAllViews()
+    others.forEach { row.addView(it) }
+    bar.orientation = LinearLayout.VERTICAL
+    val margin = pageMargin(context)
+    bar.setPadding(margin, context.dpToDimensionPixelSize(8), margin, context.dpToDimensionPixelSize(8))
+    minHeight = context.dpToDimensionPixelSize(55)
+    asMainAction()
+    bar.addView(this, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    bar.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+}
+
+/** Fills a floating button with the accent. */
+fun ImageView.asMainAction() {
+    backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
+    imageTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary))
+}
+
+private fun Button.asMainAction() {
+    // Material's own colours of a filled button, with the grey of one that is switched off.
+    backgroundTintList = AppCompatResources.getColorStateList(context, com.google.android.material.R.color.m3_button_background_color_selector)
+    setTextColor(AppCompatResources.getColorStateList(context, com.google.android.material.R.color.m3_button_foreground_color_selector))
 }
 
 private fun View.accessibilityHeading() = androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)

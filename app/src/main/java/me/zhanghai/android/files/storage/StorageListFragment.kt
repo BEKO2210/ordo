@@ -18,6 +18,7 @@ import com.h6ah4i.android.widget.advrecyclerview.animator.DraggableItemAnimator
 import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager
 import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
 import me.zhanghai.android.files.databinding.StorageListFragmentBinding
+import me.zhanghai.android.files.design.asMainAction
 import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.settings.Settings
@@ -63,7 +64,10 @@ class StorageListFragment : Fragment(), StorageListAdapter.Listener {
         }
         wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
         binding.recyclerView.adapter = wrappedAdapter
-        if (Settings.isNewDesign) binding.recyclerView.asOneCard(isColumn = true)
+        if (Settings.isNewDesign) {
+            binding.recyclerView.asOneCard(isColumn = true)
+            binding.fab.asMainAction()
+        }
         binding.recyclerView.itemAnimator = DraggableItemAnimator()
         dragDropManager.attachRecyclerView(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(

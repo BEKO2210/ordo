@@ -22,8 +22,10 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.EditSmbServerFragmentBinding
+import me.zhanghai.android.files.design.asMainOfForm
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.provider.smb.client.Authority
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.UnfilteredArrayAdapter
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -71,6 +73,7 @@ class EditSmbServerFragment : Fragment() {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
             activity.dressPage(binding.toolbar)
+            if (Settings.isNewDesign) binding.saveOrConnectAndAddButton.asMainOfForm()
             activity.setTitle(
                 if (args.server != null) {
                     R.string.storage_edit_smb_server_title_edit

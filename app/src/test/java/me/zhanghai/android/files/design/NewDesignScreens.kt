@@ -31,6 +31,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowEnvironment
 
 /** A device the screens are looked at on. */
 enum class Look(val qualifiers: String, val fontScale: Float = 1f) {
@@ -59,6 +60,7 @@ abstract class NewDesignScreens {
         shadowOf(application.getSystemService(AppOpsManager::class.java)).setMode(
             "android:manage_external_storage", application.applicationInfo.uid, application.packageName, AppOpsManager.MODE_ALLOWED
         )
+        ShadowEnvironment.addExternalDir("emulated")
         Settings.MOTION.putValue("off")
         Settings.DESIGN.putValue("golden")
     }

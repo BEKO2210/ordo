@@ -97,10 +97,9 @@ class WindowsLookTest : NewDesignScreens() {
             )
             sheet.show(activity.supportFragmentManager, CommandSheetFragment.TAG)
             idleMainUntil { sheet.view?.findViewById<android.view.View>(R.id.previewCard)?.isShown == true }
+            // Robolectric keeps the places from before the change.
+            sheet.requireView().findViewById<android.view.View>(R.id.previewCard).requestLayout()
             shoot(activity, "assistant-preview", look, latest().window, sound = false)
-            if (look == Look.DARK) (sheet.requireView().findViewById<android.view.ViewGroup>(R.id.contentLayout)).run {
-                for (i in 0 until childCount) getChildAt(i).let { println("GAP ${it.javaClass.simpleName} ${it.visibility} ${it.top}-${it.bottom}") }
-            }
         }
     }
 
