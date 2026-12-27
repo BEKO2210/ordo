@@ -86,10 +86,22 @@ class AudioPlayerSessionTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (!condition()) {
-            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${players()}\n${busyWorkers()}" }
             Thread.sleep(10)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
         }
+    }
+
+    /** Where a start stopped: on the screen's side or on the service's. */
+    private fun players(): String {
+        val player = AudioPlaybackService::class.java.getDeclaredField("player").apply { isAccessible = true }
+        return mapOf("screen" to controllers.lastOrNull()?.get()?.queuePlayer(), "service" to player.get(service.get()) as Player)
+            .map { (side, it) ->
+                "$side: " + it?.run {
+                    "playWhenReady $playWhenReady, state $playbackState, suppressed $playbackSuppressionReason, " +
+                        "$mediaItemCount songs, error $playerError"
+                }
+            }.joinToString("\n")
     }
 
     private fun song(name: String) = Uri.parse("content://$AUTHORITY/$name.wav")

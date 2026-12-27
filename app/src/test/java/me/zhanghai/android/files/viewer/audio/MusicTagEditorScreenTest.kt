@@ -234,7 +234,7 @@ class MusicTagEditorScreenTest {
     fun aFormatOrdoCannotWriteIsOnlyShown() {
         val file = File(folder.root, "a.wav").apply { writeBytes(ByteArray(64)) }
         val activity = open(file)
-        assertTrue(activity.notice().isShown)
+        waitFor("the notice") { activity.notice().isShown }
         assertEquals(
             activity.getString(R.string.music_tag_readonly_format, "WAV"),
             activity.findViewById<TextView>(R.id.noticeText).text.toString()
