@@ -40,6 +40,10 @@ import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.gallery.HiddenAlbumsDialogFragment
+import me.zhanghai.android.files.gallery.albumName
+import me.zhanghai.android.files.gallery.hiddenGalleryAlbums
+import me.zhanghai.android.files.gallery.setGalleryAlbumHidden
 import me.zhanghai.android.files.home.HomeCustomizeDialogFragment
 import me.zhanghai.android.files.home.HomeTiles
 import me.zhanghai.android.files.filelist.OpenWith
@@ -97,6 +101,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
+        if (section == SettingsActivity.SECTION_PICTURES) bindHiddenAlbums()
         if (section == SettingsActivity.SECTION_APPEARANCE) {
             bindHome()
             preferenceScreen.findPreference<Preference>("tour")?.setOnPreferenceClickListener {
@@ -357,6 +362,34 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
             true
+        }
+    }
+
+    /** Ordo Images' page says how many albums are hidden and lists them below; a tap on one shows it again. */
+    private fun bindHiddenAlbums() {
+        val choose = preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_gallery_hidden_albums))!!
+        choose.setOnPreferenceClickListener {
+            HiddenAlbumsDialogFragment().showOnce(this)
+            true
+        }
+        val category = preferenceScreen.findPreference<PreferenceCategory>("pictures_hidden")!!
+        Settings.GALLERY_HIDDEN_ALBUMS.observe(this) { stored ->
+            val hidden = hiddenGalleryAlbums(stored)
+            choose.summary = if (hidden.isEmpty()) getString(R.string.settings_pictures_hidden_none)
+            else getString(R.string.settings_pictures_hidden_count, hidden.size)
+            while (category.preferenceCount > 1) category.removePreference(category.getPreference(1))
+            for ((key, name) in hidden.entries.sortedBy { it.value.lowercase() }) {
+                category.addPreference(Preference(category.context).apply {
+                    setIcon(R.drawable.visibility_icon_white_24dp)
+                    title = albumName(context, name)
+                    setSummary(R.string.settings_pictures_show_again)
+                    setOnPreferenceClickListener {
+                        setGalleryAlbumHidden(key, name, false)
+                        true
+                    }
+                })
+            }
+            category.tintIcons()
         }
     }
 

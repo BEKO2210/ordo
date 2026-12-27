@@ -507,7 +507,9 @@ internal fun GalleryAlbumItemBinding.dressCard(radiusDp: Int, nameSp: Float) {
 }
 
 /** The folders every phone has are called what the phone's language calls them. */
-internal fun GalleryAlbum.displayName(context: Context): String = when {
+internal fun GalleryAlbum.displayName(context: Context): String = galleryAlbumDisplayName(context, name)
+
+internal fun galleryAlbumDisplayName(context: Context, name: String): String = when {
     name.equals("camera", ignoreCase = true) -> context.getString(R.string.file_properties_image_equipment)
     name.equals("screenshots", ignoreCase = true) -> context.getString(R.string.home_screenshots)
     else -> name

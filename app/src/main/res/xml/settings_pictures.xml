@@ -25,4 +25,17 @@
             android:entryValues="@array/pref_entry_values_gallery_picture_size"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
+
+    <!-- Below the row stand the hidden albums, each with one tap back (SettingsPreferenceFragment.bindPictures). -->
+    <PreferenceCategory
+        android:key="pictures_hidden"
+        android:title="@string/settings_pictures_hidden">
+
+        <Preference
+            android:key="@string/pref_key_gallery_hidden_albums"
+            android:icon="@drawable/image_editor_visibility_off_icon_24dp"
+            android:title="@string/settings_pictures_hide"
+            android:summary="@string/settings_pictures_hidden_none"
+            android:persistent="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

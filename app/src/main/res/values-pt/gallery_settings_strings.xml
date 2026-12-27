@@ -8,4 +8,11 @@
     <string name="settings_pictures_size_small">Pequeno</string>
     <string name="settings_pictures_size_normal">Normal</string>
     <string name="settings_pictures_size_large">Grande</string>
+    <string name="settings_pictures_hidden">Álbuns ocultos</string>
+    <string name="settings_pictures_hide">Ocultar álbuns</string>
+    <string name="settings_pictures_hidden_none">Todos os álbuns aparecem</string>
+    <string name="settings_pictures_hidden_count">Ocultos: %1$d</string>
+    <string name="settings_pictures_show_again">Toque para mostrar de novo</string>
+    <string name="settings_pictures_hide_hint">A linha do tempo e a lista de álbuns deixam de fora os álbuns marcados. Nada é excluído: a busca, o gerenciador de arquivos e outros apps continuam encontrando as imagens.</string>
+    <string name="gallery_all_hidden">Todos os álbuns estão ocultos. Você pode mostrá-los de novo nas configurações.</string>
 </resources>

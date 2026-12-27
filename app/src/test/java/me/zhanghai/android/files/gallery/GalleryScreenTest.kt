@@ -104,6 +104,7 @@ class GalleryScreenTest {
             Settings.DESIGN.putValue("classic")
             Settings.GALLERY_START.putValue("timeline")
             Settings.GALLERY_PICTURE_SIZE.putValue("normal")
+            Settings.GALLERY_HIDDEN_ALBUMS.putValue(emptySet())
             Settings.GALLERY_LEFT_AT_ALBUMS.putValue(false)
             resetSnackbarManager()
         }
@@ -374,6 +375,61 @@ class GalleryScreenTest {
             launch(design)
             assertEquals(0, tab())
             if (design == "classic") close()
+        }
+    }
+
+    /** Left out of the timeline and the albums only, and never without a word when nothing else is left. */
+    @Test
+    fun aHiddenAlbumIsLeftOutAndTheSearchStillFindsIt() {
+        fun title() = activity.findViewById<android.widget.TextView>(R.id.emptyText)
+        fun changeSettings(change: () -> Unit) {
+            controller.pause().stop()
+            change()
+            controller.restart().resume()
+            settle()
+        }
+        fun hide(vararg folders: String, hidden: Boolean = true) = folders.forEach { folder ->
+            for (album in groupGalleryAlbums(library)) if (album.name == folder) setGalleryAlbumHidden(album.key, album.name, hidden)
+        }
+        for (design in listOf("classic", "golden")) {
+            // 0 to 8 are the camera's, then every fourth one belongs to one of the folders.
+            fill(9, 8)
+            launch(design)
+            fun shows(name: String): Boolean {
+                list.scrollBy(0, -100_000)
+                while (true) {
+                    if (list.children.any { it.contentDescription?.startsWith("$name,") == true }) return true
+                    if (!list.canScrollVertically(1)) return false
+                    list.scrollBy(0, 300)
+                }
+            }
+            fun tab(index: Int) = activity.findViewById<TabLayout>(R.id.tabs).run { getTabAt(index)!!.select(); settle() }
+            assertTrue(shows("img10.jpg"))
+            changeSettings { hide("Urlaub am See") }
+            assertFalse(shows("img10.jpg"))
+            assertTrue(shows("img9.jpg") && shows("img0.jpg"))
+            tab(1)
+            assertFalse(shows("Urlaub am See"))
+            assertTrue(shows("Screenshots"))
+            tab(0)
+
+            val item = toolbar.menu.findItem(R.id.action_search)
+            item.expandActionView()
+            (item.actionView as androidx.appcompat.widget.SearchView).setQuery("img10", false)
+            settle()
+            assertTrue(shows("img10.jpg"))
+            item.collapseActionView()
+            settle()
+            assertFalse(shows("img10.jpg"))
+
+            changeSettings { hide(*groupGalleryAlbums(library).map { it.name }.toTypedArray()) }
+            assertTrue(title().isShown)
+            assertEquals(activity.getString(R.string.gallery_all_hidden), title().text.toString())
+            saveScreenshot(activity, "gallery-all-hidden-$design")
+            changeSettings { hide(*groupGalleryAlbums(library).map { it.name }.toTypedArray(), hidden = false) }
+            assertTrue(shows("img10.jpg"))
+            assertFalse(title().isShown)
+            if (design == "classic") controller.pause().stop().destroy()
         }
     }
 

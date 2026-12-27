@@ -127,3 +127,8 @@ Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.
   verlässt es die Galerie sofort, sonst wäre der zuletzt gezeigte Bereich nie die Alben. Wer ein bestimmtes Bild öffnet, bekommt es.
 - **Größe der Bilder:** „Normal“ ist die Spaltenzahl, die die Breite vorgibt; „Klein“ hat ein Drittel Spalten mehr, „Groß“ ein
   Drittel weniger (Telefon: 4, 3 oder 2). Geändert wird nur die Anordnung, die Stelle in der Zeitleiste bleibt.
+- **Ausgeblendete Alben:** „Alben ausblenden“ zeigt jedes Album mit Titelbild und Bildzahl; angehakte fehlen in Zeitleiste,
+  Erinnerungen und Albenliste. Die Seite nennt ihre Zahl und listet sie auf, ein Tipp zeigt eines wieder, auch wenn sein Ordner
+  gerade leer oder die Speicherkarte nicht eingelegt ist. Die Suche der Galerie findet ihre Bilder weiterhin. Gemerkt wird
+  nur in Ordo Bilder (`GALLERY_HIDDEN_ALBUMS`, `gallery/GallerySettings.kt`): Dateimanager, Suche, Speicheranalyse und Sicherung
+  lesen es nicht, an den Dateien ändert sich nichts. Das ist kein Schutz vor fremden Blicken, dafür gibt es den Tresor.

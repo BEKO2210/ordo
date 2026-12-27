@@ -8,4 +8,11 @@
     <string name="settings_pictures_size_small">小</string>
     <string name="settings_pictures_size_normal">標準</string>
     <string name="settings_pictures_size_large">大</string>
+    <string name="settings_pictures_hidden">非表示のアルバム</string>
+    <string name="settings_pictures_hide">アルバムを非表示にする</string>
+    <string name="settings_pictures_hidden_none">すべてのアルバムを表示中</string>
+    <string name="settings_pictures_hidden_count">非表示: %1$d</string>
+    <string name="settings_pictures_show_again">タップすると再び表示します</string>
+    <string name="settings_pictures_hide_hint">チェックを入れたアルバムは、タイムラインとアルバム一覧に表示されません。何も削除されません。検索、ファイルマネージャー、他のアプリでは引き続き画像が見つかります。</string>
+    <string name="gallery_all_hidden">すべてのアルバムが非表示です。設定で再び表示できます。</string>
 </resources>

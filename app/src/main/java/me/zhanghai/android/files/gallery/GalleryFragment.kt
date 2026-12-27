@@ -352,6 +352,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
                 showPermission -> R.string.gallery_permission_message
                 state.error -> R.string.gallery_load_error
                 viewModel.query.isNotBlank() -> R.string.gallery_no_results
+                albumKey == null && state.images.isNotEmpty() -> R.string.gallery_all_hidden
                 else -> R.string.gallery_empty
             }
         )
@@ -551,22 +552,26 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         if (!showTimeline) {
             // The albums show no single pictures: Delete and Share must not reach any out of sight.
             if (selectedImages.isNotEmpty() || viewModel.isSelecting) clearSelection()
-            albumAdapter.albums = if (design != null) state.albums.withFeaturedFirst() else state.albums
+            val albums = hiddenGalleryAlbums().let { hidden -> state.albums.filterNot { it.key in hidden } }
+            albumAdapter.albums = if (design != null) albums.withFeaturedFirst() else albums
             if (binding.recyclerView.adapter !== albumAdapter) {
                 binding.recyclerView.adapter = albumAdapter
                 design?.onListChanged()
             }
-            displayedItemCount = state.albums.size
+            displayedItemCount = albums.size
             finishRender(state, showTimeline, scrollToTop)
             return
         }
         // Filtering and grouping tens of thousands of photos per keystroke would stutter on the main thread.
         renderJob = viewLifecycleOwner.lifecycleScope.launch {
+            val hidden = hiddenGalleryAlbums()
             val showMemories = design != null && albumKey == null && query.isBlank()
             val (sections, count, memories) = withContext(Dispatchers.Default) {
                 val zone = ZoneId.systemDefault()
                 val today = LocalDate.now(zone)
-                val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } } ?: state.images
+                val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } }
+                    // A search finds the pictures of hidden albums too: nobody has to wonder where one went.
+                    ?: if (hidden.isEmpty() || query.isNotBlank()) state.images else state.images.filterNot { it.albumKey in hidden }
                 val filtered = filterGalleryImages(baseImages, query, today, zone)
                 Triple(
                     groupGalleryImages(filtered, today, zone), filtered.size,
@@ -901,7 +906,7 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
 private fun ViewGroup.inflate(@LayoutRes classic: Int, @LayoutRes design: Int): View =
     LayoutInflater.from(context).inflate(if (Settings.isNewDesign) design else classic, this, false)
 
-private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
+internal fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
     val imageContext = context
     val baseKey = galleryThumbnailBaseKey(image)
     val recipeThumbnail = image.thumbnailRecipe

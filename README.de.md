@@ -73,7 +73,7 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
 
 ### Deine Bilder. Deine Bearbeitung. Dein Original.
 
-**Ordo Bilder** verbindet eine durchsuchbare Zeitleiste und Ordneralben mit einem nichtdestruktiven Editor. Wähle mehrere Bilder zum Teilen oder Löschen aus; passe Licht, Farben, Kurven und HSL an; schneide zu, retuschiere und maskiere; übertrage dann den Look oder exportiere eine neue Datei. HEIC/HEIF, AVIF und JPEG XL funktionieren neben gängigen Formaten.
+**Ordo Bilder** verbindet eine durchsuchbare Zeitleiste und Ordneralben mit einem nichtdestruktiven Editor. Wähle mehrere Bilder zum Teilen oder Löschen aus; passe Licht, Farben, Kurven und HSL an; schneide zu, retuschiere und maskiere; übertrage dann den Look oder exportiere eine neue Datei. HEIC/HEIF, AVIF und JPEG XL funktionieren neben gängigen Formaten. In eigenen Einstellungen legst du fest, womit die Galerie startet, wie groß die Bilder sind und welche Alben sie weglässt.
 
 <p align="center">
   <img src="docs/screenshots/de/pairs/gallery.webp" width="49%" alt="Zeitleiste in Ordo Bilder, neu und klassisch">

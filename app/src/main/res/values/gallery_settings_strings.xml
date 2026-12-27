@@ -8,4 +8,11 @@
     <string name="settings_pictures_size_small">Small</string>
     <string name="settings_pictures_size_normal">Normal</string>
     <string name="settings_pictures_size_large">Large</string>
+    <string name="settings_pictures_hidden">Hidden albums</string>
+    <string name="settings_pictures_hide">Hide albums</string>
+    <string name="settings_pictures_hidden_none">All albums are shown</string>
+    <string name="settings_pictures_hidden_count">Hidden: %1$d</string>
+    <string name="settings_pictures_show_again">Tap to show it again</string>
+    <string name="settings_pictures_hide_hint">The timeline and the album list leave out ticked albums. Nothing is deleted: the search, the file manager and other apps still find the pictures.</string>
+    <string name="gallery_all_hidden">All albums are hidden. You can show them again in the settings.</string>
 </resources>

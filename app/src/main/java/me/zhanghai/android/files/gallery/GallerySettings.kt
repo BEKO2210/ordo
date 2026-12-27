@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.gallery
 
+import android.content.Context
 import kotlin.math.roundToInt
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
@@ -29,3 +30,26 @@ internal fun galleryColumnsOfSize(normal: Int, size: String = Settings.GALLERY_P
     "large" -> (normal * 2 / 3f).roundToInt()
     else -> normal
 }
+
+/**
+ * The albums that the timeline and the album list leave out, each with the name it had: so the settings can still list one whose
+ * folder is empty or whose card is not in the phone. Stored as "bucket/volume/name/folder"; only the last may hold a slash.
+ */
+internal fun hiddenGalleryAlbums(
+    stored: Set<String> = Settings.GALLERY_HIDDEN_ALBUMS.valueCompat
+): Map<GalleryAlbumKey, String> = stored.map { it.split('/', limit = 4) }.filter { it.size == 4 }
+    .associate { (bucket, volume, name, folder) -> GalleryAlbumKey(bucket, folder, volume) to name }
+
+internal fun setGalleryAlbumHidden(key: GalleryAlbumKey, name: String, hidden: Boolean) {
+    val albums = hiddenGalleryAlbums().toMutableMap()
+    if (hidden) albums[key] = name else albums -= key
+    Settings.GALLERY_HIDDEN_ALBUMS.putValue(
+        albums.map { (album, name) ->
+            "${album.bucketId}/${album.volumeName}/${name.replace('/', ' ')}/${album.relativePath}"
+        }.toSet()
+    )
+}
+
+/** An album's name as the gallery of the design in use writes it. */
+internal fun albumName(context: Context, name: String): String =
+    if (Settings.isNewDesign) galleryAlbumDisplayName(context, name) else name
