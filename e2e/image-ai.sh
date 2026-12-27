@@ -350,7 +350,8 @@ verify "a-x4.jpg is four times the capped input and looks like the original" ups
 
 # ---- 6 Remove AI models (in Tap mode: its panel has no other "Remove" button)
 chip "Antippen|Tap to select|Ausschneiden|Cut out" >/dev/null
-# The new design has it in the overflow menu.
+# The new design has it in the editor's own menu, which is there while no tool is open.
+[ -z "$NEW" ] || to_dock
 ui texts | grep -qE "KI-Modelle entfernen|Remove AI models" || { ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7; }
 REMOVE=$(ui texts | sed -n 's/^\(\(KI-Modelle entfernen\|Remove AI models\) ([^|]*)\)|.*/\1/p' | head -1)
 echo "INFO remove button: ${REMOVE:-none}"

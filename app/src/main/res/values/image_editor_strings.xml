@@ -4,7 +4,7 @@
     <string name="image_editor_crop">Crop &amp; rotate</string>
     <string name="image_editor_crop_tool">Crop</string>
     <string name="image_editor_light">Light</string>
-    <string name="image_editor_color">Color</string>
+    <string name="image_editor_color">Colour</string>
     <string name="image_editor_heal">Heal</string>
     <string name="image_editor_heal_description">Paint over a spot to remove it</string>
     <string name="image_editor_heal_limit_reached">Up to 64 spots can be healed.</string>
@@ -103,7 +103,7 @@
     <string name="image_editor_sharpen_masking">Masking</string>
     <string name="image_editor_detail">Detail</string>
     <string name="image_editor_noise_luminance">Reduce noise</string>
-    <string name="image_editor_noise_color">Reduce color noise</string>
+    <string name="image_editor_noise_color">Reduce colour noise</string>
     <string name="image_editor_grading">Grading</string>
     <string name="image_editor_midtones">Midtones</string>
     <string name="image_editor_grading_balance">Balance</string>
@@ -184,8 +184,8 @@
     <string name="image_editor_tool_filter">Filters</string>
     <string name="image_editor_tool_spots">Remove spots</string>
     <string name="image_editor_tool_part">Only a part</string>
-    <string name="image_editor_tool_colors">Colors</string>
-    <string name="image_editor_tool_tint">Color tone</string>
+    <string name="image_editor_tool_colors">Colours</string>
+    <string name="image_editor_tool_tint">Colour tone</string>
     <string name="image_editor_hint_erase">Paint over what should go</string>
     <string name="image_editor_hint_tap">Tap what should stay</string>
     <string name="image_editor_hint_heal">Tap a spot</string>

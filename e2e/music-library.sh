@@ -131,7 +131,7 @@ show_tab() {
     done
     return 1
 }
-for t in "Titel|Songs" "Alben|Albums" "Interpreten|Artists" "Wiedergabelisten|Playlists" "Favoriten|Favorites" \
+for t in "Titel|Songs" "Alben|Albums" "Interpreten|Artists" "Wiedergabelisten|Playlists" "Favoriten|Favourites" \
     "Ordner|Folders"; do
     check "the tab $t is shown" show_tab "$t"
 done
@@ -277,11 +277,11 @@ back 1.5; back 1.5
 # Gamma's row scrolled into sight: on a landscape tablet the results start below the menu (W90, a15g-7).
 check "a song becomes a favourite from its menu" eval 'search Ordoe2e && row_shown "Weitere Optionen für Ordoe2e Gamma|More options for Ordoe2e Gamma" \
     && ui tap "Weitere Optionen für Ordoe2e Gamma|More options for Ordoe2e Gamma" \
-    && ui wait "Zu Favoriten|Add to favorites" 5 && ui tap "Zu Favoriten|Add to favorites"'
+    && ui wait "Zu Favoriten|Add to favourites" 5 && ui tap "Zu Favoriten|Add to favourites"'
 close_search
-check_or_abort "the favourites show it" eval 'open_menu && nav_row "Favoriten|Favorites" && ui tap "Favoriten|Favorites" titleText && ui wait "Ordoe2e Gamma" 5'
+check_or_abort "the favourites show it" eval 'open_menu && nav_row "Favoriten|Favourites" && ui tap "Favoriten|Favourites" titleText && ui wait "Ordoe2e Gamma" 5'
 # Favourites and playlists are tabs of the library: the tab row stays, the selected tab scrolled into view (phones).
-check "the favourites keep the tab row, their tab in view" ui has "Favoriten|Favorites"
+check "the favourites keep the tab row, their tab in view" ui has "Favoriten|Favourites"
 # The menu still stands at Favourites: on a landscape phone Library is scrolled off its top (A15, rc1d).
 # open_menu reads the screen afresh: the menu that opened Favourites may still be sliding shut in the last read.
 # A15 landscape (farm r111a, twice): this ended on the Playlists tab with the menu shut, cause not yet seen. The menu

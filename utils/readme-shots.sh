@@ -411,7 +411,7 @@ tool() {
     # The new design puts a tool's own bar in the place of the row: "Done" brings the row back.
     ui has toolScroll || ui has "Werkzeuge|Tools" || { ui tap "Fertig|Done" >/dev/null || ui tap "Abbrechen|Cancel" >/dev/null; sleep 1; }
     for i in 1 2 3 4 5 6; do ui tap "$1" >/dev/null && { sleep 1.5; return 0; }
-        read -r x1 y1 x2 y2 < <(ui hscrollbounds "Licht|Light|Looks|Filter|KI|AI" | head -1)
+        read -r x1 y1 x2 y2 < <(ui hscrollbounds "toolScroll|Licht|Light|Looks|Filter|KI|AI" | head -1)
         [ -n "$y2" ] || return 1
         # from the middle, not the edge: a swipe from the edge is the system back gesture
         from=$(((x1 + 3 * x2) / 4)) to=$(((3 * x1 + x2) / 4))
@@ -427,7 +427,7 @@ editor() { # the picture editor: light, colour, curves, a local area and the loo
     ui wait "Zuschnitt|Crop" 10 >/dev/null
     tool "Licht|Light"; ui tap "Belichtung|Exposure" >/dev/null; for i in 1 2 3; do ui tap plus >/dev/null; done
     shot editor-light 1.5
-    tool "Farbe|Color"; shot editor-color 1
+    tool "Farbe|Colour"; shot editor-color 1
     tool "Kurven|Curves"
     local x1 y1 x2 y2; read -r x1 y1 x2 y2 < <(ui bounds "Kurven|Curves" |
         awk '{ a = ($3 - $1) * ($4 - $2); if (a > m) { m = a; l = $0 } } END { print l }')  # the biggest one is the graph itself

@@ -6,7 +6,7 @@
 # Previous the first again; Shuffle turns "on" and "off" (its description follows the player's state); Repeat walks
 # Off -> All -> One -> Off; Play/Pause flips the media session between PLAYING and PAUSED; the queue sheet (toolbar
 # overflow) lists the three titles and a tap on the third makes it the playing one; the favourite heart adds and removes
-# the title (the toolbar entry changes its title, Snackbar "Added to favorites"), Favorites.m3u8 is put back; the sound
+# the title (the toolbar entry changes its title, Snackbar "Added to favourites"), Favorites.m3u8 is put back; the sound
 # sheet opens, and its sleep timer shows "min left" for 15 min and nothing for Off; "Edit info" opens the tag editor and Back
 # returns to the player. The player's sound settings and timer are left as they were.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -84,12 +84,12 @@ check "a tap on the third title plays it" song_is "03-three*"
 # Favourite heart.
 check "the heart is offered" paused_ui has actionFavorite
 paused_ui tap actionFavorite >/dev/null
-check "adding says so" ui see "Zu Favoriten hinzugefügt|Added to favorites"
-check "the entry now offers to remove it" eventually 6 eval 'paused_ui has "Aus Favoriten entfernen|Remove from favorites"'
+check "adding says so" ui see "Zu Favoriten hinzugefügt|Added to favourites"
+check "the entry now offers to remove it" eventually 6 eval 'paused_ui has "Aus Favoriten entfernen|Remove from favourites"'
 check "Favorites.m3u8 holds the title" eventually 6 eval 'a shell "cat $PLAYLISTS/Favorites.m3u8" | grep -q 03-three.wav'
 sleep 3 # the Snackbar's own time
 paused_ui tap actionFavorite >/dev/null
-check "removing says so" ui see "Aus Favoriten entfernt|Removed from favorites"
+check "removing says so" ui see "Aus Favoriten entfernt|Removed from favourites"
 check "Favorites.m3u8 no longer holds it" eventually 6 eval '! a shell "cat $PLAYLISTS/Favorites.m3u8 2>/dev/null" | grep -q 03-three.wav'
 
 # Sound sheet and its sleep timer.

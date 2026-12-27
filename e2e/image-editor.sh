@@ -183,14 +183,14 @@ hold_plus() {
 
 # ---- 1 Tools
 check_or_abort "the editor opens from the viewer's Edit button" open_editor a.jpg image/jpeg
-for t in "Zuschnitt|Crop" "Licht|Light" "Farbe|Color" "Heilen|Heal|Flecken weg|Remove spots" "Bereich|Local|Nur ein Teil|Only a part" "Kurven|Curves" "HSL|Farben|Colors" "Looks|Filter|Filters" "Effekte|Effects"; do
+for t in "Zuschnitt|Crop" "Licht|Light" "Farbe|Colour" "Heilen|Heal|Flecken weg|Remove spots" "Bereich|Local|Nur ein Teil|Only a part" "Kurven|Curves" "HSL|Farben|Colours" "Looks|Filter|Filters" "Effekte|Effects"; do
     check "the tool ${t%%|*} can be selected" tool "$t"
 done
 check "tool Light is back" tool "Licht|Light"
 for c in "Belichtung|Exposure" "Kontrast|Contrast" "Lichter|Highlights" "Schatten|Shadows" "Weiß|Whites" "Schwarz|Blacks" "Tonwerte|Levels"; do
     check "Light: ${c%%|*} moves with +, +, -" moves "$c"
 done
-check_or_abort "tool Color opens" tool "Farbe|Color"
+check_or_abort "tool Color opens" tool "Farbe|Colour"
 for c in "Temperatur|Temperature" "Tönung|Tint" "Sättigung|Saturation" "Dynamik|Vibrance"; do
     check "Color: ${c%%|*} moves with +, +, -" moves "$c"
 done
@@ -202,11 +202,11 @@ for c in "Vignette" "Körnung|Grain" "Klarheit|Clarity" "Struktur|Texture" "Duns
 done
 # Sharpening has its own tool since the detail controls (radius, masking, noise) came in.
 check_or_abort "tool Detail opens" tool "Details|Detail"
-for c in "Schärfen|Sharpen" "Radius" "Maskierung|Masking" "Rauschen mindern|Reduce noise" "Farbrauschen mindern|Reduce color noise"; do
+for c in "Schärfen|Sharpen" "Radius" "Maskierung|Masking" "Rauschen mindern|Reduce noise" "Farbrauschen mindern|Reduce colour noise"; do
     check "Detail: ${c%%|*} moves with +, +, -" moves "$c"
 done
 # Colour grading (#372): a strength and a hue per band (chips below the steppers), then balance and blend for all.
-check_or_abort "tool Grading opens" tool "Tonung|Grading|Farbton|Color tone"
+check_or_abort "tool Grading opens" tool "Tonung|Grading|Farbton|Colour tone"
 check "Grading: the three bands are offered" eval 'ui has "Schatten|Shadows" && ui has "Mitteltöne|Midtones" && ui has "Lichter|Highlights"'
 ui tap "Schatten|Shadows" >/dev/null; sleep 0.5
 check "Grading: Hue rests while the band has no strength" eval 'chip "Farbton|Hue" && ui disabled "Farbton erhöhen|Increase Hue"'
@@ -237,7 +237,7 @@ curve_drag() {
     a shell input swipe $((x1 + w / 2)) $((y1 + h / 2)) $((x1 + w / 2)) $((y1 + h / 4)) 300; sleep 0.7
 }
 check "a drag on the curve is accepted" curve_drag
-check_or_abort "tool HSL opens" tool "HSL|Farben|Colors"
+check_or_abort "tool HSL opens" tool "HSL|Farben|Colours"
 for c in "Farbton|Hue" "Sättigung|Saturation" "Helligkeit|Lightness"; do
     check "HSL: ${c%%|*} chip can be pressed" chip "$c"
 done

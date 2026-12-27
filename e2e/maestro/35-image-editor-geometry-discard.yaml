@@ -39,7 +39,7 @@ name: Image editor crop aspects, rotate, flip, straighten, undo, redo, compare, 
     commands:
       - tapOn: "Weitere Optionen|More options"
 - tapOn: "Vorher/Nachher vergleichen|Compare before and after"
-- tapOn: "Farbe|Color"
+- tapOn: "Farbe|Colour"
 - tapOn: "Temperatur|Temperature"
 - tapOn:
     id: "plus"

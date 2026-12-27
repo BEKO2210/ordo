@@ -56,7 +56,7 @@ show_tab() {
     done
     return 1
 }
-for t in "Titel|Songs" "Alben|Albums" "Interpreten|Artists" "Wiedergabelisten|Playlists" "Favoriten|Favorites" \
+for t in "Titel|Songs" "Alben|Albums" "Interpreten|Artists" "Wiedergabelisten|Playlists" "Favoriten|Favourites" \
     "Ordner|Folders"; do show_tab "$t" && ui tap "$t" >/dev/null; done
 check "a folder page opens" eval 'ui tap OrdoE2E-Midword title || { swipe_up; ui tap OrdoE2E-Midword title; }'
 sleep 2; back

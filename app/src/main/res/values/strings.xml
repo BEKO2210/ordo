@@ -790,8 +790,8 @@
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Language</string>
-    <string name="settings_theme_color_title">Theme color</string>
-    <string name="settings_theme_color_summary">Color that appears most frequently in the app</string>
+    <string name="settings_theme_color_title">Theme colour</string>
+    <string name="settings_theme_color_summary">Colour that appears most frequently in the app</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">Night mode</string>
     <string-array name="settings_night_mode_entries">
@@ -810,7 +810,7 @@
         <item>Ellipsize the end</item>
         <item>Marquee</item>
     </string-array>
-    <string name="settings_behavior_title">Behavior</string>
+    <string name="settings_behavior_title">Behaviour</string>
     <string name="settings_show_home_on_start_title">Show home screen at startup</string>
     <string name="settings_default_directory_title">Default folder</string>
     <string name="settings_storages_title" translatable="false">@string/storage_list_title</string>
@@ -900,7 +900,7 @@
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>
     <string name="about_github_title">View on GitHub</string>
-    <string name="about_licenses_title">Licenses</string>
+    <string name="about_licenses_title">Licences</string>
     <string name="about_privacy_policy_title">Privacy policy</string>
     <string name="about_author_title">Based on Material Files by</string>
     <string name="about_author_name_title">Hai Zhang</string>
@@ -1116,8 +1116,8 @@
     </string-array>
 
     <!-- Ordo: storage analysis -->
-    <string name="navigation_analysis">Analyze storage</string>
-    <string name="analysis_title">Analyze storage</string>
+    <string name="navigation_analysis">Analyse storage</string>
+    <string name="analysis_title">Analyse storage</string>
     <string name="analysis_tab_folders">Folders</string>
     <string name="analysis_empty">Nothing found here</string>
     <plurals name="analysis_duplicate_header_format">

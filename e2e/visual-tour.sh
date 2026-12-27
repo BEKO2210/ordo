@@ -195,7 +195,7 @@ s_settings() { a shell am force-stop "$PKG"; a shell am start -W -n "$PKG/$SETTI
 s_appearance() { s_settings && ui tap "$APPEARANCE" >/dev/null && { ui see "$NIGHT_TITLE" || scroll_to "$NIGHT_TITLE"; }; }
 s_apps() { tool "Apps" apps.AppsActivity && ui wait nameText 20 >/dev/null; }
 s_app_detail() { s_apps && ui tap nameText >/dev/null && ui see "App-Info|App info"; }
-s_analysis() { tool "Speicher analysieren|Analyze storage" analysis.AnalysisActivity && ui wait usageHero 120 >/dev/null && sleep 2; }
+s_analysis() { tool "Speicher analysieren|Analyse storage" analysis.AnalysisActivity && ui wait usageHero 120 >/dev/null && sleep 2; }
 s_music_library() {
     a shell am force-stop "$PKG"
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.audio.MusicLauncherActivity" >/dev/null; guard
