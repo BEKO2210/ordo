@@ -277,7 +277,8 @@ tap_edit() {
     [ -n "${y2:-}" ] || return 1
     a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 1.5
 }
-check "the viewer shows the edit with its chip" ui wait "Bearbeitet|Edited" 10
+# The viewer renders the edit first: about 12 s on a W90 tablet with 4 GB (27.12.2026).
+check "the viewer shows the edit with its chip" ui wait "Bearbeitet|Edited" 30
 check "a tap on the edited picture keeps the edit" eval 'tap_edit && tap_edit && ui has "Bearbeitet|Edited"'
 for op in exposure contrast tone levels white_balance vibrance_saturation vignette grain sharpen noise_reduction local_contrast curves hsl heal; do
     check "the recipe holds $op" in_recipe a.jpg "\"type\":\"$op\""
@@ -538,14 +539,16 @@ check "the copy is as large as the original and brighter" brighter
 a shell "rm -f '$DIR/b-bearbeitet.png'"
 # Export choices (#375): each one is read back from the written copy of c.jpg.
 STRIP="Standort und Kameradaten entfernen|Remove location and camera details"
+# On a landscape tablet the dialog is higher than the screen and scrolls.
+export_tap() { scroll_to "$1" 4 || { scroll_in down; scroll_in down; ui has "$1"; } && ui tap "$1" >/dev/null; }
 # strip on|off: the details checkbox of the open export dialog set to that state.
-strip() { if ui checked "$STRIP"; then [ "$1" = on ] || ui tap imageExportStripMetadata >/dev/null; else [ "$1" = off ] || ui tap imageExportStripMetadata >/dev/null; fi; }
+strip() { scroll_to "$STRIP" 4 || return 1; if ui checked "$STRIP"; then [ "$1" = on ] || ui tap imageExportStripMetadata >/dev/null; else [ "$1" = off ] || ui tap imageExportStripMetadata >/dev/null; fi; }
 # export_with on|off ID...: Export a copy with those radio buttons and the details checkbox; waits for and closes the result.
 export_with() {
     local id strip_state=$1; shift
     tap_export
     ui wait imageExportAuto 5 >/dev/null || return 1
-    for id in "$@"; do ui tap "$id" >/dev/null || return 1; done
+    for id in "$@"; do export_tap "$id" || return 1; done
     strip "$strip_state"
     ui tap button1 >/dev/null && ui wait "Kopie exportiert|Copy exported" 60 >/dev/null || return 1
     ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
@@ -570,7 +573,7 @@ check_or_abort "the camera JPEG opens for the export choices" open_editor c.jpg 
 check "export: WebP, long edge 1080 px, details removed" export_with on imageExportWebp imageExport1080
 check "c-bearbeitet.webp is WebP, 1080 x 810, without location and camera" exported c-bearbeitet.webp WEBP 1080 810 stripped
 tap_export; ui wait imageExportAuto 5 >/dev/null
-check "the export dialog starts at the last choice" eval 'ui checked WebP && ui checked "Lange Kante 1080 px|Long edge 1080 px" && ui checked "$STRIP"'
+check "the export dialog starts at the last choice" eval 'ui checked WebP && scroll_to "Lange Kante 1080 px|Long edge 1080 px" 4 && ui checked "Lange Kante 1080 px|Long edge 1080 px" && scroll_to "$STRIP" 4 && ui checked "$STRIP"'
 ui tap button2 >/dev/null; sleep 1
 check "export: JPEG, long edge 2048 px, details kept" export_with off imageExportJpeg imageExport2048
 check "c-bearbeitet.jpg is JPEG, 2048 x 1536, with location and camera" exported c-bearbeitet.jpg JPEG 2048 1536 kept
@@ -579,7 +582,7 @@ check "c-bearbeitet.png is PNG at its own 2400 x 1800 (never enlarged), without 
 check_or_abort "the JPEG opens in the editor for its copy" open_editor a.jpg image/jpeg
 tap_export
 # Back to the defaults (Automatic, original size, details removed) for the next run and for the user.
-check "the export dialog goes back to Automatic and original size" eval 'ui wait imageExportAuto 5 && ui tap imageExportAuto && ui tap imageExportOriginal && strip on && ui checked "$STRIP"'
+check "the export dialog goes back to Automatic and original size" eval 'ui wait imageExportAuto 5 && export_tap imageExportAuto && export_tap imageExportOriginal && strip on && ui checked "$STRIP"'
 ui tap button1 >/dev/null
 check "the JPEG export finishes" ui wait "Kopie exportiert|Copy exported" 40
 ui tap "Öffnen|Open" >/dev/null; sleep 2
@@ -597,8 +600,8 @@ if is_debuggable; then
         check "the panel position toggles ($PANEL_BEFORE -> $PANEL_AFTER)" test "$PANEL_AFTER" != "$PANEL_BEFORE"
         check "the tool row is still there after the move" ui has "Zuschnitt|Crop"
         overflow; ui tap "Bedienfeld unten|Panel at the bottom" >/dev/null; sleep 1.5
-        # Never written means the default: the panel at the bottom.
-        check "and it moves back" test "$(a shell "run-as $PKG cat $PREFS 2>/dev/null" | grep -o 'image_editor_panel_bottom" value="[a-z]*"')" = "${PANEL_BEFORE:-image_editor_panel_bottom\" value=\"true\"}"
+        # Never written means the default: the panel at the side.
+        check "and it moves back" test "$(a shell "run-as $PKG cat $PREFS 2>/dev/null" | grep -o 'image_editor_panel_bottom" value="[a-z]*"')" = "${PANEL_BEFORE:-image_editor_panel_bottom\" value=\"false\"}"
     else
         echo "SKIP panel position (this window has no side panel; the farm's landscape run on a tablet checks it)"
         back 1

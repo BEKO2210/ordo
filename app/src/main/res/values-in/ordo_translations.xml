@@ -169,7 +169,7 @@
     <string name="analysis_kind_video">Video</string>
     <string name="analysis_kind_apps">Berkas APK</string>
     <string name="analysis_kind_other">Berkas lainnya</string>
-    <string name="analysis_kind_system">Sistem &amp; data aplikasi</string>
+    <string name="analysis_kind_system">Sistem dan data aplikasi</string>
     <string name="analysis_kind_free">Kosong</string>
     <string name="analysis_cleanup_title">Potensi pembersihan</string>
     <string name="analysis_cleanup_headline">%s aman dibersihkan</string>
@@ -257,7 +257,7 @@
     <string name="home_storage_open">Buka</string>
     <string name="home_storage_analyze">Analisis</string>
     <string name="image_editor_title">Edit gambar</string>
-    <string name="image_editor_crop">Potong &amp; putar</string>
+    <string name="image_editor_crop">Potong dan putar</string>
     <string name="image_editor_crop_tool">Potong</string>
     <string name="image_editor_light">Cahaya</string>
     <string name="image_editor_color">Warna</string>
@@ -275,7 +275,7 @@
     <string name="image_editor_look_cool">Sejuk</string>
     <string name="image_editor_look_faded">Pudar</string>
     <string name="image_editor_look_contrast">Kontras+</string>
-    <string name="image_editor_look_mono">Hitam &amp; putih</string>
+    <string name="image_editor_look_mono">Hitam dan putih</string>
     <string name="image_editor_look_film">Film</string>
     <string name="image_editor_look_none">Tidak ada</string>
     <string name="image_editor_save_look">Simpan tampilan</string>
@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">Eksposur</string>
     <string name="image_viewer_details_show_on_map">Tampilkan di peta</string>
     <string name="image_export_too_large">Gambar terlalu besar untuk diekspor dalam ukuran asli. Pilih ukuran yang lebih kecil.</string>
-    <string name="legal_title">Informasi hukum &amp; privasi</string>
+    <string name="legal_title">Informasi hukum dan privasi</string>
     <string name="legal_imprint_title">Informasi hukum</string>
     <string name="legal_privacy_title">Kebijakan privasi</string>
     <string-array name="legal_imprint_titles">
@@ -486,9 +486,9 @@
     <string name="settings_section_appearance_summary">Warna aksen, mode gelap, bilah pencarian, animasi, bahasa</string>
     <string name="settings_section_ai">Asisten AI</string>
     <string name="settings_section_ai_summary">Kecepatan dan model bahasa di perangkat</string>
-    <string name="settings_section_files">Berkas &amp; tampilan</string>
+    <string name="settings_section_files">Berkas dan tampilan</string>
     <string name="settings_section_files_summary">Halaman awal, nama berkas, arsip, APK</string>
-    <string name="settings_section_storage">Penyimpanan &amp; folder</string>
+    <string name="settings_section_storage">Penyimpanan dan folder</string>
     <string name="settings_section_storage_summary">Daftar penyimpanan, folder standar, penanda</string>
     <string name="settings_section_trash_summary">Simpan berkas yang dihapus untuk sementara</string>
     <string name="settings_link_ftp_server_summary">Bagikan berkas melalui Wi-Fi Anda</string>
@@ -1067,7 +1067,7 @@
     <string name="audio_sound_title">Suara</string>
     <string name="audio_sound_checking">Memeriksa efek suara…</string>
     <string name="audio_sound_equalizer">Ekualiser</string>
-    <string name="audio_sound_curve_hint">Tahan pegangan selama 150 ms, lalu seret.</string>
+    <string name="audio_sound_curve_hint">Tahan pegangan selama 150\u00A0ms, lalu seret.</string>
     <string name="audio_sound_fine_tune">Penyetelan halus</string>
     <string name="audio_sound_collapsed">Diciutkan</string>
     <string name="audio_sound_expanded">Diluaskan</string>

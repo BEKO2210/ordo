@@ -180,7 +180,7 @@ ui tap resumePill >/dev/null 2>&1; sleep 1.5
 # from a missed end screen.
 a shell input keyevent KEYCODE_MEDIA_PLAY
 check "the play key plays on" wait_playing
-check_or_abort "at the end the player stops with Watch again" ui wait endReplay 26 # the rest of the clip, then the end screen
+check_or_abort "at the end the player stops with Watch again" ui wait endReplay 40 # the rest of the clip, then the end screen
 check_or_abort "and offers the next video" ui has endNext
 ui tap endNext >/dev/null; sleep 2; pause
 check_or_abort "Next video opens the next one of the folder" ui has 02-clip

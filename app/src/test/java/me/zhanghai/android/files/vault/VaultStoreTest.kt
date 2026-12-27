@@ -20,6 +20,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
@@ -193,6 +194,23 @@ class VaultStoreTest {
         assertTrue(store.delete(entry))
         assertTrue(store.entries().isEmpty())
         assertTrue(folder.root.list()!!.isEmpty())
+    }
+
+    @Test
+    fun delete_saysWhetherTheContentIsGone() {
+        val store = newStore()
+        val entry = store.add("/a/b.bin", content.inputStream())
+        folder.root.setWritable(false)
+        try {
+            assumeFalse(folder.root.canWrite())
+            assertFalse(store.delete(entry))
+            assertEquals(listOf(entry.id), store.entries().map { it.id })
+        } finally {
+            folder.root.setWritable(true)
+        }
+        assertTrue(store.delete(entry))
+        // Deleted by another job already: gone is gone.
+        assertTrue(store.delete(entry))
     }
 
     @Test

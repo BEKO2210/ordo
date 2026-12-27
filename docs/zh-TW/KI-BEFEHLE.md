@@ -103,7 +103,7 @@ Tab S9 Ultra（Snapdragon 8 Gen 2、12 GB），含 KleidiAI 的應用程式組�
 - **給下一套規則預留的：**計畫已經帶有 rules2.py 的欄位（`exclude_kinds`、`exclude_extensions`、`exclude_terms`、`date_from`/`date_to` 為 ISO 日或 ISO 分鐘、`min_bytes`/`max_bytes`），搜尋會依此過濾；無法讀取的日期不會選中任何東西。目前的規則從不設定它們；預覽裡的 Chip 與清單標題也還沒顯示它們。
 - **計畫 K** 有 15 個欄位：另有 `show`、`content_contains`、`newer_than`、`sort`、`limit`；`today` 只由程式設定。`CommandFiles` 裡的共同篩選也適用於移動／刪除：「heute」、「letzte Woche」和一個詞只會縮小範圍，從不放寬。它們在第二次確認時計為篩選。
 - **show** 從不更改任何東西。它在資料夾下遞迴搜尋（不含隱藏資料夾與 `Android/data`，但含 WhatsApp 用的 `Android/media`），依要求排序（否則最新的在前），截到 `limit`，並以理解到的內容為標題開啟一般檔案清單。點選即開啟，長按即選取，與其他地方相同。這項工作不經 Intent 傳遞（FileListActivity 已匯出），而是以隨機 Token 作為同一處理程序中的一次查詢；外來 Intent 會進入一般檔案清單。經由連結或「..」導出儲存空間之外的來源與資料夾一律不讀。關閉底部面板會結束搜尋；面板只搜到第一個結果。每次搜尋最多 2,000 個結果與 200 MB 已讀文字，否則清單會說它提前停止。
-- **不使用模型的分流：**儲存空間的問題與「die größten Dateien」會開啟儲存空間分析並落在「大檔案」，「doppelt」則到「重複檔案」；返回會回到總覽。需要記憶的句子會得到動畫提示（燈泡，點選 = 新指令），「nicht geöffnet」時附按鈕「顯示未更改的檔案」（超過一個月），從不自動進行。
+- **不使用模型的分流：**關於整支手機的問題（「什麼佔用了儲存空間」「清理我的手機」）會開啟儲存空間分析的總覽，「doppelt」則到「重複檔案」；返回會回到總覽。自 1.3.9 起正式版助理也是如此，但句中有資料夾、檔案類型或變更類動詞時絕不會（`CommandRules.analysis`）。需要記憶的句子會得到動畫提示（燈泡，點選 = 新指令），「nicht geöffnet」時附按鈕「顯示未更改的檔案」（超過一個月），從不自動進行。
 - **內容搜尋：**`ContentSearch` 只讀純文字（txt、md、csv、log、json、xml、html、rtf、ics、vcf；最多 20 MB）。PDF 與 Office 只按名稱找到；清單會說明這一點。以後的選項，尚未實作：
   | 途徑 | 授權 | 大小 | 備註 |
   |---|---|---|---|

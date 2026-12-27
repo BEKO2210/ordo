@@ -114,9 +114,9 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(25.12.2026, Guarded, 752 Befehle): Erfolg 682, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
-Quellordner 8 von 526, falscher Zielordner 0 von 302, fälschliche Ablehnung 40 von 526, nachgefragt wenn nötig 70
-von 74, ohne Grund 38 von 526, klare Befehle abgelehnt, nachgefragt oder ignoriert 40 von 433, Rückgängig 387 von 387.
+(27.12.2026, Guarded, 767 Befehle): Erfolg 699, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
+Quellordner 9 von 530, falscher Zielordner 0 von 302, fälschliche Ablehnung 40 von 530, nachgefragt wenn nötig 72
+von 78, ohne Grund 38 von 530, klare Befehle abgelehnt, nachgefragt oder ignoriert 40 von 433, Rückgängig 387 von 387.
 Davon die 621 eigenen Befehle: Erfolg 602 (569 vom 22.12.2026 bis zu den Ordnernamen, geschützten Ordnern und Alltagswörtern unten).
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem

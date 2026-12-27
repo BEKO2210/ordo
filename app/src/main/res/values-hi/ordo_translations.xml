@@ -169,7 +169,7 @@
     <string name="analysis_kind_video">वीडियो</string>
     <string name="analysis_kind_apps">APK फ़ाइलें</string>
     <string name="analysis_kind_other">अन्य फ़ाइलें</string>
-    <string name="analysis_kind_system">सिस्टम &amp; ऐप डेटा</string>
+    <string name="analysis_kind_system">सिस्टम और ऐप डेटा</string>
     <string name="analysis_kind_free">खाली</string>
     <string name="analysis_cleanup_title">सफ़ाई की संभावना</string>
     <string name="analysis_cleanup_headline">%s सुरक्षित रूप से खाली करें</string>
@@ -257,7 +257,7 @@
     <string name="home_storage_open">खोलें</string>
     <string name="home_storage_analyze">विश्लेषण करें</string>
     <string name="image_editor_title">तस्वीर एडिट करें</string>
-    <string name="image_editor_crop">क्रॉप &amp; घुमाएं</string>
+    <string name="image_editor_crop">क्रॉप और घुमाएं</string>
     <string name="image_editor_crop_tool">क्रॉप</string>
     <string name="image_editor_light">रोशनी</string>
     <string name="image_editor_color">रंग</string>
@@ -275,7 +275,7 @@
     <string name="image_editor_look_cool">कूल</string>
     <string name="image_editor_look_faded">फ़ेडेड</string>
     <string name="image_editor_look_contrast">कॉन्ट्रास्ट+</string>
-    <string name="image_editor_look_mono">ब्लैक &amp; व्हाइट</string>
+    <string name="image_editor_look_mono">ब्लैक और व्हाइट</string>
     <string name="image_editor_look_film">फ़िल्म</string>
     <string name="image_editor_look_none">कोई नहीं</string>
     <string name="image_editor_save_look">लुक सेव करें</string>
@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">एक्सपोज़र</string>
     <string name="image_viewer_details_show_on_map">मैप पर दिखाएं</string>
     <string name="image_export_too_large">तस्वीर अपने मूल साइज़ में एक्सपोर्ट करने के लिए बहुत बड़ी है। कोई छोटा साइज़ चुनें।</string>
-    <string name="legal_title">कानूनी सूचना &amp; गोपनीयता</string>
+    <string name="legal_title">कानूनी सूचना और गोपनीयता</string>
     <string name="legal_imprint_title">कानूनी सूचना</string>
     <string name="legal_privacy_title">गोपनीयता नीति</string>
     <string-array name="legal_imprint_titles">
@@ -516,9 +516,9 @@
     <string name="settings_section_appearance_summary">एक्सेंट रंग, डार्क मोड, सर्च बार, एनिमेशन, भाषा</string>
     <string name="settings_section_ai">AI असिस्टेंट</string>
     <string name="settings_section_ai_summary">स्पीड और ऑन-डिवाइस लैंग्वेज मॉडल</string>
-    <string name="settings_section_files">फ़ाइलें &amp; व्यू</string>
+    <string name="settings_section_files">फ़ाइलें और व्यू</string>
     <string name="settings_section_files_summary">स्टार्ट स्क्रीन, फ़ाइल नाम, आर्काइव, APK</string>
-    <string name="settings_section_storage">स्टोरेज &amp; फ़ोल्डर</string>
+    <string name="settings_section_storage">स्टोरेज और फ़ोल्डर</string>
     <string name="settings_section_storage_summary">स्टोरेज सूची, स्टैंडर्ड फ़ोल्डर, बुकमार्क</string>
     <string name="settings_section_trash_summary">डिलीट की गई फ़ाइलें कुछ समय तक रखें</string>
     <string name="settings_link_ftp_server_summary">अपने Wi-Fi पर फ़ाइलें शेयर करें</string>
@@ -1621,7 +1621,7 @@
     <string name="audio_sound_title">साउंड</string>
     <string name="audio_sound_checking">साउंड इफ़ेक्ट जांचे जा रहे हैं…</string>
     <string name="audio_sound_equalizer">इक्वलाइज़र</string>
-    <string name="audio_sound_curve_hint">किसी हैंडल को 150 ms तक दबाए रखें, फिर खींचें।</string>
+    <string name="audio_sound_curve_hint">किसी हैंडल को 150\u00A0ms तक दबाए रखें, फिर खींचें।</string>
     <string name="audio_sound_fine_tune">बारीक एडजस्टमेंट</string>
     <string name="audio_sound_collapsed">सिमटा हुआ</string>
     <string name="audio_sound_expanded">फैला हुआ</string>

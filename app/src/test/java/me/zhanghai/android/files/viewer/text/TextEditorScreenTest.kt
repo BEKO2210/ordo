@@ -4,10 +4,14 @@ package me.zhanghai.android.files.viewer.text
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
 import java.net.URI
 import java.time.Duration
@@ -22,6 +26,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -124,6 +129,27 @@ class TextEditorScreenTest {
         assertEquals("Einkauf\nMilch", activity.textEdit()!!.text.toString())
         assertEquals("notes.txt", activity.title.toString())
         assertTrue(activity.menu().findItem(R.id.action_save).isEnabled)
+    }
+
+    /** Like the picture and PDF viewers: no screenshots and an empty recent-apps preview for text from the vault. */
+    @Test
+    fun aVaultTextIsHiddenFromScreenshotsAndOthersAreNot() {
+        mockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
+        try {
+            // As in a release build: debug builds never set the flag.
+            every { shouldSecureViewer(true, any(), any()) } answers { shouldSecureViewer(false, secondArg(), thirdArg()) }
+            fun isSecure(activity: TextEditorActivity) =
+                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+            assertFalse(isSecure(open(textFile("notes.txt", "x".toByteArray()))))
+
+            val context = RuntimeEnvironment.getApplication()
+            val intent = Intent(context, TextEditorActivity::class.java)
+                .setData(Uri.parse("content://${context.packageName}.vault/1/notes.txt"))
+            TextEditorActivity.markInternal(intent)
+            assertTrue(isSecure(launch(intent).get()))
+        } finally {
+            unmockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
+        }
     }
 
     @Test
