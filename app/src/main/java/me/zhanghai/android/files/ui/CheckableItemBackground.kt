@@ -31,7 +31,8 @@ object CheckableItemBackground {
     fun create(
         @Dimension(unit = Dimension.DP) insetDp: Float,
         @Dimension(unit = Dimension.DP) cornerSizeDp: Float,
-        context: Context
+        context: Context,
+        checkedAlpha: Float = 0.12f
     ): Drawable =
         AnimatedStateListDrawableCompat().apply {
             val shortAnimTime = context.shortAnimTime
@@ -40,7 +41,7 @@ object CheckableItemBackground {
             val checkedDrawable = GradientDrawable().apply {
                 cornerRadius = context.dpToDimension(cornerSizeDp)
                 val primaryColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-                setColor(primaryColor.asColor().withModulatedAlpha(0.12f).value)
+                setColor(primaryColor.asColor().withModulatedAlpha(checkedAlpha).value)
                 setStroke(2 * context.dpToDimensionPixelOffset(insetDp), Color.TRANSPARENT)
             }
             addState(intArrayOf(android.R.attr.state_checked), checkedDrawable)

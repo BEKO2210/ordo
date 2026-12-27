@@ -29,6 +29,9 @@ import coil.load
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
+import me.zhanghai.android.files.design.asOneCard
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressRow
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
@@ -74,6 +77,7 @@ class AppsFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         activity.setTitle(R.string.apps_title)
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeSearchOnBack)
         // The apps list borrows the trash layout: its own line, without the trash pictogram and retention note.
@@ -82,6 +86,7 @@ class AppsFragment : Fragment() {
         binding.emptyDescription.isVisible = false
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = adapter
+        if (isNewDesign) binding.recyclerView.asOneCard()
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView)
         )
@@ -202,6 +207,9 @@ class AppsFragment : Fragment() {
         }
     }
 
+    private val isNewDesign: Boolean
+        get() = me.zhanghai.android.files.settings.Settings.isNewDesign
+
     private inner class Adapter : RecyclerView.Adapter<Adapter.ViewHolder>() {
         var apps: List<AppEntry> = emptyList()
             set(value) {
@@ -214,6 +222,7 @@ class AppsFragment : Fragment() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
                 CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                    .apply { if (isNewDesign) dressRow() }
             )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {

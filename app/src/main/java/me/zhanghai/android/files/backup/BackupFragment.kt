@@ -12,6 +12,10 @@ import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbManager
 import android.net.Uri
@@ -21,6 +25,7 @@ import android.os.Environment
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -28,6 +33,8 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.CompoundButton
+import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -35,11 +42,14 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -71,17 +81,24 @@ import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.databinding.ArchivePasswordDialogBinding
 import me.zhanghai.android.files.databinding.BackupFragmentBinding
 import me.zhanghai.android.files.databinding.BackupItemBinding
+import me.zhanghai.android.files.design.dressForm
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.home.setOrbSign
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.file.takeCircleAway
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.navigation.StandardDirectory
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.fitBottomBarInsets
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getParcelableSafe
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.isMaterial3Theme
@@ -192,6 +209,7 @@ class BackupFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
 
         binding.usbIcon.setTintedCircleIcon(R.drawable.usb_icon_white_24dp, R.color.home_backup)
         binding.restoreIcon.setTintedCircleIcon(
@@ -235,6 +253,7 @@ class BackupFragment : Fragment() {
         }
 
         binding.startBar.fitBottomBarInsets()
+        if (Settings.isNewDesign) dressPageParts()
         binding.startBar.addOnLayoutChangeListener { bar, _, top, _, bottom, _, _, _, _ ->
             // CoordinatorScrollingFrameLayout already pads the form for what is in bar's padding.
             binding.formContent.updatePadding(bottom = bottom - top - bar.paddingBottom)
@@ -280,6 +299,41 @@ class BackupFragment : Fragment() {
             }
         }
         BackupStatusLiveData.observe(viewLifecycleOwner) { updateStatus(it) }
+    }
+
+    private fun dressPageParts() {
+        val context = requireContext()
+        // The button floats: a soft fade behind it instead of a bar with an edge.
+        val ground = context.getColorByAttr(android.R.attr.colorBackground)
+        binding.startBar.getChildAt(0).isVisible = false
+        binding.startBar.elevation = 0f
+        val fade = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground)
+        )
+        val height = context.dpToDimensionPixelSize(21)
+        binding.startBar.background = LayerDrawable(arrayOf(fade, ColorDrawable(ground))).apply {
+            setLayerHeight(0, height)
+            setLayerGravity(0, Gravity.TOP)
+            setLayerInset(1, 0, height, 0, 0)
+        }
+        // It opens the list of files.
+        binding.restoreRow.addView(ImageView(context).apply {
+            setImageResource(R.drawable.arrow_end_icon_white_24dp)
+            imageTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }, LinearLayout.LayoutParams(context.dpToDimensionPixelSize(21), context.dpToDimensionPixelSize(21)).apply {
+            marginStart = context.dpToDimensionPixelSize(13)
+        })
+        binding.restoreIcon.setImageResource(R.drawable.archive_icon_white_24dp)
+        binding.formContent.dressForm()
+        val margin = pageMargin(context)
+        binding.startButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            setMargins(margin, context.dpToDimensionPixelSize(21), margin, context.dpToDimensionPixelSize(8))
+        }
+        TextViewCompat.setTextAppearance(binding.statusTitle, R.style.TextAppearance_Ordo_Display)
+        for (text in listOf(binding.statusMessage, binding.statusDetail)) {
+            TextViewCompat.setTextAppearance(text, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+            text.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -465,8 +519,9 @@ class BackupFragment : Fragment() {
         for (item in items) {
             val itemBinding = BackupItemBinding.inflate(layoutInflater, binding.itemList, true)
             itemBinding.iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
-            if (item.iconRes == R.drawable.directory_icon_white_24dp) {
+            if (item.iconRes == R.drawable.directory_icon_white_24dp || Settings.isNewDesign && item.key.startsWith("/")) {
                 itemBinding.iconImage.bindFolderIcon(Paths.get(item.key), themeTint = itemBinding.iconImage.imageTintList)
+                itemBinding.iconImage.takeCircleAway()
             }
             itemBinding.titleText.text = item.title
             itemBinding.summaryText.text = item.summary
@@ -497,6 +552,7 @@ class BackupFragment : Fragment() {
         addBinding.root.setOnClickListener {
             addFolderLauncher.launch(Paths.get(Environment.getExternalStorageDirectory().path))
         }
+        if (Settings.isNewDesign) (binding.itemList.parent as ViewGroup).dressTexts()
         updateProtection()
     }
 
@@ -778,6 +834,8 @@ class BackupFragment : Fragment() {
                 binding.statusIcon.setTintedCircleIcon(
                     R.drawable.error_icon_white_24dp, R.color.home_trash
                 )
+                // Grey says nothing went wrong.
+                if (Settings.isNewDesign) binding.statusIcon.setOrbSign(R.drawable.error_icon_white_24dp, R.color.home_videos)
                 binding.statusTitle.setText(R.string.backup_failed_title)
                 binding.statusMessage.maxLines = Int.MAX_VALUE
                 binding.statusMessage.text = status.message ?: getString(

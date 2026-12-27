@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="music_recently_added">最近追加した曲</string>
+    <string name="music_playing_from">「%1$s」より</string>
+    <string name="music_play_on">再生先</string>
+    <string name="music_output_system">ヘッドホン、Bluetooth、スピーカー</string>
+    <string name="music_curve_hint">点を少し長押ししてからドラッグ</string>
+    <string name="music_tone_voices">ボーカル</string>
+</resources>

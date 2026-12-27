@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages of the new design (design/Page.kt). -->
+<resources>
+    <string name="page_settings_appearance">Warna, mode gelap, bahasa</string>
+    <string name="page_settings_launcher_icons">Ikon aplikasi dan warnanya</string>
+    <string name="page_settings_storage">Lokasi dan markah</string>
+    <string name="page_settings_trash">Berapa lama file dihapus disimpan</string>
+    <string name="page_form_address">Alamat</string>
+    <string name="page_form_host">Alamat server</string>
+    <string name="page_form_sign_in_with">Masuk dengan</string>
+    <string name="page_form_login">Login</string>
+    <string name="page_form_more">Lainnya</string>
+    <string name="page_form_connect">Hubungkan</string>
+    <string name="page_form_save_unchecked">Simpan tanpa memeriksa</string>
+    <string name="page_storages_hint">Di sini ada semua yang bisa dibuka Ordo: perangkat, kartu SD, dan server, misalnya NAS di rumah.</string>
+    <string name="page_bookmarks_hint">Folder yang sering diperlukan, misalnya Tagihan. Folder itu muncul di menu samping.</string>
+</resources>

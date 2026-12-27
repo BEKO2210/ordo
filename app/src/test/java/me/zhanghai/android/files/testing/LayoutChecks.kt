@@ -47,7 +47,8 @@ fun layoutProblems(root: ViewGroup): List<String> {
             val bounds = Rect(0, 0, parent.width, parent.height)
             if (parent !== root) root.offsetDescendantRectToMyCoords(parent, bounds)
             if (cutBy == null && !bounds.contains(rect)) cutBy = parent
-            clip.intersect(bounds)
+            // Scrolled out of sight: intersect() leaves the rectangle alone when nothing is in common.
+            if (!clip.intersect(bounds)) clip.setEmpty()
             if (parent is HorizontalScrollView || parent is ScrollView || parent is ScrollingView) scrolls = true
             parent = parent.parent
         }
@@ -88,9 +89,9 @@ private fun labelProblems(view: TextView): List<String> {
             text.subSequence(layout.getLineStart(it), layout.getLineEnd(it))
         }
     }
-    // A chip draws its text itself, inside its own drawable.
+    // A chip draws its text itself, inside its own drawable. The space at the end of a line may stand outside.
     val room = view.width - view.totalPaddingLeft - view.totalPaddingRight
-    if (view !is Chip && view.width > 0 && lines.any { layout.getLineWidth(it) > room + 1 }) {
+    if (view !is Chip && view.width > 0 && lines.any { layout.getLineMax(it) > room + 1 }) {
         problems += "wider than its room of $room px"
     }
     return problems

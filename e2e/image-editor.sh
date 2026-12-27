@@ -125,7 +125,9 @@ reveal() {
     for i in 1 2 3 4 5 6 7 8; do hswipe "$2" right; ui has "$1" && return 0; done
     return 1
 }
-tool() { reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 0.7; }
+# The new design replaces the dock by a tool's own bar: its tick keeps the change and brings the dock back.
+to_dock() { ui has toolScroll || ui has "Werkzeuge|Tools" || { ui tap "Fertig|Done" >/dev/null; sleep 0.7; }; }
+tool() { to_dock; reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 0.7; }
 chip() { reveal "$1" "${2:-choiceScroll}" && ui tap "$1" >/dev/null && sleep 0.5; }
 # moves CHIP [ANCHOR] [UP DOWN]: the chip, then +, +, -: the value text differs after each of the three presses.
 # "minus plus" as UP DOWN turns it round for a control that starts at its top (a layer's opacity, 100 %).
@@ -153,8 +155,8 @@ open_editor() {
     ui wait "Bearbeiten|Edit" 8 >/dev/null && ui tap "Bearbeiten|Edit" >/dev/null || return 1
     wait_on editor.image.ImageEditorActivity 8 && ui wait "Zuschnitt|Crop" 10 >/dev/null && sleep 1.5
 }
-overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.7; }
-save_and_leave() { ui tap "Speichern|Save" >/dev/null; wait_on viewer.image.ImageViewerActivity 8; }
+overflow() { to_dock; ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.7; }
+save_and_leave() { to_dock; ui tap "Speichern|Save" >/dev/null; wait_on viewer.image.ImageViewerActivity 8; }
 pin() { ui "$1" "Bereich $2, $3, ausgewählt|Bereich $2, $3|Local $2, $4, selected|Local $2, $4"; }
 # Any pin: the row of pins scrolls sideways when the panel is narrow (the side panel is 360 dp with six controls beside them).
 PIN_ANY=""
@@ -177,7 +179,7 @@ hold_plus() {
 
 # ---- 1 Tools
 check_or_abort "the editor opens from the viewer's Edit button" open_editor a.jpg image/jpeg
-for t in "Zuschnitt|Crop" "Licht|Light" "Farbe|Color" "Heilen|Heal" "Bereich|Local" "Kurven|Curves" "HSL" "Looks" "Effekte|Effects"; do
+for t in "Zuschnitt|Crop" "Licht|Light" "Farbe|Color" "Heilen|Heal|Flecken weg|Remove spots" "Bereich|Local|Nur ein Teil|Only a part" "Kurven|Curves" "HSL|Farben|Colors" "Looks|Filter|Filters" "Effekte|Effects"; do
     check "the tool ${t%%|*} can be selected" tool "$t"
 done
 check "tool Light is back" tool "Licht|Light"
@@ -200,7 +202,7 @@ for c in "Schärfen|Sharpen" "Radius" "Maskierung|Masking" "Rauschen mindern|Red
     check "Detail: ${c%%|*} moves with +, +, -" moves "$c"
 done
 # Colour grading (#372): a strength and a hue per band (chips below the steppers), then balance and blend for all.
-check_or_abort "tool Grading opens" tool "Tonung|Grading"
+check_or_abort "tool Grading opens" tool "Tonung|Grading|Farbton|Color tone"
 check "Grading: the three bands are offered" eval 'ui has "Schatten|Shadows" && ui has "Mitteltöne|Midtones" && ui has "Lichter|Highlights"'
 ui tap "Schatten|Shadows" >/dev/null; sleep 0.5
 check "Grading: Hue rests while the band has no strength" eval 'chip "Farbton|Hue" && ui disabled "Farbton erhöhen|Increase Hue"'
@@ -219,8 +221,8 @@ g0=$(val); hold_plus; g1=$(val)
 check "Grading Lichter: holding + raises the strength ($g0 -> $g1)" test -n "$g1" -a "$g1" != "$g0"
 screenshot "$SHOTS/grading.png" >/dev/null || true
 check_or_abort "tool Curves opens" tool "Kurven|Curves"
-for c in RGB R G B; do check "Curves: the $c chip can be pressed" chip "$c"; done
-chip RGB >/dev/null
+for c in "RGB|Alle|All" "R|Rot|Red" "G|Grün|Green" "B|Blau|Blue"; do check "Curves: the ${c%%|*} chip can be pressed" chip "$c"; done
+chip "RGB|Alle|All" >/dev/null
 curve_drag() {
     local x1 y1 x2 y2 w h
     # The biggest "Curves" node is the curve view: the side panel's title and the tool button carry the word too.
@@ -231,7 +233,7 @@ curve_drag() {
     a shell input swipe $((x1 + w / 2)) $((y1 + h / 2)) $((x1 + w / 2)) $((y1 + h / 4)) 300; sleep 0.7
 }
 check "a drag on the curve is accepted" curve_drag
-check_or_abort "tool HSL opens" tool "HSL"
+check_or_abort "tool HSL opens" tool "HSL|Farben|Colors"
 for c in "Farbton|Hue" "Sättigung|Saturation" "Helligkeit|Lightness"; do
     check "HSL: ${c%%|*} chip can be pressed" chip "$c"
 done
@@ -243,11 +245,11 @@ for d in 0 45 90 135 180 225 270 315; do
     check "HSL: the swatch at $d° can be pressed" eval 'reveal "Farbtonbereich bei $d°|Hue range at $d°" "$SWATCH_ANY" && ui tap "Farbtonbereich bei $d°|Hue range at $d°"'
 done
 check "HSL: Hue of the last swatch moves with +, +, -" moves "Farbton|Hue"
-check_or_abort "tool Heal opens" tool "Heilen|Heal"
+check_or_abort "tool Heal opens" tool "Heilen|Heal|Flecken weg|Remove spots"
 v0=$(val); ui tap plus >/dev/null; v1=$(val)
 check "Heal: the brush ruler's + changes the size ($v0 -> $v1)" test -n "$v1" -a "$v1" != "$v0"
 check "Heal: a stroke on the picture is accepted" gesture 40 40 60 40
-check_or_abort "tool Looks opens" tool "Looks"
+check_or_abort "tool Looks opens" tool "Looks|Filter|Filters"
 check "Compare is enabled once there is an edit" eval '! ui disabled "Vorher/Nachher vergleichen|Compare before and after"'
 ui tap "Vorher/Nachher vergleichen|Compare before and after" >/dev/null; sleep 0.8
 check "Compare shows the original" ui has "Original" preview
@@ -335,7 +337,7 @@ for c in "Frei|Free" "Original" "1:1" "4:3" "16:9" "3:2"; do
     check "Crop: the chip ${c%%|*} turns checked" eval "chip '$c' 'Original' && ui checked '$c'"
 done
 check "Crop: 16:9 stays chosen" chip "16:9" "Original"
-check "Crop: 90° rotate can be pressed" ui tap "90° drehen|Rotate 90°"
+check "Crop: 90° rotate can be pressed" ui tap "90° drehen|Rotate 90°|Drehen|Rotate"
 check "Crop: Flip can be pressed" ui tap "Spiegeln|Flip"
 s0=$(val); ui tap plus >/dev/null; ui tap plus >/dev/null; ui tap plus >/dev/null; s1=$(val)
 straightened() { [ -n "$s1" ] && [ "$s1" != "$s0" ] && [[ "$s1" == *3* ]]; }
@@ -353,7 +355,7 @@ check "Reset all dropped the earlier exposure" not_in_recipe a.jpg '"type":"(exp
 
 # ---- 3 Looks
 check_or_abort "the editor opens for the looks" open_editor a.jpg image/jpeg
-check_or_abort "tool Looks opens" tool "Looks"
+check_or_abort "tool Looks opens" tool "Looks|Filter|Filters"
 ui wait "Ohne|None" 10 >/dev/null
 look() {
     local i
@@ -384,7 +386,7 @@ LOOK_NAME=ordo-e2e-look
 tool "Licht|Light" >/dev/null; chip "Belichtung|Exposure" >/dev/null
 for i in 1 2 3; do ui tap plus >/dev/null; done
 LOOK_EV=$(val)
-check_or_abort "tool Looks opens for Save look" tool "Looks"
+check_or_abort "tool Looks opens for Save look" tool "Looks|Filter|Filters"
 # The tile rests while the edit has nothing a Look can carry: its name dialog opening proves it is enabled.
 check "Save look asks for a name" eval '
     reveal "Look speichern|Save look" looksScroll && ui tap "Look speichern|Save look" >/dev/null && ui wait button1 4'
@@ -396,12 +398,12 @@ check "with the strength 0.9x (one step down from full)" in_recipe a.jpg '"stren
 
 # ---- 3b The own Look on another picture, after a restart (open_editor stops the app first)
 check_or_abort "the PNG opens for the own Look" open_editor b.png image/png
-check_or_abort "tool Looks opens on the PNG" tool "Looks"
+check_or_abort "tool Looks opens on the PNG" tool "Looks|Filter|Filters"
 check_or_abort "the own Look is still offered after the restart" eval 'ui wait "$LOOK_NAME" 6 || reveal "$LOOK_NAME" looksScroll'
 ui tap "$LOOK_NAME" >/dev/null; sleep 1.5
 check "applying it sets its look strength ($LOOK_STRENGTH)" eval '[ -n "$LOOK_STRENGTH" ] && [ "$(val)" = "$LOOK_STRENGTH" ]'
 check "and its exposure ($LOOK_EV)" eval 'tool "Licht|Light" && chip "Belichtung|Exposure" && [ -n "$LOOK_EV" ] && [ "$(val)" = "$LOOK_EV" ]'
-tool "Looks" >/dev/null
+tool "Looks|Filter|Filters" >/dev/null
 check "a long press on the own Look deletes it after asking" eval '
     reveal "$LOOK_NAME" looksScroll && ui longtap "$LOOK_NAME" >/dev/null && ui tap "Löschen|Delete" >/dev/null &&
     ui wait button1 4 && ui tap button1 >/dev/null && ui waitgone "$LOOK_NAME" 5'
@@ -411,32 +413,48 @@ check "the PNG is left without a recipe" eval '! on editor.image.ImageEditorActi
 
 # ---- 4 Local adjustments
 check_or_abort "the editor opens for local adjustments" open_editor a.jpg image/jpeg
-check_or_abort "tool Local opens" tool "Bereich|Local"
+check_or_abort "tool Local opens" tool "Bereich|Local|Nur ein Teil|Only a part"
+# The new design asks which part, lets it be placed and only then shows what can be changed; the areas have chips from the second on.
+NEW=""; ui wait "Welchen Teil willst du ändern?|Which part do you want to change?" 3 >/dev/null && NEW=1
+placed() { [ -z "$NEW" ] || { ui tap "Weiter|Next" >/dev/null; sleep 0.8; }; }
+# add_area CLASSIC CARD: one more area, by the plus menu or by the card of the new design.
+add_area() {
+    if [ -z "$NEW" ]; then ui tap "Bereich hinzufügen|Add local adjustment" >/dev/null; sleep 0.7; ui tap "$1" >/dev/null; sleep 1
+    else ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7
+        ui tap "Weiteren Bereich|Another area" >/dev/null; sleep 0.8; ui tap "$2" >/dev/null; sleep 1; placed; fi
+}
+if [ -z "$NEW" ]; then
 check "the empty state names its hint" ui wait "Bereich hinzufügen, um Teile des Bildes gezielt anzupassen|Add a local adjustment to target parts of the picture" 4
 check "the empty state offers the three mask types" eval 'ui has "Linearer Verlauf|Linear gradient" && ui has "Radialer Verlauf|Radial gradient" && ui has "Pinsel|Brush"'
 check_or_abort "a linear gradient is added" eval 'ui tap "Linearer Verlauf|Linear gradient" >/dev/null; sleep 1; pin wait 1 "Linearer Verlauf" "Linear gradient"'
+else
+check "the first step offers three parts" eval 'ui has "Verlauf|Gradient" && ui has "Kreis|Circle" && ui has "Pinsel|Brush"'
+check_or_abort "a gradient is added and placed" eval 'ui tap "Verlauf|Gradient" >/dev/null; sleep 1; ui has "Weiter|Next" && placed && ui wait "Belichtung|Exposure" 4'
+fi
 for c in "Belichtung|Exposure" "Kontrast|Contrast" "Temperatur|Temperature" "Tönung|Tint" "Sättigung|Saturation" "Dynamik|Vibrance"; do
     check "Local: ${c%%|*} moves with +, +, -" moves "$c" "$LOCAL_CHIPS"
 done
 # A layer starts at full opacity, the top of its range: down twice, up once (#356).
 check "Local: Opacity moves with -, -, +" moves "Deckkraft|Opacity" "$LOCAL_CHIPS" minus plus
+if [ -z "$NEW" ]; then
 sm0=$(ui checked "Maske zeigen|Show mask" && echo on || echo off)
 ui tap "Maske zeigen|Show mask" >/dev/null; sleep 0.5
 sm1=$(ui checked "Maske zeigen|Show mask" && echo on || echo off)
 check "Show mask toggles ($sm0 -> $sm1)" test "$sm0" != "$sm1"
 ui tap "Maske zeigen|Show mask" >/dev/null
+fi
 check "Invert is offered by the three dots and turns on" eval 'ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui tap "Umkehren|Invert" >/dev/null; sleep 0.7'
 check "Invert stays checked when the menu opens again" eval 'ui tap "Weitere Bereichsoptionen|More local adjustment options" >/dev/null; sleep 0.7; ui checked "Umkehren|Invert"'
 back 1
-check_or_abort "a radial gradient is added from the plus menu" eval 'ui tap "Bereich hinzufügen|Add local adjustment" >/dev/null; sleep 0.7; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; sleep 1; pin wait 2 "Radialer Verlauf" "Radial gradient"'
+check_or_abort "a radial gradient is added from the plus menu" eval 'add_area "Radialer Verlauf|Radial gradient" "Kreis|Circle"; pin wait 2 "Radialer Verlauf" "Radial gradient"'
 check "Local radial: Softness moves with +, +, -" moves "Weichheit|Softness" "$LOCAL_CHIPS"
-check_or_abort "a brush is added from the plus menu" eval 'ui tap "Bereich hinzufügen|Add local adjustment" >/dev/null; sleep 0.7; ui tap "Pinsel|Brush" >/dev/null; sleep 1; pin wait 3 "Pinsel" "Brush"'
+check_or_abort "a brush is added from the plus menu" eval 'add_area "Pinsel|Brush" "Pinsel|Brush"; pin wait 3 "Pinsel" "Brush"'
 check "Brush: Brush size moves with +, +, -" moves "Pinselgröße|Brush size" "$LOCAL_CHIPS"
 check "Brush: Softness moves with +, +, -" moves "Weichheit|Softness" "$LOCAL_CHIPS"
 check "Brush: a paint stroke is accepted" gesture 30 30 70 30
-check "Brush: Erase can be chosen" eval 'ui tap "Radieren|Erase" >/dev/null; sleep 0.5; ui checked "Radieren|Erase"'
+check "Brush: Erase can be chosen" eval 'ui tap "Radieren|Erase" >/dev/null; sleep 0.5; ui checked "Radieren|Erase" || { [ -n "$NEW" ] && ui has "Malen|Paint"; }'
 check "Brush: an erase stroke is accepted" gesture 40 30 60 30
-check "Brush: Paint can be chosen again" eval 'ui tap "Malen|Paint" >/dev/null; sleep 0.5; ui checked "Malen|Paint"'
+check "Brush: Paint can be chosen again" eval 'ui tap "Malen|Paint" >/dev/null; sleep 0.5; ui checked "Malen|Paint" || { [ -n "$NEW" ] && ui has "Radieren|Erase"; }'
 check "a long press on a pin opens its options" eval 'pin_act longtap "$PIN2R"; sleep 0.8; ui has "Bereich löschen|Delete local adjustment"'
 check "the options delete the radial area" eval 'ui tap "Bereich löschen|Delete local adjustment" >/dev/null; sleep 1; ui wait "Bereich gelöscht|Local adjustment deleted" 4'
 check "Undo on the Snackbar brings it back" eval 'ui tap "Rückgängig|Undo" >/dev/null; sleep 1.5; reveal "$PIN2R" "$PIN_ANY"'
@@ -493,8 +511,12 @@ check "it offers Edited and Original" eval 'ui has "Bearbeitet|Edited" && ui has
 back 1
 check "Back closes the question without a share sheet" eval 'on viewer.image.ImageViewerActivity && ! ui has "Welche Fassung teilen?|Share which version?"'
 check_or_abort "the PNG opens a third time" open_editor b.png image/png
-check "the toolbar offers Export a copy beside Save" ui wait "Als Kopie exportieren|Export a copy" 3
-ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+# Beside Save in the classic design, in the overflow menu of the new one.
+EXPORT="Als Kopie exportieren|Export a copy|Kopie speichern|Save a copy"
+tap_export() { ui has "$EXPORT" || overflow; ui tap "$EXPORT" >/dev/null; }
+ui has "$EXPORT" || overflow
+check "the editor offers Export a copy" ui wait "$EXPORT" 3
+ui tap "$EXPORT" >/dev/null
 # The export dialog: format (Automatic keeps a PNG as PNG and makes JPEG of a JPEG), size and metadata.
 check "the export dialog offers Automatic" eval 'ui wait imageExportAuto 5 && ui tap button1 >/dev/null'
 check "the export finishes with its dialog" ui wait "Kopie exportiert|Copy exported" 40
@@ -521,7 +543,7 @@ strip() { if ui checked "$STRIP"; then [ "$1" = on ] || ui tap imageExportStripM
 # export_with on|off ID...: Export a copy with those radio buttons and the details checkbox; waits for and closes the result.
 export_with() {
     local id strip_state=$1; shift
-    ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+    tap_export
     ui wait imageExportAuto 5 >/dev/null || return 1
     for id in "$@"; do ui tap "$id" >/dev/null || return 1; done
     strip "$strip_state"
@@ -547,7 +569,7 @@ PY
 check_or_abort "the camera JPEG opens for the export choices" open_editor c.jpg image/jpeg
 check "export: WebP, long edge 1080 px, details removed" export_with on imageExportWebp imageExport1080
 check "c-bearbeitet.webp is WebP, 1080 x 810, without location and camera" exported c-bearbeitet.webp WEBP 1080 810 stripped
-ui tap "Als Kopie exportieren|Export a copy" >/dev/null; ui wait imageExportAuto 5 >/dev/null
+tap_export; ui wait imageExportAuto 5 >/dev/null
 check "the export dialog starts at the last choice" eval 'ui checked WebP && ui checked "Lange Kante 1080 px|Long edge 1080 px" && ui checked "$STRIP"'
 ui tap button2 >/dev/null; sleep 1
 check "export: JPEG, long edge 2048 px, details kept" export_with off imageExportJpeg imageExport2048
@@ -555,7 +577,7 @@ check "c-bearbeitet.jpg is JPEG, 2048 x 1536, with location and camera" exported
 check "export: PNG, long edge 4096 px, details removed" export_with on imageExportPng imageExport4096
 check "c-bearbeitet.png is PNG at its own 2400 x 1800 (never enlarged), without location and camera" exported c-bearbeitet.png PNG 2400 1800 stripped
 check_or_abort "the JPEG opens in the editor for its copy" open_editor a.jpg image/jpeg
-ui tap "Als Kopie exportieren|Export a copy" >/dev/null
+tap_export
 # Back to the defaults (Automatic, original size, details removed) for the next run and for the user.
 check "the export dialog goes back to Automatic and original size" eval 'ui wait imageExportAuto 5 && ui tap imageExportAuto && ui tap imageExportOriginal && strip on && ui checked "$STRIP"'
 ui tap button1 >/dev/null

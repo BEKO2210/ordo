@@ -10,6 +10,7 @@ import androidx.preference.PreferenceGroup
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.home.HomeCustomizeDialogFragment
 import me.zhanghai.android.files.home.HomeTilesDialogFragment
+import me.zhanghai.android.files.home.OnboardingActivity
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.getArgsOrNull
@@ -168,6 +169,13 @@ class SettingsFragmentTest {
             Settings.HOME_HIDDEN_TILES.putValue(emptySet())
             Settings.HOME_EXTRA_TILES.putValue(emptySet())
         }
+    }
+
+    @Test
+    fun appearanceOpensTheTourAgain() {
+        launch(SettingsActivity.SECTION_APPEARANCE)
+        preferenceFragment().preferenceScreen.findPreference<Preference>("tour")!!.performClick()
+        assertEquals(OnboardingActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
     }
 
     private fun launch(section: String?) {

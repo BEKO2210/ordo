@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- "Continue watching" in the new design: the last film from edge to edge under the toolbar and the status bar, melting into the
+     dark below; on it its name, how far it is, the button that goes on and "Video info". The
+     ids of video_library_item.xml, so VideoLauncherActivity binds it like every other card. The picture is as high as the
+     words' column, which VideoLibraryLook gives a share of the window and which grows with a large font. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/videoHero"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="48dp"
+    android:orientation="vertical">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/thumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_alignTop="@+id/heroText"
+            android:layout_alignBottom="@+id/heroText"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop" />
+
+        <!-- For the toolbar and the status bar. -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/phi_144"
+            android:layout_alignTop="@+id/heroText"
+            android:background="@drawable/video_hero_top" />
+
+        <View
+            android:id="@+id/heroFade"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/phi_233"
+            android:background="@drawable/video_hero_shade"
+            android:layout_alignBottom="@+id/heroText" />
+
+        <LinearLayout
+            android:id="@+id/heroText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="bottom"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/phi_13">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:hyphenationFrequency="none"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Ordo.Display"
+                android:textColor="@android:color/white"
+                android:textSize="30sp" />
+
+            <!-- How far the film is, and what is left of it. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/phi_8"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress"
+                    android:layout_width="@dimen/phi_144"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/phi_13"
+                    android:importantForAccessibility="no"
+                    android:max="1000"
+                    app:indicatorTrackGapSize="0dp"
+                    app:trackCornerRadius="2dp"
+                    app:trackStopIndicatorSize="0dp"
+                    app:trackThickness="4dp" />
+
+                <TextView
+                    android:id="@+id/info"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:hyphenationFrequency="none"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/phi_13"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- The whole picture is the button; this is its face. -->
+                <TextView
+                    android:id="@+id/heroPlay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="@dimen/phi_8"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:hyphenationFrequency="none"
+                    android:importantForAccessibility="no"
+                    android:minHeight="48dp"
+                    android:paddingStart="@dimen/phi_21"
+                    android:paddingEnd="26dp"
+                    android:text="@string/video_library_continue"
+                    android:textSize="16sp" />
+
+                <ImageButton
+                    android:id="@+id/heroInfo"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="@dimen/phi_13"
+                    android:contentDescription="@string/video_info_title"
+                    android:padding="12dp"
+                    android:src="@drawable/video_info_line_icon_24dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Bound like on every card, but not shown here: the line above says what is left. -->
+        <TextView
+            android:id="@+id/duration"
+            android:layout_width="0dp"
+            android:layout_height="0dp" />
+
+        <View
+            android:id="@+id/unwatchedDot"
+            android:layout_width="0dp"
+            android:layout_height="0dp" />
+
+        <ImageView
+            android:id="@+id/selectedCheck"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_alignParentStart="true"
+            android:layout_alignTop="@+id/heroFade"
+            android:contentDescription="@null"
+            android:src="@drawable/check_circle_icon_white_24dp"
+            android:visibility="gone"
+            app:tint="@android:color/white" />
+    </RelativeLayout>
+</LinearLayout>

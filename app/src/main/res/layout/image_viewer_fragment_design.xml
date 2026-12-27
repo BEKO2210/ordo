@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The picture viewer in the new design: the ids and view types of image_viewer_fragment.xml, so its binding fits this
+     layout too. The bare picture, small words above it and plain line icons below, both on a soft shade. -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <eightbitlab.com.blurview.BlurTarget
+        android:id="@+id/blurTarget"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/viewPager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </eightbitlab.com.blurview.BlurTarget>
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/appBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/image_viewer_top_shade">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:minHeight="60dp"
+            android:paddingStart="@dimen/phi_5"
+            android:paddingEnd="9dp"
+            android:layout_marginBottom="@dimen/phi_21"
+            app:contentInsetStartWithNavigation="60dp"
+            android:theme="?actionBarTheme"
+            app:popupTheme="?actionBarPopupTheme"
+            app:subtitleTextAppearance="@style/TextAppearance.Ordo.ViewerCount"
+            app:titleTextAppearance="@style/TextAppearance.Ordo.ViewerTitle" />
+    </eightbitlab.com.blurview.BlurView>
+
+    <View
+        android:id="@+id/bottomShade"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/image_viewer_bottom_shade" />
+
+    <me.zhanghai.android.files.design.EdgeFadeRecyclerView
+        android:id="@+id/filmStrip"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/phi_55"
+        android:layout_gravity="bottom"
+        android:clipToPadding="false"
+        android:fadingEdgeLength="@dimen/phi_34"
+        android:requiresFadingEdge="horizontal"
+        android:visibility="gone" />
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_margin="@dimen/phi_13">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editButton"
+                style="@style/Widget.Ordo.ViewerAction"
+                android:text="@string/edit"
+                app:icon="@drawable/edit_line_icon_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/shareButton"
+                style="@style/Widget.Ordo.ViewerAction"
+                android:text="@string/share"
+                app:icon="@drawable/share_line_icon_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/infoButton"
+                style="@style/Widget.Ordo.ViewerAction"
+                android:text="@string/image_viewer_details"
+                app:icon="@drawable/information_line_icon_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/deleteButton"
+                style="@style/Widget.Ordo.ViewerAction"
+                android:text="@string/delete"
+                app:icon="@drawable/delete_line_icon_24dp" />
+        </LinearLayout>
+    </eightbitlab.com.blurview.BlurView>
+</FrameLayout>

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.audio
 
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.design.TitleCoverDrawable
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -110,6 +111,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         get() = OrdoSettings.MUSIC_ACCENT
 
     private lateinit var binding: AudioPlayerActivityBinding
+    /** The new design's part of the screen; null in the classic one. */
+    private var studio: PlayerStudio? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var artworkJob: Job? = null
@@ -239,7 +242,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
-        binding = AudioPlayerActivityBinding.inflate(layoutInflater)
+        if (OrdoSettings.isNewDesign) {
+            binding = AudioPlayerActivityBinding.bind(layoutInflater.inflate(R.layout.audio_player_studio, null))
+            studio = PlayerStudio(binding)
+        } else {
+            binding = AudioPlayerActivityBinding.inflate(layoutInflater)
+        }
         // The atmosphere lies behind every layout variant of the player without touching their XML.
         atmosphere = PlayerAtmosphereView(this)
         lyricsView = PlayerLyricsView(
@@ -325,10 +333,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 confirmDelete()
                 true
             } else if (item.itemId == R.id.actionOutput) {
-                // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
-                if (!SystemOutputSwitcherDialogController.showDialog(this)) {
-                    startActivitySafe(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-                }
+                showOutputPicker()
                 true
             } else false
         }
@@ -350,7 +355,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // From Android 11 the flowing wave draws into a small surface laid exactly over the slider, so it never redraws
         // the window (a child surface there stays under dialogs and sheets). It only shows the wave: it takes no
         // touches and is hidden from accessibility, both stay with the slider.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        // The new design's bars stand still and need none.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && studio == null) {
             val seek = binding.seekBar
             val parent = seek.parent as ViewGroup
             val index = parent.indexOfChild(seek)
@@ -452,6 +458,14 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
     }
 
+    /** Android's own choice of headphones and speakers. */
+    internal fun showOutputPicker() {
+        // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
+        if (!SystemOutputSwitcherDialogController.showDialog(this)) {
+            startActivitySafe(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        }
+    }
+
     private fun showCastChooser() {
         if (supportFragmentManager.findFragmentByTag(CastChooserSheet.TAG) == null) {
             CastChooserSheet().show(supportFragmentManager, CastChooserSheet.TAG)
@@ -504,6 +518,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 )
             )
         }
+        studio?.setCasting(device != null)
     }
 
     private val resumeNotice = ResumeNotice(this, { binding.root })
@@ -716,6 +731,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             setIcon(if (favorite) R.drawable.favorite_icon_white_24dp else R.drawable.favorite_border_icon_white_24dp)
             setTitle(if (favorite) R.string.music_favorite_remove else R.string.music_favorite_add)
         }
+        studio?.showFavorite(favoritePath != null, favorite)
     }
 
     private fun updateUi(player: Player) {
@@ -754,6 +770,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         binding.artist.text = metadata.albumTitle?.takeIf { it.isNotBlank() }?.let {
             getString(R.string.audio_player_artist_album_format, artist, it)
         } ?: artist
+        val knownArtist = metadata.artist?.takeIf { it.isNotBlank() }?.toString()
+        studio?.showSong(
+            item?.mediaId, artist, metadata.albumTitle,
+            knownArtist?.let { { startActivitySafe(MusicLauncherActivity.createArtistIntent(this, it)) } }
+        )
         // Kept in every layout for stable view binding; artist and album read as one calm line.
         binding.album.isVisible = false
         val showPlay = Util.shouldShowPlayButton(player)
@@ -783,7 +804,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             wavePlaying = flows
             binding.seekBar.setWaveEnabled(flows)
         }
-        atmosphere.playing = flows
+        atmosphere.playing = flows && studio == null
         binding.shuffle.isActivated = player.shuffleModeEnabled
         binding.shuffle.contentDescription = getString(
             if (player.shuffleModeEnabled) R.string.audio_player_shuffle_on else R.string.audio_player_shuffle_off
@@ -936,6 +957,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val fallback = themeColors()
         val isLight = ColorUtils.calculateLuminance(surface) > 0.5
         val coverColors = OrdoSettings.MUSIC_COVER_COLORS.valueCompat
+        val neutral = ContextCompat.getColor(this, R.color.music_backdrop)
         artworkJob = lifecycleScope.launch {
             val (target, look) = withContext(Dispatchers.Default) {
                 val size = CoverBlur.SIZE
@@ -949,8 +971,16 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 val target = scheme?.let {
                     intArrayOf(it.accent, it.onAccent, AudioPlayerColorWash.inactiveTrack(it.accent, it.tint))
                 } ?: fallback
-                CoverBlur.blur(pixels, size, size)
                 val veil = scheme?.tint ?: surface
+                if (studio != null) {
+                    // The new design: one calm tone of the cover, no picture and no fields of colour behind the controls.
+                    val tone = AudioPlayerColorWash.seed(pixels)?.takeIf { coverColors }
+                        ?.let { PlayerStudio.tone(it, isLight) } ?: neutral
+                    val accent = readable(target[0], tone)
+                    return@withContext intArrayOf(accent, onTile(accent), target[2]) to
+                        PlayerAtmosphereView.Look(null, IntArray(0), tone, 1f)
+                }
+                CoverBlur.blur(pixels, size, size)
                 val secondaryText = AudioPlayerColorWash.readableText(themeSecondary, veil, onSurface)
                 val fields = scheme?.let { intArrayOf(it.accent, it.container) } ?: IntArray(0)
                 val alpha = AudioPlayerColorWash.veilAlpha(
@@ -982,6 +1012,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             themeColor(android.R.attr.textColorSecondary), veil,
             themeColor(com.google.android.material.R.attr.colorOnSurface)
         )
+        studio?.let {
+            // Neutral on the cover's tone: the theme's grey is a blue one.
+            val ink = themeColor(com.google.android.material.R.attr.colorOnSurface)
+            secondaryText = AudioPlayerColorWash.readableText(ColorUtils.blendARGB(ink, veil, 0.24f), veil, ink)
+            it.setQuietColor(secondaryText)
+        }
         for (view in listOf(binding.artist, binding.album, binding.elapsed, binding.remaining)) {
             view.setTextColor(secondaryText)
         }
@@ -1102,6 +1138,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ViewCompat.setBackgroundTintList(it, accentList)
             it.setTextColor(onAccent)
         }
+        studio?.applyColors(accent)
     }
 
     private fun currentDuration(): Long =
@@ -1154,6 +1191,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
      * are seen and not hidden behind small toolbar icons (as Apple Music and Spotify show them in the player).
      */
     private fun setUpPills() {
+        studio?.let {
+            lyricsPill = it.lyricsPill
+            queuePill = it.queuePill
+            lyricsPill.setOnClickListener { showLyrics() }
+            queuePill.setOnClickListener { showQueue() }
+            return
+        }
         val parent = binding.artist.parent as android.widget.LinearLayout
         val row = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
@@ -1193,6 +1237,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // Always there, as the toolbar icon was: the queue also opens with a single song (to add more).
         queuePill.isVisible = player.mediaItemCount > 0
         queuePill.text = getString(R.string.music_queue_next, next)
+        // The new design's row is grey and coloured by its layout.
+        if (studio != null) return
         val stroke = ColorStateList.valueOf(ColorUtils.setAlphaComponent(colors[0], PILL_STROKE_ALPHA))
         for (pill in listOf(lyricsPill, queuePill)) {
             pill.strokeColor = stroke
@@ -1251,7 +1297,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val container = binding.artworkContainer
         val parent = container.parent as? android.view.View ?: return
         if (parent.width == 0 || parent.height == 0) return
-        val size = if (container.tag == ARTWORK_LAYOUT_SPLIT) {
+        val size = studio?.coverSize() ?: if (container.tag == ARTWORK_LAYOUT_SPLIT) {
             val inset = resources.getDimensionPixelSize(R.dimen.audio_player_split_artwork_inset)
             minOf(parent.width - inset, parent.height - inset)
         } else {
@@ -1277,6 +1323,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             }
         }
     }
+
+    /** The colour the controls show now, for the sheets over the new design's player. */
+    internal val accent: Int
+        get() = colors[0]
 
     /** The session's player for the queue sheet. */
     internal fun queuePlayer(): Player? = controller

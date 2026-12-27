@@ -67,9 +67,13 @@ import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
+import me.zhanghai.android.files.viewer.video.asGlassBubble
 
 /**
  * Pro seeking for Ordo Video, kept apart from the player screen: preview frames while the seek bar is dragged or the
@@ -227,6 +231,11 @@ internal class VideoSeekPro(
     }
 
     init {
+        if (Settings.isNewDesign) {
+            marks.chaptersAsGaps = true
+            listOf(preview, frameBar, zoomPill).forEach { it.asGlassBubble() }
+            previewImage.clipToRoundRect(17 * density)
+        }
         binding.root.addView(preview, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.LEFT
         ))
@@ -403,7 +412,7 @@ internal class VideoSeekPro(
                 }
             }
         }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     // ---- Frame by frame ----

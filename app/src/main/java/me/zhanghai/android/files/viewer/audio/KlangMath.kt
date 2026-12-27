@@ -28,6 +28,16 @@ internal object KlangMath {
 
     fun isFlat(gains: List<Float>): Boolean = gains.all { it == 0f }
 
+    /** The equalizer's bands in three groups that need no explaining: bass up to 250 Hz, voices up to 2 kHz, treble above. */
+    enum class Tone(val bands: IntRange) { BASS(0..3), VOICES(4..6), TREBLE(7..9) }
+
+    /** What a [tone] stands at: the mean of its bands in whole dB. */
+    fun toneLevel(gains: List<Float>, tone: Tone): Int = tone.bands.map { gains[it] }.average().roundToInt()
+
+    /** Moves all bands of a [tone] by [db]; the shape inside the group stays until a band reaches its end. */
+    fun shiftTone(gains: List<Float>, tone: Tone, db: Int): List<Float> =
+        gains.mapIndexed { index, gain -> if (index in tone.bands) quantizeGain(gain + db) else gain }
+
     /** Strength is stored as 0..1000. */
     fun strengthFraction(strength: Int): Float = (strength / 1_000f).coerceIn(0f, 1f)
 

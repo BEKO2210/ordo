@@ -33,6 +33,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
@@ -62,6 +64,13 @@ open class AccentPreference @JvmOverloads constructor(
         R.color.accent_aurora_primary, R.color.accent_blue_primary, R.color.accent_mint_primary,
         R.color.accent_violet_primary, R.color.accent_amber_primary, R.color.accent_orange_primary
     ).map { ContextCompat.getColor(context, it) }
+
+    // What Ordo's own Aurora looks like: the new design has the blue-violet of its folders there (CustomThemeHelper).
+    private val ordoSwatches = if (Settings.isNewDesign) {
+        listOf(ContextCompat.getColor(context, R.color.accent_folder_primary)) + ordoColors.drop(1)
+    } else {
+        ordoColors
+    }
     private val values: List<String> =
         (if (followsOrdo) listOf(AppAccent.FOLLOW) else emptyList()) + ordoValues
     private val names: List<String> =
@@ -72,8 +81,8 @@ open class AccentPreference @JvmOverloads constructor(
         (if (followsOrdo) listOf(
             CustomAccent.resolve(Settings.ACCENT.valueCompat, Settings.ACCENT_CUSTOM_COLOR.valueCompat)
                 ?.let { resultingAccent(context, it) }
-                ?: ordoColors[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
-        ) else emptyList()) + ordoColors
+                ?: ordoSwatches[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
+        ) else emptyList()) + if (followsOrdo) ordoColors else ordoSwatches
     private val boundSwatches = mutableListOf<BoundSwatch>()
     private var boundRoot: View? = null
     private var boundPreview: ColorPreviewView? = null
@@ -147,6 +156,11 @@ open class AccentPreference @JvmOverloads constructor(
         preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
+        if (Settings.isNewDesign) {
+            // The page itself shows the accent, and all swatches find room in one line.
+            preview.isVisible = false
+            row.alignWithCard()
+        }
         row.removeAllViews()
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
@@ -509,4 +523,13 @@ class AppAccentPreference @JvmOverloads constructor(
 ) : AccentPreference(context, attrs) {
     override val followsOrdo: Boolean
         get() = true
+}
+
+/** The first circle begins where the symbols of the rows do; its cell is wider than it. */
+internal fun SwatchRowsLayout.alignWithCard() {
+    // On a wide screen they stand in a row of their own, which has the margin.
+    val line = if (layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT) parent as View else this
+    line.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        marginStart = -(resources.getDimensionPixelSize(R.dimen.phi_55) - resources.getDimensionPixelSize(R.dimen.phi_34)) / 2
+    }
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages of the new design (design/Page.kt). -->
+<resources>
+    <string name="page_settings_appearance">रंग, डार्क मोड, भाषा</string>
+    <string name="page_settings_launcher_icons">ऐप आइकन और उनके रंग</string>
+    <string name="page_settings_storage">जगहें और बुकमार्क</string>
+    <string name="page_settings_trash">मिटाई फ़ाइलें कब तक रहती हैं</string>
+    <string name="page_form_address">पता</string>
+    <string name="page_form_host">सर्वर का पता</string>
+    <string name="page_form_sign_in_with">साइन-इन का तरीका</string>
+    <string name="page_form_login">साइन-इन</string>
+    <string name="page_form_more">और</string>
+    <string name="page_form_connect">कनेक्ट करें</string>
+    <string name="page_form_save_unchecked">बिना जाँचे सेव करें</string>
+    <string name="page_storages_hint">यहाँ वह सब है जिसे Ordo खोल सकता है: आपका डिवाइस, SD कार्ड और सर्वर, जैसे घर का NAS।</string>
+    <string name="page_bookmarks_hint">वे फ़ोल्डर जिनकी अक्सर ज़रूरत होती है, जैसे बिल। वे साइड मेन्यू में दिखते हैं।</string>
+</resources>

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.content.ContentResolver
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
@@ -30,13 +31,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.design.PageActivity
+import me.zhanghai.android.files.design.drawToTheEdge
+import me.zhanghai.android.files.design.roundButtons
+import me.zhanghai.android.files.design.keepHeadline
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPathUriStrings
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
@@ -47,7 +56,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 
 // Built-in PDF viewer on the platform PdfRenderer: swipe between pages, pinch to zoom.
-class PdfViewerActivity : AppActivity() {
+class PdfViewerActivity : AppActivity(), PageActivity {
     private lateinit var binding: PdfViewerActivityBinding
 
     private var pages: PdfPages? = null
@@ -79,6 +88,7 @@ class PdfViewerActivity : AppActivity() {
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
         val toolbarHeight = binding.toolbar.minimumHeight
         val toolbarPaddingTop = binding.toolbar.paddingTop
@@ -134,6 +144,19 @@ class PdfViewerActivity : AppActivity() {
                 opened?.pages?.close()
             }
         }
+    }
+
+    /** The pages on the neutral ground of the new design, the way out as a round button. */
+    private fun dressViewer() {
+        val ground = getColorByAttr(android.R.attr.colorBackground)
+        window.setBackgroundDrawable(ColorDrawable(ground))
+        drawToTheEdge()
+        binding.viewPager.setBackgroundColor(ground)
+        val margin = pageMargin(this)
+        binding.toolbar.minimumHeight = dpToDimensionPixelSize(64)
+        binding.toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60 + 8)
+        binding.toolbar.roundButtons()
+        binding.toolbar.keepHeadline(margin, 17f)
     }
 
     private fun openPdf(uri: Uri): OpenedPdf {

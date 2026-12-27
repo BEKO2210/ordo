@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties
 
+import android.graphics.drawable.GradientDrawable
 import android.location.Geocoder
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,7 +14,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.view.forEach
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -32,6 +33,7 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.awaitGetFromLocation
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
 import me.zhanghai.android.files.util.isGeocoderPresent
 import me.zhanghai.android.files.util.layoutInflater
@@ -57,7 +59,11 @@ abstract class FilePropertiesTabFragment : Fragment() {
 
     /** The new design lists facts about the file; the boxes of the classic one look like a form to fill in. */
     private fun LinearLayout.asFacts() {
-        dividerDrawable = AppCompatResources.getDrawable(context, R.drawable.design_gap_3)
+        // One list of facts, parted by fine lines.
+        dividerDrawable = GradientDrawable().apply {
+            setColor(ContextCompat.getColor(context, R.color.page_hairline))
+            setSize(1, context.dpToDimensionPixelSize(1))
+        }
         val gutter = resources.getDimensionPixelSize(R.dimen.phi_21)
         setPadding(gutter, paddingTop, gutter, paddingBottom)
     }
@@ -171,10 +177,9 @@ abstract class FilePropertiesTabFragment : Fragment() {
                         .also {
                             it.root.tag = it
                             if (Settings.isNewDesign) {
-                                it.root.setBackgroundResource(R.drawable.design_fact)
                                 it.textInputLayout.boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_NONE
                                 val inset = it.root.resources.getDimensionPixelSize(R.dimen.phi_13)
-                                it.root.setPadding(inset, inset / 2, inset, inset / 2)
+                                it.root.setPadding(0, inset / 2, 0, inset / 2)
                                 it.text.background = null
                                 // The name of the fact stands above it, as large as the font size makes it.
                                 val density = it.root.resources.displayMetrics.scaledDensity

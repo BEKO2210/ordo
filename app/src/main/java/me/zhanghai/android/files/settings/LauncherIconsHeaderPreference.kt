@@ -14,6 +14,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.updatePadding
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
@@ -78,6 +79,14 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
                 MaterialColors.getColor(context, com.google.android.material.R.attr.colorTertiaryContainer, surface)
             )
         ).apply { cornerRadius = radius }
+        if (Settings.isNewDesign) {
+            // On its card the names need every bit of width, and the icons are colour enough.
+            screen.background = GradientDrawable().apply {
+                cornerRadius = radius
+                setColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest, surface))
+            }
+            screen.updatePadding(left = 0, right = 0)
+        }
         val labelColor = MaterialColors.getColor(
             context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK
         )

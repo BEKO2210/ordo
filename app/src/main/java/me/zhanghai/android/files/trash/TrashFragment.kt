@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.trash
 
+import androidx.recyclerview.widget.ConcatAdapter
+import me.zhanghai.android.files.design.PageListHeader
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.bindFolderIcon
 
 import android.media.MediaMetadataRetriever
@@ -38,9 +41,14 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.VideoFrameFetcher
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
+import me.zhanghai.android.files.design.asOneCard
+import me.zhanghai.android.files.design.dressEmptySign
+import me.zhanghai.android.files.design.dressRow
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
@@ -56,6 +64,13 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     private lateinit var binding: TrashFragmentBinding
 
     private val adapter = Adapter()
+
+    /** The new design only: how long the files stay, and the way to empty the trash without the menu. */
+    private val header = PageListHeader {
+        it.headerText.text = binding.emptyDescription.text
+        it.headerButton.setText(R.string.trash_empty_action)
+        it.headerButton.setOnClickListener { emptyTrash() }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,8 +100,13 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
-        binding.recyclerView.adapter = adapter
+        binding.recyclerView.adapter = if (Settings.isNewDesign) ConcatAdapter(header, adapter) else adapter
+        if (Settings.isNewDesign) {
+            binding.recyclerView.asOneCard { header.itemCount }
+            binding.emptyIcon.dressEmptySign()
+        }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -100,6 +120,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         }
         viewModel.items.observe(viewLifecycleOwner) {
             adapter.items = it
+            header.isVisible = it.isNotEmpty()
             binding.emptyView.isVisible = it.isEmpty()
             updateSelection()
         }
@@ -110,6 +131,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             } else {
                 getString(R.string.trash_empty_retention_never)
             }
+            if (header.isVisible) header.notifyItemChanged(0)
         }
     }
 
@@ -145,18 +167,27 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 true
             }
             R.id.action_empty -> {
-                val entries = adapter.items.map { it.entry }
-                viewLifecycleOwner.lifecycleScope.launch {
-                    // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
-                    val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
-                    viewLifecycleOwner.withStarted {
-                        confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
-                    }
-                }
+                emptyTrash()
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
         }
+
+    private fun emptyTrash() {
+        val entries = adapter.items.map { it.entry }
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
+            val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
+            viewLifecycleOwner.withStarted {
+                confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
+            }
+        }
+    }
+
+    private fun placeName(path: String): String = path.substringBeforeLast('/').let { folder ->
+        val root = Environment.getExternalStorageDirectory().path
+        if (folder == root && Settings.isNewDesign) getString(R.string.home_storage_internal) else folder.removePrefix("$root/")
+    }
 
     private fun selectedEntries(): List<TrashEntry> =
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
@@ -210,7 +241,10 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         override fun getItemCount(): Int = items.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-            ViewHolder(CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+            ViewHolder(
+                CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                    .apply { if (Settings.isNewDesign) dressRow() }
+            )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val item = items[position]
@@ -224,17 +258,20 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 setImageResource(
                     if (item.isDirectory) R.drawable.directory_icon_white_24dp else mimeType.iconRes
                 )
-                bindFolderIcon(Paths.get(entry.file.path), item.isDirectory, holder.themeTint)
+                val tile = if (item.isDirectory) MimeTypeIcon.DIRECTORY else mimeType.icon
+                bindFolderIcon(
+                    Paths.get(entry.file.path), item.isDirectory, holder.themeTint, tile.takeIf { Settings.isNewDesign }
+                )
                 // Photos and videos look alike by name; the picture itself tells them apart (#277, #296).
                 if (!item.isDirectory && (mimeType.isImage || mimeType.isVideo)) {
+                    val icon = if (Settings.isNewDesign) drawable else null
                     load(entry.file) {
                         // The trashed file has no extension, so the type comes from the original name.
                         if (mimeType.isVideo) fetcherFactory(TrashVideoFrameFactory)
                         // A trashed file never changes under its id: Coil's own File key would read the file's
                         // date on the main thread (StrictMode, #409).
                         memoryCacheKey("trash:${entry.root}/${entry.id}")
-                        placeholder(mimeType.iconRes)
-                        error(mimeType.iconRes)
+                        if (icon != null) placeholder(icon).error(icon) else placeholder(mimeType.iconRes).error(mimeType.iconRes)
                         transformations(RoundedCornersTransformation(context.dpToDimensionPixelSize(8f).toFloat()))
                         listener(onSuccess = { _, _ ->
                             setPadding(0)
@@ -252,8 +289,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 R.string.trash_item_description_format, deletedAt,
                 item.size.asFileSize().formatHumanReadable(context),
                 // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                entry.originalPath.substringBeforeLast('/')
-                    .removePrefix(Environment.getExternalStorageDirectory().path + "/")
+                placeName(entry.originalPath)
             )
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
             holder.binding.root.setOnClickListener {

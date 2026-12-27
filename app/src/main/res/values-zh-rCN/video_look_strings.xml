@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
+<resources>
+    <string name="video_look_also_started">其他看过一部分的</string>
+    <string name="video_look_lock">锁定</string>
+    <string name="video_look_rotate">旋转</string>
+    <string name="video_look_voices_summary">让人声比音乐和杂音更响亮</string>
+    <string name="video_look_voices_state">现在人声听得更清楚了</string>
+    <string name="video_look_understand_summary">突出人声，减弱吵闹的场面。字幕也有帮助。</string>
+    <string name="video_look_level_measured">此影片已测量，音量会被调匀</string>
+    <string name="video_look_curve_hint">按住一个点，然后向上或向下拖动</string>
+    <string name="video_look_isolate_summary">在手机上把人声与音乐和杂音分开，并调低其余声音。适合影片，不适合音乐。</string>
+</resources>

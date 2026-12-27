@@ -29,7 +29,9 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.ImageViewCompat
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
@@ -45,9 +47,19 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
+import me.zhanghai.android.files.design.asOneCard
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressRow
+import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.keepWordsWhole
+import me.zhanghai.android.files.design.markDeletion
+import me.zhanghai.android.files.design.pageMargin
+import me.zhanghai.android.files.design.rowLines
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
@@ -55,6 +67,7 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.home.setTintedCircleIcon
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.createViewIntent
@@ -106,8 +119,12 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        if (Settings.isNewDesign) {
+            binding.recyclerView.asOneCard { noticeAdapter.itemCount }
+        }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -128,6 +145,7 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
+        if (Settings.isNewDesign) dressLockedView()
         binding.unlockButton.setOnClickListener {
             if (isDeviceSecure) {
                 authenticate()
@@ -210,6 +228,24 @@ class VaultFragment : Fragment() {
         }
     }
 
+    private fun placeName(path: String): String = path.substringBeforeLast('/').let { folder ->
+        val root = Environment.getExternalStorageDirectory().path
+        if (folder == root && Settings.isNewDesign) getString(R.string.home_storage_internal) else folder.removePrefix("$root/")
+    }
+
+    private fun dressLockedView() {
+        val context = requireContext()
+        binding.unlockButton.keepWordsWhole()
+        TextViewCompat.setTextAppearance(binding.lockedTitle, R.style.TextAppearance_Ordo_Display)
+        TextViewCompat.setTextAppearance(
+            binding.lockedMessage, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+        )
+        binding.lockedMessage.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        TextViewCompat.setTextAppearance(
+            binding.emptyView, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+        )
+    }
+
     private fun authenticate() {
         biometricPrompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
@@ -265,6 +301,8 @@ class VaultFragment : Fragment() {
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.vault, menu)
+        // A closed lock beside open files says "locked"; the word says what a tap does.
+        if (Settings.isNewDesign) menu.findItem(R.id.action_lock).icon = null
     }
 
     @Deprecated("Deprecated in Java")
@@ -311,6 +349,7 @@ class VaultFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .apply { markDeletion() }
     }
 
     companion object {
@@ -382,7 +421,15 @@ class VaultFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
+                    if (!Settings.isNewDesign) return@apply
+                    // A quiet line on the ground: the files are what the page is about.
+                    val margin = pageMargin(root.context)
+                    root.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(margin, 0, margin, margin) }
+                    root.setCardBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    root.dressTexts()
+                    (root.getChildAt(0) as ViewGroup).setPadding(0, 0, 0, 0)
+                }
             )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {}
@@ -403,6 +450,7 @@ class VaultFragment : Fragment() {
             ViewHolder(
                 CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             ).apply {
+                if (Settings.isNewDesign) binding.dressRow()
                 // Unlike in the trash, a tap on the row opens the file; the box selects it.
                 binding.checkBox.isClickable = true
                 binding.checkBox.isFocusable = true
@@ -427,6 +475,10 @@ class VaultFragment : Fragment() {
                     )
                 )
             )
+            if (Settings.isNewDesign) {
+                val tile = MimeType.guessFromPath(entry.name).icon.takeIf { entry.isReadable }
+                if (tile != null) holder.binding.iconImage.bindFolderIcon(null, false, tile = tile)
+            }
             val isUnreadable = !entry.isReadable
             holder.binding.nameText.text = if (isUnreadable) getString(R.string.vault_damaged_file_name) else entry.name
             val addedAt = DateUtils.formatDateTime(
@@ -434,15 +486,14 @@ class VaultFragment : Fragment() {
             )
             val size = entry.size.asFileSize().formatHumanReadable(context)
             // Two lines are for a long path, cut at its start; what happened to a damaged file must be read whole.
-            holder.binding.descriptionText.maxLines = if (entry.damage != null) 4 else 2
+            holder.binding.descriptionText.maxLines = if (Settings.isNewDesign) maxOf(4, rowLines(context)) else if (entry.damage != null) 4 else 2
             holder.binding.descriptionText.text = when (entry.damage) {
                 VaultEntry.Damage.INFO -> getString(R.string.vault_item_recovered_description_format, addedAt, size)
                 VaultEntry.Damage.CONTENT -> getString(R.string.vault_item_damaged_description_format, addedAt, size)
                 null -> getString(
                     R.string.vault_item_description_format, addedAt, size,
                     // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                    entry.originalPath.substringBeforeLast('/')
-                        .removePrefix(Environment.getExternalStorageDirectory().path + "/")
+                    placeName(entry.originalPath)
                 )
             }
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds

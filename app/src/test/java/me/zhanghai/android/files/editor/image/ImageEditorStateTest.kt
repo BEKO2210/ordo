@@ -393,4 +393,23 @@ class ImageEditorStateTest {
         assertEquals(-300f, previewOffset(-900f, 500f, 200f), 1e-6f)
         assertEquals(-120f, previewOffset(-120f, 500f, 200f), 1e-6f)
     }
+
+    @Test
+    fun whatAToolDidGoesBackAsOneChangeThatUndoTakesBack() {
+        val state = ImageEditorState()
+        state.set(ExposureOperation(.5f))
+        val before = state.recipe
+        state.set(ContrastOperation(1.2f))
+        state.set(VignetteOperation(.4f))
+        val worked = state.recipe
+        state.restore(before)
+        assertEquals(before, state.recipe)
+        assertTrue(state.undo())
+        assertEquals(worked, state.recipe)
+        assertTrue(state.redo())
+        assertEquals(before, state.recipe)
+        state.restore(before)
+        assertTrue("nothing changed, nothing to undo twice", state.undo())
+        assertEquals(worked, state.recipe)
+    }
 }

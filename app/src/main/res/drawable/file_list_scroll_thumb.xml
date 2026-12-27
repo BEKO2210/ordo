@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The handle beside a long list: wide enough to be caught, thin to look at. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="15dp"
+    android:insetRight="@dimen/phi_3">
+    <shape>
+        <size android:width="@dimen/phi_3" android:height="@dimen/phi_55" />
+        <corners android:radius="@dimen/phi_3" />
+        <solid android:color="?colorOutline" />
+    </shape>
+</inset>

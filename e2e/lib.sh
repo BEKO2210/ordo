@@ -160,9 +160,11 @@ open_app() {
     sleep 1 # deliberate: the first frame, and a permission question that follows the start comes within it
 }
 # After a fresh install or cleared data Ordo first shows its welcome pages; they are skipped through their own button.
+# Without access to the files the first tap leads to the page that asks for it, the second one into the app.
 skip_onboarding() {
     on home.OnboardingActivity || return 0
-    ui tap "Überspringen|Skip" >/dev/null; wait_on home.HomeActivity 3
+    ui tap "Überspringen|Skip" >/dev/null; wait_on home.HomeActivity 3 ||
+        { ui tap "Überspringen|Skip" >/dev/null; wait_on home.HomeActivity 3; }
     on home.OnboardingActivity && { echo "first run: onboarding did not close"; return 1; }
     echo "first run: onboarding skipped"
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
+<resources>
+    <string name="video_look_also_started">Тоже начатые</string>
+    <string name="video_look_lock">Блокировка</string>
+    <string name="video_look_rotate">Повернуть</string>
+    <string name="video_look_voices_summary">Делает голоса громче музыки и шумов</string>
+    <string name="video_look_voices_state">Теперь голоса слышно лучше</string>
+    <string name="video_look_understand_summary">Выделяет голоса и приглушает громкие сцены. Субтитры тоже помогают.</string>
+    <string name="video_look_level_measured">Громкость этого фильма измерена и выравнивается</string>
+    <string name="video_look_curve_hint">Удерживайте точку и ведите её вверх или вниз</string>
+    <string name="video_look_isolate_summary">Отделяет на телефоне голоса от музыки и шумов и делает остальное тише. Для фильмов, не для музыки.</string>
+</resources>

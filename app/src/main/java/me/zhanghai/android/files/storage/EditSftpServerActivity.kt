@@ -9,10 +9,11 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.putArgs
 
-class EditSftpServerActivity : AppActivity() {
+class EditSftpServerActivity : AppActivity(), PageActivity {
     private val args by args<EditSftpServerFragment.Args>()
 
     override fun onCreate(savedInstanceState: Bundle?) {

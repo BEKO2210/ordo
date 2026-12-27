@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- What the chosen tool offers, under the picture. The ids are those of image_editor_fragment.xml, so
+     ImageEditorFragment fills both designs the same way. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:id="@+id/studioRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:visibility="gone">
+        <FrameLayout android:id="@+id/studioSlot" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
+    <!-- "Auto" stands as the first option of the light; this button only keeps what it does. -->
+    <com.google.android.material.button.MaterialButton android:id="@+id/autoButton" android:layout_width="wrap_content"
+        android:layout_height="48dp" android:visibility="gone" />
+    <FrameLayout android:id="@+id/specialControl" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingTop="8dp" android:paddingBottom="5dp"
+        android:paddingStart="13dp" android:paddingEnd="13dp" android:visibility="gone" />
+    <me.zhanghai.android.files.editor.image.studio.StripScrollView android:id="@+id/choiceScroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="4dp" android:paddingEnd="4dp">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/choiceRow"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" />
+    </me.zhanghai.android.files.editor.image.studio.StripScrollView>
+    <!-- Name and value in one text for screen readers; the ruler below draws them. -->
+    <TextView android:id="@+id/valueText" android:layout_width="match_parent" android:layout_height="1dp"
+        android:gravity="center" android:singleLine="true" android:textColor="@android:color/transparent" />
+    <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent" android:layout_height="80dp"
+        android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:layout_marginTop="4dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <com.google.android.material.button.MaterialButton android:id="@+id/minus"
+            style="?attr/materialIconButtonStyle" android:layout_width="48dp" android:layout_height="48dp"
+            android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"
+            app:icon="@drawable/audio_remove_icon_24dp" />
+        <me.zhanghai.android.files.editor.image.ValueRulerView android:id="@+id/ruler"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/plus"
+            style="?attr/materialIconButtonStyle" android:layout_width="48dp" android:layout_height="48dp"
+            android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"
+            app:icon="@drawable/audio_add_icon_24dp" />
+    </LinearLayout>
+    <!-- The one button of a step. -->
+    <FrameLayout android:id="@+id/studioAction" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" />
+</merge>

@@ -35,6 +35,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.core.content.getSystemService
@@ -147,6 +148,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             ?: VideoCastSession(binding.root, binding.rewind, binding.forward, { jumpMs }, castHost).also { castSession = it }
 
     private lateinit var binding: VideoPlayerActivityBinding
+    // The new design's glass, orb and backdrop; null in the classic one.
+    internal var look: VideoPlayerLook? = null
+        private set
     private var player: ExoPlayer? = null
     private var pendingPlayerState: Bundle? = null
     override var videoSound: VideoSoundEngine? = null
@@ -298,8 +302,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
+        applyVideoAccent()
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (Settings.isNewDesign) look = VideoPlayerLook(binding)
         resumeStore = VideoResumeStore(this)
         // Opened here off the main thread: the first save opened it on the main thread (StrictMode, A15: 116 ms).
         lifecycleScope.launch(Dispatchers.IO) { watchedStore }
@@ -379,6 +385,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             .build()
         this.player = player
         network.attach(player, binding.root)
+        look?.attach(player)
         sound.attach(player)
         // Its own ID: the music service's session lives in the same process.
         // Unique per screen (two can overlap while one closes). Controllers (media keys, the system) may play and seek
@@ -914,6 +921,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.errorPanel.isVisible = message != null
         if (message != null) binding.endPanel.isVisible = false
         binding.centerControls.isInvisible = message != null || binding.endPanel.isVisible
+        look?.makeRoom(binding.centerControls.isInvisible)
     }
 
     /**
@@ -955,7 +963,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val level = VideoGestures.levelAfter(startLevel, dy, binding.root.height)
                     // 0 would turn some screens fully off: the dimmest the window asks for is 1 %.
                     window.attributes = window.attributes.apply { screenBrightness = level.coerceAtLeast(0.01f) }
-                    showLevel(level, R.string.video_player_brightness_format)
+                    showLevel(level, R.string.video_player_brightness_format, R.drawable.settings_video_brightness_icon_white_24dp)
                 }
                 VideoGestures.Mode.VOLUME -> {
                     val audio = audioManager ?: return
@@ -970,7 +978,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                         )
                     }
                     if (index != lastIndex) setVolume(audio, index)
-                    showLevel(index.toFloat() / max.coerceAtLeast(1), R.string.video_player_volume_format)
+                    showLevel(
+                        index.toFloat() / max.coerceAtLeast(1), R.string.video_player_volume_format, R.drawable.audio_volume_icon_24dp
+                    )
                 }
                 VideoGestures.Mode.SEEK -> {
                     val target = VideoGestures.seekTarget(startPositionMs, dx, binding.root.width, currentDuration())
@@ -1045,14 +1055,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             }
         }
 
-        private fun showLevel(level: Float, @StringRes format: Int) {
+        private fun showLevel(level: Float, @StringRes format: Int, @DrawableRes icon: Int) {
             val atEnd = level <= 0f || level >= 1f
             if (atEnd && lastLevel != level) {
                 binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             }
             lastLevel = level
             hinted = true
-            showHint(getString(format, kotlin.math.round(level * 100).toInt()), GESTURE_PILL, sticky = true)
+            showHint(getString(format, kotlin.math.round(level * 100).toInt()), GESTURE_PILL, sticky = true, level, icon)
         }
     }
 
@@ -1112,6 +1122,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.next.isEnabled = player.hasNextMediaItem()
         binding.previous.alpha = if (binding.previous.isEnabled) 1f else DISABLED_CONTROL_ALPHA
         binding.next.alpha = if (binding.next.isEnabled) 1f else DISABLED_CONTROL_ALPHA
+        look?.showSkips()
         binding.seekBar.isEnabled = player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
             && player.duration != C.TIME_UNSET
         // The file name without its extension, as Ordo Video's library shows it.
@@ -1144,6 +1155,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             if (showRemaining) R.string.video_player_show_elapsed else R.string.video_player_show_remaining
         )
         binding.duration.text = formatTime(duration)
+        look?.showLeft(formatTime(duration - position), showRemaining)
         val description = getString(R.string.video_player_progress_format, formatTime(position), formatTime(duration))
         if (description != progressDescription) {
             progressDescription = description
@@ -1270,6 +1282,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         binding.playerView.resizeMode = resizeMode
         picture?.resizeModeChanged()
+        look?.dock()
         val name = getString(resizeModeName(resizeMode))
         ViewCompat.setStateDescription(binding.resize, name)
         showHint(name, Gravity.CENTER)
@@ -1281,9 +1294,15 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         else -> R.string.video_player_resize_fit
     }
 
-    /** [sticky]: stays while a finger moves it (a swipe's value), fades after the finger lifts. */
-    private fun showHint(text: String, gravity: Int, sticky: Boolean = false) {
+    /**
+     * [sticky]: stays while a finger moves it (a swipe's value), fades after the finger lifts. [level] from 0 to 1 and [icon] of
+     * a swipe's value show in the new design's bubble.
+     */
+    private fun showHint(
+        text: String, gravity: Int, sticky: Boolean = false, level: Float? = null, @DrawableRes icon: Int = 0
+    ) {
         val hint = binding.hint
+        look?.hint(text, level, icon)
         hint.text = text
         hint.updateLayoutParams<FrameLayout.LayoutParams> {
             // A gesture's value sits in the upper third, below the title bar, clear of the centre buttons.
@@ -1337,7 +1356,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             showSpeed(speed)
             sheet.dialog.dismiss()
         }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     /**
@@ -1434,7 +1453,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             }
         )
         // Off reads as off: the plain repeat symbol, dimmed like the music player's inactive toggles.
-        binding.repeat.alpha = if (mode == VideoRepeatMode.STOP) INACTIVE_CONTROL_ALPHA else 1f
+        // The new design tells the modes apart by their symbols alone: a grey one among white ones looked broken.
+        binding.repeat.alpha = if (mode == VideoRepeatMode.STOP && look == null) INACTIVE_CONTROL_ALPHA else 1f
         ViewCompat.setStateDescription(binding.repeat, getString(repeatModeName(mode)))
     }
 
@@ -1449,6 +1469,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.endPanel.isVisible = shown
         binding.endNext.isVisible = shown && player?.hasNextMediaItem() == true
         binding.centerControls.isInvisible = binding.errorPanel.isVisible || shown
+        look?.makeRoom(binding.centerControls.isInvisible)
         if (shown) controls.setShown(true)
     }
 

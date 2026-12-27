@@ -22,7 +22,9 @@ class HistogramView @JvmOverloads constructor(
     var histogram: Histogram? = null
         set(value) { field = value; invalidate() }
 
-    private val radius = 8f * resources.displayMetrics.density
+    /** New design: it lies in a pane of glass and has no ground of its own. */
+    var onGlass = false
+    private val radius get() = (if (onGlass) 13f else 8f) * resources.displayMetrics.density
     private val bounds = RectF()
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = MaterialColors.getColor(
@@ -52,7 +54,7 @@ class HistogramView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         bounds.set(0f, 0f, width.toFloat(), height.toFloat())
-        canvas.drawRoundRect(bounds, radius, radius, backgroundPaint)
+        if (!onGlass) canvas.drawRoundRect(bounds, radius, radius, backgroundPaint)
         val value = histogram ?: return
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(bounds, radius, radius, Path.Direction.CW) })

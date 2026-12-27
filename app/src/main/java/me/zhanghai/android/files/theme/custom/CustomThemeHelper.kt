@@ -21,6 +21,7 @@ import me.zhanghai.android.files.compat.recreateCompat
 import me.zhanghai.android.files.compat.setThemeCompat
 import me.zhanghai.android.files.compat.themeResIdCompat
 import me.zhanghai.android.files.design.ColourWorld
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -56,7 +57,14 @@ object CustomThemeHelper {
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
         applyOverlays(activity)
-        if (Settings.isNewDesign) activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_NewDesign, true)
+        if (Settings.isNewDesign) {
+            activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_NewDesign, true)
+            if (activity is PageActivity) {
+                activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_Page, true)
+                val isBlack = Settings.BLACK_NIGHT_MODE.valueCompat && NightModeHelper.isInNightMode(activity as AppCompatActivity)
+                if (!isBlack) activity.theme.applyStyle(R.style.ThemeOverlay_Ordo_Page_Ground, true)
+            }
+        }
         if (!Motion.any) {
             val noMotionOverlay = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
                 R.style.ThemeOverlay_Ordo_Material3_NoMotion
@@ -64,6 +72,11 @@ object CustomThemeHelper {
                 R.style.ThemeOverlay_Ordo_MaterialComponents_NoMotion
             }
             activity.theme.applyStyle(noMotionOverlay, true)
+        }
+        if (Settings.isNewDesign && Settings.MATERIAL_DESIGN_3.valueCompat) {
+            activity.theme.applyStyle(
+                if (Motion.any) R.style.ThemeOverlay_Ordo_NewDesign_Windows else R.style.ThemeOverlay_Ordo_NewDesign_Windows_NoMotion, true
+            )
         }
     }
 
@@ -117,7 +130,9 @@ object CustomThemeHelper {
             "violet" -> R.style.ThemeOverlay_Ordo_Accent_Violet
             "amber" -> R.style.ThemeOverlay_Ordo_Accent_Amber
             "orange" -> R.style.ThemeOverlay_Ordo_Accent_Orange
-            else -> R.style.ThemeOverlay_Ordo_Accent_Aurora
+            // Nobody chose a colour: the new design has that of its folders. An app's own Aurora is a choice.
+            else -> if (Settings.isNewDesign && own == null) R.style.ThemeOverlay_Ordo_Accent_Folder
+            else R.style.ThemeOverlay_Ordo_Accent_Aurora
         }
         activity.theme.applyStyle(accent, true)
     }

@@ -180,8 +180,12 @@ reveal() {
     for i in 1 2 3 4 5 6 7 8; do hswipe "$2" right; ui has "$1" && return 0; done
     return 1
 }
-tool() { reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 1.5; }
-chip() { reveal "$1" choiceScroll && ui tap "$1" >/dev/null && sleep 1; }
+# In a tool of the new design its own bar stands in the dock's place; X leads back to the AI studio.
+to_dock() { ui has toolScroll || ui has "Werkzeuge|Tools" || { ui tap "Abbrechen|Cancel" >/dev/null; sleep 1; }; }
+NEW=""
+tool() { to_dock; reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 1.5; }
+# A step: a chip of the classic design, a card of the AI studio in the new one.
+chip() { [ -z "$NEW" ] || to_dock; reveal "$1" choiceScroll && ui tap "$1" >/dev/null && sleep 1; }
 open_editor() {
     a shell am force-stop "$PKG"
     a shell am start -W -a android.intent.action.VIEW -d "file://$DIR/a.jpg" -t image/jpeg -n "$PKG/$VIEWER" >/dev/null
@@ -248,7 +252,11 @@ pss_stop() {
 SAVE="Freisteller speichern|Save cut-out"
 cutout_ready() { ui has "$SAVE" && ! ui disabled "$SAVE"; }
 # exported S: the "Copy exported" dialog of a finished step (up to S seconds), closed with Cancel.
-exported() { ui wait "Kopie exportiert|Copy exported" "$1" >/dev/null && ui tap "Abbrechen|Cancel" >/dev/null && sleep 1; }
+# The new design shows the result on the photo; its tick keeps the copy.
+exported() {
+    if [ -n "$NEW" ]; then ui wait "Fertig|Done" "$1" >/dev/null && ui tap "Fertig|Done" >/dev/null && sleep 1.5
+    else ui wait "Kopie exportiert|Copy exported" "$1" >/dev/null && ui tap "Abbrechen|Cancel" >/dev/null && sleep 1; fi
+}
 # verify NAME MODE FILE: FILE pulled from the test folder and checked by pic.py MODE; its measures as an INFO line.
 verify() {
     local out rc
@@ -264,8 +272,11 @@ check_or_abort "the AI tool opens" tool "KI|AI"
 if ui wait "Die Bild-KI braucht ein 64-Bit-Gerät.|The picture AI needs a 64-bit device." 3; then
     echo "SKIP image AI (no 64-bit runtime on this device)"; finish
 fi
-check "Tap to select is the first mode, with its hint" ui wait "Tipp an, was bleiben soll. Jedes Antippen erweitert die Auswahl.|Tap what you want to keep. Each tap adds to the selection." 6
-check "Save cut-out waits for a selection" ui disabled "$SAVE"
+ui has "KI-Werkzeuge|AI tools" && NEW=1
+# The new design opens the AI studio first, which offers this step as a card; in the classic one it is chosen already.
+chip "Antippen|Tap to select|Ausschneiden|Cut out" >/dev/null
+check "Tap to select is the first mode, with its hint" ui wait "Tipp an, was bleiben soll. Jedes Antippen erweitert die Auswahl.|Tap what you want to keep. Each tap adds to the selection.|Tippe an, was bleiben soll|Tap what should stay" 6
+check "Save cut-out waits for a selection" eval 'ui disabled "$SAVE" || { [ -n "$NEW" ] && ! ui has "$SAVE"; }'
 check_or_abort "a tap on the vase asks to download MobileSAM" ask_after tap_vase
 check_or_abort "MobileSAM downloads and passes its check" download mobilesam-encoder.onnx mobilesam-decoder.onnx
 a logcat -c; pss_start tap; t=$(now)
@@ -278,7 +289,7 @@ echo "INFO image-ai tap app: $(applog)"
 verify "a-freigestellt.png: alpha, the vase kept, the wall clear" cutout a-freigestellt.png
 
 # ---- 2 Cut-out of the main subject (BiRefNet_lite or u2netp)
-check_or_abort "Find subject asks to download its model" ask_after chip "Motiv finden|Find subject"
+check_or_abort "Find subject asks to download its model" ask_after chip "Motiv finden|Find subject|Hintergrund entfernen|Remove background"
 check_or_abort "$SUBJECT_MODEL downloads and passes its check" download "$SUBJECT_MODEL"
 a logcat -c; pss_start subject; t=$(now)
 check_or_abort "the subject is found (Save cut-out turns on)" eventually 300 cutout_ready
@@ -293,7 +304,7 @@ echo "INFO image-ai subject app: $(applog)"
 verify "a-freigestellt-2.png: alpha, the vase kept, the wall clear" cutout a-freigestellt-2.png
 
 # ---- 3 Object eraser (MI-GAN), 4 with Best quality (LaMa) where offered
-check_or_abort "Remove object opens with its hint" eval 'chip "Objekt entfernen|Remove object" && ui wait "Mal über das, was verschwinden soll.|Paint over what should disappear." 6'
+check_or_abort "Remove object opens with its hint" eval 'chip "Objekt entfernen|Remove object" && ui wait "Mal über das, was verschwinden soll.|Paint over what should disappear.|Male über das, was weg soll|Paint over what should go" 6'
 # erase_with MODEL RESULT: a stroke over the ball, Remove, the download, the copy.
 erase_with() {
     check "a stroke over the ball is accepted" stroke_ball
@@ -307,9 +318,16 @@ erase_with() {
     verify "$2: only the stroke's area changed, the ball is gone" erase "$2"
 }
 erase_with migan-512.onnx a-entfernt.jpg
-if ui has "Beste Qualität|Best quality"; then
-    ui tap "Beste Qualität|Best quality" >/dev/null; sleep 0.5
-    check "Best quality turns on" ui checked "Beste Qualität|Best quality"
+QUALITY="Beste Qualität|Best quality|Beste Qualität (dauert länger)|Best quality (takes longer)"
+# In the new design it is an entry of the step's own menu.
+quality_menu() { [ -z "$NEW" ] || { ui tap "Objekt entfernen: Weitere Optionen|Remove object: More options" >/dev/null; sleep 0.7; }; }
+[ -z "$NEW" ] || chip "Objekt entfernen|Remove object"
+quality_menu
+if ui has "$QUALITY"; then
+    ui tap "$QUALITY" >/dev/null; sleep 0.5
+    quality_menu
+    check "Best quality turns on" ui checked "$QUALITY"
+    [ -z "$NEW" ] || back 0.7
     erase_with lama-512.onnx a-entfernt-2.jpg
 else
     check "without Best quality its hint says why" ui has "Beste Qualität braucht ein Gerät mit 8 GB Arbeitsspeicher.|Best quality needs a device with 8 GB of memory."
@@ -327,7 +345,9 @@ echo "INFO image-ai upscale app: $(applog)"
 verify "a-x4.jpg is four times the capped input and looks like the original" upscale a-x4.jpg
 
 # ---- 6 Remove AI models (in Tap mode: its panel has no other "Remove" button)
-chip "Antippen|Tap to select" >/dev/null
+chip "Antippen|Tap to select|Ausschneiden|Cut out" >/dev/null
+# The new design has it in the overflow menu.
+ui texts | grep -qE "KI-Modelle entfernen|Remove AI models" || { ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7; }
 REMOVE=$(ui texts | sed -n 's/^\(\(KI-Modelle entfernen\|Remove AI models\) ([^|]*)\)|.*/\1/p' | head -1)
 echo "INFO remove button: ${REMOVE:-none}"
 check_or_abort "the AI panel offers to remove the models with their size" test -n "$REMOVE"

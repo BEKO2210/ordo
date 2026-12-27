@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The heading of the songs with "Shuffle all" beside it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/phi_13"
+    android:paddingBottom="@dimen/phi_5">
+
+    <TextView
+        android:id="@+id/songsTitle"
+        style="@style/Widget.Ordo.MusicStudio.Heading"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:text="@string/music_tab_songs" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/shuffle"
+        style="@style/Widget.Ordo.MusicStudio.Pill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:icon="@drawable/shuffle_icon_24dp" />
+</LinearLayout>

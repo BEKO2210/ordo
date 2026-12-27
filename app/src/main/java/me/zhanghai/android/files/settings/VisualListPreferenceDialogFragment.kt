@@ -25,6 +25,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.widget.NestedScrollView
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.keepWordsWhole
 import me.zhanghai.android.files.ui.MaterialPreferenceDialogFragmentCompat
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.onFirstSight
@@ -119,7 +120,10 @@ class VisualListPreferenceDialogFragment : MaterialPreferenceDialogFragmentCompa
                 context, VisualListPreference.kindFor(style, entryValues[index].toString(), false)
             )
             root.findViewById<ImageView>(R.id.choice_pictogram).setImageDrawable(pictogram)
-            root.findViewById<TextView>(R.id.choice_label).text = entry
+            root.findViewById<TextView>(R.id.choice_label).run {
+                text = entry
+                if (Settings.isNewDesign) keepWordsWhole()
+            }
             outline.background = GradientDrawable().apply {
                 cornerRadius = context.resources.getDimension(R.dimen.phi_radius_l)
                 setStroke(

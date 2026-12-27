@@ -28,6 +28,7 @@
 
         <TextView
             android:id="@+id/headerName"
+            android:fallbackLineSpacing="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityHeading="true"

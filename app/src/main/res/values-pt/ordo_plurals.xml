@@ -226,10 +226,20 @@
         <item quantity="many">%d de configurações encontradas</item>
         <item quantity="other">%d configurações encontradas</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="many">%1$,d itens</item>
+        <item quantity="other">%1$,d itens</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d imagem</item>
         <item quantity="many">%1$d de imagens</item>
         <item quantity="other">%1$d imagens</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Há %1$d ano</item>
+        <item quantity="many">Há %1$d de anos</item>
+        <item quantity="other">Há %1$d anos</item>
     </plurals>
     <plurals name="home_category_summary">
         <item quantity="one">%1$d · %2$s</item>

@@ -19,13 +19,18 @@ class MaxWidthFrameLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
-    private val maximumWidth = context.obtainStyledAttributes(attrs, intArrayOf(android.R.attr.maxWidth)).let {
+    /** 0: as wide as it may be. */
+    var maximumWidth = context.obtainStyledAttributes(attrs, intArrayOf(android.R.attr.maxWidth)).let {
         try {
             it.getDimensionPixelSize(0, 0)
         } finally {
             it.recycle()
         }
     }
+        set(value) {
+            field = value
+            requestLayout()
+        }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)

@@ -21,6 +21,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
+import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
@@ -59,6 +60,7 @@ import me.zhanghai.android.files.databinding.GalleryAlbumItemBinding
 import me.zhanghai.android.files.databinding.GalleryFragmentBinding
 import me.zhanghai.android.files.databinding.GalleryHeaderItemBinding
 import me.zhanghai.android.files.databinding.GalleryImageItemBinding
+import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
@@ -75,6 +77,7 @@ import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.bind
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -84,13 +87,17 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private val viewModel by activityViewModels<GalleryViewModel>()
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
-    private val selectedImages = linkedMapOf<String, GalleryImage>()
+    private val selectedImages get() = viewModel.selectedImages
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearSelection()
     }
-    private val adapter = GalleryAdapter(::onImageClick, ::onImageLongClick)
+    private val adapter = GalleryAdapter(::onImageClick, ::onImageLongClick) { memory ->
+        openImage(memory.images.first(), memory.images)
+    }
     private val albumAdapter = GalleryAlbumAdapter(::openAlbum)
     private lateinit var layoutManager: GridLayoutManager
+    /** The views' looks in the new design; null in the classic one. */
+    private var design: GalleryDesign? = null
     private var hasAccess = false
     private var latestState = GalleryState()
     private var displayedItemCount = 0
@@ -119,20 +126,27 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View = GalleryFragmentBinding.inflate(inflater, container, false).also { _binding = it }.root
+    ): View = GalleryFragmentBinding.bind(
+        inflater.inflate(
+            if (Settings.isNewDesign) R.layout.gallery_fragment_design else R.layout.gallery_fragment, container, false
+        )
+    ).also { _binding = it }.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.title = arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
+        if (Settings.isNewDesign) {
+            design = GalleryDesign(binding, activity, hasSwitch = albumKey == null, ::arrange).apply { dressTitle() }
+        }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, selectionBackCallback)
 
         binding.tabs.isVisible = albumKey == null
         if (albumKey == null) {
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_timeline))
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_albums))
-            binding.tabs.applyPillColors()
+            design?.dressSwitch() ?: binding.tabs.applyPillColors()
             binding.tabs.getTabAt(viewModel.tabPosition)?.select()
             binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
@@ -145,30 +159,37 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             })
         }
 
-        layoutManager = GridLayoutManager(activity, galleryColumns(resources.configuration.screenWidthDp)).apply {
-            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int =
-                    if (binding.recyclerView.adapter === adapter && adapter.isHeader(position)) spanCount else 1
+        if (design == null) {
+            layoutManager = GridLayoutManager(activity, galleryColumns(resources.configuration.screenWidthDp)).apply {
+                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int): Int =
+                        if (binding.recyclerView.adapter === adapter && adapter.isHeader(position)) spanCount else 1
+                }
             }
+            binding.recyclerView.layoutManager = layoutManager
         }
-        binding.recyclerView.layoutManager = layoutManager
         // The timeline fills a moment after the view (grouped off the main thread): keep the scroll position until then.
         adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+        adapter.isSelecting = viewModel.isSelecting
         binding.recyclerView.adapter = adapter
         setupSelectionBar()
-        viewModel.trashUndo.bind(viewLifecycleOwner, binding.root, binding.root.findViewById(R.id.selectionBar))
-        val fastScroller = ThemedFastScroller.create(binding.recyclerView)
-        binding.recyclerView.setOnApplyWindowInsetsListener(
-            ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller, true)
+        viewModel.trashUndo.bind(
+            viewLifecycleOwner, binding.root, design?.messageAnchor ?: binding.root.findViewById(R.id.selectionBar)
         )
-        binding.recyclerView.doOnLayout { recyclerView ->
-            val widthDp = (recyclerView.width / recyclerView.resources.displayMetrics.density).toInt()
-            val columns = if (binding.recyclerView.adapter === adapter) {
-                galleryColumns(widthDp)
-            } else {
-                albumColumns(widthDp)
+        if (design == null) {
+            val fastScroller = ThemedFastScroller.create(binding.recyclerView)
+            binding.recyclerView.setOnApplyWindowInsetsListener(
+                ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller, true)
+            )
+            binding.recyclerView.doOnLayout { recyclerView ->
+                val widthDp = (recyclerView.width / recyclerView.resources.displayMetrics.density).toInt()
+                val columns = if (binding.recyclerView.adapter === adapter) {
+                    galleryColumns(widthDp)
+                } else {
+                    albumColumns(widthDp)
+                }
+                if (columns != layoutManager.spanCount) layoutManager.spanCount = columns
             }
-            if (columns != layoutManager.spanCount) layoutManager.spanCount = columns
         }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         binding.permissionButton.setOnClickListener { requestStorageAccess() }
@@ -181,6 +202,14 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             ImageRecipeChanges.updates.collect { viewModel.reload() }
         }
         updatePermission()
+    }
+
+    private fun arrange(width: Int): GalleryCells = design!!.run {
+        if (binding.recyclerView.adapter === adapter) {
+            timeline(adapter.sections.map { it.images.size }, width, adapter.memories.isNotEmpty())
+        } else {
+            albums(albumAdapter.itemCount, width)
+        }
     }
 
     override fun onStart() {
@@ -199,11 +228,12 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.gallery, menu)
+        inflater.inflate(if (design != null) R.menu.gallery_design else R.menu.gallery, menu)
         optionsMenu = menu
         menu.findItem(R.id.action_show_in_folder).isVisible = selectedFilePath() != null
         val item = menu.findItem(R.id.action_search)
         val searchView = item.actionView as FixQueryChangeSearchView
+        design?.dressSearch(searchView)
         searchView.queryHint = getString(R.string.gallery_search_hint)
         searchView.maxWidth = Int.MAX_VALUE
         item.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
@@ -212,6 +242,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
                 viewModel.query = ""
                 render(latestState)
+                // The title bar of a selection comes back with the title.
+                if (design != null && selectedImages.isNotEmpty()) binding.toolbar.post { if (_binding != null) updateSelectionBar() }
                 return true
             }
         })
@@ -234,12 +266,13 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
                 return true
             }
         })
+        if (design != null) updateSelectionBar()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         android.R.id.home -> {
-            if (selectedImages.isNotEmpty()) {
+            if (selectedImages.isNotEmpty() || viewModel.isSelecting) {
                 clearSelection()
             } else if (albumKey != null) {
                 parentFragmentManager.popBackStack()
@@ -249,7 +282,19 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             true
         }
         R.id.action_show_in_folder -> {
-            selectedFilePath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
+            showSelectedInFolder()
+            true
+        }
+        R.id.action_select_pictures -> {
+            viewModel.isSelecting = true
+            adapter.isSelecting = true
+            updateSelectionBar()
+            true
+        }
+        R.id.action_select_all -> {
+            adapter.timeline.associateByTo(selectedImages) { it.uri }
+            adapter.selectedUris = selectedImages.keys
+            updateSelectionBar()
             true
         }
         R.id.action_show_as_list -> {
@@ -318,8 +363,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
     }
 
-    private fun openImage(image: GalleryImage) {
-        val images = adapter.timeline
+    private fun openImage(image: GalleryImage, images: List<GalleryImage> = adapter.timeline) {
         var position = images.indexOf(image)
         if (position < 0) return
         var window = images
@@ -349,7 +393,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private fun onImageClick(image: GalleryImage) {
-        if (selectedImages.isEmpty()) openImage(image) else toggleImageSelected(image)
+        if (selectedImages.isEmpty() && !viewModel.isSelecting) openImage(image) else toggleImageSelected(image)
     }
 
     private fun onImageLongClick(image: GalleryImage): Boolean {
@@ -407,12 +451,17 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             R.id.selectionCopyButton, R.id.selectionMoreButton)) {
             bar.findViewById<MaterialButton>(id).apply { contentDescription = text }
         }
+        design?.dressSelectionBar(::showSelectedInFolder)
         updateSelectionBar()
     }
 
     override fun deleteGalleryImages(paths: List<Path>, permanently: Boolean) {
         FileJobService.delete(paths, requireContext(), permanently, viewModel.trashUndo::offer)
         clearSelection()
+    }
+
+    private fun showSelectedInFolder() {
+        selectedFilePath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
     }
 
     /** The file of the one selected picture, null for several or one that cannot be read as a file. */
@@ -422,20 +471,26 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun updateSelectionBar() {
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
-        selectionBackCallback.isEnabled = selected
-        bar.isVisible = selected
+        selectionBackCallback.isEnabled = selected || viewModel.isSelecting
+        if (design == null) bar.isVisible = selected
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
         pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
         optionsMenu?.findItem(R.id.action_show_in_folder)?.isVisible = selectedFilePath() != null
-        requireActivity().title = if (selected) {
+        design?.showSelection(
+            selected || viewModel.isSelecting, selectedImages.size, selectedFilePath() != null,
+            canSelect = binding.recyclerView.adapter === adapter && displayedItemCount > 0, optionsMenu
+        )
+        requireActivity().title = if (selected || viewModel.isSelecting) {
             getString(R.string.file_list_select_title_format, selectedImages.size)
         } else {
             arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
         }
+        design?.dressTitle()
     }
 
     private fun updateGalleryBottomPadding() {
+        design?.let { return it.updateBottomPadding() }
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val basePadding = resources.getDimensionPixelSize(R.dimen.list_vertical_padding)
         binding.recyclerView.updatePadding(bottom = basePadding + if (bar.isVisible) bar.height else 0)
@@ -451,6 +506,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     private fun clearSelection() {
         selectedImages.clear()
+        viewModel.isSelecting = false
+        adapter.isSelecting = false
         adapter.selectedUris = emptySet()
         updateSelectionBar()
     }
@@ -460,7 +517,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun openAlbum(album: GalleryAlbum) {
         viewModel.query = ""
         parentFragmentManager.commit {
-            replace(android.R.id.content, newAlbumFragment(album))
+            replace(android.R.id.content, newAlbumFragment(album, if (design != null) album.displayName(requireContext()) else album.name))
             addToBackStack(null)
         }
     }
@@ -471,25 +528,43 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val showTimeline = albumKey != null || query.isNotBlank() || viewModel.tabPosition == TAB_TIMELINE
         renderJob?.cancel()
         if (!showTimeline) {
-            albumAdapter.albums = state.albums
-            if (binding.recyclerView.adapter !== albumAdapter) binding.recyclerView.adapter = albumAdapter
+            // The albums show no single pictures: Delete and Share must not reach any out of sight.
+            if (selectedImages.isNotEmpty() || viewModel.isSelecting) clearSelection()
+            albumAdapter.albums = if (design != null) state.albums.withFeaturedFirst() else state.albums
+            if (binding.recyclerView.adapter !== albumAdapter) {
+                binding.recyclerView.adapter = albumAdapter
+                design?.onListChanged()
+            }
             displayedItemCount = state.albums.size
             finishRender(state, showTimeline, scrollToTop)
             return
         }
         // Filtering and grouping tens of thousands of photos per keystroke would stutter on the main thread.
         renderJob = viewLifecycleOwner.lifecycleScope.launch {
-            val (sections, count) = withContext(Dispatchers.Default) {
+            val showMemories = design != null && albumKey == null && query.isBlank()
+            val (sections, count, memories) = withContext(Dispatchers.Default) {
                 val zone = ZoneId.systemDefault()
                 val today = LocalDate.now(zone)
                 val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } } ?: state.images
                 val filtered = filterGalleryImages(baseImages, query, today, zone)
-                groupGalleryImages(filtered, today, zone) to filtered.size
+                Triple(
+                    groupGalleryImages(filtered, today, zone), filtered.size,
+                    if (showMemories) galleryMemories(filtered, today, zone) else emptyList()
+                )
             }
             if (_binding == null) return@launch
+            adapter.memories = memories
             adapter.sections = sections
+            // The same for pictures a search or a reload took out of the grid.
+            if (selectedImages.isNotEmpty()) {
+                val shown = adapter.timeline.mapTo(HashSet()) { it.uri }
+                if (selectedImages.keys.retainAll(shown)) updateSelectionBar()
+            }
             adapter.selectedUris = selectedImages.keys
-            if (binding.recyclerView.adapter !== adapter) binding.recyclerView.adapter = adapter
+            if (binding.recyclerView.adapter !== adapter) {
+                binding.recyclerView.adapter = adapter
+                design?.onListChanged()
+            }
             displayedItemCount = count
             finishRender(state, showTimeline, scrollToTop)
         }
@@ -498,13 +573,21 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun finishRender(state: GalleryState, showTimeline: Boolean, scrollToTop: Boolean) {
         val widthDp = (binding.recyclerView.width / resources.displayMetrics.density).toInt()
             .takeIf { it > 0 } ?: resources.configuration.screenWidthDp
-        layoutManager.spanCount = if (showTimeline) galleryColumns(widthDp) else albumColumns(widthDp)
+        if (design == null) {
+            layoutManager.spanCount = if (showTimeline) galleryColumns(widthDp) else albumColumns(widthDp)
+        }
         updateEmptyState(state)
+        // "Select" is offered where there are pictures to choose.
+        if (design != null) updateSelectionBar()
         if (scrollToTop && displayedItemCount > 0) binding.recyclerView.scrollToPosition(0)
     }
 
     override fun onDestroyView() {
-        selectedImages.clear()
+        if (!requireActivity().isChangingConfigurations) {
+            selectedImages.clear()
+            viewModel.isSelecting = false
+        }
+        design = null
         _binding = null
         super.onDestroyView()
     }
@@ -518,13 +601,13 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         private const val ARG_VOLUME_NAME = "volumeName"
         private const val ARG_ALBUM_NAME = "albumName"
 
-        private fun newAlbumFragment(album: GalleryAlbum) = GalleryFragment().apply {
+        private fun newAlbumFragment(album: GalleryAlbum, name: String) = GalleryFragment().apply {
             arguments = Bundle().apply {
                 putBoolean(ARG_IS_ALBUM, true)
                 putString(ARG_BUCKET_ID, album.key.bucketId)
                 putString(ARG_RELATIVE_PATH, album.key.relativePath)
                 putString(ARG_VOLUME_NAME, album.key.volumeName)
-                putString(ARG_ALBUM_NAME, album.name)
+                putString(ARG_ALBUM_NAME, name)
             }
         }
     }
@@ -538,33 +621,60 @@ private val GalleryImage.albumKey: GalleryAlbumKey
 
 private sealed class GalleryRow {
     abstract val monthText: String
-    data class Header(val title: String, override val monthText: String) : GalleryRow()
+    /** [word] and [date] are how the new design writes the [title]; a month has no date. */
+    data class Header(
+        val title: String, override val monthText: String, val count: Int, val word: String, val date: String?
+    ) : GalleryRow()
     data class Image(
         val image: GalleryImage,
         val sectionTitle: String,
         override val monthText: String
     ) : GalleryRow()
+    data class Memories(val memories: List<GalleryMemory>) : GalleryRow() {
+        override val monthText = ""
+    }
 }
 
 private class GalleryAdapter(
     private val onClick: (GalleryImage) -> Unit,
-    private val onLongClick: (GalleryImage) -> Boolean
+    private val onLongClick: (GalleryImage) -> Boolean,
+    private val onMemoryClick: (GalleryMemory) -> Unit
 ) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>(), PopupTextProvider {
+    /** The new design only: every picture shows that it can be chosen. */
+    var isSelecting = false
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyItemRangeChanged(0, itemCount, SELECTION)
+        }
+
     var selectedUris: Set<String> = emptySet()
         set(value) {
             field = value.toSet()
-            notifyDataSetChanged()
+            // Only the marks change: with the pictures left alone these can move.
+            if (Settings.isNewDesign) notifyItemRangeChanged(0, itemCount, SELECTION) else notifyDataSetChanged()
         }
+
+    /** The row above the first section, only in the new design; shown with the next [sections]. */
+    var memories: List<GalleryMemory> = emptyList()
     var sections: List<GallerySection> = emptyList()
         set(value) {
             field = value
             rows = value.flatMap { section ->
                 val title = sectionTitle(section)
                 val month = section.month.format(monthFormatter)
-                listOf(GalleryRow.Header(title, month)) +
+                val day = when (val key = section.key) {
+                    GallerySectionKey.Today -> LocalDate.now()
+                    GallerySectionKey.Yesterday -> LocalDate.now().minusDays(1)
+                    is GallerySectionKey.Day -> key.date
+                    is GallerySectionKey.Month -> null
+                }
+                val word = if (section.key is GallerySectionKey.Day) day!!.format(weekdayFormatter) else title
+                listOf(GalleryRow.Header(title, month, section.images.size, word, day?.format(dateFormatter))) +
                     section.images.map { GalleryRow.Image(it, title, month) }
             }
+            if (memories.isNotEmpty()) rows = listOf(GalleryRow.Memories(memories)) + rows
             timeline = value.flatMap { it.images }
             notifyDataSetChanged()
         }
@@ -574,6 +684,8 @@ private class GalleryAdapter(
     private val locale = application.resources.configuration.locales[0]
     // The locale's own order and punctuation ("Donnerstag, 10. Dezember", "Thursday, December 10").
     private val dayFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+    private val weekdayFormatter = DateTimeFormatter.ofPattern("EEEE", locale)
+    private val dateFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale)
     private val monthFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "LLLLyyyy"), locale)
 
     init {
@@ -583,23 +695,42 @@ private class GalleryAdapter(
     override fun getItemId(position: Int): Long = when (val row = rows[position]) {
         is GalleryRow.Header -> -row.title.hashCode().toLong() - 1
         is GalleryRow.Image -> row.image.uri.hashCode().toLong()
+        is GalleryRow.Memories -> Long.MIN_VALUE
     }
 
-    override fun getItemViewType(position: Int): Int = if (isHeader(position)) HEADER else IMAGE
+    override fun getItemViewType(position: Int): Int = when (rows[position]) {
+        is GalleryRow.Header -> HEADER
+        is GalleryRow.Image -> IMAGE
+        is GalleryRow.Memories -> MEMORIES
+    }
+
     fun isHeader(position: Int): Boolean = rows.getOrNull(position) is GalleryRow.Header
     override fun getItemCount(): Int = rows.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
-        if (viewType == HEADER) {
-            HeaderHolder(GalleryHeaderItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-        } else {
-            ImageHolder(GalleryImageItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        when (viewType) {
+            HEADER -> HeaderHolder(
+                GalleryHeaderItemBinding.bind(parent.inflate(R.layout.gallery_header_item, R.layout.gallery_header_item_design))
+            )
+            IMAGE -> ImageHolder(
+                GalleryImageItemBinding.bind(parent.inflate(R.layout.gallery_image_item, R.layout.gallery_image_item_design))
+            )
+            else -> GalleryMemoriesHolder(
+                LayoutInflater.from(parent.context).inflate(R.layout.gallery_memories_design, parent, false)
+            ) { view, image -> view.loadGalleryThumbnail(image) }
         }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isEmpty() || payloads.any { it !== SELECTION }) return onBindViewHolder(holder, position)
+        val row = rows[position]
+        if (row is GalleryRow.Image) (holder as ImageHolder).bindSelection(row, row.image.uri in selectedUris)
+    }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = rows[position]) {
             is GalleryRow.Header -> (holder as HeaderHolder).bind(row)
             is GalleryRow.Image -> (holder as ImageHolder).bind(row, row.image.uri in selectedUris)
+            is GalleryRow.Memories -> (holder as GalleryMemoriesHolder).bind(row.memories, onMemoryClick)
         }
     }
 
@@ -623,26 +754,57 @@ private class GalleryAdapter(
     private class HeaderHolder(private val binding: GalleryHeaderItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(row: GalleryRow.Header) {
-            binding.titleText.text = row.title
+            if (Settings.isNewDesign) {
+                binding.titleText.showGalleryDay(row.title, row.word, row.date, row.count)
+            } else {
+                binding.titleText.text = row.title
+            }
         }
     }
 
     private inner class ImageHolder(val binding: GalleryImageItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(row: GalleryRow.Image, selected: Boolean) {
+        private var isUnavailable = false
+
+        init {
+            if (Settings.isNewDesign) binding.root.springOnTouch()
+        }
+
+        private fun describe(row: GalleryRow.Image, selected: Boolean): String {
             val edited = row.image.thumbnailRecipe?.isEdited == true
             val editedLabel = if (edited) binding.root.context.getString(R.string.image_editor_edited) else null
             val selectedLabel = if (selected) binding.root.context.getString(R.string.gallery_selected) else null
-            val baseDescription = listOfNotNull(row.image.name, row.sectionTitle, editedLabel, selectedLabel)
-                .joinToString(", ")
+            return listOfNotNull(row.image.name, row.sectionTitle, editedLabel, selectedLabel).joinToString(", ")
+        }
+
+        /** The new design only: the picture stays as it is, its mark moves. */
+        fun bindSelection(row: GalleryRow.Image, selected: Boolean) {
+            val changed = binding.root.isSelected != selected
+            val description = describe(row, selected)
+            binding.root.contentDescription = if (isUnavailable) {
+                galleryThumbnailUnavailableContentDescription(binding.root.context, description)
+            } else {
+                description
+            }
+            binding.root.isSelected = selected
+            binding.selectionOverlay.isVisible = selected
+            binding.showGallerySelection(selected, isSelecting || selectedUris.isNotEmpty(), animate = changed)
+        }
+
+        fun bind(row: GalleryRow.Image, selected: Boolean) {
+            val edited = row.image.thumbnailRecipe?.isEdited == true
+            val baseDescription = describe(row, selected)
+            isUnavailable = false
             binding.root.contentDescription = baseDescription
             binding.root.setOnClickListener { onClick(row.image) }
             binding.root.setOnLongClickListener { onLongClick(row.image) }
             binding.root.isSelected = selected
             binding.selectionOverlay.isVisible = selected
+            if (Settings.isNewDesign) binding.showGallerySelection(selected, isSelecting || selectedUris.isNotEmpty(), animate = false)
             binding.editedBadge.isVisible = edited
-            binding.editedBadge.contentDescription = editedLabel
+            binding.editedBadge.contentDescription = if (edited) binding.root.context.getString(R.string.image_editor_edited) else null
             binding.imageView.loadGalleryThumbnail(row.image) {
+                isUnavailable = true
                 binding.root.contentDescription = galleryThumbnailUnavailableContentDescription(
                     binding.root.context, baseDescription
                 )
@@ -653,6 +815,8 @@ private class GalleryAdapter(
     companion object {
         private const val HEADER = 0
         private const val IMAGE = 1
+        private const val MEMORIES = 2
+        private val SELECTION = Any()
     }
 }
 
@@ -669,11 +833,15 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
     }
 
     override fun getItemId(position: Int): Long = albums[position].key.hashCode().toLong()
+
+    /** The first album of the new design is larger, and so is its name. */
+    override fun getItemViewType(position: Int): Int = if (Settings.isNewDesign && position == 0) FEATURED else 0
+
     override fun getItemCount(): Int = albums.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
-        GalleryAlbumItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-    )
+        GalleryAlbumItemBinding.bind(parent.inflate(R.layout.gallery_album_item, R.layout.gallery_album_item_design))
+    ).also { if (Settings.isNewDesign) it.binding.dressCard(radiusDp = 12, nameSp = if (viewType == FEATURED) 24f else 17f) }
 
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(albums[position])
 
@@ -689,10 +857,11 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
             )
             val edited = album.cover.thumbnailRecipe?.isEdited == true
             val editedLabel = if (edited) context.getString(R.string.image_editor_edited) else null
-            val baseDescription = listOfNotNull(album.name, count, editedLabel).joinToString(", ")
+            val name = if (Settings.isNewDesign) album.displayName(context) else album.name
+            val baseDescription = listOfNotNull(name, count, editedLabel).joinToString(", ")
             binding.root.contentDescription = baseDescription
             binding.root.setOnClickListener { onClick(album) }
-            binding.nameText.text = album.name
+            binding.nameText.text = name
             binding.countText.text = count
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = editedLabel
@@ -702,7 +871,15 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
             }
         }
     }
+
+    companion object {
+        private const val FEATURED = 1
+    }
 }
+
+/** The layout of the design in use; both have the same ids, so one binding serves them. */
+private fun ViewGroup.inflate(@LayoutRes classic: Int, @LayoutRes design: Int): View =
+    LayoutInflater.from(context).inflate(if (Settings.isNewDesign) design else classic, this, false)
 
 private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
     val imageContext = context

@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.AnimatedVectorDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.widget.ImageView
@@ -18,6 +19,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.signGround
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.onFirstSight
 
@@ -26,20 +29,22 @@ class SettingsCategoryPreference @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : Preference(context, attrs) {
-    private val circle: GradientDrawable
+    private val circle: Drawable
     private var iconView: ImageView? = null
     private var entrancePlayed = false
 
     init {
-        layoutResource = R.layout.settings_category_preference
+        layoutResource = if (Settings.isNewDesign) R.layout.page_category_preference else R.layout.settings_category_preference
         val (start, end) = context.obtainStyledAttributes(attrs, R.styleable.SettingsCategoryPreference).use {
             val start = it.getColor(R.styleable.SettingsCategoryPreference_ordoCircleColor, Color.GRAY)
             // Without an end colour, a slightly deeper shade gives the circle some depth.
             start to it.getColor(R.styleable.SettingsCategoryPreference_ordoCircleColorEnd,
                 ColorUtils.blendARGB(start, Color.BLACK, 0.18f))
         }
-        circle = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply {
-            shape = GradientDrawable.OVAL
+        circle = if (Settings.isNewDesign) {
+            signGround((KINDS[key.orEmpty()] ?: Kind.OTHER).tone(context))
+        } else {
+            GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply { shape = GradientDrawable.OVAL }
         }
     }
 
@@ -92,6 +97,23 @@ class SettingsCategoryPreference @JvmOverloads constructor(
 
     companion object {
         private const val ROW_STAGGER_MS = 40L
+
+        /** The colours of the new design: every row of a card has one of its own. */
+        private val KINDS = mapOf(
+            "section_appearance" to Kind.SCREENSHOT,
+            "section_ai" to Kind.SAFE,
+            "section_launcher_icons" to Kind.IMAGE,
+            "section_files" to Kind.DOCUMENT,
+            "section_storage" to Kind.DOWNLOAD,
+            "section_trash" to Kind.OTHER,
+            "link_backup" to Kind.TOOLS,
+            "link_ftp_server" to Kind.AUDIO,
+            "link_rate" to Kind.ARCHIVE,
+            "link_share" to Kind.IMAGE,
+            "link_feedback" to Kind.VIDEO,
+            "link_legal" to Kind.OTHER,
+            "link_about" to Kind.DOCUMENT
+        )
 
         /** Top-to-bottom order on the main settings screen. */
         private val ROW_INDEX = mapOf(

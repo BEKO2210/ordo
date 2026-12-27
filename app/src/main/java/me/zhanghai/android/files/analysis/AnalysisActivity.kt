@@ -10,8 +10,9 @@ import android.view.View
 import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.PageActivity
 
-class AnalysisActivity : AppActivity() {
+class AnalysisActivity : AppActivity(), PageActivity {
     companion object {
         const val EXTRA_ROOT = "root"
         const val EXTRA_PAGE = "page"

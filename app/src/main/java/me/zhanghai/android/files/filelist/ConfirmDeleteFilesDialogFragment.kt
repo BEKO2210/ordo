@@ -7,11 +7,13 @@ package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
 import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.markDeletion
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -33,6 +35,7 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         if (args.files.isEmpty()) {
             dismiss()
         }
+        if (Trash.deleteOffer(args.files.map { it.path }) == DeleteOffer.PERMANENT) (requireDialog() as AlertDialog).markDeletion()
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

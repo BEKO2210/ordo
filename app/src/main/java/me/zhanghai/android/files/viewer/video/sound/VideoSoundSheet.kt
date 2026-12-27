@@ -30,8 +30,11 @@ import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.player.LoudnessTarget
 import me.zhanghai.android.files.player.headphones.HeadphonesHost
 import me.zhanghai.android.files.player.headphones.HeadphonesSheet
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.audio.KlangMath
+import me.zhanghai.android.files.viewer.video.VideoSheetLook
 
 /** The player screen that owns the sound; the sheet reads and writes through it. */
 interface VideoSoundHost {
@@ -48,6 +51,8 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
     private val engine get() = (activity as? VideoSoundHost)?.videoSound
     private var settings = VideoSoundSettings()
     private var rendering = false
+    /** The new design's glass; null in the classic one. */
+    private val look by lazy { if (Settings.isNewDesign) VideoSheetLook(requireContext()) else null }
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     // The measured and reached dialog distance move with the film: shown fresh once a second while the sheet is open.
     private val ticker = object : Runnable {
@@ -158,6 +163,8 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A tap on the value re-centres.
         binding.balanceStepper.stepValue.setOnClickListener { update { copy(klang = klang.copy(balance = 0)) } }
         setColumns()
+        look?.dressSound(binding)
+        look?.dress(view)
         // The audio session (and with it bass and balance), the track and the measured level can arrive later.
         // The engine may change settings itself (the model arrived, or this device was measured too slow).
         engine.onChanged = {
@@ -171,7 +178,9 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         val dialog = dialog as? BottomSheetDialog ?: return
+        look?.dressSheet(dialog)
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         val width = minOf(resources.displayMetrics.widthPixels, resources.getDimensionPixelSize(R.dimen.klang_sheet_max_width))
@@ -227,7 +236,13 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         binding.equalizerCurve.gainsDb = klang.bandGainsDb
         binding.equalizerReset.isInvisible = KlangMath.isFlat(klang.bandGainsDb)
         val eqAvailable = status?.equalizerAvailable != false
-        binding.equalizerStage.alpha = if (klang.equalizerEnabled && eqAvailable) 1f else OFF_ALPHA
+        val equalizerOn = klang.equalizerEnabled && eqAvailable
+        if (look == null) binding.equalizerStage.alpha = if (equalizerOn) 1f else OFF_ALPHA
+        // The new design shows the curve once there is one to shape; a preset switches it on as ever.
+        else {
+            listOf(binding.equalizerCurve, binding.equalizerReset.parent as View).forEach { it.isVisible = equalizerOn }
+            binding.presets.alpha = if (equalizerOn) 1f else LOOK_OFF_ALPHA
+        }
         binding.equalizerEnabled.isEnabled = eqAvailable
         for (index in 0 until binding.presets.childCount) {
             val chip = binding.presets.getChildAt(index) as Chip
@@ -265,7 +280,8 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         val number = java.text.NumberFormat.getInstance().apply { maximumFractionDigits = 1; minimumFractionDigits = 1 }
         val filmLufs = engine?.filmLufs
         binding.levelRow.summary.text = if (klang.normalizationEnabled && filmLufs != null) {
-            getString(
+            if (look != null) getString(R.string.video_look_level_measured)
+            else getString(
                 R.string.video_sound_level_measured, number.format(klang.loudnessTarget.lufs.toDouble()),
                 number.format(filmLufs.toDouble())
             )
@@ -349,7 +365,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         val measured = engine?.dialogDistanceLu ?: Float.NaN
         binding.dialogState.isVisible = settings.dialogLevel != VideoSoundMath.DIALOG_OFF && !reached.isNaN()
         if (binding.dialogState.isVisible) {
-            val text = getString(
+            val text = if (look != null) getString(R.string.video_look_voices_state) else getString(
                 R.string.video_sound_dialog_state, number.format(reached.toDouble()), number.format(measured.toDouble())
             )
             // Only a real change: every setText is an accessibility event, even with the same text.
@@ -363,6 +379,8 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
             if (view is ViewGroup) for (index in 0 until view.childCount) walk(view.getChildAt(index))
         }
         walk(view)
+        // How strong an effect is comes up in the new design with the effect itself.
+        if (look != null && view is com.google.android.material.button.MaterialButtonToggleGroup) view.isVisible = active
         view.alpha = if (active) 1f else OFF_ALPHA
     }
 
@@ -417,6 +435,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A quiet second between ticks for accessibility clients, as the signal path (VideoPicture.SIGNAL_REFRESH_MS).
         private const val TICK_MS = 2_000L
         private const val OFF_ALPHA = 0.38f
+        private const val LOOK_OFF_ALPHA = 0.6f
 
         fun show(activity: FragmentActivity) {
             if (activity.supportFragmentManager.findFragmentByTag(TAG) == null) {

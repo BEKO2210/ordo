@@ -18,6 +18,11 @@
     <color name="accent_mint_on_primary">#022C22</color>
     <color name="accent_mint_container">#065F46</color>
     <color name="accent_mint_on_container">#D1FAE5</color>
+    <color name="accent_folder_primary">#B1BCFF</color>
+    <color name="accent_folder_on_primary">#18205F</color>
+    <color name="accent_folder_container">#37439C</color>
+    <color name="accent_folder_on_container">#DFE3FF</color>
+    <color name="accent_folder_inverse">#4C59C7</color>
     <color name="accent_violet_primary">#C4B5FD</color>
     <color name="accent_violet_on_primary">#2E1065</color>
     <color name="accent_violet_container">#5B21B6</color>

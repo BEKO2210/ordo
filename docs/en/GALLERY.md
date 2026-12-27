@@ -19,6 +19,16 @@ Every image folder reported by MediaStore is an album. Its identity consists of 
 
 The home screen additionally shows a **Screenshots** tile if `DCIM/Screenshots` or `Pictures/Screenshots` exists. It opens the first folder found; `DCIM/Screenshots` takes precedence.
 
+## In the new design
+
+With **Settings > Appearance > Design > New** the images of the timeline reach from edge to edge: the first image of a day is large (2 × 2 fields), the others fill the columns beside and below it, and every row is full. Two images stand as an equal pair, a single one gets the row for itself. The heading names the day, the date and the number of images and stays at the top until the next day pushes it away. **Timeline | Albums** floats below the images; on wide screens it stands in the title bar. Albums are cards with the name and the number of images on the picture; only the first one is large, Camera or otherwise the newest.
+
+**Select** in the title bar starts a selection without a long press; after that **Select all** stands there, and the **X** on the left ends it. Below are **Share**, **Show in folder** (for one image), **Paste settings** (with a copied recipe) and, at the end, **Delete**.
+
+**Memories** stands above “Today” when there are images from this day in earlier years: one card per year, a tap opens its images in the image viewer. Only `DATE_TAKEN` counts; screenshots are left out.
+
+The image viewer shows the image on black, above it the day and time it was taken instead of the file name (which is under **Details**), below it **Edit**, **Share**, **Details** and **Delete** and a film strip of the neighbouring images. The film strip is there only for files on the device and not in a phone's landscape orientation; a tap hides everything. The classic design keeps its even grid and the file name.
+
 ## Search
 
 Search in the toolbar filters by part of the file name, ignoring case and accents. Recognized dates are instead evaluated as a local range in the device's current time zone:
@@ -32,7 +42,7 @@ German and English month names are recognized; numeric forms work regardless of 
 
 ## Multiple selection
 
-A long press on an image starts selection. In the gallery, the file list's shared action bar shows **Share**, **Delete**, **Paste settings** (only with a copied recipe), and **Cancel**, in that order. The labeled buttons use the existing style with a minimum height of 64 dp and complete TalkBack labels. Paste settings may use two lines.
+A long press on an image starts selection. In the gallery, the file list's shared action bar shows **Share**, **Delete**, **Paste settings** (only with a copied recipe), and **Cancel**, in that order. The labeled buttons use the existing style with a minimum height of 64 dp and complete TalkBack labels. Paste settings may use two lines. Only what the grid shows is selected: a search keeps only its matches selected, and switching to the albums ends the selection. Rotating keeps it.
 
 Sharing uses the file list's sharing helper: one image with `ACTION_SEND`, multiple images with `ACTION_SEND_MULTIPLE`, each with all selected originals, `ClipData`, explicit read permission, and the Android chooser. Local files receive Ordo provider URIs; images without a file path are shared through their MediaStore URI.
 

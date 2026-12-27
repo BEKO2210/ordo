@@ -12,6 +12,8 @@ import com.h6ah4i.android.widget.advrecyclerview.utils.AbstractDraggableItemView
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.isTransformedTouchPointInViewCompat
 import me.zhanghai.android.files.databinding.StorageItemBinding
+import me.zhanghai.android.files.design.dressDragRow
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.SimpleAdapter
 import me.zhanghai.android.files.util.layoutInflater
 
@@ -27,6 +29,7 @@ class StorageListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(
             StorageItemBinding.inflate(parent.context.layoutInflater, parent, false)
+                .apply { if (Settings.isNewDesign) (root as ViewGroup).dressDragRow() }
         )
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {

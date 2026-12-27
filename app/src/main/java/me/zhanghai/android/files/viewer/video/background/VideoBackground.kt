@@ -64,6 +64,7 @@ import me.zhanghai.android.files.viewer.video.VideoRepeatMode
 import me.zhanghai.android.files.viewer.audio.KlangMath
 import me.zhanghai.android.files.viewer.audio.KlangPictureView
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
 
 /** The open video player's session, for [VideoPlaybackService] and the notification's way back to it. */
 object VideoBackground {
@@ -435,7 +436,7 @@ class VideoBackgroundController(
             }
             sheet.dialog.dismiss()
         }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     private fun setSleepTimer(minutes: Int, endOfVideo: Boolean) {

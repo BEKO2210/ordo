@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One picture of the mosaic; GalleryLayoutManager gives it its size. Same ids and types as gallery_image_item.xml. -->
+<me.zhanghai.android.files.ui.AspectRatioFrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gallery_tile_selected"
+    android:foreground="@drawable/gallery_tile_ripple">
+
+    <me.zhanghai.android.files.ui.DisabledAlphaImageView
+        android:id="@+id/imageView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        app:shapeAppearance="?shapeAppearanceSmallComponent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Ordo.GalleryTile" />
+
+    <View
+        android:id="@+id/selectionHint"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="10dp"
+        android:background="@drawable/gallery_mark_empty"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/selectionOverlay"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="10dp"
+        android:background="@drawable/gallery_mark"
+        android:padding="4dp"
+        android:src="@drawable/check_icon_white_24dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/editedBadge"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/phi_5"
+        android:background="@drawable/gallery_badge"
+        android:contentDescription="@string/image_editor_edited"
+        android:importantForAccessibility="yes"
+        android:padding="5dp"
+        android:src="@drawable/action_rename_icon_24dp"
+        android:visibility="gone"
+        app:tint="@android:color/white" />
+</me.zhanghai.android.files.ui.AspectRatioFrameLayout>

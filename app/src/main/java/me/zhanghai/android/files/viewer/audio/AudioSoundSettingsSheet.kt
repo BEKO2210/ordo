@@ -51,6 +51,8 @@ import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.player.LoudnessTarget
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.ReverbPreset
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.audio.KlangPictureView.Kind
 import me.zhanghai.android.files.ui.Motion
 import kotlin.math.roundToInt
@@ -78,6 +80,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     private var highsRenderer: (() -> Unit)? = null
     private var bypassShown = false
     private lateinit var palette: Palette
+    /** The new design's look; null in the classic one. */
+    private var look: KlangLook? = null
     private var presetScroller: HorizontalScrollView? = null
     private var initialPreset: View? = null
     private val settlePresets = Runnable {
@@ -91,6 +95,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         val current = _binding ?: return@Runnable
         val tile = initialPreset ?: return@Runnable
         val scroller = current.presets.parent as? HorizontalScrollView ?: return@Runnable
+        // The new design's row rests on whole cards: it only moves when the chosen one is out of sight.
+        if (look != null && tile.right <= scroller.width) return@Runnable
         scroller.scrollTo(maxOf(0, tile.left - resources.getDimensionPixelSize(R.dimen.klang_space_lg)), 0)
     }
     private val sleepScroll = Runnable {
@@ -130,7 +136,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = AudioSoundSettingsSheetBinding.inflate(inflater, container, false)
+        val themed = if (Settings.isNewDesign) KlangLook.neutral(inflater) else inflater
+        _binding = AudioSoundSettingsSheetBinding.inflate(themed, container, false)
         if (isSplit()) return splitPanes()
         // In landscape the sheet is as tall as the window and the column scrolls inside it.
         if (isLandscape()) {
@@ -189,6 +196,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         settings = AudioSettingsStore.read()
         palette = resolvePalette()
         applyPalette()
+        look = if (Settings.isNewDesign) KlangLook(requireContext(), (activity as? AudioPlayerActivity)?.accent) else null
         binding.close.setOnClickListener { dismiss() }
         if (savedInstanceState == null && arguments?.getBoolean(ARG_SLEEP_TIMER) == true) showSleepTimer()
         binding.fineTuneToggle.setOnClickListener { setFineTuneExpanded(!fineTuneExpanded, true) }
@@ -262,6 +270,12 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         bindFocus()
         createSleepOptions()
 
+        look?.let {
+            it.dress(binding, view)
+            bindTones(it)
+            // Beside the cards there is room for the curve from the start.
+            if (isSplit()) setFineTuneExpanded(true, false)
+        }
         binding.equalizerCurve.ringColor = palette.stage
         // The curve area keeps the golden ratio, width : height = φ : 1, within its bounds.
         binding.equalizerCurve.addOnLayoutChangeListener { curve, left, _, right, _, _, _, _, _ ->
@@ -291,6 +305,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
@@ -306,6 +321,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             if (isLandscape()) height = ViewGroup.LayoutParams.MATCH_PARENT
         }
         (sheet.layoutParams as? FrameLayout.LayoutParams)?.gravity = Gravity.CENTER_HORIZONTAL
+        look?.roundTop(sheet)
         val behavior = BottomSheetBehavior.from(sheet)
         // Material caps a bottom sheet at 640 dp; that made a narrow strip in a wide landscape window.
         behavior.maxWidth = width
@@ -402,7 +418,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
 
     private fun createPresets() {
         EqualizerPreset.entries.forEach { preset ->
-            val tileBinding = KlangPresetTileBinding.inflate(layoutInflater, binding.presets, false)
+            val tileBinding = KlangPresetTileBinding.inflate(LayoutInflater.from(binding.presets.context), binding.presets, false)
             val curve = PresetCurveDrawable(resources.displayMetrics.density)
             curve.setGains(preset.gainsDb)
             tileBinding.curve.setImageDrawable(curve)
@@ -411,6 +427,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
                 resources.getDimensionPixelSize(R.dimen.klang_tile_w),
                 resources.getDimensionPixelSize(R.dimen.klang_tile_h)
             ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.klang_space_sm) }
+            look?.createTile(tileBinding, curve)
             tileBinding.root.isVisible = preset != EqualizerPreset.CUSTOM
             val tile = PresetTile(preset, tileBinding, curve)
             tileBinding.root.setOnClickListener {
@@ -451,6 +468,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     // The selected tile gets container colours and rounder corners; the corner change is a spring.
     private fun applyTile(tile: PresetTile, animate: Boolean) {
         val selected = tile.selected
+        look?.let { return it.showTile(tile.binding, tile.curve, selected, animate) }
         val card = tile.binding.root
         card.setCardBackgroundColor(if (selected) palette.selected else palette.card)
         tile.binding.name.setTextColor(if (selected) palette.onSelected else palette.onSurface)
@@ -477,11 +495,35 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         tile.binding.curve.invalidate()
     }
 
+    /** Bass, voices and treble as − and +: a press also switches the equalizer on, or nothing would be heard. */
+    private fun bindTones(look: KlangLook) {
+        for ((tone, row) in look.toneRows(binding)) {
+            val label = when (tone) {
+                KlangMath.Tone.BASS -> R.string.audio_preset_bass
+                KlangMath.Tone.VOICES -> R.string.music_tone_voices
+                KlangMath.Tone.TREBLE -> R.string.audio_preset_treble
+            }
+            bindStepper(
+                row, getString(label), { KlangMath.toneLevel(settings.bandGainsDb, tone).toFloat() },
+                { level ->
+                    val step = level.roundToInt() - KlangMath.toneLevel(settings.bandGainsDb, tone)
+                    update {
+                        copy(
+                            equalizerEnabled = true, preset = EqualizerPreset.CUSTOM,
+                            bandGainsDb = KlangMath.shiftTone(bandGainsDb, tone, step)
+                        )
+                    }
+                },
+                1f, AudioSettings.MIN_GAIN_DB, AudioSettings.MAX_GAIN_DB
+            ) { "%+d".format(it.roundToInt()).replace("+0", "0").replace('-', '\u2212') }
+        }
+    }
+
     private fun createBandSteppers() {
         AudioSettings.BAND_FREQUENCIES_HZ.forEachIndexed { index, frequency ->
             val label = if (frequency >= 1_000) getString(R.string.audio_frequency_khz, frequency / 1_000)
             else getString(R.string.audio_frequency_hz, frequency)
-            val row = KlangStepperRowBinding.inflate(layoutInflater, binding.bandSteppers, true)
+            val row = KlangStepperRowBinding.inflate(LayoutInflater.from(binding.bandSteppers.context), binding.bandSteppers, true)
             bindStepper(
                 row, label,
                 { settings.bandGainsDb[index] },
@@ -703,6 +745,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             card.toggle.isChecked = enabled()
             card.ring.setProgressCompat((fraction() * 100).roundToInt(), Motion.any && !firstRender)
             card.ring.alpha = if (active) 1f else OFF_ALPHA
+            look?.showStrength(card, active)
             val noteText = if (active) note?.invoke() else null
             card.state.isVisible = greyed || noteText != null
             card.state.text = if (greyed) getString(R.string.audio_sound_mono_greyed) else noteText
@@ -717,7 +760,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     }
 
     private fun bindReverbRooms() {
-        val rooms = KlangReverbRoomsBinding.inflate(layoutInflater, binding.reverbCard.extra, true)
+        val rooms = KlangReverbRoomsBinding.inflate(LayoutInflater.from(binding.presets.context), binding.reverbCard.extra, true)
         binding.reverbCard.extra.isVisible = true
         listOf(rooms.room0, rooms.room1, rooms.room2, rooms.room3).forEachIndexed { index, button ->
             val preset = ReverbPreset.entries[index]
@@ -1060,6 +1103,10 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         binding.equalizerCurve.isEnabled = controlsEnabled
         binding.equalizerReset.isEnabled = controlsEnabled
         binding.equalizerControls.alpha = if (controlsEnabled) 1f else DISABLED_ALPHA
+        val tones = (view ?: return).findViewById<View>(R.id.toneCard) ?: return
+        enableCard(tones, status?.equalizerAvailable == true && !bypassed)
+        // The curve may be looked at while the equalizer is off.
+        binding.fineTuneToggle.isEnabled = true
     }
 
     private fun presetLabel(preset: EqualizerPreset): Int = when (preset) {

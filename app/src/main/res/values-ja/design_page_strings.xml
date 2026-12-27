@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages of the new design (design/Page.kt). -->
+<resources>
+    <string name="page_settings_appearance">色、ダークモード、言語</string>
+    <string name="page_settings_launcher_icons">アプリのアイコンと色</string>
+    <string name="page_settings_storage">保存場所とブックマーク</string>
+    <string name="page_settings_trash">削除したファイルの保存期間</string>
+    <string name="page_form_address">アドレス</string>
+    <string name="page_form_host">サーバーのアドレス</string>
+    <string name="page_form_sign_in_with">ログイン方法</string>
+    <string name="page_form_login">ログイン</string>
+    <string name="page_form_more">その他</string>
+    <string name="page_form_connect">接続</string>
+    <string name="page_form_save_unchecked">確認せずに保存</string>
+    <string name="page_storages_hint">Ordo で開けるものがここに並びます。この端末、SD カード、サーバー(例: 自宅の NAS)。</string>
+    <string name="page_bookmarks_hint">よく使うフォルダーです(例: 請求書)。サイドメニューに表示されます。</string>
+</resources>

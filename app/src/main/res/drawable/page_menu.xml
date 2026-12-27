@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The surface of a popup menu in the new design. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="@dimen/phi_radius_l" />
+    <solid android:color="@color/page_window" />
+    <padding android:bottom="@dimen/phi_8" android:top="@dimen/phi_8" />
+</shape>

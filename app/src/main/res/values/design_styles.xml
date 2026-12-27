@@ -21,6 +21,46 @@
 
     <style name="TextAppearance.Ordo.Display.Section">
         <item name="android:textSize">17sp</item>
+        <item name="lineHeight">22sp</item>
+    </style>
+
+    <!-- "Timeline | Albums" under the pictures. -->
+    <style name="TextAppearance.Ordo.GallerySwitch" parent="TextAppearance.Material3.LabelLarge" />
+
+    <style name="ShapeAppearanceOverlay.Ordo.GalleryTile" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <!-- Small above the picture: the day it was taken, and which one of how many it is. -->
+    <style name="TextAppearance.Ordo.ViewerTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.ViewerCount" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">#CCFFFFFF</item>
+    </style>
+
+    <!-- An action below the picture: a line icon, the word small under it. -->
+    <style name="Widget.Ordo.ViewerAction" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:minHeight">@dimen/phi_55</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/phi_5</item>
+        <item name="android:paddingEnd">@dimen/phi_5</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">@dimen/phi_5</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">@dimen/phi_5</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconTint">@android:color/white</item>
     </style>
 
     <style name="Widget.Ordo.HeaderChip" parent="Widget.Material3.Chip.Assist">
@@ -28,18 +68,185 @@
         <item name="chipStrokeWidth">0dp</item>
         <item name="chipMinHeight">@dimen/phi_34</item>
         <item name="chipCornerRadius">17dp</item>
-        <item name="chipIconTint">?colorPrimary</item>
+        <item name="chipIconTint">?colorOnSurfaceVariant</item>
         <item name="ensureMinTouchTargetSize">true</item>
+    </style>
+
+    <!-- The file list: a name that carries, one calm line of facts below it, the path above. -->
+    <style name="TextAppearance.Ordo.FileName" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.FileName.Grid">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.FileFacts.Row">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.FileFacts" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Crumb" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- The studios of Ordo's own apps are always dark and grey: the picture alone brings colour. -->
+    <style name="TextAppearance.Ordo.Studio" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/ordo_display</item>
+        <item name="android:fontFamily">@font/ordo_display</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Studio.Button">
+        <item name="android:textSize">13.5sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Studio.Value">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Studio.Title">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- Everything small speaks in the plain face; the display face is for headings, values and main actions. -->
+    <style name="TextAppearance.Ordo.Studio.Label">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="Widget.Ordo.Studio.Icon" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/image_editor_studio_icon</item>
+        <item name="android:background">?actionBarItemBackground</item>
     </style>
 
     <!-- Titles of screens and dialogs speak in Ordo's own voice (CustomThemeHelper, new design only). -->
     <style name="TextAppearance.Ordo.Display.Title">
         <item name="android:textSize">20sp</item>
+        <item name="lineHeight">26sp</item>
     </style>
 
     <style name="ThemeOverlay.Ordo.NewDesign" parent="">
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Ordo.Display.Title</item>
         <item name="textAppearanceHeadline6">@style/TextAppearance.Ordo.Display.Title</item>
         <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ordo.Display.Title</item>
+    </style>
+
+    <!-- Dialogs, sheets and menus of the new design lie on a neutral surface everywhere, whatever the screen below shows. The
+         roles are changed for the window alone. Only with Material 3, as their classic styles (CustomThemeHelper). -->
+    <style name="ThemeOverlay.Ordo.NewDesign.Windows" parent="">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Ordo.NewDesign.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Ordo.NewDesign.AlertDialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Ordo.NewDesign.BottomSheet</item>
+        <item name="popupMenuStyle">@style/Widget.Ordo.NewDesign.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Ordo.NewDesign.PopupMenu.Overflow</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.NewDesign.Windows.NoMotion">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Ordo.NewDesign.MaterialAlertDialog.NoMotion</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Ordo.NewDesign.AlertDialog.NoMotion</item>
+        <item name="popupMenuStyle">@style/Widget.Ordo.NewDesign.PopupMenu.NoMotion</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Ordo.NewDesign.PopupMenu.Overflow.NoMotion</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.NewDesign.MaterialAlertDialog" parent="ThemeOverlay.Ordo.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/page_window</item>
+        <item name="colorSurfaceContainerHigh">@color/page_window</item>
+        <item name="colorSurfaceContainerHighest">@color/page_window_raised</item>
+        <item name="materialSwitchStyle">@style/Widget.Ordo.PageSwitch</item>
+        <item name="checkboxStyle">@style/Widget.Ordo.PageCheck</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.Ordo.NewDesign.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/MaterialAlertDialog.Ordo.NewDesign.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Ordo.NewDesign.DialogButton.Main</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Ordo.NewDesign.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Ordo.NewDesign.DialogButton</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.NewDesign.MaterialAlertDialog.NoMotion">
+        <item name="android:windowAnimationStyle">@style/Animation.Ordo.None</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.NewDesign.AlertDialog" parent="ThemeOverlay.Ordo.Material3.Dialog.Alert">
+        <item name="colorSurface">@color/page_window</item>
+        <item name="colorSurfaceContainerHigh">@color/page_window</item>
+        <item name="colorSurfaceContainerHighest">@color/page_window_raised</item>
+        <item name="materialSwitchStyle">@style/Widget.Ordo.PageSwitch</item>
+        <item name="checkboxStyle">@style/Widget.Ordo.PageCheck</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Ordo.NewDesign.DialogButton.Main</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Ordo.NewDesign.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Ordo.NewDesign.DialogButton</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.NewDesign.AlertDialog.NoMotion">
+        <item name="android:windowAnimationStyle">@style/Animation.Ordo.None</item>
+    </style>
+
+    <style name="MaterialAlertDialog.Ordo.NewDesign.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Title</item>
+        <item name="android:maxLines">4</item>
+    </style>
+    <style name="MaterialAlertDialog.Ordo.NewDesign.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">?textAppearanceBodyLarge</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+    </style>
+
+    <!-- The one main action of a dialog is a pill, the way out plain text beside it. -->
+    <style name="Widget.Ordo.NewDesign.DialogButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:maxLines">2</item>
+    </style>
+    <style name="Widget.Ordo.NewDesign.DialogButton.Main" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:layout_marginStart">8dp</item>
+    </style>
+
+    <style name="ThemeOverlay.Ordo.NewDesign.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="colorSurface">@color/page_sheet</item>
+        <item name="colorSurfaceContainerLow">@color/page_sheet</item>
+        <item name="colorSurfaceContainer">@color/page_sheet_card</item>
+        <item name="colorSurfaceContainerHigh">@color/page_sheet_card</item>
+        <item name="colorSurfaceContainerHighest">@color/page_window_raised</item>
+        <item name="materialSwitchStyle">@style/Widget.Ordo.PageSwitch</item>
+        <item name="checkboxStyle">@style/Widget.Ordo.PageCheck</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="ordoCardColor">@color/page_sheet_card</item>
+        <item name="ordoHairlineColor">@color/page_hairline</item>
+    </style>
+
+    <style name="Widget.Ordo.NewDesign.PopupMenu" parent="Widget.Ordo.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/page_menu</item>
+    </style>
+    <style name="Widget.Ordo.NewDesign.PopupMenu.NoMotion">
+        <item name="android:popupAnimationStyle">@style/Animation.Ordo.None</item>
+    </style>
+    <style name="Widget.Ordo.NewDesign.PopupMenu.Overflow" parent="Widget.Ordo.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/page_menu</item>
+    </style>
+    <style name="Widget.Ordo.NewDesign.PopupMenu.Overflow.NoMotion">
+        <item name="android:popupAnimationStyle">@style/Animation.Ordo.None</item>
     </style>
 </resources>
