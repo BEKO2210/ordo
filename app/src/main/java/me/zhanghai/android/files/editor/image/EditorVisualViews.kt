@@ -185,6 +185,8 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
         color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 4 * density; strokeCap = Paint.Cap.ROUND
     }
     private val shade = Paint().apply { color = 0x99000000.toInt() }
+    /** Only the picture darkens around the frame, not the ground it lies on (new design). */
+    var shadesPictureOnly = false
     private var corner = -1
     val isDragging: Boolean get() = corner >= 0
     private val touchSlack = 32 * density
@@ -192,8 +194,9 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
 
     override fun onDraw(canvas: Canvas) {
         val r = rect()
-        canvas.drawRect(0f, 0f, width.toFloat(), r.top, shade); canvas.drawRect(0f, r.bottom, width.toFloat(), height.toFloat(), shade)
-        canvas.drawRect(0f, r.top, r.left, r.bottom, shade); canvas.drawRect(r.right, r.top, width.toFloat(), r.bottom, shade)
+        val all = if (shadesPictureOnly) bounds() else RectF(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRect(all.left, all.top, all.right, r.top, shade); canvas.drawRect(all.left, r.bottom, all.right, all.bottom, shade)
+        canvas.drawRect(all.left, r.top, r.left, r.bottom, shade); canvas.drawRect(r.right, r.top, all.right, r.bottom, shade)
         canvas.drawRect(r, line)
         val thirdX = r.width() / 3; val thirdY = r.height() / 3
         for (i in 1..2) { canvas.drawLine(r.left + thirdX * i, r.top, r.left + thirdX * i, r.bottom, grid); canvas.drawLine(r.left, r.top + thirdY * i, r.right, r.top + thirdY * i, grid) }

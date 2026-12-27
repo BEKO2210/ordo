@@ -48,6 +48,10 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <style name="TextAppearance.Ordo.Studio.Title">
+        <item name="android:textSize">20sp</item>
+    </style>
+
     <style name="TextAppearance.Ordo.Studio.Label">
         <item name="android:textSize">11.5sp</item>
     </style>

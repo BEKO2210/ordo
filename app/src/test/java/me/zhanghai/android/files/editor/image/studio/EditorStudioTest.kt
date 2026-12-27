@@ -230,7 +230,7 @@ class EditorStudioTest {
     fun theChosenLookKeepsItsCardAndShowsItsStrength() {
         launch()
         open(Tool.LOOKS)
-        waitFor { model.uiState.value.looks.all { it.bitmap != null } }
+        waitFor { model.uiState.value.looks.let { looks -> looks.isNotEmpty() && looks.all { it.bitmap != null } } }
         settle()
         fun cards() = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().toList()
         val before = cards()

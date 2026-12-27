@@ -29,6 +29,7 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
@@ -66,6 +67,9 @@ internal class AiStudioPage(
         setOnClickListener { onRemoveModels() }
     }
 
+    private val rows = mutableListOf<LinearLayout>()
+    private var stacked: Boolean? = null
+
     init {
         isFillViewport = false
         isVerticalScrollBarEnabled = false
@@ -85,10 +89,8 @@ internal class AiStudioPage(
             marginStart = context.dpToDimensionPixelSize(5)
         })
         fun row(vararg views: AiCardView) = LinearLayout(context).apply {
-            views.forEachIndexed { index, view ->
-                addView(view, LinearLayout.LayoutParams(0, MATCH, 1f).apply { if (index > 0) marginStart = gap })
-            }
-        }
+            views.forEach { addView(it) }
+        }.also { rows += it }
         column.addView(cards.getValue(AiCard.CUTOUT), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = side })
         cards.getValue(AiCard.CUTOUT).corner.addView(tap)
         column.addView(row(cards.getValue(AiCard.ERASE), cards.getValue(AiCard.UPSCALE)), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = gap })
@@ -99,15 +101,28 @@ internal class AiStudioPage(
         })
         addView(object : FrameLayout(context) {
             // A tablet keeps the cards at a size the eye takes in at once.
-            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = super.onMeasure(widthMeasureSpec, heightMeasureSpec).also {
-                val limit = context.dpToDimensionPixelSize(720)
-                val wanted = if (measuredWidth > limit) limit else MATCH
-                if (column.layoutParams.width != wanted) {
-                    column.layoutParams.width = wanted
-                    column.measure(MeasureSpec.makeMeasureSpec(minOf(limit, measuredWidth), MeasureSpec.EXACTLY), heightMeasureSpec)
-                }
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val room = MeasureSpec.getSize(widthMeasureSpec)
+                val width = minOf(room, context.dpToDimensionPixelSize(720))
+                column.layoutParams.width = if (width < room) width else MATCH
+                arrangeRows((width - 2 * side - gap) / 2, gap)
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             }
         }.apply { addView(column, LayoutParams(MATCH, WRAP, Gravity.CENTER_HORIZONTAL)) }, LayoutParams(MATCH, WRAP))
+    }
+
+    /** Two cards side by side, or one under the other where a word of a title would not fit into half the width. */
+    private fun arrangeRows(half: Int, gap: Int) {
+        val stacked = cards.any { (card, view) -> card != AiCard.CUTOUT && view.leastWidth > half }
+        if (stacked == this.stacked) return
+        this.stacked = stacked
+        for (row in rows) {
+            row.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            row.children.forEachIndexed { index, view ->
+                view.layoutParams = if (stacked) LinearLayout.LayoutParams(MATCH, WRAP).apply { if (index > 0) topMargin = gap }
+                    else LinearLayout.LayoutParams(0, MATCH, 1f).apply { if (index > 0) marginStart = gap }
+            }
+        }
     }
 
     fun show(state: AiStudioState) {
@@ -193,6 +208,16 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
         isVisible = false
     }
 
+    private val title = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
+        textSize = if (card == AiCard.CUTOUT) 18f else 15f
+        setText(card.title)
+    }
+
+    /** What the longest word of the title needs with its margins. */
+    val leastWidth: Int
+        get() = title.widestWord() + 2 * context.dpToDimensionPixelSize(12)
+
     /** The upper end corner, for what a card offers beside its main tap. */
     val corner = FrameLayout(context)
 
@@ -216,11 +241,7 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
             // Below the orb, however large the text is.
             setPadding(inside, orb + 2 * inside, inside, inside)
             gravity = Gravity.BOTTOM
-            addView(TextView(context).apply {
-                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
-                textSize = if (card == AiCard.CUTOUT) 18f else 15f
-                setText(card.title)
-            })
+            addView(title)
             addView(TextView(context).apply {
                 TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
                 textSize = 12f

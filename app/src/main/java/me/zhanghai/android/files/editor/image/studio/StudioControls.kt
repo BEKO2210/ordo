@@ -39,7 +39,7 @@ internal fun studioLabel(context: Context, name: CharSequence) = TextView(contex
 }
 
 /** As wide as the longest word needs, so that no name breaks inside a word at a large font. */
-internal fun TextView.widestWord(): Int = text.split(' ').maxOf { paint.measureText(it) }.toInt() + 1
+internal fun TextView.widestWord(): Int = text.split(' ').maxOf { paint.measureText("$it ") }.toInt() + 1
 
 /** One tool of the dock: its plain coloured icon, and once chosen a glowing orb that springs in under it. */
 @SuppressLint("ViewConstructor")
@@ -110,7 +110,9 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
     private val label = studioLabel(context, name).apply { maxLines = 2 }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
     private var glowing = 0f
-    private val chosen = SpringValue(this, 0f, .004f) { now ->
+    private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
+
+    private fun showChosen(now: Float) {
         ring.scaleX = SMALL + (1f - SMALL) * now
         ring.scaleY = ring.scaleX
         glowing = now.coerceIn(0f, 1f)
@@ -122,16 +124,18 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
         orientation = VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setWillNotDraw(false)
-        val size = context.dpToDimensionPixelSize(68)
-        val edge = context.dpToDimensionPixelSize(4)
-        setPadding(0, edge, 0, edge)
+        val size = context.dpToDimensionPixelSize(64)
+        // Room for the glow, which ends with the item.
+        setPadding(0, context.dpToDimensionPixelSize(8), 0, context.dpToDimensionPixelSize(5))
         addView(ring, LayoutParams(size, size))
-        addView(label, LayoutParams(maxOf(context.dpToDimensionPixelSize(74), label.widestWord()), LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = context.dpToDimensionPixelSize(3) })
+        addView(label, LayoutParams(
+            maxOf(context.dpToDimensionPixelSize(78), label.widestWord() + context.dpToDimensionPixelSize(5)), LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = context.dpToDimensionPixelSize(3) })
         contentDescription = name
         isClickable = true
         isFocusable = true
         springOnTouch()
+        showChosen(0f)
     }
 
     fun show(share: Float, value: String) {
@@ -148,11 +152,11 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
-        val radius = maxOf(1f, ring.width * .72f)
+        val radius = maxOf(1f, ring.width * GLOW)
         glow.shader = RadialGradient(
             ring.left + ring.width / 2f, ring.top + ring.height / 2f, radius,
             intArrayOf(ColorUtils.setAlphaComponent(tone.light, 0x59), ColorUtils.setAlphaComponent(tone.light, 0)),
-            floatArrayOf(.55f, 1f), Shader.TileMode.CLAMP
+            floatArrayOf(.7f, 1f), Shader.TileMode.CLAMP
         )
     }
 
@@ -160,7 +164,7 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
         super.onDraw(canvas)
         if (glowing <= 0f) return
         glow.alpha = (glowing * 255).toInt()
-        canvas.drawCircle(ring.left + ring.width / 2f, ring.top + ring.height / 2f, ring.width * .72f, glow)
+        canvas.drawCircle(ring.left + ring.width / 2f, ring.top + ring.height / 2f, ring.width * GLOW, glow)
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
@@ -169,7 +173,8 @@ internal class StudioDialView(context: Context, name: String, private val tone: 
     }
 
     private companion object {
-        const val SMALL = .79f
+        const val SMALL = .8f
+        const val GLOW = .61f
     }
 }
 

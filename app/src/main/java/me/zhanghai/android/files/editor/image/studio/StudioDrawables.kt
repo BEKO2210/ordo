@@ -145,6 +145,38 @@ internal class GradientPillDrawable(context: Context) : Drawable() {
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
+/** The soft shadow under the picture card. Drawn, not cast: an elevated picture would lie above its own crop frame and masks. */
+internal class PictureShadowDrawable(context: Context) : Drawable() {
+    private val step = context.dpToDimension(5)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x14000000 }
+    private val area = RectF()
+    private var radius = 0f
+
+    fun place(picture: RectF, corner: Float) {
+        area.set(picture)
+        radius = corner
+        invalidateSelf()
+    }
+
+    override fun draw(canvas: Canvas) {
+        if (area.isEmpty) return
+        for (ring in 1..5) {
+            val reach = ring * step
+            canvas.drawRoundRect(
+                area.left - reach, area.top - reach + step, area.right + reach, area.bottom + reach + step,
+                radius + reach, radius + reach, paint
+            )
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {}
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
 /** A ratio drawn as its own small frame, for the crop pills. */
 internal class RatioDrawable(context: Context, private val ratio: Float?) : Drawable() {
     private val corner = context.dpToDimension(2)

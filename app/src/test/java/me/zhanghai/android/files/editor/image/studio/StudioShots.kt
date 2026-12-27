@@ -85,13 +85,21 @@ internal class StudioShots(private val folder: File) {
             }
             settle()
             if (tool == Tool.AI) {
-                Thread.sleep(600)
+                val page = activity.findViewById<View>(R.id.studioContent).each().first { it is AiStudioPage } as AiStudioPage
+                waitFor { page.aiCards().all { it.hint != null } }
+                // The test machine has no 64-bit runtime for the models: show what a device sees.
+                page.show(AiStudioState(true, mapOf(AiCard.CUTOUT to 183_123_818L, AiCard.ERASE to 14_134_376L), 2_452_346L))
                 settle()
             }
             shot("$name-${tool.name.lowercase()}")
             if (tool == Tool.AI) {
                 activity.findViewById<View>(R.id.studioContent).aiCards()[AiCard.ERASE.ordinal].performClick()
                 Thread.sleep(300)
+                settle()
+                val fragment = activity.supportFragmentManager.fragments.single()
+                fragment.javaClass.getDeclaredMethod(
+                    "buildAiControls", Boolean::class.java, Long::class.java, Long::class.java
+                ).apply { isAccessible = true }.invoke(fragment, true, 8_000_000_000L, 2_452_346L)
                 settle()
                 shot("$name-ai-erase")
             }

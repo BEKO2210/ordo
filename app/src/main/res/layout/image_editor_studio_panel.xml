@@ -21,6 +21,7 @@
             style="@style/Widget.Material3.Button.TonalButton.Icon" android:layout_width="wrap_content"
             android:layout_height="48dp" android:minHeight="0dp" android:visibility="gone"
             android:layout_marginEnd="8dp" android:insetTop="3dp" android:insetBottom="3dp"
+            android:paddingTop="0dp" android:paddingBottom="0dp"
             android:text="@string/image_editor_auto" android:textAllCaps="false"
             android:textAppearance="@style/TextAppearance.Ordo.Studio.Button" android:textColor="@android:color/white"
             app:backgroundTint="#1FFFFFFF" app:strokeColor="#40FFFFFF" app:strokeWidth="1dp"
@@ -37,7 +38,6 @@
         android:paddingStart="8dp" android:paddingEnd="8dp" android:clipToPadding="false">
         <com.google.android.material.chip.ChipGroup android:id="@+id/choiceRow"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
             app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" />
     </HorizontalScrollView>
     <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent" android:layout_height="60dp"

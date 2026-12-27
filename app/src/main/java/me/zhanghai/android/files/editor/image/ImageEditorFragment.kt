@@ -306,7 +306,10 @@ class ImageEditorFragment : Fragment() {
         ))
         studio?.roundWithPicture(clippingOverlay)
         studio?.roundWithPicture(cutoutOverlay)
-        cropOverlay = CropOverlayView(requireContext()).apply { visibility = View.GONE }
+        cropOverlay = CropOverlayView(requireContext()).apply {
+            visibility = View.GONE
+            shadesPictureOnly = studio != null
+        }
         binding.previewContainer.addView(cropOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         localOverlay = LocalMaskOverlayView(requireContext()).apply { visibility = View.GONE }
         localOverlay.onBrushPointBudgetReached = {
@@ -345,6 +348,8 @@ class ImageEditorFragment : Fragment() {
             // 840 dp holds every chip of the widest tool in one row on a tablet; phones stay full width.
             val width = if (controls.width > dp(840)) dp(840) else ViewGroup.LayoutParams.MATCH_PARENT
             binding.controls.children.forEach { child ->
+                // The upright ruler of the new design keeps its narrow capsule.
+                if (studio != null && child === binding.rulerRow && binding.ruler.vertical) return@forEach
                 (child.layoutParams as? LinearLayout.LayoutParams)?.let { layoutParams ->
                     layoutParams.width = width
                     layoutParams.gravity = Gravity.CENTER_HORIZONTAL
@@ -427,7 +432,7 @@ class ImageEditorFragment : Fragment() {
         if (side) {
             val rail = toolRail ?: ScrollView(requireContext()).apply {
                 isVerticalScrollBarEnabled = false
-                if (studio == null) setBackgroundResource(R.drawable.image_editor_panel_background_side) else studio?.side(this)
+                if (studio == null) setBackgroundResource(R.drawable.image_editor_panel_background_side)
                 contentDescription = getString(R.string.image_editor_tools)
             }.also { toolRail = it }
             toolRow.orientation = LinearLayout.VERTICAL
@@ -437,6 +442,7 @@ class ImageEditorFragment : Fragment() {
             ))
             if (rail.parent == null) {
                 workArea.addView(rail, LinearLayout.LayoutParams(dp(88), LinearLayout.LayoutParams.MATCH_PARENT))
+                studio?.rail(rail)
             }
             binding.toolScroll.isVisible = false
         } else {
@@ -456,6 +462,7 @@ class ImageEditorFragment : Fragment() {
                 setTextColor(requireContext().getColorByAttr(android.R.attr.textColorPrimary))
                 setPadding(dp(16), dp(16), dp(16), dp(8))
                 isFocusable = false
+                if (studio != null) setTextAppearance(R.style.TextAppearance_Ordo_Studio_Title)
             }.also { panelTitle = it }
             title.text = getString(tool.label)
             if (title.parent == null) controls.addView(title, 0, LinearLayout.LayoutParams(
@@ -473,7 +480,7 @@ class ImageEditorFragment : Fragment() {
             choiceRow.isSingleLine = true
             binding.choiceScroll.addView(choiceRow, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
-            ).apply { if (studio != null) gravity = Gravity.CENTER_HORIZONTAL })
+            ))
             binding.choiceScroll.isVisible = true
             arrangeRuler(upright = false)
         }
@@ -494,8 +501,9 @@ class ImageEditorFragment : Fragment() {
             row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
             row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
                 height = 0; weight = 1f
+                if (studio != null) { width = dp(76); gravity = Gravity.CENTER_HORIZONTAL }
             }
-            row.setPadding(0, dp(8), 0, dp(16))
+            row.setPadding(0, dp(8), 0, dp(if (studio == null) 16 else 8))
         } else {
             row.addView(binding.minus, LinearLayout.LayoutParams(button, button))
             row.addView(binding.ruler, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
@@ -505,6 +513,7 @@ class ImageEditorFragment : Fragment() {
             row.layoutParams = (row.layoutParams as LinearLayout.LayoutParams).apply {
                 height = dp(if (studio == null) 72 else 60); weight = 0f
             }
+            if (studio != null) row.layoutParams.width = LinearLayout.LayoutParams.MATCH_PARENT
             row.setPadding(dp(if (studio == null) 8 else 5), 0, dp(if (studio == null) 8 else 5), 0)
         }
     }
@@ -677,6 +686,8 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun fillTool(selected: Tool) {
+        // The tall cards of the looks need the panel's height: their strength lies flat below them.
+        if (studio != null && isSidePanel) arrangeRuler(upright = selected != Tool.LOOKS)
         tool = selected
         // A cut-out belongs to its tool; leaving it frees the model.
         if (selected != Tool.AI) model.clearCutout()
@@ -1033,7 +1044,7 @@ class ImageEditorFragment : Fragment() {
                 val tileRow = LinearLayout(requireContext())
                 rowTiles.forEach { tile ->
                     tileRow.addView(tile, LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                        0, if (studio == null) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT, 1f
                     ).apply { marginStart = dp(4); marginEnd = dp(4) })
                 }
                 contextRow.addView(tileRow, LinearLayout.LayoutParams(
@@ -1570,7 +1581,7 @@ class ImageEditorFragment : Fragment() {
                 })
         }
         if (isSidePanel) {
-            binding.specialControl.addView(row, ViewGroup.LayoutParams(
+            binding.specialControl.addView(studio?.scrollingLooks(row) ?: row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         } else {
             scroll.addView(row)

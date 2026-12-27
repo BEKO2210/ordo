@@ -191,6 +191,16 @@ internal class EditorStudio(
         binding.toolScroll.isHorizontalFadingEdgeEnabled = true
         binding.autoButton.iconTint = ColorStateList.valueOf(StudioTone.GOLD.tone().light)
         glass(compare, 24, keepRipple = true)
+        // A row that fits stands in the middle; one that scrolls starts at its beginning.
+        val centre = {
+            val room = binding.choiceScroll.width - binding.choiceScroll.paddingLeft - binding.choiceScroll.paddingRight
+            binding.choiceRow.translationX =
+                if (binding.choiceRow.parent !== binding.choiceScroll) 0f
+                else maxOf(0f, (room - binding.choiceRow.width) / 2f) * (if (binding.choiceScroll.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1)
+        }
+        for (view in listOf(binding.choiceScroll, binding.choiceRow)) {
+            view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> centre() }
+        }
         // Held, it shows the original for as long as the finger stays; a short tap switches to it and back.
         @SuppressLint("ClickableViewAccessibility")
         run {
@@ -234,12 +244,12 @@ internal class EditorStudio(
         bandPills = emptyList()
         panel.crossFade {
             binding.ruler.tone = tone
+            showValueText(true)
             // Rows of cards and dials run to the edge of the screen; everything else keeps the margin.
             val side = if (tool == Tool.LOOKS || tool == Tool.LOCAL) 0 else dp(13)
             binding.specialControl.updatePadding(left = side, right = side)
+            (binding.specialControl.layoutParams as LinearLayout.LayoutParams).weight = 0f
             change()
-            // With dials the value stands in its ring; the text stays for screen readers.
-            binding.valueText.setTextColor(if (dials.isEmpty()) 0xFFFFFFFF.toInt() else 0)
             val balanced = !binding.histogramControl.isVisible && !binding.autoButton.isVisible
             binding.valueText.updatePadding(left = if (balanced) dp(48) else 0)
         }
@@ -290,6 +300,14 @@ internal class EditorStudio(
         }
         select(0)
         refreshValues()
+        showValueText(false)
+    }
+
+    /** With dials the value stands in its ring; the text keeps its place for screen readers, in no colour and on one line. */
+    private fun showValueText(visibly: Boolean) {
+        binding.valueText.setTextColor(if (visibly) 0xFFFFFFFF.toInt() else 0)
+        binding.valueText.isSingleLine = !visibly
+        binding.valueText.gravity = Gravity.CENTER
     }
 
     private fun select(index: Int) = dials.forEachIndexed { position, (_, dial) ->
@@ -340,6 +358,7 @@ internal class EditorStudio(
         val pill = bandPills.getOrNull(band) ?: return
         val grey = 0xFF9AA3B8.toInt()
         val colour = android.graphics.Color.HSVToColor(floatArrayOf(hue, .75f, 1f))
+        pill.isChipIconVisible = true
         pill.chipIcon = orb(KindTone.of(ColorUtils.blendARGB(grey, colour, (amount * 2f).coerceIn(0f, 1f))))
     }
 
@@ -395,12 +414,37 @@ internal class EditorStudio(
 
     fun side(view: View) = glass(view, 26)
 
+    /** The rail of tools beside a landscape picture. */
+    fun rail(view: ScrollView) {
+        glass(view, 30)
+        view.clipToRoundRect(context.dpToDimension(30))
+        view.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            .apply { marginEnd = dp(13) }
+    }
+
+    /** All looks beside the picture: they scroll in what the title and the ruler leave free. */
+    fun scrollingLooks(row: View): View {
+        (binding.specialControl.layoutParams as LinearLayout.LayoutParams).apply { height = 0; weight = 1f }
+        row.setPadding(dp(8), 0, dp(8), 0)
+        return ScrollView(context).apply {
+            id = R.id.looksScroll
+            isVerticalScrollBarEnabled = false
+            addView(row)
+        }
+    }
+
     // The stage
 
     private val picture = RectF()
     private var zoomed = false
-    private val corner = SpringValue(frame, CORNER, .002f * CORNER) { binding.preview.invalidateOutline(); rounded.forEach(View::invalidateOutline) }
     private val rounded = mutableListOf<View>()
+    private val shadow = PictureShadowDrawable(context)
+    private val corner = SpringValue(frame, CORNER, .002f * CORNER) { shapePicture() }
+
+    private fun shapePicture() {
+        shadow.place(picture, context.dpToDimension(corner.value.coerceAtLeast(0f)))
+        rounded.forEach(View::invalidateOutline)
+    }
 
     private inner class PictureOutline : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
@@ -417,7 +461,7 @@ internal class EditorStudio(
         binding.previewContainer.addView(scan, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         roundWithPicture(binding.preview)
         roundWithPicture(scan)
-        binding.preview.elevation = context.dpToDimension(13)
+        binding.previewContainer.background = shadow
     }
 
     fun roundWithPicture(view: View) {
@@ -435,7 +479,7 @@ internal class EditorStudio(
         scan.imageBounds = bounds
         zoomed = zoom > 1.01f
         corner.to(if (zoomed || touched) 0f else CORNER)
-        rounded.forEach(View::invalidateOutline)
+        shapePicture()
     }
 
     /** Something that lies over the picture comes in softly. */
@@ -501,7 +545,7 @@ internal class EditorStudio(
         }
         // The rail with the tools stays beside the cards.
         val rail = binding.toolRow.parent as? ScrollView
-        (page.layoutParams as FrameLayout.LayoutParams).marginEnd = rail?.let { it.layoutParams.width } ?: 0
+        (page.layoutParams as FrameLayout.LayoutParams).marginEnd = rail?.let { it.width + dp(13) } ?: 0
         aiLight.to(if (open) 1f else 0f)
         page.isVisible = open
         // The picture keeps its place under the cards, so nothing has to be laid out or decoded again.

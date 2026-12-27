@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -30,6 +31,7 @@ import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.LookTile
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -100,6 +102,8 @@ internal class LookCardView(context: Context, private val tone: KindTone) : Fram
             field = value
             isSelected = value
             chosen.to(if (value) 1f else 0f)
+            // Whole on screen at the size it grows to.
+            if (value && isLaidOut) post { requestRectangleOnScreen(Rect(0, 0, width + context.dpToDimensionPixelSize(20), height), !Motion.any) }
         }
 
     override val view get() = this
@@ -133,13 +137,13 @@ internal class LookCardView(context: Context, private val tone: KindTone) : Fram
         contentDescription = text
         if (bitmap != null || placeholder == null) {
             picture.setImageBitmap(bitmap)
-            picture.setPadding(0, 0, 0, 0)
-            picture.scaleType = ImageView.ScaleType.CENTER_CROP
+            picture.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         } else {
             picture.setImageDrawable(OrbDrawable(context, tone, placeholder))
-            picture.scaleType = ImageView.ScaleType.FIT_CENTER
-            val side = context.dpToDimensionPixelSize(22)
-            picture.setPadding(side, 0, side, context.dpToDimensionPixelSize(26))
+            val orb = context.dpToDimensionPixelSize(48)
+            picture.layoutParams = LayoutParams(orb, orb, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                topMargin = context.dpToDimensionPixelSize(21)
+            }
         }
         size(chosen.value)
     }
