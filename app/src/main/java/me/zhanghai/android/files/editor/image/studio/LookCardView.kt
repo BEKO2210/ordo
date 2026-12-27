@@ -13,6 +13,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -20,6 +21,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.core.view.updateLayoutParams
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.LookTile
@@ -92,6 +94,20 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
         springOnTouch()
     }
 
+    /** How high the card is apart from its picture, with [lines] of a name. */
+    fun heightBelow(lines: Int, width: Int): Int {
+        label.setLines(lines)
+        measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), 0)
+        return measuredHeight - tile.measuredHeight
+    }
+
+    fun linesAt(width: Int) = label.linesAt(width - 2 * gap).coerceAtMost(2)
+
+    fun fit(lines: Int, height: Int) {
+        label.setLines(lines)
+        tile.updateLayoutParams { this.height = height }
+    }
+
     override fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable?) {
         label.text = text
         contentDescription = text
@@ -99,6 +115,11 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
         // What is done with looks stands behind them as a tile with its sign.
         picture.setImageDrawable(placeholder.mutate().apply { setTint(0xFFFFFFFF.toInt()) })
         picture.scaleType = ImageView.ScaleType.CENTER
+        // An outline, or it looks like a hole in the row; it stands out from the ground by 3 : 1.
+        tile.foreground = GradientDrawable().apply {
+            cornerRadius = radius
+            setStroke(context.dpToDimensionPixelSize(1), 0x80FFFFFF.toInt())
+        }
     }
 
     /** Another picture of the same look comes in while the one before fades out over it. */

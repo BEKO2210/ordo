@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.editor.image
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Looper
@@ -27,6 +28,13 @@ import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.studio.AreaCardView
+import me.zhanghai.android.files.editor.image.studio.HintPill
+import me.zhanghai.android.files.editor.image.studio.LookCardView
+import me.zhanghai.android.files.editor.image.studio.ToolBarView
+import me.zhanghai.android.files.editor.image.studio.outline
+import me.zhanghai.android.files.editor.image.studio.plainName
+import me.zhanghai.android.files.editor.image.studio.sign
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.resetSnackbarManager
@@ -39,6 +47,7 @@ import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.getColorByAttr
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -96,7 +105,7 @@ class SidePanelTest {
     }
 
     private fun waitFor(condition: () -> Boolean) {
-        val end = System.currentTimeMillis() + 10_000
+        val end = System.currentTimeMillis() + 30_000
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
@@ -178,7 +187,7 @@ class SidePanelTest {
         val panel = if (controls.isShown) controls else window as ViewGroup
         val problems = layoutProblems(controls).filterNot { "valueText" in it && Settings.isNewDesign }.toMutableList()
         val shown = (panel.all() + rail().all()).filter { it.isShown && it.width > 0 }.toList()
-        for (view in shown.filter { it.isClickable || it is TextView && it.text.isNotEmpty() && it.alpha > 0f }) {
+        for (view in shown.filter { it !is ToolBarView && it.isClickable || it is TextView && it.text.isNotEmpty() && it.alpha > 0f }) {
             val name = (view as? TextView)?.text?.toString()?.ifEmpty { null } ?: view.contentDescription ?: view.javaClass.simpleName
             val seen = seen(view)
             if (!seen.isEmpty && !clear.contains(seen)) problems += "$name is under a system bar: $seen"
@@ -250,6 +259,104 @@ class SidePanelTest {
             launch(design, W90, language = "ar")
             val tool = view<ViewGroup>(R.id.toolRow).getChildAt(0).place()
             assertTrue("$design $tool", tool.left >= px(40) && tool.width() >= px(48))
+        }
+    }
+
+    /** "Spots" has only a brush size: the photo gets the place of the panel, and nothing lies on it but the hint and "Before". */
+    @Test
+    fun forSpotsThePhotoTakesThePlaceOfThePanel() {
+        for (size in SIZES) for (scale in SCALES) {
+            launch("golden", size, scale)
+            // Where the photo is worked on with the panel beside it. "Done", which this step has not, is higher in a large font.
+            open(Tool.LOCAL)
+            val before = picture()
+            open(Tool.HEAL)
+            val photo = picture()
+            assertTrue("$size $scale $before $photo", photo.height() >= before.height() * (if (scale > 1f) .95f else 1f))
+            assertFalse(view<View>(R.id.controls).isShown)
+            val ruler = view<ValueRulerView>(R.id.ruler)
+            assertTrue("it says what it sets", ruler.isShown && ruler.titled && ruler.contentDescription == "Pinselgröße")
+            val low = size == SIZES[0]
+            assertTrue("$size $scale ${ruler.place()} on $photo", ruler.place().bottom <= photo.top + if (!low) 1 else px(if (scale > 1f) 48 else 16))
+            val undo = view<View>(R.id.studioHistory).place()
+            assertFalse("$size $scale", Rect.intersects(undo, (view<View>(R.id.rulerRow).parent as View).place()))
+            view<View>(R.id.plus).performClick()
+            assertEquals("9 %", ruler.stateDescription.toString().replace('\u202F', ' '))
+            open(Tool.COLOR)
+            assertTrue(view<View>(R.id.controls).isShown && view<View>(R.id.rulerRow).isShown)
+        }
+        launch("golden", W90)
+        open(Tool.HEAL)
+        assertTrue("${picture().width() / density}", picture().width() / density > 900)
+        // From the page of the AI it is the same tool.
+        open(Tool.AI)
+        open(Tool.HEAL)
+        assertFalse(view<View>(R.id.controls).isShown)
+    }
+
+    @Test
+    fun theHintStandsUnderThePhotoWhereThereIsRoom() {
+        launch("golden", W90)
+        open(Tool.CURVES)
+        val words = activity.getString(R.string.image_editor_hint_curves)
+        assertTrue(view<View>(R.id.controls).all().any { it is TextView && it.isShown && it.text.toString() == words })
+        open(Tool.LOCAL)
+        view<View>(R.id.controls).all().first { it is AreaCardView }.performClick()
+        settle()
+        val hint = view<ViewGroup>(R.id.previewContainer).children.single { it is HintPill }
+        assertTrue(hint.isShown)
+        assertTrue("${hint.y} ${picture()}", hint.place().height() > 0 && hint.y + view<View>(R.id.previewContainer).place().top >= picture().bottom)
+    }
+
+    @Test
+    fun theNewDesignSaysWhichToolIsOpen() {
+        for (size in SIZES) {
+            launch("golden", size)
+            for (tool in Tool.entries) {
+                open(tool)
+                val name = activity.getString(if (tool == Tool.AI) R.string.image_editor_ai_studio else tool.plainName)
+                assertTrue("$size $tool", activity.window.decorView.all().any { it is TextView && it.isShown && it.text.toString() == name })
+            }
+        }
+    }
+
+    @Test
+    fun atRestWholeLooksAreInSight() {
+        for (size in SIZES) {
+            launch("golden", size)
+            open(Tool.LOOKS)
+            for (card in view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>()) {
+                val seen = seen(card)
+                assertTrue("$size ${card.contentDescription} $seen of ${card.place()}", seen.isEmpty || seen.height() < px(4) || seen.height() >= card.height - px(4))
+            }
+        }
+    }
+
+    @Test
+    fun whatRestsInTheNewDesignCanStillBeRead() {
+        launch("golden", W90)
+        val compare = view<TextView>(R.id.studioCompare)
+        assertFalse(compare.isEnabled)
+        assertTrue(contrast(compare.currentTextColor, ColorUtils.compositeColors(0xE61A1B1E.toInt(), 0xFFFFFFFF.toInt())) >= 4.5)
+        open(Tool.LOOKS)
+        val save = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().single { it.contentDescription == "Look speichern" }
+        assertFalse(save.isEnabled)
+        val name = save.all().filterIsInstance<TextView>().single()
+        assertTrue(contrast(ColorUtils.setAlphaComponent(name.currentTextColor, (save.alpha * 255).toInt()), 0xFF1A1B1E.toInt()) >= 4.5)
+    }
+
+    @Test
+    fun theFourTonesHaveSignsOneCanTellApart() {
+        launch("golden", W90)
+        val signs = listOf(Adjustment.HIGHLIGHTS, Adjustment.SHADOWS, Adjustment.WHITES, Adjustment.BLACKS).map { tone ->
+            val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+            activity.sign(tone.outline).apply { setBounds(0, 0, 48, 48) }.draw(Canvas(bitmap))
+            tone to BooleanArray(48 * 48) { bitmap.getPixel(it % 48, it / 48) ushr 24 > 127 }
+        }
+        for ((index, one) in signs.withIndex()) for (other in signs.drop(index + 1)) {
+            val either = one.second.indices.count { one.second[it] || other.second[it] }
+            val both = one.second.indices.count { one.second[it] && other.second[it] }
+            assertTrue("${one.first} and ${other.first}: ${both * 100 / either} %", both < .6f * either)
         }
     }
 

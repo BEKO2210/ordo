@@ -529,7 +529,6 @@ class ImageEditorFragment : Fragment() {
                 if (studio != null) {
                     setTextAppearance(R.style.TextAppearance_Ordo_Studio_Title)
                     setPadding(dp(13), dp(5), dp(13), dp(8))
-                    isVisible = sidePanelHasRoom(resources.configuration.screenHeightDp)
                 }
             }.also { panelTitle = it }
             title.text = getString(tool.label)
@@ -816,7 +815,7 @@ class ImageEditorFragment : Fragment() {
         panelTitle?.text = getString(if (studio == null) selected.label else selected.plainName)
         showPanelHead(selected)
         // A tool's own bar names it already.
-        if (studio != null) panelTitle?.isVisible = selected in DOCKED_TOOLS && sidePanelHasRoom(resources.configuration.screenHeightDp)
+        if (studio != null) panelTitle?.isVisible = selected in DOCKED_TOOLS
         binding.valueText.isVisible = selected != Tool.CURVES
         binding.autoButton.isVisible = selected == Tool.LIGHT && studio == null
         if (studio == null) binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES
@@ -2124,8 +2123,10 @@ class ImageEditorFragment : Fragment() {
             clipToPadding = false
             isFillViewport = true
         }
-        // Beside the picture the eight colours wrap into two rows of four instead of running off the panel.
-        val row: ViewGroup = if (isSidePanel) {
+        // Beside the picture the eight colours wrap into two rows of four instead of running off the panel. On a phone on its side
+        // two rows would leave the new design's ruler no room.
+        val oneRow = studio != null && !sidePanelHasRoom(resources.configuration.screenHeightDp)
+        val row: ViewGroup = if (isSidePanel && !oneRow) {
             ChipGroup(requireContext()).apply {
                 isSingleLine = false
                 chipSpacingHorizontal = 0
@@ -2150,7 +2151,7 @@ class ImageEditorFragment : Fragment() {
                     configureRuler()
                 }
             }
-            row.addView(swatch, if (isSidePanel) {
+            row.addView(swatch, if (isSidePanel && oneRow) LinearLayout.LayoutParams(dp(48), dp(48)) else if (isSidePanel) {
                 // Four in a line of the slim column.
                 if (studio != null) LinearLayout.LayoutParams(dp(56), dp(48))
                 else LinearLayout.LayoutParams(sidePanelLine / 4, dp(48))
@@ -2159,7 +2160,7 @@ class ImageEditorFragment : Fragment() {
             })
         }
         if (isSidePanel) {
-            binding.specialControl.addView(row, ViewGroup.LayoutParams(
+            binding.specialControl.addView(if (oneRow) studio!!.strip(row) else row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         } else {
@@ -2175,6 +2176,8 @@ class ImageEditorFragment : Fragment() {
     /** The new design says which colour is chosen, in a word. */
     private fun nameHueRange() {
         val studio = studio ?: return
+        // With a large font on a phone on its side the ruler needs that line.
+        if (isSidePanel && !sidePanelHasRoom(resources.configuration.screenHeightDp) && resources.configuration.fontScale > 1.3f) return
         studio.slot(studio.heading(HSL_NAMES[hslRange]))
     }
 

@@ -160,6 +160,9 @@ internal class EditorStudio(
         for (view in listOf(close, history, frame.findViewById(R.id.studioMore), compare)) {
             view.background = slim(context, overPicture(context, 21))
         }
+        binding.appBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) fitStage()
+        }
         close.setOnClickListener { host.leave() }
         save.background = solidPill(context, LIGHT_PILL)
         save.setTextColor(ON_LIGHT)
@@ -169,9 +172,8 @@ internal class EditorStudio(
             view.setOnClickListener { binding.toolbar.menu.performIdentifierAction(item, 0) }
         }
         frame.findViewById<View>(R.id.studioMore).setOnClickListener(::showOverflow)
-        bar.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        bar.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left != oldRight - oldLeft) bar.post { if (fragment.isAdded) fitBar() }
-            if (bottom - top != oldBottom - oldTop) fitStage()
         }
         setUpCompare()
     }
@@ -280,10 +282,10 @@ internal class EditorStudio(
     fun showCompared() {
         if (host.showingOriginal) endSplit()
         val on = host.showingOriginal || split.isVisible
-        val colour = if (on) ColorStateList.valueOf(ON_LIGHT) else AppCompatResources.getColorStateList(context, R.color.image_editor_studio_icon)
+        val colour = if (on) ColorStateList.valueOf(ON_LIGHT) else WORD_ON_PICTURE
         compare.setTextColor(colour)
         TextViewCompat.setCompoundDrawableTintList(compare, colour)
-        compare.background = slim(context, if (on) pane(context, 21, LIGHT_PILL) else overPicture(context, 21))
+        compare.background = slim(context, pane(context, 21, if (on) LIGHT_PILL else SOLID_ON_PICTURE))
         val state = context.getString(if (on) R.string.image_editor_original else R.string.image_editor_edited)
         ViewCompat.setStateDescription(compare, state)
         binding.preview.contentDescription = state
@@ -320,7 +322,7 @@ internal class EditorStudio(
         // Inside a tool X and tick are the only ways out: what concerns the whole picture waits until then.
         for (view in listOf<View>(frame.findViewById(R.id.studioClose), frame.findViewById(R.id.studioMore), save)) view.isVisible = !own
         fitBar()
-        if (!inColumn) dock.isVisible = !own
+        if (!inColumn) dock.isVisible = !own else if (changed) applyInsets()
         if (changed) reveal(if (own) toolBar else dock)
     }
 
@@ -331,8 +333,7 @@ internal class EditorStudio(
     fun rail(view: ScrollView) {
         view.setBackgroundColor(BAR)
         view.isVerticalFadingEdgeEnabled = true
-        view.setFadingEdgeLength(dp(16))
-        view.clipToPadding = false
+        view.setFadingEdgeLength(dp(12))
         view.layoutParams = LinearLayout.LayoutParams(dp(56), MATCH_PARENT)
         binding.toolRow.setPadding(0, 0, 0, 0)
         view.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
@@ -386,6 +387,7 @@ internal class EditorStudio(
             change()
         }
         showAiStudio(tool == Tool.AI)
+        if (inColumn) floatRuler(tool == Tool.HEAL)
         placeHistogram()
         val chosen = binding.toolRow.children.firstOrNull { it.tag == tool } ?: return
         chosen.post { bringIntoView(chosen) }
@@ -438,6 +440,8 @@ internal class EditorStudio(
 
     /** Says on the photo what the finger does there; the first touch takes it away. */
     fun hint(text: Int) {
+        // About the curve: beside the photo there is a place for it under the curve itself.
+        if (inColumn && tool == Tool.CURVES && sidePanelHasRoom(context.resources.configuration.screenHeightDp)) return step(sentence(text))
         pill.show(text)
         pill.post(::floatButtons)
     }
@@ -475,9 +479,41 @@ internal class EditorStudio(
     }
 
     fun brushRuler() {
-        titleRuler(false)
         binding.rulerRow.isVisible = true
         signRuler(brush = true)
+    }
+
+    private val rulerCard = FrameLayout(context).apply {
+        background = pane(context, 16, BAR)
+        setPadding(dp(4), 0, dp(4), dp(4))
+        // Beside the scale it is still the card that is touched, not the photo.
+        isClickable = true
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    /**
+     * A tool with nothing but its ruler: beside the photo the panel gives its place to it, and the ruler stands on a small card
+     * in the free corner over it, where it hides nothing that is worked on.
+     */
+    private fun floatRuler(on: Boolean) {
+        if (on == (rulerCard.parent != null)) return
+        binding.controls.visibility = if (on) View.GONE else if (isAiStudioOpen) View.INVISIBLE else View.VISIBLE
+        if (on) {
+            (binding.rulerRow.parent as ViewGroup).removeView(binding.rulerRow)
+            rulerCard.addView(binding.rulerRow, FrameLayout.LayoutParams(MATCH_PARENT, rulerHeight))
+            // Beside Undo and Redo, which stand in the middle.
+            val stage = context.resources.displayMetrics.widthPixels - dp(56) - insets.left - insets.right
+            val room = (stage - 2 * dp(48)) / 2 - dp(13) - dp(8)
+            binding.appBar.addView(rulerCard, FrameLayout.LayoutParams(minOf(columnWidth, room), WRAP_CONTENT, Gravity.START).apply {
+                marginStart = dp(13)
+                topMargin = dp(4)
+                bottomMargin = dp(4)
+            })
+        } else {
+            rulerCard.removeAllViews()
+            binding.appBar.removeView(rulerCard)
+        }
+        placeBar()
     }
 
     /** A tap on it marks what is clipped, in both designs. */
@@ -834,7 +870,26 @@ internal class EditorStudio(
             chipSpacingHorizontal = 0
         }
         row.children.forEach { it.layoutParams.width = (columnWidth - 2 * dp(8)) / 2 }
-        return filling(row).apply { id = R.id.looksScroll }
+        return filling(row).apply {
+            id = R.id.looksScroll
+            addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top != oldBottom - oldTop) post { fitLooks(row, bottom - top) }
+            }
+        }
+    }
+
+    /** Whole rows of looks are in sight: a part of the last one was an empty tile with nothing to say what it is. */
+    private fun fitLooks(row: ViewGroup, room: Int) {
+        val cards = row.children.filterIsInstance<LookCardView>().toList()
+        val width = (columnWidth - 2 * dp(8)) / 2
+        val lines = cards.maxOf { it.linesAt(width) }
+        val rest = cards.maxOf { it.heightBelow(lines, width) }
+        val rows = (cards.size + 1) / 2
+        val natural = dp(84) + rest
+        var inSight = (room + natural - 1) / natural
+        if (room / inSight - rest < dp(64)) inSight = (inSight - 1).coerceAtLeast(1)
+        val picture = if (rows * natural <= room) dp(84) else room / inSight - rest
+        cards.forEach { it.fit(lines, picture) }
     }
 
     // Areas
@@ -946,7 +1001,10 @@ internal class EditorStudio(
     private fun fitStage() {
         val touched = tool in TOUCHED
         // A tall screen has the room; a phone on its side gives it to the photo.
-        val top = if (touched || inColumn && sidePanelHasRoom(context.resources.configuration.screenHeightDp)) binding.appBar.height else 0
+        val hasRoom = sidePanelHasRoom(context.resources.configuration.screenHeightDp)
+        val top = if (!touched && !(inColumn && hasRoom)) 0
+            // A phone on its side lets the ruler's card reach a little over the photo's corner rather than make it smaller.
+            else if (rulerCard.parent != null && !hasRoom) insets.top + bar.height else binding.appBar.height
         val bottom = when {
             !onPhoto -> 0
             touched || binding.rulerRow.visibility == View.GONE -> panel.height - panel.paddingTop
@@ -970,7 +1028,7 @@ internal class EditorStudio(
         floatButtons()
     }
 
-    /** Compare and the one word of a tool sit on the photo's lower corners, the hint in the middle above them. */
+    /** Compare and the one word of a tool sit on the photo's lower corners, the hint in the middle under it, else above them. */
     private fun floatButtons() {
         if (picture.isEmpty || stage.width == 0) return
         val gap = dp(12)
@@ -986,8 +1044,11 @@ internal class EditorStudio(
         textButton.translationX = left + gap
         textButton.translationY = line
         val beside = compare.isVisible || textButton.isVisible
+        val under = picture.bottom + dp(2)
         pill.translationX = ((left + right - pill.width) / 2).coerceIn(gap.toFloat(), maxOf(gap, stage.width - gap - pill.width).toFloat())
-        pill.translationY = (minOf(picture.bottom, floor) - gap - pill.height - if (beside) size + dp(4) else 0).coerceAtLeast(ceiling)
+        // Under the photo where there is room; on it only until the first touch.
+        pill.translationY = if (under + pill.height <= floor) under
+            else (minOf(picture.bottom, floor) - gap - pill.height - if (beside) size + dp(4) else 0).coerceAtLeast(ceiling)
         binding.histogramControl.translationY = binding.appBar.height.toFloat()
     }
 
@@ -1000,12 +1061,18 @@ internal class EditorStudio(
 
     private fun applyInsets() {
         val rail = binding.toolRow.parent as? ScrollView
-        binding.appBar.setPadding(insets.left, insets.top, if (rail == null) insets.right else 0, 0)
+        // Right to left the column stands at the left edge.
+        val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val left = if (rail != null && rtl) insets.left else 0
+        val right = if (rail != null && !rtl) insets.right else 0
+        binding.appBar.setPadding(insets.left - left, insets.top, insets.right - right, 0)
         dock.setPadding(insets.left + dp(8), 0, insets.right + dp(8), insets.bottom)
-        toolBar.setPadding(dp(8) + if (inColumn) 0 else insets.left, dp(6), dp(8) + if (inColumn) 0 else insets.right, dp(6) + if (inColumn) 0 else insets.bottom)
-        rail?.setPadding(0, insets.top + dp(4), insets.right, insets.bottom + dp(4))
-        rail?.updateLayoutParams { width = dp(56) + insets.right }
-        if (inColumn) panel.setPadding(0, insets.top + dp(8), 0, insets.bottom + dp(8))
+        toolBar.setPadding(dp(8) + insets.left, dp(6), dp(8) + insets.right, maxOf(dp(6), insets.bottom))
+        // Over the bar of a tool the column ends well above the edge of the screen.
+        val foot = if (toolBar.visibility == View.GONE) insets.bottom else 0
+        rail?.setPadding(left, insets.top + dp(4), right, foot + dp(4))
+        rail?.updateLayoutParams { width = dp(56) + left + right }
+        if (inColumn) panel.setPadding(0, insets.top + dp(8), 0, foot + dp(8))
         else panel.setPadding(insets.left, dp(if (onPhoto) 34 else 8), insets.right, dp(8))
         if (!onPhoto) panel.setBackgroundColor(if (inColumn) BAR else CANVAS)
         placeBar()
@@ -1014,7 +1081,8 @@ internal class EditorStudio(
 
     /** The buttons lie on the photo; the column beside it keeps its own edge. */
     private fun placeBar() {
-        val beside = if (inColumn) columnWidth + dp(56) + insets.right else 0
+        val rail = binding.toolRow.parent as? ScrollView
+        val beside = if (rail == null) 0 else (if (rulerCard.parent != null) 0 else columnWidth) + dp(56) + rail.paddingLeft + rail.paddingRight
         binding.appBar.updateLayoutParams<FrameLayout.LayoutParams> { marginEnd = beside }
     }
 
@@ -1053,8 +1121,11 @@ internal class EditorStudio(
         page.updateLayoutParams<FrameLayout.LayoutParams> {
             width = if (beside) columnWidth else MATCH_PARENT
             gravity = Gravity.END
-            marginEnd = if (beside) dp(56) + insets.right else 0
+            marginEnd = if (beside) (binding.toolRow.parent as View).width else 0
         }
+        page.clipToPadding = beside
+        page.isVerticalFadingEdgeEnabled = beside
+        page.setFadingEdgeLength(dp(12))
         page.setBackgroundColor(if (beside) BAR else CANVAS)
         page.setPadding(0, if (beside) insets.top else binding.appBar.height, 0, if (beside) insets.bottom else 0)
         page.isVisible = open
@@ -1270,6 +1341,10 @@ internal class EditorStudio(
         const val HOLD_MILLIS = 220L
         const val REMOVE_MODELS = 100
         const val KEY_HISTOGRAM = "studio_histogram"
+
+        /** The ground of a word on the photo: 4.5 : 1 for it over a white one too, also while it rests. */
+        const val SOLID_ON_PICTURE = 0xE61A1B1E.toInt()
+        val WORD_ON_PICTURE = ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(0x99FFFFFF.toInt(), 0xFFFFFFFF.toInt()))
 
         /** These stay one tap apart, so the dock stays; the AI studio is a page of its own above it. */
         val DOCKED = setOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS, Tool.AI)
