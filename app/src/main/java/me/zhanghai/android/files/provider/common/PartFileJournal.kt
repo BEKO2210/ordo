@@ -57,29 +57,25 @@ internal class PartFileJournal(
      * Call when the part file is gone: renamed over its target, or deleted. On a card that was pulled out nothing is
      * there, not even the folder: that record stays, for the part file is there again with the card.
      */
-    @Synchronized
     fun forget(path: String) {
-        if (!live.remove(path) || path in live) {
-            return
-        }
-        if (isFolderGone(path.substringAfter(SEPARATOR))) {
-            return
-        }
-        try {
-            write(read() - path)
-        } catch (e: IOException) {
-            e.printStackTrace()
+        // Outside the lock: this may ask the root process.
+        val isFolderGone = isFolderGone(path.substringAfter(SEPARATOR))
+        synchronized(this) {
+            if (!live.remove(path) || path in live || isFolderGone) {
+                return
+            }
+            try {
+                write(read() - path)
+            } catch (e: IOException) {
+                e.printStackTrace()
+            }
         }
     }
 
-    private fun isFolderGone(path: String): Boolean {
-        val localPath = when {
-            path.startsWith("/") -> path
-            path.startsWith("file:") -> path.toJournalPath().toString()
-            else -> return false
-        }
-        return File(localPath).parentFile?.exists() == false
-    }
+    // The provider has the last word: java.io.File finds no folder only root can open, and none whose name is no text.
+    private fun isFolderGone(path: String): Boolean =
+        (path.startsWith("/") && File(path).parentFile?.exists() == false || path.startsWith("file:")) &&
+            isThereOrNull(path) == null
 
     /** Call when this process gives up on [path] but its file may be there: the record stays for [putBack]. */
     @Synchronized

@@ -147,6 +147,7 @@ import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
+import me.zhanghai.android.files.provider.common.forgetIfGone
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
@@ -3240,7 +3241,7 @@ private fun FileJob.writeExternalTextFile(
                 } catch (_: ErrnoException) {
                 }
             }
-            partFileJournal?.forget(journalPath)
+            partFileJournal?.forgetIfGone(journalPath)
         }
     }
 }
