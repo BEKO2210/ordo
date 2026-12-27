@@ -171,28 +171,19 @@ internal object LinuxCopyMove {
             } catch (e: SyscallException) {
                 throw e.toFileSystemException(source.toString())
             }
+            // Beside an old file first: only then does it show whether this file system can hold a link at all.
+            val dest = if (targetStat != null) uniquePartFile(target) else target
+            if (targetStat != null) partFileJournal?.record(dest.toString())
             try {
-                Syscall.symlink(sourceTarget, target)
-            } catch (e: SyscallException) {
-                if (e.errno == OsConstants.EEXIST && copyOptions.replaceExisting) {
-                    try {
-                        Syscall.remove(target)
-                    } catch (e2: SyscallException) {
-                        if (e2.errno != OsConstants.ENOENT) {
-                            e2.addSuppressed(e.toFileSystemException(target.toString()))
-                            throw e2.toFileSystemException(target.toString())
-                        }
-                    }
-                    try {
-                        Syscall.symlink(sourceTarget, target)
-                    } catch (e2: SyscallException) {
-                        e2.addSuppressed(e.toFileSystemException(target.toString()))
-                        throw e2.toFileSystemException(target.toString())
-                    }
-                } else {
+                try {
+                    Syscall.symlink(sourceTarget, dest)
+                } catch (e: SyscallException) {
                     e.maybeThrowInvalidFileNameException(target.toString())
                     throw e.toFileSystemException(target.toString())
                 }
+                if (targetStat != null) renamePartOverTarget(dest, target, copyOptions.replaceExisting)
+            } finally {
+                if (targetStat != null) partFileJournal?.forget(dest.toString())
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {

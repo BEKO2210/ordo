@@ -98,14 +98,10 @@ internal object ForeignCopyMove {
             }
             sourceAttributes.isSymbolicLink -> {
                 val sourceTarget = source.readSymbolicLink()
-                try {
-                    // Might throw UnsupportedOperationException, so we cannot delete beforehand.
-                    target.createSymbolicLink(sourceTarget)
-                } catch (e: FileAlreadyExistsException) {
-                    if (!copyOptions.replaceExisting) {
-                        throw e
-                    }
-                    target.deleteIfExists()
+                if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    // Many targets know no links: the old file only goes once the new link is there.
+                    throughPart(target, true) { it.createSymbolicLink(sourceTarget) }
+                } else {
                     target.createSymbolicLink(sourceTarget)
                 }
                 copyOptions.progressListener?.invoke(sourceAttributes.size())

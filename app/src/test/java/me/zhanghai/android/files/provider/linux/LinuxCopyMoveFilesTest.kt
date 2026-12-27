@@ -231,4 +231,27 @@ class LinuxCopyMoveFilesTest {
         // without "copy attributes" only the user's own
         assertEquals(setOf("user.tag"), SyscallLog.xattrs.getValue(target.path).keys)
     }
+
+    /** Shared storage, FAT and exFAT know no links: the name in the way is noticed first, only then that. */
+    @Test
+    fun aLinkThatCannotBeMadeLeavesTheFileItWasToReplace() {
+        source.delete()
+        Files.createSymbolicLink(source.toPath(), File("elsewhere").toPath())
+        target.writeText("old")
+        SyscallLog.before = {
+            if (it.startsWith("symlink ")) fail(if (File(it.substring(8)).exists()) OsConstants.EEXIST else OsConstants.EPERM)
+        }
+        assertThrows(IOException::class.java) { copy(replace = true) }
+        assertOnlyTheTarget("old")
+    }
+
+    @Test
+    fun aLinkTakesThePlaceOfAFile() {
+        source.delete()
+        Files.createSymbolicLink(source.toPath(), File("elsewhere").toPath())
+        target.writeText("old")
+        copy(replace = true)
+        assertEquals("elsewhere", Files.readSymbolicLink(target.toPath()).toString())
+        assertEquals(listOf("photo.jpg"), folder.list()!!.toList())
+    }
 }
