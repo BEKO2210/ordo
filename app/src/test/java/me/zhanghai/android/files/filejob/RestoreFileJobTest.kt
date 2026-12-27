@@ -24,6 +24,7 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
+import me.zhanghai.android.files.vault.vaultDirectory
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -311,6 +312,24 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(1, prompts.errors.size)
         assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
         assertEquals(emptyMap<String, String>(), docs())
+    }
+
+    /** Else the job ends as if the file had left the vault, and it is still in there. */
+    @Test
+    fun restoreFromVaultThatCannotDropTheVaultCopySaysSo() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        vaultDirectory().setWritable(false)
+        try {
+            assumeLocked(vaultDirectory().canWrite())
+            RestoreVaultJob(listOf(entry)).runJobOk(prompts)
+        } finally {
+            vaultDirectory().setWritable(true)
+        }
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals(mapOf("a.txt" to "vault"), docs())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
     }
 
     @Test

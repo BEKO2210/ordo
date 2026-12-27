@@ -3421,7 +3421,9 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                         restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
                     }
                 LinuxCopyMove.syncDirectoryOf(target.toString())
-                Vault.store.delete(entry)
+                if (!Vault.store.delete(entry)) {
+                    throw IOException("Cannot remove ${entry.name} from the vault")
+                }
                 return
             } catch (e: InterruptedIOException) {
                 throw e
