@@ -249,6 +249,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#580 Vault: names stay out of notifications, and a file that changes meanwhile is never deleted](https://github.com/BEKO2210/ordo/pull/580)
+- [\#577 Undo, selections and drafts keep what the user has](https://github.com/BEKO2210/ordo/pull/577)
 - [\#578 Back from the search of the home screen goes home](https://github.com/BEKO2210/ordo/pull/578)
 - [\#576 Assistant: what a command did can always be undone](https://github.com/BEKO2210/ordo/pull/576)
 - [\#575 Vault and backup: no lost key, no silent failures](https://github.com/BEKO2210/ordo/pull/575)
