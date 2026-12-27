@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import java8.nio.file.Path
 import me.zhanghai.android.files.compat.getDrawableCompat
 
@@ -25,6 +26,11 @@ abstract class NavigationItem {
 
     @get:DrawableRes
     protected abstract val iconRes: Int?
+
+    /** What the new design writes above the group this item is the first of; none keeps the line there. */
+    @get:StringRes
+    open val groupTitleRes: Int?
+        get() = null
 
     abstract fun getTitle(context: Context): String
 

@@ -9,6 +9,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.os.Environment
 import android.widget.EditText
+import androidx.appcompat.widget.Toolbar
 import androidx.core.view.GravityCompat
 import androidx.core.view.children
 import androidx.drawerlayout.widget.DrawerLayout
@@ -44,6 +45,7 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -164,7 +166,7 @@ class WindowsLookTest : NewDesignScreens() {
 
     @Test
     fun drawer() = onEach(Look.DARK, Look.LIGHT, Look.LARGE, Look.PHONE_360) { look ->
-        val activity = launch<FileListActivity>(FileListActivity.createViewIntent(Paths.get(temp.root.path)))
+        val activity = launch<FileListActivity>(FileListActivity.createViewIntent(Paths.get(Environment.getExternalStorageDirectory().apply { mkdirs() }.path)))
         settle(activity)
         fun find(view: android.view.View): DrawerLayout? = view as? DrawerLayout
             ?: (view as? android.view.ViewGroup)?.children?.firstNotNullOfOrNull(::find)
@@ -191,7 +193,7 @@ class WindowsLookTest : NewDesignScreens() {
         if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
         }
-        val file = temp.newFile("Einkaufsliste Wochenende.txt")
+        val file = File(temp.newFolder("Dokumente"), "Einkaufsliste Wochenende.txt")
         file.writeText("Einkauf für Samstag\n\n- Milch\n- Brot vom Bäcker\n- Tomaten, Basilikum, Mozzarella\n\nNicht vergessen: Pfand mitnehmen.\n")
         val path = Paths.get(URI.create("$SCHEME://${file.absolutePath.replace(" ", "%20")}"))
         onEach { look ->
@@ -201,6 +203,15 @@ class WindowsLookTest : NewDesignScreens() {
             val activity = launch<TextEditorActivity>(intent)
             idleMainUntil { activity.findViewById<EditText>(R.id.textEdit)?.isShown == true }
             shoot(activity, "text", look)
+            if (look == Look.DARK || look == Look.TABLET) {
+                activity.findViewById<EditText>(R.id.textEdit).append("- Hefe\n")
+                settle(activity)
+                val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+                assertEquals(activity.getString(R.string.text_editor_unsaved), toolbar.subtitle)
+                assertEquals("Einkaufsliste Wochenende.txt", activity.title.toString())
+                assertTrue(toolbar.findViewById<android.view.View>(R.id.action_save).isShown)
+                shoot(activity, "text-unsaved", look)
+            }
             val fragment = activity.supportFragmentManager.fragments.first()
             FilePropertiesDialogFragment.show(path.loadFileItem(), fragment)
             settle(activity)
