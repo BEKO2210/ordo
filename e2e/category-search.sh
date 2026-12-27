@@ -3,7 +3,14 @@
 # Regression (0.3.3): searching inside a category crashed while the search was loading. Read-only.
 . "$(dirname "$0")/lib.sh" "$@"
 launch
-if ! scroll_to "Audio" || ! ui tap "Audio" >/dev/null || ! wait_on filelist.FileListActivity 6; then
+# In the new design the tile opens Ordo Music, whose menu leads on to the list.
+open_category() {
+    scroll_to "Audio" && ui tap "Audio" >/dev/null || return 1
+    wait_on filelist.FileListActivity 4 && return 0
+    ui tap "Weitere Optionen|More options" >/dev/null && ui tap "Als Liste anzeigen|Show as list" >/dev/null &&
+        wait_on filelist.FileListActivity 6
+}
+if ! open_category; then
     fail "category list opens"; finish
 fi
 pass "category list opens"; guard

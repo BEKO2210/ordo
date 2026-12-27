@@ -54,7 +54,7 @@ TIME_DESC=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 
 menu_open() { ui tap "sortChip|action_view_sort" >/dev/null; ui wait "$LIST" 5 >/dev/null; }
 # The classic menu closes after a tap, the sheet of the new design stays open and would cover the list.
-menu_close() { local _; for _ in 1 2 3; do ui has sheetView || break; back; done; }
+menu_close() { local _; for _ in 1 2 3; do ui has sheetView || break; back; done; ! ui has sheetView; }
 # pick LABEL: a radio entry of the menu.
 pick() { menu_open && scroll_to "$1" 6 && ui tap "$1" >/dev/null; sleep 1; menu_close; }
 # set_check LABEL on|off: a check entry is tapped only when it is not yet in that state.
