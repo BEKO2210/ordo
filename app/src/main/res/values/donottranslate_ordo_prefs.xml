@@ -235,4 +235,30 @@
     </string-array>
     <string name="pref_key_gallery_hidden_albums">key_gallery_hidden_albums</string>
     <string name="pref_key_gallery_left_at_albums">key_gallery_left_at_albums</string>
+
+    <!-- The export dialog's own settings (ImageExportOptionsStore): the values are the names of its enums, the words its own. -->
+    <string-array name="pref_entry_values_image_export_format">
+        <item>AUTO</item>
+        <item>JPEG</item>
+        <item>PNG</item>
+        <item>WEBP</item>
+    </string-array>
+    <string-array name="settings_pictures_export_format_entries">
+        <item>@string/image_export_auto</item>
+        <item>@string/image_export_jpeg</item>
+        <item>@string/image_export_png</item>
+        <item>@string/image_export_webp</item>
+    </string-array>
+    <string-array name="pref_entry_values_image_export_size">
+        <item>ORIGINAL</item>
+        <item>EDGE_4096</item>
+        <item>EDGE_2048</item>
+        <item>EDGE_1080</item>
+    </string-array>
+    <string-array name="settings_pictures_export_size_entries">
+        <item>@string/image_export_original_size</item>
+        <item>@string/image_export_long_edge_4096</item>
+        <item>@string/image_export_long_edge_2048</item>
+        <item>@string/image_export_long_edge_1080</item>
+    </string-array>
 </resources>

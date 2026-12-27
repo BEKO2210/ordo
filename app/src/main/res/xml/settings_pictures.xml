@@ -38,4 +38,35 @@
             android:summary="@string/settings_pictures_hidden_none"
             android:persistent="false" />
     </PreferenceCategory>
+
+    <!-- What the export dialog offers first; a choice made there shows here and the other way round. -->
+    <PreferenceCategory android:title="@string/settings_pictures_export">
+
+        <me.zhanghai.android.files.settings.VisualListPreference
+            android:key="@string/pref_key_image_export_format"
+            android:icon="@drawable/image_editor_export_icon_24dp"
+            android:title="@string/image_export_format"
+            android:defaultValue="@string/pref_default_value_image_export_format"
+            android:entries="@array/settings_pictures_export_format_entries"
+            android:entryValues="@array/pref_entry_values_image_export_format"
+            app:useSimpleSummaryProvider="true" />
+
+        <me.zhanghai.android.files.settings.VisualListPreference
+            android:key="@string/pref_key_image_export_size"
+            android:icon="@drawable/video_aspect_ratio_icon_24dp"
+            android:title="@string/image_export_size"
+            android:defaultValue="@string/pref_default_value_image_export_size"
+            android:entries="@array/settings_pictures_export_size_entries"
+            android:entryValues="@array/pref_entry_values_image_export_size"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_image_export_strip_metadata"
+            android:icon="@drawable/camera_icon_white_24dp"
+            android:title="@string/image_export_strip_metadata"
+            android:summaryOn="@string/settings_pictures_strip_on"
+            android:summaryOff="@string/settings_pictures_strip_off"
+            android:defaultValue="@bool/pref_default_value_true" />
+    </PreferenceCategory>
 </PreferenceScreen>

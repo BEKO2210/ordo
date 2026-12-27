@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Tippe, um es wieder zu zeigen</string>
     <string name="settings_pictures_hide_hint">Zeitleiste und Albenliste lassen angehakte Alben weg. Gelöscht wird nichts: Die Suche, der Dateimanager und andere Apps finden die Bilder weiterhin.</string>
     <string name="gallery_all_hidden">Alle Alben sind ausgeblendet. In den Einstellungen zeigst du sie wieder an.</string>
+    <string name="settings_pictures_export">Exportierte Kopien</string>
+    <string name="settings_pictures_strip_on">Die Kopie verrät nicht, wo und womit das Bild entstand</string>
+    <string name="settings_pictures_strip_off">Die Kopie behält Standort und Kameradaten</string>
 </resources>

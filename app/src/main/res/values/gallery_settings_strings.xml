@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Tap to show it again</string>
     <string name="settings_pictures_hide_hint">The timeline and the album list leave out ticked albums. Nothing is deleted: the search, the file manager and other apps still find the pictures.</string>
     <string name="gallery_all_hidden">All albums are hidden. You can show them again in the settings.</string>
+    <string name="settings_pictures_export">Exported copies</string>
+    <string name="settings_pictures_strip_on">The copy does not tell where and with what the picture was taken</string>
+    <string name="settings_pictures_strip_off">The copy keeps location and camera details</string>
 </resources>

@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Нажмите, чтобы снова показать</string>
     <string name="settings_pictures_hide_hint">Отмеченные альбомы не видны в хронологии и списке альбомов. Ничего не удаляется: поиск, файловый менеджер и другие приложения по-прежнему находят изображения.</string>
     <string name="gallery_all_hidden">Все альбомы скрыты. Снова показать их можно в настройках.</string>
+    <string name="settings_pictures_export">Экспортированные копии</string>
+    <string name="settings_pictures_strip_on">По копии не узнать, где и чем сделан снимок</string>
+    <string name="settings_pictures_strip_off">Копия сохраняет данные о местоположении и камере</string>
 </resources>

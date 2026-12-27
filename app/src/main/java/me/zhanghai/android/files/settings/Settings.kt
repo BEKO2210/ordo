@@ -361,7 +361,7 @@ object Settings {
     val GALLERY_HIDDEN_ALBUMS: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(R.string.pref_key_gallery_hidden_albums, R.array.pref_default_value_empty_set)
 
-    /** Last choices in the picture export dialog, shared by editor and batch export. */
+    /** Last choices in the picture export dialog, shared by editor, batch export and Ordo Images' settings page. */
     val IMAGE_EXPORT_FORMAT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_image_export_format, R.string.pref_default_value_image_export_format)
     val IMAGE_EXPORT_SIZE: SettingLiveData<String> =

@@ -132,3 +132,5 @@ Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.
   gerade leer oder die Speicherkarte nicht eingelegt ist. Die Suche der Galerie findet ihre Bilder weiterhin. Gemerkt wird
   nur in Ordo Bilder (`GALLERY_HIDDEN_ALBUMS`, `gallery/GallerySettings.kt`): Dateimanager, Suche, Speicheranalyse und Sicherung
   lesen es nicht, an den Dateien ändert sich nichts. Das ist kein Schutz vor fremden Blicken, dafür gibt es den Tresor.
+- **Exportierte Kopien:** Format, Größe und „Standort und Kameradaten entfernen“ sind dieselben Einstellungen wie im
+  Exportdialog (`IMAGE_EXPORT_*`): Was hier steht, ist dort vorausgewählt, und was du dort wählst, steht danach hier.

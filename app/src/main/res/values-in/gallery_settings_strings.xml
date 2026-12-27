@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Ketuk untuk menampilkannya lagi</string>
     <string name="settings_pictures_hide_hint">Album yang dicentang tidak muncul di linimasa dan daftar album. Tidak ada yang dihapus: pencarian, pengelola file, dan aplikasi lain tetap menemukan gambarnya.</string>
     <string name="gallery_all_hidden">Semua album tersembunyi. Anda dapat menampilkannya lagi di setelan.</string>
+    <string name="settings_pictures_export">Salinan yang diekspor</string>
+    <string name="settings_pictures_strip_on">Salinan tidak menunjukkan di mana dan dengan apa foto diambil</string>
+    <string name="settings_pictures_strip_off">Salinan menyimpan detail lokasi dan kamera</string>
 </resources>

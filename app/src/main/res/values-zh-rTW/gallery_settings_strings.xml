@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">輕觸即可重新顯示</string>
     <string name="settings_pictures_hide_hint">時間軸和相簿清單不顯示勾選的相簿。不會刪除任何內容：搜尋、檔案管理員和其他應用程式仍能找到這些圖片。</string>
     <string name="gallery_all_hidden">所有相簿都已隱藏。你可以在設定中重新顯示。</string>
+    <string name="settings_pictures_export">匯出的副本</string>
+    <string name="settings_pictures_strip_on">副本不會透露拍攝地點和裝置</string>
+    <string name="settings_pictures_strip_off">副本保留位置和相機資訊</string>
 </resources>

@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">タップすると再び表示します</string>
     <string name="settings_pictures_hide_hint">チェックを入れたアルバムは、タイムラインとアルバム一覧に表示されません。何も削除されません。検索、ファイルマネージャー、他のアプリでは引き続き画像が見つかります。</string>
     <string name="gallery_all_hidden">すべてのアルバムが非表示です。設定で再び表示できます。</string>
+    <string name="settings_pictures_export">エクスポートしたコピー</string>
+    <string name="settings_pictures_strip_on">どこで何を使って撮影したかはコピーに残りません</string>
+    <string name="settings_pictures_strip_off">コピーに位置情報とカメラ情報が残ります</string>
 </resources>

@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Touchez pour l’afficher à nouveau</string>
     <string name="settings_pictures_hide_hint">Les albums cochés n’apparaissent ni dans la chronologie ni dans la liste des albums. Rien n’est supprimé : la recherche, le gestionnaire de fichiers et les autres applis trouvent toujours les images.</string>
     <string name="gallery_all_hidden">Tous les albums sont masqués. Vous pouvez les afficher à nouveau dans les réglages.</string>
+    <string name="settings_pictures_export">Copies exportées</string>
+    <string name="settings_pictures_strip_on">La copie ne révèle ni où ni avec quoi la photo a été prise</string>
+    <string name="settings_pictures_strip_off">La copie garde la localisation et les données de l’appareil photo</string>
 </resources>

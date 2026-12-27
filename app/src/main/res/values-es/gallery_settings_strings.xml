@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Toca para volver a mostrarlo</string>
     <string name="settings_pictures_hide_hint">Los álbumes marcados no aparecen en la cronología ni en la lista de álbumes. No se elimina nada: la búsqueda, el gestor de archivos y otras apps siguen encontrando las imágenes.</string>
     <string name="gallery_all_hidden">Todos los álbumes están ocultos. Puedes volver a mostrarlos en los ajustes.</string>
+    <string name="settings_pictures_export">Copias exportadas</string>
+    <string name="settings_pictures_strip_on">La copia no revela dónde ni con qué se hizo la foto</string>
+    <string name="settings_pictures_strip_off">La copia conserva la ubicación y los datos de la cámara</string>
 </resources>

@@ -48,7 +48,9 @@ class ChoicePictogramDrawable(
         APK_INSTALL(400), APK_VIEW(420), APK_ASK(460),
         DESIGN_GOLDEN(420), DESIGN_CLASSIC(250),
         GALLERY_TIMELINE(420), GALLERY_ALBUMS(420), GALLERY_LAST(420),
-        GALLERY_SMALL(420), GALLERY_NORMAL(420), GALLERY_LARGE(420)
+        GALLERY_SMALL(420), GALLERY_NORMAL(420), GALLERY_LARGE(420),
+        EXPORT_AUTO(420), EXPORT_JPEG(420), EXPORT_PNG(420), EXPORT_WEBP(420),
+        EXPORT_ORIGINAL(420), EXPORT_4096(420), EXPORT_2048(420), EXPORT_1080(420)
     }
 
     private val density = context.resources.displayMetrics.density
@@ -202,6 +204,8 @@ class ChoicePictogramDrawable(
             Kind.GALLERY_SMALL -> drawTiles(canvas, tileGrid(4), accent)
             Kind.GALLERY_NORMAL -> drawTiles(canvas, HOME_TILES, accent)
             Kind.GALLERY_LARGE -> drawTiles(canvas, tileGrid(2), accent)
+            Kind.EXPORT_AUTO, Kind.EXPORT_JPEG, Kind.EXPORT_PNG, Kind.EXPORT_WEBP -> drawFormat(canvas)
+            Kind.EXPORT_ORIGINAL, Kind.EXPORT_4096, Kind.EXPORT_2048, Kind.EXPORT_1080 -> drawExportSize(canvas)
         }
         canvas.restore()
     }
@@ -363,6 +367,78 @@ class ChoicePictogramDrawable(
         canvas.restore()
         canvas.drawLine(28f, 28f, 28f, 18f, strokeIn(ink))
         canvas.drawLine(28f, 28f, 35f, 32f, strokeIn(ink))
+    }
+
+    // JPEG: a photo. PNG: a shape on the squares that stand for clear parts. WebP: a photo pressed together. Automatic: a photo
+    // with a sparkle.
+    private fun drawFormat(canvas: Canvas) {
+        val e = emphasized(seg(0f, 1f))
+        if (kind == Kind.EXPORT_WEBP) {
+            drawPhoto(canvas, 18f - 8f * (1f - e), 38f + 8f * (1f - e), e)
+            val arrows = strokeIn(ink)
+            for (side in floatArrayOf(-1f, 1f)) {
+                val tip = 28f + side * 14f
+                canvas.drawLine(28f + side * 22f, 28f, tip, 28f, arrows)
+                canvas.drawLine(tip + side * 3.5f, 24.5f, tip, 28f, arrows)
+                canvas.drawLine(tip + side * 3.5f, 31.5f, tip, 28f, arrows)
+            }
+            return
+        }
+        if (kind != Kind.EXPORT_PNG) {
+            drawPhoto(canvas, 9f, 47f, e)
+            if (kind == Kind.EXPORT_AUTO) drawSparkle(canvas, 46f, 12f, 7f, if (time < 1f && decorate) seg(0.3f, 0.8f) else 1f)
+            return
+        }
+        rect.set(9f, 13f, 47f, 43f)
+        canvas.save()
+        scratch.reset()
+        scratch.addRoundRect(rect, 4f, 4f, Path.Direction.CW)
+        canvas.clipPath(scratch)
+        for (row in 0 until 5) for (column in 0 until 7) if ((row + column) % 2 == 0) {
+            val left = 9f + column * 6f
+            canvas.drawRect(left, 13f + row * 6f, left + 6f, 19f + row * 6f, fillIn(muted, 0.35f))
+        }
+        canvas.restore()
+        canvas.drawRoundRect(rect, 4f, 4f, strokeIn(ink))
+        canvas.drawCircle(28f, 28f, 9f * e, fillIn(accent))
+    }
+
+    /** A framed landscape between [left] and [right]; its hills come up with [growth]. */
+    private fun drawPhoto(canvas: Canvas, left: Float, right: Float, growth: Float) {
+        val width = right - left
+        rect.set(left, 13f, right, 43f)
+        canvas.save()
+        scratch.reset()
+        scratch.addRoundRect(rect, 4f, 4f, Path.Direction.CW)
+        canvas.clipPath(scratch)
+        scratch.reset()
+        scratch.moveTo(left, 43f)
+        scratch.lineTo(left + width * 0.36f, 43f - 16f * growth)
+        scratch.lineTo(left + width * 0.6f, 43f - 6f * growth)
+        scratch.lineTo(left + width * 0.76f, 43f - 12f * growth)
+        scratch.lineTo(right, 43f - 3f * growth)
+        scratch.lineTo(right, 43f)
+        scratch.close()
+        canvas.drawPath(scratch, fillIn(accent))
+        canvas.restore()
+        canvas.drawCircle(left + width * 0.7f, 21.5f, 3f, fillIn(accent, 0.6f))
+        canvas.drawRoundRect(rect, 4f, 4f, strokeIn(ink))
+    }
+
+    // The original as a frame, the copy as the area it still covers.
+    private fun drawExportSize(canvas: Canvas) {
+        val target = when (kind) {
+            Kind.EXPORT_ORIGINAL -> 1f
+            Kind.EXPORT_4096 -> 0.78f
+            Kind.EXPORT_2048 -> 0.54f
+            else -> 0.32f
+        }
+        val share = 1f + (target - 1f) * emphasized(seg(0f, 1f))
+        rect.set(8f, 12f, 48f, 44f)
+        canvas.drawRoundRect(rect, 4f, 4f, strokeIn(muted, 0.6f))
+        rect.set(8f, 44f - 32f * share, 8f + 40f * share, 44f)
+        canvas.drawRoundRect(rect, 4f, 4f, fillIn(accent, 0.3f))
+        canvas.drawRoundRect(rect, 4f, 4f, strokeIn(accent))
     }
 
     private fun drawHeader(canvas: Canvas) {

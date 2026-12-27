@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">Toque para mostrar de novo</string>
     <string name="settings_pictures_hide_hint">A linha do tempo e a lista de álbuns deixam de fora os álbuns marcados. Nada é excluído: a busca, o gerenciador de arquivos e outros apps continuam encontrando as imagens.</string>
     <string name="gallery_all_hidden">Todos os álbuns estão ocultos. Você pode mostrá-los de novo nas configurações.</string>
+    <string name="settings_pictures_export">Cópias exportadas</string>
+    <string name="settings_pictures_strip_on">A cópia não revela onde nem com o que a foto foi tirada</string>
+    <string name="settings_pictures_strip_off">A cópia mantém a localização e os dados da câmera</string>
 </resources>

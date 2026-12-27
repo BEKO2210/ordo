@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">फिर से दिखाने के लिए टैप करें</string>
     <string name="settings_pictures_hide_hint">टिक किए गए एल्बम टाइमलाइन और एल्बम सूची में नहीं दिखते। कुछ भी मिटाया नहीं जाता: खोज, फ़ाइल मैनेजर और दूसरे ऐप तस्वीरें अब भी ढूंढ लेते हैं।</string>
     <string name="gallery_all_hidden">सभी एल्बम छिपे हुए हैं। आप उन्हें सेटिंग में फिर से दिखा सकते हैं।</string>
+    <string name="settings_pictures_export">एक्सपोर्ट की गई कॉपी</string>
+    <string name="settings_pictures_strip_on">कॉपी नहीं बताती कि तस्वीर कहां और किससे ली गई</string>
+    <string name="settings_pictures_strip_off">कॉपी में लोकेशन और कैमरा विवरण बने रहते हैं</string>
 </resources>

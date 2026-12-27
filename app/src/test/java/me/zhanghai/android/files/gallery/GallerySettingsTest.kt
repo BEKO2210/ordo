@@ -15,19 +15,28 @@ import androidx.core.view.descendants
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
+import androidx.preference.SwitchPreferenceCompat
 import androidx.recyclerview.widget.RecyclerView
+import coil.Coil
+import coil.ImageLoader
 import io.mockk.every
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.Look
 import me.zhanghai.android.files.design.NewDesignScreens
+import me.zhanghai.android.files.editor.image.ImageExportFormat
+import me.zhanghai.android.files.editor.image.ImageExportOptions
+import me.zhanghai.android.files.editor.image.ImageExportOptionsStore
+import me.zhanghai.android.files.editor.image.ImageExportSize
+import me.zhanghai.android.files.editor.image.decodeImageExportOptions
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.settings.SettingsPreferenceFragment
 import me.zhanghai.android.files.settings.SettingsSearch
 import me.zhanghai.android.files.settings.VisualListPreferenceDialogFragment
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.screenshotPhotos
 import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,8 +53,9 @@ class GallerySettingsTest : NewDesignScreens() {
     private val pictures = listOf("Camera" to 7, "Screenshots" to 3, "Urlaub am See" to 5, "WhatsApp Images" to 12)
         .flatMap { (folder, count) ->
             List(count) {
+                val photo = screenshotPhotos.ifEmpty { null }?.let { photos -> photos[(folder.length + it) % photos.size].toURI() }
                 GalleryImage(
-                    "content://media/external/images/media/${folder.hashCode()}$it", "img$it.jpg", "image/jpeg", 9_000L - it, 0,
+                    "${photo ?: "content://media/external/images/media"}?$folder$it", "img$it.jpg", "image/jpeg", 9_000L - it, 0,
                     bucketId = folder.hashCode().toString(), bucketDisplayName = folder, relativePath = "Pictures/$folder/",
                     volumeName = "external_primary"
                 )
@@ -55,6 +65,8 @@ class GallerySettingsTest : NewDesignScreens() {
 
     @Before
     fun setUp() {
+        RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
+        Coil.setImageLoader(ImageLoader.Builder(RuntimeEnvironment.getApplication()).allowHardware(false).build())
         mockkConstructor(GalleryRepository::class)
         every { anyConstructed<GalleryRepository>().load() } answers { pictures }
         Settings.GALLERY_HIDDEN_ALBUMS.putValue(emptySet())
@@ -126,6 +138,11 @@ class GallerySettingsTest : NewDesignScreens() {
         val dialog = (fragment.childFragmentManager.fragments.single { it is HiddenAlbumsDialogFragment } as HiddenAlbumsDialogFragment)
             .requireDialog() as AlertDialog
         idleMainUntil { dialog.findViewById<RecyclerView>(R.id.albums)!!.adapter != null }
+        // The covers, where there are photos to look at: Coil decodes on its own threads.
+        if (screenshotPhotos.isNotEmpty()) repeat(4) {
+            settle(activity)
+            Thread.sleep(300)
+        }
         return dialog
     }
 
@@ -178,7 +195,8 @@ class GallerySettingsTest : NewDesignScreens() {
             Settings.DESIGN.putValue(design)
             val count = open().page().preferenceScreen.rows().onEach {
                 assertNotNull("${it.title}", it.icon)
-                assertFalse("${it.title}", it.summary.isNullOrEmpty())
+                val summaries = if (it is SwitchPreferenceCompat) listOf(it.summaryOn, it.summaryOff) else listOf(it.summary)
+                assertTrue("${it.title}", summaries.none { summary -> summary.isNullOrEmpty() })
             }.count { it is ListPreference }
             closeAll()
             for (index in 0 until count) {
@@ -205,9 +223,43 @@ class GallerySettingsTest : NewDesignScreens() {
         return IntArray(178 * 110).also { bitmap.getPixels(it, 0, 178, 0, 0, 178, 110) }.contentHashCode()
     }
 
+    /** The page and the export dialog write the same settings, so each value of the page has to be one the dialog knows. */
+    @Test
+    fun theExportSettingsAreTheDialogsOwn() {
+        val screen = open().page().preferenceScreen
+        fun list(key: Int) = screen.findPreference<ListPreference>(screen.context.getString(key))!!
+        val format = list(R.string.pref_key_image_export_format)
+        val size = list(R.string.pref_key_image_export_size)
+        val strip = screen.findPreference<SwitchPreferenceCompat>(
+            screen.context.getString(R.string.pref_key_image_export_strip_metadata)
+        )!!
+        assertEquals(
+            listOf(null) + ImageExportFormat.entries,
+            format.entryValues.map { decodeImageExportOptions(it.toString(), "", true).format }
+        )
+        assertEquals(ImageExportSize.entries.toList(), size.entryValues.map { decodeImageExportOptions("", it.toString(), true).size })
+        assertEquals(listOf("ORIGINAL", "EDGE_4096", "EDGE_2048", "EDGE_1080"), size.entryValues.map { it.toString() })
+
+        val before = ImageExportOptionsStore.read()
+        try {
+            for (options in listOf(
+                ImageExportOptions(ImageExportFormat.WEBP, ImageExportSize.EDGE_2048, false), ImageExportOptions()
+            )) {
+                ImageExportOptionsStore.write(options)
+                // What the dialog stored, in the words of the page.
+                val stored = Settings.IMAGE_EXPORT_FORMAT.valueCompat to Settings.IMAGE_EXPORT_SIZE.valueCompat
+                assertTrue("$stored", format.findIndexOfValue(stored.first) >= 0 && size.findIndexOfValue(stored.second) >= 0)
+                assertEquals(options, decodeImageExportOptions(stored.first, stored.second, Settings.IMAGE_EXPORT_STRIP_METADATA.valueCompat))
+            }
+        } finally {
+            ImageExportOptionsStore.write(before)
+        }
+        assertEquals("Die Kopie verrät nicht, wo und womit das Bild entstand", strip.summaryOn.toString())
+        assertEquals("Die Kopie behält Standort und Kameradaten", strip.summaryOff.toString())
+    }
+
     @Test
     fun theSettingsSearchFindsItsRows() {
-        RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
         val activity = open()
         val index = SettingsSearch.index(activity, null)
         val rows = activity.page().preferenceScreen.rows()

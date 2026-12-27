@@ -25,7 +25,7 @@ class VisualListPreference @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : ListPreference(context, attrs) {
     enum class Style { NIGHT_MODE, MOTION, HOME_HEADER, AI_SPEED, TRASH_RETENTION, FILE_NAME_ELLIPSIZE, APK_ACTION, DESIGN,
-        GALLERY_START, GALLERY_SIZE }
+        GALLERY_START, GALLERY_SIZE, EXPORT_FORMAT, EXPORT_SIZE }
 
     val style: Style = when (key) {
         context.getString(R.string.pref_key_night_mode) -> Style.NIGHT_MODE
@@ -37,6 +37,8 @@ class VisualListPreference @JvmOverloads constructor(
         context.getString(R.string.pref_key_design) -> Style.DESIGN
         context.getString(R.string.pref_key_gallery_start) -> Style.GALLERY_START
         context.getString(R.string.pref_key_gallery_picture_size) -> Style.GALLERY_SIZE
+        context.getString(R.string.pref_key_image_export_format) -> Style.EXPORT_FORMAT
+        context.getString(R.string.pref_key_image_export_size) -> Style.EXPORT_SIZE
         else -> Style.HOME_HEADER
     }
 
@@ -116,6 +118,18 @@ class VisualListPreference @JvmOverloads constructor(
                 "small" -> Kind.GALLERY_SMALL
                 "large" -> Kind.GALLERY_LARGE
                 else -> Kind.GALLERY_NORMAL
+            }
+            Style.EXPORT_FORMAT -> when (value) {
+                "JPEG" -> Kind.EXPORT_JPEG
+                "PNG" -> Kind.EXPORT_PNG
+                "WEBP" -> Kind.EXPORT_WEBP
+                else -> Kind.EXPORT_AUTO
+            }
+            Style.EXPORT_SIZE -> when (value) {
+                "EDGE_4096" -> Kind.EXPORT_4096
+                "EDGE_2048" -> Kind.EXPORT_2048
+                "EDGE_1080" -> Kind.EXPORT_1080
+                else -> Kind.EXPORT_ORIGINAL
             }
             Style.HOME_HEADER -> if (value == "bottom") Kind.HEADER_BOTTOM else Kind.HEADER_TOP
         }

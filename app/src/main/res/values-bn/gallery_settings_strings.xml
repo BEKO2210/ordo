@@ -15,4 +15,7 @@
     <string name="settings_pictures_show_again">আবার দেখাতে ট্যাপ করুন</string>
     <string name="settings_pictures_hide_hint">টিক দেওয়া অ্যালবাম টাইমলাইন ও অ্যালবামের তালিকায় থাকে না। কিছুই মোছা হয় না: সার্চ, ফাইল ম্যানেজার ও অন্য অ্যাপ ছবিগুলো আগের মতোই খুঁজে পায়।</string>
     <string name="gallery_all_hidden">সব অ্যালবাম লুকানো আছে। সেটিংসে গিয়ে আবার দেখাতে পারেন।</string>
+    <string name="settings_pictures_export">এক্সপোর্ট করা কপি</string>
+    <string name="settings_pictures_strip_on">ছবিটি কোথায় ও কী দিয়ে তোলা, কপিতে তা থাকে না</string>
+    <string name="settings_pictures_strip_off">কপিতে লোকেশন ও ক্যামেরার তথ্য থাকে</string>
 </resources>
