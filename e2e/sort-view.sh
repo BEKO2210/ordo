@@ -187,7 +187,7 @@ check "after a restart the switch is still on" checked_now "$ONLY"
 check_or_abort "'Only for this folder' can be switched off" set_check "$ONLY" off
 check "the switch shows as off" not checked_now "$ONLY"
 check "the folder shows the global order again" eventually 10 order_is "$base_order"
-check "the folder shows the global view again" eventually 10 test "$(shape)" = "$base_shape"
+check "the folder shows the global view again ($(sleep 3; shape), before: $base_shape)" eval 'test "$(shape)" = "$base_shape"'
 open_dir "$DIRB"
 check "the second folder still shows what it showed at the start" eval 'ui wait nameText 10 && [ "$(list_order)" = "$orderB" ]'
 
