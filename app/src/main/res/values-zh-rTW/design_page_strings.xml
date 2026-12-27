@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">不檢查直接儲存</string>
     <string name="page_storages_hint">這裡是 Ordo 能開啟的所有位置：你的裝置、SD 卡和伺服器，例如家裡的 NAS。</string>
     <string name="page_bookmarks_hint">你常用的資料夾，例如「帳單」。它們會顯示在側邊選單中。</string>
+    <string name="text_editor_unsaved">未儲存</string>
 </resources>

@@ -24,4 +24,6 @@
     <!-- Bass, voices and treble at the top of the new design's Sound sheet. -->
     <item name="toneCard" type="id" />
     <item name="actionVideoChapters" type="id" />
+    <!-- The row around a fact of the properties (FilePropertiesTabFragment). -->
+    <item name="factRow" type="id" />
 </resources>

@@ -139,4 +139,5 @@
     <dimen name="tour_title">28sp</dimen>
     <dimen name="tour_text">16sp</dimen>
     <dimen name="tour_reason">15sp</dimen>
+    <dimen name="tour_button">17sp</dimen>
 </resources>

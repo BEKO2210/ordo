@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">Ohne Prüfung speichern</string>
     <string name="page_storages_hint">Hier steht alles, was Ordo öffnen kann: dein Gerät, SD-Karten und Server, zum Beispiel dein NAS zu Hause.</string>
     <string name="page_bookmarks_hint">Ordner, die du oft brauchst, zum Beispiel Rechnungen. Sie stehen dann im Seitenmenü.</string>
+    <string name="text_editor_unsaved">Nicht gespeichert</string>
 </resources>

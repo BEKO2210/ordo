@@ -61,6 +61,15 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
   - Eine Zeile: Titel 16 sp, Wert oder Erklärung 14 sp gedämpft. Bunte runde Zeichen (`setOrbSign`) nur, wo die Farbe die Sache
     benennt (Einstellungsbereiche, Dateiarten); sonst einfarbige Symbole.
   - Leisten über einer Liste (`floatingBar`) sind deckend, nichts scheint durch.
+- **Tablets** (ab 600 dp kleinster Breite, `values-sw600dp`): alles eine Stufe größer statt eines Handys in der Mitte. Zeilen 18/16 sp,
+  Überschriften 22 sp, Zeichen 48 dp, Dateibilder und Kacheln 1,25-fach, Videokarten ab 280 dp. Karten stehen ab 840 dp zu zweit, ab 1200 dp
+  zu dritt nebeneinander (`pageColumns`), und jede Reihe ist voll (`pageCardSpan`). Text hat eine lesbare Breite (Texteditor 720 dp),
+  Bedienelemente bleiben beisammen (Mini-Player 640 dp, Videoleiste höchstens 960 dp und nie breiter als der Film).
+- **Auswählen**: Kästchen stehen in Listen (Papierkorb, Tresor) nur beim Auswählen. „Auswählen“, langes Drücken oder im Papierkorb ein Tipp
+  beginnt damit; Zurück beendet zuerst die Auswahl.
+- **Seitenmenü**: über jeder Gruppe steht klein, was sie ist (`NavigationItem.groupTitleRes`), statt einer Linie.
+- **Texteditor**: der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ ist ein Wort
+  und erst gefüllt, wenn es etwas zu speichern gibt.
 - **Fenster** (`ThemeOverlay.Ordo.NewDesign.Windows`): Dialoge, Blätter und Menüs liegen überall auf derselben neutralen Fläche.
   Die Hauptaktion ist eine Pille, der Ausweg steht als Text daneben; Löschen für immer ist rot.
 - **Neutraler Grund unter Fotos** (`design/FloatingGlass.kt`): `neutralBackdrop` für die Fläche, eine Stufe heller Leisten, noch

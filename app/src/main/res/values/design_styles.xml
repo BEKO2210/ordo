@@ -14,18 +14,38 @@
         <item name="android:letterSpacing">-0.02</item>
     </style>
 
+    <dimen name="display_section_text">17sp</dimen>
+    <dimen name="display_section_line">22sp</dimen>
+
+    <!-- The file list; larger on tablets (values-sw600dp). -->
+    <dimen name="folder_title_text">21sp</dimen>
+    <dimen name="file_name_text">16sp</dimen>
+    <dimen name="file_name_grid_text">13sp</dimen>
+    <dimen name="file_facts_text">13sp</dimen>
+    <dimen name="gallery_caption_text">12sp</dimen>
+    <dimen name="header_chip_text">14sp</dimen>
+    <dimen name="header_chip_height">34dp</dimen>
+    <dimen name="header_chip_radius">17dp</dimen>
+
     <!-- The folder's name in the toolbar, above the count of its files. -->
     <style name="TextAppearance.Ordo.Display.Toolbar">
-        <item name="android:textSize">21sp</item>
+        <item name="android:textSize">@dimen/folder_title_text</item>
     </style>
 
     <style name="TextAppearance.Ordo.Display.Section">
-        <item name="android:textSize">17sp</item>
-        <item name="lineHeight">22sp</item>
+        <item name="android:textSize">@dimen/display_section_text</item>
+        <item name="lineHeight">@dimen/display_section_line</item>
+    </style>
+
+    <!-- What a folder holds, under its name, on a tablet. -->
+    <style name="TextAppearance.Ordo.FolderFacts" parent="TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small">
+        <item name="android:textSize">@dimen/file_facts_text</item>
     </style>
 
     <!-- "Timeline | Albums" under the pictures. -->
-    <style name="TextAppearance.Ordo.GallerySwitch" parent="TextAppearance.Material3.LabelLarge" />
+    <style name="TextAppearance.Ordo.GallerySwitch" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">@dimen/header_chip_text</item>
+    </style>
 
     <style name="ShapeAppearanceOverlay.Ordo.GalleryTile" parent="">
         <item name="cornerFamily">rounded</item>
@@ -66,14 +86,16 @@
     <style name="Widget.Ordo.HeaderChip" parent="Widget.Material3.Chip.Assist">
         <item name="chipBackgroundColor">?colorSurfaceContainerHigh</item>
         <item name="chipStrokeWidth">0dp</item>
-        <item name="chipMinHeight">@dimen/phi_34</item>
-        <item name="chipCornerRadius">17dp</item>
+        <item name="android:textSize">@dimen/header_chip_text</item>
+        <item name="chipMinHeight">@dimen/header_chip_height</item>
+        <item name="chipCornerRadius">@dimen/header_chip_radius</item>
         <item name="chipIconTint">?colorOnSurfaceVariant</item>
         <item name="ensureMinTouchTargetSize">true</item>
     </style>
 
     <!-- The file list: a name that carries, one calm line of facts below it, the path above. -->
     <style name="TextAppearance.Ordo.FileName" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">@dimen/file_name_text</item>
         <item name="fontFamily">sans-serif-medium</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?colorOnSurface</item>
@@ -81,11 +103,11 @@
     </style>
 
     <style name="TextAppearance.Ordo.FileName.Grid">
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">@dimen/file_name_grid_text</item>
     </style>
 
     <style name="TextAppearance.Ordo.FileFacts.Row">
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">@dimen/file_facts_text</item>
     </style>
 
     <style name="TextAppearance.Ordo.FileFacts" parent="TextAppearance.Material3.BodySmall">
@@ -94,6 +116,7 @@
     </style>
 
     <style name="TextAppearance.Ordo.Crumb" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">@dimen/header_chip_text</item>
         <item name="android:letterSpacing">0</item>
     </style>
 

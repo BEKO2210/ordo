@@ -116,7 +116,7 @@ class AnalysisDashboard(
         binding.filesChart.layoutParams.height = dp(200)
         TextViewCompat.setTextAppearance(binding.usageHero, R.style.TextAppearance_Ordo_Display)
         binding.usageHero.textSize = 44f
-        TextViewCompat.setTextAppearance(binding.cleanupHeadline, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        TextViewCompat.setTextAppearance(binding.cleanupHeadline, R.style.TextAppearance_Ordo_Page_Row)
         binding.cleanupHeadline.setTextColor(accent)
     }
 
@@ -380,7 +380,7 @@ class AnalysisDashboard(
     }
 
     private fun rowName(value: String, hasHint: Boolean) = label(value, primary = true).apply {
-        TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Page_Row)
         fitLongestWord()
         // Whole words only, up to two lines: a name is never cut mid-word and never hidden behind an ellipsis early.
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE

@@ -50,7 +50,8 @@ private fun ViewGroup.dressSections() {
         child is TextView && child.isHeading -> {
             TextViewCompat.setTextAppearance(child, R.style.TextAppearance_Ordo_Display_Section)
             child.accessibilityHeading()
-            child.setPaddingRelative(margin, context.dpToDimensionPixelSize(26), margin, context.dpToDimensionPixelSize(13))
+            // The first one stands close to the title.
+            child.setPaddingRelative(margin, context.dpToDimensionPixelSize(if (child === getChildAt(0)) 8 else 26), margin, context.dpToDimensionPixelSize(13))
         }
     }
 }
@@ -110,8 +111,8 @@ fun ViewGroup.dressTexts() {
             val isSecond = child.isSecondLine
             val color = child.textColors
             TextViewCompat.setTextAppearance(
-                child, if (isSecond) com.google.android.material.R.style.TextAppearance_Material3_BodyMedium
-                else com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+                child, if (isSecond) R.style.TextAppearance_Ordo_Page_Info
+                else R.style.TextAppearance_Ordo_Page_Row
             )
             // An error keeps its red.
             if (isSecond) child.setTextColor(color)

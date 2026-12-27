@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">Сохранить без проверки</string>
     <string name="page_storages_hint">Здесь всё, что может открыть Ordo: ваше устройство, SD-карты и серверы, например домашний NAS.</string>
     <string name="page_bookmarks_hint">Папки, которые нужны часто, например «Счета». Они появятся в боковом меню.</string>
+    <string name="text_editor_unsaved">Не сохранено</string>
 </resources>

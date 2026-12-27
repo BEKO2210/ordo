@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.design
 
+import android.view.View
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -31,6 +32,40 @@ class SettingsLookTest : NewDesignScreens() {
         shoot(activity, "settings-end", look, sound = false)
     }
 
+    /** On a tablet the three sections stand beside each other, each with its card, and their headings on one line. */
+    @Test
+    fun theSectionsStandBesideEachOther() = onEach(Look.TABLET) {
+        val activity = launch<SettingsActivity>()
+        settle(activity)
+        val list = activity.list()
+        // Without what an animation still takes away.
+        val rows = list.layoutManager!!.run { (0 until childCount).map { getChildAt(it)!! } }
+        val headings = rows.filter { it.findViewById<View>(android.R.id.icon) == null }
+        assertEquals(3, headings.size)
+        assertEquals(3, headings.map { it.left }.distinct().size)
+        assertEquals(1, headings.map { it.top + it.paddingTop }.distinct().size)
+        // No row stands on another one.
+        for (row in rows) for (other in rows) {
+            if (row !== other && (row.left + row.right) / 2 in other.left..other.right) assertTrue(
+                "${row.top} to ${row.bottom}, ${other.top} to ${other.bottom}", row.bottom <= other.top || other.bottom <= row.top
+            )
+        }
+    }
+
+    @Test
+    fun everyRowOfCardsIsFull() {
+        for (columns in 1..3) for (count in 1..13) {
+            val spans = (0 until count).map { pageCardSpan(it, count, columns) }
+            var filled = 0
+            for (span in spans) {
+                filled += span
+                assertTrue("$count in $columns: $spans", filled <= PAGE_UNITS)
+                if (filled == PAGE_UNITS) filled = 0
+            }
+            assertEquals("$count in $columns: $spans", 0, filled)
+        }
+    }
+
     @Test
     fun search() = onEach(Look.DARK, Look.LIGHT, Look.LARGE) { look ->
         for ((name, words) in listOf("search" to "Farbe", "search-empty" to "Xylofon")) {
@@ -43,7 +78,7 @@ class SettingsLookTest : NewDesignScreens() {
     }
 
     @Test
-    fun pages() = onEach(Look.DARK, Look.LIGHT) { look ->
+    fun pages() = onEach(Look.DARK, Look.LIGHT, Look.TABLET) { look ->
         for (section in SettingsActivity.ALL_SECTIONS) {
             val activity = launch<SettingsActivity>(SettingsActivity.createIntent(section))
             shoot(activity, "settings-$section", look)

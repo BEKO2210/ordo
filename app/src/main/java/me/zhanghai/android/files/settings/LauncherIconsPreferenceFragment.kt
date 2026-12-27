@@ -31,6 +31,9 @@ import me.zhanghai.android.files.launcher.LauncherIcons
 class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
     private val colorRows = mutableListOf<IconColorPreference>()
 
+    // A row of colours is wider than a third of a tablet.
+    override fun cardColumns(context: Context): Int = super.cardColumns(context).coerceAtMost(2)
+
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferencesFix(savedInstanceState, rootKey)
 

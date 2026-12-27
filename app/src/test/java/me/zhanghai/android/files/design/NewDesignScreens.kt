@@ -40,6 +40,7 @@ enum class Look(val qualifiers: String, val fontScale: Float = 1f) {
     PHONE_360("de-w360dp-h740dp-port-night-xhdpi"),
     PHONE_320("de-w320dp-h640dp-port-notnight-xhdpi"),
     TABLET("de-sw800dp-w1280dp-h800dp-land-night-hdpi"),
+    TABLET_UP("de-sw800dp-w800dp-h1280dp-port-notnight-hdpi"),
     LANDSCAPE("de-w915dp-h412dp-land-night-420dpi"),
     LARGE("de-w412dp-h915dp-port-notnight-420dpi", 2f),
     RTL("ar-ldrtl-w412dp-h915dp-port-night-420dpi")

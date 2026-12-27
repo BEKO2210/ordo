@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">Guardar sin comprobar</string>
     <string name="page_storages_hint">Aquí está todo lo que Ordo puede abrir: tu dispositivo, tarjetas SD y servidores, por ejemplo tu NAS en casa.</string>
     <string name="page_bookmarks_hint">Carpetas que usas a menudo, por ejemplo Facturas. Aparecen en el menú lateral.</string>
+    <string name="text_editor_unsaved">Sin guardar</string>
 </resources>

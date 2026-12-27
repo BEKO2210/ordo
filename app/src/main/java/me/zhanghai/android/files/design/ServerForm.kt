@@ -166,12 +166,12 @@ class ServerForm(form: LinearLayout, address: List<View>, login: List<View>, pri
             orientation = LinearLayout.VERTICAL
             addView(TextView(context).apply {
                 setText(R.string.page_form_more)
-                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Page_Row)
                 setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
             })
             addView(TextView(context).apply {
                 text = more.flatMap { it.hints() }.joinToString(", ")
-                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Page_Info)
                 setTextColor(secondaryColor)
             })
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

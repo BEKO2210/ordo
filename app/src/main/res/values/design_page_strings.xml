@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">Save without checking</string>
     <string name="page_storages_hint">This is everything Ordo can open: your device, SD cards and servers, for example your NAS at home.</string>
     <string name="page_bookmarks_hint">Folders you often need, for example Invoices. They then stand in the side menu.</string>
+    <string name="text_editor_unsaved">Not saved</string>
 </resources>

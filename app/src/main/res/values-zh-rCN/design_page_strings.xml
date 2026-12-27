@@ -15,4 +15,5 @@
     <string name="page_form_save_unchecked">不检查直接保存</string>
     <string name="page_storages_hint">这里是 Ordo 能打开的所有位置：你的设备、SD 卡和服务器，例如家里的 NAS。</string>
     <string name="page_bookmarks_hint">你常用的文件夹，例如“账单”。它们会显示在侧边菜单中。</string>
+    <string name="text_editor_unsaved">未保存</string>
 </resources>

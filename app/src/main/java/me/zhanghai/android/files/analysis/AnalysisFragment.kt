@@ -683,9 +683,9 @@ class AnalysisFragment : Fragment() {
         nameText.updateLayoutParams<LinearLayout.LayoutParams> { weight = 1f }
         sizeText.updateLayoutParams<LinearLayout.LayoutParams> { width = LinearLayout.LayoutParams.WRAP_CONTENT; weight = 0f }
         (nameText.parent as LinearLayout).weightSum = 0f
-        TextViewCompat.setTextAppearance(nameText, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
-        TextViewCompat.setTextAppearance(sizeText, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
-        TextViewCompat.setTextAppearance(descriptionText, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+        TextViewCompat.setTextAppearance(nameText, R.style.TextAppearance_Ordo_Page_Row)
+        TextViewCompat.setTextAppearance(sizeText, R.style.TextAppearance_Ordo_Page_Info)
+        TextViewCompat.setTextAppearance(descriptionText, R.style.TextAppearance_Ordo_Page_Info)
         nameText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
         sizeText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
         descriptionText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))

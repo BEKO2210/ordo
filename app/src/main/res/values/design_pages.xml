@@ -15,6 +15,22 @@
     <color name="page_sheet_card">#FFFFFF</color>
     <color name="page_switch_off">#8A93A1</color>
 
+    <!-- A row: its two texts, its sign and the air above and below; larger on tablets. -->
+    <dimen name="page_row_text">16sp</dimen>
+    <dimen name="page_info_text">14sp</dimen>
+    <dimen name="page_info_line">20sp</dimen>
+    <dimen name="page_sign">34dp</dimen>
+    <dimen name="page_sign_padding">5dp</dimen>
+    <dimen name="page_sign_slot">56dp</dimen>
+    <dimen name="page_row_padding">13dp</dimen>
+    <style name="TextAppearance.Ordo.Page.Row" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">@dimen/page_row_text</item>
+    </style>
+    <style name="TextAppearance.Ordo.Page.Info" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">@dimen/page_info_text</item>
+        <item name="lineHeight">@dimen/page_info_line</item>
+    </style>
+
     <!-- The ground of a page; the black night mode keeps its black (CustomThemeHelper). -->
     <style name="ThemeOverlay.Ordo.Page.Ground" parent="">
         <item name="colorSurface">@color/page_ground</item>
@@ -24,6 +40,8 @@
 
     <style name="ThemeOverlay.Ordo.Page" parent="">
         <item name="ordoCardColor">@color/page_card</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Ordo.Page.Row</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Ordo.Page.Info</item>
         <item name="ordoHairlineColor">@color/page_hairline</item>
         <item name="android:textColorSecondary">@color/page_text_secondary</item>
         <item name="colorOnSurfaceVariant">@color/page_text_secondary</item>
