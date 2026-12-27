@@ -354,13 +354,12 @@ settings_shots() { # overview, appearance, icon colours, the app drawer with rec
     ui checked "Ordo Musik|Ordo Music" && ui tap "Ordo Musik|Ordo Music" title >/dev/null
 }
 
-music() { # library, player, Play on (light); albums, player, Sound and the clips (dark)
+# No picture of "Play on": it lists the real devices of the network the emulator is in.
+music() { # library, player (light); albums, player, Sound and the clips (dark)
     night no
     library; ui wait "First Light" 10 >/dev/null
     ui tap "First Light" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8; sleep 4
     a shell input keyevent KEYCODE_MEDIA_PAUSE; shot player 2
-    ui tap actionOutput >/dev/null || ui tap "Abspielen auf|Play on" >/dev/null; shot play-on 2.5
-    a shell input keyevent BACK; sleep 1.5
     a shell input keyevent BACK; sleep 2
     shot library-songs 1.5
     ui tap "Alben|Albums" >/dev/null; shot library-albums 2
@@ -408,14 +407,16 @@ tablet() { # 320 dpi: home and analysis upright (1600x2560), albums across (2560
 
 # tool TAB: the editor's tab, scrolled into view along its sideways row when it is not on the screen yet.
 tool() {
-    local i x1 y1 x2 y2
+    local i x1 y1 x2 y2 from to
     # The new design puts a tool's own bar in the place of the row: "Done" brings the row back.
     ui has toolScroll || ui has "Werkzeuge|Tools" || { ui tap "Fertig|Done" >/dev/null || ui tap "Abbrechen|Cancel" >/dev/null; sleep 1; }
-    for i in 1 2 3; do ui tap "$1" >/dev/null && { sleep 1.5; return 0; }
+    for i in 1 2 3 4 5 6; do ui tap "$1" >/dev/null && { sleep 1.5; return 0; }
         read -r x1 y1 x2 y2 < <(ui hscrollbounds "Licht|Light|Looks|Filter|KI|AI" | head -1)
         [ -n "$y2" ] || return 1
         # from the middle, not the edge: a swipe from the edge is the system back gesture
-        a shell input swipe $(((x1 + 3 * x2) / 4)) $(((y1 + y2) / 2)) $(((3 * x1 + x2) / 4)) $(((y1 + y2) / 2)) 400; sleep 1
+        from=$(((x1 + 3 * x2) / 4)) to=$(((3 * x1 + x2) / 4))
+        [ $i -gt 2 ] && { x1=$from; from=$to; to=$x1; }  # not to the right of here: look on the other side
+        a shell input swipe $from $(((y1 + y2) / 2)) $to $(((y1 + y2) / 2)) 400; sleep 1
     done; return 1
 }
 editor() { # the picture editor: light, colour, curves, a local area and the looks (dark, like the editor itself)
@@ -438,7 +439,7 @@ editor() { # the picture editor: light, colour, curves, a local area and the loo
     fi
     shot editor-curves 1
     if [ -n "$SUB" ]; then  # the first question of the new tool, then the studio of the picture AI
-        tool "Nur ein Teil|Only a part"; shot editor-local 2
+        tool "Nur ein Teil|Only a part"; ui tap "Kreis, z. B. Gesicht|Circle, e.g. a face" >/dev/null; shot editor-local 2
         tool "KI|AI"; shot editor-ai 3
     else
         tool "Bereich|Local"; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; shot editor-local 2
@@ -452,7 +453,8 @@ gallery() { # Ordo Bilder: the timeline, then three photos selected with share a
     shot gallery 1
     read -r W H < <(screen_size)
     a shell input swipe $((W / 6)) $((H * 2 / 5)) $((W / 6)) $((H * 2 / 5)) 900; sleep 1
-    a shell input tap $((W / 2)) $((H * 2 / 5)); sleep 0.5; a shell input tap $((W * 5 / 6)) $((H * 2 / 5))
+    # The first photo of a day covers two columns in the new design, so the other two are beside and below it.
+    a shell input tap $((W * 5 / 6)) $((H * 2 / 5)); sleep 0.5; a shell input tap $((W / 2)) $((H * 13 / 20))
     shot gallery-selection 1.5
     a shell input keyevent BACK; sleep 1
 }
@@ -467,7 +469,7 @@ video() { # Ordo Video: the library (light), a film with its controls and the sa
     a shell input tap $((W / 2)) $((H / 3)); sleep 1
     read -r x1 y1 x2 y2 < <(ui bounds seekBar | tail -1)
     [ -n "$y2" ] && { a shell input tap $((x1 + (x2 - x1) * 787 / 1000)) $(((y1 + y2) / 2)); sleep 4; a shell input keyevent KEYCODE_MEDIA_PAUSE; }
-    shot video-player 1.5
+    shot video-player 8  # the note "Picture enhancement paused" of a slow emulator is gone by then
     a shell settings put system user_rotation 0; a shell input keyevent BACK; sleep 1
 }
 # world NUMBER: the colour world as if it had been chosen in the sheet (0: Ordo's own colours).
