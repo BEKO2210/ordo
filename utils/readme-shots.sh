@@ -359,7 +359,7 @@ music() { # library, player, Play on (light); albums, player, Sound and the clip
     library; ui wait "First Light" 10 >/dev/null
     ui tap "First Light" >/dev/null; wait_on viewer.audio.AudioPlayerActivity 8; sleep 4
     a shell input keyevent KEYCODE_MEDIA_PAUSE; shot player 2
-    ui tap actionOutput >/dev/null; shot play-on 2.5
+    ui tap actionOutput >/dev/null || ui tap "Abspielen auf|Play on" >/dev/null; shot play-on 2.5
     a shell input keyevent BACK; sleep 1.5
     a shell input keyevent BACK; sleep 2
     shot library-songs 1.5
@@ -409,8 +409,10 @@ tablet() { # 320 dpi: home and analysis upright (1600x2560), albums across (2560
 # tool TAB: the editor's tab, scrolled into view along its sideways row when it is not on the screen yet.
 tool() {
     local i x1 y1 x2 y2
+    # The new design puts a tool's own bar in the place of the row: "Done" brings the row back.
+    ui has toolScroll || ui has "Werkzeuge|Tools" || { ui tap "Fertig|Done" >/dev/null || ui tap "Abbrechen|Cancel" >/dev/null; sleep 1; }
     for i in 1 2 3; do ui tap "$1" >/dev/null && { sleep 1.5; return 0; }
-        read -r x1 y1 x2 y2 < <(ui hscrollbounds "Licht|Light|Looks" | head -1)
+        read -r x1 y1 x2 y2 < <(ui hscrollbounds "Licht|Light|Looks|Filter|KI|AI" | head -1)
         [ -n "$y2" ] || return 1
         # from the middle, not the edge: a swipe from the edge is the system back gesture
         a shell input swipe $(((x1 + 3 * x2) / 4)) $(((y1 + y2) / 2)) $(((3 * x1 + x2) / 4)) $(((y1 + y2) / 2)) 400; sleep 1
@@ -420,17 +422,29 @@ editor() { # the picture editor: light, colour, curves, a local area and the loo
     night yes
     folder "/storage/emulated/0/$PHOTOS"
     ui tap "Bergsee.jpg|Mountain lake.jpg" >/dev/null; sleep 3
-    ui tap "Weitere Optionen|More options" >/dev/null; ui tap "Bearbeiten|Edit" >/dev/null
+    ui tap "Bearbeiten|Edit" >/dev/null || { ui tap "Weitere Optionen|More options" >/dev/null; ui tap "Bearbeiten|Edit" >/dev/null; }
     ui wait "Zuschnitt|Crop" 10 >/dev/null
     tool "Licht|Light"; ui tap "Belichtung|Exposure" >/dev/null; for i in 1 2 3; do ui tap plus >/dev/null; done
     shot editor-light 1.5
     tool "Farbe|Color"; shot editor-color 1
     tool "Kurven|Curves"
-    a shell input swipe 386 1915 386 1965 300; sleep 0.6; a shell input swipe 680 1620 680 1555 300  # a gentle S
+    local x1 y1 x2 y2; read -r x1 y1 x2 y2 < <(ui bounds "Kurven|Curves" |
+        awk '{ a = ($3 - $1) * ($4 - $2); if (a > m) { m = a; l = $0 } } END { print l }')  # the biggest one is the graph itself
+    if [ -n "$SUB" ] && [ -n "$y2" ]; then  # a gentle S, at a quarter and three quarters of the line
+        a shell input swipe $((x1 + (x2 - x1) / 4)) $((y2 - (y2 - y1) / 4)) $((x1 + (x2 - x1) / 4)) $((y2 - (y2 - y1) / 6)) 300; sleep 0.6
+        a shell input swipe $((x2 - (x2 - x1) / 4)) $((y1 + (y2 - y1) / 4)) $((x2 - (x2 - x1) / 4)) $((y1 + (y2 - y1) / 6)) 300
+    else
+        a shell input swipe 386 1915 386 1965 300; sleep 0.6; a shell input swipe 680 1620 680 1555 300
+    fi
     shot editor-curves 1
-    tool "Bereich|Local"; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; shot editor-local 2
-    tool "Looks"; ui tap "Warm" >/dev/null; shot editor-looks 2
-    a shell input keyevent BACK; ui tap "Verwerfen|Discard" >/dev/null; sleep 1  # the sample photo stays as it was
+    if [ -n "$SUB" ]; then  # the first question of the new tool, then the studio of the picture AI
+        tool "Nur ein Teil|Only a part"; shot editor-local 2
+        tool "KI|AI"; shot editor-ai 3
+    else
+        tool "Bereich|Local"; ui tap "Radialer Verlauf|Radial gradient" >/dev/null; shot editor-local 2
+    fi
+    tool "Looks|Filter|Filters"; ui tap "Warm" >/dev/null; shot editor-looks 2.5
+    a shell input keyevent BACK; sleep 1; ui has "Verwerfen|Discard" || a shell input keyevent BACK; ui tap "Verwerfen|Discard" >/dev/null; sleep 1  # the sample photo stays as it was
 }
 gallery() { # Ordo Bilder: the timeline, then three photos selected with share and delete (light)
     night no
