@@ -78,7 +78,7 @@ abstract class ByteStringListPath<T : ByteStringListPath<T>> : AbstractPath<T>, 
         get() = segments.lastOrNull()
 
     override fun getParent(): T? =
-        if (segments.isNotEmpty()) createPath(isAbsolute, segments.dropLast(1)) else null
+        if (segments.size > if (isAbsolute) 0 else 1) createPath(isAbsolute, segments.dropLast(1)) else null
 
     override fun getNameCount(): Int = segments.size
 

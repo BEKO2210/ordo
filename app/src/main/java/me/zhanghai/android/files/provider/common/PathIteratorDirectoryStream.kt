@@ -27,6 +27,7 @@ open class PathIteratorDirectoryStream(
         synchronized(lock) {
             check(!isClosed) { "This directory stream is closed" }
             check(!isIteratorReturned) { "The iterator has already been returned" }
+            isIteratorReturned = true
             val filteredIterator = iterator.asSequence().filter {
                 !isClosed && try {
                     filter.accept(it)

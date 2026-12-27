@@ -77,9 +77,7 @@ bleiben Laden und Antworten des Modells sowie die Zeichenansichten (AuroraView, 
   ausgelagerten Regeln (Duplikatnamen, Zip-Slip, Grenzen der Wiederherstellung, atomisches Schreiben). Offen
   bleiben Archive packen und entpacken, Sicherung und Wiederherstellung (libarchive ist nativ, `Os` braucht echte
   Dateideskriptoren), Öffnen und Teilen über den FileProvider und das Schreiben externer Textdateien; das sind
-  die fehlenden gut 37 %. Zwei gefundene Fehler stehen als `@Ignore`-Tests im Code: Ein im Konfliktdialog
-  umbenannter Ordner bleibt leer, sein Inhalt landet im alten Ordner (`ConflictFileJobTest`), und
-  `Path.createDirectories()` scheitert, sobald mehr als eine Ordnerebene fehlt (`RestoreFileJobTest`).
+  die fehlenden gut 37 %.
 - `trash`: Robolectric-Tests prüfen Liste, Ablauf-Bereinigung, Zusammenfassung und Bildschirm auf echten Dateien in
   einem temporären Ordner (mockk bildet ihn für `Trash.rootOf` auf `/storage/emulated/0` ab). `moveToTrash` und
   das Zurücklegen laufen über den Linux-Dateisystem-Provider mit nativem Code und bleiben Geräte-Tests.

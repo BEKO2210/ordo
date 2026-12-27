@@ -52,7 +52,6 @@ class LocalWatchServiceTest {
         }
     }
 
-    @org.junit.Ignore("bug: cancelling a local watch key does not invalidate it")
     @Test fun cancelledKeyIsInvalid() {
         val service = LocalWatchService()
         try {
@@ -62,8 +61,24 @@ class LocalWatchServiceTest {
             )
             key.cancel()
             assertFalse(key.isValid)
+            assertFalse(key.reset())
+
+            // A second cancel of the old key leaves the folder's new one alone.
+            val next = service.register(key.watchable(), arrayOf(StandardWatchEventKinds.ENTRY_CREATE))
+            key.cancel()
+            LocalWatchService.onEntryCreated(key.watchable().resolve("child"))
+            assertSame(next, service.poll())
         } finally {
             service.close()
         }
+    }
+
+    @Test fun closingTheServiceInvalidatesItsKeys() {
+        val service = LocalWatchService()
+        val key = service.register(
+            JvmTestFileSystems.path("directory"), arrayOf(StandardWatchEventKinds.ENTRY_CREATE)
+        )
+        service.close()
+        assertFalse(key.isValid)
     }
 }

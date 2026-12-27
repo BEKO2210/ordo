@@ -26,7 +26,6 @@ import me.zhanghai.android.files.provider.common.Searchable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -77,7 +76,6 @@ class SearchFileListLiveDataTest {
         liveData.close()
     }
 
-    @Ignore("bug: ContentSearch.search treats a missing/unreadable search root as an empty folder (visitFileFailed continues), so the list ends in Success(empty) instead of Failure")
     @Test
     fun missingContentSearchRootEndsInFailureWithThePartialList() {
         Settings.FILE_LIST_SEARCH_CONTENT.putValue(true)

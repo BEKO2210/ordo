@@ -23,7 +23,6 @@ class PathIteratorDirectoryStreamTest {
         assertThrows(UnsupportedOperationException::class.java) { iterator.remove() }
     }
 
-    @org.junit.Ignore("bug: isIteratorReturned is never set, so a second iterator is handed out")
     @Test fun secondIteratorIsRejected() {
         val stream = PathIteratorDirectoryStream(paths.iterator(), null, DirectoryStream.Filter { true })
         stream.iterator()

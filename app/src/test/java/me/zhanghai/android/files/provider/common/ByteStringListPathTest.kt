@@ -39,10 +39,12 @@ class ByteStringListPathTest {
         assertEquals("/a/c", base.resolveSibling("c").toString())
     }
 
-    @org.junit.Ignore("bug: parent of a single-name relative path throws instead of returning null")
     @Test fun singleNameRelativePathHasNoParent() {
         assertNull(path("single").parent)
         assertEquals("child", path("single").resolveSibling("child").toString())
+        assertEquals("a", path("a/b").parent.toString())
+        assertEquals("/", path("/single").parent.toString())
+        assertNull(path("/").parent)
     }
 
     @Test fun relativizeWorksBothDirectionsAndRejectsAbsoluteMismatch() {
