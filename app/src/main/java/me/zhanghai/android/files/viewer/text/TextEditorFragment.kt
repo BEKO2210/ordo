@@ -317,6 +317,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is ActionState.Success -> {
                 showToast(R.string.text_editor_save_success)
                 viewModel.finishWritingFile()
+                // Older than the file now: it must not come back if the next draft cannot be written.
+                TextEditorDrafts.delete(draftFileName)
+                draftFileName = null
                 // Keystrokes after the snapshot must stay dirty, or the saved bytes replace them.
                 if (savedTextIsCurrent(binding.textEdit.text.toString(), state.argument.second)) {
                     viewModel.isTextChanged.value = false
