@@ -216,11 +216,15 @@ private fun deleteUnfinishedBackup(uri: Uri) {
 // The end record (22 bytes) and a comment of at most 64 KiB.
 private const val ZIP_END_SEARCH_SIZE = 22L + 65_535
 
-/** Whether [tail], the end of a file, holds the end record a ZIP gets only once it is closed. */
+/**
+ * Whether [tail], the end of a file, holds the end record a ZIP gets only once it is closed. Its comment must reach to
+ * the end of the file: a record before that belongs to a ZIP inside the backup.
+ */
 internal fun hasZipEnd(tail: ByteArray): Boolean =
     (tail.size - 22 downTo 0).any {
         tail[it] == 0x50.toByte() && tail[it + 1] == 0x4b.toByte() && tail[it + 2] == 0x05.toByte() &&
-            tail[it + 3] == 0x06.toByte()
+            tail[it + 3] == 0x06.toByte() &&
+            (tail[it + 20].toInt() and 0xFF) + (tail[it + 21].toInt() and 0xFF) * 256 == tail.size - 22 - it
     }
 
 /** Entry names mirror the folders on the device, so a restored backup looks familiar. */
