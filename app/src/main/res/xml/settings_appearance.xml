@@ -89,7 +89,7 @@
     <!-- Opens HomeTilesDialogFragment, which keeps the hidden and the added tiles. -->
     <Preference
         android:key="@string/pref_key_home_hidden_tiles"
-        android:icon="@drawable/settings_home_icon_white_24dp"
+        android:icon="@drawable/design_grid_icon_24dp"
         android:title="@string/settings_home_tiles_title" />
 
     <me.zhanghai.android.files.settings.VisualListPreference

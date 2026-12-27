@@ -32,6 +32,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
+import me.zhanghai.android.files.design.FileActionSheet
 import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.dressRow
@@ -221,7 +222,22 @@ class AppsFragment : Fragment() {
                 }
                 true
             }
-            show()
+            if (isNewDesign) {
+                FileActionSheet.show(
+                    context, app.label, app.packageName, menu, { it.load(app.info) },
+                    actionIcon = {
+                        when (it.itemId) {
+                            R.id.action_open -> R.drawable.play_icon_24dp
+                            R.id.action_app_info -> R.drawable.information_line_icon_24dp
+                            R.id.action_backup -> R.drawable.backup_icon_white_24dp
+                            R.id.action_uninstall -> R.drawable.delete_line_icon_24dp
+                            else -> error("Unknown app action: ${it.itemId}")
+                        }
+                    }
+                ) { menu.performIdentifierAction(it, 0) }
+            } else {
+                show()
+            }
         }
     }
 

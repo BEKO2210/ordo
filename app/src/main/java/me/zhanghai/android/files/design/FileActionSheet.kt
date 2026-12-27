@@ -52,9 +52,10 @@ object FileActionSheet {
         }
     }
 
-    /** [bindPreview] draws the file into the picture on top; [menu] says what is offered; [onAction] gets its id. */
+    /** [bindPreview] draws the item on top; [menu] says what is offered; apps supply their own [actionIcon]. */
     fun show(
         context: Context, name: CharSequence, description: CharSequence, menu: Menu, bindPreview: (ImageView) -> Unit,
+        actionIcon: (MenuItem) -> Int = ::fileActionIcon,
         onAction: (Int) -> Unit
     ): BottomSheetDialog {
         val dialog = BottomSheetDialog(context)
@@ -68,7 +69,7 @@ object FileActionSheet {
         fun add(parent: LinearLayout, layout: Int, item: MenuItem) {
             val row = inflater.inflate(layout, parent, false)
             val icon = row.findViewById<ImageView>(R.id.actionIcon)
-            icon.setImageResource(fileActionIcon(item))
+            icon.setImageResource(actionIcon(item))
             val title = row.findViewById<TextView>(R.id.actionTitle)
             title.text = item.title
             if (item.itemId == R.id.action_delete) {

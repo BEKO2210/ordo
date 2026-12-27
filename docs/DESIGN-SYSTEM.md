@@ -51,6 +51,13 @@ Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schl
 - **Titelschrift** `font/ordo_display`: Roboto Flex, breit und fett, OFL 1.1, nur für Titel.
 - **Blätter von unten** statt Klappmenüs (`FileActionSheet`, `ViewSortSheet`), gebaut aus den vorhandenen Menüs, damit
   keine Aktion fehlt.
+  Auch die Apps-Liste nutzt `FileActionSheet`: oben App-Symbol, Name und Paketname, darunter Öffnen, App-Info,
+  APK sichern und Deinstallieren mit vorhandenen Symbolen. Öffnen bleibt ohne Start-Intent verborgen, Deinstallieren
+  bei System-Apps. Beide Designs verwenden denselben Aktionshandler; das klassische Textmenü bleibt unverändert.
+  Nur die Symbolzuordnung ist für Apps austauschbar (`actionIcon`); Anordnung und Symbole des Dateimenüs bleiben gleich.
+  Die gemeinsamen Zeilen haben laut XML mindestens 51 dp Höhe, Text als zugänglichen Namen und dekorative Symbole;
+  Farben folgen dem hellen oder dunklen Theme. Wie das Dateiblatt schließt sich das App-Blatt beim Zerstören der
+  Activity, auch beim Drehen, und lässt sich auf der neuen Seite wieder öffnen.
 - **Cover aus dem Titel** (`TitleCoverDrawable`) für Musik ohne Bild.
 - **Seiten aus Zeilen und Karten** (`design/Page.kt`, `values/design_pages.xml`): Einstellungen, Speicheranalyse, Papierkorb,
   Tresor, Sicherung, Apps, Server und die kleinen Seiten sind eine `PageActivity`. Sie stehen auf einem neutralen Grund
@@ -148,6 +155,16 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Einstellungen (umgestellt)
 
+- „Kacheln der Startseite“ hat ein eigenes Raster (`design_grid_icon_24dp`), „Startseite anpassen“ behält das Haus.
+  Weitere bisher doppelte Symbole innerhalb einer Seite, alle durch vorhandene Drawables getrennt:
+
+  - Musik: Akzentfarbe / Symbolfarben → Symbolfarben mit `apps_icon_white_24dp` statt der Palette.
+  - Video: Bild-in-Bild / Zurück zu Bild-in-Bild → Zurück mit `design_back_icon_24dp`.
+  - Video: Helligkeitsgeste / Helligkeit merken → Merken mit `save_icon_control_normal_24dp`.
+  - Video: Akzentfarbe / Sprecherfarben der Untertitel → Sprecher mit `people_icon_control_normal_24dp`.
+
+  `SettingsIconsTest` prüft alle `res/xml/settings_*.xml` auf doppelte Icon-Referenzen innerhalb einer Seite;
+  derzeit sind keine Ausnahmen nötig.
 - Alle Einstellungsseiten und ihre Suchergebnisse sind auf großen Fenstern als zentrierte, höchstens 840 dp breite
   Spalte gesetzt. Dazu gehören „Eingebaute Apps“, Standardordner und Lesezeichenordner; auch Trennlinien enden an der
   Spaltenkante. Unter 840 dp füllt die Spalte wie bisher die Fensterbreite.
