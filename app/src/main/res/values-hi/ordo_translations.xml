@@ -542,11 +542,17 @@
     <string name="settings_accent_title">एक्सेंट रंग</string>
     <string-array name="settings_accent_entries">
         <item>ऑरोरा</item>
+        <item>आसमानी</item>
         <item>नीला</item>
-        <item>मिंट</item>
         <item>बैंगनी</item>
-        <item>ऐंबर</item>
+        <item>फ़्यूशिया</item>
+        <item>गुलाबी</item>
+        <item>रूबी लाल</item>
         <item>नारंगी</item>
+        <item>ऐंबर</item>
+        <item>लाइम</item>
+        <item>मिंट</item>
+        <item>फ़िरोज़ी</item>
     </string-array>
     <string name="settings_accent_custom_title">कस्टम रंग</string>
     <string name="settings_accent_custom_summary">एक्सेंट के लिए कोई भी रंग चुनें</string>
@@ -1766,6 +1772,7 @@
     <string name="folder_color_blue">नीला</string>
     <string name="folder_color_teal">टील</string>
     <string name="folder_color_green">हरा</string>
+    <string name="folder_color_lime">लाइम</string>
     <string name="folder_color_description">फ़ोल्डर का रंग: %1$s</string>
     <string name="folder_color_default">डिफ़ॉल्ट</string>
     <string name="image_editor_local">लोकल</string>

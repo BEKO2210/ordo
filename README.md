@@ -129,7 +129,7 @@ The vault protects files with **AES-256-GCM** and your device screen lock. Back 
 
 ### Made to feel like yours.
 
-Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent and folder colours, motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
+Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/settings.webp" width="49%" alt="Settings, new and classic">
@@ -216,7 +216,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours**
 
-- Six accent colors, your own or your wallpaper’s; light, dark and true black
+- Twelve accent colors, your own or your wallpaper’s; light, dark and true black
 - Folder colors: a default for all, plus one per folder
 - Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
 <!-- /AUTO:features -->

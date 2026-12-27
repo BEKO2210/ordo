@@ -542,11 +542,17 @@
     <string name="settings_accent_title">অ্যাকসেন্ট রঙ</string>
     <string-array name="settings_accent_entries">
         <item>অরোরা</item>
+        <item>আসমানি</item>
         <item>নীল</item>
-        <item>মিন্ট</item>
         <item>বেগুনি</item>
-        <item>অ্যাম্বার</item>
+        <item>ফুশিয়া</item>
+        <item>গোলাপি</item>
+        <item>রুবি লাল</item>
         <item>কমলা</item>
+        <item>অ্যাম্বার</item>
+        <item>লাইম</item>
+        <item>মিন্ট</item>
+        <item>ফিরোজা</item>
     </string-array>
     <string name="settings_accent_custom_title">কাস্টম রঙ</string>
     <string name="settings_accent_custom_summary">অ্যাকসেন্ট হিসেবে যেকোনো রঙ বেছে নিন</string>
@@ -1766,6 +1772,7 @@
     <string name="folder_color_blue">নীল</string>
     <string name="folder_color_teal">টিল</string>
     <string name="folder_color_green">সবুজ</string>
+    <string name="folder_color_lime">লাইম</string>
     <string name="folder_color_description">ফোল্ডারের রং: %1$s</string>
     <string name="folder_color_default">ডিফল্ট</string>
     <string name="image_editor_local">নির্দিষ্ট অংশ</string>

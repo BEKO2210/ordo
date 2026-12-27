@@ -11,13 +11,24 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.PathInterpolator
 import androidx.annotation.ColorInt
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.FolderDrawable
+import me.zhanghai.android.files.design.FolderLook
+import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.KindTone
+import me.zhanghai.android.files.design.tileRadius
+import me.zhanghai.android.files.file.FolderColor
+import me.zhanghai.android.files.file.folderIconTint
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.onFirstSight
 import me.zhanghai.android.files.util.getColorByAttr
@@ -30,8 +41,10 @@ class ColorPreviewView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
     private val density = resources.displayMetrics.density
+    private val newDesign = Settings.isNewDesign
     private val windowBackground = context.getColorByAttr(android.R.attr.colorBackground)
-    private val surface = MaterialColors.getColor(
+    // The new design's page colour: its cards have the card colour, on which the miniature would have no edge.
+    private val surface = if (newDesign) windowBackground else MaterialColors.getColor(
         context, MaterialR.attr.colorSurface, windowBackground
     )
     private val onSurface = MaterialColors.getColor(
@@ -55,20 +68,50 @@ class ColorPreviewView @JvmOverloads constructor(
     private var storageFill = if (Motion.full) 0f else STORAGE_FILL
     private var colorAnimator: ValueAnimator? = null
     private var storageAnimator: ValueAnimator? = null
+    private var folder: Drawable? = null
+    private var accentTile = if (newDesign) KindTileDrawable(KindTone.of(accent)) else null
+    private var oldAccentTile = accentTile
+
+    /** The same drawable and nullable tint as FileListAdapter/FolderIconBinding, including the theme's own folder. */
+    fun setFolderColor(color: FolderColor) {
+        onFirstSight {}
+        colorAnimator?.cancel()
+        colorAnimator = null
+        storageAnimator?.cancel()
+        storageAnimator = null
+        val tint = context.folderIconTint(value = color.value)
+        folder = if (newDesign) {
+            FolderDrawable(context, FolderLook.of(context, tint?.defaultColor), null)
+        } else {
+            requireNotNull(AppCompatResources.getDrawable(context, R.drawable.file_directory_icon)).mutate().apply {
+                setTintList(tint)
+            }
+        }
+        invalidate()
+    }
 
     fun setAccent(@ColorInt color: Int, animate: Boolean = true) {
+        if (folder != null) {
+            folder = null
+            invalidate()
+        }
         if (color == accent && accentMix == 1f) return
         colorAnimator?.cancel()
         colorAnimator = null
         if (!animate || !Motion.any || width == 0) {
             oldAccent = color
             accent = color
+            if (newDesign) accentTile = KindTileDrawable(KindTone.of(color))
             accentMix = 1f
             invalidate()
             return
         }
         oldAccent = displayedAccent()
         accent = color
+        if (newDesign) {
+            oldAccentTile = KindTileDrawable(KindTone.of(oldAccent))
+            accentTile = KindTileDrawable(KindTone.of(color))
+        }
         accentMix = 0f
         colorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 200
@@ -144,11 +187,24 @@ class ColorPreviewView @JvmOverloads constructor(
 
         box.set(left, top, right, bottom)
         paint.color = surface
-        canvas.drawRoundRect(box, scaled(20f), scaled(20f), paint)
+        val surfaceRadius = scaled(if (newDesign) 21f else 20f)
+        canvas.drawRoundRect(box, surfaceRadius, surfaceRadius, paint)
 
         val contentLeft = left + scaled(10f)
         val contentRight = right - scaled(10f)
         val isRtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        folder?.let { drawable ->
+            // Three real list icons, with room for their tab and shadow inside the shared surface.
+            val gap = scaled(7f)
+            val size = (contentRight - contentLeft - 2 * gap) / 3f
+            val iconTop = (top + bottom - size) / 2f
+            repeat(3) { index ->
+                val iconLeft = contentLeft + index * (size + gap)
+                drawable.setBounds(iconLeft.toInt(), iconTop.toInt(), (iconLeft + size).toInt(), (iconTop + size).toInt())
+                drawable.draw(canvas)
+            }
+            return
+        }
         val searchTop = top + scaled(5f)
         box.set(contentLeft, searchTop, contentRight, searchTop + scaled(13f))
         paint.color = raisedSurface
@@ -172,10 +228,21 @@ class ColorPreviewView @JvmOverloads constructor(
         val tileWidth = (contentRight - contentLeft - gap) / 2f
         val accentTileLeft = if (isRtl) contentRight - tileWidth else contentLeft
         box.set(accentTileLeft, tileTop, accentTileLeft + tileWidth, tileTop + scaled(26f))
-        drawAccentRoundRect(canvas, box, scaled(9f))
+        val tileRadius = if (newDesign) tileRadius(box.height()) else scaled(9f)
+        if (newDesign) {
+            fun drawTile(tile: KindTileDrawable?, alpha: Int) {
+                tile?.setBounds(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt())
+                tile?.alpha = alpha
+                tile?.draw(canvas)
+            }
+            if (accentMix < 1f) drawTile(oldAccentTile, (255 * (1f - accentMix)).toInt())
+            drawTile(accentTile, (255 * accentMix).toInt())
+        } else {
+            drawAccentRoundRect(canvas, box, tileRadius)
+        }
         box.offset(if (isRtl) -(tileWidth + gap) else tileWidth + gap, 0f)
         paint.color = raisedSurface
-        canvas.drawRoundRect(box, scaled(9f), scaled(9f), paint)
+        canvas.drawRoundRect(box, tileRadius, tileRadius, paint)
         paint.color = outline
         paint.alpha = 150
         canvas.drawCircle(box.centerX(), box.centerY(), scaled(4f), paint)
@@ -183,9 +250,11 @@ class ColorPreviewView @JvmOverloads constructor(
 
         val barTop = tileTop + scaled(36f)
         val fabRadius = scaled(8f)
-        val fabCenterX = if (isRtl) contentLeft + fabRadius else contentRight - fabRadius
-        val barLeft = if (isRtl) fabCenterX + fabRadius + scaled(7f) else contentLeft
-        val barRight = if (isRtl) contentRight else fabCenterX - fabRadius - scaled(7f)
+        // The new design's main buttons are pills; the classic miniature keeps its round FAB.
+        val buttonHalfWidth = if (newDesign) scaled(17f) else fabRadius
+        val fabCenterX = if (isRtl) contentLeft + buttonHalfWidth else contentRight - buttonHalfWidth
+        val barLeft = if (isRtl) fabCenterX + buttonHalfWidth + scaled(7f) else contentLeft
+        val barRight = if (isRtl) contentRight else fabCenterX - buttonHalfWidth - scaled(7f)
         box.set(barLeft, barTop, barRight, barTop + scaled(5f))
         paint.color = outline
         canvas.drawRoundRect(box, scaled(2.5f), scaled(2.5f), paint)
@@ -196,7 +265,12 @@ class ColorPreviewView @JvmOverloads constructor(
         }
         drawAccentRoundRect(canvas, box, scaled(2.5f))
         val barCenterY = barTop + scaled(2.5f)
-        drawAccentCircle(canvas, fabCenterX, barCenterY, fabRadius)
+        if (newDesign) {
+            box.set(fabCenterX - buttonHalfWidth, barCenterY - fabRadius, fabCenterX + buttonHalfWidth, barCenterY + fabRadius)
+            drawAccentRoundRect(canvas, box, fabRadius)
+        } else {
+            drawAccentCircle(canvas, fabCenterX, barCenterY, fabRadius)
+        }
 
         paint.strokeWidth = scaled(1.8f)
         paint.strokeCap = Paint.Cap.ROUND

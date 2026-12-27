@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Warna aksen</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Biru\u00A0langit</item>
         <item>Biru</item>
-        <item>Mint</item>
         <item>Ungu</item>
-        <item>Amber</item>
+        <item>Fuchsia</item>
+        <item>Merah\u00A0muda</item>
+        <item>Merah\u00A0rubi</item>
         <item>Oranye</item>
+        <item>Amber</item>
+        <item>Limau</item>
+        <item>Mint</item>
+        <item>Toska</item>
     </string-array>
     <string name="settings_accent_custom_title">Warna kustom</string>
     <string name="settings_accent_custom_summary">Pilih warna apa saja sebagai aksen</string>
@@ -1212,6 +1218,7 @@
     <string name="folder_color_blue">Biru</string>
     <string name="folder_color_teal">Biru kehijauan</string>
     <string name="folder_color_green">Hijau</string>
+    <string name="folder_color_lime">Limau</string>
     <string name="folder_color_description">Warna folder: %1$s</string>
     <string name="folder_color_default">Default</string>
     <string name="image_editor_local">Lokal</string>

@@ -85,7 +85,7 @@ ID、手势和设置相同。
 
 ## 颜色
 
-Ordo Musik 与 Ordo Video 的所有界面（播放器、媒体库、标签编辑器、声音面板、各自设置页）从主题取强调色（强调色 overlay 的 `colorPrimary`/`colorOnPrimary`，对比度由 `accent_colors.xml` 定明暗）；其中没有写死的强调色。两个应用在各自设置中有“颜色”选项：“与 Ordo 相同”（默认；跟随 Ordo 强调色，若开启则跟随壁纸颜色）或 Ordo 六种强调色之一（`AccentPreference`，`AppAccentPreference` 前加“与 Ordo 相同”），或自 Android 12 起自定义颜色（`CustomAccentPreference`，下方行“自定义颜色”：Combo Studio 配色对或十六进制代码）。即使壁纸取色开启，明确选择的自定义颜色仍生效。
+Ordo Musik 与 Ordo Video 的所有界面（播放器、媒体库、标签编辑器、声音面板、各自设置页）从主题取强调色（强调色 overlay 的 `colorPrimary`/`colorOnPrimary`，对比度由 `accent_colors.xml` 定明暗）；其中没有写死的强调色。两个应用在各自设置中有“颜色”选项：“与 Ordo 相同”（默认；跟随 Ordo 强调色，若开启则跟随壁纸颜色）或 Ordo 十二种强调色之一（`AccentPreference`，`AppAccentPreference` 前加“与 Ordo 相同”），或自 Android 12 起自定义颜色（`CustomAccentPreference`，下方行“自定义颜色”：Combo Studio 配色对或十六进制代码）。即使壁纸取色开启，明确选择的自定义颜色仍生效。
 `CustomThemeHelper` 为每个 Activity 套 overlay（`AppAccentActivity`），更改会立即重建该应用已打开界面。解析（应用选择 → 有效强调色）在 `AppAccentTest` 中测试。有意不变色：音乐播放器封面色（“从封面取色”开关）、占位封面、视频上中性遮罩与胶囊（黑/灰底白字）。Ordo Video 设置从其媒体库齿轮进入，Ordo Musik 从侧边菜单进入。
 
 ## Ordo Video 的设置

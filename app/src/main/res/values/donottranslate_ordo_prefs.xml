@@ -16,11 +16,17 @@
     <string name="pref_key_video_accent_custom_color">key_video_accent_custom_color</string>
     <string-array name="pref_entry_values_accent">
         <item>aurora</item>
+        <item>azure</item>
         <item>blue</item>
-        <item>mint</item>
         <item>violet</item>
-        <item>amber</item>
+        <item>magenta</item>
+        <item>pink</item>
+        <item>red</item>
         <item>orange</item>
+        <item>amber</item>
+        <item>lime</item>
+        <item>mint</item>
+        <item>turquoise</item>
     </string-array>
     <!-- Ordo Video's settings page (settings_video.xml); meanings in viewer/video/VideoPrefs.kt. -->
     <string name="pref_key_pdf_dark_pages">key_pdf_dark_pages</string>

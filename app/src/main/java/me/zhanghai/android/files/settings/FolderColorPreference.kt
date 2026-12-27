@@ -50,12 +50,14 @@ class FolderColorPreference @JvmOverloads constructor(
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         val binding = AccentPreferenceBinding.bind(holder.itemView)
-        binding.accentPreview.visibility = View.GONE
-        if (Settings.isNewDesign) binding.swatches.alignWithCard()
+        placeColorPreview(binding.root, binding.accentPreview)
+        binding.accentPreview.setFolderColor(selected)
+        binding.accentPreview.alpha = if (isEnabled) 1f else 0.38f
         context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary)).use { it.getColorStateList(0) }
             ?.let { (holder.findViewById(android.R.id.title) as TextView).setTextColor(it) }
         bindFolderColorSwatches(binding.swatches, selected, false, isEnabled) { color ->
             if (color != selected && callChangeListener(color.value)) {
+                binding.accentPreview.setFolderColor(color)
                 persistString(color.value)
                 notifyChanged()
             }

@@ -1232,6 +1232,7 @@
     <string name="folder_color_blue">Blau</string>
     <string name="folder_color_teal">Türkis</string>
     <string name="folder_color_green">Grün</string>
+    <string name="folder_color_lime">Limette</string>
     <string name="folder_color_description">Ordnerfarbe: %1$s</string>
     <string name="folder_color_default">Standard</string>
     <string name="image_editor_local">Bereich</string>

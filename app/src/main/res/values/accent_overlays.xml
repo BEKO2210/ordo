@@ -62,6 +62,69 @@
         <item name="colorAccent">@color/accent_orange_primary</item>
         <item name="colorPrimaryInverse">@color/accent_orange_inverse</item>
     </style>
+    <style name="ThemeOverlay.Ordo.Accent.Azure" parent="">
+        <item name="colorPrimary">@color/accent_azure_primary</item>
+        <item name="colorOnPrimary">@color/accent_azure_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_azure_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_azure_on_container</item>
+        <item name="colorAccent">@color/accent_azure_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_azure_inverse</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.Accent.Magenta" parent="">
+        <item name="colorPrimary">@color/accent_magenta_primary</item>
+        <item name="colorOnPrimary">@color/accent_magenta_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_magenta_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_magenta_on_container</item>
+        <item name="colorAccent">@color/accent_magenta_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_magenta_inverse</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.Accent.Pink" parent="">
+        <item name="colorPrimary">@color/accent_pink_primary</item>
+        <item name="colorOnPrimary">@color/accent_pink_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_pink_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_pink_on_container</item>
+        <item name="colorAccent">@color/accent_pink_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_pink_inverse</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.Accent.Red" parent="">
+        <item name="colorPrimary">@color/accent_red_primary</item>
+        <item name="colorOnPrimary">@color/accent_red_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_red_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_red_on_container</item>
+        <item name="colorAccent">@color/accent_red_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_red_inverse</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.Accent.Lime" parent="">
+        <item name="colorPrimary">@color/accent_lime_primary</item>
+        <item name="colorOnPrimary">@color/accent_lime_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_lime_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_lime_on_container</item>
+        <item name="colorAccent">@color/accent_lime_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_lime_inverse</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.Accent.Turquoise" parent="">
+        <item name="colorPrimary">@color/accent_turquoise_primary</item>
+        <item name="colorOnPrimary">@color/accent_turquoise_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_turquoise_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_turquoise_on_container</item>
+        <item name="colorAccent">@color/accent_turquoise_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_turquoise_inverse</item>
+    </style>
+    <!-- Errors and deleting while the accent is red itself: far darker than it on a light theme, far paler on a dark
+         one, as text and as the field of a button, so that neither is taken for the other. By the theme, not the
+         night mode: the viewers are dark in the day. -->
+    <style name="ThemeOverlay.Ordo.ErrorBesideRed.Light" parent="">
+        <item name="colorError">#7F1D1D</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="colorErrorContainer">#7F1D1D</item>
+        <item name="colorOnErrorContainer">#FFFFFF</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.ErrorBesideRed.Dark" parent="">
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#5F0A0A</item>
+        <item name="colorErrorContainer">#FFB4AB</item>
+        <item name="colorOnErrorContainer">#5F0A0A</item>
+    </style>
     <!-- The user's own colour (CustomAccent): Material fills its material_personalized_color_* resources from that
          colour at run time (CustomThemeHelper, Android 12+); only the accent roles are taken, the rest stays Ordo's. -->
     <style name="ThemeOverlay.Ordo.CustomAccent" parent="">

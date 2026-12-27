@@ -512,11 +512,17 @@
     <string name="settings_accent_title">アクセントカラー</string>
     <string-array name="settings_accent_entries">
         <item>オーロラ</item>
+        <item>アジュール</item>
         <item>ブルー</item>
-        <item>ミント</item>
         <item>バイオレット</item>
-        <item>アンバー</item>
+        <item>フクシア</item>
+        <item>ピンク</item>
+        <item>ルビーレッド</item>
         <item>オレンジ</item>
+        <item>アンバー</item>
+        <item>ライム</item>
+        <item>ミント</item>
+        <item>ターコイズ</item>
     </string-array>
     <string name="settings_accent_custom_title">カスタムカラー</string>
     <string name="settings_accent_custom_summary">好きな色をアクセントに設定</string>
@@ -1210,6 +1216,7 @@
     <string name="folder_color_blue">ブルー</string>
     <string name="folder_color_teal">ティール</string>
     <string name="folder_color_green">グリーン</string>
+    <string name="folder_color_lime">ライム</string>
     <string name="folder_color_description">フォルダの色：%1$s</string>
     <string name="folder_color_default">デフォルト</string>
     <string name="image_editor_local">部分補正</string>

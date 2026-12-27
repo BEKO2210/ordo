@@ -27,6 +27,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
+import me.zhanghai.android.files.util.isLightTheme
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.withDiskAccessAllowed
 
@@ -130,11 +131,23 @@ object CustomThemeHelper {
             "violet" -> R.style.ThemeOverlay_Ordo_Accent_Violet
             "amber" -> R.style.ThemeOverlay_Ordo_Accent_Amber
             "orange" -> R.style.ThemeOverlay_Ordo_Accent_Orange
+            "red" -> R.style.ThemeOverlay_Ordo_Accent_Red
+            "pink" -> R.style.ThemeOverlay_Ordo_Accent_Pink
+            "magenta" -> R.style.ThemeOverlay_Ordo_Accent_Magenta
+            "azure" -> R.style.ThemeOverlay_Ordo_Accent_Azure
+            "turquoise" -> R.style.ThemeOverlay_Ordo_Accent_Turquoise
+            "lime" -> R.style.ThemeOverlay_Ordo_Accent_Lime
             // Nobody chose a colour: the new design has that of its folders. An app's own Aurora is a choice.
             else -> if (Settings.isNewDesign && own == null) R.style.ThemeOverlay_Ordo_Accent_Folder
             else R.style.ThemeOverlay_Ordo_Accent_Aurora
         }
         activity.theme.applyStyle(accent, true)
+        if (value == "red") {
+            activity.theme.applyStyle(
+                if (activity.isLightTheme) R.style.ThemeOverlay_Ordo_ErrorBesideRed_Light
+                else R.style.ThemeOverlay_Ordo_ErrorBesideRed_Dark, true
+            )
+        }
     }
 
     /** False where Material cannot recolour a theme: the caller falls back to one of Ordo's accents. */

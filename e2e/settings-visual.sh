@@ -23,7 +23,8 @@ HEADER_TOP="Oben|Top"
 HEADER_BOTTOM="Unten – mit dem Daumen erreichbar|Bottom – within thumb reach"
 ACCENT_TITLE="Akzentfarbe|Accent colour"
 WALLPAPER="Farben vom Hintergrundbild|Wallpaper colours"
-ACCENTS=("Aurora" "Blau|Blue" "Minze|Mint" "Violett|Violet" "Bernstein|Amber" "Orange")
+ACCENTS=("Aurora" "Azur|Azure" "Blau|Blue" "Violett|Violet" "Fuchsia" "Pink" "Rubinrot|Ruby" "Orange" "Bernstein|Amber" "Limette|Lime"
+    "Minze|Mint" "Türkis|Turquoise")
 CUSTOM_TITLE="Eigene Farbe|Custom colour"
 CUSTOM_APPLY="Farbe verwenden|Use colour"
 # First pair of the dialog's first row (CustomAccent.COMBOS): visible without scrolling the dialog.

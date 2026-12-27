@@ -14,15 +14,18 @@ class FolderColorTest {
             assertEquals(FolderColor.BLUE.tint(night), folderIconColor(null, "blue", night))
             assertEquals(FolderColor.BLUE.tint(night), folderIconColor("unknown", "blue", night))
             assertEquals(FolderColor.BLUE.tint(night), folderIconColor("theme", "blue", night))
+            assertEquals(FolderColor.LIME.tint(night), folderIconColor("lime", "blue", night))
+            assertEquals(FolderColor.LIME.tint(night), folderIconColor(null, "lime", night))
             assertNull(folderIconColor(null, "theme", night))
             assertNull(folderIconColor(null, "corrupt", night))
         }
     }
 
-    @Test fun eightStableColorsHaveSeparateOpaqueLightAndDarkValues() {
-        assertEquals(listOf("theme", "yellow", "orange", "red", "pink", "purple", "blue", "teal", "green"),
+    @Test fun nineStableColorsHaveSeparateOpaqueLightAndDarkValues() {
+        assertEquals(listOf("theme", "yellow", "orange", "red", "pink", "purple", "blue", "teal", "green", "lime"),
             FolderColor.entries.map { it.value })
         for (color in FolderColor.entries.drop(1)) {
+            assertEquals(color, FolderColor.fromValue(color.value))
             assertEquals(255, color.tint(false)!! ushr 24)
             assertEquals(255, color.tint(true)!! ushr 24)
             assertNotEquals(color.tint(false), color.tint(true))
@@ -69,8 +72,10 @@ class FolderColorTest {
     @Test fun translationsAndTouchTargetsArePresent() {
         val names = listOf("settings_folder_color_title", "folder_color_default", "folder_color_description") +
             FolderColor.entries.map { "folder_color_${it.value}" }
-        for (locale in listOf("values", "values-de", "values-zh-rCN", "values-zh-rTW")) {
-            val text = File("src/main/res/$locale/strings.xml").readText()
+        for (locale in listOf("values", "values-de", "values-zh-rCN", "values-zh-rTW", "values-bn", "values-es",
+            "values-fr", "values-hi", "values-in", "values-ja", "values-pt", "values-ru")) {
+            val text = File("src/main/res/$locale").listFiles()!!.filter { it.extension == "xml" }
+                .joinToString("\n") { it.readText() }
             names.forEach { assertTrue("$locale $it", text.contains("name=\"$it\"")) }
         }
         assertTrue(File("src/main/res/values/dimens_phi.xml").readText().contains("name=\"phi_55\">55dp"))

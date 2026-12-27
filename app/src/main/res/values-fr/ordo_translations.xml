@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Couleur d’accentuation</string>
     <string-array name="settings_accent_entries">
         <item>Aurore</item>
+        <item>Azur</item>
         <item>Bleu</item>
-        <item>Menthe</item>
         <item>Violet</item>
-        <item>Ambre</item>
+        <item>Fuchsia</item>
+        <item>Rose</item>
+        <item>Rouge rubis</item>
         <item>Orange</item>
+        <item>Ambre</item>
+        <item>Citron vert</item>
+        <item>Menthe</item>
+        <item>Turquoise</item>
     </string-array>
     <string name="settings_accent_custom_title">Couleur personnalisée</string>
     <string name="settings_accent_custom_summary">Choisir n’importe quelle couleur d’accentuation</string>
@@ -1210,6 +1216,7 @@
     <string name="folder_color_blue">Bleu</string>
     <string name="folder_color_teal">Turquoise</string>
     <string name="folder_color_green">Vert</string>
+    <string name="folder_color_lime">Citron vert</string>
     <string name="folder_color_description">Couleur des dossiers : %1$s</string>
     <string name="folder_color_default">Par défaut</string>
     <string name="image_editor_local">Zone</string>

@@ -512,11 +512,17 @@
     <string name="settings_accent_title">Cor de destaque</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Celeste</item>
         <item>Azul</item>
-        <item>Menta</item>
         <item>Violeta</item>
-        <item>Âmbar</item>
+        <item>Fúcsia</item>
+        <item>Rosa</item>
+        <item>Vermelho rubi</item>
         <item>Laranja</item>
+        <item>Âmbar</item>
+        <item>Lima</item>
+        <item>Menta</item>
+        <item>Turquesa</item>
     </string-array>
     <string name="settings_accent_custom_title">Cor personalizada</string>
     <string name="settings_accent_custom_summary">Escolha qualquer cor como destaque</string>
@@ -1210,6 +1216,7 @@
     <string name="folder_color_blue">Azul</string>
     <string name="folder_color_teal">Verde-azulado</string>
     <string name="folder_color_green">Verde</string>
+    <string name="folder_color_lime">Lima</string>
     <string name="folder_color_description">Cor da pasta: %1$s</string>
     <string name="folder_color_default">Padrão</string>
     <string name="image_editor_local">Ajuste local</string>

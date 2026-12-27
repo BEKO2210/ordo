@@ -1159,6 +1159,7 @@
     <string name="folder_color_blue">藍色</string>
     <string name="folder_color_teal">青色</string>
     <string name="folder_color_green">綠色</string>
+    <string name="folder_color_lime">萊姆綠</string>
     <string name="folder_color_description">資料夾顏色：%1$s</string>
     <string name="folder_color_default">預設</string>
     <string name="image_editor_local">局部</string>

@@ -53,6 +53,14 @@ class FolderColorPreferenceTest {
         assertEquals(FolderColor.BLUE, chosen)
         assertTrue(blue.isSelected)
         assertFalse(row.getChildAt(FolderColor.entries.indexOf(FolderColor.RED)).isSelected)
+
+        val lime = row.getChildAt(FolderColor.entries.indexOf(FolderColor.LIME))
+        assertEquals(context.getString(R.string.folder_color_description, context.getString(R.string.folder_color_lime)),
+            lime.contentDescription)
+        lime.performClick()
+        assertEquals(FolderColor.LIME, chosen)
+        assertTrue(lime.isSelected)
+        assertFalse(blue.isSelected)
     }
 
     @Test
