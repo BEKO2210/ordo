@@ -1069,6 +1069,7 @@
     <string name="trash_delete_permanently_action">Delete permanently</string>
     <string name="trash_empty_action">Empty trash</string>
     <string name="trash_move_message_one_format">Move “%1$s” to trash?</string>
+    <string name="trash_move_message_directory_format">Move folder “%1$s” and its contents to trash?</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">Move %1$d item to trash?</item>
         <item quantity="other">Move %1$d items to trash?</item>

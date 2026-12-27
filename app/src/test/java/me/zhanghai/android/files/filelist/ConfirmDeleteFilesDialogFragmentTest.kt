@@ -203,6 +203,15 @@ class ConfirmDeleteFilesDialogFragmentTest {
         assertFalse(dialog.isShowing)
     }
 
+    /** Among the APKs it looks like one app; what else the user keeps in its folder goes too, so the question says so. */
+    @Test
+    fun trashOfAnAppSavedInSeveralPartsNamesTheFolderAndItsContents() {
+        Settings.TRASH_ENABLED.putValue(true)
+        val app = fileItem("/storage/emulated/0/Download/Ordo APKs/Maps 1.2 (com.maps)", directory = true)
+            .copy(contentSize = 15)
+        assertEquals("Move folder “Maps 1.2 (com.maps)” and its contents to trash?", show(app).message())
+    }
+
     @Test
     fun trashOrPermanentOffersBothActionsWithCorrectPermanentlyFlag() {
         Settings.TRASH_ENABLED.putValue(true)

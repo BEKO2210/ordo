@@ -951,6 +951,7 @@
     <string name="trash_delete_permanently_action">Supprimer définitivement</string>
     <string name="trash_empty_action">Vider la corbeille</string>
     <string name="trash_move_message_one_format">Mettre « %1$s » à la corbeille ?</string>
+    <string name="trash_move_message_directory_format">Mettre le dossier « %1$s » et son contenu à la corbeille ?</string>
     <string name="trash_not_supported_message">Ces fichiers ne peuvent pas être mis à la corbeille et seront supprimés définitivement.</string>
     <string name="file_job_trash_error_title">Erreur lors de la mise à la corbeille</string>
     <string name="file_job_restore_trash_error_title">Erreur lors de la restauration</string>

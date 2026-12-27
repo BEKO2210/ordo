@@ -951,6 +951,7 @@
     <string name="trash_delete_permanently_action">Excluir permanentemente</string>
     <string name="trash_empty_action">Esvaziar lixeira</string>
     <string name="trash_move_message_one_format">Mover “%1$s” para a lixeira?</string>
+    <string name="trash_move_message_directory_format">Mover a pasta “%1$s” e seu conteúdo para a lixeira?</string>
     <string name="trash_not_supported_message">Estes arquivos não podem ser movidos para a lixeira e serão excluídos permanentemente.</string>
     <string name="file_job_trash_error_title">Erro ao mover para a lixeira</string>
     <string name="file_job_restore_trash_error_title">Erro ao restaurar</string>

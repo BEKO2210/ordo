@@ -951,6 +951,7 @@
     <string name="trash_delete_permanently_action">完全に削除</string>
     <string name="trash_empty_action">ゴミ箱を空にする</string>
     <string name="trash_move_message_one_format">「%1$s」をゴミ箱に移動しますか？</string>
+    <string name="trash_move_message_directory_format">フォルダ「%1$s」とその中身をゴミ箱に移動しますか？</string>
     <string name="trash_not_supported_message">これらのファイルはゴミ箱に移動できないため、完全に削除されます。</string>
     <string name="file_job_trash_error_title">ゴミ箱への移動中にエラーが発生しました</string>
     <string name="file_job_restore_trash_error_title">復元中にエラーが発生しました</string>

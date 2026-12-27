@@ -953,6 +953,7 @@
     <string name="trash_delete_permanently_action">Hapus permanen</string>
     <string name="trash_empty_action">Kosongkan Sampah</string>
     <string name="trash_move_message_one_format">Pindahkan “%1$s” ke Sampah?</string>
+    <string name="trash_move_message_directory_format">Pindahkan folder “%1$s” dan isinya ke Sampah?</string>
     <string name="trash_not_supported_message">Berkas ini tidak dapat dipindahkan ke Sampah dan akan dihapus permanen.</string>
     <string name="file_job_trash_error_title">Kesalahan saat memindahkan ke Sampah</string>
     <string name="file_job_restore_trash_error_title">Kesalahan saat memulihkan</string>

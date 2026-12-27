@@ -887,6 +887,7 @@
     <string name="trash_delete_permanently_action">永久删除</string>
     <string name="trash_empty_action">清空回收站</string>
     <string name="trash_move_message_one_format">将“%1$s”移至回收站？</string>
+    <string name="trash_move_message_directory_format">将文件夹“%1$s”及其内容移至回收站？</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">将 %1$d 项移至回收站？</item>
     </plurals>

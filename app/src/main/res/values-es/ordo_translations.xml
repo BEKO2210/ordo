@@ -951,6 +951,7 @@
     <string name="trash_delete_permanently_action">Eliminar permanentemente</string>
     <string name="trash_empty_action">Vaciar papelera</string>
     <string name="trash_move_message_one_format">¿Mover “%1$s” a la papelera?</string>
+    <string name="trash_move_message_directory_format">¿Mover la carpeta “%1$s” y su contenido a la papelera?</string>
     <string name="trash_not_supported_message">Estos archivos no se pueden mover a la papelera y se eliminarán permanentemente.</string>
     <string name="file_job_trash_error_title">Error al mover a la papelera</string>
     <string name="file_job_restore_trash_error_title">Error al restaurar</string>
