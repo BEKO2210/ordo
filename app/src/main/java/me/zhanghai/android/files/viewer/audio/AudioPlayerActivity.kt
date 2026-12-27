@@ -333,10 +333,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 confirmDelete()
                 true
             } else if (item.itemId == R.id.actionOutput) {
-                // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
-                if (!SystemOutputSwitcherDialogController.showDialog(this)) {
-                    startActivitySafe(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-                }
+                showOutputPicker()
                 true
             } else false
         }
@@ -458,6 +455,14 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private fun showQueue() {
         if (supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) == null) {
             PlayerQueueSheet().show(supportFragmentManager, PlayerQueueSheet.TAG)
+        }
+    }
+
+    /** Android's own choice of headphones and speakers. */
+    internal fun showOutputPicker() {
+        // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
+        if (!SystemOutputSwitcherDialogController.showDialog(this)) {
+            startActivitySafe(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
         }
     }
 
@@ -1229,7 +1234,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         queuePill.isVisible = player.mediaItemCount > 0
         queuePill.text = getString(R.string.music_queue_next, next)
         // The new design's row is grey and coloured by its layout.
-        studio?.let { return it.showQueue(next) }
+        if (studio != null) return
         val stroke = ColorStateList.valueOf(ColorUtils.setAlphaComponent(colors[0], PILL_STROKE_ALPHA))
         for (pill in listOf(lyricsPill, queuePill)) {
             pill.strokeColor = stroke

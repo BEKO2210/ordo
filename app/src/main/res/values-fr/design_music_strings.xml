@@ -3,6 +3,7 @@
 <resources>
     <string name="music_recently_added">Ajouts récents</string>
     <string name="music_playing_from">De « %1$s »</string>
-    <string name="music_player_tv">Télé</string>
-    <string name="music_player_output">Sortie</string>
+    <string name="music_play_on">Lire sur</string>
+    <string name="music_output_system">Casque, Bluetooth, haut-parleur</string>
+    <string name="music_curve_hint">Maintenez un point, puis faites-le glisser</string>
 </resources>

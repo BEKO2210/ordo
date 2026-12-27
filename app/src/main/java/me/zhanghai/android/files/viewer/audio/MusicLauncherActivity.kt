@@ -1271,6 +1271,12 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             tabs.tabGravity = if (equal) TabLayout.GRAVITY_FILL else TabLayout.GRAVITY_START
         }
         if (!tabletLayout) look?.insetTabs(tabSide)
+        // The open side menu names these two already.
+        if (look != null) persistentDrawer?.let { menu ->
+            for (index in listOf(TAB_PLAYLISTS, TAB_FAVORITES)) {
+                tabs.getTabAt(index)?.view?.isVisible = !menu.isDrawerOpen(GravityCompat.START)
+            }
+        }
         // Once per row width (first layout, rotation): the tab selected in onCreate after a restore was scrolled to
         // before the row had widths, so a restored "Folders" sat off screen. Not on every render: a tap animates there.
         if (!equal && rowWidth > 0 && rowWidth != tabRowWidth) {

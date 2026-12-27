@@ -57,7 +57,9 @@ system_focus() {
     done
     return 1
 }
-check "Play on is in the player toolbar" paused_ui tap actionOutput
+# The new design has one button for all places; the system's outputs are a row of its sheet.
+play_on() { paused_ui tap actionOutput || { paused_ui tap actionCast && ui wait systemOutput 5 && ui tap systemOutput; }; }
+check "Play on is in the player" play_on
 check "Play on opens the system output picker" system_focus
 a shell input keyevent KEYCODE_BACK; sleep 1
 check "Sound opens from the player toolbar" paused_ui tap actionSound
@@ -79,7 +81,7 @@ scrolled_to() {
 # sheet opens again at its top to reach them.
 # A reopened sheet starts with Fine-tune collapsed again (fine_open remembers whether its band rows are shown).
 sound_at_top() { back 1; paused_ui tap actionSound >/dev/null; sleep 1.5; fine_open=0; }
-check "the curve explains its 150 ms hold" scrolled_to "Hold a handle for 150 ms, then drag.|Einen Griff 150 ms halten, dann ziehen."
+check "the curve explains its 150 ms hold" scrolled_to "Hold a handle for 150 ms, then drag.|Einen Griff 150 ms halten, dann ziehen.|Hold a point briefly, then drag|Punkt kurz halten, dann ziehen"
 check "the fine-tune controls start collapsed" scrolled_to "Fine-tune|Genau einstellen"
 paused_ui has equalizerEnabled || sound_at_top
 # The equalizer is off by default and its controls are disabled until it is switched on.

@@ -3,6 +3,7 @@
 <resources>
     <string name="music_recently_added">最近加入</string>
     <string name="music_playing_from">來自《%1$s》</string>
-    <string name="music_player_tv">電視</string>
-    <string name="music_player_output">輸出</string>
+    <string name="music_play_on">播放到</string>
+    <string name="music_output_system">耳機、藍牙、喇叭</string>
+    <string name="music_curve_hint">按住圓點片刻，然後拖曳</string>
 </resources>

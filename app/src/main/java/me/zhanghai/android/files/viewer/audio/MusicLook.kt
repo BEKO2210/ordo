@@ -23,6 +23,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.updatePadding
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
@@ -46,10 +47,10 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorControlHighlight)
     )
     private val isTablet = activity.resources.configuration.smallestScreenWidthDp >= 600
-    val rowArtSize = activity.dpToDimensionPixelSize(if (isTablet) 64 else 55)
+    val rowArtSize = activity.dpToDimensionPixelSize(if (isTablet) 64 else 50)
     /** An album's cover on its own page. */
     val headerSize = minOf(
-        activity.resources.displayMetrics.widthPixels * 2 / 3, activity.dpToDimensionPixelSize(if (isTablet) 377 else 260)
+        activity.resources.displayMetrics.widthPixels * 7 / 10, activity.dpToDimensionPixelSize(if (isTablet) 377 else 288)
     )
     val rowArtRadius = activity.resources.getDimension(R.dimen.music_cover_radius)
     val coverRadius = activity.resources.getDimension(R.dimen.music_cover_radius)
@@ -118,7 +119,12 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
 
     fun styleRow(row: MusicLibraryRowBinding) {
         row.art.root.layoutParams = row.art.root.layoutParams.apply { width = rowArtSize; height = rowArtSize }
-        row.numberSlot.layoutParams = row.numberSlot.layoutParams.apply { width = rowArtSize }
+        // Numbers and the playing sign share one narrow column of their own.
+        row.numberSlot.layoutParams = row.numberSlot.layoutParams.apply {
+            width = activity.dpToDimensionPixelSize(30)
+            height = activity.dpToDimensionPixelSize(48)
+        }
+        row.root.updatePadding(top = activity.dpToDimensionPixelSize(5), bottom = activity.dpToDimensionPixelSize(5))
         if (isTablet) {
             row.title.textSize = 18f
             for (text in listOf(row.info, row.duration)) text.textSize = 14f
@@ -135,7 +141,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         header.title.typeface = display
     }
 
-    /** "Play" and "Shuffle" are two equal neutral pills, as wide as each other. */
+    /** "Play" is the page's one filled pill, "Shuffle" an outline of the same size. */
     fun styleActions(actions: MusicLibraryActionsBinding) {
         val ink = MaterialColors.getColor(actions.root, com.google.android.material.R.attr.colorOnSurface)
         for (button in listOf(actions.play, actions.shuffle)) button.apply {
@@ -144,14 +150,19 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
             minHeight = activity.dpToDimensionPixelSize(48)
             cornerRadius = activity.dpToDimensionPixelSize(24)
             setPaddingRelative(activity.dpToDimensionPixelSize(13), 0, activity.dpToDimensionPixelSize(13), 0)
-            backgroundTintList = ContextCompat.getColorStateList(context, R.color.music_glass)
-            strokeWidth = 0
             elevation = 0f
             stateListAnimator = null
-            setTextColor(ink)
-            iconTint = ColorStateList.valueOf(ink)
             springOnTouch()
         }
+        val onPlay = ContextCompat.getColor(activity, R.color.music_on_play)
+        actions.play.backgroundTintList = ContextCompat.getColorStateList(activity, R.color.music_play)
+        actions.play.setTextColor(onPlay)
+        actions.play.iconTint = ColorStateList.valueOf(onPlay)
+        actions.shuffle.backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+        actions.shuffle.strokeColor = ContextCompat.getColorStateList(activity, R.color.music_handle)
+        actions.shuffle.strokeWidth = activity.dpToDimensionPixelSize(1)
+        actions.shuffle.setTextColor(ink)
+        actions.shuffle.iconTint = ColorStateList.valueOf(ink)
     }
 
     /**

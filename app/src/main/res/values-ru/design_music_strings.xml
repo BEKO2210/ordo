@@ -3,6 +3,7 @@
 <resources>
     <string name="music_recently_added">Недавно добавленные</string>
     <string name="music_playing_from">Из «%1$s»</string>
-    <string name="music_player_tv">ТВ</string>
-    <string name="music_player_output">Вывод</string>
+    <string name="music_play_on">Где играть</string>
+    <string name="music_output_system">Наушники, Bluetooth, динамик</string>
+    <string name="music_curve_hint">Удержите точку и потяните</string>
 </resources>

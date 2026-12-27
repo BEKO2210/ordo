@@ -3,6 +3,7 @@
 <resources>
     <string name="music_recently_added">हाल ही में जोड़े गए</string>
     <string name="music_playing_from">“%1$s” से</string>
-    <string name="music_player_tv">टीवी</string>
-    <string name="music_player_output">आउटपुट</string>
+    <string name="music_play_on">यहाँ चलाएँ</string>
+    <string name="music_output_system">हेडफ़ोन, Bluetooth, स्पीकर</string>
+    <string name="music_curve_hint">बिंदु को थोड़ी देर दबाएँ, फिर खींचें</string>
 </resources>

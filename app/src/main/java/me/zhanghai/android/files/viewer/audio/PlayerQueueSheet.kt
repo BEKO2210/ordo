@@ -247,6 +247,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             val artist = song?.artist ?: item.mediaMetadata.artist
             holder.binding.subtitle.text = artist ?: ""
             holder.binding.subtitle.isVisible = !artist.isNullOrBlank()
+            if (Settings.isNewDesign) QueueLook.showCover(holder.binding, song, holder.binding.title.text)
             holder.binding.bars.isVisible = playing
             holder.binding.bars.color = (activity as? AudioPlayerActivity)?.accent?.takeIf { Settings.isNewDesign }
                 ?: MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)

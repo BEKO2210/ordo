@@ -6,6 +6,7 @@
     <color name="music_raised">#26282C</color>
     <color name="music_glass">#19FFFFFF</color>
     <color name="music_glass_rim">#0FFFFFFF</color>
+    <color name="music_quiet">#BCC0C7</color>
     <color name="music_handle">#66FFFFFF</color>
     <color name="music_play">#FFFFFF</color>
     <color name="music_on_play">#15171B</color>

@@ -56,6 +56,14 @@ class EqualizerCurveView @JvmOverloads constructor(
         }
     var onGainChanged: ((index: Int, gainDb: Float) -> Unit)? = null
 
+    /** The colour of the curve; null takes the theme's accent. */
+    var tint: Int? = null
+        set(value) {
+            field = value
+            resolveColors()
+            invalidate()
+        }
+
     /** The colour of the card behind the view: it forms the ring around every handle. */
     var ringColor: Int = 0
         set(value) {
@@ -243,7 +251,7 @@ class EqualizerCurveView @JvmOverloads constructor(
     }
 
     private fun resolveColors() {
-        primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
+        primary = tint ?: MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
         onSurfaceColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFF1C1B1F.toInt())
         labelColor = MaterialColors.getColor(
             this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF49454F.toInt()

@@ -28,6 +28,7 @@ class WaveformSeekSlider @JvmOverloads constructor(
 ) : PlayerSeekSlider(context, attrs, defStyleAttr) {
     private val barWidth = context.dpToDimension(3f)
     private val barStep = context.dpToDimension(5.5f)
+    private val handleRadius = context.dpToDimension(7f)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var heights = FloatArray(0)
     private var played = 0
@@ -89,20 +90,17 @@ class WaveformSeekSlider @JvmOverloads constructor(
                 left + x, middle - half, left + x + barWidth, middle + half, barWidth / 2, barWidth / 2, paint
             )
         }
-        // The handle: a thin line at the exact place, wider while a finger or the keyboard holds it.
-        val held = isGrabbed || isFocused && !isInTouchMode
-        val half = if (held) barWidth else barWidth / 2
-        val x = left + head.coerceIn(half, room - half)
-        val reach = middle * if (held) 1f else HANDLE_HEIGHT
+        // The handle at the exact place, larger while a finger or the keyboard holds it.
         paint.color = handleColor
         paint.alpha = (255 * alpha).toInt()
-        canvas.drawRoundRect(x - half, middle - reach, x + half, middle + reach, half, half, paint)
+        val radius = handleRadius * if (isGrabbed || isFocused && !isInTouchMode) HELD_SIZE else 1f
+        canvas.drawCircle(left + head.coerceIn(radius, room - radius), middle, radius, paint)
     }
 
     private companion object {
         const val REST_HEIGHT = 0.78f
         const val GRABBED_HEIGHT = 0.92f
-        const val HANDLE_HEIGHT = 0.88f
+        const val HELD_SIZE = 1.5f
         const val DISABLED_ALPHA = 0.5f
     }
 }

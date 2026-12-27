@@ -9,18 +9,20 @@
     <!-- Round buttons and pills, also on the colour of a cover. -->
     <color name="music_glass">#120E1014</color>
     <color name="music_glass_rim">#1F0E1014</color>
+    <color name="music_quiet">#4A4F57</color>
     <color name="music_handle">#660E1014</color>
     <!-- The player's play button: the strongest neutral there is. -->
     <color name="music_play">#15171B</color>
     <color name="music_on_play">#FFFFFF</color>
 
     <dimen name="music_cover_radius">10dp</dimen>
-    <dimen name="music_recent_size">@dimen/phi_144</dimen>
+    <dimen name="music_recent_size">132dp</dimen>
+    <dimen name="music_section_text">17sp</dimen>
     <dimen name="music_player_side">@dimen/space_gutter</dimen>
     <dimen name="music_player_seek_height">55dp</dimen>
     <dimen name="music_player_play">64dp</dimen>
     <dimen name="music_song_text">24sp</dimen>
-    <dimen name="music_heading_gap">@dimen/phi_13</dimen>
+    <dimen name="music_heading_gap">10dp</dimen>
     <dimen name="music_player_gap">@dimen/phi_8</dimen>
     <dimen name="music_dock_gap">@dimen/phi_21</dimen>
     <dimen name="music_transport_gap">@dimen/phi_13</dimen>
@@ -30,7 +32,7 @@
     <dimen name="music_time_text">13sp</dimen>
     <dimen name="music_dock_height">56dp</dimen>
     <dimen name="music_dock_text">12sp</dimen>
-    <dimen name="music_dock_icon">22dp</dimen>
+    <dimen name="music_dock_icon">24dp</dimen>
     <!-- The player on its side: the cover's share of the width beside 1.2 for the controls. -->
     <item name="music_player_cover_weight" type="dimen" format="float">0.8</item>
 
@@ -45,7 +47,7 @@
         <item name="colorPrimary">?colorOnSurface</item>
         <item name="colorOnSecondaryContainer">?colorOnSurface</item>
     </style>
-    <!-- The sheets over the player as well: whatever the cover's colour, their switches and curves are white or black. -->
+    <!-- The sheets over the player as well: neutral; the one accent, the player's, is set by KlangLook. -->
     <style name="ThemeOverlay.Ordo.MusicStudio.Sheet" parent="">
         <item name="colorPrimary">?colorOnSurface</item>
         <item name="colorOnPrimary">@color/music_backdrop</item>
@@ -54,6 +56,8 @@
         <item name="colorSurfaceContainerHigh">@color/music_panel</item>
         <item name="colorSurfaceContainerHighest">@color/music_raised</item>
         <item name="colorOutline">@color/music_handle</item>
+        <item name="colorOnSurfaceVariant">@color/music_quiet</item>
+        <item name="android:textColorSecondary">@color/music_quiet</item>
     </style>
     <style name="ThemeOverlay.Ordo.MusicStudio.Toolbar" parent="">
         <item name="colorControlNormal">?colorOnSurface</item>
@@ -136,6 +140,7 @@
         <item name="android:accessibilityHeading">true</item>
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Section</item>
+        <item name="android:textSize">@dimen/music_section_text</item>
     </style>
 
     <style name="TextAppearance.Ordo.Display.Music">

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
@@ -17,6 +18,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.ColorInt
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
@@ -30,21 +32,35 @@ import me.zhanghai.android.files.databinding.AudioSoundSettingsSheetBinding
 import me.zhanghai.android.files.databinding.HeadphonesSheetBinding
 import me.zhanghai.android.files.databinding.KlangEffectCardBinding
 import me.zhanghai.android.files.databinding.KlangPresetTileBinding
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * The Sound sheet and its headphone sheet in the new design: flat cards on a neutral ground, controls without a colour of their own, preset cards with a
+ * The Sound sheet and its headphone sheet in the new design: flat cards on a neutral ground, controls in the player's accent, preset cards with a
  * big curve. It dresses the views the sheets have built; every control stays the sheet's.
  */
-internal class KlangLook(private val context: Context) {
+internal class KlangLook(private val context: Context, accent: Int? = null) {
+    // The player's accent, as it reads on the sheet's neutral ground; without a player the strongest neutral.
+    private val accent = accent?.let { readable(it, ContextCompat.getColor(context, R.color.music_panel)) }
+        ?: ContextCompat.getColor(context, R.color.music_play)
+
     private val display: Typeface? = ResourcesCompat.getFont(context, R.font.ordo_display)
     fun dress(binding: AudioSoundSettingsSheetBinding, sheet: View) {
         backdrop(sheet)
         header(binding.close.parent as ViewGroup)
         indent(binding.effectStatus)
+        binding.equalizerCurve.tint = accent
+        ((binding.equalizerReset.parent as ViewGroup).getChildAt(0) as TextView).setText(R.string.music_curve_hint)
+        // What goes on below fades out instead of being cut.
+        for (pane in listOfNotNull<View>(
+            binding.root, sheet.findViewById(R.id.klangLeftPane), sheet.findViewById(R.id.klangRightPane)
+        )) {
+            pane.isVerticalFadingEdgeEnabled = true
+            pane.setFadingEdgeLength(context.dpToDimensionPixelSize(34))
+        }
         panel(binding.equalizerStage, 16f)
         for (card in listOf(
             binding.fineTuneCard, binding.normalizationCard, binding.balanceCard, binding.monoCard, binding.headphonePackCard,
@@ -96,7 +112,13 @@ internal class KlangLook(private val context: Context) {
             typeface = this@KlangLook.display
             textSize = 26f
         }
-        row.findViewById<View>(R.id.close).setBackgroundResource(R.drawable.music_glass_circle)
+        // The switch belongs to the name; the way out stands alone at the end.
+        row.getChildAt(1).layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = context.dpToDimensionPixelSize(13) }
+        val close = row.findViewById<View>(R.id.close)
+        close.setBackgroundResource(R.drawable.music_glass_circle)
+        row.addView(View(context), row.indexOfChild(close), LinearLayout.LayoutParams(0, 1, 1f))
         switches(row)
     }
 
@@ -148,6 +170,7 @@ internal class KlangLook(private val context: Context) {
         (effect.ring.parent as View).layoutParams.apply { width = column; height = column }
         effect.ring.indicatorSize = context.dpToDimensionPixelSize(44)
         effect.ring.trackThickness = context.dpToDimensionPixelSize(3)
+        effect.ring.setIndicatorColor(accent)
         switches(effect.root)
     }
 
@@ -159,8 +182,19 @@ internal class KlangLook(private val context: Context) {
         view.setBackgroundResource(R.drawable.music_glass_circle)
     }
 
+    private fun checkedColor(colors: ColorStateList?, @ColorInt checked: Int): ColorStateList {
+        val state = intArrayOf(android.R.attr.state_checked, android.R.attr.state_enabled)
+        val off = colors?.getColorForState(intArrayOf(android.R.attr.state_enabled), Color.GRAY) ?: Color.GRAY
+        return ColorStateList(arrayOf(state, intArrayOf()), intArrayOf(checked, off))
+    }
+
     private fun switches(view: View) {
-        if (view is SwitchCompat) view.springOnTouch()
+        if (view is SwitchCompat) {
+            view.springOnTouch()
+            view.trackTintList = checkedColor(view.trackTintList, accent)
+            view.thumbTintList = checkedColor(view.thumbTintList, onTile(accent))
+        }
+        if (view is KlangPictureView) view.tint = accent
         if (view is ViewGroup) view.children.forEach(::switches)
     }
 
@@ -192,15 +226,14 @@ internal class KlangLook(private val context: Context) {
     }
 
     fun showTile(tile: KlangPresetTileBinding, curve: PresetCurveDrawable, selected: Boolean, animate: Boolean) {
-        val primary = MaterialColors.getColor(tile.root, androidx.appcompat.R.attr.colorPrimary)
         panel(tile.root, 16f)
         if (selected) {
-            tile.root.strokeColor = primary
+            tile.root.strokeColor = accent
             tile.root.strokeWidth = context.dpToDimensionPixelSize(2)
         }
-        curve.setColor(primary)
+        curve.setColor(if (selected) accent else MaterialColors.getColor(tile.root, com.google.android.material.R.attr.colorOnSurfaceVariant))
         tile.name.setTextColor(MaterialColors.getColor(tile.root, com.google.android.material.R.attr.colorOnSurface))
-        tile.check.imageTintList = android.content.res.ColorStateList.valueOf(primary)
+        tile.check.imageTintList = ColorStateList.valueOf(accent)
         tile.check.isVisible = selected
         if (selected && animate && Motion.any) {
             tile.root.scaleX = 0.94f
@@ -210,7 +243,7 @@ internal class KlangLook(private val context: Context) {
     }
 
     companion object {
-        /** Whatever the cover's colour behind a sheet is, its controls are neutral. */
+        /** The theme of the sheets over the player: neutral; the one accent comes from the player. */
         fun neutral(inflater: LayoutInflater): LayoutInflater =
             inflater.cloneInContext(ContextThemeWrapper(inflater.context, R.style.ThemeOverlay_Ordo_MusicStudio_Sheet))
 

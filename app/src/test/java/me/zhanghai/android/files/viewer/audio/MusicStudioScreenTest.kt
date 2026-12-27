@@ -370,7 +370,7 @@ class MusicStudioScreenTest {
     private fun playerControls(activity: AudioPlayerActivity, name: String) {
         assertTrue(activity.findViewById<View>(R.id.seekBar) is WaveformSeekSlider)
         activity.assertReachable(
-            R.id.actionCast, R.id.actionOutput, R.id.actionSound, R.id.queueChip, R.id.shuffle, R.id.previous, R.id.playPause,
+            R.id.actionCast, R.id.actionSound, R.id.queueChip, R.id.shuffle, R.id.previous, R.id.playPause,
             R.id.next, R.id.repeat, R.id.seekBar, R.id.artworkCard, R.id.actionFavorite
         )
         // The album is named once: above the title, or on a phone on its side beside the artist.
@@ -383,6 +383,13 @@ class MusicStudioScreenTest {
             assertEquals("Sandglass", activity.findViewById<TextView>(R.id.artist).text.toString())
         }
         shot("player-$name", activity)
+        // One entry for every place to play on, the system's outputs among them.
+        activity.findViewById<View>(R.id.actionCast).performClick()
+        settle(activity)
+        val chooser = activity.supportFragmentManager.findFragmentByTag(CastChooserSheet.TAG) as CastChooserSheet
+        assertTrue(chooser.requireView().findViewById<View>(R.id.systemOutput).isClickable)
+        shot("play-on-$name", activity, dialogWindow(activity, CastChooserSheet.TAG))
+        chooser.dismissNow()
     }
 
     private fun sheets(activity: AudioPlayerActivity, name: String) {

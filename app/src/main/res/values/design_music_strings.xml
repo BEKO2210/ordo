@@ -4,6 +4,7 @@
     <!-- Ordo Music in the new design: the start page and the player. -->
     <string name="music_recently_added">Recently added</string>
     <string name="music_playing_from">From “%1$s”</string>
-    <string name="music_player_tv">TV</string>
-    <string name="music_player_output">Output</string>
+    <string name="music_play_on">Play on</string>
+    <string name="music_output_system">Headphones, Bluetooth, speaker</string>
+    <string name="music_curve_hint">Hold a point briefly, then drag</string>
 </resources>

@@ -196,7 +196,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         settings = AudioSettingsStore.read()
         palette = resolvePalette()
         applyPalette()
-        look = if (Settings.isNewDesign) KlangLook(requireContext()) else null
+        look = if (Settings.isNewDesign) KlangLook(requireContext(), (activity as? AudioPlayerActivity)?.accent) else null
         binding.close.setOnClickListener { dismiss() }
         if (savedInstanceState == null && arguments?.getBoolean(ARG_SLEEP_TIMER) == true) showSleepTimer()
         binding.fineTuneToggle.setOnClickListener { setFineTuneExpanded(!fineTuneExpanded, true) }

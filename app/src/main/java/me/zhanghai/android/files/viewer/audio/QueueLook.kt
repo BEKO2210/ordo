@@ -12,13 +12,17 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.coil.SongCover
+import me.zhanghai.android.files.databinding.MusicArtBinding
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
 
@@ -36,10 +40,27 @@ internal object QueueLook {
         })
     }
 
-    /** The rows start where the title does. */
+    /** The rows start where the title does, with the song's cover; the handle to drag stands at the end, where the thumb is. */
     fun dressRow(row: MusicQueueRowBinding) {
+        val line = row.root
+        line.removeView(row.handle)
+        line.addView(row.handle)
+        val art = MusicArtBinding.inflate(LayoutInflater.from(line.context), line, false)
+        art.root.radius = line.resources.getDimension(R.dimen.music_cover_radius)
+        line.addView(art.root, 0)
+        line.setTag(R.id.art, art)
+        val inner = line.resources.getDimensionPixelSize(R.dimen.phi_8)
+        line.setPaddingRelative(inner, inner, 0, inner)
         val side = row.root.resources.getDimensionPixelSize(R.dimen.space_gutter)
         (row.root.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = side; marginEnd = side }
+    }
+
+    fun showCover(row: MusicQueueRowBinding, song: MusicSong?, title: CharSequence) {
+        val art = row.root.getTag(R.id.art) as MusicArtBinding
+        art.cover.loadCover(
+            song?.let { SongCover(it.path, it.artUri, it.dateModifiedMs, it.sizeBytes) },
+            MusicPlaceholderDrawable(row.root.context, TitleCoverDrawable.nameOf(title.toString()), R.drawable.audio_icon_white_24dp)
+        )
     }
 
     fun rowBackground(context: Context, playing: Boolean): Drawable {

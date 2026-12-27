@@ -52,6 +52,14 @@ class KlangPictureView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** The colour of an active picture; null takes the theme's accent. */
+    var tint: Int? = null
+        set(value) {
+            field = value
+            resolveColors()
+            invalidate()
+        }
+
     /** Swings per second of the speed pendulum: the playback tempo. */
     var tempo = 1f
         set(value) {
@@ -153,7 +161,7 @@ class KlangPictureView @JvmOverloads constructor(
     }
 
     private fun resolveColors() {
-        primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
+        primary = tint ?: MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
         val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFF1C1B1F.toInt())
         muted = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, onSurface)
         track = ColorUtils.setAlphaComponent(onSurface, 0x33)

@@ -46,10 +46,12 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
 
     init {
         // The same entries as in the classic toolbar: the menu keeps their actions, the buttons only stand elsewhere.
-        for (id in listOf(R.id.actionFavorite, R.id.actionCast, R.id.actionOutput, R.id.actionSound)) {
+        for (id in listOf(R.id.actionFavorite, R.id.actionCast, R.id.actionSound)) {
             binding.toolbar.menu.findItem(id).isVisible = false
             binding.root.findViewById<View>(id).setOnClickListener { binding.toolbar.menu.performIdentifierAction(id, 0) }
         }
+        // One entry for every place the music can go to: the sheet behind it offers the system's outputs as well.
+        binding.toolbar.menu.findItem(R.id.actionOutput).isVisible = false
         binding.playPause.springOnTouch()
         ViewCompat.setAccessibilityHeading(binding.title, true)
         val side = context.resources.getDimensionPixelSize(if (isSplit) R.dimen.phi_21 else R.dimen.music_player_side)
@@ -76,12 +78,6 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         if (!playingFrom.isVisible) return
         playingFrom.text = context.getString(R.string.music_playing_from, album)
         binding.artist.text = artist
-    }
-
-    /** The number of songs to come is said, not written: the row is small. */
-    fun showQueue(next: Int) {
-        queuePill.setText(R.string.music_queue)
-        queuePill.contentDescription = context.getString(R.string.music_queue_next, next)
     }
 
     fun showFavorite(offered: Boolean, favorite: Boolean) {

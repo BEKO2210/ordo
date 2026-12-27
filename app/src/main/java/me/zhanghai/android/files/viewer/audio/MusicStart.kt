@@ -49,6 +49,10 @@ internal class MusicStart(private val context: Context, private val listener: Li
             binding.recentCovers.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             binding.recentCovers.adapter = covers
             binding.recentCovers.addItemDecoration(SideAir)
+            binding.recentCovers.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = hideCutNames(recyclerView)
+            })
+            binding.recentCovers.addOnLayoutChangeListener { list, _, _, _, _, _, _, _, _ -> hideCutNames(list as RecyclerView) }
             // The order of the layout's rows; the wide layout has none.
             binding.areas?.children?.forEachIndexed { index, view ->
                 view.setOnClickListener { listener.onOpenArea(Area.entries[index]) }
@@ -63,6 +67,16 @@ internal class MusicStart(private val context: Context, private val listener: Li
         SideAir.side = side
         binding.recentCovers.invalidateItemDecorations()
         binding.areas?.children?.forEach { it.setPaddingRelative(side, 0, side, 0) }
+    }
+
+    /** A cover that peeks in shows only its picture: half a word says nothing. */
+    private fun hideCutNames(list: RecyclerView) {
+        for (child in list.children) {
+            val seen = (minOf(child.right, list.width) - maxOf(child.left, 0)) / child.width.coerceAtLeast(1).toFloat()
+            val alpha = ((seen - 0.8f) / 0.2f).coerceIn(0f, 1f)
+            child.findViewById<View>(R.id.title).alpha = alpha
+            child.findViewById<View>(R.id.info).alpha = alpha
+        }
     }
 
     private inner class CoverAdapter : RecyclerView.Adapter<CoverHolder>() {

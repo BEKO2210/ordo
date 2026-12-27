@@ -217,17 +217,9 @@
             app:icon="@drawable/queue_music_icon_white_24dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/actionOutput"
-            style="@style/Widget.Ordo.MusicStudio.Small"
-            android:text="@string/music_player_output"
-            android:contentDescription="@string/audio_output_title"
-            app:icon="@drawable/audio_output_icon_24dp" />
-
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/actionCast"
             style="@style/Widget.Ordo.MusicStudio.Small"
-            android:text="@string/music_player_tv"
-            android:contentDescription="@string/cast_title"
-            app:icon="@drawable/cast_tv_icon_24dp" />
+            android:text="@string/music_play_on"
+            app:icon="@drawable/audio_output_icon_24dp" />
     </LinearLayout>
 </merge>

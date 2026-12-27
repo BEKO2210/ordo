@@ -2,7 +2,8 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Tablets have the room for larger covers and controls. -->
 <resources>
-    <dimen name="music_recent_size">178dp</dimen>
+    <dimen name="music_recent_size">200dp</dimen>
+    <dimen name="music_section_text">22sp</dimen>
     <dimen name="music_player_side">@dimen/phi_89</dimen>
     <dimen name="music_player_play">80dp</dimen>
     <dimen name="music_dock_text">14sp</dimen>

@@ -12,4 +12,6 @@
     <item name="queueChip" type="id" />
     <item name="lyricsPlayPause" type="id" />
     <item name="rate_hint_job" type="id" />
+    <!-- "Headphones, Bluetooth, speaker" in the music player's list of places to play on. -->
+    <item name="systemOutput" type="id" />
 </resources>

@@ -50,6 +50,9 @@ internal class MiniPlayerLook(private val views: MusicMiniPlayerBinding, private
             it.marginStart = side
             it.marginEnd = side
         }
+        // White on near white needs an edge; in the dark the pill is lighter than its ground.
+        val isLight = ColorUtils.calculateLuminance(ContextCompat.getColor(context, R.color.music_backdrop)) > 0.5
+        if (isLight) views.root.cardElevation = context.dpToDimension(3f)
         views.progress.isVisible = false
         val row = content.getChildAt(0) as ViewGroup
         row.setPaddingRelative(row.paddingStart, row.paddingTop, row.paddingEnd, row.paddingTop)

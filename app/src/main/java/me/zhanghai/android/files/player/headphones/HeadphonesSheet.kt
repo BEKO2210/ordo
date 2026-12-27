@@ -26,6 +26,7 @@ import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
+import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.audio.KlangLook
 
 /** The sound sheet that opens [HeadphonesSheet] (Ordo Musik's or Ordo Video's): it owns and stores the settings. */
@@ -72,7 +73,7 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
         }
         binding.correctionOff.setOnClickListener { update { copy(headphoneEq = "") } }
         binding.correctionSearch.doAfterTextChanged { showResults() }
-        if (Settings.isNewDesign) KlangLook(requireContext()).dress(binding)
+        if (Settings.isNewDesign) KlangLook(requireContext(), (activity as? AudioPlayerActivity)?.accent).dress(binding)
         render()
     }
 
