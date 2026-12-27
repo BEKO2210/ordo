@@ -7,7 +7,9 @@ package me.zhanghai.android.files.editor.image
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
@@ -51,6 +53,22 @@ class ValueRulerView @JvmOverloads constructor(
             requestLayout()
             invalidate()
         }
+    /** New design: name and value stand on the ruler, and this one colour marks the value. */
+    var accent: Int? = null
+        set(newValue) {
+            field = newValue
+            invalidate()
+        }
+    /** False where a circle above the ruler already shows name and value. */
+    var titled = true
+        set(newValue) {
+            field = newValue
+            invalidate()
+        }
+    private val display by lazy { androidx.core.content.res.ResourcesCompat.getFont(context, me.zhanghai.android.files.R.font.ordo_display) }
+    private val namePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt() } }
+    private val valuePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER; fontFeatureSettings = "tnum" } }
+    private val rangePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND } }
     var valueLabel: (Float) -> String = { String.format("%+.1f", it) }
     var onValueChanged: ((Float, Boolean) -> Unit)? = null
 
@@ -76,7 +94,16 @@ class ValueRulerView @JvmOverloads constructor(
     private var velocityTracker: VelocityTracker? = null
     private val minimumFling = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val maximumFling = ViewConfiguration.get(context).scaledMaximumFlingVelocity
-    private val pixelsPerStep = STEP_DP * resources.displayMetrics.density
+    /** New design: the ruler's width spans at most a third of the range, so one swipe gets somewhere on a long one. */
+    private val pixelsPerStep: Float
+        get() {
+            val usual = STEP_DP * resources.displayMetrics.density
+            val steps = (maximum - minimum) / step
+            return if (accent == null || width == 0) usual else minOf(usual, width * SWIPES_PER_RANGE / steps)
+        }
+    private var lastMove = 0L
+    /** The finger's speed in dp per second, evened out over the last moves. */
+    private var speed = 0f
     private var settling = false
     private var releasedToParent = false
     private var lastTap = 0L
@@ -107,6 +134,7 @@ class ValueRulerView @JvmOverloads constructor(
         val height = if (vertical) width else height
         val centre = length / 2f
         // The scale sits at its exact position, between steps while it moves, so it follows the finger smoothly.
+        accent?.let { return drawStudio(canvas, it) }
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
         val position = shown / step
         val centreStep = floor(position).toInt()
@@ -130,6 +158,95 @@ class ValueRulerView @JvmOverloads constructor(
         if (vertical) canvas.restore()
     }
 
+    /**
+     * The new design: the name at the start, the value at the end, under them the fine scale with a small triangle at the
+     * value. The scale ends where the range ends.
+     */
+    private fun drawStudio(canvas: Canvas, accent: Int) {
+        val density = resources.displayMetrics.density
+        val centre = width / 2f
+        val header = if (titled) height - 38 * density else height / 2f - 12 * density
+        if (titled) drawTitle(canvas, header, density)
+
+        val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
+        // On a long range a tick stands for several steps, or they would run into one another.
+        val every = TICK_STEPS.first { it * pixelsPerStep >= 7 * density || it == TICK_STEPS.last() }
+        val tickWidth = pixelsPerStep * every
+        val position = shown / (step * every)
+        val first = floor(position).toInt()
+        val top = header + 7 * density
+        val count = (centre / tickWidth).toInt() + 2
+        for (index in first - count..first + count) {
+            val tick = index * step * every
+            // The scale ends where the range ends.
+            if (tick < minimum - step / 2 || tick > maximum + step / 2) continue
+            val x = centre + (index - position) * tickWidth
+            val near = (1f - abs(x - centre) / centre).coerceIn(0f, 1f).let { it * (2f - it) }
+            val major = index % 5 == 0
+            tickPaint.color = 0xffffff or ((if (major) 0xD9 else 0x66) * near).roundToInt().shl(24)
+            canvas.drawLine(x, top + (if (major) 0 else 3) * density, x, top + (if (major) 14 else 11) * density, tickPaint)
+        }
+        rangePaint.color = accent
+        pointer.rewind()
+        pointer.moveTo(centre - 4.5f * density, header - density)
+        pointer.lineTo(centre + 4.5f * density, header - density)
+        pointer.lineTo(centre, header + 5 * density)
+        pointer.close()
+        canvas.drawPath(pointer, rangePaint)
+
+        val colours = colours ?: return
+        // Where a colour goes when the value moves: the whole range in its own colours, with a mark at the value.
+        val y = height - 5 * density
+        val edge = 3 * density
+        if (coloursFor !== colours || coloursWidth != width) {
+            coloursShader = LinearGradient(edge, 0f, width - edge, 0f, colours, null, Shader.TileMode.CLAMP)
+            coloursFor = colours
+            coloursWidth = width
+        }
+        rangePaint.shader = coloursShader
+        rangePaint.strokeWidth = 5 * density
+        rangePaint.color = 0xFFFFFFFF.toInt()
+        canvas.drawLine(edge, y, width - edge, y, rangePaint)
+        rangePaint.shader = null
+        val x = edge + (shown - minimum) / (maximum - minimum) * (width - 2 * edge)
+        canvas.drawCircle(x, y, 5 * density, rangePaint)
+        rangePaint.color = 0xFF0E0F11.toInt()
+        canvas.drawCircle(x, y, 3 * density, rangePaint)
+    }
+
+    /** The colours from the lowest value to the highest, for a value that is about colour; else null. */
+    var colours: IntArray? = null
+        set(newValue) {
+            field = newValue
+            invalidate()
+        }
+    private var coloursFor: IntArray? = null
+    private var coloursWidth = 0
+    private var coloursShader: Shader? = null
+    private fun drawTitle(canvas: Canvas, header: Float, density: Float) {
+        val scaled = density * resources.configuration.fontScale
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        val text = valueLabel(value)
+        valuePaint.textSize = 16 * scaled
+        val valueWidth = valuePaint.measureText(text)
+        val baseline = header / 2 + valuePaint.textSize * .38f
+        val name = contentDescription?.toString().orEmpty()
+        namePaint.textSize = 13 * scaled
+        val room = width - valueWidth - 12 * density
+        val needed = namePaint.measureText(name)
+        if (needed > room) namePaint.textSize *= room / needed
+        valueAt = if (rtl) valueWidth / 2 + density else width - valueWidth / 2 - density
+        canvas.drawText(text, valueAt, baseline, valuePaint)
+        namePaint.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        canvas.drawText(name, if (rtl) width - density else density, baseline, namePaint)
+    }
+
+    private val pointer = android.graphics.Path()
+    private var valueAt = 0f
+
+    private fun isOnValue(event: MotionEvent) = accent != null && titled &&
+        event.y < height - 34 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
+
     /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */
     private fun along(event: MotionEvent) = if (vertical) height - event.y else event.x
 
@@ -149,6 +266,8 @@ class ValueRulerView @JvmOverloads constructor(
                 downX = along(event)
                 downY = across(event)
                 lastX = along(event)
+                lastMove = event.eventTime
+                speed = 0f
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -173,7 +292,12 @@ class ValueRulerView @JvmOverloads constructor(
                     }
                 }
                 if (active) {
-                    moveTo(raw + (lastX - along(event)) / pixelsPerStep * step)
+                    val way = lastX - along(event)
+                    val millis = (event.eventTime - lastMove).coerceAtLeast(1)
+                    val now = abs(way) / resources.displayMetrics.density / millis * 1000
+                    speed = if (speed == 0f) now else speed * .6f + now * .4f
+                    lastMove = event.eventTime
+                    moveTo(raw + way * (if (accent == null) 1f else dragGain(speed)) / pixelsPerStep * step)
                     lastX = along(event)
                 }
                 return active
@@ -192,7 +316,8 @@ class ValueRulerView @JvmOverloads constructor(
                     velocityTracker = null
                     if (abs(velocity) > minimumFling) fling(-velocity) else snap()
                 } else if (!releasedToParent) {
-                    if (event.eventTime - lastTap <= ViewConfiguration.getDoubleTapTimeout()) {
+                    // In the new design a tap on the large value is enough.
+                    if (isOnValue(event) || event.eventTime - lastTap <= ViewConfiguration.getDoubleTapTimeout()) {
                         value = neutral
                         onValueChanged?.invoke(value, true)
                         lastTap = 0L
@@ -217,8 +342,10 @@ class ValueRulerView @JvmOverloads constructor(
 
     override fun performClick(): Boolean = super.performClick()
 
-    /** The neutral value holds for one step's width, but only on a scale that runs through it. */
-    private fun holdWidth() = if (neutral > minimum && neutral < maximum) step else 0f
+    /** The neutral value holds for [STEP_DP], at least one step, but only on a scale that runs through it. */
+    private fun holdWidth() = if (neutral > minimum && neutral < maximum) {
+        step * (STEP_DP * resources.displayMetrics.density / pixelsPerStep).roundToInt()
+    } else 0f
 
     /** Moves the scale to [newRaw]: the value follows to the nearest step, with a tick for each step passed. */
     private fun moveTo(newRaw: Float) {
@@ -347,3 +474,10 @@ internal fun rawValue(value: Float, neutral: Float, hold: Float): Float {
 internal const val STEP_DP = 10f
 
 private const val SNAP_MILLIS = 150
+
+private const val SWIPES_PER_RANGE = 3
+private val TICK_STEPS = listOf(1, 2, 5, 10, 20, 50)
+
+/** How far a drag at [speed] dp per second moves the scale: a slow finger sets single steps, a fast one crosses the range. */
+internal fun dragGain(speed: Float): Float =
+    if (speed < 240f) .3f + .7f * ((speed - 40f) / 200f).coerceIn(0f, 1f) else 1f + .6f * ((speed - 240f) / 960f).coerceAtMost(1f)

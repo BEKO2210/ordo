@@ -57,6 +57,46 @@
         <item name="android:letterSpacing">0</item>
     </style>
 
+    <!-- The studios of Ordo's own apps are always dark and grey: the picture alone brings colour. -->
+    <style name="TextAppearance.Ordo.Studio" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/ordo_display</item>
+        <item name="android:fontFamily">@font/ordo_display</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Studio.Button">
+        <item name="android:textSize">13.5sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Studio.Value">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Studio.Title">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- Everything small speaks in the plain face; the display face is for headings, values and main actions. -->
+    <style name="TextAppearance.Ordo.Studio.Label">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="Widget.Ordo.Studio.Icon" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/image_editor_studio_icon</item>
+        <item name="android:background">?actionBarItemBackground</item>
+    </style>
+
     <!-- Titles of screens and dialogs speak in Ordo's own voice (CustomThemeHelper, new design only). -->
     <style name="TextAppearance.Ordo.Display.Title">
         <item name="android:textSize">20sp</item>

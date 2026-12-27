@@ -23,6 +23,7 @@ ICONS = {
     "folder_chat_icon_24dp": "chat",
     "folder_alert_icon_24dp": "priority_high",
     "swap_vert_icon_24dp": "swap_vert",
+    "studio_dot_icon_24dp": "circle",
     "action_open_with_icon_24dp": "open_in_new",
     "action_rename_icon_24dp": "edit",
     "action_copy_to_icon_24dp": "folder_copy",
@@ -287,6 +288,44 @@ LINES = {
     "select_all_line_icon_24dp": "select_all",
     "refresh_line_icon_24dp": "refresh",
 }
+# The picture studio draws its tools and options in thin outlines, all in one weight: drawable -> Material Symbol
+OUTLINES = {
+    "studio_" + name + "_icon_24dp": symbol for name, symbol in {
+        "ai": "wand_shine", "light": "light_mode", "color": "palette", "looks": "style", "crop": "crop",
+        "heal": "healing", "local": "lasso_select", "curves": "line_curve", "hsl": "colors", "grading": "tonality",
+        "effects": "vignette", "detail": "details",
+        "exposure": "exposure", "contrast": "contrast", "highlights": "brightness_high", "shadows": "brightness_low",
+        "whites": "circle", "blacks": "brightness_empty", "levels": "equalizer", "temperature": "device_thermostat",
+        "tint": "invert_colors", "saturation": "water_drop", "vibrance": "flare", "clarity": "deblur", "texture": "texture",
+        "dehaze": "foggy", "midpoint": "filter_center_focus", "feather": "blur_on", "grain": "grain", "scatter": "scatter_plot",
+        "sharpen": "change_history", "radius": "adjust", "masking": "gradient", "noise": "noise_control_off",
+        "color_noise": "blur_circular", "lightness": "brightness_6", "strength": "opacity", "balance": "balance",
+        "blend": "join_inner", "size": "line_weight", "layer": "layers",
+        "close": "close", "undo": "undo", "redo": "redo", "compare": "compare", "auto": "wand_stars",
+        "clipping": "warning", "tap": "touch_app", "person": "person", "eraser": "ink_eraser",
+        "upscale": "hd", "rotate": "rotate_90_degrees_cw", "flip": "flip", "linear": "blur_linear",
+        "radial": "blur_circular", "brush": "brush", "whole": "image", "check": "check",
+        "download": "download", "info": "info",
+    }.items()
+}
+OUTLINE_URL = URL.replace("_fill1_24px", "_24px")
+OUTLINE_FILE = """<!-- Material Symbols "{0}" (Apache-2.0), written by utils/material-symbols.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960">
+    <path android:fillColor="@android:color/white"
+        android:pathData="{1}" />
+</vector>
+"""
+
+
+def outlines():
+    for drawable, symbol in OUTLINES.items():
+        with urllib.request.urlopen(OUTLINE_URL.format(symbol)) as response:
+            source = response.read().decode()
+        paths = re.findall(r'android:pathData="([^"]+)"', source)
+        if len(paths) != 1 or 'android:viewportWidth="960"' not in source:
+            sys.exit(f"{symbol}: unexpected source format")
+        (RES / "drawable" / (drawable + ".xml")).write_text(OUTLINE_FILE.format(symbol, paths[0]))
 
 
 def replace_once(pattern, replacement, text, name):
@@ -317,6 +356,8 @@ def main():
         text = re.sub(r'\s*android:fillType="evenOdd"', "", text)
         file.write_text(text)
     print(f"{len(ICONS) + len(LINES)} drawables written from {len(cache)} symbols")
+    outlines()
+    print(f"{len(ICONS)} drawables written from {len(cache)} symbols")
 
 
 if __name__ == "__main__":

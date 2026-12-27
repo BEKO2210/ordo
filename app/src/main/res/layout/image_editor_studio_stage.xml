@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<!-- The picture, and what stands on or under it. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@+id/preview" android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/image_editor_edited" android:scaleType="fitCenter" />
+    <com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/loading"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" />
+    <FrameLayout android:id="@+id/histogramControl" android:layout_width="120dp" android:layout_height="48dp"
+        android:layout_marginStart="13dp" android:visibility="gone" />
+    <TextView android:id="@+id/studioCompare" android:layout_width="wrap_content" android:layout_height="48dp"
+        android:minWidth="48dp" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="14dp"
+        android:drawablePadding="6dp" android:maxLines="1" android:clickable="true" android:focusable="true"
+        android:text="@string/image_editor_before" android:textAppearance="@style/TextAppearance.Ordo.Studio.Value"
+        android:contentDescription="@string/image_editor_compare" />
+</merge>
