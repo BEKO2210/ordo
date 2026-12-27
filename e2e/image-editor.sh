@@ -384,9 +384,8 @@ check "None removes the look: its strength control rests" eval 'look "Ohne|None"
 check "Film can be chosen again" look "Film"
 ui tap minus >/dev/null
 LOOK_STRENGTH=$(val)
-check "Import opens the system picker" eval '
-    for l in 1 2 3 4 5 6 7 8 9 10; do ui has "Importieren|Import" && break; hswipe looksScroll "$([ $l -le 4 ] && echo left || echo right)" || scroll_in up || break; done
-    ui tap "Importieren|Import" >/dev/null; sleep 2; ! on editor.image.ImageEditorActivity'
+picked() { ! on editor.image.ImageEditorActivity; }
+check "Import opens the system picker" eval 'reveal "Importieren|Import" looksScroll; ui tap "Importieren|Import" >/dev/null; eventually 8 picked'
 a shell input keyevent KEYCODE_BACK; sleep 1.5
 guard
 check "Back from the picker returns to the editor" on editor.image.ImageEditorActivity

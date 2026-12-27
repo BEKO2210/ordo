@@ -339,7 +339,8 @@ fi
 pass "Video info shows resolution and frame rate"
 scroll_to "Video-Codec: H.264|Video codec: H.264" 2
 check "Video info names the codec in words" ui has "Video-Codec: H.264|Video codec: H.264"
-back 1; back 2
+# In the new design Back leads from a sheet of "More" to "More", then to the film, then out of it.
+back 1; for _ in 1 2 3; do on viewer.video.VideoPlayerActivity || break; back 2; done
 
 # 9. Rotating (phone: the rotate button) keeps the position and playback.
 open_video 02-clip.mp4; pause
