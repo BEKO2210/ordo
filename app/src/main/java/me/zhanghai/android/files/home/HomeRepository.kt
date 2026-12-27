@@ -75,7 +75,7 @@ class HomeRepository(private val context: Context) {
                 }
             }
             // The newest so far come first, so rows of the same second keep the order they were read in.
-            newest = newestFiles(newest + present, RECENT_COUNT, { it.modified }) { java.io.File(it.data).isFile }
+            newest = newestFiles(newest + present, RECENT_COUNT, { it.modified }, ::isRecentFile)
         }
         val recentFiles = newest.map {
             val path = Paths.get(it.data)
@@ -123,11 +123,14 @@ class HomeRepository(private val context: Context) {
 
     /** The files home lists under "Recent files", newest first: also what Ordo offers in the system file picker. */
     fun loadRecentFiles(limit: Int): List<java.io.File> =
-        queryRows(newestLimit = limit) { java.io.File(it.data).isFile }.asSequence()
+        queryRows(newestLimit = limit, ::isRecentFile).asSequence()
             .sortedByDescending { it.modified }
             .map { java.io.File(it.data) }
             .take(limit)
             .toList()
+
+    // Nobody looks for the parts of a saved app here: saving one filled the list with base.apk and split_*.apk.
+    private fun isRecentFile(row: MediaRow) = savedAppFolder(row.data) == null && java.io.File(row.data).isFile
 
     /** The Audio category the home screen shows, restricted to what the player plays, recently modified first. */
     fun loadRecentAudio(limit: Int): List<Path> =

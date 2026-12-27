@@ -136,6 +136,21 @@ class HomeRepositoryLoadTest {
     }
 
     @Test
+    fun thePartsOfASavedAppStayOutOfTheRecentFiles() {
+        savedApps()
+        val expected = listOf(
+            "split_config.de.apk", "base.apk", "radio.apk", "clock.apk", "Notes 1.0 (com.notes).apk"
+        )
+        val repository = HomeRepository(RuntimeEnvironment.getApplication())
+        val recent = repository.load(emptyList(), emptyList()).recentFiles
+        assertEquals(expected, recent.map { it.name })
+        // The two parts left are the user's own, in "Other".
+        assertTrue(recent.none { it.path.toString().contains("com.maps") })
+        // The system's file picker shows the same list.
+        assertEquals(expected, repository.loadRecentFiles(20).map { it.name })
+    }
+
+    @Test
     fun theFolderOfASavedAppShowsAndSortsByItsTotalSize() {
         savedApps()
         // The Linux provider needs native syscalls; this one maps the same calls to java.nio on the real folder.
