@@ -105,6 +105,30 @@ class KilledArchiveTest : KillTestBase() {
         assertEquals(1, Vault.store.entries().size)
     }
 
+    /** The originals are often deleted next. */
+    @Test
+    fun theNameOfAnArchiveIsOnTheDiskAtTheEnd() {
+        contents.forEach { (name, text) -> file("Trip/$name", text, card) }
+        assertNamesAreSynced {
+            ArchiveFileJob(
+                listOf(File(card, "Trip").linux), File(storage, "trip.zip").linux, Archive.FORMAT_ZIP, Archive.FILTER_NONE, null
+            ).go()
+        }
+    }
+
+    /** The backup is often deleted next. */
+    @Test
+    fun theNamesOfRestoredFilesAreOnTheDiskAtTheEnd() {
+        val backup = File(folder.root, "backup.zip")
+        backup.writeBytes(zipBytes("$BACKUP_VAULT_FOLDER/" to null, *contents.map { it.key to it.value }.toTypedArray()))
+        assertNamesAreSynced {
+            RestoreBackupJob(
+                Uri.fromFile(backup), null, contents.size, contents.values.sumOf { it.length }.toLong(), 0
+            ).go()
+        }
+        assertTrue(File(storage, "deep/c.txt").isFile)
+    }
+
     /** Shorter than announced: a damaged archive must not become a file that looks whole, nor replace one. */
     @Test
     fun aDamagedEntryIsNotExtracted() {

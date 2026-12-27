@@ -237,6 +237,16 @@ class KilledAtEveryStepTest : KillTestBase() {
         assertTrue(files.all { it.isFile })
     }
 
+    /** Everything that deletes its source on another volume. */
+    @Test
+    fun theNamesOfWhatWasMovedAreOnTheDiskAtTheEnd() {
+        folder(storage)
+        assertNamesAreSynced { MoveFileJob(listOf(File(storage, "Trip").linux), card.linux).runJobOk() }
+        val pictures = pictures()
+        MoveToVaultJob(pictures.map { it.linux }).runJobOk()
+        assertNamesAreSynced { RestoreVaultJob(Vault.store.entries()).runJobOk() }
+    }
+
     @Test
     fun saveInTheTextEditor() {
         val file = put(storage, "notes.txt")
