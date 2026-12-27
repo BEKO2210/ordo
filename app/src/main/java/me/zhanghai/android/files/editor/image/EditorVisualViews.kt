@@ -108,6 +108,11 @@ class LookTileView @JvmOverloads constructor(
         contentDescription = text
     }
 
+    fun setPicture(bitmap: Bitmap) {
+        image.setImageBitmap(bitmap)
+        image.imageTintList = null
+    }
+
     override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         info.className = Button::class.java.name

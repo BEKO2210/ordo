@@ -95,6 +95,7 @@ class ImageEditorFragment : Fragment() {
     private var showingOriginal = false
     private var selectedLutId: String? = null
     private var renderedLookSignature: List<String> = emptyList()
+    private var lookTiles: List<LookTileView> = emptyList()
     private var selectedLocalIndex = -1
     private var localBrushSize = .15f
     private var localBrushSoftness = .5f
@@ -1375,15 +1376,16 @@ class ImageEditorFragment : Fragment() {
 
     private fun renderLookChoices(looks: List<LookPreview>) {
         val state = model.uiState.value
+        // Only what the row consists of: a choice or a finished picture changes the tiles in place. A new row would jump
+        // back to its start and swallow the tap that is on a tile just then.
         val signature = buildList {
-            add("none:${System.identityHashCode(state.lookBasePreview)}:${selectedLutId == null}")
-            looks.forEach {
-                add("${it.lutId}:${it.title}:${System.identityHashCode(it.bitmap)}:${it.lutId == selectedLutId}")
-            }
-            add("save:${model.canSaveLook()}")
-            state.savedLooks.forEach { add("${it.look.id}:${it.look.name}:${System.identityHashCode(it.bitmap)}") }
+            looks.forEach { add("${it.lutId}:${it.title}") }
+            state.savedLooks.forEach { add("${it.look.id}:${it.look.name}") }
         }
-        if (signature == renderedLookSignature && binding.specialControl.childCount > 0) return
+        if (signature == renderedLookSignature && binding.specialControl.childCount > 0) {
+            updateLookTiles(state, looks)
+            return
+        }
         renderedLookSignature = signature
         binding.specialControl.removeAllViews()
         val scroll = HorizontalScrollView(requireContext()).apply {
@@ -1411,7 +1413,6 @@ class ImageEditorFragment : Fragment() {
             val tile = LookTileView(requireContext()).apply {
                 tag = tagValue
                 bind(label, bitmap, placeholder)
-                lookSelected = tagValue == (selectedLutId ?: NO_LOOK_TAG)
                 setOnClickListener { action() }
             }
             row.addView(tile, LinearLayout.LayoutParams(tile.tileWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -1421,9 +1422,7 @@ class ImageEditorFragment : Fragment() {
         addTile(getString(R.string.image_editor_look_none), NO_LOOK_TAG, state.lookBasePreview) {
             selectedLutId = null
             model.clearLook()
-            row.children.filterIsInstance<LookTileView>().forEach {
-                it.lookSelected = it.tag == NO_LOOK_TAG
-            }
+            updateLookTiles(model.uiState.value, looks)
             configureRuler()
         }
         // Own Looks come first, behind the tile that saves one; a long press renames or deletes them.
@@ -1437,18 +1436,11 @@ class ImageEditorFragment : Fragment() {
                 }
             }
         }
-        row.children.last().apply {
-            // Nothing picture-independent to keep yet (only a crop, say): the tile rests.
-            isEnabled = model.canSaveLook()
-            alpha = if (isEnabled) 1f else .38f
-        }
         state.savedLooks.forEach { saved ->
             addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
                 model.applySavedLook(saved.look)
                 selectedLutId = current<LutOperation>()?.lutId
-                row.children.filterIsInstance<LookTileView>().forEach { child ->
-                    child.lookSelected = child.tag == (selectedLutId ?: NO_LOOK_TAG)
-                }
+                updateLookTiles(model.uiState.value, looks)
                 configureRuler()
             }
             row.children.last().apply {
@@ -1465,9 +1457,7 @@ class ImageEditorFragment : Fragment() {
                 selectedLutId = look.lutId
                 val strength = current<LutOperation>()?.strength ?: 1f
                 model.set(LutOperation(look.lutId, strength))
-                row.children.filterIsInstance<LookTileView>().forEach { child ->
-                    child.lookSelected = child.tag == look.lutId
-                }
+                updateLookTiles(model.uiState.value, looks)
                 configureRuler()
             }
         }
@@ -1480,6 +1470,8 @@ class ImageEditorFragment : Fragment() {
                     type = "*/*"
                 })
         }
+        lookTiles = row.children.filterIsInstance<LookTileView>().toList()
+        updateLookTiles(state, looks)
         if (isSidePanel) {
             binding.specialControl.addView(row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1487,6 +1479,20 @@ class ImageEditorFragment : Fragment() {
             scroll.addView(row)
             binding.specialControl.addView(scroll, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
+
+    private fun updateLookTiles(state: ImageEditorUiState, looks: List<LookPreview>) {
+        val pictures = looks.associate { it.lutId to it.bitmap } + (NO_LOOK_TAG to state.lookBasePreview) +
+            state.savedLooks.associate { SAVED_LOOK_TAG + it.look.id to it.bitmap }
+        lookTiles.forEach { tile ->
+            tile.lookSelected = tile.tag == (selectedLutId ?: NO_LOOK_TAG)
+            pictures[tile.tag]?.let { tile.setPicture(it) }
+            if (tile.tag == SAVE_LOOK_TAG) {
+                // Nothing picture-independent to keep yet (only a crop, say): the tile rests.
+                tile.isEnabled = model.canSaveLook()
+                tile.alpha = if (tile.isEnabled) 1f else .38f
+            }
         }
     }
 
