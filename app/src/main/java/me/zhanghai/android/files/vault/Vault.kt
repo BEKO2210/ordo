@@ -49,6 +49,8 @@ object Vault {
             val keyset = try {
                 keysetFile.readFully()
             } catch (e: FileNotFoundException) {
+                // Java reports every failed open like this, too many open files for one.
+                if (keysetFile.baseFile.exists()) throw e
                 null
             }
             val handle = if (keyset != null) {

@@ -3421,7 +3421,9 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                         restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
                     }
                 LinuxCopyMove.syncDirectoryOf(target.toString())
-                Vault.store.delete(entry)
+                if (!Vault.store.delete(entry)) {
+                    throw IOException("Cannot remove ${entry.name} from the vault")
+                }
                 return
             } catch (e: InterruptedIOException) {
                 throw e
@@ -3472,6 +3474,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         Vault.store.open(entry).use { input ->
             partFileJournal?.record(journalPath)
             var created = false
+            // Decrypted data that cannot be deleted now keeps its record, so the next start deletes it.
+            var isLeft = false
             try {
                 part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
                     created = true
@@ -3482,11 +3486,16 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 part.moveTo(target)
             } catch (e: IOException) {
                 if (created) {
-                    part.deleteIfExists()
+                    try {
+                        part.deleteIfExists()
+                    } catch (e2: IOException) {
+                        isLeft = true
+                        e.addSuppressed(e2)
+                    }
                 }
                 throw e
             } finally {
-                partFileJournal?.forget(journalPath)
+                if (isLeft) partFileJournal?.release(journalPath) else partFileJournal?.forget(journalPath)
             }
         }
         return target
