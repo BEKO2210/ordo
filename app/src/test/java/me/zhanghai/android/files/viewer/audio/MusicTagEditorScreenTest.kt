@@ -143,9 +143,9 @@ class MusicTagEditorScreenTest {
         val result = shadowOf(activity)
         assertEquals(Activity.RESULT_OK, result.resultCode)
         // The caller's undo gets the file and its backup.
-        val (edited, backup) = TagEditUndo.edits(result.resultIntent)!!.single()
-        assertEquals(file, edited)
-        assertTrue(backup.isFile)
+        val edit = TagEditUndo.edits(result.resultIntent)!!.single()
+        assertEquals(file, edit.file)
+        assertTrue(edit.backup.isFile)
     }
 
     @Test

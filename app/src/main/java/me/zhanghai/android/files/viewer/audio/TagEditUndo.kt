@@ -30,12 +30,12 @@ object TagEditUndo {
     fun backupDir(context: Context): File = File(context.cacheDir, "tag-backups")
 
     /** Only a token: the files and backups of thousands of songs are more than an intent holds. */
-    fun resultIntent(done: List<Pair<File, File>>): Intent = Intent().putExtra(EXTRA_EDITS, ProcessMemory.put(done))
+    fun resultIntent(done: List<SongEdit>): Intent = Intent().putExtra(EXTRA_EDITS, ProcessMemory.put(done))
 
-    /** Each edited file with its backup; null without a result, or when the process ended in between. */
+    /** Null without a result, or when the process ended in between. */
     @Suppress("UNCHECKED_CAST")
-    fun edits(result: Intent?): List<Pair<File, File>>? =
-        result?.getStringExtra(EXTRA_EDITS)?.let { ProcessMemory.get(it) as List<Pair<File, File>>? }
+    fun edits(result: Intent?): List<SongEdit>? =
+        result?.getStringExtra(EXTRA_EDITS)?.let { ProcessMemory.get(it) as List<SongEdit>? }
 
     fun cleanUp(context: Context) {
         val now = System.currentTimeMillis()
@@ -58,15 +58,15 @@ object TagEditUndo {
                 undone = true
                 scope.launch {
                     val failed = withContext(Dispatchers.IO) {
-                        edits.count { (file, backup) ->
-                            runCatching { SongTagIo.restore(file, backup) }
-                                .onSuccess { backup.delete() }
+                        edits.count { edit ->
+                            runCatching { SongTagIo.restore(edit) }
+                                .onSuccess { edit.backup.delete() }
                                 .onFailure { it.printStackTrace() }
                                 .isFailure
                         }
                     }
                     // Also after a failure: the other songs have their old info back.
-                    MusicTagEditorActivity.scan(context, edits.map { it.first })
+                    MusicTagEditorActivity.scan(context, edits.map { it.file })
                     if (failed > 0) {
                         Snackbar.make(
                             anchor, context.getString(
@@ -81,7 +81,7 @@ object TagEditUndo {
             }
             .addCallback(object : BaseTransientBottomBar.BaseCallback<Snackbar>() {
                 override fun onDismissed(transientBottomBar: Snackbar, event: Int) {
-                    if (!undone) edits.forEach { it.second.delete() }
+                    if (!undone) edits.forEach { it.backup.delete() }
                 }
             })
             .show()

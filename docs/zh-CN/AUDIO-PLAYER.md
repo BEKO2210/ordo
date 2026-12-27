@@ -206,7 +206,7 @@ Ordo 可读 Opus 但不写：jaudiotagger 3.0.1 无 Opus writer（JAR 无 `audio
 - 保存为顶栏勾（48 dp，TalkBack“保存”）；空字段第二文字色显示字段名，每字段有图标，含“共”。
 - 保存前校验：年份四位、编号 1–999、曲号不大于总数。然后预览全部更改（“标题：旧 → 新”，“涉及 N 个文件”）。
 - 保存（`SongTagIo.write`）：同文件夹复制，新信息写入副本，重读副本逐项对比，再.rename 替换原文件；之前原文件备份到 Ordo 缓存。失败则原文件不变；多文件时已写的原样回滚（全有或全无）。然后 MediaStore 重扫（`MediaScannerConnection`），媒体库与播放器显示新信息。
-- “信息已保存 · 撤消”显示 10 秒；“撤消”恢复备份原文件。否则删除备份（一日后清残留）。
+- “信息已保存 · 撤消”显示 10 秒；“撤消”恢复备份原文件；此后被其他应用更改过的文件保持不变，并提示恢复失败。否则删除备份（一日后清残留）。
 - 只读时友好说明（`TagEditRules`，`TagEditRulesTest`）：Android 7 各入口开编辑器提示“编辑信息需要 Android 8 起”，不加载 jaudiotagger；其他格式（Opus、WAV …）说明格式，无“编辑副本”（副本格式相同）；Ordo 无权原地改的文件（如无权限 SD 卡、受保护文件夹）提供“编辑副本”（Music 文件夹内副本）。
 - 测试：`SongTagsTest` 在 MP3、FLAC、Ogg Vorbis、M4A 读写含 Unicode 全字段、封面增删、清空字段、多文件只写变更、校验年份与编号、模拟失败前原文件按字节不变；`../../e2e/music-library.sh` 给 MP3 与 FLAC 新标题、在媒体库找到并仍能播放。
 

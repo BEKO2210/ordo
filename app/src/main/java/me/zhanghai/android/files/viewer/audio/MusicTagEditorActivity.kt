@@ -61,7 +61,7 @@ internal sealed interface TagEditorWriteState {
     data object Idle : TagEditorWriteState
     data object Saving : TagEditorWriteState
     class Failed(val message: String) : TagEditorWriteState
-    class Success(val done: List<Pair<File, File>>) : TagEditorWriteState
+    class Success(val done: List<SongEdit>) : TagEditorWriteState
 }
 
 internal class TagEditorWriteViewModel(application: Application) : AndroidViewModel(application) {
@@ -72,18 +72,18 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
         if (mutableState.value == TagEditorWriteState.Saving) return
         mutableState.value = TagEditorWriteState.Saving
         viewModelScope.launch(Dispatchers.IO) {
-            val done = mutableListOf<Pair<File, File>>()
+            val done = mutableListOf<SongEdit>()
             val result = runCatching {
                 val backupDir = TagEditUndo.backupDir(getApplication())
-                for (file in files) done += file to SongTagIo.write(file, changes, backupDir)
+                for (file in files) done += SongEdit(file, SongTagIo.write(file, changes, backupDir))
                 MusicTagEditorActivity.scan(getApplication(), files)
                 done.toList()
             }
             if (result.isFailure) {
                 result.exceptionOrNull()?.printStackTrace()
                 // Keep a backup when restoring it failed: deleting it would make recovery impossible.
-                done.forEach { (file, backup) ->
-                    if (runCatching { SongTagIo.restore(file, backup) }.isSuccess) backup.delete()
+                done.forEach { edit ->
+                    if (runCatching { SongTagIo.restore(edit) }.isSuccess) edit.backup.delete()
                 }
             }
             mutableState.postValue(result.fold(
