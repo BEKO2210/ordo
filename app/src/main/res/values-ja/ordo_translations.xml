@@ -1837,7 +1837,6 @@
     <string name="image_editor_ai_card_upscale_text">より細やかに</string>
     <string name="image_editor_ai_card_auto">おまかせ補正</string>
     <string name="image_editor_ai_card_auto_text">明るさとコントラスト</string>
-    <string name="image_editor_ai_card_heal">シミを消す</string>
     <string name="image_editor_ai_card_heal_text">ワンタップで完了</string>
     <string name="image_editor_ai_card_download">初回のみ%1$sをダウンロード</string>
     <string name="image_editor_reset_value">値をリセット</string>

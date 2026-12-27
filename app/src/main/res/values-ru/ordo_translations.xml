@@ -1837,7 +1837,6 @@
     <string name="image_editor_ai_card_upscale_text">Больше деталей</string>
     <string name="image_editor_ai_card_auto">Автомагия</string>
     <string name="image_editor_ai_card_auto_text">Свет и контраст</string>
-    <string name="image_editor_ai_card_heal">Убрать пятна</string>
     <string name="image_editor_ai_card_heal_text">Одно касание</string>
     <string name="image_editor_ai_card_download">Однократная загрузка: %1$s</string>
     <string name="image_editor_reset_value">Сбросить значение</string>

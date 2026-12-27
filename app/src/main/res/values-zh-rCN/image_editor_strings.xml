@@ -97,7 +97,6 @@
     <string name="image_editor_ai_card_upscale_text">更多像素，更多细节</string>
     <string name="image_editor_ai_card_auto">自动魔法</string>
     <string name="image_editor_ai_card_auto_text">光线和对比度</string>
-    <string name="image_editor_ai_card_heal">修复斑点</string>
     <string name="image_editor_ai_card_heal_text">轻点一下即可</string>
     <string name="image_editor_ai_card_download">只需下载一次，%1$s</string>
     <string name="image_editor_reset_value">重置数值</string>

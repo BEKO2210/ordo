@@ -164,7 +164,6 @@
     <string name="image_editor_ai_card_upscale_text">More pixels, more detail</string>
     <string name="image_editor_ai_card_auto">Auto magic</string>
     <string name="image_editor_ai_card_auto_text">Light and contrast</string>
-    <string name="image_editor_ai_card_heal">Heal spots</string>
     <string name="image_editor_ai_card_heal_text">One tap is enough</string>
     <string name="image_editor_ai_card_download">Downloads %1$s once</string>
     <string name="image_editor_reset_value">Reset value</string>

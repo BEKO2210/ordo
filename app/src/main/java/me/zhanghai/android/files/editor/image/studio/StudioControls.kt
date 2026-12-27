@@ -153,7 +153,7 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, pr
 
     /** What the item needs so that its name is whole. */
     val leastWidth: Int
-        get() = maxOf(context.dpToDimensionPixelSize(62), label.paint.measureText(label.text.toString()).toInt() + context.dpToDimensionPixelSize(8))
+        get() = maxOf(context.dpToDimensionPixelSize(62), label.paint.measureText(label.text.toString()).toInt() + context.dpToDimensionPixelSize(4))
 
     init {
         orientation = VERTICAL

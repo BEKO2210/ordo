@@ -2393,7 +2393,6 @@
     <string name="image_editor_ai_card_upscale_text">ज़्यादा पिक्सेल, ज़्यादा बारीकी</string>
     <string name="image_editor_ai_card_auto">ऑटो जादू</string>
     <string name="image_editor_ai_card_auto_text">रोशनी और कंट्रास्ट</string>
-    <string name="image_editor_ai_card_heal">दाग हटाएं</string>
     <string name="image_editor_ai_card_heal_text">एक टैप काफ़ी है</string>
     <string name="image_editor_ai_card_download">एक बार %1$s डाउनलोड होगा</string>
     <string name="image_editor_reset_value">मान रीसेट करें</string>

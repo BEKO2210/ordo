@@ -277,11 +277,11 @@ OUTLINES = {
         "sharpen": "change_history", "radius": "adjust", "masking": "gradient", "noise": "noise_control_off",
         "color_noise": "blur_circular", "lightness": "brightness_6", "strength": "opacity", "balance": "balance",
         "blend": "join_inner", "size": "line_weight", "layer": "layers",
-        "close": "close", "undo": "undo", "redo": "redo", "export": "ios_share", "compare": "compare", "auto": "wand_stars",
-        "reset": "restart_alt", "clipping": "warning", "tap": "touch_app", "person": "person", "eraser": "ink_eraser",
-        "upscale": "hd", "quality": "high_quality", "rotate": "rotate_90_degrees_cw", "flip": "flip", "linear": "blur_linear",
-        "radial": "blur_circular", "brush": "brush", "whole": "image", "save_look": "bookmark_add", "check": "check",
-        "download": "download", "info": "info", "delete": "delete",
+        "close": "close", "undo": "undo", "redo": "redo", "compare": "compare", "auto": "wand_stars",
+        "clipping": "warning", "tap": "touch_app", "person": "person", "eraser": "ink_eraser",
+        "upscale": "hd", "rotate": "rotate_90_degrees_cw", "flip": "flip", "linear": "blur_linear",
+        "radial": "blur_circular", "brush": "brush", "whole": "image", "check": "check",
+        "download": "download", "info": "info",
     }.items()
 }
 OUTLINE_URL = URL.replace("_fill1_24px", "_24px")

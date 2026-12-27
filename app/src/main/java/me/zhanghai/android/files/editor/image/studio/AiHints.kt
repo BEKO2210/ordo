@@ -30,7 +30,7 @@ internal enum class AiCard(val title: Int, val text: Int, val icon: Int, val nee
     UPSCALE(R.string.image_editor_ai_upscale, R.string.image_editor_ai_card_upscale_text,
         R.drawable.studio_upscale_icon_24dp),
     AUTO(R.string.image_editor_ai_card_auto, R.string.image_editor_ai_card_auto_text, R.drawable.studio_auto_icon_24dp, needsModel = false),
-    HEAL(R.string.image_editor_ai_card_heal, R.string.image_editor_ai_card_heal_text, R.drawable.studio_heal_icon_24dp, needsModel = false)
+    HEAL(R.string.image_editor_tool_spots, R.string.image_editor_ai_card_heal_text, R.drawable.studio_heal_icon_24dp, needsModel = false)
 }
 
 internal class AiHint(val before: Bitmap, val after: Bitmap)
@@ -101,7 +101,7 @@ internal object AiHints {
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
             strokeWidth = minOf(w, h) * .13f
-            color = 0xB3FB4B6E.toInt()
+            color = MASK_TINT
         })
     }
 

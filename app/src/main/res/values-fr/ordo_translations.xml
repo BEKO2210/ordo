@@ -1837,7 +1837,6 @@
     <string name="image_editor_ai_card_upscale_text">Plus de pixels, plus net</string>
     <string name="image_editor_ai_card_auto">Magie auto</string>
     <string name="image_editor_ai_card_auto_text">Lumière et contraste</string>
-    <string name="image_editor_ai_card_heal">Effacer les taches</string>
     <string name="image_editor_ai_card_heal_text">Un geste suffit</string>
     <string name="image_editor_ai_card_download">Télécharge %1$s une seule fois</string>
     <string name="image_editor_reset_value">Réinitialiser la valeur</string>

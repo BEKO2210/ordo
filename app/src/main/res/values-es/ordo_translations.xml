@@ -1837,7 +1837,6 @@
     <string name="image_editor_ai_card_upscale_text">Más píxeles y detalle</string>
     <string name="image_editor_ai_card_auto">Magia automática</string>
     <string name="image_editor_ai_card_auto_text">Luz y contraste</string>
-    <string name="image_editor_ai_card_heal">Quitar manchas</string>
     <string name="image_editor_ai_card_heal_text">Basta un toque</string>
     <string name="image_editor_ai_card_download">Se descargan %1$s una sola vez</string>
     <string name="image_editor_reset_value">Restablecer valor</string>

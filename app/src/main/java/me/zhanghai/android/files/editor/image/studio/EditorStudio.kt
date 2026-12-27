@@ -64,7 +64,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /** The dock's order: what most pictures need first, the fine tools behind it. */
 internal val STUDIO_TOOLS = listOf(
-    Tool.LOOKS, Tool.LIGHT, Tool.COLOR, Tool.CROP, Tool.AI, Tool.HEAL, Tool.LOCAL, Tool.HSL, Tool.EFFECTS, Tool.DETAIL,
+    Tool.LOOKS, Tool.LIGHT, Tool.COLOR, Tool.CROP, Tool.AI, Tool.LOCAL, Tool.HEAL, Tool.HSL, Tool.EFFECTS, Tool.DETAIL,
     Tool.CURVES, Tool.GRADING
 )
 
@@ -206,9 +206,9 @@ internal class EditorStudio(
                 if (original.isCheckable) item.isChecked = original.isChecked
             }
             menu.findItem(R.id.action_export).setTitle(R.string.image_editor_save_copy)
-            if (tool == Tool.LIGHT || tool == Tool.CURVES) menu.add(0, HISTOGRAM, 98, R.string.image_editor_histogram).apply {
-                isCheckable = true
-                isChecked = showsHistogram
+            if (tool == Tool.LIGHT || tool == Tool.CURVES) {
+                menu.add(0, HISTOGRAM, 98, R.string.image_editor_histogram).setCheckable(true).isChecked = showsHistogram
+                menu.add(0, CLIPPING, 98, R.string.image_editor_show_clipping).setCheckable(true).isChecked = histogram.isActivated
             }
             // The models are seldom removed: not a button between the tools.
             val models = aiState?.downloaded ?: 0
@@ -222,6 +222,7 @@ internal class EditorStudio(
                         showsHistogram = !showsHistogram
                         placeHistogram()
                     }
+                    CLIPPING -> histogram.performClick()
                     else -> source.performIdentifierAction(it.itemId, 0)
                 }
                 true
@@ -473,6 +474,9 @@ internal class EditorStudio(
         binding.rulerRow.isVisible = true
         signRuler(brush = true)
     }
+
+    /** A tap on it marks what is clipped, in both designs. */
+    private val histogram get() = binding.histogramControl.getChildAt(0)
 
     private var showsHistogram: Boolean
         get() = me.zhanghai.android.files.app.defaultSharedPreferences.getBoolean(KEY_HISTOGRAM, false)
@@ -737,32 +741,13 @@ internal class EditorStudio(
     }
 
     /** The curve on its ground; under it the channels in words and the way back to a straight line. */
-    fun curve(view: View, channels: ChipGroup, onReset: () -> Unit): View = LinearLayout(context).apply {
+    fun curve(view: View, channels: ChipGroup): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         addView(FrameLayout(context).apply {
             background = pane(context, 12, if (inColumn) RAISED else BAR)
             addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        val reset = TextView(context).apply {
-            TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
-            setText(R.string.reset)
-            gravity = Gravity.CENTER
-            minHeight = dp(48)
-            setPadding(dp(12), 0, dp(4), 0)
-            isClickable = true
-            isFocusable = true
-            accessibilityDelegate = ButtonRole
-            setOnClickListener { onReset() }
-        }
-        val line = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        line.addView(strip(channels).apply { centred = false }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        if (inColumn || isLargeFont) {
-            addView(line, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
-            addView(reset, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { gravity = Gravity.END })
-        } else {
-            line.addView(reset)
-            addView(line, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
-        }
+        addView(strip(channels), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
     }
 
     /** The theme colours the fragment asks for, in the studio's greys. */
@@ -1224,6 +1209,7 @@ internal class EditorStudio(
         const val HOLD_MILLIS = 220L
         const val REMOVE_MODELS = 100
         const val HISTOGRAM = 101
+        const val CLIPPING = 102
         const val KEY_HISTOGRAM = "studio_histogram"
 
         /** These stay one tap apart, so the dock stays; the AI studio is a page of its own above it. */

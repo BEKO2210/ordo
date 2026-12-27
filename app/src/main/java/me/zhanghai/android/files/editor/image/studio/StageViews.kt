@@ -120,6 +120,9 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
         textSize = 16f
         gravity = Gravity.CENTER
         maxLines = 2
+        // A long name gets smaller in a large font instead of losing its end.
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 12, (16 * resources.configuration.fontScale).toInt().coerceAtLeast(13), 1,
+            android.util.TypedValue.COMPLEX_UNIT_DIP)
         androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
     }
     private val cancel = button(R.drawable.studio_close_icon_24dp, R.string.image_editor_cancel)
@@ -136,7 +139,7 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
         addView(cancel, LayoutParams(size, size))
         // As much on the left as the overflow takes on the right, so the name stands in the middle.
         addView(balance, LayoutParams(size, 1))
-        addView(name, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        addView(name, LayoutParams(0, size, 1f))
         addView(more, LayoutParams(size, size))
         addView(done, LayoutParams(size, size))
         isClickable = true

@@ -1839,7 +1839,6 @@
     <string name="image_editor_ai_card_upscale_text">Lebih banyak detail</string>
     <string name="image_editor_ai_card_auto">Sulap otomatis</string>
     <string name="image_editor_ai_card_auto_text">Cahaya dan kontras</string>
-    <string name="image_editor_ai_card_heal">Hapus noda</string>
     <string name="image_editor_ai_card_heal_text">Cukup sekali ketuk</string>
     <string name="image_editor_ai_card_download">Mengunduh %1$s satu kali</string>
     <string name="image_editor_reset_value">Atur ulang nilai</string>

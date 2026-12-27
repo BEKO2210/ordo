@@ -163,7 +163,6 @@
     <string name="image_editor_ai_card_upscale_text">Mehr Pixel, mehr Detail</string>
     <string name="image_editor_ai_card_auto">Auto-Zauber</string>
     <string name="image_editor_ai_card_auto_text">Licht und Kontrast</string>
-    <string name="image_editor_ai_card_heal">Flecken heilen</string>
     <string name="image_editor_ai_card_heal_text">Ein Tipp genügt</string>
     <string name="image_editor_ai_card_download">Lädt einmal %1$s</string>
     <string name="image_editor_reset_value">Wert zurücksetzen</string>

@@ -361,6 +361,7 @@ class ImageEditorFragment : Fragment() {
             stateDescription = getString(R.string.image_editor_state_off)
             setOnClickListener {
                 clippingVisible = !clippingVisible
+                isActivated = clippingVisible
                 stateDescription = getString(
                     if (clippingVisible) R.string.image_editor_state_on else R.string.image_editor_state_off
                 )
@@ -1992,17 +1993,21 @@ class ImageEditorFragment : Fragment() {
                 if (!final) model.beginChange()
                 val old = current<CurvesOperation>() ?: CurvesOperation()
                 model.set(when (curveChannel) { 0 -> old.copy(master = points); 1 -> old.copy(red = points); 2 -> old.copy(green = points); else -> old.copy(blue = points) }, final)
+                if (final) offerStraightening(points)
             }
         }
         curveView = view
-        val straighten = {
-            view.points = IDENTITY_CURVE
-            view.onPointsChanged?.invoke(IDENTITY_CURVE, true)
-            Unit
-        }
-        binding.specialControl.addView(studio?.curve(view, channels, straighten) ?: view,
+        binding.specialControl.addView(studio?.curve(view, channels) ?: view,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         studio?.hint(R.string.image_editor_hint_curves)
+        offerStraightening(view.points)
+    }
+
+    private fun offerStraightening(points: List<CurvePoint>) {
+        studio?.photoButton(if (points == IDENTITY_CURVE) null else R.string.reset) {
+            curveView?.points = IDENTITY_CURVE
+            curveView?.onPointsChanged?.invoke(IDENTITY_CURVE, true)
+        }
     }
 
     private fun showHsl() {
