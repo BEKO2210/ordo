@@ -164,6 +164,19 @@ effective together with Ordo’s token). Logic without Android in `VideoLibrary`
   item) and Show in folder (one item; file list in the parent folder, scrolled to and selected). Back
   exits selection first, then search, then the series page.
 
+## The new design
+
+Only while Settings › Appearance › Design is set to "New" (`Settings.isNewDesign`); the classic one stays as it was. The files
+`…Look.kt` only dress the existing views: ids, texts, gestures and settings are the same in both.
+
+- **Library** (`library/VideoLibraryLook`): the film watched last is a wide card at the top with its picture, time left, progress
+  and a play button; other started ones follow in a row. Without a started film there is no card.
+- **Player** (`VideoPlayerLook`): seek bar, times and buttons sit in one glass capsule, in a single line on a phone held sideways.
+  Beside the film its own colours glow while the controls show (a tiny still, `PixelCopy`; it stays in memory). Brightness and
+  volume also show a line while swiping.
+- **Sheets** (`VideoSheetLook`): "More options" are tiles, two to four side by side, as many as keep every word whole. White text
+  on the glass keeps 4.5:1 even over a white film (`VideoLookTest`).
+
 ## Vault videos
 
 A video in the vault opens (vault unlocked) in Ordo’s player; vault videos are the queue.

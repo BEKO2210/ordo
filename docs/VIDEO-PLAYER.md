@@ -166,6 +166,19 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
   einem) und „Im Ordner zeigen“ (bei einem; Dateiliste im Elternordner, zur Datei gescrollt und ausgewählt). Zurück
   beendet erst die Auswahl, dann die Suche, dann die Serienseite.
 
+## Das neue Design
+
+Nur wenn Einstellungen › Aussehen › Design auf „Neu“ steht (`Settings.isNewDesign`); das klassische bleibt, wie es war. Die
+Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Texte, Gesten und Einstellungen sind in beiden dieselben.
+
+- **Bibliothek** (`library/VideoLibraryLook`): Der zuletzt gesehene Film steht als breite Karte mit Bild, Restzeit, Fortschritt
+  und Abspielknopf oben, weitere angefangene folgen als Reihe. Ohne angefangenen Film fehlt die Karte.
+- **Player** (`VideoPlayerLook`): Spulleiste, Zeiten und Tasten liegen in einer Glaskapsel, auf dem Handy im Querformat in einer
+  Zeile. Neben dem Film leuchten dessen Farben, solange die Bedienung zu sehen ist (ein winziges Standbild, `PixelCopy`; es
+  bleibt im Arbeitsspeicher). Helligkeit und Lautstärke zeigen beim Wischen zusätzlich eine Linie.
+- **Blätter** (`VideoSheetLook`): „Weitere Optionen“ sind Kacheln, zwei bis vier nebeneinander, so viele, dass kein Wort
+  bricht. Weiße Schrift hält auf dem Glas auch über weißem Film 4,5 : 1 (`VideoLookTest`).
+
 ## Tresor-Videos
 
 Ein Video im Tresor öffnet sich (Tresor entsperrt) in Ordos Player, die Videos des Tresors sind die Warteschlange.

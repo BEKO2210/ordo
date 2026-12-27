@@ -1,0 +1,218 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.viewer.video
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.annotation.ColorInt
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.appcompat.widget.ActionMenuView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.core.view.marginEnd
+import androidx.core.view.marginStart
+import androidx.core.view.updateLayoutParams
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipDrawable
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.GlassDrawable
+import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
+
+/*
+ * The glass of Ordo Video in the new design: panes, round buttons, pills and orbs that its library, player and sheets share.
+ */
+
+/** Whether this screen is dark by its theme. The player is even when the device is light, which its configuration does not say. */
+internal val Context.isDarkScreen: Boolean
+    get() = ColorUtils.calculateLuminance(getColorByAttr(com.google.android.material.R.attr.colorSurface)) < 0.5
+
+/** This context as at night, for the kit's glass, which asks the configuration. */
+internal fun Context.asNight(): Context = ContextThemeWrapper(this, theme).apply {
+    applyOverrideConfiguration(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES })
+}
+
+/** This context with a configuration that fits its theme ([isDarkScreen]). */
+internal fun Context.asShown(): Context = if (isDarkScreen) asNight() else this
+
+/** Glass over a moving picture: a dark pane under it, so that white text keeps 4.5:1 even over a white frame. */
+internal fun filmGlass(night: Context, radiusDp: Float, @ColorInt pane: Int = FILM_PANE): Drawable = LayerDrawable(
+    arrayOf(
+        GradientDrawable().apply { setColor(pane); cornerRadius = night.dpToDimension(radiusDp) },
+        GlassDrawable(night, night.dpToDimension(radiusDp))
+    )
+)
+
+/** The face of a round button: [face] as a circle of [sizeDp] in the middle of a bigger touch target. */
+internal class RoundButtonDrawable(context: Context, face: Drawable, sizeDp: Float) : RippleDrawable(
+    ColorStateList.valueOf(ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0x40)),
+    centred(context, face, sizeDp),
+    centred(context, GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(-1) }, sizeDp)
+) {
+    // Its size must not become the padding of the view, which holds the icon.
+    override fun getPadding(padding: Rect): Boolean = false
+
+    companion object {
+        private fun centred(context: Context, face: Drawable, sizeDp: Float) = LayerDrawable(arrayOf(face)).apply {
+            val size = context.dpToDimensionPixelSize(sizeDp)
+            setLayerSize(0, size, size)
+            setLayerGravity(0, Gravity.CENTER)
+        }
+    }
+}
+
+internal fun View.asGlassButton(sizeDp: Float, overFilm: Boolean) {
+    val shown = context.asShown()
+    val face = if (overFilm) filmGlass(shown, sizeDp / 2) else GlassDrawable(shown, shown.dpToDimension(sizeDp / 2))
+    background = RoundButtonDrawable(context, face, sizeDp)
+}
+
+/** The big round button of the primary action; [sizeDp] counts its glow of 8 dp on each side. */
+internal fun View.asOrbButton(tone: StudioTone, sizeDp: Float) {
+    background = RoundButtonDrawable(context, OrbDrawable(context, tone.tone(), glow = true), sizeDp)
+}
+
+/**
+ * The toolbar's buttons as round glass, now and whenever its menu changes, and its title in Ordo's own voice, as big as fits
+ * up to [titleSp]: a file's name is never cut off for its size alone. The outer buttons keep [edge] px from the side.
+ */
+internal fun Toolbar.asGlassBar(titleSp: Float, overFilm: Boolean, edge: () -> Int) {
+    val display = ResourcesCompat.getFont(context, R.font.ordo_display)
+    val metrics = resources.displayMetrics
+    // A bigger system font may make it a little bigger, not twice as big: it stands in one line beside the buttons.
+    val biggest = minOf(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, titleSp, metrics), titleSp * 1.3f * metrics.density)
+    val smallest = 14f * metrics.density
+    fun dress() {
+        for (child in children) when (child) {
+            is ActionMenuView -> {
+                child.children.filter { it.background !is RoundButtonDrawable }.forEach { it.asGlassButton(BUTTON_DP, overFilm) }
+                if (child.marginEnd != edge()) child.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = edge() }
+            }
+            is android.widget.ImageButton -> {
+                if (child.background !is RoundButtonDrawable) child.asGlassButton(BUTTON_DP, overFilm)
+                if (child.marginStart != edge()) child.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = edge() }
+            }
+            is TextView -> if (child.isVisible && child.text == title) {
+                child.setTypeface(display, Typeface.NORMAL)
+                child.letterSpacing = -0.02f
+                // Without it the letters stand lower than the buttons beside them.
+                child.includeFontPadding = false
+                val others = children.filter { it !== child && it.isVisible }.sumOf { it.width + it.marginStart + it.marginEnd }
+                val start = if (navigationIcon == null) contentInsetStart else 0
+                val room = width - paddingLeft - paddingRight - others - start - titleMarginStart - titleMarginEnd
+                val wanted = child.paint.measureText(child.text.toString()) / child.textSize
+                // A little less than the room: a text's width does not grow quite evenly with its size.
+                val size = (room * 0.96f / maxOf(1f, wanted)).coerceIn(smallest, biggest)
+                if (kotlin.math.abs(size - child.textSize) > 1f) child.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
+            }
+        }
+    }
+    addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { dress() } }
+    dress()
+}
+
+/** A choice in a row of pills: glass, and the chosen one filled in the colour of the text. */
+internal fun Chip.asGlassPill() {
+    // A drawable of its own: the usual one paints a solid surface under its colour, and glass lets the light through.
+    val word = text
+    val checkable = isCheckable
+    val checked = isChecked
+    setChipDrawable(ChipDrawable.createFromAttributes(context, null, 0, R.style.Widget_Ordo_Video_Pill))
+    text = word
+    isCheckable = checkable
+    isChecked = checked
+    val dark = context.isDarkScreen
+    val ink = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+    val paper = context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
+    isCheckedIconVisible = false
+    chipMinHeight = context.dpToDimension(38f)
+    chipCornerRadius = context.dpToDimension(19f)
+    chipStartPadding = context.dpToDimension(8f)
+    chipEndPadding = context.dpToDimension(8f)
+    chipBackgroundColor = checkedColors(ink, if (dark) 0x1FFFFFFF else 0xCCFFFFFF.toInt())
+    chipStrokeWidth = context.dpToDimension(1f)
+    chipStrokeColor = checkedColors(ink, if (dark) 0x3DFFFFFF else 0x1F5B6B8A)
+    setTextColor(checkedColors(paper, ink))
+}
+
+/** A button on glass in the player: dark, with a bright rim; [tone] colours its icon. */
+internal fun MaterialButton.asGlassPill(tone: StudioTone) {
+    backgroundTintList = ColorStateList.valueOf(FILM_PANE_STRONG)
+    strokeColor = ColorStateList.valueOf(0x59FFFFFF)
+    strokeWidth = context.dpToDimensionPixelSize(1f)
+    stateListAnimator = null
+    elevation = 0f
+    setTextColor(-1)
+    iconTint = ColorStateList.valueOf(tone.tone().light)
+}
+
+/** The one primary action of a screen: a pill from violet over blue to cyan; white reads on all three (4.5:1). */
+internal fun MaterialButton.asPrimaryPill() {
+    val colors = listOf(StudioTone.VIOLET, StudioTone.BLUE, StudioTone.CYAN).map { it.tone().deep }.toIntArray()
+    val radius = context.dpToDimension(100f)
+    background = RippleDrawable(
+        ColorStateList.valueOf(0x40FFFFFF),
+        GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colors).apply { cornerRadius = radius }, null
+    )
+    backgroundTintList = null
+    stateListAnimator = null
+    elevation = 0f
+    setTextColor(-1)
+    iconTint = ColorStateList.valueOf(-1)
+}
+
+/** A short word over the film (a value, the preview, the frame counter): glass instead of the plain dark pill. */
+internal fun View.asGlassBubble(radiusDp: Float = 21f) {
+    backgroundTintList = null
+    background = filmGlass(context.asNight(), radiusDp, FILM_PANE_STRONG)
+}
+
+internal fun checkedColors(@ColorInt checked: Int, @ColorInt other: Int) = ColorStateList(
+    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(checked, other)
+)
+
+/** A film's frame is often pale; what is left of it behind the dark veils should still be a colour. */
+internal fun Bitmap.vivid(): Bitmap {
+    val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.7f) }) }
+    Canvas(out).drawBitmap(this, 0f, 0f, paint)
+    return out
+}
+
+/** Every view below this one, this one first. */
+internal fun View.tree(): Sequence<View> = sequence {
+    yield(this@tree)
+    if (this@tree is ViewGroup) for (child in children) yieldAll(child.tree())
+}
+
+internal const val BUTTON_DP = 42f
+/** Under the controls, whose own veil darkens the film already. */
+internal const val FILM_PANE = 0x8F0A0F1C.toInt()
+/** On the bare film. */
+internal const val FILM_PANE_STRONG = 0xC70A0F1C.toInt()

@@ -25,14 +25,17 @@ import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangSwitchRowBinding
 import me.zhanghai.android.files.databinding.VideoSoundSheetBinding
+import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.player.LoudnessTarget
 import me.zhanghai.android.files.player.headphones.HeadphonesHost
 import me.zhanghai.android.files.player.headphones.HeadphonesSheet
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.audio.KlangMath
+import me.zhanghai.android.files.viewer.video.VideoSheetLook
 
 /** The player screen that owns the sound; the sheet reads and writes through it. */
 interface VideoSoundHost {
@@ -49,6 +52,8 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
     private val engine get() = (activity as? VideoSoundHost)?.videoSound
     private var settings = VideoSoundSettings()
     private var rendering = false
+    /** The new design's glass; null in the classic one. */
+    private val look by lazy { if (Settings.isNewDesign) VideoSheetLook(requireContext(), StudioTone.ORANGE) else null }
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     // The measured and reached dialog distance move with the film: shown fresh once a second while the sheet is open.
     private val ticker = object : Runnable {
@@ -159,6 +164,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A tap on the value re-centres.
         binding.balanceStepper.stepValue.setOnClickListener { update { copy(klang = klang.copy(balance = 0)) } }
         setColumns()
+        look?.dress(view)
         // The audio session (and with it bass and balance), the track and the measured level can arrive later.
         // The engine may change settings itself (the model arrived, or this device was measured too slow).
         engine.onChanged = {
@@ -174,6 +180,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         super.onStart()
         dialog?.glideSheetHeight()
         val dialog = dialog as? BottomSheetDialog ?: return
+        look?.dressSheet(dialog)
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         val width = minOf(resources.displayMetrics.widthPixels, resources.getDimensionPixelSize(R.dimen.klang_sheet_max_width))

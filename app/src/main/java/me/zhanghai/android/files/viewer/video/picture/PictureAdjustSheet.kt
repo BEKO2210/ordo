@@ -13,7 +13,9 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangValueStepperBinding
+import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
 
 /**
  * "Bild" for the playing video, on the Klang sheet: brightness, contrast, saturation, colour temperature and
@@ -108,5 +110,5 @@ fun showPictureAdjustSheet(context: Context, picture: VideoPicture) {
     refreshers.forEach { it() }
     detected.isVisible = picture.adjustable
 
-    sheet.show()
+    sheet.showVideoSheet(StudioTone.PINK)
 }

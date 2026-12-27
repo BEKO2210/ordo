@@ -66,6 +66,7 @@ import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.video.library.ContinueCard
 import me.zhanghai.android.files.viewer.video.library.Series
+import me.zhanghai.android.files.viewer.video.library.VideoLibraryLook
 import me.zhanghai.android.files.viewer.video.library.VideoShelves
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 
@@ -78,6 +79,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         get() = Settings.VIDEO_ACCENT
 
     private lateinit var binding: VideoLauncherActivityBinding
+    // The new design's glass and wide cards; null in the classic one.
+    private var look: VideoLibraryLook? = null
     internal var library: VideoLibrary? = null
     internal var shelves: VideoShelves? = null
     internal var continueCards = emptyList<ContinueCard>()
@@ -111,6 +114,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         super.onCreate(savedInstanceState)
         binding = VideoLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (Settings.isNewDesign) look = VideoLibraryLook(this, binding)
         val toolbarHeight = binding.toolbar.layoutParams.height
         val toolbarPaddingTop = binding.toolbar.paddingTop
         val folderPaddingLeft = binding.folderScroller.paddingLeft
@@ -276,7 +280,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     val shownContinue = continueCards
                         .filter { (folder == null || it.video.folder == folder) && shown(it.video) }
                         .takeIf { Settings.VIDEO_SHOW_CONTINUE.valueCompat }.orEmpty()
-                    addShelf(rows, R.string.video_library_continue, shownContinue.map(::continueCard))
+                    addContinue(rows, shownContinue.map(::continueCard))
                     if (folder == null) {
                         addShelf(rows, R.string.video_library_series, shelves.series
                             .filter { s -> s.episodes.any { shown(it.video) } }.map { Card.Show(it) })
@@ -334,6 +338,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         if (path == NETWORK) R.string.video_library_network else R.string.video_library_all
                     )
                     isCheckable = true
+                    look?.folderChip(this)
                     setOnClickListener {
                         if (folder != path) {
                             folder = path
@@ -371,7 +376,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val recycler = binding.recyclerView
         recycler.setPaddingRelative(side, recycler.paddingTop, side, recycler.paddingBottom)
         (recycler.layoutManager as GridLayoutManager).spanCount = columns
-        binding.folderScroller.setPaddingRelative(side, 0, side, 0)
+        binding.folderScroller.setPaddingRelative(side, 0, side, if (look == null) 0 else binding.folderScroller.paddingBottom)
+        look?.align(side)
         recycler.invalidateItemDecorations()
         @android.annotation.SuppressLint("NotifyDataSetChanged")
         adapter.notifyDataSetChanged()
@@ -503,7 +509,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             if (selectable) getString(if (isSelected) R.string.video_library_deselect else R.string.video_library_select)
             else null, null
         )
-        loadThumbnail(item.thumbnail, video)
+        loadThumbnail(item.thumbnail, video, if (item.root.id == R.id.videoHero) HERO_WIDTH else THUMBNAIL_WIDTH)
     }
 
     /** "Video info" for one video: the same tracks the player shows, the file's own size, folder and date. */
@@ -579,6 +585,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         if (cards.isEmpty()) return
         rows += Row.Section(getString(title))
         rows += Row.Shelf(cards)
+    }
+
+    /** "Continue watching": a shelf; in the new design the last film is a wide card and the others follow it. */
+    private fun addContinue(rows: MutableList<Row>, cards: List<Card.Video>) {
+        if (look == null || cards.isEmpty()) return addShelf(rows, R.string.video_library_continue, cards)
+        rows += Row.Hero(cards.first())
+        if (cards.size > 1) rows += Row.Shelf(cards.drop(1))
     }
 
     /** A saved place, or the next episode of a series ("Up next · S1 E3"). */
@@ -830,7 +843,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         render()
     }
 
-    private fun loadThumbnail(view: android.widget.ImageView, video: VideoItem) {
+    private fun loadThumbnail(view: android.widget.ImageView, video: VideoItem, width: Int = THUMBNAIL_WIDTH) {
         fun showPlaceholder() {
             view.scaleType = android.widget.ImageView.ScaleType.CENTER
             view.imageTintList = android.content.res.ColorStateList.valueOf(
@@ -842,7 +855,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         showPlaceholder()
         val attributes = video.thumbnailAttributes
         view.load(attributes?.let { Paths.get(video.path) to it }) {
-            size(THUMBNAIL_WIDTH, THUMBNAIL_WIDTH * 9 / 16)
+            size(width, width * 9 / 16)
             scale(Scale.FILL)
             allowHardware(false)
             placeholder(R.drawable.video_icon_white_24dp)
@@ -881,6 +894,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         class Section(val title: String) : Row()
         /** A sideways row of cards: "Continue watching", series, films, recently added. */
         class Shelf(val cards: List<Card>) : Row()
+        /** The new design's wide card of the last film, instead of the first one on the shelf. */
+        class Hero(val card: Card.Video) : Row()
         class Video(val video: VideoItem, val label: String? = null) : Row()
     }
 
@@ -915,6 +930,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         override fun getItemViewType(position: Int): Int = when (rows[position]) {
             is Row.Section -> TYPE_SECTION
             is Row.Shelf -> TYPE_CONTINUE
+            is Row.Hero -> TYPE_HERO
             is Row.Video -> if (listMode) TYPE_ROW else TYPE_VIDEO
         }
 
@@ -928,6 +944,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     maxLines = 1
                     ellipsize = android.text.TextUtils.TruncateAt.END
                     ViewCompat.setAccessibilityHeading(this, true)
+                    look?.section(this)
                 })
                 TYPE_CONTINUE -> Holder(RecyclerView(parent.context).apply {
                     layoutManager = LinearLayoutManager(parent.context, RecyclerView.HORIZONTAL, false)
@@ -937,9 +954,15 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     )
                 })
+                TYPE_HERO -> Holder(
+                    LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false)
+                        .also { look?.hero(it) }
+                )
                 TYPE_ROW ->
-                    Holder(VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root)
-                else -> Holder(VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).root)
+                    Holder(VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
+                        .also { look?.card(it, row = true) })
+                else -> Holder(VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
+                    .also { look?.card(it, row = false) })
             }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -953,6 +976,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     }
                     list.setPaddingRelative(side, 0, side, 0)
                     list.adapter = ShelfAdapter(row.cards)
+                }
+                is Row.Hero -> {
+                    val card = row.card
+                    bind(cardViews(holder.itemView, row = false), card.video, card.positionMs, card.label, card.spoken)
+                    holder.itemView.contentDescription =
+                        "${getString(R.string.video_library_continue)}: ${holder.itemView.contentDescription}"
                 }
                 is Row.Video ->
                     bind(cardViews(holder.itemView, holder.itemViewType == TYPE_ROW), row.video, null, row.label)
@@ -968,9 +997,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             val item = VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             val density = resources.displayMetrics.density
             item.root.layoutParams = RecyclerView.LayoutParams(
-                ((if (resources.configuration.screenWidthDp >= 600) 280 else 240) * density).toInt(),
+                ((if (resources.configuration.screenWidthDp >= 600 || look != null) 280 else 240) * density).toInt(),
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.phi_13) }
+            look?.card(item.root, row = false)
             return Holder(item.root)
         }
 
@@ -1013,7 +1043,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_CONTINUE = 1
         private const val TYPE_VIDEO = 2
         private const val TYPE_ROW = 3
+        private const val TYPE_HERO = 4
         private const val CELL_DP = 180
         private const val THUMBNAIL_WIDTH = 512
+        private const val HERO_WIDTH = 1024
     }
 }

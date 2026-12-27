@@ -14,6 +14,8 @@ import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 
 /**
@@ -47,9 +49,16 @@ internal object VideoMoreSheet {
             val group = GROUPS[index]
             val card = sheet.card(group.icon, null, parent = grid)
             sheet.section(card, group.icon, context.getString(group.title))
+            if (Settings.isNewDesign) {
+                VideoMoreTiles.add(sheet, card, entries) { item ->
+                    sheet.dialog.dismiss()
+                    menu.performIdentifierAction(item.itemId, 0)
+                }
+                continue
+            }
             for (item in entries) entry(sheet, card, menu, item)
         }
-        sheet.show()
+        sheet.showVideoSheet(StudioTone.VIOLET)
     }
 
     private fun entry(sheet: KlangSheet, card: android.view.ViewGroup, menu: Menu, item: MenuItem) {

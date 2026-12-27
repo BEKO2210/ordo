@@ -1,0 +1,518 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.viewer.video
+
+import android.app.Activity
+import android.app.AppOpsManager
+import android.app.Dialog
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.drawable.ColorDrawable
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.PixelCopy
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.isVisible
+import androidx.media3.ui.PlayerView
+import androidx.recyclerview.widget.RecyclerView
+import java.io.File
+import java.text.Collator
+import java.time.Duration
+import java.util.Locale
+import java8.nio.file.Paths
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.AmbientDrawable
+import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.video.library.ContinueCard
+import me.zhanghai.android.files.viewer.video.library.VideoShelves
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowEnvironment
+
+/**
+ * Ordo Video in the new design, on real layouts: the library, the player and its sheets in the dark and in the light, upright,
+ * across and with a large font, and that the classic design has none of it. With the environment variable ORDO_SHOTS naming a
+ * folder every screen is also written there as a picture, to be looked at.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+// 34: from 35 on the platform's round progress drawable does not load with native graphics.
+@Config(sdk = [34], qualifiers = PHONE_DARK)
+class VideoLookTest {
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private val controllers = mutableListOf<ActivityController<out Activity>>()
+    private lateinit var oldDesign: String
+
+    @Before
+    fun setUp() {
+        System.setProperty("robolectric.pixelCopyRenderMode", "hardware")
+        useRobolectricApplication()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        oldDesign = Settings.DESIGN.valueCompat
+        Settings.DESIGN.putValue("golden")
+        ShadowEnvironment.addExternalDir("emulated")
+        val context = RuntimeEnvironment.getApplication()
+        shadowOf(context.getSystemService(AppOpsManager::class.java)).setMode(
+            "android:manage_external_storage", context.applicationInfo.uid, context.packageName, AppOpsManager.MODE_ALLOWED
+        )
+    }
+
+    @After
+    fun tearDown() {
+        controllers.forEach { runCatching { it.pause().stop().destroy() } }
+        Settings.DESIGN.putValue(oldDesign)
+        RuntimeEnvironment.setFontScale(1f)
+    }
+
+    private fun waitFor(what: String, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 20_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
+    }
+
+    // ---- The library ----
+
+    private fun film(name: String, minutes: Long, folder: String = "Movies") = VideoItem(
+        "/storage/emulated/0/$folder/$name.mp4", name, minutes * 60_000 + 14_000, 100, System.currentTimeMillis()
+    )
+
+    private fun library(): VideoLauncherActivity {
+        val controller = Robolectric.buildActivity(VideoLauncherActivity::class.java).setup()
+        controllers += controller
+        val activity = controller.get()
+        waitFor("the library") { activity.library != null }
+        val films = listOf(
+            film("Tears of Steel (2012)", 12), film("Sintel (2010)", 14), film("Big Buck Bunny (2008)", 9, "Download"),
+            film("Sommer am See", 48, "DCIM"), film("Cosmos Laundromat", 10), film("Spring", 7, "Download")
+        )
+        val collator = Collator.getInstance(Locale.GERMAN)
+        activity.library = VideoLibrary(films, true, collator)
+        activity.shelves = VideoShelves(films, collator)
+        activity.positions = mapOf(films[1].path to 300_000L, films[3].path to 1_500_000L)
+        activity.watched = mapOf(VideoShelves.watchedKey(films[4]) to 1L)
+        activity.continueCards = listOf(ContinueCard(films[3], 1_500_000, null, 2), ContinueCard(films[1], 300_000, null, 1))
+        activity.render()
+        settleLayout(activity)
+        return activity
+    }
+
+    private fun Activity.heroes() = findViewById<RecyclerView>(R.id.recyclerView).tree().filter { it.id == R.id.videoHero }.toList()
+
+    private fun showLibrary(name: String): VideoLauncherActivity {
+        val activity = library()
+        activity.pictures()
+        val hero = activity.heroes().single()
+        assertEquals("Sommer am See", hero.findViewById<TextView>(R.id.title).text.toString())
+        val label = activity.getString(R.string.video_library_continue)
+        assertEquals(label, hero.findViewById<TextView>(R.id.heroLabel).text.toString())
+        assertTrue(hero.contentDescription.toString().startsWith("$label: Sommer am See"))
+        assertTrue(hero.findViewById<View>(R.id.progress).isVisible)
+        assertTrue(activity.window.decorView.background is AmbientDrawable)
+        // Names of films may be shortened, as in the classic library; nothing else.
+        assertEquals(emptyList<String>(), layoutProblems(activity.findViewById(android.R.id.content))
+            .filterNot { " title " in it || " info " in it || "Section" in it })
+        shoot(name, activity.window)
+        return activity
+    }
+
+    @Test
+    fun theLibraryInTheDark() {
+        val activity = showLibrary("library-dark")
+        activity.findViewById<RecyclerView>(R.id.recyclerView).scrollBy(0, 1_400)
+        settleLayout(activity)
+        activity.pictures()
+        shoot("library-dark-2", activity.window)
+    }
+
+    @Test
+    @Config(qualifiers = PHONE_LIGHT)
+    fun theLibraryInTheLight() {
+        val activity = showLibrary("library-light")
+        // The film goes on where it was left.
+        activity.heroes().single().performClick()
+        assertEquals(VideoPlayerActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
+        // A long press selects it, and the toolbar turns into the selection's.
+        activity.heroes().single().performLongClick()
+        settleLayout(activity)
+        activity.pictures()
+        assertTrue(activity.heroes().single().findViewById<View>(R.id.selectedCheck).isVisible)
+        shoot("library-light-selected", activity.window)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h640dp-night-xhdpi")
+    fun theLibraryWithALargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        showLibrary("library-font-200")
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h740dp-night-xxhdpi")
+    fun theLibraryOnASmallPhone() {
+        showLibrary("library-360")
+    }
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
+    fun theLibraryOnATablet() {
+        showLibrary("library-tablet")
+    }
+
+    @Test
+    fun anEmptyLibrary() {
+        val controller = Robolectric.buildActivity(VideoLauncherActivity::class.java).setup()
+        controllers += controller
+        val activity = controller.get()
+        waitFor("the empty text") { activity.findViewById<View>(R.id.emptyGroup).isShown }
+        settleLayout(activity)
+        shoot("library-empty", activity.window)
+    }
+
+    @Test
+    fun theClassicLibraryKeepsItsShelf() {
+        Settings.DESIGN.putValue("classic")
+        val activity = library()
+        assertEquals(0, activity.heroes().size)
+        val texts = activity.findViewById<RecyclerView>(R.id.recyclerView).tree().filterIsInstance<TextView>().map { it.text.toString() }
+        assertTrue(activity.getString(R.string.video_library_continue) in texts)
+        assertTrue(activity.findViewById<View>(R.id.toolbar).tree().none { it.background is RoundButtonDrawable })
+        assertFalse(activity.window.decorView.background is AmbientDrawable)
+        activity.pictures()
+        shoot("library-classic", activity.window)
+    }
+
+    // ---- The player ----
+
+    private fun player(): VideoPlayerActivity {
+        val paths = listOf("Sommer am See.mp4", "Sintel.mp4").map { Paths.get(temp.newFile(it).path) }
+        val intent = Intent(RuntimeEnvironment.getApplication(), VideoPlayerActivity::class.java)
+        VideoPlayerActivity.putExtras(intent, paths, 0)
+        val controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, intent).setup()
+        controllers += controller
+        val activity = controller.get()
+        waitFor("the player") { activity.findViewById<PlayerView>(R.id.playerView).player != null }
+        settleLayout(activity)
+        return activity
+    }
+
+    /** A picture where the film would be, and its colours for the backdrop and the sheets. */
+    private fun VideoPlayerActivity.film(photo: String = "beach.jpg", fill: Boolean = false) {
+        // The error of the empty test file is not what this looks at.
+        findViewById<View>(R.id.errorPanel).isVisible = false
+        findViewById<View>(R.id.centerControls).isVisible = true
+        val picture = photo(photo) ?: return
+        val root = findViewById<ViewGroup>(R.id.root)
+        val film = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888).also { target ->
+            val scale = maxOf(1280f / picture.width, 720f / picture.height)
+            Canvas(target).apply { translate((1280 - picture.width * scale) / 2, (720 - picture.height * scale) / 2); scale(scale, scale) }
+                .drawBitmap(picture, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        root.addView(ImageView(this).apply {
+            setImageBitmap(film)
+            scaleType = if (fill) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
+        }, root.indexOfChild(findViewById(R.id.playerView)) + 1, FrameLayout.LayoutParams(-1, -1))
+        findViewById<PlayerView>(R.id.playerView).visibility = View.INVISIBLE
+        findViewById<TextView>(R.id.elapsed).text = "25:00"
+        findViewById<TextView>(R.id.duration).text = "48:14"
+        findViewById<com.google.android.material.slider.Slider>(R.id.seekBar).value = 520f
+        look?.showFrame(Bitmap.createScaledBitmap(film, 64, 36, true))
+        settleLayout(this)
+        findViewById<View>(R.id.centerControls).isVisible = true
+        findViewById<View>(R.id.errorPanel).isVisible = false
+    }
+
+    private fun showPlayer(name: String, photo: String = "beach.jpg"): VideoPlayerActivity {
+        val activity = player()
+        activity.film(photo)
+        assertNotNull(activity.look)
+        val controls = activity.findViewById<ViewGroup>(R.id.controls)
+        val problems = layoutProblems(controls).filterNot { "shortened with an ellipsis" in it }
+        shoot(name, activity.window)
+        assertEquals(emptyList<String>(), problems)
+        // The end-to-end scripts tap the bar between the two times, at their height.
+        val elapsed = activity.findViewById<View>(R.id.elapsed)
+        val seekBar = activity.findViewById<View>(R.id.seekBar)
+        assertTrue(elapsed.right <= seekBar.left && (elapsed.top + elapsed.bottom) / 2 in seekBar.top..seekBar.bottom)
+        val density = activity.resources.displayMetrics.density
+        for (id in CONTROLS) {
+            val view = activity.findViewById<View>(id)
+            if (!view.isVisible) continue
+            assertTrue("${activity.resources.getResourceEntryName(id)} ${view.width}x${view.height}",
+                view.width >= 48 * density - 1 && view.height >= 48 * density - 1)
+        }
+        return activity
+    }
+
+    @Test
+    fun thePlayerUpright() {
+        val activity = showPlayer("player")
+        val look = activity.look!!
+        val hint = activity.findViewById<TextView>(R.id.hint)
+        activity.findViewById<View>(R.id.controls).isVisible = false
+        hint.text = activity.getString(R.string.video_player_brightness_format, 64)
+        look.hint(hint.text.toString(), 0.64f, R.drawable.settings_video_brightness_icon_white_24dp)
+        hint.isVisible = true
+        settleLayout(activity)
+        shoot("player-brightness", activity.window)
+        // The value fades out as it is; the next word has neither line nor symbol.
+        val bubble = hint.background as LevelBubbleDrawable
+        look.hint(hint.text.toString(), null, 0)
+        assertEquals(0.64f, bubble.level)
+        look.hint("+10 s", null, 0)
+        assertNull(bubble.level)
+        assertNull(hint.compoundDrawablesRelative[0])
+    }
+
+    /** The device may be light; the player is dark all the same. */
+    @Test
+    @Config(qualifiers = "de-w360dp-h740dp-notnight-xxhdpi")
+    fun thePlayerOnASmallLightPhone() {
+        val activity = showPlayer("player-360-light", "cliffs.jpg")
+        activity.findViewById<View>(R.id.centerControls).isVisible = false
+        activity.findViewById<View>(R.id.endPanel).isVisible = true
+        activity.findViewById<View>(R.id.endNext).isVisible = true
+        activity.findViewById<View>(R.id.resumePill).isVisible = true
+        activity.findViewById<TextView>(R.id.resumePill).text = activity.getString(R.string.video_player_resume_format, "12:07")
+        settleLayout(activity)
+        shoot("player-end", activity.window)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h640dp-night-xhdpi")
+    fun thePlayerWithALargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        showPlayer("player-font-200")
+    }
+
+    @Test
+    @Config(qualifiers = "de-w891dp-h411dp-land-night-xxhdpi")
+    fun thePlayerAcross() {
+        val activity = showPlayer("player-land")
+        // One line here; turned upright without a new screen the buttons go under the seek bar.
+        val bar = activity.findViewById<LinearLayout>(R.id.bottomBar)
+        assertEquals(LinearLayout.HORIZONTAL, bar.orientation)
+        activity.look!!.arrange(1236, 2673)
+        assertEquals(LinearLayout.VERTICAL, bar.orientation)
+        activity.look!!.arrange(2673, 1236)
+        assertEquals(LinearLayout.HORIZONTAL, bar.orientation)
+    }
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
+    fun thePlayerOnATablet() {
+        showPlayer("player-tablet")
+    }
+
+    @Test
+    fun theFilmOnATv() {
+        val activity = player()
+        activity.castController.showPanel()
+        settleLayout(activity)
+        assertTrue(activity.findViewById<View>(R.id.castPlayPause).background is RoundButtonDrawable)
+        assertEquals(emptyList<String>(), layoutProblems(activity.findViewById(R.id.castPanel)))
+        shoot("player-cast", activity.window)
+    }
+
+    @Test
+    fun theClassicPlayerIsUntouched() {
+        Settings.DESIGN.putValue("classic")
+        val activity = player()
+        assertNull(activity.look)
+        assertTrue(activity.findViewById<View>(R.id.controls).tree().none { it.background is RoundButtonDrawable })
+        assertEquals(activity.findViewById<View>(R.id.elapsed).parent, activity.findViewById<View>(R.id.seekBar).parent)
+        activity.film()
+        shoot("player-classic", activity.window)
+        activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionMore, 0)
+        shoot("sheet-more-classic", activity.window, dialog())
+    }
+
+    // ---- The sheets ----
+
+    private fun dialog(): Dialog {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        return ShadowDialog.getLatestDialog()!!
+    }
+
+    private fun showSheets(suffix: String) {
+        val activity = player()
+        activity.film()
+        for ((name, id) in listOf(
+            "sound" to R.id.actionSound, "subtitles" to R.id.actionSubtitles, "picture" to R.id.actionPictureAdjust,
+            "speed" to R.id.actionSpeed, "timer" to R.id.actionSleepTimer, "tracks" to R.id.actionAudioTrack
+        )) {
+            activity.moreMenu.performIdentifierAction(id, 0)
+            val dialog = dialog()
+            val sheet = dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet)
+            shoot("sheet-$name$suffix", activity.window, dialog)
+            assertTrue(name, sheet.tree().any { it is ImageView && it.drawable is me.zhanghai.android.files.design.OrbDrawable })
+            activity.supportFragmentManager.fragments.forEach { (it as? androidx.fragment.app.DialogFragment)?.dismissAllowingStateLoss() }
+            dialog.dismiss()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    @Test
+    fun theSheetsOverAFilm() = showSheets("")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h740dp-notnight-xhdpi")
+    fun theSheetsOnASmallLightPhone() = showSheets("-360")
+
+    private fun showMore(name: String) {
+        val activity = player()
+        activity.film()
+        activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionMore, 0)
+        val dialog = dialog()
+        val sheet = dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet)
+        shoot(name, activity.window, dialog)
+        assertEquals(emptyList<String>(), layoutProblems(sheet).filterNot { "cut off" in it })
+        // Every entry of the menu has its tile.
+        val texts = sheet.tree().filterIsInstance<TextView>().map { it.text.toString() }.toSet()
+        val menu = activity.moreMenu
+        val items = (0 until menu.size()).map { menu.getItem(it) }.filter { it.isVisible }
+        assertEquals(emptyList<String>(), items.map { it.title.toString() }.filterNot { it in texts })
+        // A tile does what the entry does.
+        val speed = menu.findItem(R.id.actionSpeed).title.toString()
+        var tile: View = sheet.tree().filterIsInstance<TextView>().first { it.text.toString() == speed }
+        while (!tile.isClickable) tile = tile.parent as View
+        tile.performClick()
+        assertFalse(dialog.isShowing)
+        assertTrue(dialog().isShowing)
+    }
+
+    @Test
+    fun moreAsTiles() = showMore("sheet-more")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h640dp-night-xhdpi")
+    fun moreAsTilesWithALargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        showMore("sheet-more-font-200")
+    }
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
+    fun moreAsTilesOnATablet() = showMore("sheet-more-tablet")
+
+    /** From the library, in the light, there is no film to take colours from. */
+    @Test
+    @Config(qualifiers = PHONE_LIGHT)
+    fun theVideoInfoInTheLight() {
+        val activity = library()
+        activity.pictures()
+        activity.showVideoInfo(
+            VideoInfo("Sommer am See", "Sommer am See.mp4", 2_894_000, size = 812_000_000, folder = "/storage/emulated/0/DCIM"), null
+        )
+        shoot("sheet-info-light", activity.window, dialog())
+    }
+
+    @Test
+    fun whiteReadsOnTheGlassOverAWhiteFilm() {
+        val white = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
+        val context = RuntimeEnvironment.getApplication().let { androidx.appcompat.view.ContextThemeWrapper(it, R.style.Theme_MaterialFiles_Immersive) }
+        val glass = filmGlass(context.asNight(), 20f, FILM_PANE_STRONG).apply { setBounds(0, 0, 200, 200) }
+        glass.draw(Canvas(white))
+        for (y in listOf(20, 100, 180)) {
+            val ratio = androidx.core.graphics.ColorUtils.calculateContrast(-1, white.getPixel(100, y) or 0xFF000000.toInt())
+            assertTrue("at $y: $ratio", ratio >= 4.5)
+        }
+        val sheet = Bitmap.createBitmap(200, 400, Bitmap.Config.ARGB_8888)
+        val frame = Bitmap.createBitmap(64, 36, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
+        VideoSheetLook(context, StudioTone.CYAN).backdrop(frame).apply { setBounds(0, 0, 200, 400) }.draw(Canvas(sheet))
+        val ratio = androidx.core.graphics.ColorUtils.calculateContrast(-1, sheet.getPixel(100, 10) or 0xFF000000.toInt())
+        assertTrue("sheet: $ratio", ratio >= 7)
+    }
+
+    // ---- Pictures ----
+
+    private fun photo(name: String): Bitmap? =
+        File("../utils/store-images/art/photos/$name").takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }
+
+    /** The test's MediaStore has no films, so the cards get photographs. */
+    private fun Activity.pictures() {
+        if (shots == null) return
+        val names = listOf("beach.jpg", "bridge.jpg", "tram.jpg", "cliffs.jpg", "alley.jpg", "rooftops.jpg")
+        findViewById<View>(R.id.recyclerView).tree().filter { it.id == R.id.thumbnail }.forEachIndexed { index, view ->
+            (view as ImageView).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                imageTintList = null
+                setImageBitmap(photo(names[index % names.size]))
+            }
+        }
+        settleLayout(this)
+    }
+
+    private fun shoot(name: String, window: Window, dialog: Dialog? = null) {
+        val folder = shots ?: return
+        val shot = copy(window)
+        dialog?.window?.let {
+            val canvas = Canvas(shot)
+            canvas.drawColor(0x99000000.toInt())
+            it.setBackgroundDrawable(ColorDrawable(0))
+            canvas.drawBitmap(copy(it), 0f, 0f, null)
+        }
+        File(folder, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun copy(window: Window): Bitmap {
+        val decor = window.decorView
+        val shot = Bitmap.createBitmap(maxOf(1, decor.width), maxOf(1, decor.height), Bitmap.Config.ARGB_8888)
+        PixelCopy.request(window, shot, {}, Handler(Looper.getMainLooper()))
+        shadowOf(Looper.getMainLooper()).idle()
+        return shot
+    }
+
+    private companion object {
+        val shots = System.getenv("ORDO_SHOTS")?.let(::File)?.takeIf { it.isDirectory }
+        val CONTROLS = listOf(
+            R.id.playPause, R.id.rewind, R.id.forward, R.id.speed, R.id.resize, R.id.repeat, R.id.lock, R.id.rotate, R.id.previous,
+            R.id.next, R.id.elapsed, R.id.seekBar
+        )
+    }
+}
+
+private const val PHONE_DARK = "de-w411dp-h891dp-night-xxhdpi"
+private const val PHONE_LIGHT = "de-w411dp-h891dp-notnight-xxhdpi"
