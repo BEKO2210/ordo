@@ -763,6 +763,9 @@
     <string name="colour_world_number_description">Univers de couleurs %1$s, appuyez pour saisir un numéro</string>
     <string name="file_list_view_title">Affichage</string>
     <string name="file_list_sort_title">Trier par</string>
+    <string name="file_list_sort_chip_format">Trier : %1$s</string>
+    <string name="file_list_view_chip_format">Affichage : %1$s</string>
+    <string name="file_list_error_title">Impossible d’afficher ce dossier</string>
     <string name="file_list_empty_title">De la place pour du nouveau</string>
     <string name="file_list_empty_text">Créez un élément ici ou déplacez des fichiers dans ce dossier.</string>
     <string name="file_list_empty_create">Créer un fichier ou un dossier</string>

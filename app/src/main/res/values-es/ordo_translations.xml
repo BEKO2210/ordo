@@ -763,6 +763,9 @@
     <string name="colour_world_number_description">Mundo de color %1$s, toca para introducir un número</string>
     <string name="file_list_view_title">Vista</string>
     <string name="file_list_sort_title">Ordenar por</string>
+    <string name="file_list_sort_chip_format">Ordenar: %1$s</string>
+    <string name="file_list_view_chip_format">Vista: %1$s</string>
+    <string name="file_list_error_title">No se puede mostrar esta carpeta</string>
     <string name="file_list_empty_title">Espacio para algo nuevo</string>
     <string name="file_list_empty_text">Crea algo aquí o mueve archivos a esta carpeta.</string>
     <string name="file_list_empty_create">Crear archivo o carpeta</string>

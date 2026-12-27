@@ -971,6 +971,9 @@
     <string name="colour_world_number_description">রঙের জগৎ %1$s, নম্বর লিখতে ট্যাপ করুন</string>
     <string name="file_list_view_title">ভিউ</string>
     <string name="file_list_sort_title">সাজানোর ধরন</string>
+    <string name="file_list_sort_chip_format">সাজান: %1$s</string>
+    <string name="file_list_view_chip_format">দৃশ্য: %1$s</string>
+    <string name="file_list_error_title">এই ফোল্ডারটি দেখানো যাচ্ছে না</string>
     <string name="file_list_empty_title">নতুন কিছুর জন্য জায়গা আছে</string>
     <string name="file_list_empty_text">এখানে নতুন কিছু তৈরি করুন, অথবা এই ফোল্ডারে ফাইল সরিয়ে আনুন।</string>
     <string name="file_list_empty_create">ফাইল বা ফোল্ডার তৈরি করুন</string>

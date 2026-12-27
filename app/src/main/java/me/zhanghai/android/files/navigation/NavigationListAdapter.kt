@@ -231,7 +231,7 @@ class NavigationListAdapter(
                 binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
                 binding.iconImage.bindFolderIcon(
                     item.folderIconPath, item.folderIconPath != null,
-                    if (item.tintsIcon) viewAttributes.itemIconTint else null
+                    if (item.tintsIcon) viewAttributes.itemIconTint else null, asGlyph = true
                 )
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
                 binding.titleText.text = item.getTitle(binding.titleText.context)

@@ -763,6 +763,9 @@
     <string name="colour_world_number_description">カラーワールド %1$s、タップして番号を入力</string>
     <string name="file_list_view_title">表示</string>
     <string name="file_list_sort_title">並べ替え</string>
+    <string name="file_list_sort_chip_format">並べ替え: %1$s</string>
+    <string name="file_list_view_chip_format">表示: %1$s</string>
+    <string name="file_list_error_title">このフォルダを表示できません</string>
     <string name="file_list_empty_title">ここはまだ空です</string>
     <string name="file_list_empty_text">ここで新しく作成するか、このフォルダにファイルを移動してください。</string>
     <string name="file_list_empty_create">ファイルまたはフォルダを作成</string>

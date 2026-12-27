@@ -136,6 +136,9 @@
     <plurals name="settings_search_results">
         <item quantity="other">%d 件の設定が見つかりました</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="other">%1$,d 項目</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="other">画像 %1$d 枚</item>
     </plurals>

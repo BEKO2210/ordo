@@ -226,6 +226,11 @@
         <item quantity="many">%d de configurações encontradas</item>
         <item quantity="other">%d configurações encontradas</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="many">%1$,d itens</item>
+        <item quantity="other">%1$,d itens</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d imagem</item>
         <item quantity="many">%1$d de imagens</item>

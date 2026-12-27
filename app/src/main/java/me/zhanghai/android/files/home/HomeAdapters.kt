@@ -360,8 +360,6 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         binding.root.background = GlassDrawable(parent.context)
         binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
         binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
-        binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)
-        binding.iconImage.scaleType = ImageView.ScaleType.CENTER
         binding.nameText.setTextColor(
             parent.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         )
@@ -376,8 +374,9 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         RecyclerView.ViewHolder(root) {
         fun bind(item: QuickAccessItem) {
             iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+            // The new design shows them as what they are: folders, the known ones with their sign.
             iconImage.bindFolderIcon(
-                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
+                item.path, Settings.isNewDesign || item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
             )
             nameText.text = item.name
             itemView.setOnClickListener { onClick(item) }

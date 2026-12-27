@@ -763,6 +763,9 @@
     <string name="colour_world_number_description">Мир цветов %1$s, нажмите, чтобы ввести номер</string>
     <string name="file_list_view_title">Вид</string>
     <string name="file_list_sort_title">Сортировать по</string>
+    <string name="file_list_sort_chip_format">Сортировка: %1$s</string>
+    <string name="file_list_view_chip_format">Вид: %1$s</string>
+    <string name="file_list_error_title">Не удаётся показать эту папку</string>
     <string name="file_list_empty_title">Место для чего-то нового</string>
     <string name="file_list_empty_text">Создайте что-нибудь здесь или переместите файлы в эту папку.</string>
     <string name="file_list_empty_create">Создать файл или папку</string>

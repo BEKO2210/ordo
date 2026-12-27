@@ -50,6 +50,7 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.file.takeCircleAway
 import java.text.DateFormatSymbols
 import java.util.Locale
 
@@ -235,6 +236,7 @@ class AnalysisDashboard(
         setTintedCircleIcon(drawable, tint)
         if (drawable == R.drawable.directory_icon_white_24dp) {
             bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
+            takeCircleAway()
         }
     }
 

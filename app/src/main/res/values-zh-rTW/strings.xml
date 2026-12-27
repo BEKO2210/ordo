@@ -296,6 +296,12 @@
     <string name="colour_world_number_description">色彩世界 %1$s，輕觸即可輸入編號</string>
     <string name="file_list_view_title">檢視</string>
     <string name="file_list_sort_title">排序方式</string>
+    <string name="file_list_sort_chip_format">排序：%1$s</string>
+    <string name="file_list_view_chip_format">檢視：%1$s</string>
+    <string name="file_list_error_title">無法顯示此資料夾</string>
+    <plurals name="file_list_item_count">
+        <item quantity="other">%1$,d 個項目</item>
+    </plurals>
     <string name="file_list_empty_title">這裡還有空間</string>
     <string name="file_list_empty_text">在此新增內容，或將檔案移到此資料夾。</string>
     <string name="file_list_empty_create">新增檔案或資料夾</string>

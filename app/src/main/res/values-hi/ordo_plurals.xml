@@ -305,6 +305,10 @@
         <item quantity="one">आपका %1$,d फ़ाइल ऑपरेशन चल रहा है और अभी रूट एक्सेस मोड बदलने से अनपेक्षित त्रुटि हो सकती है। क्या आप इसे अभी बदलना चाहते हैं?</item>
         <item quantity="other">आपके %1$,d फ़ाइल ऑपरेशन चल रहे हैं और अभी रूट एक्सेस मोड बदलने से अनपेक्षित त्रुटि हो सकती है। क्या आप इसे अभी बदलना चाहते हैं?</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d आइटम</item>
+        <item quantity="other">%1$,d आइटम</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d फ़ोटो</item>
         <item quantity="other">%1$d फ़ोटो</item>

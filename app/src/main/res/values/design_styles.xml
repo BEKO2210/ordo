@@ -28,8 +28,33 @@
         <item name="chipStrokeWidth">0dp</item>
         <item name="chipMinHeight">@dimen/phi_34</item>
         <item name="chipCornerRadius">17dp</item>
-        <item name="chipIconTint">?colorPrimary</item>
+        <item name="chipIconTint">?colorOnSurfaceVariant</item>
         <item name="ensureMinTouchTargetSize">true</item>
+    </style>
+
+    <!-- The file list: a name that carries, one calm line of facts below it, the path above. -->
+    <style name="TextAppearance.Ordo.FileName" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.FileName.Grid">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.FileFacts.Row">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.FileFacts" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Crumb" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <!-- Titles of screens and dialogs speak in Ordo's own voice (CustomThemeHelper, new design only). -->

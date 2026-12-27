@@ -763,6 +763,9 @@
     <string name="colour_world_number_description">Dunia warna %1$s, ketuk untuk memasukkan nomor</string>
     <string name="file_list_view_title">Tampilan</string>
     <string name="file_list_sort_title">Urutkan menurut</string>
+    <string name="file_list_sort_chip_format">Urutkan: %1$s</string>
+    <string name="file_list_view_chip_format">Tampilan: %1$s</string>
+    <string name="file_list_error_title">Folder ini tidak dapat ditampilkan</string>
     <string name="file_list_empty_title">Ruang untuk hal baru</string>
     <string name="file_list_empty_text">Buat sesuatu di sini, atau pindahkan berkas ke folder ini.</string>
     <string name="file_list_empty_create">Buat berkas atau folder</string>
