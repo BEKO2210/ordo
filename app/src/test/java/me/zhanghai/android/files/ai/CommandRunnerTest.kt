@@ -323,4 +323,25 @@ class CommandRunnerTest {
         assertEquals(1, runner().undo(journal))
         assertTrue(a.exists())
     }
+
+    @Test
+    fun moveUndo_makesTheSourceFolderAgainWhenItIsGone() {
+        val project = File(download, "Project").apply { mkdirs() }
+        val files = listOf(file(project, "a.pdf"), file(project, "b.pdf"))
+        val journal = move(files, source = project)
+        assertTrue(project.delete())
+        assertEquals(2, runner().undo(journal))
+        assertEquals("a.pdf", files[0].readText())
+        assertTrue(files[1].exists())
+    }
+
+    @Test
+    fun deleteUndo_makesTheSourceFolderAgainWhenItIsGone() {
+        val project = File(download, "Project").apply { mkdirs() }
+        val a = file(project, "a.pdf")
+        val journal = runner().run(CommandPlan("delete", "Project"), project, null, listOf(a), emptyMap(), snapshot(listOf(a)))
+        assertTrue(project.delete())
+        assertEquals(1, runner().undo(journal))
+        assertTrue(a.exists())
+    }
 }

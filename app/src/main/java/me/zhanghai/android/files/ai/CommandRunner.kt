@@ -102,12 +102,12 @@ class CommandRunner internal constructor(
             val ok = if (journal.action == "copy") {
                 trash(to) != null
             } else {
-                !entry.from.exists() && to.renameTo(entry.from)
+                isFree(entry.from) && to.renameTo(entry.from)
             }
             if (ok) undone++
         }
         for (entry in journal.trashed.asReversed()) {
-            if (!entry.original.exists() && untrash(entry)) undone++
+            if (isFree(entry.original) && untrash(entry)) undone++
         }
         // Only empty: a file put there since, or one undo left alone, keeps its folder.
         for (dir in journal.created.asReversed()) {
@@ -115,6 +115,10 @@ class CommandRunner internal constructor(
         }
         return undone
     }
+
+    /** Nothing is at [original] now; its folder is made again when it is gone, as the trash screen does. */
+    private fun isFree(original: File): Boolean =
+        !original.exists() && original.parentFile?.let { it.isDirectory || it.mkdirs() } == true
 
     private fun place(file: File, dir: File, copy: Boolean): Placed? {
         if (!dir.isDirectory && !dir.mkdirs() || !isSafeDir(dir)) return null
