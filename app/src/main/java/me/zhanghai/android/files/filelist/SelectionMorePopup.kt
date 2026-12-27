@@ -12,6 +12,7 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.view.menu.MenuPopupHelper
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 
 /**
  * Placement of the selection "More" menu: above the bar, on the More button's side, never over the bar.
@@ -33,6 +34,7 @@ internal object SelectionMorePopup {
         val context = ContextThemeWrapper(bar.context, R.style.ThemeOverlay_Ordo_SelectionMorePopup)
         val helper = MenuPopupHelper(context, menu, bar, true, androidx.appcompat.R.attr.popupMenuStyle)
         helper.gravity = Gravity.END
+        helper.setForceShowIcon(Settings.isNewDesign)
         val barOnScreen = IntArray(2)
         val buttonOnScreen = IntArray(2)
         bar.getLocationOnScreen(barOnScreen)

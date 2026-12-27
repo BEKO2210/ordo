@@ -130,7 +130,9 @@ object CustomThemeHelper {
             "violet" -> R.style.ThemeOverlay_Ordo_Accent_Violet
             "amber" -> R.style.ThemeOverlay_Ordo_Accent_Amber
             "orange" -> R.style.ThemeOverlay_Ordo_Accent_Orange
-            else -> R.style.ThemeOverlay_Ordo_Accent_Aurora
+            // Nobody chose a colour: the new design has that of its folders. An app's own Aurora is a choice.
+            else -> if (Settings.isNewDesign && own == null) R.style.ThemeOverlay_Ordo_Accent_Folder
+            else R.style.ThemeOverlay_Ordo_Accent_Aurora
         }
         activity.theme.applyStyle(accent, true)
     }

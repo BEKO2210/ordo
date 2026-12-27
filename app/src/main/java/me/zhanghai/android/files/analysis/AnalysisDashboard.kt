@@ -55,6 +55,7 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.file.takeCircleAway
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
 import java.text.DateFormatSymbols
@@ -293,6 +294,7 @@ class AnalysisDashboard(
             imageTintList = ColorStateList.valueOf(color)
             if (drawable == R.drawable.directory_icon_white_24dp) {
                 bindFolderIcon(folderPath?.let { java8.nio.file.Paths.get(it) }, themeTint = imageTintList)
+                takeCircleAway()
             }
             return@apply
         }

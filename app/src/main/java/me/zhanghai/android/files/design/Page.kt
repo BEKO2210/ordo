@@ -77,7 +77,7 @@ fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 2
     toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60)
     // The panes of the buttons stand on the margin: they are 40 dp wide in a target of 56 and of 48 dp.
     toolbar.updatePaddingRelative(start = margin - dpToDimensionPixelSize(8), end = margin - dpToDimensionPixelSize(4))
-    toolbar.glassButtons()
+    toolbar.roundButtons()
     toolbar.keepHeadline(margin, titleSp)
 
     // Every page has its content right after its title bar.

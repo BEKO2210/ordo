@@ -1,0 +1,559 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image.studio
+
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.TextView
+import androidx.core.view.children
+import androidx.lifecycle.ViewModelProvider
+import java.io.File
+import java.time.Duration
+import java8.nio.file.Paths
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.ImageEditorViewModel
+import me.zhanghai.android.files.editor.image.LookTile
+import me.zhanghai.android.files.editor.image.Tool
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.ZOOMED_PHONE
+import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The picture editor in the new design: every control of the classic one is there, whole, and does the same. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "de-w411dp-h891dp-xxhdpi")
+class EditorStudioTest {
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private var controller: ActivityController<ImageEditorActivity>? = null
+    private lateinit var activity: ImageEditorActivity
+    private val model get() = ViewModelProvider(activity.supportFragmentManager.fragments.single())[ImageEditorViewModel::class.java]
+
+    @After
+    fun tearDown() {
+        controller?.pause()?.stop()?.destroy()
+        Settings.DESIGN.putValue("classic")
+        Settings.MOTION.putValue("full")
+        resetSnackbarManager()
+    }
+
+    private fun launch(design: String = "golden", fontScale: Float = 1f) {
+        RuntimeEnvironment.setFontScale(fontScale)
+        useRobolectricApplication()
+        resetSnackbarManager()
+        Settings.DESIGN.putValue(design)
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = temp.newFile("studio.png")
+        file.outputStream().use {
+            Bitmap.createBitmap(64, 48, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF6080A0.toInt()) }
+                .compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        activity = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).also { controller = it }.setup().get()
+        waitFor { model.uiState.value.preview != null }
+        settle()
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out" }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
+    }
+
+    private fun settle() = repeat(6) { settleLayout(activity) }
+
+    private fun <T : View> view(id: Int): T = activity.findViewById(id)
+
+    private fun open(tool: Tool) {
+        view<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }.performClick()
+        settle()
+    }
+
+    private fun View.all(): Sequence<View> = sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.all() } ?: emptySequence())
+
+    private fun toolBar() = view<ViewGroup>(R.id.studioRoot).children.single { it is ToolBarView }
+
+    private fun tapOnBar(name: String) {
+        toolBar().all().single { it.contentDescription == name && it.isShown }.performClick()
+        settle()
+    }
+
+    private fun aiPage() = view<ViewGroup>(R.id.studioContent).children.single { it is AiStudioPage } as ViewGroup
+
+    private fun problems(): String {
+        val problems = mutableListOf<String>()
+        problems += layoutProblems(view(R.id.studioBar)).map { "bar: $it" }
+        for (tool in STUDIO_TOOLS) {
+            open(tool)
+            val root = if (tool == Tool.AI) aiPage() else view<ViewGroup>(R.id.controls)
+            // The value text is there for screen readers only and drawn in no colour.
+            problems += layoutProblems(root).filterNot { "valueText" in it }.map { "$tool: $it" }
+            val foot = view<View>(R.id.toolScroll).takeIf { it.isShown } ?: view<ViewGroup>(R.id.studioRoot).children.last { it is ToolBarView }
+            problems += layoutProblems(foot as ViewGroup).map { "$tool foot: $it" }
+            // A name on two lines beside names on one: the row must be high enough for it.
+            root.all().filterIsInstance<StudioOptionView>().forEach { dial ->
+                val row = dial.parent as View
+                val label = dial.getChildAt(1) as TextView
+                if (label.layout.lineCount > label.maxLines || dial.bottom > row.height || label.bottom > dial.height) {
+                    problems += "$tool: the name ${label.text} is cut"
+                }
+            }
+        }
+        return problems.joinToString("\n")
+    }
+
+    @Test
+    fun everyToolIsThereAndWhole() {
+        launch()
+        assertEquals(Tool.entries.toSet(), STUDIO_TOOLS.toSet())
+        assertEquals("", problems())
+    }
+
+    @Test
+    fun namesAreWholeInALargerFont() {
+        launch(fontScale = 1.3f)
+        assertEquals("", problems())
+    }
+
+    @Test
+    @Config(qualifiers = ZOOMED_PHONE)
+    fun nothingIsCutWithDisplayZoomAndTheLargestFont() {
+        launch(fontScale = 2f)
+        assertEquals("", problems())
+    }
+
+    @Test
+    @Config(qualifiers = "de-w891dp-h411dp-land-xxhdpi")
+    fun nothingIsCutOnAPhoneOnItsSide() {
+        launch()
+        assertEquals("", problems())
+    }
+
+    @Test
+    @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
+    fun nothingIsCutOnATablet() {
+        launch(fontScale = 1.3f)
+        assertEquals("", problems())
+    }
+
+    @Test
+    fun theStudioIsDarkWithALightAndADarkSystem() {
+        for (mode in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("+$mode")
+            launch()
+            assertEquals(mode, Configuration.UI_MODE_NIGHT_YES, activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
+            assertNotNull(activity.findViewById<View>(R.id.studioBar))
+            controller?.pause()?.stop()?.destroy()
+            controller = null
+            temp.delete()
+            temp.create()
+        }
+    }
+
+    @Test
+    fun theClassicEditorHasNothingOfTheStudio() {
+        launch(design = "classic")
+        assertNull(activity.findViewById<View>(R.id.studioBar))
+        assertTrue(view<View>(R.id.toolbar).isShown)
+        assertEquals(android.graphics.Color.BLACK,
+            (view<View>(R.id.preview).rootView.findViewById<ViewGroup>(R.id.appBar).parent as View).background
+                .let { it as android.graphics.drawable.ColorDrawable }.color)
+        // The tools in their order of today, as text buttons, the light panel with chips.
+        assertEquals(Tool.entries, view<ViewGroup>(R.id.toolRow).children.map { it.tag }.toList())
+        assertTrue(view<ViewGroup>(R.id.choiceRow).children.all { it is com.google.android.material.chip.Chip })
+        assertNull(view<ViewGroup>(R.id.controls).all().firstOrNull { it is StudioOptionView || it is LookCardView })
+        assertNull((view<View>(R.id.ruler) as me.zhanghai.android.files.editor.image.ValueRulerView).accent)
+    }
+
+    @Test
+    fun aDialShowsItsValueAndADoubleTapPutsItBack() {
+        launch()
+        // "Auto" stands before the adjustments.
+        assertEquals("Auto", view<ViewGroup>(R.id.choiceRow).getChildAt(0).contentDescription)
+        val dials = view<ViewGroup>(R.id.choiceRow).children.drop(1).toList()
+        assertEquals("Belichtung", dials[0].contentDescription)
+        view<View>(R.id.plus).performClick()
+        settle()
+        assertEquals("+0,01", dials[0].stateDescription)
+        assertEquals("Belichtung: +0,01", view<TextView>(R.id.valueText).text.toString())
+        dials[0].performClick()
+        dials[0].performClick()
+        settle()
+        assertEquals("0,00", dials[0].stateDescription)
+        assertTrue(model.uiState.value.recipe.operations.none { it is ExposureOperation })
+    }
+
+    @Test
+    fun theGlassBarRunsTheMenuOfTheClassicBar() {
+        launch()
+        val undo = view<ImageButton>(R.id.studioUndo)
+        assertFalse(undo.isEnabled)
+        assertFalse(view<View>(R.id.studioCompare).isEnabled)
+        view<View>(R.id.plus).performClick()
+        settle()
+        assertTrue(undo.isEnabled)
+        assertTrue(view<View>(R.id.studioCompare).isEnabled)
+        undo.performClick()
+        settle()
+        assertTrue(model.uiState.value.recipe.operations.isEmpty())
+        assertTrue(view<View>(R.id.studioRedo).isEnabled)
+    }
+
+    @Test
+    fun aToolHasItsOwnBarWhoseXGivesTheChangeBackAndWhoseTickKeepsIt() {
+        launch()
+        assertTrue(view<View>(R.id.toolScroll).isShown)
+        open(Tool.EFFECTS)
+        assertFalse("the dock makes room", view<View>(R.id.toolScroll).isShown)
+        for (id in listOf(R.id.studioClose, R.id.studioMore, R.id.studioSave)) assertFalse("one way out", view<View>(id).isShown)
+        assertTrue(view<View>(R.id.studioUndo).isShown && view<View>(R.id.studioRedo).isShown)
+        repeat(3) { view<View>(R.id.plus).performClick() }
+        settle()
+        assertEquals(1, model.uiState.value.recipe.operations.size)
+        tapOnBar("Abbrechen")
+        assertTrue(model.uiState.value.recipe.operations.isEmpty())
+        assertTrue("back at the dock", view<View>(R.id.toolScroll).isShown)
+        assertTrue(view<View>(R.id.studioSave).isShown)
+        assertTrue("and Undo brings it back", model.uiState.value.canUndo)
+
+        open(Tool.EFFECTS)
+        view<View>(R.id.plus).performClick()
+        settle()
+        tapOnBar("Fertig")
+        assertEquals(1, model.uiState.value.recipe.operations.size)
+        assertTrue(view<View>(R.id.toolScroll).isShown)
+    }
+
+    @Test
+    fun aPartIsChosenThenPlacedThenChanged() {
+        launch()
+        open(Tool.LOCAL)
+        fun panel() = view<View>(R.id.controls).all().filter { it.isShown }
+        val cards = panel().filterIsInstance<AreaCardView>().toList()
+        assertEquals(listOf("Verlauf, z. B. Himmel", "Kreis, z. B. Gesicht", "Pinsel, selbst malen"), cards.map { it.contentDescription })
+        assertFalse("nothing to change yet", view<View>(R.id.rulerRow).isShown)
+        fun onBar(name: String) = toolBar().all().single { it.contentDescription == name }.isShown
+        assertFalse("nothing to keep yet", onBar("Fertig"))
+        assertTrue("the whole picture is in the menu", onBar("Weitere Bereichsoptionen"))
+        cards[1].performClick()
+        settle()
+        assertTrue("first it is placed", panel().none { it is StudioOptionView })
+        panel().filterIsInstance<TextView>().single { it.text.toString() == "Weiter" }.performClick()
+        settle()
+        assertTrue("then it is changed", panel().any { it is StudioOptionView && it.contentDescription == "Belichtung" })
+        assertTrue(view<View>(R.id.rulerRow).isShown)
+        assertTrue("one area needs no chips", panel().none { it.contentDescription?.startsWith("Bereich 1") == true })
+        tapOnBar("Abbrechen")
+        assertTrue(model.uiState.value.recipe.operations.isEmpty())
+    }
+
+    @Test
+    fun removingAnObjectShowsOneStateAtATime() {
+        launch()
+        open(Tool.AI)
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val step = fragment.javaClass.getDeclaredField("aiStep").apply { isAccessible = true }.get(fragment) as AiStepFlow
+        fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
+            .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.ERASE)
+        settle()
+        fun words() = view<View>(R.id.studioRoot).all().filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }.toSet()
+        assertTrue("paint first", "Male über das, was weg soll" in words())
+        assertFalse("nothing to remove yet", "Entfernen" in words())
+        model.eraseStrokes = me.zhanghai.android.files.editor.image.BrushMask(listOf(
+            me.zhanghai.android.files.editor.image.BrushStroke(listOf(me.zhanghai.android.files.editor.image.MaskPoint(.5f, .5f)), .1f, .5f)
+        ))
+        step.update(model.uiState.value)
+        settle()
+        assertTrue("then remove", "Entfernen" in words())
+        assertTrue("Leeren" in words())
+        step.update(model.uiState.value.copy(exportProgress = .4f, exportTitle = R.string.image_editor_ai_erasing))
+        settle()
+        assertFalse("working, there is only the way to stop", "Entfernen" in words())
+        assertTrue("Abbrechen" in words())
+    }
+
+    @Test
+    fun aTapOnCompareSplitsThePictureAndAnotherToolEndsIt() {
+        launch()
+        view<View>(R.id.plus).performClick()
+        settle()
+        val split = view<ViewGroup>(R.id.previewContainer).children.single { it is SplitCompareView }
+        view<View>(R.id.studioCompare).performClick()
+        settle()
+        assertTrue(split.isShown)
+        assertEquals("Original", view<View>(R.id.preview).contentDescription)
+        view<View>(R.id.studioCompare).performClick()
+        settle()
+        assertFalse(split.isShown)
+        assertEquals("Bearbeitet", view<View>(R.id.preview).contentDescription)
+        view<View>(R.id.studioCompare).performClick()
+        open(Tool.COLOR)
+        assertFalse(split.isShown)
+    }
+
+    @Test
+    fun thePhotoFillsTheScreenAndStaysFreeWhereItIsWorkedOn() {
+        launch()
+        val preview = view<android.widget.ImageView>(R.id.preview)
+        assertEquals(activity.window.decorView.width, preview.width)
+        assertEquals("light runs to the top edge", 0, preview.paddingTop)
+        open(Tool.CROP)
+        assertTrue("the crop frame stays below the buttons", preview.paddingTop >= view<View>(R.id.studioBar).height)
+        val controls = view<View>(R.id.controls)
+        assertTrue("and above the panel", preview.height - preview.paddingBottom <= controls.top + controls.paddingTop)
+    }
+
+    @Test
+    fun theAiStudioOpensAStepOnThePictureAndBackClosesIt() {
+        launch()
+        open(Tool.AI)
+        val page = view<ViewGroup>(R.id.studioContent).children.single { it is AiStudioPage }
+        assertTrue(page.isShown)
+        assertFalse(view<View>(R.id.controls).isShown)
+        activity.onBackPressedDispatcher.onBackPressed()
+        settle()
+        assertFalse(page.isShown)
+        assertTrue(view<ViewGroup>(R.id.toolRow).children.single { it.tag == Tool.LIGHT }.isSelected)
+
+        open(Tool.AI)
+        // "Auto" needs no model: it lands in the light panel with the values it set.
+        page.all().filterIsInstance<AiCardView>().toList()[AiCard.AUTO.ordinal].performClick()
+        settle()
+        assertTrue(view<View>(R.id.controls).isShown)
+        assertTrue(view<ViewGroup>(R.id.toolRow).children.single { it.tag == Tool.LIGHT }.isSelected)
+    }
+
+    @Test
+    fun theChosenLookKeepsItsCardAndShowsItsStrength() {
+        launch()
+        open(Tool.LOOKS)
+        assertEquals("all there at once", 9, view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().count())
+        val first = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().toList()
+        waitFor { model.uiState.value.looks.let { looks -> looks.isNotEmpty() && looks.all { it.bitmap != null } } }
+        settle()
+        fun cards() = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().toList()
+        val before = cards()
+        assertEquals("the pictures come into the tiles that are there", first, before)
+        val warm = before.first { it.contentDescription == "Warm" }
+        warm.performClick()
+        settle()
+        assertEquals("the cards are not built anew", before, cards())
+        assertEquals(listOf<LookTile>(warm), cards().filter { it.lookSelected })
+        assertTrue(view<View>(R.id.rulerRow).isShown)
+        view<View>(R.id.minus).performClick()
+        settle()
+        assertEquals("99", view<TextView>(R.id.valueText).text.filter { it.isDigit() }.toString())
+    }
+
+    @Test
+    fun rowsRestOnWholeItemsWithTheChosenOneInTheMiddle() {
+        // A glide only moves on while frames are drawn, which a test does not do.
+        Settings.MOTION.putValue("off")
+        launch()
+        val dock = view<StripScrollView>(R.id.toolScroll)
+        for (tool in listOf(Tool.COLOR, Tool.AI)) {
+            open(tool)
+            val item = view<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }
+            val room = dock.width - dock.paddingLeft - dock.paddingRight
+            assertEquals("$tool starts on an item's edge", 0, dock.scrollX % item.width)
+            assertEquals("$tool is in the middle", room / 2f, item.left + item.width / 2f - dock.scrollX, item.width * .6f)
+        }
+        open(Tool.LIGHT)
+        assertEquals("the first option is whole", 0, view<View>(R.id.choiceScroll).scrollX)
+    }
+
+    @Test
+    fun aTapOnTheLargeValuePutsItBack() {
+        launch()
+        // Where no circle carries the value it stands on the ruler.
+        open(Tool.CROP)
+        val ruler = view<View>(R.id.ruler)
+        repeat(3) { view<View>(R.id.plus).performClick() }
+        settle()
+        assertEquals("+0,3°", ruler.stateDescription)
+        ruler.draw(android.graphics.Canvas(Bitmap.createBitmap(ruler.width, ruler.height, Bitmap.Config.ARGB_8888)))
+        for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+            val event = android.view.MotionEvent.obtain(1000, 1010, action, ruler.width - 20f, 10f, 0)
+            ruler.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        settle()
+        assertEquals("0,0°", ruler.stateDescription)
+    }
+
+    @Test
+    fun aSwipeAcrossTheRulerCoversAboutAThirdAndASlowOneSingleSteps() {
+        launch()
+        val ruler = view<me.zhanghai.android.files.editor.image.ValueRulerView>(R.id.ruler)
+        fun drag(way: Float, millis: Long): Float {
+            val moves = 40
+            for (index in 0..moves + 1) {
+                val action = when (index) { 0 -> 0; moves + 1 -> 1; else -> 2 } // down, up, move
+                val share = minOf(index, moves) / moves.toFloat()
+                // A finger that rests before it lifts, so nothing runs on.
+                val time = 1000 + (millis * share).toLong() + if (index > moves) 500 else 0
+                val event = android.view.MotionEvent.obtain(1000, time, action, ruler.width / 2f + way / 2 - way * share, 20f, 0)
+                ruler.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            settle()
+            return ruler.value
+        }
+        val swept = drag(ruler.width.toFloat(), 700)
+        assertEquals("of a range of 4", 4 / 3f, swept, .45f)
+        ruler.value = 0f
+        val density = activity.resources.displayMetrics.density
+        val slow = drag(60 * density, 3000)
+        assertTrue("$slow", slow > 0f && slow < .12f)
+    }
+
+    @Test
+    fun filterLightAndColourLeaveThePhotoWhereItIs() {
+        launch()
+        val places = listOf(Tool.LIGHT, Tool.LOOKS, Tool.COLOR, Tool.LIGHT).map {
+            open(it)
+            settle()
+            view<View>(R.id.controls).height to view<View>(R.id.preview).paddingBottom
+        }
+        assertEquals("$places", 1, places.toSet().size)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
+    fun besideThePhotoTheRulerStandsUnderTheChosenAdjustment() {
+        launch()
+        val list = view<ViewGroup>(R.id.choiceRow)
+        for (name in listOf("Belichtung", "Lichter")) {
+            val option = list.children.single { it.contentDescription == name }
+            option.performClick()
+            settle()
+            assertEquals(list.indexOfChild(option) + 1, list.indexOfChild(view(R.id.rulerRow)))
+        }
+        open(Tool.CROP)
+        assertTrue(view<View>(R.id.rulerRow).isShown)
+        assertEquals(view<View>(R.id.controls), view<View>(R.id.rulerRow).parent)
+    }
+
+    @Test
+    fun aDownloadIsAskedForInTheStudioAndTheAnswerCounts() {
+        launch()
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val studio = fragment.javaClass.getDeclaredField("studio").apply { isAccessible = true }.get(fragment) as EditorStudio
+        val answers = mutableListOf<Boolean>()
+        fun words() = view<View>(R.id.studioFrame).all().filter { it.isShown }.filterIsInstance<TextView>()
+        for (word in listOf("Herunterladen (14 MB)", "Über mobile Daten laden", "Abbrechen")) {
+            studio.askToDownload(R.string.image_editor_ai_erase, "Das Modell", "14 MB") { answers += it }
+            settle()
+            words().single { it.text.toString() == word }.performClick()
+            settle()
+            assertTrue("the sheet is gone", words().none { it.text.toString() == word })
+        }
+        assertEquals(listOf(false, true), answers)
+    }
+
+    /** The owner saw the glow of a dial end in a square: whatever marks the chosen item must have faded out before its edge. */
+    @Test
+    fun nothingOfTheChosenItemReachesTheEdgeOfItsView() {
+        launch()
+        val accent = STUDIO_ACCENT
+        val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(activity, R.drawable.palette_icon_white_24dp)!!
+        val picture = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
+        val ruler = me.zhanghai.android.files.editor.image.ValueRulerView(activity).also {
+            it.accent = accent.light
+            it.value = .4f
+            it.contentDescription = "Belichtung"
+        }
+        val items = mapOf(
+            "option" to StudioOptionView(activity, "Belichtung", icon, accent, ring = true).apply { show(.4f, "+40") },
+            "option in the column" to
+                StudioOptionView(activity, "Belichtung", icon, accent, ring = true, inList = true).apply { show(-.4f, "-40") },
+            "tool" to StudioToolView(activity, "Licht", icon, accent),
+            "tool in the rail" to StudioToolView(activity, "Licht", icon, accent, named = false),
+            "look" to LookCardView(activity, wide = false).apply { bind("Warm", picture); lookSelected = true },
+            "ruler" to ruler
+        )
+        for ((name, view) in items) {
+            view.isSelected = true
+            val width = if (name == "ruler" || "column" in name) 600 else 330
+            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                if (name == "ruler") View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY) else 0)
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            val drawn = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(drawn))
+            val edge = (0 until view.width).flatMap { listOf(it to 0, it to view.height - 1) } +
+                (0 until view.height).flatMap { listOf(0 to it, view.width - 1 to it) }
+            val left = edge.filter { (x, y) -> drawn.getPixel(x, y) ushr 24 != 0 }
+            assertEquals("$name is drawn up to its edge at ${left.take(5)}", 0, left.size)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
+    fun theColumnIsSlimAndEndsAboveTheNavigationBar() {
+        launch()
+        val bars = androidx.core.view.WindowInsetsCompat.Builder()
+            .setInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars(), androidx.core.graphics.Insets.of(0, 0, 0, 96)).build()
+        androidx.core.view.ViewCompat.dispatchApplyWindowInsets(view(R.id.studioFrame), bars)
+        settle()
+        val rail = view<ViewGroup>(R.id.toolRow).parent as View
+        val density = activity.resources.displayMetrics.density
+        assertTrue("${rail.width} + ${view<View>(R.id.controls).width}", (rail.width + view<View>(R.id.controls).width) / density <= 300)
+        val place = IntArray(2).also(rail::getLocationInWindow)
+        // The bar itself runs on to the edge of the screen, its tools do not.
+        assertTrue("${place[1]} + ${rail.height} - ${rail.paddingBottom}", place[1] + rail.height - rail.paddingBottom <= activity.window.decorView.height - 96)
+        // Whole tools only, at rest.
+        val room = rail.height - rail.paddingTop - rail.paddingBottom
+        val row = view<ViewGroup>(R.id.toolRow)
+        assertTrue("${row.height} in $room", row.height <= room || room % row.getChildAt(0).height < row.childCount)
+    }
+
+    @Test
+    fun theRingFillsFromTheMiddleOrFromEmpty() {
+        assertEquals(.5f, dialShare(-2f, 2f, 0f, 1f), 1e-4f)
+        assertEquals(-1f, dialShare(.5f, 1.5f, 1f, .5f), 1e-4f)
+        assertEquals(.5f, dialShare(0f, 1f, .5f, .5f), 1e-4f)
+        assertEquals("full opacity is a full ring", 1f, dialShare(0f, 1f, 1f, 1f), 1e-4f)
+        assertEquals(1f, dialShare(1f, 4f, 1f, 4f), 1e-4f)
+    }
+
+    /** Pictures of the screens for the eye, only where ORDO_SHOTS names a folder that holds the photos. */
+    @Test
+    fun shots() {
+        val folder = System.getenv("ORDO_SHOTS")?.let(::File) ?: return
+        StudioShots(folder).run()
+    }
+}

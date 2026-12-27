@@ -90,6 +90,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.home.setOrbSign
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.file.takeCircleAway
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.navigation.StandardDirectory
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -515,8 +516,9 @@ class BackupFragment : Fragment() {
         for (item in items) {
             val itemBinding = BackupItemBinding.inflate(layoutInflater, binding.itemList, true)
             itemBinding.iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
-            if (item.iconRes == R.drawable.directory_icon_white_24dp) {
+            if (item.iconRes == R.drawable.directory_icon_white_24dp || Settings.isNewDesign && item.key.startsWith("/")) {
                 itemBinding.iconImage.bindFolderIcon(Paths.get(item.key), themeTint = itemBinding.iconImage.imageTintList)
+                itemBinding.iconImage.takeCircleAway()
             }
             itemBinding.titleText.text = item.title
             itemBinding.summaryText.text = item.summary

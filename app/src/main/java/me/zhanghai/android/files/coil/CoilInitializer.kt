@@ -29,6 +29,8 @@ fun initializeCoil() {
                 add(AppIconApplicationInfoFetcherFactory(application))
                 add(AppIconPackageNameKeyer())
                 add(AppIconPackageNameFetcherFactory(application))
+                add(FolderPeekKeyer())
+                add(FolderPeekFetcher.Factory())
                 add(PathAttributesKeyer())
                 add(PathAttributesFetcher.Factory(application))
                 add(RecipeThumbnailInterceptor())

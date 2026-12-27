@@ -35,6 +35,13 @@ class GoldenHeader(private val view: View, private val recyclerView: RecyclerVie
         recyclerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> follow() }
     }
 
+    /** Not over an empty folder. */
+    var isShown = true
+        set(value) {
+            field = value
+            follow()
+        }
+
     private fun follow() {
         val first = recyclerView.layoutManager?.findViewByPosition(0)
         view.translationY = when {
@@ -43,12 +50,12 @@ class GoldenHeader(private val view: View, private val recyclerView: RecyclerVie
             recyclerView.adapter?.itemCount == 0 -> 0f
             else -> -view.height.toFloat()
         }
-        view.visibility = if (view.translationY <= -height) View.INVISIBLE else View.VISIBLE
+        view.visibility = if (!isShown || view.translationY <= -height) View.INVISIBLE else View.VISIBLE
     }
 
     fun bind(sort: FileSortOptions, type: FileViewType) {
         val context = view.context
-        sortChip.setText(
+        val order = context.getString(
             when (sort.by) {
                 FileSortOptions.By.NAME -> R.string.file_list_action_sort_by_name
                 FileSortOptions.By.TYPE -> R.string.file_list_action_sort_by_type
@@ -56,16 +63,20 @@ class GoldenHeader(private val view: View, private val recyclerView: RecyclerVie
                 FileSortOptions.By.LAST_MODIFIED -> R.string.file_list_action_sort_by_last_modified
             }
         )
+        sortChip.text = context.getString(R.string.file_list_sort_chip_format, order)
         val ascending = sort.order == FileSortOptions.Order.ASCENDING
         sortChip.setChipIconResource(
             if (ascending) R.drawable.design_ascending_icon_24dp else R.drawable.design_descending_icon_24dp
         )
-        sortChip.contentDescription = context.getString(R.string.file_list_sort_title) + ": " + sortChip.text +
+        sortChip.contentDescription = context.getString(R.string.file_list_sort_title) + ": " + order +
             if (ascending) ", " + context.getString(R.string.file_list_action_sort_order_ascending) else ""
-        viewChip.setText(if (type.isGrid) R.string.file_list_action_view_grid else R.string.file_list_action_view_list)
+        viewChip.text = context.getString(
+            R.string.file_list_view_chip_format,
+            context.getString(if (type.isGrid) R.string.file_list_action_view_grid else R.string.file_list_action_view_list)
+        )
         viewChip.setChipIconResource(
             if (type.isGrid) R.drawable.design_grid_icon_24dp else R.drawable.design_list_icon_24dp
         )
-        viewChip.contentDescription = context.getString(R.string.file_list_view_title) + ": " + viewChip.text
+        viewChip.contentDescription = viewChip.text
     }
 }

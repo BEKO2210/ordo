@@ -39,11 +39,6 @@ class KindTone(@ColorInt val light: Int, @ColorInt val deep: Int) {
 
         fun of(context: Context, @ColorRes light: Int, @ColorRes deep: Int) =
             KindTone(ContextCompat.getColor(context, light), ContextCompat.getColor(context, deep))
-
-        /** Of one colour somebody chose, such as a folder's. */
-        fun of(@ColorInt color: Int) = KindTone(
-            ColorUtils.blendARGB(color, Color.WHITE, 0.2f), ColorUtils.blendARGB(color, Color.BLACK, 0.08f)
-        )
     }
 }
 

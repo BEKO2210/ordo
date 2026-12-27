@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import android.widget.HorizontalScrollView
@@ -15,9 +16,12 @@ import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.TextViewCompat
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.BreadcrumbItemBinding
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getDimensionPixelSize
 import me.zhanghai.android.files.util.getResourceIdByAttr
@@ -28,7 +32,7 @@ class BreadcrumbLayout : HorizontalScrollView {
     private val tabLayoutHeight = context.getDimensionPixelSize(R.dimen.tab_layout_height)
     // Using a color state list resource somehow results in red color in dark mode on API 21.
     // Run `git revert 5bb2fd1` once we no longer support API 21.
-    private val itemColor =
+    private var itemColor =
         ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_activated), intArrayOf()),
             intArrayOf(
@@ -41,6 +45,7 @@ class BreadcrumbLayout : HorizontalScrollView {
     )
 
     private val itemsLayout: LinearLayout
+    private var isDesign = false
 
     private lateinit var listener: Listener
     private lateinit var data: BreadcrumbData
@@ -118,6 +123,21 @@ class BreadcrumbLayout : HorizontalScrollView {
         }
     }
 
+    /** The path of the new design starts where the chips below it do; the open folder stands out by its weight. */
+    fun setUpDesign() {
+        isDesign = true
+        itemColor = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_activated), intArrayOf()),
+            intArrayOf(
+                context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface),
+                context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+            )
+        )
+        itemsLayout.setPaddingRelative(context.dpToDimensionPixelSize(18), 0, context.dpToDimensionPixelSize(21), 0)
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength(context.dpToDimensionPixelSize(21))
+    }
+
     fun setListener(listener: Listener) {
         this.listener = listener
     }
@@ -165,6 +185,15 @@ class BreadcrumbLayout : HorizontalScrollView {
                 menu.show()
                 true
             }
+            if (isDesign) {
+                TextViewCompat.setTextAppearance(binding.text, R.style.TextAppearance_Ordo_Crumb)
+                binding.arrowImage.alpha = 0.6f
+                // The arrow brings its own space; short names stay easy to hit.
+                binding.root.setPaddingRelative(context.dpToDimensionPixelSize(3), 0, 0, 0)
+                binding.root.minimumWidth = context.dpToDimensionPixelSize(48)
+                binding.text.updateLayoutParams<MarginLayoutParams> { marginEnd = 0 }
+                binding.arrowImage.updateLayoutParams<MarginLayoutParams> { marginStart = 0 }
+            }
             binding.text.setTextColor(itemColor)
             binding.arrowImage.imageTintList = itemColor
             binding.root.tag = binding to menu
@@ -180,6 +209,9 @@ class BreadcrumbLayout : HorizontalScrollView {
             binding.text.text = data.nameProducers[index](binding.text.context)
             binding.arrowImage.isVisible = index != data.paths.size - 1
             binding.root.isActivated = index == data.selectedIndex
+            if (isDesign) {
+                binding.text.typeface = if (binding.root.isActivated) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            }
             val path = data.paths[index]
             binding.root.setOnClickListener {
                 if (data.selectedIndex == index) {

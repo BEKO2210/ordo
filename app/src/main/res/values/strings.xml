@@ -342,6 +342,13 @@
     <string name="colour_world_number_description">Colour world %1$s, tap to enter a number</string>
     <string name="file_list_view_title">View</string>
     <string name="file_list_sort_title">Sort by</string>
+    <string name="file_list_sort_chip_format">Sort: %1$s</string>
+    <string name="file_list_view_chip_format">View: %1$s</string>
+    <string name="file_list_error_title">This folder can’t be shown</string>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="other">%1$,d items</item>
+    </plurals>
     <string name="file_list_empty_title">Room for something new</string>
     <string name="file_list_empty_text">Create something here, or move files into this folder.</string>
     <string name="file_list_empty_create">Create file or folder</string>

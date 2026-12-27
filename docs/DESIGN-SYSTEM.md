@@ -72,6 +72,20 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
 - **Erster Start** (`home/tour`): fünf Schritte in beiden Stilen. `TourFlow` legt die Reihenfolge fest, die Szenen der Bühne
   (`StageScene`) sind Funktionen der Zeit und zeigen ohne Animationen ihr Endbild, die Vorschau (`HomePreview`) besteht aus
   den Layouts der Startseite. Die Fotos darin malt `Scenery`; die App liefert keine Bilder mit.
+- **Der Ordner** (`FolderDrawable`) ist Ordos Zeichen: hinteres Blatt mit Reiter, vorderes Blatt etwas tiefer, Licht von oben,
+  feine Kante, weicher Schatten innerhalb der eigenen Fläche. Gezeichnet aus Pfaden (100 Einheiten breit), kein Bild, daher
+  in jeder Größe scharf; alle Ordner einer Farbe teilen sich die Farben (`FolderLook`). Grundfarbe ist ein ruhiges Blauviolett
+  (`FolderLook.ORDO`); die eigene Ordnerfarbe, eine Farbwelt oder ein selbst gewählter Akzent färben ihn. Ordner, die jedes
+  Handy hat (Download, DCIM, Music …), tragen ab 32 dp Breite ein geprägtes Zeichen (`folderSign`). Liste, Raster, Startseite,
+  Analyse, Sicherung, Papierkorb, Lesezeichen und Auswahlfenster nehmen ihn alle über `bindFolderIcon`.
+- **Bilder im Ordner**: Aus lokalen Ordnern schauen bis zu drei Bilder (unter 64 dp Breite eines), Videos oder Song-Cover heraus (`FolderContents`,
+  `FolderPeekFetcher`). Gelesen wird im Hintergrund, zwei Ordner zugleich, einmal je Änderung des Ordners; verlässt die Zeile den
+  Schirm, hört das Laden auf. Nie für Ordner mit `.nomedia`, versteckte Dateien, Server, Archive und Ordos eigene Daten.
+- **Dateien ohne Bild** sind Seiten mit umgeknickter Ecke in der Farbe ihrer Art und mit ihrer kurzen Endung
+  (`FilePageDrawable`), ab 44 dp auf einer ruhigen Kachel, so groß wie ein Foto; ohne kurze Endung steht dort das Zeichen der
+  Art.
+- **Akzent**: Solange niemand eine andere Farbe wählt, ist das Blauviolett der Ordner der Akzent des neuen Designs
+  (`ThemeOverlay.Ordo.Accent.Folder` statt Aurora, `AccentContrastTest`).
 
 ## Grenzen
 
@@ -166,6 +180,20 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
   (`phi_radius_xl`), Kopf mit 34-dp-Symbol, Textkante des Kopfes fluchtet mit den Einträgen.
 - `ordo_row_ripple` hat Rundung 21 dp (gilt auch für Einstellungs- und Analysezeilen). Keine Silbentrennung.
 - Nicht gemessen: Symbol-Text-Versatz im Menü, Zeilenhöhen auf dem Gerät.
+
+Im neuen Design (27.12.2026):
+
+- Zeilen 55 / 69 / 93 dp mit Bildern von 34 / 48 / 72 dp, Rundung 8 dp, keine Trennlinien. Name 16 sp mittel, darunter eine
+  Zeile: wie viel, dann wann („12 Elemente · 3. Dez.“). Bilder, Chips und Pfad beginnen auf derselben Linie, 21 dp vom Rand.
+- Raster (`file_item_grid_design.xml`): die Fläche hat das Seitenverhältnis des Ordners (1,16), damit Ordner und Fotos sie
+  gleich füllen; Name darunter, dann Anzahl oder Größe.
+- Beim Auswählen steht am Ende jeder Zeile statt der drei Punkte ein Kreis, im Raster oben links auf dem Bild; ausgewählt trägt
+  er einen Haken auf der Akzentfarbe, die Zeile ist getönt. Oben stehen Anzahl, Namen und „Alles auswählen“.
+- Versteckte und ausgeschnittene Dateien: nur das Bild ist blasser, der Name bleibt gut lesbar.
+- Unten läuft die Liste in die Grundfarbe aus, über den Systemtasten und der Auswahlleiste; dahinter scheint nichts durch.
+- Auswahlleiste deckend, Symbole als Linien (`fileActionIcon`), „Löschen“ abgesetzt am Ende und rot; ein Ausweg, das X oben.
+- Ein Ordner öffnet sich aus der angetippten Zeile heraus, zurück schließt er sich dorthin (`FolderMotion`, `ordoSpring`);
+  ohne Bewegung oder mit ausgeschalteter Listenanimation wechselt die Liste einfach.
 
 ### Speicheranalyse, Tresor, Sicherung (umgestellt)
 

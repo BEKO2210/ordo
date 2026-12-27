@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A tick on the accent, with a rim in the colour of the screen that keeps it apart from what it lies on. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <path
+        android:fillColor="?colorSurface"
+        android:pathData="M13,0A13,13 0,1 1,13 26A13,13 0,1 1,13 0Z" />
+    <path
+        android:fillColor="?colorPrimary"
+        android:pathData="M13,2A11,11 0,1 1,13 24A11,11 0,1 1,13 2Z" />
+    <path
+        android:pathData="M8.4,13.4L11.6,16.6L17.8,10"
+        android:strokeWidth="2"
+        android:strokeColor="?colorOnPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -76,9 +76,7 @@
             android:id="@+id/sheetList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/design_group"
-            android:clipToOutline="true"
-            android:divider="@drawable/design_gap_3"
+            android:divider="@drawable/design_gap_8"
             android:orientation="vertical"
             android:showDividers="middle" />
     </LinearLayout>

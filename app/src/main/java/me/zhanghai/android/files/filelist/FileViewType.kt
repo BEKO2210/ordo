@@ -9,7 +9,7 @@ enum class FileItemSize(
     val listItemHeightDp: Int,
     val listThumbnailSizeDp: Int,
     val listIconSizeDp: Int,
-    private val gridColumnWidthDp: Int
+    val gridColumnWidthDp: Int
 ) {
     // Heights are minimums; 34 and 55 are Fibonacci steps of the golden ratio, see docs/DESIGN-SYSTEM.md.
     SMALL(55, 34, 34, 89),
@@ -20,8 +20,8 @@ enum class FileItemSize(
     val designThumbnailSizeDp: Int
         get() = when (this) {
             SMALL -> 34
-            MEDIUM -> 55
-            LARGE -> 89
+            MEDIUM -> 48
+            LARGE -> 72
         }
 
     fun gridSpanCount(widthDp: Int): Int = (widthDp / gridColumnWidthDp).coerceAtLeast(2)
@@ -34,6 +34,13 @@ enum class FileItemSize(
         // with [spacing] at both screen edges and between them.
         fun gridItemOffsets(column: Int, spanCount: Int, spacing: Int): Pair<Int, Int> =
             spacing - column * spacing / spanCount to (column + 1) * spacing / spanCount
+
+        /** The same with an [edge] at the sides of the screen that differs from the [gap] between the tiles. */
+        fun gridItemOffsets(column: Int, spanCount: Int, gap: Int, edge: Int): Pair<Int, Int> {
+            val both = (2 * edge + (spanCount - 1) * gap) / spanCount
+            val start = edge - column * (both - gap)
+            return start to both - start
+        }
     }
 }
 

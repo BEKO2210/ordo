@@ -12,7 +12,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Build
 import android.annotation.SuppressLint
@@ -21,7 +26,10 @@ import android.os.TransactionTooLargeException
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.text.TextPaint
 import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -35,6 +43,8 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.CheckBox
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
@@ -42,16 +52,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
+import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
+import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -68,8 +83,12 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import me.zhanghai.android.files.design.FolderDrawable
+import me.zhanghai.android.files.design.FolderLook
 import me.zhanghai.android.files.design.GoldenHeader
 import me.zhanghai.android.files.design.ViewSortSheet
+import me.zhanghai.android.files.design.fileActionIcon
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.trash.bind
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
@@ -398,10 +417,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
         )
         val selectionBar = requireView().findViewById<BlurView>(R.id.selectionBar)
-        selectionBar.setUpGlass(
-            requireView().findViewById(R.id.blurTarget),
-            activity.getColorByAttr(com.google.android.material.R.attr.colorSurface), activity
-        )
+        if (Settings.isNewDesign) {
+            selectionBar.setUpDesign()
+        } else {
+            selectionBar.setUpGlass(
+                requireView().findViewById(R.id.blurTarget),
+                activity.getColorByAttr(com.google.android.material.R.attr.colorSurface), activity
+            )
+        }
         // The bar reaches the screen edge; only its buttons stay clear of the system bars.
         val speedDialInitialBottomMargin =
             (binding.speedDialView.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
@@ -448,14 +471,21 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     state: RecyclerView.State
                 ) {
                     val viewType = viewModel.viewType
-                    if (!(viewType.isGrid && viewType.size.isCompactGrid)) {
+                    if (!(viewType.isGrid && (viewType.size.isCompactGrid || Settings.isNewDesign))) {
                         return
                     }
-                    val (start, end) = FileItemSize.gridItemOffsets(
-                        (view.layoutParams as GridLayoutManager.LayoutParams).spanIndex,
-                        layoutManager.spanCount,
-                        parent.context.dpToDimensionPixelSize(13)
-                    )
+                    val column = (view.layoutParams as GridLayoutManager.LayoutParams).spanIndex
+                    val (start, end) = if (Settings.isNewDesign) {
+                        // With the 5 dp of the tile itself: pictures start where the chips above them do.
+                        FileItemSize.gridItemOffsets(
+                            column, layoutManager.spanCount, parent.context.dpToDimensionPixelSize(8),
+                            parent.context.dpToDimensionPixelSize(16)
+                        )
+                    } else {
+                        FileItemSize.gridItemOffsets(
+                            column, layoutManager.spanCount, parent.context.dpToDimensionPixelSize(13)
+                        )
+                    }
                     if (parent.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
                         outRect.set(end, 0, start, 0)
                     } else {
@@ -465,7 +495,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         )
         if (Settings.isNewDesign) setUpNewDesign()
-        val fastScroller = ThemedFastScroller.create(binding.recyclerView)
+        val fastScroller = ThemedFastScroller.create(
+            binding.recyclerView, if (Settings.isNewDesign) requireContext().getDrawable(R.drawable.file_list_scroll_thumb) else null
+        )
         miniFastScroller = fastScroller
         val scrollingInsetsListener = ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
         listPaddingBottom = binding.recyclerView.paddingBottom
@@ -984,18 +1016,82 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private var goldenHeader: GoldenHeader? = null
+    private var folderMotion: FolderMotion? = null
+    private var updateFade: () -> Unit = {}
+
+    /** What "More" of the selection bar offers in the new design. */
+    private var moreItems: List<MenuItem> = emptyList()
+
+    /** Opaque, so that nothing shows through it; deleting stands apart at the end, in its own colour. */
+    private fun ViewGroup.setUpDesign() {
+        val context = context
+        setBackgroundColor(context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainer))
+        elevation = 0f
+        val delete = findViewById<MaterialButton>(R.id.selectionDeleteButton)
+        val row = delete.parent as LinearLayout
+        row.removeView(delete)
+        row.addView(
+            View(context).apply { setBackgroundResource(R.drawable.fill_control_highlight) },
+            LinearLayout.LayoutParams(context.dpToDimensionPixelSize(1), context.dpToDimensionPixelSize(34))
+                .apply { gravity = Gravity.CENTER_VERTICAL }
+        )
+        row.addView(delete)
+        val error = context.getColorByAttr(androidx.appcompat.R.attr.colorError)
+        delete.setTextColor(error)
+        delete.iconTint = ColorStateList.valueOf(error)
+        row.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> row.post { row.fitLabels() } }
+    }
+
+    /** One size for all labels, the largest up to theirs at which the longest one is not cut. */
+    private fun LinearLayout.fitLabels() {
+        val buttons = children.filterIsInstance<MaterialButton>().filter { it.isVisible && it.width > 0 }.toList()
+        val full = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 12f, resources.displayMetrics)
+        val size = buttons.minOfOrNull { button ->
+            val paint = TextPaint(button.paint).apply { textSize = full }
+            val room = button.width - context.dpToDimensionPixelSize(5)
+            full * (room / paint.measureText(button.text.toString())).coerceAtMost(1f)
+        } ?: return
+        for (button in buttons) if (button.textSize != size) button.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+    }
+
+    private fun Toolbar.wordsAsButtons() {
+        for (item in children.filterIsInstance<ActionMenuView>().flatMap { it.children }) {
+            if (item !is TextView || item.text.isEmpty()) continue
+            item.alpha = if (item.isEnabled) 1f else 0.4f
+            if (item.getTag(R.id.bottomToolbar) != null) continue
+            item.setTag(R.id.bottomToolbar, true)
+            item.setBackgroundResource(R.drawable.file_list_word_button)
+            item.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary))
+            val padding = context.dpToDimensionPixelSize(21)
+            item.setPaddingRelative(padding, 0, padding, 0)
+        }
+    }
+
     private var emptyHidesSpeedDial = false
 
     private fun setUpNewDesign() {
         val view = requireView()
-        binding.toolbar.setTitleTextAppearance(requireContext(), R.style.TextAppearance_Ordo_Display_Toolbar)
+        val context = requireContext()
+        for (toolbar in listOf(binding.toolbar, binding.overlayToolbar)) {
+            toolbar.setTitleTextAppearance(requireContext(), R.style.TextAppearance_Ordo_Display_Toolbar)
+        }
+        binding.overlayToolbar.setSubtitleTextAppearance(
+            requireContext(), R.style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Small
+        )
+        // What the bar at the bottom is there for looks like a button.
+        binding.bottomToolbar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            bar.post { (bar as Toolbar).wordsAsButtons() }
+        }
+        binding.breadcrumbLayout.setUpDesign()
+        folderMotion = FolderMotion(binding.recyclerView)
         val header = GoldenHeader(view.findViewById(R.id.goldenHeader), binding.recyclerView) {
             if (this::menuBinding.isInitialized) {
                 ViewSortSheet.show(requireContext(), menuBinding.menu) { onOptionsItemSelected(it) }
             }
         }
         goldenHeader = header
-        binding.recyclerView.updatePadding(top = header.height)
+        // The chips bring some air of their own below them.
+        binding.recyclerView.updatePadding(top = header.height - context.dpToDimensionPixelSize(5))
         view.findViewById<View>(R.id.goldenEmpty).updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = header.height
         }
@@ -1004,14 +1100,24 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             isVisible = resources.configuration.screenHeightDp >= 480
             if (resources.configuration.screenHeightDp < 700) {
                 updateLayoutParams { height = resources.getDimensionPixelSize(R.dimen.phi_89) }
+            } else if (resources.configuration.screenHeightDp >= 800 && resources.configuration.fontScale <= 1.3f) {
+                // The eye looks for the middle above the middle.
+                view.findViewById<View>(R.id.goldenEmpty).updatePadding(
+                    bottom = resources.getDimensionPixelSize(R.dimen.phi_233)
+                )
             }
         }
-        val context = requireContext()
+        dissolveTheListAtTheBottom(view.findViewById(R.id.blurTarget))
+        binding.recyclerView.addItemDecoration(FilesAfterFolders(adapter, context.dpToDimensionPixelSize(13)))
         binding.speedDialView.mainFabClosedBackgroundColor =
             context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         binding.speedDialView.mainFabClosedIconColor =
             context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
         view.findViewById<View>(R.id.goldenEmptyButton).setOnClickListener { button ->
+            if (viewModel.fileListStateful is Failure) {
+                refresh()
+                return@setOnClickListener
+            }
             PopupMenu(button.context, button).apply {
                 inflate(R.menu.file_list_speed_dial)
                 setOnMenuItemClickListener {
@@ -1022,6 +1128,46 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    /** Names and pictures fade out above the system's buttons; its own strip cut them in half. */
+    private fun dissolveTheListAtTheBottom(content: FrameLayout) {
+        val window = requireActivity().window
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        val ground = content.context.getColorByAttr(android.R.attr.colorBackground)
+        val fade = View(content.context)
+        content.addView(fade, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
+        val selectionBar = requireView().findViewById<View>(R.id.selectionBar)
+        var insetBottom = 0
+        fun update() {
+            val inset = if (selectionBar.isVisible) maxOf(selectionBar.height, insetBottom) else insetBottom
+            val soft = content.context.dpToDimensionPixelSize(21)
+            if (fade.tag == inset) return
+            fade.tag = inset
+            fade.updateLayoutParams { height = inset + soft }
+            fade.background = LayerDrawable(
+                arrayOf(
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground)
+                    ),
+                    ColorDrawable(ground)
+                )
+            ).apply {
+                setLayerInset(0, 0, 0, 0, inset)
+                setLayerInset(1, 0, soft, 0, 0)
+            }
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(fade) { _, windowInsets ->
+            insetBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            update()
+            windowInsets
+        }
+        update()
+        updateFade = ::update
+        selectionBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> selectionBar.post { update() } }
+    }
+
     /** The new design names the open folder instead of saying "Files". */
     private fun updateFolderTitle() {
         if (!Settings.isNewDesign || isVirtualList || viewModel.pickOptions != null) return
@@ -1030,23 +1176,46 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         requireActivity().title = name(requireContext())
     }
 
-    /** What to do next, where something can be created; a search or a category without a result only says so. */
-    private fun updateGoldenEmpty(visible: Boolean) {
+    /**
+     * What to do next, where something can be created; a search or a category without a result only says so. With an [error]
+     * the same place says what went wrong and offers to try again.
+     */
+    private fun updateGoldenEmpty(visible: Boolean, error: String?) {
         val view = view ?: return
-        val canCreate = !isVirtualList && !viewModel.searchState.isSearching
+        val canCreate = !isVirtualList && !viewModel.searchState.isSearching && error == null
+        // Nothing to sort and no other way to look at it.
+        goldenHeader?.isShown = !visible
         // The button in the middle says what the round one does; both would overlap on a small phone.
-        if (visible && canCreate) {
+        if (visible && (canCreate || error != null)) {
             binding.speedDialView.isVisible = false
             emptyHidesSpeedDial = true
         } else if (emptyHidesSpeedDial) {
             binding.speedDialView.isVisible = !isVirtualList
             emptyHidesSpeedDial = false
         }
-        view.findViewById<TextView>(R.id.goldenEmptyTitle)
-            .setText(if (canCreate) R.string.file_list_empty_title else R.string.file_list_empty)
-        view.findViewById<View>(R.id.goldenEmptyText).isVisible = canCreate
-        view.findViewById<View>(R.id.goldenEmptyButton).isVisible = canCreate
         view.findViewById<View>(R.id.goldenEmpty).fadeToVisibilityUnsafe(visible)
+        // What fades away keeps its words.
+        if (!visible) return
+        val context = requireContext()
+        view.findViewById<ImageView>(R.id.goldenEmptyImage).setImageDrawable(
+            FolderDrawable(context, FolderLook.of(context, null), if (error != null) R.drawable.folder_alert_icon_24dp else null)
+        )
+        view.findViewById<TextView>(R.id.goldenEmptyTitle).setText(
+            when {
+                error != null -> R.string.file_list_error_title
+                canCreate -> R.string.file_list_empty_title
+                else -> R.string.file_list_empty
+            }
+        )
+        view.findViewById<TextView>(R.id.goldenEmptyText).apply {
+            isVisible = canCreate || error != null
+            text = error ?: getString(R.string.file_list_empty_text)
+        }
+        view.findViewById<MaterialButton>(R.id.goldenEmptyButton).apply {
+            isVisible = canCreate || error != null
+            setText(if (error != null) R.string.retry else R.string.file_list_empty_create)
+            setIconResource(if (error != null) R.drawable.refresh_line_icon_24dp else R.drawable.add_icon_white_24dp)
+        }
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
@@ -1093,7 +1262,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val hasFiles = !visibleFiles.isNullOrEmpty()
         binding.swipeRefreshLayout.isRefreshing = stateful is Loading && (hasFiles || isSearching)
         binding.progress.fadeToVisibilityUnsafe(stateful is Loading && !(hasFiles || isSearching))
-        binding.errorText.fadeToVisibilityUnsafe(stateful is Failure && !hasFiles)
+        binding.errorText.fadeToVisibilityUnsafe(stateful is Failure && !hasFiles && !Settings.isNewDesign)
         val throwable = (stateful as? Failure)?.throwable
         if (throwable != null) {
             throwable.printStackTrace()
@@ -1105,7 +1274,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         }
         if (Settings.isNewDesign) {
-            updateGoldenEmpty(stateful is Success && !hasFiles)
+            updateGoldenEmpty(
+                stateful !is Loading && !hasFiles,
+                (stateful as? Failure)?.throwable?.toUserMessage(requireContext())
+            )
         } else {
             binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
         }
@@ -1117,6 +1289,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
+            folderMotion?.onListShown(currentPath)
             focusPath?.takeUnless { focusHandled }?.let { path ->
                 val index = focusedFileIndex(adapter.list, path)
                 if (index >= 0) {
@@ -1170,6 +1343,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
         }
         layoutManager.spanCount = when {
+            // Large text gets wider tiles instead of names cut to three letters.
+            viewType.isGrid && Settings.isNewDesign ->
+                viewType.size.gridSpanCount((widthDp / resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
             viewType.isGrid -> viewType.size.gridSpanCount(widthDp)
             // One row across a tablet leaves the name and its menu far apart: two columns side by side.
             Settings.isNewDesign && widthDp >= LIST_TWO_COLUMNS_MIN_WIDTH_DP -> 2
@@ -1650,8 +1826,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_select_all).isVisible = pickOptions.allowMultiple
         } else {
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
+            if (Settings.isNewDesign) overlayActionMode.subtitle = getSelectionFacts(files)
             overlayActionMode.setMenuResource(R.menu.file_list_select)
             val menu = overlayActionMode.menu
+            // The toolbar of the new design holds none of them, see updateSelectionBar.
+            if (Settings.isNewDesign) menu.forEach { it.isVisible = true }
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
@@ -1708,6 +1887,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    /** Which ones are selected, or for files alone how much they take; how many the title says. */
+    private fun getSelectionFacts(files: FileItemSet): String =
+        if (files.any { it.attributes.isDirectory }) {
+            files.asSequence().take(5).joinToString(", ") { it.name }
+        } else {
+            files.sumOf { it.attributes.size() }.asFileSize().formatHumanReadable(requireContext())
+        }
+
     // The main selection actions move from the top toolbar to a labeled bar at the bottom; the
     // menu stays the single source of truth for which actions apply.
     private fun updateSelectionBar(menu: Menu?) {
@@ -1719,6 +1906,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 .setInterpolator(DecelerateInterpolator()).start()
         }
         selectionBar.isVisible = menu != null
+        updateFade()
         binding.speedDialView.isVisible = menu == null && !isVirtualList && !emptyHidesSpeedDial
         updateMiniPlacement()
         if (menu == null) {
@@ -1731,12 +1919,33 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 text = item.title
                 icon = item.icon
                 setOnClickListener { onOverlayActionModeMenuItemClicked(item) }
+                if (Settings.isNewDesign) setIconResource(fileActionIcon(item))
             }
             item.isVisible = false
         }
+        if (Settings.isNewDesign) {
+            // The bar's "More" opens the others; the same three dots at the top would be there twice.
+            moreItems = menu.children.filter { it.isVisible }.toList()
+            moreItems.forEach { it.isVisible = false }
+            // The one people need while they are choosing has its place beside the count as well.
+            menu.findItem(R.id.action_select_all).apply {
+                isVisible = true
+                // In words, as nobody knew the sign; that stands where the words would push the count away.
+                val configuration = resources.configuration
+                if (configuration.screenWidthDp < 360 || configuration.fontScale > 1.15f) {
+                    setIcon(R.drawable.select_all_line_icon_24dp)
+                }
+                setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                MenuItemCompat.setIconTintList(
+                    this, ColorStateList.valueOf(requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+                )
+            }
+        }
         selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton).apply {
             setText(R.string.file_list_selection_more)
-            setIconResource(R.drawable.more_vertical_icon_white_24dp)
+            setIconResource(
+                if (Settings.isNewDesign) R.drawable.more_line_icon_24dp else R.drawable.more_vertical_icon_white_24dp
+            )
             setOnClickListener { showSelectionMoreMenu(it) }
         }
     }
@@ -1752,8 +1961,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         // longer a presenter, still fading out) then holds a list whose count changed unnoticed; leaving touch mode
         // relaid it out and crashed (IllegalStateException in MenuDropDownListView, monkey on the Tab, 08.12.).
         val snapshot = MenuBuilder(requireContext())
-        for (item in menu.nonActionItems) {
-            snapshot.add(item.groupId, item.itemId, item.order, item.title).setIcon(item.icon)
+        for (item in if (Settings.isNewDesign) moreItems else menu.nonActionItems) {
+            val entry = snapshot.add(item.groupId, item.itemId, item.order, item.title)
+            if (Settings.isNewDesign) {
+                entry.setIcon(fileActionIcon(item))
+                MenuItemCompat.setIconTintList(
+                    entry, ColorStateList.valueOf(
+                        requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+                    )
+                )
+            } else {
+                entry.setIcon(item.icon)
+            }
         }
         snapshot.setCallback(object : MenuBuilder.Callback {
             override fun onMenuItemSelected(builder: MenuBuilder, item: MenuItem): Boolean =
@@ -1973,6 +2192,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun updateBottomToolbar() {
+        viewModel.pasteState.let { state ->
+            adapter.cutPaths = if (state.copy) emptySet() else state.files.mapTo(hashSetOf()) { it.path }
+        }
         val pickOptions = viewModel.pickOptions
         if (pickOptions != null) {
             bottomActionMode.setMenuResource(R.menu.file_list_pick_bottom)
@@ -2035,6 +2257,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     R.string.file_list_paste_move_title_format
                 }, files.size
             )
+            // Nothing is selected any more: the button beside it says what happens to them.
+            if (Settings.isNewDesign && !areAllFilesArchivePaths) {
+                bottomActionMode.title = getQuantityString(R.plurals.file_list_item_count, files.size, files.size)
+            }
             binding.bottomCreateFileNameEdit.isVisible = false
             bottomActionMode.setMenuResource(R.menu.file_list_paste)
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly

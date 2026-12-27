@@ -14,11 +14,10 @@
 
     <ImageView
         android:id="@+id/goldenEmptyImage"
-        android:layout_width="@dimen/phi_233"
-        android:layout_height="@dimen/phi_144"
+        android:layout_width="@dimen/phi_144"
+        android:layout_height="124dp"
         android:layout_marginBottom="@dimen/phi_21"
-        android:importantForAccessibility="no"
-        android:src="@drawable/design_golden_empty" />
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/goldenEmptyTitle"

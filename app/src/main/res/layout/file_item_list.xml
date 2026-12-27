@@ -65,6 +65,7 @@
             android:duplicateParentState="true" />
 
         <me.zhanghai.android.files.ui.DisabledAlphaImageView
+            android:id="@+id/markImage"
             android:layout_width="@dimen/badge_size"
             android:layout_height="@dimen/badge_size"
             android:layout_gravity="end|bottom"

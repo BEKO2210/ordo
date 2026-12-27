@@ -194,6 +194,15 @@ class ImageEditorState(
         return true
     }
 
+    /** Goes back to [target], such as the recipe a tool was opened with, as one change that Undo takes back. */
+    fun restore(target: EditRecipe) {
+        endChange()
+        if (recipe == target) return
+        undo += recipe
+        redo.clear()
+        recipe = target
+    }
+
     fun reset() {
         endChange()
         if (recipe == EditRecipe(emptyList())) return

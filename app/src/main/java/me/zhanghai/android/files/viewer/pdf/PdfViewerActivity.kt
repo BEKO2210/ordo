@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.drawToTheEdge
-import me.zhanghai.android.files.design.glassButtons
+import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.design.keepHeadline
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.filelist.OpenWith
@@ -146,7 +146,7 @@ class PdfViewerActivity : AppActivity(), PageActivity {
         }
     }
 
-    /** The pages on the neutral ground of the new design, the way out as a round pane of glass. */
+    /** The pages on the neutral ground of the new design, the way out as a round button. */
     private fun dressViewer() {
         val ground = getColorByAttr(android.R.attr.colorBackground)
         window.setBackgroundDrawable(ColorDrawable(ground))
@@ -155,7 +155,7 @@ class PdfViewerActivity : AppActivity(), PageActivity {
         val margin = pageMargin(this)
         binding.toolbar.minimumHeight = dpToDimensionPixelSize(64)
         binding.toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60 + 8)
-        binding.toolbar.glassButtons()
+        binding.toolbar.roundButtons()
         binding.toolbar.keepHeadline(margin, 17f)
     }
 

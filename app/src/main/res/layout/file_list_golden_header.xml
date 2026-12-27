@@ -6,6 +6,8 @@
     android:id="@+id/goldenHeader"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:fadingEdgeLength="@dimen/phi_21"
+    android:requiresFadingEdge="horizontal"
     android:scrollbars="none"
     android:visibility="gone">
 

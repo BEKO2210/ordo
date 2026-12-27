@@ -24,6 +24,7 @@ import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.utf8Prefix
 import java.io.File
@@ -95,6 +96,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     private var lookBasePreview: Bitmap? = null
     private var lookPreviewRecipe: EditRecipe? = null
     private val lookPreviewCache = mutableMapOf<String, Bitmap>()
+    private val lookPreviewEdge get() = if (Settings.isNewDesign) LOOK_CARD_EDGE else LOOK_PREVIEW_EDGE
     private var lookPreviewsActive = false
     private var cropping = false
     private var keepUnreadableBackup = false
@@ -234,6 +236,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     // "Reset all" is in the menu while a big picture still loads, or after loading failed.
     fun reset() { if (!::editor.isInitialized) return; editor.reset(); publishAndRender() }
 
+    /** Takes back what a tool did since [recipe] was read, as one undoable change. */
+    fun restore(recipe: EditRecipe) { if (!::editor.isInitialized) return; editor.restore(recipe); publishAndRender() }
+
     fun autoAdjust() {
         if (!::originalHistogram.isInitialized || !::editor.isInitialized) return
         editor.setAll(me.zhanghai.android.files.editor.image.autoAdjust(originalHistogram))
@@ -254,6 +259,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun prepareLookPreviews(immediate: Boolean = true) {
         if (!::editor.isInitialized) return
         lookPreviewsActive = true
+        // The new design has all tiles at once, before their pictures are ready.
+        if (Settings.isNewDesign) mutableUiState.update { it.copy(looks = looks, savedLooks = savedLooks) }
         val baseRecipe = lookPreviewBaseRecipe(editor.recipe)
         val sameBase = baseRecipe == lookPreviewRecipe
         if (sameBase && lookBasePreview != null &&
@@ -277,7 +284,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         looksJob = viewModelScope.launch {
             if (!immediate) delay(LOOK_PREVIEW_DEBOUNCE_MILLIS)
             val dimensions = RecipeRenderer.outputSize(ImageSize(sourcePreview.width, sourcePreview.height), baseRecipe)
-            val size = fitInside(dimensions.width, dimensions.height, LOOK_PREVIEW_EDGE)
+            val size = fitInside(dimensions.width, dimensions.height, lookPreviewEdge)
             val lookList = looks
             val savedList = savedLooks
             val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
@@ -513,8 +520,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     /** Fills the painted area with [model] (MI-GAN or LaMa) and writes the result as a copy. */
-    fun erase(model: ImageAiModel) {
-        val strokes = eraseStrokes.takeIf { it.strokes.isNotEmpty() } ?: return
+    fun erase(model: ImageAiModel, painted: BrushMask = eraseStrokes) {
+        val strokes = painted.takeIf { it.strokes.isNotEmpty() } ?: return
         closeTapCutout()
         runAiExport(R.string.image_editor_ai_erasing, "entfernt") { picture, _, _ ->
             ImageAi.erase(getApplication(), model, picture, strokes)
@@ -528,6 +535,18 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         runAiExport(R.string.image_editor_ai_upscaling, "x4", renderPixels = ImageAi.UPSCALE_MAX_INPUT) { picture, cancel, progress ->
             ImageAi.upscale(getApplication(), picture, cancel, progress)
         }
+    }
+
+    /** Deletes a copy that an AI step has just written and the user does not want. */
+    fun discardCopy(file: File) {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (file.delete()) me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(file.path))
+        }
+    }
+
+    /** A picture of [file] at the size of the preview. */
+    suspend fun loadCopy(file: File): Bitmap? = withContext(Dispatchers.IO) {
+        runCatching { decodeOriented(file, previewEdge) }.getOrNull()
     }
 
     private fun runOnPreview(picture: Bitmap, step: () -> FloatArray) {
@@ -883,6 +902,8 @@ private const val QUICK_PREVIEW_DIVISOR = 3
 private const val QUICK_PREVIEW_THRESHOLD_MILLIS = 120L
 private const val LOOK_PREVIEW_DEBOUNCE_MILLIS = 150L
 private const val LOOK_PREVIEW_EDGE = 96
+/** The tall look cards of the new design. */
+private const val LOOK_CARD_EDGE = 420
 
 /** Beside the original when that folder takes files, otherwise [fallback] (created when missing). */
 internal fun exportDirectory(sourceDirectory: File?, fallback: File): File =
