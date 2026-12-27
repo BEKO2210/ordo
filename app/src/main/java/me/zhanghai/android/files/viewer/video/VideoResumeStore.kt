@@ -32,6 +32,8 @@ class VideoResumeStore(context: Context) {
         preferences.edit { clear() }
     }
 
+    fun forget(key: String) = preferences.edit { remove(key) }
+
     data class Entry(val pathUri: String, val size: Long, val positionMs: Long, val savedAtMs: Long)
 
     fun write(key: String, positionMs: Long, durationMs: Long, nowMs: Long = System.currentTimeMillis()) {

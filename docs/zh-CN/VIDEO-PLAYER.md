@@ -62,7 +62,7 @@
 ## 保险库视频
 
 保险库中的视频（保险库已解锁）在 Ordo 播放器中打开，保险库内视频为队列。
-`vault/VaultVideos` 通过 Tink 的 `newSeekableDecryptingChannel`（`VaultStore.openSeekable`）作为 Media3 `DataSource` 流式传输：分段在内存解密，磁盘上无明文（图片、PDF 等同样经 `vault/VaultProvider` 读取）。播放器只能读已解锁保险库放行的条目；锁定（含后台 2 分钟后）与进程结束会撤销授权。保险库视频没有记住的位置、已观看标记、预览，也不会出现在媒体库（MediaStore 看不到保险库）；播放器界面为 `FLAG_SECURE`（不可截屏，“最近任务”预览为空），无“用其他应用打开”。离开播放器即关闭（与保险库上锁一致）；因此保险库视频不会后台出声、通知或画中画。文件名不出保险库：媒体项 ID 为 `ordo-vault:///<id>`，标题“保险库视频”，无封面，格式仅以 MIME 表示；MediaSession、锁屏、通知监听与蓝牙仅见这些（测试 `VaultVideosTest`）。Ordo 在移入前为影片记住的内容（位置、已观看标记、字幕与画面选择）会加密后一并存入保险库，影片恢复到原位置时一并恢复。
+`vault/VaultVideos` 通过 Tink 的 `newSeekableDecryptingChannel`（`VaultStore.openSeekable`）作为 Media3 `DataSource` 流式传输：分段在内存解密，磁盘上无明文（图片、PDF 等同样经 `vault/VaultProvider` 读取）。播放器只能读已解锁保险库放行的条目；锁定（含后台 2 分钟后）与进程结束会撤销授权。保险库视频没有记住的位置、已观看标记、预览，也不会出现在媒体库（MediaStore 看不到保险库）；播放器界面为 `FLAG_SECURE`（不可截屏，“最近任务”预览为空），无“用其他应用打开”。离开播放器即关闭（与保险库上锁一致）；因此保险库视频不会后台出声、通知或画中画。文件名不出保险库：媒体项 ID 为 `ordo-vault:///<id>`，标题“保险库视频”，无封面，格式仅以 MIME 表示；MediaSession、锁屏、通知监听与蓝牙仅见这些（测试 `VaultVideosTest`）。Ordo 在移入前为影片记住的内容（位置、已观看标记、字幕与画面选择）会加密后一并存入保险库，影片恢复到原位置时一并恢复。如果影片正在播放（例如仅后台播放声音），则播放下一个；没有下一个时播放器关闭。
 
 ## 设备测试
 

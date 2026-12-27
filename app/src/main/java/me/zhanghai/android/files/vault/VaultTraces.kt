@@ -8,7 +8,9 @@ package me.zhanghai.android.files.vault
 import android.content.Context
 import android.os.Environment
 import android.util.Log
+import androidx.annotation.OptIn
 import androidx.core.content.edit
+import androidx.media3.common.util.UnstableApi
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -17,6 +19,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.readRecipeFile
+import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
@@ -25,6 +28,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
@@ -91,6 +95,7 @@ internal class VaultTraces(private val path: Path) {
         }
     }
 
+    @OptIn(UnstableApi::class)
     private fun collectPreferences() {
         val uri = path.toUri().toString()
         for (name in FILE_PREFERENCES) {
@@ -104,6 +109,8 @@ internal class VaultTraces(private val path: Path) {
         // Not kept: only what was played when, and a place in an audiobook, which goes with a missing file anyway.
         removals += { PlayHistoryStore(application).forget(uri) }
         removals += { LongFormPositionStore(application).forget(uri) }
+        removals += { AudioPlaybackService.forget(application, uri) }
+        removals += { VideoPlayerActivity.forget(uri) }
     }
 }
 

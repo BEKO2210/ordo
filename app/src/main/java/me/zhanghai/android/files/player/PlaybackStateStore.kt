@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.player
 
 import android.content.Context
+import androidx.annotation.MainThread
 import androidx.core.content.edit
 import androidx.media3.common.Player
 import org.json.JSONArray
@@ -44,6 +45,21 @@ class PlaybackStateStore(context: Context) {
         preferences.edit {
             remove(KEY_QUEUE)
             remove(KEY_POSITION)
+        }
+    }
+
+    /**
+     * Takes [path] out of the saved queue; when it was the current one, the place moves on as for a missing file. On the
+     * main thread like the player's own saves, which must not come between the reading and the writing.
+     */
+    @MainThread
+    fun forget(path: String) {
+        val state = read() ?: return
+        if (path !in state.paths) return
+        val left = restorableState(state) { it != path } ?: return clearQueue()
+        preferences.edit {
+            putString(KEY_QUEUE, encodeQueue(left.paths))
+            putString(KEY_POSITION, encodePosition(left.currentIndex, left.positionMs))
         }
     }
 

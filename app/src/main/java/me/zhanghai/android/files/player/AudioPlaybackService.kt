@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.player
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ContentResolver
 import android.content.BroadcastReceiver
@@ -19,6 +20,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import androidx.annotation.WorkerThread
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
@@ -500,6 +502,7 @@ class AudioPlaybackService : MediaSessionService() {
             .build()
         CastManager.attach(this, mediaSession)
         CastManager.addListener(castPhaseListener)
+        running = this
     }
 
     // "End of track" while casting: the TV's songs move on in the cast player, which playerListener never hears.
@@ -525,6 +528,7 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        if (running === this) running = null
         hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
         CastManager.removeListener(castPhaseListener)
@@ -851,6 +855,33 @@ class AudioPlaybackService : MediaSessionService() {
         ioExecutor.execute { longForm?.forget(mediaId) }
     }
 
+    /**
+     * The file is gone for this player: on with the next one, or the end when it was the only one. Returns whether it
+     * was in the queue.
+     */
+    private fun takeOut(mediaId: String): Boolean {
+        var isRemoved = false
+        // While casting, the TV has a queue of its own.
+        for (queue in setOf(player, mediaSession.player)) {
+            for (index in queue.mediaItemCount - 1 downTo 0) {
+                if (queue.getMediaItemAt(index).mediaId != mediaId) continue
+                queue.removeMediaItem(index)
+                isRemoved = true
+            }
+        }
+        if (!isRemoved) return false
+        // Leaving a long track saved its place.
+        pendingLongForm.remove(mediaId)
+        forgetLongForm(mediaId)
+        lastQueue = null
+        if (mediaSession.player.mediaItemCount == 0) {
+            player.stop()
+            cancelSleepTimer()
+            stopSelf()
+        }
+        return true
+    }
+
     private fun whenLongFormReady(action: () -> Unit) {
         if (longFormEntries != null) action() else longFormReady += action
     }
@@ -1115,6 +1146,23 @@ class AudioPlaybackService : MediaSessionService() {
          * screen follow playback without starting the service.
          */
         val hasItem: LiveData<Boolean> get() = hasItemData
+
+        // The service from its onCreate to its onDestroy; used on the main thread.
+        @SuppressLint("StaticFieldLeak")
+        @Volatile
+        private var running: AudioPlaybackService? = null
+
+        /** Takes the file with this path URI, which went into the vault, out of the running queue and the saved one. */
+        @WorkerThread
+        fun forget(context: Context, pathUri: String) {
+            val store = PlaybackStateStore(context)
+            val isSaved = store.read()?.paths.orEmpty().contains(pathUri)
+            // Most files are no songs: a thousand photos must not keep the main thread busy.
+            if (!isSaved && running == null) return
+            Handler(Looper.getMainLooper()).post {
+                if (running?.takeOut(pathUri) == true || isSaved) store.forget(pathUri)
+            }
+        }
 
         private const val POSITION_SAVE_INTERVAL_MS = 5_000L
         private const val SLEEP_UPDATE_INTERVAL_MS = 250L

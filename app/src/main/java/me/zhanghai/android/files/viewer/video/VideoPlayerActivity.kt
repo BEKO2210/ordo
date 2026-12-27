@@ -103,6 +103,7 @@ import me.zhanghai.android.files.viewer.audio.KlangSheet
 import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkPlayback
+import me.zhanghai.android.files.viewer.video.library.VideoShelves
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
@@ -447,6 +448,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         savedInstanceState?.getLongArray(STATE_SLEEP)?.takeIf { it.size == 3 }?.let {
             background?.sleepTimer?.restore(it[0].toInt(), it[1], it[2] == 1L)
         }
+        openPlayers += this
         startTracking(player.currentMediaItem)
         player.currentMediaItem?.let { offerResume(it, showPill = savedInstanceState == null) }
         updateUi(player)
@@ -505,6 +507,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     override fun onDestroy() {
+        openPlayers -= this
         handler.removeCallbacksAndMessages(null)
         network?.release()
         // The film may have gone on on the TV since onStop.
@@ -1523,6 +1526,22 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
+    /** The file went into the vault: its place is not saved again, and the player goes on as after a delete. */
+    private fun letGo(mediaId: String) {
+        resumeKeys.remove(mediaId)?.let { key ->
+            resumeStore.forget(key)
+            VideoShelves.watchedKeyFromResumeKey(key)?.let { watchedStore.set(listOf(it), false) }
+        }
+        val player = player ?: return
+        if (player.currentMediaItem?.mediaId == mediaId && !player.hasNextMediaItem()) {
+            finish()
+            return
+        }
+        for (index in player.mediaItemCount - 1 downTo 0) {
+            if (player.getMediaItemAt(index).mediaId == mediaId) player.removeMediaItem(index)
+        }
+    }
+
     /**
      * "Video info": what plays (from the player's tracks, any source), plus size, folder and recording date for Ordo's
      * own paths. The raw file properties stay one tap further ("All file details").
@@ -1552,6 +1571,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     companion object {
+        // Only used on the main thread, from onCreate to onDestroy.
+        private val openPlayers = mutableSetOf<VideoPlayerActivity>()
+
+        /** Takes the film with this path URI, which went into the vault, out of every open player. */
+        fun forget(pathUri: String) {
+            Handler(Looper.getMainLooper()).post { openPlayers.toList().forEach { it.letGo(pathUri) } }
+        }
+
         private const val EXTRA_QUEUE_TOKEN = "me.zhanghai.android.files.viewer.video.extra.QUEUE_TOKEN"
         private const val EXTRA_RESUME = "me.zhanghai.android.files.viewer.video.extra.RESUME"
         private const val STATE_MEDIA_ID = "mediaId"

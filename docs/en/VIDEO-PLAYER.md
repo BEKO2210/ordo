@@ -178,7 +178,8 @@ notification, or picture-in-picture never starts with a vault video. The file na
 has ID `ordo-vault:///<id>` and title Vault video, no cover, format only as MIME type; MediaSession,
 lock screen, notification listener, and Bluetooth see only that (test `VaultVideosTest`).
 What Ordo remembered about a film before the move (position, watched mark, subtitle and picture choice) goes into the vault
-encrypted and comes back with the film to its old place.
+encrypted and comes back with the film to its old place. If the film is playing, for example as
+sound in the background, the next one follows; after the last one the player closes.
 
 ## Device test
 

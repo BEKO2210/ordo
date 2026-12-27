@@ -20,8 +20,10 @@ import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.ExecutionException
+import java8.nio.file.Paths
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.vault.VaultTraces
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -318,6 +320,77 @@ class AudioPlaybackServiceTest {
         resumed = callback.onPlaybackResumption(session, own, true).await()
         assertTrue(resumed.mediaItems.isEmpty())
         assertNull(store.read())
+    }
+
+    /** What MoveToVaultJob does once [file] is gone. */
+    private fun goIntoTheVault(file: File) {
+        VaultTraces(Paths.get(file.path)).remove()
+        idle()
+    }
+
+    private fun File.mediaId() = Paths.get(path).toUri().toString()
+
+    @Test
+    fun aSongInTheVaultLeavesTheSavedQueueAndThePlaceStays() {
+        val song = tempFile()
+        store.writeQueue(listOf("smb://nas/a.mp3", song.mediaId(), "smb://nas/b.mp3"))
+        store.writePosition(2, 9_000L)
+        goIntoTheVault(song)
+        val left = store.read()!!
+        assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3"), left.paths)
+        assertEquals(1 to 9_000L, left.currentIndex to left.positionMs)
+
+        // It was the current one: on with the next, from its beginning.
+        store.writeQueue(listOf("smb://nas/a.mp3", song.mediaId(), "smb://nas/b.mp3"))
+        store.writePosition(1, 9_000L)
+        goIntoTheVault(song)
+        assertEquals(1 to 0L, store.read()!!.let { it.currentIndex to it.positionMs })
+
+        store.writeQueue(listOf(song.mediaId()))
+        goIntoTheVault(song)
+        assertNull(store.read())
+    }
+
+    @Test
+    fun aSongInTheVaultLeavesTheRunningQueueWhichGoesOnWithTheNext() {
+        val song = tempFile()
+        val session = startService()
+        val player = session.player
+        player.setMediaItems(
+            listOf(item("smb://nas/a.mp3"), item(song.mediaId()), item("smb://nas/b.mp3")), 1, 7_000L
+        )
+        idle()
+        assertTrue(song.mediaId() in store.read()!!.paths)
+
+        goIntoTheVault(song)
+
+        assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3"), List(2) { player.getMediaItemAt(it).mediaId })
+        assertEquals("smb://nas/b.mp3", player.currentMediaItem!!.mediaId)
+        assertFalse(shadowOf(controller.get()).isStoppedBySelf)
+        assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3"), store.read()!!.paths)
+        // Neither does a later save bring it back.
+        player.seekTo(0, 3_000L)
+        idle()
+        assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3") to 0, store.read()!!.let { it.paths to it.currentIndex })
+    }
+
+    @Test
+    fun theOnlySongInTheVaultEndsPlaybackAndIsSavedAgainOnceItIsBack() {
+        val song = tempFile()
+        val session = startService()
+        session.player.setMediaItems(listOf(item(song.mediaId())))
+        idle()
+
+        goIntoTheVault(song)
+
+        assertEquals(0, session.player.mediaItemCount)
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+        assertNull(store.read())
+
+        // Restored and played before the service ended.
+        session.player.setMediaItems(listOf(item(song.mediaId())))
+        idle()
+        assertEquals(listOf(song.mediaId()), store.read()!!.paths)
     }
 
     @Test
