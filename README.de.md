@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.9"><img alt="Version 1.3.9" src="https://img.shields.io/badge/Version-1.3.9-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.4.0"><img alt="Version 1.4.0" src="https://img.shields.io/badge/Version-1.4.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -26,13 +26,15 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/neu.html">Was ist neu</a> · <a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
 
 <!-- AUTO:new -->
-> **Neu in 1.3.9**
-> - Dateien sicherer: seltene Fälle behoben, in denen beim Kopieren, Löschen, Sichern oder Wiederherstellen etwas verloren ging
-> - Server: Ordo verbindet sich nach Abbrüchen neu, lädt schneller hoch und spielt Musik weiter
-> - Tresor: Namen bleiben geheim, auch in Playlists; zurückgeholte Dateien behalten ihr Datum und ihre Bearbeitung
-> - KI-Assistent: Rückgängig ist zuverlässiger
-> - Behoben: Abstürze im PDF-Betrachter und im Assistenten
-> - Zurück aus der Suche führt zur Startseite
+> **Neu in 1.4.0**
+> - Neues Design zum Einschalten: Einstellungen, Aussehen, Design. Auch in Bildern, Musik, Video und Bildeditor
+> - 12 Akzentfarben und 10 Ordnerfarben mit Vorschau
+> - Ordo Bilder: eigene Einstellungen, Alben ausblenden
+> - Bildeditor: schmalere Leiste, mehr Platz fürs Foto
+> - PDF: zu einer Seite springen, merkt sich die letzte Seite, dunkle Seiten
+> - Video bis 3-fach
+> - Schnellzugriff: gedrückt halten zum Entfernen
+> - Gesicherte APKs erscheinen sofort
 >
 > [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
 <!-- /AUTO:new -->
@@ -45,7 +47,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.3.9 · [Release v1.3.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.4.0 · [Release v1.4.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">

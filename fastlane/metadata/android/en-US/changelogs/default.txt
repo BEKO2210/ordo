@@ -1,7 +1,9 @@
-Ordo 1.3.9:
-• Safer files: fixed rare cases where copying, deleting, backing up or restoring could lose something
-• Servers: Ordo reconnects after a lost connection, uploads faster and keeps your music playing
-• Vault: names stay private, in playlists too; restored files keep their date and edits
-• AI assistant: undo is more reliable
-• Fixed: crashes in the PDF viewer and the assistant
-• Back from the search leads to the home screen
+Ordo 1.4.0:
+• New design to switch on: Settings, Appearance, Design. Also in Images, Music, Video and the picture editor
+• 12 accent colors and 10 folder colors with a preview
+• Ordo Images: its own settings, hide albums
+• Picture editor: slimmer panel, more room for the photo
+• PDF: go to a page, remembers the last page, dark pages
+• Video up to 3x
+• Quick access: hold an entry to remove it
+• Saved APKs show up at once

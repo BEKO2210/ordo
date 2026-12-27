@@ -1,7 +1,9 @@
-Ordo 1.3.9:
-• Dateien sicherer: seltene Fälle behoben, in denen beim Kopieren, Löschen, Sichern oder Wiederherstellen etwas verloren ging
-• Server: Ordo verbindet sich nach Abbrüchen neu, lädt schneller hoch und spielt Musik weiter
-• Tresor: Namen bleiben geheim, auch in Playlists; zurückgeholte Dateien behalten ihr Datum und ihre Bearbeitung
-• KI-Assistent: Rückgängig ist zuverlässiger
-• Behoben: Abstürze im PDF-Betrachter und im Assistenten
-• Zurück aus der Suche führt zur Startseite
+Ordo 1.4.0:
+• Neues Design zum Einschalten: Einstellungen, Aussehen, Design. Auch in Bildern, Musik, Video und Bildeditor
+• 12 Akzentfarben und 10 Ordnerfarben mit Vorschau
+• Ordo Bilder: eigene Einstellungen, Alben ausblenden
+• Bildeditor: schmalere Leiste, mehr Platz fürs Foto
+• PDF: zu einer Seite springen, merkt sich die letzte Seite, dunkle Seiten
+• Video bis 3-fach
+• Schnellzugriff: gedrückt halten zum Entfernen
+• Gesicherte APKs erscheinen sofort

@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.9"><img alt="release 1.3.9" src="https://img.shields.io/badge/release-1.3.9-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.4.0"><img alt="release 1.4.0" src="https://img.shields.io/badge/release-1.4.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -26,13 +26,15 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/en/whats-new.html">What’s new</a> · <a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
 
 <!-- AUTO:new -->
-> **New in 1.3.9**
-> - Safer files: fixed rare cases where copying, deleting, backing up or restoring could lose something
-> - Servers: Ordo reconnects after a lost connection, uploads faster and keeps your music playing
-> - Vault: names stay private, in playlists too; restored files keep their date and edits
-> - AI assistant: undo is more reliable
-> - Fixed: crashes in the PDF viewer and the assistant
-> - Back from the search leads to the home screen
+> **New in 1.4.0**
+> - New design to switch on: Settings, Appearance, Design. Also in Images, Music, Video and the picture editor
+> - 12 accent colors and 10 folder colors with a preview
+> - Ordo Images: its own settings, hide albums
+> - Picture editor: slimmer panel, more room for the photo
+> - PDF: go to a page, remembers the last page, dark pages
+> - Video up to 3x
+> - Quick access: hold an entry to remove it
+> - Saved APKs show up at once
 >
 > [All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)
 <!-- /AUTO:new -->
@@ -45,7 +47,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.3.9 · [release v1.3.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.4.0 · [release v1.4.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
