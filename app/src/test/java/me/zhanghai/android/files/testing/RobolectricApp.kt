@@ -109,6 +109,7 @@ private fun noteWorkerErrors() {
     workerErrors.clear()
     Thread.setDefaultUncaughtExceptionHandler { thread, e ->
         workerErrors += "UNCAUGHT in ${thread.name}: ${e.stackTraceToString().take(2_000)}"
+        e.printStackTrace()
     }
 }
 
