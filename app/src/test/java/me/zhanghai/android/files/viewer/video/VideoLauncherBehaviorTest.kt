@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -203,6 +204,37 @@ class VideoLauncherBehaviorTest {
         assertEquals(activity.getString(R.string.launcher_video_label), toolbar.title)
         assertNotNull(toolbar.menu.findItem(R.id.actionSearch))
         assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    fun selectingHitsKeepsTheSearchAndLeavingTheSelectionReturnsToIt() {
+        install(listOf("Urlaub am See", "Urlaub im Schnee", "Garten").map { video("/storage/emulated/0/Movies/$it.mp4") })
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        fun search() = toolbar.menu.findItem(R.id.actionSearch)
+        fun titles() = renderedCards().map { it.findViewById<TextView>(R.id.title).text.toString() }.toSet()
+        val hits = setOf("Urlaub am See", "Urlaub im Schnee")
+        search().expandActionView()
+        (search().actionView as SearchView).setQuery("Urlaub", false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(hits, titles())
+
+        select("Urlaub am See")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(hits, titles())
+        card("Urlaub im Schnee").performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(toolbar.title.toString(), toolbar.title.contains("2"))
+        assertEquals(hits, titles())
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(search().isActionViewExpanded)
+        assertEquals("Urlaub", (search().actionView as SearchView).query.toString())
+        assertEquals(hits, titles())
+        // The user's own way out of the search still ends it.
+        activity.onBackPressedDispatcher.onBackPressed()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(hits + "Garten", titles())
     }
 
     @Test

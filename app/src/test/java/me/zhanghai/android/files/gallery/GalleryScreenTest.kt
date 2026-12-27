@@ -28,6 +28,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.resetSnackbarManager
@@ -37,6 +38,7 @@ import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.showSystemBars
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.getArgsOrNull
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -100,6 +102,10 @@ class GalleryScreenTest {
         } finally {
             unmockkConstructor(GalleryRepository::class)
             Settings.DESIGN.putValue("classic")
+            Settings.GALLERY_START.putValue("timeline")
+            Settings.GALLERY_PICTURE_SIZE.putValue("normal")
+            Settings.GALLERY_HIDDEN_ALBUMS.putValue(emptySet())
+            Settings.GALLERY_LEFT_AT_ALBUMS.putValue(false)
             resetSnackbarManager()
         }
     }
@@ -323,6 +329,139 @@ class GalleryScreenTest {
         assertTrue(activity.isFinishing)
     }
 
+    /** Back leads to the tab the gallery starts with; "As you left it" has none, so Back leaves from where one is. */
+    @Test
+    fun theGalleryStartsWithTheChosenTab() {
+        fill(9, 8, 20)
+        val application = RuntimeEnvironment.getApplication()
+        fun tab() = activity.findViewById<TabLayout>(R.id.tabs).selectedTabPosition
+        fun show(tab: Int) = activity.findViewById<TabLayout>(R.id.tabs).getTabAt(tab)!!.select()
+        fun back() = activity.onBackPressedDispatcher.onBackPressed()
+        fun close() = controller.pause().stop().destroy()
+        fun albums() = list.children.any { it.contentDescription?.startsWith("Urlaub am See, ") == true }
+        for (design in listOf("classic", "golden")) {
+            assertEquals("timeline", application.getString(R.string.pref_default_value_gallery_start))
+            Settings.GALLERY_START.putValue("albums")
+            launch(design)
+            assertEquals("$design", 1, tab())
+            assertTrue(albums())
+            show(0)
+            settle()
+            assertFalse(albums())
+            back()
+            // The classic design leaves at once, as before.
+            assertEquals(design == "classic", activity.isFinishing)
+            if (design == "golden") {
+                assertEquals(1, tab())
+                back()
+                assertTrue(activity.isFinishing)
+            }
+            close()
+
+            Settings.GALLERY_START.putValue("last")
+            for (last in listOf(1, 0, 1)) {
+                launch(design)
+                show(last)
+                back()
+                assertTrue(activity.isFinishing)
+                assertEquals(last, tab())
+                close()
+                launch(design)
+                assertEquals("$design after $last", last, tab())
+                assertEquals(last == 1, albums())
+                close()
+            }
+            Settings.GALLERY_START.putValue("timeline")
+            launch(design)
+            assertEquals(0, tab())
+            if (design == "classic") close()
+        }
+    }
+
+    /** Left out of the timeline and the albums only, and never without a word when nothing else is left. */
+    @Test
+    fun aHiddenAlbumIsLeftOutAndTheSearchStillFindsIt() {
+        fun title() = activity.findViewById<android.widget.TextView>(R.id.emptyText)
+        fun changeSettings(change: () -> Unit) {
+            controller.pause().stop()
+            change()
+            controller.restart().resume()
+            settle()
+        }
+        fun hide(vararg folders: String, hidden: Boolean = true) = folders.forEach { folder ->
+            for (album in groupGalleryAlbums(library)) if (album.name == folder) setGalleryAlbumHidden(album.key, album.name, hidden)
+        }
+        for (design in listOf("classic", "golden")) {
+            // 0 to 8 are the camera's, then every fourth one belongs to one of the folders.
+            fill(9, 8)
+            launch(design)
+            fun shows(name: String): Boolean {
+                list.scrollBy(0, -100_000)
+                while (true) {
+                    if (list.children.any { it.contentDescription?.startsWith("$name,") == true }) return true
+                    if (!list.canScrollVertically(1)) return false
+                    list.scrollBy(0, 300)
+                }
+            }
+            fun tab(index: Int) = activity.findViewById<TabLayout>(R.id.tabs).run { getTabAt(index)!!.select(); settle() }
+            assertTrue(shows("img10.jpg"))
+            changeSettings { hide("Urlaub am See") }
+            assertFalse(shows("img10.jpg"))
+            assertTrue(shows("img9.jpg") && shows("img0.jpg"))
+            tab(1)
+            assertFalse(shows("Urlaub am See"))
+            assertTrue(shows("Screenshots"))
+            tab(0)
+
+            val item = toolbar.menu.findItem(R.id.action_search)
+            item.expandActionView()
+            (item.actionView as androidx.appcompat.widget.SearchView).setQuery("img10", false)
+            settle()
+            assertTrue(shows("img10.jpg"))
+            item.collapseActionView()
+            settle()
+            assertFalse(shows("img10.jpg"))
+
+            changeSettings { hide(*groupGalleryAlbums(library).map { it.name }.toTypedArray()) }
+            assertTrue(title().isShown)
+            assertEquals(activity.getString(R.string.gallery_all_hidden), title().text.toString())
+            saveScreenshot(activity, "gallery-all-hidden-$design")
+            changeSettings { hide(*groupGalleryAlbums(library).map { it.name }.toTypedArray(), hidden = false) }
+            assertTrue(shows("img10.jpg"))
+            assertFalse(title().isShown)
+            if (design == "classic") controller.pause().stop().destroy()
+        }
+    }
+
+    /** Chosen in the settings while the gallery waits below: the grid changes, the place in it stays. */
+    @Test
+    fun theSizeOfThePicturesChangesTheGridOnly() {
+        // Without what an animation still takes away.
+        fun columns() = list.layoutManager!!.run { (0 until childCount).map { getChildAt(it)!! } }
+            .filter { it.contentDescription?.startsWith("img") == true }.groupBy { it.top }.values.maxOf { it.size }
+        for (design in listOf("classic", "golden")) {
+            fill(40, 40)
+            launch(design)
+            assertEquals(3, columns())
+            for ((size, expected) in listOf("small" to 4, "large" to 2, "normal" to 3)) {
+                list.scrollBy(0, -100_000)
+                list.scrollBy(0, 1500)
+                controller.pause().stop()
+                Settings.GALLERY_PICTURE_SIZE.putValue(size)
+                controller.restart().resume()
+                settle()
+                assertEquals("$design $size", expected, columns())
+                assertTrue("$design $size", list.canScrollVertically(-1))
+                if (design == "golden") assertSound()
+                saveScreenshot(activity, "gallery-size-$size-$design")
+                list.scrollBy(0, -100_000)
+                settle()
+                saveScreenshot(activity, "gallery-size-$size-$design-top")
+            }
+            if (design == "classic") controller.pause().stop().destroy()
+        }
+    }
+
     @Test
     fun theAlbumsAreCardsAndOpen() {
         fill(9, 8, 20)
@@ -344,6 +483,22 @@ class GalleryScreenTest {
         activity.onBackPressedDispatcher.onBackPressed()
         settle()
         assertEquals(4, list.adapter!!.itemCount)
+    }
+
+    @Test
+    fun theMenuOpensTheSettingsOfOrdoImages() {
+        for (design in listOf("classic", "golden")) {
+            fill(4)
+            launch(design)
+            val item = toolbar.menu.findItem(R.id.action_settings)
+            assertEquals("Einstellungen", item.title)
+            assertTrue(item.isVisible)
+            toolbar.menu.performIdentifierAction(R.id.action_settings, 0)
+            val started = shadowOf(activity).nextStartedActivity
+            assertEquals(SettingsActivity::class.java.name, started.component!!.className)
+            assertEquals(SettingsActivity.SECTION_PICTURES, started.extras!!.getArgsOrNull<SettingsActivity.Args>()!!.section)
+            if (design == "classic") controller.pause().stop().destroy()
+        }
     }
 
     @Test

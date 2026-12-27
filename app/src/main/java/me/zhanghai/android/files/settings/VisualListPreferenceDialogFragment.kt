@@ -122,7 +122,7 @@ class VisualListPreferenceDialogFragment : MaterialPreferenceDialogFragmentCompa
             root.findViewById<ImageView>(R.id.choice_pictogram).setImageDrawable(pictogram)
             root.findViewById<TextView>(R.id.choice_label).run {
                 text = entry
-                if (Settings.isNewDesign) keepWordsWhole()
+                keepWordsWhole()
             }
             outline.background = GradientDrawable().apply {
                 cornerRadius = context.resources.getDimension(R.dimen.phi_radius_l)

@@ -61,3 +61,13 @@ The gallery and file list use the same Coil loader. For HEIC/HEIF, AVIF, and JPE
 While the gallery is visible, it observes MediaStore Images. Many notifications during copying or deletion are combined using the same throttled refresh as on the home screen. Without storage access, the familiar permission action appears instead of the gallery. The overflow-menu item **View as list** continues to open the existing image file list.
 
 The interface uses the shared theme attributes and inset helpers. It therefore follows light, dark, and black modes, as well as both the Material Components and Material 3 theme families.
+
+## Settings
+
+The gallery’s menu opens the page of Ordo Images under **Settings** (`settings_pictures.xml`), as in Ordo Music and Ordo Video. The
+search in Ordo’s settings finds every one of its rows.
+
+- **Start with** the timeline (default), the albums or **As you left it** applies to every way into the gallery: home-screen icon, side menu and the **Images** tile. In the new design Back leads to that section first and then out; with “As you left it” it leaves at once, otherwise the section shown last would never be the albums. Opening one particular picture shows that picture.
+- **Size of the pictures:** “Normal” is the number of columns the width asks for; “Small” has a third more, “Large” a third fewer (phone: 4, 3 or 2). Only the arrangement changes, the place in the timeline stays.
+- **Hidden albums:** “Hide albums” shows every album with its cover and number of pictures; ticked ones are missing from the timeline, the memories and the album list. Without access, the dialog shows the same message and access action as the gallery and loads after access is granted without reopening. Saved hidden albums remain listed even without access. The page says how many there are and lists them, one tap shows one again, even while its folder is empty or its SD card is out. The gallery’s search still finds their pictures. Only Ordo Images remembers it (`GALLERY_HIDDEN_ALBUMS`, `gallery/GallerySettings.kt`): file manager, search, storage analysis and backup do not read it, and the files stay as they are. It is no protection against prying eyes; the vault is for that.
+- **Exported copies:** format, size and “Remove location and camera details” are the same settings as in the export dialog (`IMAGE_EXPORT_*`): what is chosen here is preselected there, and what you choose there is shown here afterwards.

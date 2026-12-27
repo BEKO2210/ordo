@@ -77,7 +77,7 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 
 ### Your pictures. Your edit. Your original.
 
-**Ordo Images** combines a searchable timeline and folder albums with a non-destructive editor. Select several pictures to share or delete; adjust light, colour, curves and HSL; crop, heal and mask; then copy the look or export a new file. HEIC/HEIF, AVIF and JPEG XL work alongside common formats.
+**Ordo Images** combines a searchable timeline and folder albums with a non-destructive editor. Select several pictures to share or delete; adjust light, colour, curves and HSL; crop, heal and mask; then copy the look or export a new file. HEIC/HEIF, AVIF and JPEG XL work alongside common formats. Its own settings choose what it starts with, how large the pictures are and which albums it leaves out.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/gallery.webp" width="49%" alt="The timeline of Ordo Images, new and classic">
@@ -169,6 +169,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 **Ordo Images**
 
 - Gallery with a timeline and albums, search by name or date
+- Hide albums: requests missing picture access and loads albums after access is granted; hidden albums stay listed
 - Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
 - Your original stays untouched; paste settings onto many pictures or export a copy
 

@@ -98,6 +98,7 @@ import me.zhanghai.android.files.player.restorableState
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
+import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.WordBreaks
@@ -383,7 +384,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
     private fun setUpSearch() {
         val item = searchItem
-        val searchView = item.actionView as SearchView
+        val searchView = item.actionView as FixQueryChangeSearchView
         searchView.queryHint = getString(R.string.music_search_hint)
         item.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
             override fun onMenuItemActionExpand(item: MenuItem): Boolean {
@@ -405,7 +406,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 return true
             }
         })
-        if (query.isNotEmpty()) {
+        // While songs are selected the field waits until that is over (restoreSearch).
+        if (query.isNotEmpty() && selection.isEmpty()) {
             val restored = query
             item.expandActionView()
             searchView.setQuery(restored, false)
@@ -418,7 +420,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             }
 
             override fun onQueryTextChange(text: String): Boolean {
-                if (text == query) return true
+                // The field empties itself while it folds away for a selection; that is not the user typing.
+                if (text == query || searchView.shouldIgnoreQueryChange) return true
                 query = text
                 render(scrollToTop = true)
                 return true

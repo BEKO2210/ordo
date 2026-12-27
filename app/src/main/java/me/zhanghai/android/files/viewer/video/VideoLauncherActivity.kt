@@ -768,7 +768,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
 
     private fun setUpSearch() {
         val item = binding.toolbar.menu.findItem(R.id.actionSearch) ?: return
-        val searchView = item.actionView as androidx.appcompat.widget.SearchView
+        val searchView = item.actionView as me.zhanghai.android.files.ui.FixQueryChangeSearchView
         searchView.queryHint = getString(R.string.video_library_search_hint)
         searchView.maxWidth = Int.MAX_VALUE
         // Back on: a query typed before selecting (or before the screen was rebuilt) is still there.
@@ -784,7 +784,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             }
 
             override fun onQueryTextChange(text: String?): Boolean {
-                if (query == text.orEmpty()) return true
+                // The field empties itself when a selection's menu takes its place; that is not the user typing.
+                if (query == text.orEmpty() || searchView.shouldIgnoreQueryChange) return true
                 query = text.orEmpty()
                 backCallback.isEnabled = true
                 render()

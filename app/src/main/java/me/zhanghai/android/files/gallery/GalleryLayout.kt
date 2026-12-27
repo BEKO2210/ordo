@@ -78,18 +78,21 @@ internal class MosaicMetrics(
 
 /**
  * The timeline: per section a header, its first picture large and the others in [columns] beside and below it. Two pictures are
- * a pair of equals, one alone gets the row for itself. The rows below are full: in three columns two last pictures share the
- * width and a single one becomes a banner, on wider screens the pictures spread evenly over the rows.
+ * a pair of equals, one alone gets the row for itself. The rows below are full: on a phone the last pictures share the width and
+ * a single one becomes a banner, on [isWide] screens the pictures spread evenly over the rows.
  */
-internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics: MosaicMetrics): GalleryCells {
+internal fun mosaicCells(
+    sections: List<Int>, columns: Int, width: Int, metrics: MosaicMetrics, isWide: Boolean = columns > 3
+): GalleryCells {
     val gap = metrics.gap
     val cells = GalleryCells(sections.sum() + sections.size + if (metrics.lead > 0) 1 else 0)
     val size = (width + gap) / columns - gap
 
-    /** The place [index] of [count] equal ones that fill the width. */
-    fun row(index: Int, count: Int, top: Int, height: Int) {
-        val left = index * (width + gap) / count
-        cells.add(left, top, (index + 1) * (width + gap) / count - gap - left, height)
+    /** The place [index] of [count] equal ones that fill the width [from] there on. */
+    fun row(index: Int, count: Int, top: Int, height: Int, from: Int = 0) {
+        val room = width + gap - from
+        val left = from + index * room / count
+        cells.add(left, top, from + (index + 1) * room / count - gap - left, height)
     }
 
     /** Two beside each other look the same wherever they stand: 4 to 3. */
@@ -103,15 +106,14 @@ internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics:
     for (count in sections) {
         cells.addHeader(metrics.headerMargin, y, width - 2 * metrics.headerMargin, metrics.headerHeight)
         y += metrics.headerHeight
-        // Above this width a pair or a single picture would be higher than the screen.
-        val isWide = columns > 3
         when {
             count == 1 && !isWide -> {
                 row(0, 1, y, width * 10 / 16)
                 y += width * 10 / 16 + gap
             }
             count <= 2 -> {
-                val places = if (isWide) columns / 2 else 2
+                // Across a wide screen a pair or a single picture would be higher than the screen.
+                val places = if (isWide) (columns / 2).coerceAtLeast(2) else 2
                 val height = pairHeight(places)
                 for (index in 0..<count) row(index, places, y, height)
                 y += height + gap
@@ -121,18 +123,27 @@ internal fun mosaicCells(sections: List<Int>, columns: Int, width: Int, metrics:
                 cells.add(0, y, 2 * (width + gap) / columns - gap, large)
                 val beside = columns - 2
                 val besideCount = minOf(count - 1, beside * 2)
-                for (index in 0..<besideCount) row(2 + index % beside, columns, y + index / beside * (size + gap), size)
+                if (isWide) {
+                    for (index in 0..<besideCount) row(2 + index % beside, columns, y + index / beside * (size + gap), size)
+                } else {
+                    // Fewer than fit share both rows beside the large one.
+                    val from = 2 * (width + gap) / columns
+                    val first = (besideCount + 1) / 2
+                    for (index in 0..<first) row(index, first, y, size, from)
+                    for (index in 0..<besideCount - first) row(index, besideCount - first, y + size + gap, size, from)
+                }
                 y += large + gap
                 val below = count - 1 - besideCount
                 val rows = (below + columns - 1) / columns
                 for (row in 0..<rows) {
-                    val inRow = if (isWide) (row + 1) * below / rows - row * below / rows else minOf(3, below - row * 3)
+                    val inRow = if (isWide) (row + 1) * below / rows - row * below / rows else minOf(columns, below - row * columns)
                     // Of a few pictures below a wide section each would become a long strip.
                     val places = if (!isWide || inRow * 2 >= columns) inRow else columns
                     val height = when {
-                        isWide || inRow == 3 -> size
+                        isWide || inRow == columns -> size
+                        inRow == 1 -> width * 6 / 16
                         inRow == 2 -> pairHeight(2)
-                        else -> width * 6 / 16
+                        else -> (width + gap) / inRow - gap
                     }
                     for (index in 0..<inRow) row(index, places, y, height)
                     y += height + gap

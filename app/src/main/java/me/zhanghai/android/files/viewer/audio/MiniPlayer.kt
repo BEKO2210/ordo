@@ -45,6 +45,8 @@ import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.PlaybackStateStore
+import me.zhanghai.android.files.player.shownTitle
+import me.zhanghai.android.files.player.visibleTitle
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.startActivitySafe
@@ -213,7 +215,7 @@ class MiniPlayer(
         if (item != null) {
             val metadata = player.mediaMetadata
             val song = lookup(item.mediaId)
-            title = metadata.title?.takeIf { it.isNotBlank() } ?: song?.title ?: metadata.displayTitle
+            title = visibleTitle(metadata.title) ?: song?.title ?: metadata.shownTitle
                 ?: context.getString(R.string.audio_player_unknown_title)
             artist = metadata.artist?.takeIf { it.isNotBlank() } ?: song?.artist
             art = metadata.artworkData ?: song?.let { SongCover(it.path, it.artUri, it.dateModifiedMs, it.sizeBytes) }

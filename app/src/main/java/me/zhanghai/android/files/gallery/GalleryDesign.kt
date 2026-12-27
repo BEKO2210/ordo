@@ -283,6 +283,7 @@ internal class GalleryDesign(
         val isSearching = menu?.findItem(R.id.action_search)?.isActionViewExpanded == true
         menu?.findItem(R.id.action_search)?.isVisible = !selecting || isSearching
         menu?.findItem(R.id.action_show_as_list)?.isVisible = !selecting
+        menu?.findItem(R.id.action_settings)?.isVisible = !selecting
         menu?.findItem(R.id.action_show_in_folder)?.isVisible = false
         menu?.findItem(R.id.action_select_all)?.isVisible = selecting && !isSearching
         menu?.findItem(R.id.action_select_pictures)?.isVisible = canSelect && !selecting && !isSearching
@@ -339,11 +340,11 @@ internal class GalleryDesign(
 
     fun timeline(sections: List<Int>, width: Int, hasMemories: Boolean): GalleryCells = mosaicCells(
         // About 200 dp on a wide screen, three beside each other on a phone.
-        sections, if (isWide) (width / density / 200).roundToInt().coerceAtLeast(4) else 3, width,
+        sections, galleryColumnsOfSize(if (isWide) (width / density / 200).roundToInt().coerceAtLeast(4) else 3), width,
         MosaicMetrics(
             dp(2), headerHeight(context), dp(if (isWide) 16 else 8), galleryMargin(context) - dp(HEADER_PADDING_DP),
             if (hasMemories) headerHeight(context) + memoryHeight(context) else 0
-        )
+        ), isWide
     )
 
     fun albums(count: Int, width: Int): GalleryCells =
@@ -506,7 +507,9 @@ internal fun GalleryAlbumItemBinding.dressCard(radiusDp: Int, nameSp: Float) {
 }
 
 /** The folders every phone has are called what the phone's language calls them. */
-internal fun GalleryAlbum.displayName(context: Context): String = when {
+internal fun GalleryAlbum.displayName(context: Context): String = galleryAlbumDisplayName(context, name)
+
+internal fun galleryAlbumDisplayName(context: Context, name: String): String = when {
     name.equals("camera", ignoreCase = true) -> context.getString(R.string.file_properties_image_equipment)
     name.equals("screenshots", ignoreCase = true) -> context.getString(R.string.home_screenshots)
     else -> name

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
+<resources>
+    <string name="settings_pictures_start">Empezar con</string>
+    <string name="settings_pictures_start_last">Como la dejaste</string>
+    <string name="settings_pictures_size">Tamaño de las imágenes</string>
+    <string name="settings_pictures_size_small">Pequeño</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Grande</string>
+    <string name="settings_pictures_hidden">Álbumes ocultos</string>
+    <string name="settings_pictures_hide">Ocultar álbumes</string>
+    <string name="settings_pictures_hidden_none">Se muestran todos los álbumes</string>
+    <string name="settings_pictures_hidden_count">Ocultos: %1$d</string>
+    <string name="settings_pictures_show_again">Toca para volver a mostrarlo</string>
+    <string name="settings_pictures_hide_hint">Los álbumes marcados no aparecen en la cronología ni en la lista de álbumes. No se elimina nada: la búsqueda, el gestor de archivos y otras apps siguen encontrando las imágenes.</string>
+    <string name="gallery_all_hidden">Todos los álbumes están ocultos. Puedes volver a mostrarlos en los ajustes.</string>
+    <string name="settings_pictures_export">Copias exportadas</string>
+    <string name="settings_pictures_strip_on">La copia no revela dónde ni con qué se hizo la foto</string>
+    <string name="settings_pictures_strip_off">La copia conserva la ubicación y los datos de la cámara</string>
+</resources>

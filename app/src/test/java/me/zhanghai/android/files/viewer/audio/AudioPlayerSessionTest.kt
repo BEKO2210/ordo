@@ -254,6 +254,19 @@ class AudioPlayerSessionTest {
     }
 
     @Test
+    fun aTitleThatShowsNothingGivesWayToTheFileName() {
+        val activity = launchShared("Eins")
+        val item = AudioPlaybackService.mediaItem(song("Zwei").toString(), "Zwei.wav")
+        activity.player().addMediaItem(
+            item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setTitle("\uFEFF ").build()).build()
+        )
+        waitFor("the queue") { activity.player().mediaItemCount == 2 }
+        assertEquals(listOf("Eins.wav", "Zwei.wav"), activity.openQueue().titles())
+        activity.player().seekToNextMediaItem()
+        waitFor("the title") { activity.findViewById<TextView>(R.id.title).text.toString() == "Zwei.wav" }
+    }
+
+    @Test
     fun aSidecarLrcOffersTheLyricsAndBackClosesThem() {
         if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())

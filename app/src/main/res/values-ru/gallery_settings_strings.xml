@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
+<resources>
+    <string name="settings_pictures_start">Открывать сначала</string>
+    <string name="settings_pictures_start_last">Как в прошлый раз</string>
+    <string name="settings_pictures_size">Размер изображений</string>
+    <string name="settings_pictures_size_small">Маленький</string>
+    <string name="settings_pictures_size_normal">Обычный</string>
+    <string name="settings_pictures_size_large">Большой</string>
+    <string name="settings_pictures_hidden">Скрытые альбомы</string>
+    <string name="settings_pictures_hide">Скрыть альбомы</string>
+    <string name="settings_pictures_hidden_none">Показаны все альбомы</string>
+    <string name="settings_pictures_hidden_count">Скрыто: %1$d</string>
+    <string name="settings_pictures_show_again">Нажмите, чтобы снова показать</string>
+    <string name="settings_pictures_hide_hint">Отмеченные альбомы не видны в хронологии и списке альбомов. Ничего не удаляется: поиск, файловый менеджер и другие приложения по-прежнему находят изображения.</string>
+    <string name="gallery_all_hidden">Все альбомы скрыты. Снова показать их можно в настройках.</string>
+    <string name="settings_pictures_export">Экспортированные копии</string>
+    <string name="settings_pictures_strip_on">По копии не узнать, где и чем сделан снимок</string>
+    <string name="settings_pictures_strip_off">Копия сохраняет данные о местоположении и камере</string>
+</resources>

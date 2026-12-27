@@ -35,6 +35,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -485,10 +486,14 @@ class AudioPlaybackService : MediaSessionService() {
             // controls prefer the display title, so they showed "song.mp3" instead of the song's name.
             override fun getMediaMetadata(): MediaMetadata {
                 val metadata = super.getMediaMetadata()
-                val title = metadata.title?.takeIf { it.isNotBlank() } ?: return metadata
-                return metadata.buildUpon().setDisplayTitle(title).build()
+                val title = visibleTitle(metadata.title)
+                return metadata.buildUpon().setTitle(title).setDisplayTitle(title ?: metadata.displayTitle).build()
             }
         }
+        // Media3's own takes the tag alone, so a song without one had no name in the notification.
+        setMediaNotificationProvider(object : DefaultMediaNotificationProvider(this) {
+            override fun getNotificationContentTitle(metadata: MediaMetadata): CharSequence? = metadata.shownTitle
+        })
         mediaSession = MediaSession.Builder(this, sessionPlayer)
             .setCallback(SessionCallback())
             .setSessionActivity(

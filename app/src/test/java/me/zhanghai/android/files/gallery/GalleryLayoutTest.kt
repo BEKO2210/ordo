@@ -67,6 +67,32 @@ class GalleryLayoutTest {
         for (count in 1..30) assertEquals("$count pictures", 320, phone(count).right(count))
     }
 
+    /** Small and large pictures on a phone: other columns, the same full rows. */
+    @Test
+    fun aPhoneWithOtherColumnsHasFullRowsToo() {
+        for (columns in listOf(2, 4)) for (count in 1..30) {
+            val cells = mosaicCells(listOf(count), columns, 1078, MosaicMetrics(2, 120, 21), isWide = false)
+            cells.assertSound(1078, 2)
+            val rows = (1..count).groupBy { cells.top[it] }.values
+            for (row in rows) assertEquals("$count in $columns", 1078, row.maxOf { cells.right(it) })
+        }
+        // The first of a day over the whole width, the others in pairs.
+        val large = mosaicCells(listOf(5), 2, 320, MosaicMetrics(10, 50, 20), isWide = false)
+        assertEquals(listOf(0, 50, 320, 370), large.box(1))
+        assertEquals(listOf(0, 380, 155, 535), large.box(2))
+        assertEquals(listOf(165, 380, 320, 535), large.box(3))
+        // Six columns of a tablet become four: a pair still does not fill the height of the screen.
+        val tablet = mosaicCells(listOf(2), 3, 1200, MosaicMetrics(10, 50, 20), isWide = true)
+        assertTrue(tablet.height[1] < 500)
+    }
+
+    @Test
+    fun aSizeChangesTheColumnsByAThird() {
+        assertEquals(listOf(4, 3, 2), listOf("small", "normal", "large").map { galleryColumnsOfSize(3, it) })
+        assertEquals(listOf(8, 6, 4), listOf("small", "normal", "large").map { galleryColumnsOfSize(6, it) })
+        assertEquals(6, galleryColumnsOfSize(6, "from a newer version"))
+    }
+
     @Test
     fun theRowsOfATabletAreFullToo() {
         // Twenty-one below the first section's two rows spread over three rows of seven.

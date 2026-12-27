@@ -116,3 +116,23 @@ die bisherige Bilder-Dateiliste.
 
 Die Oberfläche verwendet die gemeinsamen Theme-Attribute und Insets-Helfer. Damit folgt sie hellem, dunklem und
 schwarzem Modus sowie sowohl der Material-Components- als auch der Material-3-Theme-Familie.
+
+## Einstellungen
+
+Das Menü der Galerie öffnet unter **Einstellungen** die Seite von Ordo Bilder (`settings_pictures.xml`), wie bei Ordo Musik und
+Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.
+
+- **Starten mit** Zeitleiste (Vorgabe), Alben oder **Wie zuletzt** gilt für jeden Weg in die Galerie: Startbildschirm-Symbol,
+  Seitenmenü und die Kachel **Bilder**. Im neuen Design führt „Zurück“ erst zu diesem Bereich und dann hinaus; bei „Wie zuletzt“
+  verlässt es die Galerie sofort, sonst wäre der zuletzt gezeigte Bereich nie die Alben. Wer ein bestimmtes Bild öffnet, bekommt es.
+- **Größe der Bilder:** „Normal“ ist die Spaltenzahl, die die Breite vorgibt; „Klein“ hat ein Drittel Spalten mehr, „Groß“ ein
+  Drittel weniger (Telefon: 4, 3 oder 2). Geändert wird nur die Anordnung, die Stelle in der Zeitleiste bleibt.
+- **Ausgeblendete Alben:** „Alben ausblenden“ zeigt jedes Album mit Titelbild und Bildzahl; angehakte fehlen in Zeitleiste,
+  Erinnerungen und Albenliste. Fehlt der Zugriff, zeigt der Dialog denselben Hinweis und dieselbe Freigabe-Aktion wie die
+  Galerie und lädt nach der Freigabe ohne erneutes Öffnen. Gespeicherte ausgeblendete Alben bleiben auch ohne Zugriff gelistet.
+  Die Seite nennt ihre Zahl und listet sie auf, ein Tipp zeigt eines wieder, auch wenn sein Ordner
+  gerade leer oder die Speicherkarte nicht eingelegt ist. Die Suche der Galerie findet ihre Bilder weiterhin. Gemerkt wird
+  nur in Ordo Bilder (`GALLERY_HIDDEN_ALBUMS`, `gallery/GallerySettings.kt`): Dateimanager, Suche, Speicheranalyse und Sicherung
+  lesen es nicht, an den Dateien ändert sich nichts. Das ist kein Schutz vor fremden Blicken, dafür gibt es den Tresor.
+- **Exportierte Kopien:** Format, Größe und „Standort und Kameradaten entfernen“ sind dieselben Einstellungen wie im
+  Exportdialog (`IMAGE_EXPORT_*`): Was hier steht, ist dort vorausgewählt, und was du dort wählst, steht danach hier.

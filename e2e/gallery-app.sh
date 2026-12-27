@@ -8,7 +8,8 @@
 # folder and opens it, its back arrow returns to the albums; search filters by name and Back closes it; a long press selects
 # ("1 selected"), a tap adds ("2 selected"), a tap on a selected one removes it, Cancel clears; with a copied recipe the
 # selection bar offers "Paste settings", whose dialog writes a recipe next to the picture; a tap opens the viewer and Back
-# returns; "Show as list" in the overflow opens the file list and Back returns; Back leaves the app. The recipe clipboard
+# returns; "Show as list" in the overflow opens the file list and Back returns, "Settings" the settings of Ordo
+# Bilder; Back leaves the app. The recipe clipboard
 # is put back to what it was. A fourth file, g4-broken.jpg, holds no picture: its tile says "Preview unavailable" and
 # shows the broken-image pictogram in its middle (a screenshot), the good tiles do not say so.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -182,6 +183,11 @@ overflow
 check "the overflow offers Show as list" ui wait "Als Liste anzeigen|Show as list" 4
 ui tap "Als Liste anzeigen|Show as list" >/dev/null
 check "it opens the file list" wait_on filelist.FileListActivity 8
+back 1.5
+check "Back returns to the gallery" on "$GALLERY"
+overflow
+ui tap "Einstellungen|Settings" >/dev/null
+check "the overflow opens the settings of Ordo Bilder" wait_on settings.SettingsActivity 8
 back 1.5
 check "Back returns to the gallery" on "$GALLERY"
 back 1.5

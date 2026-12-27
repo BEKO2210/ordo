@@ -6,12 +6,9 @@
 package me.zhanghai.android.files.gallery
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.os.Environment
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -19,7 +16,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AppCompatActivity
@@ -69,8 +65,6 @@ import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.applyPillColors
-import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
@@ -78,6 +72,7 @@ import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.trash.bind
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -88,10 +83,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
     private val selectedImages get() = viewModel.selectedImages
-    /** New design: from the albums back to the timeline, where the gallery starts, as in Ordo Music. */
+    /** New design: back to the tab the gallery starts with, as in Ordo Music. */
     private val tabBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            binding.tabs.getTabAt(TAB_TIMELINE)!!.select()
+            galleryHomeTab()?.let { binding.tabs.getTabAt(it)!!.select() }
         }
     }
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
@@ -115,12 +110,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         )
     }
 
-    private val allFilesAccessLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { updatePermissionAndReload() }
-    private val storagePermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { updatePermissionAndReload() }
+    private val storageAccess = GalleryStorageAccess(this, ::updatePermissionAndReload)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -155,11 +145,10 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_albums))
             design?.dressSwitch() ?: binding.tabs.applyPillColors()
             binding.tabs.getTabAt(viewModel.tabPosition)?.select()
-            tabBackCallback.isEnabled = design != null && viewModel.tabPosition != TAB_TIMELINE
             binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     viewModel.tabPosition = tab.position
-                    tabBackCallback.isEnabled = design != null && tab.position != TAB_TIMELINE
+                    onTabShown()
                     render(latestState, scrollToTop = true)
                 }
 
@@ -169,7 +158,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
 
         if (design == null) {
-            layoutManager = GridLayoutManager(activity, galleryColumns(resources.configuration.screenWidthDp)).apply {
+            layoutManager = GridLayoutManager(activity, galleryColumnsOfSize(galleryColumns(resources.configuration.screenWidthDp))).apply {
                 spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                     override fun getSpanSize(position: Int): Int =
                         if (binding.recyclerView.adapter === adapter && adapter.isHeader(position)) spanCount else 1
@@ -193,7 +182,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             binding.recyclerView.doOnLayout { recyclerView ->
                 val widthDp = (recyclerView.width / recyclerView.resources.displayMetrics.density).toInt()
                 val columns = if (binding.recyclerView.adapter === adapter) {
-                    galleryColumns(widthDp)
+                    galleryColumnsOfSize(galleryColumns(widthDp))
                 } else {
                     albumColumns(widthDp)
                 }
@@ -201,7 +190,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             }
         }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
-        binding.permissionButton.setOnClickListener { requestStorageAccess() }
+        binding.permissionButton.setOnClickListener { storageAccess.request() }
         viewModel.state.observe(viewLifecycleOwner) { state ->
             latestState = state
             render(state)
@@ -221,8 +210,16 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         }
     }
 
+    private fun onTabShown() {
+        if (albumKey != null) return
+        tabBackCallback.isEnabled = design != null && galleryHomeTab().let { it != null && it != viewModel.tabPosition }
+        Settings.GALLERY_LEFT_AT_ALBUMS.putValue(viewModel.tabPosition == TAB_ALBUMS)
+    }
+
     override fun onStart() {
         super.onStart()
+        // Back from the settings the gallery may start with another tab.
+        onTabShown()
         updatePermission()
         viewModel.watchChanges(hasAccess)
         if (hasAccess && viewModel.state.value?.isLoading == false) viewModel.reload()
@@ -310,11 +307,15 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             startActivity(FileListActivity.createCategoryIntent(HomeCategory.IMAGES))
             true
         }
+        R.id.action_settings -> {
+            startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PICTURES))
+            true
+        }
         else -> super.onOptionsItemSelected(item)
     }
 
     private fun updatePermission() {
-        hasAccess = hasStorageAccess()
+        hasAccess = storageAccess.hasAccess()
         viewModel.state.value?.let { render(it) }
     }
 
@@ -340,37 +341,17 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
                 showPermission -> R.string.gallery_permission_message
                 state.error -> R.string.gallery_load_error
                 viewModel.query.isNotBlank() -> R.string.gallery_no_results
+                albumKey == null && state.images.isNotEmpty() -> R.string.gallery_all_hidden
                 else -> R.string.gallery_empty
             }
         )
     }
 
-    private fun hasStorageAccess(): Boolean =
-        if (Environment::class.supportsExternalStorageManager()) Environment.isExternalStorageManager()
-        else requireContext().checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-            PackageManager.PERMISSION_GRANTED
+    override fun onShowRequestAllFilesAccessRationaleResult(shouldRequest: Boolean) =
+        storageAccess.onShowRequestAllFilesAccessRationaleResult(shouldRequest)
 
-    private fun requestStorageAccess() {
-        if (Environment::class.supportsExternalStorageManager()) {
-            ShowRequestAllFilesAccessRationaleDialogFragment.show(this)
-        } else {
-            ShowRequestStoragePermissionRationaleDialogFragment.show(this)
-        }
-    }
-
-    override fun onShowRequestAllFilesAccessRationaleResult(shouldRequest: Boolean) {
-        if (shouldRequest && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            allFilesAccessLauncher.launch(
-                Environment::class.createManageAppAllFilesAccessPermissionIntent(requireContext().packageName)
-            )
-        }
-    }
-
-    override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) {
-        if (shouldRequest) {
-            storagePermissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        }
-    }
+    override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) =
+        storageAccess.onShowRequestStoragePermissionRationaleResult(shouldRequest)
 
     private fun openImage(image: GalleryImage, images: List<GalleryImage> = adapter.timeline) {
         var position = images.indexOf(image)
@@ -539,22 +520,26 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         if (!showTimeline) {
             // The albums show no single pictures: Delete and Share must not reach any out of sight.
             if (selectedImages.isNotEmpty() || viewModel.isSelecting) clearSelection()
-            albumAdapter.albums = if (design != null) state.albums.withFeaturedFirst() else state.albums
+            val albums = hiddenGalleryAlbums().let { hidden -> state.albums.filterNot { it.key in hidden } }
+            albumAdapter.albums = if (design != null) albums.withFeaturedFirst() else albums
             if (binding.recyclerView.adapter !== albumAdapter) {
                 binding.recyclerView.adapter = albumAdapter
                 design?.onListChanged()
             }
-            displayedItemCount = state.albums.size
+            displayedItemCount = albums.size
             finishRender(state, showTimeline, scrollToTop)
             return
         }
         // Filtering and grouping tens of thousands of photos per keystroke would stutter on the main thread.
         renderJob = viewLifecycleOwner.lifecycleScope.launch {
+            val hidden = hiddenGalleryAlbums()
             val showMemories = design != null && albumKey == null && query.isBlank()
             val (sections, count, memories) = withContext(Dispatchers.Default) {
                 val zone = ZoneId.systemDefault()
                 val today = LocalDate.now(zone)
-                val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } } ?: state.images
+                val baseImages = albumKey?.let { key -> state.images.filter { it.albumKey == key } }
+                    // A search finds the pictures of hidden albums too: nobody has to wonder where one went.
+                    ?: if (hidden.isEmpty() || query.isNotBlank()) state.images else state.images.filterNot { it.albumKey in hidden }
                 val filtered = filterGalleryImages(baseImages, query, today, zone)
                 Triple(
                     groupGalleryImages(filtered, today, zone), filtered.size,
@@ -583,7 +568,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val widthDp = (binding.recyclerView.width / resources.displayMetrics.density).toInt()
             .takeIf { it > 0 } ?: resources.configuration.screenWidthDp
         if (design == null) {
-            layoutManager.spanCount = if (showTimeline) galleryColumns(widthDp) else albumColumns(widthDp)
+            layoutManager.spanCount = if (showTimeline) galleryColumnsOfSize(galleryColumns(widthDp)) else albumColumns(widthDp)
         }
         updateEmptyState(state)
         // "Select" is offered where there are pictures to choose.
@@ -603,7 +588,6 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     companion object {
         private const val IMAGE_VIEWER_PATH_LIMIT = 200
-        private const val TAB_TIMELINE = 0
         private const val ARG_IS_ALBUM = "isAlbum"
         private const val ARG_BUCKET_ID = "bucketId"
         private const val ARG_RELATIVE_PATH = "relativePath"
@@ -890,7 +874,7 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
 private fun ViewGroup.inflate(@LayoutRes classic: Int, @LayoutRes design: Int): View =
     LayoutInflater.from(context).inflate(if (Settings.isNewDesign) design else classic, this, false)
 
-private fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
+internal fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
     val imageContext = context
     val baseKey = galleryThumbnailBaseKey(image)
     val recipeThumbnail = image.thumbnailRecipe

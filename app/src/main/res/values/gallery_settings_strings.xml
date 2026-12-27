@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
+<resources>
+    <string name="settings_pictures_start">Start with</string>
+    <string name="settings_pictures_start_last">As you left it</string>
+    <string name="settings_pictures_size">Size of the pictures</string>
+    <string name="settings_pictures_size_small">Small</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Large</string>
+    <string name="settings_pictures_hidden">Hidden albums</string>
+    <string name="settings_pictures_hide">Hide albums</string>
+    <string name="settings_pictures_hidden_none">All albums are shown</string>
+    <string name="settings_pictures_hidden_count">Hidden: %1$d</string>
+    <string name="settings_pictures_show_again">Tap to show it again</string>
+    <string name="settings_pictures_hide_hint">The timeline and the album list leave out ticked albums. Nothing is deleted: the search, the file manager and other apps still find the pictures.</string>
+    <string name="gallery_all_hidden">All albums are hidden. You can show them again in the settings.</string>
+    <string name="settings_pictures_export">Exported copies</string>
+    <string name="settings_pictures_strip_on">The copy does not tell where and with what the picture was taken</string>
+    <string name="settings_pictures_strip_off">The copy keeps location and camera details</string>
+</resources>
