@@ -26,6 +26,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -109,6 +110,12 @@ internal class LookTileView @JvmOverloads constructor(
             label.text.split(' ').maxOf { label.paint.measureText(it) }.toInt() + dp(8)
         )
 
+    /** In a tile of [width] the name gets smaller rather than breaking inside a word. */
+    fun fitName(width: Int) {
+        val longest = label.text.split(' ').maxOf { label.paint.measureText(it) }
+        if (longest > width) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * (width - 1) / longest)
+    }
+
     override fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable?) {
         label.text = text
         image.setImageBitmap(bitmap)
@@ -131,6 +138,15 @@ internal class LookTileView @JvmOverloads constructor(
     }
 
     private fun dp(value: Int) = (value * density).toInt()
+}
+
+/** Scrolls what does not fit and is never taller than what it holds, so in a column the next thing stands right under it. */
+internal class FittingScrollView(context: Context) : ScrollView(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = super.onMeasure(
+        widthMeasureSpec,
+        if (MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) heightMeasureSpec
+        else MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightMeasureSpec), MeasureSpec.AT_MOST)
+    )
 }
 
 class HslColorSwatchView @JvmOverloads constructor(

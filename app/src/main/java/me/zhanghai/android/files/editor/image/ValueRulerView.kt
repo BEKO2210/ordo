@@ -28,8 +28,7 @@ import me.zhanghai.android.files.util.getColorByAttr
 
 /**
  * A fixed-mark value ruler: a drag along the scale scrolls it under the mark, one step per [STEP_DP], following the
- * finger without jumps; a flick runs on and settles on a step; the neutral value holds briefly. −/+ step it too. Upright ([vertical])
- * it stands beside the picture in a side panel; the scale then runs upwards, so it is drawn and read rotated.
+ * finger without jumps; a flick runs on and settles on a step; the neutral value holds briefly. −/+ step it too.
  */
 class ValueRulerView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -45,13 +44,6 @@ class ValueRulerView @JvmOverloads constructor(
             // Set from outside (−/+, another slider chosen): a running flick ends first, on the old slider.
             if (!active && !notifying) settle()
             assign(newValue)
-        }
-    var vertical = false
-        set(newValue) {
-            if (field == newValue) return
-            field = newValue
-            requestLayout()
-            invalidate()
         }
     /** New design: name and value stand on the ruler, and this one colour marks the value. */
     var accent: Int? = null
@@ -124,22 +116,14 @@ class ValueRulerView @JvmOverloads constructor(
         outsidePaint.color = tickColor and 0xffffff or (0x26 shl 24)
         majorPaint.color = tickColor
         markPaint.color = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        // Upright, the canvas turns a quarter: the scale's length is the view's height and higher values lie above.
-        if (vertical) {
-            canvas.save()
-            canvas.translate(0f, height.toFloat())
-            canvas.rotate(-90f)
-        }
-        val length = if (vertical) height else width
-        val height = if (vertical) width else height
-        val centre = length / 2f
+        val centre = width / 2f
         // The scale sits at its exact position, between steps while it moves, so it follows the finger smoothly.
         accent?.let { return drawStudio(canvas, it) }
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
         val position = shown / step
         val centreStep = floor(position).toInt()
         canvas.withTranslation(centre, 0f) {
-            val count = (length / pixelsPerStep / 2).toInt() + 2
+            val count = (width / pixelsPerStep / 2).toInt() + 2
             for (offset in -count..count) {
                 val tickValue = (centreStep + offset) * step
                 val major = (centreStep + offset) % 5 == 0
@@ -155,7 +139,6 @@ class ValueRulerView @JvmOverloads constructor(
             }
             drawLine(0f, height * .16f, 0f, height * .84f, markPaint)
         }
-        if (vertical) canvas.restore()
     }
 
     /**
@@ -247,11 +230,6 @@ class ValueRulerView @JvmOverloads constructor(
     private fun isOnValue(event: MotionEvent) = accent != null && titled &&
         event.y < height - 34 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
 
-    /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */
-    private fun along(event: MotionEvent) = if (vertical) height - event.y else event.x
-
-    private fun across(event: MotionEvent) = if (vertical) event.x else event.y
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -263,9 +241,9 @@ class ValueRulerView @JvmOverloads constructor(
                 isPressed = true
                 active = false
                 releasedToParent = false
-                downX = along(event)
-                downY = across(event)
-                lastX = along(event)
+                downX = event.x
+                downY = event.y
+                lastX = event.x
                 lastMove = event.eventTime
                 speed = 0f
                 return true
@@ -274,8 +252,8 @@ class ValueRulerView @JvmOverloads constructor(
                 if (releasedToParent) return false
                 velocityTracker?.addMovement(event)
                 if (!active) {
-                    val dx = abs(along(event) - downX)
-                    val dy = abs(across(event) - downY)
+                    val dx = abs(event.x - downX)
+                    val dy = abs(event.y - downY)
                     // Axis lock: a move mostly across the scale belongs to the panel, one along it drags the scale.
                     if (dy > slop && dy > dx) {
                         releasedToParent = true
@@ -292,13 +270,13 @@ class ValueRulerView @JvmOverloads constructor(
                     }
                 }
                 if (active) {
-                    val way = lastX - along(event)
+                    val way = lastX - event.x
                     val millis = (event.eventTime - lastMove).coerceAtLeast(1)
                     val now = abs(way) / resources.displayMetrics.density / millis * 1000
                     speed = if (speed == 0f) now else speed * .6f + now * .4f
                     lastMove = event.eventTime
                     moveTo(raw + way * (if (accent == null) 1f else dragGain(speed)) / pixelsPerStep * step)
-                    lastX = along(event)
+                    lastX = event.x
                 }
                 return active
             }
@@ -311,7 +289,7 @@ class ValueRulerView @JvmOverloads constructor(
                     tracker?.addMovement(event)
                     tracker?.computeCurrentVelocity(1000, maximumFling.toFloat())
                     // The finger's speed along the scale (upright: upwards is along); the scale runs the other way.
-                    val velocity = if (tracker == null) 0f else if (vertical) -tracker.yVelocity else tracker.xVelocity
+                    val velocity = if (tracker == null) 0f else tracker.xVelocity
                     tracker?.recycle()
                     velocityTracker = null
                     if (abs(velocity) > minimumFling) fling(-velocity) else snap()

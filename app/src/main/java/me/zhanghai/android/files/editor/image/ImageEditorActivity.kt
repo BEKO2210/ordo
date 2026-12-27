@@ -13,21 +13,17 @@ import androidx.fragment.app.commit
 import java8.nio.file.Path
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
-import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
 
 class ImageEditorActivity : AppActivity(), NightModeHelper.OnNightModeChangedListener {
-    // The new design lies on the picture's own dark colours at any time of day, so its glass and dialogs are the dark ones.
+    // Both designs lie on the picture's own dark ground at any time of day: by day the accent was the deep one of a light
+    // screen, hard to see on it.
     override fun getDelegate(): AppCompatDelegate = super.getDelegate().also {
-        if (Settings.isNewDesign && it.localNightMode != AppCompatDelegate.MODE_NIGHT_YES) {
-            it.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
-        }
+        if (it.localNightMode != AppCompatDelegate.MODE_NIGHT_YES) it.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
     }
 
-    override fun onNightModeChangedFromHelper(nightMode: Int) {
-        if (!Settings.isNewDesign) delegate.localNightMode = nightMode
-    }
+    override fun onNightModeChangedFromHelper(nightMode: Int) = Unit
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -141,7 +141,7 @@ internal class EditorStudio(
 
     /** The column's width; with the rail it takes at most 300 dp at the usual font size. */
     val columnWidth: Int
-        get() = (dp(240) * context.resources.configuration.fontScale.coerceIn(1f, 1.3f)).roundToInt()
+        get() = context.widerWithFont(dp(240))
 
     /** Name and value stand over the scale: higher with a larger font. */
     val rulerHeight: Int
@@ -341,21 +341,14 @@ internal class EditorStudio(
         applyInsets()
     }
 
-    /** A whole number of tools fills the rail, so none is cut at rest. */
     fun fitRail() {
         val row = binding.toolRow
         val rail = row.parent as? ScrollView ?: return
-        val room = rail.height - rail.paddingTop - rail.paddingBottom
-        if (room <= 0) return
-        val item = room / (room / dp(56)).coerceIn(1, row.childCount)
-        row.children.forEach { it.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, minOf(item, dp(72))) }
+        rail.fitItems(row, dp(56), dp(84))
     }
 
     private fun bringIntoView(item: View) {
-        val rail = binding.toolRow.parent as? ScrollView ?: return dock.centre(item)
-        // To a whole item, as at rest.
-        val y = if (item.height == 0) 0 else (item.top - (rail.height - item.height) / 2).coerceAtLeast(0) / item.height * item.height
-        if (Motion.any) rail.smoothScrollTo(0, y) else rail.scrollTo(0, y)
+        (binding.toolRow.parent as? ScrollView)?.showItem(item) ?: dock.centre(item)
     }
 
     // The panel
@@ -786,9 +779,6 @@ internal class EditorStudio(
         name()
         group.setOnCheckedStateChangeListener { _, _ -> name() }
     }
-
-    /** A plain dot in a colour that the choice is about. */
-    fun dot(colour: Int): Drawable = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(colour) }
 
     /** The three bands of grading carry the tint they have. */
     fun showBands(group: ChipGroup) {

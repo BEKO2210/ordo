@@ -1,0 +1,315 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.editor.image
+
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.graphics.RectF
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.core.graphics.Insets
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
+import androidx.lifecycle.ViewModelProvider
+import com.google.android.material.R as MaterialR
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import java.io.File
+import java.time.Duration
+import java8.nio.file.Paths
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.saveScreenshot
+import me.zhanghai.android.files.testing.screenshotFolder
+import me.zhanghai.android.files.testing.screenshotPhotos
+import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.getColorByAttr
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.GraphicsMode
+
+/** The tools beside the picture, on tablets and on a phone on its side, in both designs. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class SidePanelTest {
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private var controller: ActivityController<ImageEditorActivity>? = null
+    private lateinit var activity: ImageEditorActivity
+    private val model get() = ViewModelProvider(activity.supportFragmentManager.fragments.single())[ImageEditorViewModel::class.java]
+    private val density get() = activity.resources.displayMetrics.density
+
+    @After
+    fun tearDown() {
+        close()
+        Settings.DESIGN.putValue("classic")
+    }
+
+    private fun close() {
+        controller?.pause()?.stop()?.destroy()
+        controller = null
+        resetSnackbarManager()
+    }
+
+    private fun launch(design: String, size: String, fontScale: Float = 1f, night: Boolean = true, language: String = "de") {
+        close()
+        RuntimeEnvironment.setQualifiers("$language-$size-land-${if (night) "night" else "notnight"}-hdpi")
+        RuntimeEnvironment.setFontScale(fontScale)
+        useRobolectricApplication()
+        Settings.DESIGN.putValue(design)
+        Settings.MOTION.putValue("off")
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = screenshotPhotos.firstOrNull()?.copyTo(File(temp.root, "photo.jpg"), true) ?: File(temp.root, "photo.png").apply {
+            outputStream().use {
+                Bitmap.createBitmap(1600, 900, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF6080A0.toInt()) }
+                    .compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        activity = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).also { controller = it }.setup().get()
+        waitFor { model.uiState.value.preview != null }
+        settle()
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out" }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
+    }
+
+    private fun px(dp: Int) = (dp * density).toInt()
+
+    /** The bars of the W90: status bar, gesture bar, and a cutout at the left edge. */
+    private fun showBars() {
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, px(TOP), 0, 0))
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, px(BOTTOM)))
+            .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(px(40), 0, 0, 0)).build()
+        ViewCompat.dispatchApplyWindowInsets(view<View>(R.id.controls).rootView, insets)
+    }
+
+    private fun settle() = repeat(4) {
+        showBars()
+        settleLayout(activity)
+    }
+
+    private fun <T : View> view(id: Int): T = activity.findViewById(id)
+
+    private fun open(tool: Tool) {
+        view<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }.performClick()
+        settle()
+    }
+
+    private fun View.all(): Sequence<View> = sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.all() } ?: emptySequence())
+
+    private fun View.place() = Rect().also { rect ->
+        val at = IntArray(2).also(::getLocationInWindow)
+        rect.set(at[0], at[1], at[0] + width, at[1] + height)
+    }
+
+    /** The picture as it is drawn. */
+    private fun picture(): RectF {
+        val preview = view<ImageView>(R.id.preview)
+        val bounds = RectF(0f, 0f, preview.drawable.intrinsicWidth.toFloat(), preview.drawable.intrinsicHeight.toFloat())
+        preview.imageMatrix.mapRect(bounds)
+        return bounds.apply { offset(preview.place().left + preview.paddingLeft.toFloat(), preview.place().top + preview.paddingTop.toFloat()) }
+    }
+
+    /** With the controls of the AI, which wait for a 64-bit device in the classic design. */
+    private fun openAll(tool: Tool) {
+        open(tool)
+        if (tool != Tool.AI || Settings.isNewDesign) return
+        val fragment = activity.supportFragmentManager.fragments.single()
+        fragment.javaClass.getDeclaredMethod("buildAiControls", Boolean::class.java, Long::class.java, Long::class.java)
+            .apply { isAccessible = true }.invoke(fragment, true, 8L shl 30, 0L)
+        settle()
+    }
+
+    private fun rail() = view<ViewGroup>(R.id.toolRow).parent as ScrollView
+
+    /** What of [view] can be seen: scrolled out of a list it is not, and a list ends at its padding. */
+    private fun seen(view: View): Rect {
+        val seen = view.place()
+        var parent = view.parent
+        while (parent is ViewGroup) {
+            val place = parent.place()
+            if (parent.clipToPadding && parent is ScrollView) {
+                place.top += parent.paddingTop
+                place.bottom -= parent.paddingBottom
+            }
+            if (!seen.intersect(place)) return Rect()
+            parent = parent.parent
+        }
+        return seen
+    }
+
+    /** What is wrong with the panel and the rail of [tool], in words. */
+    private fun problems(tool: Tool): List<String> {
+        val window = activity.window.decorView
+        val clear = Rect(px(40), px(TOP), window.width, window.height - px(BOTTOM))
+        val controls = view<ViewGroup>(R.id.controls)
+        val panel = if (controls.isShown) controls else window as ViewGroup
+        val problems = layoutProblems(controls).filterNot { "valueText" in it && Settings.isNewDesign }.toMutableList()
+        val shown = (panel.all() + rail().all()).filter { it.isShown && it.width > 0 }.toList()
+        for (view in shown.filter { it.isClickable || it is TextView && it.text.isNotEmpty() && it.alpha > 0f }) {
+            val name = (view as? TextView)?.text?.toString()?.ifEmpty { null } ?: view.contentDescription ?: view.javaClass.simpleName
+            val seen = seen(view)
+            if (!seen.isEmpty && !clear.contains(seen)) problems += "$name is under a system bar: $seen"
+            if (view.isClickable && (view.width < px(48) - 1 || view.height < px(48) - 1)) problems += "$name is too small: ${view.width} x ${view.height}"
+            if (view is Chip) {
+                val width = view.width
+                view.measure(0, 0)
+                if (view.measuredWidth > width) problems += "$name is cut: $width of ${view.measuredWidth}"
+                if (!Settings.isNewDesign && view.chipIcon == null) problems += "$name has no sign"
+            }
+        }
+        settle()
+        val chosen = view<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }
+        if (seen(chosen) != chosen.place()) problems += "the chosen tool is cut: ${seen(chosen)} of ${chosen.place()}"
+        // The ruler needs no scrolling to be reached.
+        val ruler = view<View>(R.id.rulerRow)
+        if (ruler.isShown && seen(ruler) != ruler.place()) problems += "the ruler is cut: ${seen(ruler)} of ${ruler.place()}"
+        return problems.distinct().map { "$tool: $it" }
+    }
+
+    private fun assertWhole(design: String, languages: List<String> = listOf("de")) {
+        val problems = mutableListOf<String>()
+        for (language in languages) for (size in SIZES) for (scale in SCALES) {
+            launch(design, size, scale, language = language)
+            for (tool in Tool.entries) {
+                openAll(tool)
+                problems += problems(tool).map { "$language $size $scale $it" }
+            }
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test
+    fun nothingIsCutBesideThePictureInTheClassicDesign() = assertWhole("classic")
+
+    @Test
+    fun nothingIsCutBesideThePictureInTheNewDesign() = assertWhole("golden")
+
+    @Test
+    fun theClassicPanelIsSlim() {
+        launch("classic", W90)
+        val panel = view<View>(R.id.controls)
+        assertEquals(232f, panel.width / density, 1f)
+        assertEquals(72f, rail().width / density, 1f)
+        assertEquals("the photo", 777f, picture().width() / density, 2f)
+        // A larger font gets a wider column, but only up to a third more: the picture stays the largest thing.
+        launch("classic", W90, 2f)
+        assertEquals(1.3f * 232, view<View>(R.id.controls).width / density, 1f)
+        assertTrue("${rail().width / density}", rail().width / density <= 1.3f * 72 + 1)
+    }
+
+    /** The upright ruler took 48 + 8 + 88 + 8 + 48 dp of height at least, and the width of the panel. */
+    @Test
+    fun theClassicRulerLiesDownUnderItsName() {
+        launch("classic", W90)
+        val minus = view<View>(R.id.minus).place()
+        val ruler = view<View>(R.id.ruler).place()
+        val plus = view<View>(R.id.plus).place()
+        assertTrue("$minus $ruler $plus", minus.right <= ruler.left && ruler.right <= plus.left)
+        assertEquals(minus.centerY().toFloat(), ruler.centerY().toFloat(), 2f)
+        assertTrue(ruler.width() > ruler.height())
+        assertTrue(view<View>(R.id.valueText).place().bottom <= ruler.top)
+    }
+
+    /** Right to left the rail stands at the left edge, where this cutout is. */
+    @Test
+    fun besideThePictureTheRailKeepsClearOfItsOwnEdge() {
+        for (design in listOf("classic", "golden")) {
+            launch(design, W90, language = "ar")
+            val tool = view<ViewGroup>(R.id.toolRow).getChildAt(0).place()
+            assertTrue("$design $tool", tool.left >= px(40) && tool.width() >= px(48))
+        }
+    }
+
+    private fun contrast(front: Int, ground: Int) = ColorUtils.calculateContrast(ColorUtils.compositeColors(front, ground), ground)
+
+    @Test
+    fun wordsAndSignsOfTheClassicPanelStandOut() {
+        val weak = mutableListOf<String>()
+        for (night in listOf(true, false)) {
+            launch("classic", W90, night = night)
+            val surface = activity.getColorByAttr(MaterialR.attr.colorSurface)
+            for (tool in Tool.entries) {
+                openAll(tool)
+                for (chip in view<View>(R.id.controls).all().filterIsInstance<Chip>().filter { it.isShown }) {
+                    val fill = chip.chipBackgroundColor!!.getColorForState(chip.drawableState, 0)
+                    val ground = ColorUtils.compositeColors(fill, surface)
+                    if (contrast(chip.currentTextColor, ground) < 4.5) weak += "$night $tool ${chip.text}"
+                    val tint = chip.chipIconTint ?: continue
+                    if (contrast(tint.getColorForState(chip.drawableState, 0), ground) < 3) weak += "$night $tool the sign of ${chip.text}"
+                }
+                for (text in (rail().all() + view<View>(R.id.valueText) + view<View>(R.id.controls).all().filter { it is LookTileView }.flatMap { it.all() })
+                    .filterIsInstance<TextView>().filter { it.isShown && it.text.isNotEmpty() }) {
+                    val alpha = generateSequence(text as View) { it.parent as? View }.fold(1f) { all, view -> all * view.alpha }
+                    if (alpha == .38f && text.id == R.id.valueText) continue
+                    val colour = ColorUtils.setAlphaComponent(text.currentTextColor, (alpha * 255).toInt())
+                    val ground = if (!text.isSelected || text !is MaterialButton) surface
+                        else ColorUtils.compositeColors(text.backgroundTintList!!.getColorForState(text.drawableState, 0), surface)
+                    if (contrast(colour, ground) < 4.5) weak += "$night $tool ${text.text}"
+                }
+            }
+        }
+        assertEquals("", weak.distinct().joinToString("\n"))
+    }
+
+    /** Pictures for the eye and the widths of the photo; "only.txt" in the folder names what is wanted. */
+    @Test
+    fun shots() {
+        val folder = screenshotFolder ?: return
+        val only = File(folder, "only.txt").takeIf { it.exists() }?.readText()?.trim()?.toRegex() ?: Regex(".*")
+        for (design in listOf("classic", "new")) for (size in SIZES) for (night in listOf(true, false)) for (scale in SCALES) {
+            // The new design is dark with any system.
+            if (design == "new" && !night) continue
+            val name = "$design-${size.substring(1).substringBefore("dp")}-${if (night) "dark" else "light"}-${(scale * 100).toInt()}"
+            if (!only.matches(name)) continue
+            launch(if (design == "new") "golden" else design, size, scale, night)
+            for (tool in Tool.entries) {
+                openAll(tool)
+                if (tool == Tool.LOOKS) runCatching { waitFor { model.uiState.value.looks.let { looks -> looks.isNotEmpty() && looks.all { it.bitmap != null } } } }
+                settle()
+                File(folder, "widths.txt").appendText("$name $tool ${(picture().width() / density).toInt()}\n")
+                saveScreenshot(activity, "$name-${"%02d".format(tool.ordinal)}")
+            }
+        }
+    }
+
+    private companion object {
+        const val TOP = 24
+        const val BOTTOM = 16
+        const val W90 = "w1097dp-h686dp"
+        val SIZES = listOf("w780dp-h360dp", "w840dp-h600dp", W90, "w1440dp-h900dp")
+        val SCALES = listOf(1f, 1.3f, 2f)
+    }
+}

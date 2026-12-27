@@ -129,6 +129,21 @@ internal class RatioDrawable(context: Context, private val ratio: Float?) : Draw
 
     override fun draw(canvas: Canvas) = canvas.drawRoundRect(frame, corner, corner, line)
 
+    private var tint: ColorStateList? = null
+
+    override fun setTintList(tint: ColorStateList?) {
+        this.tint = tint
+        onStateChange(state)
+    }
+
+    override fun isStateful() = tint?.isStateful == true
+
+    override fun onStateChange(state: IntArray): Boolean {
+        line.color = tint?.getColorForState(state, Color.WHITE) ?: Color.WHITE
+        invalidateSelf()
+        return true
+    }
+
     override fun setAlpha(alpha: Int) {
         line.alpha = alpha
     }

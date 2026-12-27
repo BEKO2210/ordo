@@ -15,6 +15,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.Checkable
@@ -22,19 +23,23 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.TextViewCompat
+import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.Adjustment
 import me.zhanghai.android.files.editor.image.Tool
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -103,6 +108,26 @@ internal val Adjustment.outline: Int
     }
 
 internal fun Context.sign(icon: Int): Drawable = AppCompatResources.getDrawable(this, icon)!!.mutate()
+
+/** A plain dot in a colour that a choice is about. */
+internal fun dot(colour: Int): Drawable = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(colour) }
+
+/** A column beside the picture grows with the font, but only so far that the picture stays the largest thing. */
+internal fun Context.widerWithFont(width: Int): Int = (width * resources.configuration.fontScale.coerceIn(1f, 1.3f)).roundToInt()
+
+/** A whole number of the tools in [row], each [least] to [most] high, fills this rail, so that none is cut at rest. */
+internal fun ScrollView.fitItems(row: ViewGroup, least: Int, most: Int) {
+    val room = height - paddingTop - paddingBottom
+    if (room <= 0) return
+    val item = room / (room / least).coerceIn(1, row.childCount)
+    row.children.forEach { it.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, minOf(item, most)) }
+}
+
+/** Scrolls [item] to the middle of this rail, onto a whole item as at rest. */
+internal fun ScrollView.showItem(item: View) {
+    val y = if (item.height == 0) 0 else (item.top - (height - item.height) / 2).coerceAtLeast(0) / item.height * item.height
+    if (Motion.any) smoothScrollTo(0, y) else scrollTo(0, y)
+}
 
 internal fun studioLabel(context: Context, name: CharSequence) = TextView(context).apply {
     TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
