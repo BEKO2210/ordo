@@ -7,35 +7,31 @@ package me.zhanghai.android.files.viewer.video
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.drawable.ColorDrawable
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.os.Handler
-import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
-import android.view.PixelCopy
-import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.Space
 import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
-import androidx.media3.common.MediaItem
+import androidx.core.widget.TextViewCompat
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -52,50 +48,39 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
  * How the video player looks in the new design: the bare picture, round glass buttons above, everything that moves the film
- * (previous, back, play, ahead, next) in its middle, below it the seek line with its times and one row of tools, and around the
- * film a hint of its colours while the controls show. It only dresses and arranges the views of video_player_activity.xml; what they do stays in
+ * (previous, back, play, ahead, next) in its middle, below it the seek line with its times and one row of tools, each with its
+ * name. It only dresses and arranges the views of video_player_activity.xml; what they do stays in
  * VideoPlayerActivity. The classic design never creates it.
  */
 @OptIn(UnstableApi::class)
 internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) {
     private val context: Context = binding.root.context
-    private val handler = Handler(Looper.getMainLooper())
     private val density = context.resources.displayMetrics.density
     private val largeScreen = context.resources.configuration.smallestScreenWidthDp >= 600
     private val largeFont = context.resources.configuration.fontScale > 1.3f
     private val bubble = LevelBubbleDrawable(context)
     private val tools = binding.speed.parent as LinearLayout
-    private val light = FilmLightDrawable()
-    private var player: Player? = null
-    // Not the controls' visibility: they are still visible while they fade out.
+    /** Previous and next, outside of [VideoPlayerActivityBinding.centerControls]: they stay when an error or the end takes that place. */
+    private val sides = LinearLayout(context)
+    private var between = 0
     private var controlsShown = true
 
     /** Width by height of the film as it is shown; 0 while unknown. */
     private var aspect = 0f
 
-    /** The film's colours in the bars beside it. Over the picture, whose surface is black there, and under the controls. */
-    private val backdrop = View(context).apply {
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        background = light
-        alpha = 0f
-    }
-
     init {
-        binding.root.addView(backdrop, binding.root.indexOfChild(binding.controls), FrameLayout.LayoutParams(-1, -1))
-        binding.controls.setBackgroundResource(R.drawable.video_look_scrim)
         dressBar()
         dressCentre()
         dressSeekLine()
+        dressTools()
         dressMessages()
         // The player turns without a new screen, so everything follows the size it gets.
         binding.root.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) binding.root.post {
                 arrange(right - left)
-                placeFilm()
+                dock()
             }
         }
-        // A pinch makes the picture bigger than the screen: the bars beside it are gone at once.
-        binding.playerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> light.film = filmRect() }
         binding.bottomBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) binding.root.post { dock() }
         }
@@ -116,39 +101,36 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     }
 
     private fun dressCentre() {
+        val small = if (largeScreen) 56f else 48f
+        val big = if (largeScreen) 88f else 72f
+        val gap = if (largeScreen) 21f else 8f
         binding.playPause.apply {
-            val size = px(if (largeScreen) 88f else 72f)
-            asPlayButton(if (largeScreen) 80f else 64f)
-            layoutParams = layoutParams.apply { width = size; height = size }
-            val edge = (size - px(if (largeScreen) 66f else 54f)) / 2
+            asGlassButton(if (largeScreen) 80f else 64f, overFilm = true)
+            imageTintList = ColorStateList.valueOf(-1)
+            layoutParams = layoutParams.apply { width = px(big); height = px(big) }
+            val edge = px(if (largeScreen) 12f else 10f)
             setPadding(edge, edge, edge, edge)
-            springOnTouch()
         }
         for (space in binding.centerControls.children.filterIsInstance<Space>()) {
-            space.layoutParams = space.layoutParams.apply { width = px(if (largeScreen) 21f else 8f) }
+            space.layoutParams = space.layoutParams.apply { width = px(gap) }
         }
-        for (button in listOf(binding.rewind, binding.forward)) button.asGlassButton(if (largeScreen) 56f else 48f, overFilm = true)
-        for (button in listOf(binding.rewind, binding.forward, binding.previous, binding.next)) button.springOnTouch()
-        placeSkips(inCentre = true)
+        val size = context.resources.getDimensionPixelSize(R.dimen.audio_player_secondary_control_size)
+        val skip = context.resources.getDimensionPixelSize(R.dimen.audio_player_skip_control_size)
+        for (button in listOf(binding.previous, binding.next)) tools.removeView(button)
+        sides.gravity = Gravity.CENTER
+        sides.addView(binding.previous, LinearLayout.LayoutParams(size, size))
+        between = px(big) + 2 * skip + 4 * px(gap)
+        sides.addView(Space(context), LinearLayout.LayoutParams(between, 1))
+        sides.addView(binding.next, LinearLayout.LayoutParams(size, size))
+        binding.controls.addView(sides, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        for (button in listOf(binding.rewind, binding.forward, binding.previous, binding.next)) button.asGlassButton(small, overFilm = true)
+        for (button in listOf(binding.playPause, binding.rewind, binding.forward, binding.previous, binding.next)) button.springOnTouch()
     }
 
-    /**
-     * Previous and next stand beside back and ahead. While the end of the film or an error takes the middle, they wait at the
-     * end of the tools: after an error the next film is one tap away as ever.
-     */
-    fun placeSkips(inCentre: Boolean) {
-        val place = if (inCentre) binding.centerControls else tools
-        if (binding.previous.parent === place) return
-        for (button in listOf(binding.previous, binding.next)) (button.parent as ViewGroup).removeView(button)
-        val size = context.resources.getDimensionPixelSize(R.dimen.audio_player_secondary_control_size)
-        val gap = if (inCentre) px(if (largeScreen) 21f else 13f) else 0
-        place.addView(binding.previous, if (inCentre) 0 else place.childCount, LinearLayout.LayoutParams(size, size).apply { marginEnd = gap })
-        place.addView(binding.next, LinearLayout.LayoutParams(size, size).apply { marginStart = gap })
-        for (button in listOf(binding.previous, binding.next)) {
-            if (inCentre) button.asGlassButton(if (largeScreen) 56f else 48f, overFilm = true)
-            else button.background = RoundButtonDrawable(context, ColorDrawable(0), 48f)
-        }
-        arrange(binding.root.width)
+    /** While an error or the end of the film takes the middle, previous and next make room for its words. */
+    fun makeRoom(room: Boolean) {
+        val free = context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) } - 2 * px(SIDE_BUTTON)
+        sides.getChildAt(1).updateLayoutParams { width = if (room) maxOf(between, free) else between }
     }
 
     /** A button with nothing to go to keeps its pane and only its symbol fades: over a bright film it would be a grey blot. */
@@ -181,16 +163,49 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             val end = binding.seekBar.trackSidePadding
             time.setPaddingRelative(if (side == Gravity.START) end else px(13f), px(45f), if (side == Gravity.END) end else px(13f), 0)
             // They never outgrow the line they belong to.
-            time.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, minOf(context.dpToDimension(13f) * minOf(1.3f, context.resources.configuration.fontScale), context.dpToDimension(17f)))
+            time.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(context.dpToDimension(13f) * minOf(1.3f, context.resources.configuration.fontScale), context.dpToDimension(17f)))
         }
         row.addView(binding.seekBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48f), Gravity.TOP))
         // The right one changes between what is left and the whole length, like the left one.
         binding.duration.setOnClickListener { binding.elapsed.performClick() }
-        binding.speed.setImageResource(R.drawable.video_speed_line_icon_24dp)
-        binding.resize.setImageResource(R.drawable.video_aspect_ratio_line_icon_24dp)
-        binding.lock.setImageResource(R.drawable.video_lock_line_icon_24dp)
-        binding.rotate.setImageResource(R.drawable.video_rotation_line_icon_24dp)
-        tools.gravity = Gravity.CENTER
+    }
+
+    /** Each tool with its name under it: a symbol alone was a riddle. */
+    private fun dressTools() {
+        val names = listOf(
+            Triple(binding.speed, R.drawable.video_speed_line_icon_24dp, R.string.video_player_speed),
+            Triple(binding.resize, R.drawable.video_aspect_ratio_line_icon_24dp, R.string.video_player_resize),
+            Triple(binding.repeat, 0, R.string.video_player_repeat),
+            Triple(binding.lock, R.drawable.video_lock_line_icon_24dp, R.string.video_look_lock),
+            Triple(binding.rotate, R.drawable.video_rotation_line_icon_24dp, R.string.video_look_rotate)
+        )
+        tools.gravity = Gravity.CENTER_HORIZONTAL
+        for ((button, icon, name) in names) {
+            if (icon != 0) button.setImageResource(icon)
+            tools.removeView(button)
+            // A tablet does not offer to turn itself (VideoPlayerActivity).
+            if (button === binding.rotate && largeScreen) continue
+            tools.addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setOnClickListener { button.performClick() }
+                // The button itself speaks and is found.
+                isFocusable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                addView(button)
+                addView(AppCompatTextView(context).apply {
+                    setText(name)
+                    setTextColor(0xE6FFFFFF.toInt())
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    maxLines = 1
+                    includeFontPadding = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    // A long word gets smaller instead of being cut.
+                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 8, if (largeFont) 14 else 11, 1, TypedValue.COMPLEX_UNIT_DIP)
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (largeFont) 20f else 16f)))
+            })
+        }
     }
 
     /** On the right stands what is left of the film, unless the left side shows that already ([remainingLeft]). */
@@ -212,6 +227,9 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         binding.notice.asGlassBubble()
         binding.errorPanel.asGlassBubble(26f)
         binding.errorPanel.setPadding(px(21f), px(21f), px(21f), px(13f))
+        // Between previous and next.
+        val free = context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) } - 2 * px(SIDE_BUTTON + 8f)
+        binding.errorText.maxWidth = free - 2 * px(21f)
         binding.resumePill.asGlassPill()
         binding.unlock.asGlassPill()
         binding.endNext.asGlassPill()
@@ -219,22 +237,29 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         binding.endReplay.asPrimaryPill()
     }
 
-    /** On a wide screen the tools stay together in the middle, and on a large one the line is at most [MAX_LINE] wide. */
+    /** On a wide screen the tools stand between the times, close together; on a large one the line is at most [MAX_LINE] wide. */
     private fun arrange(widthPx: Int) {
         if (widthPx <= 0) return
         val width = widthPx / density
-        val size = context.resources.getDimensionPixelSize(R.dimen.audio_player_secondary_control_size)
-        for (button in tools.children.filterIsInstance<ImageButton>()) button.updateLayoutParams<LinearLayout.LayoutParams> {
-            this.width = if (width < 600) 0 else size + px(13f)
-            weight = if (width < 600) 1f else 0f
+        val wide = width >= 600
+        for (tool in tools.children) tool.updateLayoutParams<LinearLayout.LayoutParams> {
+            this.width = if (wide) px(if (largeFont) 96f else 80f) else 0
+            weight = if (wide) 0f else 1f
         }
-        val side = 5f
+        tools.updateLayoutParams<LinearLayout.LayoutParams> {
+            this.width = if (wide) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = if (wide) px(-34f) else 0
+        }
+        // The line's own ends are 16 dp in already.
+        val side = if (wide) 8f else 0f
         binding.bottomBar.updateLayoutParams<FrameLayout.LayoutParams> {
             this.width = if (largeScreen && width > MAX_LINE + 2 * side) px(MAX_LINE) else ViewGroup.LayoutParams.MATCH_PARENT
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             marginStart = px(side)
             marginEnd = px(side)
         }
+        binding.controls.background = AppCompatResources.getDrawable(context, if (wide) R.drawable.video_look_scrim_wide else R.drawable.video_look_scrim)
         // Two buttons that do not fit beside each other stand one above the other.
         val stacked = width < 480
         binding.endPanel.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -245,56 +270,35 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         }
     }
 
-    /** Follows the film's first frame of each item, for its shape and its colours. */
-    fun attach(player: Player) {
-        this.player = player
-        player.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                // The next film may have another shape; until its first frame nothing covers it.
-                aspect = 0f
-                light.film = filmRect()
-            }
-
-            override fun onRenderedFirstFrame() {
-                val format = (player as? ExoPlayer)?.videoFormat ?: return
-                if (format.width <= 0 || format.height <= 0) return
-                val stored = format.width * format.pixelWidthHeightRatio / format.height
-                showShape(if (format.rotationDegrees % 180 != 0) 1 / stored else stored)
-                if (controlsShown) takeFrame()
-            }
-        })
-    }
+    /** Learns the film's shape from the first frame of each item. */
+    fun attach(player: Player) = player.addListener(object : Player.Listener {
+        override fun onRenderedFirstFrame() {
+            val format = (player as? ExoPlayer)?.videoFormat ?: return
+            if (format.width <= 0 || format.height <= 0) return
+            val stored = format.width * format.pixelWidthHeightRatio / format.height
+            showShape(if (format.rotationDegrees % 180 != 0) 1 / stored else stored)
+        }
+    })
 
     internal fun showShape(aspect: Float) {
         this.aspect = aspect
-        placeFilm()
-    }
-
-    /** After the picture format changed or a pinch: the film may fill the screen now. */
-    fun placeFilm() {
-        light.film = filmRect()
         dock()
     }
 
-    /** Where the film is on the screen; the whole screen while that is unknown, or when it fills it. */
-    private fun filmRect(): Rect {
+    /** The lower edge of the film on the screen; the screen's while its shape is unknown, or when it fills it. */
+    private fun filmBottom(): Int {
         val root = binding.root
-        val view = binding.playerView
-        val all = Rect(0, 0, root.width, root.height)
-        if (aspect <= 0f || root.width == 0 || view.resizeMode != AspectRatioFrameLayout.RESIZE_MODE_FIT ||
-            view.width != root.width || view.height != root.height) return all
-        val width = minOf(root.width, (root.height * aspect).roundToInt())
-        val height = minOf(root.height, (root.width / aspect).roundToInt())
-        return Rect(0, 0, width, height).apply { offset((root.width - width) / 2, (root.height - height) / 2) }
+        if (aspect <= 0f || binding.playerView.resizeMode != AspectRatioFrameLayout.RESIZE_MODE_FIT) return root.height
+        return (root.height + minOf(root.height, (root.width / aspect).roundToInt())) / 2
     }
 
     /** Upright, with free room under the film, the seek line stands right under it instead of far away at the screen's edge. */
-    private fun dock() {
+    fun dock() {
         val bar = binding.bottomBar
         val root = binding.root
         if (bar.height == 0 || root.height == 0) return
         val lowest = root.height - binding.controls.paddingBottom - bar.height
-        val margin = if (root.height > root.width) (lowest - light.film.bottom - px(5f)).coerceAtLeast(0) else 0
+        val margin = if (root.height > root.width) (lowest - filmBottom() - px(5f)).coerceAtLeast(0) else 0
         if (bar.marginBottom == margin) return
         val before = bar.top
         bar.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin }
@@ -304,48 +308,8 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         }
     }
 
-    /** While the controls show, the bars beside the film take its colours; without them they are black, as in a cinema. */
     fun onControlsShown(shown: Boolean) {
         controlsShown = shown
-        if (shown) {
-            placeFilm()
-            takeFrame()
-        }
-        fadeLight()
-    }
-
-    private fun fadeLight() {
-        backdrop.animate().cancel()
-        val alpha = if (controlsShown && light.hasPicture) 1f else 0f
-        if (Motion.any) backdrop.animate().alpha(alpha).setDuration(MOVE_MS).start() else backdrop.alpha = alpha
-    }
-
-    /** The frame on screen now, scaled down by the system on its way; nothing is read from the file. */
-    private fun takeFrame() {
-        val surface = binding.playerView.videoSurfaceView as? SurfaceView ?: return
-        if (surface.holder.surface?.isValid != true || surface.width == 0 || surface.height == 0) return
-        val scale = FRAME_WIDTH / surface.width.toFloat()
-        val copy = Bitmap.createBitmap(FRAME_WIDTH, (surface.height * scale).roundToInt().coerceIn(1, 4 * FRAME_WIDTH), Bitmap.Config.ARGB_8888)
-        // Ordo's shader draws the black bars into the surface: only the film itself has colours to give.
-        val film = Rect(light.film)
-        val places = listOf(surface, binding.root).map { view -> IntArray(2).also(view::getLocationInWindow) }
-        film.offset(places[1][0] - places[0][0], places[1][1] - places[0][1])
-        val part = Rect(
-            (film.left * scale).roundToInt(), (film.top * scale).roundToInt(), (film.right * scale).roundToInt(), (film.bottom * scale).roundToInt()
-        )
-        if (!part.intersect(0, 0, copy.width, copy.height)) return
-        try {
-            PixelCopy.request(surface, copy, { result ->
-                if (result == PixelCopy.SUCCESS) showFrame(Bitmap.createBitmap(copy, part.left, part.top, part.width(), part.height()))
-            }, handler)
-        } catch (e: IllegalArgumentException) {
-            // The surface went away meanwhile; the last frame's colours stay.
-        }
-    }
-
-    internal fun showFrame(bitmap: Bitmap) {
-        light.show(bitmap)
-        fadeLight()
     }
 
     /**
@@ -367,14 +331,13 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         bubble.level = level
     }
 
-    fun release() = handler.removeCallbacksAndMessages(null)
-
     companion object {
         /** The remote control while the film plays on a TV: the same buttons. */
         fun dressCast(panel: VideoCastPanelBinding) {
             panel.root.setBackgroundColor(panel.root.context.videoPaper)
             panel.castPlayPause.apply {
-                asPlayButton(72f)
+                asGlassButton(72f, overFilm = false)
+                imageTintList = ColorStateList.valueOf(-1)
                 updateLayoutParams { width = context.dpToDimensionPixelSize(80f); height = width }
                 val icon = context.dpToDimensionPixelSize(12f)
                 setPadding(icon, icon, icon, icon)
@@ -400,63 +363,11 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
 
         private const val MAX_LINE = 840f
         private const val TIME_HEIGHT = 72f
+        /** Previous or next with its distance from the screen's edge. */
+        private const val SIDE_BUTTON = 56f
         private const val BUBBLE_HEIGHT = 48f
         private const val LEVEL_WIDTH = 216f
         private const val MOVE_MS = 340L
-        private const val FRAME_WIDTH = 64
-    }
-}
-
-/**
- * The film's colours in the bars beside it, far out of focus and equally dark above and below; [film] itself stays free. The
- * kit's PictureBackdropDrawable grows dark downwards, for text; here nothing stands but the film.
- */
-internal class FilmLightDrawable : Drawable() {
-    var film = Rect()
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidateSelf()
-        }
-    private var picture: Bitmap? = null
-    val hasPicture: Boolean get() = picture != null
-    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val bars = List(4) { Rect() }
-
-    fun show(frame: Bitmap) {
-        // Down to a few points and up again in two steps: soft without a blur of the system.
-        val points = Bitmap.createScaledBitmap(frame.vivid(), 5, 4, true)
-        picture = Bitmap.createScaledBitmap(points, 40, 32, true)
-        invalidateSelf()
-    }
-
-    override fun draw(canvas: Canvas) {
-        val picture = picture ?: return
-        val area = bounds
-        bars[0].set(area.left, area.top, area.right, film.top)
-        bars[1].set(area.left, film.bottom, area.right, area.bottom)
-        bars[2].set(area.left, film.top, film.left, film.bottom)
-        bars[3].set(film.right, film.top, area.right, film.bottom)
-        for (bar in bars) {
-            if (bar.isEmpty) continue
-            canvas.save()
-            canvas.clipRect(bar)
-            canvas.drawBitmap(picture, null, area, paint)
-            canvas.drawColor(SHADE)
-            canvas.restore()
-        }
-    }
-
-    override fun setAlpha(alpha: Int) {}
-
-    override fun setColorFilter(colorFilter: ColorFilter?) {}
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-
-    private companion object {
-        // A hint of colour only: the film stays the brightest thing on the screen.
-        const val SHADE = 0xF00E0F11.toInt()
     }
 }
 

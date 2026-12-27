@@ -232,6 +232,7 @@ internal class VideoSeekPro(
 
     init {
         if (Settings.isNewDesign) {
+            marks.chaptersAsGaps = true
             listOf(preview, frameBar, zoomPill).forEach { it.asGlassBubble() }
             previewImage.clipToRoundRect(17 * density)
         }

@@ -273,6 +273,8 @@ LINES = {
     "video_rotation_line_icon_24dp": "screen_rotation",
     "video_subtitles_line_icon_24dp": "subtitles",
     "video_info_line_icon_24dp": "info",
+    "video_frames_line_icon_24dp": "filter_frames",
+    "video_voice_line_icon_24dp": "record_voice_over",
 }
 
 

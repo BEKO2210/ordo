@@ -99,6 +99,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private var unwatchedOnly = false
     // Selected videos by path, in the order they were picked; non-empty means selection mode.
     private val selected = LinkedHashSet<String>()
+    // Videos (path and size) this device gives no picture of: another one is the new design's big picture then.
+    internal val withoutPicture = HashSet<String>()
     // Sent to the trash or the vault: gone from the list before MediaStore notices.
     private val removed = HashSet<String>()
     private val adapter = Adapter()
@@ -287,7 +289,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     }
                 }
                 openShelf != null -> when (openShelf) {
-                    R.string.video_library_continue -> continueCards.filter { shown(it.video) }
+                    R.string.video_look_also_started -> continueCards.filter { shown(it.video) }
                         .mapTo(rows) { Row.Video(it.video, continueCard(it).label, it.positionMs) }
                     R.string.video_library_films -> shelves.films.filter(shown).mapTo(rows) { Row.Video(it) }
                     else -> shelves.recentlyAdded(System.currentTimeMillis(), Int.MAX_VALUE).filter(shown).mapTo(rows) { Row.Video(it) }
@@ -389,7 +391,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val windowWidthDp = resources.configuration.screenWidthDp
         val width = binding.root.width.takeIf { it > 0 } ?: (windowWidthDp * density).toInt()
         val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
-        side = if (windowWidthDp >= 600) {
+        side = look?.margin() ?: if (windowWidthDp >= 600) {
             maxOf(gutter, (width - (musicContentWidthDp(windowWidthDp) * density).toInt()) / 2)
         } else {
             gutter
@@ -489,10 +491,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         item.progress.isVisible = progress != null
         progress?.let { item.progress.progress = it }
         item.dot.isVisible = !isWatched && place == null
-        // One time on a card in the new design: what is left of a film once it was started.
+        // One time on a card in the new design: the length, or once a film was started what is left of it, under its name.
         if (look != null && place != null && !isWatched && video.durationMs > 0) {
-            item.duration.isVisible = left == null
-            item.duration.text = getString(R.string.video_library_left_format, formatTime(video.durationMs - place))
+            item.duration.isVisible = false
+            if (label == null && left == null) item.info.text = getString(
+                R.string.video_library_series_info_format, item.info.text,
+                getString(R.string.video_library_left_format, formatTime(video.durationMs - place))
+            )
         }
         val isSelected = video.path in selected
         item.check.isVisible = isSelected
@@ -541,8 +546,17 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         )
         val height = look?.takeIf { item.root.id == R.id.videoHero }?.heroHeight()
         if (height == null) loadThumbnail(item.thumbnail, video)
-        // From edge to edge and as high as half the screen: sharp only at that size.
-        else loadThumbnail(item.thumbnail, video, listWidth(), height)
+        else if (VideoShelves.watchedKey(video) in withoutPicture) {
+            // None of the started films has one: a cover from its name instead of a black hole.
+            item.thumbnail.scaleType = android.widget.ImageView.ScaleType.FIT_XY
+            item.thumbnail.imageTintList = null
+            item.thumbnail.setImageDrawable(me.zhanghai.android.files.design.TitleCoverDrawable(video.title))
+        } else {
+            // From edge to edge and as high as half the screen: sharp only at that size.
+            loadThumbnail(item.thumbnail, video, listWidth(), height) {
+                if (withoutPicture.add(VideoShelves.watchedKey(video))) binding.recyclerView.post { render() }
+            }
+        }
     }
 
     /** "Video info" for one video: the same tracks the player shows, the file's own size, folder and date. */
@@ -636,15 +650,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     /** "Continue watching": a shelf; in the new design the last film is the big picture at the top and the others follow it. */
     private fun addContinue(rows: MutableList<Row>, cards: List<Card.Video>) {
         if (look == null || cards.isEmpty()) return addShelf(rows, R.string.video_library_continue, cards)
-        rows += Row.Hero(cards.first())
-        val others = cards.drop(1)
-        // One alone would leave half the row empty: on a phone it lies across it, the picture beside its words.
-        if (others.size == 1 && resources.configuration.screenWidthDp < 600) {
-            rows += Row.Section(getString(R.string.video_library_continue))
-            rows += Row.Across(others.single())
-        } else {
-            addShelf(rows, R.string.video_library_continue, others, small = true)
-        }
+        val hero = cards.firstOrNull { VideoShelves.watchedKey(it.video) !in withoutPicture } ?: cards.first()
+        rows += Row.Hero(hero)
+        addShelf(rows, R.string.video_look_also_started, cards - hero, small = true)
     }
 
     /** A saved place, or the next episode of a series ("Up next · S1 E3"). */
@@ -899,7 +907,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         render()
     }
 
-    private fun loadThumbnail(view: android.widget.ImageView, video: VideoItem, width: Int = THUMBNAIL_WIDTH, height: Int = width * 9 / 16) {
+    private fun loadThumbnail(
+        view: android.widget.ImageView, video: VideoItem, width: Int = THUMBNAIL_WIDTH, height: Int = width * 9 / 16,
+        onNoPicture: () -> Unit = {}
+    ) {
         fun showPlaceholder() {
             view.scaleType = android.widget.ImageView.ScaleType.CENTER
             view.imageTintList = android.content.res.ColorStateList.valueOf(
@@ -919,6 +930,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             fallback(R.drawable.video_icon_white_24dp)
             listener(
                 onStart = { showPlaceholder() },
+                onError = { _, _ -> onNoPicture() },
                 onSuccess = { _, _ ->
                     view.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
                     view.imageTintList = null
@@ -955,8 +967,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         object Folders : Row()
         /** The new design's big picture of the last film, instead of the first one on the shelf. */
         class Hero(val card: Card.Video) : Row()
-        /** The new design's only other film to go on with, across the whole width. */
-        class Across(val card: Card.Video) : Row()
         class Video(val video: VideoItem, val label: String? = null, val positionMs: Long? = null) : Row()
     }
 
@@ -992,7 +1002,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             is Row.Section -> TYPE_SECTION
             is Row.Shelf -> TYPE_CONTINUE
             is Row.Hero -> TYPE_HERO
-            is Row.Across -> TYPE_ACROSS
             is Row.Folders -> TYPE_FOLDERS
             is Row.Video -> if (listMode) TYPE_ROW else TYPE_VIDEO
         }
@@ -1021,16 +1030,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false).also { look?.hero(it) }
                 )
                 TYPE_FOLDERS -> Holder(checkNotNull(look).folderRow())
-                TYPE_ROW, TYPE_ACROSS -> Holder(
+                TYPE_ROW -> Holder(
                     VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
                         .also { look?.card(it, row = true) }
                 )
                 else -> Holder(VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
                     .also { look?.card(it, row = false) })
             }
-
-        private fun bindCard(view: View, card: Card.Video, row: Boolean) =
-            bind(cardViews(view, row), card.video, card.positionMs, card.label, card.spoken)
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val row = rows[position]) {
@@ -1050,9 +1056,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 }
                 is Row.Hero -> {
                     look?.bindHero(holder.itemView) { showInfo(row.card.video) }
-                    bindCard(holder.itemView, row.card, row = false)
+                    val card = row.card
+                    bind(cardViews(holder.itemView, row = false), card.video, card.positionMs, card.label, card.spoken)
                 }
-                is Row.Across -> bindCard(holder.itemView, row.card, row = true)
                 is Row.Video ->
                     bind(cardViews(holder.itemView, holder.itemViewType == TYPE_ROW), row.video, row.positionMs, row.label)
             }
@@ -1106,7 +1112,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val NETWORK = "ordo:network"
         private const val STATE_SERIES = "series"
         private const val STATE_SHELF = "shelf"
-        private val SHELF_PAGES = listOf(R.string.video_library_continue, R.string.video_library_films, R.string.video_library_recent)
+        private val SHELF_PAGES = listOf(R.string.video_look_also_started, R.string.video_library_films, R.string.video_library_recent)
         private const val STATE_QUERY = "query"
         private const val STATE_UNWATCHED = "unwatchedOnly"
         // Darkens a selected card's picture under its check.
@@ -1117,8 +1123,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_VIDEO = 2
         private const val TYPE_ROW = 3
         private const val TYPE_HERO = 4
-        private const val TYPE_ACROSS = 5
-        private const val TYPE_FOLDERS = 6
+        private const val TYPE_FOLDERS = 5
         private const val CELL_DP = 180
         // The new design's pictures on a wide screen are bigger.
         private const val WIDE_CELL_DP = 240

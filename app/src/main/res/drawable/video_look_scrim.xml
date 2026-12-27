@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- The veil under the player's controls in the new design: only at the edges, the film itself stays as bright as it is. The
+<!-- The veil under the player's controls in the new design, upright: only at the edges, the film itself stays as bright as it is. The
      title and the times read 4.5:1 over a white frame (VideoLookTest). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:gravity="top" android:height="160dp">

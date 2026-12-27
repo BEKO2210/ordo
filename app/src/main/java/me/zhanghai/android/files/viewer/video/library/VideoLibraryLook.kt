@@ -35,7 +35,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
-import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -63,6 +62,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     private val night = activity.asNight()
     private val ink = activity.videoInk
     private val paper = activity.videoPaper
+    private val wide = activity.resources.configuration.screenWidthDp >= 600
     private val list = binding.recyclerView
     private val toolbar = binding.toolbar
     private var side = activity.resources.getDimensionPixelSize(R.dimen.space_gutter)
@@ -70,7 +70,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     /** Under the toolbar the list fades away instead of being cut through its words. */
     private val edge = View(activity).apply {
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(paper, ColorUtils.setAlphaComponent(paper, 0xE6), ColorUtils.setAlphaComponent(paper, 0)))
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(paper, paper, ColorUtils.setAlphaComponent(paper, 0)))
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
@@ -129,6 +129,9 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = !over && !activity.isDarkScreen
     }
 
+    /** The screen's width belongs to the pictures: its margins do not grow with it. */
+    fun margin(): Int = px(if (wide) 34f else 21f)
+
     /** The title and the buttons stand over the edges of the cards, [side] px from the screen's. */
     fun align(side: Int) {
         this.side = side
@@ -140,6 +143,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     /** The row of the list that holds the folders. */
     fun folderRow(): View = FrameLayout(activity).apply {
         layoutParams = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        setPadding(0, px(8f), 0, 0)
     }
 
     fun bindFolderRow(row: View) {
@@ -154,6 +158,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     fun section(heading: TextView) {
         heading.setTextAppearance(R.style.TextAppearance_Ordo_Display_Section)
+        if (wide) heading.textSize = 21f
         heading.setPadding(0, px(13f), 0, px(8f))
         heading.gravity = Gravity.BOTTOM
         heading.minHeight = px(48f)
@@ -194,36 +199,32 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     fun hero(root: View) {
         root.findViewById<View>(R.id.heroText).minimumHeight = heroHeight()
-        root.findViewById<View>(R.id.heroFade).background = GradientDrawable(
-            GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(paper, ColorUtils.setAlphaComponent(paper, 0xD9), ColorUtils.setAlphaComponent(paper, 0))
-        )
-        // Words in the screen's own colour: they stand where the picture has become the screen.
-        root.findViewById<View>(R.id.heroPill).apply {
-            clipToRoundRect(activity.dpToDimension(24f))
-            setBackgroundColor(ink)
-        }
+        root.findViewById<TextView>(R.id.title).textSize = if (wide) 40f else 30f
         root.findViewById<TextView>(R.id.heroPlay).apply {
-            setTextColor(paper)
+            background = GradientDrawable().apply { cornerRadius = activity.dpToDimension(100f); setColor(Color.WHITE) }
+            setTextColor(DARK)
             // The pill and the button beside it have to fit at every font size.
             setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(textSize, activity.dpToDimension(20f)))
             setCompoundDrawablesRelativeWithIntrinsicBounds(
-                AppCompatResources.getDrawable(activity, R.drawable.play_icon_24dp)?.mutate()?.apply { setTint(paper) }, null, null, null
+                AppCompatResources.getDrawable(activity, R.drawable.play_icon_24dp)?.mutate()?.apply { setTint(DARK) }, null, null, null
             )
         }
         root.findViewById<LinearProgressIndicator>(R.id.progress).apply {
-            setIndicatorColor(ink)
-            trackColor = ColorUtils.blendARGB(ink, paper, 0.30f)
+            setIndicatorColor(activity.videoTone.light)
+            trackColor = 0x66FFFFFF
         }
         root.findViewById<ImageButton>(R.id.heroInfo).apply {
-            asGlassButton(48f, overFilm = false)
-            imageTintList = ColorStateList.valueOf(ink)
+            asGlassButton(48f, overFilm = true)
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
         }
     }
 
     fun bindHero(root: View, onInfo: () -> Unit) {
         (root.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = -side; marginEnd = -side }
-        root.findViewById<View>(R.id.heroText).apply { setPaddingRelative(side, toolbar.height, side, paddingBottom) }
+        root.findViewById<View>(R.id.heroText).apply {
+            // On a wide screen the words keep to the left, where the picture is dark enough for them.
+            setPaddingRelative(side, toolbar.height, if (wide) list.width - (list.width * 0.45f).toInt() else side, paddingBottom)
+        }
         root.findViewById<View>(R.id.selectedCheck).updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = side }
         root.findViewById<View>(R.id.heroInfo).setOnClickListener { onInfo() }
     }
@@ -283,13 +284,14 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
             updateLayoutParams<FrameLayout.LayoutParams> { updateMarginsRelative(px(10f), 0, px(10f), px(7f)) }
         }
         root.findViewById<TextView>(R.id.title).apply {
-            textSize = 14f
+            textSize = if (wide) 16f else 14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             letterSpacing = 0f
             if (row) maxLines = 2
         }
         root.findViewById<TextView>(R.id.info).apply {
             updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = px(2f) }
+            if (wide) textSize = 14f
             setTextColor(ColorUtils.setAlphaComponent(ink, 0xB8))
             fontFeatureSettings = "tnum"
             letterSpacing = 0f
@@ -299,7 +301,8 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     private companion object {
         /** What shows of the next card, and how wide a card of a shelf is at least on a wide screen (dp). */
         const val PEEK = 56f
-        const val CARD = 280f
-        const val HERO_SHARE = 0.55f
+        const val CARD = 220f
+        const val HERO_SHARE = 0.45f
+        val DARK = 0xFF0E0F11.toInt()
     }
 }

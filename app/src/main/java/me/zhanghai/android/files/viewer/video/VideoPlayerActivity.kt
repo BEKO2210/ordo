@@ -520,7 +520,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             saveResume()
         }
         castSession?.release()
-        look?.release()
         subtitles?.release()
         background?.release()
         background = null
@@ -923,7 +922,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.errorPanel.isVisible = message != null
         if (message != null) binding.endPanel.isVisible = false
         binding.centerControls.isInvisible = message != null || binding.endPanel.isVisible
-        look?.placeSkips(inCentre = !binding.centerControls.isInvisible)
+        look?.makeRoom(binding.centerControls.isInvisible)
     }
 
     /**
@@ -1284,7 +1283,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         binding.playerView.resizeMode = resizeMode
         picture?.resizeModeChanged()
-        look?.placeFilm()
+        look?.dock()
         val name = getString(resizeModeName(resizeMode))
         ViewCompat.setStateDescription(binding.resize, name)
         showHint(name, Gravity.CENTER)
@@ -1470,7 +1469,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.endPanel.isVisible = shown
         binding.endNext.isVisible = shown && player?.hasNextMediaItem() == true
         binding.centerControls.isInvisible = binding.errorPanel.isVisible || shown
-        look?.placeSkips(inCentre = !binding.centerControls.isInvisible)
+        look?.makeRoom(binding.centerControls.isInvisible)
         if (shown) controls.setShown(true)
     }
 

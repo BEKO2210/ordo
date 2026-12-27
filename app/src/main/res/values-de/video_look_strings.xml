@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
+<resources>
+    <string name="video_look_also_started">Auch angefangen</string>
+    <string name="video_look_lock">Sperren</string>
+    <string name="video_look_rotate">Drehen</string>
+    <string name="video_look_voices_summary">Macht Stimmen lauter als Musik und Geräusche</string>
+    <string name="video_look_voices_state">Stimmen sind jetzt besser zu hören</string>
+    <string name="video_look_understand_summary">Hebt Stimmen hervor und dämpft laute Szenen. Untertitel helfen zusätzlich.</string>
+    <string name="video_look_level_measured">Dieser Film ist gemessen, seine Lautstärke wird angeglichen</string>
+    <string name="video_look_curve_hint">Punkt gedrückt halten, dann hoch oder runter ziehen</string>
+    <string name="video_look_isolate_summary">Trennt Stimmen auf dem Handy von Musik und Geräuschen und macht den Rest leiser. Für Filme, nicht für Musik.</string>
+</resources>

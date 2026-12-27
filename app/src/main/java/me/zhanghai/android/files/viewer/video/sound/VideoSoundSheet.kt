@@ -163,6 +163,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A tap on the value re-centres.
         binding.balanceStepper.stepValue.setOnClickListener { update { copy(klang = klang.copy(balance = 0)) } }
         setColumns()
+        look?.dressSound(binding)
         look?.dress(view)
         // The audio session (and with it bass and balance), the track and the measured level can arrive later.
         // The engine may change settings itself (the model arrived, or this device was measured too slow).
@@ -235,7 +236,12 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         binding.equalizerCurve.gainsDb = klang.bandGainsDb
         binding.equalizerReset.isInvisible = KlangMath.isFlat(klang.bandGainsDb)
         val eqAvailable = status?.equalizerAvailable != false
-        binding.equalizerStage.alpha = if (klang.equalizerEnabled && eqAvailable) 1f else OFF_ALPHA
+        val equalizerAlpha = if (klang.equalizerEnabled && eqAvailable) 1f else OFF_ALPHA
+        if (look == null) binding.equalizerStage.alpha = equalizerAlpha
+        // The switch lies on the stage there: what it turns off is dimmed together, and still readable.
+        else listOf(binding.equalizerCurve, binding.equalizerReset.parent as View, binding.presets).forEach {
+            it.alpha = if (equalizerAlpha < 1f) LOOK_OFF_ALPHA else 1f
+        }
         binding.equalizerEnabled.isEnabled = eqAvailable
         for (index in 0 until binding.presets.childCount) {
             val chip = binding.presets.getChildAt(index) as Chip
@@ -273,7 +279,8 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         val number = java.text.NumberFormat.getInstance().apply { maximumFractionDigits = 1; minimumFractionDigits = 1 }
         val filmLufs = engine?.filmLufs
         binding.levelRow.summary.text = if (klang.normalizationEnabled && filmLufs != null) {
-            getString(
+            if (look != null) getString(R.string.video_look_level_measured)
+            else getString(
                 R.string.video_sound_level_measured, number.format(klang.loudnessTarget.lufs.toDouble()),
                 number.format(filmLufs.toDouble())
             )
@@ -357,7 +364,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         val measured = engine?.dialogDistanceLu ?: Float.NaN
         binding.dialogState.isVisible = settings.dialogLevel != VideoSoundMath.DIALOG_OFF && !reached.isNaN()
         if (binding.dialogState.isVisible) {
-            val text = getString(
+            val text = if (look != null) getString(R.string.video_look_voices_state) else getString(
                 R.string.video_sound_dialog_state, number.format(reached.toDouble()), number.format(measured.toDouble())
             )
             // Only a real change: every setText is an accessibility event, even with the same text.
@@ -371,7 +378,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
             if (view is ViewGroup) for (index in 0 until view.childCount) walk(view.getChildAt(index))
         }
         walk(view)
-        view.alpha = if (active) 1f else OFF_ALPHA
+        view.alpha = if (active) 1f else if (look != null) LOOK_OFF_ALPHA else OFF_ALPHA
     }
 
     /** Two card columns only when each card gets at least the music sheet's minimum width (tablets). */
@@ -425,6 +432,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         // A quiet second between ticks for accessibility clients, as the signal path (VideoPicture.SIGNAL_REFRESH_MS).
         private const val TICK_MS = 2_000L
         private const val OFF_ALPHA = 0.38f
+        private const val LOOK_OFF_ALPHA = 0.55f
 
         fun show(activity: FragmentActivity) {
             if (activity.supportFragmentManager.findFragmentByTag(TAG) == null) {

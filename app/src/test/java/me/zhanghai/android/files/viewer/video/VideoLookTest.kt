@@ -116,7 +116,7 @@ class VideoLookTest {
         "/storage/emulated/0/$folder/$name.mp4", name, minutes * 60_000 + 14_000, 100, System.currentTimeMillis()
     )
 
-    private fun library(): VideoLauncherActivity {
+    private fun library(started: Collection<Int> = listOf(1), known: Boolean = true): VideoLauncherActivity {
         val controller = Robolectric.buildActivity(VideoLauncherActivity::class.java).setup()
         controllers += controller
         val activity = controller.get()
@@ -130,7 +130,10 @@ class VideoLookTest {
         activity.shelves = VideoShelves(films, collator)
         activity.positions = mapOf(films[1].path to 300_000L, films[3].path to 1_500_000L)
         activity.watched = mapOf(VideoShelves.watchedKey(films[4]) to 1L)
-        activity.continueCards = listOf(ContinueCard(films[3], 1_500_000, null, 2), ContinueCard(films[1], 300_000, null, 1))
+        activity.continueCards = listOf(ContinueCard(films[3], 1_500_000, null, 9)) +
+            films.filterIndexed { index, _ -> index in started }.map { ContinueCard(it, 300_000, null, 1) }
+        // No film here has a picture, so each would make room for the next one: known from the start, the first one stays.
+        if (known) films.mapTo(activity.withoutPicture) { VideoShelves.watchedKey(it) }
         activity.render()
         settleLayout(activity)
         return activity
@@ -138,8 +141,8 @@ class VideoLookTest {
 
     private fun Activity.heroes() = findViewById<RecyclerView>(R.id.recyclerView).tree().filter { it.id == R.id.videoHero }.toList()
 
-    private fun showLibrary(name: String): VideoLauncherActivity {
-        val activity = library()
+    private fun showLibrary(name: String, started: Collection<Int> = listOf(1)): VideoLauncherActivity {
+        val activity = library(started)
         activity.pictures()
         val hero = activity.heroes().first()
         assertEquals("Sommer am See", hero.findViewById<TextView>(R.id.title).text.toString())
@@ -199,7 +202,28 @@ class VideoLookTest {
     @Test
     @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
     fun theLibraryOnATablet() {
-        showLibrary("library-tablet")
+        showLibrary("library-tablet", listOf(0, 1, 2, 4, 5))
+    }
+
+    /** Without a picture the big one is a cover from the name; with one, the most recent film that has it. */
+    @Test
+    fun aFilmWithoutAPictureMakesRoomForOneThatHasOne() {
+        val activity = library()
+        assertTrue(activity.heroes().single().findViewById<ImageView>(R.id.thumbnail).drawable is
+            me.zhanghai.android.files.design.TitleCoverDrawable)
+        shoot("library-no-picture", activity.window)
+        fun hero() = activity.heroes().single().findViewById<TextView>(R.id.title).text.toString()
+        assertEquals("Sommer am See", hero())
+        val sintel = activity.library!!.videos.first { it.title.startsWith("Sintel") }
+        activity.withoutPicture -= VideoShelves.watchedKey(sintel)
+        activity.render()
+        activity.findViewById<RecyclerView>(R.id.recyclerView).let {
+            it.measure(View.MeasureSpec.makeMeasureSpec(it.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(it.height, View.MeasureSpec.EXACTLY))
+            it.layout(0, 0, it.width, it.height)
+        }
+        assertEquals(sintel.title, hero())
+        // It has none either, as the look at the file shows: back to the first.
+        waitFor("the first film again") { settleLayout(activity); activity.heroes().singleOrNull() != null && hero() == "Sommer am See" }
     }
 
     /** A few films to go on with: small cards under the wide one, and the edge of the next one shows. */
@@ -307,7 +331,6 @@ class VideoLookTest {
         findViewById<TextView>(R.id.duration).text = "−23:14"
         findViewById<com.google.android.material.slider.Slider>(R.id.seekBar).value = 520f
         look?.showShape(16f / 9)
-        look?.showFrame(Bitmap.createScaledBitmap(film, 64, 36, true))
         settleLayout(this)
         findViewById<View>(R.id.centerControls).isVisible = true
         findViewById<View>(R.id.errorPanel).isVisible = false
@@ -328,7 +351,8 @@ class VideoLookTest {
         assertTrue(activity.findViewById<View>(R.id.duration).left - elapsed.right > seekBar.width / 2)
         val density = activity.resources.displayMetrics.density
         for (id in CONTROLS) {
-            val view = activity.findViewById<View>(id)
+            // A tablet has no button to turn itself.
+            val view = activity.findViewById<View?>(id) ?: continue
             if (!view.isVisible) continue
             assertTrue("${activity.resources.getResourceEntryName(id)} ${view.width}x${view.height}",
                 view.width >= 48 * density - 1 && view.height >= 48 * density - 1)
@@ -345,13 +369,15 @@ class VideoLookTest {
         val root = activity.findViewById<View>(R.id.root)
         val filmBottom = (root.height + root.width * 9 / 16) / 2
         assertEquals((5 * density).toInt(), activity.findViewById<View>(R.id.bottomBar).top - filmBottom, 3)
-        // Previous and next are beside play, and among the tools while an error takes the middle.
-        val centre = activity.findViewById<View>(R.id.centerControls)
-        assertEquals(centre, activity.findViewById<View>(R.id.next).parent)
-        look.placeSkips(inCentre = false)
-        assertEquals(activity.findViewById<View>(R.id.speed).parent, activity.findViewById<View>(R.id.next).parent)
-        look.placeSkips(inCentre = true)
-        assertEquals(centre, activity.findViewById<View>(R.id.previous).parent)
+        // Previous and next stay when an error or the end takes the middle.
+        activity.findViewById<View>(R.id.centerControls).visibility = View.INVISIBLE
+        assertTrue(activity.findViewById<View>(R.id.previous).isShown && activity.findViewById<View>(R.id.next).isShown)
+        activity.findViewById<View>(R.id.centerControls).visibility = View.VISIBLE
+        // Every tool says its name.
+        val names = activity.findViewById<View>(R.id.bottomBar).tree().filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        for (name in listOf(R.string.video_player_speed, R.string.video_player_resize, R.string.video_player_repeat, R.string.video_look_lock)) {
+            assertTrue(activity.getString(name) in names)
+        }
         val hint = activity.findViewById<TextView>(R.id.hint)
         activity.findViewById<View>(R.id.controls).isVisible = false
         hint.text = activity.getString(R.string.video_player_brightness_format, 64)

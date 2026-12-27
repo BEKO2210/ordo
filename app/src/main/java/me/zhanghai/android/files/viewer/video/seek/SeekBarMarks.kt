@@ -25,10 +25,14 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
     var durationMs = 0L
         set(value) { if (field != value) { field = value; invalidateSelf() } }
 
+    /** The new design's line is cut at a chapter; the classic one has a tick standing on it. */
+    var chaptersAsGaps = false
+
     private val density = slider.resources.displayMetrics.density
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCCFFFFFF.toInt() }
     // A black edge keeps a white tick visible on a light frame.
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99000000.toInt() }
+    private val gapPaint = Paint().apply { color = 0xFF000000.toInt() }
     private val abPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
     private val bandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor; alpha = 0x55 }
 
@@ -64,6 +68,11 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
         for (start in chapterStartsMs) {
             if (start <= 0) continue
             val cx = x(start)
+            if (chaptersAsGaps) {
+                val high = slider.trackHeight / 2f + 1
+                canvas.drawRect(cx - 1.5f * density, cy - high, cx + 1.5f * density, cy + high, gapPaint)
+                continue
+            }
             canvas.drawRect(cx - half, cy - tickHalfHeight - density, cx + half, cy + tickHalfHeight + density, edgePaint)
             canvas.drawRect(cx - half / 2, cy - tickHalfHeight, cx + half / 2, cy + tickHalfHeight, tickPaint)
         }

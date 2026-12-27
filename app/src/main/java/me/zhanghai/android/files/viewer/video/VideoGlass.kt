@@ -9,11 +9,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -106,6 +101,11 @@ internal val Context.videoRaised: Int
 internal val Context.videoHairline: Int
     get() = if (isDarkScreen) 0x14FFFFFF else LIGHT_OUTLINE
 
+/** Buttons and chips on the screen itself: in the light a tone darker than it, or white would lie on white. */
+@get:ColorInt
+internal val Context.videoChip: Int
+    get() = if (isDarkScreen) 0xFF26282C.toInt() else 0xFFE4E6EB.toInt()
+
 /** The colour of words and symbols. */
 @get:ColorInt
 internal val Context.videoInk: Int
@@ -155,14 +155,9 @@ internal class RoundButtonDrawable(context: Context, face: Drawable, sizeDp: Flo
 
 /** A round button of [sizeDp]: glass [overFilm], else a raised pane. */
 internal fun View.asGlassButton(sizeDp: Float, overFilm: Boolean) {
-    val face = if (overFilm) filmGlass(context.asNight(), sizeDp / 2) else raisedPane(context, sizeDp / 2)
+    val face = if (overFilm) filmGlass(context.asNight(), sizeDp / 2)
+    else GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(context.videoChip) }
     background = RoundButtonDrawable(context, face, sizeDp)
-}
-
-/** The big round button that plays: white, its symbol dark. */
-internal fun ImageView.asPlayButton(sizeDp: Float) {
-    background = RoundButtonDrawable(context, GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(-1) }, sizeDp)
-    imageTintList = ColorStateList.valueOf(PLAY_SYMBOL)
 }
 
 /**
@@ -250,9 +245,8 @@ internal fun Chip.asGlassPill() {
     chipCornerRadius = context.dpToDimension(19f)
     chipStartPadding = context.dpToDimension(8f)
     chipEndPadding = context.dpToDimension(8f)
-    chipBackgroundColor = checkedColors(ink, context.videoRaised)
-    chipStrokeWidth = context.dpToDimension(1f)
-    chipStrokeColor = checkedColors(ink, context.videoHairline)
+    chipBackgroundColor = checkedColors(ink, context.videoChip)
+    chipStrokeWidth = 0f
     setTextColor(checkedColors(context.videoPaper, ink))
 }
 
@@ -304,14 +298,6 @@ internal fun checkedColors(@ColorInt checked: Int, @ColorInt other: Int) = Color
     arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(checked, other)
 )
 
-/** A film's frame is often pale; what is left of it behind the dark veils should still be a colour. */
-internal fun Bitmap.vivid(): Bitmap {
-    val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.7f) }) }
-    Canvas(out).drawBitmap(this, 0f, 0f, paint)
-    return out
-}
-
 /** Every view below this one, this one first. */
 internal fun View.tree(): Sequence<View> = sequence {
     yield(this@tree)
@@ -319,7 +305,6 @@ internal fun View.tree(): Sequence<View> = sequence {
 }
 
 internal const val LIGHT_OUTLINE = 0x26334155
-private const val PLAY_SYMBOL = 0xFF0E0F11.toInt()
 /** In a touch target of 48 dp: 8 dp between neighbours. */
 internal const val BUTTON_DP = 40f
 /** Dark enough for white text on a white frame. */

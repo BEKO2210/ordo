@@ -25,6 +25,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
@@ -43,6 +44,7 @@ import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.databinding.VideoSoundSheetBinding
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.settings.Settings
@@ -150,6 +152,38 @@ internal class VideoSheetLook(private val context: Context) {
         symbol.imageTintList = ColorStateList.valueOf(if (tick) mark else ink)
     }
 
+    /**
+     * The Sound sheet in plain words, and its switch where it belongs: it turns the equalizer on, not the sound. [binding] keeps
+     * its ids; VideoSoundSheet goes on filling it.
+     */
+    fun dressSound(binding: VideoSoundSheetBinding) {
+        val switch = binding.equalizerEnabled
+        (switch.parent as ViewGroup).removeView(switch)
+        val stage = binding.equalizerCurve.parent as LinearLayout
+        stage.addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(context, null, 0, R.style.Widget_Ordo_Klang_Title).apply {
+                setText(R.string.audio_sound_equalizer)
+                typeface = voice
+                ViewCompat.setAccessibilityHeading(this, true)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(switch)
+        }, 0)
+        val res = context.resources
+        for (text in binding.root.tree().filterIsInstance<TextView>()) when (text.text.toString()) {
+            res.getString(R.string.audio_sound_curve_hint) -> text.setText(R.string.video_look_curve_hint)
+            res.getString(R.string.video_sound_understand_summary) -> text.setText(R.string.video_look_understand_summary)
+        }
+        binding.dialogRow.summary.setText(R.string.video_look_voices_summary)
+        binding.dialogRow.icon.setImageResource(R.drawable.video_voice_line_icon_24dp)
+        binding.isolateRow.summary.setText(R.string.video_look_isolate_summary)
+        // "Light · 10 LU" without its unit.
+        for (choice in listOf(binding.dialogLight, binding.dialogStrong, binding.levelTargetOriginal, binding.levelTargetOnTheGo)) {
+            choice.text = choice.text.toString().substringBefore(" · ")
+        }
+        binding.understand.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+    }
+
     /** The sheet's own surface: round shoulders, one calm colour. */
     fun dressSheet(dialog: Dialog) {
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
@@ -166,31 +200,33 @@ internal class VideoSheetLook(private val context: Context) {
 }
 
 /**
- * The entries of ⋮ › More as tiles in the new design: the symbol on a round pane with the name under it, up to four beside each
- * other, as many as leave every word whole. What is switched on is filled with the accent; deleting stands apart, in red.
+ * The entries of ⋮ › More as tiles in the new design: the symbol on a round pane with the name under it, in one grid for all
+ * cards. What is switched on is filled with the accent; deleting stands apart, in red.
  */
 internal object VideoMoreTiles {
-    fun add(sheet: KlangSheet, card: LinearLayout, items: List<MenuItem>, onClick: (MenuItem) -> Unit) {
+    /** How many tiles stand beside each other in every card of [sheet]: three on a phone, four on a wide one, or one if a word would break. */
+    fun columns(sheet: KlangSheet, items: List<MenuItem>): Int {
         val context = sheet.context
-        val side = context.dpToDimensionPixelSize(8f)
+        val res = context.resources
+        // The card's width: the sheet's by its columns, without the sheet's and the card's own edges.
+        val sheetWidth = minOf(res.displayMetrics.widthPixels, res.getDimensionPixelSize(R.dimen.klang_sheet_max_width)) -
+            2 * res.getDimensionPixelSize(R.dimen.klang_space_lg)
+        val width = (sheetWidth - (sheet.columns() - 1) * res.getDimensionPixelSize(R.dimen.klang_card_gap)) / sheet.columns() -
+            2 * context.dpToDimensionPixelSize(EDGE)
+        val label = label(context)
+        val widest = items.flatMap { it.title.toString().split(' ') }.maxOfOrNull { label.paint.measureText(it) } ?: return 1
+        val most = if (sheet.columns() > 1) 4 else 3
+        return if (widest + context.dpToDimension(2 * SIDE + 1) <= width / most) most else 1
+    }
+
+    fun add(sheet: KlangSheet, card: LinearLayout, items: List<MenuItem>, perRow: Int, onClick: (MenuItem) -> Unit) {
+        val context = sheet.context
+        val side = context.dpToDimensionPixelSize(EDGE)
         card.setPadding(side, side, side, side)
         // The heading over the first letters of a sheet's title.
         card.getChildAt(0).updatePaddingRelative(start = side)
         val (deleting, others) = items.partition { it.itemId == R.id.actionDelete }
         val tiles = others.map { tile(context, it, onClick) }
-        // The card's width: the sheet's by its columns, without the sheet's and the card's own edges.
-        val res = context.resources
-        val sheetWidth = minOf(res.displayMetrics.widthPixels, res.getDimensionPixelSize(R.dimen.klang_sheet_max_width)) -
-            2 * res.getDimensionPixelSize(R.dimen.klang_space_lg)
-        val gap = res.getDimensionPixelSize(R.dimen.klang_card_gap)
-        val width = (sheetWidth - (sheet.columns() - 1) * gap) / sheet.columns() - 2 * side
-        val widest = tiles.maxOf { tile ->
-            val label = tile.getChildAt(1) as TextView
-            label.text.split(' ').maxOf { label.paint.measureText(it) }.toInt() + tile.paddingLeft + tile.paddingRight + 2
-        }
-        val columns = (width / maxOf(widest, context.dpToDimensionPixelSize(72f))).coerceIn(1, 4)
-        // Three in a row of four would stand alone: 6 are two rows of three.
-        val perRow = KlangSheet.rowSizes(tiles.size, columns).maxOrNull() ?: return
         if (perRow == 1) tiles.forEach(::asRow)
         for (row in tiles.chunked(perRow)) card.addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -215,15 +251,26 @@ internal object VideoMoreTiles {
         gravity = Gravity.CENTER_VERTICAL
         (getChildAt(1) as TextView).apply {
             gravity = Gravity.START
+            minLines = 1
+            textSize = 13f
             setPaddingRelative(context.dpToDimensionPixelSize(8f), 0, 0, 0)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
     }
 
+    private fun label(context: Context) = TextView(context, null, 0, R.style.Widget_Ordo_Klang_Text).apply {
+        setTextColor(context.videoInk)
+        textSize = 11f
+        gravity = Gravity.CENTER_HORIZONTAL
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        // The same height under every symbol, so that the rows of all cards look alike.
+        minLines = 2
+    }
+
     private fun tile(context: Context, item: MenuItem, onClick: (MenuItem) -> Unit) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
-        val side = context.dpToDimensionPixelSize(3f)
+        val side = context.dpToDimensionPixelSize(SIDE)
         setPadding(side, 0, side, context.dpToDimensionPixelSize(8f))
         background = RippleDrawable(
             ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorControlHighlight)), null,
@@ -234,13 +281,7 @@ internal object VideoMoreTiles {
             setImageDrawable(face(context, item, on))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, context.dpToDimensionPixelSize(56f).let { LinearLayout.LayoutParams(it, it) })
-        addView(TextView(context, null, 0, R.style.Widget_Ordo_Klang_Text).apply {
-            text = item.title
-            setTextColor(context.videoInk)
-            textSize = 12f
-            gravity = Gravity.CENTER
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(label(context).apply { text = item.title }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setOnClickListener { onClick(item) }
         springOnTouch()
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
@@ -256,7 +297,9 @@ internal object VideoMoreTiles {
 
     /** What is switched on is filled with the accent, everything else is its symbol on a raised pane. */
     private fun face(context: Context, item: MenuItem, on: Boolean): Drawable {
-        val icon = (item.icon?.constantState?.newDrawable(context.resources) ?: item.icon)?.mutate()
+        // An arrow says nothing about single pictures (VideoSeekPro's entry has no fixed id, only its place).
+        val icon = if (item.order == FRAME_ORDER) AppCompatResources.getDrawable(context, R.drawable.video_frames_line_icon_24dp)?.mutate()
+        else (item.icon?.constantState?.newDrawable(context.resources) ?: item.icon)?.mutate()
         val accent = context.videoAccent
         icon?.setTint(
             when {
@@ -283,4 +326,8 @@ internal object VideoMoreTiles {
 
     private fun inset(context: Context, face: Drawable, dp: Float) =
         android.graphics.drawable.InsetDrawable(face, context.dpToDimensionPixelSize(dp))
+
+    private const val EDGE = 8f
+    private const val SIDE = 3f
+    private const val FRAME_ORDER = 42
 }
