@@ -165,6 +165,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 **Ordo Images**
 
 - Gallery with a timeline and albums, search by name or date
+- Hide albums: requests missing picture access and loads albums after access is granted; hidden albums stay listed
 - Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
 - Your original stays untouched; paste settings onto many pictures or export a copy
 

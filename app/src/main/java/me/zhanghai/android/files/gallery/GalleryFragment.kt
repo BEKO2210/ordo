@@ -6,12 +6,9 @@
 package me.zhanghai.android.files.gallery
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.os.Environment
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -19,7 +16,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AppCompatActivity
@@ -69,8 +65,6 @@ import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.applyPillColors
-import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
@@ -116,12 +110,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         )
     }
 
-    private val allFilesAccessLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { updatePermissionAndReload() }
-    private val storagePermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { updatePermissionAndReload() }
+    private val storageAccess = GalleryStorageAccess(this, ::updatePermissionAndReload)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -201,7 +190,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             }
         }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
-        binding.permissionButton.setOnClickListener { requestStorageAccess() }
+        binding.permissionButton.setOnClickListener { storageAccess.request() }
         viewModel.state.observe(viewLifecycleOwner) { state ->
             latestState = state
             render(state)
@@ -326,7 +315,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private fun updatePermission() {
-        hasAccess = hasStorageAccess()
+        hasAccess = storageAccess.hasAccess()
         viewModel.state.value?.let { render(it) }
     }
 
@@ -358,32 +347,11 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         )
     }
 
-    private fun hasStorageAccess(): Boolean =
-        if (Environment::class.supportsExternalStorageManager()) Environment.isExternalStorageManager()
-        else requireContext().checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-            PackageManager.PERMISSION_GRANTED
+    override fun onShowRequestAllFilesAccessRationaleResult(shouldRequest: Boolean) =
+        storageAccess.onShowRequestAllFilesAccessRationaleResult(shouldRequest)
 
-    private fun requestStorageAccess() {
-        if (Environment::class.supportsExternalStorageManager()) {
-            ShowRequestAllFilesAccessRationaleDialogFragment.show(this)
-        } else {
-            ShowRequestStoragePermissionRationaleDialogFragment.show(this)
-        }
-    }
-
-    override fun onShowRequestAllFilesAccessRationaleResult(shouldRequest: Boolean) {
-        if (shouldRequest && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            allFilesAccessLauncher.launch(
-                Environment::class.createManageAppAllFilesAccessPermissionIntent(requireContext().packageName)
-            )
-        }
-    }
-
-    override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) {
-        if (shouldRequest) {
-            storagePermissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        }
-    }
+    override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) =
+        storageAccess.onShowRequestStoragePermissionRationaleResult(shouldRequest)
 
     private fun openImage(image: GalleryImage, images: List<GalleryImage> = adapter.timeline) {
         var position = images.indexOf(image)

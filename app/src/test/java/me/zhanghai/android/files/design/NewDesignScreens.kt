@@ -61,9 +61,11 @@ abstract class NewDesignScreens {
         resetSnackbarManager()
         val application = RuntimeEnvironment.getApplication()
         NightModeHelper.initialize(application)
-        shadowOf(application.getSystemService(AppOpsManager::class.java)).setMode(
-            "android:manage_external_storage", application.applicationInfo.uid, application.packageName, AppOpsManager.MODE_ALLOWED
-        )
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            shadowOf(application.getSystemService(AppOpsManager::class.java)).setMode(
+                "android:manage_external_storage", application.applicationInfo.uid, application.packageName, AppOpsManager.MODE_ALLOWED
+            )
+        }
         ShadowEnvironment.addExternalDir("emulated")
         Settings.MOTION.putValue("off")
         Settings.DESIGN.putValue("golden")

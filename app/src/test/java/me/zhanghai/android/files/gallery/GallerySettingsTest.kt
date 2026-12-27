@@ -5,6 +5,11 @@
 
 package me.zhanghai.android.files.gallery
 
+import android.Manifest
+import android.app.Activity
+import android.app.AppOpsManager
+import android.os.Build
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
@@ -12,6 +17,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.children
 import androidx.core.view.descendants
+import androidx.core.view.isVisible
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
@@ -22,6 +28,7 @@ import coil.ImageLoader
 import io.mockk.every
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
+import io.mockk.verify
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.Look
 import me.zhanghai.android.files.design.NewDesignScreens
@@ -30,6 +37,8 @@ import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.ImageExportOptionsStore
 import me.zhanghai.android.files.editor.image.ImageExportSize
 import me.zhanghai.android.files.editor.image.decodeImageExportOptions
+import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
+import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.settings.SettingsPreferenceFragment
@@ -46,6 +55,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 /** The settings of Ordo Images, in both designs. */
@@ -66,6 +77,7 @@ class GallerySettingsTest : NewDesignScreens() {
     @Before
     fun setUp() {
         RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
+        setAccess(true)
         Coil.setImageLoader(ImageLoader.Builder(RuntimeEnvironment.getApplication()).allowHardware(false).build())
         mockkConstructor(GalleryRepository::class)
         every { anyConstructed<GalleryRepository>().load() } answers { pictures }
@@ -80,6 +92,18 @@ class GallerySettingsTest : NewDesignScreens() {
     }
 
     private fun hide(vararg names: String) = names.forEach { setGalleryAlbumHidden(albums.getValue(it).key, it, true) }
+
+    private fun setAccess(granted: Boolean) {
+        val application = RuntimeEnvironment.getApplication()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            shadowOf(application.getSystemService(AppOpsManager::class.java)).setMode(
+                "android:manage_external_storage", application.applicationInfo.uid, application.packageName,
+                if (granted) AppOpsManager.MODE_ALLOWED else AppOpsManager.MODE_IGNORED
+            )
+        }
+        if (granted) shadowOf(application).grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        else shadowOf(application).denyPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+    }
 
     private fun open(): SettingsActivity = launch(SettingsActivity.createIntent(SettingsActivity.SECTION_PICTURES))
 
@@ -144,6 +168,117 @@ class GallerySettingsTest : NewDesignScreens() {
             Thread.sleep(300)
         }
         return dialog
+    }
+
+    private fun choiceHint(dialog: AlertDialog): String {
+        val list = dialog.findViewById<RecyclerView>(R.id.albums)!!
+        val adapter = list.adapter!!
+        return (adapter.createViewHolder(list, adapter.getItemViewType(0)).itemView as TextView).text.toString()
+    }
+
+    @Test
+    @Config(sdk = [28, 34])
+    fun withoutAccessTheChoiceRequestsPermissionAndKeepsHiddenAlbums() = inBothDesigns {
+        setAccess(false)
+        hide("WhatsApp Images")
+        every { anyConstructed<GalleryRepository>().load() } throws SecurityException("No access")
+        val activity = open()
+        val dialog = openChoice(activity)
+        val list = dialog.findViewById<RecyclerView>(R.id.albums)!!
+        assertTrue(list.isVisible)
+        assertFalse(dialog.findViewById<View>(R.id.progress)!!.isVisible)
+        assertEquals(activity.getString(R.string.gallery_permission_message), choiceHint(dialog))
+        assertEquals(2, list.adapter!!.itemCount)
+        assertEquals(setOf("WhatsApp Images"), hiddenGalleryAlbums().values.toSet())
+        val request = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+        assertTrue(request.isVisible)
+        assertEquals(activity.getString(R.string.home_permission_action), request.text.toString())
+        request.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(dialog.isShowing)
+        val chooser = activity.page().childFragmentManager.fragments.single() as HiddenAlbumsDialogFragment
+        val rationale = chooser.childFragmentManager.fragments.single()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            assertTrue(rationale is ShowRequestAllFilesAccessRationaleDialogFragment)
+        } else {
+            assertTrue(rationale is ShowRequestStoragePermissionRationaleDialogFragment)
+        }
+        verify(exactly = 0) { anyConstructed<GalleryRepository>().load() }
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun grantingAccessLoadsAlbumsInTheOpenChoiceAfterADeniedRequest() = inBothDesigns {
+        setAccess(false)
+        hide("WhatsApp Images")
+        var loads = 0
+        every { anyConstructed<GalleryRepository>().load() } answers { ++loads; pictures }
+        val activity = open()
+        val dialog = openChoice(activity)
+        repeat(2) { attempt ->
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            val rationale = ShadowDialog.getLatestDialog() as AlertDialog
+            assertEquals(activity.getString(R.string.all_files_access_rationale_message),
+                rationale.findViewById<TextView>(android.R.id.message)!!.text.toString())
+            rationale.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            val started = shadowOf(activity).nextStartedActivityForResult
+            assertEquals("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION", started.intent.action)
+            if (attempt == 1) setAccess(true)
+            shadowOf(activity).receiveResult(started.intent, Activity.RESULT_CANCELED, null)
+            shadowOf(Looper.getMainLooper()).idle()
+            if (attempt == 0) {
+                assertEquals(activity.getString(R.string.gallery_permission_message), choiceHint(dialog))
+                assertEquals(0, loads)
+            }
+        }
+        idleMainUntil { !dialog.findViewById<View>(R.id.progress)!!.isVisible }
+        assertTrue(dialog.isShowing)
+        assertFalse(dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isVisible)
+        assertEquals(activity.getString(R.string.settings_pictures_hide_hint), choiceHint(dialog))
+        assertEquals(5, dialog.findViewById<RecyclerView>(R.id.albums)!!.adapter!!.itemCount)
+        assertEquals(setOf("WhatsApp Images"), hiddenGalleryAlbums().values.toSet())
+    }
+
+    @Test
+    @Config(sdk = [28, 34])
+    fun returningWithAccessReloadsTheOpenChoiceAndKeepsAnUnavailableHiddenAlbum() = inBothDesigns {
+        setAccess(false)
+        hide("WhatsApp Images")
+        every { anyConstructed<GalleryRepository>().load() } returns pictures.filter { it.bucketDisplayName != "WhatsApp Images" }
+        val activity = open()
+        val dialog = openChoice(activity)
+        controllers.single().pause().stop()
+        setAccess(true)
+        controllers.single().start().resume().visible()
+        idleMainUntil { !dialog.findViewById<View>(R.id.progress)!!.isVisible }
+        assertTrue(dialog.isShowing)
+        assertFalse(dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isVisible)
+        assertEquals(activity.getString(R.string.settings_pictures_hide_hint), choiceHint(dialog))
+        assertEquals(5, dialog.findViewById<RecyclerView>(R.id.albums)!!.adapter!!.itemCount)
+        assertEquals(setOf("WhatsApp Images"), hiddenGalleryAlbums().values.toSet())
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun selectedPicturesAloneUseTheSameAccessGateAsTheGallery() = inBothDesigns {
+        setAccess(false)
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        val activity = open()
+        val dialog = openChoice(activity)
+        assertEquals(activity.getString(R.string.gallery_permission_message), choiceHint(dialog))
+        assertTrue(dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isVisible)
+        verify(exactly = 0) { anyConstructed<GalleryRepository>().load() }
+    }
+
+    @Test
+    fun aLoadFailureWithAccessStillShowsAnError() = inBothDesigns {
+        every { anyConstructed<GalleryRepository>().load() } throws IllegalStateException("MediaStore failed")
+        val activity = open()
+        val dialog = openChoice(activity)
+        assertEquals(activity.getString(R.string.gallery_load_error), choiceHint(dialog))
+        assertFalse(dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isVisible)
     }
 
     @Test
