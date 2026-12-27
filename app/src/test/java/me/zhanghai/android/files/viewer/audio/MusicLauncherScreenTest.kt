@@ -228,6 +228,40 @@ class MusicLauncherScreenTest {
         activity.waitForText("Erstes Lied")
     }
 
+    /** Seen on a tablet: a long press on a hit showed the whole library, so the other hits were gone. */
+    @Test
+    fun selectingHitsKeepsTheSearchAndLeavingTheSelectionReturnsToIt() {
+        var activity = launch()
+        activity.waitForText("Erstes Lied")
+        fun search() = activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSearch)
+        fun hitsOnly() = activity.shown().let { "Erstes Lied" in it && "Zweites Lied" in it && "Drittes Lied" !in it }
+        search().expandActionView()
+        (search().actionView as SearchView).setQuery("Anna", false)
+        waitFor("the hits") { hitsOnly() }
+        activity.row("Zweites Lied").performLongClick()
+        idle()
+        assertTrue(activity.shown().toString(), hitsOnly())
+        activity.row("Erstes Lied").performClick()
+        idle()
+        assertTrue(activity.shown().toString(), hitsOnly())
+        val count = { activity.findViewById<TextView>(R.id.selectionCount) }
+        assertEquals("2 selected", count().text.toString())
+        // Turning the device changes nothing about it.
+        controllers.single().recreate()
+        activity = controllers.single().get()
+        waitFor("the hits after the rotation") { hitsOnly() }
+        assertEquals("2 selected", count().text.toString())
+        assertFalse(search().isActionViewExpanded)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        waitFor("the search field") { search().isActionViewExpanded }
+        assertEquals("Anna", (search().actionView as SearchView).query.toString())
+        assertTrue(activity.shown().toString(), hitsOnly())
+        // The user's own way out of the search still ends it.
+        activity.onBackPressedDispatcher.onBackPressed()
+        activity.waitForText("Drittes Lied")
+    }
+
     @Test
     fun aLongPressSelectsAndTheCloseButtonClears() {
         val activity = launch()
