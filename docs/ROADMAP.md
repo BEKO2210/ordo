@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#575 Vault and backup: no lost key, no silent failures](https://github.com/BEKO2210/ordo/pull/575)
 - [\#574 Long words of other languages are shown whole](https://github.com/BEKO2210/ordo/pull/574)
 - [\#573 test: a wait that times out names the error that ended a worker](https://github.com/BEKO2210/ordo/pull/573)
 - [\#572 Assistant: questions about the whole phone open the storage analysis](https://github.com/BEKO2210/ordo/pull/572)
