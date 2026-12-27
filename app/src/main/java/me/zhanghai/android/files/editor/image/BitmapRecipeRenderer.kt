@@ -14,6 +14,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import kotlin.math.abs
 
 /** Thin Android boundary around the platform-independent renderer. */
@@ -144,6 +145,8 @@ object BitmapRecipeRenderer {
                 throw IOException("Cannot write $file")
             }
         }
+        // Before the record of the part name goes: after a power cut the picture may have that name again.
+        LinuxCopyMove.syncDirectoryOf(file.path)
         file
     }
 

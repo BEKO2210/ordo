@@ -16,6 +16,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageExportFormat
 import me.zhanghai.android.files.editor.image.RotateOperation
 import me.zhanghai.android.files.editor.image.exportFiles
+import me.zhanghai.android.files.provider.linux.SyscallLog
 import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.viewer.audio.CoverChange
@@ -108,6 +109,19 @@ class KilledWhileSavingTest : KillTestBase() {
         } finally {
             DiskSteps.refusesToRenameOverIn = null
         }
+    }
+
+    /** Else a power cut may give the picture its part name back, and the clean-up at the next start deletes it. */
+    @Test
+    fun theNameOfAnExportedPictureIsOnTheDiskBeforeItsRecordGoes() {
+        val picture = picture("a.jpg")
+        val steps = mutableListOf<String>()
+        SyscallLog.before = { if (it == "fsync ${storage.path}") steps += "folder" }
+        DiskSteps.watch({ call ->
+            if (call.renameTarget == File(storage, "a-bearbeitet.jpg")) steps += "name"
+            if (call.renameTarget?.name == "part-files") steps += "record"
+        }) { export(picture) }
+        assertEquals(listOf("record", "name", "folder", "record"), steps)
     }
 
     @Test
