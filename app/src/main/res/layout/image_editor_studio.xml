@@ -12,10 +12,10 @@
         android:layout_height="match_parent" android:orientation="vertical">
         <FrameLayout android:id="@+id/studioContent" android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1">
-            <FrameLayout android:id="@+id/previewContainer" android:layout_width="match_parent"
+            <me.zhanghai.android.files.editor.image.studio.StageLayout android:id="@+id/previewContainer" android:layout_width="match_parent"
                 android:layout_height="match_parent">
                 <include layout="@layout/image_editor_studio_stage" />
-            </FrameLayout>
+            </me.zhanghai.android.files.editor.image.studio.StageLayout>
             <me.zhanghai.android.files.editor.image.studio.GlidePanelLayout android:id="@+id/controls"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_gravity="bottom" android:gravity="bottom"

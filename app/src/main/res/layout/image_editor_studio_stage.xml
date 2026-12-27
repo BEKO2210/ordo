@@ -13,7 +13,11 @@
     <com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/loading"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center" />
-    <ImageButton android:id="@+id/studioCompare" style="@style/Widget.Ordo.Studio.Icon"
-        android:src="@drawable/studio_compare_icon_24dp"
+    <FrameLayout android:id="@+id/histogramControl" android:layout_width="120dp" android:layout_height="48dp"
+        android:layout_marginStart="13dp" android:visibility="gone" />
+    <TextView android:id="@+id/studioCompare" android:layout_width="wrap_content" android:layout_height="48dp"
+        android:minWidth="48dp" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="14dp"
+        android:drawablePadding="6dp" android:maxLines="1" android:clickable="true" android:focusable="true"
+        android:text="@string/image_editor_before" android:textAppearance="@style/TextAppearance.Ordo.Studio.Value"
         android:contentDescription="@string/image_editor_compare" />
 </merge>

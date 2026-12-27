@@ -26,15 +26,9 @@
                 android:src="@drawable/studio_redo_icon_24dp" android:contentDescription="@string/image_editor_redo" />
         </LinearLayout>
         <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <LinearLayout android:id="@+id/studioMoreGroup" android:layout_width="wrap_content"
-            android:layout_height="48dp" android:orientation="horizontal">
-            <ImageButton android:id="@+id/studioExport" style="@style/Widget.Ordo.Studio.Icon"
-                android:src="@drawable/studio_export_icon_24dp"
-                android:contentDescription="@string/image_editor_export_copy" />
-            <ImageButton android:id="@+id/studioMore" style="@style/Widget.Ordo.Studio.Icon"
-                android:src="@drawable/image_editor_more_vert_icon_24dp"
-                android:contentDescription="@string/abc_action_menu_overflow_description" />
-        </LinearLayout>
+        <ImageButton android:id="@+id/studioMore" style="@style/Widget.Ordo.Studio.Icon"
+            android:src="@drawable/image_editor_more_vert_icon_24dp"
+            android:contentDescription="@string/abc_action_menu_overflow_description" />
         <TextView android:id="@+id/studioSave" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:minWidth="48dp" android:minHeight="48dp" android:layout_marginStart="8dp"
             android:paddingStart="17dp" android:paddingEnd="17dp" android:gravity="center" android:maxLines="1"

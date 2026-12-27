@@ -32,10 +32,11 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 internal const val CANVAS = 0xFF0E0F11.toInt()
 internal const val BAR = 0xFF1A1B1E.toInt()
 internal const val RAISED = 0xFF26282C.toInt()
-/** The ground of a sign, and of the chosen one. */
-internal const val CIRCLE = 0xB326282C.toInt()
-internal const val CHOSEN = 0xFF4A4D54.toInt()
+/** The ground of a sign. */
+internal const val CIRCLE = 0xD926282C.toInt()
 internal const val HAIRLINE = 0x14FFFFFF
+/** The part of the photo a tool takes, while it is chosen. */
+internal const val MASK_TINT = 0x8CD9379B.toInt()
 /** Signs and names that are not chosen: 7 : 1 on a bar. */
 internal const val QUIET = 0xFFB4B7BE.toInt()
 /** "Save": light, with [ON_LIGHT] text. */
@@ -137,7 +138,7 @@ internal class ScanLightView(context: Context, private val accent: Int) : View(c
     private val band = context.dpToDimension(89)
     private val beam = Paint()
     private val core = Paint().apply { color = Color.WHITE }
-    private val veil = Paint().apply { color = ColorUtils.setAlphaComponent(accent, 0x1F) }
+    private val veil = Paint().apply { color = 0x59000000 }
     private var at = .5f
     private var down = true
     private var animator: ValueAnimator? = null

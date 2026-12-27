@@ -81,14 +81,11 @@ internal class StudioShots(private val folder: File) {
                     shot("phone-compare")
                     activity.findViewById<View>(R.id.studioCompare).performClick()
                 }
-                Tool.LOCAL -> {
-                    shot("$name-local-empty")
-                    (activity.findViewById<View>(R.id.specialControl).find("Linearer Verlauf").parent as View).performClick()
-                }
                 Tool.GRADING -> model.set(me.zhanghai.android.files.editor.image.ColorGradingOperation(
                     shadowsHue = 210f, shadowsAmount = .6f, highlightsHue = 35f, highlightsAmount = .7f))
                 else -> Unit
             }
+            settle()
             settle()
             if (tool == Tool.AI) {
                 val page = activity.findViewById<View>(R.id.studioContent).each().first { it is AiStudioPage } as AiStudioPage
@@ -102,21 +99,54 @@ internal class StudioShots(private val folder: File) {
                 val page = activity.findViewById<View>(R.id.studioContent).each().first { it is AiStudioPage } as AiStudioPage
                 if (name == "phone") cards()
                 page.show(AiStudioState(true, emptyMap(), 0))
-                activity.findViewById<View>(R.id.studioContent).aiCards()[AiCard.ERASE.ordinal].performClick()
-                Thread.sleep(300)
-                settle()
-                val fragment = activity.supportFragmentManager.fragments.single()
-                fragment.javaClass.getDeclaredMethod(
-                    "buildAiControls", Boolean::class.java, Long::class.java, Long::class.java
-                ).apply { isAccessible = true }.invoke(fragment, true, 8_000_000_000L, 2_452_346L)
-                settle()
-                shot("$name-ai-erase")
-                activity.supportFragmentManager.fragments.single().let {
-                    it.javaClass.getDeclaredMethod("clearPanel").apply { isAccessible = true }.invoke(it)
-                }
+                eraseStep(name, model, file)
             }
+            if (tool == Tool.LOCAL) areaStep(name)
         }
         controller.pause().stop().destroy()
+    }
+
+    /** Removing an object in its four states. */
+    private fun eraseStep(name: String, model: ImageEditorViewModel, photo: File) {
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val step = fragment.javaClass.getDeclaredField("aiStep").apply { isAccessible = true }.get(fragment) as AiStepFlow
+        fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
+            .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.ERASE)
+        settle()
+        shot("$name-ai-erase")
+        if (name != "phone") return
+        val stroke = me.zhanghai.android.files.editor.image.BrushStroke(
+            List(20) { MaskPoint(.78f + it * .009f, .5f + .01f * kotlin.math.sin(it.toFloat())) }, .12f, .3f)
+        model.eraseStrokes = me.zhanghai.android.files.editor.image.BrushMask(listOf(stroke))
+        step.update(model.uiState.value)
+        settle()
+        shot("$name-ai-erase-b")
+        step.update(model.uiState.value.copy(exportProgress = .62f, exportTitle = R.string.image_editor_ai_erasing))
+        settle()
+        shot("$name-ai-erase-c")
+        step.onExported(photo)
+        Thread.sleep(500)
+        settle()
+        step.update(model.uiState.value)
+        settle()
+        shot("$name-ai-erase-d")
+        // Not the button: it would delete the photo that stands in for the copy.
+        step.close()
+        activity.findViewById<ViewGroup>(R.id.toolRow).children.single { it.tag == Tool.LIGHT }.performClick()
+        settle()
+    }
+
+    /** A part of the photo in its three steps, then a second one. */
+    private fun areaStep(name: String) {
+        fun panel() = activity.findViewById<View>(R.id.controls).each()
+        panel().filterIsInstance<AreaCardView>().first().performClick()
+        settle()
+        shot("$name-local-place")
+        panel().filterIsInstance<android.widget.TextView>().first { it.text.toString() == "Weiter" }.performClick()
+        settle()
+        repeat(6) { activity.findViewById<View>(R.id.minus).performClick() }
+        settle()
+        shot("$name-local-change")
     }
 
     /** The cards over the picture: loading a model, working, done, failed. */

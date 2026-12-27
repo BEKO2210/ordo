@@ -105,7 +105,7 @@ internal object AiHints {
         })
     }
 
-    private fun coarse(base: Bitmap): Bitmap {
+    fun coarse(base: Bitmap): Bitmap {
         val edge = 56f / maxOf(base.width, base.height)
         val small = Bitmap.createScaledBitmap(
             base, (base.width * edge).roundToInt().coerceAtLeast(1), (base.height * edge).roundToInt().coerceAtLeast(1), true

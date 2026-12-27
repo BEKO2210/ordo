@@ -59,6 +59,12 @@ class ValueRulerView @JvmOverloads constructor(
             field = newValue
             invalidate()
         }
+    /** False where a circle above the ruler already shows name and value. */
+    var titled = true
+        set(newValue) {
+            field = newValue
+            invalidate()
+        }
     private val display by lazy { androidx.core.content.res.ResourcesCompat.getFont(context, me.zhanghai.android.files.R.font.ordo_display) }
     private val namePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt() } }
     private val valuePaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = display; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER; fontFeatureSettings = "tnum" } }
@@ -149,23 +155,9 @@ class ValueRulerView @JvmOverloads constructor(
      */
     private fun drawStudio(canvas: Canvas, accent: Int) {
         val density = resources.displayMetrics.density
-        val scaled = density * resources.configuration.fontScale
         val centre = width / 2f
-        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        val header = height - 32 * density
-        val text = valueLabel(value)
-        valuePaint.textSize = 16 * scaled
-        val valueWidth = valuePaint.measureText(text)
-        val baseline = header / 2 + valuePaint.textSize * .38f
-        val name = contentDescription?.toString().orEmpty()
-        namePaint.textSize = 13 * scaled
-        val room = width - valueWidth - 12 * density
-        val needed = namePaint.measureText(name)
-        if (needed > room) namePaint.textSize *= room / needed
-        valueAt = if (rtl) valueWidth / 2 + density else width - valueWidth / 2 - density
-        canvas.drawText(text, valueAt, baseline, valuePaint)
-        namePaint.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-        canvas.drawText(name, if (rtl) width - density else density, baseline, namePaint)
+        val header = if (titled) height - 32 * density else height / 2f - 12 * density
+        if (titled) drawTitle(canvas, header, density)
 
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
         val position = shown / step
@@ -219,10 +211,28 @@ class ValueRulerView @JvmOverloads constructor(
     private var coloursFor: IntArray? = null
     private var coloursWidth = 0
     private var coloursShader: Shader? = null
+    private fun drawTitle(canvas: Canvas, header: Float, density: Float) {
+        val scaled = density * resources.configuration.fontScale
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        val text = valueLabel(value)
+        valuePaint.textSize = 16 * scaled
+        val valueWidth = valuePaint.measureText(text)
+        val baseline = header / 2 + valuePaint.textSize * .38f
+        val name = contentDescription?.toString().orEmpty()
+        namePaint.textSize = 13 * scaled
+        val room = width - valueWidth - 12 * density
+        val needed = namePaint.measureText(name)
+        if (needed > room) namePaint.textSize *= room / needed
+        valueAt = if (rtl) valueWidth / 2 + density else width - valueWidth / 2 - density
+        canvas.drawText(text, valueAt, baseline, valuePaint)
+        namePaint.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        canvas.drawText(name, if (rtl) width - density else density, baseline, namePaint)
+    }
+
     private val pointer = android.graphics.Path()
     private var valueAt = 0f
 
-    private fun isOnValue(event: MotionEvent) = accent != null &&
+    private fun isOnValue(event: MotionEvent) = accent != null && titled &&
         event.y < height - 28 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
 
     /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */

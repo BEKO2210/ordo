@@ -21,6 +21,7 @@ RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
 ICONS = {
     "design_icon_white_24dp": "dashboard",
     "swap_vert_icon_24dp": "swap_vert",
+    "studio_dot_icon_24dp": "circle",
     "action_open_with_icon_24dp": "open_in_new",
     "action_rename_icon_24dp": "edit",
     "action_copy_to_icon_24dp": "folder_copy",

@@ -14,10 +14,10 @@
             android:layout_weight="1">
             <LinearLayout android:id="@+id/workArea" android:layout_width="match_parent"
                 android:layout_height="match_parent" android:orientation="horizontal">
-                <FrameLayout android:id="@+id/previewContainer" android:layout_width="0dp"
+                <me.zhanghai.android.files.editor.image.studio.StageLayout android:id="@+id/previewContainer" android:layout_width="0dp"
                     android:layout_height="match_parent" android:layout_weight="1">
                     <include layout="@layout/image_editor_studio_stage" />
-                </FrameLayout>
+                </me.zhanghai.android.files.editor.image.studio.StageLayout>
                 <me.zhanghai.android.files.editor.image.studio.GlidePanelLayout android:id="@+id/controls"
                     android:layout_width="240dp" android:layout_height="match_parent"
                     android:orientation="vertical">

@@ -31,7 +31,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
  * screen with the picture in sight above it. Nothing behind it can be touched or read meanwhile, as with a dialog.
  */
 @SuppressLint("ViewConstructor")
-internal class StudioCard(context: Context, private val accent: Int) : FrameLayout(context) {
+internal class StudioCard(context: Context, private val accent: me.zhanghai.android.files.design.KindTone) : FrameLayout(context) {
     private val inside = context.dpToDimensionPixelSize(17)
     private val sign = ImageView(context).apply {
         val edge = context.dpToDimensionPixelSize(11)
@@ -44,10 +44,10 @@ internal class StudioCard(context: Context, private val accent: Int) : FrameLayo
         trackCornerRadius = context.dpToDimensionPixelSize(3)
         trackThickness = context.dpToDimensionPixelSize(6)
         trackColor = 0x2EFFFFFF
-        setIndicatorColor(accent)
+        setIndicatorColor(accent.light)
     }
     private val second = button()
-    private val first = button().apply { background = solidPill(context, accent); setTextColor(onTile(accent)) }
+    private val first = button().apply { background = solidPill(context, accent.deep); setTextColor(onTile(accent.deep)) }
 
     /** Set once the card only tells something: Back closes it then. */
     var onDismiss: (() -> Unit)? = null

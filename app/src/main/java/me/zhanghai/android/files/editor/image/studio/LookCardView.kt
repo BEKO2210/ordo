@@ -85,7 +85,10 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
     override fun bind(text: CharSequence, bitmap: Bitmap?, placeholder: Drawable?) {
         label.text = text
         contentDescription = text
-        picture.setImageBitmap(bitmap)
+        if (placeholder == null) return picture.setImageBitmap(bitmap)
+        // What is done with looks stands behind them as a tile with its sign.
+        picture.setImageDrawable(placeholder.mutate().apply { setTint(0xFFFFFFFF.toInt()) })
+        picture.scaleType = ImageView.ScaleType.CENTER
     }
 
     override fun dispatchDraw(canvas: Canvas) {

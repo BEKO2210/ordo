@@ -26,15 +26,28 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.Adjustment
 import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+
+/** What a tool is called in the studio: what it does, in the words of somebody who has never edited a photo. */
+internal val Tool.plainName: Int
+    get() = when (this) {
+        Tool.LOOKS -> R.string.image_editor_tool_filter
+        Tool.HEAL -> R.string.image_editor_tool_spots
+        Tool.LOCAL -> R.string.image_editor_tool_part
+        Tool.HSL -> R.string.image_editor_tool_colors
+        Tool.GRADING -> R.string.image_editor_tool_tint
+        else -> label
+    }
 
 /** The studio's own thin signs, one weight for all. */
 internal val Tool.outline: Int
@@ -129,18 +142,18 @@ private fun ImageView.tint(colour: Int) = ImageViewCompat.setImageTintList(this,
 
 /** One tool family of the dock: a thin sign and its name; the active one stands in a filled field. [named] is off in the slim rail. */
 @SuppressLint("ViewConstructor")
-internal class StudioToolView(context: Context, name: String, icon: Drawable, private val accent: Int, private val named: Boolean = true) :
+internal class StudioToolView(context: Context, name: String, icon: Drawable, private val accent: KindTone, private val named: Boolean = true) :
     LinearLayout(context) {
     private val sign = ImageView(context).apply { setImageDrawable(icon) }
     private val field = View(context).apply {
-        background = GradientDrawable().apply { cornerRadius = context.dpToDimension(12); setColor(accent) }
+        background = GradientDrawable().apply { cornerRadius = context.dpToDimension(12); setColor(accent.deep) }
     }
     private val label = studioLabel(context, name).apply { maxLines = 1 }
     private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
 
     /** What the item needs so that its name is whole. */
     val leastWidth: Int
-        get() = maxOf(context.dpToDimensionPixelSize(62), label.widestWord() + context.dpToDimensionPixelSize(8))
+        get() = maxOf(context.dpToDimensionPixelSize(62), label.paint.measureText(label.text.toString()).toInt() + context.dpToDimensionPixelSize(8))
 
     init {
         orientation = VERTICAL
@@ -167,7 +180,7 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, pr
         field.alpha = shown
         field.scaleX = .6f + .4f * now
         field.scaleY = field.scaleX
-        sign.tint(ColorUtils.blendARGB(QUIET, onTile(accent), shown))
+        sign.tint(ColorUtils.blendARGB(QUIET, onTile(accent.deep), shown))
         label.setTextColor(quietToWhite(shown))
     }
 
@@ -184,37 +197,51 @@ internal class StudioToolView(context: Context, name: String, icon: Drawable, pr
 
 /**
  * One option of a tool: its sign in a circle, its name below, or beside it in the column of a wide screen ([inList]). With a
- * [ring] it is an adjustment and the arc around the sign shows its value; [choice] makes it one of several shapes or ways.
+ * [ring] it is an adjustment, as the galleries of phones show it: untouched it carries its sign, changed its value in the
+ * accent with an arc, chosen it is filled and shows the value it is being set to. [choice] makes it one of several shapes.
  */
 @SuppressLint("ViewConstructor")
 internal class StudioOptionView(
-    context: Context, name: String, icon: Drawable, private val accent: Int, private val ring: Boolean = false,
+    context: Context, name: String, icon: Drawable, private val accent: KindTone, private val ring: Boolean = false,
     private val inList: Boolean = false, private val choice: Boolean = false
 ) : LinearLayout(context), Checkable {
-    private val stroke = context.dpToDimension(2.5f)
+    private val stroke = context.dpToDimension(2)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; color = 0x2EFFFFFF }
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; color = 0x33FFFFFF }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = accent
+        style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = accent.light
     }
     private val oval = RectF()
     private var progress = 0f
-    private val shownShare = SpringValue(this, 0f, .002f) { redraw() }
-    private val sign: ImageView = object : ImageView(context) {
-        override fun onDraw(canvas: Canvas) {
+    private var share = 0f
+    private var value = ""
+    private val sign = ImageView(context).apply {
+        setImageDrawable(icon)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+    }
+    private val number = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
+        gravity = Gravity.CENTER
+        maxLines = 1
+        includeFontPadding = false
+        fontFeatureSettings = "tnum"
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 14, 1, TypedValue.COMPLEX_UNIT_DIP)
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private val circle: FrameLayout = object : FrameLayout(context) {
+        override fun dispatchDraw(canvas: Canvas) {
             val inset = stroke / 2 + 1
             oval.set(inset, inset, width - inset, height - inset)
-            fill.color = ColorUtils.blendARGB(CIRCLE, CHOSEN, progress)
+            fill.color = ColorUtils.blendARGB(CIRCLE, accent.deep, progress)
             canvas.drawOval(oval, fill)
-            if (ring) {
+            if (ring && progress < 1f) {
                 canvas.drawOval(oval, track)
-                if (shownShare.value != 0f) canvas.drawArc(oval, -90f, shownShare.value.coerceIn(-1f, 1f) * 360f, false, arc)
+                if (share != 0f) canvas.drawArc(oval, -90f, share.coerceIn(-1f, 1f) * 360f, false, arc)
             }
-            super.onDraw(canvas)
+            super.dispatchDraw(canvas)
         }
     }
     private val label = studioLabel(context, name).apply { maxLines = 2 }
-    private val value = studioLabel(context, "").apply { gravity = Gravity.END }
     private val chosen = SpringValue(this, 0f, .004f, ::showChosen)
 
     val leastWidth = maxOf(context.dpToDimensionPixelSize(68), label.twoLineWidth() + context.dpToDimensionPixelSize(6))
@@ -229,28 +256,27 @@ internal class StudioOptionView(
     fun linesAt(width: Int) = label.linesAt(width)
 
     init {
-        val size = context.dpToDimensionPixelSize(if (inList) 40 else 48)
-        val inside = context.dpToDimensionPixelSize(if (inList) 9 else 12)
-        sign.setPadding(inside, inside, inside, inside)
-        sign.setImageDrawable(icon)
-        sign.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        val size = context.dpToDimensionPixelSize(48)
+        val small = context.dpToDimensionPixelSize(24)
+        circle.addView(sign, FrameLayout.LayoutParams(small, small, Gravity.CENTER))
+        circle.addView(number, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT).apply {
+            val edge = context.dpToDimensionPixelSize(6)
+            setMargins(edge, 0, edge, 0)
+        })
+        circle.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         if (inList) {
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = context.dpToDimensionPixelSize(52)
+            minimumHeight = context.dpToDimensionPixelSize(56)
             setPadding(context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(8), 0)
             label.gravity = Gravity.START
-            for (text in listOf(label, value)) text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            value.fontFeatureSettings = "tnum"
-            addView(sign, LayoutParams(size, size))
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            addView(circle, LayoutParams(size, size))
             addView(label, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = context.dpToDimensionPixelSize(10) })
-            addView(value, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                marginStart = context.dpToDimensionPixelSize(4)
-            })
         } else {
             orientation = VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(6))
-            addView(sign, LayoutParams(size, size))
+            addView(circle, LayoutParams(size, size))
             addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 topMargin = context.dpToDimensionPixelSize(4)
             })
@@ -262,27 +288,31 @@ internal class StudioOptionView(
         showChosen(0f)
     }
 
-    private fun redraw() = sign.invalidate()
-
     private fun showChosen(now: Float) {
         progress = now.coerceIn(0f, 1f)
+        val numbered = ring && (isSelected || share != 0f)
+        sign.isVisible = !numbered
+        number.isVisible = numbered
         sign.tint(quietToWhite(progress))
-        sign.invalidate()
+        number.setTextColor(ColorUtils.blendARGB(accent.light, onTile(accent.deep), progress))
         label.setTextColor(quietToWhite(progress))
-        value.setTextColor(quietToWhite(progress))
+        circle.invalidate()
     }
 
-    /** [share] of the ring from -1 to 1. The number itself stands on the ruler; in the column every line has its own. */
+    /** [share] of the ring from -1 to 1, 0 for an untouched value, which [text] says in figures. */
     fun show(share: Float, text: String) {
-        shownShare.to(share, kotlin.math.abs(share - shownShare.target) > .06f)
-        sign.invalidate()
-        if (inList) value.text = text
+        if (this.share == share && value == text) return
+        this.share = share
+        value = text
+        number.text = text
         stateDescription = text
+        showChosen(chosen.value)
     }
 
     override fun setSelected(selected: Boolean) {
         super.setSelected(selected)
         chosen.to(if (selected) 1f else 0f)
+        showChosen(chosen.value)
     }
 
     override fun isChecked() = choice && isSelected

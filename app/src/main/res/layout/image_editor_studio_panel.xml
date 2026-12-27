@@ -13,9 +13,6 @@
         <FrameLayout android:id="@+id/studioSlot" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" />
     </LinearLayout>
-    <FrameLayout android:id="@+id/histogramControl" android:layout_width="match_parent" android:layout_height="48dp"
-        android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginBottom="4dp"
-        android:visibility="gone" />
     <!-- "Auto" stands as the first option of the light; this button only keeps what it does. -->
     <com.google.android.material.button.MaterialButton android:id="@+id/autoButton" android:layout_width="wrap_content"
         android:layout_height="48dp" android:visibility="gone" />
@@ -47,4 +44,7 @@
             android:minWidth="48dp" android:minHeight="48dp" app:iconTint="@color/image_editor_studio_icon"
             app:icon="@drawable/audio_add_icon_24dp" />
     </LinearLayout>
+    <!-- The one button of a step. -->
+    <FrameLayout android:id="@+id/studioAction" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" />
 </merge>

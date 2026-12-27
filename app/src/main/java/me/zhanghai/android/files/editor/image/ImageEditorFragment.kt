@@ -67,10 +67,13 @@ import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
 import me.zhanghai.android.files.editor.image.ai.withImageAiModel
 import me.zhanghai.android.files.editor.image.studio.AiCard
+import me.zhanghai.android.files.editor.image.studio.AiStepFlow
+import me.zhanghai.android.files.editor.image.studio.AreaKind
 import me.zhanghai.android.files.editor.image.studio.EditorStudio
 import me.zhanghai.android.files.editor.image.studio.LookCardView
+import me.zhanghai.android.files.editor.image.studio.MASK_TINT
 import me.zhanghai.android.files.editor.image.studio.RatioDrawable
-import me.zhanghai.android.files.editor.image.studio.sign
+import me.zhanghai.android.files.editor.image.studio.plainName
 import me.zhanghai.android.files.editor.image.studio.strip
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.settings.Settings
@@ -173,14 +176,47 @@ class ImageEditorFragment : Fragment() {
             }
             AiCard.HEAL -> showTool(Tool.HEAL)
         }
+        override fun cancelTool() {
+            recipeBefore?.let(model::restore)
+            showTool(dockedTool)
+        }
+        override fun keepTool() = showTool(dockedTool)
+        override fun onFinger(down: Boolean) = showMaskWhileTouched(down)
     }
+
+    /** The AI steps of the new design, one state at a time. */
+    private var aiStep: AiStepFlow? = null
+
+    private val aiStepHost = object : AiStepFlow.Host {
+        override fun withModel(model: ImageAiModel, title: Int, action: () -> Unit) = this@ImageEditorFragment.withModel(model, title, action)
+        override fun paint(mask: BrushMask, onPainted: (BrushMask) -> Unit) {
+            aiPainting = true
+            showAiBrush()
+            localOverlay.mask = mask
+            localOverlay.tint = MASK_TINT
+            localOverlay.onMaskChanged = { painted, _ -> onPainted(painted as BrushMask) }
+            studio?.brushRuler()
+            localOverlay.isVisible = true
+        }
+        override fun stopPainting() {
+            aiPainting = false
+            localOverlay.isVisible = false
+        }
+        override fun toAiStudio() = showTool(Tool.AI)
+        override fun openCopy(file: File) = this@ImageEditorFragment.openCopy(file)
+    }
+    private var aiPainting = false
+
+    /** The recipe a tool with its own bar was opened with, for its X, and the tool of the dock it goes back to. */
+    private var recipeBefore: EditRecipe? = null
+    private var dockedTool = Tool.LIGHT
 
     /** From the AI studio to the picture with one AI step chosen. */
     private fun openAiMode(mode: AiMode) {
         aiMode = mode
-        model.clearCutout()
         studio?.showAiStudio(false)
-        showAiControls(findSubject = mode == AiMode.SUBJECT)
+        aiStep?.open(mode)
+        updateCutoutVisibility()
         updateCropBounds()
     }
 
@@ -218,6 +254,7 @@ class ImageEditorFragment : Fragment() {
         restoredDraft = state?.getString(STATE_DRAFT)
         draftFileName = state?.getString(STATE_DRAFT_FILE)
         studio = if (Settings.isNewDesign) EditorStudio(this, view as FrameLayout, binding, studioHost) else null
+        aiStep = studio?.let { AiStepFlow(this, it, model, aiStepHost) }
         applyPanelPosition()
         binding.previewContainer.doOnLayout { preview ->
             model.initialize(source, maxOf(1, preview.width, preview.height), restoredDraft, draftFileName)
@@ -363,7 +400,9 @@ class ImageEditorFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = when {
                 studio?.onBack() == true -> Unit
-                studio?.isAiStudioOpen == true -> showTool(toolBeforeAi)
+                aiStep?.onBack() == true -> Unit
+                studio?.isAiStudioOpen == true -> showTool(dockedTool)
+                studio != null && tool !in DOCKED_TOOLS -> studioHost.cancelTool()
                 else -> leave()
             }
         })
@@ -692,11 +731,13 @@ class ImageEditorFragment : Fragment() {
         }
     }
 
-    private var toolBeforeAi = Tool.LIGHT
-
     private fun showTool(selected: Tool) {
-        if (tool != Tool.AI) toolBeforeAi = tool
         val studio = studio ?: return fillTool(selected)
+        aiStep?.close()
+        if (selected in DOCKED_TOOLS) dockedTool = selected
+        else if (selected != Tool.AI && (selected != tool || recipeBefore == null)) recipeBefore = model.uiState.value.recipe
+        areaPlacing = false
+        areaPicking = false
         studio.showTool(selected) { fillTool(selected) }
         updateCropBounds()
     }
@@ -710,11 +751,12 @@ class ImageEditorFragment : Fragment() {
             binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
-        panelTitle?.text = getString(selected.label)
+        panelTitle?.text = getString(if (studio == null) selected.label else selected.plainName)
+        // A tool's own bar names it already.
+        if (studio != null) panelTitle?.isVisible = selected in DOCKED_TOOLS && sidePanelHasRoom(resources.configuration.screenHeightDp)
         binding.valueText.isVisible = selected != Tool.CURVES
         binding.autoButton.isVisible = selected == Tool.LIGHT && studio == null
-        // In the new design the curve has the histogram in its own plot.
-        binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES && studio == null
+        if (studio == null) binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES
         model.setCropping(selected == Tool.CROP)
         model.setLookPreviewsActive(selected == Tool.LOOKS)
         cropOverlay.isVisible = selected == Tool.CROP && model.uiState.value.preview != null
@@ -751,10 +793,10 @@ class ImageEditorFragment : Fragment() {
     }
 
     private val brushOverlayActive
-        get() = tool == Tool.LOCAL || tool == Tool.HEAL || (tool == Tool.AI && aiMode == AiMode.ERASE)
+        get() = tool == Tool.LOCAL || tool == Tool.HEAL || (tool == Tool.AI && if (studio == null) aiMode == AiMode.ERASE else aiPainting)
 
     private fun updateCutoutVisibility() {
-        cutoutOverlay.isVisible = tool == Tool.AI && (aiMode == AiMode.TAP || aiMode == AiMode.SUBJECT) &&
+        cutoutOverlay.isVisible = tool == Tool.AI && (studio == null || aiStep?.isOpen == true) && (aiMode == AiMode.TAP || aiMode == AiMode.SUBJECT) &&
             !showingOriginal && model.uiState.value.preview != null
     }
 
@@ -762,7 +804,7 @@ class ImageEditorFragment : Fragment() {
      * The AI tool: cut-out by tap or of the main subject, object eraser and upscaling. Each writes a new file next to
      * the original (see [ImageEditorViewModel.saveCutout]); models are downloaded on first use.
      */
-    private fun showAiControls(findSubject: Boolean = false) {
+    private fun showAiControls() {
         clearPanel()
         val context = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
@@ -772,7 +814,6 @@ class ImageEditorFragment : Fragment() {
             }
             if (tool != Tool.AI) return@launch
             buildAiControls(supported, ramBytes, downloaded)
-            if (findSubject && supported) findSubject(ramBytes)
         }
     }
 
@@ -786,7 +827,6 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun buildAiControls(supported: Boolean, ramBytes: Long, downloaded: Long) {
-        studio?.let { return buildAiStep(it, supported, ramBytes) }
         binding.specialControl.removeAllViews()
         val panel = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
@@ -844,7 +884,10 @@ class ImageEditorFragment : Fragment() {
                 hint(R.string.image_editor_ai_erase_hint)
                 showAiBrush()
                 button(R.string.image_editor_ai_erase_run, filled = true) {
-                    eraseObject()
+                    val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
+                    if (model.eraseStrokes.strokes.isNotEmpty()) {
+                        withModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
+                    }
                 }
                 button(R.string.image_editor_ai_clear) {
                     model.eraseStrokes = BrushMask()
@@ -884,69 +927,6 @@ class ImageEditorFragment : Fragment() {
         updateCutoutVisibility()
     }
 
-    /** The new design: the ways to choose from, then one clear action with what belongs to it on either side. */
-    private fun buildAiStep(studio: EditorStudio, supported: Boolean, ramBytes: Long) {
-        binding.specialControl.removeAllViews()
-        val panel = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
-        binding.specialControl.addView(if (isSidePanel) studio.filling(panel) else panel, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-        if (!supported) {
-            panel.addView(studio.unsupportedStep { showTool(Tool.AI) })
-            return
-        }
-        studio.slot(studio.hint(aiMode.hint))
-        panel.addView(studio.choices(
-            AiMode.entries.map { getString(it.label) }, AiMode.entries.map { requireContext().sign(it.icon) }, aiMode.ordinal
-        ) { index ->
-            aiMode = AiMode.entries[index]
-            model.clearCutout()
-            showAiControls(findSubject = aiMode == AiMode.SUBJECT)
-        })
-        var extra: View? = null
-        fun clear(onClick: () -> Unit) = studio.roundButton(R.drawable.studio_close_icon_24dp, R.string.image_editor_ai_clear) { onClick() }
-        var note = 0
-        panel.addView(when (aiMode) {
-            AiMode.TAP, AiMode.SUBJECT -> {
-                if (aiMode == AiMode.SUBJECT && ImageAiModel.autoCutout(ramBytes, true) != ImageAiModel.BIREFNET_LITE) {
-                    note = R.string.image_editor_ai_subject_small
-                }
-                val save = studio.mainButton(R.string.image_editor_ai_save_cutout) { model.saveCutout() }
-                save.isEnabled = model.hasCutout
-                aiSaveButton = save
-                studio.actions(clear { model.clearCutout() }, save, null)
-            }
-            AiMode.ERASE -> {
-                showAiBrush()
-                extra = if (ImageAiModel.LAMA.fits(ramBytes, true)) {
-                    studio.switch(R.string.image_editor_ai_quality, aiBestQuality) { aiBestQuality = it }
-                } else {
-                    aiBestQuality = false
-                    note = R.string.image_editor_ai_quality_needs_ram
-                    null
-                }
-                studio.actions(clear {
-                    model.eraseStrokes = BrushMask()
-                    localOverlay.mask = model.eraseStrokes
-                }, studio.mainButton(R.string.image_editor_ai_erase_run, ::eraseObject), null)
-            }
-            AiMode.UPSCALE -> studio.actions(null, studio.mainButton(R.string.image_editor_ai_upscale_run) {
-                withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
-            }, null)
-        })
-        extra?.let { panel.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
-        if (note != 0) panel.addView(studio.hint(note).apply { setPadding(dp(16), 0, dp(16), dp(8)) })
-        localOverlay.isVisible = brushOverlayActive && model.uiState.value.preview != null
-        updateCutoutVisibility()
-    }
-
-    private fun eraseObject() {
-        val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
-        if (model.eraseStrokes.strokes.isNotEmpty()) {
-            withModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
-        }
-    }
-
     /** Runs [action] with [model] on the device; the new design shows a download in its own card. */
     private fun withModel(model: ImageAiModel, title: Int, action: () -> Unit) =
         withImageAiModel(model, title, studio?.let { studio -> { cancel -> studio.downloadView(title, cancel) } }, action)
@@ -973,6 +953,7 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.onValueChanged = { value, _ ->
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
             localOverlay.brushSize = healBrushSize
+            studio?.showBrushSize(healBrushSize)
             updateValueText()
         }
         localOverlay.mask = model.eraseStrokes
@@ -1025,6 +1006,7 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.onValueChanged = { value, _ ->
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
             localOverlay.brushSize = healBrushSize
+            studio?.showBrushSize(healBrushSize)
             updateValueText()
         }
         binding.minus.contentDescription = getString(
@@ -1033,7 +1015,10 @@ class ImageEditorFragment : Fragment() {
         binding.plus.contentDescription = getString(
             R.string.image_editor_increase, getString(R.string.image_editor_brush_size)
         )
-        studio?.let { it.slot(it.hint(R.string.image_editor_heal_description)) }
+        studio?.apply {
+            brushRuler()
+            hint(R.string.image_editor_hint_heal)
+        }
         syncHealOverlay()
         updateValueText()
     }
@@ -1066,23 +1051,15 @@ class ImageEditorFragment : Fragment() {
         if (locals.none { it.index == selectedLocalIndex }) selectedLocalIndex = locals.firstOrNull()?.index ?: -1
         binding.rulerRow.isVisible = selectedLocalIndex >= 0
         binding.valueText.isVisible = selectedLocalIndex >= 0
+        studio?.let { return showArea(it, locals.map { local -> local.index }) }
         binding.choiceRow.removeAllViews()
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         binding.specialControl.removeAllViews()
-        val studio = studio
-        if (studio != null && locals.isEmpty()) {
-            studio.slot(studio.hint(R.string.image_editor_add_local_hint))
-            binding.specialControl.addView(studio.choices(
-                MASK_KINDS.map { getString(it.second) }, MASK_KINDS.map { requireContext().sign(it.third) }
-            ) { addLocal(MASK_KINDS[it].first) })
-            localOverlay.mask = null
-            return
-        }
         val panel = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         val contextRow = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(if (studio == null) 56 else 48)
+            minimumHeight = dp(56)
         }
         val pinList = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1150,19 +1127,15 @@ class ImageEditorFragment : Fragment() {
                 isHorizontalScrollBarEnabled = false
                 fadeScrolledEdge()
                 addView(pinList)
-            }, LinearLayout.LayoutParams(0, dp(if (studio == null) 56 else 48), 1f))
+            }, LinearLayout.LayoutParams(0, dp(56), 1f))
         }
 
         val local = currentLocal()
-        // In the slim column what is done with an area stands in a line under the areas.
-        val optionRow = if (studio == null || !isSidePanel) contextRow else {
-            LinearLayout(requireContext()).apply { gravity = Gravity.CENTER_VERTICAL }
-        }
         if (local != null) {
-            if (studio == null) contextRow.addView(contextDivider())
-            if (local.mask !is WholePictureMask) optionRow.addView(maskVisibilityButton())
-            if (local.mask is BrushMask) optionRow.addView(brushModeButtons())
-            optionRow.addView(iconButton(
+            contextRow.addView(contextDivider())
+            if (local.mask !is WholePictureMask) contextRow.addView(maskVisibilityButton())
+            if (local.mask is BrushMask) contextRow.addView(brushModeButtons())
+            contextRow.addView(iconButton(
                 R.drawable.image_editor_more_vert_icon_24dp,
                 R.string.image_editor_more_local_options
             ).apply {
@@ -1171,20 +1144,11 @@ class ImageEditorFragment : Fragment() {
                 }
             })
         }
-        // In the new design the areas and their buttons are one group beside compare.
-        if (studio != null) studio.slot(LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(studio.cluster(contextRow), LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
-            if (optionRow !== contextRow) addView(studio.cluster(optionRow), LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(8) })
-        }) else panel.addView(contextRow, ViewGroup.LayoutParams(
+        panel.addView(contextRow, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             if (locals.isEmpty()) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
         ))
-        binding.specialControl.addView(if (studio != null && isSidePanel) studio.filling(panel) else panel, ViewGroup.LayoutParams(
+        binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         if (local == null) {
@@ -1214,7 +1178,7 @@ class ImageEditorFragment : Fragment() {
             isSingleSelection = true
             isSelectionRequired = true
         }
-        addAdjustments(adjustmentRow, adjustmentChoices) { index ->
+        addChoices(adjustmentRow, adjustmentChoices.map { getString(it.label) }) { index ->
             adjustment = adjustmentChoices[index]; configureRuler()
         }
         if (isSidePanel) {
@@ -1222,15 +1186,129 @@ class ImageEditorFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         } else {
-            panel.addView(studio?.strip(adjustmentRow, 8) ?: HorizontalScrollView(requireContext()).apply {
+            panel.addView(HorizontalScrollView(requireContext()).apply {
                 isHorizontalScrollBarEnabled = false
                 clipToPadding = false
                 addView(adjustmentRow)
-            }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                if (studio == null) dp(48) else ViewGroup.LayoutParams.WRAP_CONTENT))
+            }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
         }
         syncLocalOverlay(local)
         configureRuler()
+    }
+
+    /** An area of the new design is being put in place: its controls wait until it lies right. */
+    private var areaPlacing = false
+    /** Another area is wanted: the choice of its kind is open. */
+    private var areaPicking = false
+    /** The tint of an area stays on instead of coming with the finger. */
+    private var maskPinned = false
+
+    /** The part tool of the new design in its three steps: which part, where, and what changes there. */
+    private fun showArea(studio: EditorStudio, areas: List<Int>) {
+        studio.clearStep()
+        localOverlay.studio = true
+        localOverlay.tint = MASK_TINT
+        val local = currentLocal()
+        if (local == null || areaPicking) {
+            localOverlay.mask = null
+            studio.photoButton(null)
+            studio.toolBar(Tool.LOCAL.plainName, {
+                if (areas.isEmpty()) studioHost.cancelTool() else { areaPicking = false; showLocalControls() }
+            }, null) { anchor ->
+                studio.menu(anchor) {
+                    add(R.string.image_editor_whole_picture).setOnMenuItemClickListener { addLocal(MENU_WHOLE); true }
+                }
+            }
+            studio.areaStart { kind ->
+                addLocal(when (kind) { AreaKind.GRADIENT -> MENU_LINEAR; AreaKind.CIRCLE -> MENU_RADIAL; AreaKind.BRUSH -> MENU_BRUSH })
+            }
+            return
+        }
+        val isBrush = local.mask is BrushMask
+        studio.toolBar(Tool.LOCAL.plainName, studioHost::cancelTool, studioHost::keepTool) { anchor -> showLocalOptions(anchor, selectedLocalIndex, local) }
+        if (isBrush) studio.photoButton(if (localBrushErase) R.string.image_editor_paint else R.string.image_editor_erase) {
+            localBrushErase = !localBrushErase
+            localOverlay.brushErase = localBrushErase
+            showLocalControls()
+        } else studio.photoButton(null)
+        syncLocalOverlay(local)
+        if (areaPlacing) {
+            studio.hint(if (isBrush) R.string.image_editor_hint_area_brush else R.string.image_editor_hint_area)
+            studio.hideCompare()
+            studio.step(studio.mainButton(R.string.onboarding_next, ::endPlacing))
+            return
+        }
+        if (areas.size > 1) studio.areaChips(
+            areas.mapIndexed { number, index ->
+                val mask = localAt(index)!!.mask
+                val kind = getString(localMaskKind(mask))
+                Triple("${getString(areaName(mask))} ${number + 1}", getString(
+                    if (index == selectedLocalIndex) R.string.image_editor_local_pin_selected else R.string.image_editor_local_pin, number + 1, kind
+                ), areaSign(mask))
+            }, areas.indexOf(selectedLocalIndex), areas.indices.filter { localAt(areas[it])?.visible == false }.toSet(),
+            onSelect = { selectedLocalIndex = areas[it]; showLocalControls() },
+            onOptions = { anchor, number -> localAt(areas[number])?.let { showLocalOptions(anchor, areas[number], it) } }
+        )
+        val items = areaAdjustments(local)
+        if (adjustment !in items) adjustment = items.first()
+        val row = ChipGroup(requireContext()).apply { isSingleLine = !isSidePanel }
+        studio.showDials(row, items, items.indexOf(adjustment)) { adjustment = items[it]; configureRuler() }
+        binding.specialControl.addView(
+            if (isSidePanel) studio.filling(row) else studio.strip(row, 4),
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        binding.rulerRow.isVisible = true
+        binding.valueText.isVisible = true
+        configureRuler()
+    }
+
+    private fun endPlacing() {
+        if (!areaPlacing) return
+        areaPlacing = false
+        studio?.crossFade { showLocalControls() }
+        showMaskWhileTouched(false)
+    }
+
+    private fun areaName(mask: Mask) = when (mask) {
+        is LinearGradientMask -> R.string.image_editor_area_gradient
+        is RadialGradientMask -> R.string.image_editor_area_circle
+        is BrushMask -> R.string.image_editor_brush
+        WholePictureMask -> R.string.image_editor_whole_picture
+    }
+
+    private fun areaSign(mask: Mask) = when (mask) {
+        is LinearGradientMask -> R.drawable.studio_linear_icon_24dp
+        is RadialGradientMask -> R.drawable.studio_radial_icon_24dp
+        is BrushMask -> R.drawable.studio_brush_icon_24dp
+        WholePictureMask -> R.drawable.studio_whole_icon_24dp
+    }
+
+    private fun areaAdjustments(local: LocalAdjustmentOperation): List<Adjustment> = buildList {
+        addAll(listOf(
+            Adjustment.EXPOSURE, Adjustment.CONTRAST, Adjustment.TEMPERATURE, Adjustment.TINT, Adjustment.SATURATION, Adjustment.VIBRANCE
+        ))
+        if (local.mask is BrushMask) addAll(listOf(Adjustment.BRUSH_SIZE, Adjustment.BRUSH_SOFTNESS))
+        if (local.mask is RadialGradientMask) add(Adjustment.GRADIENT_FEATHER)
+        add(Adjustment.OPACITY)
+    }
+
+    /** The part is tinted while it is put in place and while a finger is on it; then the photo shows its real effect. */
+    private val isMaskShown: Boolean
+        get() = if (studio == null) localMaskVisible else areaPlacing || maskPinned || fingerOnPhoto
+
+    private var fingerOnPhoto = false
+    private val hideMask = Runnable {
+        fingerOnPhoto = false
+        if (view != null && tool == Tool.LOCAL) localOverlay.showMask = isMaskShown
+    }
+
+    private fun showMaskWhileTouched(down: Boolean) {
+        if (tool != Tool.LOCAL) return
+        repeatHandler.removeCallbacks(hideMask)
+        if (down) {
+            fingerOnPhoto = true
+            localOverlay.showMask = true
+        } else repeatHandler.postDelayed(hideMask, 1000)
     }
 
     private fun localMaskKind(mask: Mask): Int = when (mask) {
@@ -1315,13 +1393,18 @@ class ImageEditorFragment : Fragment() {
 
     private fun addLocal(kind: Int) {
         val mask = when (kind) {
-            MENU_LINEAR -> LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
+            // The new design offers it for a sky: from the top down.
+            MENU_LINEAR -> if (studio != null) LinearGradientMask(MaskPoint(.5f, .2f), MaskPoint(.5f, .55f))
+                else LinearGradientMask(MaskPoint(.25f, .5f), MaskPoint(.75f, .5f))
             MENU_RADIAL -> RadialGradientMask(MaskPoint(.5f, .5f), .35f, .35f, feather = .5f)
             MENU_WHOLE -> WholePictureMask
             else -> BrushMask()
         }
         selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
-        showLocalControls()
+        areaPicking = false
+        areaPlacing = studio != null && kind != MENU_WHOLE
+        adjustment = Adjustment.EXPOSURE
+        studio?.crossFade { showLocalControls() } ?: showLocalControls()
     }
 
     /** One labelled tonal button per mask type; the empty area state offers them directly. */
@@ -1353,6 +1436,12 @@ class ImageEditorFragment : Fragment() {
 
     private fun showLocalOptions(anchor: View, index: Int, local: LocalAdjustmentOperation) {
         PopupMenu(requireContext(), anchor).apply {
+            if (studio != null) {
+                val areas = model.uiState.value.recipe.operations.count { it is LocalAdjustmentOperation }
+                menu.add(0, MENU_ADD, 0, R.string.image_editor_area_more).isEnabled = areas < MAX_LOCAL_ADJUSTMENTS
+                if (local.mask !is WholePictureMask) menu.add(0, MENU_PIN_MASK, 0, R.string.image_editor_area_show)
+                    .setCheckable(true).isChecked = maskPinned
+            }
             when (val mask = local.mask) {
                 is LinearGradientMask -> menu.add(0, MENU_INVERT, 0, R.string.image_editor_invert)
                     .setCheckable(true).setChecked(mask.invert)
@@ -1382,6 +1471,16 @@ class ImageEditorFragment : Fragment() {
                             is BrushMask, WholePictureMask -> return@setOnMenuItemClickListener false
                         }
                         model.updateLocal(index, local.copy(mask = mask))
+                        true
+                    }
+                    MENU_ADD -> {
+                        areaPicking = true
+                        studio?.crossFade { showLocalControls() }
+                        true
+                    }
+                    MENU_PIN_MASK -> {
+                        maskPinned = !maskPinned
+                        localOverlay.showMask = isMaskShown
                         true
                     }
                     MENU_LAYER_VISIBLE -> {
@@ -1541,7 +1640,7 @@ class ImageEditorFragment : Fragment() {
 
     private fun syncLocalOverlay(local: LocalAdjustmentOperation) {
         localOverlay.mask = local.mask
-        localOverlay.showMask = localMaskVisible
+        localOverlay.showMask = isMaskShown
         localOverlay.brushSize = localBrushSize
         localOverlay.brushSoftness = localBrushSoftness
         localOverlay.brushErase = localBrushErase
@@ -1555,6 +1654,8 @@ class ImageEditorFragment : Fragment() {
         )
         localOverlay.onMaskChanged = { mask, final ->
             currentLocal()?.let { updateCurrentLocal(it.copy(mask = mask), final) }
+            // Once it was moved or painted, the finger has understood: now it can be changed.
+            if (final) binding.root.post { if (view != null) endPlacing() }
         }
     }
 
@@ -1641,20 +1742,17 @@ class ImageEditorFragment : Fragment() {
                 type = "*/*"
             })
         }
-        // The new design keeps the row to the looks and puts what is done with them beside it.
-        val lookButtons = studio?.lookButtons(
-            iconButton(R.drawable.image_editor_save_look_icon_24dp, R.string.image_editor_save_look)
-                .apply { setOnClickListener { saveLook() }; restSaveLook(this); saveLookButton = this },
-            iconButton(R.drawable.audio_add_icon_24dp, R.string.image_editor_import_lut).apply { setOnClickListener { importLook() } }
-        )
-        // Own Looks come first, behind the tile that saves one; a long press renames or deletes them.
-        if (studio == null) {
+        // Own Looks come first, behind the tile that saves one; a long press renames or deletes them. The new design starts with
+        // the photo as it is and puts what is done with looks behind them.
+        fun addSaveTile() {
             addTile(
                 getString(R.string.image_editor_save_look), SAVE_LOOK_TAG, null,
                 AppCompatResources.getDrawable(requireContext(), R.drawable.image_editor_save_look_icon_24dp), saveLook
             )
             restSaveLook(row.children.last())
+            saveLookButton = row.children.last()
         }
+        if (studio == null) addSaveTile()
         state.savedLooks.forEach { saved ->
             addTile(saved.look.name, SAVED_LOOK_TAG + saved.look.id, saved.bitmap) {
                 model.applySavedLook(saved.look)
@@ -1680,20 +1778,20 @@ class ImageEditorFragment : Fragment() {
                 configureRuler()
             }
         }
-        if (studio == null) addTile(
+        if (studio != null) addSaveTile()
+        addTile(
             getString(R.string.image_editor_import_lut), IMPORT_LOOK_TAG, null,
             AppCompatResources.getDrawable(requireContext(), R.drawable.audio_add_icon_24dp), importLook
         )
         if (isSidePanel) {
-            binding.specialControl.addView(lookButtons?.let { studio!!.looksColumn(row, it) } ?: row, ViewGroup.LayoutParams(
+            binding.specialControl.addView(studio?.looksColumn(row) ?: row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         } else {
-            val buttons = lookButtons
-            val strip = if (buttons == null) scroll.apply { addView(row) } else studio!!.looksStrip(row as LinearLayout, buttons)
+            val strip = studio?.looksStrip(row as LinearLayout) ?: scroll.apply { addView(row) }
             binding.specialControl.addView(strip, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // The pictures of the looks arrive after the names: the row stays where it was.
-            if (buttons != null) strip.findViewById<View>(R.id.looksScroll).let { it.doOnLayout { _ -> it.scrollX = scrolled } }
+            if (studio != null) strip.doOnLayout { it.scrollX = scrolled }
         }
     }
 
@@ -1816,14 +1914,12 @@ class ImageEditorFragment : Fragment() {
         }
         val studio = studio
         val row = if (studio == null) cropRow(aspectNames, rotate, flip) else {
-            // Two groups: turning and flipping beside compare, the shapes in a row of their own.
-            studio.slot(studio.strip(studio.line(
-                studio.named(rotate, R.string.image_editor_rotate, R.drawable.studio_rotate_icon_24dp),
-                studio.named(flip, R.string.image_editor_flip, R.drawable.studio_flip_icon_24dp)
-            )).apply { centred = false })
-            studio.choices(aspectNames, CROP_RATIOS.map { RatioDrawable(requireContext(), it) }, 0, ::chooseAspect)
+            studio.choices(aspectNames, CROP_RATIOS.map { RatioDrawable(requireContext(), it) }, 0, listOf(
+                Triple(R.string.image_editor_turn, R.drawable.studio_rotate_icon_24dp) { rotate.performClick(); Unit },
+                Triple(R.string.image_editor_flip, R.drawable.studio_flip_icon_24dp) { flip.performClick(); Unit }
+            ), ::chooseAspect)
         }
-        binding.specialControl.addView(row, ViewGroup.LayoutParams(
+        binding.specialControl.addView(if (studio != null && isSidePanel) studio.filling(row) else row, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             // Beside the picture the ratio chips wrap, so the row grows with them.
             if (isSidePanel || studio != null) ViewGroup.LayoutParams.WRAP_CONTENT else dp(56)
@@ -1873,7 +1969,10 @@ class ImageEditorFragment : Fragment() {
             isSelectionRequired = true
         }
         binding.choiceRow.removeAllViews()
-        addChoices(channels, listOf("RGB", "R", "G", "B"), curveChannel, studio?.let { CHANNEL_COLORS.map(it::dot) }.orEmpty()) {
+        val channelNames = if (studio == null) listOf("RGB", "R", "G", "B") else listOf(
+            R.string.image_editor_channel_all, R.string.image_editor_hue_red, R.string.image_editor_hue_green, R.string.image_editor_hue_blue
+        ).map(::getString)
+        addChoices(channels, channelNames, curveChannel, studio?.let { CHANNEL_COLORS.map(it::dot) }.orEmpty()) {
             curveChannel = it; showCurves()
         }
         val operation = current<CurvesOperation>() ?: CurvesOperation()
@@ -1901,8 +2000,9 @@ class ImageEditorFragment : Fragment() {
             view.onPointsChanged?.invoke(IDENTITY_CURVE, true)
             Unit
         }
-        binding.specialControl.addView(studio?.curve(view, channels, straighten, histogramView) ?: view,
+        binding.specialControl.addView(studio?.curve(view, channels, straighten) ?: view,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        studio?.hint(R.string.image_editor_hint_curves)
     }
 
     private fun showHsl() {
@@ -2031,7 +2131,7 @@ class ImageEditorFragment : Fragment() {
 
     /** The adjustments of a tool: chips, or in the new design dials that show every value at once. */
     private fun addAdjustments(group: ChipGroup, items: List<Adjustment>, selected: (Int) -> Unit) {
-        studio?.showDials(group, items, selected) ?: addChoices(group, items.map { getString(it.label) }, selected = selected)
+        studio?.showDials(group, items, 0, selected) ?: addChoices(group, items.map { getString(it.label) }, selected = selected)
     }
 
     private fun addChoices(
@@ -2153,6 +2253,7 @@ class ImageEditorFragment : Fragment() {
             healBrushSize = value.coerceIn(.01f, MAX_HEAL_SIZE)
             localOverlay.brushSize = healBrushSize
             binding.ruler.value = healBrushSize
+            studio?.showBrushSize(healBrushSize)
             return
         }
         if (tool != Tool.LOCAL) {
@@ -2165,6 +2266,7 @@ class ImageEditorFragment : Fragment() {
         if (spec == Adjustment.BRUSH_SIZE || spec == Adjustment.BRUSH_SOFTNESS) {
             if (spec == Adjustment.BRUSH_SIZE) localBrushSize = value else localBrushSoftness = value
             localOverlay.brushSize = localBrushSize; localOverlay.brushSoftness = localBrushSoftness
+            studio?.showBrushSize(localBrushSize)
             return
         }
         val local = currentLocal() ?: return
@@ -2612,12 +2714,13 @@ class ImageEditorFragment : Fragment() {
         if (state.error) { showFailure(R.string.image_editor_error); model.consumeMessages() }
         if (state.exportTooLarge) { showFailure(R.string.image_export_too_large); model.consumeMessages() }
         studio?.render(state)
-        if (state.exportProgress != null) showExportProgress(state.exportProgress) else {
+        aiStep?.update(state)
+        if (aiStep?.isOpen == true) Unit else if (state.exportProgress != null) showExportProgress(state.exportProgress) else {
             exportDialog?.dismiss().also { exportDialog = null }
             studio?.hideWork()
         }
         // One-time results: shown once, then cleared, or every later state change would show them again.
-        state.exportedFile?.let { if (exportedDialog == null) showExported(it) }
+        state.exportedFile?.let { if (aiStep?.onExported(it) != true && exportedDialog == null) showExported(it) }
     }
 
     private fun showFailure(message: Int) { studio?.showFailed(message) ?: showToast(message) }
@@ -2634,16 +2737,18 @@ class ImageEditorFragment : Fragment() {
 
     // Shown until it is closed: the result is cleared then, so a rotation brings the dialog back instead of losing it.
     private fun showExported(file: File) {
-        val open = {
-            val path = Paths.get(file.path)
-            startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java)
-                .also { ImageViewerActivity.putExtras(it, listOf(path), 0) })
-        }
+        val open = { openCopy(file) }
         studio?.let { return it.showDone(file.parent, open, model::consumeMessages) }
         exportedDialog = MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ -> open() }
             .setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
             .show()
+    }
+
+    private fun openCopy(file: File) {
+        val path = Paths.get(file.path)
+        startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java)
+            .also { ImageViewerActivity.putExtras(it, listOf(path), 0) })
     }
 
     private var exportedDialog: Dialog? = null
@@ -2660,6 +2765,7 @@ class ImageEditorFragment : Fragment() {
         exportDialog?.dismiss()
         exportDialog = null
         studio = null
+        aiStep = null
         leaveDialog?.dismiss()
         leaveDialog = null
         // A −/+ held while the view goes away never sees the finger lift: stop it and record its change.
@@ -2777,13 +2883,10 @@ class ImageEditorFragment : Fragment() {
         private const val MENU_LAYER_VISIBLE = 9
         private const val MENU_LAYER_UP = 10
         private const val MENU_LAYER_DOWN = 11
-        /** The kinds of masks a local adjustment starts from, with the signs of the new design. */
-        private val MASK_KINDS = listOf(
-            Triple(MENU_LINEAR, R.string.image_editor_linear_gradient, R.drawable.studio_linear_icon_24dp),
-            Triple(MENU_RADIAL, R.string.image_editor_radial_gradient, R.drawable.studio_radial_icon_24dp),
-            Triple(MENU_BRUSH, R.string.image_editor_brush, R.drawable.studio_brush_icon_24dp),
-            Triple(MENU_WHOLE, R.string.image_editor_whole_picture, R.drawable.studio_whole_icon_24dp)
-        )
+        private const val MENU_ADD = 12
+        private const val MENU_PIN_MASK = 13
+        /** The tools of the new design that stay one tap apart. */
+        private val DOCKED_TOOLS = setOf(Tool.LOOKS, Tool.LIGHT, Tool.COLOR)
         fun newInstance(path: String) = ImageEditorFragment().apply { arguments = Bundle().apply { putString(ARG_PATH, path) } }
     }
 }
@@ -2803,7 +2906,7 @@ internal enum class Tool(val label: Int, val icon: Int) {
     AI(R.string.image_editor_ai, R.drawable.image_editor_ai_icon_24dp)
 }
 
-private enum class AiMode(val label: Int, val icon: Int, val hint: Int) {
+internal enum class AiMode(val label: Int, val icon: Int, val hint: Int) {
     TAP(R.string.image_editor_ai_tap, R.drawable.studio_tap_icon_24dp, R.string.image_editor_ai_tap_hint),
     SUBJECT(R.string.image_editor_ai_subject, R.drawable.studio_person_icon_24dp, R.string.image_editor_ai_subject_hint),
     ERASE(R.string.image_editor_ai_erase, R.drawable.studio_eraser_icon_24dp, R.string.image_editor_ai_erase_hint),

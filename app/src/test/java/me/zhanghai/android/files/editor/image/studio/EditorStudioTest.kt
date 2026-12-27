@@ -105,6 +105,13 @@ class EditorStudioTest {
 
     private fun View.all(): Sequence<View> = sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.all() } ?: emptySequence())
 
+    private fun toolBar() = view<ViewGroup>(R.id.studioRoot).children.single { it is ToolBarView }
+
+    private fun tapOnBar(name: String) {
+        toolBar().all().single { it.contentDescription == name && it.isShown }.performClick()
+        settle()
+    }
+
     private fun aiPage() = view<ViewGroup>(R.id.studioContent).children.single { it is AiStudioPage } as ViewGroup
 
     private fun problems(): String {
@@ -115,7 +122,8 @@ class EditorStudioTest {
             val root = if (tool == Tool.AI) aiPage() else view<ViewGroup>(R.id.controls)
             // The value text is there for screen readers only and drawn in no colour.
             problems += layoutProblems(root).filterNot { "valueText" in it }.map { "$tool: $it" }
-            problems += layoutProblems(view(R.id.toolScroll)).map { "$tool dock: $it" }
+            val foot = view<View>(R.id.toolScroll).takeIf { it.isShown } ?: view<ViewGroup>(R.id.studioRoot).children.last { it is ToolBarView }
+            problems += layoutProblems(foot as ViewGroup).map { "$tool foot: $it" }
             // A name on two lines beside names on one: the row must be high enough for it.
             root.all().filterIsInstance<StudioOptionView>().forEach { dial ->
                 val row = dial.parent as View
@@ -226,6 +234,73 @@ class EditorStudioTest {
     }
 
     @Test
+    fun aToolHasItsOwnBarWhoseXGivesTheChangeBackAndWhoseTickKeepsIt() {
+        launch()
+        assertTrue(view<View>(R.id.toolScroll).isShown)
+        open(Tool.EFFECTS)
+        assertFalse("the dock makes room", view<View>(R.id.toolScroll).isShown)
+        repeat(3) { view<View>(R.id.plus).performClick() }
+        settle()
+        assertEquals(1, model.uiState.value.recipe.operations.size)
+        tapOnBar("Abbrechen")
+        assertTrue(model.uiState.value.recipe.operations.isEmpty())
+        assertTrue("back at the dock", view<View>(R.id.toolScroll).isShown)
+        assertTrue("and Undo brings it back", model.uiState.value.canUndo)
+
+        open(Tool.EFFECTS)
+        view<View>(R.id.plus).performClick()
+        settle()
+        tapOnBar("Fertig")
+        assertEquals(1, model.uiState.value.recipe.operations.size)
+        assertTrue(view<View>(R.id.toolScroll).isShown)
+    }
+
+    @Test
+    fun aPartIsChosenThenPlacedThenChanged() {
+        launch()
+        open(Tool.LOCAL)
+        fun panel() = view<View>(R.id.controls).all().filter { it.isShown }
+        val cards = panel().filterIsInstance<AreaCardView>().toList()
+        assertEquals(listOf("Verlauf, z. B. Himmel", "Kreis, z. B. Gesicht", "Pinsel, selbst malen"), cards.map { it.contentDescription })
+        assertFalse("nothing to change yet", view<View>(R.id.rulerRow).isShown)
+        cards[1].performClick()
+        settle()
+        assertTrue("first it is placed", panel().none { it is StudioOptionView })
+        panel().filterIsInstance<TextView>().single { it.text.toString() == "Weiter" }.performClick()
+        settle()
+        assertTrue("then it is changed", panel().any { it is StudioOptionView && it.contentDescription == "Belichtung" })
+        assertTrue(view<View>(R.id.rulerRow).isShown)
+        assertTrue("one area needs no chips", panel().none { it.contentDescription?.startsWith("Bereich 1") == true })
+        tapOnBar("Abbrechen")
+        assertTrue(model.uiState.value.recipe.operations.isEmpty())
+    }
+
+    @Test
+    fun removingAnObjectShowsOneStateAtATime() {
+        launch()
+        open(Tool.AI)
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val step = fragment.javaClass.getDeclaredField("aiStep").apply { isAccessible = true }.get(fragment) as AiStepFlow
+        fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
+            .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.ERASE)
+        settle()
+        fun words() = view<View>(R.id.studioRoot).all().filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }.toSet()
+        assertTrue("paint first", "Male über das, was weg soll" in words())
+        assertFalse("nothing to remove yet", "Entfernen" in words())
+        model.eraseStrokes = me.zhanghai.android.files.editor.image.BrushMask(listOf(
+            me.zhanghai.android.files.editor.image.BrushStroke(listOf(me.zhanghai.android.files.editor.image.MaskPoint(.5f, .5f)), .1f, .5f)
+        ))
+        step.update(model.uiState.value)
+        settle()
+        assertTrue("then remove", "Entfernen" in words())
+        assertTrue("Leeren" in words())
+        step.update(model.uiState.value.copy(exportProgress = .4f, exportTitle = R.string.image_editor_ai_erasing))
+        settle()
+        assertFalse("working, there is only the way to stop", "Entfernen" in words())
+        assertTrue("Abbrechen" in words())
+    }
+
+    @Test
     fun aTapOnCompareSplitsThePictureAndAnotherToolEndsIt() {
         launch()
         view<View>(R.id.plus).performClick()
@@ -301,7 +376,7 @@ class EditorStudioTest {
         Settings.MOTION.putValue("off")
         launch()
         val dock = view<StripScrollView>(R.id.toolScroll)
-        for (tool in listOf(Tool.LOOKS, Tool.CROP, Tool.HSL)) {
+        for (tool in listOf(Tool.COLOR, Tool.AI)) {
             open(tool)
             val item = view<ViewGroup>(R.id.toolRow).children.single { it.tag == tool }
             val room = dock.width - dock.paddingLeft - dock.paddingRight
@@ -315,10 +390,12 @@ class EditorStudioTest {
     @Test
     fun aTapOnTheLargeValuePutsItBack() {
         launch()
+        // Where no circle carries the value it stands on the ruler.
+        open(Tool.CROP)
         val ruler = view<View>(R.id.ruler)
         repeat(3) { view<View>(R.id.plus).performClick() }
         settle()
-        assertEquals("+0,03", ruler.stateDescription)
+        assertEquals("+0,3°", ruler.stateDescription)
         ruler.draw(android.graphics.Canvas(Bitmap.createBitmap(ruler.width, ruler.height, Bitmap.Config.ARGB_8888)))
         for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
             val event = android.view.MotionEvent.obtain(1000, 1010, action, ruler.width - 20f, 10f, 0)
@@ -326,18 +403,18 @@ class EditorStudioTest {
             event.recycle()
         }
         settle()
-        assertEquals("0,00", ruler.stateDescription)
+        assertEquals("0,0°", ruler.stateDescription)
     }
 
     /** The owner saw the glow of a dial end in a square: whatever marks the chosen item must have faded out before its edge. */
     @Test
     fun nothingOfTheChosenItemReachesTheEdgeOfItsView() {
         launch()
-        val accent = 0xFF67E8F9.toInt()
+        val accent = me.zhanghai.android.files.design.StudioTone.VIOLET.tone()
         val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(activity, R.drawable.palette_icon_white_24dp)!!
         val picture = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
         val ruler = me.zhanghai.android.files.editor.image.ValueRulerView(activity).also {
-            it.accent = accent
+            it.accent = accent.light
             it.value = .4f
             it.contentDescription = "Belichtung"
         }

@@ -236,6 +236,9 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     // "Reset all" is in the menu while a big picture still loads, or after loading failed.
     fun reset() { if (!::editor.isInitialized) return; editor.reset(); publishAndRender() }
 
+    /** Takes back what a tool did since [recipe] was read, as one undoable change. */
+    fun restore(recipe: EditRecipe) { if (!::editor.isInitialized) return; editor.restore(recipe); publishAndRender() }
+
     fun autoAdjust() {
         if (!::originalHistogram.isInitialized || !::editor.isInitialized) return
         editor.setAll(me.zhanghai.android.files.editor.image.autoAdjust(originalHistogram))
@@ -513,8 +516,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     /** Fills the painted area with [model] (MI-GAN or LaMa) and writes the result as a copy. */
-    fun erase(model: ImageAiModel) {
-        val strokes = eraseStrokes.takeIf { it.strokes.isNotEmpty() } ?: return
+    fun erase(model: ImageAiModel, painted: BrushMask = eraseStrokes) {
+        val strokes = painted.takeIf { it.strokes.isNotEmpty() } ?: return
         closeTapCutout()
         runAiExport(R.string.image_editor_ai_erasing, "entfernt") { picture, _, _ ->
             ImageAi.erase(getApplication(), model, picture, strokes)
@@ -528,6 +531,18 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         runAiExport(R.string.image_editor_ai_upscaling, "x4", renderPixels = ImageAi.UPSCALE_MAX_INPUT) { picture, cancel, progress ->
             ImageAi.upscale(getApplication(), picture, cancel, progress)
         }
+    }
+
+    /** Deletes a copy that an AI step has just written and the user does not want. */
+    fun discardCopy(file: File) {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (file.delete()) me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(file.path))
+        }
+    }
+
+    /** A picture of [file] at the size of the preview. */
+    suspend fun loadCopy(file: File): Bitmap? = withContext(Dispatchers.IO) {
+        runCatching { decodeOriented(file, previewEdge) }.getOrNull()
     }
 
     private fun runOnPreview(picture: Bitmap, step: () -> FloatArray) {

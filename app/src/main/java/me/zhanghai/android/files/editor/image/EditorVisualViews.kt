@@ -262,6 +262,10 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     var mask: Mask? = null; set(value) { field = value; invalidate() }
     var imageBounds = RectF(); set(value) { field = RectF(value); invalidate() }
     var showMask = true; set(value) { field = value; invalidate() }
+    /** What the affected part is veiled in. */
+    var tint = MASK_COLOR; set(value) { field = value; invalidate() }
+    /** New design: lines across a gradient show its full side (solid) and where it ends (dashed). */
+    var studio = false
     var brushSize = .15f
     var brushSoftness = .5f
     var brushErase = false
@@ -275,7 +279,7 @@ class LocalMaskOverlayView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = MASK_COLOR; style = Paint.Style.FILL; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+        color = tint; style = Paint.Style.FILL; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
     }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 2f * density
@@ -320,7 +324,7 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     private fun drawLinearMask(canvas: Canvas, value: LinearGradientMask, bounds: RectF) {
         val start = point(value.start, bounds); val end = point(value.end, bounds)
         overlayPaint.shader = android.graphics.LinearGradient(
-            start.x, start.y, end.x, end.y, MASK_COLOR, Color.TRANSPARENT, Shader.TileMode.CLAMP
+            start.x, start.y, end.x, end.y, tint, Color.TRANSPARENT, Shader.TileMode.CLAMP
         )
         canvas.drawRect(bounds, overlayPaint)
         overlayPaint.shader = null
@@ -334,8 +338,8 @@ class LocalMaskOverlayView @JvmOverloads constructor(
         canvas.rotate(value.rotationDegrees, center.x, center.y)
         canvas.scale(1f, radiusY / radiusX, center.x, center.y)
         val inner = (1f - value.feather).coerceIn(0f, 1f)
-        val colors = if (value.invert) intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, MASK_COLOR)
-            else intArrayOf(MASK_COLOR, MASK_COLOR, Color.TRANSPARENT)
+        val colors = if (value.invert) intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, tint)
+            else intArrayOf(tint, tint, Color.TRANSPARENT)
         overlayPaint.shader = android.graphics.RadialGradient(
             center.x, center.y, radiusX.coerceAtLeast(1f), colors,
             floatArrayOf(0f, inner.coerceIn(.0001f, .9999f), 1f), Shader.TileMode.CLAMP
@@ -356,7 +360,7 @@ class LocalMaskOverlayView @JvmOverloads constructor(
             }
             overlayPaint.strokeWidth = (radius - blur) * 2f
             overlayPaint.style = Paint.Style.STROKE
-            overlayPaint.color = if (stroke.erase) Color.TRANSPARENT else MASK_COLOR
+            overlayPaint.color = if (stroke.erase) Color.TRANSPARENT else tint
             overlayPaint.xfermode = if (stroke.erase) {
                 android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
             } else null
@@ -373,12 +377,25 @@ class LocalMaskOverlayView @JvmOverloads constructor(
             }
         }
         overlayPaint.xfermode = null; overlayPaint.maskFilter = null
-        overlayPaint.style = Paint.Style.FILL; overlayPaint.color = MASK_COLOR
+        overlayPaint.style = Paint.Style.FILL; overlayPaint.color = tint
         canvas.restoreToCount(layer)
     }
 
     private fun drawLineHandles(canvas: Canvas, value: LinearGradientMask, bounds: RectF) {
         val first = point(value.start, bounds); val second = point(value.end, bounds)
+        if (studio) {
+            val length = hypot(second.x - first.x, second.y - first.y).coerceAtLeast(1f)
+            val reach = maxOf(bounds.width(), bounds.height()) * 2
+            val acrossX = -(second.y - first.y) / length * reach
+            val acrossY = (second.x - first.x) / length * reach
+            canvas.save()
+            canvas.clipRect(bounds)
+            for ((at, paint) in listOf(first to outlinePaint, second to dashedOutlinePaint)) {
+                canvas.drawLine(at.x - acrossX, at.y - acrossY, at.x + acrossX, at.y + acrossY, haloPaint)
+                canvas.drawLine(at.x - acrossX, at.y - acrossY, at.x + acrossX, at.y + acrossY, paint)
+            }
+            canvas.restore()
+        }
         canvas.drawLine(first.x, first.y, second.x, second.y, linePaint)
         drawHandle(canvas, first); drawHandle(canvas, second)
     }
