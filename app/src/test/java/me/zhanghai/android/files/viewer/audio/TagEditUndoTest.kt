@@ -128,6 +128,24 @@ class TagEditUndoTest {
         waitFor("the library reloads") { changes == 2 }
     }
 
+    /** Android passes about 1 MB between activities; thousands of paths are more and ended the app. */
+    @Test
+    fun thousandsOfSongsFitIntoTheIntents() {
+        val paths = List(5_000) { "/storage/emulated/0/Music/An Artist With A Name/An Album With A Name/Song $it.mp3" }
+        val request = MusicTagEditorActivity.createIntent(activity, paths)
+        val result = TagEditUndo.resultIntent(paths.map { File(it) to File("/cache/tag-backups", it) })
+        for (intent in listOf(request, result)) {
+            val parcel = android.os.Parcel.obtain()
+            intent.writeToParcel(parcel, 0)
+            assertTrue("${parcel.dataSize()}", parcel.dataSize() < 100_000)
+            parcel.recycle()
+        }
+        val editor = Robolectric.buildActivity(MusicTagEditorActivity::class.java, request).setup()
+        assertEquals(activity.resources.getQuantityString(R.plurals.music_song_count, 5_000, 5_000),
+            editor.get().findViewById<TextView>(R.id.fileInfo).text.toString())
+        editor.pause().stop().destroy()
+    }
+
     private fun failure() =
         activity.getString(R.string.music_tag_failed, activity.getString(R.string.music_tag_restore_error))
 

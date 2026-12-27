@@ -143,8 +143,9 @@ class MusicTagEditorScreenTest {
         val result = shadowOf(activity)
         assertEquals(Activity.RESULT_OK, result.resultCode)
         // The caller's undo gets the file and its backup.
-        assertEquals(listOf(file.path), result.resultIntent.getStringArrayListExtra(TAG_FILES))
-        assertTrue(File(result.resultIntent.getStringArrayListExtra(TAG_BACKUPS)!!.single()).isFile)
+        val (edited, backup) = TagEditUndo.edits(result.resultIntent)!!.single()
+        assertEquals(file, edited)
+        assertTrue(backup.isFile)
     }
 
     @Test
@@ -282,9 +283,6 @@ class MusicTagEditorScreenTest {
     }
 
     companion object {
-        private const val TAG_FILES = "me.zhanghai.android.files.viewer.audio.extra.TAG_FILES"
-        private const val TAG_BACKUPS = "me.zhanghai.android.files.viewer.audio.extra.TAG_BACKUPS"
-
         private val PNG = java.util.Base64.getDecoder().decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         )

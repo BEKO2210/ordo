@@ -49,6 +49,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.MusicTagEditorActivityBinding
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.util.ProcessMemory
 
 private sealed interface SavedCover {
     data object Keep : SavedCover
@@ -103,7 +104,12 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         get() = Settings.MUSIC_ACCENT
 
     private lateinit var binding: MusicTagEditorActivityBinding
-    private val files by lazy { intent.getStringArrayListExtra(EXTRA_PATHS).orEmpty().map(::File) }
+    private val files by lazy {
+        @Suppress("UNCHECKED_CAST")
+        val paths = intent.getStringExtra(EXTRA_PATHS_TOKEN)?.let { ProcessMemory.get(it) as List<String>? }
+            ?: intent.getStringArrayListExtra(EXTRA_PATHS)
+        paths.orEmpty().map(::File)
+    }
     private val inputs = linkedMapOf<TagField, TextInputLayout>()
     private var original: Map<TagField, String?> = emptyMap()
     private var originalCover: Cover? = null
@@ -515,6 +521,7 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
 
     companion object {
         private const val EXTRA_PATHS = "me.zhanghai.android.files.viewer.audio.extra.TAG_PATHS"
+        private const val EXTRA_PATHS_TOKEN = "me.zhanghai.android.files.viewer.audio.extra.TAG_PATHS_TOKEN"
         private const val MAX_COVER_BYTES = 10L * 1024 * 1024
         private const val STATE_INPUTS = "inputs"
         private const val STATE_COVER_KIND = "coverKind"
@@ -526,7 +533,13 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
 
         /** Ordo's own local files only; the activity is not exported. */
         fun createIntent(context: Context, paths: List<String>): Intent =
-            Intent(context, MusicTagEditorActivity::class.java).putStringArrayListExtra(EXTRA_PATHS, ArrayList(paths))
+            Intent(context, MusicTagEditorActivity::class.java).apply {
+                if (paths.size <= ProcessMemory.MAX_PARCELED_FILES) {
+                    putStringArrayListExtra(EXTRA_PATHS, ArrayList(paths))
+                } else {
+                    putExtra(EXTRA_PATHS_TOKEN, ProcessMemory.put(paths))
+                }
+            }
 
         /** Asks MediaStore to read the files again and waits (at most 5 s), so the library shows the new info. */
         suspend fun scan(context: Context, files: List<File>) {
