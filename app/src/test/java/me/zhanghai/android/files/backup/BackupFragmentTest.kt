@@ -641,6 +641,32 @@ class BackupFragmentTest {
         }
     }
 
+    /** A double tap opens the picker twice: the second backup would take the screen from the first and hide its end. */
+    @Test
+    fun aTargetPickedWhileABackupRunsStartsNoSecondOne() {
+        launch()
+        chooseOtherTarget()
+        view<View>(R.id.startButton).performClick()
+        val first = shadowOf(activity).nextStartedActivityForResult!!
+        view<View>(R.id.startButton).performClick()
+        val second = shadowOf(activity).nextStartedActivityForResult!!
+        shadowOf(activity).receiveResult(
+            first.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/1"))
+        )
+        idleMainUntil { BackupStatusLiveData.value is BackupStatus.Running }
+        val running = BackupStatusLiveData.value as BackupStatus.Running
+        assertNotNull(shadowOf(activity.application).nextStartedService)
+
+        shadowOf(activity).receiveResult(
+            second.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/2"))
+        )
+        val pending = BackupFragment::class.java.getDeclaredField("pendingTarget").apply { isAccessible = true }
+        idleMainUntil { pending.get(activity.supportFragmentManager.fragments.single { it is BackupFragment }) == null }
+
+        assertEquals(running.jobId, (BackupStatusLiveData.value as BackupStatus.Running).jobId)
+        assertNull(shadowOf(activity.application).nextStartedService)
+    }
+
     @Test
     fun includedVaultForcesEncryptionAndNeedsAScreenLock() {
         val vaultEntry = Vault.store.add("/storage/emulated/0/a.jpg", "secret".byteInputStream())

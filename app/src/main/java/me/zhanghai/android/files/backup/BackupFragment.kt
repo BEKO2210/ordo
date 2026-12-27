@@ -446,7 +446,9 @@ class BackupFragment : Fragment() {
                 return@launch
             }
             pendingTarget = null
-            if (validate()) {
+            // A second picker (double tap) may answer while the first backup runs: another one would take the screen from
+            // it, and its result, a failure too, would never show.
+            if (BackupStatusLiveData.value !is BackupStatus.Running && validate()) {
                 FileJobService.backup(
                     checkedKeys().filter { it != KEY_VAULT }.map { Paths.get(it) }, isVaultChecked,
                     target, password, requireContext()
