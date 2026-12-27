@@ -8,11 +8,12 @@ package me.zhanghai.android.files.filejob
 import java.io.File
 import java8.nio.file.Files
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.OnlyOn
 import me.zhanghai.android.files.testing.RealServer
+import me.zhanghai.android.files.testing.RealServerRunner
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,7 +21,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Whole file jobs between the device and a real server, and within the server; see [RealServer] for how to run it. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RealServerRunner::class)
 @Config(sdk = [33])
 class RealServerFileJobTest(private val kind: String) : FileJobTestBase() {
     private lateinit var server: RealServer
@@ -234,15 +235,16 @@ class RealServerFileJobTest(private val kind: String) : FileJobTestBase() {
         assertEquals(listOf("inside.txt"), locked.list()!!.toList())
         assertEquals(3, messages.size)
         // Apache only says "internal error".
-        assumeTrue(kind != "webdav")
-        val reason = controller.get().getString(R.string.file_job_reason_access)
-        assertEquals(emptyList<String>(), messages.filterNot { reason in it })
+        if (kind != "webdav") {
+            val reason = controller.get().getString(R.string.file_job_reason_access)
+            assertEquals(emptyList<String>(), messages.filterNot { reason in it })
+        }
     }
 
     /** The answer to an upload comes with its last byte; it must be a question like any other, not the end of the job. */
     @Test(timeout = 120_000)
+    @OnlyOn("webdav")
     fun aServerWithoutSpaceIsAskedAboutForEachFile() {
-        assumeTrue(kind == "webdav")
         File(server.folder, "no-space").mkdir()
         val sources = listOf(file("a.txt", "a"), file("b.bin", "b".repeat(3_000_000)))
         val messages = mutableListOf<String>()
@@ -264,8 +266,8 @@ class RealServerFileJobTest(private val kind: String) : FileJobTestBase() {
 
     /** A link to a folder is deleted as a link; what it points to stays. */
     @Test(timeout = 120_000)
+    @OnlyOn("sftp")
     fun aLinkedFolderSurvivesDeletingTheLink() {
-        assumeTrue("only SFTP shows links", kind == "sftp")
         album(server.folder)
         val box = File(server.folder, "box").apply { mkdir() }
         java.nio.file.Files.createSymbolicLink(File(box, "link").toPath(), File("../Älbum").toPath())

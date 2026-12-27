@@ -298,8 +298,10 @@ Open: the file-job property test follows as a device test (instrumentation/e2e),
 
 ## Real servers
 
-`RealServerCopyTest` and `RealServerFileJobTest` are unit tests against OpenSSH, Samba and Apache WebDAV, with a plug in
-between that pulls the network out in the middle of a transfer. They need Docker and are skipped without it:
+`RealServerCopyTest`, `RealServerFileJobTest` and `RealServerPlaybackTest` are unit tests against OpenSSH, Samba, Apache
+WebDAV and ProFTPD, with a plug in between that pulls the network out in the middle of a transfer. The `servers` job of
+the Android CI runs them for every change to the app and fails when one is skipped. They need Docker and are skipped
+without it; a test that only fits one protocol (`@OnlyOn`) does not exist for the others:
 
 ```
 bash e2e/servers/run.sh ~/ordo-servers

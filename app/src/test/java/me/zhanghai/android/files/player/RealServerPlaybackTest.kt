@@ -14,10 +14,12 @@ import androidx.media3.session.MediaSession
 import java.io.File
 import java.time.Duration
 import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.provider.ftp.FtpFileSystemProvider
 import me.zhanghai.android.files.provider.sftp.SftpFileSystemProvider
 import me.zhanghai.android.files.provider.smb.SmbFileSystemProvider
 import me.zhanghai.android.files.provider.webdav.WebDavFileSystemProvider
 import me.zhanghai.android.files.testing.RealServer
+import me.zhanghai.android.files.testing.RealServerRunner
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -33,7 +35,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 
 /** Music from a real server whose connection breaks while it plays. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RealServerRunner::class)
 class RealServerPlaybackTest(kind: String) {
     private val server = RealServer(kind)
     private lateinit var controller: ServiceController<AudioPlaybackService>
@@ -44,7 +46,7 @@ class RealServerPlaybackTest(kind: String) {
         useRobolectricApplication()
         installTestFileSystem()
         // The player finds a song by its address. Once per JVM.
-        listOf(SftpFileSystemProvider, SmbFileSystemProvider, WebDavFileSystemProvider).forEach {
+        listOf(SftpFileSystemProvider, SmbFileSystemProvider, WebDavFileSystemProvider, FtpFileSystemProvider).forEach {
             runCatching { FileSystemProvider.installProvider(it) }
         }
         controller = Robolectric.buildService(AudioPlaybackService::class.java).create()
@@ -87,10 +89,10 @@ class RealServerPlaybackTest(kind: String) {
     fun musicGoesOnAfterTheWifiWasAwayForAWhile() {
         put("long.wav", 300)
         player.setMediaItem(song("long.wav"))
-        server.cutAfter(4_000_000)
         player.prepare()
         player.play()
         until("plays") { player.isPlaying }
+        server.cutAfter(2_000_000)
         until("runs dry") { !player.isPlaying }
         // Half a minute without a network.
         val back = System.currentTimeMillis() + 30_000

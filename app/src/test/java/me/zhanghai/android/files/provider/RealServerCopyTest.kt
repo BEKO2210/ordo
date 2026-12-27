@@ -31,7 +31,9 @@ import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.testing.OnlyOn
 import me.zhanghai.android.files.testing.RealServer
+import me.zhanghai.android.files.testing.RealServerRunner
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -39,7 +41,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -52,7 +53,7 @@ import org.robolectric.annotation.Config
  * Copies, renames and saves on OpenSSH, Samba and Apache, with everything between a job and the socket; see
  * [RealServer] for how to run it.
  */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RealServerRunner::class)
 @Config(sdk = [33])
 class RealServerCopyTest(private val kind: String) {
     @get:Rule
@@ -191,8 +192,8 @@ class RealServerCopyTest(private val kind: String) {
 
     /** A server behind a proxy often refuses MOVE only: a copy of the folder itself must not cost its content. */
     @Test(timeout = 60_000)
+    @OnlyOn("webdav")
     fun aFolderTheServerDoesNotMoveKeepsItsContent() {
-        assumeTrue(kind == "webdav")
         val source = File(folder, "no-move").apply { mkdir() }
         File(source, "a.txt").writeText("a")
 
@@ -223,8 +224,8 @@ class RealServerCopyTest(private val kind: String) {
 
     /** Some accounts may upload but not rename: the file must arrive all the same, and nothing else with it. */
     @Test(timeout = 60_000)
+    @OnlyOn("webdav")
     fun aFileArrivesWhereRenamingIsForbidden() {
-        assumeTrue(kind == "webdav")
         val target = File(folder, "no-move").apply { mkdir() }
         File(folder, "a.txt").writeText("hello")
         path("a.txt").copyTo(path("no-move/a.txt"), *options())
@@ -244,8 +245,8 @@ class RealServerCopyTest(private val kind: String) {
 
     /** The file is still there: it must not count as gone, and the next look must find it without a restart of Ordo. */
     @Test(timeout = 60_000)
+    @OnlyOn("smb")
     fun aShareTheServerClosedIsOpenedAgain() {
-        assumeTrue(kind == "smb")
         File(server.folder, "a.txt").writeText("hello")
         fun read() = path("a.txt").newInputStream().use { String(it.readBytes()) }
         assertEquals("hello", read())

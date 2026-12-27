@@ -26,6 +26,7 @@ jobs:
     outputs:
       app: ${{ steps.scope.outputs.app }}
       tests: ${{ steps.scope.outputs.tests }}
+      servers: ${{ steps.scope.outputs.servers }}
     steps:
       - name: Which checks does this change need?
         id: scope
@@ -33,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          app=true tests=true files=
+          app=true tests=true servers=true files=
           if [ -n "$PR" ]; then
             files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
               --jq '.[] | .filename, (.previous_filename // empty)') || files=
@@ -43,13 +44,15 @@ jobs:
             # scripts and the 16 KB check under utils/ are (the build runs them).
             if ! awk '!/^(e2e|fastlane|docs)\/|^utils\/|\.md$/ || /^utils\/(ffmpeg-audio\/|deepfilter\/|check-16k\.sh$)/' <<<"$files" | grep -q .; then
               app=false
+              grep -q '^e2e/servers/' <<<"$files" || servers=false
               # DocsConsistencyTest reads README*.md and docs/.
               grep -Eq '^docs/|\.md$' <<<"$files" || tests=false
             fi
           fi
-          echo "app=$app tests=$tests"
+          echo "app=$app tests=$tests servers=$servers"
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
+          echo "servers=$servers" >> "$GITHUB_OUTPUT"
 
   assemble:
     needs: changes
@@ -171,6 +174,42 @@ jobs:
           path: app/build/reports/kover/debug/report.xml
           retention-days: 10
 
+  # Copying, moving, deleting and playing on OpenSSH, Samba, Apache WebDAV and ProFTPD, with the network pulled out in
+  # the middle. In `test` these tests are skipped: it has no servers.
+  servers:
+    needs: changes
+    if: needs.changes.outputs.servers == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the test servers
+        run: bash e2e/servers/run.sh "$RUNNER_TEMP/ordo-servers"
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Tests against the servers
+        run: >
+          ORDO_TEST_SERVERS="$RUNNER_TEMP/ordo-servers"
+          ./gradlew --build-cache :app:testDebugUnitTest --tests '*RealServer*' --rerun $SKIP_NATIVE
+      # Without its servers every one of these tests is skipped, and Gradle calls that a success.
+      - name: None was skipped
+        run: |
+          # Not "Unit tests": the quality report takes the first line of that name from the log, and means the `test` job.
+          count=$(python3 utils/quality-report.py --count-tests app/build/test-results | sed 's/^Unit/Server/')
+          echo "$count" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -Eq ': [1-9][0-9]* ran, 0 failed, 0 skipped' <<<"$count"
+      - name: What the servers said
+        if: failure()
+        run: docker logs ordo-test-servers
+
   lint:
     needs: changes
     if: needs.changes.outputs.app == 'true'
@@ -193,7 +232,7 @@ jobs:
 
   # The one check that auto-merge watches. Green only when every job above passed or was left out on purpose.
   build:
-    needs: [changes, assemble, test, lint]
+    needs: [changes, assemble, test, servers, lint]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -209,5 +248,5 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "changes, assemble, test, lint: $RESULTS"
+          echo "changes, assemble, test, servers, lint: $RESULTS"
           case " $RESULTS " in *' failure '*|*' cancelled '*) exit 1 ;; esac
