@@ -139,8 +139,10 @@ object BitmapRecipeRenderer {
         // an empty file: a smaller harm than a picture of another app that has the name since the last look.
         val file = outputFiles.first { it.createNewFile() }
         if (!part.renameTo(file)) {
-            if (file.length() == 0L) file.delete()
-            throw IOException("Cannot write $file")
+            // Some drivers for cards refuse to rename over a file, an empty one too: then the name is free for a moment.
+            if (!file.isFile || file.length() != 0L || !file.delete() || !part.renameTo(file)) {
+                throw IOException("Cannot write $file")
+            }
         }
         file
     }

@@ -100,6 +100,17 @@ class KilledWhileSavingTest : KillTestBase() {
     }
 
     @Test
+    fun theCopyOfAnEditedPictureOnACardThatRenamesOverNothing() {
+        DiskSteps.refusesToRenameOverIn = storage
+        try {
+            theCopyOfAnEditedPicture()
+            assertEquals(setOf("a.jpg", "a-bearbeitet.jpg"), storage.list()!!.toSet())
+        } finally {
+            DiskSteps.refusesToRenameOverIn = null
+        }
+    }
+
+    @Test
     fun theCopyOfAnEditedPictureTakesNoFilesPlace() {
         // The usual, one with a line break, and one so long that a number leaves less room for it.
         for (name in listOf("a", "a\nb", "a".repeat(250))) {
