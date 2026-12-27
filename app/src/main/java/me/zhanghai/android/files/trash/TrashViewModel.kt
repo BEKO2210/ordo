@@ -25,6 +25,9 @@ class TrashViewModel : ViewModel() {
 
     val selectedIds = mutableSetOf<String>()
 
+    /** "Select" was tapped: the boxes are there before anything is ticked (new design). */
+    var isSelecting = false
+
     // The files and .info files the open delete confirmation is about (too many for the dialog's arguments).
     var pendingDeletePaths: List<String> = emptyList()
 
@@ -51,6 +54,7 @@ class TrashViewModel : ViewModel() {
             }
             hasOrphans = orphaned
             selectedIds.retainAll(items.map { it.entry.id }.toSet())
+            if (items.isEmpty()) isSelecting = false
             _items.value = items
             _isLoading.value = false
         }

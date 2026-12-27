@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.trash
 
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.isInvisible
 import androidx.recyclerview.widget.ConcatAdapter
 import me.zhanghai.android.files.design.PageListHeader
 import me.zhanghai.android.files.design.dressPage
@@ -57,6 +59,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
+import me.zhanghai.android.files.util.getColorByAttr
 
 class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listener {
     private val viewModel by viewModels<TrashViewModel>()
@@ -68,8 +71,21 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     /** The new design only: how long the files stay, and the way to empty the trash without the menu. */
     private val header = PageListHeader {
         it.headerText.text = binding.emptyDescription.text
+        val size = adapter.items.sumOf { item -> item.size }.asFileSize().formatHumanReadable(it.root.context)
+        it.headerTitle.text = "${resources.getQuantityString(R.plurals.file_list_item_count, adapter.items.size, adapter.items.size)} · $size"
         it.headerButton.setText(R.string.trash_empty_action)
+        it.headerButton.setTextColor(it.root.context.getColorByAttr(androidx.appcompat.R.attr.colorError))
+        // While files are being ticked, "Delete permanently" below is about those.
+        it.headerButton.isInvisible = isSelecting
         it.headerButton.setOnClickListener { emptyTrash() }
+    }
+
+    private val isSelecting: Boolean
+        get() = viewModel.isSelecting || viewModel.selectedIds.isNotEmpty()
+
+    /** The new design only: back leaves the selection first. */
+    private val selectionBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = endSelection()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -107,6 +123,8 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             binding.recyclerView.asOneCard { header.itemCount }
             binding.emptyIcon.dressEmptySign()
         }
+        activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, selectionBackCallback)
+        adapter.showsBoxes = Settings.isNewDesign && isSelecting
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -121,6 +139,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         viewModel.items.observe(viewLifecycleOwner) {
             adapter.items = it
             header.isVisible = it.isNotEmpty()
+            if (it.isNotEmpty()) header.notifyItemChanged(0)
             binding.emptyView.isVisible = it.isEmpty()
             updateSelection()
         }
@@ -149,6 +168,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     @Deprecated("Deprecated in Java")
     override fun onPrepareOptionsMenu(menu: Menu) {
         val hasItems = adapter.items.isNotEmpty()
+        menu.findItem(R.id.action_select).isVisible = Settings.isNewDesign && hasItems && !isSelecting
         menu.findItem(R.id.action_select_all).isVisible = hasItems
         menu.findItem(R.id.action_empty).isVisible = hasItems || viewModel.hasOrphans
     }
@@ -157,7 +177,12 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             android.R.id.home -> {
-                requireActivity().finish()
+                if (selectionBackCallback.isEnabled) endSelection() else requireActivity().finish()
+                true
+            }
+            R.id.action_select -> {
+                viewModel.isSelecting = true
+                updateSelection()
                 true
             }
             R.id.action_select_all -> {
@@ -214,15 +239,32 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     // shortcut: jobs run in FileJobService without a callback, so we reload after a short delay
     // and again on resume; upgrade to job completion events if large trashes feel stale.
     private fun clearSelectionAndReloadLater() {
+        viewModel.isSelecting = false
         viewModel.selectedIds.clear()
         updateSelection()
         binding.recyclerView.postDelayed({ if (isAdded) viewModel.reload() }, 800)
     }
 
+    private fun endSelection() {
+        viewModel.isSelecting = false
+        viewModel.selectedIds.clear()
+        adapter.notifyDataSetChanged()
+        updateSelection()
+    }
+
     private fun updateSelection() {
         val count = viewModel.selectedIds.size
+        val selecting = Settings.isNewDesign && isSelecting
+        selectionBackCallback.isEnabled = selecting
+        if (adapter.showsBoxes != selecting) {
+            adapter.showsBoxes = selecting
+            adapter.notifyDataSetChanged()
+            if (header.isVisible) header.notifyItemChanged(0)
+        }
         requireActivity().title = if (count > 0) {
             getString(R.string.trash_selected_format, count)
+        } else if (selecting) {
+            getString(R.string.select)
         } else {
             getString(R.string.trash_title)
         }
@@ -237,6 +279,9 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 field = value
                 notifyDataSetChanged()
             }
+
+        /** New design only: the boxes are there while files are selected; the classic ones always. */
+        var showsBoxes = false
 
         override fun getItemCount(): Int = items.size
 
@@ -292,6 +337,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 placeName(entry.originalPath)
             )
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
+            if (Settings.isNewDesign) holder.binding.checkBox.isVisible = showsBoxes
             holder.binding.root.setOnClickListener {
                 if (!viewModel.selectedIds.remove(entry.id)) {
                     viewModel.selectedIds += entry.id
