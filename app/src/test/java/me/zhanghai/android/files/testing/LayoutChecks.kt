@@ -47,7 +47,8 @@ fun layoutProblems(root: ViewGroup): List<String> {
             val bounds = Rect(0, 0, parent.width, parent.height)
             if (parent !== root) root.offsetDescendantRectToMyCoords(parent, bounds)
             if (cutBy == null && !bounds.contains(rect)) cutBy = parent
-            clip.intersect(bounds)
+            // Rect.intersect leaves the rectangle as it is when the two do not meet.
+            if (!clip.intersect(bounds)) clip.setEmpty()
             if (parent is HorizontalScrollView || parent is ScrollView || parent is ScrollingView) scrolls = true
             parent = parent.parent
         }

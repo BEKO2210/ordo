@@ -142,6 +142,9 @@ internal class EditorStudio(
     val rulerHeight: Int
         get() = dp(40) + (24 * context.resources.configuration.fontScale * context.resources.displayMetrics.density).roundToInt()
 
+    private val isLargeFont: Boolean
+        get() = context.resources.configuration.fontScale > 1.3f
+
     private fun dp(value: Int) = context.dpToDimensionPixelSize(value)
 
     // The buttons on the photo
@@ -509,7 +512,7 @@ internal class EditorStudio(
         group.chipSpacingHorizontal = 0
         group.setPadding(dp(4), 0, dp(4), 0)
         group.setOnCheckedStateChangeListener(null)
-        if (!inColumn && context.resources.configuration.fontScale <= 1.3f) return
+        if (!inColumn && !isLargeFont) return
         val chips = group.children.filterIsInstance<Chip>().toList()
         chips.forEach {
             it.contentDescription = it.text
@@ -557,9 +560,10 @@ internal class EditorStudio(
         isAllCaps = false
         maxLines = 1
         iconSize = dp(18)
-        iconPadding = dp(if (inColumn) 4 else 6)
+        iconPadding = dp(6)
         minHeight = dp(48)
-        // Two of them fit into the column.
+        // Two of them fit into the column, without their signs.
+        if (inColumn) setIcon(null)
         val side = dp(if (inColumn) 8 else 13)
         setPadding(side, 0, side, 0)
         layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)).apply { marginEnd = dp(if (inColumn) 4 else 8) }
@@ -567,12 +571,13 @@ internal class EditorStudio(
 
     /** The curve on its ground; under it the channels between a button that shows what is clipped and one that straightens. */
     fun curve(view: View, channels: ChipGroup, onReset: () -> Unit, clipping: View): View = LinearLayout(context).apply {
+        val ownLine = inColumn || isLargeFont
         orientation = LinearLayout.VERTICAL
         addView(FrameLayout(context).apply {
             background = pane(context, 12, if (inColumn) RAISED else BAR)
             addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        if (inColumn) addView(channels, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+        if (ownLine) addView(channels, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(6)
         })
@@ -581,7 +586,7 @@ internal class EditorStudio(
             addView(roundButton(R.drawable.studio_clipping_icon_24dp, R.string.image_editor_show_clipping, false) { clipping.performClick() },
                 LinearLayout.LayoutParams(dp(48), dp(48)))
             addView(FrameLayout(context).apply {
-                if (!inColumn) addView(channels, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+                if (!ownLine) addView(channels, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(roundButton(R.drawable.studio_reset_icon_24dp, R.string.image_editor_reset_value) { onReset() },
                 LinearLayout.LayoutParams(dp(48), dp(48)))

@@ -58,7 +58,14 @@ class StripScrollView @JvmOverloads constructor(context: Context, attrs: Attribu
                 val shown = (inner / leastCell).coerceIn(1, items)
                 // A short row on a wide screen stays together instead of spreading out.
                 val cell = minOf(inner / shown, (leastCell * 1.5f).roundToInt()).coerceAtLeast(minOf(leastCell, inner))
-                row.children.forEach { it.layoutParams.width = cell }
+                if (row.children.any { it.layoutParams.width != cell }) {
+                    // Their own measure specs do not change, so they have to be told.
+                    row.children.forEach {
+                        it.layoutParams.width = cell
+                        it.forceLayout()
+                    }
+                    row.forceLayout()
+                }
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)

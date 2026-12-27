@@ -375,14 +375,14 @@ class EditorStudioTest {
         settle()
         val rail = view<ViewGroup>(R.id.toolRow).parent as View
         val density = activity.resources.displayMetrics.density
-        assertTrue((rail.width + view<View>(R.id.controls).width) / density <= 300)
+        assertTrue("${rail.width} + ${view<View>(R.id.controls).width}", (rail.width + view<View>(R.id.controls).width) / density <= 300)
         val place = IntArray(2).also(rail::getLocationInWindow)
         // The bar itself runs on to the edge of the screen, its tools do not.
-        assertTrue(place[1] + rail.height - rail.paddingBottom <= activity.window.decorView.height - 96)
+        assertTrue("${place[1]} + ${rail.height} - ${rail.paddingBottom}", place[1] + rail.height - rail.paddingBottom <= activity.window.decorView.height - 96)
         // Whole tools only, at rest.
         val room = rail.height - rail.paddingTop - rail.paddingBottom
         val row = view<ViewGroup>(R.id.toolRow)
-        assertTrue(row.height <= room || room % row.getChildAt(0).height < row.childCount)
+        assertTrue("${row.height} in $room", row.height <= room || room % row.getChildAt(0).height < row.childCount)
     }
 
     @Test
