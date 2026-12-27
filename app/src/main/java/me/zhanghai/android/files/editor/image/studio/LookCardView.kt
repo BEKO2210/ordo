@@ -18,6 +18,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.LookTile
@@ -40,8 +41,8 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
     private val label = studioLabel(context, "").apply { maxLines = 2 }
     private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = context.dpToDimension(2)
-        color = 0xFFFFFFFF.toInt()
+        strokeWidth = context.dpToDimension(3)
+        color = StudioTone.VIOLET.tone().light
     }
     private val frameArea = RectF()
     private var progress = 0f

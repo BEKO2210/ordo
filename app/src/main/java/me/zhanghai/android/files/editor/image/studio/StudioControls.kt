@@ -209,7 +209,7 @@ internal class StudioOptionView(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; color = 0x33FFFFFF }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = accent.light
+        style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND
     }
     private val oval = RectF()
     private var progress = 0f
@@ -234,8 +234,9 @@ internal class StudioOptionView(
             oval.set(inset, inset, width - inset, height - inset)
             fill.color = ColorUtils.blendARGB(CIRCLE, accent.deep, progress)
             canvas.drawOval(oval, fill)
-            if (ring && progress < 1f) {
-                canvas.drawOval(oval, track)
+            if (ring) {
+                if (progress < 1f) canvas.drawOval(oval, track)
+                arc.color = ColorUtils.blendARGB(accent.light, 0xFFFFFFFF.toInt(), progress)
                 if (share != 0f) canvas.drawArc(oval, -90f, share.coerceIn(-1f, 1f) * 360f, false, arc)
             }
             super.dispatchDraw(canvas)

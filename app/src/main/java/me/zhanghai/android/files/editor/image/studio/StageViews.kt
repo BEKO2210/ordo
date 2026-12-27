@@ -158,11 +158,11 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
             else "${context.getString(title)}: ${context.getString(androidx.appcompat.R.string.abc_action_menu_overflow_description)}"
         cancel.setOnClickListener { onCancel() }
         done.setOnClickListener { onDone?.invoke() }
-        // It keeps its place, or the name would jump when it comes.
-        done.visibility = if (onDone != null) View.VISIBLE else View.INVISIBLE
+        // As many places on the right as on the left, so the name does not jump when the tick comes.
+        done.visibility = if (onDone != null) View.VISIBLE else if (onMore != null) View.GONE else View.INVISIBLE
         more.setOnClickListener { onMore?.invoke(it) }
         more.isVisible = onMore != null
-        balance.isVisible = onMore != null
+        balance.isVisible = onMore != null && onDone != null
     }
 }
 

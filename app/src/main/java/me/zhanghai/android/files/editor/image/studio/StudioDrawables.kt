@@ -20,6 +20,8 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.graphics.ColorUtils
@@ -190,4 +192,10 @@ internal class ScanLightView(context: Context, private val accent: Int) : View(c
         }
         canvas.restore()
     }
+}
+
+/** A thin line at the end of a view: what is done at once ends there. */
+internal fun Context.edgeLine(): Drawable = LayerDrawable(arrayOf(GradientDrawable().apply { setColor(0x33FFFFFF) })).apply {
+    setLayerSize(0, dpToDimensionPixelSize(1), dpToDimensionPixelSize(32))
+    setLayerGravity(0, Gravity.END or Gravity.CENTER_VERTICAL)
 }

@@ -263,6 +263,9 @@ class EditorStudioTest {
         val cards = panel().filterIsInstance<AreaCardView>().toList()
         assertEquals(listOf("Verlauf, z. B. Himmel", "Kreis, z. B. Gesicht", "Pinsel, selbst malen"), cards.map { it.contentDescription })
         assertFalse("nothing to change yet", view<View>(R.id.rulerRow).isShown)
+        fun onBar(name: String) = toolBar().all().single { it.contentDescription == name }.isShown
+        assertFalse("nothing to keep yet", onBar("Fertig"))
+        assertTrue("the whole picture is in the menu", onBar("Weitere Bereichsoptionen"))
         cards[1].performClick()
         settle()
         assertTrue("first it is placed", panel().none { it is StudioOptionView })

@@ -29,8 +29,7 @@
         <me.zhanghai.android.files.editor.image.studio.StripScrollView android:id="@+id/toolScroll"
             android:layout_width="match_parent" android:layout_height="wrap_content">
             <LinearLayout android:id="@+id/toolRow" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:orientation="horizontal"
-                android:paddingStart="8dp" android:paddingEnd="8dp" />
+                android:layout_height="wrap_content" android:orientation="horizontal" />
         </me.zhanghai.android.files.editor.image.studio.StripScrollView>
     </LinearLayout>
 </FrameLayout>

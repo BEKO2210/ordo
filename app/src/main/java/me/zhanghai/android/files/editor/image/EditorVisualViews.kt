@@ -264,8 +264,13 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     var showMask = true; set(value) { field = value; invalidate() }
     /** What the affected part is veiled in. */
     var tint = MASK_COLOR; set(value) { field = value; invalidate() }
-    /** New design: lines across a gradient show its full side (solid) and where it ends (dashed). */
+    /** New design: lines across a gradient show its full side (solid) and where it ends (dashed), on a darker halo. */
     var studio = false
+        set(value) {
+            field = value
+            haloPaint.strokeWidth = (if (value) 4.5f else 3.5f) * density
+            haloPaint.color = if (value) 0x99000000.toInt() else 0x66000000
+        }
     var brushSize = .15f
     var brushSoftness = .5f
     var brushErase = false

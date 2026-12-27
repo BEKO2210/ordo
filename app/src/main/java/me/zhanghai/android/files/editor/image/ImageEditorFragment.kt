@@ -536,11 +536,11 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun arrangeRuler(upright: Boolean) {
+        // The new design keeps the scale flat: name and value stand on it.
+        if (studio != null) return
         val row = binding.rulerRow
         for (view in listOf(binding.minus, binding.ruler, binding.plus)) (view.parent as? ViewGroup)?.removeView(view)
         row.removeAllViews()
-        // The new design keeps the scale flat: name and value stand on it.
-        if (upright) studio?.let { return it.stackRuler() }
         row.orientation = if (upright) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         row.gravity = if (upright) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
         binding.ruler.vertical = upright
@@ -1220,6 +1220,7 @@ class ImageEditorFragment : Fragment() {
                     add(R.string.image_editor_whole_picture).setOnMenuItemClickListener { addLocal(MENU_WHOLE); true }
                 }
             }
+            studio.hideCompare()
             studio.areaStart { kind ->
                 addLocal(when (kind) { AreaKind.GRADIENT -> MENU_LINEAR; AreaKind.CIRCLE -> MENU_RADIAL; AreaKind.BRUSH -> MENU_BRUSH })
             }

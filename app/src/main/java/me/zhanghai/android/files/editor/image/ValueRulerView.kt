@@ -156,7 +156,7 @@ class ValueRulerView @JvmOverloads constructor(
     private fun drawStudio(canvas: Canvas, accent: Int) {
         val density = resources.displayMetrics.density
         val centre = width / 2f
-        val header = if (titled) height - 32 * density else height / 2f - 12 * density
+        val header = if (titled) height - 38 * density else height / 2f - 12 * density
         if (titled) drawTitle(canvas, header, density)
 
         val shown = if (raw.isNaN()) value else heldValue(raw, neutral, holdWidth()).coerceIn(minimum, maximum)
@@ -233,7 +233,7 @@ class ValueRulerView @JvmOverloads constructor(
     private var valueAt = 0f
 
     private fun isOnValue(event: MotionEvent) = accent != null && titled &&
-        event.y < height - 28 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
+        event.y < height - 34 * resources.displayMetrics.density && abs(event.x - valueAt) < 60 * resources.displayMetrics.density
 
     /** Position along the scale in the turned frame: upright, moving the finger down reads like moving it left. */
     private fun along(event: MotionEvent) = if (vertical) height - event.y else event.x

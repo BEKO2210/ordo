@@ -58,6 +58,7 @@ import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
 import me.zhanghai.android.files.editor.image.ai.ModelDownloadView
+import me.zhanghai.android.files.editor.image.sidePanelHasRoom
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -366,9 +367,11 @@ internal class EditorStudio(
         options = emptyList()
         bandPills = emptyList()
         endSplit()
+        // Before the tool fills the panel: it may have a bar of its own.
+        if (tool in DOCKED) showBar(false) else toolBar(tool.plainName, host::cancelTool, host::keepTool)
         panel.crossFade {
             binding.ruler.accent = accent.light
-            binding.ruler.titled = true
+            titleRuler(true)
             action.removeAllViews()
             action.isVisible = false
             signRuler(brush = false)
@@ -389,7 +392,6 @@ internal class EditorStudio(
         }
         showAiStudio(tool == Tool.AI)
         placeHistogram()
-        if (tool in DOCKED) showBar(false) else toolBar(tool.plainName, host::cancelTool, host::keepTool)
         val chosen = binding.toolRow.children.firstOrNull { it.tag == tool } ?: return
         chosen.post { bringIntoView(chosen) }
     }
@@ -461,6 +463,14 @@ internal class EditorStudio(
     /** The brush in its real size on the photo, while the ruler changes it. */
     fun showBrushSize(size: Float) = brush.show(size)
 
+    /** With a title the scale lies lower, and minus and plus with it. */
+    private fun titleRuler(titled: Boolean) {
+        binding.ruler.titled = titled
+        for (button in listOf(binding.minus, binding.plus)) button.updateLayoutParams<LinearLayout.LayoutParams> {
+            gravity = if (titled) Gravity.BOTTOM else Gravity.CENTER_VERTICAL
+        }
+    }
+
     /** The ends of the ruler: a small and a large dot for a brush, minus and plus for anything else. */
     private fun signRuler(brush: Boolean) {
         binding.minus.setIconResource(if (brush) R.drawable.studio_dot_icon_24dp else R.drawable.audio_remove_icon_24dp)
@@ -470,7 +480,7 @@ internal class EditorStudio(
     }
 
     fun brushRuler() {
-        binding.ruler.titled = false
+        titleRuler(false)
         binding.rulerRow.isVisible = true
         signRuler(brush = true)
     }
@@ -594,7 +604,7 @@ internal class EditorStudio(
             adjustment to option
         }
         // The chosen circle already says name and value.
-        binding.ruler.titled = false
+        titleRuler(false)
         select(chosen)
         refreshValues()
         if (inColumn) {
@@ -667,6 +677,7 @@ internal class EditorStudio(
         }
         if (!inColumn) {
             val row = LinearLayout(context)
+            doing.lastOrNull()?.background = context.edgeLine()
             (doing + views).forEach { row.addView(it, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)) }
             return strip(row, 8).apply {
                 leastCell = sameSize(doing + views)
@@ -708,7 +719,7 @@ internal class EditorStudio(
         isChipIconVisible = icon != null
     }
 
-    /** Pills that belong together lie on one ground. Where it is too narrow only the chosen one says its name. */
+    /** Pills that belong together lie on one ground. Where it is too narrow the words go without their dots, or only the chosen one says its name. */
     fun segment(group: ChipGroup) {
         group.background = slim(context, pane(context, 22))
         group.chipSpacingHorizontal = 0
@@ -716,6 +727,18 @@ internal class EditorStudio(
         group.setOnCheckedStateChangeListener(null)
         if (!inColumn && !isLargeFont) return
         val chips = group.children.filterIsInstance<Chip>().toList()
+        val beside = dp(20)
+        val room = if (inColumn) columnWidth - dp(32) else context.resources.displayMetrics.widthPixels - dp(40)
+        if (chips.sumOf { it.paint.measureText(it.text.toString()).roundToInt() + beside } <= room) {
+            chips.forEach {
+                it.isChipIconVisible = false
+                it.chipStartPadding = beside / 4f
+                it.chipEndPadding = beside / 4f
+                it.textStartPadding = beside / 4f
+                it.textEndPadding = beside / 4f
+            }
+            return
+        }
         chips.forEach {
             it.contentDescription = it.text
             TooltipCompat.setTooltipText(it, it.text)
@@ -860,34 +883,15 @@ internal class EditorStudio(
         return verticalScroll().apply { addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
     }
 
-    /** In the column the ruler has the whole width and its two buttons under it. */
-    fun stackRuler() {
-        binding.rulerRow.apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, 0)
-            addView(binding.ruler, LinearLayout.LayoutParams(MATCH_PARENT, rulerHeight).apply {
-                marginStart = dp(8)
-                marginEnd = dp(8)
-            })
-            addView(LinearLayout(context).apply {
-                for (button in listOf(binding.minus, binding.plus)) addView(button, LinearLayout.LayoutParams(0, dp(48), 1f))
-            })
-            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
-                height = WRAP_CONTENT
-                weight = 0f
-                marginStart = dp(8)
-                marginEnd = dp(8)
-            }
-        }
-    }
-
     // The stage
 
     private val picture = RectF()
 
     private fun setUpStage() {
         for (view in listOf(result, scan, split, brush)) stage.addView(view, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        for (view in listOf(pill, textButton)) stage.addView(view, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        stage.addView(textButton, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        // The margin keeps a long sentence off the edges; floatButtons places it.
+        stage.addView(pill, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { rightMargin = dp(24) })
         stage.onFinger = { down ->
             if (down) pill.touched()
             host.onFinger(down)
@@ -906,7 +910,8 @@ internal class EditorStudio(
      */
     private fun fitStage() {
         val touched = tool in TOUCHED
-        val top = if (touched) binding.appBar.height else 0
+        // A tall screen has the room; a phone on its side gives it to the photo.
+        val top = if (touched || inColumn && sidePanelHasRoom(context.resources.configuration.screenHeightDp)) binding.appBar.height else 0
         val bottom = when {
             !onPhoto -> 0
             touched || !binding.rulerRow.isVisible -> panel.height - panel.paddingTop
@@ -946,7 +951,7 @@ internal class EditorStudio(
         textButton.translationX = left + gap
         textButton.translationY = line
         val beside = compare.isVisible || textButton.isVisible
-        pill.translationX = ((left + right - pill.width) / 2).coerceIn(0f, maxOf(0f, (stage.width - pill.width).toFloat()))
+        pill.translationX = ((left + right - pill.width) / 2).coerceIn(gap.toFloat(), maxOf(gap, stage.width - gap - pill.width).toFloat())
         pill.translationY = (minOf(picture.bottom, floor) - gap - pill.height - if (beside) size + dp(4) else 0).coerceAtLeast(ceiling)
         binding.histogramControl.translationY = binding.appBar.height.toFloat()
     }
@@ -961,7 +966,7 @@ internal class EditorStudio(
     private fun applyInsets() {
         val rail = binding.toolRow.parent as? ScrollView
         binding.appBar.setPadding(insets.left, insets.top, if (rail == null) insets.right else 0, 0)
-        dock.setPadding(insets.left, 0, insets.right, insets.bottom)
+        dock.setPadding(insets.left + dp(8), 0, insets.right + dp(8), insets.bottom)
         toolBar.setPadding(dp(8) + if (inColumn) 0 else insets.left, dp(6), dp(8) + if (inColumn) 0 else insets.right, dp(6) + if (inColumn) 0 else insets.bottom)
         rail?.setPadding(0, insets.top + dp(4), insets.right, insets.bottom + dp(4))
         rail?.updateLayoutParams { width = dp(56) + insets.right }
