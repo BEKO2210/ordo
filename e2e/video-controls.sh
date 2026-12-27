@@ -1,9 +1,9 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # farm: needs=shots timeout=1200
-# Video player buttons, WRITES: creates /storage/emulated/0/ordo-e2e-vcontrols with two 40-s clips made by ffmpeg on the
-# host (01-a.mp4, 02-b.mp4; counter and tone in them) and removes it again. From the speed sheet each of the six speeds is
-# chosen and the media session must report exactly that speed while the clip plays (0.5, 0.75, 1, 1.25, 1.5, 2); the
+# Video player buttons, WRITES: creates /storage/emulated/0/ordo-e2e-vcontrols with two 80-s clips made by ffmpeg on the
+# host (01-a.mp4, 02-b.mp4; counter and tone in them) and removes it again. From the speed sheet each of the eight speeds is
+# chosen and the media session must report exactly that speed while the clip plays (0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3); the
 # sheet is left at 1x. The picture-format button changes what the paused frame looks like (Fit, Fill, Stretch differ from each
 # other) and its third press is Fit again. The repeat button walks Stop -> Repeat this video -> Play next automatically ->
 # Stop (read from the app's preferences on a debug build); the setting is put back. The jump buttons move the paused
@@ -26,7 +26,7 @@ trap cleanup EXIT
 # Horizontal white lines over the test pattern: its bars are vertical, so on a landscape phone (A15, 19.5:9) Fill and
 # Stretch, which scale the width alike and differ only in height, looked the same in the middle (difference 0.8 < 1.5).
 for n in 01-a 02-b; do
-    ffmpeg -v error -f lavfi -i "testsrc=size=1280x720:rate=30:duration=40" -f lavfi -i "sine=frequency=440:duration=40" \
+    ffmpeg -v error -f lavfi -i "testsrc=size=1280x720:rate=30:duration=80" -f lavfi -i "sine=frequency=440:duration=80" \
         -vf "drawgrid=w=iw:h=ih/8:t=6:c=white" -c:v libx264 -preset veryfast -g 30 -pix_fmt yuv420p -c:a aac -shortest "$tmp/$n.mp4" || echo "FAIL ffmpeg could not make $n.mp4"
 done
 a shell "rm -rf $DIR; mkdir -p $DIR"
@@ -56,7 +56,7 @@ controls
 # Speeds, from the sheet. A pick closes the sheet, so it is opened once per speed; the clip plays only to read the speed
 # (a paused session reports 0), then is paused again so the controls stay up. 1x comes last: while the sheet's picture
 # shows the current speed, a label that equals it is found there first.
-for pair in "1,5×|1.5×=1.5" "2×=2" "0,5×|0.5×=0.5" "0,75×|0.75×=0.75" "1,25×|1.25×=1.25" "1×=1"; do
+for pair in "1,5×|1.5×=1.5" "2×=2" "2,5×|2.5×=2.5" "3×=3" "0,5×|0.5×=0.5" "0,75×|0.75×=0.75" "1,25×|1.25×=1.25" "1×=1"; do
     label=${pair%=*}; want=${pair##*=}
     controls; ui tap speed >/dev/null
     check_or_abort "the speed button opens the speed sheet" ui wait "Wiedergabetempo|Playback speed" 5

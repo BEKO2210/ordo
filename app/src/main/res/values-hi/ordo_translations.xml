@@ -1583,6 +1583,13 @@
     <string name="pdf_viewer_page_format">%2$d में से पेज %1$d</string>
     <string name="pdf_viewer_error">यह PDF नहीं खोली जा सकती। हो सकता है यह खराब हो या पासवर्ड से सुरक्षित हो।</string>
     <string name="pdf_viewer_page_error_format">पेज %1$d नहीं दिखाया जा सकता। हो सकता है कि यह खराब हो या बहुत बड़ा हो।</string>
+    <string name="pdf_viewer_go_to_page">पेज पर जाएं</string>
+    <string name="pdf_viewer_page_label">पेज</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">1 से %1$d के बीच का पेज नंबर दर्ज करें।</string>
+    <string name="pdf_viewer_resume_notice_format">पेज %1$d से जारी</string>
+    <string name="pdf_viewer_dark">डार्क</string>
+    <string name="pdf_viewer_dark_pages">डार्क पेज</string>
     <string name="home_customize_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
     <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>
@@ -2181,6 +2188,8 @@
         <item>1.25×</item>
         <item>1.5×</item>
         <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>

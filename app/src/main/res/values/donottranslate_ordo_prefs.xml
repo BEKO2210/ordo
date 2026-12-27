@@ -23,6 +23,7 @@
         <item>orange</item>
     </string-array>
     <!-- Ordo Video's settings page (settings_video.xml); meanings in viewer/video/VideoPrefs.kt. -->
+    <string name="pref_key_pdf_dark_pages">key_pdf_dark_pages</string>
     <string name="pref_key_video_end">key_video_end</string>
     <string name="pref_default_value_video_end">STOP</string>
     <string-array name="pref_entry_values_video_end">
@@ -46,6 +47,8 @@
         <item>1.25</item>
         <item>1.5</item>
         <item>2</item>
+        <item>2.5</item>
+        <item>3</item>
     </string-array>
     <string name="pref_key_video_jump">key_video_jump</string>
     <string name="pref_default_value_video_jump">10</string>

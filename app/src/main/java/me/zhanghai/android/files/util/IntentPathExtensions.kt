@@ -39,6 +39,10 @@ var Intent.extraPath: Path?
         putExtra(EXTRA_PATH_URI, value?.toUri()?.toString())
     }
 
+/** The URI [extraPath] was set with, without building the path; null for an intent that only has other fields. */
+val Intent.extraPathUri: String?
+    get() = getStringExtra(EXTRA_PATH_URI)
+
 /**
  * Every URI [extraPathList] and [extraPath] are built from, as strings and without building the paths: a content: path
  * asks its app's provider for the file name, on the main thread when an activity starts.

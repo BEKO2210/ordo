@@ -60,7 +60,7 @@ such button.
 - Tap on the picture shows or hides the bar (after 300 ms, the double-tap window). Double-tap in the left 28%
   strip jumps 10 s back, in the right 10 s forward, each further quick tap 10 s more (display “+20 s”); in the
   centre play/pause (mpv-android zones). Right-to-left swipe mirrors the sides like the slider.
-- Speed in the sheet with chips 0.5 · 0.75 · 1 · 1.25 · 1.5 · 2, pitch unchanged. Picture format cycles Fit → Fill →
+- Speed in the sheet with chips 0.5 · 0.75 · 1 · 1.25 · 1.5 · 2 · 2.5 · 3, pitch unchanged. Picture format cycles Fit → Fill →
   Stretch, briefly shown and announced as the button state.
 - Lock: everything disappears except Hold to unlock; hold 600 ms to unlock, TalkBack unlocks with
   double-tap (Unlock action). Locked, no tap seeks.
@@ -227,7 +227,7 @@ Via the library gear (`settings_video.xml`, values in `Settings.kt`, meaning in 
 
 - **Appearance:** Colour (see above).
 - **Playback:** At the end (same setting as the Repeat button), Resume (Ask / Always automatically / Never),
-  Default speed (0.5–2×), Double-tap jump (5/10/15/30 s; also applies to the ± buttons,
+  Default speed (0.5–3×), Double-tap jump (5/10/15/30 s; also applies to the ± buttons,
   their icon and TalkBack text; 15 s uses the plain arrow symbol because Material Symbols has no replay_15),
   Picture format at start (Fit / Fill / Stretch, like the button), Orientation (Follow the video / Like the system / Always
   landscape, phones only), Keep screen on.

@@ -1027,6 +1027,13 @@
     <string name="pdf_viewer_page_format">Página %1$d de %2$d</string>
     <string name="pdf_viewer_error">Não é possível abrir este PDF. Ele pode estar danificado ou protegido por senha.</string>
     <string name="pdf_viewer_page_error_format">Não é possível exibir a página %1$d. Ela pode estar danificada ou ser muito grande.</string>
+    <string name="pdf_viewer_go_to_page">Ir para a página</string>
+    <string name="pdf_viewer_page_label">Página</string>
+    <string name="pdf_viewer_page_count_format">de %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Digite um número de página de 1 a %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Continua na página %1$d</string>
+    <string name="pdf_viewer_dark">Escuro</string>
+    <string name="pdf_viewer_dark_pages">Páginas em escuro</string>
     <string name="home_customize_recent">Arquivos recentes</string>
     <string name="home_recent_view_grid">Grade</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1625,6 +1632,8 @@
         <item>1,25×</item>
         <item>1,5×</item>
         <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>

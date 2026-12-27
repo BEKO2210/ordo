@@ -128,7 +128,7 @@ exported ACTION_VIEW
                         external starts have the path extras removed
   AudioPlayerActivity   AudioQueueRequests token, or content:// with a read grant
   VideoPlayerActivity   same rule; path extras are not the queue
-  PdfViewerActivity     intent.data only, opened read-only; path extras are not read
+  PdfViewerActivity     intent.data only, opened read-only; path extras are never opened
 ```
 
 `ImageViewerLaunches.register` runs only when the intent's component is `ImageViewerActivity`. An implicit view or a chooser does not get the token. Without a live token the two path extras are removed, including when the system restores the original intent. `externalImageUriRejected` closes a `file://` URI under the app data directories (canonical path, so `/proc/self/root/...` counts) and a `content://<package>.file_provider/...` URI whose embedded path is there.
@@ -137,7 +137,11 @@ exported ACTION_VIEW
 
 `AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
 
-`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It does not read path extras.
+`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It never opens a path extra. The page line in the bar ("Page 3 of 120") opens `GoToPageDialogFragment`: a number field, no slider, for PDFs of more than one page.
+
+`PdfPageStore` (preferences `pdf_pages`, at most 300, the oldest go first) keeps the page a PDF was left at. The key is the URI of the path extra, taken only from an own start (`FileListOrigin`); so nothing is kept for `content://` items of other apps, whose URI may change, for the copy of an archive's entry, or for the vault. A PDF that goes into the vault takes its page along (`VaultTraces`), and a page saved during or after the move is dropped, because the file is looked for again after the write. The first page is no entry, a file that is gone loses its entry when it is opened or left, and a PDF that became shorter than the kept page opens at page 1. On opening, a snackbar says "Continues on page 57" for six seconds, with "From the beginning".
+
+The switch "Dark" in the bar swaps light and dark on the pages of every PDF (`Settings.PDF_DARK_PAGES`, off by default whatever the app's theme is). It is a colour filter on the page view: the rendered bitmap stays as it is, and no page is drawn again. Its one matrix inverts and then turns the hue by 180 degrees, so blue stays blue and red stays red; pictures in a PDF change with it. The setting holds nothing about a document.
 
 Vault content sets `FLAG_SECURE` outside debug builds (`shouldSecureViewer`). `VaultProvider` decrypts into a proxy file descriptor. It does not write a plaintext file.
 

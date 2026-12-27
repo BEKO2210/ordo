@@ -1027,6 +1027,13 @@
     <string name="pdf_viewer_page_format">Page %1$d sur %2$d</string>
     <string name="pdf_viewer_error">Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par mot de passe.</string>
     <string name="pdf_viewer_page_error_format">Impossible d’afficher la page %1$d. Elle est peut-être endommagée ou trop grande.</string>
+    <string name="pdf_viewer_go_to_page">Aller à la page</string>
+    <string name="pdf_viewer_page_label">Page</string>
+    <string name="pdf_viewer_page_count_format">sur %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Saisissez un numéro de page de 1 à %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Reprise à la page %1$d</string>
+    <string name="pdf_viewer_dark">Sombre</string>
+    <string name="pdf_viewer_dark_pages">Pages sombres</string>
     <string name="home_customize_recent">Fichiers récents</string>
     <string name="home_recent_view_grid">Grille</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1625,6 +1632,8 @@
         <item>1,25×</item>
         <item>1,5×</item>
         <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>

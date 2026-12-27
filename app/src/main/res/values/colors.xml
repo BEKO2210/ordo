@@ -44,4 +44,8 @@
     <color name="file_icon_red">#EA4335</color>
     <color name="file_icon_deep_red">#DB4437</color>
     <color name="file_icon_yellow">#F4B400</color>
+
+    <!-- Around the pages of a PDF, and with its dark pages. -->
+    <color name="pdf_viewer_background">#FF5F6368</color>
+    <color name="pdf_viewer_background_dark">#FF202124</color>
 </resources>

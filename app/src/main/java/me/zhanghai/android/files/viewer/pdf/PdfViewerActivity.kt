@@ -7,6 +7,10 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.content.ContentResolver
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.ColorFilter
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.ColorDrawable
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
@@ -16,15 +20,22 @@ import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -35,18 +46,23 @@ import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.design.keepHeadline
+import me.zhanghai.android.files.design.neutralRaised
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
@@ -56,10 +72,16 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 
 // Built-in PDF viewer on the platform PdfRenderer: swipe between pages, pinch to zoom.
-class PdfViewerActivity : AppActivity(), PageActivity {
+class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener {
     private lateinit var binding: PdfViewerActivityBinding
 
     private var pages: PdfPages? = null
+
+    /** All that were made, also those the pager keeps for later: it has only a handful. */
+    private val pageViews = mutableListOf<PhotoView>()
+
+    /** Turns light into dark; null shows the pages as they are. */
+    private var pageFilter: ColorFilter? = null
 
     /** Elapsed realtime when a vault PDF left the screen, or 0 while it is visible. */
     private var vaultStoppedAt = 0L
@@ -70,6 +92,9 @@ class PdfViewerActivity : AppActivity(), PageActivity {
     /** Stamped by Ordo's own screens ([FileListOrigin]); kept in the saved state, which no other app writes. */
     private var isOwnStart = false
 
+    /** The document's own path, by which its page is remembered; null for one that leaves nothing behind. */
+    private var rememberedPath: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
@@ -79,6 +104,10 @@ class PdfViewerActivity : AppActivity(), PageActivity {
         isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
             ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
         intent.removeExtra(FileListOrigin.EXTRA)
+        rememberedPath = intent.extraPathUri?.takeIf {
+            // The copy of an archive's entry has a new name each time: it would only leave that name behind.
+            isOwnStart && !isVaultDocument() && "/${AppPrivateStorage.OPEN_CACHE_DIRECTORY}/" !in it
+        }
 
         // Same as VaultActivity: screenshots stay empty outside debug builds. Set before the open,
         // so a vault PDF that fails to render is still covered.
@@ -116,22 +145,26 @@ class PdfViewerActivity : AppActivity(), PageActivity {
         }
         ViewCompat.requestApplyInsets(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
+        setUpDarkPages()
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
                 val uri = intent.data?.takeIf { isOwnStart || isAllowedExternalUri(it) }
                     ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
+                // Once: after a rotation the pager itself knows its page.
+                val leftAt = rememberedPath?.takeIf { savedInstanceState?.getBoolean(STATE_PAGES_SHOWN) != true }
+                    ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
                 binding.toolbar.title = result.title
                 pages = result.pages
                 binding.viewPager.adapter = PageAdapter(result.pages)
+                binding.darkButton.isVisible = true
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                    override fun onPageSelected(position: Int) {
-                        binding.toolbar.subtitle = getString(
-                            R.string.pdf_viewer_page_format, position + 1, result.pages.count
-                        )
-                    }
+                    override fun onPageSelected(position: Int) = showPageLine(position, result.pages.count)
                 })
+                if (result.pages.count > 1) offerGoToPage(result.pages.count)
+                // A document that has become shorter starts at its first page.
+                if (leftAt != null && leftAt in 1 until result.pages.count) continueAt(leftAt)
                 opened = null
             } catch (e: CancellationException) {
                 throw e
@@ -140,6 +173,9 @@ class PdfViewerActivity : AppActivity(), PageActivity {
                 e.printStackTrace()
                 binding.viewPager.isVisible = false
                 binding.errorText.isVisible = true
+                rememberedPath?.let {
+                    withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).forgetIfGone(it) }
+                }
             } finally {
                 opened?.pages?.close()
             }
@@ -151,13 +187,94 @@ class PdfViewerActivity : AppActivity(), PageActivity {
         val ground = getColorByAttr(android.R.attr.colorBackground)
         window.setBackgroundDrawable(ColorDrawable(ground))
         drawToTheEdge()
-        binding.viewPager.setBackgroundColor(ground)
         val margin = pageMargin(this)
         binding.toolbar.minimumHeight = dpToDimensionPixelSize(64)
         binding.toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60 + 8)
         binding.toolbar.roundButtons()
         binding.toolbar.keepHeadline(margin, 17f)
+        // On a ground like the way out; switched on it is filled with the colour of the app.
+        fun colors(on: Int, off: Int) =
+            ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(on, off))
+        binding.darkButton.apply {
+            backgroundTintList = colors(getColorByAttr(androidx.appcompat.R.attr.colorPrimary), neutralRaised(context))
+            val sign = colors(
+                getColorByAttr(com.google.android.material.R.attr.colorOnPrimary), getColorByAttr(android.R.attr.textColorPrimary)
+            )
+            setTextColor(sign)
+            iconTint = sign
+        }
     }
+
+    /** Before the document is there, so that the screen does not start light. */
+    private fun setUpDarkPages() {
+        val button = binding.darkButton
+        // With a large font the page line needs the room of the label.
+        if (resources.configuration.fontScale > 1.3f) {
+            button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            IconLabelButton(button).showLabel(false)
+        }
+        button.contentDescription = getString(R.string.pdf_viewer_dark_pages)
+        button.setOnClickListener { Settings.PDF_DARK_PAGES.putValue(!Settings.PDF_DARK_PAGES.valueCompat) }
+        Settings.PDF_DARK_PAGES.observe(this) { dark ->
+            button.isChecked = dark
+            ViewCompat.setStateDescription(
+                button, getString(if (dark) R.string.audio_sound_on else R.string.audio_sound_off)
+            )
+            binding.viewPager.setBackgroundColor(
+                when {
+                    dark -> ContextCompat.getColor(this, R.color.pdf_viewer_background_dark)
+                    Settings.isNewDesign -> getColorByAttr(android.R.attr.colorBackground)
+                    else -> ContextCompat.getColor(this, R.color.pdf_viewer_background)
+                }
+            )
+            // The page itself stays as it was drawn; only the way to the screen turns light into dark, pictures too.
+            pageFilter = if (dark) ColorMatrixColorFilter(DARK_PAGES) else null
+            pageViews.forEach { it.colorFilter = pageFilter }
+        }
+    }
+
+    private fun showPageLine(position: Int, count: Int) {
+        binding.toolbar.subtitle = getString(R.string.pdf_viewer_page_format, position + 1, count)
+    }
+
+    /** The page line is a thin line of text, so the whole bar beside the close button takes the tap. */
+    private fun offerGoToPage(count: Int) {
+        // The bar makes its line of text only with the first text.
+        showPageLine(binding.viewPager.currentItem, count)
+        val line = binding.toolbar.children.last { it is TextView } as TextView
+        // A long one wraps with a large font: "120 of…" would hide how many pages there are.
+        line.isSingleLine = false
+        line.maxLines = 2
+        // The arrow tells that the line can be tapped.
+        val arrow = AppCompatResources.getDrawable(this, R.drawable.expand_more_icon_24dp)!!.mutate().apply {
+            setBounds(0, 0, line.lineHeight, line.lineHeight)
+            setTintList(line.textColors)
+        }
+        line.setCompoundDrawablesRelative(null, null, arrow, null)
+        binding.toolbar.setOnClickListener {
+            GoToPageDialogFragment.show(binding.viewPager.currentItem + 1, count, this)
+        }
+        ViewCompat.replaceAccessibilityAction(
+            binding.toolbar, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            getString(R.string.pdf_viewer_go_to_page), null
+        )
+    }
+
+    private fun continueAt(position: Int) {
+        goToPage(position + 1)
+        Snackbar.make(
+            binding.root, getString(R.string.pdf_viewer_resume_notice_format, position + 1), RESUME_NOTICE_MS
+        ).setAction(R.string.music_resume_from_start) { goToPage(1) }.show()
+    }
+
+    // Outlives the screen, as closing the pages does (onDestroy).
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun savePage(position: Int) {
+        val path = rememberedPath ?: return
+        GlobalScope.launch(Dispatchers.IO) { PdfPageStore(applicationContext).save(path, position) }
+    }
+
+    override fun goToPage(page: Int) = binding.viewPager.setCurrentItem(page - 1, false)
 
     private fun openPdf(uri: Uri): OpenedPdf {
         val title = displayName(uri)
@@ -223,6 +340,7 @@ class PdfViewerActivity : AppActivity(), PageActivity {
             now = SystemClock.elapsedRealtime()
         )
         vaultInFront = false
+        if (pages != null) savePage(binding.viewPager.currentItem)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -230,6 +348,7 @@ class PdfViewerActivity : AppActivity(), PageActivity {
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
+        outState.putBoolean(STATE_PAGES_SHOWN, pages != null)
     }
 
     // The same rule as AudioPlayerActivity: a caller never gets to point Ordo at a file through Ordo's own access.
@@ -279,6 +398,8 @@ class PdfViewerActivity : AppActivity(), PageActivity {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                     )
                     maximumScale = 6f
+                    colorFilter = pageFilter
+                    pageViews += this
                 }
             )
 
@@ -330,3 +451,25 @@ internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, scre
         .toInt().coerceAtLeast(1)
 
 private const val STATE_OWN_START = "own_start"
+private const val STATE_PAGES_SHOWN = "pages_shown"
+
+private val INVERTED = floatArrayOf(
+    -1f, 0f, 0f, 0f, 255f,
+    0f, -1f, 0f, 0f, 255f,
+    0f, 0f, -1f, 0f, 255f,
+    0f, 0f, 0f, 1f, 0f
+)
+
+/** Half a turn of the hue at the same brightness, the hue-rotate(180deg) of https://www.w3.org/TR/filter-effects-1/ */
+private val HUE_TURNED = floatArrayOf(
+    -0.574f, 1.43f, 0.144f, 0f, 0f,
+    0.426f, 0.43f, 0.144f, 0f, 0f,
+    0.426f, 1.43f, -0.856f, 0f, 0f,
+    0f, 0f, 0f, 1f, 0f
+)
+
+/** Light and dark change places, and the turn takes the hues back to what they were: a blue link stays blue. */
+private val DARK_PAGES by lazy { ColorMatrix().apply { setConcat(ColorMatrix(HUE_TURNED), ColorMatrix(INVERTED)) } }
+
+// Longer than LENGTH_LONG: the action is read before it is tapped.
+private const val RESUME_NOTICE_MS = 6_000

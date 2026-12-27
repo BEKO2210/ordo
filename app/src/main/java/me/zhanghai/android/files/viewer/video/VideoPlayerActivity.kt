@@ -1336,11 +1336,12 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         getString(R.string.video_player_speed_format, NumberFormat.getInstance().format(speed.toDouble()))
 
     /**
-     * Speeds as equal segments in two rows of three, never a slider; the pitch stays (Media3's default for
+     * Speeds as equal segments, at most three in a row, never a slider; the pitch stays (Media3's default for
      * setPlaybackSpeed). Above them Ordo Musik's tempo pendulum swings at the chosen speed.
      */
     private fun showSpeedSheet() {
         val player = player ?: return
+        val speeds = VideoPrefs.SPEEDS
         val sheet = KlangSheet(this, R.drawable.audio_speed_icon_24dp, R.string.video_player_speed_title)
         val card = sheet.card(R.drawable.audio_speed_icon_24dp, null)
         val picture = KlangPictureView(this).apply { kind = KlangPictureView.Kind.SPEED }
@@ -1349,14 +1350,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         ))
         fun showSpeed(speed: Float) {
             picture.tempo = speed
-            picture.setState(true, (speed - SPEEDS.first()) / (SPEEDS.last() - SPEEDS.first()))
+            picture.setState(true, (speed - speeds.first()) / (speeds.last() - speeds.first()))
             picture.contentDescription = formatSpeed(speed)
         }
-        // Without the reading aid's brief 0.9x: none of the six speeds was marked while a fast line showed.
+        // Without the reading aid's brief 0.9x: none of the speeds was marked while a fast line showed.
         val current = subtitles?.userSpeed(player.playbackParameters.speed) ?: player.playbackParameters.speed
         showSpeed(current)
-        sheet.segments(card, SPEEDS.map { formatSpeed(it) }, SPEEDS.indexOfFirst { it == current }, 3) {
-            val speed = SPEEDS[it]
+        sheet.segments(card, speeds.map { formatSpeed(it) }, speeds.indexOfFirst { it == current }, 3) {
+            val speed = speeds[it]
             player.setPlaybackSpeed(speed)
             ViewCompat.setStateDescription(binding.speed, formatSpeed(speed))
             showSpeed(speed)
@@ -1630,7 +1631,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val KEY_BRIGHTNESS = "brightness"
         private const val NOTICE_MS = 6_000L
         private const val INACTIVE_CONTROL_ALPHA = 0.70f
-        private val SPEEDS = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
         /** Tresor videos as `ordo-vault:` URIs ([VaultVideos]); same token as [putExtras]. */
         fun putVaultExtras(intent: Intent, uris: List<String>, position: Int) {

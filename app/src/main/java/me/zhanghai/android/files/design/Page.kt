@@ -120,8 +120,9 @@ fun Toolbar.keepHeadline(margin: Int, sp: Float, oneLine: Boolean = false) {
             val centred = (gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) or Gravity.CENTER_VERTICAL
             if (gravity != centred) child.updateLayoutParams<Toolbar.LayoutParams> { this.gravity = centred }
         }
-        val menu = children.filterIsInstance<ActionMenuView>().firstOrNull()
-        val buttons = menu?.children?.filter { it.isVisible }?.sumOf { it.measuredWidth } ?: 0
+        // The menu, and what a layout put into the bar.
+        val buttons = children.filter { it !is TextView && it !is ImageButton }
+            .flatMap { if (it is ActionMenuView) it.children else sequenceOf(it) }.filter { it.isVisible }.sumOf { it.measuredWidth }
         val now = title to buttons
         if (now == last) return
         last = now

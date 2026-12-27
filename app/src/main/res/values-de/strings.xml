@@ -1049,6 +1049,13 @@
     <string name="pdf_viewer_page_format">Seite %1$d von %2$d</string>
     <string name="pdf_viewer_error">Diese PDF lässt sich nicht öffnen. Sie ist vielleicht beschädigt oder mit Passwort geschützt.</string>
     <string name="pdf_viewer_page_error_format">Seite %1$d lässt sich nicht anzeigen. Sie ist vielleicht beschädigt oder zu groß.</string>
+    <string name="pdf_viewer_go_to_page">Gehe zu Seite</string>
+    <string name="pdf_viewer_page_label">Seite</string>
+    <string name="pdf_viewer_page_count_format">von %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Gib eine Seitenzahl von 1 bis %1$d ein.</string>
+    <string name="pdf_viewer_resume_notice_format">Weiter auf Seite %1$d</string>
+    <string name="pdf_viewer_dark">Dunkel</string>
+    <string name="pdf_viewer_dark_pages">Seiten dunkel</string>
     <string name="home_customize_recent">Zuletzt verwendet</string>
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Waagerecht</string>

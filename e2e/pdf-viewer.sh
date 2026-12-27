@@ -4,8 +4,11 @@
 # PDF viewer, WRITES: creates /storage/emulated/0/ordo-e2e-pdf with a three-page PDF (three black-on-white pages made by
 # Pillow on the host) and a file that only calls itself a PDF, and removes it again. A tap in the folder list opens the
 # viewer with the file name as the title and "Page 1 of 3"; the page really renders (most of the screen is white paper);
-# a sideways swipe goes to page 2, page 3 and, past the end, stays on 3; swiping back returns to page 1; the toolbar's
-# back arrow ends the viewer and the folder list is back. The broken file shows the error text and no page count.
+# a sideways swipe goes to page 2, page 3 and, past the end, stays on 3; swiping back returns to page 1. A tap on the page
+# line asks for a page: 9 is refused with the range, 3 typed over it goes there, and 1 goes back. The toolbar's back arrow
+# ends the viewer and the folder list is back. Left on page 3, the PDF opens there again and says so; "From the beginning"
+# goes to page 1, and left there it opens at page 1. "Dark" in the bar turns the paper black, also after opening again, and
+# a second tap turns it white; the switch is left off. The broken file shows the error text and no page count.
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/ordo-e2e-pdf
 tmp=$(mktemp -d)
@@ -31,16 +34,19 @@ wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
 # The middle of the screen is mostly white where a page is shown: the pager's own grey would not pass. Only the middle
 # fifth of the width counts: in landscape an upright page fits the height and covers a third of the width (A15).
-white_share() {
+white_share() { paper white; }
+dark_share() { paper dark; }
+paper() {
     screenshot "$tmp/s.png" || return 1
-    python3 -I - "$tmp/s.png" <<'PY'
+    python3 -I - "$tmp/s.png" "$1" <<'PY'
 import sys
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("L")
 w, h = im.size
 box = im.crop((w * 2 // 5, h // 5, w * 3 // 5, h * 4 // 5))
 pixels = list(box.getdata())
-sys.exit(0 if sum(1 for p in pixels if p > 235) / len(pixels) > 0.4 else 1)
+match = (lambda p: p > 235) if sys.argv[2] == "white" else (lambda p: p < 20)
+sys.exit(0 if sum(1 for p in pixels if match(p)) / len(pixels) > 0.4 else 1)
 PY
 }
 swipe_page() {
@@ -69,12 +75,46 @@ check "past the last page it stays on page 3" ui has "Seite 3 von 3|Page 3 of 3"
 swipe_page 2 8
 swipe_page 2 8
 check "swiping back returns to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
+ui tap "Seite 1 von 3|Page 1 of 3" >/dev/null
+check "a tap on the page line asks for a page" ui wait "Gehe zu Seite|Go to page" 5
+type_text 9; a shell input keyevent KEYCODE_ENTER
+check "a page that is not there is refused with the range" ui wait \
+    "Gib eine Seitenzahl von 1 bis 3 ein.|Enter a page number from 1 to 3." 5
+type_text 3; a shell input keyevent KEYCODE_ENTER
+check "3, typed over it, and Enter go to page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
+ui tap "Seite 3 von 3|Page 3 of 3" >/dev/null
+ui wait "Gehe zu Seite|Go to page" 5 >/dev/null
+type_text 1; a shell input keyevent KEYCODE_ENTER
+check "and 1 goes back to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
 ui tap "Schließen|Close" >/dev/null
 check "the toolbar's back arrow ends the viewer" eval 'wait_on filelist.FileListActivity 6'
 check "and the folder list is back" ui wait e2e-broken.pdf 5
+ui tap e2e-pages.pdf >/dev/null
+check "a PDF left on page 1 opens there" ui wait "Seite 1 von 3|Page 1 of 3" 6
+check "without a word about it" eval '! ui has "Weiter auf Seite 1|Continues on page 1"'
+swipe_page 8 2
+swipe_page 8 2
+ui tap "Schließen|Close" >/dev/null
+ui wait e2e-broken.pdf 5 >/dev/null
+ui tap e2e-pages.pdf >/dev/null
+check "left on page 3 it opens there" ui wait "Seite 3 von 3|Page 3 of 3" 6
+check "and says so" ui wait "Weiter auf Seite 3|Continues on page 3" 4
+ui tap "Von vorn|From the beginning" >/dev/null
+check "its button goes to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
+ui tap darkButton >/dev/null
+check "the switch in the bar turns the paper dark" eventually 6 dark_share
+ui tap "Schließen|Close" >/dev/null
+ui wait e2e-broken.pdf 5 >/dev/null
+ui tap e2e-pages.pdf >/dev/null
+check "opened again it is still dark" eventually 8 dark_share
+ui tap darkButton >/dev/null
+check "a second tap makes it white again" eventually 6 white_share
+ui tap "Schließen|Close" >/dev/null
+ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-broken.pdf >/dev/null
 check "a broken PDF still opens the viewer" wait_on viewer.pdf.PdfViewerActivity 8
 check "which says that it cannot open it" ui wait errorText 6
+check "and has no switch for dark pages" eval '! ui has darkButton'
 check "and shows no page count" eval '! ui has "Seite 1 von 1|Page 1 of 1"'
 back 1.5
 check "Back returns to the folder list" on filelist.FileListActivity
