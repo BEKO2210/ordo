@@ -12,6 +12,11 @@ a shell pm clear "$PKG" >/dev/null
 open_app
 guard
 check "a fresh start shows the welcome pages" wait_on home.OnboardingActivity 10
+a shell input keyevent BACK; sleep 1
+check "Back on the first page leaves Ordo" eval '! on home.OnboardingActivity && ! on home.HomeActivity'
+open_app
+guard
+check "and the welcome pages come again" wait_on home.OnboardingActivity 10
 check "the welcome pages can be skipped" ui has "Überspringen|Skip"
 skip_onboarding
 guard
