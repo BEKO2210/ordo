@@ -66,12 +66,19 @@ private fun rounded(context: Context, radius: Float): RippleDrawable = RippleDra
  */
 class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ViewGroup(context, attrs) {
     private class Option(val isNew: Boolean, val phone: HomePreview, val name: TextView, val hint: TextView, val touch: View) {
-        val springs = listOf(DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y).map { SpringAnimation(phone, it).setSpring(ordoSpring(1f)) }
+        val sizes = listOf(DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y).map { SpringAnimation(phone, it).setSpring(ordoSpring(1f)) }
+        val ways = listOf(phone, name, hint).map { SpringAnimation(it, DynamicAnimation.TRANSLATION_X).setSpring(ordoSpring()) }
+
+        /** Where its middle stands, or -1 before the first layout. */
+        var middle = -1f
     }
 
     private val dp = context.dpToDimension(1f)
     private val options: List<Option>
     private var chosen: TourLook = TourLook.current
+    private var isGliding = false
+    private var big = 0f
+    private var words = 0
 
     /** Somebody tapped one of the two. */
     var onChoose: (isNew: Boolean) -> Unit = {}
@@ -82,7 +89,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
         options = listOf(true, false).map { isNew ->
             val words = entries[if (isNew) 0 else 1].split(Regex("\\s*[:：]\\s*"), 2)
             val phone = HomePreview(context).apply { show(TourLook(isNew, chosen.worldId)) }
-            val name = TextView(context).apply {
+            val name = TourTextView(context).apply {
                 TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Display_Section)
                 gravity = Gravity.CENTER
                 text = words[0]
@@ -121,6 +128,10 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     internal fun choose(look: TourLook, animate: Boolean) {
         val worldChanged = chosen.worldId != look.worldId
+        if (chosen.isNew != look.isNew) {
+            isGliding = animate && Motion.any
+            requestLayout()
+        }
         chosen = look
         for (option in options) {
             val isChosen = option.isNew == look.isNew
@@ -128,14 +139,15 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             val scale = if (isChosen) 1f else BEHIND
             option.phone.animate().alpha(if (isChosen) 1f else 0.72f).setDuration(if (animate && Motion.any) 250 else 0).start()
             if (animate && Motion.any) {
-                option.springs.forEach { it.animateToFinalPosition(scale) }
+                option.sizes.forEach { it.animateToFinalPosition(scale) }
             } else {
-                option.springs.forEach { it.cancel() }
+                option.sizes.forEach { it.cancel() }
                 option.phone.scaleX = scale
                 option.phone.scaleY = scale
             }
             option.phone.elevation = (if (isChosen) 13 else 3) * dp
             option.touch.isSelected = isChosen
+            option.phone.isAlive = isChosen
             val tick = if (isChosen) ResourcesCompat.getDrawable(resources, R.drawable.check_circle_icon_white_24dp, context.theme)!!.mutate() else null
             // The deep tone of the button is too dark for a sign on a dark page.
             tick?.setTint(if (context.isNight && look.isNew) look.tone(StudioTone.BLUE).light else look.accents(context)[1])
@@ -147,63 +159,66 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val gap = (GAP * dp).toInt()
-        val half = (w - gap) / 2
-        var words = 0
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        val gap = GAP * dp
+        val half = MeasureSpec.makeMeasureSpec(((w - gap) / 2).toInt(), MeasureSpec.AT_MOST)
+        words = 0
+        var wordsWidth = 0
         for (option in options) {
-            val at = MeasureSpec.makeMeasureSpec(half, MeasureSpec.AT_MOST)
-            option.name.measure(at, MeasureSpec.UNSPECIFIED)
-            option.hint.measure(at, MeasureSpec.UNSPECIFIED)
-            words = maxOf(words, option.name.measuredHeight + option.hint.measuredHeight)
+            option.name.measure(half, MeasureSpec.UNSPECIFIED)
+            option.hint.measure(half, MeasureSpec.UNSPECIFIED)
+            words = maxOf(words, option.name.measuredHeight + option.hint.measuredHeight + (WORDS_TOP * dp).toInt())
+            wordsWidth = maxOf(wordsWidth, option.hint.measuredWidth)
         }
-        words += (WORDS_TOP * dp).toInt()
-        val least = suggestedMinimumHeight + words
-        val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) least
-            else maxOf(MeasureSpec.getSize(heightMeasureSpec), 0)
-        val phoneHeight = minOf((h - words).toFloat(), half * HomePreview.ASPECT, MOST * dp * HomePreview.ASPECT).coerceAtLeast(1f)
-        val phoneWidth = phoneHeight / HomePreview.ASPECT
+        // The chosen phone is the big one; the other keeps room for its words.
+        big = minOf((w - gap) / (1 + BEHIND), w - gap - wordsWidth, (h - words) / HomePreview.ASPECT, MOST * dp).coerceAtLeast(1f)
         for (option in options) {
             option.phone.measure(
-                MeasureSpec.makeMeasureSpec(phoneWidth.toInt(), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(phoneHeight.toInt(), MeasureSpec.EXACTLY)
-            )
-            option.touch.measure(
-                MeasureSpec.makeMeasureSpec(half, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec((phoneHeight + words).toInt(), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec(big.toInt(), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec((big * HomePreview.ASPECT).toInt(), MeasureSpec.EXACTLY)
             )
         }
         setMeasuredDimension(w, h)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val phone = options[0].phone
-        // Close together on a wide screen, not each lost in its half.
-        val column = minOf(options[0].touch.measuredWidth.toFloat(), maxOf(phone.measuredWidth * 1.35f, 170 * dp))
         val gap = GAP * dp
-        val top = ((height - options[0].touch.measuredHeight) / 2).coerceAtLeast(0)
+        val wordsWidth = options.maxOf { it.hint.measuredWidth }
+        val columns = options.map { maxOf(if (it.isNew == chosen.isNew) big else big * BEHIND, wordsWidth.toFloat()) }
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        options.forEachIndexed { index, option ->
-            val side = if ((index == 0) != rtl) -1 else 1
-            val middle = width / 2f + side * (column + gap) / 2
+        val phoneHeight = options[0].phone.measuredHeight
+        val top = ((height - phoneHeight - words) / 2).coerceAtLeast(0)
+        var left = (width - columns.sum() - gap) / 2
+        for (index in if (rtl) options.indices.reversed() else options.indices) {
+            val option = options[index]
+            val middle = left + columns[index] / 2
             fun View.place(from: Int) {
-                val left = (middle - measuredWidth / 2f).toInt()
-                layout(left, from, left + measuredWidth, from + measuredHeight)
+                val start = (middle - measuredWidth / 2f).toInt()
+                layout(start, from, start + measuredWidth, from + measuredHeight)
             }
             option.phone.place(top)
             option.phone.pivotX = option.phone.measuredWidth / 2f
             option.phone.pivotY = option.phone.measuredHeight.toFloat()
-            option.name.place(top + option.phone.measuredHeight + (WORDS_TOP * dp).toInt())
+            option.name.place(top + phoneHeight + (WORDS_TOP * dp).toInt())
             option.hint.place(option.name.bottom)
-            option.touch.layout((middle - column / 2).toInt(), top, (middle + column / 2).toInt(), top + option.touch.measuredHeight)
+            option.touch.layout(left.toInt(), top, (left + columns[index]).toInt(), top + phoneHeight + words)
+            // The new places are taken with a spring, from where everything stands now.
+            if (isGliding && option.middle >= 0) for (way in option.ways) {
+                way.setStartValue(way.spring.finalPosition + option.phone.translationX + option.middle - middle)
+                way.start()
+            }
+            option.middle = middle
+            left += columns[index] + gap
         }
+        isGliding = false
     }
 
     private companion object {
         const val GAP = 13f
-        const val WORDS_TOP = 10f
+        const val WORDS_TOP = 13f
         // The widest a phone gets, on a tablet.
-        const val MOST = 260f
-        const val BEHIND = 0.86f
+        const val MOST = 300f
+        const val BEHIND = 0.74f
     }
 }
 

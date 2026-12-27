@@ -497,9 +497,9 @@
     <string name="onboarding_ai_example">Download से सभी MP3 फ़ाइलें Music में ले जाएं</string>
     <string name="onboarding_access_title">आपकी फ़ाइलों का एक्सेस</string>
     <string name="onboarding_access_done">एक्सेस मिल गया। अब आप तैयार हैं।</string>
-    <string name="tour_welcome_text">सब कुछ आपके फ़ोन पर, सलीके से और सिर्फ़ आपके लिए।</string>
-    <string name="tour_look_title">आपको कौन सा रूप पसंद है?</string>
-    <string name="tour_look_text">इसे कभी भी सेटिंग › दिखावट में बदला जा सकता है।</string>
+    <string name="tour_welcome_text">आपकी फ़ाइलें, सलीके से।</string>
+    <string name="tour_look_title">अपना रूप चुनें</string>
+    <string name="tour_look_text">इसे सेटिंग में कभी भी बदला जा सकता है।</string>
     <string name="tour_pictures_title">चमकती तस्वीरें</string>
     <string name="tour_pictures_text">एक टैप में रोशनी, रंग और लुक। मूल फ़ोटो वैसी ही रहती है।</string>
     <string name="tour_music_title">आपका संगीत, आपका अंदाज़</string>

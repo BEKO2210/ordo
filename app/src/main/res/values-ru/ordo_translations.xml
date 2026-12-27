@@ -467,9 +467,9 @@
     <string name="onboarding_ai_example">Переместить все MP3 из папки «Загрузки» в папку «Музыка»</string>
     <string name="onboarding_access_title">Доступ к файлам</string>
     <string name="onboarding_access_done">Доступ предоставлен. Всё готово.</string>
-    <string name="tour_welcome_text">Всё на вашем телефоне: аккуратно и только для вас.</string>
-    <string name="tour_look_title">Какое оформление вам нравится?</string>
-    <string name="tour_look_text">Его можно изменить в любой момент: Настройки › Оформление.</string>
+    <string name="tour_welcome_text">Ваши файлы в полном порядке.</string>
+    <string name="tour_look_title">Выберите оформление</string>
+    <string name="tour_look_text">Его всегда можно изменить в настройках.</string>
     <string name="tour_pictures_title">Яркие фотографии</string>
     <string name="tour_pictures_text">Свет, цвет и стили одним касанием. Оригинал не меняется.</string>
     <string name="tour_music_title">Ваша музыка, ваш звук</string>

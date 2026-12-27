@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.home.tour
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
@@ -21,6 +22,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.GridLayout
 import android.widget.ImageView
@@ -30,6 +32,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.card.MaterialCardView
 import me.zhanghai.android.files.R
@@ -74,6 +77,48 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private val clip = Path()
     private lateinit var screen: View
     private var look = TourLook(isNew = false, worldId = 0)
+    private var hidden = 0f
+
+    // As if a thumb looked through it: down to the storage and back, with a rest at both ends.
+    private val scroll = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 7_000
+        repeatCount = ValueAnimator.INFINITE
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            val time = (it.animatedValue as Float) * 7
+            place(softPhase(time, 1.4f, 1.3f) - softPhase(time, 4.4f, 1.3f))
+        }
+    }
+
+    /** The chosen one moves, the other waits. */
+    var isAlive = false
+        set(value) {
+            field = value
+            run()
+        }
+
+    private fun run() {
+        if (isAlive && Motion.full && isShown) {
+            if (!scroll.isStarted) scroll.start()
+        } else {
+            scroll.cancel()
+            if (::screen.isInitialized) place(0f)
+        }
+    }
+
+    private fun place(down: Float) {
+        screen.translationY = bezelWidth(width) - hidden * down
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        run()
+    }
+
+    override fun onDetachedFromWindow() {
+        scroll.cancel()
+        super.onDetachedFromWindow()
+    }
 
     init {
         setWillNotDraw(false)
@@ -82,6 +127,8 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
             applyOverrideConfiguration(Configuration().apply { fontScale = 1f })
         }
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        // Two of them stand on one page with the same ids inside: neither saves or restores anything.
+        isSaveFromParentEnabled = false
     }
 
     internal fun show(look: TourLook, animate: Boolean = false) {
@@ -101,13 +148,15 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
             val item = inflater.inflate(R.layout.home_recent_item, recent, false) as MaterialCardView
             val image = item.findViewById<ImageView>(R.id.thumbnailImage)
             image.scaleType = ImageView.ScaleType.CENTER_CROP
-            image.setImageBitmap(scenery.paint((62 * density).toInt(), (38 * density).toInt()))
+            val photo = scenery.paint((72 * density).toInt(), (72 / 1.618f * density).toInt())
+            image.setImageDrawable(RoundedBitmapDrawableFactory.create(resources, photo).apply {
+                if (look.isNew) cornerRadius = 13 * density
+            })
             val name = item.findViewById<TextView>(R.id.nameText)
-            name.text = "IMG_${1204 + scenery.ordinal * 7}"
+            name.text = "IMG_${scenery.ordinal + 1}"
             if (look.isNew) {
                 item.setCardBackgroundColor(Color.TRANSPARENT)
                 name.gravity = Gravity.CENTER_HORIZONTAL
-                image.clipToRoundRect(context.dpToDimension(13f))
             }
             (item.layoutParams as MarginLayoutParams).width = (72 * density).toInt()
             recent.addView(item)
@@ -219,7 +268,12 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val scale = screenScale(w)
         screen.measure(
             MeasureSpec.makeMeasureSpec((SCREEN_WIDTH * density).toInt(), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(((h - 2 * bezelWidth(w)) / scale).toInt(), MeasureSpec.EXACTLY)
+            MeasureSpec.UNSPECIFIED
+        )
+        // As long as its content or the phone; what is longer ends below the edge, as on a phone.
+        val seen = ((h - 2 * bezelWidth(w)) / scale).toInt()
+        if (screen.measuredHeight < seen) screen.measure(
+            MeasureSpec.makeMeasureSpec((SCREEN_WIDTH * density).toInt(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(seen, MeasureSpec.EXACTLY)
         )
     }
 
@@ -237,7 +291,8 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
             screen.scaleX = scale
             screen.scaleY = scale
             screen.translationX = inset
-            screen.translationY = inset
+            hidden = (screen.measuredHeight * scale - (height - 2 * inset)).coerceAtLeast(0f)
+            if (!scroll.isStarted) screen.translationY = inset
         }
         frame.set(0f, 0f, width.toFloat(), height.toFloat())
         val radius = width * RADIUS

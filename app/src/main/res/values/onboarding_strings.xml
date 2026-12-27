@@ -14,9 +14,9 @@
     <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
     <string name="onboarding_access_title">Access to your files</string>
     <string name="onboarding_access_done">Access granted. You’re all set.</string>
-    <string name="tour_welcome_text">Everything on your phone, neatly in order and only for you.</string>
-    <string name="tour_look_title">Which look do you like?</string>
-    <string name="tour_look_text">You can change it any time in Settings › Appearance.</string>
+    <string name="tour_welcome_text">Your files, beautifully in order.</string>
+    <string name="tour_look_title">Choose your look</string>
+    <string name="tour_look_text">You can change it any time in Settings.</string>
     <string name="tour_pictures_title">Pictures that shine</string>
     <string name="tour_pictures_text">Light, colour and looks at a tap. Your original stays as it is.</string>
     <string name="tour_music_title">Your music, your sound</string>

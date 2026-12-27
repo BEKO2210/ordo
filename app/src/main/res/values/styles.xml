@@ -156,7 +156,10 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:clipChildren">false</item>
         <item name="android:clipToPadding">false</item>
+        <item name="android:fadingEdgeLength">@dimen/phi_34</item>
         <item name="android:fillViewport">true</item>
+        <item name="android:paddingHorizontal">@dimen/phi_21</item>
+        <item name="android:requiresFadingEdge">vertical</item>
         <item name="android:scrollbars">none</item>
     </style>
 
@@ -164,9 +167,10 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:clipChildren">false</item>
+        <item name="android:gravity">center_horizontal</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:paddingTop">@dimen/phi_13</item>
-        <item name="android:paddingBottom">@dimen/phi_8</item>
+        <item name="android:paddingTop">@dimen/phi_21</item>
+        <item name="android:paddingBottom">@dimen/phi_13</item>
     </style>
 
     <style name="Widget.Ordo.TourTitle" parent="">
@@ -175,14 +179,14 @@
         <item name="android:accessibilityHeading">true</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">?colorOnSurface</item>
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">@dimen/tour_title</item>
     </style>
 
     <!-- What is needed and what comes next, in small. -->
     <style name="Widget.Ordo.TourNote" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/phi_8</item>
+        <item name="android:layout_marginTop">@dimen/phi_13</item>
         <item name="android:gravity">center</item>
         <item name="android:textAppearance">?textAppearanceBodySmall</item>
         <item name="android:textColor">?android:textColorSecondary</item>
@@ -191,7 +195,7 @@
     <style name="Widget.Ordo.TourReason" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/phi_13</item>
+        <item name="android:layout_marginTop">@dimen/phi_21</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
     </style>
@@ -210,6 +214,7 @@
         <item name="android:layout_weight">1</item>
         <item name="android:textAppearance">?textAppearanceBodyLarge</item>
         <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:textSize">@dimen/tour_text</item>
     </style>
 
     <style name="Widget.Ordo.OnboardingText" parent="">
@@ -220,6 +225,7 @@
         <item name="android:lineSpacingMultiplier">1.2</item>
         <item name="android:textAppearance">?textAppearanceBody1</item>
         <item name="android:textColor">?android:textColorSecondary</item>
+        <item name="android:textSize">@dimen/tour_text</item>
     </style>
 
     <style name="Widget.Ordo.AudioPlayer.Title" parent="">

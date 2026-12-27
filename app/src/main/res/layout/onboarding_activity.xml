@@ -22,43 +22,28 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipChildren="false"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/phi_21">
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/skipButton"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginHorizontal="@dimen/phi_13"
             android:layout_marginTop="@dimen/phi_5"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <me.zhanghai.android.files.home.tour.TourProgressView
-                android:id="@+id/progress"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:focusable="true" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/skipButton"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/phi_13"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:paddingHorizontal="@dimen/phi_8"
-                android:text="@string/onboarding_skip"
-                android:textAllCaps="false"
-                android:textColor="?android:textColorSecondary" />
-        </LinearLayout>
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="@dimen/phi_8"
+            android:text="@string/onboarding_skip"
+            android:textAllCaps="false"
+            android:textColor="?android:textColorSecondary" />
 
         <FrameLayout
             android:id="@+id/pageContainer"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipChildren="false">
+            android:layout_weight="1">
 
             <!-- 1: welcome -->
             <androidx.core.widget.NestedScrollView
@@ -67,7 +52,8 @@
 
                 <me.zhanghai.android.files.home.tour.TourPage
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false">
 
                     <me.zhanghai.android.files.home.tour.TourSignView
                         android:id="@+id/welcomeSign"
@@ -78,12 +64,12 @@
 
                     <LinearLayout style="@style/Widget.Ordo.TourWords">
 
-                        <me.zhanghai.android.files.home.tour.TourTitleView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             android:id="@+id/welcomeTitle"
                             style="@style/Widget.Ordo.TourTitle"
                             android:text="@string/onboarding_welcome_title" />
 
-                        <TextView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             style="@style/Widget.Ordo.OnboardingText"
                             android:text="@string/tour_welcome_text" />
                     </LinearLayout>
@@ -98,7 +84,8 @@
 
                 <me.zhanghai.android.files.home.tour.TourPage
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false">
 
                     <me.zhanghai.android.files.home.tour.LookChooser
                         android:id="@+id/lookChooser"
@@ -108,20 +95,20 @@
 
                     <LinearLayout style="@style/Widget.Ordo.TourWords">
 
-                        <me.zhanghai.android.files.home.tour.WorldRow
-                            android:id="@+id/worldRow"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="@dimen/phi_5" />
-
-                        <me.zhanghai.android.files.home.tour.TourTitleView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             android:id="@+id/lookTitle"
                             style="@style/Widget.Ordo.TourTitle"
                             android:text="@string/tour_look_title" />
 
-                        <TextView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             style="@style/Widget.Ordo.OnboardingText"
                             android:text="@string/tour_look_text" />
+
+                        <me.zhanghai.android.files.home.tour.WorldRow
+                            android:id="@+id/worldRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/phi_8" />
                     </LinearLayout>
                 </me.zhanghai.android.files.home.tour.TourPage>
             </androidx.core.widget.NestedScrollView>
@@ -134,7 +121,8 @@
 
                 <me.zhanghai.android.files.home.tour.TourPage
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false">
 
                     <me.zhanghai.android.files.home.tour.TourStageView
                         android:id="@+id/stage"
@@ -170,7 +158,8 @@
 
                 <me.zhanghai.android.files.home.tour.TourPage
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false">
 
                     <me.zhanghai.android.files.home.tour.AccessPictureView
                         android:id="@+id/accessPicture"
@@ -180,7 +169,7 @@
 
                     <LinearLayout style="@style/Widget.Ordo.TourWords">
 
-                        <me.zhanghai.android.files.home.tour.TourTitleView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             android:id="@+id/accessTitle"
                             style="@style/Widget.Ordo.TourTitle"
                             android:text="@string/onboarding_access_title" />
@@ -207,7 +196,7 @@
                                 android:text="@string/tour_access_private" />
                         </LinearLayout>
 
-                        <TextView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             android:id="@+id/accessText"
                             style="@style/Widget.Ordo.TourNote"
                             android:accessibilityLiveRegion="polite"
@@ -224,7 +213,8 @@
 
                 <me.zhanghai.android.files.home.tour.TourPage
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false">
 
                     <me.zhanghai.android.files.home.tour.TourSignView
                         android:id="@+id/readySign"
@@ -235,12 +225,12 @@
 
                     <LinearLayout style="@style/Widget.Ordo.TourWords">
 
-                        <me.zhanghai.android.files.home.tour.TourTitleView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             android:id="@+id/readyTitle"
                             style="@style/Widget.Ordo.TourTitle"
                             android:text="@string/tour_ready_title" />
 
-                        <TextView
+                        <me.zhanghai.android.files.home.tour.TourTextView
                             style="@style/Widget.Ordo.OnboardingText"
                             android:text="@string/tour_ready_text" />
                     </LinearLayout>
@@ -248,17 +238,31 @@
             </androidx.core.widget.NestedScrollView>
         </FrameLayout>
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/nextButton"
+        <LinearLayout
+            android:id="@+id/footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/phi_13"
-            android:layout_marginBottom="@dimen/phi_21"
-            android:background="@null"
-            android:minHeight="56dp"
-            android:stateListAnimator="@null"
-            android:textAllCaps="false"
-            android:textSize="17sp"
-            tools:text="@string/onboarding_next" />
+            android:layout_marginHorizontal="@dimen/phi_21"
+            android:orientation="vertical">
+
+            <me.zhanghai.android.files.home.tour.TourProgressView
+                android:id="@+id/progress"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/phi_34"
+                android:focusable="true" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/nextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/phi_5"
+                android:layout_marginBottom="@dimen/phi_21"
+                android:background="@null"
+                android:minHeight="56dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textSize="17sp"
+                tools:text="@string/onboarding_next" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

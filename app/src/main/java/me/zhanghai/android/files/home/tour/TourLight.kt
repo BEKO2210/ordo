@@ -25,6 +25,7 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.graphics.ColorUtils
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import me.zhanghai.android.files.R
@@ -228,16 +229,14 @@ internal class PillDrawable(context: Context, private var colours: IntArray) : D
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
-/** One thin line per step; the ones behind and the current one are filled. */
+/** One dot per step; the current one is drawn out to a line, the ones behind stay filled. */
 class TourProgressView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    private val thickness = context.dpToDimension(4f)
-    private val gap = context.dpToDimension(5f)
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.18f)
-    }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val dot = context.dpToDimension(8f)
+    private val line = context.dpToDimension(28f)
+    private val track = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.22f)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var animator: ValueAnimator? = null
-    private var colours = intArrayOf(Color.GRAY, Color.GRAY, Color.GRAY)
+    private var colour = track
 
     var count = 5
         set(value) {
@@ -245,13 +244,13 @@ class TourProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
             invalidate()
         }
 
-    /** How many lines are full; the fraction belongs to the one that fills. */
+    /** The step that is reached, counted from 1; between two of them on the way. */
     internal var filled = 0f
         private set
 
-    internal fun setColours(colours: IntArray) {
-        this.colours = colours
-        updateShader()
+    internal fun setColour(colour: Int) {
+        this.colour = colour
+        invalidate()
     }
 
     fun fillTo(steps: Int, animate: Boolean) {
@@ -262,30 +261,23 @@ class TourProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
             return
         }
         animator = ValueAnimator.ofFloat(filled, steps.toFloat()).apply {
-            duration = 450
+            duration = 340
             addUpdateListener { filled = it.animatedValue as Float; invalidate() }
             start()
         }
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateShader()
-
-    private fun updateShader() {
-        fill.shader = LinearGradient(0f, 0f, maxOf(1f, width.toFloat()), 0f, colours, null, Shader.TileMode.CLAMP)
-        invalidate()
-    }
-
     override fun onDraw(canvas: Canvas) {
-        val length = (width - gap * (count - 1)) / count
-        val top = (height - thickness) / 2
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        for (line in 0 until count) {
-            val left = (if (rtl) count - 1 - line else line) * (length + gap)
-            canvas.drawRoundRect(left, top, left + length, top + thickness, thickness / 2, thickness / 2, track)
-            val part = (filled - line).coerceIn(0f, 1f) * length
-            if (part <= 0f) continue
-            val from = if (rtl) left + length - part else left
-            canvas.drawRoundRect(from, top, from + part, top + thickness, thickness / 2, thickness / 2, fill)
+        var x = (width - (count * 2 - 1) * dot - (line - dot)) / 2
+        val top = (height - dot) / 2
+        for (place in 0 until count) {
+            val step = (if (rtl) count - place else place + 1).toFloat()
+            val near = (1 - abs(filled - step)).coerceIn(0f, 1f)
+            val long = mix(dot, line, near)
+            paint.color = ColorUtils.blendARGB(track, colour, (filled - step + 1).coerceIn(0f, 1f))
+            canvas.drawRoundRect(x, top, x + long, top + dot, dot / 2, dot / 2, paint)
+            x += long + dot
         }
     }
 

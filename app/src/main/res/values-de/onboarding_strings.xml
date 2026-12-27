@@ -14,9 +14,9 @@
     <string name="onboarding_ai_example">Verschiebe alle MP3s aus Download nach Musik</string>
     <string name="onboarding_access_title">Zugriff auf deine Dateien</string>
     <string name="onboarding_access_done">Zugriff erteilt. Alles bereit.</string>
-    <string name="tour_welcome_text">Alles auf deinem Handy, schön geordnet und nur für dich.</string>
-    <string name="tour_look_title">Welches Aussehen gefällt dir?</string>
-    <string name="tour_look_text">Du kannst es jederzeit unter Einstellungen › Aussehen ändern.</string>
+    <string name="tour_welcome_text">Deine Dateien, schön geordnet.</string>
+    <string name="tour_look_title">Wähle dein Aussehen</string>
+    <string name="tour_look_text">Jederzeit in den Einstellungen änderbar.</string>
     <string name="tour_pictures_title">Bilder, die strahlen</string>
     <string name="tour_pictures_text">Licht, Farbe und Looks mit einem Tipp. Dein Original bleibt, wie es ist.</string>
     <string name="tour_music_title">Deine Musik, dein Klang</string>

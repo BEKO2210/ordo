@@ -467,9 +467,9 @@
     <string name="onboarding_ai_example">Mova todos os MP3s de Download para Música</string>
     <string name="onboarding_access_title">Acesso aos seus arquivos</string>
     <string name="onboarding_access_done">Acesso concedido. Tudo pronto.</string>
-    <string name="tour_welcome_text">Tudo no seu celular, bem organizado e só para você.</string>
-    <string name="tour_look_title">De qual visual você gosta mais?</string>
-    <string name="tour_look_text">Você pode mudar quando quiser em Configurações › Aparência.</string>
+    <string name="tour_welcome_text">Seus arquivos, bem organizados.</string>
+    <string name="tour_look_title">Escolha seu visual</string>
+    <string name="tour_look_text">Dá para mudar quando quiser nas configurações.</string>
     <string name="tour_pictures_title">Fotos que brilham</string>
     <string name="tour_pictures_text">Luz, cor e estilos com um toque. O original continua como está.</string>
     <string name="tour_music_title">Sua música, seu som</string>

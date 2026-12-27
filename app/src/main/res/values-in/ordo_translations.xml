@@ -467,9 +467,9 @@
     <string name="onboarding_ai_example">Pindahkan semua MP3 dari Download ke Musik</string>
     <string name="onboarding_access_title">Akses ke berkas Anda</string>
     <string name="onboarding_access_done">Akses diberikan. Semuanya sudah siap.</string>
-    <string name="tour_welcome_text">Semua di ponsel Anda, tertata rapi dan hanya untuk Anda.</string>
-    <string name="tour_look_title">Tampilan mana yang Anda suka?</string>
-    <string name="tour_look_text">Anda bisa mengubahnya kapan saja di Setelan › Tampilan.</string>
+    <string name="tour_welcome_text">Berkas Anda, tertata rapi.</string>
+    <string name="tour_look_title">Pilih tampilan Anda</string>
+    <string name="tour_look_text">Bisa diubah kapan saja di Setelan.</string>
     <string name="tour_pictures_title">Foto yang bersinar</string>
     <string name="tour_pictures_text">Cahaya, warna, dan gaya dengan satu ketukan. Foto asli tetap utuh.</string>
     <string name="tour_music_title">Musik Anda, selera Anda</string>

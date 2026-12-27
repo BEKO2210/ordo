@@ -9,9 +9,9 @@
     <string name="onboarding_ai_example">將 Download 中的所有 MP3 移動到 Music</string>
     <string name="onboarding_access_title">存取你的檔案</string>
     <string name="onboarding_access_done">已授予權限，一切就緒。</string>
-    <string name="tour_welcome_text">手機裡的一切，井然有序，只屬於你。</string>
-    <string name="tour_look_title">你喜歡哪種外觀？</string>
-    <string name="tour_look_text">隨時可以在「設定 › 外觀」中變更。</string>
+    <string name="tour_welcome_text">你的檔案，井然有序。</string>
+    <string name="tour_look_title">選擇你的外觀</string>
+    <string name="tour_look_text">隨時可以在設定中變更。</string>
     <string name="tour_pictures_title">讓照片更亮眼</string>
     <string name="tour_pictures_text">光線、色彩和濾鏡，一點就好。原圖保持不變。</string>
     <string name="tour_music_title">你的音樂，你的音色</string>

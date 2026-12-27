@@ -134,4 +134,8 @@
     <dimen name="image_viewer_bar_corner">28dp</dimen>
     <dimen name="image_viewer_bar_stroke">1dp</dimen>
     <dimen name="image_editor_side_panel_width">360dp</dimen>
+
+    <!-- Headline and text of the first start (home/tour) -->
+    <dimen name="tour_title">28sp</dimen>
+    <dimen name="tour_text">16sp</dimen>
 </resources>

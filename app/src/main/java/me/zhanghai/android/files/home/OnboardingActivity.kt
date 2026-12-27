@@ -17,6 +17,7 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
@@ -63,12 +64,15 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.OnboardingActivityBinding
 import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.home.tour.PillDrawable
 import me.zhanghai.android.files.home.tour.TourFlow
 import me.zhanghai.android.files.home.tour.TourLook
 import me.zhanghai.android.files.home.tour.TourPage
 import me.zhanghai.android.files.home.tour.TourStep
+import me.zhanghai.android.files.home.tour.isNight
+import me.zhanghai.android.files.home.tour.isTourBeside
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.ui.Motion
@@ -190,25 +194,36 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private fun setUpFrame() {
         val metrics = resources.displayMetrics
         val isWide = metrics.widthPixels > metrics.heightPixels
+        // On a tablet a page of its own size in the middle, larger than on a phone and with larger letters.
         val widest = resources.getDimensionPixelSize(if (isWide) R.dimen.phi_987 else R.dimen.phi_610)
-        if (metrics.widthPixels > widest) {
-            binding.contentLayout.updateLayoutParams<FrameLayout.LayoutParams> { width = widest; gravity = Gravity.CENTER_HORIZONTAL }
+        val highest = resources.getDimensionPixelSize(if (isWide) R.dimen.phi_610 else R.dimen.phi_987)
+        binding.contentLayout.updateLayoutParams<FrameLayout.LayoutParams> {
+            if (metrics.widthPixels > widest) width = widest
+            if (metrics.heightPixels > highest + dpToDimensionPixelSize(89)) height = highest
+            gravity = Gravity.CENTER
         }
-        if (metrics.widthPixels > dpToDimensionPixelSize(600)) {
-            binding.nextButton.updateLayoutParams<LinearLayout.LayoutParams> {
-                width = resources.getDimensionPixelSize(R.dimen.phi_377)
-                gravity = Gravity.CENTER_HORIZONTAL
+        if (resources.configuration.isTourBeside) {
+            // The button stands under the words, so the picture has the whole height of its side.
+            val side = resources.getDimensionPixelSize(R.dimen.phi_21)
+            val footer = dpToDimensionPixelSize(34 + 5 + 56 + 21)
+            binding.footer.updateLayoutParams<LinearLayout.LayoutParams> {
+                width = (minOf(metrics.widthPixels, widest) - 2 * side - dpToDimensionPixelSize(34)) / 2
+                gravity = Gravity.END
+                topMargin = -footer
+            }
+            for (page in pages.values) {
+                val words = ((page as ViewGroup).getChildAt(0) as ViewGroup).getChildAt(1)
+                words.updatePadding(bottom = footer)
             }
         }
-        val side = resources.getDimensionPixelSize(R.dimen.phi_21)
         ViewCompat.setOnApplyWindowInsetsListener(binding.contentLayout) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            view.updatePadding(left = bars.left + side, top = bars.top, right = bars.right + side, bottom = bars.bottom)
+            view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
             insets
         }
         // The stage and the two phones may be as high as the screen lets them, a sign alone would drift apart from its words.
-        (binding.stage.parent as TourPage).pictureAspect = 1.12f
-        (binding.lookChooser.parent as TourPage).pictureAspect = 1.5f
+        (binding.stage.parent as TourPage).pictureAspect = 1.4f
+        (binding.lookChooser.parent as TourPage).pictureAspect = 1.6f
         (binding.accessPicture.parent as TourPage).pictureAspect = 0.85f
         pillColours = look.accents(this)
         pill = PillDrawable(this, pillColours)
@@ -265,7 +280,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             sign.isSelected = isCurrent
             val icon = AppCompatResources.getDrawable(this, scene.icon)!!.mutate()
             if (isCurrent) {
-                sign.setImageDrawable(OrbDrawable(this, accentTone, icon, glow = true))
+                sign.setImageDrawable(InsetDrawable(OrbDrawable(this, accentTone, icon), dpToDimensionPixelSize(6)))
                 sign.scaleType = ImageView.ScaleType.FIT_XY
             } else {
                 icon.setTint(getColorByAttr(android.R.attr.textColorSecondary))
@@ -304,6 +319,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             binding.accessPrivateOrb to R.drawable.ai_privacy_icon_white_24dp
         )) view.setImageDrawable(OrbDrawable(this, accentTone, AppCompatResources.getDrawable(this, icon)))
         val font = if (look.isNew) ResourcesCompat.getFont(this, R.font.ordo_display) else Typeface.create("sans-serif-medium", Typeface.BOLD)
+        binding.nextButton.typeface = font
         for (title in titles) {
             title.typeface = font
             title.letterSpacing = if (look.isNew) -0.02f else 0f
@@ -324,16 +340,11 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         val shown = if (flow.step == TourStep.WELCOME) look.copy(isNew = true) else look
         val to = shown.accents(this)
         binding.nextButton.setTextColor(shown.onAccent(this))
-        binding.nextButton.elevation = if (shown.isNew) dpToDimension(8f) else 0f
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            binding.nextButton.outlineSpotShadowColor = to[1]
-            binding.nextButton.outlineAmbientShadowColor = to[1]
-        }
         pillAnimator?.cancel()
         fun paint(share: Float) {
             pillColours = IntArray(3) { ColorUtils.blendARGB(from[it], to[it], share) }
             pill.set(pillColours)
-            binding.progress.setColours(pillColours)
+            binding.progress.setColour(if (shown.isNew && isNight) shown.tone(StudioTone.BLUE).light else pillColours[1])
         }
         if (!animate || !Motion.any) return paint(1f)
         pillAnimator = ValueAnimator.ofFloat(0f, 1f).apply {

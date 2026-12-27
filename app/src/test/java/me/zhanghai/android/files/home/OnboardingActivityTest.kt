@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.home
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Context
@@ -101,6 +102,8 @@ class OnboardingActivityTest {
         close()
         controller = Robolectric.buildActivity(OnboardingActivity::class.java, intent)
         if (state == null) controller.setup() else controller.setup(state)
+        // The first window takes over Robolectric's animation scale, 0, which also is the end of all motion in Ordo.
+        ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, 1f)
         idle()
     }
 

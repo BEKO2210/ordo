@@ -467,9 +467,9 @@
     <string name="onboarding_ai_example">Déplacer tous les MP3 de Téléchargements vers Musique</string>
     <string name="onboarding_access_title">Accès à vos fichiers</string>
     <string name="onboarding_access_done">Accès autorisé. Tout est prêt.</string>
-    <string name="tour_welcome_text">Tout sur votre téléphone, bien rangé et rien que pour vous.</string>
-    <string name="tour_look_title">Quelle apparence préférez-vous ?</string>
-    <string name="tour_look_text">Vous pouvez la changer à tout moment dans Réglages › Apparence.</string>
+    <string name="tour_welcome_text">Vos fichiers, joliment rangés.</string>
+    <string name="tour_look_title">Choisissez votre apparence</string>
+    <string name="tour_look_text">Modifiable à tout moment dans les réglages.</string>
     <string name="tour_pictures_title">Des photos éclatantes</string>
     <string name="tour_pictures_text">Lumière, couleurs et styles en un geste. L’original reste intact.</string>
     <string name="tour_music_title">Votre musique, votre son</string>

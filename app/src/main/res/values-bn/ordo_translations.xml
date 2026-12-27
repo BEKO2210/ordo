@@ -497,9 +497,9 @@
     <string name="onboarding_ai_example">Download থেকে সব MP3 Music-এ সরান</string>
     <string name="onboarding_access_title">আপনার ফাইলগুলোর অ্যাক্সেস</string>
     <string name="onboarding_access_done">অ্যাক্সেসের অনুমতি দেওয়া হয়েছে। সবকিছু প্রস্তুত।</string>
-    <string name="tour_welcome_text">সবকিছু আপনার ফোনেই, সুন্দর করে সাজানো আর শুধু আপনার জন্য।</string>
-    <string name="tour_look_title">কোন চেহারা আপনার পছন্দ?</string>
-    <string name="tour_look_text">সেটিংস › অ্যাপিয়ারেন্স থেকে যেকোনো সময় বদলাতে পারবেন।</string>
+    <string name="tour_welcome_text">আপনার ফাইল, সুন্দর করে সাজানো।</string>
+    <string name="tour_look_title">ডিজাইন বেছে নিন</string>
+    <string name="tour_look_text">সেটিংস থেকে যেকোনো সময় বদলানো যায়।</string>
     <string name="tour_pictures_title">ঝলমলে ছবি</string>
     <string name="tour_pictures_text">এক ট্যাপে আলো, রং ও লুক। আসল ছবি যেমন ছিল তেমনই থাকে।</string>
     <string name="tour_music_title">আপনার গান, আপনার সুর</string>

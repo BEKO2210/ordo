@@ -28,7 +28,6 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.PathParser
 import androidx.core.graphics.withSave
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.sin
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.GlassDrawable
@@ -60,8 +59,8 @@ internal abstract class StageScene(protected val context: Context, protected val
 
     protected fun icon(@DrawableRes id: Int): Drawable = AppCompatResources.getDrawable(context, id)!!.mutate()
 
-    protected fun orb(tone: StudioTone, @DrawableRes icon: Int, glow: Boolean = true) =
-        OrbDrawable(context, look.tone(tone), icon(icon), glow)
+    protected fun orb(tone: StudioTone, @DrawableRes icon: Int) =
+        OrbDrawable(context, look.tone(tone), icon(icon))
 
     protected fun Drawable.draw(canvas: Canvas, x: Float, y: Float, size: Float, scale: Float) {
         if (scale <= 0f) return
@@ -118,25 +117,16 @@ private class Photo(private val album: SceneryAlbum, private val scenery: Scener
     }
 }
 
-/** A flat photo turns vivid along a light that glides over it, and the editor's tools light up one after another. */
+/** A flat photo turns vivid along a light that glides over it. */
 private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum) : StageScene(context, look) {
     private val photo = Photo(album, Scenery.EVENING)
     private val flat = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val beam = Paint()
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; strokeWidth = 2.5f * dp }
     private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val arrow = icon(R.drawable.image_editor_compare_icon_24dp).apply { setTint(0xFF1E293B.toInt()) }
-    private val orbs = listOf(
-        orb(StudioTone.GOLD, R.drawable.image_editor_auto_icon_24dp, glow = false), orb(StudioTone.PINK, R.drawable.palette_icon_white_24dp, glow = false),
-        orb(StudioTone.CYAN, R.drawable.image_editor_looks_icon_24dp, glow = false), orb(StudioTone.VIOLET, R.drawable.image_editor_ai_icon_24dp, glow = false)
-    )
-    private val radius = 26 * dp
-    private var orbSize = 0f
 
     override fun onSize() {
-        orbSize = minOf(58 * dp, w * 0.17f, h * 0.24f)
-        val inset = minOf(16 * dp, w * 0.05f)
-        photo.set(inset, inset, w - inset, h - inset - orbSize * 0.42f)
+        photo.set(0f, 0f, w, h)
         flat.shader = photo.paint.shader
         // Little colour and little contrast, as an old phone would take it.
         flat.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
@@ -146,80 +136,58 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
             )))
         })
         photo.paint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.18f) })
-        beam.shader = LinearGradient(
-            -46 * dp, 0f, 46 * dp, 0f, intArrayOf(0x00FFFFFF, 0x66FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP
-        )
     }
 
     override fun draw(canvas: Canvas, seconds: Float) {
-        val rect = photo.rect
         // Rests before the edge, so that before and after stay side by side.
-        val x = rect.left + rect.width() * mix(0.06f, 0.70f, softPhase(seconds, 0.25f, 1.35f))
-        canvas.drawRoundRect(rect, radius, radius, flat)
+        val x = w * mix(0.06f, 0.68f, softPhase(seconds, 0.25f, 1.45f))
+        canvas.drawRect(photo.rect, flat)
         canvas.withSave {
-            clipRect(rect.left, rect.top, x, rect.bottom)
-            drawRoundRect(rect, radius, radius, photo.paint)
+            clipRect(0f, 0f, x, h)
+            drawRect(photo.rect, photo.paint)
         }
-        canvas.withSave {
-            clipRect(rect)
-            translate(x, 0f)
-            beam.alpha = (255 * (1 - 0.55f * phase(seconds, 1.5f, 0.4f))).toInt()
-            drawRect(-46 * dp, rect.top, 46 * dp, rect.bottom, beam)
-            drawLine(0f, rect.top, 0f, rect.bottom, line)
-        }
-        canvas.drawCircle(x, rect.centerY(), 17 * dp, knob)
-        arrow.draw(canvas, x, rect.centerY(), 20 * dp, 1f)
-        val step = orbSize * 1.24f
-        orbs.forEachIndexed { index, orb ->
-            orb.draw(canvas, w / 2 + (index - 1.5f) * step, rect.bottom, orbSize, springAt(seconds - 0.5f - 0.24f * index))
-        }
+        canvas.drawLine(x, 0f, x, h, line)
+        canvas.drawCircle(x, h / 2, 21 * dp, knob)
+        arrow.draw(canvas, x, h / 2, 24 * dp, 1f)
     }
 }
 
 /** A cover that glows and bars that dance to it. */
 private class MusicScene(context: Context, look: TourLook, album: SceneryAlbum) : StageScene(context, look) {
     private val photo = Photo(album, Scenery.LAKE)
-    private val halo = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bars = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp }
-    private val play = orb(StudioTone.ORANGE, R.drawable.play_icon_24dp, glow = false)
+    private val pause = icon(R.drawable.pause_icon_24dp).apply { setTint(Color.WHITE) }
+    private val button = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x80101820.toInt() }
     private val warm = look.tone(StudioTone.ORANGE)
-    private val rose = look.tone(StudioTone.PINK)
     private var side = 0f
     private var middle = 0f
     private var floor = 0f
     private var tall = 0f
 
     override fun onSize() {
-        side = minOf(h * 0.54f, w * 0.60f)
-        val top = h * 0.09f
+        side = minOf(h * 0.60f, w * 0.72f)
+        val top = h * 0.085f
         middle = top + side / 2
         photo.set(-side / 2, -side / 2, side / 2, side / 2)
-        halo.shader = RadialGradient(
-            0f, 0f, side * 1.05f, intArrayOf(warm.light.withAlpha(0.62f), rose.light.withAlpha(0.26f), rose.light.withAlpha(0f)),
-            floatArrayOf(0.35f, 0.65f, 1f), Shader.TileMode.CLAMP
-        )
         rim.shader = LinearGradient(0f, -side / 2, 0f, side / 2, 0x99FFFFFF.toInt(), 0x1AFFFFFF, Shader.TileMode.CLAMP)
         floor = (h + top + side) / 2 + 3 * dp
         tall = (h - top - side) * 0.70f
-        bars.shader = LinearGradient(w * 0.1f, 0f, w * 0.9f, 0f, warm.at(0.25f), rose.at(0.25f), Shader.TileMode.CLAMP)
+        bars.shader = LinearGradient(0f, floor - tall / 2, 0f, floor + tall / 2, warm.light, warm.at(0.6f), Shader.TileMode.CLAMP)
     }
 
     override fun draw(canvas: Canvas, seconds: Float) {
-        val beat = abs(sin(seconds * PI.toFloat() * 1.9f))
         val rise = springAt(seconds + 0.12f)
         canvas.withSave {
             translate(w / 2, middle)
             scale(mix(0.8f, 1f, rise), mix(0.8f, 1f, rise))
-            withSave {
-                val swell = 0.92f + 0.12f * beat
-                scale(swell, swell)
-                drawCircle(0f, 0f, side * 1.05f, halo)
-            }
-            drawRoundRect(photo.rect, side * 0.13f, side * 0.13f, photo.paint)
-            drawRoundRect(photo.rect, side * 0.13f, side * 0.13f, rim)
+            drawRoundRect(photo.rect, 21 * dp, 21 * dp, photo.paint)
+            drawRoundRect(photo.rect, 21 * dp, 21 * dp, rim)
+            val size = minOf(56 * dp, side * 0.3f)
+            val corner = side / 2 - size / 2 - side * 0.055f
+            drawCircle(corner, corner, size / 2, button)
+            pause.draw(this, corner, corner, size * 0.56f, 1f)
         }
-        play.draw(canvas, w / 2 + side * 0.44f, middle + side * 0.42f, minOf(76 * dp, side * 0.42f), springAt(seconds - 0.25f))
         val wide = w * 0.82f / COUNT
         for (bar in 0 until COUNT) {
             val from = (bar - (COUNT - 1) / 2f) / (COUNT / 2f)
@@ -241,27 +209,27 @@ private class MusicScene(context: Context, look: TourLook, album: SceneryAlbum) 
 /** A sentence is being typed, then the songs fly into their folder and a tick confirms it. */
 private class CommandScene(context: Context, look: TourLook) : StageScene(context, look) {
     private val field = GlassDrawable(context, 21 * dp)
-    private val wand = orb(StudioTone.VIOLET, R.drawable.assistant_icon_white_24dp, glow = false)
-    private val tick = orb(StudioTone.GREEN, R.drawable.check_icon_white_24dp, glow = false)
+    private val accent = look.accentTone(context)
+    private val wand = OrbDrawable(context, accent, icon(R.drawable.assistant_icon_white_24dp))
+    private val tick = OrbDrawable(context, KindTone(Color.WHITE, 0xFFDDE6F2.toInt()), icon(R.drawable.check_icon_white_24dp))
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         // Grows with the font size as long as the sentence still fits the stage.
         textSize = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, context.resources.displayMetrics), 22 * dp)
     }
-    private val caret = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.tone(StudioTone.VIOLET).at(0.3f) }
+    private val caret = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent.at(0.3f) }
     private val sentence = context.getString(R.string.onboarding_ai_example)
     private var layout: StaticLayout? = null
     private var textX = 0f
     private var textY = 0f
     private val song = look.tone(StudioTone.ORANGE).let { KindTileDrawable(it, icon(R.drawable.audio_icon_white_24dp)) }
-    private val blue = look.tone(StudioTone.BLUE)
+    private val blue = accent
     private val folder = PathParser.createPathFromPathData(FOLDER)
     private val front = PathParser.createPathFromPathData(FRONT)
     private val back = Paint(Paint.ANTI_ALIAS_FLAG)
     private val face = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 0.6f }
     private val note = icon(R.drawable.audio_icon_white_24dp).apply { setTint(Color.WHITE) }
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
     private var unit = 0f
     private var folderX = 0f
     private var folderY = 0f
@@ -280,17 +248,17 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
         textY = inset + (fieldHeight - lines.height) / 2
         val top = inset + fieldHeight
         // The folder takes what is left under the sentence.
-        unit = minOf((h - top) * 0.62f / 46f, w * 0.40f / 57f)
-        folderX = w * 0.64f
-        folderY = top + (h - top) * 0.52f
+        unit = minOf((h - top) * 0.60f / 46f, w * 0.46f / 57f)
+        folderY = top + (h - top) * 0.50f
         songSize = unit * 21
         back.shader = LinearGradient(0f, -22f, 0f, 22f, blue.at(0.35f), blue.deep, Shader.TileMode.CLAMP)
         face.shader = LinearGradient(0f, -12f, 0f, 22f, blue.light, blue.at(0.8f), Shader.TileMode.CLAMP)
         rim.shader = LinearGradient(0f, -12f, 0f, 22f, 0xB3FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
-        glow.shader = RadialGradient(0f, 0f, 52f, blue.light.withAlpha(0.42f), blue.light.withAlpha(0f), Shader.TileMode.CLAMP)
     }
 
     override fun draw(canvas: Canvas, seconds: Float) {
+        // To the right while the songs come from the left, then into the middle.
+        folderX = w * mix(0.66f, 0.5f, softPhase(seconds, 1.75f, 0.4f))
         field.draw(canvas)
         val bounds = field.bounds
         wand.draw(canvas, bounds.left + 13 * dp + 19 * dp, bounds.exactCenterY(), 38 * dp, 1f)
@@ -302,7 +270,6 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
             for (index in 0 until SONGS) push += bump(seconds - arrival(index))
             translate(folderX, folderY)
             scale(unit * (1 + 0.06f * push), unit * (1 + 0.06f * push))
-            drawCircle(0f, 0f, 52f, glow)
             drawPath(folder, back)
         }
         for (index in SONGS - 1 downTo 0) fly(canvas, seconds, index)
@@ -318,7 +285,7 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
             drawPath(front, rim)
         }
         note.draw(canvas, folderX, folderY + unit * 5.5f, unit * 17, 1f)
-        tick.draw(canvas, folderX + unit * 27, folderY + unit * 19, unit * 27, springAt(seconds - 2.0f))
+        tick.draw(canvas, folderX + unit * 26, folderY + unit * 18, unit * 20, springAt(seconds - 2.0f))
     }
 
     private fun type(canvas: Canvas, seconds: Float) {
@@ -354,7 +321,7 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
     private fun fly(canvas: Canvas, seconds: Float, index: Int) {
         val way = softPhase(seconds, arrival(index) - 0.42f, 0.42f)
         if (way >= 1f) return
-        val fromX = w * (0.10f + 0.095f * (index % 3))
+        val fromX = w * (0.13f + 0.09f * (index % 3))
         val fromY = folderY + unit * (-13 + 11.5f * index)
         // An arc: up first, then down into the opening.
         val x = mix(fromX, folderX, way)
@@ -385,7 +352,6 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
     private val door = RectF()
     private val pane = Paint(Paint.ANTI_ALIAS_FLAG)
     private val paneRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.2f * dp }
-    private val halo = Paint(Paint.ANTI_ALIAS_FLAG)
     private val wave = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE }
     private val body = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = 0xFFE2E8F0.toInt() }
@@ -402,15 +368,13 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
         left.set(card.left, card.top, card.right, card.bottom)
         right.set(card.left, card.top, card.right, card.bottom)
         ink.color = look.tone(StudioTone.BLUE).at(0.4f)
-        val inset = minOf(16 * dp, w * 0.05f)
-        door.set(inset, inset, w - inset, h - inset)
+        door.set(0f, 0f, w, h)
         pane.shader = LinearGradient(
             door.left, door.top, door.right, door.bottom,
-            intArrayOf(safe.light.withAlpha(0.80f), safe.deep.withAlpha(0.90f), 0xF20B1B3A.toInt()), null, Shader.TileMode.CLAMP
+            intArrayOf(safe.light.withAlpha(0.66f), safe.deep.withAlpha(0.80f), 0xEB0B1B3A.toInt()), null, Shader.TileMode.CLAMP
         )
-        paneRim.shader = LinearGradient(0f, door.top, 0f, door.bottom, 0xB3FFFFFF.toInt(), 0x1AFFFFFF, Shader.TileMode.CLAMP)
-        lock = minOf(h * 0.30f, w * 0.27f)
-        halo.shader = RadialGradient(0f, 0f, lock * 1.5f, 0x4DFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        paneRim.shader = LinearGradient(0f, 0f, w, 0f, intArrayOf(0x00FFFFFF, 0x80FFFFFF.toInt(), 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        lock = minOf(h * 0.30f, w * 0.30f)
         body.shader = LinearGradient(0f, -lock * 0.12f, 0f, lock * 0.62f, Color.WHITE, 0xFFCFE3F5.toInt(), Shader.TileMode.CLAMP)
         hole.color = safe.deep
         bow.strokeWidth = lock * 0.135f
@@ -440,11 +404,11 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
         val down = springAt(seconds - 0.72f, damping = 0.72f, speed = 10.5f)
         if (seconds <= 0.72f) return
         canvas.withSave {
-            translate(0f, (down - 1) * (door.height() + 2 * door.top))
-            drawRoundRect(door, 24 * dp, 24 * dp, pane)
-            drawRoundRect(door, 24 * dp, 24 * dp, paneRim)
+            translate(0f, (down - 1) * h)
+            // Its spring swings a little beyond the edge.
+            drawRect(0f, -h * 0.2f, w, h, pane)
+            drawLine(0f, h - dp, w, h - dp, paneRim)
             translate(w / 2, h / 2)
-            drawCircle(0f, 0f, lock * 1.5f, halo)
             val snap = seconds - 1.42f
             val ring = phase(snap, 0f, 0.7f)
             if (ring > 0f && ring < 1f) {

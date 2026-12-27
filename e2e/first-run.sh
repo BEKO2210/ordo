@@ -27,7 +27,7 @@ open_app
 guard
 check_or_abort "a second fresh start shows the welcome pages" wait_on home.OnboardingActivity 10
 ui tap "$NEXT" >/dev/null
-check_or_abort "the second page asks for the look" ui wait "Welches Aussehen gefällt dir?|Which look do you like?" 5
+check_or_abort "the second page asks for the look" ui wait "Wähle dein Aussehen|Choose your look" 5
 check "the new look can be chosen" ui tap "tourLookNew"
 check "the colour worlds belong to the new look" ui wait "Ordo-Farben|Ordo colours" 3
 ui tap "$NEXT" >/dev/null

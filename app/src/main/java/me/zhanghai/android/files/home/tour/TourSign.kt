@@ -52,7 +52,6 @@ internal class SignPainter(private val tones: List<KindTone>) {
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG)
     private val amber = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF59E0B.toInt() }
     private val sweep = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val halo = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     private var size = 0f
 
@@ -85,18 +84,12 @@ internal class SignPainter(private val tones: List<KindTone>) {
         sweep.shader = LinearGradient(
             -size * 0.18f, 0f, size * 0.18f, size * 0.10f, intArrayOf(0x00FFFFFF, 0x73FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP
         )
-        halo.shader = RadialGradient(
-            0f, 0f, size * 1.25f, intArrayOf(tones[2].light.withAlpha(0.42f), tones[0].light.withAlpha(0.14f), tones[0].light.withAlpha(0f)),
-            floatArrayOf(0.25f, 0.6f, 1f), Shader.TileMode.CLAMP
-        )
     }
 
     fun draw(canvas: Canvas, x: Float, y: Float, seconds: Float) {
         if (size <= 0f) return
         canvas.save()
         canvas.translate(x, y)
-        halo.alpha = (255 * softPhase(seconds, 0.25f, 0.7f)).toInt()
-        canvas.drawCircle(0f, 0f, size * 1.25f, halo)
         panes.forEachIndexed { index, pane ->
             val way = springAt(seconds - pane.delay)
             val seen = phase(seconds, pane.delay, 0.22f)
@@ -250,7 +243,7 @@ class TourSignView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateSize()
 
-    private fun signSize() = minOf(width * 0.42f, height * 0.46f, 178 * resources.displayMetrics.density)
+    private fun signSize() = minOf(width * 0.50f, height * 0.50f, 233 * resources.displayMetrics.density)
 
     private fun updateSize() = sign.setSize(signSize())
 
