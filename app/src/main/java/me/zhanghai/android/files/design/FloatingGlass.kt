@@ -65,7 +65,7 @@ fun neutralRaised(context: Context): Int = if (isLight(context)) 0xFFE6E8EB.toIn
 
 /** What is active on a bar. */
 @ColorInt
-fun neutralActive(context: Context): Int = if (isLight(context)) 0xFFE0E3E7.toInt() else 0xFF565A62.toInt()
+fun neutralActive(context: Context): Int = if (isLight(context)) 0xFFD5D9DF.toInt() else 0xFF565A62.toInt()
 
 /** The text of a button that shares a title bar with the title: it grows with the system's text only so far. */
 fun wordTextSize(context: Context): Float = minOf(

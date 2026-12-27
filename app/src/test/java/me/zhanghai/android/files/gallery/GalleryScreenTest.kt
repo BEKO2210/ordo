@@ -308,6 +308,19 @@ class GalleryScreenTest {
     }
 
     @Test
+    fun backLeadsFromTheAlbumsToTheTimelineAndThenOut() {
+        fill(9, 8, 20)
+        launch("golden")
+        val tabs = activity.findViewById<TabLayout>(R.id.tabs)
+        tabs.getTabAt(1)!!.select()
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertEquals(0, tabs.selectedTabPosition)
+        assertFalse(activity.isFinishing)
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
     fun theAlbumsAreCardsAndOpen() {
         fill(9, 8, 20)
         launch("golden")

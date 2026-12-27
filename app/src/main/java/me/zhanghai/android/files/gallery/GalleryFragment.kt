@@ -88,6 +88,12 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
     private val selectedImages get() = viewModel.selectedImages
+    /** New design: from the albums back to the timeline, where the gallery starts, as in Ordo Music. */
+    private val tabBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            binding.tabs.getTabAt(TAB_TIMELINE)!!.select()
+        }
+    }
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearSelection()
     }
@@ -140,6 +146,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         if (Settings.isNewDesign) {
             design = GalleryDesign(binding, activity, hasSwitch = albumKey == null, ::arrange).apply { dressTitle() }
         }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, tabBackCallback)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, selectionBackCallback)
 
         binding.tabs.isVisible = albumKey == null
@@ -148,9 +155,11 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             binding.tabs.addTab(binding.tabs.newTab().setText(R.string.gallery_albums))
             design?.dressSwitch() ?: binding.tabs.applyPillColors()
             binding.tabs.getTabAt(viewModel.tabPosition)?.select()
+            tabBackCallback.isEnabled = design != null && viewModel.tabPosition != TAB_TIMELINE
             binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     viewModel.tabPosition = tab.position
+                    tabBackCallback.isEnabled = design != null && tab.position != TAB_TIMELINE
                     render(latestState, scrollToTop = true)
                 }
 

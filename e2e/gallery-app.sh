@@ -154,6 +154,15 @@ check "a tap adds a second picture" eval 'tap_row g2-beta.jpg; ui wait "2 ausgew
 check "a tap on a selected picture removes it" eval 'tap_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
 check "Cancel clears the selection" eval '! ui has "Abbrechen|Cancel" && ! row_has g1-alpha.jpg "Ausgewählt|Selected"'
+# The new design starts a selection with a word too, without the long press; the classic one has no such word.
+if ui has "Auswählen|Select"; then
+    ui tap "Auswählen|Select" >/dev/null
+    check "Select waits for the first picture" ui wait "0 ausgewählt|0 selected" 5
+    check "a tap then selects instead of opening" eval 'tap_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
+    check "Select all takes the others too" eval 'ui tap "Alles auswählen|Select all" >/dev/null; sleep 1; row_has g3-gamma.png "Ausgewählt|Selected"'
+    ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
+    check "the X ends it" ui has "Auswählen|Select"
+fi
 
 # Copy a recipe in the viewer, paste it from the gallery's selection bar.
 check_or_abort "a tap on a picture opens the viewer" eval 'tap_row g1-alpha.jpg; wait_on viewer.image.ImageViewerActivity 8'
