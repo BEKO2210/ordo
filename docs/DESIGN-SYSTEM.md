@@ -51,10 +51,12 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
 - **Blätter von unten** statt Klappmenüs (`FileActionSheet`, `ViewSortSheet`), gebaut aus den vorhandenen Menüs, damit
   keine Aktion fehlt.
 - **Cover aus dem Titel** (`TitleCoverDrawable`) für Musik ohne Bild.
-- **Schwebendes Glas** (`design/FloatingGlass.kt`): Schalter und Aktionsleisten liegen als runde Leiste über dem Inhalt
-  (`floatAsGlass`, 13 dp Rand), die Knöpfe einer Kopfzeile auf runden Scheiben (`glassButtons`).
-- **Ordo Bilder als Mosaik** (`gallery/GalleryLayout.kt`): das erste Bild eines Tages groß, auf dem Telefon jede Reihe voll;
-  der Tag bleibt als Glas-Überschrift oben stehen.
+- **Neutraler Grund unter Fotos** (`design/FloatingGlass.kt`): `neutralBackdrop` für die Fläche, eine Stufe heller Leisten, noch
+  eine Stufe Knöpfe und das Gewählte einer Leiste. Farbe trägt nur einen Zustand: Violett für Ausgewähltes, Rot fürs Löschen.
+- **Schwebendes Glas** (`floatAsGlass`): Schalter und Aktionsleisten liegen als runde Leiste über dem Inhalt, dahinter blendet
+  er weich aus. Jede Aktion trägt ein Wort; nur Zurück, Suche, Mehr und Schließen kommen ohne aus.
+- **Ordo Bilder als Mosaik** (`gallery/GalleryLayout.kt`): Bilder von Rand zu Rand mit 2 dp Fuge, das erste eines Tages groß, jede
+  Reihe voll; der Tag bleibt als Überschrift oben stehen.
 
 ## Grenzen
 

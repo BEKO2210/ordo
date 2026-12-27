@@ -115,7 +115,10 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
     @Config(qualifiers = "de-w915dp-h412dp-land-420dpi")
     fun theScreenInLandscapeLeavesTheHeightToThePicture() = withRealPictures {
         val activity = launchPictures(*photos(4), position = 1)
+        activity.findViewById<View>(R.id.editButton).isVisible = true
+        showSystemBars(activity)
         settle(activity)
+        assertEquals("", layoutProblems(activity.findViewById<ViewGroup>(R.id.bottomBar)).joinToString("\n"))
         assertFalse(activity.findViewById<View>(R.id.filmStrip).isShown)
         saveScreenshot(activity, "viewer-landscape")
     }

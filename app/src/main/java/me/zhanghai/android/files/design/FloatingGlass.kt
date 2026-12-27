@@ -55,6 +55,19 @@ fun neutralBackdrop(context: Context): Int {
 @ColorInt
 private fun neutralBar(context: Context): Int = if (isLight(context)) Color.WHITE else 0xFF1A1B1E.toInt()
 
+/** The step after that: buttons on the ground. */
+@ColorInt
+fun neutralRaised(context: Context): Int = if (isLight(context)) 0xFFE6E8EB.toInt() else 0xFF303338.toInt()
+
+/** What is active on a bar. */
+@ColorInt
+fun neutralActive(context: Context): Int = if (isLight(context)) 0xFFE0E3E7.toInt() else 0xFF565A62.toInt()
+
+/** The text of a button that shares a title bar with the title: it grows with the system's text only so far. */
+fun wordTextSize(context: Context): Float = minOf(
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, context.resources.displayMetrics), context.dpToDimension(17)
+)
+
 private fun isLight(context: Context): Boolean = ColorUtils.calculateLuminance(neutralBackdrop(context)) > 0.5
 
 /** The system lays no strip of its own behind its buttons: what is on the screen reaches its edge. */
@@ -97,7 +110,7 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
         }
     }
     clipToOutline = true
-    elevation = if (isLight(context)) context.dpToDimension(8) else 0f
+    elevation = if (isLight(context)) context.dpToDimension(4) else 0f
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         outlineSpotShadowColor = SOFT_SHADOW
         outlineAmbientShadowColor = SOFT_SHADOW
@@ -111,8 +124,8 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
     )
 }
 
-/** Every button of this toolbar, icon or word, on a round pane of glass, also those that come later (a search, a selection). */
-fun Toolbar.glassButtons() {
+/** Every button of this toolbar, icon or word, on a round neutral ground, also those that come later (a search, a selection). */
+fun Toolbar.roundButtons() {
     // The menu uses a view again for another item: an icon may become a word.
     fun isNew(view: View, kind: String): Boolean {
         if (view.getTag(R.id.glassButton) == kind) return false
@@ -120,14 +133,15 @@ fun Toolbar.glassButtons() {
         return true
     }
     fun dress(view: View) {
-        if (isNew(view, "icon")) view.background = glassDisc(context)
+        if (isNew(view, "icon")) view.background = roundGround(context, isWord = false)
     }
     fun dressWord(view: TextView) {
         if (!isNew(view, "word")) return
-        view.background = glassWord(context)
+        view.background = roundGround(context, isWord = true)
         val padding = context.dpToDimensionPixelSize(16)
         view.setPaddingRelative(padding - context.dpToDimensionPixelSize(4), 0, padding, 0)
         view.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, wordTextSize(context))
     }
     fun dressAll() = children.forEach { child ->
         // The logo is an ImageView too, but no ImageButton.
@@ -143,27 +157,24 @@ fun Toolbar.glassButtons() {
     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { dressAll() } }
 }
 
-/** As high as the discs beside it, which are 40 dp in a target of 48. */
-private fun glassWord(context: Context): Drawable {
-    val inset = context.dpToDimensionPixelSize(4)
-    val radius = context.dpToDimension(20)
-    val mask = GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
-    return RippleDrawable(
-        ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)),
-        InsetDrawable(GlassDrawable(context, radius), 0, inset, inset, inset), InsetDrawable(mask, 0, inset, inset, inset)
-    )
-}
-
-private fun glassDisc(context: Context): Drawable {
+/** 40 dp high in a target of 48, so that neighbours stand 8 dp apart; around a word as wide as that. */
+private fun roundGround(context: Context, isWord: Boolean): Drawable {
     val size = context.dpToDimensionPixelSize(40)
-    fun disc(drawable: Drawable) = LayerDrawable(arrayOf(drawable)).apply {
-        setLayerSize(0, size, size)
-        setLayerGravity(0, Gravity.CENTER)
+    val inset = context.dpToDimensionPixelSize(4)
+    fun ground(@ColorInt color: Int): Drawable {
+        val shape = GradientDrawable().apply { cornerRadius = size / 2f; setColor(color) }
+        return if (isWord) {
+            InsetDrawable(shape, 0, inset, inset, inset)
+        } else {
+            LayerDrawable(arrayOf(shape)).apply {
+                setLayerSize(0, size, size)
+                setLayerGravity(0, Gravity.CENTER)
+            }
+        }
     }
-    val mask = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
     return RippleDrawable(
-        ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)),
-        disc(GlassDrawable(context, size / 2f)), disc(mask)
+        ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)), ground(neutralRaised(context)),
+        ground(Color.WHITE)
     )
 }
 
@@ -175,9 +186,9 @@ fun Toolbar.asHeadline(sp: Float, maxDp: Float, buttonsDp: Int) {
     val view = children.filterIsInstance<TextView>().firstOrNull { it.text == title } ?: return
     val size = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics), context.dpToDimension(maxDp))
     val room = resources.displayMetrics.widthPixels - context.dpToDimensionPixelSize(buttonsDp)
-    // One line as long as that is still a headline; the screen must not move because the title changed.
+    // One line as long as that is still a title; the screen must not move because the title changed.
     view.shrinkInto(room, size)
-    if (view.textSize < context.dpToDimension(21)) view.shrinkWordsInto(room, size)
+    if (view.textSize < context.dpToDimension(16)) view.shrinkWordsInto(room, size)
     view.isSingleLine = false
     view.maxLines = 2
 }

@@ -9,13 +9,18 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.PaintDrawable
 import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.StateListDrawable
+import android.graphics.drawable.shapes.RectShape
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
@@ -69,12 +74,15 @@ import me.zhanghai.android.files.design.asHeadline
 import me.zhanghai.android.files.design.denseGlass
 import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.floatAsGlass
-import me.zhanghai.android.files.design.glassButtons
+import me.zhanghai.android.files.design.neutralActive
 import me.zhanghai.android.files.design.neutralBackdrop
+import me.zhanghai.android.files.design.neutralRaised
+import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.design.shrinkInto
 import me.zhanghai.android.files.design.shrinkWordsInto
 import me.zhanghai.android.files.design.signColor
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.design.wordTextSize
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ordoSpring
 import me.zhanghai.android.files.util.dpToDimension
@@ -108,8 +116,10 @@ internal class GalleryDesign(
     init {
         activity.window.setBackgroundDrawable(ColorDrawable(backdrop))
         activity.drawToTheEdge()
-        binding.toolbar.glassButtons()
+        binding.toolbar.roundButtons()
         // The panes of the buttons stand on the margin of the texts: they are 40 dp wide in a target of 56 and of 48 dp.
+        // As high as its back button, which is larger on a wide screen.
+        binding.toolbar.minimumHeight = dp(if (isWide) 64 else 56)
         binding.toolbar.updatePaddingRelative(start = margin - dp(8), end = margin - dp(4))
         binding.root.findViewById<ImageView>(R.id.emptyIcon).setImageDrawable(
             OrbDrawable(context, ACCENT.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp))
@@ -149,7 +159,7 @@ internal class GalleryDesign(
             width = dp(minOf(configuration.screenWidthDp - 26f, 250f * configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
             if (isWide) {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                topMargin = dp(1)
+                topMargin = dp(8)
             }
         }
         // The line that parts the classic bar from the list.
@@ -160,10 +170,16 @@ internal class GalleryDesign(
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(13)
         }
-        bottomFade.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), ColorUtils.setAlphaComponent(backdrop, 0xF2), backdrop)
-        )
+        // Closed from the top of the bar on: no half line of text looks out beside it.
+        bottomFade.background = PaintDrawable().apply {
+            shape = RectShape()
+            shaderFactory = object : ShapeDrawable.ShaderFactory() {
+                override fun resize(width: Int, height: Int): Shader = LinearGradient(
+                    0f, 0f, 0f, height.toFloat(), intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), backdrop, backdrop),
+                    floatArrayOf(0f, (dp(FADE_DP) / height.toFloat()).coerceAtMost(1f), 1f), Shader.TileMode.CLAMP
+                )
+            }
+        }
     }
 
     private fun dp(value: Int) = context.dpToDimensionPixelSize(value)
@@ -179,7 +195,7 @@ internal class GalleryDesign(
         return InsetDrawable(line, dp(5), 0, dp(4), 0)
     }
 
-    /** The highlight of the switch is a pill in the accent that glides from word to word. */
+    /** The highlight of the switch is a neutral pill, so that the pictures stay the colour of the screen; it glides from word to word. */
     fun dressSwitch() {
         // The words may take two lines then.
         if (context.resources.configuration.fontScale > 1.3f && !isWide) {
@@ -187,9 +203,11 @@ internal class GalleryDesign(
             messageAnchor.updateLayoutParams { height = dp(76 + 21) }
         }
         binding.tabs.setSelectedTabIndicatorColor(Color.TRANSPARENT)
-        val pill = GradientDrawable().apply { cornerRadius = context.dpToDimension(24); setColor(ACCENT.tone().deep) }
-        binding.tabs.setSelectedTabIndicator(InsetDrawable(pill, dp(5)))
-        binding.tabs.setTabTextColors(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), Color.WHITE)
+        val pill = GradientDrawable().apply { cornerRadius = context.dpToDimension(24); setColor(neutralActive(context)) }
+        binding.tabs.setSelectedTabIndicator(InsetDrawable(pill, dp(4)))
+        val text = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+        binding.tabs.setTabTextColors(ColorUtils.setAlphaComponent(text, 0xB8), text)
+        if (isWide) binding.tabs.updateLayoutParams { height = dp(48) }
         binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 // Ends the glide TabLayout has just begun.
@@ -221,7 +239,9 @@ internal class GalleryDesign(
         delete.setIconResource(R.drawable.delete_line_icon_24dp)
         selectionBar.findViewById<MaterialButton>(R.id.selectionShareButton).setIconResource(R.drawable.share_line_icon_24dp)
         selectionBar.findViewById<MaterialButton>(R.id.selectionCopyButton).setIconResource(R.drawable.paste_line_icon_24dp)
-        delete.iconTint = ColorStateList.valueOf(StudioTone.RED.signColor(context.isNight))
+        val red = ColorStateList.valueOf(StudioTone.RED.signColor(context.isNight))
+        delete.iconTint = red
+        delete.setTextColor(red)
         val actions = delete.parent as LinearLayout
         val line = View(context).apply {
             setBackgroundColor(ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0x33))
@@ -294,13 +314,13 @@ internal class GalleryDesign(
     fun dressTitle() {
         val wordWidth = word?.let { resource ->
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, context.resources.displayMetrics)
+                textSize = wordTextSize(context)
                 typeface = Typeface.DEFAULT_BOLD
             }
             (paint.measureText(context.getString(resource)) / density).toInt() + 36
         } ?: 0
         val icons = if (word == R.string.select_all) 0 else 2 * 48
-        binding.toolbar.asHeadline(if (isWide) 34f else 28f, 34f, buttonsDp = 2 * (margin / density).toInt() + 52 + icons + wordWidth)
+        binding.toolbar.asHeadline(if (isWide) 30f else 26f, 32f, buttonsDp = 2 * (margin / density).toInt() + 52 + icons + wordWidth)
     }
 
     fun dressSearch(searchView: SearchView) {
@@ -318,10 +338,10 @@ internal class GalleryDesign(
     }
 
     fun timeline(sections: List<Int>, width: Int, hasMemories: Boolean): GalleryCells = mosaicCells(
-        // About 180 dp on a wide screen, three beside each other on a phone.
-        sections, if (isWide) (width / density / 180).roundToInt().coerceAtLeast(4) else 3, width,
+        // About 200 dp on a wide screen, three beside each other on a phone.
+        sections, if (isWide) (width / density / 200).roundToInt().coerceAtLeast(4) else 3, width,
         MosaicMetrics(
-            dp(2), headerHeight(context), dp(8), galleryMargin(context) - dp(HEADER_PADDING_DP),
+            dp(2), headerHeight(context), dp(if (isWide) 16 else 8), galleryMargin(context) - dp(HEADER_PADDING_DP),
             if (hasMemories) headerHeight(context) + memoryHeight(context) else 0
         )
     )
@@ -346,12 +366,14 @@ internal class GalleryDesign(
         val bar = if (hasBar) maxOf(if (isSwitchBelow) switchBar.height else 0, selectionBar.height, dp(64)) + dp(13) else 0
         binding.recyclerView.updatePadding(bottom = bottomInset + bar + dp(8))
         bottomFade.isVisible = hasBar
-        val height = bottomInset + bar + dp(34)
+        val height = bottomInset + bar + dp(FADE_DP)
         if (bottomFade.layoutParams.height != height) bottomFade.updateLayoutParams { this.height = height }
     }
 }
 
-/** The one accent of Ordo Images: switch, selection and marks. */
+private const val FADE_DP = 34
+
+/** The one accent of Ordo Images: what is chosen. */
 private val ACCENT = StudioTone.VIOLET
 
 /** A header's own padding, which its place makes up for: its text stands on the margin, its glass begins a little before. */
@@ -404,13 +426,13 @@ internal fun TextView.showGalleryDay(title: String, word: String, date: String?,
     val pictures = resources.getQuantityString(R.plurals.gallery_album_count, count, count)
     text = SpannableStringBuilder(word).append(" ").append(listOfNotNull(date, pictures).joinToString(" · ")).apply {
         fun span(what: Any, start: Int, end: Int) = setSpan(what, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        // 6 dp between the word and what belongs to it.
-        span(ScaleXSpan(1.4f), word.length, word.length + 1)
+        // 8 dp between the word and what belongs to it.
+        span(ScaleXSpan(1.8f), word.length, word.length + 1)
         span(TypefaceSpan("sans-serif-medium"), word.length + 1, length)
         span(RelativeSizeSpan(0.78f), word.length + 1, length)
         span(
             ForegroundColorSpan(
-                ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0xB8)
+                ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0xCC)
             ), word.length + 1, length
         )
     }
@@ -428,7 +450,7 @@ internal fun GalleryImageItemBinding.showGallerySelection(selected: Boolean, sel
     val mark = selectionOverlay as ImageView
     if (mark.backgroundTintList == null) {
         mark.backgroundTintList = ColorStateList.valueOf(ACCENT.tone().deep)
-        root.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(ACCENT.tone().deep, 0x38))
+        root.backgroundTintList = ColorStateList.valueOf(neutralRaised(root.context))
         // A tile that comes into the list selected gets its size only after this.
         root.addOnLayoutChangeListener { view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (view.isSelected && (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)) {
@@ -437,9 +459,9 @@ internal fun GalleryImageItemBinding.showGallerySelection(selected: Boolean, sel
         }
     }
     // The same room around a large picture as around a small one.
-    val room = root.context.dpToDimension(20)
+    val room = root.context.dpToDimension(12)
     imageView.shapeAppearanceModel =
-        imageView.shapeAppearanceModel.withCornerSize(if (selected) root.context.dpToDimension(8) else 0f)
+        imageView.shapeAppearanceModel.withCornerSize(if (selected) root.context.dpToDimension(6) else 0f)
     fun scale(size: Int) = if (selected && size > 0) 1f - room / size else 1f
     val scaleX = scale(root.width)
     val scaleY = scale(root.height)
@@ -470,7 +492,7 @@ internal fun GalleryAlbumItemBinding.dressCard(radiusDp: Int, nameSp: Float) {
     val radius = context.dpToDimension(radiusDp)
     imageView.shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCornerSizes(radius).build()
     root.findViewById<View>(R.id.cardFoot).background = GradientDrawable(
-        GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00060814, 0xA6060814.toInt(), 0xD9060814.toInt())
+        GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00060814, 0xB3060814.toInt(), 0xE6060814.toInt())
     ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius) }
     root.foreground = RippleDrawable(
         ColorStateList.valueOf(0x33FFFFFF), null, GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
@@ -481,6 +503,13 @@ internal fun GalleryAlbumItemBinding.dressCard(radiusDp: Int, nameSp: Float) {
         // Not inside the layout pass: another size of the text asks for one more.
         view.post { nameText.shrinkWordsInto(view.width - context.dpToDimensionPixelSize(26), size) }
     }
+}
+
+/** The folders every phone has are called what the phone's language calls them. */
+internal fun GalleryAlbum.displayName(context: Context): String = when {
+    name.equals("camera", ignoreCase = true) -> context.getString(R.string.file_properties_image_equipment)
+    name.equals("screenshots", ignoreCase = true) -> context.getString(R.string.home_screenshots)
+    else -> name
 }
 
 /** The first album is the one shown large: Camera, or without one the album with the newest picture. */
@@ -520,7 +549,7 @@ internal class GalleryMemoriesHolder(view: View, private val load: (ImageView, G
             card.nameText.text = years
             card.countText.text = "${day.year} · $count"
             card.root.contentDescription = "$years, $count"
-            card.dressCard(radiusDp = 12, nameSp = 17f)
+            card.dressCard(radiusDp = 12, nameSp = if (context.isWide) 22f else 18f)
             card.root.setOnClickListener { onClick(memory) }
             card.root.layoutParams =
                 LinearLayout.LayoutParams(width, height).apply { if (index > 0) marginStart = gap }

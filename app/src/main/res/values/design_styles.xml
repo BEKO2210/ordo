@@ -32,8 +32,7 @@
     </style>
 
     <!-- Small above the picture: the day it was taken, and which one of how many it is. -->
-    <style name="TextAppearance.Ordo.ViewerTitle" parent="TextAppearance.Ordo.Display">
-        <item name="android:textSize">15sp</item>
+    <style name="TextAppearance.Ordo.ViewerTitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textColor">@android:color/white</item>
     </style>
 

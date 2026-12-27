@@ -21,11 +21,13 @@ The home screen additionally shows a **Screenshots** tile if `DCIM/Screenshots` 
 
 ## In the new design
 
-With **Settings > Appearance > Design > New** the timeline shows a mosaic: the first image of a section is large (2 × 2 fields), the others fill the columns beside and below it; a single image gets the row for itself. The heading with the number of images stays at the top until the next section pushes it away. **Timeline | Albums** floats as a switch over the images and gives way to the action bar while something is selected. Albums are cards with the name and the number of images on the picture, the first one across the full width.
+With **Settings > Appearance > Design > New** the images of the timeline reach from edge to edge: the first image of a day is large (2 × 2 fields), the others fill the columns beside and below it, and every row is full. Two images stand as an equal pair, a single one gets the row for itself. The heading names the day, the date and the number of images and stays at the top until the next day pushes it away. **Timeline | Albums** floats below the images; on wide screens it stands in the title bar. Albums are cards with the name and the number of images on the picture; only the first one is large, Camera or otherwise the newest.
 
-**Memories** stands above “Today” when there are images from this day in earlier years: one card per year, a tap opens them in the image viewer. Only `DATE_TAKEN` counts; screenshots are left out.
+**Select** in the title bar starts a selection without a long press; after that **Select all** stands there, and the **X** on the left ends it. Below are **Share**, **Show in folder** (for one image), **Paste settings** (with a copied recipe) and, at the end, **Delete**.
 
-In the image viewer, Share, Edit, Details and Delete lie on a glass bar, with a film strip of the neighbouring images above it (only for files on the device, not in a phone's landscape orientation). The background takes on the colours of the image; a tap hides everything. The classic design keeps its even grid.
+**Memories** stands above “Today” when there are images from this day in earlier years: one card per year, a tap opens its images in the image viewer. Only `DATE_TAKEN` counts; screenshots are left out.
+
+The image viewer shows the image on black, above it the day and time it was taken instead of the file name (which is under **Details**), below it **Edit**, **Share**, **Details** and **Delete** and a film strip of the neighbouring images. The film strip is there only for files on the device and not in a phone's landscape orientation; a tap hides everything. The classic design keeps its even grid and the file name.
 
 ## Search
 

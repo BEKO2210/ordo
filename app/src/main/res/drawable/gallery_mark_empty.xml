@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- On a picture that could be selected too; the dark ground keeps the ring visible on a bright one. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="#4D060814" />
-    <stroke
-        android:width="1.5dp"
-        android:color="@android:color/white" />
-</shape>
+<!-- On a picture that could be chosen too: a white ring, with a dark one around it that keeps it visible on a bright picture. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#80000000" />
+        </shape>
+    </item>
+    <item
+        android:bottom="1.5dp"
+        android:left="1.5dp"
+        android:right="1.5dp"
+        android:top="1.5dp">
+        <shape android:shape="oval">
+            <stroke
+                android:width="1.5dp"
+                android:color="@android:color/white" />
+        </shape>
+    </item>
+</layer-list>

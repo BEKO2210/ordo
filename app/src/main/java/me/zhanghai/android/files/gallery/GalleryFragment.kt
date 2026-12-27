@@ -519,7 +519,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private fun openAlbum(album: GalleryAlbum) {
         viewModel.query = ""
         parentFragmentManager.commit {
-            replace(android.R.id.content, newAlbumFragment(album))
+            replace(android.R.id.content, newAlbumFragment(album, if (design != null) album.displayName(requireContext()) else album.name))
             addToBackStack(null)
         }
     }
@@ -594,13 +594,13 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         private const val ARG_VOLUME_NAME = "volumeName"
         private const val ARG_ALBUM_NAME = "albumName"
 
-        private fun newAlbumFragment(album: GalleryAlbum) = GalleryFragment().apply {
+        private fun newAlbumFragment(album: GalleryAlbum, name: String) = GalleryFragment().apply {
             arguments = Bundle().apply {
                 putBoolean(ARG_IS_ALBUM, true)
                 putString(ARG_BUCKET_ID, album.key.bucketId)
                 putString(ARG_RELATIVE_PATH, album.key.relativePath)
                 putString(ARG_VOLUME_NAME, album.key.volumeName)
-                putString(ARG_ALBUM_NAME, album.name)
+                putString(ARG_ALBUM_NAME, name)
             }
         }
     }
@@ -826,11 +826,15 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
     }
 
     override fun getItemId(position: Int): Long = albums[position].key.hashCode().toLong()
+
+    /** The first album of the new design is larger, and so is its name. */
+    override fun getItemViewType(position: Int): Int = if (Settings.isNewDesign && position == 0) FEATURED else 0
+
     override fun getItemCount(): Int = albums.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
         GalleryAlbumItemBinding.bind(parent.inflate(R.layout.gallery_album_item, R.layout.gallery_album_item_design))
-    ).also { if (Settings.isNewDesign) it.binding.dressCard(radiusDp = 12, nameSp = 17f) }
+    ).also { if (Settings.isNewDesign) it.binding.dressCard(radiusDp = 12, nameSp = if (viewType == FEATURED) 24f else 17f) }
 
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(albums[position])
 
@@ -846,10 +850,11 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
             )
             val edited = album.cover.thumbnailRecipe?.isEdited == true
             val editedLabel = if (edited) context.getString(R.string.image_editor_edited) else null
-            val baseDescription = listOfNotNull(album.name, count, editedLabel).joinToString(", ")
+            val name = if (Settings.isNewDesign) album.displayName(context) else album.name
+            val baseDescription = listOfNotNull(name, count, editedLabel).joinToString(", ")
             binding.root.contentDescription = baseDescription
             binding.root.setOnClickListener { onClick(album) }
-            binding.nameText.text = album.name
+            binding.nameText.text = name
             binding.countText.text = count
             binding.editedBadge.isVisible = edited
             binding.editedBadge.contentDescription = editedLabel
@@ -858,6 +863,10 @@ private class GalleryAlbumAdapter(private val onClick: (GalleryAlbum) -> Unit) :
                     galleryThumbnailUnavailableContentDescription(context, baseDescription)
             }
         }
+    }
+
+    companion object {
+        private const val FEATURED = 1
     }
 }
 

@@ -315,6 +315,7 @@ class GalleryScreenTest {
         settle()
         assertSound()
         val cards = list.children.toList()
+        assertTrue(cards[0].contentDescription.startsWith("Kamera, "))
         assertEquals(4, cards.size)
         assertTrue(cards[0].width > cards[1].width * 1.9)
         saveScreenshot(activity, "albums-light")
