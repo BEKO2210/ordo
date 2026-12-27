@@ -79,7 +79,7 @@ for ep in Dark.S01E01 Dark.S01E02 Dark.S01E03; do
         back 1; ui has "1 ausgewählt|1 selected" && back 1 # the menu, then the selection
     fi
 done
-scroll_to Dark.S01E01 4 # on a phone "Recently added" starts at the newest episode, the grid lies below
+scroll_to Dark.S01E01 12 # on a phone "Recently added" starts at the newest episode, the grid lies below
 ui longtap "Dark.S01E01" >/dev/null
 check "a long press selects" ui wait "1 ausgewählt|1 selected" 4
 ui tap "Weitere Optionen|More options" >/dev/null
