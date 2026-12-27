@@ -44,15 +44,13 @@ enum class StudioTone(@ColorInt private val light: Int, @ColorInt private val de
     fun tone(world: ColourWorld? = ColourWorld.current): KindTone = world?.tone(step) ?: KindTone(light, deep)
 }
 
-/** A round button face in a tool's two tones: light from above, a bright rim, and with [glow] its colour shining around it. */
+/** A round button face in a tool's two tones: light from above, a bright rim. Nothing shines beyond it: a glow ends at the view's square. */
 class OrbDrawable(
-    context: Context, private val tone: KindTone, private val icon: Drawable? = null, private val glow: Boolean = false
+    context: Context, private val tone: KindTone, private val icon: Drawable? = null
 ) : Drawable() {
     private val rimWidth = context.dpToDimension(1.2f)
-    private val glowWidth = if (glow) context.dpToDimension(8f) else 0f
     private val face = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = rimWidth }
-    private val halo = Paint(Paint.ANTI_ALIAS_FLAG)
     private var radius = 0f
 
     init {
@@ -60,16 +58,11 @@ class OrbDrawable(
     }
 
     override fun onBoundsChange(bounds: Rect) {
-        radius = minOf(bounds.width(), bounds.height()) / 2f - glowWidth
+        radius = minOf(bounds.width(), bounds.height()) / 2f
         val top = bounds.exactCenterY() - radius
         val bottom = bounds.exactCenterY() + radius
         face.shader = LinearGradient(0f, top, 0f, bottom, tone.light, tone.deep, Shader.TileMode.CLAMP)
         rim.shader = LinearGradient(0f, top, 0f, bottom, 0x99FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
-        halo.shader = if (!glow) null else RadialGradient(
-            bounds.exactCenterX(), bounds.exactCenterY(), maxOf(1f, radius + glowWidth),
-            intArrayOf(ColorUtils.setAlphaComponent(tone.light, 0xAA), ColorUtils.setAlphaComponent(tone.deep, 0)),
-            floatArrayOf(radius / maxOf(1f, radius + glowWidth) * 0.9f, 1f), Shader.TileMode.CLAMP
-        )
         val half = (radius * 0.5f).toInt()
         icon?.setBounds(bounds.centerX() - half, bounds.centerY() - half, bounds.centerX() + half, bounds.centerY() + half)
     }
@@ -77,14 +70,13 @@ class OrbDrawable(
     override fun draw(canvas: Canvas) {
         val x = bounds.exactCenterX()
         val y = bounds.exactCenterY()
-        if (glow) canvas.drawCircle(x, y, radius + glowWidth, halo)
         canvas.drawCircle(x, y, radius, face)
         canvas.drawCircle(x, y, radius - rimWidth / 2, rim)
         icon?.draw(canvas)
     }
 
     override fun setAlpha(alpha: Int) {
-        listOf(face, rim, halo).forEach { it.alpha = alpha }
+        listOf(face, rim).forEach { it.alpha = alpha }
         icon?.alpha = alpha
         invalidateSelf()
     }
@@ -98,7 +90,7 @@ class OrbDrawable(
 /**
  * The value of one adjustment as a ring around its number. The ring starts at the top and runs clockwise for positive values,
  * the other way for negative ones; it glides to a new value. Draws only; the caller sets text size, content description and
- * click listener. The selected one is bigger, filled and glows.
+ * click listener. The selected one is filled.
  */
 class RingDialView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     androidx.appcompat.widget.AppCompatTextView(context, attrs) {
