@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import android.system.ErrnoException
+import android.system.Os
 import android.system.OsConstants
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.AtomicMoveNotSupportedException
@@ -328,14 +329,19 @@ internal object ForeignCopyMove {
         while (stream is DelegateOutputStream) {
             stream = stream.outputStream
         }
+        val fd = (stream as? FileOutputStream)?.fd ?: return
         try {
-            (stream as? FileOutputStream)?.fd?.sync()
+            fd.sync()
         } catch (e: SyncFailedException) {
-            // A pipe (a cloud document) cannot be synced; its provider takes over on close.
-            val errno = (e.cause as? ErrnoException)?.errno
-            if (errno == null || errno != OsConstants.EINVAL) {
+            // It does not say why, so the system is asked once more. The system tells a write error only once: only "this
+            // cannot be synced" is no error, for a pipe (a cloud document), whose provider takes over on close.
+            val errno = try {
+                Os.fsync(fd)
                 throw e
+            } catch (e2: ErrnoException) {
+                e2.errno
             }
+            if (errno != OsConstants.EINVAL && errno != OsConstants.ENOTSUP && errno != OsConstants.ENOSYS) throw e
         }
     }
 
