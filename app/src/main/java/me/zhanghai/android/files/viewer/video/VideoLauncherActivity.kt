@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import android.Manifest
@@ -676,6 +677,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             )
         } else {
             toolbar.menu.findItem(R.id.actionUnwatchedOnly)?.isChecked = unwatchedOnly
+            toolbar.menu.findItem(R.id.actionShowAsList)?.isVisible = Settings.isNewDesign
         }
         backCallback.isEnabled = selecting || openSeries != null || query.isNotEmpty() ||
             toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true
@@ -739,6 +741,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     me.zhanghai.android.files.settings.SettingsActivity.SECTION_VIDEO
                 )
             )
+            R.id.actionShowAsList -> startActivitySafe(FileListActivity.createCategoryIntent(HomeCategory.VIDEOS))
             R.id.actionUnwatchedOnly -> {
                 unwatchedOnly = !unwatchedOnly
                 updateToolbar()

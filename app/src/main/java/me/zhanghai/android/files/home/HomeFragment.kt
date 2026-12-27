@@ -39,6 +39,7 @@ import androidx.lifecycle.lifecycleScope
 import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
+import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -94,6 +95,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.util.viewModels
+import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
 class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener, NavigationFragment.Listener,
@@ -688,11 +690,14 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
             ) {
-                if (summary.category == HomeCategory.IMAGES) {
-                    startActivity(Intent(context, GalleryActivity::class.java))
-                } else {
-                    startActivity(FileListActivity.createCategoryIntent(summary.category))
+                // Songs and videos too open in their own app in the new design; its menu leads on to the list of files.
+                val app = when (summary.category) {
+                    HomeCategory.IMAGES -> GalleryActivity::class.java
+                    HomeCategory.AUDIO -> MusicLauncherActivity::class.java.takeIf { Settings.isNewDesign }
+                    HomeCategory.VIDEOS -> VideoLauncherActivity::class.java.takeIf { Settings.isNewDesign }
+                    else -> null
                 }
+                startActivity(app?.let { Intent(context, it) } ?: FileListActivity.createCategoryIntent(summary.category))
             }
         }
         // Sign and name are the ones the tile choice lists (HomeTiles.SIGNS).
