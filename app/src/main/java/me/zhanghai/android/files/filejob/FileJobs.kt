@@ -695,7 +695,7 @@ private fun FileJob.showErrorDialog(
     negativeButtonText: CharSequence?,
     neutralButtonText: CharSequence?,
     // What the notification says while Ordo is not on screen.
-    notificationMessage: CharSequence? = message
+    notificationMessage: CharSequence? = message.takeUnless { namesVaultFiles }
 ): ErrorResult =
     prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText)
         ?: ask(title, notificationMessage) { answer ->
@@ -2385,9 +2385,6 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 }
 
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
-    override val namesVaultFiles: Boolean
-        get() = VaultProvider.isVault(source)
-
     @Throws(IOException::class)
     override fun run() {
         // The source comes from another app's intent; look once more right before the copy.
@@ -2941,6 +2938,9 @@ class WriteFileJob(
     /** [writeStamp] of the file when it was read; another one means it changed since. */
     private val loadedStamp: Pair<FileTime, Long>? = null
 ) : FileJob() {
+    override val namesVaultFiles: Boolean
+        get() = VaultProvider.isVault(file)
+
     @Throws(IOException::class)
     override fun run() {
         var successful = false
