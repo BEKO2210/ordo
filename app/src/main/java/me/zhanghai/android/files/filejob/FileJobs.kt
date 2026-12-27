@@ -22,6 +22,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.text.format.DateUtils
+import android.util.Log
 import android.widget.Toast
 import androidx.annotation.AnyRes
 import androidx.annotation.PluralsRes
@@ -173,6 +174,7 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.util.toEnumSet
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.Vault
@@ -3350,6 +3352,11 @@ private fun FileJob.vaultCountText(position: Int, count: Int): String =
 private fun FileJob.vaultErrorNotificationText(exception: IOException): String? =
     exception.userMessageRes()?.let { getString(it) }
 
+/** Its text mostly names the file, and logcat goes into every bug report. */
+private fun logVaultError(exception: IOException) {
+    Log.w("VaultJob", exception.stackTraceWithoutMessages())
+}
+
 class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
@@ -3392,7 +3399,7 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
             } catch (e: InterruptedIOException) {
                 throw e
             } catch (e: IOException) {
-                e.printStackTrace()
+                logVaultError(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
                     getString(
@@ -3448,7 +3455,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
             } catch (e: InterruptedIOException) {
                 throw e
             } catch (e: IOException) {
-                e.printStackTrace()
+                logVaultError(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_restore_trash_error_title),
                     getString(
