@@ -31,6 +31,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.doOnAttach
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -42,7 +43,6 @@ import com.google.android.material.R as MaterialR
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,6 +62,7 @@ import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
+import me.zhanghai.android.files.editor.image.ai.ModelDownloadView
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -101,6 +102,7 @@ internal class EditorStudio(
         val showingOriginal: Boolean
         fun valueOf(adjustment: Adjustment): Float
         fun textOf(adjustment: Adjustment, value: Float): String
+        fun percent(share: Float): String
         fun resetAdjustment()
         fun showOriginal(original: Boolean)
         fun onAiCard(card: AiCard)
@@ -118,6 +120,8 @@ internal class EditorStudio(
     private val history = frame.findViewById<View>(R.id.studioHistory)
     private val export = frame.findViewById<ImageButton>(R.id.studioExport)
     private val save = frame.findViewById<TextView>(R.id.studioSave)
+    private val row = frame.findViewById<LinearLayout>(R.id.studioRow)
+    private val value = frame.findViewById<FrameLayout>(R.id.studioValue)
     private val compare = frame.findViewById<ImageButton>(R.id.studioCompare)
     private val panel get() = binding.controls as GlidePanelLayout
     private val scan = ScanLightView(context).apply { isVisible = false }
@@ -184,13 +188,15 @@ internal class EditorStudio(
     // The panel
 
     private fun setUpPanel() {
-        glass(binding.histogramControl, 13)
+        binding.histogramControl.background = darkGlass(context, 13)
         glass(binding.rulerRow, 30)
         glass(binding.toolScroll, 30)
         binding.toolScroll.clipToRoundRect(context.dpToDimension(30))
         binding.toolScroll.isHorizontalFadingEdgeEnabled = true
+        binding.autoButton.background = darkGlass(context, 24)
         binding.autoButton.iconTint = ColorStateList.valueOf(StudioTone.GOLD.tone().light)
-        glass(compare, 24, keepRipple = true)
+        compare.foreground = compare.background
+        compare.background = darkGlass(context, 24)
         // A row that fits stands in the middle; one that scrolls starts at its beginning.
         val centre = {
             val room = binding.choiceScroll.width - binding.choiceScroll.paddingLeft - binding.choiceScroll.paddingRight
@@ -245,17 +251,59 @@ internal class EditorStudio(
         panel.crossFade {
             binding.ruler.tone = tone
             showValueText(true)
+            placeRow(onPicture = tool !in TOUCHED)
             // Rows of cards and dials run to the edge of the screen; everything else keeps the margin.
             val side = if (tool == Tool.LOOKS || tool == Tool.LOCAL) 0 else dp(13)
             binding.specialControl.updatePadding(left = side, right = side)
             (binding.specialControl.layoutParams as LinearLayout.LayoutParams).weight = 0f
             change()
-            val balanced = !binding.histogramControl.isVisible && !binding.autoButton.isVisible
-            binding.valueText.updatePadding(left = if (balanced) dp(48) else 0)
         }
         showAiStudio(tool == Tool.AI)
         val chosen = binding.toolRow.children.firstOrNull { it.tag == tool } ?: return
         chosen.post { bringIntoView(chosen) }
+    }
+
+    /**
+     * Histogram, Auto and compare float on the lower edge of the picture. A tool that works on the picture itself (crop frame,
+     * brush, masks) gets it free of buttons: there they stand in the panel, with the value between them.
+     */
+    private fun placeRow(onPicture: Boolean) {
+        val parent = if (onPicture) binding.previewContainer else binding.controls
+        if (row.parent === parent) return
+        (row.parent as ViewGroup).removeView(row)
+        (value.parent as ViewGroup).removeView(value)
+        row.translationY = 0f
+        if (onPicture) {
+            binding.previewContainer.addView(row, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM
+            ))
+            binding.controls.addView(value, binding.controls.indexOfChild(binding.rulerRow), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        } else {
+            row.updatePadding(left = dp(13), right = dp(13))
+            // Below the tool's name where the panel has one.
+            binding.controls.addView(row, binding.controls.indexOfChild(binding.specialControl), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            // As much room before it as the compare button takes behind it.
+            row.addView(value, 1, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1000f).apply { marginStart = dp(48) })
+        }
+        floatRow()
+        reveal(row)
+    }
+
+    private fun floatRow() {
+        val stage = binding.previewContainer
+        if (row.parent !== stage || picture.isEmpty || stage.width == 0) return
+        val gap = dp(10)
+        val height = dp(48)
+        // Zoomed, the picture reaches over the stage; a panorama is lower than the buttons, they stand below it.
+        val below = if (picture.height() > 2.2f * height) minOf(picture.bottom.roundToInt(), binding.preview.bottom) - gap
+            else (picture.bottom.roundToInt() + gap + height)
+        row.translationY = minOf(0, below - stage.height).toFloat()
+        val side = minOf(maxOf(picture.left.roundToInt(), binding.preview.left) + gap, (stage.width - dp(290)) / 2).coerceAtLeast(gap)
+        if (row.paddingLeft != side) row.updatePadding(left = side, right = side)
     }
 
     private fun bringIntoView(item: View) {
@@ -276,6 +324,9 @@ internal class EditorStudio(
         group.setPadding(0, 0, 0, 0)
         group.chipSpacingHorizontal = 0
         group.chipSpacingVertical = 0
+        // The glow of the chosen dial reaches over its neighbours.
+        group.clipChildren = false
+        group.doOnAttach { (it.parent as? HorizontalScrollView)?.clipChildren = false }
         dials = items.mapIndexed { index, adjustment ->
             var lastTap = 0L
             val dial = StudioDialView(context, context.getString(adjustment.label), tone)
@@ -298,6 +349,8 @@ internal class EditorStudio(
             group.addView(dial, ChipGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             adjustment to dial
         }
+        val lines = dials.maxOf { it.second.lines }
+        dials.forEach { it.second.lines = lines }
         select(0)
         refreshValues()
         showValueText(false)
@@ -305,9 +358,17 @@ internal class EditorStudio(
 
     /** With dials the value stands in its ring; the text keeps its place for screen readers, in no colour and on one line. */
     private fun showValueText(visibly: Boolean) {
-        binding.valueText.setTextColor(if (visibly) 0xFFFFFFFF.toInt() else 0)
-        binding.valueText.isSingleLine = !visibly
-        binding.valueText.gravity = Gravity.CENTER
+        val text = binding.valueText
+        text.setTextColor(if (visibly) 0xFFFFFFFF.toInt() else 0)
+        text.setSingleLine(!visibly)
+        text.gravity = Gravity.CENTER
+        text.background = if (visibly) darkGlass(context, 17) else null
+        text.minHeight = if (visibly) dp(34) else 0
+        val side = if (visibly) dp(15) else 0
+        text.setPadding(side, 0, side, 0)
+        text.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, if (visibly) ViewGroup.LayoutParams.WRAP_CONTENT else dp(1), Gravity.CENTER
+        ).apply { if (visibly) setMargins(0, dp(3), 0, dp(3)) }
     }
 
     private fun select(index: Int) = dials.forEachIndexed { position, (_, dial) ->
@@ -383,6 +444,7 @@ internal class EditorStudio(
     fun mainButton(button: MaterialButton) {
         button.background = GradientPillDrawable(context)
         text(button)
+        button.minWidth = dp(165)
     }
 
     fun sideButton(button: MaterialButton) {
@@ -444,6 +506,7 @@ internal class EditorStudio(
     private fun shapePicture() {
         shadow.place(picture, context.dpToDimension(corner.value.coerceAtLeast(0f)))
         rounded.forEach(View::invalidateOutline)
+        floatRow()
     }
 
     private inner class PictureOutline : ViewOutlineProvider() {
@@ -517,7 +580,7 @@ internal class EditorStudio(
         ImageViewCompat.setImageTintList(compare, if (on) ColorStateList.valueOf(StudioBackdropDrawable.BASE)
             else AppCompatResources.getColorStateList(context, R.color.image_editor_studio_icon))
         compare.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) }
-            else GlassDrawable(context, context.dpToDimension(24))
+            else darkGlass(context, 24)
         compare.stateDescription(if (on) R.string.image_editor_original else R.string.image_editor_edited)
     }
 
@@ -590,75 +653,126 @@ internal class EditorStudio(
         }
     }
 
-    // A step that writes a copy: the picture stays in sight with the light running over it.
+    // Cards: a model that loads, a copy that is written, and what came of it. The picture stays in sight above them.
 
-    private var workCard: View? = null
+    private var workCard: StudioCard? = null
+    private var doneCard: StudioCard? = null
+    private var downloadCard: StudioCard? = null
 
-    val isWorking: Boolean
-        get() = workCard != null
-
-    fun showWork(title: Int, progress: Float, onCancel: () -> Unit) {
-        val card = workCard ?: buildWorkCard(title, onCancel).also { workCard = it }
-        card.findViewById<LinearProgressIndicator>(android.R.id.progress).setProgressCompat((progress * 100).toInt(), Motion.any)
-        card.findViewById<TextView>(android.R.id.text1).text =
-            context.getString(R.string.image_editor_value, context.getString(title), "${(progress * 100).toInt()} %")
+    private fun openCard() = StudioCard(context).also {
+        frame.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        it.enter()
+        hideRestFromReader()
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    private fun buildWorkCard(title: Int, onCancel: () -> Unit): View {
-        val inside = dp(17)
-        val card = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(inside, inside, inside, dp(10))
-            background = android.graphics.drawable.LayerDrawable(arrayOf(
-                GradientDrawable().apply { cornerRadius = context.dpToDimension(26); setColor(0xF20C1020.toInt()) },
-                GlassDrawable(context, context.dpToDimension(26), StudioTone.VIOLET.tone().light)
-            ))
-            addView(TextView(context).apply {
-                id = android.R.id.text1
-                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
-                textSize = 15f
-            })
-            addView(LinearProgressIndicator(context).apply {
-                id = android.R.id.progress
-                max = 100
-                trackCornerRadius = dp(3)
-                trackThickness = dp(6)
-                trackColor = 0x2EFFFFFF
-                setIndicatorColor(StudioTone.VIOLET.tone().light)
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(13)
-                bottomMargin = dp(8)
-            })
-            addView(MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                setText(R.string.image_editor_cancel)
-                isAllCaps = false
-                minHeight = dp(48)
-                setTextColor(0xFFFFFFFF.toInt())
-                setOnClickListener { onCancel() }
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.END
-            })
+    private fun closeCard(card: StudioCard?) {
+        frame.removeView(card ?: return)
+        hideRestFromReader()
+    }
+
+    private fun hideRestFromReader() {
+        frame.findViewById<View>(R.id.studioRoot).importantForAccessibility =
+            if (frame.children.any { it is StudioCard }) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
+    /** Back with a card on screen: one that only tells something closes, a running step stays. True when there was one. */
+    fun onBack(): Boolean {
+        val card = frame.children.lastOrNull { it is StudioCard } as? StudioCard ?: return false
+        card.onDismiss?.invoke()
+        return true
+    }
+
+    fun showWork(title: Int, progress: Float, onCancel: () -> Unit) {
+        val card = workCard ?: openCard().also {
+            workCard = it
+            it.head(StudioTone.VIOLET, R.drawable.image_editor_ai_icon_24dp, context.getString(title))
         }
-        // Nothing behind it may be touched or read while the copy is written, as with a dialog.
-        val cover = FrameLayout(context).apply {
-            isClickable = true
-            setBackgroundColor(0x4D060814)
-            setPadding(dp(13), dp(13), dp(13), dp(13))
-            addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-            ViewCompat.setAccessibilityPaneTitle(this, context.getString(title))
-        }
-        frame.findViewById<View>(R.id.studioRoot).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        frame.addView(cover, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        reveal(cover)
-        return cover
+        card.progress(host.percent(progress), progress, onCancel)
     }
 
     fun hideWork() {
-        val cover = workCard ?: return
+        closeCard(workCard)
         workCard = null
-        frame.removeView(cover)
-        frame.findViewById<View>(R.id.studioRoot).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
+    fun showDone(folder: String?, onOpen: () -> Unit, onClose: () -> Unit) {
+        if (doneCard != null) return
+        val close = {
+            closeCard(doneCard)
+            doneCard = null
+            onClose()
+        }
+        doneCard = openCard().apply {
+            head(StudioTone.GREEN, R.drawable.check_icon_white_24dp, context.getString(R.string.image_editor_exported))
+            result(folder.orEmpty(), R.string.image_editor_cancel, close, R.string.image_editor_open) {
+                onOpen()
+                close()
+            }
+        }
+    }
+
+    fun showFailed(message: Int) {
+        lateinit var card: StudioCard
+        card = openCard().apply {
+            head(StudioTone.RED, R.drawable.error_icon_white_24dp, context.getString(message))
+            result("", android.R.string.ok, { closeCard(card) })
+        }
+    }
+
+    fun downloadView(title: Int, onCancel: () -> Unit): ModelDownloadView = object : ModelDownloadView {
+        private val stop = {
+            close()
+            onCancel()
+        }
+
+        init {
+            closeCard(downloadCard)
+            downloadCard = openCard().apply { head(StudioTone.BLUE, R.drawable.download_icon_white_24dp, context.getString(title)) }
+        }
+
+        override fun show(text: CharSequence, share: Float?) {
+            downloadCard?.progress(text, share, stop)
+        }
+
+        override fun fail(text: CharSequence) {
+            downloadCard?.head(StudioTone.RED, R.drawable.error_icon_white_24dp, context.getString(title))
+            downloadCard?.result(text, android.R.string.ok, ::close)
+        }
+
+        override fun close() {
+            closeCard(downloadCard)
+            downloadCard = null
+        }
+    }
+
+    /** The head of an AI step's panel: its orb, its name and what to do. */
+    fun stepHead(icon: Int, title: Int, text: Int): View = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(8), 0, dp(8))
+        val size = dp(46)
+        addView(android.widget.ImageView(context).apply { setImageDrawable(orb(tone, icon)) }, LinearLayout.LayoutParams(size, size))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(context).apply {
+                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
+                textSize = 16f
+                setText(title)
+            })
+            addView(TextView(context).apply {
+                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
+                textSize = 12.5f
+                setTextColor(0xD9FFFFFF.toInt())
+                setText(text)
+            })
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+    }
+
+    /** The buttons of a step: side by side while they fit, else one under the other. */
+    fun buttonRow(): ChipGroup = ChipGroup(context).apply {
+        chipSpacingHorizontal = dp(8)
+        chipSpacingVertical = dp(5)
+        setPadding(0, dp(5), 0, dp(5))
     }
 
     // Last, when everything it touches exists.
@@ -681,5 +795,8 @@ internal class EditorStudio(
 
     private companion object {
         const val CORNER = 26f
+
+        /** Tools that are worked with on the picture itself. */
+        val TOUCHED = setOf(Tool.CROP, Tool.HEAL, Tool.LOCAL, Tool.AI)
     }
 }

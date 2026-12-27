@@ -2397,4 +2397,5 @@
     <string name="image_editor_ai_card_heal_text">দাগে একবার ট্যাপ করলেই হয়</string>
     <string name="image_editor_ai_card_download">একবার %1$s ডাউনলোড হবে</string>
     <string name="image_editor_reset_value">মান রিসেট করুন</string>
+    <string name="image_editor_ai_card_needs_64">64-বিট দরকার</string>
 </resources>

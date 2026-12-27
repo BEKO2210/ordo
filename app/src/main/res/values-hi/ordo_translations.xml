@@ -2397,4 +2397,5 @@
     <string name="image_editor_ai_card_heal_text">दाग पर एक टैप काफ़ी है</string>
     <string name="image_editor_ai_card_download">एक बार %1$s डाउनलोड होगा</string>
     <string name="image_editor_reset_value">मान रीसेट करें</string>
+    <string name="image_editor_ai_card_needs_64">64-बिट ज़रूरी</string>
 </resources>

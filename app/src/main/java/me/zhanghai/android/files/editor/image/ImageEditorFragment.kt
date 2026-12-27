@@ -148,6 +148,7 @@ class ImageEditorFragment : Fragment() {
         override val showingOriginal get() = this@ImageEditorFragment.showingOriginal
         override fun valueOf(adjustment: Adjustment) = currentValue(adjustment)
         override fun textOf(adjustment: Adjustment, value: Float) = formatValue(value, adjustment)
+        override fun percent(share: Float) = percentValue(share * 100f)
         override fun resetAdjustment() {
             if (!binding.ruler.isEnabled) return
             binding.ruler.value = adjustment.neutral
@@ -292,7 +293,7 @@ class ImageEditorFragment : Fragment() {
                             val x = (event.x - bounds.left) / bounds.width()
                             val y = (event.y - bounds.top) / bounds.height()
                             view.performClick()
-                            withImageAiModel(ImageAiModel.MOBILE_SAM, R.string.image_editor_ai_tap) {
+                            withModel(ImageAiModel.MOBILE_SAM, R.string.image_editor_ai_tap) {
                                 model.cutoutTap(x, y)
                             }
                         }
@@ -362,7 +363,7 @@ class ImageEditorFragment : Fragment() {
         configurePreviewTouch()
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = when {
-                studio?.isWorking == true -> Unit
+                studio?.onBack() == true -> Unit
                 studio?.isAiStudioOpen == true -> showTool(toolBeforeAi)
                 else -> leave()
             }
@@ -780,7 +781,10 @@ class ImageEditorFragment : Fragment() {
         binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
-        fun hint(text: Int) = panel.addView(TextView(requireContext()).apply {
+        val studio = studio
+        if (studio != null) panel.setPadding(dp(15), dp(5), dp(15), dp(8))
+        if (studio != null && supported) panel.addView(studio.stepHead(aiMode.icon, aiMode.label, aiMode.hint))
+        fun hint(text: Int) = if (studio != null && text == aiMode.hint) Unit else panel.addView(TextView(requireContext()).apply {
             setText(text)
             setTextColor(themedColor(com.google.android.material.R.attr.colorOnSurfaceVariant, android.R.attr.textColorSecondary))
             setPadding(0, dp(4), 0, dp(4))
@@ -796,7 +800,7 @@ class ImageEditorFragment : Fragment() {
             showAiControls()
             if (aiMode == AiMode.SUBJECT) findSubject(ramBytes)
         }
-        val buttons = LinearLayout(requireContext()).apply {
+        val buttons: ViewGroup = studio?.buttonRow() ?: LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
@@ -811,7 +815,7 @@ class ImageEditorFragment : Fragment() {
             studio?.let { if (filled) it.mainButton(this) else it.sideButton(this) }
             buttons.addView(this, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
+            ).apply { if (studio == null) marginEnd = dp(8) })
         }
         when (aiMode) {
             AiMode.TAP, AiMode.SUBJECT -> {
@@ -833,7 +837,7 @@ class ImageEditorFragment : Fragment() {
                 button(R.string.image_editor_ai_erase_run, filled = true) {
                     val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
                     if (model.eraseStrokes.strokes.isNotEmpty()) {
-                        withImageAiModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
+                        withModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
                     }
                 }
                 button(R.string.image_editor_ai_clear) {
@@ -854,11 +858,11 @@ class ImageEditorFragment : Fragment() {
             AiMode.UPSCALE -> {
                 hint(R.string.image_editor_ai_upscale_hint)
                 button(R.string.image_editor_ai_upscale_run, filled = true) {
-                    withImageAiModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
+                    withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
                 }
             }
         }
-        panel.addView(HorizontalScrollView(requireContext()).apply {
+        panel.addView(if (studio != null) buttons else HorizontalScrollView(requireContext()).apply {
             isHorizontalScrollBarEnabled = false
             addView(buttons)
         })
@@ -874,9 +878,13 @@ class ImageEditorFragment : Fragment() {
         updateCutoutVisibility()
     }
 
+    /** Runs [action] with [model] on the device; the new design shows a download in its own card. */
+    private fun withModel(model: ImageAiModel, title: Int, action: () -> Unit) =
+        withImageAiModel(model, title, studio?.let { studio -> { cancel -> studio.downloadView(title, cancel) } }, action)
+
     private fun findSubject(ramBytes: Long) {
         val auto = ImageAiModel.autoCutout(ramBytes, true)
-        withImageAiModel(auto, R.string.image_editor_ai_subject) { model.cutoutAuto(auto) }
+        withModel(auto, R.string.image_editor_ai_subject) { model.cutoutAuto(auto) }
     }
 
     /** The eraser paints like Heal: same brush, same size ruler, but the strokes stay out of the recipe. */
@@ -1935,8 +1943,11 @@ class ImageEditorFragment : Fragment() {
         listOf(binding.rulerRow, binding.valueText).forEach { view ->
             if (view.visibility != View.GONE) view.visibility = if (lookMissing) View.INVISIBLE else View.VISIBLE
         }
-        // In the new design the panel glides, so the empty row can go.
-        if (studio != null && spec == Adjustment.LUT_STRENGTH) binding.rulerRow.isVisible = !lookMissing
+        // In the new design the panel glides, so the empty rows can go.
+        if (studio != null && spec == Adjustment.LUT_STRENGTH) {
+            binding.rulerRow.isVisible = !lookMissing
+            binding.valueText.isVisible = !lookMissing
+        }
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
         updateValueText()
@@ -2447,8 +2458,8 @@ class ImageEditorFragment : Fragment() {
                 updateValueText()
             }
         }
-        if (state.error) { showToast(R.string.image_editor_error); model.consumeMessages() }
-        if (state.exportTooLarge) { showToast(R.string.image_export_too_large); model.consumeMessages() }
+        if (state.error) { showFailure(R.string.image_editor_error); model.consumeMessages() }
+        if (state.exportTooLarge) { showFailure(R.string.image_export_too_large); model.consumeMessages() }
         studio?.render(state)
         if (state.exportProgress != null) showExportProgress(state.exportProgress) else {
             exportDialog?.dismiss().also { exportDialog = null }
@@ -2457,6 +2468,8 @@ class ImageEditorFragment : Fragment() {
         // One-time results: shown once, then cleared, or every later state change would show them again.
         state.exportedFile?.let { if (exportedDialog == null) showExported(it) }
     }
+
+    private fun showFailure(message: Int) { studio?.showFailed(message) ?: showToast(message) }
 
     private fun showExportProgress(progress: Float) {
         studio?.let { return it.showWork(model.uiState.value.exportTitle, progress, model::cancelExport) }
@@ -2470,11 +2483,15 @@ class ImageEditorFragment : Fragment() {
 
     // Shown until it is closed: the result is cleared then, so a rotation brings the dialog back instead of losing it.
     private fun showExported(file: File) {
+        val open = {
+            val path = Paths.get(file.path)
+            startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java)
+                .also { ImageViewerActivity.putExtras(it, listOf(path), 0) })
+        }
+        studio?.let { return it.showDone(file.parent, open, model::consumeMessages) }
         exportedDialog = MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
-            .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ ->
-                val path = Paths.get(file.path)
-                startActivity(Intent(Intent.ACTION_VIEW, path.fileProviderUri, requireContext(), ImageViewerActivity::class.java).also { ImageViewerActivity.putExtras(it, listOf(path), 0) })
-            }.setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
+            .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ -> open() }
+            .setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
             .show()
     }
 
@@ -2628,11 +2645,11 @@ internal enum class Tool(val label: Int, val icon: Int) {
     AI(R.string.image_editor_ai, R.drawable.image_editor_ai_icon_24dp)
 }
 
-private enum class AiMode(val label: Int, val icon: Int) {
-    TAP(R.string.image_editor_ai_tap, R.drawable.settings_video_double_tap_icon_white_24dp),
-    SUBJECT(R.string.image_editor_ai_subject, R.drawable.person_icon_white_24dp),
-    ERASE(R.string.image_editor_ai_erase, R.drawable.image_editor_eraser_icon_24dp),
-    UPSCALE(R.string.image_editor_ai_upscale, R.drawable.settings_video_upscaler_icon_white_24dp)
+private enum class AiMode(val label: Int, val icon: Int, val hint: Int) {
+    TAP(R.string.image_editor_ai_tap, R.drawable.settings_video_double_tap_icon_white_24dp, R.string.image_editor_ai_tap_hint),
+    SUBJECT(R.string.image_editor_ai_subject, R.drawable.person_icon_white_24dp, R.string.image_editor_ai_subject_hint),
+    ERASE(R.string.image_editor_ai_erase, R.drawable.image_editor_eraser_icon_24dp, R.string.image_editor_ai_erase_hint),
+    UPSCALE(R.string.image_editor_ai_upscale, R.drawable.settings_video_upscaler_icon_white_24dp, R.string.image_editor_ai_upscale_hint)
 }
 
 internal enum class Adjustment(val label: Int, val minimum: Float, val maximum: Float, val step: Float, val neutral: Float) {

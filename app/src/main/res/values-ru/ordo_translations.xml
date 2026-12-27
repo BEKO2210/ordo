@@ -1841,4 +1841,5 @@
     <string name="image_editor_ai_card_heal_text">Достаточно коснуться пятна</string>
     <string name="image_editor_ai_card_download">Однократная загрузка: %1$s</string>
     <string name="image_editor_reset_value">Сбросить значение</string>
+    <string name="image_editor_ai_card_needs_64">Нужны 64 бита</string>
 </resources>

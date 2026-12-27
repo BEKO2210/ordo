@@ -168,4 +168,5 @@
     <string name="image_editor_ai_card_heal_text">One tap on the spot is enough</string>
     <string name="image_editor_ai_card_download">Downloads %1$s once</string>
     <string name="image_editor_reset_value">Reset value</string>
+    <string name="image_editor_ai_card_needs_64">Needs 64-bit</string>
 </resources>

@@ -1841,4 +1841,5 @@
     <string name="image_editor_ai_card_heal_text">Basta tocar na mancha</string>
     <string name="image_editor_ai_card_download">Baixa %1$s uma única vez</string>
     <string name="image_editor_reset_value">Redefinir valor</string>
+    <string name="image_editor_ai_card_needs_64">Requer 64 bits</string>
 </resources>

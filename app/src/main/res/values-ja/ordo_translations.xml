@@ -1841,4 +1841,5 @@
     <string name="image_editor_ai_card_heal_text">シミをタップするだけ</string>
     <string name="image_editor_ai_card_download">初回のみ%1$sをダウンロード</string>
     <string name="image_editor_reset_value">値をリセット</string>
+    <string name="image_editor_ai_card_needs_64">64ビットが必要</string>
 </resources>

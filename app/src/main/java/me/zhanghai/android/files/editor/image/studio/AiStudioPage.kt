@@ -130,8 +130,6 @@ internal class AiStudioPage(
         cards.forEach { (card, view) ->
             view.show(!card.needsModel || state.supported, state.missing[card]?.takeIf { it > 0 && state.supported })
         }
-        tap.isEnabled = state.supported
-        tap.alpha = if (state.supported) 1f else .38f
         remove.isVisible = state.downloaded > 0
         remove.text = context.getString(
             R.string.image_editor_ai_remove_models, Formatter.formatShortFileSize(context, state.downloaded)
@@ -164,7 +162,7 @@ internal class AiStudioPage(
         gravity = Gravity.CENTER_VERTICAL
         minHeight = context.dpToDimensionPixelSize(48)
         minWidth = minHeight
-        background = GlassDrawable(context, context.dpToDimension(24))
+        background = darkGlass(context, 24)
         val drawable = AppCompatResources.getDrawable(context, icon)!!.mutate().apply {
             setTint(0xFFFFFFFF.toInt())
             val size = context.dpToDimensionPixelSize(18)
@@ -214,6 +212,15 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
         setText(card.title)
     }
 
+    /** Why a card rests, on the card itself. */
+    private val needs = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
+        setText(R.string.image_editor_ai_card_needs_64)
+        val edge = context.dpToDimensionPixelSize(10)
+        setPadding(edge, edge / 2, edge, edge / 2)
+        background = darkGlass(context, 13)
+    }
+
     /** What the longest word of the title needs with its margins. */
     val leastWidth: Int
         get() = title.widestWord() + 2 * context.dpToDimensionPixelSize(12)
@@ -252,6 +259,10 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         val edge = context.dpToDimensionPixelSize(10)
+        addView(needs, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            setMargins(edge, edge, edge, 0)
+            marginStart = orb + 2 * inside
+        })
         addView(corner, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
             setMargins(edge, edge, edge, 0)
         })
@@ -264,13 +275,16 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
 
     fun show(enabled: Boolean, download: Long?) {
         isEnabled = enabled
-        alpha = if (enabled) 1f else .45f
+        halves.alpha = if (enabled) 1f else .4f
         size.isVisible = download != null
+        needs.isVisible = !enabled
+        corner.isVisible = enabled
         val bytes = download?.let { Formatter.formatShortFileSize(context, it) }
         size.text = bytes
         contentDescription = listOfNotNull(
             context.getString(card.title), context.getString(card.text),
-            bytes?.let { context.getString(R.string.image_editor_ai_card_download, it) }
+            bytes?.let { context.getString(R.string.image_editor_ai_card_download, it) },
+            if (enabled) null else context.getString(R.string.image_editor_ai_unsupported)
         ).joinToString(". ")
     }
 

@@ -101,4 +101,5 @@
     <string name="image_editor_ai_card_heal_text">輕觸斑點即可</string>
     <string name="image_editor_ai_card_download">只需下載一次，%1$s</string>
     <string name="image_editor_reset_value">重設數值</string>
+    <string name="image_editor_ai_card_needs_64">需要 64 位元</string>
 </resources>

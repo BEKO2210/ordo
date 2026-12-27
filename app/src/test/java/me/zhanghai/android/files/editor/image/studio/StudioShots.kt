@@ -93,6 +93,7 @@ internal class StudioShots(private val folder: File) {
             }
             shot("$name-${tool.name.lowercase()}")
             if (tool == Tool.AI) {
+                if (name == "phone") cards()
                 activity.findViewById<View>(R.id.studioContent).aiCards()[AiCard.ERASE.ordinal].performClick()
                 Thread.sleep(300)
                 settle()
@@ -105,6 +106,40 @@ internal class StudioShots(private val folder: File) {
             }
         }
         controller.pause().stop().destroy()
+    }
+
+    /** The cards over the picture: loading a model, working, done, failed. */
+    private fun cards() {
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val studio = fragment.javaClass.getDeclaredField("studio").apply { isAccessible = true }.get(fragment) as EditorStudio
+        val page = activity.findViewById<View>(R.id.studioContent).each().first { it is AiStudioPage } as AiStudioPage
+        page.show(AiStudioState(false, emptyMap(), 0))
+        settle()
+        shot("phone-ai-unsupported")
+        val download = studio.downloadView(R.string.image_editor_ai_subject) {}
+        download.show("67 MB von 183 MB", .37f)
+        settle()
+        shot("phone-ai-loading")
+        download.close()
+        studio.showAiStudio(false)
+        settle()
+        val scan = activity.findViewById<View>(R.id.previewContainer).each().first { it is ScanLightView }
+        scan.visibility = View.VISIBLE
+        studio.showWork(R.string.image_editor_ai_erasing, .62f) {}
+        settle()
+        shot("phone-ai-working")
+        studio.hideWork()
+        scan.visibility = View.GONE
+        studio.showDone("/storage/emulated/0/DCIM/Camera", {}) {}
+        settle()
+        shot("phone-ai-done")
+        studio.onBack()
+        studio.showFailed(R.string.image_editor_error)
+        settle()
+        shot("phone-ai-failed")
+        studio.onBack()
+        studio.showAiStudio(true)
+        settle()
     }
 
     private fun View.each(): Sequence<View> = sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.each() } ?: emptySequence())

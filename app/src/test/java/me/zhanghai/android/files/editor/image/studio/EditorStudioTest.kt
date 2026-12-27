@@ -112,7 +112,18 @@ class EditorStudioTest {
             open(tool)
             val root = if (tool == Tool.AI) view<FrameLayout>(R.id.studioContent) else view<ViewGroup>(R.id.controls)
             // Behind dials the value text is there for screen readers only and drawn in no colour.
-            problems += layoutProblems(root).filterNot { "valueText" in it }.map { "$tool: $it" }
+            problems += layoutProblems(root).filterNot { "valueText" in it && root.all().any { view -> view is StudioDialView } }
+                .map { "$tool: $it" }
+            problems += layoutProblems(view(R.id.studioRow)).filterNot { "valueText" in it }.map { "$tool row: $it" }
+            // A name on two lines beside names on one: the row must be high enough for it.
+            root.all().filterIsInstance<StudioDialView>().forEach { dial ->
+                val row = dial.parent as View
+                val scroller = row.parent as View
+                val label = dial.getChildAt(1) as TextView
+                if (label.layout.lineCount > label.maxLines || dial.bottom > row.height || row.bottom > scroller.height) {
+                    problems += "$tool: the name ${label.text} is cut"
+                }
+            }
         }
         return problems.joinToString("\n")
     }
@@ -121,6 +132,12 @@ class EditorStudioTest {
     fun everyToolIsThereAndWhole() {
         launch()
         assertEquals(Tool.entries.toSet(), STUDIO_TOOLS.toSet())
+        assertEquals("", problems())
+    }
+
+    @Test
+    fun namesAreWholeInALargerFont() {
+        launch(fontScale = 1.3f)
         assertEquals("", problems())
     }
 

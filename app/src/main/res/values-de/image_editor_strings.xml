@@ -167,4 +167,5 @@
     <string name="image_editor_ai_card_heal_text">Ein Tipp auf die Stelle genügt</string>
     <string name="image_editor_ai_card_download">Lädt einmal %1$s</string>
     <string name="image_editor_reset_value">Wert zurücksetzen</string>
+    <string name="image_editor_ai_card_needs_64">64 Bit nötig</string>
 </resources>

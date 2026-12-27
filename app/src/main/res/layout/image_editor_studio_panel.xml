@@ -13,9 +13,12 @@
         android:paddingStart="13dp" android:paddingEnd="13dp">
         <FrameLayout android:id="@+id/histogramControl" android:layout_width="104dp" android:layout_height="48dp"
             android:visibility="gone" />
-        <TextView android:id="@+id/valueText" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1000" android:gravity="center"
-            android:textAppearance="@style/TextAppearance.Ordo.Studio.Value" />
+        <FrameLayout android:id="@+id/studioValue" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1000">
+            <TextView android:id="@+id/valueText" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Ordo.Studio.Value" />
+        </FrameLayout>
         <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         <com.google.android.material.button.MaterialButton android:id="@+id/autoButton"
             style="@style/Widget.Material3.Button.TonalButton.Icon" android:layout_width="wrap_content"
