@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A thin line beside the cards, clear of the edge of the screen. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetRight="2dp">
+    <shape>
+        <corners android:radius="2dp" />
+        <solid android:color="#668A8F98" />
+    </shape>
+</inset>

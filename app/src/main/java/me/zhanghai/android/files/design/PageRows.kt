@@ -16,6 +16,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -25,9 +26,11 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
+import me.zhanghai.android.files.databinding.PageListHeaderBinding
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.layoutInflater
 
 /** The row of a file with a box (trash, vault) on the measures of a page: a coloured tile, two quiet lines, the box. */
 fun CheckableFileItemBinding.dressRow() {
@@ -68,11 +71,59 @@ fun ViewGroup.dressDragRow() {
     updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
 }
 
-/** A list in which every row lies on one and the same card; on a wide screen, unless [isColumn], in columns of cards. */
-fun RecyclerView.asOneCard(isColumn: Boolean = false) {
+/**
+ * A list in which every row lies on one and the same card, below [headerCount] views that do not; on a wide screen, unless
+ * [isColumn], in columns of cards.
+ */
+fun RecyclerView.asOneCard(isColumn: Boolean = false, headerCount: () -> Int = { 0 }) {
     val columns = if (isColumn) 1 else pageColumns(context)
-    if (columns > 1) layoutManager = GridLayoutManager(context, columns)
-    addItemDecoration(CardGroups(context, columns) { if (it == 0) CardPlace.FIRST else CardPlace.NEXT })
+    fun placeOf(position: Int): CardPlace = when (position - headerCount()) {
+        in Int.MIN_VALUE..-1 -> CardPlace.NONE
+        0 -> CardPlace.FIRST
+        else -> CardPlace.NEXT
+    }
+    if (columns > 1) layoutManager = GridLayoutManager(context, columns).apply {
+        spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int = if (placeOf(position) == CardPlace.NONE) columns else 1
+        }
+    }
+    addItemDecoration(CardGroups(context, columns, ::placeOf))
+}
+
+/** What stands above the one card of a list and scrolls away with it; shown while [isVisible]. */
+class PageListHeader(private val bind: (PageListHeaderBinding) -> Unit) : RecyclerView.Adapter<PageListHeader.ViewHolder>() {
+    class ViewHolder(val binding: PageListHeaderBinding) : RecyclerView.ViewHolder(binding.root)
+
+    var isVisible = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) notifyItemInserted(0) else notifyItemRemoved(0)
+        }
+
+    override fun getItemCount(): Int = if (isVisible) 1 else 0
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
+        ViewHolder(PageListHeaderBinding.inflate(parent.context.layoutInflater, parent, false))
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) = bind(holder.binding)
+}
+
+/** One quiet line in the middle of a page that has little on it: what belongs here, with an example. */
+fun TextView.asPageHint(@StringRes text: Int) {
+    setText(text)
+    TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+    setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+    gravity = Gravity.CENTER
+    maxWidth = context.dpToDimensionPixelSize(377)
+    val margin = context.dpToDimensionPixelSize(34)
+    setPadding(margin, margin, margin, margin)
+}
+
+/** The round a sign stands on: one flat colour, as many of them stand below each other. */
+fun signGround(tone: KindTone): Drawable = GradientDrawable().apply {
+    shape = GradientDrawable.OVAL
+    setColor(tone.at(0.4f))
 }
 
 /** What stands for the kind of an empty screen: its sign on a raised round, neutral, as there is nothing to do with it. */

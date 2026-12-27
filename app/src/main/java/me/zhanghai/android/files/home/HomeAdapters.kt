@@ -34,12 +34,12 @@ import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
-import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.SignOnGlassDrawable
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.kind
+import me.zhanghai.android.files.design.signGround
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asMimeTypeOrNull
@@ -421,7 +421,7 @@ fun ImageView.setTintedCircleIcon(@DrawableRes iconRes: Int, @ColorRes colorRes:
 
 /** On the pages and sheets of the new design the same white sign on its tone as on the home screen. */
 fun ImageView.setOrbSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
-    background = OrbDrawable(context, kindOf(colorRes).tone(context))
+    background = signGround(kindOf(colorRes).tone(context))
     backgroundTintList = null
     setImageResource(iconRes)
     imageTintList = ColorStateList.valueOf(Color.WHITE)

@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.SettingsFragmentBinding
 import me.zhanghai.android.files.databinding.SettingsSearchItemBinding
+import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.MaxWidthFrameLayout
@@ -89,6 +90,7 @@ class SettingsFragment : Fragment() {
 
         binding.searchResults.layoutManager = LinearLayoutManager(requireContext())
         binding.searchResults.adapter = searchAdapter
+        if (Settings.isNewDesign) binding.searchResults.asOneCard()
         binding.searchResults.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.searchResults)
         )

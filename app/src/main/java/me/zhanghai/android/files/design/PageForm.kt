@@ -9,7 +9,6 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -73,32 +72,28 @@ private fun ViewGroup.layInColumns() {
     addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 }
 
-/** The buttons below a form: what one came for is a pill of its own, the others stand below it in this row. */
-fun Button.asMainOfForm() {
+/**
+ * The buttons below a form: what one came for is a pill, [second] stands below it as plain text. The way out is the arrow at the
+ * top, as on every page.
+ */
+fun Button.asMainOfForm(second: Button) {
     val bar = parent as LinearLayout
-    val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-    val others = bar.children.filter { it !== this }.toList()
     bar.removeAllViews()
-    others.forEach { row.addView(it) }
     bar.orientation = LinearLayout.VERTICAL
     val margin = pageMargin(context)
     bar.setPadding(margin, context.dpToDimensionPixelSize(8), margin, context.dpToDimensionPixelSize(8))
+    backgroundTintList = AppCompatResources.getColorStateList(context, R.color.page_button_fill)
+    setTextColor(AppCompatResources.getColorStateList(context, R.color.page_button_text))
     minHeight = context.dpToDimensionPixelSize(55)
-    asMainAction()
-    bar.addView(this, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-    bar.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    for (button in listOf(this, second)) {
+        bar.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    }
 }
 
 /** Fills a floating button with the accent. */
 fun ImageView.asMainAction() {
     backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
     imageTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary))
-}
-
-private fun Button.asMainAction() {
-    // Material's own colours of a filled button, with the grey of one that is switched off.
-    backgroundTintList = AppCompatResources.getColorStateList(context, com.google.android.material.R.color.m3_button_background_color_selector)
-    setTextColor(AppCompatResources.getColorStateList(context, com.google.android.material.R.color.m3_button_foreground_color_selector))
 }
 
 private fun View.accessibilityHeading() = androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)

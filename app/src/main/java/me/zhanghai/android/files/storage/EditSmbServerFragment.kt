@@ -11,6 +11,7 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.EditSmbServerFragmentBinding
+import me.zhanghai.android.files.design.ServerForm
 import me.zhanghai.android.files.design.asMainOfForm
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.provider.smb.client.Authority
@@ -32,6 +34,7 @@ import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
 import me.zhanghai.android.files.util.finish
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getTextArray
 import me.zhanghai.android.files.util.hideTextInputLayoutErrorOnTextChange
 import me.zhanghai.android.files.util.isReady
@@ -65,6 +68,10 @@ class EditSmbServerFragment : Fragment() {
             .also { binding = it }
             .root
 
+    /** The new design only. */
+    private var form: ServerForm? = null
+    private var domainLayout: View? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -73,7 +80,6 @@ class EditSmbServerFragment : Fragment() {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
             activity.dressPage(binding.toolbar)
-            if (Settings.isNewDesign) binding.saveOrConnectAndAddButton.asMainOfForm()
             activity.setTitle(
                 if (args.server != null) {
                     R.string.storage_edit_smb_server_title_edit
@@ -83,6 +89,7 @@ class EditSmbServerFragment : Fragment() {
             )
         }
 
+        if (Settings.isNewDesign) form = arrangeForm()
         binding.hostEdit.hideTextInputLayoutErrorOnTextChange(binding.hostLayout)
         binding.hostEdit.doAfterTextChanged { updateNamePlaceholder() }
         binding.portEdit.hideTextInputLayoutErrorOnTextChange(binding.portLayout)
@@ -125,6 +132,18 @@ class EditSmbServerFragment : Fragment() {
                 remove()
             } else {
                 saveOrAdd()
+            }
+        }
+
+        if (Settings.isNewDesign) {
+            binding.saveOrConnectAndAddButton.asMainOfForm(binding.removeOrAddButton)
+            if (args.server == null) {
+                binding.saveOrConnectAndAddButton.setText(R.string.page_form_connect)
+                binding.removeOrAddButton.setText(R.string.page_form_save_unchecked)
+            } else {
+                binding.removeOrAddButton.setTextColor(
+                    binding.root.context.getColorByAttr(androidx.appcompat.R.attr.colorError)
+                )
             }
         }
 
@@ -211,9 +230,23 @@ class EditSmbServerFragment : Fragment() {
             onAuthenticationTypeChanged(value)
         }
 
+    /** What to fill in on two cards, the rest folded away. */
+    private fun arrangeForm(): ServerForm {
+        // Only for a password, as in its old place beside it.
+        val domain = binding.domainEdit.parent.parent as View
+        domainLayout = domain
+        return ServerForm(
+            binding.scrollView.getChildAt(0) as LinearLayout,
+            address = listOf(binding.hostLayout),
+            login = listOf(binding.authenticationTypeLayout, binding.passwordAuthenticationLayout),
+            more = listOf(binding.portLayout, binding.pathEdit.parent.parent as View, domain, binding.nameLayout)
+        )
+    }
+
     private fun onAuthenticationTypeChanged(authenticationType: AuthenticationType) {
         binding.passwordAuthenticationLayout.isVisible =
             authenticationType == AuthenticationType.PASSWORD
+        domainLayout?.isVisible = authenticationType == AuthenticationType.PASSWORD
     }
 
     private fun saveOrAdd() {
@@ -319,6 +352,7 @@ class EditSmbServerFragment : Fragment() {
             }
         }
         if (errorEdit != null) {
+            if (errorEdit === binding.portEdit) form?.openMore()
             errorEdit.requestFocus()
             return null
         }

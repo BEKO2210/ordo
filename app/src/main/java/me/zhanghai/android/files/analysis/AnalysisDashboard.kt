@@ -49,7 +49,7 @@ import me.zhanghai.android.files.ui.onFirstSight
 import me.zhanghai.android.files.databinding.AnalysisOverviewBinding
 import me.zhanghai.android.files.design.Kind
 import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.signGround
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.home.HomeCategory
@@ -107,6 +107,9 @@ class AnalysisDashboard(
             card.setPadding(dp(16), dp(16), dp(16), dp(13))
             TextViewCompat.setTextAppearance(card.getChildAt(0) as TextView, R.style.TextAppearance_Ordo_Display_Section)
         }
+        // "Tap the ring": its middle says it as soon as a part of it is chosen.
+        binding.filesCard.getChildAt(1).isVisible(false)
+        binding.filesChart.layoutParams.height = dp(200)
         TextViewCompat.setTextAppearance(binding.usageHero, R.style.TextAppearance_Ordo_Display)
         binding.usageHero.textSize = 44f
         TextViewCompat.setTextAppearance(binding.cleanupHeadline, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
@@ -125,7 +128,9 @@ class AnalysisDashboard(
     }
 
     private fun color(res: Int) = ContextCompat.getColor(context, res)
+    /** The new design leaves out decimals that say nothing: "84 MB", not "84,00 MB". */
     private fun size(bytes: Long) = bytes.asFileSize().formatHumanReadable(context)
+        .let { if (isNewDesign) it.replaceFirst(EMPTY_DECIMALS, "") else it }
     private fun dp(value: Int) = (value * density).toInt()
 
     private lateinit var insights: StorageInsights
@@ -275,7 +280,7 @@ class AnalysisDashboard(
     /** The sign of a kind of file as on the home screen: white on its round tone. */
     private fun orb(@DrawableRes drawable: Int, tone: KindTone) = ImageView(context).apply {
         setPadding(dp(8), dp(8), dp(8), dp(8))
-        background = OrbDrawable(context, tone)
+        background = signGround(tone)
         setImageResource(drawable)
         imageTintList = ColorStateList.valueOf(android.graphics.Color.WHITE)
     }
@@ -331,7 +336,8 @@ class AnalysisDashboard(
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(rowName(name, hint != null))
-                if (hint != null) addView(rowHint(hint))
+                // The page explains itself without; TalkBack still says it.
+                if (hint != null && !(isNewDesign && leading !is ImageView)) addView(rowHint(hint))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             // Value above its share in one right-aligned column: the name keeps the width it needs for whole words.
             // At least 80 dp keeps the figures aligned; "1.234 Ordner" or 150 % text may take more instead of "…".
@@ -609,7 +615,7 @@ class AnalysisDashboard(
             }, size(insights.cleanupTotal)
         )
         // Only the safe parts make up the bar; a duplicate APK counts in two rows, so it is a guide, not a sum.
-        binding.cleanupBar.isVisible(safe.isNotEmpty())
+        binding.cleanupBar.isVisible(safe.isNotEmpty() && !isNewDesign)
         binding.cleanupBar.setParts(
             safe.map { (if (isNewDesign) cleanupTone(it.first)!!.at(0.2f) else color(colors.getValue(it.first))) to it.second },
             insights.cleanupTotal
@@ -639,6 +645,11 @@ class AnalysisDashboard(
                     this, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge
                 )
                 setPadding(0, dp(13), 0, dp(5))
+                if (isNewDesign) {
+                    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Display_Section)
+                    setPadding(0, dp(21), 0, dp(8))
+                    androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
+                }
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 rise(delay)
             })
@@ -879,6 +890,8 @@ class AnalysisDashboard(
     }
 
     companion object {
+        private val EMPTY_DECIMALS = Regex("[.,]00(?=\\D)")
+
         /** From this width in dp on, the overview has two columns. */
         const val WIDE_DP = 840
 

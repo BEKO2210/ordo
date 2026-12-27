@@ -41,6 +41,8 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -70,7 +72,7 @@ class WindowsLookTest : NewDesignScreens() {
         MaterialAlertDialogBuilder(appearance).setTitle(R.string.trash_empty_action)
             .setMessage(appearance.resources.getQuantityString(R.plurals.trash_delete_message_format, 4, 4))
             .setPositiveButton(R.string.trash_delete_permanently_action, null)
-            .setNegativeButton(android.R.string.cancel, null).show()
+            .setNegativeButton(android.R.string.cancel, null).show().markDeletion()
         shoot(appearance, "dialog-question", look, latest().window, sound = false)
         latest().dismiss()
         ColourWorldSheet.show(appearance)
@@ -124,6 +126,29 @@ class WindowsLookTest : NewDesignScreens() {
         shoot(launch<EditSmbServerActivity>(EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args())), "server", look, sound = false)
     }
 
+    /** "More" opens and closes, and an error in one of its fields opens it. */
+    @Test
+    fun serverForm() = onEach { look ->
+        val activity = launch<EditSmbServerActivity>(EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args()))
+        settle(activity)
+        val port = activity.findViewById<EditText>(R.id.portEdit)
+        assertFalse(port.isShown)
+        activity.findViewById<android.view.View>(R.id.serverFormMore).performClick()
+        settle(activity)
+        assertTrue(port.isShown)
+        for (id in listOf(R.id.pathEdit, R.id.domainEdit, R.id.nameEdit, R.id.usernameEdit, R.id.passwordEdit, R.id.hostEdit)) {
+            assertTrue(activity.findViewById<EditText>(id).isShown)
+        }
+        shoot(activity, "server-more", look, sound = false)
+        activity.findViewById<android.view.View>(R.id.serverFormMore).performClick()
+        assertFalse(port.isShown)
+        activity.findViewById<EditText>(R.id.hostEdit).setText("nas.local")
+        port.setText("999999")
+        activity.findViewById<android.view.View>(R.id.removeOrAddButton).performClick()
+        settle(activity)
+        assertTrue(port.isShown)
+    }
+
     @Test
     fun drawer() = onEach(Look.DARK, Look.LIGHT, Look.LARGE, Look.PHONE_360) { look ->
         val activity = launch<FileListActivity>(FileListActivity.createViewIntent(Paths.get(temp.root.path)))
@@ -132,6 +157,9 @@ class WindowsLookTest : NewDesignScreens() {
             ?: (view as? android.view.ViewGroup)?.children?.firstNotNullOfOrNull(::find)
         val drawer = find(activity.window.decorView) ?: error("no drawer")
         drawer.openDrawer(GravityCompat.START, false)
+        settle(activity)
+        activity.findViewById<android.view.View>(R.id.navigationFragment)
+            .findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerView).scrollToPosition(0)
         shoot(activity, "drawer", look, sound = false)
     }
 

@@ -5,9 +5,11 @@
 
 package me.zhanghai.android.files.ai
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -31,6 +33,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.graphics.drawable.DrawableWrapperCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isInvisible
@@ -447,6 +450,13 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             setTint(ContextCompat.getColor(requireContext(), android.R.color.darker_gray))
         }
         TextViewCompat.setCompoundDrawableTintList(row, null)
+        if (Settings.isNewDesign) {
+            icon?.setTint(requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+            mark.setTint(requireContext().getColorByAttr(if (ok) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorError))
+            // The row gives its drawables its own tint, which is none: each keeps its colour.
+            row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon?.let(::OwnTint), null, OwnTint(mark), null)
+            return
+        }
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, mark, null)
     }
 
@@ -943,10 +953,15 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val delete = plan.action == "delete"
         binding.confirmButton.text = getString(R.string.ai_confirm_format, getString(titleRes), files.size)
         binding.confirmButton.backgroundTintList = ColorStateList.valueOf(
-            if (delete) ContextCompat.getColor(context, R.color.ai_delete) else accent
+            when {
+                !delete -> accent
+                Settings.isNewDesign -> context.getColorByAttr(com.google.android.material.R.attr.colorErrorContainer)
+                else -> ContextCompat.getColor(context, R.color.ai_delete)
+            }
         )
         binding.confirmButton.setTextColor(
             when {
+                delete && Settings.isNewDesign -> context.getColorByAttr(com.google.android.material.R.attr.colorOnErrorContainer)
                 delete -> ContextCompat.getColor(context, R.color.ai_on_delete)
                 Settings.isNewDesign -> context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
                 else -> ContextCompat.getColor(context, R.color.ai_on_accent)
@@ -1496,4 +1511,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         // Undo outlives the sheet: it runs after the sheet is gone, from the snackbar.
         private val UNDO_SCOPE = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     }
+}
+
+/** A drawable whose colour a text view does not change. */
+@SuppressLint("RestrictedApi")
+private class OwnTint(drawable: Drawable) : DrawableWrapperCompat(drawable) {
+    override fun setTintList(tint: ColorStateList?) {}
 }

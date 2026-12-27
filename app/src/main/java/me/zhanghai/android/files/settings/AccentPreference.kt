@@ -33,6 +33,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
@@ -147,6 +149,11 @@ open class AccentPreference @JvmOverloads constructor(
         preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
+        if (Settings.isNewDesign) {
+            // The page itself shows the accent, and all swatches find room in one line.
+            preview.isVisible = false
+            row.alignWithCard()
+        }
         row.removeAllViews()
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
@@ -509,4 +516,13 @@ class AppAccentPreference @JvmOverloads constructor(
 ) : AccentPreference(context, attrs) {
     override val followsOrdo: Boolean
         get() = true
+}
+
+/** The first circle begins where the symbols of the rows do; its cell is wider than it. */
+internal fun SwatchRowsLayout.alignWithCard() {
+    // On a wide screen they stand in a row of their own, which has the margin.
+    val line = if (layoutParams.width == ViewGroup.LayoutParams.WRAP_CONTENT) parent as View else this
+    line.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        marginStart = -(resources.getDimensionPixelSize(R.dimen.phi_55) - resources.getDimensionPixelSize(R.dimen.phi_34)) / 2
+    }
 }

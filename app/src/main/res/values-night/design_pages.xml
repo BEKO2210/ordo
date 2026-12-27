@@ -2,8 +2,9 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <color name="page_ground">#0E0F11</color>
-    <color name="page_card">#1A1B1E</color>
+    <color name="page_card">#1D1E21</color>
     <color name="page_raised">#26282C</color>
+    <color name="page_text_secondary">#B2B6BD</color>
     <color name="page_hairline">#14FFFFFF</color>
     <color name="page_window">#222428</color>
     <color name="page_window_raised">#303339</color>

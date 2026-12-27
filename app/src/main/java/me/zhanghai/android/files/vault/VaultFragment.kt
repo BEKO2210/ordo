@@ -47,8 +47,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
-import me.zhanghai.android.files.design.CardGroups
-import me.zhanghai.android.files.design.CardPlace
+import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.dressRow
 import me.zhanghai.android.files.design.dressTexts
@@ -122,13 +121,7 @@ class VaultFragment : Fragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
         if (Settings.isNewDesign) {
-            binding.recyclerView.addItemDecoration(CardGroups(activity) { position ->
-                when (position - noticeAdapter.itemCount) {
-                    in Int.MIN_VALUE..-1 -> CardPlace.NONE
-                    0 -> CardPlace.FIRST
-                    else -> CardPlace.NEXT
-                }
-            })
+            binding.recyclerView.asOneCard { noticeAdapter.itemCount }
         }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
@@ -231,6 +224,11 @@ class VaultFragment : Fragment() {
         if (!requireActivity().isChangingConfigurations) {
             viewModel.onStop()
         }
+    }
+
+    private fun placeName(path: String): String = path.substringBeforeLast('/').let { folder ->
+        val root = Environment.getExternalStorageDirectory().path
+        if (folder == root && Settings.isNewDesign) getString(R.string.home_storage_internal) else folder.removePrefix("$root/")
     }
 
     private fun dressLockedView() {
@@ -420,9 +418,12 @@ class VaultFragment : Fragment() {
             ViewHolder(
                 VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
                     if (!Settings.isNewDesign) return@apply
+                    // A quiet line on the ground: the files are what the page is about.
                     val margin = pageMargin(root.context)
                     root.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(margin, 0, margin, margin) }
+                    root.setCardBackgroundColor(android.graphics.Color.TRANSPARENT)
                     root.dressTexts()
+                    (root.getChildAt(0) as ViewGroup).setPadding(0, 0, 0, 0)
                 }
             )
 
@@ -487,8 +488,7 @@ class VaultFragment : Fragment() {
                 null -> getString(
                     R.string.vault_item_description_format, addedAt, size,
                     // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                    entry.originalPath.substringBeforeLast('/')
-                        .removePrefix(Environment.getExternalStorageDirectory().path + "/")
+                    placeName(entry.originalPath)
                 )
             }
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds

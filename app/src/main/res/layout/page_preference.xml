@@ -11,7 +11,7 @@
     android:minHeight="@dimen/phi_row_min"
     android:orientation="horizontal"
     android:paddingStart="16dp"
-    android:paddingEnd="16dp">
+    android:paddingEnd="@dimen/phi_13">
 
     <LinearLayout
         android:id="@+id/icon_frame"

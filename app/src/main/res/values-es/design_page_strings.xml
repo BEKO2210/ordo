@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages of the new design (design/Page.kt). -->
+<resources>
+    <string name="page_settings_appearance">Colores, modo oscuro, idioma</string>
+    <string name="page_settings_launcher_icons">Iconos de las apps y sus colores</string>
+    <string name="page_settings_storage">Ubicaciones y marcadores</string>
+    <string name="page_settings_trash">Cuánto se guarda lo eliminado</string>
+    <string name="page_form_address">Dirección</string>
+    <string name="page_form_login">Inicio de sesión</string>
+    <string name="page_form_more">Más</string>
+    <string name="page_form_connect">Conectar</string>
+    <string name="page_form_save_unchecked">Guardar sin comprobar</string>
+    <string name="page_storages_hint">Aquí está todo lo que Ordo puede abrir: tu dispositivo, tarjetas SD y servidores, por ejemplo tu NAS en casa.</string>
+    <string name="page_bookmarks_hint">Carpetas que usas a menudo, por ejemplo Facturas. Aparecen en el menú lateral.</string>
+</resources>

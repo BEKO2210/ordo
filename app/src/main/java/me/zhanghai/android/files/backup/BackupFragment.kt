@@ -12,7 +12,10 @@ import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbManager
 import android.net.Uri
@@ -22,6 +25,7 @@ import android.os.Environment
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -29,6 +33,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.CompoundButton
+import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -295,14 +300,26 @@ class BackupFragment : Fragment() {
 
     private fun dressPageParts() {
         val context = requireContext()
-        binding.formContent.dressForm()
         // The button floats: a soft fade behind it instead of a bar with an edge.
         val ground = context.getColorByAttr(android.R.attr.colorBackground)
         binding.startBar.getChildAt(0).isVisible = false
         binding.startBar.elevation = 0f
-        binding.startBar.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground, ground)
+        val fade = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground)
         )
+        val height = context.dpToDimensionPixelSize(21)
+        binding.startBar.background = LayerDrawable(arrayOf(fade, ColorDrawable(ground))).apply {
+            setLayerHeight(0, height)
+            setLayerGravity(0, Gravity.TOP)
+            setLayerInset(1, 0, height, 0, 0)
+        }
+        // It opens the list of files.
+        binding.restoreRow.addView(ImageView(context).apply {
+            setImageResource(R.drawable.arrow_end_icon_white_24dp)
+            imageTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }, context.dpToDimensionPixelSize(21), context.dpToDimensionPixelSize(21))
+        binding.restoreIcon.setImageResource(R.drawable.archive_icon_white_24dp)
+        binding.formContent.dressForm()
         val margin = pageMargin(context)
         binding.startButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             setMargins(margin, context.dpToDimensionPixelSize(21), margin, context.dpToDimensionPixelSize(8))

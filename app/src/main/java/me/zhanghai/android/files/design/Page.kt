@@ -57,7 +57,7 @@ fun pageMargin(context: Context): Int = context.resources.getDimensionPixelSize(
  * The new design's frame of a [PageActivity]; nothing in the classic one. Call it once [toolbar] is the action bar. A page
  * whose title is the name of a file has it in [titleSp] instead of as a headline.
  */
-fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 34f else 28f) {
+fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 28f else 24f) {
     if (!Settings.isNewDesign) return
     val ground = getColorByAttr(android.R.attr.colorBackground)
     window.setBackgroundDrawable(ColorDrawable(ground))

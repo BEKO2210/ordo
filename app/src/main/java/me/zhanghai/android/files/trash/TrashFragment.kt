@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.trash
 
+import androidx.recyclerview.widget.ConcatAdapter
+import me.zhanghai.android.files.design.PageListHeader
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.bindFolderIcon
 
@@ -63,6 +65,13 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
 
     private val adapter = Adapter()
 
+    /** The new design only: how long the files stay, and the way to empty the trash without the menu. */
+    private val header = PageListHeader {
+        it.headerText.text = binding.emptyDescription.text
+        it.headerButton.setText(R.string.trash_empty_action)
+        it.headerButton.setOnClickListener { emptyTrash() }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -93,9 +102,9 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
-        binding.recyclerView.adapter = adapter
+        binding.recyclerView.adapter = if (Settings.isNewDesign) ConcatAdapter(header, adapter) else adapter
         if (Settings.isNewDesign) {
-            binding.recyclerView.asOneCard()
+            binding.recyclerView.asOneCard { header.itemCount }
             binding.emptyIcon.dressEmptySign()
         }
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
@@ -111,6 +120,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
         }
         viewModel.items.observe(viewLifecycleOwner) {
             adapter.items = it
+            header.isVisible = it.isNotEmpty()
             binding.emptyView.isVisible = it.isEmpty()
             updateSelection()
         }
@@ -121,6 +131,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
             } else {
                 getString(R.string.trash_empty_retention_never)
             }
+            if (header.isVisible) header.notifyItemChanged(0)
         }
     }
 
@@ -156,18 +167,27 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 true
             }
             R.id.action_empty -> {
-                val entries = adapter.items.map { it.entry }
-                viewLifecycleOwner.lifecycleScope.launch {
-                    // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
-                    val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
-                    viewLifecycleOwner.withStarted {
-                        confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
-                    }
-                }
+                emptyTrash()
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
         }
+
+    private fun emptyTrash() {
+        val entries = adapter.items.map { it.entry }
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
+            val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
+            viewLifecycleOwner.withStarted {
+                confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
+            }
+        }
+    }
+
+    private fun placeName(path: String): String = path.substringBeforeLast('/').let { folder ->
+        val root = Environment.getExternalStorageDirectory().path
+        if (folder == root && Settings.isNewDesign) getString(R.string.home_storage_internal) else folder.removePrefix("$root/")
+    }
 
     private fun selectedEntries(): List<TrashEntry> =
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
@@ -269,8 +289,7 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
                 R.string.trash_item_description_format, deletedAt,
                 item.size.asFileSize().formatHumanReadable(context),
                 // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                entry.originalPath.substringBeforeLast('/')
-                    .removePrefix(Environment.getExternalStorageDirectory().path + "/")
+                placeName(entry.originalPath)
             )
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
             holder.binding.root.setOnClickListener {

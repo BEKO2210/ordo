@@ -6,6 +6,7 @@
     <color name="page_ground">#F2F3F6</color>
     <color name="page_card">#FFFFFF</color>
     <color name="page_raised">#ECEEF2</color>
+    <color name="page_text_secondary">#51565E</color>
     <color name="page_hairline">#170F172A</color>
     <!-- What opens above a page: a dialog or a menu, a sheet and the cards on it. -->
     <color name="page_window">#FFFFFF</color>
@@ -24,6 +25,11 @@
     <style name="ThemeOverlay.Ordo.Page" parent="">
         <item name="ordoCardColor">@color/page_card</item>
         <item name="ordoHairlineColor">@color/page_hairline</item>
+        <item name="android:textColorSecondary">@color/page_text_secondary</item>
+        <item name="colorOnSurfaceVariant">@color/page_text_secondary</item>
+        <item name="colorControlNormal">@color/page_text_secondary</item>
+        <item name="android:scrollbarSize">5dp</item>
+        <item name="android:scrollbarThumbVertical">@drawable/page_scroll_thumb</item>
         <item name="colorSurfaceContainerLowest">@color/page_card</item>
         <item name="colorSurfaceContainerLow">@color/page_card</item>
         <item name="colorSurfaceContainer">@color/page_card</item>
@@ -42,6 +48,7 @@
 
     <style name="Preference.Ordo.Page" parent="Preference.Material">
         <item name="android:layout">@layout/page_preference</item>
+        <item name="android:widgetLayout">@layout/page_chevron</item>
     </style>
 
     <style name="Preference.Ordo.Page.Category" parent="Preference.Category.Material">
@@ -51,10 +58,12 @@
 
     <style name="Preference.Ordo.Page.Dialog" parent="Preference.MaterialFiles.DialogPreference">
         <item name="android:layout">@layout/page_preference</item>
+        <item name="android:widgetLayout">@layout/page_chevron</item>
     </style>
 
     <style name="Preference.Ordo.Page.EditText" parent="Preference.DialogPreference.EditTextPreference.Material">
         <item name="android:layout">@layout/page_preference</item>
+        <item name="android:widgetLayout">@layout/page_chevron</item>
     </style>
 
     <style name="Preference.Ordo.Page.Switch" parent="Preference.MaterialFiles.Material3.SwitchPreferenceCompat">

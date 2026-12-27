@@ -56,13 +56,13 @@ class CardGroups(
             return
         }
         when (place) {
-            CardPlace.NONE -> outRect.setEmpty()
+            // Clear of the fade below the title.
+            CardPlace.NONE -> outRect.set(0, if (position == 0) maxOf(0, top - parent.paddingTop) else 0, 0, 0)
             CardPlace.NEXT -> outRect.set(margin, 0, margin, 0)
             // Two cards without a heading between them.
             CardPlace.FIRST -> outRect.set(
                 margin,
                 when {
-                    // Clear of the fade below the title.
                     position == 0 -> maxOf(0, top - parent.paddingTop)
                     parent.place(position - 1) != CardPlace.NONE -> gap
                     else -> 0

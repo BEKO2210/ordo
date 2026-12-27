@@ -19,9 +19,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.ColourWorld
-import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
+import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.signGround
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.onFirstSight
 
@@ -43,8 +42,7 @@ class SettingsCategoryPreference @JvmOverloads constructor(
                 ColorUtils.blendARGB(start, Color.BLACK, 0.18f))
         }
         circle = if (Settings.isNewDesign) {
-            val step = ROW_INDEX[key.orEmpty()] ?: 0
-            OrbDrawable(context, ColourWorld.current?.tone(step % ColourWorld.STEPS) ?: KindTone.of(start))
+            signGround((KINDS[key.orEmpty()] ?: Kind.OTHER).tone(context))
         } else {
             GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply { shape = GradientDrawable.OVAL }
         }
@@ -99,6 +97,23 @@ class SettingsCategoryPreference @JvmOverloads constructor(
 
     companion object {
         private const val ROW_STAGGER_MS = 40L
+
+        /** The colours of the new design: every row of a card has one of its own. */
+        private val KINDS = mapOf(
+            "section_appearance" to Kind.SCREENSHOT,
+            "section_ai" to Kind.SAFE,
+            "section_launcher_icons" to Kind.IMAGE,
+            "section_files" to Kind.DOCUMENT,
+            "section_storage" to Kind.DOWNLOAD,
+            "section_trash" to Kind.OTHER,
+            "link_backup" to Kind.APP,
+            "link_ftp_server" to Kind.AUDIO,
+            "link_rate" to Kind.ARCHIVE,
+            "link_share" to Kind.TOOLS,
+            "link_feedback" to Kind.VIDEO,
+            "link_legal" to Kind.OTHER,
+            "link_about" to Kind.DOCUMENT
+        )
 
         /** Top-to-bottom order on the main settings screen. */
         private val ROW_INDEX = mapOf(

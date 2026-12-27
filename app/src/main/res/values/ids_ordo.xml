@@ -15,4 +15,5 @@
     <item name="rate_hint_job" type="id" />
     <item name="pageBottomFade" type="id" />
     <item name="pageText" type="id" />
+    <item name="serverFormMore" type="id" />
 </resources>

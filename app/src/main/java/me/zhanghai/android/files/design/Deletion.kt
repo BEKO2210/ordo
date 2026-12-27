@@ -11,10 +11,10 @@ import com.google.android.material.button.MaterialButton
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
 
-/** The main button of a shown question that deletes for good is red in the new design, so it is not taken for a plain "yes". */
+/** The main button of a shown question that deletes for good is a tonal red in the new design, so it is not taken for a plain "yes". */
 fun AlertDialog.markDeletion() {
     if (!Settings.isNewDesign) return
     val button = getButton(AlertDialog.BUTTON_POSITIVE) as? MaterialButton ?: return
-    button.backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorError))
-    button.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnError))
+    button.backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorErrorContainer))
+    button.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnErrorContainer))
 }

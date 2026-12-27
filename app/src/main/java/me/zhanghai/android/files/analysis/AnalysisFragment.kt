@@ -207,8 +207,8 @@ class AnalysisFragment : Fragment() {
             bar.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = margin + bottom }
             insets
         }
-        binding.deleteButton.backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorError))
-        val onError = context.getColorByAttr(com.google.android.material.R.attr.colorOnError)
+        binding.deleteButton.backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorErrorContainer))
+        val onError = context.getColorByAttr(com.google.android.material.R.attr.colorOnErrorContainer)
         binding.deleteButton.setTextColor(onError)
         binding.deleteButton.iconTint = ColorStateList.valueOf(onError)
     }

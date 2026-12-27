@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -16,6 +17,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.CardGroups
 import me.zhanghai.android.files.design.CardPlace
 import me.zhanghai.android.files.design.dressTexts
@@ -43,6 +45,8 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
                 override fun onChildViewAttachedToWindow(view: View) {
                     if (listView.getChildAdapterPosition(view).let { it >= 0 && placeOf(it) != CardPlace.NONE }) {
                         (view as? ViewGroup)?.dressTexts()
+                        // A line that only tells something opens nothing.
+                        view.findViewById<View>(R.id.pageChevron)?.isVisible = view.isClickable
                     }
                 }
 
