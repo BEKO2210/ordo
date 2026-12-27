@@ -472,10 +472,13 @@
     <string name="tour_look_text">Bisa diubah kapan saja di Setelan.</string>
     <string name="tour_pictures_title">Foto yang bersinar</string>
     <string name="tour_pictures_text">Cahaya, warna, dan gaya dengan satu ketukan. Foto asli tetap utuh.</string>
+    <string name="tour_before">Sebelum</string>
+    <string name="tour_after">Sesudah</string>
     <string name="tour_music_title">Musik Anda, selera Anda</string>
     <string name="tour_music_text">Putar lagu Anda dengan ekualiser dan lirik.</string>
     <string name="tour_command_title">Cukup katakan keinginan Anda</string>
     <string name="tour_command_text">Ordo menampilkan rencananya dulu dan mulai setelah Anda setuju.</string>
+    <string name="tour_command_plan">Download → Musik</string>
     <string name="tour_command_note">Memerlukan ponsel dengan memori 12 GB dan satu kali unduhan 2,6 GB.</string>
     <string name="tour_vault_title">Yang pribadi tetap pribadi</string>
     <string name="tour_vault_text">Brankas mengenkripsi berkas Anda dan hanya terbuka dengan kunci layar Anda.</string>

@@ -25,8 +25,10 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.withSave
+import kotlin.math.ceil
 import kotlin.math.sin
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.KindTileDrawable
@@ -118,6 +120,15 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; strokeWidth = 2.5f * dp }
     private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val arrow = icon(R.drawable.image_editor_compare_icon_24dp).apply { setTint(0xFF1E293B.toInt()) }
+    private val ground = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x990E0F11.toInt() }
+    private val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 14 * dp; typeface = Typeface.DEFAULT_BOLD }
+    private val before = single(R.string.tour_before)
+    private val after = single(R.string.tour_after)
+
+    @Suppress("DEPRECATION")
+    private fun single(@StringRes id: Int) = context.getString(id).let {
+        StaticLayout(it, words, ceil(words.measureText(it)).toInt() + 1, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false)
+    }
 
     override fun onSize() {
         photo.set(0f, 0f, w, h)
@@ -133,16 +144,32 @@ private class PictureScene(context: Context, look: TourLook, album: SceneryAlbum
     }
 
     override fun draw(canvas: Canvas, seconds: Float) {
-        // Rests before the edge, so that before and after stay side by side.
-        val x = w * mix(0.06f, 0.68f, softPhase(seconds, 0.25f, 1.45f))
+        // From the right to the middle, where before and after stay side by side.
+        val x = w * mix(0.96f, 0.5f, softPhase(seconds, 0.25f, 1.45f))
         canvas.drawRect(photo.rect, flat)
         canvas.withSave {
-            clipRect(0f, 0f, x, h)
+            clipRect(x, 0f, w, h)
             drawRect(photo.rect, photo.paint)
         }
         canvas.drawLine(x, 0f, x, h, line)
-        canvas.drawCircle(x, h / 2, 21 * dp, knob)
-        arrow.draw(canvas, x, h / 2, 24 * dp, 1f)
+        canvas.drawCircle(x, h / 2, 18 * dp, knob)
+        arrow.draw(canvas, x, h / 2, 20 * dp, 1f)
+        label(canvas, before, 14 * dp, phase(seconds, 1.0f, 0.4f))
+        label(canvas, after, w - 14 * dp - after.width - 24 * dp, phase(seconds, 1.0f, 0.4f))
+    }
+
+    /** On a dark ground of its own: the photo below may have any colour. */
+    private fun label(canvas: Canvas, text: StaticLayout, left: Float, seen: Float) {
+        if (seen <= 0f) return
+        val tall = 30 * dp
+        val top = h - 14 * dp - tall
+        ground.alpha = (0x99 * seen).toInt()
+        words.alpha = (255 * seen).toInt()
+        canvas.drawRoundRect(left, top, left + text.width + 24 * dp, top + tall, tall / 2, tall / 2, ground)
+        canvas.withSave {
+            translate(left + 12 * dp, top + (tall - text.height) / 2)
+            text.draw(this)
+        }
     }
 }
 
@@ -217,6 +244,12 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
     private val head = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 17 * dp; typeface = Typeface.DEFAULT_BOLD }
     private val name = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 16 * dp }
     private val sentence = context.getString(R.string.onboarding_ai_example)
+    private val plannedFor = context.getString(R.string.tour_command_plan)
+    // The button of the assistant's own sheet.
+    private val agree = context.getString(R.string.ai_confirm_format, context.getString(CONFIRM), ROWS)
+    private val agreeText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = onAccent; textSize = 16 * dp; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
+    }
     private var layout: StaticLayout? = null
     private val folder = icon(R.drawable.directory_icon_white_24dp).apply { setTint(look.accentOnPage(context)) }
     private val song = look.tone(StudioTone.ORANGE).let { KindTileDrawable(it, icon(R.drawable.audio_icon_white_24dp)) }
@@ -237,14 +270,15 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
         val wide = (0 until lines.lineCount).maxOf { lines.getLineWidth(it) } + 2 * pad
         val tall = lines.height + 2 * 13 * dp
         val between = 16 * dp
-        row = minOf(64 * dp, (h - 2 * inset - tall - between) / (ROWS + 1.25f))
-        val planTall = row * (ROWS + 1.25f)
+        row = minOf(66 * dp, (h - 2 * inset - tall - between) / TALL)
+        val planTall = row * TALL
         val top = (h - tall - between - planTall) / 2
         said1.set(w - inset - wide, top, w - inset, top + tall)
         plan.set(inset, top + tall + between, w - inset, top + tall + between + planTall)
-        val scale = (row / (64 * dp)).coerceAtLeast(0.55f)
+        val scale = (row / (66 * dp)).coerceAtLeast(0.55f)
         head.textSize = 17 * dp * scale
         name.textSize = 16 * dp * scale
+        agreeText.textSize = 16 * dp * scale
     }
 
     override fun draw(canvas: Canvas, seconds: Float) {
@@ -259,14 +293,20 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
             drawRoundRect(plan, 21 * dp, 21 * dp, card)
             val line = plan.top + row * 0.68f
             folder.draw(this, plan.left + row * 0.55f, line, row * 0.44f, 1f)
-            drawText(HEAD, plan.left + row, line + head.textSize * 0.35f, head)
+            drawText(plannedFor, plan.left + row, line + head.textSize * 0.35f, head)
             for (index in 0 until ROWS) file(this, seconds, index)
+            // It is pressed before anything happens.
+            val press = 1 - 0.06f * (softPhase(seconds, 1.25f, 0.1f) - softPhase(seconds, 1.38f, 0.15f))
+            val middle = plan.top + row * (ROWS + 1.60f)
+            scale(press, press, plan.centerX(), middle)
+            drawRoundRect(plan.left + row * 0.27f, middle - row * 0.36f, plan.right - row * 0.27f, middle + row * 0.36f, row * 0.36f, row * 0.36f, bubble)
+            drawText(agree, plan.centerX(), middle + agreeText.textSize * 0.35f, agreeText)
         }
     }
 
     private fun file(canvas: Canvas, seconds: Float, index: Int) {
         val y = plan.top + row * (1.62f + index)
-        song.draw(canvas, plan.left + row * 0.55f, y, row * 0.62f, 1f)
+        song.draw(canvas, plan.left + row * 0.55f, y, row * 0.56f, 1f)
         canvas.drawText(NAMES[index], plan.left + row, y + name.textSize * 0.35f, name)
         val x = plan.right - row * 0.55f
         canvas.drawCircle(x, y, row * 0.19f, open)
@@ -303,8 +343,9 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
 
     private companion object {
         const val ROWS = 3
-        // Names of folders and files, which are the same in every language.
-        const val HEAD = "Download → Music"
+        // The head, the rows and the button, in rows.
+        const val TALL = ROWS + 2.2f
+        val CONFIRM = R.string.ai_action_move
         val NAMES = arrayOf("Track 01.mp3", "Track 02.mp3", "Track 03.mp3")
     }
 }
@@ -330,7 +371,7 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
     private var lock = 0f
 
     override fun onSize() {
-        val tall = minOf(h * 0.60f, w * 0.52f)
+        val tall = minOf(h * 0.62f, w * 0.62f)
         val wide = tall * 0.74f
         card.set(-wide / 2, -tall / 2, wide / 2, tall / 2)
         left.set(card.left, card.top, card.right, card.bottom)
@@ -339,10 +380,10 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
         door.set(0f, 0f, w, h)
         pane.shader = LinearGradient(
             door.left, door.top, door.right, door.bottom,
-            intArrayOf(safe.light.withAlpha(0.50f), safe.deep.withAlpha(0.68f), 0xDE0B1B3A.toInt()), null, Shader.TileMode.CLAMP
+            intArrayOf(safe.light.withAlpha(0.34f), safe.deep.withAlpha(0.50f), 0xB80B1B3A.toInt()), null, Shader.TileMode.CLAMP
         )
         paneRim.shader = LinearGradient(0f, 0f, w, 0f, intArrayOf(0x00FFFFFF, 0x80FFFFFF.toInt(), 0x00FFFFFF), null, Shader.TileMode.CLAMP)
-        lock = minOf(h * 0.25f, w * 0.27f)
+        lock = minOf(h * 0.20f, w * 0.22f)
         body.shader = LinearGradient(0f, -lock * 0.12f, 0f, lock * 0.62f, Color.WHITE, 0xFFCFE3F5.toInt(), Shader.TileMode.CLAMP)
         hole.color = safe.deep
         bow.strokeWidth = lock * 0.135f
@@ -376,7 +417,8 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
             // Its spring swings a little beyond the edge.
             drawRect(0f, -h * 0.2f, w, h, pane)
             if (down < 0.99f) drawLine(0f, h - dp, w, h - dp, paneRim)
-            translate(w / 2, h / 2)
+            // On the lower edge of what it guards.
+            translate(w / 2, h / 2 + card.height() * 0.40f)
             val snap = seconds - 1.42f
             val ring = phase(snap, 0f, 0.7f)
             if (ring > 0f && ring < 1f) {

@@ -19,10 +19,13 @@
     <string name="tour_look_text">You can change it any time in Settings.</string>
     <string name="tour_pictures_title">Pictures that shine</string>
     <string name="tour_pictures_text">Light, colour and looks at a tap. Your original stays as it is.</string>
+    <string name="tour_before">Before</string>
+    <string name="tour_after">After</string>
     <string name="tour_music_title">Your music, your sound</string>
     <string name="tour_music_text">Play your songs with equalizer and lyrics.</string>
     <string name="tour_command_title">Just say what you want</string>
     <string name="tour_command_text">Ordo shows you the plan first and starts when you agree.</string>
+    <string name="tour_command_plan">Download → Music</string>
     <string name="tour_command_note">Needs a phone with 12 GB of memory and one 2.6 GB download.</string>
     <string name="tour_vault_title">Private stays private</string>
     <string name="tour_vault_text">The vault encrypts your files and only opens with your screen lock.</string>

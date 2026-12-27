@@ -94,8 +94,10 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         }
         place(words, 0, 0)
         val below = foot?.measuredHeight ?: 0
-        place(picture, 0, words.measuredHeight + (h - words.measuredHeight - below - picture.measuredHeight) / 2)
-        foot?.let { place(it, (w - it.measuredWidth) / 2, h - below) }
+        // Picture and foot are one group, a little nearer to the headline than to the button.
+        val top = words.measuredHeight + ((h - words.measuredHeight - below - picture.measuredHeight) * 0.38f).toInt()
+        place(picture, 0, top)
+        foot?.let { place(it, (w - it.measuredWidth) / 2, top + picture.measuredHeight) }
     }
 
     // Its children fill it, whatever they ask for.
@@ -110,11 +112,10 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
 class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : AppCompatTextView(context, attrs) {
     private val fullSize = textSize
     private val probe = TextPaint()
-    private val slack = context.dpToDimension(3f)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // A space at the end of a line counts as part of it.
-        val space = ceil(paint.measureText(" ") + slack).toInt()
+        val space = ceil(paint.measureText(" ")).toInt()
         val given = MeasureSpec.getSize(widthMeasureSpec) - space
         val sides = compoundPaddingLeft + compoundPaddingRight
         if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || given <= sides) {
@@ -133,8 +134,9 @@ class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeS
             super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
             return lineCount
         }
+        if (measure(given + space) == 1) return
         val lines = measure(given)
-        if (lines !in 2..5) return
+        if (lines > 5) return
         // The narrowest width with as many lines.
         var tooNarrow = maxOf(given / 2, minOf(longest, room).toInt() + sides) - 1
         var enough = given
@@ -142,7 +144,10 @@ class TourTextView @JvmOverloads constructor(context: Context, attrs: AttributeS
             val middle = (enough + tooNarrow) / 2
             if (measure(middle) > lines) tooNarrow = middle else enough = middle
         }
-        measure(enough + space)
+        measure(enough)
+        // The layout knows best how wide its lines are, with that space and with bold letters.
+        val widest = layout?.let { text -> (0 until text.lineCount).maxOf { text.getLineWidth(it) } } ?: return
+        measure(maxOf(enough, ceil(widest).toInt() + sides).coerceAtMost(given + space))
     }
 
     private fun breaksAnywhere(char: Char) = when (Character.UnicodeScript.of(char.code)) {

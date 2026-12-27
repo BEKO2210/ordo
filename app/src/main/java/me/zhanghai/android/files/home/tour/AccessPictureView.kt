@@ -29,7 +29,7 @@ import me.zhanghai.android.files.util.getColorByAttr
 
 /**
  * What Android shows next, in small: its page with Ordo's sign and name and the one switch, and a finger that turns it on. Once
- * Ordo has its access the switch stays on.
+ * Ordo has its access the switch is on.
  */
 class AccessPictureView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val dp = context.dpToDimension(1f)
@@ -41,6 +41,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         color = context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
     }
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp; color = ink.withAlpha(0.10f) }
+    private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = 2 * dp; color = ink.withAlpha(0.7f) }
     private val appIcon = AppCompatResources.getDrawable(context, R.mipmap.launcher_icon)!!.mutate()
     private val iconClip = Path()
     private val name = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
@@ -84,7 +85,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
 
     private fun run() {
         clock.cancel()
-        // Only full motion shows the finger, and again and again; else the switch is simply on.
+        // Only full motion shows the finger, and again and again; else the finger points at the switch.
         if (!isGranted && Motion.full && isShown) clock.start() else seconds = STILL
         invalidate()
     }
@@ -153,6 +154,10 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
             appIcon.draw(this)
         }
         canvas.drawText(APP_NAME, middle, top + head / 2 + iconSize / 2 + 14 * unit, name)
+        // The way back at the top left says that this is a page of the system.
+        canvas.drawLine(left + 25 * unit, top + 34 * unit, left + 41 * unit, top + 34 * unit, back)
+        canvas.drawLine(left + 25 * unit, top + 34 * unit, left + 32 * unit, top + 27 * unit, back)
+        canvas.drawLine(left + 25 * unit, top + 34 * unit, left + 32 * unit, top + 41 * unit, back)
         val rowTop = top + head
         val inset = 13 * unit
         canvas.drawRoundRect(left + inset, rowTop, left + wide - inset, rowTop + rowTall, 18 * unit, 18 * unit, row)
@@ -195,7 +200,7 @@ class AccessPictureView @JvmOverloads constructor(context: Context, attrs: Attri
         const val APP_NAME = "Ordo"
         const val LOOP = 3.4f
         const val PRESS = 1.05f
-        // The switch is on and the finger is gone.
-        const val STILL = 2.2f
+        // The finger is on its way to the switch, which is still off.
+        const val STILL = 0.62f
     }
 }

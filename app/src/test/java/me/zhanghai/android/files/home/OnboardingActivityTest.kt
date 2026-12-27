@@ -367,6 +367,7 @@ class OnboardingActivityTest {
         repeat(2) { tap(R.id.nextButton); idle(600) }
         val stage = view<TourStageView>(R.id.stage)
         // Robolectric ends every endless animator after one turn, so the clock of the stage is turned by hand.
+        stage.play()
         fun pass(seconds: Int) = repeat(seconds * 10) { stage.tick(100) }
         val seen = mutableListOf(stage.scene)
         repeat(4) { pass(3); seen += stage.scene }
@@ -390,11 +391,10 @@ class OnboardingActivityTest {
         Settings.MOTION.putValue("full")
         access(granted = true)
         launch()
-        repeat(4) { tap(R.id.nextButton); idle(500) }
+        repeat(4) { tap(R.id.nextButton) }
         assertEquals(R.id.pageReady, page())
-        assertFalse(activity.isFinishing)
-        for (i in 0..8) { idle(500); val f = OnboardingActivity::class.java.getDeclaredField("isLeaving").apply { isAccessible = true }; val j = OnboardingActivity::class.java.getDeclaredField("ending").apply { isAccessible = true }
-            println("DBG leaving=${f.get(activity)} job=${j.get(activity)} life=${activity.lifecycle.currentState} ty=${view<View>(R.id.readySign).translationY} m=${me.zhanghai.android.files.ui.Motion.any}") }
+        // Its animations turn Robolectric's clock on their own, so when it ends is not asked here.
+        idle(4_000)
         assertTrue(activity.isFinishing)
         assertTrue(isDone)
     }

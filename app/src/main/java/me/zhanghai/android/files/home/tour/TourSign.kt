@@ -7,7 +7,6 @@ package me.zhanghai.android.files.home.tour
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -152,22 +151,20 @@ internal class SignPainter(private val tones: List<KindTone>, private val fan: F
     }
 }
 
-/** Photos, songs, films and papers fly in from everywhere and lie down in rows; the middle stays free for the sign. */
+/** The tiles of the home screen fly in from everywhere and lie down in rows; the middle stays free for the sign. */
 internal class MosaicPainter(private val context: Context, private val look: TourLook) {
-    private class Tile(val scenery: Scenery?, val kind: Kind?, @DrawableRes val icon: Int = 0) {
-        val rect = RectF()
-        var paint: Paint? = null
+    private class Tile(val kind: Kind?, @DrawableRes val icon: Int) {
         var drawable: Drawable? = null
     }
 
     private val tiles = listOf(
-        Tile(Scenery.EVENING, null), Tile(null, Kind.AUDIO, R.drawable.audio_icon_white_24dp), Tile(Scenery.MORNING, null),
-        Tile(null, Kind.DOCUMENT, R.drawable.document_icon_white_24dp), Tile(null, null), Tile(null, Kind.VIDEO, R.drawable.video_icon_white_24dp),
-        Tile(Scenery.LAKE, null), Tile(null, Kind.ARCHIVE, R.drawable.archive_icon_white_24dp), Tile(Scenery.NIGHT, null)
+        Tile(Kind.IMAGE, R.drawable.image_icon_white_24dp), Tile(Kind.VIDEO, R.drawable.video_icon_white_24dp),
+        Tile(Kind.AUDIO, R.drawable.audio_icon_white_24dp), Tile(Kind.DOCUMENT, R.drawable.document_icon_white_24dp),
+        Tile(null, 0), Tile(Kind.DOWNLOAD, R.drawable.download_icon_white_24dp), Tile(Kind.ARCHIVE, R.drawable.archive_icon_white_24dp),
+        Tile(Kind.SAFE, R.drawable.lock_icon_white_24dp), Tile(Kind.APP, R.drawable.android_icon_white_24dp)
     )
     private val random = Random(3)
     private val turns = FloatArray(9) { (random.nextFloat() - 0.5f) * 110 }
-    private val matrix = Matrix()
 
     /** The width of one tile. */
     var cell = 0f
@@ -179,17 +176,6 @@ internal class MosaicPainter(private val context: Context, private val look: Tou
         cell = size
         val radius = cell * RADIUS
         for (tile in tiles) {
-            tile.rect.set(-cell / 2, -cell / 2, cell / 2, cell / 2)
-            tile.scenery?.let { scenery ->
-                val bitmap = scenery.paint((cell * 0.8f).toInt(), (cell * 0.8f).toInt())
-                tile.paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-                    shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                        matrix.setScale(cell / bitmap.width, cell / bitmap.height)
-                        matrix.postTranslate(-cell / 2, -cell / 2)
-                        setLocalMatrix(matrix)
-                    }
-                }
-            }
             tile.kind?.let { kind ->
                 val half = (cell / 2).toInt()
                 tile.drawable = KindTileDrawable(kind.tone(context, look.world), AppCompatResources.getDrawable(context, tile.icon), radius)
@@ -213,7 +199,6 @@ internal class MosaicPainter(private val context: Context, private val look: Tou
             val step = cell * (1 + GAP) * mix(2.6f, 1f, way)
             canvas.translate(x + column * step, y + row * step)
             canvas.rotate(turns[index] * (1 - way))
-            tile.paint?.let { canvas.drawRoundRect(tile.rect, cell * RADIUS, cell * RADIUS, it) }
             tile.drawable?.draw(canvas)
             canvas.restore()
         }
@@ -283,7 +268,7 @@ class TourSignView @JvmOverloads constructor(context: Context, attrs: AttributeS
     private fun tones(look: TourLook) = listOf(StudioTone.VIOLET, StudioTone.CYAN, StudioTone.BLUE).map { look.tone(it) }
 
     internal fun setLook(look: TourLook) {
-        sign = SignPainter(tones(look), if (burst) 1f else 0.45f)
+        sign = SignPainter(tones(look), if (burst) 1f else 0.38f)
         mosaic = if (burst) null else MosaicPainter(context, look)
         sparks = BurstPainter(tones(look))
         updateSize()
@@ -325,7 +310,7 @@ class TourSignView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateSize()
 
-    private fun signSize() = mosaic?.let { it.cell * 1.06f } ?: minOf(width * 0.50f, height * 0.50f, 233 * resources.displayMetrics.density)
+    private fun signSize() = mosaic?.let { it.cell * 0.96f } ?: minOf(width * 0.50f, height * 0.50f, 233 * resources.displayMetrics.density)
 
     private fun updateSize() {
         mosaic?.setSize(minOf(width.toFloat(), height * 0.98f, 480 * resources.displayMetrics.density))

@@ -38,7 +38,7 @@
     <dimen name="klang_picture_height">@dimen/phi_89</dimen>
 
     <!-- Headline and text of the first start (home/tour) -->
-    <dimen name="tour_title">34sp</dimen>
+    <dimen name="tour_title">36sp</dimen>
     <dimen name="tour_text">20sp</dimen>
     <dimen name="tour_reason">19sp</dimen>
 </resources>

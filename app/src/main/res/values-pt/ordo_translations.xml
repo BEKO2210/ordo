@@ -472,10 +472,13 @@
     <string name="tour_look_text">Dá para mudar quando quiser nas configurações.</string>
     <string name="tour_pictures_title">Fotos que brilham</string>
     <string name="tour_pictures_text">Luz, cor e estilos com um toque. O original continua como está.</string>
+    <string name="tour_before">Antes</string>
+    <string name="tour_after">Depois</string>
     <string name="tour_music_title">Sua música, seu som</string>
     <string name="tour_music_text">Ouça suas músicas com equalizador e letras.</string>
     <string name="tour_command_title">É só dizer o que você quer</string>
     <string name="tour_command_text">O Ordo mostra primeiro o plano e começa quando você concorda.</string>
+    <string name="tour_command_plan">Download → Música</string>
     <string name="tour_command_note">Precisa de um celular com 12 GB de memória e um único download de 2,6 GB.</string>
     <string name="tour_vault_title">O que é privado continua privado</string>
     <string name="tour_vault_text">O cofre criptografa seus arquivos e só abre com o bloqueio de tela.</string>

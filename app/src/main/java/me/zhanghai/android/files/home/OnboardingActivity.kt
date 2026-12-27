@@ -192,9 +192,12 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             val side = resources.getDimensionPixelSize(R.dimen.phi_21)
             val footer = dpToDimensionPixelSize(34 + 5 + 56 + 21)
             binding.footer.updateLayoutParams<LinearLayout.LayoutParams> {
-                width = (minOf(metrics.widthPixels, widest) - 2 * side - dpToDimensionPixelSize(34)) / 2
+                // Under the words, but on a tablet not as wide as their half of the screen.
+                val column = (minOf(metrics.widthPixels, widest) - 2 * side - dpToDimensionPixelSize(34)) / 2
+                width = minOf(column, dpToDimensionPixelSize(377))
                 gravity = Gravity.END
                 topMargin = -footer
+                marginEnd = side + (column - width) / 2
             }
             for (page in pages.values) ((page as ViewGroup).getChildAt(0) as TourPage).apply {
                 this.footer = footer
@@ -230,6 +233,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         }
         binding.stage.restore(current)
         binding.stage.onScene = ::showScene
+        binding.stage.onProgress = { if (flow.step == TourStep.STAGE) binding.progress.share = it }
         showScene(binding.stage.scene, byHand = false)
     }
 
@@ -372,6 +376,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         if (from == null && step == TourStep.WELCOME) binding.pageLook.isInvisible = true
         if (animate) turnPage(pages.getValue(from!!), page, forward = step > from)
         binding.progress.count = flow.steps.size
+        binding.progress.share = 1f
         binding.progress.fillTo(flow.index + 1, animate = from != null)
         binding.progress.contentDescription = getString(R.string.onboarding_page, flow.index + 1, flow.steps.size)
         // Nothing is left to skip on the last page, whose button does the same.

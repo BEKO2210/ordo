@@ -14,10 +14,13 @@
     <string name="tour_look_text">隨時可以在設定中變更。</string>
     <string name="tour_pictures_title">讓照片更亮眼</string>
     <string name="tour_pictures_text">光線、色彩和濾鏡，一點就好。原圖保持不變。</string>
+    <string name="tour_before">編輯前</string>
+    <string name="tour_after">編輯後</string>
     <string name="tour_music_title">你的音樂，你的音色</string>
     <string name="tour_music_text">播放歌曲，附等化器和歌詞。</string>
     <string name="tour_command_title">說出你想做的事</string>
     <string name="tour_command_text">Ordo 會先讓你看計畫，你同意後才開始。</string>
+    <string name="tour_command_plan">Download → Music</string>
     <string name="tour_command_note">需要 12 GB 記憶體的手機和一次 2.6 GB 的下載。</string>
     <string name="tour_vault_title">私密內容始終私密</string>
     <string name="tour_vault_text">保險庫會加密你的檔案，只能用螢幕鎖定開啟。</string>

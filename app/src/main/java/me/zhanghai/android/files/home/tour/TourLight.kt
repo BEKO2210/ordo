@@ -185,10 +185,10 @@ class TourLightView @JvmOverloads constructor(context: Context, attrs: Attribute
     }
 }
 
-/** One dot per step; the current one is drawn out to a line, the ones behind stay filled. */
+/** One dot per step; the current one is drawn out to a line, which fills while a step has several pictures. */
 class TourProgressView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val dot = context.dpToDimension(8f)
-    private val line = context.dpToDimension(28f)
+    private val line = context.dpToDimension(40f)
     private val track = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.22f)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var animator: ValueAnimator? = null
@@ -208,6 +208,14 @@ class TourProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
         this.colour = colour
         invalidate()
     }
+
+    /** How much of the current line is filled, 1 for a step with one picture. */
+    var share = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     fun fillTo(steps: Int, animate: Boolean) {
         animator?.cancel()
@@ -232,7 +240,14 @@ class TourProgressView @JvmOverloads constructor(context: Context, attrs: Attrib
             val near = (1 - abs(filled - step)).coerceIn(0f, 1f)
             val long = mix(dot, line, near)
             paint.color = ColorUtils.blendARGB(track, colour, (filled - step + 1).coerceIn(0f, 1f))
+            if (near > 0.5f && share < 1f) paint.color = ColorUtils.blendARGB(track, colour, 0.35f)
             canvas.drawRoundRect(x, top, x + long, top + dot, dot / 2, dot / 2, paint)
+            if (near > 0.5f && share < 1f) {
+                val part = maxOf(dot, long * share)
+                paint.color = colour
+                if (rtl) canvas.drawRoundRect(x + long - part, top, x + long, top + dot, dot / 2, dot / 2, paint)
+                else canvas.drawRoundRect(x, top, x + part, top + dot, dot / 2, dot / 2, paint)
+            }
             x += long + dot
         }
     }

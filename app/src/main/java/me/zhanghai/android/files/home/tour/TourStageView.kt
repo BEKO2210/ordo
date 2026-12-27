@@ -8,9 +8,7 @@ package me.zhanghai.android.files.home.tour
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -25,11 +23,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
-import me.zhanghai.android.files.util.getColorByAttr
 
 /**
  * The stage of the third step: one scene at a time, the next one by itself, by a swipe or by a tap (on its first third the one
- * before). Thin lines above it fill as its scenes pass. It stands still without motion, plays a scene once with little motion,
+ * before). [onProgress] tells the page's dot how far it is. It stands still without motion, plays a scene once with little motion,
  * and never goes on by itself while TalkBack reads.
  */
 class TourStageView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
@@ -47,6 +44,11 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     /** Told about every new scene; [byHand] when somebody asked for it. */
     var onScene: (scene: Int, byHand: Boolean) -> Unit = { _, _ -> }
+
+    /** From 0 to 1 through all scenes. */
+    var onProgress: (Float) -> Unit = {}
+
+    private fun tellProgress() = onProgress(if (Motion.full) (scene + (seconds / SCENE_LENGTH).coerceIn(0f, 1f)) / scenes.size else (scene + 1f) / scenes.size)
 
     private val clock = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 1_000
@@ -81,10 +83,6 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
             return true
         }
     })
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val track = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.20f)
-    private var accent = track
-    private val stage = Rect()
     private var glass: Drawable? = null
 
     init {
@@ -111,14 +109,13 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     internal fun setLook(look: TourLook) {
         scenes = StageScene.all(context, look, album)
-        scenes.forEach { it.setSize(stage.width(), stage.height()) }
-        accent = look.accentOnPage(context)
+        scenes.forEach { it.setSize(width, height) }
         glass = if (look.isNew) {
             GlassDrawable(context, RADIUS * context.dpToDimension(1f))
         } else {
             GradientDrawable().apply { cornerRadius = RADIUS * context.dpToDimension(1f); setColor(context.getColor(R.color.home_card)) }
         }
-        glass?.setBounds(0, 0, stage.width(), stage.height())
+        glass?.setBounds(0, 0, width, height)
         invalidate()
     }
 
@@ -132,6 +129,7 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         seconds = if (Motion.any) 0f else StageScene.STILL
         run()
         onScene(target, byHand)
+        tellProgress()
         invalidate()
     }
 
@@ -140,6 +138,7 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         before = -1
         seconds = if (Motion.any) 0f else StageScene.STILL
         run()
+        tellProgress()
         invalidate()
     }
 
@@ -171,6 +170,7 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
                 accessibility?.isTouchExplorationEnabled != true -> show(scene + 1, byHand = false)
             }
         }
+        tellProgress()
         invalidate()
     }
 
@@ -191,17 +191,14 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
     )
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        stage.set(0, context.dpToDimension(LINES + 13).toInt(), w, h)
-        scenes.forEach { it.setSize(stage.width(), stage.height()) }
-        glass?.setBounds(0, 0, stage.width(), stage.height())
+        scenes.forEach { it.setSize(width, height) }
+        glass?.setBounds(0, 0, width, height)
         val radius = RADIUS * context.dpToDimension(1f)
         clip.rewind()
-        clip.addRoundRect(0f, 0f, stage.width().toFloat(), stage.height().toFloat(), radius, radius, Path.Direction.CW)
+        clip.addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, Path.Direction.CW)
     }
 
     override fun onDraw(canvas: Canvas) {
-        lines(canvas)
-        canvas.translate(0f, stage.top.toFloat())
         // Every scene ends at the same round corners, also one that fills the stage.
         canvas.clipPath(clip)
         glass?.draw(canvas)
@@ -217,32 +214,9 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         layer(canvas, side * 0.8f * (1 - way), phase(seconds, 0f, CROSSING * 0.6f)) { scenes[scene].draw(canvas, seconds) }
     }
 
-    private fun lines(canvas: Canvas) {
-        val dp = context.dpToDimension(1f)
-        val gap = 6 * dp
-        val long = (width - gap * (scenes.size - 1)) / scenes.size
-        for (index in scenes.indices) {
-            val place = if (layoutDirection == LAYOUT_DIRECTION_RTL) scenes.size - 1 - index else index
-            val left = place * (long + gap)
-            line.color = track
-            canvas.drawRoundRect(left, 0f, left + long, LINES * dp, LINES * dp / 2, LINES * dp / 2, line)
-            val share = when {
-                index < scene -> 1f
-                index > scene -> 0f
-                Motion.full -> (seconds / SCENE_LENGTH).coerceIn(0f, 1f)
-                else -> 1f
-            }
-            if (share <= 0f) continue
-            line.color = accent
-            val part = maxOf(long * share, LINES * dp)
-            val from = if (layoutDirection == LAYOUT_DIRECTION_RTL) left + long - part else left
-            canvas.drawRoundRect(from, 0f, from + part, LINES * dp, LINES * dp / 2, LINES * dp / 2, line)
-        }
-    }
-
     private inline fun layer(canvas: Canvas, shift: Float, seen: Float, draw: () -> Unit) {
         if (seen <= 0f) return
-        val save = canvas.saveLayerAlpha(0f, 0f, stage.width().toFloat(), stage.height().toFloat(), (255 * seen).toInt())
+        val save = canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (255 * seen).toInt())
         canvas.translate(shift * width, 0f)
         draw()
         canvas.restoreToCount(save)
@@ -255,6 +229,5 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         const val SCENE_LENGTH = 2.6f
         private const val CROSSING = 0.55f
         private const val RADIUS = 28f
-        private const val LINES = 4f
     }
 }

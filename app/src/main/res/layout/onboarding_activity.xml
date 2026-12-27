@@ -38,7 +38,7 @@
             android:text="@string/onboarding_skip"
             android:letterSpacing="0"
             android:textAllCaps="false"
-            android:textColor="?colorOnSurface"
+            android:textColor="@color/tour_text"
             android:textSize="15sp" />
 
         <FrameLayout

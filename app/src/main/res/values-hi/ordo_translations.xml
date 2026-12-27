@@ -502,10 +502,13 @@
     <string name="tour_look_text">इसे सेटिंग में कभी भी बदला जा सकता है।</string>
     <string name="tour_pictures_title">चमकती तस्वीरें</string>
     <string name="tour_pictures_text">एक टैप में रोशनी, रंग और लुक। मूल फ़ोटो वैसी ही रहती है।</string>
+    <string name="tour_before">पहले</string>
+    <string name="tour_after">बाद में</string>
     <string name="tour_music_title">आपका संगीत, आपका अंदाज़</string>
     <string name="tour_music_text">अपने गाने इक्वलाइज़र और बोल के साथ सुनें।</string>
     <string name="tour_command_title">बस बताएं कि क्या करना है</string>
     <string name="tour_command_text">Ordo पहले योजना दिखाता है और आपकी सहमति पर शुरू करता है।</string>
+    <string name="tour_command_plan">Download → Music</string>
     <string name="tour_command_note">12 GB मेमोरी वाला फ़ोन और एक बार 2.6 GB का डाउनलोड चाहिए।</string>
     <string name="tour_vault_title">निजी चीज़ें निजी रहती हैं</string>
     <string name="tour_vault_text">वॉल्ट आपकी फ़ाइलें एन्क्रिप्ट करता है और सिर्फ़ आपके स्क्रीन लॉक से खुलता है।</string>
