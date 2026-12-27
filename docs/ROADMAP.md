@@ -249,6 +249,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#591 Exporting an edited picture never leaves a half picture or takes another file's place](https://github.com/BEKO2210/ordo/pull/591)
 - [\#592 Picture editor: the row of Looks stays where it is, and its Looks are there at once](https://github.com/BEKO2210/ordo/pull/592)
 - [\#590 No file is lost when Ordo, the card or the power goes away in the middle](https://github.com/BEKO2210/ordo/pull/590)
 - [\#588 Backup: a password manager no longer offers a saved password for a new backup](https://github.com/BEKO2210/ordo/pull/588)
