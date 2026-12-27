@@ -814,6 +814,9 @@
     <string name="home_categories">Categorias</string>
     <string name="home_storage">Armazenamento</string>
     <string name="home_quick_access">Acesso rápido</string>
+    <string name="home_quick_access_actions">Ações de acesso rápido para %1$s</string>
+    <string name="home_quick_access_remove">Remover do acesso rápido</string>
+    <string name="home_quick_access_removed">%1$s removido do acesso rápido. A pasta e seus arquivos permanecem intactos.</string>
     <string name="home_permission_message">Permita o acesso ao armazenamento para mostrar seus arquivos, categorias e o uso do armazenamento.</string>
     <string name="home_permission_action">Permitir acesso</string>
     <string name="home_category_images">Imagens</string>

@@ -814,6 +814,9 @@
     <string name="home_categories">Категории</string>
     <string name="home_storage">Память</string>
     <string name="home_quick_access">Быстрый доступ</string>
+    <string name="home_quick_access_actions">Действия быстрого доступа для %1$s</string>
+    <string name="home_quick_access_remove">Убрать из быстрого доступа</string>
+    <string name="home_quick_access_removed">%1$s убран из быстрого доступа. Папка и её файлы не изменены.</string>
     <string name="home_permission_message">Разрешите доступ к памяти, чтобы видеть файлы, категории и сведения об использовании памяти.</string>
     <string name="home_permission_action">Разрешить доступ</string>
     <string name="home_category_images">Изображения</string>

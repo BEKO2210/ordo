@@ -31,6 +31,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     )
     val state: LiveData<HomeState> = _state
 
+    data class QuickAccessRemovalOffer(val undo: QuickAccessRemoval.Undo, val name: String)
+
+    private val _quickAccessRemoval = MutableLiveData<QuickAccessRemovalOffer?>()
+    val quickAccessRemoval: LiveData<QuickAccessRemovalOffer?> = _quickAccessRemoval
+
     // Declared before init: its reload() uses it.
     private val auto = AutoReload(viewModelScope, QUIET_MS, MAX_WAIT_MS, MIN_PAUSE_MS, SystemClock::elapsedRealtime) { load() }
 
@@ -111,6 +116,23 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun reload() = auto.reloadNow()
+
+    fun removeQuickAccess(item: QuickAccessItem) {
+        val undo = QuickAccessRemoval.remove(item)
+        _quickAccessRemoval.value = QuickAccessRemovalOffer(undo, item.name)
+        reload()
+    }
+
+    fun dismissQuickAccessRemoval(undo: QuickAccessRemoval.Undo) {
+        if (_quickAccessRemoval.value?.undo === undo) _quickAccessRemoval.value = null
+    }
+
+    fun undoQuickAccessRemoval(undo: QuickAccessRemoval.Undo) {
+        if (_quickAccessRemoval.value?.undo !== undo) return
+        QuickAccessRemoval.undo(undo)
+        _quickAccessRemoval.value = null
+        reload()
+    }
 
     /** Storage access was revoked: drop the numbers and recent files of the last load, also the cached ones. */
     fun clear() {

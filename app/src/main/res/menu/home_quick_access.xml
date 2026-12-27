@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@id/action_open" android:title="@string/apps_open" />
+    <item android:id="@id/action_rename" android:title="@string/rename" />
+    <item
+        android:id="@+id/action_remove_from_quick_access"
+        android:title="@string/home_quick_access_remove" />
+</menu>

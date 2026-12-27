@@ -20,6 +20,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.home.QuickAccessAdapter
 import me.zhanghai.android.files.home.QuickAccessItem
+import me.zhanghai.android.files.home.QuickAccessKind
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.saveScreenshot
@@ -98,11 +99,18 @@ class FoldersEverywhereTest {
     fun quickAccessOfTheHomeScreen() = withActivity("golden") { activity ->
         val list = RecyclerView(activity)
         list.layoutManager = GridLayoutManager(activity, 3)
-        list.adapter = QuickAccessAdapter {}.apply {
+        list.adapter = QuickAccessAdapter(onClick = {}, onLongClick = { _, _ -> }).apply {
             items = listOf(
                 "DCIM" to R.drawable.camera_icon_white_24dp, "Download" to R.drawable.download_icon_white_24dp,
                 "Projekte" to R.drawable.directory_icon_white_24dp
-            ).map { (name, icon) -> QuickAccessItem(name, Paths.get("${storage.path}/$name"), icon) }
+            ).map { (name, icon) ->
+                val kind = if (name == "Projekte") {
+                    QuickAccessKind.Bookmark(me.zhanghai.android.files.navigation.BookmarkDirectory(name, Paths.get("${storage.path}/$name")))
+                } else {
+                    QuickAccessKind.Standard(name)
+                }
+                QuickAccessItem(name, Paths.get("${storage.path}/$name"), icon, kind)
+            }
         }
         activity.setContentView(list)
         settleLayout(activity)

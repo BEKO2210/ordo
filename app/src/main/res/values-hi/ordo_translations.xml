@@ -1361,6 +1361,9 @@
     <string name="home_categories">श्रेणियां</string>
     <string name="home_storage">स्टोरेज</string>
     <string name="home_quick_access">क्विक एक्सेस</string>
+    <string name="home_quick_access_actions">%1$s के लिए क्विक एक्सेस क्रियाएँ</string>
+    <string name="home_quick_access_remove">क्विक एक्सेस से हटाएँ</string>
+    <string name="home_quick_access_removed">%1$s को क्विक एक्सेस से हटाया गया। फ़ोल्डर और उसकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
     <string name="home_permission_message">अपनी फ़ाइलें, श्रेणियां और स्टोरेज उपयोग देखने के लिए स्टोरेज एक्सेस की अनुमति दें।</string>
     <string name="home_permission_action">एक्सेस की अनुमति दें</string>
     <string name="home_category_images">इमेज</string>

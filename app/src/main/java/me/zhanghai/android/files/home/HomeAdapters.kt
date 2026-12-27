@@ -348,7 +348,10 @@ class StorageAdapter(
     }
 }
 
-class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
+class QuickAccessAdapter(
+    private val onClick: (QuickAccessItem) -> Unit,
+    private val onLongClick: (View, QuickAccessItem) -> Unit
+) :
     RecyclerView.Adapter<QuickAccessAdapter.ViewHolder>() {
     var items: List<QuickAccessItem> = emptyList()
         set(value) { field = value; notifyDataSetChanged() }
@@ -384,6 +387,16 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
             )
             nameText.text = item.name
             itemView.setOnClickListener { onClick(item) }
+            itemView.setOnLongClickListener {
+                onLongClick(it, item)
+                true
+            }
+            ViewCompat.replaceAccessibilityAction(
+                itemView,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                itemView.context.getString(R.string.home_quick_access_actions, item.name),
+                null
+            )
         }
     }
 }

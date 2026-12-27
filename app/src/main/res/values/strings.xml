@@ -855,6 +855,9 @@
     <string name="home_categories">Categories</string>
     <string name="home_storage">Storage</string>
     <string name="home_quick_access">Quick access</string>
+    <string name="home_quick_access_actions">Quick access actions for %1$s</string>
+    <string name="home_quick_access_remove">Remove from quick access</string>
+    <string name="home_quick_access_removed">%1$s removed from quick access. The folder and its files are unchanged.</string>
     <string name="home_permission_message">Allow storage access to show your files, categories, and storage usage.</string>
     <string name="home_permission_action">Allow access</string>
     <string name="home_category_images">Images</string>
