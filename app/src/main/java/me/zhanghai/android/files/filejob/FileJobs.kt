@@ -31,7 +31,6 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.FilterInputStream
 import java.util.UUID
@@ -149,6 +148,7 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
@@ -199,6 +199,7 @@ import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.LinuxPath
 import java.util.concurrent.atomic.AtomicBoolean
 
 fun FileJob.getString(@StringRes stringRes: Int): String {
@@ -937,9 +938,7 @@ class ArchiveFileJob(
                 if (!isComplete) runCatching { part.deleteIfExists() }
             }
             // The originals are often deleted next.
-            if (part.isLinuxPath) {
-                FileOutputStream(part.toFile(), true).use { it.fd.sync() }
-            }
+            if (part is LinuxPath) LinuxCopyMove.syncFile(part.toByteString())
         }
     }
 
@@ -3029,11 +3028,7 @@ private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
         {
             writeTo(temp)
             // Without it f2fs may keep the rename but not the content after a power loss: a 0-byte file.
-            try {
-                FileOutputStream(temp.toFile(), true).use { it.fd.sync() }
-            } catch (e: FileNotFoundException) {
-                // Only root can open it here; its root write stays unsynced.
-            }
+            if (temp is LinuxPath) LinuxCopyMove.syncFile(temp.toByteString()) else temp.toFile().sync()
             try {
                 target.getMode()?.let { temp.setMode(it) }
             } catch (e: IOException) {

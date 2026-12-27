@@ -352,6 +352,23 @@ internal object LinuxCopyMove {
         path.startsWith("/mnt/media_rw/") || (path.startsWith("/storage/")
             && !path.startsWith("/storage/emulated/") && !path.startsWith("/storage/self/"))
 
+    /** Writes the content of [path] to disk, whoever wrote it. By its bytes: java.io.File only finds names that are text. */
+    @Throws(IOException::class)
+    internal fun syncFile(path: ByteString) {
+        val fd = try {
+            Syscall.open(path, OsConstants.O_RDONLY, 0)
+        } catch (e: SyscallException) {
+            // Only root can open it: what root wrote stays unsynced.
+            if (e.errno == OsConstants.EACCES || e.errno == OsConstants.EPERM) return
+            throw e.toFileSystemException(path.toString())
+        }
+        try {
+            fd.sync()
+        } finally {
+            runCatching { Syscall.close(fd) }
+        }
+    }
+
     /**
      * Writes the name of [path] to disk. A synced file that was renamed may have its old name again after a power
      * loss (up to a minute later on f2fs), and that is a part file, which the cleanup deletes: with the source of a

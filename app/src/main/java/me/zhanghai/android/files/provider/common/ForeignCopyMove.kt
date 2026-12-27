@@ -21,7 +21,6 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -33,6 +32,7 @@ import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.LinuxPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 
 internal object ForeignCopyMove {
@@ -261,13 +261,7 @@ internal object ForeignCopyMove {
                 }
             }
             // The stream of a local file does not tell its descriptor; any other one writes out the whole file as well.
-            if (mustSync && dest.isLinuxPath) {
-                try {
-                    dest.toFile().sync()
-                } catch (e: FileNotFoundException) {
-                    // Only root can open it here; its root write stays unsynced.
-                }
-            }
+            if (mustSync && dest is LinuxPath) LinuxCopyMove.syncFile(dest.toByteString())
         }
         fun copyToTarget(listener: ((Long) -> Unit)?) {
             var isCreated = false

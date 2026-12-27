@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URI
@@ -221,8 +222,11 @@ internal inline fun <T> withPartFile(directory: File, extension: String = "tmp",
     }
 }
 
-/** Before a file takes the place of another one: after a power cut its name may be on the disk without its content. */
-internal fun File.sync() = FileOutputStream(this, true).use { it.fd.sync() }
+/**
+ * Before a file takes the place of another one: after a power cut its name may be on the disk without its content. Opened
+ * for reading, which syncs as well: opened for writing, one that is gone would be made anew, empty.
+ */
+internal fun File.sync() = FileInputStream(this).use { it.fd.sync() }
 
 /**
  * How a part file is recorded: a local file always by its plain path, so the copies that reach it through
