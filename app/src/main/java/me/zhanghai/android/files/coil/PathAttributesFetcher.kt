@@ -35,6 +35,7 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.isRemotePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
+import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
@@ -115,9 +116,14 @@ class PathAttributesFetcher(
     private val pdfPageFetcherFactory: PdfPageFetcher.Factory<Path>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
-        // A folder is an app saved in several parts: its sign is in the main part.
+        // A folder the list shows as one saved app (contentSize / savedAppFolder) has base.apk; only then use its sign.
         val (path, attributes) = if (data.second.isDirectory && data.first.isLinuxPath) {
-            data.first.resolve("base.apk").let { it to it.readAttributes(BasicFileAttributes::class.java) }
+            val base = data.first.resolve("base.apk")
+            if (base.isRegularFile()) {
+                base to base.readAttributes(BasicFileAttributes::class.java)
+            } else {
+                data
+            }
         } else {
             data
         }

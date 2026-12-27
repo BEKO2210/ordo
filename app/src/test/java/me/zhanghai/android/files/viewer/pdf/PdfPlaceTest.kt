@@ -40,6 +40,7 @@ import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.settings.Settings
@@ -52,6 +53,7 @@ import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -115,7 +117,7 @@ open class PdfPlaceTest {
 
     private fun open(change: Intent.() -> Unit = {}): PdfViewerActivity {
         val intent = Intent(RuntimeEnvironment.getApplication(), PdfViewerActivity::class.java)
-            .setData(Uri.parse("content://$AUTHORITY/Roman.pdf")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .setData(Uri.parse("content://$AUTHORITY/${file.name}")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .apply(change)
         val controller = Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup()
         controllers += controller
@@ -282,13 +284,11 @@ open class PdfPlaceTest {
         FileListOrigin.stamp(this)
     }
 
-    /** Leaves the screen; what is written then is written on another thread. */
+    /** Leaves the screen; what is written then is written on the store thread. */
     private fun leave() {
         controllers.removeAt(controllers.lastIndex).pause().stop().destroy()
-        repeat(20) {
-            idle()
-            Thread.sleep(10)
-        }
+        PdfPageStore.drain()
+        idle()
     }
 
     private fun PdfViewerActivity.notice(): Snackbar.SnackbarLayout? {
@@ -327,7 +327,29 @@ open class PdfPlaceTest {
     fun aRotationNeitherAsksTheStoreNorSaysItAgain() {
         readTo(57)
         openOwn().askForPage().enter("60")
-        pages.edit().clear().commit()
+        // A different stored page: without the STATE_PAGES_SHOWN guard the activity would jump here and say so.
+        val path = file.toURI().toString().replace("file:/", "file:///")
+        pages.edit().putString(path, VideoResumeStore.encode(9, 1L)).commit()
+        controllers.single().recreate()
+        val activity = controllers.single().get()
+        activity.waitForPages()
+        assertEquals(60 to 120, activity.pageLine())
+        assertNull(activity.notice())
+    }
+
+    /** A second recreation while the pages are not there yet must keep STATE_PAGES_SHOWN, not ask the store again. */
+    @Test
+    fun aSecondRecreationBeforeThePagesAreThereNeitherAsksNorSaysItAgain() {
+        readTo(57)
+        openOwn().askForPage().enter("60")
+        val path = file.toURI().toString().replace("file:/", "file:///")
+        pages.edit().putString(path, VideoResumeStore.encode(9, 1L)).commit()
+        // First recreation saves STATE_PAGES_SHOWN; clear the in-memory pages before the next save so a buggy
+        // onSaveInstanceState would write false.
+        controllers.single().recreate()
+        val mid = controllers.single().get()
+        mid.javaClass.getDeclaredField("pages").apply { isAccessible = true }.set(mid, null)
+        mid.javaClass.getDeclaredField("pagesShown").apply { isAccessible = true }.setBoolean(mid, true)
         controllers.single().recreate()
         val activity = controllers.single().get()
         activity.waitForPages()
@@ -361,11 +383,12 @@ open class PdfPlaceTest {
         waitFor("the page to go") { pages.all.isEmpty() }
     }
 
-    /** Another app's document, one that only claims a path, an entry of an archive, and one of the vault. */
+    /** Another app's document, one that only claims a path, an entry of Ordo's open_cache, and one of the vault. */
     @Test
     fun whatIsNotAFileOfTheListLeavesNothing() {
         Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, VAULT)
-        val entry = File(temp.newFolder("open_cache", "open-1234"), "geheim.pdf").apply { writeText("") }
+        val openCache = File(AppPrivateStorage.openCache(RuntimeEnvironment.getApplication()))
+        val entry = File(File(openCache, "open-1234").also { it.mkdirs() }, "geheim.pdf").apply { writeText("") }
         val starts = listOf<() -> PdfViewerActivity>(
             { open() },
             { open { extraPath = Paths.get(file.path) } },
@@ -384,6 +407,39 @@ open class PdfPlaceTest {
             leave()
             assertEquals("start $index", emptyMap<String, Any>(), pages.all)
         }
+    }
+
+    /** A user folder named open_cache is not Ordo's archive cache: its page is remembered. */
+    @Test
+    fun aUserFolderNamedOpenCacheStillRemembersItsPage() {
+        val user = File(temp.newFolder("open_cache"), "book.pdf").apply { writeText("") }
+        PdfViewerScreenTest.document = user
+        openOwn(user).askForPage().enter("20")
+        leave()
+        assertEquals(20 to 120, openOwn(user).pageLine())
+    }
+
+    @Test
+    fun afterStateIsSavedThePageDialogDoesNotOpen() {
+        val activity = open()
+        controllers.single().pause().saveInstanceState(android.os.Bundle())
+        idle()
+        assertTrue(activity.supportFragmentManager.isStateSaved)
+        GoToPageDialogFragment.show(1, 120, activity)
+        idle()
+        assertNull(activity.supportFragmentManager.findFragmentByTag("go_to_page"))
+        assertTrue(ShadowDialog.getLatestDialog()?.isShowing != true)
+    }
+
+    @Test
+    fun aLaterStopWinsOverAnEarlierOneAndAReadWaits() {
+        val path = file.toURI().toString().replace("file:/", "file:///")
+        val store = PdfPageStore(RuntimeEnvironment.getApplication())
+        store.scheduleSave(path, 56)
+        store.scheduleSave(path, 0)
+        assertNull(store.read(path))
+        store.scheduleSave(path, 56)
+        assertEquals(56, store.read(path))
     }
 
     private val PdfViewerActivity.darkButton: MaterialButton get() = findViewById(R.id.darkButton)
@@ -456,10 +512,10 @@ open class PdfPlaceTest {
         assertEquals(dark, activity.white(1))
         assertTrue(button.isChecked)
         assertEquals("On", ViewCompat.getStateDescription(button))
+        // Right after the switch: it must not have opened the page dialog (checking after askForPage would hide that).
+        assertTrue(ShadowDialog.getLatestDialog()?.isShowing != true)
         activity.askForPage().enter("57")
         assertEquals("a page made afterwards", dark, activity.white(57))
-        // Neither the button nor the setting opens the page dialog behind it.
-        assertFalse(dialog().isShowing)
 
         leave()
         val next = openOwn()

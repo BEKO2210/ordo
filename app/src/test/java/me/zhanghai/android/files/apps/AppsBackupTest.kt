@@ -197,6 +197,28 @@ open class AppsBackupTest {
         assertNotNull(action())
     }
 
+    /** Two backups in quick succession: the first message gives way; the second keeps its "Show" action. */
+    @Test
+    fun theSecondSaveTakesTheMessageAndKeepsShow() {
+        open(apk("base.apk"), apk("split_config.en.apk"))
+        save()
+        idleMainUntil { action() != null }
+        val fragment = controller.get().supportFragmentManager.fragments.filterIsInstance<AppsFragment>().single()
+        val saved = ViewModelProvider(fragment)[AppsViewModel::class.java].savedBackup
+        val first = saved.value!!
+        save()
+        idleMainUntil { saved.value !== first && action() != null }
+        assertEquals(application.getString(R.string.show), action()!!.text.toString())
+        // The first snackbar's consecutive dismiss must not have cleared the second backup.
+        assertNotNull(saved.value)
+        assertTrue(saved.value !== first)
+        action()!!.performClick()
+        val intent = shadowOf(application).nextStartedActivity
+        val target = Paths.get(saved.value!!.path)
+        assertEquals(FileListActivity::class.java.name, intent.component!!.className)
+        assertEquals(target.toUri().toString(), intent.getStringExtra(FileListActivity.EXTRA_FOCUS_PATH))
+    }
+
     @Test
     fun aFailedSaveSaysSoAndOffersNothingToShow() {
         val base = apk("base.apk")

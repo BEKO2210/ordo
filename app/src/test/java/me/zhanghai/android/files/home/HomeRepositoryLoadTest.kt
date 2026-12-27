@@ -23,6 +23,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.Success
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -133,6 +134,21 @@ class HomeRepositoryLoadTest {
         assertEquals(listOf("${apps.parent}/Other/split_config.de.apk"), list("split"))
         // Only the APKs list: the parts are still files anywhere else.
         assertEquals(emptyList<String>(), repository.loadCategoryPaths(HomeCategory.DOCUMENTS).map { it.toString() })
+    }
+
+    @Test
+    fun aFolderWithOnlySplitPartsIsNotASavedApp() {
+        val download = temp.newFolder("Download2")
+        val apps = File(download, "Ordo APKs").also { it.mkdirs() }
+        val broken = File(apps, "Broken 1.0 (com.broken)").also { it.mkdirs() }
+        val split = File(broken, "split_config.de.apk").apply { writeText("only") }
+        FakeMedia.rows = listOf(
+            arrayOf(1L, split.path, split.name, "application/vnd.android.package-archive", 4L, 2000L)
+        )
+        assertNull(savedAppFolder(split.path))
+        val listed = HomeRepository(RuntimeEnvironment.getApplication())
+            .loadCategoryPaths(HomeCategory.APKS).map { it.toString() }
+        assertEquals(listOf(split.path), listed)
     }
 
     @Test

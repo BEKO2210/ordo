@@ -19,6 +19,7 @@ import me.zhanghai.android.files.provider.linux.SyscallLog
 import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -59,5 +60,17 @@ class SavedAppIconTest {
             .create(data, Options(context, size = Size(40, 40)), ImageLoader(context))
         val result = runBlocking { fetcher.fetch() }
         assertTrue("$result", result is DrawableResult)
+    }
+
+    @Test
+    fun aFolderWithOnlySplitPartsDoesNotLoadBaseApk() {
+        val context = RuntimeEnvironment.getApplication()
+        val folder = temp.newFolder("Broken 1.0 (com.broken)")
+        File(folder, "split_config.de.apk").writeText("split")
+        val path = Paths.get(folder.path)
+        val data = path to path.readAttributes(BasicFileAttributes::class.java)
+        val fetcher = PathAttributesFetcher.Factory(context)
+            .create(data, Options(context, size = Size(40, 40)), ImageLoader(context))
+        assertNull(runBlocking { fetcher.fetch() })
     }
 }
