@@ -254,4 +254,14 @@ class LinuxCopyMoveFilesTest {
         assertEquals("elsewhere", Files.readSymbolicLink(target.toPath()).toString())
         assertEquals(listOf("photo.jpg"), folder.list()!!.toList())
     }
+
+    /** Writing the folder to disk takes a while on a card, and what somebody writes meanwhile is only in the source. */
+    @Test
+    fun aSourceWrittenOnDuringTheFolderSyncStays() {
+        twoDrives()
+        on("fsync") { source.appendText(" and more") }
+        assertThrows(FileInUseException::class.java) { move() }
+        assertEquals("content and more", source.readText())
+        assertFalse(target.exists())
+    }
 }

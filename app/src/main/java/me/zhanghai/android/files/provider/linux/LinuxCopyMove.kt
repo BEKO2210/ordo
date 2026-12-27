@@ -309,6 +309,8 @@ internal object LinuxCopyMove {
             )
         }
         copy(source, target, copyOptions, sync = true)
+        syncDirectoryOf(target.toString())
+        // Last, right before the delete: the sync can take a while on a card.
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
             val newSourceStat = runCatching { Syscall.lstat(source) }.getOrNull()
             if (newSourceStat != null && hasChanged(sourceStat, newSourceStat)) {
@@ -323,7 +325,6 @@ internal object LinuxCopyMove {
                 throw exception
             }
         }
-        syncDirectoryOf(target.toString())
         try {
             Syscall.remove(source)
         } catch (e: SyscallException) {

@@ -154,14 +154,15 @@ internal object ForeignCopyMove {
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
         val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
+        if (target.isLinuxPath) {
+            LinuxCopyMove.syncDirectoryOf(target.toString())
+        }
+        // Last, right before the delete: the sync can take a while on a card.
         try {
             requireUnchanged(source, sourceState)
         } catch (e: FileInUseException) {
             removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
-        }
-        if (target.isLinuxPath) {
-            LinuxCopyMove.syncDirectoryOf(target.toString())
         }
         try {
             source.delete()
