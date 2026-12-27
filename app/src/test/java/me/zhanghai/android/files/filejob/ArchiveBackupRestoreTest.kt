@@ -16,6 +16,7 @@ import android.system.StructStatVfs
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
+import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
@@ -37,6 +38,7 @@ import kotlin.random.Random
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
 import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX
+import me.zhanghai.android.files.backup.BACKUP_VAULT_INDEX_MAX_SIZE
 import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.BackupStatus
@@ -44,6 +46,7 @@ import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.backup.deleteUnfinishedBackup
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.VaultStore
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.libarchive.Archive
@@ -360,6 +363,32 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         )
         // The index is no file of the user.
         assertEquals(3, (status() as BackupStatus.Done).fileCount)
+    }
+
+    /** An index the restore does not take for one would turn every vault file's name into a number. */
+    @Test(timeout = 60_000)
+    fun aVaultTooLargeForItsIndexIsSavedAsFarAsItGoesAndTheRestIsNamedAsSkipped() {
+        // Few but very long names: 12 kB each in the index.
+        val name = "€".repeat(4_000)
+        val count = (BACKUP_VAULT_INDEX_MAX_SIZE / 12_000).toInt() + 5
+        val vault = List(count) { VaultEntry("$it", File(storage, "$name/$it.jpg").path, 1, 1) }
+        val store = mockk<VaultStore>()
+        every { store.entries(any()) } returns vault
+        every { store.open(any()) } answers { "s".byteInputStream() }
+        mockkObject(Vault)
+        every { Vault.store } returns store
+
+        runBackup(dir("Empty"), includeVault = true)
+
+        val done = status() as BackupStatus.Done
+        assertTrue("${done.skipped.size}", done.skipped.size in 1..10)
+        assertEquals(count - done.skipped.size, done.fileCount)
+        assertEquals(vault.takeLast(done.skipped.size).map { it.name }, done.skipped.map { it.substringAfterLast('/') })
+        // The restore counts the vault files and nothing else, so it has read the index as one.
+        ShadowToast.reset()
+        val preview = check(Uri.fromFile(target)) as BackupStatus.RestorePreview
+        assertEquals(done.fileCount, preview.vaultFileCount)
+        assertEquals(done.fileCount, parseVaultIndex(unzip(target).getValue(BACKUP_VAULT_INDEX)).size)
     }
 
     @Test
@@ -683,6 +712,21 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
             assertEquals(comment, emptyList<String>(), vaultLeftovers())
             clearVault()
         }
+    }
+
+    /** The app's own screen may name them, the notification (lock screen, notification history) may not. */
+    @Test
+    fun vaultFilesThatAreRestoredAreCountedButNotNamedInTheNotification() {
+        val source = ordoBackup(
+            BACKUP_VAULT_INDEX to vaultIndexText(listOf("DCIM/secret.jpg", "Docs/other.pdf")),
+            "$BACKUP_VAULT_FOLDER/1" to "s", "$BACKUP_VAULT_FOLDER/2" to "t"
+        )
+        val texts = recordNotificationTexts()
+
+        restore(source, 0, 0, 2, restoreVault = true) as BackupStatus.RestoreDone
+
+        assertTrue("$texts", "1 / 2" in texts)
+        assertEquals(emptyList<String>(), texts.filter { "secret" in it || "other" in it })
     }
 
     @Test

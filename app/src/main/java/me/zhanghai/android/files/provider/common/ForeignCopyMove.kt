@@ -155,18 +155,13 @@ internal object ForeignCopyMove {
         }
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
-        // Only of a local file: servers name the time of a file differently from one request to the next.
-        val sourceState = source.takeIf { it.isLinuxPath }?.let { fileState(it) }
+        val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
-        if (sourceState != null) {
-            val newSourceState = try {
-                fileState(source)
-            } catch (e: IOException) {
-                sourceState
-            }
-            if (newSourceState != sourceState) {
-                throw FileInUseException(source.toString()).also { removeCopyIfSafe(source, target, targetWasFree, it) }
-            }
+        try {
+            requireUnchanged(source, sourceState)
+        } catch (e: FileInUseException) {
+            removeCopyIfSafe(source, target, targetWasFree, e)
+            throw e
         }
         if (target.isLinuxPath) {
             LinuxCopyMove.syncDirectoryOf(target.toString())
@@ -180,6 +175,26 @@ internal object ForeignCopyMove {
             removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
         }
+    }
+
+    /**
+     * For [requireUnchanged], taken before [source] is copied. Only of a local file: servers name the time of a file
+     * differently from one request to the next.
+     */
+    @Throws(IOException::class)
+    internal fun movedFileState(source: Path): Pair<Long, FileTime>? =
+        source.takeIf { it.isLinuxPath }?.let { fileState(it) }
+
+    /** Whoever deletes [source] after copying it must not delete what somebody put or wrote there meanwhile. */
+    @Throws(FileInUseException::class)
+    internal fun requireUnchanged(source: Path, state: Pair<Long, FileTime>?) {
+        if (state == null) return
+        val newState = try {
+            fileState(source)
+        } catch (e: IOException) {
+            state
+        }
+        if (newState != state) throw FileInUseException(source.toString())
     }
 
     /** Size and time of a file, null for anything else: both change while a recording or a download writes to it. */

@@ -5,7 +5,11 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Notification
+import io.mockk.every
+import io.mockk.spyk
 import java.io.File
+import java.util.Collections
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -100,6 +104,24 @@ abstract class FileJobTestBase {
         assertEquals(null, runJob(prompts))
         return prompts
     }
+
+    /** Every text the jobs put into their notification from now on; it stays in the notification history. */
+    internal fun recordNotificationTexts(): List<String> {
+        val texts = Collections.synchronizedList(mutableListOf<String>())
+        val service = controller.get()
+        val manager = spyk(service.notificationManager)
+        every { manager.notify(any(), any()) } answers {
+            texts += secondArg<Notification>().texts()
+            callOriginal()
+        }
+        FileJobService::class.java.getDeclaredField("notificationManager").apply { isAccessible = true }
+            .set(service, manager)
+        return texts
+    }
+
+    internal fun Notification.texts(): List<String> =
+        extras.keySet().mapNotNull { (extras.get(it) as? CharSequence)?.toString() } +
+            listOfNotNull(tickerText?.toString())
 
     internal fun File.path(): Path = fs.path(this)
 
