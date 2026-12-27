@@ -169,7 +169,7 @@
     <string name="analysis_kind_video">Vídeos</string>
     <string name="analysis_kind_apps">Arquivos APK</string>
     <string name="analysis_kind_other">Outros arquivos</string>
-    <string name="analysis_kind_system">Dados do sistema &amp; dos apps</string>
+    <string name="analysis_kind_system">Dados do sistema e dos apps</string>
     <string name="analysis_kind_free">Livre</string>
     <string name="analysis_cleanup_title">Potencial de limpeza</string>
     <string name="analysis_cleanup_headline">%s que você pode liberar com segurança</string>
@@ -257,7 +257,7 @@
     <string name="home_storage_open">Abrir</string>
     <string name="home_storage_analyze">Analisar</string>
     <string name="image_editor_title">Editar imagem</string>
-    <string name="image_editor_crop">Cortar &amp; girar</string>
+    <string name="image_editor_crop">Cortar e girar</string>
     <string name="image_editor_crop_tool">Cortar</string>
     <string name="image_editor_light">Luz</string>
     <string name="image_editor_color">Cor</string>
@@ -275,7 +275,7 @@
     <string name="image_editor_look_cool">Frio</string>
     <string name="image_editor_look_faded">Desbotado</string>
     <string name="image_editor_look_contrast">Contraste+</string>
-    <string name="image_editor_look_mono">Preto &amp; branco</string>
+    <string name="image_editor_look_mono">Preto e branco</string>
     <string name="image_editor_look_film">Filme</string>
     <string name="image_editor_look_none">Nenhum</string>
     <string name="image_editor_save_look">Salvar estilo</string>
@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">Exposição</string>
     <string name="image_viewer_details_show_on_map">Mostrar no mapa</string>
     <string name="image_export_too_large">A imagem é grande demais para ser exportada no tamanho original. Escolha um tamanho menor.</string>
-    <string name="legal_title">Aviso legal &amp; privacidade</string>
+    <string name="legal_title">Aviso legal e privacidade</string>
     <string name="legal_imprint_title">Aviso legal</string>
     <string name="legal_privacy_title">Política de privacidade</string>
     <string-array name="legal_imprint_titles">
@@ -499,9 +499,9 @@
     <string name="settings_section_appearance_summary">Cor de destaque, modo escuro, barra de pesquisa, movimento, idioma</string>
     <string name="settings_section_ai">Assistente de IA</string>
     <string name="settings_section_ai_summary">Velocidade e modelo de linguagem no dispositivo</string>
-    <string name="settings_section_files">Arquivos &amp; visualização</string>
+    <string name="settings_section_files">Arquivos e visualização</string>
     <string name="settings_section_files_summary">Tela inicial, nomes de arquivos, arquivos compactados, APKs</string>
-    <string name="settings_section_storage">Armazenamento &amp; pastas</string>
+    <string name="settings_section_storage">Armazenamento e pastas</string>
     <string name="settings_section_storage_summary">Locais de armazenamento, pastas padrão, favoritos</string>
     <string name="settings_section_trash_summary">Manter arquivos excluídos por algum tempo</string>
     <string name="settings_link_ftp_server_summary">Compartilhar arquivos na sua rede Wi-Fi</string>
@@ -1078,7 +1078,7 @@
     <string name="audio_sound_title">Som</string>
     <string name="audio_sound_checking">Verificando efeitos sonoros…</string>
     <string name="audio_sound_equalizer">Equalizador</string>
-    <string name="audio_sound_curve_hint">Segure um controle por 150 ms e arraste.</string>
+    <string name="audio_sound_curve_hint">Segure um controle por 150\u00A0ms e arraste.</string>
     <string name="audio_sound_fine_tune">Ajuste fino</string>
     <string name="audio_sound_collapsed">Recolhido</string>
     <string name="audio_sound_expanded">Expandido</string>

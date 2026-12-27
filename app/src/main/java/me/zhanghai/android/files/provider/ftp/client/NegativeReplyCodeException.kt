@@ -12,6 +12,11 @@ class NegativeReplyCodeException(
     private val replyCode: Int,
     replyString: String
 ) : IOException(replyString) {
+    /** Not allowed or not known to the server: the command itself, or this name. */
+    val isRefusal: Boolean
+        get() = replyCode == FTPReply.FILE_UNAVAILABLE || replyCode == FTPReply.FILE_NAME_NOT_ALLOWED
+            || replyCode == FTPReply.UNRECOGNIZED_COMMAND || replyCode == FTPReply.COMMAND_NOT_IMPLEMENTED
+
     fun toFileSystemException(file: String?, other: String? = null): FileSystemException =
         when (replyCode) {
             FTPReply.NOT_LOGGED_IN, FTPReply.NEED_ACCOUNT_FOR_STORING_FILES ->

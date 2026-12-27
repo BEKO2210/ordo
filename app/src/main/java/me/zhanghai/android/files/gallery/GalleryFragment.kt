@@ -84,7 +84,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     private val viewModel by activityViewModels<GalleryViewModel>()
     private var _binding: GalleryFragmentBinding? = null
     private val binding get() = _binding!!
-    private val selectedImages = linkedMapOf<String, GalleryImage>()
+    private val selectedImages get() = viewModel.selectedImages
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = clearSelection()
     }
@@ -471,6 +471,8 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val showTimeline = albumKey != null || query.isNotBlank() || viewModel.tabPosition == TAB_TIMELINE
         renderJob?.cancel()
         if (!showTimeline) {
+            // The albums show no single pictures: Delete and Share must not reach any out of sight.
+            if (selectedImages.isNotEmpty()) clearSelection()
             albumAdapter.albums = state.albums
             if (binding.recyclerView.adapter !== albumAdapter) binding.recyclerView.adapter = albumAdapter
             displayedItemCount = state.albums.size
@@ -488,6 +490,11 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             }
             if (_binding == null) return@launch
             adapter.sections = sections
+            // The same for pictures a search or a reload took out of the grid.
+            if (selectedImages.isNotEmpty()) {
+                val shown = adapter.timeline.mapTo(HashSet()) { it.uri }
+                if (selectedImages.keys.retainAll(shown)) updateSelectionBar()
+            }
             adapter.selectedUris = selectedImages.keys
             if (binding.recyclerView.adapter !== adapter) binding.recyclerView.adapter = adapter
             displayedItemCount = count
@@ -504,7 +511,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     override fun onDestroyView() {
-        selectedImages.clear()
+        if (!requireActivity().isChangingConfigurations) selectedImages.clear()
         _binding = null
         super.onDestroyView()
     }

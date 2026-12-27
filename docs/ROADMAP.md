@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-26**.
+Stand der neuesten Quelldaten: **2026-12-27**.
 
 ## Aktuelle Version
 
@@ -249,6 +249,14 @@ Issues:
 
 ## Änderungen seit v1\.3\.8
 
+- [\#576 Assistant: what a command did can always be undone](https://github.com/BEKO2210/ordo/pull/576)
+- [\#575 Vault and backup: no lost key, no silent failures](https://github.com/BEKO2210/ordo/pull/575)
+- [\#574 Long words of other languages are shown whole](https://github.com/BEKO2210/ordo/pull/574)
+- [\#573 test: a wait that times out names the error that ended a worker](https://github.com/BEKO2210/ordo/pull/573)
+- [\#572 Assistant: questions about the whole phone open the storage analysis](https://github.com/BEKO2210/ordo/pull/572)
+- [\#571 Servers that allow uploading but not renaming get their files again](https://github.com/BEKO2210/ordo/pull/571)
+- [\#570 SMB: a share the server closed is opened again, its files do not count as gone](https://github.com/BEKO2210/ordo/pull/570)
+- [\#569 e2e: sheets\-polish scrolls to the film in landscape](https://github.com/BEKO2210/ordo/pull/569)
 - [\#568 Tests: two waits that could never end, and a reason for those that time out](https://github.com/BEKO2210/ordo/pull/568)
 - [\#567 Store listing: the film and one title picture in every language](https://github.com/BEKO2210/ordo/pull/567)
 - [\#564 Playback: music from a server waits for a lost connection](https://github.com/BEKO2210/ordo/pull/564)

@@ -169,7 +169,7 @@
     <string name="analysis_kind_video">動画</string>
     <string name="analysis_kind_apps">APKファイル</string>
     <string name="analysis_kind_other">その他のファイル</string>
-    <string name="analysis_kind_system">システム &amp; アプリデータ</string>
+    <string name="analysis_kind_system">システムとアプリデータ</string>
     <string name="analysis_kind_free">空き容量</string>
     <string name="analysis_cleanup_title">整理できる容量</string>
     <string name="analysis_cleanup_headline">%sを安全に解放可能</string>
@@ -257,7 +257,7 @@
     <string name="home_storage_open">開く</string>
     <string name="home_storage_analyze">分析</string>
     <string name="image_editor_title">画像を編集</string>
-    <string name="image_editor_crop">切り抜き&amp;回転</string>
+    <string name="image_editor_crop">切り抜きと回転</string>
     <string name="image_editor_crop_tool">切り抜き</string>
     <string name="image_editor_light">ライト</string>
     <string name="image_editor_color">カラー</string>
@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">露出</string>
     <string name="image_viewer_details_show_on_map">地図で表示</string>
     <string name="image_export_too_large">画像が大きすぎるため、元のサイズでエクスポートできません。小さいサイズを選択してください。</string>
-    <string name="legal_title">法的情報 &amp; プライバシー</string>
+    <string name="legal_title">法的情報とプライバシー</string>
     <string name="legal_imprint_title">法的情報</string>
     <string name="legal_privacy_title">プライバシーポリシー</string>
     <string-array name="legal_imprint_titles">
@@ -499,9 +499,9 @@
     <string name="settings_section_appearance_summary">アクセントカラー、ダークモード、検索バー、アニメーション、言語</string>
     <string name="settings_section_ai">AIアシスタント</string>
     <string name="settings_section_ai_summary">処理速度とデバイス上の言語モデル</string>
-    <string name="settings_section_files">ファイル &amp; 表示</string>
+    <string name="settings_section_files">ファイルと表示</string>
     <string name="settings_section_files_summary">スタート画面、ファイル名、アーカイブ、APK</string>
-    <string name="settings_section_storage">ストレージ &amp; フォルダ</string>
+    <string name="settings_section_storage">ストレージとフォルダ</string>
     <string name="settings_section_storage_summary">ストレージ一覧、標準フォルダ、ブックマーク</string>
     <string name="settings_section_trash_summary">削除したファイルをしばらく保管</string>
     <string name="settings_link_ftp_server_summary">Wi-Fiでファイルを共有</string>
@@ -1078,7 +1078,7 @@
     <string name="audio_sound_title">サウンド</string>
     <string name="audio_sound_checking">サウンド効果を確認しています…</string>
     <string name="audio_sound_equalizer">イコライザー</string>
-    <string name="audio_sound_curve_hint">ハンドルを150 ms長押ししてからドラッグしてください。</string>
+    <string name="audio_sound_curve_hint">ハンドルを150\u00A0ms長押ししてからドラッグしてください。</string>
     <string name="audio_sound_fine_tune">微調整</string>
     <string name="audio_sound_collapsed">折りたたみ</string>
     <string name="audio_sound_expanded">展開</string>

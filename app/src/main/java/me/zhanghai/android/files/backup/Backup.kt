@@ -125,6 +125,10 @@ fun deleteDocumentIfEmpty(uri: Uri) {
 private const val KEY_UNFINISHED_BACKUP = "backup_unfinished_target"
 private const val MAX_UNFINISHED_BACKUPS = 8
 
+// The cleanup at app start and a backup change the list at the same time; neither may write back what the other removed
+// or drop what it added.
+private val unfinishedBackupsLock = Any()
+
 private const val URI_PERMISSIONS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
 /**
@@ -139,7 +143,7 @@ fun markBackupUnfinished(uri: Uri) {
         e.printStackTrace()
     }
     // commit: the record must be on disk before the ZIP grows.
-    writeUnfinishedBackups(unfinishedBackups() - uri + uri)
+    synchronized(unfinishedBackupsLock) { writeUnfinishedBackups(unfinishedBackups() - uri + uri) }
 }
 
 // Several: one whose stick is away stays while the next backup runs. As JSON, since the URI comes from another app and
@@ -174,8 +178,10 @@ private fun releasePermission(uri: Uri) {
 /** Forgets [uri] once its backup is complete or deleted. */
 fun markBackupFinished(uri: Uri) {
     // commit: a record that outlived a complete backup would delete it at the next start.
-    val unfinished = unfinishedBackups()
-    if (uri in unfinished) writeUnfinishedBackups(unfinished - uri)
+    synchronized(unfinishedBackupsLock) {
+        val unfinished = unfinishedBackups()
+        if (uri in unfinished) writeUnfinishedBackups(unfinished - uri)
+    }
     releasePermission(uri)
 }
 
@@ -210,11 +216,15 @@ private fun deleteUnfinishedBackup(uri: Uri) {
 // The end record (22 bytes) and a comment of at most 64 KiB.
 private const val ZIP_END_SEARCH_SIZE = 22L + 65_535
 
-/** Whether [tail], the end of a file, holds the end record a ZIP gets only once it is closed. */
+/**
+ * Whether [tail], the end of a file, holds the end record a ZIP gets only once it is closed. Its comment must reach to
+ * the end of the file: a record before that belongs to a ZIP inside the backup.
+ */
 internal fun hasZipEnd(tail: ByteArray): Boolean =
     (tail.size - 22 downTo 0).any {
         tail[it] == 0x50.toByte() && tail[it + 1] == 0x4b.toByte() && tail[it + 2] == 0x05.toByte() &&
-            tail[it + 3] == 0x06.toByte()
+            tail[it + 3] == 0x06.toByte() &&
+            (tail[it + 20].toInt() and 0xFF) + (tail[it + 21].toInt() and 0xFF) * 256 == tail.size - 22 - it
     }
 
 /** Entry names mirror the folders on the device, so a restored backup looks familiar. */

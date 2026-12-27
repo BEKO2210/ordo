@@ -287,14 +287,14 @@ class OnboardingActivityTest {
     }
 
     @Test
-    fun backGoesOneStepBackAndFromTheFirstIntoTheApp() {
+    fun backGoesOneStepBackAndFromTheFirstOutOfOrdoSoTheTourComesAgain() {
         launch()
         tap(R.id.nextButton)
         activity.onBackPressedDispatcher.onBackPressed()
         idle()
         assertEquals(R.id.pageWelcome, page())
         activity.onBackPressedDispatcher.onBackPressed()
-        assertTrue(isDone)
+        assertFalse(isDone)
         assertTrue(activity.isFinishing)
     }
 

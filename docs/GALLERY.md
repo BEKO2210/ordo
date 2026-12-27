@@ -56,7 +56,8 @@ bilden zugleich die Wischliste des Betrachters.
 Langer Druck auf ein Bild startet die Auswahl. Die gemeinsame Aktionsleiste der Dateiliste zeigt in der Galerie
 **Teilen**, **Löschen**, **Einstellungen einfügen** (nur mit kopiertem Rezept) und **Abbrechen**, in dieser Reihenfolge.
 Die beschrifteten Schaltflächen verwenden den vorhandenen Stil mit mindestens 64 dp Höhe und vollständigen
-TalkBack-Beschriftungen. Einstellungen einfügen darf zweizeilig sein.
+TalkBack-Beschriftungen. Einstellungen einfügen darf zweizeilig sein. Ausgewählt ist nur, was das Raster zeigt: Eine
+Suche behält nur die Treffer ausgewählt, der Wechsel zu den Alben beendet die Auswahl. Drehen behält sie.
 
 Teilen verwendet den Teilen-Helfer der Dateiliste: ein Bild mit `ACTION_SEND`, mehrere mit `ACTION_SEND_MULTIPLE`,
 jeweils mit allen ausgewählten Originalen, `ClipData`, ausdrücklicher Lesefreigabe und Android-Auswahldialog.

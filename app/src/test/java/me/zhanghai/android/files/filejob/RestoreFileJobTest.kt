@@ -9,6 +9,7 @@ import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.spyk
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
@@ -17,10 +18,13 @@ import java.io.IOException
 import java8.nio.file.Paths
 import kotlin.random.Random
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
+import me.zhanghai.android.files.vault.vaultDirectory
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -310,6 +314,54 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(emptyMap<String, String>(), docs())
     }
 
+    /** Else the job ends as if the file had left the vault, and it is still in there. */
+    @Test
+    fun restoreFromVaultThatCannotDropTheVaultCopySaysSo() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        vaultDirectory().setWritable(false)
+        try {
+            assumeLocked(vaultDirectory().canWrite())
+            RestoreVaultJob(listOf(entry)).runJobOk(prompts)
+        } finally {
+            vaultDirectory().setWritable(true)
+        }
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals(mapOf("a.txt" to "vault"), docs())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+    }
+
+    @Test
+    fun decryptedDataThatCannotBeDeletedKeepsItsRecordForTheNextStart() {
+        val journalFile = File(folder.root, "part-files")
+        mockkStatic(PART_FILE_JOURNAL)
+        every { partFileJournal } returns PartFileJournal(journalFile)
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val docs = dir("docs")
+        val store = spyk(Vault.store)
+        mockkObject(Vault)
+        every { Vault.store } returns store
+        // The storage turns read-only while the decrypted copy is being written.
+        every { store.open(any()) } returns object : java.io.InputStream() {
+            override fun read(): Int {
+                docs.setWritable(false)
+                throw IOException("Input/output error")
+            }
+        }
+        try {
+            RestoreVaultJob(listOf(entry)).runJobOk(ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) })
+            assumeLocked(docs.canWrite())
+
+            assertEquals(listOf(".a.txt.ordo-part"), docs.list()!!.toList())
+            assertTrue(journalFile.readText(), journalFile.readText().contains(".a.txt.ordo-part"))
+        } finally {
+            docs.setWritable(true)
+            unmockkObject(Vault)
+            unmockkStatic(PART_FILE_JOURNAL)
+        }
+    }
+
     private fun trashThatFails() {
         mockkObject(Trash)
         every { Trash.isEnabled } returns true
@@ -380,3 +432,5 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(mapOf("a.txt" to "docs/a.txt", "b.txt" to "docs/b.txt"), docs())
     }
 }
+
+private const val PART_FILE_JOURNAL = "me.zhanghai.android.files.provider.common.PartFileJournalKt"

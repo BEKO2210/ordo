@@ -26,6 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -280,6 +281,24 @@ class VaultFragmentTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         idleMainUntil { viewModel.items.value?.size == 1 }
         assertEquals(listOf("kept.txt"), Vault.store.entries().map { it.name })
+    }
+
+    @Test
+    fun aFileThatCannotBeDeletedStaysListedAndSaysSo() {
+        val entry = add("stays.txt", 1)
+        launch()
+        unlock(1)
+        vaultDirectory().setWritable(false)
+        try {
+            assumeFalse(vaultDirectory().canWrite())
+            viewModel.delete(listOf(entry))
+            idleMainUntil { ShadowToast.getTextOfLatestToast() != null }
+            assertEquals(activity.getString(R.string.file_job_delete_error_title), ShadowToast.getTextOfLatestToast())
+            idleMainUntil { viewModel.isLoading.value == false }
+            assertEquals(listOf(entry.id), viewModel.items.value!!.map { it.id })
+        } finally {
+            vaultDirectory().setWritable(true)
+        }
     }
 
     @Test

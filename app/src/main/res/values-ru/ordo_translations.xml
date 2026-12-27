@@ -169,7 +169,7 @@
     <string name="analysis_kind_video">Видео</string>
     <string name="analysis_kind_apps">Файлы APK</string>
     <string name="analysis_kind_other">Другие файлы</string>
-    <string name="analysis_kind_system">Система &amp; данные приложений</string>
+    <string name="analysis_kind_system">Система и данные приложений</string>
     <string name="analysis_kind_free">Свободно</string>
     <string name="analysis_cleanup_title">Можно освободить</string>
     <string name="analysis_cleanup_headline">%s можно безопасно освободить</string>
@@ -255,7 +255,7 @@
     <string name="headphones_correction_more">Показано %1$d из %2$d. Продолжайте ввод, чтобы уточнить поиск.</string>
     <string name="headphones_correction_count">Моделей: %1$d</string>
     <string name="home_storage_open">Открыть</string>
-    <string name="home_storage_analyze">Анализировать</string>
+    <string name="home_storage_analyze">Анализ</string>
     <string name="image_editor_title">Редактировать изображение</string>
     <string name="image_editor_crop">Обрезка и поворот</string>
     <string name="image_editor_crop_tool">Обрезка</string>
@@ -411,7 +411,7 @@
     <string name="image_viewer_details_exposure">Экспозиция</string>
     <string name="image_viewer_details_show_on_map">Показать на карте</string>
     <string name="image_export_too_large">Изображение слишком велико для экспорта в исходном размере. Выберите меньший размер.</string>
-    <string name="legal_title">Правовая информация &amp; конфиденциальность</string>
+    <string name="legal_title">Правовая информация и конфиденциальность</string>
     <string name="legal_imprint_title">Правовая информация</string>
     <string name="legal_privacy_title">Политика конфиденциальности</string>
     <string-array name="legal_imprint_titles">
@@ -499,9 +499,9 @@
     <string name="settings_section_appearance_summary">Акцентный цвет, тёмная тема, строка поиска, анимация, язык</string>
     <string name="settings_section_ai">ИИ-помощник</string>
     <string name="settings_section_ai_summary">Скорость и языковая модель на устройстве</string>
-    <string name="settings_section_files">Файлы &amp; отображение</string>
+    <string name="settings_section_files">Файлы и отображение</string>
     <string name="settings_section_files_summary">Начальный экран, имена файлов, архивы, APK</string>
-    <string name="settings_section_storage">Память &amp; папки</string>
+    <string name="settings_section_storage">Память и папки</string>
     <string name="settings_section_storage_summary">Хранилища, стандартные папки, закладки</string>
     <string name="settings_section_trash_summary">Некоторое время хранить удалённые файлы</string>
     <string name="settings_link_ftp_server_summary">Поделиться файлами по Wi-Fi</string>
@@ -1078,7 +1078,7 @@
     <string name="audio_sound_title">Звук</string>
     <string name="audio_sound_checking">Проверка звуковых эффектов…</string>
     <string name="audio_sound_equalizer">Эквалайзер</string>
-    <string name="audio_sound_curve_hint">Удерживайте регулятор 150 ms, затем перетащите.</string>
+    <string name="audio_sound_curve_hint">Удерживайте регулятор 150\u00A0мс, затем перетащите.</string>
     <string name="audio_sound_fine_tune">Точная настройка</string>
     <string name="audio_sound_collapsed">Свёрнуто</string>
     <string name="audio_sound_expanded">Развёрнуто</string>

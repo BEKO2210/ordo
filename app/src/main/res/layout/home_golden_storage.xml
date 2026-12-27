@@ -21,12 +21,13 @@
         <TextView
             android:id="@+id/storageFree"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="45sp"
             android:layout_weight="1"
+            android:gravity="center_vertical"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Ordo.Display"
             app:autoSizeMaxTextSize="34sp"
-            app:autoSizeMinTextSize="18sp"
+            app:autoSizeMinTextSize="14sp"
             app:autoSizeTextType="uniform" />
 
         <com.google.android.material.chip.Chip

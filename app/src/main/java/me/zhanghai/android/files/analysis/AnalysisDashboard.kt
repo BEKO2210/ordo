@@ -320,7 +320,8 @@ class AnalysisDashboard(
     private fun rowHint(value: String) = label(value, primary = false).apply {
         TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-        maxLines = 2
+        // Three: most languages need a third for what English says in two.
+        maxLines = 3
         ellipsize = TextUtils.TruncateAt.END
     }
 

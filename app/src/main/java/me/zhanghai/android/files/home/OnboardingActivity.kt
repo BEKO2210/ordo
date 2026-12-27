@@ -150,7 +150,9 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             override fun handleOnBackPressed() {
                 if (isLeaving) return
                 val from = flow.step
-                if (flow.back()) showStep(from) else finishOnboarding()
+                if (flow.back()) return showStep(from)
+                // Leaves Ordo with the home screen below; only "Skip" and the end finish the introduction for good.
+                if (intent.getBooleanExtra(EXTRA_REPLAY, false)) finish() else finishAffinity()
             }
         })
         swipe = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
