@@ -51,6 +51,7 @@ import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.player.LoudnessTarget
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.ReverbPreset
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.audio.KlangPictureView.Kind
 import me.zhanghai.android.files.ui.Motion
@@ -79,6 +80,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     private var highsRenderer: (() -> Unit)? = null
     private var bypassShown = false
     private lateinit var palette: Palette
+    /** The new design's look; null in the classic one. */
+    private var look: KlangLook? = null
     private var presetScroller: HorizontalScrollView? = null
     private var initialPreset: View? = null
     private val settlePresets = Runnable {
@@ -190,6 +193,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         settings = AudioSettingsStore.read()
         palette = resolvePalette()
         applyPalette()
+        look = if (Settings.isNewDesign) KlangLook(requireContext()) else null
         binding.close.setOnClickListener { dismiss() }
         if (savedInstanceState == null && arguments?.getBoolean(ARG_SLEEP_TIMER) == true) showSleepTimer()
         binding.fineTuneToggle.setOnClickListener { setFineTuneExpanded(!fineTuneExpanded, true) }
@@ -263,6 +267,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         bindFocus()
         createSleepOptions()
 
+        look?.dress(binding, view)
         binding.equalizerCurve.ringColor = palette.stage
         // The curve area keeps the golden ratio, width : height = φ : 1, within its bounds.
         binding.equalizerCurve.addOnLayoutChangeListener { curve, left, _, right, _, _, _, _, _ ->
@@ -308,6 +313,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             if (isLandscape()) height = ViewGroup.LayoutParams.MATCH_PARENT
         }
         (sheet.layoutParams as? FrameLayout.LayoutParams)?.gravity = Gravity.CENTER_HORIZONTAL
+        look?.roundTop(sheet)
         val behavior = BottomSheetBehavior.from(sheet)
         // Material caps a bottom sheet at 640 dp; that made a narrow strip in a wide landscape window.
         behavior.maxWidth = width
@@ -413,6 +419,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
                 resources.getDimensionPixelSize(R.dimen.klang_tile_w),
                 resources.getDimensionPixelSize(R.dimen.klang_tile_h)
             ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.klang_space_sm) }
+            look?.createTile(tileBinding, curve)
             tileBinding.root.isVisible = preset != EqualizerPreset.CUSTOM
             val tile = PresetTile(preset, tileBinding, curve)
             tileBinding.root.setOnClickListener {
@@ -453,6 +460,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     // The selected tile gets container colours and rounder corners; the corner change is a spring.
     private fun applyTile(tile: PresetTile, animate: Boolean) {
         val selected = tile.selected
+        look?.let { return it.showTile(tile.binding, tile.curve, selected, animate) }
         val card = tile.binding.root
         card.setCardBackgroundColor(if (selected) palette.selected else palette.card)
         tile.binding.name.setTextColor(if (selected) palette.onSelected else palette.onSurface)

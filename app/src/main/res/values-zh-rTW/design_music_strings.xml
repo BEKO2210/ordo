@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="music_continue">繼續收聽</string>
+    <string name="music_time_left">剩餘 %1$s</string>
+    <string name="music_recently_added">最近加入</string>
+    <string name="music_all_songs">所有歌曲</string>
+    <string name="music_tile_lists">清單</string>
+    <string name="music_playing_from">來自《%1$s》</string>
+</resources>

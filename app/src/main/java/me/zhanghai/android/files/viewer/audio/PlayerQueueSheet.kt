@@ -31,6 +31,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
 
 /**
@@ -117,6 +119,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         return android.widget.LinearLayout(context).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(com.google.android.material.bottomsheet.BottomSheetDragHandleView(context))
+            if (Settings.isNewDesign) QueueLook.dress(this)
             addView(list, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
     }
@@ -127,6 +130,10 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         dialog?.glideSheetHeight()
+        if (Settings.isNewDesign) {
+            dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.let { KlangLook(requireContext()).roundTop(it) }
+        }
         // Open in full as the cast sheet (#119): a long queue opened at half height and needed a swipe up.
         (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.behavior?.apply {
             skipCollapsed = true
@@ -241,8 +248,10 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             holder.binding.subtitle.isVisible = !artist.isNullOrBlank()
             holder.binding.bars.isVisible = playing
             holder.binding.bars.color = MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)
-            holder.binding.bars.setPlaying(playing && player.isPlaying)
-            holder.binding.root.background = if (playing) {
+            holder.binding.bars.setPlaying(playing && player.isPlaying && (!Settings.isNewDesign || Motion.full))
+            holder.binding.root.background = if (Settings.isNewDesign) {
+                QueueLook.rowBackground(holder.itemView.context, playing)
+            } else if (playing) {
                 androidx.core.content.ContextCompat.getDrawable(holder.itemView.context, R.drawable.music_queue_current)
             } else {
                 android.util.TypedValue().let { value ->

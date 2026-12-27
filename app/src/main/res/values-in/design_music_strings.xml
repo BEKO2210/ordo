@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="music_continue">Lanjut dengarkan</string>
+    <string name="music_time_left">sisa %1$s</string>
+    <string name="music_recently_added">Baru ditambahkan</string>
+    <string name="music_all_songs">Semua lagu</string>
+    <string name="music_tile_lists">Daftar</string>
+    <string name="music_playing_from">Dari “%1$s”</string>
+</resources>

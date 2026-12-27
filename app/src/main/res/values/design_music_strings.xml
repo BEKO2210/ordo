@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Ordo Music in the new design: the start page and the player. -->
+    <string name="music_continue">Keep listening</string>
+    <string name="music_time_left">%1$s left</string>
+    <string name="music_recently_added">Recently added</string>
+    <string name="music_all_songs">All songs</string>
+    <string name="music_tile_lists">Lists</string>
+    <string name="music_playing_from">From “%1$s”</string>
+</resources>

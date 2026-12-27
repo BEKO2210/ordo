@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- From 600 dp width (tablets, phones on their side): the card and the four tiles share a row, 61.8 : 38.2. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:divider="@drawable/music_dock_gap"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/phi_8"
+    android:paddingBottom="@dimen/phi_5"
+    android:showDividers="middle">
+
+    <FrameLayout
+        android:id="@+id/hero"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.618"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="@drawable/music_hero_rim"
+        android:minHeight="190dp">
+
+        <ImageView
+            android:id="@+id/heroCover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/music_hero_shade" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/phi_21"
+            android:paddingTop="@dimen/phi_34"
+            android:paddingEnd="@dimen/phi_8"
+            android:paddingBottom="@dimen/phi_13">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/phi_8"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/heroLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/music_continue"
+                    android:textAllCaps="true"
+                    android:textAppearance="?textAppearanceCaption"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/heroTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/phi_3"
+                    android:ellipsize="end"
+                    android:hyphenationFrequency="none"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Ordo.Display"
+                    android:textColor="@android:color/white" />
+
+                <TextView
+                    android:id="@+id/heroInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/phi_3"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textAppearance="?textAppearanceBody2"
+                    android:textColor="#E6FFFFFF" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/heroPlay"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:contentDescription="@string/audio_player_play"
+                android:padding="23dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/play_icon_24dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Two pairs: side by side, or one above the other beside the card and with large letters (MusicStart). -->
+    <LinearLayout
+        android:id="@+id/tiles"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.382"
+        android:baselineAligned="false"
+        android:divider="@drawable/music_dock_gap"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <LinearLayout
+            android:id="@+id/tilesFirst"
+            style="@style/Widget.Ordo.MusicStudio.TilePair">
+
+            <LinearLayout
+                android:id="@+id/tileFavorites"
+                style="@style/Widget.Ordo.MusicStudio.Tile">
+
+                <ImageView style="@style/Widget.Ordo.MusicStudio.Tile.Orb" />
+
+                <TextView
+                    style="@style/Widget.Ordo.MusicStudio.Tile.Label"
+                    android:text="@string/music_nav_favorites" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tileAlbums"
+                style="@style/Widget.Ordo.MusicStudio.Tile">
+
+                <ImageView style="@style/Widget.Ordo.MusicStudio.Tile.Orb" />
+
+                <TextView
+                    style="@style/Widget.Ordo.MusicStudio.Tile.Label"
+                    android:text="@string/music_tab_albums" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tilesSecond"
+            style="@style/Widget.Ordo.MusicStudio.TilePair">
+
+            <LinearLayout
+                android:id="@+id/tileArtists"
+                style="@style/Widget.Ordo.MusicStudio.Tile">
+
+                <ImageView style="@style/Widget.Ordo.MusicStudio.Tile.Orb" />
+
+                <TextView
+                    style="@style/Widget.Ordo.MusicStudio.Tile.Label"
+                    android:text="@string/music_tab_artists" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tilePlaylists"
+                style="@style/Widget.Ordo.MusicStudio.Tile">
+
+                <ImageView style="@style/Widget.Ordo.MusicStudio.Tile.Orb" />
+
+                <TextView
+                    style="@style/Widget.Ordo.MusicStudio.Tile.Label"
+                    android:text="@string/music_tile_lists" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

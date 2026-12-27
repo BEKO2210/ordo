@@ -285,7 +285,7 @@ constructor(
      *
      * @param enabled Whether to enable the wave or not.
      */
-    fun setWaveEnabled(enabled: Boolean) {
+    open fun setWaveEnabled(enabled: Boolean) {
         waveTransitionAnimation?.cancel()
         waveTransitionAnimation = null
 

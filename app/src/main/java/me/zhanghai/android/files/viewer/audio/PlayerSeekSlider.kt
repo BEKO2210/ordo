@@ -23,7 +23,7 @@ import kotlin.math.hypot
  * (haptic tick, the thumb widens, the time bubble appears at the finger), and from then on it drags until the finger
  * lifts. Accessibility actions and keys still step it as usual.
  */
-class PlayerSeekSlider @JvmOverloads constructor(
+open class PlayerSeekSlider @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = com.google.android.material.R.attr.sliderStyle

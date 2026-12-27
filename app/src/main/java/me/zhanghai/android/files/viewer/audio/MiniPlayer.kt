@@ -62,6 +62,7 @@ import me.zhanghai.android.files.util.valueCompat
  * @param lookup the library's song for a media id, for tags and cover the session does not carry
  * @param savedState the queue the service saved, shown (paused) while nothing is in the session
  * @param onChanged called after every refresh with what is shown, or null while the bar is hidden
+ * @param onProgress called with the position after every refresh and once a second while music plays
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 class MiniPlayer(
@@ -71,12 +72,18 @@ class MiniPlayer(
     private val closable: Boolean = false,
     private val lookup: (String?) -> MusicSong? = { null },
     private val savedState: () -> PlaybackStateStore.State? = { null },
+    private val onProgress: (positionMs: Long, durationMs: Long) -> Unit = { _, _ -> },
     private val onChanged: (Now?) -> Unit = {}
 ) {
     class Now(val title: CharSequence, val artist: CharSequence, val art: Any?, val album: String?)
 
     var controller: MediaController? = null
         private set
+
+    /** What the bar shows, null while it is hidden. */
+    var now: Now? = null
+        private set
+    private val look = if (Settings.isNewDesign) MiniPlayerLook(views, floatsOverRows = closable) else null
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -104,7 +111,7 @@ class MiniPlayer(
         } else {
             release()
             hide()
-            onChanged(null)
+            report(null)
         }
     }
     private val playerListener = object : Player.Listener {
@@ -190,9 +197,14 @@ class MiniPlayer(
         val current = controller ?: return
         closing = true
         hide()
-        onChanged(null)
+        report(null)
         val done = current.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
         done.addListener({ if (controller === current) release() }, ContextCompat.getMainExecutor(context))
+    }
+
+    private fun report(shown: Now?) {
+        now = shown
+        onChanged(shown)
     }
 
     fun update() {
@@ -226,7 +238,7 @@ class MiniPlayer(
             showPlay = true
         } else {
             hide()
-            onChanged(null)
+            report(null)
             return
         }
         // The new design paints a cover from the song's own title, the same in the lists and the player.
@@ -234,7 +246,7 @@ class MiniPlayer(
         val artistText = artist ?: context.getString(R.string.audio_player_unknown_artist)
         views.miniTitle.text = title
         views.miniArtist.text = artistText
-        onChanged(Now(title, artistText, art, coverName))
+        report(Now(title, artistText, art, coverName))
         views.root.contentDescription = context.getString(R.string.music_now_playing, title, artistText)
         views.playPause.setImageResource(if (showPlay) R.drawable.play_icon_24dp else R.drawable.pause_icon_24dp)
         views.playPause.contentDescription =
@@ -287,7 +299,7 @@ class MiniPlayer(
                     hiding = false
                     root.isVisible = false
                     root.alpha = 1f
-                    onChanged(null)
+                    report(null)
                 }
             }.start()
         } else {
@@ -307,6 +319,8 @@ class MiniPlayer(
             (position.coerceIn(0L, duration) * PROGRESS_MAX / duration).toInt()
         } else 0
         views.progress.setProgressCompat(progress, false)
+        look?.progress = progress.toFloat() / PROGRESS_MAX
+        onProgress(position, duration)
     }
 
     /**
@@ -354,9 +368,11 @@ class MiniPlayer(
         this.accent = accent
         colorAnimator?.cancel()
         val evaluator = ArgbEvaluator()
+        val to = look?.cardColor(card) ?: card
         fun apply(f: Float) {
-            views.root.setCardBackgroundColor(evaluator.evaluate(f, from, card) as Int)
+            views.root.setCardBackgroundColor(evaluator.evaluate(f, from, to) as Int)
             val a = evaluator.evaluate(f, fromAccent, accent) as Int
+            look?.applyColors(a)
             views.progress.setIndicatorColor(a)
             views.progress.trackColor = ColorUtils.setAlphaComponent(a, TRACK_ALPHA)
         }

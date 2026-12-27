@@ -110,6 +110,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         get() = OrdoSettings.MUSIC_ACCENT
 
     private lateinit var binding: AudioPlayerActivityBinding
+    /** The new design's part of the screen; null in the classic one. */
+    private var studio: PlayerStudio? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var artworkJob: Job? = null
@@ -239,7 +241,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
-        binding = AudioPlayerActivityBinding.inflate(layoutInflater)
+        if (OrdoSettings.isNewDesign) {
+            theme.applyStyle(R.style.ThemeOverlay_Ordo_MusicStudio, true)
+            binding = AudioPlayerActivityBinding.bind(layoutInflater.inflate(R.layout.audio_player_studio, null))
+            studio = PlayerStudio(binding)
+        } else {
+            binding = AudioPlayerActivityBinding.inflate(layoutInflater)
+        }
         // The atmosphere lies behind every layout variant of the player without touching their XML.
         atmosphere = PlayerAtmosphereView(this)
         lyricsView = PlayerLyricsView(
@@ -350,7 +358,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // From Android 11 the flowing wave draws into a small surface laid exactly over the slider, so it never redraws
         // the window (a child surface there stays under dialogs and sheets). It only shows the wave: it takes no
         // touches and is hidden from accessibility, both stay with the slider.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        // The new design's bars stand still and need none.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && studio == null) {
             val seek = binding.seekBar
             val parent = seek.parent as ViewGroup
             val index = parent.indexOfChild(seek)
@@ -504,6 +513,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 )
             )
         }
+        studio?.setCasting(
+            themeColor(
+                if (device != null) androidx.appcompat.R.attr.colorPrimary
+                else com.google.android.material.R.attr.colorOnSurface
+            )
+        )
     }
 
     private val resumeNotice = ResumeNotice(this, { binding.root })
@@ -754,6 +769,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         binding.artist.text = metadata.albumTitle?.takeIf { it.isNotBlank() }?.let {
             getString(R.string.audio_player_artist_album_format, artist, it)
         } ?: artist
+        studio?.showSong(item?.mediaId, artist, metadata.albumTitle)
         // Kept in every layout for stable view binding; artist and album read as one calm line.
         binding.album.isVisible = false
         val showPlay = Util.shouldShowPlayButton(player)
@@ -784,6 +800,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             binding.seekBar.setWaveEnabled(flows)
         }
         atmosphere.playing = flows
+        studio?.setPlaying(flows)
         binding.shuffle.isActivated = player.shuffleModeEnabled
         binding.shuffle.contentDescription = getString(
             if (player.shuffleModeEnabled) R.string.audio_player_shuffle_on else R.string.audio_player_shuffle_off
@@ -1102,6 +1119,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ViewCompat.setBackgroundTintList(it, accentList)
             it.setTextColor(onAccent)
         }
+        studio?.applyColors(accent)
     }
 
     private fun currentDuration(): Long =
@@ -1154,6 +1172,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
      * are seen and not hidden behind small toolbar icons (as Apple Music and Spotify show them in the player).
      */
     private fun setUpPills() {
+        studio?.let {
+            lyricsPill = it.lyricsPill
+            queuePill = it.queuePill
+            lyricsPill.setOnClickListener { showLyrics() }
+            queuePill.setOnClickListener { showQueue() }
+            return
+        }
         val parent = binding.artist.parent as android.widget.LinearLayout
         val row = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
@@ -1195,7 +1220,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         queuePill.text = getString(R.string.music_queue_next, next)
         val stroke = ColorStateList.valueOf(ColorUtils.setAlphaComponent(colors[0], PILL_STROKE_ALPHA))
         for (pill in listOf(lyricsPill, queuePill)) {
-            pill.strokeColor = stroke
+            if (studio == null) pill.strokeColor = stroke
             pill.iconTint = ColorStateList.valueOf(colors[0])
             pill.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface))
         }
@@ -1251,7 +1276,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val container = binding.artworkContainer
         val parent = container.parent as? android.view.View ?: return
         if (parent.width == 0 || parent.height == 0) return
-        val size = if (container.tag == ARTWORK_LAYOUT_SPLIT) {
+        val size = studio?.coverSize() ?: if (container.tag == ARTWORK_LAYOUT_SPLIT) {
             val inset = resources.getDimensionPixelSize(R.dimen.audio_player_split_artwork_inset)
             minOf(parent.width - inset, parent.height - inset)
         } else {

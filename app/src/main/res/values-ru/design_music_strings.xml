@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="music_continue">Слушать дальше</string>
+    <string name="music_time_left">осталось %1$s</string>
+    <string name="music_recently_added">Недавно добавленные</string>
+    <string name="music_all_songs">Все треки</string>
+    <string name="music_tile_lists">Списки</string>
+    <string name="music_playing_from">Из «%1$s»</string>
+</resources>

@@ -7,14 +7,17 @@ package me.zhanghai.android.files.viewer.audio
 
 import android.graphics.Canvas
 import android.graphics.ColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.ColorUtils
 import me.zhanghai.android.files.player.AudioSettings
 
-/** A preset as a small picture: the ten band gains as one smooth line, 34 × 21 dp. */
+/** A preset as a small picture: the ten band gains as one smooth line, 34 × 21 dp; [filled] adds a soft fill below it. */
 class PresetCurveDrawable(density: Float) : Drawable() {
     private val width = (34 * density).toInt()
     private val height = (21 * density).toInt()
@@ -23,6 +26,9 @@ class PresetCurveDrawable(density: Float) : Drawable() {
     private val xs = FloatArray(AudioSettings.BAND_COUNT)
     private val ys = FloatArray(AudioSettings.BAND_COUNT)
     private val path = Path()
+    private val area = Path()
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    var filled = false
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
@@ -38,6 +44,7 @@ class PresetCurveDrawable(density: Float) : Drawable() {
 
     fun setColor(color: Int) {
         paint.color = color
+        updateFill()
         invalidateSelf()
     }
 
@@ -60,9 +67,24 @@ class PresetCurveDrawable(density: Float) : Drawable() {
             ys[i] = centerY - gains[i].coerceIn(-SCALE_DB, SCALE_DB) / SCALE_DB * halfHeight
         }
         KlangMath.spline(path, xs, ys, gains.size)
+        if (!filled) return
+        area.set(path)
+        area.lineTo(xs.last(), b.bottom.toFloat())
+        area.lineTo(xs.first(), b.bottom.toFloat())
+        area.close()
+        updateFill()
+    }
+
+    private fun updateFill() {
+        if (!filled || bounds.isEmpty) return
+        fill.shader = LinearGradient(
+            0f, bounds.top.toFloat(), 0f, bounds.bottom.toFloat(), ColorUtils.setAlphaComponent(paint.color, 0x66),
+            ColorUtils.setAlphaComponent(paint.color, 0), Shader.TileMode.CLAMP
+        )
     }
 
     override fun draw(canvas: Canvas) {
+        if (filled) canvas.drawPath(area, fill)
         canvas.drawPath(path, paint)
     }
 

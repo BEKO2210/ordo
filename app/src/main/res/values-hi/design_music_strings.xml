@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="music_continue">सुनना जारी रखें</string>
+    <string name="music_time_left">%1$s बाकी</string>
+    <string name="music_recently_added">हाल ही में जोड़े गए</string>
+    <string name="music_all_songs">सभी गाने</string>
+    <string name="music_tile_lists">सूचियाँ</string>
+    <string name="music_playing_from">“%1$s” से</string>
+</resources>
