@@ -29,6 +29,7 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.libarchive.ArchiveException
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.annotation.RealObject
 
 /**
  * libarchive is native and does not load on the JVM. These shadows put java.util.zip in its place, so the jobs'
@@ -165,6 +166,9 @@ class ShadowZipReadArchive {
 /** Writes a plain ZIP: the entry names, folder entries ending in "/", and the content of each file. */
 @Implements(ArchiveWriter::class)
 class ShadowZipArchiveWriter {
+    @RealObject
+    private lateinit var writer: ArchiveWriter
+
     private lateinit var channel: SeekableByteChannel
     private val bytes = ByteArrayOutputStream()
     private val zip = ZipOutputStream(bytes)
@@ -182,6 +186,8 @@ class ShadowZipArchiveWriter {
             return
         }
         file.newInputStream().use {
+            // As the real one: from here on the file cannot be left out any more.
+            ArchiveWriter::class.java.getDeclaredField("isEntryStarted").apply { isAccessible = true }.set(writer, true)
             write(it, entryName.toString(), 0, FileTime.fromMillis(0), intervalMillis, listener)
         }
     }

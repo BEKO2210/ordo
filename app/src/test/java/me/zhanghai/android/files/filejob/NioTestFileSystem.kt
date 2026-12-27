@@ -90,6 +90,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var beforeDelete: (Path) -> Unit = {}
 
+    /** Whether links can be made; FAT and cloud apps know none. */
+    @Volatile
+    var knowsLinks = true
+
     /** Wraps every stream opened for reading, e.g. to end it early. */
     @Volatile
     var wrapInput: (InputStream) -> InputStream = { it }
@@ -131,7 +135,14 @@ internal class NioTestFileSystem : FileSystem() {
         // shortcut: opening without TRUNCATE_EXISTING still truncates; no job writes into the middle of a file.
         override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
             io { NioFiles.newOutputStream(path.nio, *options.nio()).close() }
-            return wrapOutput(path, FileOutputStream(path.toString(), StandardOpenOption.APPEND in options))
+            val stream = try {
+                FileOutputStream(path.toString(), StandardOpenOption.APPEND in options)
+            } catch (e: IOException) {
+                // For a real file system this is one call with the one above.
+                if (StandardOpenOption.CREATE_NEW in options) NioFiles.delete(path.nio)
+                throw e
+            }
+            return wrapOutput(path, stream)
         }
 
         override fun newByteChannel(
@@ -170,6 +181,7 @@ internal class NioTestFileSystem : FileSystem() {
         }
 
         override fun createSymbolicLink(link: Path, target: Path, vararg attributes: FileAttribute<*>) {
+            if (!knowsLinks && NioFiles.notExists(link.nio)) throw FileSystemException(link.toString(), null, "No links")
             io { NioFiles.createSymbolicLink(link.nio, NioPaths.get(target.toString())) }
         }
 

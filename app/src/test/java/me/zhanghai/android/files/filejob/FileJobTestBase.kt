@@ -51,7 +51,7 @@ internal class ScriptedPrompts : FileJobPrompts {
     }
 
     override fun conflict(sourceFile: FileItem, targetFile: FileItem, type: CopyMoveType): ConflictResult {
-        conflicts += sourceFile.path.fileName.toString()
+        conflicts += "${sourceFile.path.fileName}"
         return onConflict(sourceFile, targetFile)
     }
 

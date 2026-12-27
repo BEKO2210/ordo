@@ -11,20 +11,29 @@ import android.system.OsConstants
 import java.io.FileDescriptor
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.AccessDeniedException
 import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
+import java.nio.file.NotDirectoryException
+import java.nio.file.NotLinkException
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.FileTime
 import java.util.IdentityHashMap
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.toByteString
 import android.system.Int64Ref
+import me.zhanghai.android.files.provider.linux.syscall.StructDirent
+import me.zhanghai.android.files.provider.linux.syscall.StructGroup
+import me.zhanghai.android.files.provider.linux.syscall.StructPasswd
 import me.zhanghai.android.files.provider.linux.syscall.StructStat
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
@@ -41,8 +50,13 @@ object SyscallLog {
     /** Files opened for writing get a descriptor whose content cannot be written to disk: sync() fails. */
     var unsyncable = false
     val xattrs = mutableMapOf<String, MutableMap<String, ByteArray>>()
+    /** Folders that are volumes of their own: a rename from one to another, or to the rest of the disk, is refused. */
+    var volumes = listOf<String>()
+
+    fun volumeOf(path: String): Int = volumes.indexOfFirst { path == it || path.startsWith("$it/") }
 
     fun reset() {
+        volumes = listOf()
         calls.clear()
         before = {}
         unsyncable = false
@@ -78,7 +92,40 @@ class ShadowSyscall {
             throw SyscallException(name, OsConstants.EEXIST, e)
         } catch (e: DirectoryNotEmptyException) {
             throw SyscallException(name, OsConstants.ENOTEMPTY, e)
+        } catch (e: NotDirectoryException) {
+            throw SyscallException(name, OsConstants.ENOTDIR, e)
+        } catch (e: NotLinkException) {
+            throw SyscallException(name, OsConstants.EINVAL, e)
+        } catch (e: AccessDeniedException) {
+            throw SyscallException(name, OsConstants.EACCES, e)
+        } catch (e: IOException) {
+            throw SyscallException(name, OsConstants.EIO, e)
         }
+    }
+
+    // The names of the folders opendir() opened; what is there when it is opened, as readdir() mostly tells.
+    @Implementation
+    fun opendir(path: ByteString): Long = call("opendir", "$path") {
+        val names = Files.newDirectoryStream(path(path)).use { files -> files.map { it.fileName.toString() } }
+        nextFolder.incrementAndGet().also { folders[it] = names.iterator() }
+    }
+
+    @Implementation
+    fun readdir(dir: Long): StructDirent? =
+        folders.getValue(dir).takeIf { it.hasNext() }?.next()?.let { StructDirent(0, 0, 0, 0, it.toByteString()) }
+
+    @Implementation
+    fun closedir(dir: Long) {
+        folders.remove(dir)
+    }
+
+    @Implementation
+    fun access(path: ByteString, mode: Int): Boolean = call("access", "$path") {
+        val file = path(path)
+        if (!Files.exists(file)) throw NoSuchFileException(file.toString())
+        (mode and OsConstants.R_OK == 0 || Files.isReadable(file)) &&
+            (mode and OsConstants.W_OK == 0 || Files.isWritable(file)) &&
+            (mode and OsConstants.X_OK == 0 || Files.isExecutable(file))
     }
 
     private fun stat(path: Path, vararg options: LinkOption): StructStat {
@@ -86,7 +133,7 @@ class ShadowSyscall {
         fun time(name: String) = (a.getValue(name) as FileTime).toInstant().let { StructTimespec(it.epochSecond, it.nano.toLong()) }
         val size = a.getValue("size") as Long
         return StructStat(
-            a.getValue("dev") as Long, a.getValue("ino") as Long, a.getValue("mode") as Int, (a.getValue("nlink") as Int).toLong(),
+            (a.getValue("dev") as Long) + SyscallLog.volumeOf(path.toString()) + 1, a.getValue("ino") as Long, a.getValue("mode") as Int, (a.getValue("nlink") as Int).toLong(),
             a.getValue("uid") as Int, a.getValue("gid") as Int, a.getValue("rdev") as Long, size, 4096, (size + 511) / 512,
             time("lastAccessTime"), time("lastModifiedTime"), time("ctime")
         )
@@ -111,7 +158,13 @@ class ShadowSyscall {
             if (flags and OsConstants.O_EXCL != 0) {
                 Files.newByteChannel(path(path), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).close()
             }
-            val output = FileOutputStream(path(path).toFile())
+            val output = try {
+                FileOutputStream(path(path).toFile())
+            } catch (e: IOException) {
+                // One call for the system: it makes the file and opens it, or neither.
+                if (flags and OsConstants.O_EXCL != 0) path(path).toFile().delete()
+                throw e
+            }
             val fd = if (SyscallLog.unsyncable) FileDescriptor() else output.fd
             fd.also { open[it] = OpenFile(null, output) }
         }
@@ -139,6 +192,9 @@ class ShadowSyscall {
     @Implementation
     fun rename(oldPath: ByteString, newPath: ByteString) {
         call("rename", "$oldPath -> $newPath") {
+            if (SyscallLog.volumeOf(oldPath.toString()) != SyscallLog.volumeOf(newPath.toString())) {
+                throw SyscallException("rename", OsConstants.EXDEV)
+            }
             Files.move(path(oldPath), path(newPath), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         }
     }
@@ -168,6 +224,9 @@ class ShadowSyscall {
     fun lutimens(path: ByteString, times: Array<StructTimespec>) = Unit
 
     @Implementation
+    fun utimens(path: ByteString, times: Array<StructTimespec>) = Unit
+
+    @Implementation
     fun llistxattr(path: ByteString): Array<ByteString> =
         SyscallLog.xattrs[path.toString()].orEmpty().keys.map { it.toByteString() }.toTypedArray()
 
@@ -180,11 +239,26 @@ class ShadowSyscall {
         SyscallLog.xattrs.getOrPut(path.toString()) { mutableMapOf() }[name.toString()] = value
     }
 
+    // Nobody has a name here, and there is no SELinux.
+    @Implementation
+    fun getpwuid(uid: Int): StructPasswd? = null
+
+    @Implementation
+    fun getgrgid(gid: Int): StructGroup? = null
+
+    @Implementation
+    fun getfilecon(path: ByteString): ByteString = ByteString.EMPTY
+
+    @Implementation
+    fun lgetfilecon(path: ByteString): ByteString = ByteString.EMPTY
+
     @Implementation
     fun strerror(errno: Int): String = "errno $errno"
 
     companion object {
         private val open = IdentityHashMap<FileDescriptor, OpenFile>()
+        private val folders = ConcurrentHashMap<Long, Iterator<String>>()
+        private val nextFolder = AtomicLong()
     }
 }
 

@@ -233,6 +233,9 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.18.1'
     // Only to point the trash's /storage path rule at a temporary folder; the files themselves stay real.
     testImplementation 'io.mockk:mockk:1.14.12'
+    // mockk's own version: DiskHooks sees every change on the disk, so that a test can stop at each of them.
+    testImplementation 'net.bytebuddy:byte-buddy:1.18.2'
+    testImplementation 'net.bytebuddy:byte-buddy-agent:1.18.2'
 
     // kotlinx-coroutines-android depends on kotlin-stdlib-jdk8
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
