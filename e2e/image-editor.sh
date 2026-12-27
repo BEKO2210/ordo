@@ -257,7 +257,8 @@ check_or_abort "tool Looks opens" tool "Looks|Filter|Filters"
 check "Compare is enabled once there is an edit" eval '! ui disabled "Vorher/Nachher vergleichen|Compare before and after"'
 ui tap "Vorher/Nachher vergleichen|Compare before and after" >/dev/null; sleep 0.8
 check "Compare shows the original" ui has "Original" preview
-ui tap "Vorher/Nachher vergleichen|Compare before and after" >/dev/null; sleep 0.8
+# By its id first: in the new design the dividing line on the picture has the same name as the button.
+ui tap "studioCompare" >/dev/null || ui tap "Vorher/Nachher vergleichen|Compare before and after" >/dev/null; sleep 0.8
 check "Compare returns to the edit" ui has "Bearbeitet|Edited" preview
 hold_picture() {
     local x1 y1 x2 y2
@@ -342,6 +343,8 @@ for c in "Frei|Free" "Original" "1:1" "4:3" "16:9" "3:2"; do
     check "Crop: the chip ${c%%|*} turns checked" eval "chip '$c' 'Original' && ui checked '$c'"
 done
 check "Crop: 16:9 stays chosen" chip "16:9" "Original"
+# The new design has both in front of the ratios, in the same row.
+for l in 1 2 3; do ui has "90° drehen|Rotate 90°|Drehen|Rotate" && break; hswipe "Original|1:1|4:3|16:9|3:2" right || break; done
 check "Crop: 90° rotate can be pressed" ui tap "90° drehen|Rotate 90°|Drehen|Rotate"
 check "Crop: Flip can be pressed" ui tap "Spiegeln|Flip"
 s0=$(val); ui tap plus >/dev/null; ui tap plus >/dev/null; ui tap plus >/dev/null; s1=$(val)
@@ -364,9 +367,10 @@ check_or_abort "tool Looks opens" tool "Looks|Filter|Filters"
 ui wait "Ohne|None" 10 >/dev/null
 look() {
     local i
-    for i in 1 2 3 4 5 6; do
+    for i in 1 2 3 4 5 6 7 8 9 10; do
         ui has "$1" && { ui tap "$1" >/dev/null; sleep 0.8; return 0; }
-        ui has looksScroll && hswipe looksScroll left || scroll_in up || true
+        # To the end of the row, then back to its start ("None").
+        ui has looksScroll && hswipe looksScroll "$([ $i -le 4 ] && echo left || echo right)" || scroll_in up || true
     done
     ui has "$1" && ui tap "$1" >/dev/null
 }
@@ -381,7 +385,7 @@ check "Film can be chosen again" look "Film"
 ui tap minus >/dev/null
 LOOK_STRENGTH=$(val)
 check "Import opens the system picker" eval '
-    for l in 1 2 3 4 5 6 7 8; do ui has "Importieren|Import" && break; hswipe looksScroll left || scroll_in up || break; done
+    for l in 1 2 3 4 5 6 7 8 9 10; do ui has "Importieren|Import" && break; hswipe looksScroll "$([ $l -le 4 ] && echo left || echo right)" || scroll_in up || break; done
     ui tap "Importieren|Import" >/dev/null; sleep 2; ! on editor.image.ImageEditorActivity'
 a shell input keyevent KEYCODE_BACK; sleep 1.5
 guard

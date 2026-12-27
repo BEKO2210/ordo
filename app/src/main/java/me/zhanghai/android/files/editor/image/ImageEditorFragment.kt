@@ -1227,7 +1227,10 @@ class ImageEditorFragment : Fragment() {
             return
         }
         val isBrush = local.mask is BrushMask
-        studio.toolBar(Tool.LOCAL.plainName, studioHost::cancelTool, studioHost::keepTool) { anchor -> showLocalOptions(anchor, selectedLocalIndex, local) }
+        studio.toolBar(Tool.LOCAL.plainName, studioHost::cancelTool, studioHost::keepTool) { anchor ->
+            // The part as it is now: this bar outlives every change made below it.
+            currentLocal()?.let { showLocalOptions(anchor, selectedLocalIndex, it) }
+        }
         if (isBrush) studio.photoButton(if (localBrushErase) R.string.image_editor_paint else R.string.image_editor_erase) {
             localBrushErase = !localBrushErase
             localOverlay.brushErase = localBrushErase

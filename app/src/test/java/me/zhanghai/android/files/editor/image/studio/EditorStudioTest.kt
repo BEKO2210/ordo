@@ -8,9 +8,11 @@ package me.zhanghai.android.files.editor.image.studio
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Looper
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.ListView
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
@@ -21,6 +23,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
+import me.zhanghai.android.files.editor.image.LinearGradientMask
+import me.zhanghai.android.files.editor.image.LocalAdjustmentOperation
 import me.zhanghai.android.files.editor.image.LookTile
 import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.settings.Settings
@@ -279,6 +283,37 @@ class EditorStudioTest {
         assertTrue("one area needs no chips", panel().none { it.contentDescription?.startsWith("Bereich 1") == true })
         tapOnBar("Abbrechen")
         assertTrue(model.uiState.value.recipe.operations.isEmpty())
+    }
+
+    /** The menu worked on the part as it was when the bar was built: Invert took back the exposure set after that. */
+    @Test
+    fun theMenuOfAPartWorksOnWhatThePartIsNow() {
+        launch()
+        open(Tool.LOCAL)
+        fun panel() = view<View>(R.id.controls).all().filter { it.isShown }
+        fun part() = model.uiState.value.recipe.operations.single() as LocalAdjustmentOperation
+        fun invert() {
+            tapOnBar("Weitere Bereichsoptionen")
+            val list = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow.contentView.all()
+                .filterIsInstance<ListView>().single()
+            val row = (0 until list.adapter.count).single { (list.adapter.getItem(it) as MenuItem).title == "Umkehren" }
+            list.performItemClick(list, row, list.adapter.getItemId(row))
+            settle()
+        }
+        panel().filterIsInstance<AreaCardView>().first().performClick()
+        settle()
+        panel().filterIsInstance<TextView>().single { it.text.toString() == "Weiter" }.performClick()
+        settle()
+        repeat(3) { view<View>(R.id.plus).performClick() }
+        settle()
+        val changed = part().adjustments
+        assertTrue(changed.isNotEmpty())
+        invert()
+        assertTrue((part().mask as LinearGradientMask).invert)
+        assertEquals("the exposure stays", changed, part().adjustments)
+        invert()
+        assertFalse("and a second time turns it back", (part().mask as LinearGradientMask).invert)
+        assertEquals(changed, part().adjustments)
     }
 
     @Test
