@@ -88,9 +88,11 @@ sorted_as() { eventually 10 order_is "$2" && pass "$1" || fail "$1 (saw: $(list_
 # shape: "rows-in-first-row row-height" of the open folder.
 # The columns are the distinct left edges (x1) of the itemLayout nodes in the first row, not nameText nodes with the
 # same y1: names of one and two lines start at different heights in a grid.
+# Beside the list a tablet shows the side menu, whose rows have the same id: only what starts right of its edge counts.
 shape() {
-    ui bounds itemLayout | awk '
-        NF >= 4 { y[NR] = $2; x[NR] = $1; h[NR] = $4 - $2; if (min == "" || $2 < min) min = $2 }
+    local left; read -r left _ < <(ui bounds breadcrumbLayout | head -1)
+    ui bounds itemLayout | awk -v left="${left:-0}" '
+        NF >= 4 && $1 >= left { y[NR] = $2; x[NR] = $1; h[NR] = $4 - $2; if (min == "" || $2 < min) min = $2 }
         END {
             for (i in y) if (y[i] - min < 10 && !(x[i] in seen)) { seen[x[i]] = 1; n++; if (hh == "") hh = h[i] }
             print n + 0, hh + 0
