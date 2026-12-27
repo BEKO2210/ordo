@@ -18,7 +18,8 @@ import java.net.Inet4Address
  * daemon, so Ordo needs no MulticastLock and no extra permission. [onChange] runs on the main thread.
  */
 class CastDiscovery(context: Context, private val onChange: (List<CastDevice>) -> Unit) {
-    private val nsd = context.getSystemService(NsdManager::class.java)
+    // The app's, not the screen's: the system keeps the context for as long as the process lives.
+    private val nsd = context.applicationContext.getSystemService(NsdManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val devices = linkedMapOf<String, CastDevice>()
     // Before Android 14 NsdManager resolves one service at a time; the others wait here.
