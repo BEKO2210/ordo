@@ -43,6 +43,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
 
 /** "Save APK" from the row's menu: the saved app can be found afterwards, from the message and in the APKs list. */
@@ -110,6 +111,13 @@ open class AppsBackupTest {
             row() != null
         }
         row()!!.performClick()
+        if (Settings.isNewDesign) {
+            val sheet = ShadowDialog.getLatestDialog()
+            val title = sheet.findViewById<ViewGroup>(R.id.sheetList).descendants()
+                .filterIsInstance<TextView>().single { it.text == application.getString(R.string.apps_backup) }
+            assertTrue((title.parent as View).performClick())
+            return
+        }
         val menu = shadowOf(application).latestPopupWindow.contentView.descendants().filterIsInstance<ListView>().first()
         val position = (0 until menu.adapter.count).first {
             menu.adapter.getItem(it).toString() == application.getString(R.string.apps_backup)
