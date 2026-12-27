@@ -19,7 +19,6 @@ import android.graphics.drawable.StateListDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
-import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.ScaleXSpan
@@ -52,10 +51,8 @@ import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.tabs.TabLayout
 import eightbitlab.com.blurview.BlurTarget
 import eightbitlab.com.blurview.BlurView
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import me.zhanghai.android.fastscroll.DefaultAnimationHelper
 import me.zhanghai.android.fastscroll.FastScroller
@@ -382,8 +379,8 @@ private fun headerHeight(context: Context): Int =
 private fun roomForLine(context: Context): Int = context.resources.displayMetrics.widthPixels - 2 * galleryMargin(context)
 
 /**
- * "Today" and, quieter, its date and the number of its pictures: every day the same way. TalkBack says what the number counts;
- * [title] is what the classic design calls the section.
+ * "Today" and, quieter, its date and how many pictures it has: every day the same way. [title] is what the classic design calls
+ * the section, and what TalkBack says.
  */
 internal fun TextView.showGalleryDay(title: String, word: String, date: String?, count: Int) {
     if (background == null) {
@@ -404,8 +401,8 @@ internal fun TextView.showGalleryDay(title: String, word: String, date: String?,
         setPadding(padding, 0, padding, 0)
         ViewCompat.setAccessibilityHeading(this, true)
     }
-    val number = NumberFormat.getIntegerInstance(resources.configuration.locales[0]).format(count)
-    text = SpannableStringBuilder(word).append(" ").append(listOfNotNull(date, number).joinToString(" · ")).apply {
+    val pictures = resources.getQuantityString(R.plurals.gallery_album_count, count, count)
+    text = SpannableStringBuilder(word).append(" ").append(listOfNotNull(date, pictures).joinToString(" · ")).apply {
         fun span(what: Any, start: Int, end: Int) = setSpan(what, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         // 6 dp between the word and what belongs to it.
         span(ScaleXSpan(1.4f), word.length, word.length + 1)
@@ -417,7 +414,7 @@ internal fun TextView.showGalleryDay(title: String, word: String, date: String?,
             ), word.length + 1, length
         )
     }
-    contentDescription = title + ", " + resources.getQuantityString(R.plurals.gallery_album_count, count, count)
+    contentDescription = "$title, $pictures"
     // A long day in large text stays on its line.
     shrinkInto(roomForLine(context), headerTextSize(context))
 }
@@ -496,9 +493,6 @@ internal fun List<GalleryAlbum>.withFeaturedFirst(): List<GalleryAlbum> {
 internal class GalleryMemoriesHolder(view: View, private val load: (ImageView, GalleryImage) -> Unit) : RecyclerView.ViewHolder(view) {
     private val context = view.context
     private val list = view.findViewById<ViewGroup>(R.id.memoriesList)
-    private val dateFormatter = context.resources.configuration.locales[0].let { locale ->
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMyyyy"), locale)
-    }
 
     init {
         val margin = galleryMargin(context)
@@ -524,7 +518,7 @@ internal class GalleryMemoriesHolder(view: View, private val load: (ImageView, G
             val count = context.resources.getQuantityString(R.plurals.gallery_album_count, memory.images.size, memory.images.size)
             val day = Instant.ofEpochMilli(memory.images.first().dateTakenMillis).atZone(ZoneId.systemDefault())
             card.nameText.text = years
-            card.countText.text = day.format(dateFormatter)
+            card.countText.text = "${day.year} · $count"
             card.root.contentDescription = "$years, $count"
             card.dressCard(radiusDp = 12, nameSp = 17f)
             card.root.setOnClickListener { onClick(memory) }

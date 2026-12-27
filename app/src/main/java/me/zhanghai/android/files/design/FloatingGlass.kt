@@ -9,6 +9,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -18,6 +19,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -87,8 +89,15 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         setOverlayColor(ColorUtils.setAlphaComponent(color, ON_PICTURES_ALPHA))
     }
-    clipToRoundRect(radius)
-    elevation = if (isLight(context)) context.dpToDimension(13) else 0f
+    outlineProvider = object : ViewOutlineProvider() {
+        override fun getOutline(view: View, outline: Outline) {
+            outline.setRoundRect(0, 0, view.width, view.height, radius)
+            // Behind something opaque the system leaves a gap in the shadow, which showed as a second edge below the bar.
+            outline.alpha = 0.99f
+        }
+    }
+    clipToOutline = true
+    elevation = if (isLight(context)) context.dpToDimension(8) else 0f
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         outlineSpotShadowColor = SOFT_SHADOW
         outlineAmbientShadowColor = SOFT_SHADOW
@@ -104,14 +113,17 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
 
 /** Every button of this toolbar, icon or word, on a round pane of glass, also those that come later (a search, a selection). */
 fun Toolbar.glassButtons() {
+    // The menu uses a view again for another item: an icon may become a word.
+    fun isNew(view: View, kind: String): Boolean {
+        if (view.getTag(R.id.glassButton) == kind) return false
+        view.setTag(R.id.glassButton, kind)
+        return true
+    }
     fun dress(view: View) {
-        if (view.getTag(R.id.glassButton) != null) return
-        view.setTag(R.id.glassButton, true)
-        view.background = glassDisc(context)
+        if (isNew(view, "icon")) view.background = glassDisc(context)
     }
     fun dressWord(view: TextView) {
-        if (view.getTag(R.id.glassButton) != null) return
-        view.setTag(R.id.glassButton, true)
+        if (!isNew(view, "word")) return
         view.background = glassWord(context)
         val padding = context.dpToDimensionPixelSize(16)
         view.setPaddingRelative(padding - context.dpToDimensionPixelSize(4), 0, padding, 0)
