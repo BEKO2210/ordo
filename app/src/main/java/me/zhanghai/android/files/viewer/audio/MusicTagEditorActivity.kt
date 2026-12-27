@@ -522,6 +522,7 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     companion object {
         private const val EXTRA_PATHS = "me.zhanghai.android.files.viewer.audio.extra.TAG_PATHS"
         private const val EXTRA_PATHS_TOKEN = "me.zhanghai.android.files.viewer.audio.extra.TAG_PATHS_TOKEN"
+        private const val MAX_INTENT_CHARS = 100_000
         private const val MAX_COVER_BYTES = 10L * 1024 * 1024
         private const val STATE_INPUTS = "inputs"
         private const val STATE_COVER_KIND = "coverKind"
@@ -534,7 +535,8 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         /** Ordo's own local files only; the activity is not exported. */
         fun createIntent(context: Context, paths: List<String>): Intent =
             Intent(context, MusicTagEditorActivity::class.java).apply {
-                if (paths.size <= ProcessMemory.MAX_PARCELED_FILES) {
+                // In the intent the paths outlive the process, which the token does not; an intent holds about 1 MB.
+                if (paths.sumOf { it.length } <= MAX_INTENT_CHARS) {
                     putStringArrayListExtra(EXTRA_PATHS, ArrayList(paths))
                 } else {
                     putExtra(EXTRA_PATHS_TOKEN, ProcessMemory.put(paths))

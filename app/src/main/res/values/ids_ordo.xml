@@ -16,4 +16,7 @@
     <item name="pageBottomFade" type="id" />
     <item name="pageText" type="id" />
     <item name="serverFormMore" type="id" />
+    <item name="tourLookNew" type="id" />
+    <item name="tourLookClassic" type="id" />
+    <item name="worldRow" type="id" />
 </resources>

@@ -23,6 +23,12 @@
         android:icon="@drawable/design_world_icon_24dp"
         android:title="@string/colour_world_title" />
 
+    <Preference
+        android:key="tour"
+        android:icon="@drawable/play_icon_24dp"
+        android:title="@string/settings_tour_title"
+        android:summary="@string/settings_tour_summary" />
+
     <SwitchPreferenceCompat
         android:key="@string/pref_key_wallpaper_colors"
         android:icon="@drawable/settings_wallpaper_icon_white_24dp"

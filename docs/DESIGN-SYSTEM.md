@@ -69,6 +69,9 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
   er weich aus. Jede Aktion trägt ein Wort; nur Zurück, Suche, Mehr und Schließen kommen ohne aus.
 - **Ordo Bilder als Mosaik** (`gallery/GalleryLayout.kt`): Bilder von Rand zu Rand mit 2 dp Fuge, das erste eines Tages groß, jede
   Reihe voll; der Tag bleibt als Überschrift oben stehen.
+- **Erster Start** (`home/tour`): fünf Schritte in beiden Stilen. `TourFlow` legt die Reihenfolge fest, die Szenen der Bühne
+  (`StageScene`) sind Funktionen der Zeit und zeigen ohne Animationen ihr Endbild, die Vorschau (`HomePreview`) besteht aus
+  den Layouts der Startseite. Die Fotos darin malt `Scenery`; die App liefert keine Bilder mit.
 
 ## Grenzen
 

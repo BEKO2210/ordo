@@ -39,7 +39,7 @@ One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
 - `ftpserver` — the built-in FTP server.
 - `gallery` — image gallery over MediaStore.
 - `hiddenapi` — loads `libhiddenapi.so` so hidden APIs can be used.
-- `home` — home screen, category lists, recent files and onboarding.
+- `home` — home screen, category lists, recent files and the first start (`OnboardingActivity`); its steps, drawn scenes and previews are in `home/tour`.
 - `launcher` — launcher shortcuts and the built-in app aliases.
 - `legal` — legal notice and privacy screen.
 - `navigation` — drawer roots, bookmarks and standard directories.

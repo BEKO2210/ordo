@@ -1,0 +1,261 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.home.tour
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RadialGradient
+import android.graphics.Rect
+import android.graphics.Shader
+import android.graphics.drawable.Drawable
+import android.util.AttributeSet
+import android.view.View
+import android.view.animation.LinearInterpolator
+import androidx.core.graphics.ColorUtils
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.ColourWorld
+import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.KindTone
+import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.valueCompat
+
+internal val Context.isNight: Boolean
+    get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+/** What somebody chose on the second step: the design and, for the new one, its colours. */
+internal data class TourLook(val isNew: Boolean, val worldId: Int) {
+    /** Null for Ordo's own colours. */
+    val world: ColourWorld?
+        get() = if (isNew) ColourWorld.of(worldId) else null
+
+    /** The one accent of the tour: button, dots, rings and switches. Dark enough for [onAccent] in every colour world. */
+    fun accent(context: Context): Int = when {
+        !isNew -> classicAccent(context)
+        else -> world?.tone(2)?.at(ColourWorld.TEXT_AT) ?: StudioTone.BLUE.tone(null).deep
+    }
+
+    /** The same accent for thin things on the page itself; its light tone only where it would sink into a dark page (3:1). */
+    fun accentOnPage(context: Context): Int = accent(context).takeIf {
+        ColorUtils.calculateContrast(it, ColorUtils.setAlphaComponent(context.getColorByAttr(android.R.attr.colorBackground), 255)) >= 3
+    } ?: accentTone(context).light
+
+    fun onAccent(context: Context): Int =
+        if (isNew || ColorUtils.calculateContrast(Color.WHITE, classicAccent(context)) >= 4.5) Color.WHITE else 0xFF0B1218.toInt()
+
+    // A screen that was opened with a colour world has that world's accent in its theme.
+    private fun classicAccent(context: Context): Int =
+        if (ColourWorld.current == null) context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        else context.getColor(R.color.accent_aurora_primary)
+
+    fun tone(tone: StudioTone): KindTone = tone.tone(world)
+
+    /** The accent as the two tones of an orb. */
+    fun accentTone(context: Context): KindTone = when {
+        !isNew -> KindTone.of(classicAccent(context))
+        else -> world?.tone(2) ?: tone(StudioTone.BLUE)
+    }
+
+    companion object {
+        val current: TourLook
+            get() = TourLook(Settings.isNewDesign, Settings.COLOUR_WORLD.valueCompat)
+    }
+}
+
+/** The light of the new design in the colours of a [TourLook], which needs not be the one in use (AmbientDrawable's is). */
+internal class LightDrawable(context: Context, look: TourLook, strength: Float = 1f) : Drawable() {
+    private val share = (if (context.isNight) 0.36f else 0.30f) * strength
+    private val colours = look.world?.let { listOf(it.tone(0).deep, it.tone(4).light, it.tone(2).deep) }
+        ?: listOf(Kind.DOCUMENT, Kind.IMAGE, Kind.AUDIO).map { it.tone(context, null).deep }
+    private val lights = List(3) { Paint(Paint.ANTI_ALIAS_FLAG) }
+
+    /** From 0 to 1 once around: the lights drift a little on circles of their own. */
+    var turn = 0f
+
+    override fun onBoundsChange(bounds: Rect) {
+        val w = bounds.width().toFloat()
+        val h = bounds.height().toFloat()
+        val size = maxOf(1f, minOf(w, h * 0.8f))
+        fun light(index: Int, x: Float, y: Float, radius: Float, part: Float) {
+            lights[index].shader = RadialGradient(
+                bounds.left + x * w, bounds.top + y * h, radius * size, colours[index].withAlpha(share * part),
+                colours[index].withAlpha(0f), Shader.TileMode.CLAMP
+            )
+        }
+        light(0, 0.08f, 0.10f, 0.95f, 1f)
+        light(1, 1.02f, 0.46f, 0.85f, 0.8f)
+        light(2, 0.20f, 0.98f, 0.90f, 0.55f)
+    }
+
+    override fun draw(canvas: Canvas) {
+        val reach = bounds.width() * 0.10f
+        for (index in lights.indices) {
+            val angle = (turn + index / 3f) * 2 * PI.toFloat()
+            val x = if (turn == 0f) 0f else reach * (sin(angle) - sin(index / 3f * 2 * PI.toFloat()))
+            val y = if (turn == 0f) 0f else reach * (cos(angle) - cos(index / 3f * 2 * PI.toFloat()))
+            canvas.save()
+            canvas.translate(x, y)
+            canvas.drawPaint(lights[index])
+            canvas.restore()
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        lights.forEach { it.alpha = alpha }
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+/** The page behind the tour: its light changes to another look's with a cross-fade and drifts slowly while it is seen. */
+class TourLightView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    private val base = context.getColorByAttr(android.R.attr.colorBackground)
+    private var light: LightDrawable? = null
+    private var before: LightDrawable? = null
+    private var shown = 1f
+    private var fade: ValueAnimator? = null
+    private val drift = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 34_000
+        repeatCount = ValueAnimator.INFINITE
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            val turn = it.animatedValue as Float
+            light?.turn = turn
+            before?.turn = turn
+            invalidate()
+        }
+    }
+
+    internal fun show(look: TourLook, lit: Boolean, animate: Boolean) {
+        // Classic is a plain page; a breath of light keeps the tour itself from going flat.
+        val next = LightDrawable(context, if (lit) look.copy(isNew = true) else look, if (lit || look.isNew) 0.7f else 0.12f)
+        next.setBounds(0, 0, width, height)
+        next.turn = light?.turn ?: 0f
+        fade?.cancel()
+        before = light.takeIf { animate && Motion.any }
+        light = next
+        shown = 1f
+        if (before != null) {
+            fade = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 450
+                addUpdateListener { shown = it.animatedValue as Float; if (shown == 1f) before = null; invalidate() }
+                start()
+            }
+        }
+        invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        light?.setBounds(0, 0, w, h)
+        before?.setBounds(0, 0, w, h)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawColor(base)
+        before?.let { it.alpha = (255 * (1 - shown)).toInt(); it.draw(canvas) }
+        light?.let { it.alpha = (255 * shown).toInt(); it.draw(canvas) }
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (isVisible && Motion.full) drift.start() else drift.cancel()
+    }
+
+    override fun onDetachedFromWindow() {
+        drift.cancel()
+        fade?.end()
+        super.onDetachedFromWindow()
+    }
+}
+
+/** One dot per step; the current one is drawn out to a line, which fills while a step has several pictures. */
+class TourProgressView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    private val dot = context.dpToDimension(8f)
+    private val line = context.dpToDimension(40f)
+    private val track = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.22f)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var animator: ValueAnimator? = null
+    private var colour = track
+
+    var count = 5
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** The step that is reached, counted from 1; between two of them on the way. */
+    internal var filled = 0f
+        private set
+
+    internal fun setColour(colour: Int) {
+        this.colour = colour
+        invalidate()
+    }
+
+    /** How much of the current line is filled, 1 for a step with one picture. */
+    var share = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    fun fillTo(steps: Int, animate: Boolean) {
+        animator?.cancel()
+        if (!animate || !Motion.any) {
+            filled = steps.toFloat()
+            invalidate()
+            return
+        }
+        animator = ValueAnimator.ofFloat(filled, steps.toFloat()).apply {
+            duration = 340
+            addUpdateListener { filled = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        var x = (width - (count * 2 - 1) * dot - (line - dot)) / 2
+        val top = (height - dot) / 2
+        for (place in 0 until count) {
+            val step = (if (rtl) count - place else place + 1).toFloat()
+            val near = (1 - abs(filled - step)).coerceIn(0f, 1f)
+            val long = mix(dot, line, near)
+            paint.color = ColorUtils.blendARGB(track, colour, (filled - step + 1).coerceIn(0f, 1f))
+            if (near > 0.5f && share < 1f) paint.color = ColorUtils.blendARGB(track, colour, 0.35f)
+            canvas.drawRoundRect(x, top, x + long, top + dot, dot / 2, dot / 2, paint)
+            if (near > 0.5f && share < 1f) {
+                val part = maxOf(dot, long * share)
+                paint.color = colour
+                if (rtl) canvas.drawRoundRect(x + long - part, top, x + long, top + dot, dot / 2, dot / 2, paint)
+                else canvas.drawRoundRect(x, top, x + part, top + dot, dot / 2, dot / 2, paint)
+            }
+            x += long + dot
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        animator?.end()
+        super.onDetachedFromWindow()
+    }
+}

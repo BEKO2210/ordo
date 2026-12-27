@@ -45,6 +45,7 @@ import me.zhanghai.android.files.home.HomeTiles
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.OpenWithDialogFragment
 import me.zhanghai.android.files.home.HomeTilesDialogFragment
+import me.zhanghai.android.files.home.OnboardingActivity
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
@@ -96,7 +97,13 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
-        if (section == SettingsActivity.SECTION_APPEARANCE) bindHome()
+        if (section == SettingsActivity.SECTION_APPEARANCE) {
+            bindHome()
+            preferenceScreen.findPreference<Preference>("tour")?.setOnPreferenceClickListener {
+                startActivitySafe(OnboardingActivity.createReplayIntent())
+                true
+            }
+        }
         bindOpenWith()
         if (section == null) {
             bindOverview()
