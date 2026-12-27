@@ -119,6 +119,9 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 // It is a picture of a phone, also on a tablet.
                 smallestScreenWidthDp = 360
             })
+            // The override gives this context resources of its own, and a theme copied into those loses what it had from
+            // Android's theme ("Failed to resolve attribute", first start on Android 16): only what is missing comes back.
+            theme.applyStyle(R.style.Theme_MaterialFiles_Material3, false)
         }
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         // Two of them stand on one page with the same ids inside: neither saves or restores anything.
