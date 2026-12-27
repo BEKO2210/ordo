@@ -1,6 +1,6 @@
 # Folder colours (since 1.0.3)
 
-Settings → Appearance → Folder colour chooses the default: Theme colour (the existing appearance), yellow, orange, red, pink, purple, blue, teal or green. Each explicit colour has a light and dark value. Wallpaper colours and black mode still choose the surrounding theme.
+Settings → Appearance → Folder colour chooses the default: Theme colour (the accent in the classic design, Ordo's own blue or the colour world in the new one), yellow, orange, red, pink, purple, blue, teal or green. Each explicit colour has a light and dark value. Wallpaper colours and black mode still choose the surrounding theme.
 
 A local directory's overflow menu, or the selection menu for one or more local directories, offers Folder colour. Default removes the override; subfolders do not inherit it. Files, symlinks, archive entries, document providers and remote folders cannot receive overrides. Directory icons on those other providers still use the global default. Storage icons and category pictograms keep their existing colours.
 

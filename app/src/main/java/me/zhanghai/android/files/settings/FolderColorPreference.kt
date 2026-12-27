@@ -75,7 +75,10 @@ internal fun bindFolderColorSwatches(
     row.removeAllViews()
     val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
     val ringColor = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
-    val themeTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.file_icon_grey))
+    val themeTint = ColorStateList.valueOf(
+        if (Settings.isNewDesign) ContextCompat.getColor(context, R.color.file_icon_grey)
+        else context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+    )
     FolderColor.entries.forEach { color ->
         val chosen = color == selected
         val swatch = AccentSwatchView(
