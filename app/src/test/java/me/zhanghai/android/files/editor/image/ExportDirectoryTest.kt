@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.editor.image
 
 import java.io.File
+import me.zhanghai.android.files.testing.NoJournal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
@@ -15,6 +16,7 @@ import org.junit.rules.TemporaryFolder
 
 /** Exporting a copy when the folder of the original is read-only. */
 class ExportDirectoryTest {
+    @get:Rule val noJournal = NoJournal()
     @get:Rule
     val folder = TemporaryFolder()
 
@@ -46,29 +48,17 @@ class ExportDirectoryTest {
     }
 
     @Test
-    fun copiesNeverReplaceAnEarlierOne() {
-        val directory = folder.newFolder("copies")
-        assertEquals("bild-bearbeitet.jpg", freeExportFile(directory, "bild", "jpg").name)
-        // The AI tools write their results as copies too, named by what they did; the original and its edit stay.
-        File(directory, "bild-x4.jpg").createNewFile()
-        assertEquals("bild-x4-2.jpg", freeExportFile(directory, "bild", "jpg", "x4").name)
-        assertEquals("bild-freigestellt.png", freeExportFile(directory, "bild", "png", "freigestellt").name)
-    }
-
-    @Test
-    fun aCopyOfAPictureWithAVeryLongNameGetsAShorterOne() {
-        val directory = folder.newFolder("long")
-        val name = "ü".repeat(125)
-        assertEquals("ü".repeat(120) + "-bearbeitet.jpg", freeExportFile(directory, name, "jpg").name)
-        assertEquals("ü".repeat(119) + "-bearbeitet-2.jpg", freeExportFile(directory, name, "jpg").name)
-    }
-
-    @Test
-    fun twoExportsAtTheSameTimeNeverGetTheSameName() {
-        val directory = folder.newFolder("parallel")
-        val names = java.util.Collections.synchronizedList(mutableListOf<String>())
-        List(8) { kotlin.concurrent.thread { repeat(20) { names += freeExportFile(directory, "bild", "jpg").name } } }
-            .forEach { it.join() }
-        assertEquals(160, names.toSet().size)
+    fun copiesAreNamedByWhatWasDoneAndCounted() {
+        fun names(name: String, extension: String, vararg suffix: String) =
+            (if (suffix.isEmpty()) exportFiles(folder.root, name, extension) else exportFiles(folder.root, name, extension, suffix[0]))
+                .take(3).map { it.name }.toList()
+        assertEquals(listOf("bild-bearbeitet.jpg", "bild-bearbeitet-2.jpg", "bild-bearbeitet-3.jpg"), names("bild", "jpg"))
+        // The AI tools write their results as copies too; the original and its edit stay.
+        assertEquals(listOf("bild-x4.png", "bild-x4-2.png", "bild-x4-3.png"), names("bild", "png", "x4"))
+        // At most 255 bytes, with the number.
+        assertEquals(
+            listOf("ü".repeat(120) + "-bearbeitet.jpg", "ü".repeat(119) + "-bearbeitet-2.jpg", "ü".repeat(119) + "-bearbeitet-3.jpg"),
+            names("ü".repeat(125), "jpg")
+        )
     }
 }

@@ -115,7 +115,9 @@ Schreiben, Umbenennen, Löschen, Sync; `DiskHooks` hängt dafür in java.io und 
 
 - **Kill**: Jeder Zwischenstand der Platte wird zurückgelegt, Ordo startet darauf (`putBackReplacedFiles`,
   `cleanUpLeftOverPartFiles`, `Trash.purgeExpired`, `Vault.cleanUp`).
-- **Stromausfall**: Dasselbe, aber jede Datei, deren Inhalt noch kein Sync geschrieben hat, ist leer.
+- **Stromausfall**: Dasselbe, aber jede Datei, deren Inhalt noch kein Sync geschrieben hat, ist leer. Leere neue Dateien
+  zählen als Fehler; erlaubt sind sie nur beim Kopieren und Entpacken, wo die Quelle bleibt und nicht jede Datei einzeln
+  gesichert wird.
 - **Voll / Laufwerk tot / Zugriff entzogen / Lesefehler / Karte gezogen / Abbruch**: Der Vorgang läuft einmal je Schritt;
   genau dieser Schritt (oder alles ab ihm) scheitert.
 
@@ -127,11 +129,18 @@ Verfahren sorgloses Kopieren erkennt. Am 27.12.2026 waren das gut 7000 Läufe.
 |---|---|---|
 | Kopieren, Verschieben im Laufwerk und auf ein anderes (beide Richtungen), Ersetzen, Zusammenführen, Löschen, Umbenennen, Papierkorb hin und zurück, Tresor hinein (auch der allererste) und heraus, Speichern im Texteditor | `KilledAtEveryStepTest` | alle |
 | Kopieren, Verschieben und Ersetzen über `ForeignCopyMove` (Netz, Ordner anderer Apps), Speichern dort | `KilledForeignTest` | alle |
-| Ordner einer anderen App (Storage Access Framework) | `DocumentMoveTest.aKillLeavesNoHalfFile` | Kill |
 | Archiv erstellen, entpacken, Sicherung zurückspielen (mit Tresor) | `KilledArchiveTest` | alle; libarchive ist hier java.util.zip |
 | Wiedergabeliste, Bildbearbeitung, Tags, exportiertes Bild, Bearbeitung aus dem Tresor | `KilledWhileSavingTest` | Kill, Stromausfall |
 | Zwei Vorgänge an denselben Dateien, Dateien, die sich beim Verschieben ändern | `TwoAtOnceTest` | der zweite läuft bei jedem Schritt des ersten ganz durch |
 | Sehr viele kleine Dateien (10.000, mit `ORDO_MANY_FILES` mehr) | `ManyFilesTest` | – |
+
+**Bekannte Lücke:** In Ordnern, die über die Auswahl des Systems geöffnet sind (Storage Access Framework), schreibt eine Kopie
+innerhalb dieser Ordner sofort unter dem echten Namen. Ein Kill mittendrin lässt dort eine halbe Datei. Der Weg über eine
+Teil-Datei ist auf `quality/saf-parts` zweimal gescheitert; was ein dritter Versuch beantworten muss, steht dort.
+
+Ein exportiertes Bild belegt seinen Namen erst, wenn es ganz ist. Ein Kill genau zwischen Belegen und Umbenennen lässt eine leere
+Datei; das ist der einzige Schritt, den `KilledWhileSavingTest` durchgehen lässt, weil sonst das Bild einer anderen App ersetzt
+werden könnte.
 
 Nicht darin: das Sichern selbst (`BackupJob`) je Schritt, Dateien über 4 GiB, echtes libarchive und echte Server (dafür
 `RealServerFileJobTest`), und das Fenster zwischen dem letzten Blick auf eine Quelle und ihrem Löschen: Was eine andere App

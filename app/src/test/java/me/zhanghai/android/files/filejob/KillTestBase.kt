@@ -167,12 +167,16 @@ abstract class KillTestBase : FileJobTestBase() {
         val other: List<ByteArray> = emptyList(),
         val isWhole: (String, ByteArray) -> Boolean = { _, _ -> false },
         val leftovers: Boolean = false,
+        /** Copies whose source stays are not synced one by one: after a power cut a new one may be empty. */
+        val isSourceKept: Boolean = false,
+        /** The one step where something else is accepted, as the smaller harm: what comes next, and what is there. */
+        val smallerHarm: (before: String, path: String, bytes: ByteArray) -> Boolean = { _, _, _ -> false },
         val check: (Map<String, ByteArray>) -> String? = { null }
     )
 
-    private fun Rules.broken(powerCut: Boolean = false): List<String> {
+    private fun Rules.broken(powerCut: Boolean = false, before: String = ""): List<String> {
         val files = filesOfTheUser().let { files ->
-            if (!powerCut) files
+            if (!powerCut || !isSourceKept) files
             else files.filter { (path, bytes) -> (precious + other).any { it.contentEquals(bytes) } || isWhole(path, bytes) }
         }
         val broken = mutableListOf<String>()
@@ -186,7 +190,8 @@ abstract class KillTestBase : FileJobTestBase() {
                 if ((precious + other).none { it.contentEquals(bytes) }) broken += "half an old file: $path"
             } else if (isLeftover(path)) {
                 if (!leftovers && !powerCut) broken += "left behind: $path"
-            } else if ((precious + other).none { it.contentEquals(bytes) } && !isWhole(path, bytes)) {
+            } else if ((precious + other).none { it.contentEquals(bytes) } && !isWhole(path, bytes) &&
+                !smallerHarm(before, path, bytes)) {
                 broken += "half a file (${bytes.size} bytes): $path"
             }
         }
@@ -202,8 +207,7 @@ abstract class KillTestBase : FileJobTestBase() {
 
     /**
      * Runs [action], then puts every state of the disk it went through back, starts the app on it and looks. After a
-     * [powerCut] a new file may be empty and a part file stay, so that alone does not count: but nothing may have been
-     * given up for it.
+     * [powerCut] a part file may stay, as its record is not synced.
      */
     protected fun killAtEveryStep(rules: Rules, powerCut: Boolean = false, action: () -> Unit) {
         val states = DiskSteps(folders, powerCut).record(action)
@@ -211,7 +215,7 @@ abstract class KillTestBase : FileJobTestBase() {
         val problems = states.flatMapIndexed { step, state ->
             state.putBack()
             startApp()
-            rules.broken(powerCut).map { "killed at step $step, before ${state.before}: $it" }
+            rules.broken(powerCut, state.before).map { "killed at step $step, before ${state.before}: $it" }
         }
         report(if (powerCut) "power cut" else "kill", states.size, problems)
     }

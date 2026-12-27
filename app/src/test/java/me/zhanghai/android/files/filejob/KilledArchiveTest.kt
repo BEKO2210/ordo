@@ -75,7 +75,7 @@ class KilledArchiveTest : KillTestBase() {
         val archive = File(folder.root, "trip.zip")
         archive.writeBytes(zipBytes(*contents.map { it.key to it.value }.toTypedArray()))
         val old = file("trip/deep/b.txt", "the old b", card).readBytes()
-        stopAtEveryStep(Rules(emptyList(), contents.values.map { it.toByteArray() } + old, check = {
+        stopAtEveryStep(Rules(emptyList(), contents.values.map { it.toByteArray() } + old, isSourceKept = true, check = {
             "neither the old nor the new b.txt".takeIf { _ -> File(card, "trip/deep/b.txt").path !in it }
         })) { CopyFileJob(listOf(archive.linux.createArchiveRootPath()), card.linux).go() }
         assertEquals(contents, tree(File(card, "trip")).filterValues { it != "/" })

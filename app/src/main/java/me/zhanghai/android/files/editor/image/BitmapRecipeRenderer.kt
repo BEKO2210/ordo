@@ -11,6 +11,9 @@ import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
+import me.zhanghai.android.files.provider.common.sync
+import me.zhanghai.android.files.provider.common.withPartFile
 import kotlin.math.abs
 
 /** Thin Android boundary around the platform-independent renderer. */
@@ -81,7 +84,7 @@ object BitmapRecipeRenderer {
         bitmap: Bitmap,
         recipe: EditRecipe,
         sourceFile: File,
-        outputFile: File,
+        outputFiles: Sequence<File>,
         format: ImageExportFormat,
         sourceIsOriented: Boolean = false,
         jpegQuality: Int = 95,
@@ -92,9 +95,8 @@ object BitmapRecipeRenderer {
         onProgress: (Float) -> Unit = {},
         lutResolver: LutResolver? = null,
         onMissingLut: (String) -> Unit = {}
-    ) {
+    ): File {
         require(jpegQuality in 0..100)
-        require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
         val sourceExif = runCatching { ExifInterface(sourceFile) }.getOrNull()
         val orientationOperations = if (sourceIsOriented || sourceExif == null) emptyList() else {
             exifOrientationOperations(sourceExif.rotationDegrees, sourceExif.isFlipped)
@@ -104,7 +106,7 @@ object BitmapRecipeRenderer {
         val rendered = scaleToLongEdge(render(bitmap, orientedRecipe, tileHeight = tileHeight, shouldCancel = shouldCancel,
             onProgress = onProgress, lutResolver = lutResolver, onMissingLut = onMissingLut), maxEdge)
         try {
-            write(rendered, sourceExif, outputFile, format, jpegQuality, stripMetadata)
+            return write(rendered, sourceExif, outputFiles, format, jpegQuality, stripMetadata)
         } finally {
             rendered.recycle()
         }
@@ -114,18 +116,42 @@ object BitmapRecipeRenderer {
      * Writes a finished, upright [bitmap] (an AI result) as a copy of [sourceFile], with its common metadata: the same
      * last step as [export], without rendering the pixels again.
      */
-    fun write(bitmap: Bitmap, sourceFile: File, outputFile: File, format: ImageExportFormat, jpegQuality: Int = 95) {
-        require(sourceFile.canonicalFile != outputFile.canonicalFile) { "Export must not replace the original" }
-        write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFile, format, jpegQuality)
-    }
+    fun write(
+        bitmap: Bitmap, sourceFile: File, outputFiles: Sequence<File>, format: ImageExportFormat, jpegQuality: Int = 95
+    ): File = write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFiles, format, jpegQuality)
 
+    /**
+     * Until the picture is whole it has a name of its own. Returns the file it is in then: the first of [outputFiles] (see
+     * [exportFiles]) whose name is free at that moment, so it never takes the place of another file, not of the original
+     * either.
+     */
     private fun write(
         rendered: Bitmap,
         sourceExif: ExifInterface?,
-        outputFile: File,
+        outputFiles: Sequence<File>,
         format: ImageExportFormat,
         jpegQuality: Int,
         stripMetadata: Boolean = false
+    ): File = withPartFile(outputFiles.first().absoluteFile.parentFile!!, format.extension) { part ->
+        writeTo(part, rendered, sourceExif, format, jpegQuality, stripMetadata)
+        part.sync()
+        // Takes the name in one step, which only one can do, then gives it to the picture. A kill exactly in between leaves
+        // an empty file: a smaller harm than a picture of another app that has the name since the last look.
+        val file = outputFiles.first { it.createNewFile() }
+        if (!part.renameTo(file)) {
+            if (file.length() == 0L) file.delete()
+            throw IOException("Cannot write $file")
+        }
+        file
+    }
+
+    private fun writeTo(
+        outputFile: File,
+        rendered: Bitmap,
+        sourceExif: ExifInterface?,
+        format: ImageExportFormat,
+        jpegQuality: Int,
+        stripMetadata: Boolean
     ) {
         val renderedWidth = rendered.width
         val renderedHeight = rendered.height
