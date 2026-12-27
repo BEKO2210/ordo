@@ -167,6 +167,8 @@
     </style>
 
     <style name="ThemeOverlay.Ordo.NewDesign" parent="">
+        <item name="ordoGutter">@dimen/space_gutter</item>
+        <item name="ordoCardListGutter">@dimen/phi_13</item>
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Ordo.Display.Title</item>
         <item name="textAppearanceHeadline6">@style/TextAppearance.Ordo.Display.Title</item>
         <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ordo.Display.Title</item>

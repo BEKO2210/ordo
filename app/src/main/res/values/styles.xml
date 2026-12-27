@@ -89,12 +89,14 @@
     </style>
 
     <style name="HomeSectionTitle" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <!-- Without the prefix too: AppCompat takes that of the parent first. -->
+        <item name="fontFamily">sans-serif-medium</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:hyphenationFrequency">none</item>
-        <item name="android:paddingStart">@dimen/space_gutter</item>
-        <item name="android:paddingEnd">@dimen/space_gutter</item>
+        <item name="android:paddingStart">?ordoGutter</item>
+        <item name="android:paddingEnd">?ordoGutter</item>
         <item name="android:paddingTop">@dimen/space_section</item>
         <item name="android:paddingBottom">@dimen/space_item</item>
     </style>

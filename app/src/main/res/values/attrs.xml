@@ -11,6 +11,9 @@
     <!-- What a card lies in, and the fine line between two of its rows (design/CardGroups.kt). -->
     <attr name="ordoCardColor" format="color" />
     <attr name="ordoHairlineColor" format="color" />
+    <!-- From the edge of the screen to the content, and the same for a list of cards that bring 8 dp of their own. -->
+    <attr name="ordoGutter" format="dimension" />
+    <attr name="ordoCardListGutter" format="dimension" />
 
     <declare-styleable name="AspectRatioFrameLayout">
         <attr name="aspectRatio" format="float" />

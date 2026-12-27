@@ -295,6 +295,24 @@ class FileListLookTest {
     }
 
     @Test
+    @Config(qualifiers = PHONE_NIGHT)
+    fun theClassicListAtNight() {
+        fillPhone()
+        launch(design = "classic")
+        saveScreenshot(activity, "classic-list-dark")
+        // The icon starts 16 dp from the edge, the name where the title above it does.
+        val density = activity.resources.displayMetrics.density
+        fun left(id: Int) = IntArray(2).also(row("Download").findViewById<View>(id)::getLocationInWindow)[0] / density
+        assertEquals(16f, left(R.id.iconImage), 1f)
+        assertEquals(72f, left(R.id.nameText), 1f)
+        row("Download").performLongClick()
+        settle()
+        row("Pictures").performClick()
+        settle()
+        saveScreenshot(activity, "classic-selection-dark")
+    }
+
+    @Test
     fun theClassicDesignHasNoneOfIt() {
         fillPhone()
         for (viewType in listOf(FileViewType.LIST, FileViewType.GRID)) {

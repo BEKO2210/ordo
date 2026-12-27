@@ -39,7 +39,8 @@
                     style="@style/Widget.MaterialFiles.CardView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/space_gutter">
+                    android:layout_marginHorizontal="?ordoGutter"
+                    android:layout_marginVertical="@dimen/space_gutter">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -74,7 +75,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hyphenationFrequency="none"
-                    android:paddingHorizontal="@dimen/space_gutter"
+                    android:paddingHorizontal="?ordoGutter"
                     android:paddingVertical="@dimen/space_gutter"
                     android:text="@string/home_recent_empty"
                     android:textColor="?android:textColorSecondary"
@@ -84,7 +85,7 @@
                     android:layoutAnimation="@anim/home_grid_enter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding" />
+                    android:paddingHorizontal="?ordoCardListGutter" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -98,7 +99,7 @@
                     android:layoutAnimation="@anim/home_grid_enter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding" />
+                    android:paddingHorizontal="?ordoCardListGutter" />
 
                 <!-- Vault and cloud apps side by side as one row of tools: icon left, text beside it. -->
                 <LinearLayout
@@ -106,7 +107,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/home_list_padding">
+                    android:paddingHorizontal="?ordoCardListGutter">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/vaultCard"
@@ -237,7 +238,7 @@
                     android:id="@+id/storageList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding" />
+                    android:paddingHorizontal="?ordoCardListGutter" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -250,7 +251,7 @@
                     android:id="@+id/quickAccessList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/home_list_padding" />
+                    android:paddingHorizontal="?ordoCardListGutter" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
@@ -267,7 +268,7 @@
             style="@style/Widget.Ordo.HomeCard"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginHorizontal="@dimen/space_gutter"
+            android:layout_marginHorizontal="?ordoGutter"
             android:layout_marginVertical="@dimen/space_item"
             android:clickable="true"
             android:focusable="true"

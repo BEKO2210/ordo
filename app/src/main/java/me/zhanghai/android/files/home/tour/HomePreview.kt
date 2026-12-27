@@ -37,6 +37,8 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withSave
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.StackedBarView
@@ -160,6 +162,13 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val inflater = LayoutInflater.from(screenContext)
         screen = inflater.inflate(R.layout.tour_home_preview, this, false)
         addView(screen)
+        // The preview shows either design whichever is in use, so it cannot take the gutter from the theme.
+        val gutter = resources.getDimensionPixelSize(if (look.isNew) R.dimen.space_gutter else R.dimen.classic_gutter)
+        screen.findViewById<View>(R.id.previewSearch).updateLayoutParams<MarginLayoutParams> {
+            leftMargin = gutter
+            rightMargin = gutter
+        }
+        screen.findViewById<View>(R.id.previewTilesTitle).updatePadding(left = gutter, right = gutter)
         if (look.isNew) buildStorageNew(inflater) else buildStorageClassic(inflater)
         val grid = screen.findViewById<GridLayout>(R.id.previewTiles)
         for (tile in tiles) {
@@ -205,7 +214,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private fun buildStorageClassic(inflater: LayoutInflater) {
         val content = screen as ViewGroup
         val card = inflater.inflate(R.layout.home_storage_item, content, false)
-        (card.layoutParams as MarginLayoutParams).setMargins((21 * density).toInt(), (13 * density).toInt(), (21 * density).toInt(), 0)
+        (card.layoutParams as MarginLayoutParams).setMargins((16 * density).toInt(), (13 * density).toInt(), (16 * density).toInt(), 0)
         card.findViewById<ImageView>(R.id.iconImage)
             .setTintedCircleIconColor(R.drawable.device_icon_white_24dp, context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
         card.findViewById<TextView>(R.id.nameText).setText(R.string.home_storage)

@@ -12,7 +12,7 @@
     style="@style/Widget.Ordo.HomeCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/space_gutter"
+    android:layout_marginHorizontal="?ordoGutter"
     android:layout_marginTop="@dimen/space_item"
     android:layout_marginBottom="@dimen/space_item">
 

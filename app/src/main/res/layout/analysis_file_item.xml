@@ -9,7 +9,7 @@
     android:gravity="center_vertical"
     android:minHeight="@dimen/phi_row_min"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/space_gutter"
+    android:paddingHorizontal="?ordoGutter"
     android:paddingVertical="@dimen/space_item"
     android:stateListAnimator="@animator/ordo_row_press">
 

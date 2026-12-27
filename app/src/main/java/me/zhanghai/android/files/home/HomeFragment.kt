@@ -85,6 +85,7 @@ import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionInt
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.showToast
@@ -456,7 +457,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             clipScrollAboveMini()
             // Above the navigation bar and, with the search bar at the bottom, above that too.
             val miniParams = binding.miniPlayer.root.layoutParams as FrameLayout.LayoutParams
-            val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
+            val gutter = requireContext().getDimensionPixelSizeByAttr(R.attr.ordoGutter)
             val lift = miniBaseBottom + insets.bottom + if (headerAtBottom) barHeight else 0
             if (miniParams.bottomMargin != lift || miniParams.marginStart != gutter) {
                 miniParams.bottomMargin = lift

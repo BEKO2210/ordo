@@ -395,6 +395,13 @@ class FileListAdapter(
                 // Large text goes on in a second line instead of losing the date.
                 if (context.resources.configuration.fontScale > 1.3f) descriptionText.maxLines = 2
                 applyDesign()
+            } else {
+                // The icon starts on the line of the menu button above it, the name on that of the title and the path.
+                val air = (iconLayoutSize - thumbnailSize) / 2
+                iconLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = context.dpToDimensionPixelSize(16) - air
+                    marginEnd = context.dpToDimensionPixelSize(22) - air
+                }
             }
         } else if (Settings.isNewDesign) {
             menuButton.isVisible = !size.isCompactGrid

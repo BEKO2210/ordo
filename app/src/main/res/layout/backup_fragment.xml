@@ -53,7 +53,7 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginHorizontal="?ordoGutter">
 
                     <LinearLayout
                         android:id="@+id/restoreRow"
@@ -107,7 +107,7 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginHorizontal="?ordoGutter">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -295,7 +295,7 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginHorizontal="?ordoGutter">
 
                     <LinearLayout
                         android:id="@+id/itemList"
@@ -312,7 +312,7 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginHorizontal="?ordoGutter">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -550,7 +550,7 @@
             android:id="@+id/errorText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_gutter"
+            android:layout_marginHorizontal="?ordoGutter"
             android:layout_marginTop="@dimen/space_item"
             android:accessibilityLiveRegion="polite"
             android:hyphenationFrequency="none"
@@ -562,7 +562,7 @@
             android:id="@+id/startButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_gutter"
+            android:layout_marginHorizontal="?ordoGutter"
             android:layout_marginVertical="@dimen/space_item"
             android:minHeight="@dimen/phi_row_min"
             android:text="@string/backup_start_action" />
