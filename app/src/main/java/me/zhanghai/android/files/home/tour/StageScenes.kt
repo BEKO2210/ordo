@@ -263,7 +263,7 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
     // The button of the assistant's own sheet.
     private val agree = context.getString(R.string.ai_confirm_format, context.getString(CONFIRM), ROWS)
     private val agreeText = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = look.accentOnPage(context); textSize = 16 * dp; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
+        color = if (context.isNight) look.accentTone(context).light else accent; textSize = 16 * dp; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
     }
     private val agreeGround = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.accentOnPage(context).withAlpha(0.16f) }
     private var layout: StaticLayout? = null

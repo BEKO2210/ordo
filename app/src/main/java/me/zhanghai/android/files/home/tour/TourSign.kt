@@ -70,7 +70,8 @@ internal class SignPainter(private val tones: List<KindTone>, private val fan: F
         clip.rewind()
         clip.addRoundRect(rect, size * RADIUS, size * RADIUS, Path.Direction.CW)
         faces.forEachIndexed { index, paint ->
-            val share = if (index == 2) 0.94f else 0.72f
+            // Glass by its light and rim, not by what shines through: it stands in front of a screen with text.
+            val share = if (index == 2) 1f else 0.95f
             paint.shader = LinearGradient(
                 -half * 0.6f, -half, half * 0.6f, half, tones[index].light.withAlpha(share), tones[index].deep.withAlpha(share),
                 Shader.TileMode.CLAMP
