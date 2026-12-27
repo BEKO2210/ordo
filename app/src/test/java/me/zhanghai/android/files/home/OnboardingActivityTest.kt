@@ -26,6 +26,7 @@ import androidx.core.view.isVisible
 import java.io.File
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.home.tour.AccessPictureView
 import me.zhanghai.android.files.home.tour.HomePreview
@@ -221,13 +222,40 @@ class OnboardingActivityTest {
         assertNull(shadowOf(activity).nextStartedActivityForResult)
     }
 
+    /** A new install starts in the new look, also when the tour is skipped; a look that was chosen before stays. */
+    @Test
+    fun aNewInstallStartsInTheNewLook() {
+        val app = RuntimeEnvironment.getApplication()
+        fun forget() = defaultSharedPreferences.edit().remove(app.getString(R.string.pref_key_design)).commit()
+        access(granted = true)
+        forget()
+        launch()
+        tap(R.id.nextButton)
+        assertTrue(view<View>(R.id.tourLookNew).isSelected)
+        assertTrue(view<View>(R.id.worldRow).isVisible)
+        tap(R.id.skipButton)
+        assertEquals("golden", Settings.DESIGN.valueCompat)
+
+        Settings.DESIGN.putValue("classic")
+        launch()
+        tap(R.id.nextButton)
+        assertTrue("chosen before", view<View>(R.id.tourLookClassic).isSelected)
+
+        // Who updates has never chosen either: the tour from the settings changes nothing by itself.
+        forget()
+        launch(OnboardingActivity.createReplayIntent())
+        tap(R.id.nextButton)
+        assertTrue(view<View>(R.id.tourLookClassic).isSelected)
+        assertEquals("classic", Settings.DESIGN.valueCompat)
+    }
+
     @Test
     fun theLookIsStoredWithTheTap() {
         launch()
         tap(R.id.nextButton)
         val worlds = view<ViewGroup>(R.id.worldRow)
         assertTrue("classic has no colour worlds", worlds.isInvisible)
-        assertTrue("what new installs have today", view<View>(R.id.tourLookClassic).isSelected)
+        assertTrue(view<View>(R.id.tourLookClassic).isSelected)
 
         tap(R.id.tourLookNew)
         assertEquals("golden", Settings.DESIGN.valueCompat)

@@ -354,7 +354,10 @@ object Settings {
     val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
 
-    /** "golden" (since 1.3.0, to be chosen in the settings until it is good enough for everybody) or "classic". */
+    /**
+     * "golden" or "classic". A new install starts in the new look (OnboardingActivity); without a choice, as after an
+     * update from before, it is the classic one.
+     */
     val DESIGN: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_design, R.string.pref_default_value_design)
 

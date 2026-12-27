@@ -57,6 +57,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.OnboardingActivityBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.springOnTouch
@@ -117,6 +118,12 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // A new install starts in the new look. Before super, which puts the theme on.
+        if (!intent.getBooleanExtra(EXTRA_REPLAY, false) &&
+            !defaultSharedPreferences.contains(getString(R.string.pref_key_design))) {
+            look = look.copy(isNew = true)
+            storeLook()
+        }
         super.onCreate(savedInstanceState)
         val asksAccess = savedInstanceState?.getBoolean(STATE_ASKS_ACCESS)
             ?: !(intent.getBooleanExtra(EXTRA_REPLAY, false) && hasStorageAccess(this))
