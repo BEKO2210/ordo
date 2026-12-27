@@ -89,6 +89,7 @@ import me.zhanghai.android.files.trash.bind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -690,6 +691,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // Closed meanwhile: a failure comes through even then, but nobody is left to tell.
+                ensureActive()
                 showToast(e.message ?: getString(R.string.image_editor_error))
                 null
             }

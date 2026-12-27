@@ -30,6 +30,7 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -41,10 +42,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
 import java.time.Duration
@@ -770,6 +775,42 @@ class CommandSheetFragmentTest {
         assertTrue(shown(R.id.retryButton))
         click(R.id.retryButton)
         waitForMessage(R.string.ai_start_failed_title)
+    }
+
+    /** Google's crash data, 26.12.2026: the model gave up only after the sheet was closed, and its message had no screen. */
+    @Test
+    fun aModelThatFailsAfterTheSheetWasClosedSaysNothing() {
+        readyModel()
+        val gate = CompletableDeferred<Unit>()
+        var isAsked = false
+        // A coroutine reports its crash here instead of throwing it into the test.
+        var crash: Throwable? = null
+        val thread = Thread.currentThread()
+        val handler = thread.uncaughtExceptionHandler
+        thread.setUncaughtExceptionHandler { _, e -> crash = e }
+        mockkObject(CommandEngine)
+        try {
+            coEvery { CommandEngine.warmUp(any(), any()) } returns Unit
+            coEvery { CommandEngine.answer(any(), any(), any()) } coAnswers {
+                isAsked = true
+                // Native code does not notice a cancel.
+                withContext(NonCancellable) { gate.await() }
+                throw IllegalStateException("The model is gone")
+            }
+            open(CommandSheetFragment())
+            waitFor("the input") { shown(R.id.commandLayout) && !shown(R.id.setupLayout) }
+            find<EditText>(R.id.commandEdit)!!.setText("Verschiebe die PDFs aus Download nach Documents")
+            find<EditText>(R.id.commandEdit)!!.onEditorAction(EditorInfo.IME_ACTION_GO)
+            waitFor("the model") { isAsked }
+            sheet.dismiss()
+            waitFor("the sheet to close") { !sheet.isAdded }
+            gate.complete(Unit)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertNull(crash)
+        } finally {
+            thread.uncaughtExceptionHandler = handler
+            unmockkObject(CommandEngine)
+        }
     }
 
     @Test

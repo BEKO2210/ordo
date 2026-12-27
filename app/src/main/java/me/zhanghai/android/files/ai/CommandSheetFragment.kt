@@ -53,6 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -614,6 +615,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
+                // Closed meanwhile: a failure comes through even then, but nobody is left to tell.
+                ensureActive()
                 thinking.cancel()
                 showMessage(R.string.ai_start_failed_title, getString(R.string.ai_start_failed_text), retry = true)
                 return@launch
