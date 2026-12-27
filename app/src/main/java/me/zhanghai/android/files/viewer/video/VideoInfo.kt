@@ -33,7 +33,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
@@ -372,5 +371,5 @@ fun FragmentActivity.showVideoInfo(info: VideoInfo, path: Path?, onSignalPath: (
             }
         }
     }
-    sheet.showVideoSheet(StudioTone.BLUE)
+    sheet.showVideoSheet()
 }

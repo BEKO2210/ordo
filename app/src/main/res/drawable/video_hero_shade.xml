@@ -2,5 +2,5 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Under the words on the "Continue watching" picture: white keeps 4.5:1 there even on a white frame. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="90" android:startColor="#F2060814" android:centerColor="#B3060814" android:endColor="#00060814" />
+    <gradient android:angle="90" android:startColor="#F208090B" android:centerColor="#B308090B" android:endColor="#0008090B" />
 </shape>

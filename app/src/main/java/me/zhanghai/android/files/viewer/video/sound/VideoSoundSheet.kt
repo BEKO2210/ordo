@@ -25,7 +25,6 @@ import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangSwitchRowBinding
 import me.zhanghai.android.files.databinding.VideoSoundSheetBinding
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.player.LoudnessTarget
@@ -53,7 +52,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
     private var settings = VideoSoundSettings()
     private var rendering = false
     /** The new design's glass; null in the classic one. */
-    private val look by lazy { if (Settings.isNewDesign) VideoSheetLook(requireContext(), StudioTone.ORANGE) else null }
+    private val look by lazy { if (Settings.isNewDesign) VideoSheetLook(requireContext()) else null }
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     // The measured and reached dialog distance move with the film: shown fresh once a second while the sheet is open.
     private val ticker = object : Runnable {

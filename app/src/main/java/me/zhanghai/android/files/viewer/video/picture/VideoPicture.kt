@@ -74,7 +74,6 @@ import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.VideoInfo
 import me.zhanghai.android.files.viewer.video.audioCodecName
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.video.showVideoSheet
 import me.zhanghai.android.files.viewer.video.videoCodecName
@@ -942,7 +941,7 @@ class VideoPicture(
         }
         handler.postDelayed(ticker, SIGNAL_REFRESH_MS)
         sheet.dialog.setOnDismissListener { handler.removeCallbacks(ticker) }
-        sheet.showVideoSheet(StudioTone.GREEN)
+        sheet.showVideoSheet()
     }
 
     /**

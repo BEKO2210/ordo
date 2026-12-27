@@ -20,7 +20,6 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import java.text.NumberFormat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangValueStepperBinding
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.video.showVideoSheet
 import me.zhanghai.android.files.viewer.video.VideoInfo
@@ -258,7 +257,7 @@ fun showSubtitleSheet(context: Context, subtitles: VideoSubtitles) {
     }
     renders.forEach { it() }
 
-    sheet.showVideoSheet(StudioTone.CYAN)
+    sheet.showVideoSheet()
 }
 
 private fun label(context: Context, subtitles: VideoSubtitles, choice: SubtitleChoice, trackNumber: Int): String =

@@ -15,7 +15,6 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Player
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangValueStepperBinding
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.video.showVideoSheet
 import me.zhanghai.android.files.viewer.video.audioCodecName
@@ -92,7 +91,7 @@ object VideoAudioTrackSheet {
             }
         }
         if (engine != null && tracks.isNotEmpty()) addSync(context, sheet, grid, engine)
-        sheet.showVideoSheet(StudioTone.VIOLET)
+        sheet.showVideoSheet()
     }
 
     private fun addSync(context: Context, sheet: KlangSheet, grid: ViewGroup, engine: VideoSoundEngine) {

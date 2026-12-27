@@ -44,8 +44,6 @@ import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoCastPanelBinding
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
-import me.zhanghai.android.files.design.AmbientDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
@@ -74,10 +72,6 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
 
     /** Width by height of the film as it is shown; 0 while unknown. */
     private var aspect = 0f
-
-    /** The film's last seen frame, tiny: what the sheets take their colours from. */
-    var frame: Bitmap? = null
-        private set
 
     /** The film's colours in the bars beside it. Over the picture, whose surface is black there, and under the controls. */
     private val backdrop = View(context).apply {
@@ -124,11 +118,11 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     private fun dressCentre() {
         binding.playPause.apply {
             val size = px(if (largeScreen) 88f else 72f)
-            asOrbButton(StudioTone.ORANGE, if (largeScreen) 80f else 64f)
+            asOrbButton(if (largeScreen) 80f else 64f)
             layoutParams = layoutParams.apply { width = size; height = size }
             val edge = (size - px(if (largeScreen) 42f else 34f)) / 2
             setPadding(edge, edge, edge, edge)
-            imageTintList = ColorStateList.valueOf(onTile(StudioTone.ORANGE.tone().at(0.5f)))
+            imageTintList = ColorStateList.valueOf(onTile(context.videoTone.at(0.5f)))
             springOnTouch()
         }
         for (space in binding.centerControls.children.filterIsInstance<Space>()) {
@@ -154,6 +148,14 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         place.addView(binding.previous, if (inCentre) 0 else place.childCount, LinearLayout.LayoutParams(size, size).apply { marginEnd = gap })
         place.addView(binding.next, LinearLayout.LayoutParams(size, size).apply { marginStart = gap })
         arrange(binding.root.width)
+    }
+
+    /** A button with nothing to go to keeps its pane and only its symbol fades: over a bright film it would be a grey blot. */
+    fun showSkips() {
+        for (button in listOf(binding.previous, binding.next)) {
+            button.alpha = 1f
+            button.imageAlpha = if (button.isEnabled) 255 else 90
+        }
     }
 
     private fun dressCapsule() {
@@ -188,10 +190,10 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         binding.notice.asGlassBubble()
         binding.errorPanel.asGlassBubble(26f)
         binding.errorPanel.setPadding(px(21f), px(21f), px(21f), px(13f))
-        binding.resumePill.asGlassPill(StudioTone.ORANGE)
-        binding.unlock.asGlassPill(StudioTone.GOLD)
-        binding.endNext.asGlassPill(StudioTone.ORANGE)
-        binding.errorOpenWith.asGlassPill(StudioTone.CYAN)
+        binding.resumePill.asGlassPill()
+        binding.unlock.asGlassPill()
+        binding.endNext.asGlassPill()
+        binding.errorOpenWith.asGlassPill()
         binding.endReplay.asPrimaryPill()
     }
 
@@ -210,6 +212,14 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             marginStart = px(side)
             marginEnd = px(side)
+        }
+        // Two buttons that do not fit beside each other stand one above the other.
+        val stacked = width < 480
+        binding.endPanel.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        for (button in listOf(binding.endReplay, binding.endNext)) button.updateLayoutParams<LinearLayout.LayoutParams> {
+            this.width = if (stacked) px(233f) else ViewGroup.LayoutParams.WRAP_CONTENT
+            marginStart = if (stacked || button === binding.endReplay) 0 else px(8f)
+            topMargin = if (stacked && button === binding.endNext) px(8f) else 0
         }
         binding.bottomBar.setPaddingRelative(px(5f), px(2f), px(5f), px(2f))
     }
@@ -285,7 +295,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
 
     private fun fadeLight() {
         backdrop.animate().cancel()
-        val alpha = if (controlsShown && frame != null) 1f else 0f
+        val alpha = if (controlsShown && light.hasPicture) 1f else 0f
         if (Motion.any) backdrop.animate().alpha(alpha).setDuration(MOVE_MS).start() else backdrop.alpha = alpha
     }
 
@@ -313,7 +323,6 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     }
 
     internal fun showFrame(bitmap: Bitmap) {
-        frame = bitmap
         light.show(bitmap)
         fadeLight()
     }
@@ -328,7 +337,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         if (bubble.icon != icon) {
             bubble.icon = icon
             val symbol = if (icon == 0) null else AppCompatResources.getDrawable(context, icon)?.mutate()?.apply {
-                setTint(StudioTone.GOLD.tone().light)
+                setTint(context.videoTone.light)
             }
             hint.setCompoundDrawablesRelativeWithIntrinsicBounds(symbol, null, null, null)
         }
@@ -340,15 +349,15 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     fun release() = handler.removeCallbacksAndMessages(null)
 
     companion object {
-        /** The remote control while the film plays on a TV: the same buttons on soft light. */
+        /** The remote control while the film plays on a TV: the same buttons. */
         fun dressCast(panel: VideoCastPanelBinding) {
-            panel.root.background = AmbientDrawable(panel.root.context.asNight())
+            panel.root.setBackgroundColor(panel.root.context.videoPaper)
             panel.castPlayPause.apply {
-                asOrbButton(StudioTone.ORANGE, 72f)
+                asOrbButton(72f)
                 updateLayoutParams { width = context.dpToDimensionPixelSize(80f); height = width }
                 val icon = context.dpToDimensionPixelSize(21f)
                 setPadding(icon, icon, icon, icon)
-                imageTintList = ColorStateList.valueOf(onTile(StudioTone.ORANGE.tone().at(0.5f)))
+                imageTintList = ColorStateList.valueOf(onTile(context.videoTone.at(0.5f)))
             }
             for (button in listOf(panel.castRewind, panel.castForward)) button.asGlassButton(54f, overFilm = false)
             for (button in listOf(panel.castVolumeDown, panel.castVolumeUp)) button.asGlassButton(BUTTON_DP, overFilm = false)
@@ -358,14 +367,14 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         }
 
         private fun Slider.dressSeekBar() {
-            trackActiveTintList = ColorStateList.valueOf(StudioTone.ORANGE.tone().light)
+            trackActiveTintList = ColorStateList.valueOf(context.videoTone.light)
             trackInactiveTintList = ColorStateList.valueOf(0x4DFFFFFF)
             thumbTintList = ColorStateList.valueOf(-1)
             thumbHeight = context.dpToDimensionPixelSize(21f)
         }
 
         private const val CAPSULE_RADIUS = 30f
-        private const val MAX_CAPSULE = 640f
+        private const val MAX_CAPSULE = 840f
         private const val BUBBLE_HEIGHT = 48f
         private const val LEVEL_WIDTH = 216f
         private const val MOVE_MS = 340L
@@ -385,6 +394,7 @@ internal class FilmLightDrawable : Drawable() {
             invalidateSelf()
         }
     private var picture: Bitmap? = null
+    val hasPicture: Boolean get() = picture != null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val bars = List(4) { Rect() }
 
@@ -420,7 +430,8 @@ internal class FilmLightDrawable : Drawable() {
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     private companion object {
-        const val SHADE = 0x99060814.toInt()
+        // A hint of colour only: the film stays the brightest thing on the screen.
+        const val SHADE = 0xE00E1014.toInt()
     }
 }
 
@@ -434,7 +445,7 @@ internal class LevelBubbleDrawable(context: Context) : Drawable() {
         strokeCap = Paint.Cap.ROUND
         strokeWidth = context.dpToDimension(5f)
     }
-    private val full = StudioTone.GOLD.tone().light
+    private val full = context.videoTone.light
 
     /** The drawable shown beside the word, 0 for none. */
     var icon = 0

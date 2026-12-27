@@ -93,7 +93,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.toUserMessage
@@ -303,6 +302,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
+        applyVideoAccent()
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         if (Settings.isNewDesign) look = VideoPlayerLook(binding)
@@ -1124,6 +1124,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.next.isEnabled = player.hasNextMediaItem()
         binding.previous.alpha = if (binding.previous.isEnabled) 1f else DISABLED_CONTROL_ALPHA
         binding.next.alpha = if (binding.next.isEnabled) 1f else DISABLED_CONTROL_ALPHA
+        look?.showSkips()
         binding.seekBar.isEnabled = player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
             && player.duration != C.TIME_UNSET
         // The file name without its extension, as Ordo Video's library shows it.
@@ -1356,7 +1357,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             showSpeed(speed)
             sheet.dialog.dismiss()
         }
-        sheet.showVideoSheet(StudioTone.GOLD)
+        sheet.showVideoSheet()
     }
 
     /**

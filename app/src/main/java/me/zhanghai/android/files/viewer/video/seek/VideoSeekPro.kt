@@ -70,7 +70,6 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.video.showVideoSheet
@@ -412,7 +411,7 @@ internal class VideoSeekPro(
                 }
             }
         }
-        sheet.showVideoSheet(StudioTone.BLUE)
+        sheet.showVideoSheet()
     }
 
     // ---- Frame by frame ----

@@ -63,7 +63,6 @@ import me.zhanghai.android.files.viewer.video.VideoPrefs
 import me.zhanghai.android.files.viewer.video.VideoRepeatMode
 import me.zhanghai.android.files.viewer.audio.KlangMath
 import me.zhanghai.android.files.viewer.audio.KlangPictureView
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.video.showVideoSheet
 
@@ -437,7 +436,7 @@ class VideoBackgroundController(
             }
             sheet.dialog.dismiss()
         }
-        sheet.showVideoSheet(StudioTone.VIOLET)
+        sheet.showVideoSheet()
     }
 
     private fun setSleepTimer(minutes: Int, endOfVideo: Boolean) {

@@ -4,6 +4,28 @@
 <resources>
     <dimen name="video_hero_height">208dp</dimen>
 
+    <!-- The one accent of its screens while nobody chose another (VideoGlass.kt, applyVideoAccent). -->
+    <color name="video_accent_dark">#FDBA74</color>
+    <color name="video_accent_light">#B83800</color>
+    <style name="ThemeOverlay.Ordo.Video.Dark" parent="">
+        <item name="colorPrimary">@color/video_accent_dark</item>
+        <item name="colorAccent">@color/video_accent_dark</item>
+        <item name="colorSecondary">@color/video_accent_dark</item>
+        <item name="colorOnPrimary">#431407</item>
+        <item name="colorOnSecondary">#431407</item>
+        <item name="colorPrimaryContainer">#7C2D12</item>
+        <item name="colorOnPrimaryContainer">#FFEDD5</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.Video.Light" parent="">
+        <item name="colorPrimary">@color/video_accent_light</item>
+        <item name="colorAccent">@color/video_accent_light</item>
+        <item name="colorSecondary">@color/video_accent_light</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFEDD5</item>
+        <item name="colorOnPrimaryContainer">#431407</item>
+    </style>
+
     <!-- A chip without the solid surface under it (VideoGlass.kt sets its colours). -->
     <style name="Widget.Ordo.Video.Pill" parent="Widget.MaterialComponents.Chip.Choice">
         <item name="chipSurfaceColor">@android:color/transparent</item>

@@ -30,10 +30,8 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
-import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -43,16 +41,19 @@ import me.zhanghai.android.files.viewer.video.asGlassPill
 import me.zhanghai.android.files.viewer.video.asNight
 import me.zhanghai.android.files.viewer.video.asPrimaryPill
 import me.zhanghai.android.files.viewer.video.asShown
+import me.zhanghai.android.files.viewer.video.fadeEnds
 import me.zhanghai.android.files.viewer.video.filmGlass
 import me.zhanghai.android.files.viewer.video.isDarkScreen
+import me.zhanghai.android.files.viewer.video.videoPaper
+import me.zhanghai.android.files.viewer.video.videoTone
 
 /**
- * How Ordo Video's library looks in the new design: glass over soft light, the last film as a wide card, large pictures. It
+ * How Ordo Video's library looks in the new design: calm paper, the last film as a wide card, large pictures. It
  * only dresses the views of VideoLauncherActivity, which keeps what they show and do; the classic design never creates it.
  */
 internal class VideoLibraryLook(private val activity: Activity, private val binding: VideoLauncherActivityBinding) {
     private val night = activity.asNight()
-    private val play = StudioTone.ORANGE.tone()
+    private val play = activity.videoTone
     private val dark = activity.isDarkScreen
     private val shown = activity.asShown()
 
@@ -60,10 +61,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     init {
         // On the window, so that it reaches under the system bars.
-        activity.window.setBackgroundDrawable(
-            // In the light the pictures bring the colours: the glow behind them is only a hint.
-            if (dark) AmbientDrawable(activity) else LayerDrawable(arrayOf(AmbientDrawable(activity), ColorDrawable(0xB3F4F5F7.toInt())))
-        )
+        activity.window.setBackgroundDrawable(ColorDrawable(activity.videoPaper))
         // Only as much as takes the hard edge away: a longer one greyed out headlines and names.
         binding.recyclerView.setFadingEdgeLength(activity.dpToDimensionPixelSize(8f))
         binding.root.background = null
@@ -75,6 +73,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         }
         align(side)
         binding.folderScroller.apply { setPadding(paddingLeft, 0, paddingRight, activity.dpToDimensionPixelSize(5f)) }
+        binding.folderScroller.fadeEnds()
         binding.folders.chipSpacingHorizontal = activity.dpToDimensionPixelSize(8f)
         binding.accessButton.asPrimaryPill()
         binding.emptyGroup.addView(ImageView(activity).apply {
@@ -119,15 +118,31 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     fun hero(root: View) {
         root.findViewById<ImageView>(R.id.heroPlay)
             .setImageDrawable(OrbDrawable(activity, play, ContextCompat.getDrawable(activity, R.drawable.play_icon_24dp)))
-        dress(root, 26f)
+        dress(root, 21f)
         (root.layoutParams as ViewGroup.MarginLayoutParams).updateMargins(
-            bottom = activity.dpToDimensionPixelSize(13f)
+            bottom = activity.dpToDimensionPixelSize(10f)
         )
+    }
+
+    /** Beside the last film on a wide screen: the same card, as high as its place and without the big button. */
+    fun beside(root: View) {
+        hero(root)
+        root.findViewById<View>(R.id.heroPlay).visibility = View.GONE
+        val words = root.findViewById<View>(R.id.heroText)
+        words.minimumHeight = 0
+        words.setPadding(words.paddingLeft, 0, words.paddingLeft, words.paddingBottom)
+        // All of them down to the words fill the place.
+        var view = words
+        while (true) {
+            view.layoutParams = view.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
+            if (view === root) break
+            view = view.parent as View
+        }
     }
 
     /** A picture with its two lines: a video_library_item, or with [row] a video_library_row. */
     fun card(root: View, row: Boolean) {
-        val radius = if (row) 16f else 21f
+        val radius = 12f
         val picture = (root as ViewGroup).getChildAt(0) as MaterialCardView
         picture.radius = activity.dpToDimension(radius)
         picture.strokeWidth = activity.dpToDimensionPixelSize(1f)
@@ -136,10 +151,11 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         dress(root, radius)
         if (row) {
             // Across the width the picture and its words lie on one pane.
-            root.background = LayerDrawable(arrayOf(GlassDrawable(shown, activity.dpToDimension(24f)), root.background))
+            root.background = LayerDrawable(arrayOf(GlassDrawable(shown, activity.dpToDimension(20f)), root.background))
             val edge = activity.dpToDimensionPixelSize(8f)
             root.setPaddingRelative(edge, edge, activity.dpToDimensionPixelSize(13f), edge)
-            (root.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = edge
+            root.minimumHeight = 0
+            (root.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = activity.dpToDimensionPixelSize(10f)
         } else {
             root.setPadding(0, 0, 0, activity.dpToDimensionPixelSize(5f))
         }
@@ -199,6 +215,6 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         /** What shows of the next card, and how wide a card of a shelf is at least on a wide screen (dp). */
         const val PEEK = 56f
         const val CARD = 280f
-        const val BADGE_PANE = 0xB80A0F1C.toInt()
+        const val BADGE_PANE = 0xB80E1014.toInt()
     }
 }

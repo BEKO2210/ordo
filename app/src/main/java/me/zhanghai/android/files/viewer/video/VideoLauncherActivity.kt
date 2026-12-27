@@ -112,6 +112,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyVideoAccent()
         binding = VideoLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         if (Settings.isNewDesign) look = VideoLibraryLook(this, binding)
@@ -372,7 +373,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
         val content = width - 2 * side
         listMode = Settings.VIDEO_VIEW.valueCompat == "list"
-        columns = if (listMode) 1 else (content / (CELL_DP * density)).toInt().coerceAtLeast(2)
+        val cell = if (look != null && windowWidthDp >= 600) WIDE_CELL_DP else CELL_DP
+        columns = if (listMode) 1 else (content / (cell * density)).toInt().coerceAtLeast(2)
         val recycler = binding.recyclerView
         recycler.setPaddingRelative(side, recycler.paddingTop, side, recycler.paddingBottom)
         (recycler.layoutManager as GridLayoutManager).spanCount = columns
@@ -596,10 +598,16 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private fun addContinue(rows: MutableList<Row>, cards: List<Card.Video>) {
         if (look == null || cards.isEmpty()) return addShelf(rows, R.string.video_library_continue, cards)
         rows += Row.Section(getString(R.string.video_library_continue))
+        // A wide screen shows the next two beside the last one.
+        if (cards.size > 1 && resources.configuration.screenWidthDp >= 600) {
+            rows += Row.Pane(cards.first(), cards.drop(1).take(PANE_OTHERS))
+            if (cards.size > 1 + PANE_OTHERS) rows += Row.Shelf(cards.drop(1 + PANE_OTHERS), small = true)
+            return
+        }
         rows += Row.Hero(cards.first())
         val others = cards.drop(1)
         // One alone would leave half the row empty: it lies across it, the picture beside its words.
-        if (others.size == 1 && columns == 2) rows += Row.Across(others.single())
+        if (others.size == 1) rows += Row.Across(others.single())
         else if (others.isNotEmpty()) rows += Row.Shelf(others, small = true)
     }
 
@@ -908,6 +916,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         class Hero(val card: Card.Video) : Row()
         /** The new design's only other film to go on with, across the whole width. */
         class Across(val card: Card.Video) : Row()
+        /** The new design on a wide screen: the last film and beside it the next ones to go on with. */
+        class Pane(val last: Card.Video, val others: List<Card.Video>) : Row()
         class Video(val video: VideoItem, val label: String? = null) : Row()
     }
 
@@ -944,6 +954,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             is Row.Shelf -> TYPE_CONTINUE
             is Row.Hero -> TYPE_HERO
             is Row.Across -> TYPE_ACROSS
+            is Row.Pane -> TYPE_PANE
             is Row.Video -> if (listMode) TYPE_ROW else TYPE_VIDEO
         }
 
@@ -967,16 +978,24 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     )
                 })
-                TYPE_HERO -> Holder(
-                    LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false)
-                        .also { look?.hero(it) }
-                )
-                TYPE_ROW, TYPE_ACROSS ->
-                    Holder(VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
-                        .also { look?.card(it, row = true) })
+                TYPE_HERO -> Holder(hero(parent))
+                TYPE_PANE -> Holder(LayoutInflater.from(parent.context).inflate(R.layout.video_library_pane, parent, false).also {
+                    val last = it.findViewById<ViewGroup>(R.id.last)
+                    last.addView(hero(last))
+                })
+                TYPE_ROW, TYPE_ACROSS -> Holder(rowCard(parent))
                 else -> Holder(VideoLibraryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).root
                     .also { look?.card(it, row = false) })
             }
+
+        private fun hero(parent: ViewGroup): View =
+            LayoutInflater.from(parent.context).inflate(R.layout.video_library_hero, parent, false).also { look?.hero(it) }
+
+        private fun rowCard(parent: ViewGroup): View =
+            VideoLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false).root.also { look?.card(it, row = true) }
+
+        private fun bindCard(view: View, card: Card.Video, row: Boolean) =
+            bind(cardViews(view, row), card.video, card.positionMs, card.label, card.spoken)
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val row = rows[position]) {
@@ -990,13 +1009,20 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     list.setPaddingRelative(side, 0, side, 0)
                     list.adapter = ShelfAdapter(row.cards, row.small)
                 }
-                is Row.Hero -> {
-                    val card = row.card
-                    bind(cardViews(holder.itemView, row = false), card.video, card.positionMs, card.label, card.spoken)
-                }
-                is Row.Across -> {
-                    val card = row.card
-                    bind(cardViews(holder.itemView, row = true), card.video, card.positionMs, card.label, card.spoken)
+                is Row.Hero -> bindCard(holder.itemView, row.card, row = false)
+                is Row.Across -> bindCard(holder.itemView, row.card, row = true)
+                is Row.Pane -> {
+                    bindCard(holder.itemView.findViewById(R.id.videoHero), row.last, row = false)
+                    val others = holder.itemView.findViewById<android.widget.LinearLayout>(R.id.others)
+                    others.removeAllViews()
+                    for (card in row.others) {
+                        val view = LayoutInflater.from(others.context).inflate(R.layout.video_library_hero, others, false)
+                        look?.beside(view)
+                        bindCard(view, card, row = false)
+                        // They share the height of the last film's card.
+                        (view.layoutParams as android.widget.LinearLayout.LayoutParams).apply { height = 0; weight = 1f }
+                        others.addView(view)
+                    }
                 }
                 is Row.Video ->
                     bind(cardViews(holder.itemView, holder.itemViewType == TYPE_ROW), row.video, null, row.label)
@@ -1063,7 +1089,11 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_ROW = 3
         private const val TYPE_HERO = 4
         private const val TYPE_ACROSS = 5
+        private const val TYPE_PANE = 6
+        private const val PANE_OTHERS = 2
         private const val CELL_DP = 180
+        // The new design's pictures on a wide screen are bigger.
+        private const val WIDE_CELL_DP = 240
         private const val THUMBNAIL_WIDTH = 512
         private const val HERO_WIDTH = 1024
     }

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -22,6 +23,7 @@ import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.appcompat.view.ContextThemeWrapper
@@ -38,16 +40,52 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.design.GlassDrawable
+import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.valueCompat
 
 /*
  * The glass of Ordo Video in the new design: panes, round buttons, pills and orbs that its library, player and sheets share.
  */
+
+/**
+ * One accent for everything on Ordo Video's screens in the new design: the colour somebody chose (the video app's own, Ordo's, a
+ * colour world, the wallpaper's), else the orange of playing. Before the views are made, so that all of them take it.
+ */
+internal fun Activity.applyVideoAccent() {
+    if (!Settings.isNewDesign || ColourWorld.current != null || Settings.WALLPAPER_COLORS.valueCompat ||
+        Settings.VIDEO_ACCENT.valueCompat != getString(R.string.pref_default_value_app_accent) ||
+        Settings.ACCENT.valueCompat != getString(R.string.pref_default_value_accent)) return
+    theme.applyStyle(if (isDarkScreen) R.style.ThemeOverlay_Ordo_Video_Dark else R.style.ThemeOverlay_Ordo_Video_Light, true)
+}
+
+/** The accent of this screen as the two tones of an orb: light above, deep below, where white stands at 4.5:1. */
+internal val Context.videoTone: KindTone
+    get() {
+        val accent = getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        if (accent == getColor(R.color.video_accent_dark) || accent == getColor(R.color.video_accent_light)) return StudioTone.ORANGE.tone()
+        val hsl = FloatArray(3).also { ColorUtils.colorToHSL(accent, it) }
+        val light = ColorUtils.HSLToColor(floatArrayOf(hsl[0], hsl[1], maxOf(hsl[2], 0.68f)))
+        while (hsl[2] > 0.1f && ColorUtils.calculateContrast(-1, ColorUtils.HSLToColor(hsl)) < 4.5) hsl[2] -= 0.02f
+        return KindTone(light, ColorUtils.HSLToColor(hsl))
+    }
+
+/** The accent where it stands for itself: light in the dark, deep in the light. */
+@get:ColorInt
+internal val Context.videoAccent: Int
+    get() = videoTone.let { if (isDarkScreen) it.light else it.deep }
+
+/** Behind pictures nothing competes with them: the calm grey of a cinema, or of paper. */
+@get:ColorInt
+internal val Context.videoPaper: Int
+    get() = if (isDarkScreen) 0xFF111317.toInt() else 0xFFF5F6F8.toInt()
 
 /** Whether this screen is dark by its theme. The player is even when the device is light, which its configuration does not say. */
 internal val Context.isDarkScreen: Boolean
@@ -105,8 +143,8 @@ internal fun View.asGlassButton(sizeDp: Float, overFilm: Boolean) {
 }
 
 /** The big round button of the primary action. */
-internal fun View.asOrbButton(tone: StudioTone, sizeDp: Float) {
-    background = RoundButtonDrawable(context, OrbDrawable(context, tone.tone()), sizeDp)
+internal fun View.asOrbButton(sizeDp: Float) {
+    background = RoundButtonDrawable(context, OrbDrawable(context, context.videoTone), sizeDp)
 }
 
 /**
@@ -176,29 +214,29 @@ internal fun Chip.asGlassPill() {
     setTextColor(checkedColors(paper, ink))
 }
 
-/** A button on glass in the player: dark, with a bright rim; [tone] colours its icon. */
-internal fun MaterialButton.asGlassPill(tone: StudioTone) {
+/** A button on glass in the player: dark, with a bright rim. */
+internal fun MaterialButton.asGlassPill() {
     backgroundTintList = ColorStateList.valueOf(FILM_PANE)
     strokeColor = ColorStateList.valueOf(0x59FFFFFF)
     strokeWidth = context.dpToDimensionPixelSize(1f)
     stateListAnimator = null
     elevation = 0f
     setTextColor(-1)
-    iconTint = ColorStateList.valueOf(tone.tone().light)
+    letterSpacing = 0f
+    iconTint = ColorStateList.valueOf(-1)
 }
 
-/** The one primary action of a screen: a pill from violet over blue to cyan; white reads on all three (4.5:1). */
+/** The one primary action of a screen: a pill in the accent, on which white reads (4.5:1). */
 internal fun MaterialButton.asPrimaryPill() {
-    val colors = listOf(StudioTone.VIOLET, StudioTone.BLUE, StudioTone.CYAN).map { it.tone().deep }.toIntArray()
-    val radius = context.dpToDimension(100f)
     background = RippleDrawable(
         ColorStateList.valueOf(0x40FFFFFF),
-        GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colors).apply { cornerRadius = radius }, null
+        GradientDrawable().apply { setColor(context.videoTone.deep); cornerRadius = context.dpToDimension(100f) }, null
     )
     backgroundTintList = null
     stateListAnimator = null
     elevation = 0f
     setTextColor(-1)
+    letterSpacing = 0f
     iconTint = ColorStateList.valueOf(-1)
 }
 
@@ -206,6 +244,12 @@ internal fun MaterialButton.asPrimaryPill() {
 internal fun View.asGlassBubble(radiusDp: Float = 21f) {
     backgroundTintList = null
     background = filmGlass(context.asNight(), radiusDp, FILM_PANE)
+}
+
+/** A row to push fades at both ends instead of being cut. */
+internal fun HorizontalScrollView.fadeEnds() {
+    isHorizontalFadingEdgeEnabled = true
+    setFadingEdgeLength(context.dpToDimensionPixelSize(21f))
 }
 
 internal fun checkedColors(@ColorInt checked: Int, @ColorInt other: Int) = ColorStateList(
@@ -230,4 +274,4 @@ internal const val LIGHT_OUTLINE = 0x40475569
 /** In a touch target of 48 dp: 8 dp between neighbours. */
 internal const val BUTTON_DP = 40f
 /** Dark enough for white text on a white frame. */
-internal const val FILM_PANE = 0xC70A0F1C.toInt()
+internal const val FILM_PANE = 0xC70E1014.toInt()

@@ -7,10 +7,7 @@ package me.zhanghai.android.files.viewer.video
 
 import android.app.Dialog
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
-import android.graphics.Outline
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -20,9 +17,9 @@ import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -45,11 +42,8 @@ import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.PictureBackdropDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.MasonryLayout
@@ -58,10 +52,10 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 
-/** Shows this sheet of Ordo Video; in the new design its cards are glass over the film's colours, marked in [tone]. */
-internal fun KlangSheet.showVideoSheet(tone: StudioTone) {
+/** Shows this sheet of Ordo Video; in the new design its cards are glass. */
+internal fun KlangSheet.showVideoSheet() {
     if (!Settings.isNewDesign) return show()
-    val look = VideoSheetLook(context, tone)
+    val look = VideoSheetLook(context)
     look.dress(body.rootView)
     show()
     look.dressSheet(dialog)
@@ -71,14 +65,14 @@ internal fun KlangSheet.showVideoSheet(tone: StudioTone) {
  * The glass language of Ordo Video's sheets in the new design. It dresses the finished views of a sheet (cards, choices,
  * switches, symbols) by what they are, so every sheet keeps its content, ids and behaviour from the classic one.
  */
-internal class VideoSheetLook(private val context: Context, private val tone: StudioTone) {
+internal class VideoSheetLook(private val context: Context) {
     private val dark = context.isDarkScreen
     private val shown = context.asShown()
     private val ink = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
     private val voice = ResourcesCompat.getFont(context, R.font.ordo_display)
-    /** The tone where it stands for itself on the glass: light in the dark, deep in the light. */
+    private val tone = context.videoTone
     @ColorInt
-    private val mark = tone.tone().let { if (dark) it.light else it.deep }
+    private val mark = context.videoAccent
     private var headed = false
 
     /** Everything from [view] down; the first symbol is the sheet's own. */
@@ -102,8 +96,9 @@ internal class VideoSheetLook(private val context: Context, private val tone: St
                 view.children.forEach { (it.layoutParams as ViewGroup.MarginLayoutParams).setMargins(half, half, half, half) }
             }
             is Chip -> view.asGlassPill()
+            is HorizontalScrollView -> view.fadeEnds()
             is MaterialSwitch -> view.apply {
-                trackTintList = checkedColors(tone.tone().deep, ColorUtils.setAlphaComponent(ink, 0x2E))
+                trackTintList = checkedColors(tone.deep, ColorUtils.setAlphaComponent(ink, 0x2E))
                 thumbTintList = checkedColors(-1, ColorUtils.setAlphaComponent(ink, 0xB3))
                 trackDecorationTintList = checkedColors(mark, ColorUtils.setAlphaComponent(ink, 0x66))
             }
@@ -135,7 +130,7 @@ internal class VideoSheetLook(private val context: Context, private val tone: St
         when {
             // A choice among several, or a step that looks like one.
             button.strokeWidth > 0 -> button.apply {
-                backgroundTintList = colors(tone.tone().deep, ColorUtils.setAlphaComponent(ink, 0x14), 0)
+                backgroundTintList = colors(tone.deep, ColorUtils.setAlphaComponent(ink, 0x14), 0)
                 strokeColor = colors(mark, ColorUtils.setAlphaComponent(ink, 0x33), ColorUtils.setAlphaComponent(ink, 0x1F))
                 setTextColor(colors(-1, ink, disabled))
                 if (iconTint != null) iconTint = colors(-1, mark, disabled)
@@ -152,59 +147,38 @@ internal class VideoSheetLook(private val context: Context, private val tone: St
         }
     }
 
-    /** The sheet's own symbol and those of its cards are orbs; a row's symbol only takes the colour. */
+    /** The sheet's own symbol is an orb, the others only take the colour. */
     private fun dressSymbol(symbol: ImageView) {
         val icon = symbol.drawable ?: return
         if (symbol.imageTintList == null) return
-        val row = symbol.parent as? View
-        val first = !headed
-        if (!first && (row == null || row.hasOnClickListeners() || row.isFocusable)) {
+        if (headed) {
             symbol.imageTintList = ColorStateList.valueOf(mark)
             return
         }
         headed = true
         symbol.imageTintList = null
         symbol.scaleType = ImageView.ScaleType.FIT_CENTER
-        symbol.setImageDrawable(OrbDrawable(context, tone.tone(), icon.mutate()))
-        val size = context.dpToDimensionPixelSize(if (first) 40f else 34f)
-        symbol.layoutParams = symbol.layoutParams.apply { width = size; height = size }
+        symbol.setImageDrawable(OrbDrawable(context, tone, icon.mutate()))
+        symbol.layoutParams = symbol.layoutParams.apply { height = width }
     }
 
-    /** The sheet's own surface: round shoulders, and behind the glass the film's colours, or soft light without a film. */
+    /** The sheet's own surface: round shoulders, one calm colour. */
     fun dressSheet(dialog: Dialog) {
         val sheet = dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet) ?: return
-        val radius = context.dpToDimension(34f)
-        val base = context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
-        // One plain colour under it all: it fills the gap while the sheet glides to a new height (SheetGlide). Rounder than the
-        // content on it, so that it never looks out at the corners.
+        val radius = context.dpToDimension(28f)
         sheet.background = MaterialShapeDrawable(
-            ShapeAppearanceModel.builder().setTopLeftCorner(CornerFamily.ROUNDED, radius * 1.3f)
-                .setTopRightCorner(CornerFamily.ROUNDED, radius * 1.3f).build()
-        ).apply { fillColor = ColorStateList.valueOf(base) }
-        val content = sheet.getChildAt(0) ?: return
-        content.background = backdrop(context.film()?.look?.frame)
-        content.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) =
-                outline.setRoundRect(0, 0, view.width, view.height + radius.toInt(), radius)
+            ShapeAppearanceModel.builder().setTopLeftCorner(CornerFamily.ROUNDED, radius).setTopRightCorner(CornerFamily.ROUNDED, radius).build()
+        ).apply {
+            // The sheet's tint would colour this one too.
+            sheet.backgroundTintList = null
+            fillColor = ColorStateList.valueOf(if (dark) 0xFF1A1D22.toInt() else context.videoPaper)
         }
-        content.clipToOutline = true
-    }
-
-    internal fun backdrop(frame: Bitmap?): Drawable =
-        if (frame == null || !dark) AmbientDrawable(shown)
-        // The veil keeps the small grey text readable over a white scene.
-        else LayerDrawable(arrayOf(PictureBackdropDrawable(frame.vivid()), ColorDrawable(0x80060814.toInt())))
-
-    private tailrec fun Context.film(): VideoPlayerActivity? = when (this) {
-        is VideoPlayerActivity -> this
-        is ContextWrapper -> baseContext?.film()
-        else -> null
     }
 }
 
 /**
- * The entries of ⋮ › More as tiles in the new design: an orb in the tone of its tool with the name under it, up to four beside
- * each other, as many as leave every word whole.
+ * The entries of ⋮ › More as tiles in the new design: the symbol on a round pane with the name under it, up to four beside each
+ * other, as many as leave every word whole. What is switched on is filled with the accent; deleting stands apart, in red.
  */
 internal object VideoMoreTiles {
     fun add(sheet: KlangSheet, card: LinearLayout, items: List<MenuItem>, onClick: (MenuItem) -> Unit) {
@@ -213,7 +187,8 @@ internal object VideoMoreTiles {
         card.setPadding(side, side, side, side)
         // The heading over the first letters of a sheet's title.
         card.getChildAt(0).updatePaddingRelative(start = side)
-        val tiles = items.map { tile(context, it, onClick) }
+        val (deleting, others) = items.partition { it.itemId == R.id.actionDelete }
+        val tiles = others.map { tile(context, it, onClick) }
         // The card's width: the sheet's by its columns, without the sheet's and the card's own edges.
         val res = context.resources
         val sheetWidth = minOf(res.displayMetrics.widthPixels, res.getDimensionPixelSize(R.dimen.klang_sheet_max_width)) -
@@ -234,6 +209,15 @@ internal object VideoMoreTiles {
             weightSum = perRow.toFloat()
             for (tile in row) addView(tile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        for (item in deleting) {
+            card.addView(View(context).apply {
+                setBackgroundColor(ColorUtils.setAlphaComponent(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), 0x1F))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dpToDimensionPixelSize(1f)).apply { setMargins(side, side, side, side) })
+            card.addView(tile(context, item, onClick).also(::asRow).apply {
+                setPadding(side, 0, side, 0)
+                (getChildAt(1) as TextView).setTextColor(deleting(context))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
     }
 
     /** With a font so large that only one fits: the name beside the orb, so the list stays short. */
@@ -260,7 +244,7 @@ internal object VideoMoreTiles {
         addView(ImageView(context).apply {
             setImageDrawable(face(context, item, on))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, context.dpToDimensionPixelSize(64f).let { LinearLayout.LayoutParams(it, it) })
+        }, context.dpToDimensionPixelSize(56f).let { LinearLayout.LayoutParams(it, it) })
         addView(TextView(context, null, 0, R.style.Widget_Ordo_Klang_Text).apply {
             text = item.title
             setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
@@ -281,43 +265,24 @@ internal object VideoMoreTiles {
         )
     }
 
-    /** A switch that is on glows; off it is only its coloured symbol on glass. */
+    /** What is switched on is an orb in the accent, everything else its symbol on glass. */
     private fun face(context: Context, item: MenuItem, on: Boolean): Drawable {
-        val tone = toneOf(item).tone()
-        val icon = item.icon?.constantState?.newDrawable(context.resources) ?: item.icon
-        if (!item.isCheckable || on) return inset(context, OrbDrawable(context, tone, icon, glow = on), if (on) 0f else 8f)
-        icon?.mutate()?.setTint(if (context.isDarkScreen) tone.light else tone.deep)
+        val icon = (item.icon?.constantState?.newDrawable(context.resources) ?: item.icon)?.mutate()
+        if (on) return inset(context, OrbDrawable(context, context.videoTone, icon), 4f)
+        icon?.setTint(if (item.itemId == R.id.actionDelete) deleting(context) else context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
         val shown = context.asShown()
         return inset(context, LayerDrawable(arrayOf(GlassDrawable(shown, shown.dpToDimension(24f)), icon ?: ColorDrawable(0))).apply {
-            val size = context.dpToDimensionPixelSize(24f)
+            val pane = context.dpToDimensionPixelSize(48f)
+            val size = context.dpToDimensionPixelSize(22f)
+            setLayerSize(0, pane, pane)
             setLayerSize(1, size, size)
             setLayerGravity(1, Gravity.CENTER)
-        }, 8f)
+        }, 4f)
     }
+
+    @ColorInt
+    private fun deleting(context: Context): Int = if (context.isDarkScreen) 0xFFF87171.toInt() else 0xFFB91C1C.toInt()
 
     private fun inset(context: Context, face: Drawable, dp: Float) =
         android.graphics.drawable.InsetDrawable(face, context.dpToDimensionPixelSize(dp))
-
-    /** Every tool its own colour; VideoSeekPro's entries have no fixed id and go by their place in the menu. */
-    private fun toneOf(item: MenuItem): StudioTone = when (item.itemId) {
-        R.id.actionSound -> StudioTone.ORANGE
-        R.id.actionAudioTrack -> StudioTone.VIOLET
-        R.id.actionSubtitles -> StudioTone.CYAN
-        R.id.actionPictureAdjust -> StudioTone.PINK
-        R.id.actionPictureEnhance -> StudioTone.GOLD
-        R.id.actionSignalPath -> StudioTone.GREEN
-        R.id.actionSpeed -> StudioTone.GOLD
-        R.id.actionSleepTimer -> StudioTone.VIOLET
-        R.id.actionPip -> StudioTone.PINK
-        R.id.actionFileInfo -> StudioTone.BLUE
-        R.id.actionShowInFolder -> StudioTone.GOLD
-        R.id.actionOpenWith -> StudioTone.CYAN
-        R.id.actionDelete -> StudioTone.RED
-        else -> when (item.order) {
-            41 -> StudioTone.BLUE
-            42 -> StudioTone.CYAN
-            43 -> StudioTone.GREEN
-            else -> StudioTone.VIOLET
-        }
-    }
 }

@@ -14,7 +14,6 @@ import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 
@@ -58,7 +57,7 @@ internal object VideoMoreSheet {
             }
             for (item in entries) entry(sheet, card, menu, item)
         }
-        sheet.showVideoSheet(StudioTone.VIOLET)
+        sheet.showVideoSheet()
     }
 
     private fun entry(sheet: KlangSheet, card: android.view.ViewGroup, menu: Menu, item: MenuItem) {
