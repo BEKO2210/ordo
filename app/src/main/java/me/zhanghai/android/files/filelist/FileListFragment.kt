@@ -83,6 +83,7 @@ import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -1576,6 +1577,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             try {
                 withContext(Dispatchers.IO) { Files.createFile(path) }
             } catch (e: IOException) {
+                // Closed meanwhile: a failure comes through even then, but nobody is left to tell.
+                ensureActive()
                 showToast(
                     getString(
                         R.string.file_job_create_error_message_format, path.fileName.toString(),
