@@ -17,7 +17,7 @@ import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * The six accents must be readable in light and dark: WCAG 2.2 contrast ratios, computed from the colour values
+ * The six accents and that of the new design must be readable in light and dark: WCAG 2.2 contrast ratios, computed from the colour values
  * the accent overlays really use (read from the resource XML of the repository, @color references followed,
  * values-night on top of values for dark). docs/BARRIEREFREIHEIT.md lists what this covers and what it does not.
  *
@@ -36,7 +36,7 @@ class AccentContrastTest {
         )
     }
 
-    private val accents = listOf("Aurora", "Blue", "Mint", "Violet", "Amber", "Orange")
+    private val accents = listOf("Aurora", "Folder", "Blue", "Mint", "Violet", "Amber", "Orange")
 
     @Test
     fun accentsMeetWcagContrastInLightAndDark() {

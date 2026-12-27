@@ -37,6 +37,15 @@
         <item name="colorAccent">@color/accent_violet_primary</item>
         <item name="colorPrimaryInverse">@color/accent_violet_inverse</item>
     </style>
+    <!-- The new design as long as nobody chose another accent than Aurora: the blue-violet of its folders. -->
+    <style name="ThemeOverlay.Ordo.Accent.Folder" parent="">
+        <item name="colorPrimary">@color/accent_folder_primary</item>
+        <item name="colorOnPrimary">@color/accent_folder_on_primary</item>
+        <item name="colorPrimaryContainer">@color/accent_folder_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_folder_on_container</item>
+        <item name="colorAccent">@color/accent_folder_primary</item>
+        <item name="colorPrimaryInverse">@color/accent_folder_inverse</item>
+    </style>
     <style name="ThemeOverlay.Ordo.Accent.Amber" parent="">
         <item name="colorPrimary">@color/accent_amber_primary</item>
         <item name="colorOnPrimary">@color/accent_amber_on_primary</item>

@@ -62,6 +62,13 @@ open class AccentPreference @JvmOverloads constructor(
         R.color.accent_aurora_primary, R.color.accent_blue_primary, R.color.accent_mint_primary,
         R.color.accent_violet_primary, R.color.accent_amber_primary, R.color.accent_orange_primary
     ).map { ContextCompat.getColor(context, it) }
+
+    // What Ordo's own Aurora looks like: the new design has the blue-violet of its folders there (CustomThemeHelper).
+    private val ordoSwatches = if (Settings.isNewDesign) {
+        listOf(ContextCompat.getColor(context, R.color.accent_folder_primary)) + ordoColors.drop(1)
+    } else {
+        ordoColors
+    }
     private val values: List<String> =
         (if (followsOrdo) listOf(AppAccent.FOLLOW) else emptyList()) + ordoValues
     private val names: List<String> =
@@ -72,8 +79,8 @@ open class AccentPreference @JvmOverloads constructor(
         (if (followsOrdo) listOf(
             CustomAccent.resolve(Settings.ACCENT.valueCompat, Settings.ACCENT_CUSTOM_COLOR.valueCompat)
                 ?.let { resultingAccent(context, it) }
-                ?: ordoColors[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
-        ) else emptyList()) + ordoColors
+                ?: ordoSwatches[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
+        ) else emptyList()) + if (followsOrdo) ordoColors else ordoSwatches
     private val boundSwatches = mutableListOf<BoundSwatch>()
     private var boundRoot: View? = null
     private var boundPreview: ColorPreviewView? = null
