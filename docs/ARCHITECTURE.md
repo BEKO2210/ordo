@@ -143,7 +143,7 @@ Vault content sets `FLAG_SECURE` outside debug builds (`shouldSecureViewer`). `V
 
 ## Vault and backup
 
-`vault/Vault.kt` stores files in `noBackupFilesDir/vault`. The keyset is `noBackupFilesDir/vault.keyset`, encrypted with an Android Keystore AES-256-GCM key (`ordo_vault`). File bytes use Tink `AES256_GCM_HKDF_1MB` streaming encryption. `VaultStore.add` writes `id.tmp`, writes the encrypted info file, then renames the content to `id`. A failed add deletes both. The key is not bound to user authentication. If the keystore key is gone while a keyset file remains, opening throws `VaultKeyLostException`. A new key is not generated over an existing keyset.
+`vault/Vault.kt` stores files in `noBackupFilesDir/vault`. The keyset is `noBackupFilesDir/vault.keyset`, encrypted with an Android Keystore AES-256-GCM key (`ordo_vault`). File bytes use Tink `AES256_GCM_HKDF_1MB` streaming encryption. `VaultStore.add` writes `id.tmp`, writes the encrypted info file, then renames the content to `id`. A failed add deletes both. `MoveToVaultJob` deletes the original only when it is still the file it copied (`ForeignCopyMove.requireUnchanged`, local files); else the new file stays where it is and the old version stays in the vault. The key is not bound to user authentication. If the keystore key is gone while a keyset file remains, opening throws `VaultKeyLostException`. A new key is not generated over an existing keyset.
 
 `VaultProvider` serves `content://<package>.vault/<token>` only for entries the unlocked vault screen has granted. `revokeAll` closes descriptors that are still open.
 

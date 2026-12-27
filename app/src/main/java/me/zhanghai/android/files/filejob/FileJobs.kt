@@ -115,6 +115,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
@@ -3353,15 +3354,19 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
         while (true) {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                val state = ForeignCopyMove.movedFileState(path)
                 var entry: VaultEntry? = null
                 try {
                     path.newInputStream().use { entry = Vault.store.add(path.toString(), it) }
                     ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+                    ForeignCopyMove.requireUnchanged(path, state)
                     path.delete()
                 } catch (e: IOException) {
                     // The original stays, so the copy must go or the file would exist twice. But a server may have
-                    // deleted the original although its answer was lost: then this copy is the only one.
-                    if (e !is NoSuchFileException && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    // deleted the original although its answer was lost: then this copy is the only one. A file that
+                    // changed meanwhile is not the one that was copied, and the old version is only here.
+                    if (e !is NoSuchFileException && e !is FileInUseException
+                        && path.exists(LinkOption.NOFOLLOW_LINKS)) {
                         entry?.let { Vault.store.delete(it) }
                     }
                     throw e

@@ -5,13 +5,18 @@
 
 package me.zhanghai.android.files.filejob
 
+import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import java.io.File
 import java.io.IOException
+import java8.nio.file.Path
 import kotlin.random.Random
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.After
@@ -96,6 +101,33 @@ class VaultFileJobTest : FileJobTestBase() {
         assertEquals(1, prompts.errors.size)
         assertEquals("all of it", source.readText())
         assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    /** Another app replaces the file (or writes on) while Ordo reads the old one: neither version may be lost. */
+    @Test
+    fun aFileThatChangesWhileItIsCopiedIsNotDeletedAndTheOldVersionStaysInTheVault() {
+        // Only local files are compared, and the ones of the test file system count as local here.
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        try {
+            every { any<Path>().isLinuxPath } returns true
+            val source = File(folder.root, "secret.txt").apply { writeText("old version") }
+            source.setLastModified(1_000_000)
+            fs.wrapInput = { input ->
+                val new = File(folder.root, "new").apply { writeText("the new version") }
+                assertTrue(new.renameTo(source))
+                input
+            }
+            val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+            MoveToVaultJob(listOf(source.path())).runJobOk(prompts)
+
+            assertEquals(1, prompts.errors.size)
+            assertEquals("the new version", source.readText())
+            val entry = Vault.store.entries().single()
+            assertEquals("old version", Vault.store.open(entry).use { it.readBytes().decodeToString() })
+        } finally {
+            unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        }
     }
 
     @Test
