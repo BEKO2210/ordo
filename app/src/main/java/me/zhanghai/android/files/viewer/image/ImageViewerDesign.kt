@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.image
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
@@ -118,6 +119,11 @@ internal class ImageViewerDesign(
                 context.dpToDimensionPixelSize(minOf(context.resources.configuration.screenWidthDp - 26, 440))
             }
         }
+        // On its side the words lie on the middle of the picture: a bar of their own keeps them readable on fur and snow.
+        if (isLow) binding.bottomBar.background = GradientDrawable().apply {
+            cornerRadius = context.dpToDimension(28)
+            setColor(0xFF1A1B1E.toInt())
+        }
         // The only colour: what deletes, at the end of the row.
         val red = ColorStateList.valueOf(StudioTone.RED.signColor(night = true))
         binding.deleteButton.iconTint = red
@@ -126,7 +132,7 @@ internal class ImageViewerDesign(
         for (button in buttons) {
             button.springOnTouch()
             // Four words share the width of a phone: they grow with the system's text only as far as they fit.
-            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, context.dpToDimension(14)))
+            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(if (isLow) context.dpToDimension(14) else button.textSize, context.dpToDimension(14)))
             if (isLow) {
                 button.iconGravity = MaterialButton.ICON_GRAVITY_START
                 button.iconPadding = context.dpToDimensionPixelSize(8)
@@ -160,7 +166,8 @@ internal class ImageViewerDesign(
         // another app's picture would be read as a whole.
         strip.isVisible = !isLow && paths.size > 1 && paths.all { it.isOnPhone }
         stripAdapter.paths = if (strip.isVisible) paths else emptyList()
-        shade.isVisible = paths.isNotEmpty()
+        // The bar on its own ground needs no shade behind it.
+        shade.isVisible = !isLow && paths.isNotEmpty()
     }
 
     fun select(position: Int, path: Path) {

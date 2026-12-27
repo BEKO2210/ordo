@@ -2,6 +2,12 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- video_look_scrim.xml for a wide screen, where the controls are lower: more of the film stays free. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The whole film steps back a little while something can be pressed on it. -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#40000000" />
+        </shape>
+    </item>
     <item android:gravity="top" android:height="110dp">
         <shape android:shape="rectangle">
             <gradient android:angle="270" android:startColor="#CC000000" android:centerColor="#80000000" android:endColor="#00000000" />
