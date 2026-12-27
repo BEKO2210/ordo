@@ -9,7 +9,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -24,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.updatePadding
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
@@ -189,6 +194,28 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
     private var pageTone: GradientDrawable? = null
 
     private val isNight = ColorUtils.calculateLuminance(backdrop) < 0.5
+
+    /**
+     * Ends the list above the mini player: the last row dissolves into the ground before the edge, so that no half letters stand
+     * there. The list's own fade is linear and leaves them faintly visible.
+     */
+    inner class BottomFade : RecyclerView.ItemDecoration() {
+        private val height = activity.dpToDimension(72f)
+        private val paint = Paint().apply {
+            shader = LinearGradient(
+                0f, 0f, 0f, height, intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), backdrop, backdrop),
+                floatArrayOf(0f, 0.72f, 1f), Shader.TileMode.CLAMP
+            )
+        }
+
+        override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+            if (!parent.canScrollVertically(1)) return
+            canvas.save()
+            canvas.translate(0f, parent.height - height)
+            canvas.drawRect(0f, 0f, parent.width.toFloat(), height, paint)
+            canvas.restore()
+        }
+    }
 
     /** A quiet handle: the accent belongs to the music. */
     fun scrollHandle(): Drawable = GradientDrawable().apply {

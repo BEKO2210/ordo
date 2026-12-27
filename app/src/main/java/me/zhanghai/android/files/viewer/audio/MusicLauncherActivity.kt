@@ -264,6 +264,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         ThemedFastScroller.create(binding.content.recyclerView, look?.scrollHandle())
         setUpTabs()
         look?.styleBars()
+        look?.let { binding.content.recyclerView.addItemDecoration(it.BottomFade()) }
         binding.content.recyclerView.addItemDecoration(GridSpacing())
         // The container still resizes when its centred content has reached the width cap.
         binding.content.root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->

@@ -8,7 +8,7 @@
     <color name="music_raised">#FFFFFF</color>
     <!-- Round buttons and pills, also on the colour of a cover. -->
     <color name="music_glass">#120E1014</color>
-    <color name="music_glass_rim">#1F0E1014</color>
+    <color name="music_glass_rim">#260E1014</color>
     <color name="music_quiet">#4A4F57</color>
     <color name="music_handle">#660E1014</color>
     <!-- The player's play button: the strongest neutral there is. -->
