@@ -23,11 +23,15 @@ import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.ColorInt
 import androidx.appcompat.view.menu.ActionMenuItemView
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.children
 import eightbitlab.com.blurview.BlurTarget
 import eightbitlab.com.blurview.BlurView
@@ -70,11 +74,20 @@ fun wordTextSize(context: Context): Float = minOf(
 
 private fun isLight(context: Context): Boolean = ColorUtils.calculateLuminance(neutralBackdrop(context)) > 0.5
 
-/** The system lays no strip of its own behind its buttons: what is on the screen reaches its edge. */
+/**
+ * The system lays no strip of its own behind its buttons: what is on the screen reaches its edge. Through androidx, as Android 15
+ * ignores an app's own colours there and Play lists the calls that set them (SystemBarsTest).
+ */
 fun Activity.drawToTheEdge() {
-    @Suppress("DEPRECATION")
-    window.navigationBarColor = Color.TRANSPARENT
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+    val bars = WindowInsetsControllerCompat(window, window.decorView)
+    val lightStatus = bars.isAppearanceLightStatusBars
+    val lightNavigation = bars.isAppearanceLightNavigationBars
+    // Not "auto", which is what lays the strip there.
+    val clear = if (lightNavigation) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
+    (this as ComponentActivity).enableEdgeToEdge(navigationBarStyle = clear)
+    // A screen may have chosen its signs already.
+    bars.isAppearanceLightStatusBars = lightStatus
+    bars.isAppearanceLightNavigationBars = lightNavigation
 }
 
 /** This tool's colour for a sign that lies on glass, 3:1 on it in the dark and in the light mode. */

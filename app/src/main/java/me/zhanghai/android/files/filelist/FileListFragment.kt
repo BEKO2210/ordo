@@ -13,7 +13,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -87,6 +86,7 @@ import me.zhanghai.android.files.design.FolderDrawable
 import me.zhanghai.android.files.design.FolderLook
 import me.zhanghai.android.files.design.GoldenHeader
 import me.zhanghai.android.files.design.ViewSortSheet
+import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.fileActionIcon
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.trash.bind
@@ -1130,10 +1130,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     /** Names and pictures fade out above the system's buttons; its own strip cut them in half. */
     private fun dissolveTheListAtTheBottom(content: FrameLayout) {
-        val window = requireActivity().window
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        requireActivity().drawToTheEdge()
         val ground = content.context.getColorByAttr(android.R.attr.colorBackground)
         val fade = View(content.context)
         content.addView(fade, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
