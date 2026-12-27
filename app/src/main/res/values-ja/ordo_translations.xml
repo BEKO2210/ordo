@@ -476,7 +476,7 @@
     <string name="tour_music_text">イコライザーと歌詞つきで曲を楽しめます。</string>
     <string name="tour_command_title">やりたいことを伝えるだけ</string>
     <string name="tour_command_text">Ordoはまず計画を見せ、同意してから始めます。</string>
-    <string name="tour_command_note">アシスタントには12 GBのメモリを搭載したスマホと、2.6 GBのダウンロード（1回のみ）が必要です。その後はオフラインで動きます。</string>
+    <string name="tour_command_note">12 GBのメモリを搭載したスマホと、2.6 GBのダウンロード（1回のみ）が必要です。</string>
     <string name="tour_vault_title">大切なものは秘密のまま</string>
     <string name="tour_vault_text">保管庫はファイルを暗号化し、画面ロックでだけ開きます。</string>
     <string name="tour_access_why">ファイルの表示、整理、保護のために、Ordoにはアクセスが必要です。</string>

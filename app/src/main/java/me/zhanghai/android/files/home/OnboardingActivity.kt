@@ -17,7 +17,6 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
@@ -33,15 +32,12 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.view.animation.AnticipateInterpolator
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.DrawableRes
-import androidx.annotation.IdRes
 import androidx.annotation.StringRes
-import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -50,7 +46,6 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.core.widget.NestedScrollView
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.lifecycle.Lifecycle
@@ -63,16 +58,12 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.OnboardingActivityBinding
-import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.StudioTone
+import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.springOnTouch
-import me.zhanghai.android.files.home.tour.PillDrawable
 import me.zhanghai.android.files.home.tour.TourFlow
 import me.zhanghai.android.files.home.tour.TourLook
 import me.zhanghai.android.files.home.tour.TourPage
 import me.zhanghai.android.files.home.tour.TourStep
-import me.zhanghai.android.files.home.tour.isNight
 import me.zhanghai.android.files.home.tour.isTourBeside
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
@@ -82,7 +73,6 @@ import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
-import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.loadPreferences
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 
@@ -92,7 +82,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
  */
 class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListener {
     private class Scene(
-        @IdRes val id: Int, @DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val text: Int,
+        @StringRes val title: Int, @StringRes val text: Int,
         @StringRes val note: Int? = null
     )
 
@@ -100,10 +90,10 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private lateinit var flow: TourFlow
     private lateinit var pages: Map<TourStep, View>
     private lateinit var titles: List<TextView>
-    private lateinit var pill: PillDrawable
+    private val pill = GradientDrawable()
     private lateinit var swipe: GestureDetector
     private var look = TourLook.current
-    private var pillColours = IntArray(3)
+    private var pillColour = 0
     private var pillAnimator: ValueAnimator? = null
     private var stageLook: TourLook? = null
     private var wasDenied = false
@@ -112,13 +102,10 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private var isLeaving = false
 
     private val scenes = listOf(
-        Scene(R.id.tourScenePictures, R.drawable.image_icon_white_24dp, R.string.tour_pictures_title, R.string.tour_pictures_text),
-        Scene(R.id.tourSceneMusic, R.drawable.audio_icon_white_24dp, R.string.tour_music_title, R.string.tour_music_text),
-        Scene(
-            R.id.tourSceneCommand, R.drawable.assistant_icon_white_24dp, R.string.tour_command_title,
-            R.string.tour_command_text, R.string.tour_command_note
-        ),
-        Scene(R.id.tourSceneVault, R.drawable.lock_icon_white_24dp, R.string.tour_vault_title, R.string.tour_vault_text)
+        Scene(R.string.tour_pictures_title, R.string.tour_pictures_text),
+        Scene(R.string.tour_music_title, R.string.tour_music_text),
+        Scene(R.string.tour_command_title, R.string.tour_command_text, R.string.tour_command_note),
+        Scene(R.string.tour_vault_title, R.string.tour_vault_text)
     )
 
     private val settingsPage = registerForActivityResult(
@@ -159,7 +146,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         binding.lookChooser.onChoose = { isNew ->
             if (isNew != look.isNew) choose(look.copy(isNew = isNew))
         }
-        binding.worldRow.onChoose = { id -> if (id != look.worldId) choose(look.copy(worldId = id)) }
+        binding.lookChooser.worlds.onChoose = { id -> if (id != look.worldId) choose(look.copy(worldId = id)) }
         binding.skipButton.setOnClickListener { onSkip() }
         binding.nextButton.setOnClickListener { onNext() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -196,8 +183,8 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         val metrics = resources.displayMetrics
         val isWide = metrics.widthPixels > metrics.heightPixels
         // On a tablet a page of its own size in the middle, larger than on a phone and with larger letters.
-        val widest = resources.getDimensionPixelSize(if (isWide) R.dimen.phi_987 else R.dimen.phi_610)
-        val highest = resources.getDimensionPixelSize(if (isWide) R.dimen.phi_610 else R.dimen.phi_987)
+        val widest = dpToDimensionPixelSize(if (isWide) 1160 else 680)
+        val highest = dpToDimensionPixelSize(if (isWide) 760 else 1100)
         binding.contentLayout.updateLayoutParams<FrameLayout.LayoutParams> {
             if (metrics.widthPixels > widest) width = widest
             if (metrics.heightPixels > highest + dpToDimensionPixelSize(89)) height = highest
@@ -212,19 +199,9 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
                 gravity = Gravity.END
                 topMargin = -footer
             }
-            for (page in pages.values) {
-                val pair = (page as ViewGroup).getChildAt(0) as TourPage
-                pair.footer = footer
-                val words = pair.getChildAt(1) as LinearLayout
-                pair.removeView(words)
-                words.gravity = Gravity.CENTER
-                pair.addView(NestedScrollView(this).apply {
-                    isFillViewport = true
-                    isVerticalFadingEdgeEnabled = true
-                    setFadingEdgeLength(dpToDimensionPixelSize(21))
-                    isVerticalScrollBarEnabled = false
-                    addView(words)
-                })
+            for (page in pages.values) ((page as ViewGroup).getChildAt(0) as TourPage).apply {
+                this.footer = footer
+                makeColumn()
             }
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.contentLayout) { view, insets ->
@@ -232,12 +209,11 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
             insets
         }
-        // The stage and the two phones may be as high as the screen lets them, a sign alone would drift apart from its words.
-        (binding.stage.parent as TourPage).pictureAspect = 1.4f
-        (binding.lookChooser.parent as TourPage).pictureAspect = 1.6f
+        (binding.stage.parent as TourPage).pictureAspect = 1.35f
+        (binding.lookChooser.parent as TourPage).pictureAspect = 1.75f
         (binding.accessPicture.parent as TourPage).pictureAspect = 0.85f
-        pillColours = look.accents(this)
-        pill = PillDrawable(this, pillColours)
+        pillColour = look.accent(this)
+        pill.cornerRadius = dpToDimension(28f)
         binding.nextButton.background = pill
         binding.nextButton.foreground = RippleDrawable(
             ColorStateList.valueOf(0x40FFFFFF), null,
@@ -246,20 +222,9 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         binding.nextButton.springOnTouch()
     }
 
-    /** The signs under the stage, which also choose a scene, and the words of all four on top of each other. */
+    /** The words of all four scenes on top of each other, and the stage itself, which TalkBack takes as one button. */
     private fun setUpScenes(current: Int) {
         scenes.forEachIndexed { index, scene ->
-            binding.sceneRow.addView(ImageView(this).apply {
-                id = scene.id
-                contentDescription = getString(scene.title)
-                isFocusable = true
-                setPadding(0, 0, 0, 0)
-                setOnClickListener { binding.stage.show(index, byHand = true) }
-                springOnTouch()
-            }, LinearLayout.LayoutParams(dpToDimensionPixelSize(56), dpToDimensionPixelSize(56)).apply {
-                marginStart = dpToDimensionPixelSize(4)
-                marginEnd = marginStart
-            })
             LayoutInflater.from(this).inflate(R.layout.tour_scene_words, binding.sceneWords)
             binding.sceneWords.getChildAt(index).apply {
                 findViewById<TextView>(R.id.sceneTitle).setText(scene.title)
@@ -276,7 +241,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     }
 
     private fun showScene(current: Int, byHand: Boolean) {
-        scenes.forEachIndexed { index, scene ->
+        scenes.indices.forEach { index ->
             val words = binding.sceneWords.getChildAt(index)
             words.animate().cancel()
             val isCurrent = index == current
@@ -287,25 +252,11 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
                 words.alpha = 1f
             }
             words.isInvisible = !isCurrent
-            val sign = binding.sceneRow.getChildAt(index) as ImageView
-            sign.isSelected = isCurrent
-            val icon = AppCompatResources.getDrawable(this, scene.icon)!!.mutate()
-            if (isCurrent) {
-                sign.setImageDrawable(InsetDrawable(OrbDrawable(this, accentTone, icon), dpToDimensionPixelSize(6)))
-                sign.scaleType = ImageView.ScaleType.FIT_XY
-            } else {
-                icon.setTint(getColorByAttr(android.R.attr.textColorSecondary))
-                sign.setImageDrawable(icon)
-                sign.scaleType = ImageView.ScaleType.CENTER
-            }
         }
+        binding.stage.contentDescription = getString(R.string.onboarding_page, current + 1, scenes.size)
         // Said once and only when asked for: the scenes that come by themselves stop while TalkBack is on.
         if (byHand) binding.stage.announceForAccessibility("${getString(scenes[current].title)}. ${getString(scenes[current].text)}")
     }
-
-    /** The one accent of the tour's own signs. */
-    private val accentTone: KindTone
-        get() = look.accentTone(this)
 
     /** Written at once, as a tap in the settings does; the screens behind take it over at the end ([finishOnboarding]). */
     private fun choose(chosen: TourLook) {
@@ -322,13 +273,18 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private fun applyLook(animate: Boolean) {
         showLight(animate)
         binding.lookChooser.choose(look, animate)
-        binding.worldRow.choose(look)
         for (sign in listOf(binding.welcomeSign, binding.readySign)) sign.setLook(look)
         binding.accessPicture.setLook(look)
+        val accent = look.accentOnPage(this)
         for ((view, icon) in listOf(
             binding.accessWhyOrb to R.drawable.directory_icon_white_24dp,
             binding.accessPrivateOrb to R.drawable.ai_privacy_icon_white_24dp
-        )) view.setImageDrawable(OrbDrawable(this, accentTone, AppCompatResources.getDrawable(this, icon)))
+        )) {
+            view.setImageResource(icon)
+            view.imageTintList = ColorStateList.valueOf(accent)
+            view.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ColorUtils.setAlphaComponent(accent, 0x26)) }
+        }
+        binding.accessReasons.background = if (look.isNew) GlassDrawable(this) else ContextCompat.getDrawable(this, R.drawable.design_quiet_tile)
         val font = if (look.isNew) ResourcesCompat.getFont(this, R.font.ordo_display) else Typeface.create("sans-serif-medium", Typeface.BOLD)
         binding.nextButton.typeface = font
         for (title in titles) {
@@ -346,16 +302,16 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
     private fun showLight(animate: Boolean) = binding.light.show(look, lit = flow.step == TourStep.WELCOME, animate)
 
     private fun colourButton(animate: Boolean) {
-        val from = pillColours.copyOf()
+        val from = pillColour
         // The first step belongs to the new light, whatever is chosen on the second.
         val shown = if (flow.step == TourStep.WELCOME) look.copy(isNew = true) else look
-        val to = shown.accents(this)
+        val to = shown.accent(this)
         binding.nextButton.setTextColor(shown.onAccent(this))
+        binding.progress.setColour(shown.accentOnPage(this))
         pillAnimator?.cancel()
         fun paint(share: Float) {
-            pillColours = IntArray(3) { ColorUtils.blendARGB(from[it], to[it], share) }
-            pill.set(pillColours)
-            binding.progress.setColour(if (shown.isNew && isNight) shown.tone(StudioTone.BLUE).light else pillColours[1])
+            pillColour = ColorUtils.blendARGB(from, to, share)
+            pill.setColor(pillColour)
         }
         if (!animate || !Motion.any) return paint(1f)
         pillAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -472,8 +428,7 @@ class OnboardingActivity : AppActivity(), CustomThemeHelper.OnThemeChangedListen
         if (isLeaving) return
         isLeaving = true
         if (!Motion.any) return finishOnboarding()
-        val words = (binding.readySign.parent as ViewGroup).getChildAt(1)
-        words.animate().alpha(0f).setDuration(200).start()
+        binding.readyWords.animate().alpha(0f).setDuration(200).start()
         binding.nextButton.animate().alpha(0f).setDuration(200).start()
         binding.progress.animate().alpha(0f).setDuration(200).start()
         binding.readySign.animate().translationY(-binding.root.height.toFloat()).setDuration(480)

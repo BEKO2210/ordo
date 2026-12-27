@@ -476,7 +476,7 @@
     <string name="tour_music_text">Ouça suas músicas com equalizador e letras.</string>
     <string name="tour_command_title">É só dizer o que você quer</string>
     <string name="tour_command_text">O Ordo mostra primeiro o plano e começa quando você concorda.</string>
-    <string name="tour_command_note">O assistente precisa de um celular com 12 GB de memória e de um único download de 2,6 GB. Depois, funciona offline.</string>
+    <string name="tour_command_note">Precisa de um celular com 12 GB de memória e um único download de 2,6 GB.</string>
     <string name="tour_vault_title">O que é privado continua privado</string>
     <string name="tour_vault_text">O cofre criptografa seus arquivos e só abre com o bloqueio de tela.</string>
     <string name="tour_access_why">O Ordo precisa de acesso para mostrar, organizar e proteger seus arquivos.</string>

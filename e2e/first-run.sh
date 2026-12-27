@@ -31,9 +31,9 @@ check_or_abort "the second page asks for the look" ui wait "Wähle dein Aussehen
 check "the new look can be chosen" ui tap "tourLookNew"
 check "the colour worlds belong to the new look" ui wait "Ordo-Farben|Ordo colours" 3
 ui tap "$NEXT" >/dev/null
-check_or_abort "the third page shows what Ordo can do" ui wait "tourSceneVault" 5
-check "the assistant's page is there" ui tap "tourSceneCommand"
-check "it says what the assistant needs" ui wait "sceneNote" 3
+check_or_abort "the third page shows what Ordo can do" ui wait "stage" 5
+ui tap stage >/dev/null; ui tap stage >/dev/null
+check "a tap on the stage goes on, to the assistant and what it needs" ui see "sceneNote"
 if [ "$(a shell settings get global animator_duration_scale | tr -d '\r')" = 0 ]; then
     echo "SKIP the pictures go on by themselves (animations are off on this device)"
 else

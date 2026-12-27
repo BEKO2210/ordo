@@ -506,7 +506,7 @@
     <string name="tour_music_text">अपने गाने इक्वलाइज़र और बोल के साथ सुनें।</string>
     <string name="tour_command_title">बस बताएं कि क्या करना है</string>
     <string name="tour_command_text">Ordo पहले योजना दिखाता है और आपकी सहमति पर शुरू करता है।</string>
-    <string name="tour_command_note">असिस्टेंट के लिए 12 GB मेमोरी वाला फ़ोन और एक बार 2.6 GB का डाउनलोड चाहिए। उसके बाद यह ऑफ़लाइन चलता है।</string>
+    <string name="tour_command_note">12 GB मेमोरी वाला फ़ोन और एक बार 2.6 GB का डाउनलोड चाहिए।</string>
     <string name="tour_vault_title">निजी चीज़ें निजी रहती हैं</string>
     <string name="tour_vault_text">वॉल्ट आपकी फ़ाइलें एन्क्रिप्ट करता है और सिर्फ़ आपके स्क्रीन लॉक से खुलता है।</string>
     <string name="tour_access_why">आपकी फ़ाइलें दिखाने, व्यवस्थित करने और सुरक्षित रखने के लिए Ordo को एक्सेस चाहिए।</string>

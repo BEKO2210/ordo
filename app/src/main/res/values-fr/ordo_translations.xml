@@ -476,7 +476,7 @@
     <string name="tour_music_text">Écoutez vos chansons avec égaliseur et paroles.</string>
     <string name="tour_command_title">Dites ce que vous voulez</string>
     <string name="tour_command_text">Ordo montre d’abord le plan et commence quand vous l’acceptez.</string>
-    <string name="tour_command_note">L’assistant demande un téléphone avec 12 Go de mémoire vive et un seul téléchargement de 2,6 Go. Ensuite, il fonctionne hors ligne.</string>
+    <string name="tour_command_note">Demande un téléphone avec 12 Go de mémoire vive et un téléchargement unique de 2,6 Go.</string>
     <string name="tour_vault_title">Le privé reste privé</string>
     <string name="tour_vault_text">Le coffre-fort chiffre vos fichiers et ne s’ouvre qu’avec le verrouillage de l’écran.</string>
     <string name="tour_access_why">Ordo a besoin d’un accès pour afficher, trier et protéger vos fichiers.</string>

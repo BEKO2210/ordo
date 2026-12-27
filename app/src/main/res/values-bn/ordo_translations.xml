@@ -506,7 +506,7 @@
     <string name="tour_music_text">ইকুয়ালাইজার ও লিরিক্সসহ আপনার গান শুনুন।</string>
     <string name="tour_command_title">কী চান শুধু বলুন</string>
     <string name="tour_command_text">Ordo আগে পরিকল্পনা দেখায়, আপনি রাজি হলে কাজ শুরু করে।</string>
-    <string name="tour_command_note">সহকারীর জন্য 12 GB মেমোরির ফোন এবং একবার 2.6 GB ডাউনলোড দরকার। এরপর এটি অফলাইনে চলে।</string>
+    <string name="tour_command_note">12 GB মেমোরির ফোন এবং একবার 2.6 GB ডাউনলোড দরকার।</string>
     <string name="tour_vault_title">ব্যক্তিগত জিনিস ব্যক্তিগতই থাকে</string>
     <string name="tour_vault_text">ভল্ট আপনার ফাইল এনক্রিপ্ট করে এবং শুধু আপনার স্ক্রিন লক দিয়ে খোলে।</string>
     <string name="tour_access_why">আপনার ফাইল দেখাতে, সাজাতে ও সুরক্ষিত রাখতে Ordo-র অ্যাক্সেস দরকার।</string>

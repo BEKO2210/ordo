@@ -11,13 +11,10 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
-import android.graphics.LinearGradient
-import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
-import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -48,14 +45,14 @@ internal data class TourLook(val isNew: Boolean, val worldId: Int) {
     val world: ColourWorld?
         get() = if (isNew) ColourWorld.of(worldId) else null
 
-    /** The colours of the primary button and the progress lines, all dark enough for white text; one colour for classic. */
-    fun accents(context: Context): IntArray = world?.let { world ->
-        intArrayOf(0, 2, 4).map { world.tone(it).at(ColourWorld.TEXT_AT) }.toIntArray()
-    } ?: if (isNew) {
-        intArrayOf(StudioTone.VIOLET.tone(null).deep, StudioTone.BLUE.tone(null).deep, StudioTone.CYAN.tone(null).deep)
-    } else {
-        classicAccent(context).let { intArrayOf(it, it, it) }
+    /** The one accent of the tour: button, dots, rings and switches. Dark enough for [onAccent] in every colour world. */
+    fun accent(context: Context): Int = when {
+        !isNew -> classicAccent(context)
+        else -> world?.tone(2)?.at(ColourWorld.TEXT_AT) ?: StudioTone.BLUE.tone(null).deep
     }
+
+    /** The same accent for thin things on the page itself, where the button's colour would be too dark at night. */
+    fun accentOnPage(context: Context): Int = if (isNew && context.isNight) accentTone(context).light else accent(context)
 
     fun onAccent(context: Context): Int =
         if (isNew || ColorUtils.calculateContrast(Color.WHITE, classicAccent(context)) >= 4.5) Color.WHITE else 0xFF0B1218.toInt()
@@ -68,7 +65,10 @@ internal data class TourLook(val isNew: Boolean, val worldId: Int) {
     fun tone(tone: StudioTone): KindTone = tone.tone(world)
 
     /** The accent as the two tones of an orb. */
-    fun accentTone(context: Context): KindTone = if (isNew) tone(StudioTone.BLUE) else KindTone.of(classicAccent(context))
+    fun accentTone(context: Context): KindTone = when {
+        !isNew -> KindTone.of(classicAccent(context))
+        else -> world?.tone(2) ?: tone(StudioTone.BLUE)
+    }
 
     companion object {
         val current: TourLook
@@ -145,7 +145,7 @@ class TourLightView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     internal fun show(look: TourLook, lit: Boolean, animate: Boolean) {
         // Classic is a plain page; a breath of light keeps the tour itself from going flat.
-        val next = LightDrawable(context, if (lit) look.copy(isNew = true) else look, if (lit || look.isNew) 1f else 0.16f)
+        val next = LightDrawable(context, if (lit) look.copy(isNew = true) else look, if (lit || look.isNew) 0.7f else 0.12f)
         next.setBounds(0, 0, width, height)
         next.turn = light?.turn ?: 0f
         fade?.cancel()
@@ -183,50 +183,6 @@ class TourLightView @JvmOverloads constructor(context: Context, attrs: Attribute
         fade?.end()
         super.onDetachedFromWindow()
     }
-}
-
-/** The face of the primary button: three colours from left to right that glide to those of another look. */
-internal class PillDrawable(context: Context, private var colours: IntArray) : Drawable() {
-    private val radius = context.dpToDimension(28f)
-    private val rimWidth = context.dpToDimension(1f)
-    private val face = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = rimWidth }
-    private val rect = RectF()
-
-    fun set(colours: IntArray) {
-        this.colours = colours
-        updateShader()
-        invalidateSelf()
-    }
-
-    override fun onBoundsChange(bounds: Rect) = updateShader()
-
-    private fun updateShader() {
-        rect.set(bounds)
-        face.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, colours, null, Shader.TileMode.CLAMP)
-        // One colour is the classic button, which has no rim.
-        val bright = if (colours.first() == colours.last()) 0f else 0.45f
-        rim.shader = LinearGradient(
-            0f, rect.top, 0f, rect.bottom, Color.WHITE.withAlpha(bright), Color.WHITE.withAlpha(0f), Shader.TileMode.CLAMP
-        )
-        rect.inset(rimWidth / 2, rimWidth / 2)
-    }
-
-    override fun draw(canvas: Canvas) {
-        canvas.drawRoundRect(rect, radius, radius, face)
-        canvas.drawRoundRect(rect, radius, radius, rim)
-    }
-
-    override fun getOutline(outline: Outline) = outline.setRoundRect(bounds, radius)
-
-    override fun setAlpha(alpha: Int) {
-        face.alpha = alpha
-    }
-
-    override fun setColorFilter(colorFilter: ColorFilter?) {}
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
 /** One dot per step; the current one is drawn out to a line, the ones behind stay filled. */

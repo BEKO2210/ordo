@@ -476,7 +476,7 @@
     <string name="tour_music_text">Слушайте песни с эквалайзером и текстами.</string>
     <string name="tour_command_title">Просто скажите, что нужно</string>
     <string name="tour_command_text">Ordo сначала покажет план и начнёт, когда вы согласитесь.</string>
-    <string name="tour_command_note">Помощнику нужен телефон с 12 ГБ оперативной памяти и одна загрузка на 2,6 ГБ. Потом он работает без интернета.</string>
+    <string name="tour_command_note">Нужен телефон с 12 ГБ оперативной памяти и одна загрузка на 2,6 ГБ.</string>
     <string name="tour_vault_title">Личное остаётся личным</string>
     <string name="tour_vault_text">Сейф шифрует файлы и открывается только через блокировку экрана.</string>
     <string name="tour_access_why">Ordo нужен доступ, чтобы показывать, сортировать и защищать ваши файлы.</string>

@@ -18,7 +18,7 @@
     <string name="tour_music_text">播放歌曲，附等化器和歌詞。</string>
     <string name="tour_command_title">說出你想做的事</string>
     <string name="tour_command_text">Ordo 會先讓你看計畫，你同意後才開始。</string>
-    <string name="tour_command_note">助理需要 12 GB 記憶體的手機和一次 2.6 GB 的下載，之後可離線使用。</string>
+    <string name="tour_command_note">需要 12 GB 記憶體的手機和一次 2.6 GB 的下載。</string>
     <string name="tour_vault_title">私密內容始終私密</string>
     <string name="tour_vault_text">保險庫會加密你的檔案，只能用螢幕鎖定開啟。</string>
     <string name="tour_access_why">Ordo 需要存取權限，才能顯示、整理和保護你的檔案。</string>

@@ -23,6 +23,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isInvisible
 import androidx.core.widget.TextViewCompat
@@ -32,7 +33,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.ColourWorld
 import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.design.Kind
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ordoSpring
@@ -87,6 +87,9 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private var words = 0
     private var spread = 0f
 
+    /** The colours of the new design; under the phones, where the two belong together. */
+    val worlds = WorldRow(context).apply { id = R.id.worldRow }
+
     /** Somebody tapped one of the two. */
     var onChoose: (isNew: Boolean) -> Unit = {}
 
@@ -105,7 +108,8 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             }
             val hint = TextView(context).apply {
                 TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-                setTextColor(context.getColorByAttr(android.R.attr.textColorSecondary))
+                setTextColor(AppCompatResources.getColorStateList(context, R.color.tour_text))
+                letterSpacing = 0f
                 gravity = Gravity.CENTER
                 text = words.getOrElse(1) { "" }
             }
@@ -130,6 +134,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             addView(option.hint)
         }
         for (option in options) addView(option.touch)
+        addView(worlds)
         clipChildren = false
         clipToPadding = false
     }
@@ -141,6 +146,7 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             requestLayout()
         }
         chosen = look
+        worlds.choose(look)
         for (option in options) {
             val isChosen = option.isNew == look.isNew
             if (option.isNew && worldChanged) option.phone.show(TourLook(true, look.worldId), animate)
@@ -156,16 +162,15 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             option.sizes.forEach { it.goTo(scale, moves) }
             // Further out behind the chosen one.
             option.fan.forEachIndexed { index, spring -> spring.goTo((if (index == 0) -11f else -5.5f) * (if (isChosen) 1f else 0.6f), moves) }
+            option.phone.ring = if (isChosen) look.accentOnPage(context) else 0
             option.phone.elevation = (if (isChosen) 13 else 5) * dp
             option.peeks.forEachIndexed { index, peek -> peek.elevation = option.phone.elevation - (2 - index) * dp }
             option.touch.isSelected = isChosen
             option.phone.isAlive = isChosen
             val tick = if (isChosen) ResourcesCompat.getDrawable(resources, R.drawable.check_circle_icon_white_24dp, context.theme)!!.mutate() else null
-            // The deep tone of the button is too dark for a sign on a dark page.
-            tick?.setTint(if (context.isNight && look.isNew) look.tone(StudioTone.BLUE).light else look.accents(context)[1])
+            tick?.setTint(look.accentOnPage(context))
             tick?.setBounds(0, 0, (20 * dp).toInt(), (20 * dp).toInt())
             option.name.setCompoundDrawablesRelative(tick, null, null, null)
-            option.name.alpha = if (isChosen) 1f else 0.8f
         }
     }
 
@@ -192,8 +197,10 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
             words = maxOf(words, option.name.measuredHeight + option.hint.measuredHeight + (WORDS_TOP * dp).toInt())
             wordsWidth = maxOf(wordsWidth, option.hint.measuredWidth)
         }
+        worlds.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
+        val below = words + worlds.measuredHeight + (WORDS_TOP * dp).toInt()
         // The fan, the phone in front, and of the one behind it what the front one leaves free.
-        big = minOf(w / (PEEK + 1 + BEHIND * (1 - COVERED)), (h - words) / HomePreview.ASPECT, MOST * dp).coerceAtLeast(1f)
+        big = minOf(w / (PEEK + 1 + BEHIND * (1 - COVERED)), (h - below) / HomePreview.ASPECT, MOST * dp).coerceAtLeast(1f)
         // Where low screens make the phones small, their names still need their room side by side.
         spread = maxOf(0f, wordsWidth + gap - big * (0.5f + BEHIND * (0.5f - COVERED))).coerceAtMost(maxOf(0f, w - big * (PEEK + 1 + BEHIND * (1 - COVERED))))
         for (option in options) {
@@ -208,8 +215,9 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         val phoneHeight = options[0].phone.measuredHeight
-        // Down at the headline that belongs to them.
-        val top = (height - phoneHeight - words).coerceAtLeast(0)
+        val worldsTop = (WORDS_TOP * dp).toInt()
+        val top = ((height - phoneHeight - words - worldsTop - worlds.measuredHeight) / 2).coerceAtLeast(0)
+        (top + phoneHeight + words + worldsTop).let { worlds.layout(0, it, width, it + worlds.measuredHeight) }
         val small = big * BEHIND
         val whole = big * (PEEK + 1 + BEHIND * (1 - COVERED)) + spread
         val start = (width - whole) / 2 + big * PEEK
@@ -250,10 +258,10 @@ class LookChooser @JvmOverloads constructor(context: Context, attrs: AttributeSe
         const val WORDS_TOP = 13f
         // The widest a phone gets, on a tablet.
         const val MOST = 300f
-        const val BEHIND = 0.90f
+        const val BEHIND = 0.94f
         // Of the width of a phone: what the fan sticks out, and what the front phone hides of the other.
-        const val PEEK = 0.15f
-        const val COVERED = 0.22f
+        const val PEEK = 0.13f
+        const val COVERED = 0.20f
     }
 }
 
@@ -299,7 +307,7 @@ class WorldRow @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private class SampleDrawable(context: Context, private val world: ColourWorld?) : Drawable() {
         private val dp = context.dpToDimension(1f)
         private val colours = world?.let { w -> IntArray(ColourWorld.STEPS) { w.tone(it).at(0.25f) } }
-            ?: listOf(Kind.IMAGE, Kind.VIDEO, Kind.AUDIO, Kind.DOWNLOAD, Kind.DOCUMENT).map { it.tone(context, null).at(0.25f) }.toIntArray()
+            ?: listOf(Kind.DOCUMENT, Kind.TOOLS, Kind.IMAGE).map { it.tone(context, null).at(0.25f) }.toIntArray()
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE

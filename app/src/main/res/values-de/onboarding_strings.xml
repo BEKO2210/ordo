@@ -23,7 +23,7 @@
     <string name="tour_music_text">Spiel deine Lieder mit Equalizer und Liedtext.</string>
     <string name="tour_command_title">Sag einfach, was du willst</string>
     <string name="tour_command_text">Ordo zeigt dir erst den Plan und legt los, wenn du zustimmst.</string>
-    <string name="tour_command_note">Der Assistent braucht ein Handy mit 12 GB Arbeitsspeicher und einmal 2,6 GB Download. Danach läuft er offline.</string>
+    <string name="tour_command_note">Braucht ein Handy mit 12 GB Arbeitsspeicher und einmal 2,6 GB Download.</string>
     <string name="tour_vault_title">Privates bleibt privat</string>
     <string name="tour_vault_text">Der Tresor verschlüsselt deine Dateien und öffnet nur mit deiner Bildschirmsperre.</string>
     <string name="tour_access_why">Ordo braucht Zugriff, um deine Dateien zu zeigen, zu sortieren und zu schützen.</string>

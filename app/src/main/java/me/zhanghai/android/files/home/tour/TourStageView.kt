@@ -8,23 +8,29 @@ package me.zhanghai.android.files.home.tour
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.LinearInterpolator
 import kotlin.math.abs
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.getColorByAttr
 
 /**
- * The stage of the third step: one scene at a time, the next one by itself or by a swipe. It stands still without motion, plays
- * a scene once with little motion, and never goes on by itself while TalkBack reads.
+ * The stage of the third step: one scene at a time, the next one by itself, by a swipe or by a tap (on its first third the one
+ * before). Thin lines above it fill as its scenes pass. It stands still without motion, plays a scene once with little motion,
+ * and never goes on by itself while TalkBack reads.
  */
 class TourStageView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val album = SceneryAlbum()
@@ -63,11 +69,36 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
             show(scene + if ((vx < 0) != (layoutDirection == LAYOUT_DIRECTION_RTL)) 1 else -1, byHand = true)
             return true
         }
+
+        override fun onSingleTapUp(e: MotionEvent): Boolean {
+            val back = if (layoutDirection == LAYOUT_DIRECTION_RTL) e.x > width * 2 / 3f else e.x < width / 3f
+            show(scene + if (back) -1 else 1, byHand = true)
+            return true
+        }
     })
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val track = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface).withAlpha(0.20f)
+    private var accent = track
+    private val stage = Rect()
+    private var glass: Drawable? = null
 
     init {
-        // The words under it say what it shows.
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        isFocusable = true
+        isClickable = true
+        accessibilityDelegate = object : AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = "android.widget.Button"
+                info.addAction(AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, context.getString(R.string.onboarding_next)))
+            }
+        }
+    }
+
+    // TalkBack and a keyboard: always on to the next one.
+    override fun performClick(): Boolean {
+        super.performClick()
+        show(scene + 1, byHand = true)
+        return true
     }
 
     /** Paints the photos ahead; for a thread of its own. */
@@ -75,12 +106,14 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     internal fun setLook(look: TourLook) {
         scenes = StageScene.all(context, look, album)
-        scenes.forEach { it.setSize(width, height) }
-        if (look.isNew) {
-            background = GlassDrawable(context, RADIUS * context.dpToDimension(1f))
+        scenes.forEach { it.setSize(stage.width(), stage.height()) }
+        accent = look.accentOnPage(context)
+        glass = if (look.isNew) {
+            GlassDrawable(context, RADIUS * context.dpToDimension(1f))
         } else {
-            background = GradientDrawable().apply { cornerRadius = RADIUS * context.dpToDimension(1f); setColor(context.getColor(R.color.home_card)) }
+            GradientDrawable().apply { cornerRadius = RADIUS * context.dpToDimension(1f); setColor(context.getColor(R.color.home_card)) }
         }
+        glass?.setBounds(0, 0, stage.width(), stage.height())
         invalidate()
     }
 
@@ -155,15 +188,20 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
     )
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        scenes.forEach { it.setSize(w, h) }
+        stage.set(0, context.dpToDimension(LINES + 13).toInt(), w, h)
+        scenes.forEach { it.setSize(stage.width(), stage.height()) }
+        glass?.setBounds(0, 0, stage.width(), stage.height())
         val radius = RADIUS * context.dpToDimension(1f)
         clip.rewind()
-        clip.addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), radius, radius, Path.Direction.CW)
+        clip.addRoundRect(0f, 0f, stage.width().toFloat(), stage.height().toFloat(), radius, radius, Path.Direction.CW)
     }
 
     override fun onDraw(canvas: Canvas) {
+        lines(canvas)
+        canvas.translate(0f, stage.top.toFloat())
         // Every scene ends at the same round corners, also one that fills the stage.
         canvas.clipPath(clip)
+        glass?.draw(canvas)
         if (before < 0) {
             scenes[scene].draw(canvas, seconds)
             return
@@ -176,20 +214,44 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         layer(canvas, side * 0.8f * (1 - way), phase(seconds, 0f, CROSSING * 0.6f)) { scenes[scene].draw(canvas, seconds) }
     }
 
+    private fun lines(canvas: Canvas) {
+        val dp = context.dpToDimension(1f)
+        val gap = 6 * dp
+        val long = (width - gap * (scenes.size - 1)) / scenes.size
+        for (index in scenes.indices) {
+            val place = if (layoutDirection == LAYOUT_DIRECTION_RTL) scenes.size - 1 - index else index
+            val left = place * (long + gap)
+            line.color = track
+            canvas.drawRoundRect(left, 0f, left + long, LINES * dp, LINES * dp / 2, LINES * dp / 2, line)
+            val share = when {
+                index < scene -> 1f
+                index > scene -> 0f
+                Motion.full -> (seconds / SCENE_LENGTH).coerceIn(0f, 1f)
+                else -> 1f
+            }
+            if (share <= 0f) continue
+            line.color = accent
+            val part = maxOf(long * share, LINES * dp)
+            val from = if (layoutDirection == LAYOUT_DIRECTION_RTL) left + long - part else left
+            canvas.drawRoundRect(from, 0f, from + part, LINES * dp, LINES * dp / 2, LINES * dp / 2, line)
+        }
+    }
+
     private inline fun layer(canvas: Canvas, shift: Float, seen: Float, draw: () -> Unit) {
         if (seen <= 0f) return
-        val save = canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (255 * seen).toInt())
+        val save = canvas.saveLayerAlpha(0f, 0f, stage.width().toFloat(), stage.height().toFloat(), (255 * seen).toInt())
         canvas.translate(shift * width, 0f)
         draw()
         canvas.restoreToCount(save)
     }
 
-    @android.annotation.SuppressLint("ClickableViewAccessibility") // The orbs below the stage are the buttons.
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // A tap has a side, performClick() only goes on.
     override fun onTouchEvent(event: MotionEvent): Boolean = swipe.onTouchEvent(event)
 
     companion object {
         const val SCENE_LENGTH = 2.6f
         private const val CROSSING = 0.55f
         private const val RADIUS = 28f
+        private const val LINES = 4f
     }
 }

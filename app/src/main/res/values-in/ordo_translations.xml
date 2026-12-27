@@ -476,7 +476,7 @@
     <string name="tour_music_text">Putar lagu Anda dengan ekualiser dan lirik.</string>
     <string name="tour_command_title">Cukup katakan keinginan Anda</string>
     <string name="tour_command_text">Ordo menampilkan rencananya dulu dan mulai setelah Anda setuju.</string>
-    <string name="tour_command_note">Asisten memerlukan ponsel dengan memori 12 GB dan satu kali unduhan 2,6 GB. Setelah itu asisten bekerja offline.</string>
+    <string name="tour_command_note">Memerlukan ponsel dengan memori 12 GB dan satu kali unduhan 2,6 GB.</string>
     <string name="tour_vault_title">Yang pribadi tetap pribadi</string>
     <string name="tour_vault_text">Brankas mengenkripsi berkas Anda dan hanya terbuka dengan kunci layar Anda.</string>
     <string name="tour_access_why">Ordo memerlukan akses untuk menampilkan, menata, dan melindungi berkas Anda.</string>

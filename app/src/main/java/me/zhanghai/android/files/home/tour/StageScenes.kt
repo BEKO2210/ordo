@@ -18,6 +18,7 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.Layout
 import android.text.StaticLayout
@@ -25,15 +26,11 @@ import android.text.TextPaint
 import android.util.TypedValue
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.PathParser
 import androidx.core.graphics.withSave
-import kotlin.math.PI
 import kotlin.math.sin
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
 import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
@@ -58,9 +55,6 @@ internal abstract class StageScene(protected val context: Context, protected val
     abstract fun draw(canvas: Canvas, seconds: Float)
 
     protected fun icon(@DrawableRes id: Int): Drawable = AppCompatResources.getDrawable(context, id)!!.mutate()
-
-    protected fun orb(tone: StudioTone, @DrawableRes icon: Int) =
-        OrbDrawable(context, look.tone(tone), icon(icon))
 
     protected fun Drawable.draw(canvas: Canvas, x: Float, y: Float, size: Float, scale: Float) {
         if (scale <= 0f) return
@@ -206,94 +200,89 @@ private class MusicScene(context: Context, look: TourLook, album: SceneryAlbum) 
     }
 }
 
-/** A sentence is being typed, then the songs fly into their folder and a tick confirms it. */
+/** Somebody says what he wants, Ordo answers with its plan, and the plan is ticked off file by file. */
 private class CommandScene(context: Context, look: TourLook) : StageScene(context, look) {
-    private val field = GlassDrawable(context, 21 * dp)
-    private val accent = look.accentTone(context)
-    private val wand = OrbDrawable(context, accent, icon(R.drawable.assistant_icon_white_24dp))
-    private val tick = OrbDrawable(context, KindTone(Color.WHITE, 0xFFDDE6F2.toInt()), icon(R.drawable.check_icon_white_24dp))
-    private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
-        // Grows with the font size as long as the sentence still fits the stage.
-        textSize = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, context.resources.displayMetrics), 22 * dp)
+    private val accent = look.accent(context)
+    private val onAccent = look.onAccent(context)
+    private val ink = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+    private val bubble = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
+    private val card = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHighest)
     }
-    private val caret = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent.at(0.3f) }
+    // Grows with the font size as long as the sentence still fits the stage.
+    private val said = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = onAccent
+        textSize = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 17f, context.resources.displayMetrics), 22 * dp)
+    }
+    private val head = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 17 * dp; typeface = Typeface.DEFAULT_BOLD }
+    private val name = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 16 * dp }
     private val sentence = context.getString(R.string.onboarding_ai_example)
     private var layout: StaticLayout? = null
-    private var textX = 0f
-    private var textY = 0f
+    private val folder = icon(R.drawable.directory_icon_white_24dp).apply { setTint(look.accentOnPage(context)) }
     private val song = look.tone(StudioTone.ORANGE).let { KindTileDrawable(it, icon(R.drawable.audio_icon_white_24dp)) }
-    private val blue = accent
-    private val folder = PathParser.createPathFromPathData(FOLDER)
-    private val front = PathParser.createPathFromPathData(FRONT)
-    private val back = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val face = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 0.6f }
-    private val note = icon(R.drawable.audio_icon_white_24dp).apply { setTint(Color.WHITE) }
-    private var unit = 0f
-    private var folderX = 0f
-    private var folderY = 0f
-    private var songSize = 0f
+    private val tick = icon(R.drawable.check_icon_white_24dp).apply { setTint(onAccent) }
+    private val open = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2 * dp; color = ink.withAlpha(0.35f) }
+    private val said1 = RectF()
+    private val plan = RectF()
+    private var row = 0f
 
     override fun onSize() {
-        val inset = minOf(16 * dp, w * 0.05f)
-        val orb = 38 * dp
-        textX = inset + 13 * dp + orb + 10 * dp
-        val room = (w - inset - 13 * dp - textX).toInt().coerceAtLeast(1)
+        val inset = 18 * dp
+        val pad = 16 * dp
+        // Like a message of one's own: on the right, not quite as wide as the stage.
+        val room = (w * 0.82f - inset - 2 * pad).toInt().coerceAtLeast(1)
         @Suppress("DEPRECATION")
-        val lines = StaticLayout(sentence, text, room, Layout.Alignment.ALIGN_NORMAL, 1.08f, 0f, false)
+        val lines = StaticLayout(sentence, said, room, Layout.Alignment.ALIGN_NORMAL, 1.1f, 0f, false)
         layout = lines
-        val fieldHeight = maxOf(orb, lines.height.toFloat()) + 24 * dp
-        field.setBounds(inset.toInt(), inset.toInt(), (w - inset).toInt(), (inset + fieldHeight).toInt())
-        textY = inset + (fieldHeight - lines.height) / 2
-        val top = inset + fieldHeight
-        // The folder takes what is left under the sentence.
-        unit = minOf((h - top) * 0.60f / 46f, w * 0.46f / 57f)
-        folderY = top + (h - top) * 0.50f
-        songSize = unit * 21
-        back.shader = LinearGradient(0f, -22f, 0f, 22f, blue.at(0.35f), blue.deep, Shader.TileMode.CLAMP)
-        face.shader = LinearGradient(0f, -12f, 0f, 22f, blue.light, blue.at(0.8f), Shader.TileMode.CLAMP)
-        rim.shader = LinearGradient(0f, -12f, 0f, 22f, 0xB3FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
+        val wide = (0 until lines.lineCount).maxOf { lines.getLineWidth(it) } + 2 * pad
+        val tall = lines.height + 2 * 13 * dp
+        val between = 16 * dp
+        row = minOf(64 * dp, (h - 2 * inset - tall - between) / (ROWS + 1.25f))
+        val planTall = row * (ROWS + 1.25f)
+        val top = (h - tall - between - planTall) / 2
+        said1.set(w - inset - wide, top, w - inset, top + tall)
+        plan.set(inset, top + tall + between, w - inset, top + tall + between + planTall)
+        val scale = (row / (64 * dp)).coerceAtLeast(0.55f)
+        head.textSize = 17 * dp * scale
+        name.textSize = 16 * dp * scale
     }
 
     override fun draw(canvas: Canvas, seconds: Float) {
-        // To the right while the songs come from the left, then into the middle.
-        folderX = w * mix(0.66f, 0.5f, softPhase(seconds, 1.75f, 0.4f))
-        field.draw(canvas)
-        val bounds = field.bounds
-        wand.draw(canvas, bounds.left + 13 * dp + 19 * dp, bounds.exactCenterY(), 38 * dp, 1f)
+        canvas.drawRoundRect(said1, 21 * dp, 21 * dp, bubble)
+        // The corner that points to whoever says it.
+        canvas.drawRoundRect(said1.right - 24 * dp, said1.bottom - 24 * dp, said1.right, said1.bottom, 6 * dp, 6 * dp, bubble)
         type(canvas, seconds)
+        val rise = springAt(seconds - 0.95f, damping = 0.8f)
+        if (seconds <= 0.95f) return
+        canvas.withSave {
+            translate(0f, (1 - rise) * (h - plan.top))
+            drawRoundRect(plan, 21 * dp, 21 * dp, card)
+            val line = plan.top + row * 0.68f
+            folder.draw(this, plan.left + row * 0.55f, line, row * 0.44f, 1f)
+            drawText(HEAD, plan.left + row, line + head.textSize * 0.35f, head)
+            for (index in 0 until ROWS) file(this, seconds, index)
+        }
+    }
 
-        canvas.withSave {
-            // Every song that arrives gives the folder a small push.
-            var push = 0f
-            for (index in 0 until SONGS) push += bump(seconds - arrival(index))
-            translate(folderX, folderY)
-            scale(unit * (1 + 0.06f * push), unit * (1 + 0.06f * push))
-            drawPath(folder, back)
+    private fun file(canvas: Canvas, seconds: Float, index: Int) {
+        val y = plan.top + row * (1.62f + index)
+        song.draw(canvas, plan.left + row * 0.55f, y, row * 0.62f, 1f)
+        canvas.drawText(NAMES[index], plan.left + row, y + name.textSize * 0.35f, name)
+        val x = plan.right - row * 0.55f
+        canvas.drawCircle(x, y, row * 0.19f, open)
+        val done = springAt(seconds - 1.45f - 0.22f * index)
+        if (done > 0f) {
+            canvas.drawCircle(x, y, row * 0.21f * done, bubble)
+            tick.draw(canvas, x, y, row * 0.30f, done)
         }
-        for (index in SONGS - 1 downTo 0) fly(canvas, seconds, index)
-        canvas.withSave {
-            translate(folderX, folderY)
-            scale(unit, unit)
-            // The front leans open while songs come in.
-            val open = softPhase(seconds, 0.95f, 0.2f) - softPhase(seconds, 1.95f, 0.2f)
-            translate(0f, 21.5f)
-            scale(1f, 1 - 0.16f * open)
-            translate(0f, -21.5f)
-            drawPath(front, face)
-            drawPath(front, rim)
-        }
-        note.draw(canvas, folderX, folderY + unit * 5.5f, unit * 17, 1f)
-        tick.draw(canvas, folderX + unit * 26, folderY + unit * 18, unit * 20, springAt(seconds - 2.0f))
     }
 
     private fun type(canvas: Canvas, seconds: Float) {
         val layout = layout ?: return
-        val typed = (sentence.length * phase(seconds, 0.05f, 0.95f)).toInt()
+        val typed = (sentence.length * phase(seconds, 0.05f, 0.80f)).toInt()
         canvas.withSave {
-            translate(textX, textY)
-            // Whole lines above, then the current line up to the caret: no new layout for every letter.
+            translate(said1.left + 16 * dp, said1.top + 13 * dp)
+            // Whole lines above, then the current line up to the last letter: no new layout for every letter.
             val line = layout.getLineForOffset(typed)
             val x = layout.getPrimaryHorizontal(typed)
             val rtl = layout.getParagraphDirection(line) == Layout.DIR_RIGHT_TO_LEFT
@@ -301,43 +290,22 @@ private class CommandScene(context: Context, look: TourLook) : StageScene(contex
                 clipRect(0f, 0f, layout.width.toFloat(), layout.getLineTop(line).toFloat())
                 layout.draw(this)
             }
+            val end = typed == sentence.length
             withSave {
                 clipRect(
-                    if (rtl) x else 0f, layout.getLineTop(line).toFloat(), if (rtl) layout.width.toFloat() else x,
+                    if (rtl && !end) x else 0f, layout.getLineTop(line).toFloat(), if (rtl || end) layout.width.toFloat() else x,
                     layout.getLineBottom(line).toFloat()
                 )
                 layout.draw(this)
             }
-            if (typed < sentence.length) {
-                drawRoundRect(x + dp, layout.getLineTop(line) + 2 * dp, x + 3.5f * dp, layout.getLineBottom(line) - 2 * dp, dp, dp, caret)
-            }
-        }
-    }
-
-    private fun arrival(index: Int) = 1.35f + index * 0.14f
-
-    private fun bump(after: Float): Float = if (after <= 0f || after >= 0.22f) 0f else sin(after / 0.22f * PI.toFloat())
-
-    private fun fly(canvas: Canvas, seconds: Float, index: Int) {
-        val way = softPhase(seconds, arrival(index) - 0.42f, 0.42f)
-        if (way >= 1f) return
-        val fromX = w * (0.13f + 0.09f * (index % 3))
-        val fromY = folderY + unit * (-13 + 11.5f * index)
-        // An arc: up first, then down into the opening.
-        val x = mix(fromX, folderX, way)
-        val y = mix(fromY, folderY - unit * 8, way) - sin(way * PI.toFloat()) * unit * 17
-        canvas.withSave {
-            // Behind the front, and never below the folder's bottom.
-            rotate(mix(-10f + 9 * index, 8f, way), x, y)
-            song.draw(this, x, y, songSize, springAt(seconds - 0.12f * index + 0.1f) * (1 - 0.30f * way))
         }
     }
 
     private companion object {
-        const val SONGS = 4
-        // Ordo's folder around 0,0: 57 wide, 43 high; the front is its lower part.
-        const val FOLDER = "M-21.5,-21.5h15l7,8h21a7,7 0,0 1,7 7v21a7,7 0,0 1,-7 7h-43a7,7 0,0 1,-7 -7v-29a7,7 0,0 1,7 -7Z"
-        const val FRONT = "M-22.5,-9.5h45a6,6 0,0 1,6 6.6l-1.6,18.2a7,7 0,0 1,-7 6.2h-39.8a7,7 0,0 1,-7 -6.2l-1.6,-18.2a6,6 0,0 1,6 -6.6Z"
+        const val ROWS = 3
+        // Names of folders and files, which are the same in every language.
+        const val HEAD = "Download → Music"
+        val NAMES = arrayOf("Track 01.mp3", "Track 02.mp3", "Track 03.mp3")
     }
 }
 
@@ -371,10 +339,10 @@ private class VaultScene(context: Context, look: TourLook, album: SceneryAlbum) 
         door.set(0f, 0f, w, h)
         pane.shader = LinearGradient(
             door.left, door.top, door.right, door.bottom,
-            intArrayOf(safe.light.withAlpha(0.66f), safe.deep.withAlpha(0.80f), 0xEB0B1B3A.toInt()), null, Shader.TileMode.CLAMP
+            intArrayOf(safe.light.withAlpha(0.50f), safe.deep.withAlpha(0.68f), 0xDE0B1B3A.toInt()), null, Shader.TileMode.CLAMP
         )
         paneRim.shader = LinearGradient(0f, 0f, w, 0f, intArrayOf(0x00FFFFFF, 0x80FFFFFF.toInt(), 0x00FFFFFF), null, Shader.TileMode.CLAMP)
-        lock = minOf(h * 0.30f, w * 0.30f)
+        lock = minOf(h * 0.25f, w * 0.27f)
         body.shader = LinearGradient(0f, -lock * 0.12f, 0f, lock * 0.62f, Color.WHITE, 0xFFCFE3F5.toInt(), Shader.TileMode.CLAMP)
         hole.color = safe.deep
         bow.strokeWidth = lock * 0.135f

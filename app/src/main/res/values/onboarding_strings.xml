@@ -23,7 +23,7 @@
     <string name="tour_music_text">Play your songs with equalizer and lyrics.</string>
     <string name="tour_command_title">Just say what you want</string>
     <string name="tour_command_text">Ordo shows you the plan first and starts when you agree.</string>
-    <string name="tour_command_note">The assistant needs a phone with 12 GB of memory and a single download of 2.6 GB. After that it works offline.</string>
+    <string name="tour_command_note">Needs a phone with 12 GB of memory and one 2.6 GB download.</string>
     <string name="tour_vault_title">Private stays private</string>
     <string name="tour_vault_text">The vault encrypts your files and only opens with your screen lock.</string>
     <string name="tour_access_why">Ordo needs access to show, sort and protect your files.</string>

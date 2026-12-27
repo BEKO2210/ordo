@@ -18,7 +18,7 @@
     <string name="tour_music_text">播放歌曲，配有均衡器和歌词。</string>
     <string name="tour_command_title">说出你想做的事</string>
     <string name="tour_command_text">Ordo 会先给你看计划，你同意后才开始。</string>
-    <string name="tour_command_note">助手需要 12 GB 内存的手机和一次 2.6 GB 的下载，之后可离线使用。</string>
+    <string name="tour_command_note">需要 12 GB 内存的手机和一次 2.6 GB 的下载。</string>
     <string name="tour_vault_title">私密内容始终私密</string>
     <string name="tour_vault_text">保险库会加密你的文件，只能用屏幕锁打开。</string>
     <string name="tour_access_why">Ordo 需要访问权限，才能显示、整理和保护你的文件。</string>

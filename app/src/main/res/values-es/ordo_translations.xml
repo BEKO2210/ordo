@@ -476,7 +476,7 @@
     <string name="tour_music_text">Escucha tus canciones con ecualizador y letras.</string>
     <string name="tour_command_title">Solo di lo que quieres</string>
     <string name="tour_command_text">Ordo te enseña primero el plan y empieza cuando lo aceptas.</string>
-    <string name="tour_command_note">El asistente necesita un teléfono con 12 GB de memoria y una sola descarga de 2,6 GB. Después funciona sin conexión.</string>
+    <string name="tour_command_note">Necesita un teléfono con 12 GB de memoria y una descarga única de 2,6 GB.</string>
     <string name="tour_vault_title">Lo privado sigue siendo privado</string>
     <string name="tour_vault_text">La bóveda cifra tus archivos y solo se abre con tu bloqueo de pantalla.</string>
     <string name="tour_access_why">Ordo necesita acceso para mostrar, ordenar y proteger tus archivos.</string>

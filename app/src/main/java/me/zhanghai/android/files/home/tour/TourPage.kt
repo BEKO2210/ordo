@@ -10,9 +10,12 @@ import android.content.res.Configuration
 import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.appcompat.widget.AppCompatTextView
+import androidx.core.widget.NestedScrollView
 import kotlin.math.abs
 import kotlin.math.ceil
 import me.zhanghai.android.files.util.dpToDimension
@@ -22,8 +25,9 @@ internal val Configuration.isTourBeside: Boolean
     get() = screenWidthDp > screenHeightDp && (screenHeightDp < 480 || screenWidthDp >= 840)
 
 /**
- * One step: its picture, then its words above the button. The picture takes what the words leave (they come first, also at
- * 200 % font size) and keeps its minimum; the page scrolls when both do not fit.
+ * One step: its words on top, its picture below them and, if it has one, a line at the foot. The picture takes what the words
+ * leave (they come first, also at 200 % font size) and keeps its minimum; the page scrolls when not everything fits. Beside
+ * each other ([isTourBeside]) the picture stands first and the words scroll on their own.
  */
 class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ViewGroup(context, attrs) {
     /** The most height the picture gets for its width of 1. */
@@ -35,30 +39,47 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private val besides = resources.configuration.isTourBeside
     private val gap = context.dpToDimension(34f).toInt()
 
-    private val picture: View get() = getChildAt(0)
-    private val words: View get() = getChildAt(1)
+    private val words: View get() = getChildAt(0)
+    private val picture: View get() = getChildAt(1)
+    private val foot: View? get() = getChildAt(2)
+
+    /** Puts the words and the foot into a column that scrolls by itself, for the layout side by side. */
+    fun makeColumn() {
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        for (view in listOfNotNull(words, foot)) {
+            removeView(view)
+            column.addView(view, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        addView(NestedScrollView(context).apply {
+            isFillViewport = true
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(context.dpToDimension(21f).toInt())
+            isVerticalScrollBarEnabled = false
+            addView(column)
+        }, 0)
+    }
+
+    private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(maxOf(0, size), MeasureSpec.EXACTLY)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val isFixed = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
         val given = if (isFixed) MeasureSpec.getSize(heightMeasureSpec) else 0
-        val column = if (besides) (w - gap) / 2 else w
         if (besides) {
-            // Exactly the screen: the words scroll on their own above the button (OnboardingActivity puts them into a scroll view).
-            val most = (column * pictureAspect).toInt()
-            words.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(maxOf(0, given - footer), MeasureSpec.EXACTLY))
-            picture.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(minOf(given, most), MeasureSpec.EXACTLY))
+            val column = (w - gap) / 2
+            words.measure(exactly(column), exactly(given - footer))
+            picture.measure(exactly(column), exactly(minOf(given, (column * pictureAspect).toInt())))
             return setMeasuredDimension(w, given)
         }
-        words.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
-        val left = given - words.measuredHeight
-        val least = picture.minimumHeight
-        val most = maxOf((column * pictureAspect).toInt(), least)
-        picture.measure(
-            MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(left.coerceIn(least, most), MeasureSpec.EXACTLY)
-        )
-        setMeasuredDimension(w, maxOf(given, picture.measuredHeight + words.measuredHeight))
+        words.measure(exactly(w), MeasureSpec.UNSPECIFIED)
+        foot?.measure(exactly(w), MeasureSpec.UNSPECIFIED)
+        val text = words.measuredHeight + (foot?.measuredHeight ?: 0)
+        val most = maxOf((w * pictureAspect).toInt(), picture.minimumHeight)
+        picture.measure(exactly(w), exactly((given - text).coerceIn(picture.minimumHeight, most)))
+        setMeasuredDimension(w, maxOf(given, picture.measuredHeight + text))
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -69,13 +90,15 @@ class TourPage @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
             place(picture, if (rtl) w - picture.measuredWidth else 0, (h - picture.measuredHeight) / 2)
             place(words, if (rtl) 0 else w - words.measuredWidth, 0)
-        } else {
-            place(picture, 0, (h - words.measuredHeight - picture.measuredHeight) / 2)
-            place(words, 0, h - words.measuredHeight)
+            return
         }
+        place(words, 0, 0)
+        val below = foot?.measuredHeight ?: 0
+        place(picture, 0, words.measuredHeight + (h - words.measuredHeight - below - picture.measuredHeight) / 2)
+        foot?.let { place(it, 0, h - below) }
     }
 
-    // Its two children fill it, whatever they ask for.
+    // Its children fill it, whatever they ask for.
     override fun generateLayoutParams(attrs: AttributeSet?): LayoutParams = LayoutParams(context, attrs)
 }
 

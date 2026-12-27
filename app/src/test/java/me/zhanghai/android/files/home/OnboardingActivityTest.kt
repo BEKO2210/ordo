@@ -116,9 +116,7 @@ class OnboardingActivityTest {
             RuntimeEnvironment.setQualifiers(if (night) PHONE.replace("notnight", "night") else PHONE)
             launch()
             for (look in listOf(TourLook(false, 0), TourLook(true, 0)) + ColourWorld.PICKS.map { TourLook(true, it) }) {
-                for (colour in look.accents(activity)) {
-                    assertTrue("$look", ColorUtils.calculateContrast(look.onAccent(activity), colour) >= 4.5)
-                }
+                assertTrue("$look", ColorUtils.calculateContrast(look.onAccent(activity), look.accent(activity)) >= 4.5)
             }
         }
     }
@@ -253,7 +251,7 @@ class OnboardingActivityTest {
         tap(R.id.nextButton)
         tap(R.id.tourLookNew)
         tap(R.id.nextButton)
-        tap(R.id.tourSceneCommand)
+        repeat(2) { tap(R.id.stage) }
         assertEquals("Sag einfach, was du willst", shownSceneTitle())
         val state = Bundle()
         controller.saveInstanceState(state)
@@ -371,7 +369,7 @@ class OnboardingActivityTest {
         assertEquals("all four within eleven seconds", setOf(0, 1, 2, 3), seen)
 
         shadowOf(activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
-        tap(R.id.tourSceneMusic)
+        view<TourStageView>(R.id.stage).show(1, byHand = true)
         idle(6_000)
         assertEquals(1, stage.scene)
         shadowOf(activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(false)
@@ -437,9 +435,9 @@ class OnboardingActivityTest {
             tap(R.id.tourLookNew)
             look("2-look-new")
             tap(R.id.nextButton)
-            for ((index, id) in listOf(R.id.tourScenePictures, R.id.tourSceneMusic, R.id.tourSceneCommand, R.id.tourSceneVault).withIndex()) {
-                tap(id)
-                look("3-stage-${index + 1}")
+            for (scene in 0..3) {
+                view<TourStageView>(R.id.stage).show(scene, byHand = false)
+                look("3-stage-${scene + 1}")
             }
             tap(R.id.nextButton)
             look("4-access")

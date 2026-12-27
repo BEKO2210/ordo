@@ -142,11 +142,11 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         screen = inflater.inflate(R.layout.tour_home_preview, this, false)
         addView(screen)
         val recent = screen.findViewById<ViewGroup>(R.id.previewRecent)
-        for (scenery in Scenery.entries) {
+        for (scenery in Scenery.entries.take(3)) {
             val item = inflater.inflate(R.layout.home_recent_item, recent, false) as MaterialCardView
             val image = item.findViewById<ImageView>(R.id.thumbnailImage)
             image.scaleType = ImageView.ScaleType.CENTER_CROP
-            val photo = scenery.paint((72 * density).toInt(), (72 / 1.618f * density).toInt())
+            val photo = scenery.paint((84 * density).toInt(), (84 / 1.618f * density).toInt())
             image.setImageDrawable(RoundedBitmapDrawableFactory.create(resources, photo).apply {
                 if (look.isNew) cornerRadius = 13 * density
             })
@@ -156,7 +156,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 item.setCardBackgroundColor(Color.TRANSPARENT)
                 name.gravity = Gravity.CENTER_HORIZONTAL
             }
-            (item.layoutParams as MarginLayoutParams).width = (72 * density).toInt()
+            (item.layoutParams as MarginLayoutParams).width = ((SCREEN_WIDTH - 2 * 13) / 3 - 16).times(density).toInt()
             recent.addView(item)
         }
         val grid = screen.findViewById<GridLayout>(R.id.previewTiles)
@@ -297,9 +297,16 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
         clipToOutline = false
     }
 
-    override fun onDraw(canvas: Canvas) = frame.draw(canvas)
+    override fun onDraw(canvas: Canvas) = frame.draw(canvas, ring)
 
     override fun dispatchDraw(canvas: Canvas) = frame.drawScreen(canvas, dim) { super.dispatchDraw(it) }
+
+    /** The colour around the chosen one, 0 for none. */
+    var ring = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     /** How far it steps back behind the chosen one, 0 to 1. */
     var dim = 0f
@@ -316,7 +323,7 @@ class HomePreview @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     companion object {
         /** The width of the screen the preview shows, in dp. */
-        private const val SCREEN_WIDTH = 400f
+        private const val SCREEN_WIDTH = 336f
         /** Height of the phone for its width of 1. */
         const val ASPECT = 2.04f
     }
@@ -328,6 +335,8 @@ internal class PhoneFrame(context: Context) {
     private val base = context.getColorByAttr(android.R.attr.colorBackground)
     private val bezel = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3 * dp }
+    private val fade = Paint()
     private val body = RectF()
     private val clip = Path()
     private var radius = 0f
@@ -340,11 +349,18 @@ internal class PhoneFrame(context: Context) {
         bezel.shader = LinearGradient(0f, 0f, w, h, 0xFF39435A.toInt(), 0xFF0A0F1C.toInt(), Shader.TileMode.CLAMP)
         edge.shader = LinearGradient(0f, 0f, 0f, h, 0x99FFFFFF.toInt(), 0x33FFFFFF, Shader.TileMode.CLAMP)
         val inset = w * BEZEL
+        // What goes on below the edge leaves softly instead of being cut through.
+        fade.shader = LinearGradient(0f, h * 0.86f, 0f, h * 0.975f, base.withAlpha(0f), base, Shader.TileMode.CLAMP)
         clip.rewind()
         clip.addRoundRect(inset, inset, w - inset, h - inset, radius - inset, radius - inset, Path.Direction.CW)
     }
 
-    fun draw(canvas: Canvas) {
+    fun draw(canvas: Canvas, chosen: Int = 0) {
+        if (chosen != 0) {
+            ring.color = chosen
+            val out = 4.5f * dp
+            canvas.drawRoundRect(-out, -out, body.right + out, body.bottom + out, radius + out, radius + out, ring)
+        }
         canvas.drawRoundRect(body, radius, radius, bezel)
         val half = dp / 2
         canvas.drawRoundRect(half, half, body.right - half, body.bottom - half, radius - half, radius - half, edge)
@@ -355,7 +371,8 @@ internal class PhoneFrame(context: Context) {
         val save = canvas.save()
         canvas.clipPath(clip)
         content(canvas)
-        if (dim > 0f) canvas.drawColor(base.withAlpha(0.5f * dim))
+        canvas.drawPaint(fade)
+        if (dim > 0f) canvas.drawColor(base.withAlpha(0.34f * dim))
         canvas.restoreToCount(save)
     }
 
