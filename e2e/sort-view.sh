@@ -63,10 +63,10 @@ set_check() {
     menu_open && scroll_to "$1" 6 || return 1
     ui checked "$1" && is=on
     if [ "$is" = "$2" ]; then back; else ui tap "$1" >/dev/null; fi
-    sleep 1
+    sleep 1.5 # the sheet glides away
     menu_close
 }
-checked_now() { menu_open && scroll_to "$1" 6 && ui checked "$1"; local r=$?; back; return $r; }
+checked_now() { menu_open && scroll_to "$1" 6 && ui checked "$1"; local r=$?; back; menu_close; return $r; }
 # arrange KEY asc|desc DF-on|off: the sort menu set to that.
 arrange() {
     pick "$1" || return 1
