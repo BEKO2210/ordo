@@ -7,7 +7,9 @@ package me.zhanghai.android.files.editor.image
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
@@ -143,15 +145,14 @@ class ValueRulerView @JvmOverloads constructor(
 
     /**
      * The new design: the name at the start, the value at the end, under them the fine scale with a small triangle at the
-     * value, and at the foot the whole range with the part that is set. The scale stays fine (one step per [STEP_DP]); the line
-     * says where in the range it stands, so 80 % is seen at 80 %.
+     * value. The scale ends where the range ends.
      */
     private fun drawStudio(canvas: Canvas, accent: Int) {
         val density = resources.displayMetrics.density
         val scaled = density * resources.configuration.fontScale
         val centre = width / 2f
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        val header = height - 34 * density
+        val header = height - 32 * density
         val text = valueLabel(value)
         valuePaint.textSize = 16 * scaled
         val valueWidth = valuePaint.measureText(text)
@@ -189,20 +190,35 @@ class ValueRulerView @JvmOverloads constructor(
         pointer.close()
         canvas.drawPath(pointer, rangePaint)
 
-        val y = height - 4 * density
-        val zero = if (neutral > minimum && neutral < maximum && (minimum < 0f || neutral == 1f)) neutral else minimum
-        fun at(value: Float) = 2 * density + (value - minimum) / (maximum - minimum) * (width - 4 * density)
-        rangePaint.strokeWidth = 2 * density
-        rangePaint.color = 0x2EFFFFFF
-        canvas.drawLine(at(minimum), y, at(maximum), y, rangePaint)
-        rangePaint.color = accent
-        if (shown != zero) canvas.drawLine(at(zero), y, at(shown), y, rangePaint)
-        if (zero != minimum) {
-            rangePaint.color = 0xFFFFFFFF.toInt()
-            canvas.drawPoint(at(zero), y, rangePaint)
+        val colours = colours ?: return
+        // Where a colour goes when the value moves: the whole range in its own colours, with a mark at the value.
+        val y = height - 5 * density
+        val edge = 3 * density
+        if (coloursFor !== colours || coloursWidth != width) {
+            coloursShader = LinearGradient(edge, 0f, width - edge, 0f, colours, null, Shader.TileMode.CLAMP)
+            coloursFor = colours
+            coloursWidth = width
         }
+        rangePaint.shader = coloursShader
+        rangePaint.strokeWidth = 5 * density
+        rangePaint.color = 0xFFFFFFFF.toInt()
+        canvas.drawLine(edge, y, width - edge, y, rangePaint)
+        rangePaint.shader = null
+        val x = edge + (shown - minimum) / (maximum - minimum) * (width - 2 * edge)
+        canvas.drawCircle(x, y, 5 * density, rangePaint)
+        rangePaint.color = 0xFF0E0F11.toInt()
+        canvas.drawCircle(x, y, 3 * density, rangePaint)
     }
 
+    /** The colours from the lowest value to the highest, for a value that is about colour; else null. */
+    var colours: IntArray? = null
+        set(newValue) {
+            field = newValue
+            invalidate()
+        }
+    private var coloursFor: IntArray? = null
+    private var coloursWidth = 0
+    private var coloursShader: Shader? = null
     private val pointer = android.graphics.Path()
     private var valueAt = 0f
 

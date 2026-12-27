@@ -8,12 +8,17 @@
 <!-- What the chosen tool offers, under the picture. The ids are those of image_editor_fragment.xml, so
      ImageEditorFragment fills both designs the same way. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <LinearLayout android:id="@+id/studioRow" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:minHeight="48dp" android:orientation="horizontal" android:gravity="center_vertical"
+    <LinearLayout android:id="@+id/studioRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingStart="16dp" android:paddingEnd="16dp" android:visibility="gone">
         <FrameLayout android:id="@+id/studioSlot" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" />
     </LinearLayout>
+    <FrameLayout android:id="@+id/histogramControl" android:layout_width="match_parent" android:layout_height="48dp"
+        android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginBottom="4dp"
+        android:visibility="gone" />
+    <!-- "Auto" stands as the first option of the light; this button only keeps what it does. -->
+    <com.google.android.material.button.MaterialButton android:id="@+id/autoButton" android:layout_width="wrap_content"
+        android:layout_height="48dp" android:visibility="gone" />
     <FrameLayout android:id="@+id/specialControl" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:paddingTop="8dp" android:paddingBottom="5dp"
         android:paddingStart="13dp" android:paddingEnd="13dp" android:visibility="gone" />

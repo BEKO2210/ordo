@@ -6,27 +6,13 @@
   -->
 
 <!-- The picture, and what stands on or under it. -->
-<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
     <ImageView android:id="@+id/preview" android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/image_editor_edited" android:scaleType="fitCenter" />
     <com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/loading"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center" />
-    <LinearLayout android:id="@+id/studioTools" android:layout_width="wrap_content" android:layout_height="48dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-        <FrameLayout android:id="@+id/histogramControl" android:layout_width="104dp" android:layout_height="48dp"
-            android:visibility="gone" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/autoButton"
-            style="@style/Widget.Material3.Button.TonalButton.Icon" android:layout_width="wrap_content"
-            android:layout_height="48dp" android:minHeight="0dp" android:visibility="gone"
-            android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp"
-            android:paddingTop="0dp" android:paddingBottom="0dp"
-            android:text="@string/image_editor_auto" android:textAllCaps="false"
-            android:textAppearance="@style/TextAppearance.Ordo.Studio.Button" android:textColor="@android:color/white"
-            app:iconTint="@android:color/white" app:icon="@drawable/studio_auto_icon_24dp" />
-    </LinearLayout>
     <ImageButton android:id="@+id/studioCompare" style="@style/Widget.Ordo.Studio.Icon"
         android:src="@drawable/studio_compare_icon_24dp"
         android:contentDescription="@string/image_editor_compare" />

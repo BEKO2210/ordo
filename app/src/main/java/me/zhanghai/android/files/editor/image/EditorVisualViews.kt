@@ -590,7 +590,7 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
             invalidate()
         }
     private val tones = Path()
-    private val tonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x2EFFFFFF }
+    private val tonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x1FFFFFFF }
     private val axis = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val density = resources.displayMetrics.density

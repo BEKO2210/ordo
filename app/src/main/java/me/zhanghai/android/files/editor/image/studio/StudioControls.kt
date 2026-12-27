@@ -199,8 +199,8 @@ internal class StudioOptionView(
     }
     private val oval = RectF()
     private var progress = 0f
-    private val shownShare = SpringValue(this, 0f, .002f) { sign.invalidate() }
-    private val sign = object : ImageView(context) {
+    private val shownShare = SpringValue(this, 0f, .002f) { redraw() }
+    private val sign: ImageView = object : ImageView(context) {
         override fun onDraw(canvas: Canvas) {
             val inset = stroke / 2 + 1
             oval.set(inset, inset, width - inset, height - inset)
@@ -261,6 +261,8 @@ internal class StudioOptionView(
         springOnTouch()
         showChosen(0f)
     }
+
+    private fun redraw() = sign.invalidate()
 
     private fun showChosen(now: Float) {
         progress = now.coerceIn(0f, 1f)

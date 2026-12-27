@@ -8,7 +8,6 @@ package me.zhanghai.android.files.editor.image.studio
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -96,7 +95,7 @@ internal class StudioCard(context: Context, private val accent: Int) : FrameLayo
         minWidth = minHeight
         val edge = context.dpToDimensionPixelSize(8)
         setPadding(edge, edge, edge, edge)
-        background = InsetDrawable(pane(context, 24), 0, context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(4))
+        background = slim(context, pane(context, 24), y = 4)
         isClickable = true
         isFocusable = true
         isVisible = false

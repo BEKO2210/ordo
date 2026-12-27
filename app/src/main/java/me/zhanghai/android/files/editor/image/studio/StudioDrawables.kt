@@ -52,13 +52,24 @@ internal fun pane(context: Context, radius: Int, colour: Int = RAISED) = Gradien
 /** The ground of a button that lies on the picture itself. */
 internal fun overPicture(context: Context, radius: Int) = pane(context, radius, 0xB31A1B1E.toInt())
 
+/** [drawable] drawn [x] and [y] dp smaller than its view, which keeps its touch area and, other than with InsetDrawable, its padding. */
+internal fun slim(context: Context, drawable: Drawable, x: Int = 0, y: Int = 3): Drawable = context.dpToDimensionPixelSize(x).let { side ->
+    val edge = context.dpToDimensionPixelSize(y)
+    object : InsetDrawable(drawable, side, edge, side, edge) {
+        override fun getPadding(padding: Rect): Boolean {
+            padding.setEmpty()
+            return false
+        }
+    }
+}
+
 /** A main action as one pill in [colour]; resting it is only a hint of it. */
-internal fun solidPill(context: Context, colour: Int) = InsetDrawable(GradientDrawable().apply {
+internal fun solidPill(context: Context, colour: Int) = slim(context, GradientDrawable().apply {
     cornerRadius = context.dpToDimension(24)
     color = ColorStateList(
         arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(ColorUtils.setAlphaComponent(colour, 0x33), colour)
     )
-}, 0, context.dpToDimensionPixelSize(4), 0, context.dpToDimensionPixelSize(4))
+}, y = 4)
 
 /** Under the options that lie on the picture's lower edge: a fade into the canvas, solid from [solidFrom] on. */
 internal class PanelFadeDrawable : Drawable() {

@@ -266,7 +266,7 @@ ICONS = {
 # The picture studio draws its tools and options in thin outlines, all in one weight: drawable -> Material Symbol
 OUTLINES = {
     "studio_" + name + "_icon_24dp": symbol for name, symbol in {
-        "ai": "wand_shine", "light": "light_mode", "color": "palette", "looks": "photo_filter", "crop": "crop",
+        "ai": "wand_shine", "light": "light_mode", "color": "palette", "looks": "style", "crop": "crop",
         "heal": "healing", "local": "lasso_select", "curves": "line_curve", "hsl": "colors", "grading": "tonality",
         "effects": "vignette", "detail": "details",
         "exposure": "exposure", "contrast": "contrast", "highlights": "brightness_high", "shadows": "brightness_low",
@@ -276,7 +276,7 @@ OUTLINES = {
         "sharpen": "change_history", "radius": "adjust", "masking": "gradient", "noise": "noise_control_off",
         "color_noise": "blur_circular", "lightness": "brightness_6", "strength": "opacity", "balance": "balance",
         "blend": "join_inner", "size": "line_weight", "layer": "layers",
-        "close": "close", "undo": "undo", "redo": "redo", "export": "ios_share", "compare": "compare", "auto": "auto_awesome",
+        "close": "close", "undo": "undo", "redo": "redo", "export": "ios_share", "compare": "compare", "auto": "wand_stars",
         "reset": "restart_alt", "clipping": "warning", "tap": "touch_app", "person": "person", "eraser": "ink_eraser",
         "upscale": "hd", "quality": "high_quality", "rotate": "rotate_90_degrees_cw", "flip": "flip", "linear": "blur_linear",
         "radial": "blur_circular", "brush": "brush", "whole": "image", "save_look": "bookmark_add", "check": "check",
@@ -296,8 +296,9 @@ OUTLINE_FILE = """<!-- Material Symbols "{0}" (Apache-2.0), written by utils/mat
 def outlines():
     for drawable, symbol in OUTLINES.items():
         with urllib.request.urlopen(OUTLINE_URL.format(symbol)) as response:
-            paths = re.findall(r'android:pathData="([^"]+)"', response.read().decode())
-        if len(paths) != 1:
+            source = response.read().decode()
+        paths = re.findall(r'android:pathData="([^"]+)"', source)
+        if len(paths) != 1 or 'android:viewportWidth="960"' not in source:
             sys.exit(f"{symbol}: unexpected source format")
         (RES / "drawable" / (drawable + ".xml")).write_text(OUTLINE_FILE.format(symbol, paths[0]))
 

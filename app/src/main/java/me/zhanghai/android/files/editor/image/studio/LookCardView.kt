@@ -26,7 +26,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
  * A look as a small picture of the user's own photo with its name below, all of one size; the chosen one stands in a white
- * frame. [wide] fills a line of the column beside a landscape picture.
+ * frame. [wide] fills its half of the column beside a landscape picture.
  */
 @SuppressLint("ViewConstructor")
 internal class LookCardView(context: Context, private val wide: Boolean) : LinearLayout(context), LookTile {
@@ -71,7 +71,7 @@ internal class LookCardView(context: Context, private val wide: Boolean) : Linea
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(gap, gap, gap, gap)
         val width = if (wide) LayoutParams.MATCH_PARENT else context.dpToDimensionPixelSize(72)
-        addView(picture, LayoutParams(width, context.dpToDimensionPixelSize(if (wide) 112 else 96)))
+        addView(picture, LayoutParams(width, context.dpToDimensionPixelSize(if (wide) 84 else 88)))
         addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = context.dpToDimensionPixelSize(5)
             bottomMargin = context.dpToDimensionPixelSize(if (wide) 8 else 2)

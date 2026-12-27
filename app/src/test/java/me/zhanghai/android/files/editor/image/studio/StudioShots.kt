@@ -83,7 +83,7 @@ internal class StudioShots(private val folder: File) {
                 }
                 Tool.LOCAL -> {
                     shot("$name-local-empty")
-                    activity.findViewById<View>(R.id.specialControl).find("Linearer Verlauf").performClick()
+                    (activity.findViewById<View>(R.id.specialControl).find("Linearer Verlauf").parent as View).performClick()
                 }
                 Tool.GRADING -> model.set(me.zhanghai.android.files.editor.image.ColorGradingOperation(
                     shadowsHue = 210f, shadowsAmount = .6f, highlightsHue = 35f, highlightsAmount = .7f))

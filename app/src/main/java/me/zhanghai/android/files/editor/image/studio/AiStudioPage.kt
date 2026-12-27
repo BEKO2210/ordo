@@ -49,18 +49,14 @@ internal class AiStudioState(
 /** The AI studio: every tool as a card with the user's own picture, before and after a line of light. */
 @SuppressLint("ViewConstructor")
 internal class AiStudioPage(
-    context: Context, private val onCard: (AiCard) -> Unit, private val onRemoveModels: () -> Unit
+    context: Context, private val onCard: (AiCard) -> Unit
 ) : ScrollView(context) {
     private val cards = AiCard.entries.associateWith { card -> AiCardView(context, card).apply { setOnClickListener { onCard(card) } } }
     private val subtitle = text(R.style.TextAppearance_Ordo_Studio_Value, R.string.image_editor_ai_studio_text).apply {
-        setTextColor(0xCCFFFFFF.toInt())
+        typeface = android.graphics.Typeface.DEFAULT
+        setTextColor(0xFFD0D2D8.toInt())
     }
     private val notice = notice().apply { isVisible = false }
-    private val remove = pill(R.drawable.studio_delete_icon_24dp).apply {
-        isVisible = false
-        setOnClickListener { onRemoveModels() }
-    }
-
     private val rows = mutableListOf<LinearLayout>()
     private var stacked: Boolean? = null
 
@@ -89,10 +85,6 @@ internal class AiStudioPage(
                 topMargin = if (index == 0) side else gap
             })
         }
-        column.addView(remove, LinearLayout.LayoutParams(WRAP, WRAP).apply {
-            topMargin = side
-            gravity = Gravity.CENTER_HORIZONTAL
-        })
         addView(object : FrameLayout(context) {
             // A tablet keeps the cards at a size the eye takes in at once.
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -108,6 +100,8 @@ internal class AiStudioPage(
     /** Two cards side by side, or one under the other where a word of a title would not fit into half the width. */
     private fun arrangeRows(half: Int, gap: Int) {
         val stacked = cards.values.any { it.leastWidth > half }
+        val lines = cards.values.maxOf { it.linesAt(if (stacked) 2 * half + gap else half) }
+        cards.values.forEach { it.setLines(lines) }
         if (stacked == this.stacked) return
         this.stacked = stacked
         for (row in rows) {
@@ -124,10 +118,6 @@ internal class AiStudioPage(
         cards.forEach { (card, view) ->
             view.show(!card.needsModel || state.supported, state.missing[card]?.takeIf { it > 0 && state.supported })
         }
-        remove.isVisible = state.downloaded > 0
-        remove.text = context.getString(
-            R.string.image_editor_ai_remove_models, Formatter.formatShortFileSize(context, state.downloaded)
-        )
     }
 
     fun showHints(hints: Map<AiCard, AiHint>) = hints.forEach { (card, hint) -> cards.getValue(card).hint = hint }
@@ -165,26 +155,6 @@ internal class AiStudioPage(
         compoundDrawablePadding = edge
     }
 
-    private fun pill(icon: Int) = TextView(context).apply {
-        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Button)
-        gravity = Gravity.CENTER_VERTICAL
-        minHeight = context.dpToDimensionPixelSize(48)
-        minWidth = minHeight
-        background = pane(context, 24)
-        val drawable = context.sign(icon).apply {
-            setTint(0xFFFFFFFF.toInt())
-            val size = context.dpToDimensionPixelSize(18)
-            setBounds(0, 0, size, size)
-        }
-        setCompoundDrawablesRelative(drawable, null, null, null)
-        compoundDrawablePadding = context.dpToDimensionPixelSize(6)
-        setPadding(context.dpToDimensionPixelSize(13), 0, context.dpToDimensionPixelSize(15), 0)
-        isClickable = true
-        isFocusable = true
-        accessibilityDelegate = ButtonRole
-        springOnTouch()
-    }
-
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -202,25 +172,23 @@ internal object ButtonRole : View.AccessibilityDelegate() {
 internal class AiCardView(context: Context, private val card: AiCard) : FrameLayout(context) {
     private val radius = context.dpToDimension(12)
     private val halves = BeforeAfterView(context)
-    private val size = TextView(context).apply {
-        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
-        gravity = Gravity.CENTER_VERTICAL
-        val icon = context.sign(R.drawable.studio_download_icon_24dp).apply { setTint(0xFFFFFFFF.toInt()) }
-        val edge = context.dpToDimensionPixelSize(14)
-        icon.setBounds(0, 0, edge, edge)
-        setCompoundDrawablesRelative(icon, null, null, null)
-        compoundDrawablePadding = context.dpToDimensionPixelSize(3)
-        val side = context.dpToDimensionPixelSize(8)
-        setPadding(side, side / 2, side, side / 2)
-        background = overPicture(context, 12)
-        isVisible = false
-    }
-
     private val title = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
         textSize = 15f
         setText(card.title)
     }
+
+    private val sentence = TextView(context).apply {
+        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
+        typeface = android.graphics.Typeface.DEFAULT
+        textSize = 12f
+        setTextColor(0xFFD0D2D8.toInt())
+    }
+
+    /** Lines the sentence takes at a card's [width]; all cards get the same, so their titles stand on one line. */
+    fun linesAt(width: Int) = sentence.linesAt(width - 2 * context.dpToDimensionPixelSize(12))
+
+    fun setLines(lines: Int) = sentence.setLines(lines)
 
     /** What the longest word of the title needs with its margins. */
     val leastWidth: Int
@@ -249,21 +217,9 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
             setPadding(inside, orb + 2 * inside, inside, inside)
             gravity = Gravity.BOTTOM
             addView(title)
-            addView(TextView(context).apply {
-                TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
-                textSize = 12f
-                setTextColor(0xE6FFFFFF.toInt())
-                // The titles of two cards side by side stand on one line, however long their sentences are.
-                minLines = 2
-                setText(card.text)
-            })
+            addView(sentence)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-        addView(size, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            topMargin = inside
-            marginStart = orb + 2 * inside
-            marginEnd = inside
-        })
         isClickable = true
         isFocusable = true
         accessibilityDelegate = ButtonRole
@@ -274,9 +230,8 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
     fun show(enabled: Boolean, download: Long?) {
         isEnabled = enabled
         halves.alpha = if (enabled) 1f else .4f
-        size.isVisible = download != null
         val bytes = download?.let { Formatter.formatShortFileSize(context, it) }
-        size.text = bytes
+        sentence.text = listOfNotNull(context.getString(card.text), bytes).joinToString(" · ") { it.replace(' ', '\u00A0').takeIf { _ -> it === bytes } ?: it }
         contentDescription = listOfNotNull(
             context.getString(card.title), context.getString(card.text),
             bytes?.let { context.getString(R.string.image_editor_ai_card_download, it) },

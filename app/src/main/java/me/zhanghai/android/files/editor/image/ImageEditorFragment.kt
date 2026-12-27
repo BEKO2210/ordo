@@ -712,7 +712,7 @@ class ImageEditorFragment : Fragment() {
         binding.toolRow.children.forEach { it.isSelected = it.tag == selected }
         panelTitle?.text = getString(selected.label)
         binding.valueText.isVisible = selected != Tool.CURVES
-        binding.autoButton.isVisible = selected == Tool.LIGHT
+        binding.autoButton.isVisible = selected == Tool.LIGHT && studio == null
         // In the new design the curve has the histogram in its own plot.
         binding.histogramControl.isVisible = selected == Tool.LIGHT || selected == Tool.CURVES && studio == null
         model.setCropping(selected == Tool.CROP)
@@ -903,6 +903,7 @@ class ImageEditorFragment : Fragment() {
             model.clearCutout()
             showAiControls(findSubject = aiMode == AiMode.SUBJECT)
         })
+        var extra: View? = null
         fun clear(onClick: () -> Unit) = studio.roundButton(R.drawable.studio_close_icon_24dp, R.string.image_editor_ai_clear) { onClick() }
         var note = 0
         panel.addView(when (aiMode) {
@@ -917,8 +918,8 @@ class ImageEditorFragment : Fragment() {
             }
             AiMode.ERASE -> {
                 showAiBrush()
-                val best = if (ImageAiModel.LAMA.fits(ramBytes, true)) {
-                    studio.roundButton(R.drawable.studio_quality_icon_24dp, R.string.image_editor_ai_quality, aiBestQuality) { aiBestQuality = it }
+                extra = if (ImageAiModel.LAMA.fits(ramBytes, true)) {
+                    studio.switch(R.string.image_editor_ai_quality, aiBestQuality) { aiBestQuality = it }
                 } else {
                     aiBestQuality = false
                     note = R.string.image_editor_ai_quality_needs_ram
@@ -927,12 +928,13 @@ class ImageEditorFragment : Fragment() {
                 studio.actions(clear {
                     model.eraseStrokes = BrushMask()
                     localOverlay.mask = model.eraseStrokes
-                }, studio.mainButton(R.string.image_editor_ai_erase_run, ::eraseObject), best)
+                }, studio.mainButton(R.string.image_editor_ai_erase_run, ::eraseObject), null)
             }
             AiMode.UPSCALE -> studio.actions(null, studio.mainButton(R.string.image_editor_ai_upscale_run) {
                 withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
             }, null)
         })
+        extra?.let { panel.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
         if (note != 0) panel.addView(studio.hint(note).apply { setPadding(dp(16), 0, dp(16), dp(8)) })
         localOverlay.isVisible = brushOverlayActive && model.uiState.value.preview != null
         updateCutoutVisibility()
@@ -1815,7 +1817,7 @@ class ImageEditorFragment : Fragment() {
         val studio = studio
         val row = if (studio == null) cropRow(aspectNames, rotate, flip) else {
             // Two groups: turning and flipping beside compare, the shapes in a row of their own.
-            studio.slot(studio.strip(studio.cluster(
+            studio.slot(studio.strip(studio.line(
                 studio.named(rotate, R.string.image_editor_rotate, R.drawable.studio_rotate_icon_24dp),
                 studio.named(flip, R.string.image_editor_flip, R.drawable.studio_flip_icon_24dp)
             )).apply { centred = false })
@@ -1863,10 +1865,17 @@ class ImageEditorFragment : Fragment() {
 
     private fun showCurves() {
         binding.rulerRow.isVisible = false
-        binding.specialControl.layoutParams.height = dp(if (studio == null) 256 else 190)
+        binding.specialControl.layoutParams.height = dp(if (studio == null) 256 else if (isSidePanel) 340 else 300)
         binding.specialControl.removeAllViews()
-        val channelDots = studio?.let { CHANNEL_COLORS.map(it::dot) }.orEmpty()
-        choicesText(listOf("RGB", "R", "G", "B"), curveChannel, channelDots) { curveChannel = it; showCurves() }
+        val channels = if (studio == null) binding.choiceRow else ChipGroup(requireContext()).apply {
+            isSingleLine = true
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        binding.choiceRow.removeAllViews()
+        addChoices(channels, listOf("RGB", "R", "G", "B"), curveChannel, studio?.let { CHANNEL_COLORS.map(it::dot) }.orEmpty()) {
+            curveChannel = it; showCurves()
+        }
         val operation = current<CurvesOperation>() ?: CurvesOperation()
         val view = CurveEditorView(requireContext()).apply {
             points = listOf(operation.master, operation.red, operation.green, operation.blue)[curveChannel]
@@ -1892,7 +1901,7 @@ class ImageEditorFragment : Fragment() {
             view.onPointsChanged?.invoke(IDENTITY_CURVE, true)
             Unit
         }
-        binding.specialControl.addView(studio?.curve(view, straighten, histogramView) ?: view,
+        binding.specialControl.addView(studio?.curve(view, channels, straighten, histogramView) ?: view,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
@@ -1932,6 +1941,7 @@ class ImageEditorFragment : Fragment() {
                 setOnClickListener {
                     hslRange = index
                     row.children.forEachIndexed { childIndex, child -> child.isSelected = childIndex == index }
+                    nameHueRange()
                     configureRuler()
                 }
             }
@@ -1953,7 +1963,30 @@ class ImageEditorFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(48)
             ))
         }
+        nameHueRange()
         configureRuler()
+    }
+
+    /** The new design says which colour is chosen, in a word. */
+    private fun nameHueRange() {
+        val studio = studio ?: return
+        studio.slot(studio.heading(HSL_NAMES[hslRange]))
+    }
+
+    /** The colours the ruler of the new design runs through, for a value that is about colour. */
+    private fun rulerColours(spec: Adjustment): IntArray? {
+        fun hue(degrees: Float, saturation: Float = .85f, value: Float = 1f) =
+            Color.HSVToColor(floatArrayOf((degrees % 360f + 360f) % 360f, saturation, value))
+        val base = hslRange * 45f
+        return when {
+            tool == Tool.HSL && spec == Adjustment.HUE -> IntArray(13) { hue(base + (it - 6) * 30f) }
+            tool == Tool.HSL && spec == Adjustment.SATURATION -> intArrayOf(hue(base, 0f, .6f), hue(base, .55f), hue(base, 1f))
+            tool == Tool.HSL && spec == Adjustment.LIGHTNESS -> intArrayOf(hue(base, .85f, .15f), hue(base), hue(base, .15f))
+            spec == Adjustment.GRADING_HUE -> IntArray(13) { hue(it * 30f) }
+            spec == Adjustment.TEMPERATURE -> intArrayOf(0xFF4C8DFF.toInt(), 0xFFE9E9EC.toInt(), 0xFFFFB23E.toInt())
+            spec == Adjustment.TINT -> intArrayOf(0xFF3FBF6B.toInt(), 0xFFE9E9EC.toInt(), 0xFFE255C8.toInt())
+            else -> null
+        }
     }
 
     /** A tint per tone band: the band chips choose which tint the strength and hue steppers set. */
@@ -2008,7 +2041,6 @@ class ImageEditorFragment : Fragment() {
         icons: List<Drawable?> = emptyList(),
         selected: (Int) -> Unit
     ) {
-        studio?.segment(group)
         labels.forEachIndexed { index, label -> group.addView(Chip(requireContext()).apply {
             // Chip has no four-argument constructor; the filter style comes in through its drawable.
             setChipDrawable(ChipDrawable.createFromAttributes(
@@ -2024,6 +2056,7 @@ class ImageEditorFragment : Fragment() {
             studio?.pill(this, icons.getOrNull(index))
             if (index == checked) { isChecked = true; post { reveal() } }
         }) }
+        studio?.segment(group)
     }
 
     /** Scrolls the chip row so this chip is fully on screen. */
@@ -2067,6 +2100,7 @@ class ImageEditorFragment : Fragment() {
         }
         binding.minus.contentDescription = getString(R.string.image_editor_decrease, getString(spec.label))
         binding.plus.contentDescription = getString(R.string.image_editor_increase, getString(spec.label))
+        if (studio != null) binding.ruler.colours = rulerColours(spec)
         updateValueText()
         binding.ruler.onValueChanged = { value, final ->
             if (!final) model.beginChange()
@@ -2809,6 +2843,12 @@ internal enum class Adjustment(val label: Int, val minimum: Float, val maximum: 
 
 /** The frames of the crop pills: free, the picture's own shape, then the fixed ratios. */
 private val CROP_RATIOS = listOf(null, 1.25f, 1f, 4 / 3f, 16 / 9f, 3 / 2f)
+
+/** The eight hue ranges in words, as [HSL_COLORS]. */
+private val HSL_NAMES = listOf(
+    R.string.image_editor_hue_red, R.string.image_editor_hue_orange, R.string.image_editor_hue_lime, R.string.image_editor_hue_green,
+    R.string.image_editor_hue_cyan, R.string.image_editor_hue_blue, R.string.image_editor_hue_violet, R.string.image_editor_hue_pink
+)
 
 private val CHANNEL_COLORS = listOf(0xFFE2E8F0.toInt(), 0xFFF04438.toInt(), 0xFF22A35A.toInt(), 0xFF3B7BF6.toInt())
 

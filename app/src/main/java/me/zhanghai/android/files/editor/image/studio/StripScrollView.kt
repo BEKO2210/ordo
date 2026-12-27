@@ -44,7 +44,6 @@ class StripScrollView @JvmOverloads constructor(context: Context, attrs: Attribu
         isHorizontalScrollBarEnabled = false
         isHorizontalFadingEdgeEnabled = true
         setFadingEdgeLength(context.dpToDimensionPixelSize(16))
-        clipToPadding = false
         overScrollMode = OVER_SCROLL_IF_CONTENT_SCROLLS
     }
 

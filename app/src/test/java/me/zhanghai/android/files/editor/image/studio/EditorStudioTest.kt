@@ -10,7 +10,6 @@ import android.graphics.Bitmap
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.core.view.children
@@ -106,15 +105,16 @@ class EditorStudioTest {
 
     private fun View.all(): Sequence<View> = sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.all() } ?: emptySequence())
 
+    private fun aiPage() = view<ViewGroup>(R.id.studioContent).children.single { it is AiStudioPage } as ViewGroup
+
     private fun problems(): String {
         val problems = mutableListOf<String>()
         problems += layoutProblems(view(R.id.studioBar)).map { "bar: $it" }
         for (tool in STUDIO_TOOLS) {
             open(tool)
-            val root = if (tool == Tool.AI) view<FrameLayout>(R.id.studioContent) else view<ViewGroup>(R.id.controls)
+            val root = if (tool == Tool.AI) aiPage() else view<ViewGroup>(R.id.controls)
             // The value text is there for screen readers only and drawn in no colour.
             problems += layoutProblems(root).filterNot { "valueText" in it }.map { "$tool: $it" }
-            problems += layoutProblems(view(R.id.studioTools)).map { "$tool buttons: $it" }
             problems += layoutProblems(view(R.id.toolScroll)).map { "$tool dock: $it" }
             // A name on two lines beside names on one: the row must be high enough for it.
             root.all().filterIsInstance<StudioOptionView>().forEach { dial ->
@@ -194,7 +194,9 @@ class EditorStudioTest {
     @Test
     fun aDialShowsItsValueAndADoubleTapPutsItBack() {
         launch()
-        val dials = view<ViewGroup>(R.id.choiceRow).children.toList()
+        // "Auto" stands before the adjustments.
+        assertEquals("Auto", view<ViewGroup>(R.id.choiceRow).getChildAt(0).contentDescription)
+        val dials = view<ViewGroup>(R.id.choiceRow).children.drop(1).toList()
         assertEquals("Belichtung", dials[0].contentDescription)
         view<View>(R.id.plus).performClick()
         settle()
@@ -375,10 +377,12 @@ class EditorStudioTest {
         val density = activity.resources.displayMetrics.density
         assertTrue((rail.width + view<View>(R.id.controls).width) / density <= 300)
         val place = IntArray(2).also(rail::getLocationInWindow)
-        assertTrue(place[1] + rail.height <= activity.window.decorView.height - 96)
+        // The bar itself runs on to the edge of the screen, its tools do not.
+        assertTrue(place[1] + rail.height - rail.paddingBottom <= activity.window.decorView.height - 96)
         // Whole tools only, at rest.
-        val item = view<ViewGroup>(R.id.toolRow).getChildAt(0)
-        assertTrue((rail.height - 16 * density) % item.height < 12)
+        val room = rail.height - rail.paddingTop - rail.paddingBottom
+        val row = view<ViewGroup>(R.id.toolRow)
+        assertTrue(row.height <= room || room % row.getChildAt(0).height < row.childCount)
     }
 
     @Test

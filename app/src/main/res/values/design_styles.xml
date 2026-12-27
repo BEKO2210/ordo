@@ -45,6 +45,8 @@
     </style>
 
     <style name="TextAppearance.Ordo.Studio.Value">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">13sp</item>
     </style>
 
@@ -52,7 +54,10 @@
         <item name="android:textSize">20sp</item>
     </style>
 
+    <!-- Everything small speaks in the plain face; the display face is for headings, values and main actions. -->
     <style name="TextAppearance.Ordo.Studio.Label">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">11sp</item>
     </style>
 
