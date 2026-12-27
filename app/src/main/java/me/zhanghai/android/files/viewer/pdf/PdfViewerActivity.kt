@@ -260,11 +260,14 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         )
     }
 
+    // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
+    private var resumeNotice: Snackbar? = null
+
     private fun continueAt(position: Int) {
         goToPage(position + 1)
-        Snackbar.make(
+        resumeNotice = Snackbar.make(
             binding.root, getString(R.string.pdf_viewer_resume_notice_format, position + 1), RESUME_NOTICE_MS
-        ).setAction(R.string.music_resume_from_start) { goToPage(1) }.show()
+        ).setAction(R.string.music_resume_from_start) { goToPage(1) }.also { it.show() }
     }
 
     // Outlives the screen, as closing the pages does (onDestroy).

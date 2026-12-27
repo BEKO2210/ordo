@@ -574,10 +574,14 @@ internal class EditorStudio(
 
     fun endExample() = endSplit()
 
+    // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
+    private var message: com.google.android.material.snackbar.Snackbar? = null
+
     /** Says that something is done, with what can be done with it. */
-    fun said(text: Int, action: Int, onAction: () -> Unit) =
-        com.google.android.material.snackbar.Snackbar.make(frame, text, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-            .setAnchorView(if (dock.isShown) dock else null).setAction(action) { onAction() }.show()
+    fun said(text: Int, action: Int, onAction: () -> Unit) {
+        message = com.google.android.material.snackbar.Snackbar.make(frame, text, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+            .setAnchorView(if (dock.isShown) dock else null).setAction(action) { onAction() }.also { it.show() }
+    }
 
     /** The adjustments of a tool as options in [group]. A second tap right after the first puts one back to its start. */
     fun showDials(group: ChipGroup, items: List<Adjustment>, chosen: Int, onSelect: (Int) -> Unit) {
