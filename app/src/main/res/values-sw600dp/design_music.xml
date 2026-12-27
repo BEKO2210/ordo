@@ -2,19 +2,19 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Tablets have the room for larger covers and controls. -->
 <resources>
-    <dimen name="music_recent_size">200dp</dimen>
+    <dimen name="music_recent_size">170dp</dimen>
     <dimen name="music_section_text">22sp</dimen>
     <dimen name="music_player_side">@dimen/phi_89</dimen>
-    <dimen name="music_player_play">80dp</dimen>
+    <dimen name="music_player_play">89dp</dimen>
     <dimen name="music_dock_text">14sp</dimen>
     <dimen name="music_dock_icon">26dp</dimen>
     <item name="music_player_cover_weight" type="dimen" format="float">1.1</item>
-    <dimen name="music_player_seek_height">72dp</dimen>
+    <dimen name="music_player_seek_height">89dp</dimen>
     <dimen name="music_player_gap">@dimen/phi_13</dimen>
     <dimen name="music_dock_gap">@dimen/phi_34</dimen>
     <dimen name="music_transport_gap">@dimen/phi_21</dimen>
     <dimen name="music_dock_height">68dp</dimen>
-    <dimen name="music_song_text">34sp</dimen>
+    <dimen name="music_song_text">40sp</dimen>
     <dimen name="music_transport_inset">@dimen/phi_55</dimen>
     <dimen name="music_time_text">16sp</dimen>
 </resources>

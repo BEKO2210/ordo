@@ -52,6 +52,9 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         }
         // One entry for every place the music can go to: the sheet behind it offers the system's outputs as well.
         binding.toolbar.menu.findItem(R.id.actionOutput).isVisible = false
+        // Down, not away: the music plays on in the mini player.
+        binding.toolbar.setNavigationIcon(R.drawable.expand_more_icon_24dp)
+        if (context.resources.configuration.smallestScreenWidthDp >= 600) binding.artist.textSize = 20f
         binding.playPause.springOnTouch()
         ViewCompat.setAccessibilityHeading(binding.title, true)
         val side = context.resources.getDimensionPixelSize(if (isSplit) R.dimen.phi_21 else R.dimen.music_player_side)
@@ -117,7 +120,7 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
             binding.playPause, ContextCompat.getColorStateList(context, R.color.music_on_play)
         )
         val ink = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface)
-        binding.seekBar.trackInactiveTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink, 0x66))
+        binding.seekBar.trackInactiveTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink, 0x80))
     }
 
     /** The cover takes what the controls leave of the height, so that nothing needs scrolling at the usual letter size. */

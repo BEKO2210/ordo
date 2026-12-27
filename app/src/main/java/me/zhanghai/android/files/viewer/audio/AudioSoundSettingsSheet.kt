@@ -716,6 +716,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             card.toggle.isChecked = enabled()
             card.ring.setProgressCompat((fraction() * 100).roundToInt(), Motion.any && !firstRender)
             card.ring.alpha = if (active) 1f else OFF_ALPHA
+            look?.showStrength(card, active)
             val noteText = if (active) note?.invoke() else null
             card.state.isVisible = greyed || noteText != null
             card.state.text = if (greyed) getString(R.string.audio_sound_mono_greyed) else noteText

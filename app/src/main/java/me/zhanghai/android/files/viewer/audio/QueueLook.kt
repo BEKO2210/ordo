@@ -36,6 +36,7 @@ internal object QueueLook {
             androidx.core.widget.TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Display_Song)
             val side = resources.getDimensionPixelSize(R.dimen.phi_21)
             setPadding(side, 0, side, resources.getDimensionPixelSize(R.dimen.phi_13))
+            translationY = -resources.getDimension(R.dimen.phi_8)
             ViewCompat.setAccessibilityHeading(this, true)
         })
     }
@@ -50,7 +51,8 @@ internal object QueueLook {
         line.addView(art.root, 0)
         line.setTag(R.id.art, art)
         val inner = line.resources.getDimensionPixelSize(R.dimen.phi_8)
-        line.setPaddingRelative(inner, inner, 0, inner)
+        val air = line.resources.getDimensionPixelSize(R.dimen.phi_5)
+        line.setPaddingRelative(inner, air, 0, air)
         val side = row.root.resources.getDimensionPixelSize(R.dimen.space_gutter)
         (row.root.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = side; marginEnd = side }
     }

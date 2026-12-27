@@ -16,7 +16,8 @@
     <color name="music_on_play">#FFFFFF</color>
 
     <dimen name="music_cover_radius">10dp</dimen>
-    <dimen name="music_recent_size">132dp</dimen>
+    <!-- The least a cover in the row measures; as many as fit share the width (MusicStart). -->
+    <dimen name="music_recent_size">92dp</dimen>
     <dimen name="music_section_text">17sp</dimen>
     <dimen name="music_player_side">@dimen/space_gutter</dimen>
     <dimen name="music_player_seek_height">55dp</dimen>
@@ -41,6 +42,8 @@
         <item name="actionBarTheme">@style/ThemeOverlay.Ordo.MusicStudio.Toolbar</item>
         <!-- The side menu's ground. -->
         <item name="android:colorBackground">@color/music_panel</item>
+        <item name="android:textColorSecondary">@color/music_quiet</item>
+        <item name="colorOnSurfaceVariant">@color/music_quiet</item>
     </style>
     <!-- The side menu marks its place in neutral: the screen's one accent is the cover's. -->
     <style name="ThemeOverlay.Ordo.MusicStudio.Menu" parent="">
@@ -117,21 +120,28 @@
         <item name="autoSizeTextType">none</item>
     </style>
 
-    <!-- A way into the library: sign, name, chevron. -->
+    <!-- A way into the library: sign and name on a flat tile. -->
     <style name="Widget.Ordo.MusicStudio.Area" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?selectableItemBackground</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/music_area_tile</item>
         <item name="android:clickable">true</item>
-        <item name="android:drawablePadding">@dimen/phi_21</item>
+        <item name="android:drawablePadding">10dp</item>
         <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:hyphenationFrequency">none</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:textAppearance">?textAppearanceBody1</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_8</item>
         <item name="android:textColor">?colorOnSurface</item>
-        <item name="drawableEndCompat">@drawable/arrow_end_icon_white_24dp</item>
-        <item name="drawableTint">?android:textColorSecondary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+        <item name="autoSizeMinTextSize">11sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="drawableTint">?colorOnSurface</item>
     </style>
 
     <style name="Widget.Ordo.MusicStudio.Heading" parent="">

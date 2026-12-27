@@ -42,8 +42,8 @@ import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * How Ordo Music's library looks in the new design: a quiet neutral ground on which the covers are the colour, a panel under the
- * playing row and one accent for the whole screen. [MusicLauncherActivity] asks it where the two designs differ and has none in
+ * How Ordo Music's library looks in the new design: a quiet neutral ground on which the covers are the colour,
+ * and one accent for the whole screen. [MusicLauncherActivity] asks it where the two designs differ and has none in
  * the classic design.
  */
 internal class MusicLook(private val activity: Activity, private val binding: MusicLauncherActivityBinding) {
@@ -144,6 +144,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
 
     fun styleHeader(header: MusicLibraryHeaderBinding) {
         header.title.typeface = display
+        header.root.updatePadding(top = activity.dpToDimensionPixelSize(8))
     }
 
     /** "Play" is the page's one filled pill, "Shuffle" an outline of the same size. */
@@ -200,11 +201,11 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
      * there. The list's own fade is linear and leaves them faintly visible.
      */
     inner class BottomFade : RecyclerView.ItemDecoration() {
-        private val height = activity.dpToDimension(72f)
+        private val height = activity.dpToDimension(40f)
         private val paint = Paint().apply {
             shader = LinearGradient(
                 0f, 0f, 0f, height, intArrayOf(ColorUtils.setAlphaComponent(backdrop, 0), backdrop, backdrop),
-                floatArrayOf(0f, 0.72f, 1f), Shader.TileMode.CLAMP
+                floatArrayOf(0f, 0.8f, 1f), Shader.TileMode.CLAMP
             )
         }
 
@@ -224,14 +225,10 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         setColor(ContextCompat.getColor(activity, R.color.music_handle))
     }
 
-    /** Behind a row: nothing at rest, a panel while its song plays, the accent while it is selected. */
-    fun rowBackground(playing: Boolean = false, @ColorInt selected: Int? = null): Drawable {
+    /** Behind a row: the accent while it is selected. The playing one is marked by its sign and colour alone. */
+    fun rowBackground(@ColorInt selected: Int? = null): Drawable {
         val radius = activity.dpToDimension(14f)
-        val shape = when {
-            selected != null -> GradientDrawable().apply { cornerRadius = radius; setColor(selected) }
-            playing -> musicPanel(activity, radius)
-            else -> null
-        }
+        val shape = selected?.let { GradientDrawable().apply { cornerRadius = radius; setColor(it) } }
         val mask = GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
         return RippleDrawable(highlight, shape?.let(::inset), inset(mask))
     }

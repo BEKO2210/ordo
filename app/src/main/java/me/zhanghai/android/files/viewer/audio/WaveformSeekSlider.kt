@@ -26,9 +26,11 @@ class WaveformSeekSlider @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = com.google.android.material.R.attr.sliderStyle
 ) : PlayerSeekSlider(context, attrs, defStyleAttr) {
-    private val barWidth = context.dpToDimension(3f)
-    private val barStep = context.dpToDimension(5.5f)
-    private val handleRadius = context.dpToDimension(7f)
+    private val scale = if (resources.configuration.smallestScreenWidthDp >= 600) 1.5f else 1f
+    private val barWidth = context.dpToDimension(3f) * scale
+    private val barStep = context.dpToDimension(5.5f) * scale
+    private val handleRadius = context.dpToDimension(7f) * scale
+    private val handleAir = context.dpToDimension(3f)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var heights = FloatArray(0)
     private var played = 0
@@ -80,8 +82,12 @@ class WaveformSeekSlider @JvmOverloads constructor(
         val rest = trackInactiveTintList.defaultColor
         val alpha = if (isEnabled) 1f else DISABLED_ALPHA
         val grown = if (isGrabbed) GRABBED_HEIGHT else REST_HEIGHT
+        val radius = handleRadius * if (isGrabbed || isFocused && !isInTouchMode) HELD_SIZE else 1f
+        val handle = head.coerceIn(radius, room - radius)
         for (index in heights.indices) {
             val x = index * step
+            // The handle stands free between the bars.
+            if (x + barWidth > handle - radius - handleAir && x < handle + radius + handleAir) continue
             val half = middle * grown * heights[index]
             val isPlayed = if (rtl) x + barWidth / 2 > head else x + barWidth / 2 < head
             paint.color = if (isPlayed) played else rest
@@ -93,8 +99,7 @@ class WaveformSeekSlider @JvmOverloads constructor(
         // The handle at the exact place, larger while a finger or the keyboard holds it.
         paint.color = handleColor
         paint.alpha = (255 * alpha).toInt()
-        val radius = handleRadius * if (isGrabbed || isFocused && !isInTouchMode) HELD_SIZE else 1f
-        canvas.drawCircle(left + head.coerceIn(radius, room - radius), middle, radius, paint)
+        canvas.drawCircle(left + handle, middle, radius, paint)
     }
 
     private companion object {

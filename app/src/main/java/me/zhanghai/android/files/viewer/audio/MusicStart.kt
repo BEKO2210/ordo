@@ -10,7 +10,7 @@ import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.core.view.children
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -19,7 +19,7 @@ import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.databinding.MusicStartBinding
 import me.zhanghai.android.files.databinding.MusicStartCoverBinding
 import me.zhanghai.android.files.design.springOnTouch
-import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
  * What stands above the songs in the new design: the newest covers and, where the tabs do not fit side by side, a plain list of
@@ -32,7 +32,8 @@ internal class MusicStart(private val context: Context, private val listener: Li
         fun onRecentMenu(anchor: View, song: MusicSong)
     }
 
-    enum class Area { FAVORITES, ALBUMS, ARTISTS, PLAYLISTS, FOLDERS }
+    /** In the order of the layout's tiles. */
+    enum class Area { FAVORITES, PLAYLISTS, ALBUMS, ARTISTS, RECENT, FOLDERS }
 
     private val covers = CoverAdapter()
 
@@ -53,20 +54,35 @@ internal class MusicStart(private val context: Context, private val listener: Li
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = hideCutNames(recyclerView)
             })
             binding.recentCovers.addOnLayoutChangeListener { list, _, _, _, _, _, _, _, _ -> hideCutNames(list as RecyclerView) }
-            // The order of the layout's rows; the wide layout has none.
-            binding.areas?.children?.forEachIndexed { index, view ->
+            // The wide layout has none.
+            val pairs = binding.areas?.children.orEmpty().map { it as LinearLayout }
+            pairs.flatMap { it.children }.forEachIndexed { index, view ->
                 view.setOnClickListener { listener.onOpenArea(Area.entries[index]) }
                 view.asButton()
-                WordBreaks.keepWordsWhole(view as TextView)
             }
+            if (context.resources.configuration.fontScale > LARGE_FONT) pairs.forEach(::stack)
         }
+
+    /** Large letters need the full width for each name. */
+    private fun stack(pair: LinearLayout) {
+        pair.orientation = LinearLayout.VERTICAL
+        for (tile in pair.children) tile.layoutParams = tile.layoutParams.apply { width = ViewGroup.LayoutParams.MATCH_PARENT }
+    }
 
     /** [side]: the page's margin on phones, none where the whole column is already set in. */
     fun bindTop(binding: MusicStartBinding, side: Int) {
         binding.recentTitle.setPaddingRelative(side, 0, side, 0)
         SideAir.side = side
         binding.recentCovers.invalidateItemDecorations()
-        binding.areas?.children?.forEach { it.setPaddingRelative(side, 0, side, 0) }
+        binding.areas?.setPaddingRelative(side, 0, side, 0)
+    }
+
+    /** Whole covers beside each other with their names, and a glimpse of the next one. */
+    private fun coverSize(width: Int): Int {
+        val gap = context.resources.getDimensionPixelSize(R.dimen.phi_13)
+        val room = width - SideAir.side - context.dpToDimensionPixelSize(PEEK_DP)
+        val count = (room / (context.resources.getDimensionPixelSize(R.dimen.music_recent_size) + gap)).coerceAtLeast(2)
+        return room / count - gap
     }
 
     /** A cover that peeks in shows only its picture: half a word says nothing. */
@@ -80,6 +96,12 @@ internal class MusicStart(private val context: Context, private val listener: Li
     }
 
     private inner class CoverAdapter : RecyclerView.Adapter<CoverHolder>() {
+        private var recycler: RecyclerView? = null
+
+        override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+            recycler = recyclerView
+        }
+
         override fun getItemCount(): Int = songs.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CoverHolder =
@@ -91,7 +113,10 @@ internal class MusicStart(private val context: Context, private val listener: Li
 
         override fun onBindViewHolder(holder: CoverHolder, position: Int) {
             val song = songs[position]
+            val size = coverSize((recycler?.width ?: 0).takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels)
             holder.binding.apply {
+                root.layoutParams = root.layoutParams.apply { width = size }
+                art.root.layoutParams = art.root.layoutParams.apply { width = size; height = size }
                 title.text = song.title
                 info.text = song.artist ?: context.getString(R.string.audio_player_unknown_artist)
                 art.cover.loadCover(
@@ -121,6 +146,11 @@ internal class MusicStart(private val context: Context, private val listener: Li
     }
 
     private class CoverHolder(val binding: MusicStartCoverBinding) : RecyclerView.ViewHolder(binding.root)
+
+    private companion object {
+        const val LARGE_FONT = 1.3f
+        const val PEEK_DP = 26
+    }
 }
 
 /** The newest songs, one per album, so the row shows different covers; songs without an album stand for themselves. */

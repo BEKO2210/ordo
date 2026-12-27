@@ -312,8 +312,9 @@ class EqualizerCurveView @JvmOverloads constructor(
         ringPaint.color = ringColor
         for (i in 0 until BANDS) {
             val scale = if (i == activeBand && dragArmed) handleScale else 1f
-            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_RING_DP) * scale, ringPaint)
-            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_DP) * scale, handlePaint)
+            val size = scale * if (tint == null) 1f else SLIM
+            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_RING_DP) * size, ringPaint)
+            canvas.drawCircle(xs[i], ys[i], dp(HANDLE_DP) * size, handlePaint)
         }
         if (dragArmed && activeBand >= 0) drawBubble(canvas, xs[activeBand], ys[activeBand])
     }
@@ -458,6 +459,8 @@ class EqualizerCurveView @JvmOverloads constructor(
         private const val MORPH_MS = 320L
         private const val ACCESSIBILITY_STEP_DB = 0.5f
         private const val HANDLE_DP = 9f
+        /** The new design's smaller points let the curve be seen; they are caught as easily, by the nearest band. */
+        private const val SLIM = 0.7f
         private const val HANDLE_RING_DP = 11f
         private const val HANDLE_ACTIVE_SCALE = 1.3f
         private const val FILL_ALPHA = 0x47

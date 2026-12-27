@@ -17,7 +17,7 @@
         android:id="@+id/recentCovers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fadingEdgeLength="@dimen/phi_55"
+        android:fadingEdgeLength="@dimen/phi_21"
         android:orientation="horizontal"
         android:requiresFadingEdge="horizontal" />
 </LinearLayout>

@@ -432,6 +432,11 @@ class MusicStudioScreenTest {
             assertTrue(activity.shown(R.id.areas))
             assertFalse(activity.isFinishing)
         }
+        activity.findViewById<View>(R.id.areaRecent).performClick()
+        settle(activity)
+        assertEquals(activity.getString(R.string.music_nav_recent), activity.findViewById<Toolbar>(R.id.toolbar).title)
+        activity.onBackPressedDispatcher.onBackPressed()
+        settle(activity)
         for ((name, tab) in listOf("artists" to 2, "albums" to 1)) {
             tabs.getTabAt(tab)!!.select()
             settle(activity)

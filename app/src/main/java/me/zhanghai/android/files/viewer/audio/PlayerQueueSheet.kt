@@ -245,7 +245,9 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             val song = runCatching { java.net.URI.create(item.mediaId).path }.getOrNull()?.let { songs[it] }
             holder.binding.title.text = song?.title ?: title(item)
             val artist = song?.artist ?: item.mediaMetadata.artist
-            holder.binding.subtitle.text = artist ?: ""
+            holder.binding.subtitle.text = if (Settings.isNewDesign && song != null && !artist.isNullOrBlank()) {
+                getString(R.string.audio_player_artist_album_format, artist, formatSongTime(song.durationMs))
+            } else artist ?: ""
             holder.binding.subtitle.isVisible = !artist.isNullOrBlank()
             if (Settings.isNewDesign) QueueLook.showCover(holder.binding, song, holder.binding.title.text)
             holder.binding.bars.isVisible = playing

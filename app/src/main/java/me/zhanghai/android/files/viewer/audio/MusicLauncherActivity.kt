@@ -1265,7 +1265,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 it.measuredWidth
             } ?: 0
         } ?: 0
-        val equal = rowWidth > 0 && widest * tabs.tabCount <= rowWidth
+        // The new design keeps the words together at the start instead of spreading them over a tablet.
+        val equal = look == null && rowWidth > 0 && widest * tabs.tabCount <= rowWidth
         val mode = if (equal) TabLayout.MODE_FIXED else TabLayout.MODE_SCROLLABLE
         if (tabs.tabMode != mode) {
             tabs.tabMode = mode
@@ -1432,6 +1433,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private inner class StartListener : MusicStart.Listener {
         override fun onOpenArea(area: MusicStart.Area) {
             val target = when (area) {
+                MusicStart.Area.RECENT -> return openSection(SECTION_RECENT)
                 MusicStart.Area.FAVORITES -> TAB_FAVORITES
                 MusicStart.Area.ALBUMS -> TAB_ALBUMS
                 MusicStart.Area.ARTISTS -> TAB_ARTISTS
@@ -1549,7 +1551,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                     art.selected.isVisible = selected && row.number == null
                     if (row.number != null && selected) number.text = "✓"
                     root.isActivated = selected
-                    root.background = if (selected) selectedBackground() else rowBackground(current)
+                    root.background = if (selected) selectedBackground() else rowBackground()
                     root.setOnLongClickListener {
                         toggleSelection(song.path)
                         true
@@ -1692,8 +1694,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     // The new design moves the bars only with full motion.
     private fun barsMove(): Boolean = look == null || Motion.full
 
-    private fun rowBackground(playing: Boolean = false): Drawable? {
-        look?.let { return it.rowBackground(playing) }
+    private fun rowBackground(): Drawable? {
+        look?.let { return it.rowBackground() }
         val value = android.util.TypedValue()
         theme.resolveAttribute(androidx.appcompat.R.attr.selectableItemBackground, value, true)
         return ContextCompat.getDrawable(this, value.resourceId)

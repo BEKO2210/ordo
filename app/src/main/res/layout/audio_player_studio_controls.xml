@@ -220,6 +220,6 @@
             android:id="@+id/actionCast"
             style="@style/Widget.Ordo.MusicStudio.Small"
             android:text="@string/music_play_on"
-            app:icon="@drawable/audio_output_icon_24dp" />
+            app:icon="@drawable/audio_speaker_icon_24dp" />
     </LinearLayout>
 </merge>

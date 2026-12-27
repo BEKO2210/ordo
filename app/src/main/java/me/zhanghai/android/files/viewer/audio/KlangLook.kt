@@ -55,6 +55,7 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
         binding.equalizerCurve.tint = accent
         ((binding.equalizerReset.parent as ViewGroup).getChildAt(0) as TextView).setText(R.string.music_curve_hint)
         // What goes on below fades out instead of being cut.
+        (binding.presets.parent as View).setFadingEdgeLength(context.dpToDimensionPixelSize(13))
         for (pane in listOfNotNull<View>(
             binding.root, sheet.findViewById(R.id.klangLeftPane), sheet.findViewById(R.id.klangRightPane)
         )) {
@@ -170,9 +171,13 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
         (effect.ring.parent as View).layoutParams.apply { width = column; height = column }
         effect.ring.indicatorSize = context.dpToDimensionPixelSize(44)
         effect.ring.trackThickness = context.dpToDimensionPixelSize(3)
-        effect.ring.setIndicatorColor(accent)
         switches(effect.root)
     }
+
+    /** The ring only wears the accent while its effect works. */
+    fun showStrength(effect: KlangEffectCardBinding, active: Boolean) = effect.ring.setIndicatorColor(
+        if (active) accent else MaterialColors.getColor(effect.root, com.google.android.material.R.attr.colorOutline)
+    )
 
     /** A card's sign in the middle of a round pane; it keeps its tint, the screen's accent. */
     private fun sign(view: ImageView) {
@@ -204,11 +209,19 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
         else -> null
     }
 
+    // Three whole cards stand beside each other on a phone.
+    private fun tileWidth(): Int {
+        val res = context.resources
+        val sheet = minOf(res.displayMetrics.widthPixels, res.getDimensionPixelSize(R.dimen.klang_sheet_max_width))
+        val room = sheet - 2 * res.getDimensionPixelSize(R.dimen.klang_space_lg) - 2 * res.getDimensionPixelSize(R.dimen.klang_space_sm)
+        return minOf(room / 3, context.dpToDimensionPixelSize(122))
+    }
+
     /** A preset card: big enough that its curve is the picture. */
     fun createTile(tile: KlangPresetTileBinding, curve: PresetCurveDrawable) {
         curve.filled = true
         tile.root.layoutParams = LinearLayout.LayoutParams(
-            context.dpToDimensionPixelSize(122), ViewGroup.LayoutParams.WRAP_CONTENT
+            tileWidth(), ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { marginEnd = context.resources.getDimensionPixelSize(R.dimen.klang_space_sm) }
         (tile.root.getChildAt(0) as LinearLayout).apply {
             layoutParams = layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
