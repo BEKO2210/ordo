@@ -338,7 +338,8 @@ class TextEditorScreenTest {
         controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
         controllers.last().start().resume()
 
-        runStartedJobs { file.readText() == "gespeichert" }
+        // The message comes in the same step as the clean-up of the drafts.
+        runStartedJobs { ShadowToast.getTextOfLatestToast() == activity.getString(R.string.text_editor_save_success) }
         idle()
 
         assertEquals("neu\n".repeat(50_000), drafts.listFiles().orEmpty().single().readText())
