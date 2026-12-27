@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <color name="music_glass">#1FFFFFFF</color>
-    <color name="music_glass_rim">#2EFFFFFF</color>
+    <color name="music_backdrop">#0E0F11</color>
+    <color name="music_panel">#1A1B1E</color>
+    <color name="music_raised">#26282C</color>
+    <color name="music_glass">#19FFFFFF</color>
+    <color name="music_glass_rim">#0FFFFFFF</color>
+    <color name="music_handle">#66FFFFFF</color>
+    <color name="music_play">#FFFFFF</color>
+    <color name="music_on_play">#15171B</color>
 </resources>

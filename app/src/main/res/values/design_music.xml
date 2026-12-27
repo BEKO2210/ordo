@@ -1,17 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Ordo Music in the new design; the classic one never uses these. -->
+<!-- Ordo Music in the new design; the classic one never uses these. Three neutral steps and a hairline: the covers are the
+     colour. -->
 <resources>
-    <color name="music_glass">#C7FFFFFF</color>
-    <color name="music_glass_rim">#245B6B8A</color>
+    <color name="music_backdrop">#F5F6F8</color>
+    <color name="music_panel">#FFFFFF</color>
+    <color name="music_raised">#FFFFFF</color>
+    <!-- Round buttons and pills, also on the colour of a cover. -->
+    <color name="music_glass">#120E1014</color>
+    <color name="music_glass_rim">#140E1014</color>
+    <color name="music_handle">#660E1014</color>
+    <!-- The player's play button: the strongest neutral there is. -->
+    <color name="music_play">#15171B</color>
+    <color name="music_on_play">#FFFFFF</color>
 
-    <dimen name="music_player_side">13dp</dimen>
-    <dimen name="music_player_orb">84dp</dimen>
-    <dimen name="music_player_seek_height">55dp</dimen>
-    <dimen name="music_cover_radius">26dp</dimen>
+    <dimen name="music_cover_radius">10dp</dimen>
     <dimen name="music_recent_size">@dimen/phi_144</dimen>
+    <dimen name="music_player_side">@dimen/space_gutter</dimen>
+    <dimen name="music_player_seek_height">55dp</dimen>
+    <dimen name="music_player_play">64dp</dimen>
+    <dimen name="music_song_text">24sp</dimen>
+    <!-- The player on its side: the cover's share of the width beside 1.2 for the controls. -->
+    <item name="music_player_cover_weight" type="dimen" format="float">0.8</item>
 
-    <!-- Toolbar buttons as round panes of glass; applied through ?actionBarTheme, so the layouts stay shared. -->
+    <!-- The library's toolbar buttons as round panes; applied through ?actionBarTheme, so the layouts stay shared. -->
     <style name="ThemeOverlay.Ordo.MusicStudio" parent="">
         <item name="actionBarTheme">@style/ThemeOverlay.Ordo.MusicStudio.Toolbar</item>
     </style>
@@ -31,71 +43,68 @@
         <item name="android:background">@drawable/music_glass_circle</item>
     </style>
 
-    <style name="Widget.Ordo.MusicStudio.RoundButton" parent="">
-        <item name="android:layout_width">48dp</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:background">@drawable/music_glass_circle</item>
-        <item name="android:padding">12dp</item>
-        <item name="android:scaleType">fitCenter</item>
-        <item name="tint">?colorOnSurface</item>
+    <!-- Under the transport: small and grey, a sign over its word. -->
+    <style name="Widget.Ordo.MusicStudio.Small" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:padding">2dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ordo.Klang.Label</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+        <item name="android:textSize">11sp</item>
+        <item name="autoSizeMaxTextSize">11sp</item>
+        <item name="autoSizeMinTextSize">9sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">@dimen/phi_5</item>
+        <item name="iconSize">22dp</item>
+        <item name="iconTint">?android:textColorSecondary</item>
+        <item name="rippleColor">?colorControlHighlight</item>
     </style>
 
+    <!-- A pill beside a heading. -->
     <style name="Widget.Ordo.MusicStudio.Pill" parent="Widget.Ordo.Klang.Segment">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Ordo.Klang.Pill</item>
         <item name="backgroundTint">@color/music_glass</item>
-        <item name="strokeColor">@color/music_glass_rim</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="iconSize">20dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="iconSize">18dp</item>
         <item name="iconPadding">@dimen/phi_5</item>
         <item name="iconGravity">textStart</item>
-        <item name="autoSizeMinTextSize">11sp</item>
+        <item name="iconTint">?colorOnSurface</item>
+        <item name="android:insetTop">5dp</item>
+        <item name="android:insetBottom">5dp</item>
+        <item name="android:paddingStart">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_13</item>
+        <item name="autoSizeTextType">none</item>
     </style>
 
-    <style name="Widget.Ordo.MusicStudio.TilePair" parent="">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:baselineAligned">false</item>
-        <item name="android:divider">@drawable/music_dock_gap</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:showDividers">middle</item>
-    </style>
-    <style name="Widget.Ordo.MusicStudio.Tile" parent="">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:gravity">center</item>
-        <item name="android:minHeight">@dimen/phi_89</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:paddingStart">@dimen/phi_5</item>
-        <item name="android:paddingTop">@dimen/phi_13</item>
-        <item name="android:paddingEnd">@dimen/phi_5</item>
-        <item name="android:paddingBottom">@dimen/phi_13</item>
-    </style>
-    <style name="Widget.Ordo.MusicStudio.Tile.Orb" parent="">
-        <item name="android:layout_width">42dp</item>
-        <item name="android:layout_height">42dp</item>
-        <item name="android:importantForAccessibility">no</item>
-    </style>
-    <style name="Widget.Ordo.MusicStudio.Tile.Label" parent="">
+    <!-- A way into the library: sign, name, chevron. -->
+    <style name="Widget.Ordo.MusicStudio.Area" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/phi_8</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:gravity">center</item>
+        <item name="android:background">?selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:drawablePadding">@dimen/phi_21</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:hyphenationFrequency">none</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:textAppearance">?textAppearanceCaption</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:textAppearance">?textAppearanceBody1</item>
         <item name="android:textColor">?colorOnSurface</item>
-        <item name="android:textStyle">bold</item>
+        <item name="drawableEndCompat">@drawable/arrow_end_icon_white_24dp</item>
+        <item name="drawableTint">?android:textColorSecondary</item>
     </style>
+
     <style name="Widget.Ordo.MusicStudio.Heading" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/phi_21</item>
-        <item name="android:layout_marginBottom">@dimen/phi_13</item>
         <item name="android:accessibilityHeading">true</item>
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Section</item>
@@ -105,6 +114,6 @@
         <item name="android:textSize">28sp</item>
     </style>
     <style name="TextAppearance.Ordo.Display.Song">
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">@dimen/music_song_text</item>
     </style>
 </resources>

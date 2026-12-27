@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
@@ -16,21 +16,19 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.ColorInt
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicMiniPlayerBinding
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * The mini player as a capsule of glass: a round cover with the progress as a ring around it and an orb to play and pause.
- * [MiniPlayer] keeps driving the same views. Where the bar [floatsOverRows] the glass is nearly solid, or the names behind it
- * would shine through its own.
+ * The mini player as a floating pill: a round cover with the progress as a ring around it, the title and plain signs to play and
+ * go on. [MiniPlayer] keeps driving the same views. Where the bar [floatsOverRows] it is tinted by the cover as in the classic
+ * design, on the library's own ground it is neutral.
  */
 internal class MiniPlayerLook(private val views: MusicMiniPlayerBinding, private val floatsOverRows: Boolean) {
     private val context: Context = views.root.context
@@ -46,7 +44,7 @@ internal class MiniPlayerLook(private val views: MusicMiniPlayerBinding, private
         val radius = context.dpToDimension(36f)
         views.root.radius = radius
         val content = views.root.getChildAt(0) as ViewGroup
-        content.background = GlassDrawable(context, radius)
+        content.background = musicPanel(context, radius, Color.TRANSPARENT)
         (views.root.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
             val side = context.resources.getDimensionPixelSize(R.dimen.phi_13)
             it.marginStart = side
@@ -63,20 +61,14 @@ internal class MiniPlayerLook(private val views: MusicMiniPlayerBinding, private
         art.addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
             ring.setBounds(left - ring.reach, top - ring.reach, right + ring.reach, bottom + ring.reach)
         }
-        val orb = context.dpToDimensionPixelSize(56)
-        views.playPause.layoutParams = views.playPause.layoutParams.apply { width = orb; height = orb }
         for (view in listOf<View>(views.playPause, views.next, views.close)) view.springOnTouch()
     }
 
     @ColorInt
-    fun cardColor(@ColorInt tint: Int): Int = ColorUtils.setAlphaComponent(tint, if (floatsOverRows) 0xF5 else 0x99)
+    fun cardColor(@ColorInt tint: Int): Int =
+        if (floatsOverRows) tint else ContextCompat.getColor(context, R.color.music_raised)
 
-    fun applyColors(@ColorInt accent: Int) {
-        ring.setColor(accent)
-        val tone = PlayerStudio.orbTone(accent)
-        views.playPause.background = OrbDrawable(context, tone, glow = true)
-        views.playPause.imageTintList = ColorStateList.valueOf(onTile(accent))
-    }
+    fun applyColors(@ColorInt accent: Int) = ring.setColor(accent)
 }
 
 /** A thin circle whose accent part grows clockwise from the top. */

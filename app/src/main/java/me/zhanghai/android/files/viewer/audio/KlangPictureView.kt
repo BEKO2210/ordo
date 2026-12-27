@@ -17,7 +17,6 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewTreeObserver
-import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -50,15 +49,6 @@ class KlangPictureView @JvmOverloads constructor(
     var kind = Kind.BASS
         set(value) {
             field = value
-            invalidate()
-        }
-
-    /** The colour of an active picture; null takes the theme's accent. */
-    @ColorInt
-    var tint: Int? = null
-        set(value) {
-            field = value
-            resolveColors()
             invalidate()
         }
 
@@ -163,7 +153,7 @@ class KlangPictureView @JvmOverloads constructor(
     }
 
     private fun resolveColors() {
-        primary = tint ?: MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
+        primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF6750A4.toInt())
         val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFF1C1B1F.toInt())
         muted = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, onSurface)
         track = ColorUtils.setAlphaComponent(onSurface, 0x33)

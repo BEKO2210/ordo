@@ -2,6 +2,5 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- A phone on its side has 280 dp for the controls. -->
 <resources>
-    <dimen name="music_player_orb">68dp</dimen>
     <dimen name="music_player_seek_height">48dp</dimen>
 </resources>

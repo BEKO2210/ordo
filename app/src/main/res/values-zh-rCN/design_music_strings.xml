@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <string name="music_continue">继续收听</string>
-    <string name="music_time_left">剩余 %1$s</string>
     <string name="music_recently_added">最近添加</string>
-    <string name="music_all_songs">全部歌曲</string>
-    <string name="music_tile_lists">歌单</string>
     <string name="music_playing_from">来自《%1$s》</string>
+    <string name="music_player_tv">电视</string>
+    <string name="music_player_output">输出</string>
 </resources>

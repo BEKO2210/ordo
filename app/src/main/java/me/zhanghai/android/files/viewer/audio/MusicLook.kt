@@ -6,8 +6,12 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.app.Activity
+import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -15,10 +19,10 @@ import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.View
 import androidx.annotation.ColorInt
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
@@ -26,16 +30,15 @@ import me.zhanghai.android.files.databinding.MusicLibraryActionsBinding
 import me.zhanghai.android.files.databinding.MusicLibraryAlbumBinding
 import me.zhanghai.android.files.databinding.MusicLibraryHeaderBinding
 import me.zhanghai.android.files.databinding.MusicLibraryRowBinding
-import me.zhanghai.android.files.design.AmbientDrawable
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.ui.PersistentDrawerLayout
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * How Ordo Music's library looks in the new design: soft light behind everything, big rounded covers, glass under the playing
- * row. [MusicLauncherActivity] asks it where the two designs differ and has none in the classic design.
+ * How Ordo Music's library looks in the new design: a quiet neutral ground on which the covers are the colour, a panel under the
+ * playing row and one accent for the whole screen. [MusicLauncherActivity] asks it where the two designs differ and has none in
+ * the classic design.
  */
 internal class MusicLook(private val activity: Activity, private val binding: MusicLauncherActivityBinding) {
     private val display = ResourcesCompat.getFont(activity, R.font.ordo_display)
@@ -43,19 +46,37 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorControlHighlight)
     )
     val rowArtSize = activity.dpToDimensionPixelSize(55)
-    val rowArtRadius = activity.dpToDimension(21f)
+    val rowArtRadius = activity.resources.getDimension(R.dimen.music_cover_radius)
     val coverRadius = activity.resources.getDimension(R.dimen.music_cover_radius)
-    val headerRadius = activity.dpToDimension(34f)
+    val headerRadius = activity.dpToDimension(12f)
+
+    private val backdrop = ContextCompat.getColor(activity, R.color.music_backdrop)
+
+    /** The one accent of the screen: the playing cover's colour, or the theme's. As text it reads at 4.5:1. */
+    @ColorInt
+    var accent: Int = readable(MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary), backdrop)
+        private set
 
     /** The accent as it reads on a dimmed cover, for the moving bars. */
-    @ColorInt
-    val barsColor: Int = generateSequence(MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)) {
-        ColorUtils.blendARGB(it, Color.WHITE, 0.15f)
-    }.first { ColorUtils.calculateContrast(it, DIMMED_COVER) >= 4.5 }
+    val barsColor: Int
+        @ColorInt get() = readable(accent, DIMMED_COVER)
+
+    /** Takes over the mini player's colour; false when nothing changed. */
+    fun takeAccent(@ColorInt color: Int): Boolean {
+        val next = readable(color, backdrop)
+        if (next == accent) return false
+        accent = next
+        return true
+    }
 
     init {
-        // On the window, so that the light reaches under the system bars.
-        activity.window.setBackgroundDrawable(AmbientDrawable(activity))
+        activity.window.setBackgroundDrawable(ColorDrawable(backdrop))
+        (binding.navigation.root.parent as View).apply {
+            setBackgroundColor(ContextCompat.getColor(context, R.color.music_panel))
+            // Beside the library the menu stays slim.
+            if (binding.root is PersistentDrawerLayout) layoutParams.width = activity.dpToDimensionPixelSize(280)
+        }
+        binding.navigation.root.background = null
         (binding.root as? androidx.drawerlayout.widget.DrawerLayout)?.setStatusBarBackground(null)
         val content = binding.content
         for (view in listOf(content.root, content.appBar, content.tabs)) view.background = null
@@ -64,9 +85,26 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
             // The name stands beside the round buttons instead of in a tall header of its own.
             setTitleTextAppearance(activity, R.style.TextAppearance_Ordo_Display_Music)
             val letters = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 28f, resources.displayMetrics)
-            layoutParams.height = maxOf(activity.dpToDimensionPixelSize(64), (letters * 1.7f).toInt())
+            layoutParams.height = maxOf(layoutParams.height, (letters * 1.7f).toInt())
         }
     }
+
+    /** Once the tabs exist: their words start where the title, the cards and the covers start. */
+    fun styleBars() {
+        val content = binding.content
+        content.tabs.apply {
+            // Words only, which fade where they scroll out.
+            for (index in 0 until tabCount) getTabAt(index)?.icon = null
+            isHorizontalFadingEdgeEnabled = true
+            setFadingEdgeLength(activity.dpToDimensionPixelSize(34))
+            val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
+            setTabTextColors(MaterialColors.getColor(this, android.R.attr.textColorSecondary), onSurface)
+            setSelectedTabIndicatorColor(ContextCompat.getColor(activity, R.color.music_glass))
+        }
+    }
+
+    /** The bar's buttons start and end where the page's [side] margins do. */
+    fun alignToolbar(side: Int) = binding.content.toolbar.alignButtons(side)
 
     fun styleRow(row: MusicLibraryRowBinding) {
         row.art.root.layoutParams = row.art.root.layoutParams.apply { width = rowArtSize; height = rowArtSize }
@@ -83,41 +121,63 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         header.title.typeface = display
     }
 
-    /** "Play" is the page's one gradient pill, "Shuffle" a pane of glass beside it. */
+    /** "Play" and "Shuffle" are two equal neutral pills, as wide as each other. */
     fun styleActions(actions: MusicLibraryActionsBinding) {
-        actions.play.background = gradientPill(actions.play)
-        actions.play.setTextColor(Color.WHITE)
-        actions.play.iconTint = ColorStateList.valueOf(Color.WHITE)
-        actions.shuffle.apply {
+        val ink = MaterialColors.getColor(actions.root, com.google.android.material.R.attr.colorOnSurface)
+        for (button in listOf(actions.play, actions.shuffle)) button.apply {
             insetTop = 0
             insetBottom = 0
-            cornerRadius = activity.dpToDimensionPixelSize(28)
+            minHeight = activity.dpToDimensionPixelSize(48)
+            cornerRadius = activity.dpToDimensionPixelSize(24)
+            setPaddingRelative(activity.dpToDimensionPixelSize(13), 0, activity.dpToDimensionPixelSize(13), 0)
             backgroundTintList = ContextCompat.getColorStateList(context, R.color.music_glass)
-            strokeColor = ContextCompat.getColorStateList(context, R.color.music_glass_rim)
-            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
-            iconTint = ColorStateList.valueOf(StudioTone.ORANGE.tone().let { if (isNight) it.light else it.deep })
+            strokeWidth = 0
+            elevation = 0f
+            stateListAnimator = null
+            setTextColor(ink)
+            iconTint = ColorStateList.valueOf(ink)
+            springOnTouch()
         }
-        listOf(actions.play, actions.shuffle).forEach(View::springOnTouch)
     }
 
-    private val isNight: Boolean
-        get() = activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-
-    private fun gradientPill(button: MaterialButton): Drawable {
-        // The deep tones, on which white words keep 4.5:1.
-        val colours = listOf(StudioTone.VIOLET, StudioTone.BLUE, StudioTone.CYAN).map { it.tone().deep }.toIntArray()
-        val pill = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colours)
-        pill.cornerRadius = button.context.dpToDimension(28f)
-        return RippleDrawable(highlight, pill, null)
+    /**
+     * An album's page begins in the calm tone of its [cover] and fades into the neutral ground; [scrolled] from 0 to 1 takes the
+     * tone away with the header. Null: no page is open.
+     */
+    fun showPageTone(cover: Drawable?) {
+        val pixels = (cover as? BitmapDrawable)?.bitmap?.let(::smallPixels)
+        val seed = pixels?.let(AudioPlayerColorWash::seed)
+        pageTone = seed?.let {
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(PlayerStudio.tone(it, isLight = !isNight), backdrop)
+            )
+        }
+        binding.content.root.background = pageTone?.let { tone ->
+            LayerDrawable(arrayOf(tone)).apply { setLayerHeight(0, activity.dpToDimensionPixelSize(PAGE_TONE_DP)) }
+        }
     }
 
-    /** Behind a row: nothing at rest, glass while its song plays, the accent while it is selected. */
+    fun scrollPageTone(scrolled: Float) {
+        pageTone?.alpha = (255 * (1f - scrolled.coerceIn(0f, 1f))).toInt()
+    }
+
+    private var pageTone: GradientDrawable? = null
+
+    private val isNight = ColorUtils.calculateLuminance(backdrop) < 0.5
+
+    /** A quiet handle: the accent belongs to the music. */
+    fun scrollHandle(): Drawable = GradientDrawable().apply {
+        setSize(activity.dpToDimensionPixelSize(5), activity.dpToDimensionPixelSize(48))
+        cornerRadius = activity.dpToDimension(3f)
+        setColor(ContextCompat.getColor(activity, R.color.music_handle))
+    }
+
+    /** Behind a row: nothing at rest, a panel while its song plays, the accent while it is selected. */
     fun rowBackground(playing: Boolean = false, @ColorInt selected: Int? = null): Drawable {
-        val radius = activity.dpToDimension(26f)
+        val radius = activity.dpToDimension(14f)
         val shape = when {
             selected != null -> GradientDrawable().apply { cornerRadius = radius; setColor(selected) }
-            playing -> GlassDrawable(activity, radius)
+            playing -> musicPanel(activity, radius)
             else -> null
         }
         val mask = GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) }
@@ -126,11 +186,12 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
 
     // As a layer with insets: an InsetDrawable would report them as the row's padding.
     private fun inset(drawable: Drawable) = LayerDrawable(arrayOf(drawable)).apply {
-        val side = activity.dpToDimensionPixelSize(8)
+        val side = activity.dpToDimensionPixelSize(10)
         setLayerInset(0, side, 0, side, 0)
     }
 
     private companion object {
+        const val PAGE_TONE_DP = 460
         const val DIMMED_COVER = 0xFF3C3C3C.toInt()
     }
 }
@@ -146,3 +207,34 @@ internal fun View.asButton() = androidx.core.view.ViewCompat.setAccessibilityDel
         }
     }
 )
+
+/** [color] moved towards white or black until it reads at 4.5:1 on [ground]. */
+@ColorInt
+internal fun readable(@ColorInt color: Int, @ColorInt ground: Int): Int {
+    val towards = if (ColorUtils.calculateLuminance(ground) < 0.5) Color.WHITE else Color.BLACK
+    return generateSequence(color) { ColorUtils.blendARGB(it, towards, 0.1f) }.take(40)
+        .firstOrNull { ColorUtils.calculateContrast(it, ground) >= 4.5 } ?: towards
+}
+
+/** Lets a toolbar's buttons begin and end [side] from the edges; around what is seen of them they carry some air themselves. */
+internal fun Toolbar.alignButtons(side: Int, startAirDp: Int = 8, endAirDp: Int = 4) {
+    setContentInsetsRelative(0, 0)
+    contentInsetStartWithNavigation = 0
+    val start = (side - context.dpToDimensionPixelSize(startAirDp)).coerceAtLeast(0)
+    val end = (side - context.dpToDimensionPixelSize(endAirDp)).coerceAtLeast(0)
+    if (paddingStart != start || paddingEnd != end) setPaddingRelative(start, 0, end, 0)
+}
+
+/** A flat panel with a hairline around it, the new design's card in Ordo Music. */
+internal fun musicPanel(
+    context: Context, radius: Float, @ColorInt fill: Int = ContextCompat.getColor(context, R.color.music_panel)
+): Drawable = GradientDrawable().apply {
+    cornerRadius = radius
+    setColor(fill)
+    setStroke(context.dpToDimensionPixelSize(1), ContextCompat.getColor(context, R.color.music_glass_rim))
+}
+
+private fun smallPixels(bitmap: Bitmap): IntArray? = runCatching {
+    val small = Bitmap.createScaledBitmap(bitmap, 24, 24, true)
+    IntArray(24 * 24).also { small.getPixels(it, 0, 24, 0, 0, 24, 24) }
+}.getOrNull()

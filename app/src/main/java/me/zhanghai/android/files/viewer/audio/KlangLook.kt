@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
@@ -17,8 +16,8 @@ import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.annotation.ColorInt
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -29,48 +28,31 @@ import me.zhanghai.android.files.databinding.AudioSoundSettingsSheetBinding
 import me.zhanghai.android.files.databinding.HeadphonesSheetBinding
 import me.zhanghai.android.files.databinding.KlangEffectCardBinding
 import me.zhanghai.android.files.databinding.KlangPresetTileBinding
-import me.zhanghai.android.files.design.AmbientDrawable
-import me.zhanghai.android.files.design.GlassDrawable
-import me.zhanghai.android.files.design.KindTone
-import me.zhanghai.android.files.design.OrbDrawable
-import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
- * The Sound sheet and its headphone sheet in the new design: glass cards over soft light, an orb in its own tone for each
- * effect, preset cards with a big curve. It dresses the views the sheets have built; every control stays the sheet's.
+ * The Sound sheet and its headphone sheet in the new design: flat cards on a neutral ground, one accent, preset cards with a
+ * big curve. It dresses the views the sheets have built; every control stays the sheet's.
  */
 internal class KlangLook(private val context: Context) {
     private val display: Typeface? = ResourcesCompat.getFont(context, R.font.ordo_display)
-    private val isNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-        Configuration.UI_MODE_NIGHT_YES
-
-    /** The tone as a line on glass: light in the dark, deep on white. */
-    @ColorInt
-    private fun ink(tone: KindTone): Int = if (isNight) tone.light else tone.deep
-
     fun dress(binding: AudioSoundSettingsSheetBinding, sheet: View) {
         backdrop(sheet)
-        header(binding.close.parent as ViewGroup, StudioTone.ORANGE)
+        header(binding.close.parent as ViewGroup)
         indent(binding.effectStatus)
-        glass(binding.equalizerStage, 34f)
-        for ((card, tone) in listOf(
-            binding.fineTuneCard to StudioTone.BLUE, binding.normalizationCard to StudioTone.GREEN,
-            binding.balanceCard to StudioTone.BLUE, binding.monoCard to StudioTone.CYAN,
-            binding.headphonePackCard to StudioTone.VIOLET, binding.speedCard to StudioTone.ORANGE,
-            binding.sleepCard to StudioTone.VIOLET, binding.skipCard to StudioTone.GOLD,
-            binding.focusCard to StudioTone.PINK, binding.headphonesCard to StudioTone.CYAN,
-            binding.bitPerfectCard to StudioTone.GREEN
-        )) card(card, tone)
-        for ((effect, tone) in listOf(
-            binding.bassCard to StudioTone.ORANGE, binding.crossfeedCard to StudioTone.CYAN,
-            binding.widthCard to StudioTone.BLUE, binding.reverbCard to StudioTone.VIOLET,
-            binding.warmthCard to StudioTone.GOLD, binding.clarityCard to StudioTone.GREEN,
-            binding.highsCard to StudioTone.PINK
-        )) effect(effect, tone)
+        panel(binding.equalizerStage, 16f)
+        for (card in listOf(
+            binding.fineTuneCard, binding.normalizationCard, binding.balanceCard, binding.monoCard, binding.headphonePackCard,
+            binding.speedCard, binding.sleepCard, binding.skipCard, binding.focusCard, binding.headphonesCard,
+            binding.bitPerfectCard
+        )) card(card)
+        for (effect in listOf(
+            binding.bassCard, binding.crossfeedCard, binding.widthCard, binding.reverbCard, binding.warmthCard,
+            binding.clarityCard, binding.highsCard
+        )) effect(effect)
         // In two panes the views stand in other columns than in the layout, so the parent is asked.
         val columns = listOf(binding.equalizerControls, binding.effectsSection, binding.normalizationCard.parent as ViewGroup)
         columns.forEach(::headings)
@@ -86,19 +68,19 @@ internal class KlangLook(private val context: Context) {
 
     fun dress(binding: HeadphonesSheetBinding) {
         backdrop(binding.root)
-        card(binding.surroundCard, StudioTone.CYAN)
-        card(binding.quietCard, StudioTone.GREEN)
-        card(binding.correctionCard, StudioTone.VIOLET)
+        card(binding.surroundCard)
+        card(binding.quietCard)
+        card(binding.correctionCard)
     }
 
-    /** The light behind the glass; [roundTop] cuts it to the sheet's corners. */
+    /** The same neutral ground as the library; [roundTop] cuts it to the sheet's corners. */
     private fun backdrop(sheet: View) {
-        sheet.background = AmbientDrawable(context)
+        sheet.setBackgroundColor(ContextCompat.getColor(context, R.color.music_backdrop))
     }
 
     /** Call it once the dialog is shown: the sheet's upper corners in the new roundness. */
     fun roundTop(sheet: View) {
-        val radius = context.dpToDimension(34f)
+        val radius = context.dpToDimension(26f)
         sheet.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) =
                 outline.setRoundRect(0, 0, view.width, (view.height + radius).toInt(), radius)
@@ -106,8 +88,8 @@ internal class KlangLook(private val context: Context) {
         sheet.clipToOutline = true
     }
 
-    private fun header(row: ViewGroup, tone: StudioTone) {
-        orb(row.getChildAt(0) as ImageView, tone.tone())
+    private fun header(row: ViewGroup) {
+        sign(row.getChildAt(0) as ImageView)
         (row.getChildAt(1) as TextView).apply {
             typeface = this@KlangLook.display
             textSize = 26f
@@ -118,7 +100,7 @@ internal class KlangLook(private val context: Context) {
 
     private fun indent(view: View) {
         (view.layoutParams as ViewGroup.MarginLayoutParams).marginStart =
-            context.dpToDimensionPixelSize(ORB_COLUMN_DP) + context.resources.getDimensionPixelSize(R.dimen.klang_space_sm)
+            context.dpToDimensionPixelSize(SIGN_COLUMN_DP) + context.resources.getDimensionPixelSize(R.dimen.klang_space_sm)
     }
 
     private fun headings(group: ViewGroup) {
@@ -135,46 +117,44 @@ internal class KlangLook(private val context: Context) {
 
     private fun margins(view: View, dp: Int) {
         val size = if (dp < 0) -context.dpToDimensionPixelSize(-dp) else context.dpToDimensionPixelSize(dp)
-        (view.layoutParams as ViewGroup.MarginLayoutParams).setMargins(size, size, size, size)
+        (view.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            setMargins(size, size, size, size)
+            // The layout set start and end, which win over left and right.
+            marginStart = size
+            marginEnd = size
+        }
     }
 
-    private fun glass(card: MaterialCardView, radiusDp: Float, @ColorInt glow: Int? = null) {
+    private fun panel(card: MaterialCardView, radiusDp: Float) {
         val radius = context.dpToDimension(radiusDp)
         card.radius = radius
         card.setCardBackgroundColor(Color.TRANSPARENT)
         card.strokeWidth = 0
-        card.getChildAt(0).background = GlassDrawable(context, radius, glow, glowAt = 0.1f)
+        card.getChildAt(0).background = musicPanel(context, radius)
     }
 
-    private fun card(card: MaterialCardView, tone: StudioTone) {
-        glass(card, 26f)
-        val colours = tone.tone()
-        firstImage(card)?.let { orb(it, colours) }
-        for (picture in pictures(card)) picture.tint = ink(colours)
+    private fun card(card: MaterialCardView) {
+        panel(card, 16f)
+        firstImage(card)?.let(::sign)
         switches(card)
     }
 
-    private fun effect(effect: KlangEffectCardBinding, tone: StudioTone) {
-        val colours = tone.tone()
-        glass(effect.root, 26f)
-        val column = context.dpToDimensionPixelSize(ORB_COLUMN_DP)
+    private fun effect(effect: KlangEffectCardBinding) {
+        panel(effect.root, 16f)
+        // The ring shows how strong the effect is: larger and finer, with the sign in its middle.
+        val column = context.dpToDimensionPixelSize(SIGN_COLUMN_DP)
         (effect.ring.parent as View).layoutParams.apply { width = column; height = column }
-        effect.ring.indicatorSize = column
+        effect.ring.indicatorSize = context.dpToDimensionPixelSize(44)
         effect.ring.trackThickness = context.dpToDimensionPixelSize(3)
-        effect.ring.setIndicatorColor(ink(colours))
-        orb(effect.icon, colours, inRing = true)
-        effect.picture.tint = ink(colours)
         switches(effect.root)
     }
 
-    private fun orb(view: ImageView, tone: KindTone, inRing: Boolean = false) {
-        view.imageTintList = null
-        view.setImageDrawable(OrbDrawable(context, tone, view.drawable))
-        val size = context.dpToDimensionPixelSize(if (inRing) 36 else 40)
-        view.layoutParams = view.layoutParams.apply {
-            width = if (inRing) size else context.dpToDimensionPixelSize(ORB_COLUMN_DP)
-            height = size
-        }
+    /** A card's sign in the middle of a round pane; it keeps its tint, the screen's accent. */
+    private fun sign(view: ImageView) {
+        val size = context.dpToDimensionPixelSize(SIGN_COLUMN_DP)
+        view.layoutParams = view.layoutParams.apply { width = size; height = size }
+        view.scaleType = ImageView.ScaleType.CENTER
+        view.setBackgroundResource(R.drawable.music_glass_circle)
     }
 
     private fun switches(view: View) {
@@ -186,12 +166,6 @@ internal class KlangLook(private val context: Context) {
         is ImageView -> view
         is ViewGroup -> view.children.firstNotNullOfOrNull(::firstImage)
         else -> null
-    }
-
-    private fun pictures(view: View): List<KlangPictureView> = when (view) {
-        is KlangPictureView -> listOf(view)
-        is ViewGroup -> view.children.flatMap { pictures(it) }.toList()
-        else -> emptyList()
     }
 
     /** A preset card: big enough that its curve is the picture. */
@@ -217,7 +191,7 @@ internal class KlangLook(private val context: Context) {
 
     fun showTile(tile: KlangPresetTileBinding, curve: PresetCurveDrawable, selected: Boolean, animate: Boolean) {
         val primary = MaterialColors.getColor(tile.root, androidx.appcompat.R.attr.colorPrimary)
-        glass(tile.root, 26f, glow = primary.takeIf { selected })
+        panel(tile.root, 16f)
         if (selected) {
             tile.root.strokeColor = primary
             tile.root.strokeWidth = context.dpToDimensionPixelSize(2)
@@ -234,7 +208,7 @@ internal class KlangLook(private val context: Context) {
     }
 
     private companion object {
-        const val ORB_COLUMN_DP = 48
+        const val SIGN_COLUMN_DP = 48
         const val GRID_HALF_GAP_DP = 7
     }
 }

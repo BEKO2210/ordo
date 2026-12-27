@@ -186,6 +186,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         @SuppressLint("ClickableViewAccessibility")
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val holder = Holder(MusicQueueRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+            if (Settings.isNewDesign) QueueLook.dressRow(holder.binding)
             holder.binding.handle.setOnTouchListener { _, event ->
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) touchHelper.startDrag(holder)
                 false
@@ -247,7 +248,8 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             holder.binding.subtitle.text = artist ?: ""
             holder.binding.subtitle.isVisible = !artist.isNullOrBlank()
             holder.binding.bars.isVisible = playing
-            holder.binding.bars.color = MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)
+            holder.binding.bars.color = (activity as? AudioPlayerActivity)?.accent?.takeIf { Settings.isNewDesign }
+                ?: MaterialColors.getColor(holder.itemView, androidx.appcompat.R.attr.colorPrimary)
             holder.binding.bars.setPlaying(playing && player.isPlaying && (!Settings.isNewDesign || Motion.full))
             holder.binding.root.background = if (Settings.isNewDesign) {
                 QueueLook.rowBackground(holder.itemView.context, playing)
