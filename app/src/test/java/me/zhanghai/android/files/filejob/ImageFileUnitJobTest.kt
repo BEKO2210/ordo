@@ -10,6 +10,14 @@ import android.os.Looper
 import android.system.OsConstants
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
+import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.provider.document.DocumentMoveTest
+import me.zhanghai.android.files.provider.document.createDocumentTreeRootPath
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import java.util.Random
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
@@ -81,6 +89,234 @@ class ImageFileUnitJobTest : KillTestBase() {
     ).fileKey())
 
     @Test
+    fun aDocumentMoveToLocalStorageAsksForSpaceAndShowsTransferProgress() {
+        val testAuthority = "me.zhanghai.android.files.test.photos"
+        val provider = org.robolectric.Robolectric.buildContentProvider(DocumentMoveTest.FolderProvider::class.java)
+            .create(android.content.pm.ProviderInfo().apply {
+                authority = testAuthority
+                exported = true
+                grantUriPermissions = true
+            }).get()
+        provider.root = card
+        val root = android.provider.DocumentsContract.buildTreeDocumentUri(testAuthority, "/").createDocumentTreeRootPath()
+        val picture = file("from-cloud.jpg", "picture", card)
+        val source = root.resolve(picture.name)
+        val destination = dir("documents", storage)
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        provider.reportedSize = destination.usableSpace + 1_000_000L
+        MoveFileJob(listOf(source), destination.linux).runJobOk(prompts)
+        assertEquals(listOf(application.getString(R.string.file_job_space_title)), prompts.errors)
+        assertTrue(picture.exists())
+        assertTrue(destination.list()!!.isEmpty())
+        provider.reportedSize = null
+        val texts = recordNotificationTexts()
+        val move = MoveFileJob(listOf(source), destination.linux)
+        move.runJobOk()
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(6))
+        val moved = application.resources.getQuantityString(R.plurals.file_job_done_moved_format, 1, 1)
+        assertTrue(moved in move.summary().orEmpty())
+        assertTrue(application.getString(R.string.file_job_move_notification_title_one_format,
+            picture.name, destination.name) in texts)
+        assertFalse(picture.exists())
+        assertEquals("picture", File(destination, picture.name).readText())
+    }
+
+    @Test
+    fun aForeignFolderNamedLikeAPictureIsMovedWithItsChildren() {
+        val album = dir("trip.jpg", card)
+        picture(album)
+        MoveFileJob(listOf(fs.path(album)), storage.linux).runJobOk()
+        assertFalse(album.exists())
+        assertUnit(File(storage, "trip.jpg/p.jpg"))
+    }
+
+    @Test
+    fun aServerMovesItsOwnPictureAndRecipesWithoutOpeningThem() {
+        val source = picture(dir("server", card))
+        val target = picture(dir("server-other", card), text = "old")
+        fs.beforeRead = { throw AssertionError("Downloaded $it") }
+        fs.path(source).moveTo(fs.path(target), StandardCopyOption.REPLACE_EXISTING)
+        assertUnit(target)
+        val renamed = File(target.parentFile, "new.jpg")
+        fs.path(target).moveTo(fs.path(renamed), StandardCopyOption.ATOMIC_MOVE)
+        assertUnit(renamed)
+        assertFalse(source.exists())
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun aQuotaBoundaryOnTheSameDeviceFallsBackToCopyAndDelete() {
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("quota-$privately", storage), privately = privately)
+            val target = File(dir("media-$privately", storage), source.name)
+            var denied = 0
+            SyscallLog.before = { call ->
+                if (call == "rename $source -> $target") {
+                    ++denied
+                    throw SyscallException("rename", OsConstants.EXDEV)
+                }
+            }
+            try {
+                MoveFileJob(listOf(source.linux), target.parentFile!!.linux).runJobOk()
+            } finally {
+                SyscallLog.before = {}
+            }
+            assertTrue(denied > 0)
+            assertFalse(source.exists())
+            assertUnit(target)
+            assertEquals(3, target.parentFile!!.list()!!.size)
+        }
+    }
+
+    @Test
+    fun aProviderOnlyPictureStillMovesRenamesAndDeletes() {
+        val root = dir("as-root", storage)
+        val alias = "/data/only-root"
+        SyscallLog.onlyForTheProvider = mapOf(alias to root.path)
+        picture(dir("other", storage), privately = true)
+        val source = file("image.jpg", "content", root)
+        val path = Paths.get("$alias/image.jpg")
+        RenameFileJob(path, "changed.jpg").runJobOk()
+        assertFalse(source.exists())
+        assertEquals("content", File(root, "changed.jpg").readText())
+        MoveFileJob(listOf(Paths.get("$alias/changed.jpg")), card.linux).runJobOk()
+        assertEquals("content", File(card, "changed.jpg").readText())
+        source.writeText("other")
+        DeleteFileJob(listOf(path), permanently = true).runJobOk()
+        assertFalse(source.exists())
+    }
+
+    @Test
+    fun aFolderRenameSkipsUnreadableChildrenAndRepeatsAfterASave() {
+        val album = dir("before", storage)
+        val sealed = dir("sealed", album)
+        file("unreadable.txt", "keep", sealed)
+        picture(album, privately = true)
+        val long = file("x".repeat(242) + ".jpg", "photo", album)
+        val latest = EditRecipe(listOf(ExposureOperation(1f)))
+        var saved = false
+        SyscallLog.before = { call ->
+            if (call == "opendir $album" && !saved) {
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                saved = true
+                recipes.save(long.toPath(), latest)
+            }
+            if (call == "opendir $sealed") throw SyscallException("opendir", OsConstants.EACCES)
+        }
+        try {
+            RenameFileJob(album.linux, "after").runJobOk()
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertTrue(saved)
+        assertFalse(album.exists())
+        assertUnit(File(storage, "after/p.jpg"))
+        assertEquals(latest, recipes.load(File(storage, "after/${long.name}").toPath())!!.recipe)
+        assertEquals("keep", File(storage, "after/sealed/unreadable.txt").readText())
+    }
+
+    @Test
+    fun aCaseOnlyRenameChangesThePrivateKey() {
+        val source = picture(storage, "Photo.jpg", true)
+        val older = recipes.filesFor(source.toPath()).values.toList()
+        val target = File(storage, "photo.jpg")
+        java.nio.file.Files.createLink(target.toPath(), source.toPath())
+        SyscallLog.before = { call ->
+            if (call == "rename $source -> $target") assertTrue(target.delete())
+        }
+        try {
+            RenameFileJob(source.linux, target.name).runJobOk()
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertFalse(source.exists())
+        assertUnit(target)
+        assertTrue(older.none { it.toFile().exists() })
+        assertTrue(recipes.privateSidecarFor(target.toPath()).toFile().isFile)
+    }
+
+    @Test
+    fun cancellationDuringRecipeTransferStopsBeforeTheNextPicture() {
+        for (move in listOf(false, true)) {
+            val source = picture(dir("cancel-$move", storage))
+            val next = file("next.jpg", "next", source.parentFile!!)
+            val target = dir("cancel-$move", card)
+            var interrupted = false
+            fs.beforeCreate = {
+                if ("ordo-edit" in it.toString()) {
+                    interrupted = true
+                    throw InterruptedIOException()
+                }
+            }
+            val sources = listOf(source.linux, next.linux)
+            val job = if (move) MoveFileJob(sources, fs.path(target)) else CopyFileJob(sources, fs.path(target))
+            job.runJobOk()
+            assertTrue(interrupted)
+            assertUnit(source)
+            assertTrue(next.exists())
+            assertFalse(File(target, next.name).exists())
+        }
+    }
+
+    @Test
+    fun deletingATextFileDoesNotAcquireTheNameLock() {
+        val file = file("document.txt", "text", storage)
+        fs.beforeDelete = { assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread) }
+        fs.path(file).delete()
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun uneditedTransfersKeepTheOriginalMoveAndReplacementBehaviour() {
+        for (move in listOf(false, true)) for (replace in listOf(false, true)) {
+            for (direction in listOf("toServer", "fromServer", "local")) {
+                fun execute(raw: Boolean): List<String> {
+                    val source = file("plain.jpg", "source", storage)
+                    val target = File(card, source.name)
+                    if (replace) target.writeText("target")
+                    val from = if (direction == "fromServer") fs.path(source) else source.linux
+                    val to = if (direction == "toServer") fs.path(target) else target.linux
+                    val options = if (replace) arrayOf(StandardCopyOption.REPLACE_EXISTING) else emptyArray()
+                    val calls = mutableListOf<String>()
+                    fs.beforeRead = { calls.add("foreign read") }
+                    fs.beforeDelete = { calls.add("foreign delete") }
+                    SyscallLog.before = { call ->
+                        if ((call.startsWith("open ") || call.startsWith("remove ")) && ".ordo-part" !in call) calls.add(call)
+                        if (replace && direction != "toServer") assertTrue(call, target.exists())
+                    }
+                    val operation: () -> Unit = { if (move) from.moveTo(to, *options) else from.copyTo(to, *options) }
+                    try {
+                        if (raw) ImageFileUnits.withoutRecipes(operation) else operation()
+                    } finally {
+                        SyscallLog.before = {}
+                    }
+                    assertEquals(!move, source.exists())
+                    assertEquals("source", target.readText())
+                    assertTrue(target.delete())
+                    return calls
+                }
+                assertEquals("$direction move=$move replace=$replace", execute(true), execute(false))
+            }
+        }
+    }
+
+    @Test
+    fun aBackupAloneAndLongPrivateNamesSurviveRenamingTwice() {
+        val picture = file("original.jpg", "picture", storage)
+        val suffix = EditRecipeStore.SUFFIX + ".bak"
+        val backup = file(picture.name + suffix, "older", storage)
+        val long = "x".repeat(242) + ".jpg"
+        RenameFileJob(picture.linux, long).runJobOk()
+        assertFalse(backup.exists())
+        val privateFile = recipes.filesFor(File(storage, long).toPath()).getValue(".bak").toFile()
+        assertEquals("older", privateFile.readText())
+        RenameFileJob(File(storage, long).linux, "short.jpg").runJobOk()
+        assertFalse(privateFile.exists())
+        assertEquals("older", File(storage, "short.jpg$suffix").readText())
+        assertEquals(null, recipes.load(File(storage, "short.jpg").toPath()))
+    }
+
+    @Test
     fun sameVolumeMovesAndReplacementsKeepThePictureInode() {
         for (privately in listOf(false, true)) {
             val source = picture(dir("inode-$privately", storage), privately = privately)
@@ -103,38 +339,27 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
-    fun trashWithNoSpaceForAnyDataWriteKeepsThePictureAndItsOrigin() {
-        for (privately in listOf(false, true)) for (links in listOf(false, true)) {
-            val source = picture(dir("full-$privately-$links", storage), privately = privately)
+    fun fullTrashOffersPermanentDeleteAndSkipKeepsBothFiles() {
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("full-$privately", storage), privately = privately)
             val original = key(source)
-            val saved = recipes.filesFor(source.toPath()).mapValues { key(it.value.toFile()) }
-            var writes = 0
-            SyscallLog.before = { call ->
-                if (!links && call.startsWith("link ")) throw SyscallException("link", OsConstants.EPERM)
-            }
-            try {
+            val files = recipes.filesFor(source.toPath()).values.toList()
+            for (answer in listOf(FileJobErrorAction.POSITIVE, FileJobErrorAction.NEUTRAL)) {
+                val prompts = ScriptedPrompts().apply { answerErrors(answer) }
                 DiskSteps.watch({ call ->
-                    if (call.method.endsWith(".write")) {
-                        ++writes
-                        call.fail(IOException("ENOSPC"))
-                    }
-                }) { DeleteFileJob(listOf(source.linux)).runJobOk() }
-            } finally {
-                SyscallLog.before = {}
+                    if (call.method.endsWith(".write")) call.fail(IOException("ENOSPC"))
+                }) { DeleteFileJob(listOf(source.linux)).runJobOk(prompts) }
+                assertEquals(listOf(application.getString(R.string.file_job_trash_error_title)), prompts.errors)
+                assertTrue(Trash.entries().isEmpty())
+                assertTrue(Trash.scan().orphans.isEmpty())
+                if (answer == FileJobErrorAction.POSITIVE) {
+                    assertEquals(original, key(source))
+                    assertUnit(source)
+                } else {
+                    assertFalse(source.exists())
+                    assertTrue(files.none { it.toFile().exists() })
+                }
             }
-            assertTrue(writes > 0)
-            assertFalse(source.exists())
-            startAgain()
-            putBackReplacedFiles()
-            val entry = Trash.entries().single { it.originalPath == source.path }
-            assertEquals(original, key(entry.file))
-            assertEquals(saved, recipes.filesFor(entry.file.toPath()).mapValues { key(it.value.toFile()) })
-            assertUnit(entry.file)
-            assertTrue(Trash.scan().orphans.isEmpty())
-            RestoreTrashJob(listOf(entry)).runJobOk()
-            assertFalse(entry.infoFile.exists())
-            assertEquals(original, key(source))
-            assertUnit(source)
         }
     }
 
@@ -203,17 +428,131 @@ class ImageFileUnitJobTest : KillTestBase() {
                 MoveFileJob(listOf(source.linux), target.parentFile!!.linux).runJobOk(replacing())
             }
             for (state in states) {
-                state.putBack()
-                for (file in target.parentFile!!.listFiles().orEmpty().toList() + source) {
-                    if (file.isFile && file.name.endsWith(".jpg")) file.setLastModified(TIME)
-                }
-                if (target.exists()) assertUnit(target, target.readText(), state.before)
+                state.putBack(ageMillis = 0)
+                assertTrue(state.before, target.isFile)
+                assertUnit(target, target.readText(), state.before)
                 startAgain()
                 putBackReplacedFiles()
+                assertNoStagingFiles(state.before)
                 assertUnit(target, target.readText(), state.before)
                 if (source.exists()) assertUnit(source, "new", state.before)
             }
             assertUnit(target, "new")
+        }
+    }
+
+    private fun assertNoStagingFiles(before: String) {
+        assertFalse(before, application.noBackupFilesDir.walk().any { ".ordo-bak-" in it.name })
+    }
+
+    @Test
+    fun cancellingReplacementPreparationRestoresTheEditAndStopsTheJob() {
+        val source = picture(dir("cancel-source", storage), text = "new")
+        val next = file("next.jpg", "next", source.parentFile!!)
+        val target = picture(dir("cancel-target", card), privately = true, text = "old")
+        var count = 0
+        SyscallLog.before = { call ->
+            if (call.startsWith("open exclusively ") && ".ordo-bak-" in call && ++count == 2) {
+                throw InterruptedIOException()
+            }
+        }
+        try {
+            CopyFileJob(listOf(source.linux, next.linux), target.parentFile!!.linux).runJobOk(replacing())
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertEquals(2, count)
+        assertFalse(File(target.parentFile, next.name).exists())
+        assertUnit(source, "new")
+        assertUnit(target, "old")
+        assertNoStagingFiles("cancel")
+    }
+
+    @Test
+    fun aSaveDuringReplacementCannotAttachTheOldPicturesEditToNewBytes() {
+        val source = file("plain.jpg", "new", dir("saving", storage))
+        val target = file(source.name, "old", dir("replaced", card))
+        var attempted = false
+        SyscallLog.before = { call ->
+            if (!attempted && call.startsWith("sendfile")) {
+                attempted = true
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                org.junit.Assert.assertThrows(IOException::class.java) {
+                    recipes.save(target.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
+                }
+            }
+        }
+        try {
+            CopyFileJob(listOf(source.linux), target.parentFile!!.linux).runJobOk(replacing())
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertTrue(attempted)
+        assertEquals("new", target.readText())
+        assertTrue(recipes.filesFor(target.toPath()).isEmpty())
+    }
+
+    @Test
+    fun aReplacementInterruptedWithTheOldPictureAlreadyAsideIsRecovered() {
+        val target = File(storage, "hidden.jpg")
+        val old = picture(storage, ".ordo-bak-previous.jpg")
+        val pairs = org.json.JSONArray()
+        for (ending in ImageFileUnits.endings) {
+            pairs.put(org.json.JSONArray(listOf(target.path + ending, old.path + ending)))
+        }
+        val record = org.json.JSONObject().put("target", target.path).put("backup", old.path)
+            .put("recipes", pairs).put("committed", false)
+        File(application.noBackupFilesDir, "replaced-files").writeText(ImageFileUnits.JOURNAL_PREFIX + record + "\n")
+        startAgain()
+        putBackReplacedFiles()
+        assertUnit(target)
+        assertFalse(old.exists())
+        assertFalse(storage.list()!!.any { ".ordo-bak-" in it })
+    }
+
+    @Test
+    fun aFailedJournalCleanupDoesNotHideTheReplacementOrLoseItsEdit() {
+        val source = picture(dir("finish-source", storage), privately = true, text = "new")
+        val target = picture(dir("finish-target", storage), text = "old")
+        val journal = File(application.noBackupFilesDir, "replaced-files")
+        var changes = 0
+        DiskSteps.watch({ call ->
+            if (call.renameTarget == journal && ++changes == 2) call.fail(IOException("ENOSPC"))
+        }) {
+            MoveFileJob(listOf(source.linux), target.parentFile!!.linux).runJobOk(replacing())
+        }
+        assertEquals(2, changes)
+        assertUnit(target, "new")
+        startAgain()
+        putBackReplacedFiles()
+        assertUnit(target, "new")
+        assertNoStagingFiles("journal cleanup")
+        assertTrue(journal.readText().isEmpty())
+    }
+
+    @Test
+    fun aFailedPrepareDoesNotLeakItsFirstRecipe() {
+        val source = picture(dir("prepare-source", storage), text = "new")
+        val target = picture(dir("prepare-target", card), text = "old")
+        var count = 0
+        SyscallLog.before = { call ->
+            if (call.startsWith("open exclusively ") && ".ordo-bak-" in call && ++count == 2) {
+                throw SyscallException("open", OsConstants.ENOSPC)
+            }
+        }
+        try {
+            val prompts = replacing().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+            CopyFileJob(listOf(source.linux), target.parentFile!!.linux).runJob(prompts)
+            assertEquals(1, prompts.errors.size)
+        } finally {
+            SyscallLog.before = {}
+        }
+        startAgain()
+        putBackReplacedFiles()
+        assertUnit(source, "new")
+        assertUnit(target, "old")
+        for (dir in listOf(card, application.noBackupFilesDir)) {
+            assertFalse(dir.walk().any { ".ordo-bak-" in it.name })
         }
     }
 
@@ -458,9 +797,10 @@ class ImageFileUnitJobTest : KillTestBase() {
             val disk = DiskSteps(listOf(storage, card, application.noBackupFilesDir), powerCut = true)
             val states = disk.record { CopyFileJob(listOf(source.linux), target.parentFile!!.linux).runJobOk(replacing()) }
             for ((step, state) in states.withIndex()) {
-                state.putBack()
+                state.putBack(ageMillis = 0)
                 val oldPictures = target.parentFile!!.listFiles().orEmpty().filter { it.isFile && it.readText() == "old" }
-                (oldPictures + source + target).filter { it.isFile }.forEach { it.setLastModified(TIME) }
+                assertTrue(state.before, target.isFile)
+                assertTrue(state.before, target.readText() in listOf("old", "new"))
                 assertUnit(source, "new", "step=$step before=${state.before}")
                 if (oldPictures.isNotEmpty()) assertTrue("old unit step=$step before=${state.before}", oldPictures.any {
                     runCatching { assertUnit(it, "old"); true }.getOrDefault(false)
@@ -468,6 +808,7 @@ class ImageFileUnitJobTest : KillTestBase() {
                 startAgain()
                 putBackReplacedFiles()
                 cleanUpLeftOverPartFiles()
+                assertNoStagingFiles(state.before)
                 if (target.isFile && target.readText() == "old") assertUnit(target, "old")
             }
             assertUnit(target, "new")
@@ -806,8 +1147,7 @@ class ImageFileUnitJobTest : KillTestBase() {
         val disk = DiskSteps(listOf(storage, card, application.noBackupFilesDir), powerCut)
         val states = disk.record(action)
         for ((index, state) in states.withIndex()) {
-            state.putBack()
-            for (image in listOf(source, target)) if (image.isFile) image.setLastModified(TIME)
+            state.putBack(ageMillis = 0)
             startAgain()
             putBackReplacedFiles()
             cleanUpLeftOverPartFiles()
@@ -823,6 +1163,7 @@ class ImageFileUnitJobTest : KillTestBase() {
         val random = Random(SEED)
         repeat(300) { sequence ->
             val root = dir("property-$sequence", storage)
+            val second = dir("property-$sequence", card)
             val active = linkedMapOf<File, String>()
             val trashed = linkedMapOf<TrashEntry, String>()
             repeat(3) { index ->
@@ -843,14 +1184,26 @@ class ImageFileUnitJobTest : KillTestBase() {
                         ShadowToast.reset()
                     } else {
                         val (source, value) = active.entries.elementAt(random.nextInt(active.size))
-                        when (random.nextInt(5)) {
+                        val volume = if (random.nextBoolean()) root else second
+                        val action = random.nextInt(6)
+                        when (if (action == 3 && source.startsWith(second)) 1 else action) {
+                            5 -> {
+                                val album = source.parentFile!!
+                                val destination = dir("folder-$step", volume)
+                                MoveFileJob(listOf(album.linux), destination.linux).runJobOk()
+                                for ((member, text) in active.filterKeys { it.parentFile == album }) {
+                                    active.remove(member)
+                                    active[File(destination, "${album.name}/${member.name}")] = text
+                                }
+                                assertFalse(album.exists())
+                            }
                             0 -> {
-                                val destination = dir("copy-$step", root)
+                                val destination = dir("copy-$step", volume)
                                 CopyFileJob(listOf(source.linux), destination.linux).runJobOk()
                                 active[File(destination, source.name)] = value
                             }
                             1 -> {
-                                val destination = dir("move-$step", root)
+                                val destination = dir("move-$step", volume)
                                 MoveFileJob(listOf(source.linux), destination.linux).runJobOk()
                                 active.remove(source)
                                 active[File(destination, source.name)] = value
@@ -867,7 +1220,7 @@ class ImageFileUnitJobTest : KillTestBase() {
                                 active.remove(source)
                             }
                             4 -> {
-                                val destination = dir("replace-$step", root)
+                                val destination = dir("replace-$step", volume)
                                 picture(destination, source.name, sequence % 2 != 0, "old-$step")
                                 CopyFileJob(listOf(source.linux), destination.linux).runJobOk(replacing())
                                 active[File(destination, source.name)] = value

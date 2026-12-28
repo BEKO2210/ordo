@@ -160,6 +160,7 @@ class ShadowSyscall {
         val write = flags and OsConstants.O_WRONLY != 0
         val how = if (flags and OsConstants.O_EXCL != 0) "exclusively " else ""
         return call("open", "$how$path") {
+            if (!write && Files.isDirectory(path(path))) return@call Os.open(path(path).toString(), flags, mode)
             if (!write) {
                 val input = FileInputStream(path(path).toFile())
                 return@call input.fd.also { open[it] = OpenFile(input, null) }
@@ -249,7 +250,6 @@ class ShadowSyscall {
         call("symlink", "$linkPath") { Files.createSymbolicLink(path(linkPath), path(target)) }
     }
 
-    // attributes: nothing a test here looks at, apart from the extended ones
     @Implementation
     fun lchown(path: ByteString, uid: Int, gid: Int) = Unit
 
@@ -257,10 +257,16 @@ class ShadowSyscall {
     fun chmod(path: ByteString, mode: Int) = Unit
 
     @Implementation
-    fun lutimens(path: ByteString, times: Array<StructTimespec>) = Unit
+    fun lutimens(path: ByteString, times: Array<StructTimespec>) = call("lutimens", "$path") {
+        val modified = times[1]
+        Files.getFileAttributeView(path(path), java.nio.file.attribute.BasicFileAttributeView::class.java,
+            LinkOption.NOFOLLOW_LINKS).setTimes(
+            FileTime.from(java.time.Instant.ofEpochSecond(modified.tv_sec, modified.tv_nsec)), null, null
+        )
+    }
 
     @Implementation
-    fun utimens(path: ByteString, times: Array<StructTimespec>) = Unit
+    fun utimens(path: ByteString, times: Array<StructTimespec>) = lutimens(path, times)
 
     @Implementation
     fun llistxattr(path: ByteString): Array<ByteString> =

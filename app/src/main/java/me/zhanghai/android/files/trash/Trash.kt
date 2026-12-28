@@ -16,10 +16,7 @@ import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
-import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
-import me.zhanghai.android.files.filejob.userMessageRes
-import me.zhanghai.android.files.provider.common.NameRecord
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -187,10 +184,8 @@ object Trash {
             }
             LinuxCopyMove.syncDirectoryOf(info.path)
         } catch (e: IOException) {
-            if (!info.delete() || e.userMessageRes() != R.string.file_job_reason_full) throw e
-            val fallback = TrashEntry("$id-names", root, pathString, now)
-            NameRecord.create(fallback.infoFile, pathString)
-            return fallback
+            if (!info.delete() && info.exists()) e.addSuppressed(IOException("Cannot remove $info"))
+            throw e
         }
         return entry
     }
@@ -284,19 +279,14 @@ object Trash {
     @Throws(IOException::class)
     fun readInfo(infoFile: File): Properties? =
         try {
-            if (infoFile.name.endsWith("-names$INFO_SUFFIX") && !infoFile.isLink() && infoFile.isDirectory) {
-                val time = infoFile.name.substringBefore('-').toLongOrNull() ?: throw IOException("Invalid trash date")
-                formatInfo(NameRecord.read(infoFile), time)
-            } else Properties().also { properties -> infoFile.inputStream().use { properties.load(it) } }
+            Properties().also { properties -> infoFile.inputStream().use { properties.load(it) } }
         } catch (e: IllegalArgumentException) {
             e.printStackTrace()
             null
         }
 
     internal fun removeInfo(info: File) {
-        val removed = if (info.name.endsWith("-names$INFO_SUFFIX") && info.isDirectory) NameRecord.remove(info)
-            else info.delete()
-        if (!removed && info.exists()) ImageFileUnits.report(Paths.get(info.path), IOException("Cannot remove $info"))
+        if (!info.delete() && info.exists()) ImageFileUnits.report(Paths.get(info.path), IOException("Cannot remove $info"))
     }
 
     fun entries(): List<TrashEntry> = roots().flatMap { entriesIn(it) }.sortedByDescending { it.deletedAt }

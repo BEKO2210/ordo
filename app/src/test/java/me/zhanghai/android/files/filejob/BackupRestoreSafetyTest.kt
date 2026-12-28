@@ -384,6 +384,25 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
+    fun aLateRecipeInAnOlderBackupFindsTheSamePictureOnBothRestores() {
+        val picture = file("Photos/p.jpg", "picture", storage)
+        val source = ordoBackupZip(
+            "Photos/p.jpg" to picture.readBytes(), "Photos/q.txt" to "q".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json.bak" to "old".toByteArray()
+        )
+        repeat(2) { pass ->
+            val done = restore(source, null, 4, 15) as BackupStatus.RestoreDone
+            assertEquals(if (pass == 0) 3 else 0, done.restored)
+            assertEquals(if (pass == 0) 1 else 4, done.skipped)
+            assertEquals(0, done.failed)
+            assertEquals("edit", File(picture.path + EditRecipeStore.SUFFIX).readText())
+            assertEquals("old", File(picture.path + EditRecipeStore.SUFFIX + ".bak").readText())
+            assertEquals(4, picture.parentFile!!.list()!!.size)
+        }
+    }
+
+    @Test
     fun matchingPictureBytesNeedOnlyOneReadOfTheBackupEvenWithTwoDifferentEdits() {
         val bytes = Random(417).nextBytes(512 * 1024)
         val picture = file("Photos/twin.jpg", "", storage).apply { writeBytes(bytes) }

@@ -132,6 +132,7 @@ class OddTargetsTest : KillTestBase() {
             move()
             assertEquals(listOf("caf\uF7E9"), storage.list()!!.toList())
             assertEquals(listOf("a.jpg"), target.list()!!.toList())
+            assertFalse(picture.exists())
             assertArrayEquals(bytes("a.jpg"), old.readBytes())
             assertNoRecords()
         }

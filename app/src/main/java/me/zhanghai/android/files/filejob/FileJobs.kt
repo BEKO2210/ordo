@@ -817,10 +817,10 @@ private fun FileJob.handleVisitFailed(
     actionAllInfo: ActionAllInfo,
     type: CopyMoveType?
 ): FileVisitResult {
-    if (ImageFileUnits.wasHandled(file)) return FileVisitResult.CONTINUE
     if (exception is InterruptedIOException && exception.isJobCancel()) {
         throw exception
     }
+    if (ImageFileUnits.wasHandled(file)) return FileVisitResult.CONTINUE
     exception.printStackTrace()
     // E.g. a header-encrypted archive: ask for the password, then walk the entry again.
     if (exception is UserActionRequiredException && showUserAction(exception)) {
@@ -3458,30 +3458,30 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
     private fun moveToVault(path: Path) {
         while (true) {
             try {
-                LinuxCopyMove.withNameLock {
-                    val size = path.readAttributes(BasicFileAttributes::class.java).size()
-                    val state = ForeignCopyMove.movedFileState(path)
-                    val traces = VaultTraces(path)
-                    var entry: VaultEntry? = null
-                    try {
-                        path.newInputStream().use {
-                            entry = Vault.store.add(path.toString(), it, kept = traces.kept, beforeInfo = traces::collectEdit)
-                        }
-                        ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+                val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                val state = ForeignCopyMove.movedFileState(path)
+                val traces = VaultTraces(path)
+                var entry: VaultEntry? = null
+                try {
+                    path.newInputStream().use {
+                        entry = Vault.store.add(path.toString(), it, kept = traces.kept, beforeInfo = traces::collectEdit)
+                    }
+                    ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+                    LinuxCopyMove.withNameLock {
                         ForeignCopyMove.requireUnchanged(path, state)
                         traces.deleteOriginal()
-                    } catch (e: IOException) {
-                        // The original stays, so the copy must go or the file would exist twice. But a server may have
-                        // deleted the original although its answer was lost: then this copy is the only one. A file that
-                        // changed meanwhile is not the one that was copied, and the old version is only here.
-                        if (e !is NoSuchFileException && e !is FileInUseException
-                            && path.exists(LinkOption.NOFOLLOW_LINKS)) {
-                            entry?.let { Vault.store.delete(it) }
-                        }
-                        throw e
                     }
-                    traces.remove()
+                } catch (e: IOException) {
+                    // The original stays, so the copy must go or the file would exist twice. But a server may have
+                    // deleted the original although its answer was lost: then this copy is the only one. A file that
+                    // changed meanwhile is not the one that was copied, and the old version is only here.
+                    if (e !is NoSuchFileException && e !is FileInUseException
+                        && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                        entry?.let { Vault.store.delete(it) }
+                    }
+                    throw e
                 }
+                traces.remove()
                 // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
                 // named ".ts" is recognized by its content.
                 VideoThumbnailFetcher.clearCache()
@@ -3534,12 +3534,11 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         var restored: Pair<Path, Any>? = null
         while (true) {
             try {
+                val kept = Vault.store.kept(entry)
+                val (target, state) = restored?.takeIf { fileState(it.first) == it.second }
+                    ?: copyOut(entry, kept).also { restored = it }
                 LinuxCopyMove.withNameLock {
-                    val kept = Vault.store.kept(entry)
-                    val target = restored?.takeIf { fileState(it.first) == it.second }?.first
-                        ?: copyOut(entry, kept).also {
-                            restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
-                        }
+                    if (fileState(target) != state) throw FileInUseException(target.toString())
                     putBackTraces(kept, entry.originalPath, File(target.toString()))
                     LinuxCopyMove.syncDirectoryOf(target.toString())
                     if (!Vault.store.delete(entry)) {
@@ -3582,7 +3581,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
 
     /** Copies the file out of the vault, to its old name when that is free. */
     @Throws(IOException::class)
-    private fun copyOut(entry: VaultEntry, kept: Map<String, String>): Path {
+    private fun copyOut(entry: VaultEntry, kept: Map<String, String>): Pair<Path, Any> {
         var target = Paths.get(
             Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
         )
@@ -3612,7 +3611,10 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 target = Paths.get(Trash.restoreTarget(entry.originalPath) {
                     File(it).exists() || isEditPlaceTaken(kept, it, File(part.toString()))
                 })
-                part.moveTo(target)
+                return LinuxCopyMove.withNameLock {
+                    part.moveTo(target)
+                    target to (fileState(target) ?: throw NoSuchFileException(target.toString()))
+                }
             } catch (e: IOException) {
                 if (created) {
                     try {
@@ -3627,7 +3629,6 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 if (isLeft) partFileJournal?.release(journalPath) else partFileJournal?.forget(journalPath)
             }
         }
-        return target
     }
 }
 
@@ -4166,12 +4167,13 @@ class RestoreBackupJob(
                     readCompanions()
                     checkedEdits = true
                 }
-                samePictureEdits(twin, relativePath)
+                relativePath !in backupEdits || samePictureEdits(twin, relativePath)
             }
             if (identical != null) {
                 if (isPicture) {
                     backupEdits[relativePath]?.keys?.forEach { identicalEdits.add(relativePath + it) }
-                } else if (editEnding == null) restoredFiles[relativePath] = identical.relativeTo(storageRoot).path
+                }
+                if (editEnding == null) restoredFiles[relativePath] = identical.relativeTo(storageRoot).path
                 ++skipped
             } else if (sink == null) {
                 ++failed

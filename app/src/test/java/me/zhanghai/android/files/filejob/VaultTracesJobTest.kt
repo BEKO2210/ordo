@@ -28,6 +28,7 @@ import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
@@ -96,6 +97,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             var written = false
             fs.beforeRead = { path ->
                 if (path == picture.path()) {
+                    assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
                     assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
                     store.save(picture.toPath(), latest)
                     read = true
@@ -105,6 +107,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             assertTrue(read)
             assertFalse(picture.exists())
             fs.beforeCreate = {
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
                 assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
                 written = true
             }

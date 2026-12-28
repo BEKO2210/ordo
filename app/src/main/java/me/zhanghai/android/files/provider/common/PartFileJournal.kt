@@ -54,7 +54,7 @@ internal class PartFileJournal(
     }
 
     @Synchronized
-    internal fun recordRequired(record: String, previous: String? = null) {
+    internal fun recordRequired(record: String) {
         require(record.none { it == '\n' || it == '\r' })
         val records = try {
             file.readLines().filterTo(linkedSetOf()) { it.isNotEmpty() }
@@ -62,8 +62,7 @@ internal class PartFileJournal(
             if (file.exists()) throw e
             emptySet()
         }
-        write((records - listOfNotNull(previous).toSet()) + record)
-        previous?.let { live.remove(it) }
+        write(records + record)
         live += record
     }
 
@@ -75,8 +74,9 @@ internal class PartFileJournal(
             if (!claimed) continue
             try {
                 recover(record)
-                synchronized(this) { write(read() - record) }
-            } catch (e: IOException) {
+            } catch (e: Exception) {
+                if (e is java.io.InterruptedIOException) throw e
+                // Keep the record until the provider is available again.
                 e.printStackTrace()
             } finally {
                 release(record)

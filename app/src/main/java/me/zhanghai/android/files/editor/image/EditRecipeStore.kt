@@ -15,7 +15,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
-import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 
@@ -34,8 +34,12 @@ class EditRecipeStore(private val privateDirectory: Path) {
         return privateDirectory.resolve(privateName(named, content))
     }
 
-    internal fun privateSidecarFor(original: Path, content: Path = original): Path =
-        privateDirectory.resolve(privateName(original.toFile().canonicalFile.toPath(), content))
+    private fun futureName(path: Path) = path.toAbsolutePath().parent.toFile().canonicalFile.toPath().resolve(path.fileName)
+
+    internal fun privateSidecarFor(original: Path, content: Path = original): Path {
+        val named = if (original == content) original.toRealPath() else futureName(original)
+        return privateDirectory.resolve(privateName(named, content))
+    }
 
     internal fun filesFor(original: Path, includeShadowed: Boolean = false): Map<String, Path> {
         val result = linkedMapOf<String, Path>()
@@ -52,21 +56,52 @@ class EditRecipeStore(private val privateDirectory: Path) {
                 result[if (ending in result) "$ending.shadowed" else ending] = file
             }
         }
+        if (result.size < 2) for ((ending, file) in pendingFiles(original)) result.putIfAbsent(ending, file)
         return result
     }
 
-    internal fun privateFilesFor(original: Path, content: Path): Map<String, Path> =
+    internal fun replacementFolder(original: Path): Path =
+        privateDirectory.resolve(PENDING + MessageDigest.getInstance("SHA-256")
+            .digest(futureName(original).toString().toByteArray()).hex())
+
+    // During atomic replacement the name stays visible. Only a recipe for these exact bytes may follow it.
+    private fun pendingFiles(original: Path): Map<String, Path> {
+        val cache = lookupCache.get()?.get(privateDirectory)
+        if (cache != null && cache.first == version && PENDING !in cache.second) return emptyMap()
+        if (!Files.isDirectory(privateDirectory) || Files.isSymbolicLink(original)) return emptyMap()
+        if (!Files.isRegularFile(original)) return emptyMap()
+        val directory = replacementFolder(original)
+        if (!Files.isDirectory(directory)) return emptyMap()
+        val hash = contentHash(original)
+        return listOf("", ".bak").mapNotNull { ending ->
+            val file = directory.resolve(hash + SUFFIX + ending)
+            if (recipeExists(file)) ending to file else null
+        }.toMap()
+    }
+
+    internal fun privateFilesFor(original: Path, content: Path): Map<String, Path> = try {
         privateFilesFor { privateSidecarFor(original, content) }
+    } catch (_: java.nio.file.AccessDeniedException) {
+        emptyMap()
+    } catch (_: NoSuchFileException) {
+        emptyMap()
+    }
 
     internal fun privateFilesFor(original: Path, size: Long, modified: Long): Map<String, Path> =
-        privateFilesFor { privateDirectory.resolve(privateName(original.toFile().canonicalFile.toPath(), size, modified)) }
+        privateFilesFor { privateDirectory.resolve(privateName(futureName(original), size, modified)) }
 
-    private fun privateFilesFor(sidecar: () -> Path): Map<String, Path> {
-        val names = lookupCache.get()?.let { cache ->
+    internal fun hasPrivateFiles(): Boolean = cachedNames()?.isNotEmpty() ?: !privateDirectory.toFile().list().isNullOrEmpty()
+
+    private fun cachedNames(): Set<String>? =
+        lookupCache.get()?.let { cache ->
             val version = lookupVersion.get()
             cache[privateDirectory]?.takeIf { it.first == version }?.second ?: run {
-                val found = try {
-                    Files.newDirectoryStream(privateDirectory).use { entries -> entries.map { it.fileName.toString() }.toSet() }
+                val found: Set<String> = try {
+                    Files.newDirectoryStream(privateDirectory).use { entries ->
+                        entries.mapTo(mutableSetOf()) { it.fileName.toString() }.apply {
+                            if (any { it.startsWith(PENDING) }) add(PENDING)
+                        }
+                    }
                 } catch (_: NoSuchFileException) {
                     emptySet()
                 }
@@ -74,15 +109,10 @@ class EditRecipeStore(private val privateDirectory: Path) {
                 found
             }
         }
-        if (names != null) {
-            if (names.isEmpty()) return emptyMap()
-        } else {
-            try {
-                Files.readAttributes(privateDirectory, BasicFileAttributes::class.java)
-            } catch (_: NoSuchFileException) {
-                return emptyMap()
-            }
-        }
+
+    private fun privateFilesFor(sidecar: () -> Path): Map<String, Path> {
+        val names = cachedNames()
+        if (names?.isEmpty() ?: !Files.isDirectory(privateDirectory)) return emptyMap()
         val result = linkedMapOf<String, Path>()
         val privateRecipe = sidecar()
         for (ending in listOf("", ".bak")) {
@@ -99,6 +129,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
      * `<sidecar>.bak` (an edit this version could not read).
      */
     fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path = synchronized(operationLock) {
+        if (replacing == original) throw FileInUseException(original.toString())
         invalidateLookup()
         // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
         if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
@@ -132,75 +163,6 @@ class EditRecipeStore(private val privateDirectory: Path) {
         return EditRecipe.parse(readRecipeFile(sidecar))
     }
 
-    fun rename(from: Path, to: Path, renamePicture: () -> Unit) = synchronized(operationLock) {
-        if (from == to || !Files.isRegularFile(from)) {
-            renamePicture()
-            return@synchronized
-        }
-        val old = find(from) ?: sidecarFor(from)
-        val newer = sidecarFor(to, from)
-        for (ending in listOf("", ".bak")) {
-            val source = old.resolveSibling(old.fileName.toString() + ending)
-            if (Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
-                source.toFile().sync()
-                LinuxCopyMove.syncDirectoryOf("${source.parent}/")
-            }
-        }
-        renamePicture()
-        moveRecipes(old, newer)
-    }
-
-    fun moveBeside(from: Path, to: Path) = synchronized(operationLock) {
-        try {
-            val beside = from.resolveSibling(from.fileName.toString() + SUFFIX)
-            val backup = beside.resolveSibling(beside.fileName.toString() + ".bak")
-            val old = if (Files.isRegularFile(beside, LinkOption.NOFOLLOW_LINKS) ||
-                Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)) beside else {
-                val real = to.toRealPath()
-                privateDirectory.resolve(privateName(real.resolveSibling(from.fileName.toString()), real))
-            }
-            moveRecipes(old, sidecarFor(to))
-        } catch (e: java.io.IOException) {
-            e.printStackTrace()
-        }
-    }
-
-    private fun moveRecipes(old: Path, newer: Path) {
-        if (old == newer) return
-        for (ending in listOf("", ".bak")) {
-            val source = old.resolveSibling(old.fileName.toString() + ending)
-            val target = newer.resolveSibling(newer.fileName.toString() + ending)
-            try {
-                val hasSource = Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)
-                if (hasSource && Files.exists(target, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(source, target)) {
-                    Files.move(source, target, StandardCopyOption.ATOMIC_MOVE)
-                    continue
-                }
-                if (ending.isEmpty() && Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-                    moveToFreeName(target, newer.resolveSibling(newer.fileName.toString() + ".bak"))
-                }
-                if (!hasSource) continue
-                Files.createDirectories(target.parent)
-                moveToFreeName(source, target)
-            } catch (e: java.io.IOException) {
-                e.printStackTrace()
-            }
-        }
-    }
-
-    private fun moveToFreeName(source: Path, target: Path) {
-        var candidate = target
-        var number = 1
-        while (true) {
-            try {
-                Files.move(source, candidate)
-                return
-            } catch (_: java.nio.file.FileAlreadyExistsException) {
-                candidate = target.resolveSibling(target.fileName.toString() + ".${number++}")
-            }
-        }
-    }
-
     /**
      * The saved recipe file of [original], or null. Private recipes saved by earlier versions are named by the
      * picture's whole content: while any is left, [readLegacy] reads the picture once to find it and renames it.
@@ -218,8 +180,9 @@ class EditRecipeStore(private val privateDirectory: Path) {
         // The same key as sidecarFor: a picture reached through a link must find its edit, or its original is shared.
         val sidecar = privateDirectory.resolve(privateName(original.toRealPath(), original))
         if (recipeExists(sidecar)) return sidecar
+        pendingFiles(original)[""]?.let { return it }
         if (!readLegacy || !hasLegacyRecipes()) return null
-        val legacy = privateDirectory.resolve(contentHash(original) + SUFFIX)
+        val legacy = privateDirectory.resolve(contentHash(original.toRealPath()) + SUFFIX)
         if (!recipeExists(legacy)) return null
         return try {
             invalidateLookup()
@@ -235,6 +198,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
         if (!attributes.isRegularFile) throw IOException("Not a regular recipe: $path")
         true
     } catch (_: NoSuchFileException) {
+        false
+    } catch (_: java.nio.file.AccessDeniedException) {
         false
     }
 
@@ -257,11 +222,12 @@ class EditRecipeStore(private val privateDirectory: Path) {
         return KEY_PREFIX + MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8)).hex() + SUFFIX
     }
 
-    private fun contentHash(original: Path): String {
+    internal fun contentHash(original: Path): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        Files.newInputStream(original).use { input ->
+        Files.newInputStream(original, LinkOption.NOFOLLOW_LINKS).use { input ->
             val buffer = ByteArray(64 * 1024)
             while (true) {
+                if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
                 val read = input.read(buffer)
                 if (read < 0) break
                 digest.update(buffer, 0, read)
@@ -272,6 +238,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
 
     companion object {
         internal val operationLock = Any()
+        @Volatile internal var replacing: Path? = null
         private val lookupVersion = java.util.concurrent.atomic.AtomicLong()
         private val lookupCache = ThreadLocal<MutableMap<Path, Pair<Long, Set<String>>>>()
 
@@ -294,6 +261,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
         /** A file name has at most 255 bytes. */
         fun fitsBeside(name: String): Boolean = (name + SUFFIX).toByteArray().size <= 255
 
+        private const val PENDING = ".ordo-bak-"
         private const val KEY_PREFIX = "k"
         private val LEGACY_NAME = Regex("[0-9a-f]{64}" + Regex.escape(SUFFIX))
     }
