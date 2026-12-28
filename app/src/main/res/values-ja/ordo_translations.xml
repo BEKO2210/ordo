@@ -1951,4 +1951,5 @@
     <string name="video_play_as_music">音楽として再生</string>
     <string name="video_add_to_music_playlist">音楽のプレイリストに追加…</string>
     <string name="video_no_audio">「%1$s」には音声トラックがありません。</string>
+    <string name="file_list_show_in_folder_hidden">このファイルは非表示です。「隠しファイルを表示する」をオンにすると表示されます。</string>
 </resources>

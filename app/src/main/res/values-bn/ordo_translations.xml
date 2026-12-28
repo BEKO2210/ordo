@@ -2507,4 +2507,5 @@
     <string name="video_play_as_music">সঙ্গীত হিসেবে চালান</string>
     <string name="video_add_to_music_playlist">সঙ্গীতের প্লেলিস্টে যোগ করুন…</string>
     <string name="video_no_audio">“%1$s”-এ কোনো অডিও ট্র্যাক নেই।</string>
+    <string name="file_list_show_in_folder_hidden">এই ফাইলটি লুকানো আছে। এটি দেখতে লুকানো ফাইল দেখানো চালু করুন।</string>
 </resources>

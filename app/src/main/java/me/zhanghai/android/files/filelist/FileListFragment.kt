@@ -190,6 +190,7 @@ import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
@@ -222,6 +223,7 @@ import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
+import me.zhanghai.android.files.vault.VaultProvider
 
 class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
@@ -471,6 +473,9 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         binding.recyclerView.layoutManager = layoutManager
         adapter = FileListAdapter(this)
         binding.recyclerView.adapter = adapter
+        fileListReveal = FileListReveal(binding.recyclerView) {
+            requireContext().dpToDimension(if (adapter.viewType.isGrid) 12f else 17f)
+        }
         binding.recyclerView.addItemDecoration(
             object : RecyclerView.ItemDecoration() {
                 override fun getItemOffsets(
@@ -697,6 +702,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         miniBinding = null
         miniFastScroller = null
         goldenHeader = null
+        fileListReveal?.stop()
+        fileListReveal = null
         emptyHidesSpeedDial = false
     }
 
@@ -1051,6 +1058,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     private var goldenHeader: GoldenHeader? = null
     private var folderMotion: FolderMotion? = null
+    private var fileListReveal: FileListReveal? = null
     private var updateFade: () -> Unit = {}
 
     /** What "More" of the selection bar offers in the new design. */
@@ -1250,6 +1258,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
+        if (expanded) fileListReveal?.stop()
         updateViewSortMenuItems()
     }
 
@@ -1316,18 +1325,19 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             updateAdapterFileList()
         } else {
             // This resets animation as well.
+            fileListReveal?.stop()
             adapter.clear()
         }
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
             folderMotion?.onListShown(currentPath)
             focusPath?.takeUnless { focusHandled }?.let { path ->
+                focusHandled = true
                 val index = focusedFileIndex(adapter.list, path)
-                if (index >= 0) {
-                    val file = adapter.getItem(index)
-                    focusHandled = true
-                    layoutManager.scrollToPositionWithOffset(index, 0)
-                    viewModel.selectFile(file, true)
+                when {
+                    index >= 0 -> fileListReveal?.reveal(index)
+                    focusedFileIndex(files.orEmpty(), path) >= 0 -> showToast(R.string.file_list_show_in_folder_hidden)
+                    else -> showToast(R.string.file_job_reason_gone)
                 }
             }
         }
@@ -1475,6 +1485,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         val files = viewModel.fileListStateful.value?.let(::visibleFiles) ?: return
         // An AI list keeps its own order (largest or newest first), like search results.
         adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching || showRequest != null)
+        focusPath?.let { fileListReveal?.onListChanged(focusedFileIndex(adapter.list, it)) }
     }
 
     private fun updateShowHiddenFilesMenuItem() {
@@ -2671,6 +2682,14 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     override fun showCreateArchiveDialog(file: FileItem) {
         showCreateArchiveDialog(fileItemSetOf(file))
+    }
+
+    override fun canShowInFolder(file: FileItem): Boolean =
+        (isVirtualList || viewModel.searchState.isSearching) && !file.attributes.isDirectory &&
+            !file.path.isArchivePath && !VaultProvider.isVault(file.path)
+
+    override fun showInFolder(file: FileItem) {
+        startActivitySafe(FileListActivity.createShowInFolderIntent(file.path))
     }
 
     override fun shareFile(file: FileItem) {

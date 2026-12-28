@@ -462,26 +462,60 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun showInFolderOpensTheParentWithTheFileSelected() {
+    fun showInFolderOpensTheParentWithoutSelectingTheFile() {
         file("a.txt")
         file("b.txt")
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "b.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(nio(rootDir), viewModel.currentPath)
-        assertEquals(setOf("b.txt"), selectedNames())
-        assertTrue(selectionBar.isVisible)
+        assertEquals(emptySet<String>(), selectedNames())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
-    fun showInFolderSelectsTheRightFileInAnySortOrder() {
+    fun showInFolderFindsTheRightFileInAnySortOrder() {
         for (name in listOf("a.txt", "b.txt", "c.txt", "d.txt")) file(name)
         Settings.FILE_LIST_SORT_OPTIONS.putValue(
             FileSortOptions(FileSortOptions.By.NAME, FileSortOptions.Order.DESCENDING, true)
         )
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "a.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(listOf("d.txt", "c.txt", "b.txt", "a.txt"), names())
-        assertEquals(setOf("a.txt"), selectedNames())
+        assertEquals(emptySet<String>(), selectedNames())
+    }
+
+    @Test
+    fun showInFolderSaysWhenTheFileIsHidden() {
+        file(".secret.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, ".secret.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(string(R.string.file_list_show_in_folder_hidden), ShadowToast.getTextOfLatestToast())
+        assertEquals(emptySet<String>(), selectedNames())
+    }
+
+    @Test
+    fun showInFolderSaysWhenTheFileIsGone() {
+        file("left.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "gone.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(string(R.string.file_job_reason_gone), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun showInFolderDoesNotRunAgainAfterRotation() {
+        file("b.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "b.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.saveInstanceState(Bundle())
+        controller.recreate().also { controller = it }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(emptySet<String>(), selectedNames())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test

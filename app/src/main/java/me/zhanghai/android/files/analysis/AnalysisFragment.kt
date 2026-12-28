@@ -449,6 +449,8 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         menu.findItem(R.id.action_select_all).isVisible =
             page != null && !duplicates && page != AnalysisPage.Cleanup("folders")
         menu.findItem(R.id.action_open_folder).isVisible = page is AnalysisPage.Folder
+        val oneFile = selectedFiles().singleOrNull()?.takeUnless { page == AnalysisPage.Cleanup(StorageInsights.EMPTY_FOLDERS) }
+        menu.findItem(R.id.action_show_in_folder).isVisible = oneFile != null
     }
 
     @Deprecated("Deprecated in Java")
@@ -462,6 +464,12 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 (page as? AnalysisPage.Folder)?.let {
                     viewModel.openedFolder = it.path
                     startActivity(FileListActivity.createViewIntent(Paths.get(it.path)))
+                }
+                true
+            }
+            R.id.action_show_in_folder -> {
+                selectedFiles().singleOrNull()?.let {
+                    startActivitySafe(FileListActivity.createShowInFolderIntent(Paths.get(it.path)))
                 }
                 true
             }

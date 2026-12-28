@@ -1951,4 +1951,5 @@
     <string name="video_play_as_music">Reproducir como música</string>
     <string name="video_add_to_music_playlist">Añadir a una lista de música…</string>
     <string name="video_no_audio">«%1$s» no tiene pista de audio.</string>
+    <string name="file_list_show_in_folder_hidden">Este archivo está oculto. Activa «Mostrar archivos ocultos» para verlo.</string>
 </resources>

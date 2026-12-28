@@ -16,6 +16,11 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_show_in_folder"
+        android:title="@string/file_action_show_in_folder"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_select_all_but_newest"
         android:title="@string/analysis_select_all_but_newest"
         app:showAsAction="never" />

@@ -1951,4 +1951,5 @@
     <string name="video_play_as_music">Lire comme de la musique</string>
     <string name="video_add_to_music_playlist">Ajouter à une liste musicale…</string>
     <string name="video_no_audio">« %1$s » ne contient aucune piste audio.</string>
+    <string name="file_list_show_in_folder_hidden">Ce fichier est masqué. Activez l’affichage des fichiers masqués pour le voir.</string>
 </resources>

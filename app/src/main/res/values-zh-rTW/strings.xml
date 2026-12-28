@@ -1264,4 +1264,5 @@
     </plurals>
     <string name="file_job_write_recovery_kept_format">原始檔案保存在 %1$s。Ordo 未能完成還原。請開啟此資料夾取回副本。</string>
     <string name="navigation_home">首頁</string>
+    <string name="file_list_show_in_folder_hidden">此檔案已隱藏。開啟「顯示隱藏檔案」即可查看。</string>
 </resources>

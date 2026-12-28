@@ -15,6 +15,8 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.OpenableColumns
@@ -38,6 +40,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java.net.URI
+import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +61,9 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.file.AppPrivateStorage
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -65,6 +71,7 @@ import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
@@ -127,6 +134,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setSupportActionBar(binding.toolbar)
         if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
         val toolbarHeight = binding.toolbar.minimumHeight
@@ -401,6 +409,29 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         vaultInFront = true
         vaultStoppedAt = 0L
     }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.pdf_viewer, menu)
+        return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_show_in_folder)?.isVisible = pdfFolderPath() != null
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean =
+        when (item.itemId) {
+            R.id.action_show_in_folder -> {
+                pdfFolderPath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+
+    private fun pdfFolderPath(): Path? =
+        rememberedPath?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
+            ?.takeUnless { it.isArchivePath }
 
     // Outlives the screen: closing waits for the page that is still being drawn.
     @OptIn(DelicateCoroutinesApi::class)

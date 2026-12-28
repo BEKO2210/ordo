@@ -36,6 +36,7 @@ import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
@@ -56,6 +57,7 @@ import me.zhanghai.android.files.util.getStateOrNull
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.vault.VaultProvider
 import java.nio.charset.CoderMalfunctionError
@@ -261,6 +263,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         updateSaveMenuItem()
         updateEncodingMenuItems()
+        menu.findItem(R.id.action_show_in_folder)?.isVisible =
+            !VaultProvider.isVault(argsFile) && !argsFile.isArchivePath
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
@@ -271,6 +275,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
             R.id.action_reload -> {
                 onReload()
+                true
+            }
+            R.id.action_show_in_folder -> {
+                startActivitySafe(FileListActivity.createShowInFolderIntent(argsFile))
                 true
             }
             Menu.FIRST -> {
