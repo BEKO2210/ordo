@@ -51,15 +51,6 @@ object OrdoDocumentIds {
         return file.takeIf { file in recent || bases.any { base -> isInside(file, base) } }
     }
 
-    /**
-     * A single file another app was given stays readable for it when it leaves the recent list. Never a folder: the
-     * grant for a bookmark's folder ends with the bookmark, and tree checks use [fileOf] with the bookmarks only.
-     */
-    fun fileOfGranted(id: String): File? {
-        val file = parse(id) ?: return null
-        return file.takeIf { it.isFile }
-    }
-
     private fun parse(id: String): File? {
         if (!id.startsWith(PATH_PREFIX)) return null
         val raw = id.removePrefix(PATH_PREFIX)

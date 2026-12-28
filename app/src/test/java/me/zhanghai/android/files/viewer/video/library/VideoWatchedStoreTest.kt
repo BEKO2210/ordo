@@ -30,9 +30,9 @@ class VideoWatchedStoreTest {
         val resumeKey = VideoResumeStore.key(uri.toString(), 10_000, 100)
         val hour = 3_600_000L
         store.onProgress(resumeKey, (hour * 0.96).toLong(), hour)
-        val first = store.all().values.single()
+        store.set(store.all().keys, true, nowMs = 1L)
         store.onProgress(resumeKey, (hour * 0.99).toLong(), hour)
         assertEquals(1, store.all().size)
-        assertEquals(first, store.all().values.single())
+        assertEquals(1L, store.all().values.single())
     }
 }

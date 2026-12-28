@@ -299,8 +299,22 @@ class VideoSeekProTest {
     }
 
     @Test
+    fun aZoomedOrPlainFrameKeepsItsShape() {
+        val zoomed = VideoSeekPro.snapshotCopy(
+            1080, 2340, 1280, 720, 1f, 0, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM, true
+        )
+        assertEquals(1080 to 2340, zoomed.bitmapWidth to zoomed.bitmapHeight)
+        // Without the picture pass the player reports the turned size, and nothing is turned again.
+        val plain = VideoSeekPro.snapshotCopy(
+            1080, 1920, 1080, 1920, 1f, 0, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT, false
+        )
+        assertEquals(1080 to 1920, plain.bitmapWidth to plain.bitmapHeight)
+        assertEquals(null, plain.srcRect)
+    }
+
+    @Test
     fun uniqueJpegNamesSkipExistingFiles() {
-        val dir = java.io.File.createTempFile("ordo-snap", "").apply { delete(); mkdirs() }
+        val dir = temp.newFolder()
         val first = java.io.File(dir, "clip_00-00-10.000.jpg")
         first.writeText("old")
         val second = VideoSeekPro.uniqueJpegFile(dir, "clip_00-00-10.000.jpg")

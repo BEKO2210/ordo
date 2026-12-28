@@ -9,7 +9,9 @@ import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
 import android.media.AudioManager
 import android.net.Uri
@@ -527,11 +529,11 @@ internal class VideoSeekPro(
         val surface = binding.playerView.videoSurfaceView as? SurfaceView
         // With Ordo's picture enhancement on, the effects pipeline reports the size as unknown (0 × 0, Tab S9):
         // then the decoder's input format gives it.
-        val reported = player.videoSize
+        val isPipeline = player.videoSize.let { it.width <= 0 || it.height <= 0 }
         val format = player.videoFormat
-        val size = reported.takeIf { it.width > 0 && it.height > 0 }
-            ?: format?.let { VideoSize(it.width, it.height, it.pixelWidthHeightRatio) }
-            ?: reported
+        val size = if (isPipeline && format != null) {
+            VideoSize(format.width, format.height, format.pixelWidthHeightRatio)
+        } else player.videoSize
         if (surface == null || !surface.holder.surface.isValid || size.width <= 0 || size.height <= 0) {
             android.util.Log.w(FRAME_TAG, "no picture to copy: surface=${surface != null} size=${size.width}x${size.height}")
             context.showToast(R.string.video_seek_snapshot_failed)
@@ -539,21 +541,30 @@ internal class VideoSeekPro(
         }
         val copy = snapshotCopy(
             surface.width, surface.height, size.width, size.height, size.pixelWidthHeightRatio,
-            format?.rotationDegrees ?: 0, binding.playerView.resizeMode,
-            reported.width <= 0 || reported.height <= 0
+            // The size the player reports is turned already, the decoder's is not.
+            if (isPipeline) format?.rotationDegrees ?: 0 else 0, binding.playerView.resizeMode, isPipeline
         )
-        val bitmap = Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888)
-        val name = snapshotName()
-        val request: (PixelCopy.OnPixelCopyFinishedListener) -> Unit = { listener ->
-            if (copy.srcRect != null) PixelCopy.request(surface, copy.srcRect, bitmap, listener, handler)
-            else PixelCopy.request(surface, bitmap, listener, handler)
+        // With bars around the picture the whole surface is copied and cut out of (a part of it only from API 26 on).
+        val copied = if (copy.srcRect == null) {
+            Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888)
+        } else {
+            Bitmap.createBitmap(surface.width, surface.height, Bitmap.Config.ARGB_8888)
         }
-        request label@{ result ->
+        val name = snapshotName()
+        PixelCopy.request(surface, copied, { result ->
             if (result != PixelCopy.SUCCESS) {
                 android.util.Log.w(FRAME_TAG, "PixelCopy failed: $result")
-                bitmap.recycle()
+                copied.recycle()
                 context.showToast(R.string.video_seek_snapshot_failed)
-                return@label
+                return@request
+            }
+            val bitmap = if (copy.srcRect == null) copied else {
+                Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888).also {
+                    Canvas(it).drawBitmap(
+                        copied, copy.srcRect, Rect(0, 0, it.width, it.height), Paint(Paint.FILTER_BITMAP_FLAG)
+                    )
+                    copied.recycle()
+                }
             }
             activity.lifecycleScope.launch {
                 val uri = withContext(Dispatchers.IO) { runCatching { writeJpeg(bitmap, name) }
@@ -570,7 +581,7 @@ internal class VideoSeekPro(
                         .show()
                 }
             }
-        }
+        }, handler)
     }
 
     internal fun snapshotName(): String {
@@ -830,8 +841,12 @@ internal class VideoSeekPro(
                 displayWidth = displayHeight
                 displayHeight = swap
             }
-            var bitmapWidth = displayWidth
-            var bitmapHeight = displayHeight
+            // Zoomed or stretched, the picture pass fills the whole surface: the frame is what is seen there.
+            val isWholeSurface = pipelineReportsNoSize && surfaceWidth > 0 && surfaceHeight > 0 &&
+                (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM ||
+                    resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FILL)
+            var bitmapWidth = if (isWholeSurface) surfaceWidth else displayWidth
+            var bitmapHeight = if (isWholeSurface) surfaceHeight else displayHeight
             val longest = maxOf(bitmapWidth, bitmapHeight)
             if (longest > MAX_SNAPSHOT_PX) {
                 bitmapWidth = bitmapWidth * MAX_SNAPSHOT_PX / longest
@@ -839,23 +854,15 @@ internal class VideoSeekPro(
             }
             bitmapWidth = bitmapWidth.coerceAtLeast(1)
             bitmapHeight = bitmapHeight.coerceAtLeast(1)
-            if (!pipelineReportsNoSize || surfaceWidth <= 0 || surfaceHeight <= 0) {
+            if (isWholeSurface || !pipelineReportsNoSize || surfaceWidth <= 0 || surfaceHeight <= 0) {
                 return SnapshotCopy(null, bitmapWidth, bitmapHeight)
             }
-            val srcRect = when (resizeMode) {
-                AspectRatioFrameLayout.RESIZE_MODE_ZOOM, AspectRatioFrameLayout.RESIZE_MODE_FILL -> null
-                else -> {
-                    val scale = minOf(
-                        surfaceWidth.toFloat() / displayWidth, surfaceHeight.toFloat() / displayHeight
-                    )
-                    val width = (displayWidth * scale).roundToInt().coerceIn(1, surfaceWidth)
-                    val height = (displayHeight * scale).roundToInt().coerceIn(1, surfaceHeight)
-                    val left = (surfaceWidth - width) / 2
-                    val top = (surfaceHeight - height) / 2
-                    Rect(left, top, left + width, top + height)
-                }
-            }
-            return SnapshotCopy(srcRect, bitmapWidth, bitmapHeight)
+            val scale = minOf(surfaceWidth.toFloat() / displayWidth, surfaceHeight.toFloat() / displayHeight)
+            val width = (displayWidth * scale).roundToInt().coerceIn(1, surfaceWidth)
+            val height = (displayHeight * scale).roundToInt().coerceIn(1, surfaceHeight)
+            val left = (surfaceWidth - width) / 2
+            val top = (surfaceHeight - height) / 2
+            return SnapshotCopy(Rect(left, top, left + width, top + height), bitmapWidth, bitmapHeight)
         }
 
         internal fun uniqueJpegFile(dir: File, name: String): File {

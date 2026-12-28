@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Includes both the file revision and the requested rendering; no disk access on the UI thread. */
 internal fun thumbnailKey(uri: String, size: Long, modifiedMs: Long, rendering: String): String =
@@ -112,26 +113,44 @@ internal class VideoThumbnailCache(
 
 /** A cancelled native decode keeps its permit until it actually returns; queued rows do no work. */
 internal class VideoThumbnailWork(parallelism: Int = 2) {
-    private val localPermits = Semaphore(parallelism)
-    private val providerPermits = Semaphore(1)
+    private class Pool(permits: Int) {
+        val permits = Semaphore(permits)
+        val finished = AtomicInteger()
+    }
+
+    private val localPool = Pool(parallelism)
+    private val providerPool = Pool(1)
 
     suspend fun <T : Any> run(local: Boolean = true, block: suspend () -> T): T? {
         // Await cancellation must not join an uninterruptible native call. The worker owns the permit.
+        val pool = if (local) localPool else providerPool
         val started = CompletableDeferred<Unit>()
         val worker = CoroutineScope(currentCoroutineContext().minusKey(Job)).async {
-            (if (local) localPermits else providerPermits).withPermit {
-                started.complete(Unit)
-                currentCoroutineContext().ensureActive()
-                block().also { currentCoroutineContext().ensureActive() }
+            try {
+                pool.permits.withPermit {
+                    started.complete(Unit)
+                    currentCoroutineContext().ensureActive()
+                    block().also { currentCoroutineContext().ensureActive() }
+                }
+            } finally {
+                pool.finished.incrementAndGet()
             }
         }
         return try {
-            // Its turn may take a while in a folder full of videos; the ten seconds are for its own decode.
-            started.await()
-            withTimeoutOrNull(10_000) { worker.await() }
+            // Its turn may take a while in a folder full of videos: it waits as long as the ones before it get done.
+            var finished = pool.finished.get()
+            while (withTimeoutOrNull(TIMEOUT_MS) { started.await() } == null) {
+                if (pool.finished.get() == finished) return null
+                finished = pool.finished.get()
+            }
+            withTimeoutOrNull(TIMEOUT_MS) { worker.await() }
         } finally {
             // Cancel queued work immediately; running native work releases its permit only on return.
             worker.cancel()
         }
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 10_000L
     }
 }

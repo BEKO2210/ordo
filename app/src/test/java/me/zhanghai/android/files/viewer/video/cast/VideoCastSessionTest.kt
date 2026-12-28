@@ -220,7 +220,7 @@ class VideoCastSessionTest {
 
     @Test
     fun whatRanOnTheTvBeforeDoesNotEndTheNewFilm() {
-        casting(CastProtocol.MediaStatus(1, "IDLE", null, 0.0, null, 0))
+        casting(CastProtocol.MediaStatus(0, "LOADING", null, 42.0, null, 0))
         session.onStatus(CastProtocol.MediaStatus(1, "IDLE", "INTERRUPTED", 0.0, null, 0))
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(session.isCasting)

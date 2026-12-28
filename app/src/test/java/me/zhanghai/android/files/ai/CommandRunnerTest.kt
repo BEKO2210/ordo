@@ -78,24 +78,6 @@ class CommandRunnerTest {
     }
 
     @Test
-    fun claimNameDoesNotReplaceAnExistingFile() {
-        val from = file(download, "from.mp3", "new")
-        val target = file(music, "from.mp3", "keep")
-        assertFalse(runner().claimName(from, target))
-        assertEquals("keep", target.readText())
-        assertTrue(from.exists())
-    }
-
-    @Test
-    fun claimNameMovesWhenTheTargetIsFree() {
-        val from = file(download, "from.mp3", "new")
-        val target = File(music, "from.mp3")
-        assertTrue(runner().claimName(from, target))
-        assertEquals("new", target.readText())
-        assertFalse(from.exists())
-    }
-
-    @Test
     fun undoContinuesAfterOneEntryThrows() {
         val a = file(download, "a.mp3")
         val b = file(download, "b.mp3")

@@ -10,6 +10,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -251,17 +252,11 @@ class VideoThumbnailCacheTest {
 
     @Test fun `queued decodes are not timed out while waiting for a permit`() = runTest {
         val work = VideoThumbnailWork(1)
-        val finish = CompletableDeferred<Unit>()
-        launch { work.run { withContext(NonCancellable) { finish.await() }; 1 } }
-        runCurrent()
-        var decoded = false
-        val queued = launch { work.run { decoded = true; 1 } }
-        advanceTimeBy(12_000)
-        runCurrent()
-        assertFalse(decoded)
-        finish.complete(Unit)
-        queued.join()
-        assertTrue(decoded)
+        val results = mutableListOf<Int?>()
+        // Eight seconds each, one after the other: the last one starts after 24.
+        val rows = List(4) { row -> launch { results += work.run { delay(8_000); row } } }
+        rows.forEach { it.join() }
+        assertEquals(listOf(0, 1, 2, 3), results)
     }
 
     @Test fun `cancelled running request releases its permit for later rows`() = runTest {

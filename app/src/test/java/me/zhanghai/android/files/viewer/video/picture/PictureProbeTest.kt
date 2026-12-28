@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.viewer.video.picture
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -32,7 +31,9 @@ class PictureProbeTest {
     @Test
     fun aSlowProbeReturnsNullWithoutWaitingForTheRead() {
         PictureProbe.probeReaderForTest = { _, _ ->
-            delay(2_000)
+            // Like the extractor's native read: an interrupt does not end it.
+            val end = System.nanoTime() + 2_000_000_000
+            while (System.nanoTime() < end) try { Thread.sleep(20) } catch (_: InterruptedException) {}
             PicturePolicy.Probe(1920, 1080, hdr = false, drm = false)
         }
         val context = RuntimeEnvironment.getApplication()

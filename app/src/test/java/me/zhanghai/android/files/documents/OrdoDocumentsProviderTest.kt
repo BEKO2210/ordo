@@ -342,19 +342,6 @@ class OrdoDocumentsProviderTest {
     }
 
     @Test
-    fun aPersistedFileStillOpensAfterLeavingRecentlyUsed() {
-        val photo = File(storage, "picked.png").apply { writeBytes(png(8, 8)) }
-        FakeMedia.rows = listOf(photo)
-        provider = newProvider()
-        provider.openDocument(id(photo), "r", null).close()
-        FakeMedia.rows = emptyList()
-        provider = newProvider()
-        // Tree must not widen: outside favourites, isChildDocument stays false.
-        assertFalse(provider.isChildDocument(OrdoDocumentIds.ROOT, id(photo)))
-        provider.openDocument(id(photo), "r", null).close()
-    }
-
-    @Test
     fun aFailedThumbnailCompressIsNotHandedOut() {
         mockkObject(OrdoDocumentsProvider)
         try {

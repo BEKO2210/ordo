@@ -251,8 +251,6 @@ class OrdoDocumentsProvider : DocumentsProvider() {
     private fun fileOf(documentId: String): File =
         OrdoDocumentIds.fileOf(documentId, bases())
             ?: OrdoDocumentIds.fileOf(documentId, emptyList(), recent())
-            // A picked file stays open for its app after it left "Recently used".
-            ?: OrdoDocumentIds.fileOfGranted(documentId)?.takeIf { hasAccess() }
             ?: throw FileNotFoundException(documentId)
 
     private fun addFile(cursor: MatrixCursor, file: File, name: String?) {

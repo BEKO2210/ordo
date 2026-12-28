@@ -164,7 +164,7 @@ class VideoCastSession(
             }
 
             override fun onClosed(error: Throwable?) {
-                handler.post { if (attempt == currentAttempt) end(stopReceiver = false, lost = true) }
+                if (error != null) handler.post { if (attempt == currentAttempt) end(stopReceiver = false, lost = true) }
             }
         })
         client = newClient
@@ -268,7 +268,7 @@ class VideoCastSession(
     internal fun onStatus(newStatus: CastProtocol.MediaStatus) {
         // The receiver answers LOAD with a bare IDLE first (17.11.2026); only one with a reason means something.
         if (newStatus.playerState == "IDLE" && newStatus.idleReason == null) return
-        val wasOn = status?.playerState.let { it != null && it != "IDLE" }
+        val wasOn = status?.let { it.playerState != "IDLE" && it.playerState != "LOADING" } == true
         status = newStatus
         statusAtMs = System.currentTimeMillis()
         if (CastPlayback.isError(newStatus)) return showFailed()
