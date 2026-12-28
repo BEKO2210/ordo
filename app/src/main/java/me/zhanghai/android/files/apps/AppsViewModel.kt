@@ -167,7 +167,7 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
             val previous = File(work, "old")
             if (work.exists()) {
                 if (!target.exists() && previous.exists()) previous.moveTo(target)
-                if (!work.deleteRecursively()) throw IOException("Cannot remove $work")
+                if (!work.deleteRecursively() && temporary.exists()) throw IOException("Cannot remove $work")
             }
             if (!work.mkdirs() && !work.isDirectory) throw IOException("Cannot create $work")
             var targetInstalled = false
@@ -209,7 +209,8 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                 temporary.deleteRecursively()
                 if (!targetInstalled && !previous.exists()) work.deleteRecursively()
             }
-            if (!work.deleteRecursively()) throw IOException("Cannot remove $work")
+            // The new backup is whole: what cannot be cleared away now goes with the next one.
+            work.deleteRecursively()
             return result!!
         }
 
