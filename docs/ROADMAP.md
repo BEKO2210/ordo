@@ -287,7 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
-- Keine zusammengeführten Pull Requests.
+- [\#602 Website: rebuilt from the ground up](https://github.com/BEKO2210/ordo/pull/602)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
