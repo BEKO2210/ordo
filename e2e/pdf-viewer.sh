@@ -32,25 +32,46 @@ for f in e2e-pages.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { 
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
-# The middle of the screen is mostly white where a page is shown: the pager's own grey would not pass. Only the middle
-# fifth of the width counts: in landscape an upright page fits the height and covers a third of the width (A15).
+# Compare paper and print with the first rendered page, including any screen-wide colour tint.
 white_share() { paper white; }
 dark_share() { paper dark; }
 paper() {
     screenshot "$tmp/s.png" || return 1
-    python3 -I - "$tmp/s.png" "$1" <<'PY'
+    python3 -I - "$tmp/s.png" "$1" "$tmp/paper-reference.png" <<'PY'
 import sys
+from pathlib import Path
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("L")
 w, h = im.size
-box = im.crop((w * 2 // 5, h // 5, w * 3 // 5, h * 4 // 5))
-pixels = list(box.getdata())
-match = (lambda p: p > 235) if sys.argv[2] == "white" else (lambda p: p < 20)
-sys.exit(0 if sum(1 for p in pixels if match(p)) / len(pixels) > 0.4 else 1)
+reference = Path(sys.argv[3])
+before = Image.open(reference).convert("L") if reference.exists() else im
+if before.size != im.size or (not reference.exists() and sys.argv[2] != "white"):
+    sys.exit(1)
+box = (w * 2 // 5, h // 5, w * 3 // 5, h * 4 // 5)
+baseline = before.crop(box)
+histogram = baseline.histogram()
+low, high = sorted(sorted(range(256), key=histogram.__getitem__, reverse=True)[:2])
+if high <= 235 or high - low <= 215:
+    sys.exit(1)
+original = list(baseline.getdata())
+paper = [i for i, p in enumerate(original) if abs(p - high) < 20]
+print_ = [i for i, p in enumerate(original) if abs(p - low) < 20]
+if len(paper) / len(original) <= 0.4 or len(print_) / len(original) <= 0.01:
+    sys.exit(1)
+pixels = list(im.crop(box).getdata())
+paper_color, print_color = (high, low) if sys.argv[2] == "white" else (low, high)
+for positions, color in [(paper, paper_color), (print_, print_color)]:
+    if sum(abs(pixels[i] - color) < 20 for i in positions) / len(positions) <= 0.9:
+        sys.exit(1)
+if not reference.exists():
+    im.save(reference)
 PY
 }
 swipe_page() {
-    a shell input swipe $((W * ${1} / 10)) $((H / 2)) $((W * ${2} / 10)) $((H / 2)) 300; sleep 1.3
+    eventually 6 white_share || return 1
+    a shell input swipe $((W * ${1} / 10)) $((H / 2)) $((W * ${2} / 10)) $((H / 2)) 300 || return 1
+    ui wait "Seite $3 von 3|Page $3 of 3" 5 || return 1
+    eventually 6 white_share
 }
 
 a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
@@ -65,16 +86,12 @@ read -r W H < <(screen_size)
 guard
 check "the title is the file name" ui wait e2e-pages.pdf 6
 check "it says page 1 of 3" ui wait "Seite 1 von 3|Page 1 of 3" 6
-check "the page is drawn (white paper on most of the screen)" eventually 6 white_share
-swipe_page 8 2
-check "a swipe to the left shows page 2" ui wait "Seite 2 von 3|Page 2 of 3" 5
-swipe_page 8 2
-check "and page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
-swipe_page 8 2
-check "past the last page it stays on page 3" ui has "Seite 3 von 3|Page 3 of 3"
-swipe_page 2 8
-swipe_page 2 8
-check "swiping back returns to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
+check_or_abort "the page is drawn (white paper on most of the screen)" eventually 6 white_share
+check_or_abort "a swipe to the left shows page 2" swipe_page 8 2 2
+check_or_abort "and page 3" swipe_page 8 2 3
+check_or_abort "past the last page it stays on page 3" swipe_page 8 2 3
+check_or_abort "swiping back reaches page 2" swipe_page 2 8 2
+check_or_abort "swiping back returns to page 1" swipe_page 2 8 1
 ui tap "Seite 1 von 3|Page 1 of 3" >/dev/null
 check "a tap on the page line asks for a page" ui wait "Gehe zu Seite|Go to page" 5
 type_text 9; a shell input keyevent KEYCODE_ENTER
@@ -92,14 +109,14 @@ check "and the folder list is back" ui wait e2e-broken.pdf 5
 ui tap e2e-pages.pdf >/dev/null
 check "a PDF left on page 1 opens there" ui wait "Seite 1 von 3|Page 1 of 3" 6
 check "without a word about it" eval '! ui has "Weiter auf Seite 1|Continues on page 1"'
-swipe_page 8 2
-swipe_page 8 2
+check_or_abort "a swipe reaches page 2 before leaving" swipe_page 8 2 2
+check_or_abort "and page 3 before leaving" swipe_page 8 2 3
 ui tap "Schließen|Close" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-pages.pdf >/dev/null
-check "left on page 3 it opens there" ui wait "Seite 3 von 3|Page 3 of 3" 6
-check "and says so" ui wait "Weiter auf Seite 3|Continues on page 3" 4
-ui tap "Von vorn|From the beginning" >/dev/null
+check_or_abort "left on page 3 it opens there" ui wait "Seite 3 von 3|Page 3 of 3" 6
+check_or_abort "and says so" ui wait "Weiter auf Seite 3|Continues on page 3" 4
+check_or_abort "the notice offers its button" ui tap "Von vorn|From the beginning"
 check "its button goes to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
 ui tap darkButton >/dev/null
 check "the switch in the bar turns the paper dark" eventually 6 dark_share
