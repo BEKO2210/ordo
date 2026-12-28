@@ -1,0 +1,17 @@
+[
+  {"slug":"share-edited","area":"gallery","de":["Bearbeitetes Foto teilen","Teile eine bearbeitete Kopie und behalte das Original."],"en":["Share an edited photo","Send an edited copy and keep the original."]},
+  {"slug":"crop","area":"gallery","de":["Foto zuschneiden","Lege den Bildausschnitt im Editor fest und speichere die Änderung."],"en":["Crop a photo","Frame the shot in the editor and save the crop."]},
+  {"slug":"show-in-folder","area":"gallery","de":["Im Ordner zeigen","Springe von einem Foto zu seiner Datei im Ordner."],"en":["Show in folder","Go from a photo in the gallery to its file in the folder."]},
+  {"slug":"home-from-anywhere","area":"media","de":["Zurück zum Start","Kehre aus einem Unterordner zur Startseite zurück."],"en":["Back to Home","Return to Home from a nested folder."]},
+  {"slug":"gallery-bento","area":"gallery","de":["Ein Tag in Bildern","Blättere in der Zeitleiste durch deine Aufnahmen."],"en":["A day in photos","Look back through your photos in the timeline."]},
+  {"slug":"video-playlist","area":"video","de":["Videos nacheinander ansehen","Spiele mehrere Videos aus einer Liste ab."],"en":["Watch videos in order","Play a sequence of videos from a list."]},
+  {"slug":"music-player","area":"music","de":["Album abspielen","Starte ein Album und öffne die Warteschlange."],"en":["Play an album","Start an album and open the queue."]},
+  {"slug":"ai-command","area":"ai","de":["Dateien per KI verschieben","Gib einen Auftrag ein und prüfe vor dem Verschieben die Vorschau."],"en":["Move files with AI","Type a command and review the preview before moving your files."]},
+  {"slug":"trash-undo","area":"media","de":["Datei zurückholen","Stelle eine Datei aus dem Papierkorb wieder her."],"en":["Get a file back","Restore a file from the trash."]},
+  {"slug":"vault","area":"vault","de":["Datei im Tresor schützen","Verschiebe eine private Datei in den Tresor."],"en":["Keep a file private","Move a personal file into the vault."]},
+  {"slug":"backup-restore","area":"vault","de":["Sicherung wiederherstellen","Hole einen Ordner aus einer ZIP-Sicherung zurück."],"en":["Restore a backup","Recover a folder from a ZIP backup."]},
+  {"slug":"storage-analysis","area":"media","de":["Speicher analysieren","Finde heraus, welche Ordner besonders viel Platz brauchen."],"en":["Check storage","See which folders take up the most space."]},
+  {"slug":"zip","area":"media","de":["ZIP erstellen","Packe mehrere Dateien in ein Archiv."],"en":["Make a ZIP file","Collect several files in one archive."]},
+  {"slug":"pdf","area":"media","de":["Im PDF springen","Öffne ein Dokument und springe zur gewünschten Seite."],"en":["Find a PDF page","Open a document and jump to a page by number."]},
+  {"slug":"text-editor","area":"media","de":["Text bearbeiten","Öffne eine Textdatei und speichere eine Änderung."],"en":["Edit a text file","Open a text file and save a change."]}
+]
