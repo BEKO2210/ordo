@@ -561,7 +561,7 @@ class FileListAdapter(
                 ) {
                     holder.showMenu()
                 } else {
-                    listener.openFile(file)
+                    selectFile(file)
                 }
                 true
             }
@@ -738,13 +738,16 @@ class FileListAdapter(
 
     private fun showContents(holder: ViewHolder, file: FileItem, contents: FolderContents, late: Boolean) {
         val context = holder.itemView.context
-        contents.count?.let {
-            val count = if (it == 0) {
-                context.getString(R.string.empty)
-            } else {
-                context.resources.getQuantityString(R.plurals.file_list_item_count, it, it)
+        contents.count?.let { count ->
+            val label = when {
+                count == 0 && contents.hiddenOnlyCount > 0 ->
+                    context.resources.getQuantityString(
+                        R.plurals.file_list_folder_hidden_count_format, contents.hiddenOnlyCount, contents.hiddenOnlyCount
+                    )
+                count == 0 -> context.getString(R.string.empty)
+                else -> context.resources.getQuantityString(R.plurals.file_list_item_count, count, count)
             }
-            holder.descriptionText!!.text = if (viewType.isGrid) count else factLine(context, count, file)
+            holder.descriptionText!!.text = if (viewType.isGrid) label else factLine(context, label, file)
         }
         val peek = contents.peek ?: return
         val width = context.dpToDimensionPixelSize(

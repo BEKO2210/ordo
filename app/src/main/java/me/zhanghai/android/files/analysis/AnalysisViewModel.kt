@@ -184,6 +184,16 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
 
     // Deleted files leave every list at once, so sizes and duplicate groups stay correct.
     // The work reads the trash and StatFs, so it runs off the main thread; removals run one after another.
+    /** Keeps only paths that are on the current page; the rest leaves quietly. */
+    fun pruneSelectionTo(visiblePaths: Set<String>) {
+        selectedPaths.retainAll(visiblePaths)
+    }
+
+    fun replaceSelection(paths: Collection<String>) {
+        selectedPaths.clear()
+        selectedPaths.addAll(paths)
+    }
+
     fun removeDeleted(paths: Set<String>) {
         selectedPaths.removeAll(paths)
         val previous = removeJob

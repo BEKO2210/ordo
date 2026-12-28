@@ -30,7 +30,7 @@ import me.zhanghai.android.files.util.valueCompat
  * What a row says about a local folder without opening it: how many entries the list would show, and the pictures that peek out
  * of it ([peek], null without any). [count] is null where the folder cannot be read.
  */
-class FolderContents(val count: Int?, val peek: FolderPeek?) {
+class FolderContents(val count: Int?, val hiddenOnlyCount: Int = 0, val peek: FolderPeek?) {
     companion object {
         // One name listing per folder and change; the folder's own date is part of the key.
         private val cache = LruCache<Key, FolderContents>(500)
@@ -48,6 +48,14 @@ class FolderContents(val count: Int?, val peek: FolderPeek?) {
 
         internal fun localFile(path: Path): File? = path.takeIf { it.isLinuxPath }?.toFile()
 
+        /** When hidden files are off, true if the folder holds only dot entries and still exists on disk. */
+        fun hasOnlyHiddenChildren(file: FileItem): Boolean {
+            if (Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) return false
+            val folder = localFile(file.path) ?: return false
+            val names = folder.list() ?: return false
+            return names.isNotEmpty() && names.all { it.startsWith(".") }
+        }
+
         private fun key(file: FileItem) =
             Key(file.path, file.attributes.lastModifiedTime().toMillis(), Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat)
 
@@ -62,9 +70,10 @@ class FolderContents(val count: Int?, val peek: FolderPeek?) {
             val folder = localFile(key.path)
             val names = folder?.list() ?: return FolderContents(null, null)
             val shown = if (key.hidden) names.asList() else names.filter { !it.startsWith(".") }
+            val hiddenOnly = if (key.hidden) 0 else (names.size - shown.size).takeIf { shown.isEmpty() && names.isNotEmpty() } ?: 0
             // Whoever put a .nomedia into a folder does not want its pictures shown around; Ordo's own files neither.
             val quiet = ".nomedia" in names || folder.path.startsWith(application.applicationInfo.dataDir)
-            return FolderContents(shown.size, if (quiet) null else peek(key, shown))
+            return FolderContents(shown.size, hiddenOnly, if (quiet) null else peek(key, shown))
         }
 
         private fun peek(key: Key, names: List<String>): FolderPeek? {

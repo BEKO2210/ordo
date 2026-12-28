@@ -52,6 +52,23 @@ class StorageAnalysisTest {
     }
 
     @Test
+    fun duplicates_ignoreHardLinksToTheSameInode() {
+        val root = java.io.File.createTempFile("ordo-inode", null).parentFile!!
+        val file = java.io.File(root, "real.bin").apply { writeBytes(ByteArray(8) { 3 }) }
+        val link = java.io.File(root, "hard.bin")
+        try {
+            Files.createLink(link.toPath(), file.toPath())
+        } catch (e: Exception) {
+            org.junit.Assumptions.assumeNoException(e)
+        }
+        val files = listOf(f(file.absolutePath, 8), f(link.absolutePath, 8))
+        val groups = StorageAnalysis.duplicates(files, { "same" }, { "same" })
+        assertTrue(groups.isEmpty())
+        file.delete()
+        link.delete()
+    }
+
+    @Test
     fun duplicates_usesSizeThenHashes() {
         val hashed = mutableListOf<String>()
         val files = listOf(

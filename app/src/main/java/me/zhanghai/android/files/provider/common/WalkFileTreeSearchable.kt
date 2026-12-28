@@ -15,7 +15,10 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java.io.IOException
 import java.io.InterruptedIOException
+import me.zhanghai.android.files.filelist.skipsFileListSearch
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.composed
+import me.zhanghai.android.files.util.valueCompat
 
 object WalkFileTreeSearchable {
     @Throws(IOException::class)
@@ -26,6 +29,7 @@ object WalkFileTreeSearchable {
         listener: (List<Path>) -> Unit
     ) {
         val composedQuery = query.composed()
+        val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val paths = mutableListOf<Path>()
         // We cannot use Files.find() or Files.walk() because it cannot ignore exceptions.
         walkFileTreeForSearch(directory, object : FileVisitor<Path> {
@@ -138,7 +142,7 @@ object WalkFileTreeSearchable {
                         }
                     }
                     visitor.visitFile(path, attributes)
-                    if (attributes.isDirectory) {
+                    if (attributes.isDirectory && !path.skipsFileListSearch(showHiddenFiles)) {
                         directories.add(path)
                     }
                 }

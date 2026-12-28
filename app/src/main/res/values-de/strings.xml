@@ -252,6 +252,7 @@
     <string name="file_replace_message_format">\"%1$s\" ersetzen?</string>
     <string name="file_delete_message_file_format">“%1$s” löschen?</string>
     <string name="file_delete_message_directory_format">Ordner “%1$s” und dessen Inhalt löschen?</string>
+    <string name="file_delete_message_directory_hidden_format">Ordner „%1$s“ löschen? Er wirkt leer, weil versteckte Dateien aus sind, enthält aber versteckte Einträge – die werden mitgelöscht.</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="one">%1$,d Datei löschen?</item>
         <item quantity="other">%1$,d Dateien löschen?</item>
@@ -291,6 +292,15 @@
         <item quantity="one">%1$,d Datei</item>
         <item quantity="other">%1$,d Dateien</item>
     </plurals>
+    <plurals name="file_list_subtitle_hidden_count_format">
+        <item quantity="one">%1$,d versteckter Eintrag</item>
+        <item quantity="other">%1$,d versteckte Einträge</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d versteckter Eintrag</item>
+        <item quantity="other">%1$,d versteckte Einträge</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">In diesem Ordner sind nur versteckte Einträge. Schalte „Versteckte Dateien anzeigen“ ein, um sie zu sehen.</string>
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Pfad darf nicht leer sein</string>
     <string name="file_list_path_error_invalid">Ungültiger Pfad</string>
@@ -886,6 +896,7 @@
     <string name="backup_failed_message">Prüfe, ob der USB-Stick noch angeschlossen ist und genug Platz hat. Versuche es dann noch einmal.</string>
     <string name="backup_failed_space_format">Der Platz reicht nicht. Die Sicherung braucht %1$s, frei sind nur %2$s. Wähle weniger Ordner oder einen anderen Ort.</string>
     <string name="backup_failed_read_format">„%1$s“ ließ sich nicht vollständig lesen, darum wurde die Sicherung abgebrochen. Prüfe die Datei oder lass ihren Ordner weg und versuche es noch einmal.</string>
+    <string name="backup_failed_target_gone">Die Sicherungsdatei wurde entfernt, bevor die Sicherung fertig war. Es wurde nichts gespeichert.</string>
     <string name="backup_retry_action">Noch einmal versuchen</string>
     <string name="file_job_timeout_title">Auftrag abgebrochen</string>
     <string name="file_job_timeout_message">Android hat den Auftrag nach 6 Stunden im Hintergrund beendet. Starte ihn neu und lass Ordo dabei geöffnet.</string>
@@ -959,6 +970,7 @@
     <string name="trash_empty_action">Papierkorb leeren</string>
     <string name="trash_move_message_one_format">„%1$s“ in den Papierkorb verschieben?</string>
     <string name="trash_move_message_directory_format">Ordner „%1$s“ mit allem darin in den Papierkorb verschieben?</string>
+    <string name="trash_move_message_directory_hidden_format">Ordner „%1$s“ in den Papierkorb verschieben? Er wirkt leer, weil versteckte Dateien aus sind, enthält aber versteckte Einträge – die werden mit verschoben.</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">%1$d Element in den Papierkorb verschieben?</item>
         <item quantity="other">%1$d Elemente in den Papierkorb verschieben?</item>

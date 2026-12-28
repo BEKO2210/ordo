@@ -66,6 +66,16 @@ class AnalysisViewModelTest {
     }
 
     @Test
+    fun selectionReplacesAndPrunesToVisiblePaths() {
+        val vm = viewModel(folder.newFolder("selection"))
+        vm.selectedPaths += setOf("/gone/a", "/gone/b")
+        vm.replaceSelection(listOf("/page/one", "/page/two"))
+        assertEquals(setOf("/page/one", "/page/two"), vm.selectedPaths)
+        vm.pruneSelectionTo(setOf("/page/two"))
+        assertEquals(setOf("/page/two"), vm.selectedPaths)
+    }
+
+    @Test
     fun emptyStorageFinishesWithEmptyLists() {
         val root = folder.newFolder("empty")
         val result = awaitDone(viewModel(root))

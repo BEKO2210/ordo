@@ -328,6 +328,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             dashboard!!.bind(result.insights, result.folders, result.root, fromScan)
         }
         adapter.rows = if (result == null || page == null) emptyList() else rows(result, page)
+        viewModel.pruneSelectionTo(visibleSelectionPaths())
         updateTitle(result, page)
         binding.emptyText.isVisible = result != null && page != null && adapter.rows.isEmpty()
         updateSelection()
@@ -415,9 +416,13 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         }
     }
 
+    private fun visibleSelectionPaths(): Set<String> =
+        adapter.rows.filterIsInstance<Row.FileRow>().map { it.file.path }.toSet()
+
     private fun selectedFiles(): List<ScannedFile> {
         val result = result ?: return emptyList()
-        return (result.files + result.emptyFolders).filter { it.path in viewModel.selectedPaths }
+        val visible = visibleSelectionPaths()
+        return (result.files + result.emptyFolders).filter { it.path in viewModel.selectedPaths && it.path in visible }
     }
 
     private fun updateSelection() {
@@ -474,15 +479,15 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 true
             }
             R.id.action_select_all_but_newest -> {
-                viewModel.selectedPaths += StorageAnalysis.allButNewest(result!!.duplicates)
-                    .map { it.path }
+                viewModel.replaceSelection(StorageAnalysis.allButNewest(result!!.duplicates).map { it.path })
                 adapter.notifyDataSetChanged()
                 updateSelection()
                 true
             }
             R.id.action_select_all -> {
-                viewModel.selectedPaths += adapter.rows.filterIsInstance<Row.FileRow>()
-                    .map { it.file.path }
+                viewModel.replaceSelection(
+                    adapter.rows.filterIsInstance<Row.FileRow>().map { it.file.path }
+                )
                 adapter.notifyDataSetChanged()
                 updateSelection()
                 true

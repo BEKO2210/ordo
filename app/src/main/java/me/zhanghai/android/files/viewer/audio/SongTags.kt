@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import android.system.ErrnoException
+import android.system.Os
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -57,14 +59,38 @@ class TagChanges(val fields: Map<TagField, String>, val cover: CoverChange = Cov
         get() = fields.isEmpty() && cover is CoverChange.Keep
 }
 
+/** Identity of a song file when the editor opened or when it was last written. */
+class SongFileStamp private constructor(
+    private val length: Long,
+    private val modified: Long,
+    private val dev: Long,
+    private val inode: Long
+) {
+    companion object {
+        fun capture(file: File): SongFileStamp? = try {
+            val stat = Os.lstat(file.path)
+            SongFileStamp(stat.st_size, file.lastModified(), stat.st_dev, stat.st_ino)
+        } catch (_: ErrnoException) {
+            null
+        }
+    }
+
+    fun matches(file: File): Boolean = try {
+        val stat = Os.lstat(file.path)
+        stat.st_size == length && abs(file.lastModified() - modified) <= 2_000 &&
+            stat.st_dev == dev && stat.st_ino == inode
+    } catch (_: ErrnoException) {
+        false
+    }
+}
+
 /** A song [SongTagIo.write] just changed, and its [backup] for undo. */
 class SongEdit(val file: File, val backup: File) {
-    private val length = file.length()
-    private val modified = file.lastModified()
+    private val stamp = SongFileStamp.capture(file)
 
     /** Whether the file is still the one Ordo wrote. SD cards may round the time to 2 s. */
     val isCurrent: Boolean
-        get() = file.length() == length && abs(file.lastModified() - modified) <= 2_000
+        get() = stamp?.matches(file) == true
 }
 
 enum class TagProblem { YEAR, NUMBER, TRACK_ABOVE_TOTAL }
@@ -103,8 +129,17 @@ object SongTagIo {
      * Writes [changes] into [file]. Returns the backup of the original (in [backupDir]) for undo. On any failure the
      * original is untouched and the exception is thrown. [beforeReplace] is for tests that simulate a failure.
      */
-    fun write(file: File, changes: TagChanges, backupDir: File, beforeReplace: (File) -> Unit = {}): File =
+    fun write(
+        file: File,
+        changes: TagChanges,
+        backupDir: File,
+        openStamp: SongFileStamp? = null,
+        beforeReplace: (File) -> Unit = {}
+    ): File =
         withPartFile(file.parentFile!!, file.extension) { temp ->
+            if (openStamp != null && !openStamp.matches(file)) {
+                throw IOException("$file was changed meanwhile")
+            }
             val before = file.length() to file.lastModified()
             file.copyTo(temp)
             val audio = AudioFileIO.read(temp)

@@ -27,6 +27,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.writeStamp
+import java.security.MessageDigest
 import me.zhanghai.android.files.provider.common.readAllBytes
 import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.trash.Trash
@@ -112,6 +113,7 @@ class TextEditorViewModel(
             // A restored draft must keep the stamp it was typed against, not the file's new stamp.
             loadedStamp = draftStamp ?: stamp
             draftStamp = null
+            loadedContentDigest = bytes.takeIf { it.size <= MAX_FILE_SIZE }?.let(::sha256)
             _bytesState.value = DataState.Success(bytes)
         } catch (e: CancellationException) {
             e.printStackTrace()
@@ -121,6 +123,7 @@ class TextEditorViewModel(
     }
 
     private var loadedStamp: Pair<FileTime, Long>? = null
+    private var loadedContentDigest: ByteArray? = null
     /** Stamp the unsaved draft was based on; restored after process death so Save still detects a conflict. */
     private var draftStamp: Pair<FileTime, Long>? = null
 
@@ -200,10 +203,12 @@ class TextEditorViewModel(
             val listener: (Boolean) -> Unit = { successful ->
                 viewModelScope.launch {
                     if (successful) {
-                        // Our own save is not a change by another app; Save stays off until this is read.
+                        // Our own save is not a change by another app; do not re-decode what is on screen.
                         loadedStamp = withContext(Dispatchers.IO) { path.writeStamp() }
+                        loadedContentDigest = sha256(bytes)
                         loadJob?.cancel()?.also { loadJob = null }
                         reloadJob?.cancel()?.also { reloadJob = null }
+                        isTextChanged.value = false
                         if (saveAs) {
                             draftStamp = null
                             externalFileStorageRoots = null
@@ -212,7 +217,6 @@ class TextEditorViewModel(
                                 _file.value = path
                             }
                         }
-                        _bytesState.value = DataState.Success(bytes)
                     }
                     _writeFileState.value = if (successful) {
                         ActionState.Success(argument, Unit)
@@ -226,11 +230,12 @@ class TextEditorViewModel(
             val roots = externalFileStorageRoots
             if (!saveAs && roots != null) {
                 FileJobService.writeExternalText(
-                    path, bytes, roots, context, loadedStamp, listener
+                    path, bytes, roots, context, loadedStamp, if (saveAs) null else loadedContentDigest, listener
                 )
             } else {
                 FileJobService.write(
-                    path, bytes, context, if (saveAs) null else loadedStamp, listener
+                    path, bytes, context, if (saveAs) null else loadedStamp,
+                    if (saveAs) null else loadedContentDigest, listener
                 )
             }
         }
@@ -242,6 +247,9 @@ class TextEditorViewModel(
             _writeFileState.value = ActionState.Ready()
         }
     }
+
+    private fun sha256(bytes: ByteArray): ByteArray =
+        MessageDigest.getInstance("SHA-256").digest(bytes)
 
     private var editTextSavedState: Parcelable? = null
 

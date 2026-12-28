@@ -181,6 +181,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         openShelf = savedInstanceState?.getInt(STATE_SHELF)?.takeIf { it in SHELF_PAGES }
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
         unwatchedOnly = savedInstanceState?.getBoolean(STATE_UNWATCHED) == true
+        savedInstanceState?.getStringArrayList(STATE_SELECTED)?.let { selected += it }
         binding.accessButton.setOnClickListener { requestAccess() }
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it.itemId) }
         binding.toolbar.setNavigationOnClickListener { goBack() }
@@ -219,6 +220,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         openShelf?.let { outState.putInt(STATE_SHELF, it) }
         outState.putString(STATE_QUERY, query)
         outState.putBoolean(STATE_UNWATCHED, unwatchedOnly)
+        outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
     }
 
     // Again on every return: new videos, and the place just watched for "Continue watching".
@@ -394,6 +396,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
                 rows
             }
         )
+        val visibleVideoPaths = rows.filterIsInstance<Row.Video>().map { it.video.path }.toSet()
+        if (selected.retainAll(visibleVideoPaths)) updateToolbar()
         look?.placeFolders()
         val hasAccess = library != null || hasStorageAccess()
         binding.emptyText.setText(
@@ -1314,6 +1318,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         private val SHELF_PAGES = listOf(R.string.video_look_also_started, R.string.video_library_films, R.string.video_library_recent)
         private const val STATE_QUERY = "query"
         private const val STATE_UNWATCHED = "unwatchedOnly"
+        private const val STATE_SELECTED = "selected"
         // Darkens a selected card's picture under its check.
         private val SELECTED_SCRIM =
             android.graphics.PorterDuffColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP)

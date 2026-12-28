@@ -1220,7 +1220,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
      * What to do next, where something can be created; a search or a category without a result only says so. With an [error]
      * the same place says what went wrong and offers to try again.
      */
-    private fun updateGoldenEmpty(visible: Boolean, error: String?) {
+    private fun updateGoldenEmpty(visible: Boolean, error: String?, hiddenOnly: Boolean = false) {
         val view = view ?: return
         val canCreate = canCreateHere && !viewModel.searchState.isSearching && error == null
         // Nothing to sort and no other way to look at it.
@@ -1242,6 +1242,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         view.findViewById<TextView>(R.id.goldenEmptyTitle).setText(
             when {
                 error != null -> R.string.file_list_error_title
+                hiddenOnly -> R.string.file_list_empty_hidden_only
                 canCreate -> R.string.file_list_empty_title
                 else -> R.string.file_list_empty
             }
@@ -1285,6 +1286,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         }
         val files = stateful.value
         val visibleFiles = files?.let(::visibleFiles)
+        viewModel.pruneSelectedFiles(visibleFiles?.map { it.path }?.toSet() ?: emptySet())
         val isSearching = viewModel.searchState.isSearching
         // A directory pick opened for one archive keeps that name. The count, and the
         // loading and error lines, must not replace it.
@@ -1295,10 +1297,15 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             // A search inside a category starts loading without a list yet (files == null).
             stateful is Loading && (!isSearching || files == null) ->
                 binding.toolbar.setSubtitle(R.string.loading)
+            hiddenOnly -> binding.toolbar.subtitle = getQuantityString(
+                R.plurals.file_list_subtitle_hidden_count_format, files.size, files.size
+            )
             // An AI list: the count, then what was understood ("1 Datei · über 500 MB").
             else -> binding.toolbar.subtitle = getSubtitle(visibleFiles!!) +
                 (showRequest?.detail?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
         }
+        val hiddenOnly = stateful is Success && files != null && visibleFiles.isNullOrEmpty() &&
+            files.isNotEmpty() && !Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val hasFiles = !visibleFiles.isNullOrEmpty()
         binding.swipeRefreshLayout.isRefreshing = stateful is Loading && (hasFiles || isSearching)
         binding.progress.fadeToVisibilityUnsafe(stateful is Loading && !(hasFiles || isSearching))
@@ -1316,10 +1323,14 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         if (Settings.isNewDesign) {
             updateGoldenEmpty(
                 stateful !is Loading && !hasFiles,
-                (stateful as? Failure)?.throwable?.toUserMessage(requireContext())
+                (stateful as? Failure)?.throwable?.toUserMessage(requireContext()),
+                hiddenOnly
             )
         } else {
             binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
+            if (hiddenOnly) {
+                binding.emptyView.text = getString(R.string.file_list_empty_hidden_only)
+            }
         }
         if (files != null) {
             updateAdapterFileList()

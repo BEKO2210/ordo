@@ -2977,7 +2977,9 @@ class WriteFileJob(
     private val listener: ((Boolean) -> Unit)?,
     private val externalFileStorageRoots: List<String>? = null,
     /** [writeStamp] of the file when it was read; another one means it changed since. */
-    private val loadedStamp: Pair<FileTime, Long>? = null
+    private val loadedStamp: Pair<FileTime, Long>? = null,
+    /** When mtime is missing or unreliable, same-length edits are caught by comparing bytes. */
+    private val loadedContentDigest: ByteArray? = null
 ) : FileJob() {
     override val namesVaultFiles: Boolean
         get() = VaultProvider.isVault(file)
@@ -2990,11 +2992,24 @@ class WriteFileJob(
     override fun run() {
         var successful = false
         try {
-            successful = (loadedStamp == null || file.writeStamp() == loadedStamp ||
-                confirmOverwriteChanged(file)) && write(file, content, externalFileStorageRoots)
+            successful = fileUnchangedSinceLoad() && write(file, content, externalFileStorageRoots)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
+    }
+
+    private fun fileUnchangedSinceLoad(): Boolean {
+        val stamp = file.writeStamp()
+        if (loadedStamp != null && stamp != loadedStamp && !confirmOverwriteChanged(file)) {
+            return false
+        }
+        if (loadedContentDigest != null) {
+            val digest = file.writeDigest()
+            if (digest != null && !digest.contentEquals(loadedContentDigest) && !confirmOverwriteChanged(file)) {
+                return false
+            }
+        }
+        return true
     }
 }
 
@@ -3002,6 +3017,29 @@ class WriteFileJob(
 internal fun Path.writeStamp(): Pair<FileTime, Long>? =
     try {
         readAttributes(BasicFileAttributes::class.java).let { it.lastModifiedTime() to it.size() }
+    } catch (e: Exception) {
+        null
+    }
+
+private const val WRITE_DIGEST_LIMIT = 1_048_576L
+
+/** SHA-256 of the file on disk, for conflict checks when mtime is missing; null when too large. */
+internal fun Path.writeDigest(): ByteArray? =
+    try {
+        val size = size()
+        if (size > WRITE_DIGEST_LIMIT) return null
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        newInputStream().use { input ->
+            val buffer = ByteArray(8192)
+            var remaining = size
+            while (remaining > 0) {
+                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+                remaining -= read
+            }
+        }
+        digest.digest()
     } catch (e: Exception) {
         null
     }
@@ -4387,6 +4425,17 @@ internal fun addRestoreSize(size: Long, addedSize: Long): Long {
 
 private const val RESTORE_BUFFER_SIZE = 64 * 1024
 
+/** False when the backup target was removed while bytes were still being written to its inode. */
+private fun backupTargetStillOnDisk(fileDescriptor: java.io.FileDescriptor, writtenSize: Long): Boolean =
+    try {
+        val stat = Os.fstat(fileDescriptor)
+        val isRegular = stat.st_mode and OsConstants.S_IFMT.toLong() == OsConstants.S_IFREG.toLong()
+        if (isRegular && stat.st_nlink == 0L) false
+        else writtenSize <= 0 || stat.st_size > 0
+    } catch (e: ErrnoException) {
+        false
+    }
+
 /**
  * Ordo: writes the chosen folders and the vault into one ZIP at [target], a document the user
  * picked on a USB drive or in a cloud app. Files that cannot be opened are skipped and reported
@@ -4542,6 +4591,15 @@ class BackupJob(
                     if (e.errno != OsConstants.EINVAL) {
                         throw IOException(e)
                     }
+                }
+                if (!backupTargetStillOnDisk(fileDescriptor, writtenSize)) {
+                    deleteTarget()
+                    postIfCurrent(
+                        BackupStatus.Failed(
+                            null, false, getString(R.string.backup_failed_target_gone)
+                        )
+                    )
+                    return
                 }
             }
             // Not after the mark: a whole backup is not taken away any more.

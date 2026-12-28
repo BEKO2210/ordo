@@ -224,6 +224,7 @@
     <string name="file_replace_message_format">取代「%1$s」？</string>
     <string name="file_delete_message_file_format">刪除「%1$s」？</string>
     <string name="file_delete_message_directory_format">刪除資料夾「%1$s」和它的內容？</string>
+    <string name="file_delete_message_directory_hidden_format">刪除資料夾「%1$s」？因為未顯示隱藏檔案，它看起來是空的，但其中仍有隱藏項目，也會一併刪除。</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="other">刪除 %1$,d 個檔案？</item>
     </plurals>
@@ -256,6 +257,13 @@
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="other">%1$,d 個檔案</item>
     </plurals>
+    <plurals name="file_list_subtitle_hidden_count_format">
+        <item quantity="other">%1$,d 個隱藏項目</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="other">%1$,d 個隱藏項目</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">此資料夾裡只有隱藏項目。開啟「顯示隱藏檔案」即可查看。</string>
     <string name="file_list_subtitle_separator">，</string>
     <string name="file_list_path_error_empty">路徑不能為空</string>
     <string name="file_list_path_error_invalid">無效的路徑</string>
@@ -843,6 +851,7 @@
     <string name="backup_failed_message">請檢查 USB 隨身碟是否仍已插入且空間充足，然後重試。</string>
     <string name="backup_failed_space_format">空間不足。備份需要 %1$s，但只有 %2$s 可用。請選擇更少的資料夾或其他位置。</string>
     <string name="backup_failed_read_format">無法完整讀取「%1$s」，備份已停止。請檢查該檔案或將其所在資料夾排除，然後重試。</string>
+    <string name="backup_failed_target_gone">備份完成前備份檔案已被刪除，未儲存任何內容。</string>
     <string name="backup_retry_action">重試</string>
     <string name="file_job_timeout_title">任務已停止</string>
     <string name="file_job_timeout_message">任務在背景執行 6 小時後，被 Android 停止。請重新開始，並在此期間保持 Ordo 開啟。</string>
@@ -908,6 +917,7 @@
     <string name="trash_empty_action">清空資源回收筒</string>
     <string name="trash_move_message_one_format">將「%1$s」移至資源回收筒？</string>
     <string name="trash_move_message_directory_format">將資料夾「%1$s」及其內容移至資源回收筒？</string>
+    <string name="trash_move_message_directory_hidden_format">將資料夾「%1$s」移至資源回收筒？因為未顯示隱藏檔案，它看起來是空的，但其中仍有隱藏項目，也會一併移走。</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">將 %1$d 項移至資源回收筒？</item>
     </plurals>

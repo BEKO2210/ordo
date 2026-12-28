@@ -168,6 +168,32 @@ class SongTagsTest {
     }
 
     @Test
+    fun writeRefusesAFileChangedSinceOpen() {
+        val file = fixture("mp3")
+        val stamp = SongFileStamp.capture(file)!!
+        file.appendBytes(byteArrayOf(0))
+        try {
+            SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Blocked")), backups, stamp)
+            fail("expected conflict")
+        } catch (_: IOException) {
+        }
+    }
+
+    @Test
+    fun undoSkipsAReplacedFile() {
+        val file = fixture("mp3")
+        val backup = SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
+        val replacement = fixture("mp3")
+        replacement.copyTo(file, overwrite = true)
+        try {
+            SongTagIo.restore(SongEdit(file, backup))
+            fail("expected refusal")
+        } catch (_: IOException) {
+        }
+        assertEquals("Fixture", SongTagIo.read(file)[TagField.TITLE])
+    }
+
+    @Test
     fun undoRestoresTheOriginalBytes() {
         val file = fixture("mp3")
         val before = file.readBytes()

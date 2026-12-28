@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import android.os.Looper
+import java.security.MessageDigest
 import me.zhanghai.android.files.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -53,6 +54,19 @@ class WriteChangedFileJobTest : FileJobTestBase() {
 
         assertEquals(1, prompts.errors.size)
         assertEquals("new", target.readText())
+    }
+
+    @Test(timeout = 60_000)
+    fun sameSizeEditIsCaughtByLoadedDigest() {
+        val target = file("a.txt", "old")
+        val digest = MessageDigest.getInstance("SHA-256").digest("old".toByteArray())
+        target.writeText("other")
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        WriteFileJob(target.path(), "new".toByteArray(), null, null, stamp = null, digest).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("other", target.readText())
     }
 
     @Test(timeout = 60_000)

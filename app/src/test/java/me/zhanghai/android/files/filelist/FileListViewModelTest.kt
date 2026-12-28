@@ -125,6 +125,17 @@ class FileListViewModelTest {
     }
 
     @Test
+    fun pruneSelectedFilesKeepsOnlyVisiblePaths() {
+        val directory = temporary.newFolder("prune")
+        val kept = fs.path(File(directory, "kept.txt").apply { writeText("1") }).loadFileItem()
+        val dropped = fs.path(File(directory, "dropped.txt").apply { writeText("2") }).loadFileItem()
+        val viewModel = FileListViewModel()
+        viewModel.selectFiles(fileItemSetOf(kept, dropped), true)
+        viewModel.pruneSelectedFiles(setOf(kept.path))
+        assertEquals(fileItemSetOf(kept), viewModel.selectedFiles)
+    }
+
+    @Test
     fun selectionAddsRemovesReplacesAndClearsRealFileItems() {
         val directory = temporary.newFolder("selection")
         val first = fs.path(File(directory, "first.txt").apply { writeText("1") }).loadFileItem()

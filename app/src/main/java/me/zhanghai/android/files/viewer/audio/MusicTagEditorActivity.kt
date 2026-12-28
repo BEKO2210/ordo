@@ -170,7 +170,7 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
         }
     }
 
-    fun write(files: List<File>, changes: TagChanges) {
+    fun write(files: List<File>, changes: TagChanges, openStamps: Map<File, SongFileStamp>) {
         if (mutableState.value == TagEditorWriteState.Saving) return
         mutableState.value = TagEditorWriteState.Saving
         // Leaving the screen neither undoes nor cuts what the user has confirmed.
@@ -178,7 +178,9 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
             val done = mutableListOf<SongEdit>()
             val result = runCatching {
                 val backupDir = TagEditUndo.backupDir(getApplication())
-                for (file in files) done += SongEdit(file, SongTagIo.write(file, changes, backupDir))
+                for (file in files) {
+                    done += SongEdit(file, SongTagIo.write(file, changes, backupDir, openStamps[file]))
+                }
                 MusicTagEditorActivity.scan(getApplication(), files)
                 done.toList()
             }
@@ -224,6 +226,7 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     private var restoredCover: SavedCover? = null
     private var coverStateFile: File? = null
     private var fieldsLoaded = false
+    private var openStamps: Map<File, SongFileStamp> = emptyMap()
     private val editingAllowed get() = writable && fieldsLoaded && writeModel.coverBusy.value != true &&
         writeModel.state.value != TagEditorWriteState.Saving
 
@@ -239,7 +242,10 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             finish()
             return
         }
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener { tryClose() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = tryClose()
+        })
         binding.toolbar.setOnMenuItemClickListener {
             if (it.itemId == R.id.actionSave) save()
             true
@@ -491,11 +497,24 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             }
             restoredInputs = null
             restoredCover = null
+            openStamps = files.mapNotNull { file -> SongFileStamp.capture(file)?.let { file to it } }.toMap()
             fieldsLoaded = true
             writeModel.keepDraft(edited())
             showCover()
             showBlock(block)
         }
+    }
+
+    private fun tryClose() {
+        if (!fieldsLoaded || SongTagIo.changes(original, edited(), coverChange).isEmpty) {
+            finish()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.text_editor_close_message)
+            .setPositiveButton(R.string.discard) { _, _ -> finish() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showBlock(block: EditBlock) {
@@ -616,7 +635,7 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
 
     private fun write(changes: TagChanges) {
         if (!editingAllowed) return
-        writeModel.write(files, changes)
+        writeModel.write(files, changes, openStamps)
         updateEditing()
     }
 

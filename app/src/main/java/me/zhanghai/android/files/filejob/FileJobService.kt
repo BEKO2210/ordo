@@ -475,9 +475,10 @@ class FileJobService : Service() {
             content: ByteArray,
             context: Context,
             loadedStamp: Pair<FileTime, Long>? = null,
+            loadedContentDigest: ByteArray? = null,
             listener: ((Boolean) -> Unit)?
         ) {
-            startJob(WriteFileJob(file, content, listener, null, loadedStamp), context)
+            startJob(WriteFileJob(file, content, listener, null, loadedStamp, loadedContentDigest), context)
         }
 
         fun writeExternalText(
@@ -486,9 +487,10 @@ class FileJobService : Service() {
             storageRoots: List<String>,
             context: Context,
             loadedStamp: Pair<FileTime, Long>? = null,
+            loadedContentDigest: ByteArray? = null,
             listener: ((Boolean) -> Unit)?
         ) {
-            startJob(WriteFileJob(file, content, listener, storageRoots, loadedStamp), context)
+            startJob(WriteFileJob(file, content, listener, storageRoots, loadedStamp, loadedContentDigest), context)
         }
 
         fun pasteImageRecipe(

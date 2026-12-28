@@ -224,6 +224,7 @@
     <string name="file_replace_message_format">替换“%1$s”？</string>
     <string name="file_delete_message_file_format">删除“%1$s”？</string>
     <string name="file_delete_message_directory_format">删除文件夹“%1$s”和它的内容？</string>
+    <string name="file_delete_message_directory_hidden_format">删除文件夹“%1$s”？因为未显示隐藏文件，它看起来是空的，但其中仍有隐藏项，也会一并删除。</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="other">删除 %1$,d 个文件？</item>
     </plurals>
@@ -256,6 +257,13 @@
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="other">%1$,d 个文件</item>
     </plurals>
+    <plurals name="file_list_subtitle_hidden_count_format">
+        <item quantity="other">%1$,d 个隐藏项</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="other">%1$,d 个隐藏项</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">此文件夹里只有隐藏项。打开“显示隐藏文件”即可查看。</string>
     <string name="file_list_subtitle_separator">，</string>
     <string name="file_list_path_error_empty">路径不能为空</string>
     <string name="file_list_path_error_invalid">无效路径</string>
@@ -843,6 +851,7 @@
     <string name="backup_failed_message">请检查 USB 驱动器是否仍已插入且空间充足，然后重试。</string>
     <string name="backup_failed_space_format">空间不足。备份需要 %1$s，但只有 %2$s 可用。请选择更少的文件夹或其他位置。</string>
     <string name="backup_failed_read_format">无法完整读取“%1$s”，备份已停止。请检查该文件或将其所在文件夹排除，然后重试。</string>
+    <string name="backup_failed_target_gone">备份完成前备份文件已被删除，未保存任何内容。</string>
     <string name="backup_retry_action">重试</string>
     <string name="file_job_timeout_title">任务已停止</string>
     <string name="file_job_timeout_message">任务在后台运行 6 小时后，被 Android 停止。请重新开始，并在此期间保持 Ordo 打开。</string>
@@ -908,6 +917,7 @@
     <string name="trash_empty_action">清空回收站</string>
     <string name="trash_move_message_one_format">将“%1$s”移至回收站？</string>
     <string name="trash_move_message_directory_format">将文件夹“%1$s”及其内容移至回收站？</string>
+    <string name="trash_move_message_directory_hidden_format">将文件夹“%1$s”移至回收站？因为未显示隐藏文件，它看起来是空的，但其中仍有隐藏项，也会一并移走。</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">将 %1$d 项移至回收站？</item>
     </plurals>

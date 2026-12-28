@@ -215,6 +215,22 @@ class FileListViewModel(
         _selectedFilesLiveData.value = selectedFiles
     }
 
+    /** Drops paths that are not on screen; the rest stays for rotation, sort and hidden-file toggles. */
+    fun pruneSelectedFiles(visiblePaths: Set<Path>) {
+        val selectedFiles = _selectedFilesLiveData.valueCompat
+        val iterator = selectedFiles.iterator()
+        var changed = false
+        while (iterator.hasNext()) {
+            if (iterator.next().path !in visiblePaths) {
+                iterator.remove()
+                changed = true
+            }
+        }
+        if (changed) {
+            _selectedFilesLiveData.value = selectedFiles
+        }
+    }
+
     val pasteStateLiveData: LiveData<PasteState> = _pasteStateLiveData
     val pasteState: PasteState
         get() = _pasteStateLiveData.valueCompat

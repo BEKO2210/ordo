@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.system.Os
+import android.system.ErrnoException
 import java.io.File
+import java.nio.file.Files
 import java.io.IOException
 import java.security.MessageDigest
 import me.zhanghai.android.files.trash.Trash
@@ -82,7 +85,10 @@ object StorageAnalysis {
         var last: File? = null
         var unreadable: File? = null
         root.walkTopDown()
-            .onEnter { last = it; it != trash && !isCancelled() }
+            .onEnter {
+                last = it
+                it != trash && !Files.isSymbolicLink(it.toPath()) && !isCancelled()
+            }
             .onFail { folder, _ -> unreadable = folder }
             .onLeave {
                 if (it == last && it != unreadable && !isCancelled() &&
@@ -94,7 +100,7 @@ object StorageAnalysis {
             .takeWhile { !isCancelled() }
             .forEach {
                 last = it
-                if (!it.isFile) return@forEach
+                if (Files.isSymbolicLink(it.toPath()) || !it.isFile) return@forEach
                 val size = it.length()
                 files += ScannedFile(it.path, size, it.lastModified())
                 bytes += size
@@ -176,7 +182,7 @@ object StorageAnalysis {
         /** Called with the share of bytes hashed, 0 to 1. */
         onProgress: (Float) -> Unit = {}
     ): List<DuplicateGroup> {
-        val candidates = files.filter { !it.isHidden && it.size > 0 }
+        val candidates = withoutDuplicateInodeKeys(files.filter { !it.isHidden && it.size > 0 })
             .groupBy { it.size }.values.filter { it.size > 1 }
         var hashedBytes = 0L
         var reporter: HashProgress? = null
@@ -257,6 +263,21 @@ object StorageAnalysis {
 
     fun allButNewest(groups: List<DuplicateGroup>): List<ScannedFile> =
         groups.flatMap { it.files.drop(1) }
+
+    private fun withoutDuplicateInodeKeys(files: List<ScannedFile>): List<ScannedFile> {
+        val seen = HashSet<Pair<Long, Long>>()
+        return files.filter { file ->
+            val key = inodeKey(file.path) ?: return@filter true
+            seen.add(key)
+        }
+    }
+
+    private fun inodeKey(path: String): Pair<Long, Long>? =
+        try {
+            Os.lstat(path).let { it.st_dev to it.st_ino }
+        } catch (_: ErrnoException) {
+            null
+        }
 
     private fun <K> List<ScannedFile>.groupByNotNull(
         key: (ScannedFile) -> K?
