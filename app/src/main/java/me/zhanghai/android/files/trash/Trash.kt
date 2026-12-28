@@ -145,6 +145,18 @@ object Trash {
 
     fun filesDir(root: String): File = File(root, "$DIRECTORY_NAME/$FILES_DIRECTORY_NAME")
 
+    /** The trashed file that [path], itself or its record, belongs to; null for anything outside the trash. */
+    fun payloadOf(path: Path): File? {
+        if (!path.isLinuxPath) return null
+        val file = File(path.toString())
+        val root = file.parentFile?.parentFile?.takeIf { it.name == DIRECTORY_NAME }?.parent ?: return null
+        return when (file.parentFile) {
+            filesDir(root) -> file
+            infoDir(root) -> File(filesDir(root), file.name.removeSuffix(INFO_SUFFIX))
+            else -> null
+        }
+    }
+
     fun infoDir(root: String): File = File(root, "$DIRECTORY_NAME/$INFO_DIRECTORY_NAME")
 
     // Writes the info file first, so a crash mid-move never leaves a trashed file without origin.

@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
@@ -50,6 +51,8 @@ class VaultViewModel : ViewModel() {
     var hasPrompted = false
 
     private var viewerStartedAt = 0L
+    private var isViewerForeign = false
+    private var expiryJob: Job? = null
 
     private var reloadJob: Job? = null
 
@@ -76,10 +79,18 @@ class VaultViewModel : ViewModel() {
     fun onStop() {
         if (viewerStartedAt == 0L) {
             lock()
+        } else if (isViewerForeign) {
+            // Another app keeps reading for as long as it likes, and nobody may ever come back here.
+            expiryJob?.cancel()
+            expiryJob = viewModelScope.launch {
+                delay(VIEWER_TIMEOUT_MILLIS)
+                lock()
+            }
         }
     }
 
     fun onStart() {
+        expiryJob?.cancel()
         if (viewerStartedAt != 0L) {
             if (SystemClock.elapsedRealtime() - viewerStartedAt > VIEWER_TIMEOUT_MILLIS) {
                 lock()
@@ -136,11 +147,16 @@ class VaultViewModel : ViewModel() {
     }
 
     /** A viewer is on top: stopping now must not lock the vault under it. */
-    fun onViewerStarted() {
+    fun onViewerStarted(isForeign: Boolean = false) {
+        isViewerForeign = isForeign
         viewerStartedAt = SystemClock.elapsedRealtime()
     }
 
     fun delete(entries: List<VaultEntry>) {
+        // At once: "Restore" must not be offered for a file that is on its way out.
+        val ids = entries.map { it.id }.toSet()
+        selectedIds.removeAll(ids)
+        _items.value = _items.value.orEmpty().filterNot { it.id in ids }
         viewModelScope.launch {
             val isDeleted = withContext(Dispatchers.IO) {
                 try {

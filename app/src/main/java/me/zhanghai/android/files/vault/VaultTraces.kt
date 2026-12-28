@@ -107,8 +107,10 @@ internal class VaultTraces(private val path: Path) {
         for ((name, fields) in FILE_PREFERENCES) {
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
             for ((key, value) in preferences.all) {
-                val file = fileOfKey(key, fields)
-                if (file != uri && file != path.toString()) continue
+                // The loudness of a song is kept under its path alone; before 1.4.0 its size and time followed.
+                val files = setOf(fileOfKey(key, fields)) +
+                    if (name == LoudnessAnalysis.CACHE_NAME) setOf(key) else emptySet()
+                if (uri !in files && path.toString() !in files) continue
                 kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
                 removals += { preferences.edit { remove(key) } }
             }

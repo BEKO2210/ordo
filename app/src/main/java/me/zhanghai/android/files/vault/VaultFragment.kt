@@ -419,7 +419,7 @@ class VaultFragment : Fragment() {
             }
         }
         // Only after a real start: a toast for "no app" must not keep the vault unlocked in the background.
-        if (startActivitySafe(intent)) viewModel.onViewerStarted()
+        if (startActivitySafe(intent)) viewModel.onViewerStarted(isForeign = intent.component == null)
     }
 
     private fun toggleSelection(entry: VaultEntry, position: Int) {

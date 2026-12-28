@@ -5,6 +5,11 @@
 
 package me.zhanghai.android.files.provider.linux
 
+import io.mockk.unmockkStatic
+import io.mockk.mockkStatic
+import io.mockk.every
+import android.system.Os
+import android.system.ErrnoException
 import android.system.OsConstants
 import java.io.File
 import java.io.IOException
@@ -104,6 +109,42 @@ class LinuxCopyMoveFilesTest {
         on("sendfile") { fail(OsConstants.ENOSPC) }
         assertThrows(IOException::class.java) { copy(replace = true) }
         assertOnlyTheTarget("old")
+    }
+
+    /** Jobs run side by side: both see the free name, and the second rename would put its file over the first one's. */
+    @Test
+    fun twoMovesOntoOneNameNeverLoseAFile() {
+        val other = File(temp.newFolder("other"), "photo.jpg").apply { writeText("another") }
+        var failure: Throwable? = null
+        val second = Thread {
+            failure = runCatching {
+                LinuxCopyMove.move(other.path.toByteString(), target.path.toByteString(), options())
+            }.exceptionOrNull()
+        }
+        on("rename ${source.path}") {
+            second.start()
+            second.join(300)
+        }
+
+        move()
+        second.join()
+
+        assertOnlyTheTarget()
+        assertTrue("$failure", failure is FileAlreadyExistsException)
+        assertEquals("another", other.readText())
+    }
+
+    @Test
+    fun aMoveToACardThatIsGoneKeepsTheSource() {
+        twoDrives()
+        mockkStatic(Os::class)
+        try {
+            every { Os.open(folder.path, any(), any()) } throws ErrnoException("open", OsConstants.EIO)
+            assertThrows(IOException::class.java) { move() }
+        } finally {
+            unmockkStatic(Os::class)
+        }
+        assertEquals("content", source.readText())
     }
 
     @Test

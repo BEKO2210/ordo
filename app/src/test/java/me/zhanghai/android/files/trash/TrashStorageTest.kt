@@ -79,6 +79,15 @@ class TrashStorageTest {
     }
 
     @Test
+    fun aRecordIsKnownToBelongToItsPayload() {
+        val entry = trashFile("a.txt", 1_000)
+        assertEquals(entry.file, Trash.payloadOf(java8.nio.file.Paths.get(entry.file.path)))
+        assertEquals(entry.file, Trash.payloadOf(java8.nio.file.Paths.get(entry.infoFile.path)))
+        assertEquals(null, Trash.payloadOf(java8.nio.file.Paths.get("$root/files/a.txt")))
+        assertEquals(null, Trash.payloadOf(java8.nio.file.Paths.get("${entry.file.path}/inside.txt")))
+    }
+
+    @Test
     fun anInvalidRecordPayloadIsAnOrphanButAutomaticPurgeLeavesIt() {
         val invalid = trashFile("corrupt.txt", PLAUSIBLE)
         invalid.infoFile.writeText("path=\\uZZZZ\ndeletedAt=$PLAUSIBLE\n")

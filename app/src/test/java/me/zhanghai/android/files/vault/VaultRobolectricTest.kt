@@ -171,6 +171,27 @@ class VaultRobolectricTest {
         assertEquals(false, viewModel.isUnlocked.value)
     }
 
+    /** The phone may be put away with the other app still open: it must not read on for as long as Ordo lives. */
+    @Test
+    fun anotherAppsViewerLosesTheVaultAfterTheTimeoutEvenIfNobodyComesBack() {
+        add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.onStop()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(119))
+        assertEquals(true, viewModel.isUnlocked.value)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(false, viewModel.isUnlocked.value)
+
+        // Ordo's own player shows a film for hours.
+        viewModel.unlock()
+        viewModel.onStart()
+        viewModel.onViewerStarted()
+        viewModel.onStop()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
+        assertEquals(true, viewModel.isUnlocked.value)
+    }
+
     @Test
     fun comingBackFromAViewerAfterTheTimeoutLocks() {
         add("a.txt", 1)

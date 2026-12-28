@@ -1391,7 +1391,17 @@ class DeleteFileJob(
         val scanInfo = scan(deletePaths, R.plurals.file_job_delete_scan_notification_title_format)
         val transferInfo = TransferInfo(scanInfo, null)
         for (path in deletePaths) {
-            deleteRecursively(path, transferInfo, actionAllInfo)
+            val payload = Trash.payloadOf(path)
+            when {
+                payload == null -> deleteRecursively(path, transferInfo, actionAllInfo)
+                // Not while it is being restored, nor the other way round: half a folder would come back as a whole one.
+                payload.path == path.toString() -> synchronized(Trash.entryLock) {
+                    if (path.exists(LinkOption.NOFOLLOW_LINKS)) deleteRecursively(path, transferInfo, actionAllInfo)
+                }
+                // Its record: what was skipped keeps it, or it could never be restored.
+                !Paths.get(payload.path).exists(LinkOption.NOFOLLOW_LINKS) ->
+                    deleteRecursively(path, transferInfo, actionAllInfo)
+            }
             throwIfInterrupted()
         }
     }
@@ -3050,7 +3060,10 @@ private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
                 // Best effort: a file system without modes keeps its default.
             }
         },
-        { temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
+        {
+            temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            if (target is LinuxPath) LinuxCopyMove.syncDirectoryOf(target.toString())
+        },
         { temp.deleteIfExists() }
     )
 }
@@ -4398,9 +4411,12 @@ class BackupJob(
                             continue
                         }
                         // A read error here stops the backup: the entry is started and cannot be taken back.
-                        BackupSourceStream(inputStream, source.size, source.name).use {
+                        // As large as it is now: it may have grown since the folders were read, and only its beginning
+                        // would be saved.
+                        val sourceSize = source.currentSize() ?: source.size
+                        BackupSourceStream(inputStream, sourceSize, source.name).use {
                             writer.write(
-                                it, source.name, source.size, source.lastModifiedTime,
+                                it, source.name, sourceSize, source.lastModifiedTime,
                                 PROGRESS_INTERVAL_MILLIS
                             ) { size ->
                                 writtenSize += size
@@ -4520,7 +4536,8 @@ class BackupJob(
                         }
                         val name = uniqueEntryName(entryName, usedNames)
                         sources += BackupSource(
-                            name, attributes.size(), attributes.lastModifiedTime()
+                            name, attributes.size(), attributes.lastModifiedTime(),
+                            { runCatching { Files.size(file) }.getOrNull() }
                         ) { file.newInputStream() }
                     }
                     return FileVisitResult.CONTINUE
@@ -4574,7 +4591,7 @@ class BackupJob(
                 indexSize += lineSize
                 vaultPaths += path
                 vaultSources += BackupSource(
-                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", file.size, file.lastModifiedTime, file.open
+                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", file.size, file.lastModifiedTime, open = file.open
                 )
             }
             if (vaultSources.isNotEmpty()) {
@@ -4661,6 +4678,8 @@ class BackupJob(
         val name: String,
         val size: Long,
         val lastModifiedTime: FileTime,
+        /** For a file others may write to meanwhile; null when it cannot be told. */
+        val currentSize: () -> Long? = { null },
         val open: () -> InputStream
     )
 

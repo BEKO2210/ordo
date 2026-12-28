@@ -75,6 +75,10 @@ class EditRecipeStore(private val privateDirectory: Path) {
             if (!Files.isRegularFile(old, LinkOption.NOFOLLOW_LINKS)) continue
             val newer = to.resolveSibling(to.fileName.toString() + ending)
             try {
+                // The edit of a picture that is gone from there: kept as the backup, never lost to a rename.
+                if (ending == SUFFIX && Files.isRegularFile(newer, LinkOption.NOFOLLOW_LINKS)) {
+                    Files.move(newer, to.resolveSibling(to.fileName.toString() + "$SUFFIX.bak"), StandardCopyOption.REPLACE_EXISTING)
+                }
                 try {
                     Files.move(old, newer, StandardCopyOption.ATOMIC_MOVE)
                 } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
