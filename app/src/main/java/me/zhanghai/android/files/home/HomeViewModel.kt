@@ -35,6 +35,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _quickAccessRemoval = MutableLiveData<QuickAccessRemovalOffer?>()
     val quickAccessRemoval: LiveData<QuickAccessRemovalOffer?> = _quickAccessRemoval
+    // A second removal replaces the snackbar; keep earlier offers so the first can be shown again when the second ends.
+    private val quickAccessRemovalOffers = mutableListOf<QuickAccessRemovalOffer>()
 
     // Declared before init: its reload() uses it.
     private val auto = AutoReload(viewModelScope, QUIET_MS, MAX_WAIT_MS, MIN_PAUSE_MS, SystemClock::elapsedRealtime) { load() }
@@ -118,19 +120,24 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun reload() = auto.reloadNow()
 
     fun removeQuickAccess(item: QuickAccessItem) {
-        val undo = QuickAccessRemoval.remove(item)
-        _quickAccessRemoval.value = QuickAccessRemovalOffer(undo, item.name)
+        val offer = QuickAccessRemovalOffer(QuickAccessRemoval.remove(item), item.name)
+        quickAccessRemovalOffers += offer
+        _quickAccessRemoval.value = offer
         reload()
     }
 
     fun dismissQuickAccessRemoval(undo: QuickAccessRemoval.Undo) {
-        if (_quickAccessRemoval.value?.undo === undo) _quickAccessRemoval.value = null
+        if (!quickAccessRemovalOffers.removeAll { it.undo === undo }) return
+        if (_quickAccessRemoval.value?.undo === undo) {
+            _quickAccessRemoval.value = quickAccessRemovalOffers.lastOrNull()
+        }
     }
 
     fun undoQuickAccessRemoval(undo: QuickAccessRemoval.Undo) {
-        if (_quickAccessRemoval.value?.undo !== undo) return
+        if (quickAccessRemovalOffers.none { it.undo === undo }) return
         QuickAccessRemoval.undo(undo)
-        _quickAccessRemoval.value = null
+        quickAccessRemovalOffers.removeAll { it.undo === undo }
+        _quickAccessRemoval.value = quickAccessRemovalOffers.lastOrNull()
         reload()
     }
 

@@ -344,6 +344,7 @@ internal class EditorStudio(
 
     fun fitRail() {
         val row = binding.toolRow
+        if (row.childCount == 0) return
         val rail = row.parent as? ScrollView ?: return
         rail.fitItems(row, dp(56), dp(84))
     }
@@ -388,7 +389,8 @@ internal class EditorStudio(
         }
         showAiStudio(tool == Tool.AI)
         // Off when the panel lies below: otherwise the brush card stays floating and the panel stays gone.
-        floatRuler(inColumn && tool == Tool.HEAL)
+        // Low window: Undo/Redo (and Heal's brush card) stand beside the photo so they do not cover its top edge.
+        floatRuler(inColumn && tool in FLOAT_HISTORY)
         placeHistogram()
         val chosen = binding.toolRow.children.firstOrNull { it.tag == tool } ?: return
         chosen.post { bringIntoView(chosen) }
@@ -495,7 +497,9 @@ internal class EditorStudio(
     /**
      * A tool with nothing but its ruler: beside the photo the panel gives its place to it, and the ruler stands on a small card
      * in the free corner over it, where it hides nothing that is worked on. On a low window Undo/Redo and the card stand in the
-     * empty space beside the photo (stacked at the left edge), so the photo keeps the full height between the top and the bar.
+     * empty space beside the photo (stacked at the start edge), so the photo keeps the full height between the top and the bar.
+     * Crop, Areas and AI get the same Undo/Redo column without a brush card; if that would shrink the photo more than keeping
+     * Undo/Redo over it with top padding, the top-padding layout wins.
      */
     private var floatStack: LinearLayout? = null
     /** Index of [history] in [bar] before a low-window float moves it; close, space, history, space, more, save. */
@@ -503,6 +507,8 @@ internal class EditorStudio(
 
     private fun floatRuler(on: Boolean) {
         val low = !sidePanelHasRoom(context.resources.configuration.screenHeightDp)
+        val withBrush = on && tool == Tool.HEAL
+        val historyOnly = on && low && tool in FLOAT_HISTORY && tool != Tool.HEAL
         val floating = floatStack != null || rulerCard.parent != null
         // Idle calls must not force the panel visible: the AI studio may have hidden it.
         if (!on && !floating) return
@@ -521,16 +527,23 @@ internal class EditorStudio(
             (rulerCard.parent as ViewGroup).removeView(rulerCard)
         }
         if (binding.rulerRow.parent == null) bringRulerHome()
-        binding.controls.visibility = if (on) View.GONE else if (isAiStudioOpen) View.INVISIBLE else View.VISIBLE
-        if (!on) {
+        binding.controls.visibility = if (withBrush) View.GONE else if (isAiStudioOpen) View.INVISIBLE else View.VISIBLE
+        if (!withBrush && !historyOnly) {
             placeBar()
             fitStage()
             return
         }
-        (binding.rulerRow.parent as ViewGroup).removeView(binding.rulerRow)
-        rulerCard.addView(binding.rulerRow, FrameLayout.LayoutParams(MATCH_PARENT, rulerHeight))
-        if (low) {
-            val parent = history.parent as ViewGroup
+        if (withBrush) {
+            (binding.rulerRow.parent as ViewGroup).removeView(binding.rulerRow)
+            rulerCard.addView(binding.rulerRow, FrameLayout.LayoutParams(MATCH_PARENT, rulerHeight))
+        }
+        if (low && (withBrush || historyOnly)) {
+            val parent = history.parent as? ViewGroup
+            if (parent == null) {
+                placeBar()
+                fitStage()
+                return
+            }
             historyIndex = parent.indexOfChild(history).coerceAtLeast(0)
             parent.removeView(history)
             // Narrow enough to sit in the letterbox beside a 16:9 photo; wider only if the photo fills the stage.
@@ -538,17 +551,32 @@ internal class EditorStudio(
             val stack = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                addView(history, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { bottomMargin = dp(8) })
-                addView(rulerCard, LinearLayout.LayoutParams(width, WRAP_CONTENT))
+                addView(history, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                    if (withBrush) bottomMargin = dp(8)
+                })
+                if (withBrush) addView(rulerCard, LinearLayout.LayoutParams(width, WRAP_CONTENT))
             }
-            floatStack = stack
-            // Clear of the cutout and the status bar: the test window puts a 40 dp cutout on the start edge.
-            stage.addView(stack, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply {
-                marginStart = insets.left + dp(8)
-                topMargin = insets.top
-                bottomMargin = insets.bottom
-            })
-        } else {
+            val start = startInset() + dp(8)
+            val stackPad = start + if (withBrush) width else history.width.takeIf { it > 0 } ?: dp(96)
+            val side = if (tool == Tool.CROP) dp(20) else 0
+            val stageW = stage.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
+            val stageH = stage.height.takeIf { it > 0 } ?: context.resources.displayMetrics.heightPixels
+            val topPad = binding.appBar.height.takeIf { it > 0 } ?: dp(48)
+            val photoW = picture.width().takeIf { it > 0f } ?: 16f
+            val photoH = picture.height().takeIf { it > 0f } ?: 9f
+            // Heal needs the brush card beside the photo; others only float when that keeps the photo larger.
+            if (withBrush || preferFloatHistory(stageW, stageH, stackPad, topPad, 0, side, photoW, photoH)) {
+                floatStack = stack
+                // Clear of the cutout and the status bar: the test window puts a 40 dp cutout on the start edge.
+                stage.addView(stack, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply {
+                    marginStart = start
+                    topMargin = insets.top
+                    bottomMargin = insets.bottom
+                })
+            } else {
+                bar.addView(history, historyIndex.coerceAtMost(bar.childCount), LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
+            }
+        } else if (withBrush) {
             // Beside Undo and Redo, which stand in the middle.
             val stageWidth = context.resources.displayMetrics.widthPixels - dp(56) - insets.left - insets.right
             val room = (stageWidth - 2 * dp(48)) / 2 - dp(13) - dp(8)
@@ -561,6 +589,10 @@ internal class EditorStudio(
         placeBar()
         fitStage()
     }
+
+    /** Inset on the stage's start edge: left in LTR, right in RTL (rail sits on the other side). */
+    private fun startInset(): Int =
+        if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) insets.right else insets.left
 
     /** A tap on it marks what is clipped, in both designs. */
     private val histogram get() = binding.histogramControl.getChildAt(0)
@@ -1078,8 +1110,10 @@ internal class EditorStudio(
         val hasRoom = sidePanelHasRoom(context.resources.configuration.screenHeightDp)
         // "Remove spots" hides the panel; its last height must not eat the photo before the next layout pass.
         val panelGone = binding.controls.visibility != View.VISIBLE || floatStack != null
+        // Low window with Undo/Redo beside the photo: full height. Without a float stack, keep the bar clear of the photo.
         val top = when {
-            // Low window: the photo keeps the full height; Undo/Redo (and the brush card) stand beside it or over a corner.
+            inColumn && !hasRoom && floatStack != null -> 0
+            inColumn && !hasRoom && tool in FLOAT_HISTORY -> binding.appBar.height
             inColumn && !hasRoom -> 0
             !touched && !(inColumn && hasRoom) -> 0
             else -> binding.appBar.height
@@ -1095,8 +1129,8 @@ internal class EditorStudio(
         // Low-window brush stack: its own column at the start; the photo is centred in what remains.
         val stack = floatStack
         val stackPad = if (stack == null) 0 else {
-            val width = stack.width.takeIf { it > 0 } ?: minOf(columnWidth, dp(152))
-            val margin = (stack.layoutParams as? FrameLayout.LayoutParams)?.marginStart ?: (insets.left + dp(8))
+            val width = stack.width.takeIf { it > 0 } ?: minOf(columnWidth, if (tool == Tool.HEAL) dp(152) else dp(96))
+            val margin = (stack.layoutParams as? FrameLayout.LayoutParams)?.marginStart ?: (startInset() + dp(8))
             margin + width
         }
         val padStart = maxOf(side, stackPad)
@@ -1167,7 +1201,7 @@ internal class EditorStudio(
         if (!onPhoto) panel.setBackgroundColor(if (inColumn) BAR else CANVAS)
         // The low-window brush stack is often built before the test (or the window) sends cutout insets.
         floatStack?.updateLayoutParams<FrameLayout.LayoutParams> {
-            marginStart = insets.left + dp(8)
+            marginStart = startInset() + dp(8)
             topMargin = insets.top
             bottomMargin = insets.bottom
         }
@@ -1325,6 +1359,8 @@ internal class EditorStudio(
         if (!isAiStudioOpen) binding.controls.visibility = if (hasCard) View.INVISIBLE else View.VISIBLE
         val foot = if (toolBar.isVisible || toolBar.visibility == View.INVISIBLE) toolBar else dock
         foot.visibility = if (hasCard) View.INVISIBLE else View.VISIBLE
+        // INVISIBLE keeps the panel's layout size, so no layout pass would refresh the photo padding.
+        fitStage()
     }
 
     /** Back with a card on screen: one that only tells something closes, a running step stays. True when there was one. */
@@ -1448,6 +1484,8 @@ internal class EditorStudio(
 
         /** Tools that are worked with on the picture itself. */
         val TOUCHED = setOf(Tool.CROP, Tool.HEAL, Tool.LOCAL, Tool.AI)
+        /** Low window: Undo/Redo leave the bar for a column beside the photo (Heal also takes its brush card). */
+        val FLOAT_HISTORY = TOUCHED
         /** One tap apart, with the photo untouched: their panels are of one height. */
         val REACHED = setOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS)
         val STRIPS = setOf(Tool.LOOKS, Tool.LOCAL, Tool.CROP, Tool.AI)
@@ -1465,7 +1503,24 @@ internal fun looksInSightPicture(room: Int, rest: Int, naturalPicture: Int, minP
     var inSight = (room + natural - 1) / natural
     if (inSight <= 0) return naturalPicture
     if (room / inSight - rest < minPicture) inSight = (inSight - 1).coerceAtLeast(1)
-    return if (rows * natural <= room) naturalPicture else room / inSight - rest
+    return (if (rows * natural <= room) naturalPicture else room / inSight - rest).coerceAtLeast(minPicture)
+}
+
+/**
+ * Whether Undo/Redo beside the photo (full height, [stackPad] from the start) leaves a larger fitted photo than keeping
+ * them in the bar with [topPad] above the photo.
+ */
+internal fun preferFloatHistory(
+    stageW: Int, stageH: Int, stackPad: Int, topPad: Int, bottom: Int, side: Int, photoW: Float, photoH: Float
+): Boolean {
+    if (photoW <= 0f || photoH <= 0f || stageW <= 0 || stageH <= 0) return true
+    fun scale(availW: Int, availH: Int): Float {
+        if (availW <= 0 || availH <= 0) return 0f
+        return minOf(availW / photoW, availH / photoH)
+    }
+    val floated = scale(stageW - maxOf(side, stackPad) - side, stageH - bottom)
+    val topped = scale(stageW - 2 * side, stageH - topPad - bottom)
+    return floated >= topped
 }
 
 /**

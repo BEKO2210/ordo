@@ -916,6 +916,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     }
 
     override fun onDestroyView() {
+        quickAccessRemovalMessage?.dismiss()
+        quickAccessRemovalMessage = null
         super.onDestroyView()
         miniPlayer = null
         goldenHome = null

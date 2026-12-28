@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import me.zhanghai.android.files.editor.image.studio.looksInSightPicture
 import me.zhanghai.android.files.editor.image.studio.looksLowPicture
+import me.zhanghai.android.files.editor.image.studio.preferFloatHistory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,6 +33,21 @@ class SidePanelRoomTest {
     @Test fun looksPictureWithNoRoomKeepsTheNaturalHeight() {
         assertEquals(84, looksInSightPicture(0, 20, 84, 64, 4))
         assertEquals(84, looksInSightPicture(-1, 20, 84, 64, 4))
+    }
+
+    /** When the scroll room is lower than a card's label, the picture height must stay at least [minPicture]. */
+    @Test fun looksPictureNeverGoesNegative() {
+        assertEquals(64, looksInSightPicture(room = 50, rest = 60, naturalPicture = 84, minPicture = 64, rows = 4))
+    }
+
+    /** Landscape 16:9 on a low wide stage: Undo/Redo beside the photo keeps more of it than a top bar. */
+    @Test fun floatHistoryWinsForAWideLandscapePhoto() {
+        assertTrue(preferFloatHistory(800, 360, stackPad = 56, topPad = 48, bottom = 0, side = 0, photoW = 16f, photoH = 9f))
+    }
+
+    /** A tall photo limited by width: a side stack can shrink it more than top padding. */
+    @Test fun topPaddingWinsWhenASideStackWouldShrinkATallPhoto() {
+        assertFalse(preferFloatHistory(400, 800, stackPad = 200, topPad = 48, bottom = 0, side = 0, photoW = 9f, photoH = 16f))
     }
 
     /** Low windows size look pictures for exactly two whole landscape rows. */

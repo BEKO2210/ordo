@@ -38,6 +38,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.edit
@@ -524,7 +525,8 @@ class ImageEditorFragment : Fragment() {
         studio?.dropChoiceList()
         dropPanelList()
         if (isSidePanel) {
-            val title = panelTitle ?: TextView(requireContext()).apply {
+            // AppCompatTextView: TextViewCompat auto-size only works below API 27 on AutoSizeableTextView.
+            val title = panelTitle ?: AppCompatTextView(requireContext()).apply {
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
                 setTextColor(requireContext().getColorByAttr(android.R.attr.textColorPrimary))
                 isFocusable = false
@@ -772,6 +774,7 @@ class ImageEditorFragment : Fragment() {
 
     /** The rail is as wide as its longest name needs, within limits; past them the names get smaller, all alike. */
     private fun fitRail(rail: ScrollView, buttons: List<MaterialButton>) {
+        if (buttons.isEmpty()) return
         val edges = 4 * dp(4)
         buttons.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f) }
         val widest = buttons.maxOf { it.paint.measureText(it.text.toString()) }

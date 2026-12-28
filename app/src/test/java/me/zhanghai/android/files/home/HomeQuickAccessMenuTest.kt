@@ -219,4 +219,25 @@ class HomeQuickAccessMenuTest {
         viewModel(newFragment).undoQuickAccessRemoval(saved.undo)
         assertTrue(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
     }
+
+    @Test
+    fun dismissingASecondRemovalShowsTheFirstOfferAgain() {
+        val fragment = launch("classic")
+        val vm = viewModel(fragment)
+        longPress(downloadTitle, "classic")
+        clickMenu("classic", R.string.home_quick_access_remove)
+        val first = vm.quickAccessRemoval.value!!
+        longPress("Projects", "classic")
+        clickMenu("classic", R.string.home_quick_access_remove)
+        val second = vm.quickAccessRemoval.value!!
+        assertTrue(first.undo !== second.undo)
+        assertEquals("Projects", second.name)
+        vm.dismissQuickAccessRemoval(second.undo)
+        assertEquals(first, vm.quickAccessRemoval.value)
+        assertFalse(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
+        assertTrue(Settings.BOOKMARK_DIRECTORIES.valueCompat.isEmpty())
+        vm.undoQuickAccessRemoval(first.undo)
+        assertTrue(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
+        assertEquals(null, vm.quickAccessRemoval.value)
+    }
 }
