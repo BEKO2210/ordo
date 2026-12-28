@@ -1065,7 +1065,11 @@ internal class EditorStudio(
                 setOnLongClickListener { onOptions(it, index); true }
             }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(8) })
         }
-        slot(strip(row).apply { centred = false })
+        slot(strip(row).apply {
+            centred = false
+            // A new one stands last, which is out of sight in the side panel.
+            row.getChildAt(chosen)?.let(::centre)
+        })
     }
 
     // The column
