@@ -1768,7 +1768,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) { Files.createFile(path) }
-            } catch (e: IOException) {
+            } catch (e: Exception) {
+                // Also a read-only place, such as a folder in an archive, which is no IOException.
                 // Closed meanwhile: a failure comes through even then, but nobody is left to tell.
                 ensureActive()
                 showToast(
