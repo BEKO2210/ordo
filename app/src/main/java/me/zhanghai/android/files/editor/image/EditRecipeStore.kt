@@ -66,8 +66,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     /**
-     * After [from] was renamed to [to], moves a sidecar that sat beside the picture (and its `.bak`). Private
-     * recipes keyed by path are left to [find]'s legacy path; the file list and the viewer both call this.
+     * After the picture [from] was renamed to [to] in its folder: its recipe goes along, the one beside it (and its
+     * `.bak`) or the private one, which is named by the picture's path. The file list and the viewer both call this.
      */
     fun moveBeside(from: Path, to: Path) {
         for (ending in listOf(SUFFIX, "$SUFFIX.bak")) {
@@ -83,6 +83,14 @@ class EditRecipeStore(private val privateDirectory: Path) {
             } catch (e: java.io.IOException) {
                 e.printStackTrace()
             }
+        }
+        try {
+            val real = to.toRealPath()
+            val old = privateDirectory.resolve(privateName(real.resolveSibling(from.fileName.toString()), real))
+            val newer = sidecarFor(to)
+            if (Files.isRegularFile(old) && !Files.exists(newer)) Files.move(old, newer)
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
         }
     }
 
@@ -112,9 +120,11 @@ class EditRecipeStore(private val privateDirectory: Path) {
         false
     }
 
-    private fun privateName(original: Path): String {
-        val real = original.toRealPath()
-        val key = "$real\u0000${Files.size(real)}\u0000${Files.getLastModifiedTime(real).toMillis()}"
+    private fun privateName(original: Path): String = original.toRealPath().let { privateName(it, it) }
+
+    /** The name for the picture [file] as if it were called [named]. */
+    private fun privateName(named: Path, file: Path): String {
+        val key = "$named\u0000${Files.size(file)}\u0000${Files.getLastModifiedTime(file).toMillis()}"
         return KEY_PREFIX + MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8)).hex() + SUFFIX
     }
 

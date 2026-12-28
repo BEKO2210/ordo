@@ -503,10 +503,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 tapCutout?.close()
                 tapCutout = ImageAi.TapCutout(getApplication(), picture)
                 tapCutoutFor = picture
-                cutoutPoints.clear()
-                cutoutPoints += points
             }
-            tapCutout!!.mask(cutoutPoints.toList())
+            tapCutout!!.mask(points)
         }
     }
 

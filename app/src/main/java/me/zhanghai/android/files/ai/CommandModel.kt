@@ -279,8 +279,9 @@ object CommandModel {
             return true
         }
         val download = downloadFile(context, part)
-        val adopted = adoptResult(part, download, internal)
-        val ok = adopted == Adopt.Ok || checkedCopy(part, internal)
+        // What is in place already is not copied again; a finished copy was checked while it was made.
+        val adopted = if (checkedCopy(part, internal)) Adopt.Ok else adoptResult(part, download, internal)
+        val ok = adopted == Adopt.Ok
         // Keep a correct download when the copy into private storage failed (e.g. no space): do not delete 2.6 GB.
         if (ok || adopted == Adopt.BadHash) download.delete()
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), ok)

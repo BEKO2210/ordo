@@ -368,6 +368,22 @@ class ImageEditorStateTest {
         assertTrue(state.recipe.operations.none { it is HealOperation })
     }
 
+    @Test fun aHealSpotTakenBackDoesNotReturnWithTheNextDrag() {
+        val stroke = BrushStroke(listOf(MaskPoint(.5f, .5f)), .08f, .5f)
+        val state = ImageEditorState(EditRecipe(), sourceSize = ImageSize(sourceWidth, sourceHeight))
+        state.set(HealOperation(listOf(stroke)))
+        state.setGeometrySession(true)
+        state.beginChange()
+        state.set(CropOperation(.1f, 0f, 1f, 1f))
+        state.endChange()
+        assertTrue(state.undo())
+        assertTrue(state.undo())
+        state.beginChange()
+        state.set(CropOperation(.2f, 0f, 1f, 1f))
+        state.endChange()
+        assertTrue(state.recipe.operations.none { it is HealOperation })
+    }
+
     @Test fun heldCurvePointWithoutMovementIsRemovedAndADraggedOneStays() {
         assertTrue(shouldRemoveHeldCurvePoint(1, 3, 500, moved = false))
         assertFalse(shouldRemoveHeldCurvePoint(1, 3, 500, moved = true))

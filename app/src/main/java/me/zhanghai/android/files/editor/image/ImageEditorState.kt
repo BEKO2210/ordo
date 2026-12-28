@@ -189,6 +189,7 @@ class ImageEditorState(
 
     fun undo(): Boolean {
         endChange()
+        geometryGestureBase = null
         val previous = undo.removeLastOrNull() ?: return false
         redo += recipe
         recipe = previous
@@ -197,6 +198,7 @@ class ImageEditorState(
 
     fun redo(): Boolean {
         endChange()
+        geometryGestureBase = null
         val next = redo.removeLastOrNull() ?: return false
         undo += recipe
         recipe = next

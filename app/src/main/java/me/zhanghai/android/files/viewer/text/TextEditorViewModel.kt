@@ -124,7 +124,7 @@ class TextEditorViewModel(
     private var draftStamp: Pair<FileTime, Long>? = null
 
     /** Stamp to keep with an unsaved draft across process death. */
-    fun stampForDraft(): Pair<FileTime, Long>? = loadedStamp
+    fun stampForDraft(): Pair<FileTime, Long>? = loadedStamp ?: draftStamp
 
     fun restoreDraftStamp(millis: Long, size: Long) {
         draftStamp = FileTime.fromMillis(millis) to size

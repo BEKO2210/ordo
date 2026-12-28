@@ -22,7 +22,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
@@ -168,7 +167,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private val watchedStore by lazy { VideoWatchedStore(this) }
     // Playing Tresor videos: the screen closes when left, like the Tresor locks (no grant outlives it unseen).
     private var isVault = false
-    private var stoppedAtMs = 0L
     private val handler = Handler(Looper.getMainLooper())
     private val timeBuilder = StringBuilder()
     private val timeFormatter = Formatter(timeBuilder)
@@ -210,7 +208,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         override fun run() {
             if (player?.isPlaying == false) {
                 handler.postDelayed(this, RESUME_PILL_MS)
-            } else {
+            } else if (binding.resumePill.isVisible) {
                 resumeUndecided = false
                 binding.resumePill.isVisible = false
             }
@@ -495,8 +493,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     override fun onStart() {
         super.onStart()
-        // Left through the subtitle picker and back long after: as if it had been closed then.
-        if (isVault && stoppedAtMs > 0 && SystemClock.elapsedRealtime() - stoppedAtMs > VAULT_PICK_MS) return finish()
         subtitles?.setVisible(true)
         if (Settings.VIDEO_REMEMBER_BRIGHTNESS.valueCompat) {
             videoSettings.getFloat(KEY_BRIGHTNESS, -1f).takeIf { it > 0f }?.let { level ->
@@ -523,10 +519,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             if (background?.onStop() != true && !isChangingConfigurations) it.pause()
         }
         // Also the guard against background playback (#100) or PiP showing a Tresor video: none outlives the screen.
-        // Picking a subtitle file opens FileListActivity; that stop must not finish this vault player.
-        if (isVault && !isChangingConfigurations) {
-            if (subtitles?.pickingFile == true) stoppedAtMs = SystemClock.elapsedRealtime() else finish()
-        }
+        if (isVault && !isChangingConfigurations) finish()
         super.onStop()
     }
 
@@ -808,6 +801,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     // Hide the pill only: locking must not count as declining the saved place.
                     binding.resumePill.isVisible = false
                     binding.hint.isVisible = false
+                } else if (resumeUndecided) {
+                    binding.resumePill.isVisible = true
+                    handler.removeCallbacks(hideResumePill)
+                    handler.postDelayed(hideResumePill, RESUME_PILL_MS)
                 }
                 ViewCompat.setStateDescription(
                     binding.playerView, if (locked) getString(R.string.video_player_locked) else null
@@ -1221,8 +1218,13 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // "Don't remember places" in the settings.
         if (Settings.VIDEO_NO_HISTORY.valueCompat) return
         // While "Resume at" is still offered nothing is decided: closing then must not forget the place.
-        // The pill may be hidden for lock or an error without that counting as a decline.
-        if (resumeUndecided) return
+        // The pill may be hidden for lock or an error without that counting as a decline; a minute of watching from the
+        // start does.
+        if (resumeUndecided) {
+            if (trackedPosition < RESUME_DECLINED_MS) return
+            resumeUndecided = false
+            binding.resumePill.isVisible = false
+        }
         // Looping one video passes its end again and again: that never makes it "watched".
         if (repeatMode == VideoRepeatMode.ONE &&
             !VideoResumeStore.isWorthKeeping(trackedPosition, trackedDuration)) return
@@ -1268,7 +1270,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             handler.postDelayed(hideResumePill, RESUME_PILL_MS)
         }
         // Nothing to ask after all (kept from the screen before): the place is saved again from here on.
-        offer.invokeOnCompletion { if (it == null && !binding.resumePill.isVisible) resumeUndecided = false }
+        offer.invokeOnCompletion { if (it == null && !binding.resumePill.isVisible && !controls.isLocked) resumeUndecided = false }
     }
 
     private fun followVideoOrientation(videoSize: VideoSize) {
@@ -1677,7 +1679,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // The place is written every 5 s while the film plays (and when it stops or changes).
         private const val SAVE_EVERY_TICKS = 5
         private const val RESUME_PILL_MS = 5_000L
-        private const val VAULT_PICK_MS = 120_000L // as long as the vault stays open behind a viewer
+        private const val RESUME_DECLINED_MS = 60_000L
         private const val HINT_MS = 700L
         private const val FADE_MS = 200L
         private const val DISABLED_CONTROL_ALPHA = 0.38f

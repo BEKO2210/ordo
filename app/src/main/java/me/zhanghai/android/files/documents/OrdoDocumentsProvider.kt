@@ -128,7 +128,7 @@ class OrdoDocumentsProvider : DocumentsProvider() {
                 // folder bookmarked later. Individual bookmark folders stay selectable (API 30+).
                 add(
                     Document.COLUMN_FLAGS,
-                    if (documentId == OrdoDocumentIds.ROOT &&
+                    if ((documentId == OrdoDocumentIds.ROOT || documentId == OrdoDocumentIds.RECENT) &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                     ) {
                         Document.FLAG_DIR_BLOCKS_OPEN_DOCUMENT_TREE

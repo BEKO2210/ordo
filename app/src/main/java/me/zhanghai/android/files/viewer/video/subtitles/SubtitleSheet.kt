@@ -77,9 +77,12 @@ fun showSubtitleSheet(context: Context, subtitles: VideoSubtitles) {
             updateSections(choice)
         }.apply { isSelected = choice == current }
     }
-    sheet.textButton(choicesCard, context.getString(R.string.video_subtitles_load)) {
-        dialog.dismiss()
-        subtitles.pickFile()
+    // Not for a film from the vault: the picker takes its screen away, and the film ends with that.
+    if (!subtitles.isVaultFilm) {
+        sheet.textButton(choicesCard, context.getString(R.string.video_subtitles_load)) {
+            dialog.dismiss()
+            subtitles.pickFile()
+        }
     }
 
     // A file or a text track: the delay; a file: its charset.

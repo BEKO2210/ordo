@@ -114,15 +114,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private var side = 0
     private val accessLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { load() }
+    private var isAccessRefused = false
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                // "Don't ask again": the system dialog will not return; send the user to Ordo's page.
-                startActivity(
-                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                        .setData(android.net.Uri.fromParts("package", packageName, null))
-                )
-            }
+            // "Don't ask again": Android's dialog does not come back, the next tap leads to Ordo's page there.
+            isAccessRefused = !granted &&
+                !shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             load()
         }
 
@@ -214,6 +211,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private fun requestAccess() {
         if (Environment::class.supportsExternalStorageManager()) {
             accessLauncher.launch(Environment::class.createManageAppAllFilesAccessPermissionIntent(packageName))
+        } else if (isAccessRefused) {
+            isAccessRefused = false
+            startActivitySafe(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(android.net.Uri.fromParts("package", packageName, null))
+            )
         } else {
             permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }

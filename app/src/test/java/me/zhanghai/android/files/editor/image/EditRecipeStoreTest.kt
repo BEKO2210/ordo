@@ -66,6 +66,17 @@ class EditRecipeStoreTest {
 
         assertEquals(recipe.toJson(), store.load(original.toPath())!!.recipe.toJson())
         assertEquals(listOf(original.name), directory.list()!!.toList())
+
+        // Renamed, it keeps the edit: under another long name, then under a short one.
+        val long = directory.resolve("ö".repeat(125) + ".jpg")
+        assertTrue(original.renameTo(long))
+        store.moveBeside(original.toPath(), long.toPath())
+        assertEquals(recipe.toJson(), store.load(long.toPath())!!.recipe.toJson())
+        val short = directory.resolve("kurz.jpg")
+        assertTrue(long.renameTo(short))
+        store.moveBeside(long.toPath(), short.toPath())
+        assertEquals(recipe.toJson(), store.load(short.toPath())!!.recipe.toJson())
+        assertEquals(0, privateDirectory.toFile().list()!!.size)
     }
 
     @Test

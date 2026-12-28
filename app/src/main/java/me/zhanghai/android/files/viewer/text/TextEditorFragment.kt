@@ -201,8 +201,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
         if (!mayKeepUnsavedText(argsFile)) return
-        val text = restoredText
-            ?: binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
+        // What is in the field, also where the file could not be read again; else the draft that waits for its file.
+        val text = binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
+            ?: restoredText
             ?: return
         viewModel.stampForDraft()?.let { stamp ->
             outState.putLong(STATE_DRAFT_STAMP_MILLIS, stamp.first.toMillis())

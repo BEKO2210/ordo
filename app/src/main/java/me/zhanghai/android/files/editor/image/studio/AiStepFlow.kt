@@ -102,6 +102,8 @@ internal class AiStepFlow(
         val file = copy ?: return
         model.consumeMessages()
         studio.said(R.string.image_editor_exported, R.string.image_editor_open) { host.openCopy(file) }
+        // Kept: leaving the step deletes only a copy nobody wanted.
+        copy = null
         host.toAiStudio()
     }
 

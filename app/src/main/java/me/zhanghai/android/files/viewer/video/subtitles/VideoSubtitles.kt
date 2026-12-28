@@ -61,6 +61,7 @@ import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.VideoInfo
+import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 /**
  * Subtitles of Ordo Video, without a new library. Tracks inside the film go through Media3's track selection.
@@ -114,17 +115,9 @@ class VideoSubtitles(
     /** Closes an open sheet: it belongs to one film and to this screen. */
     var dismissSheet: (() -> Unit)? = null
 
-    /**
-     * True while Ordo's subtitle picker is open. The vault player must not finish in onStop for that one leave, or the
-     * picked file is delivered to nobody.
-     */
-    var pickingFile = false
-        private set
-
     // By key, not by lifecycle: the player is built after the screen has started (#261), and the lifecycle form
     // throws then. Posted, because a result kept over a restart arrives while this object is still being built.
     private val picker = activity.activityResultRegistry.register(PICKER_KEY, PickSubtitleContract()) { path ->
-        pickingFile = false
         handler.post { path?.let(::loadPicked) }
     }
 
@@ -298,7 +291,6 @@ class VideoSubtitles(
 
     /** Ordo's own picker, opened in the film's folder. */
     fun pickFile() {
-        pickingFile = true
         picker.launch(currentPath()?.parent)
     }
 
@@ -464,6 +456,9 @@ class VideoSubtitles(
         if (currentPath() == null || Settings.VIDEO_NO_HISTORY.valueCompat) return
         store.write(id, newEntry)
     }
+
+    val isVaultFilm: Boolean
+        get() = VaultVideos.isVault(mediaId)
 
     private fun currentPath(): Path? =
         mediaId?.takeIf { !it.startsWith("${ContentResolver.SCHEME_CONTENT}:") }
