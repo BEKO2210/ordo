@@ -1449,9 +1449,12 @@
     <string name="backup_target_other_summary">পরের ধাপে আপনি জায়গাটি বেছে নেবেন</string>
     <string name="backup_target_usb_missing_error">এখনো কোনো USB ড্রাইভ পাওয়া যায়নি। এটি সংযুক্ত করুন অথবা অন্য জায়গা বেছে নিন।</string>
     <string name="backup_content_title">কী ব্যাকআপ নেবেন?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">ফোল্ডার যোগ করুন</string>
     <string name="backup_remove_folder_format">তালিকা থেকে %1$s সরান</string>
     <string name="backup_folder_removed">ফোল্ডার সরানো হয়েছে। এর ফাইলগুলো আগের মতোই থাকবে।</string>
+    <string name="backup_folder_unavailable">পাওয়া যাচ্ছে না</string>
+    <string name="backup_folder_unavailable_error">নির্বাচিত ফোল্ডারটি পাওয়া যাচ্ছে না। এর স্টোরেজ আবার সংযুক্ত করুন অথবা টিক সরান।</string>
     <string name="backup_folder_removed_undo">আনডু</string>
     <string name="backup_add_folder_error">এই ফোল্ডারটির ব্যাকআপ নেওয়া যাবে না। আপনার ডিভাইসের একটি ফোল্ডার বেছে নিন।</string>
     <string name="backup_content_empty_error">কমপক্ষে একটি ফোল্ডার বেছে নিন।</string>

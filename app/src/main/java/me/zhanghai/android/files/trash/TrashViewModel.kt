@@ -47,10 +47,11 @@ class TrashViewModel : ViewModel() {
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch {
             val (items, orphaned) = withContext(Dispatchers.IO) {
-                Trash.entries().map {
+                val scan = Trash.scan()
+                scan.entries.map {
                     val file = it.file
                     TrashItem(it, file.isDirectory, file.walkTopDown().filter { it.isFile }.sumOf { it.length() })
-                } to Trash.orphans().isNotEmpty()
+                } to scan.orphans.isNotEmpty()
             }
             hasOrphans = orphaned
             selectedIds.retainAll(items.map { it.entry.id }.toSet())

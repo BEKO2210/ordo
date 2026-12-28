@@ -54,7 +54,11 @@ fun vaultFileRestorePath(name: String, index: Map<String, String>?): String {
     // Backups written before the alias fix named a vault file moved from "/sdcard/…" as "sdcard/…".
     // shortcut: a vault file that really came from a top-level folder named "sdcard" goes one level up; such a
     // folder is far rarer than these backups. Upgrade by recording the storage root in the index if one appears.
-    val path = (index?.get(name) ?: name.substringAfter('/')).removePrefix("sdcard/")
+    val path = (if (index == null) {
+        name.substringAfter('/')
+    } else {
+        index[name] ?: throw IllegalArgumentException("Vault entry is missing from the backup index.")
+    }).removePrefix("sdcard/")
     restoreEntryPath(path)
     return path
 }

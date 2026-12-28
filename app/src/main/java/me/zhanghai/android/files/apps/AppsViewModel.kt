@@ -15,9 +15,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 import java.text.Collator
 import java.text.Normalizer
-import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -57,6 +57,8 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
         }
 
     private var loadJob: Job? = null
+
+    private val backingUpPackages = mutableSetOf<String>()
 
     init {
         reload()
@@ -106,33 +108,42 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
 
     // Writes the APK(s) to Download/Ordo APKs; split apps get a folder with every part.
     fun backup(app: AppEntry, onFailed: () -> Unit) {
+        synchronized(backingUpPackages) {
+            if (!backingUpPackages.add(app.packageName)) return
+        }
         viewModelScope.launch {
-            val target = withContext(Dispatchers.IO) {
-                try {
-                    @Suppress("DEPRECATION")
-                    val directory = File(
-                        Environment.getExternalStoragePublicDirectory(
-                            Environment.DIRECTORY_DOWNLOADS
-                        ), BACKUP_DIRECTORY_NAME
-                    )
-                    val name = backupFileName(app.label, app.packageName, app.versionName)
-                    // Parts of an earlier backup may go away now: MediaStore has to look at those too.
-                    val earlier = File(directory, name).listFiles().orEmpty()
-                    writeBackup(app.apkFiles, directory, name).also { target ->
-                        (target.walk().filter { it.isFile } + earlier).distinct()
-                            .forEach { MediaScanner.scan(it, isDeleted = !it.exists()) }
+            try {
+                val target = withContext(Dispatchers.IO) {
+                    try {
+                        @Suppress("DEPRECATION")
+                        val directory = File(
+                            Environment.getExternalStoragePublicDirectory(
+                                Environment.DIRECTORY_DOWNLOADS
+                            ), BACKUP_DIRECTORY_NAME
+                        )
+                        val name = backupFileName(app.label, app.packageName, app.versionName)
+                        // Parts of an earlier backup may go away now: MediaStore has to look at those too.
+                        val earlier = File(directory, name).listFiles().orEmpty()
+                        writeBackup(app.apkFiles, directory, name).also { target ->
+                            (target.walk().filter { it.isFile } + earlier).distinct()
+                                .forEach { MediaScanner.scan(it, isDeleted = !it.exists()) }
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        null
                     }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    null
                 }
+                if (target != null) savedBackup.value = target else onFailed()
+            } finally {
+                synchronized(backingUpPackages) { backingUpPackages.remove(app.packageName) }
             }
-            if (target != null) savedBackup.value = target else onFailed()
         }
     }
 
     companion object {
         const val BACKUP_DIRECTORY_NAME = "Ordo APKs"
+
+        private val backupLock = Any()
 
         private val MARKS = Regex("\\p{Mn}+")
 
@@ -146,20 +157,67 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         /** Copies the APK(s) to [directory]. An earlier backup of that name stays whole until all of the new one is there. */
-        fun writeBackup(apkFiles: List<File>, directory: File, baseName: String): File {
-            val temporary = File(directory, ".ordo-${UUID.randomUUID()}")
+        fun writeBackup(apkFiles: List<File>, directory: File, baseName: String): File =
+            synchronized(backupLock) { writeBackupLocked(apkFiles, directory, baseName) }
+
+        private fun writeBackupLocked(apkFiles: List<File>, directory: File, baseName: String): File {
+            val target = File(directory, if (apkFiles.size == 1) "$baseName.apk" else baseName)
+            val work = backupWorkDirectory(directory, target.name)
+            val temporary = File(work, "new")
+            val previous = File(work, "old")
+            if (work.exists()) {
+                if (!target.exists() && previous.exists()) previous.moveTo(target)
+                if (!work.deleteRecursively() && temporary.exists()) throw IOException("Cannot remove $work")
+            }
+            if (!work.mkdirs() && !work.isDirectory) throw IOException("Cannot create $work")
+            var targetInstalled = false
+            var result: File? = null
             try {
+                if (!temporary.mkdirs() && !temporary.isDirectory) {
+                    throw IOException("Cannot create $temporary")
+                }
                 val copies = apkFiles.map { it.copyTo(File(temporary, it.name)) }
-                if (copies.size == 1) return copies[0].moveTo(File(directory, "$baseName.apk"))
-                val target = File(directory, baseName).apply { mkdirs() }
-                copies.forEach { it.moveTo(File(target, it.name)) }
-                // Of an earlier backup: Android refuses a set with parts that do not belong together.
-                val names = copies.map { it.name }
-                target.listFiles()?.filter { it.extension == "apk" && it.name !in names }?.forEach { it.delete() }
-                return target
+                if (copies.size == 1) {
+                    result = copies[0].moveTo(target)
+                    targetInstalled = true
+                } else {
+                    target.listFiles()?.forEach { entry ->
+                        if (entry.isDirectory || entry.extension != "apk") {
+                            val copy = File(temporary, entry.name)
+                            if (entry.isDirectory) entry.copyRecursively(copy, overwrite = false)
+                            else entry.copyTo(copy, overwrite = false)
+                        }
+                    }
+                    val hasPrevious = target.exists()
+                    if (hasPrevious) target.moveTo(previous)
+                    try {
+                        temporary.moveTo(target)
+                    } catch (e: IOException) {
+                        if (hasPrevious) {
+                            try {
+                                previous.moveTo(target)
+                            } catch (restore: IOException) {
+                                e.addSuppressed(restore)
+                            }
+                        }
+                        throw e
+                    }
+                    result = target
+                    targetInstalled = true
+                }
             } finally {
                 temporary.deleteRecursively()
+                if (!targetInstalled && !previous.exists()) work.deleteRecursively()
             }
+            // The new backup is whole: what cannot be cleared away now goes with the next one.
+            work.deleteRecursively()
+            return result!!
+        }
+
+        internal fun backupWorkDirectory(directory: File, targetName: String): File {
+            val digest = MessageDigest.getInstance("SHA-256").digest(targetName.toByteArray())
+            val name = digest.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
+            return File(directory, ".ordo-work-$name")
         }
 
         private fun File.moveTo(target: File): File {

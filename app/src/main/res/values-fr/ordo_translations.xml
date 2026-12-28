@@ -893,9 +893,12 @@
     <string name="backup_target_other_summary">Vous choisirez l\'emplacement à l\'étape suivante</string>
     <string name="backup_target_usb_missing_error">Aucune clé USB détectée pour l\'instant. Branchez-la ou choisissez l\'autre emplacement.</string>
     <string name="backup_content_title">Que sauvegarder ?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Ajouter un dossier</string>
     <string name="backup_remove_folder_format">Retirer %1$s de la liste</string>
     <string name="backup_folder_removed">Dossier retiré. Ses fichiers restent intacts.</string>
+    <string name="backup_folder_unavailable">Indisponible</string>
+    <string name="backup_folder_unavailable_error">Un dossier choisi n’est pas disponible. Reconnectez son stockage ou décochez-le.</string>
     <string name="backup_folder_removed_undo">Annuler</string>
     <string name="backup_add_folder_error">Impossible de sauvegarder ce dossier. Choisissez un dossier sur votre appareil.</string>
     <string name="backup_content_empty_error">Choisissez au moins un dossier.</string>

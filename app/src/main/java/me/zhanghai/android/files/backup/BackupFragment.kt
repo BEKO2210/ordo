@@ -121,6 +121,7 @@ class BackupFragment : Fragment() {
 
     private var items = emptyList<BackupItem>()
     private var isItemsLoaded = false
+    private var reloadItemsOnResume = false
     private var loadItemsJob: Job? = null
 
     /** The file the picker made, kept until the list is loaded: after a rotation the result comes first. */
@@ -298,6 +299,7 @@ class BackupFragment : Fragment() {
             }
         )
 
+        reloadItemsOnResume = false
         loadItems()
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
@@ -371,6 +373,22 @@ class BackupFragment : Fragment() {
         super.onViewStateRestored(savedInstanceState)
 
         updateProtection()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (reloadItemsOnResume) {
+            reloadItemsOnResume = false
+            loadItems()
+        }
+    }
+
+    override fun onPause() {
+        reloadItemsOnResume = true
+        isItemsLoaded = false
+        loadItemsJob?.cancel()
+        loadItemsJob = null
+        super.onPause()
     }
 
     override fun onDestroyView() {
@@ -508,6 +526,8 @@ class BackupFragment : Fragment() {
     }
 
     private fun loadItems() {
+        isItemsLoaded = false
+        binding.startButton.isEnabled = false
         val context = requireContext()
         val standardDirectories = StandardDirectoriesLiveData.valueCompat
         val extraFolders = Settings.BACKUP_EXTRA_FOLDERS.valueCompat
@@ -518,6 +538,7 @@ class BackupFragment : Fragment() {
             }
             bindItems()
             isItemsLoaded = true
+            binding.startButton.isEnabled = true
             startPendingBackup()
         }
     }
@@ -648,6 +669,8 @@ class BackupFragment : Fragment() {
     private fun validate(): Boolean {
         val error = when {
             binding.usbRadio.isChecked && !hasUsb -> R.string.backup_target_usb_missing_error
+            items.any { it.key !in Settings.BACKUP_EXCLUDED.valueCompat && !it.available } ->
+                R.string.backup_folder_unavailable_error
             checkedKeys().isEmpty() -> R.string.backup_content_empty_error
             else -> null
         }
@@ -1124,6 +1147,7 @@ class BackupFragment : Fragment() {
         private const val PASSWORD_VAULT_MIN_LENGTH = 12
 
         private const val USB_POLL_INTERVAL_MILLIS = 1500L
+        private const val ANDROID_MEDIA_PATH = "Android/media"
 
         class RemovableSplit(val usb: Int?, val sd: Int?)
 
@@ -1165,40 +1189,65 @@ class BackupFragment : Fragment() {
                 )
             }
             val storage = Environment.getExternalStorageDirectory()
-            // Android/ holds app data the system blocks anyway; empty folders are noise.
+            val androidMedia = File(storage, ANDROID_MEDIA_PATH)
             val folders = storage.listFiles { file ->
                 file.isDirectory && !file.isHidden && file.name != "Android" &&
                     !file.list().isNullOrEmpty()
-            }.orEmpty()
+            }.orEmpty().toMutableList()
+            if (androidMedia.isDirectory && containsFiles(androidMedia)) {
+                folders += androidMedia
+            }
             items += folders.map { folder ->
                 val standardDirectory = standardDirectories.find { it.relativePath == folder.name }
+                val isAndroidMedia = folder == androidMedia
                 BackupItem(
                     folder.path,
                     standardDirectory?.iconRes ?: R.drawable.directory_icon_white_24dp,
-                    when (folder.name) {
-                        Environment.DIRECTORY_DCIM, Environment.DIRECTORY_PICTURES ->
-                            R.color.home_images
-                        Environment.DIRECTORY_MOVIES -> R.color.home_videos
-                        Environment.DIRECTORY_MUSIC -> R.color.home_audio
-                        Environment.DIRECTORY_DOCUMENTS -> R.color.home_documents
-                        Environment.DIRECTORY_DOWNLOADS -> R.color.home_downloads
+                    when {
+                        isAndroidMedia -> R.color.home_images
+                        folder.name == Environment.DIRECTORY_DCIM ||
+                            folder.name == Environment.DIRECTORY_PICTURES -> R.color.home_images
+                        folder.name == Environment.DIRECTORY_MOVIES -> R.color.home_videos
+                        folder.name == Environment.DIRECTORY_MUSIC -> R.color.home_audio
+                        folder.name == Environment.DIRECTORY_DOCUMENTS -> R.color.home_documents
+                        folder.name == Environment.DIRECTORY_DOWNLOADS -> R.color.home_downloads
                         else -> R.color.home_archives
                     },
-                    standardDirectory?.getTitle(context) ?: folder.name, null
+                    when {
+                        isAndroidMedia -> context.getString(R.string.backup_android_media)
+                        else -> standardDirectory?.getTitle(context) ?: folder.name
+                    },
+                    null
                 )
             }.sortedBy { it.title.lowercase() }
             for (path in extraFolders.sorted()) {
-                if (File(path).isDirectory && folders.none { it.path == path }) {
+                if (folders.none { it.path == path }) {
+                    val file = File(path)
+                    val isAvailable = file.isDirectory
                     items += BackupItem(
                         path, R.drawable.directory_icon_white_24dp, R.color.home_archives,
-                        File(path).name,
+                        file.name,
                         // The path only says something new for a folder inside another one.
-                        backupEntryName(path, storage.path).takeIf { it.contains('/') },
-                        removable = true
+                        if (isAvailable) backupEntryName(path, storage.path).takeIf { it.contains('/') }
+                        else context.getString(R.string.backup_folder_unavailable),
+                        removable = true,
+                        available = isAvailable
                     )
                 }
             }
             return items
+        }
+
+        private fun containsFiles(folder: File, visited: MutableSet<String> = mutableSetOf()): Boolean {
+            val canonical = try {
+                folder.canonicalPath
+            } catch (e: IOException) {
+                return false
+            }
+            if (!visited.add(canonical)) return false
+            return folder.listFiles()?.any { entry ->
+                entry.isFile || entry.isDirectory && containsFiles(entry, visited)
+            } == true
         }
     }
 }
@@ -1211,7 +1260,8 @@ private class BackupItem(
     val title: String,
     val summary: String?,
     /** Added by the user, so it can be taken off the list again. */
-    val removable: Boolean = false
+    val removable: Boolean = false,
+    val available: Boolean = true
 )
 
 /** The row is the control; its box, radio button or switch only shows the state. */
