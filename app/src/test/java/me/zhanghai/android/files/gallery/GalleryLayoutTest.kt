@@ -110,7 +110,7 @@ class GalleryLayoutTest {
     @Test
     fun aDayWithTwoPicturesIsAPairOfEquals() {
         val cells = phone(1, 2)
-        assertEquals(listOf(0, 50, 320, 370), cells.box(1))
+        assertEquals(listOf(0, 50, 320, 290), cells.box(1))
         assertEquals(cells.width[3], cells.width[4])
         assertEquals(cells.box(3)[1], cells.box(4)[1])
         assertEquals(cells.height[3], cells.height[4])

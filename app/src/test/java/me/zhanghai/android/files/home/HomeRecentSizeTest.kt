@@ -133,7 +133,7 @@ class HomeRecentSizeTest {
     @Test
     fun recycledPictureReturnsToAnUndistortedSignOnGlass() {
         val context = context(412, 915)
-        val list = RecyclerView(context)
+        val list = RecyclerView(context).apply { layoutManager = androidx.recyclerview.widget.LinearLayoutManager(context) }
         val adapter = adapter(true, 412)
         val holder = adapter.onCreateViewHolder(list, 0)
         adapter.onBindViewHolder(holder, 0)

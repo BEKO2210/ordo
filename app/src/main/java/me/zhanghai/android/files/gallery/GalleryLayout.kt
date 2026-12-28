@@ -133,10 +133,16 @@ internal fun mosaicCells(
                 val rowCount = (remaining + columns - 1) / columns
                 for (row in 0 until rowCount) {
                     val inRow = (row + 1) * remaining / rowCount - row * remaining / rowCount
-                    val height = (width + gap + inRow - 1) / inRow - gap
+                    // Across a wide screen a few pictures would be higher than the screen: two columns each at most.
+                    val few = isWide && inRow * 2 < columns
+                    val height = when {
+                        few -> 2 * step - gap
+                        inRow == 1 -> (width / ratios[placed].let { if (it > 0f) it.coerceIn(1f, 1.6f) else 4f / 3 }).toInt()
+                        else -> (width + gap + inRow - 1) / inRow - gap
+                    }
                     for (column in 0 until inRow) {
-                        val left = column * (width + gap) / inRow
-                        val right = (column + 1) * (width + gap) / inRow - gap
+                        val left = if (few) x(2 * column) else column * (width + gap) / inRow
+                        val right = (if (few) x(2 * column + 2) else (column + 1) * (width + gap) / inRow) - gap
                         cells.add(left, y, right - left, height)
                         placed++
                     }

@@ -48,7 +48,13 @@ class GalleryBentoTest {
                         )
                     }
                 }
-                assertEquals((width + metrics.gap).toLong() * (cells.total - metrics.headerHeight + metrics.gap), area)
+                val whole = (width + metrics.gap).toLong() * (cells.total - metrics.headerHeight + metrics.gap)
+                // Only the end of a day on a wide screen may stay open, where a few pictures would become higher than it.
+                val rowEnd = cells.left[count] + cells.width[count]
+                if (columns == 3 || rowEnd == width) assertEquals(whole, area) else {
+                    val end = (width - rowEnd).toLong() * (cells.height[count] + metrics.gap)
+                    assertEquals(whole, area + end)
+                }
                 val repeated = arrange(ratios, columns, width)
                 assertArrayEquals(cells.left, repeated.left)
                 assertArrayEquals(cells.top, repeated.top)
@@ -68,6 +74,19 @@ class GalleryBentoTest {
         val panorama = arrange(listOf(3f, 1f, 1f), 3, 320)
         assertEquals(320, panorama.width[1])
         assertTrue(panorama.width[1] > 2.2f * panorama.height[1])
+    }
+
+    @Test
+    fun oneOrTwoPicturesOfADayAreNeverHigherThanTheScreen() {
+        val tablet = 1848
+        for (ratio in listOf(0f, 0.5f, 1f, 1.8f)) for (count in 1..2) {
+            val cells = arrange(List(count) { ratio }, 8, tablet)
+            for (index in 1..count) assertTrue(cells.height[index] <= tablet / 4)
+        }
+        val landscape = arrange(listOf(1.5f), 3, 411)
+        assertEquals(1.5f, landscape.width[1].toFloat() / landscape.height[1], 0.01f)
+        val portrait = arrange(listOf(0.5f), 3, 411)
+        assertEquals(portrait.width[1], portrait.height[1])
     }
 
     @Test
