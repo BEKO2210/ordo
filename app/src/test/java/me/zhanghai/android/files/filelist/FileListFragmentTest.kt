@@ -16,6 +16,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import org.robolectric.shadows.ShadowDialog
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
@@ -159,6 +165,7 @@ class FileListFragmentTest {
                 resetFileJobService()
             } finally {
                 resetSnackbarManager()
+                unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
             }
         }
     }
@@ -244,7 +251,11 @@ class FileListFragmentTest {
 
     private fun childDialogs() = fragment.childFragmentManager.fragments.filterIsInstance<androidx.fragment.app.DialogFragment>()
 
-    private fun startedActivity(): Intent = shadowOf(activity).nextStartedActivity!!
+    private fun startedActivity(): Intent {
+        var intent: Intent? = null
+        idleMainUntil { intent = intent ?: shadowOf(activity).nextStartedActivity; intent != null }
+        return intent!!
+    }
 
     @Suppress("DEPRECATION")
     private fun Intent.target(): Intent = getParcelableExtra(Intent.EXTRA_INTENT)!!
@@ -906,6 +917,34 @@ class FileListFragmentTest {
         assertNotNull(send.clipData)
         assertEquals(2, send.clipData!!.itemCount)
         assertTrue(selectedNames().isEmpty())
+    }
+
+    @Test
+    fun singleAndSelectedEditedPicturesAskBeforeHandingOutAnyUri() {
+        val image = file("private.png")
+        file("notes.txt")
+        File(image.path + EditRecipeStore.SUFFIX).writeText(EditRecipe(listOf(ExposureOperation(1f))).toJson())
+        launch()
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        fragment.shareFile(item("private.png"))
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.listView?.adapter?.count == 2 }
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        fragment.selectFile(item("private.png"), true)
+        fragment.selectFile(item("notes.txt"), true)
+        clickSelectionBar(R.id.selectionShareButton)
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.isShowing == true }
+        assertTrue(selectedNames().isEmpty())
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals(0, dialog.listView.checkedItemPosition)
+        dialog.listView.performItemClick(null, 1, 1)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        val chooser = startedActivity()
+        assertEquals(listOf(item("private.png").path.fileProviderUri, item("notes.txt").path.fileProviderUri),
+            (0 until chooser.clipData!!.itemCount).map { chooser.clipData!!.getItemAt(it).uri })
     }
 
     @Test

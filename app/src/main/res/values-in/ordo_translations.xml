@@ -1935,4 +1935,13 @@
     <string name="file_job_write_recovery_kept_format">File asli disimpan di %1$s. Ordo tidak dapat menyelesaikan pemulihannya. Buka folder ini untuk memulihkan salinannya.</string>
     <string name="vault_pdf_android7_unsupported">PDF di Brankas tidak dapat dibuka pada versi Android ini.</string>
     <string name="navigation_home">Beranda</string>
+    <string name="playlist_reorder">Ubah urutan playlist</string>
+    <string name="playlist_saved">Playlist disimpan</string>
+    <string name="playlist_deleted">Playlist dihapus</string>
+    <string name="playlist_removed">Dihapus dari playlist</string>
+    <string name="playlist_delete_confirm">Hapus “%1$s”? File tetap disimpan.</string>
+    <string name="playlist_empty">Belum ada playlist.</string>
+    <string name="video_play_as_music">Putar sebagai musik</string>
+    <string name="video_add_to_music_playlist">Tambahkan ke playlist musik…</string>
+    <string name="video_no_audio">“%1$s” tidak memiliki trek audio.</string>
 </resources>

@@ -19,6 +19,66 @@ import me.zhanghai.android.files.util.utf8Prefix
  * the plain .m3u files other apps write. Favourites are the playlist [FAVORITES_FILE].
  */
 class PlaylistStore(val dir: File) {
+    class Undo internal constructor(private val restore: (Set<String>) -> Unit) {
+        private val forgotten = HashSet<String>()
+        init { undos[this] = true }
+        fun restore() = synchronized(READ_MODIFY_WRITE_LOCK) { restore(forgotten) }
+        internal fun forget(path: String) { forgotten += path }
+    }
+
+    fun rename(name: String, title: String): String = synchronized(READ_MODIFY_WRITE_LOCK) {
+        val target = fileName(title)?.substringBeforeLast('.')?.plus(".${File(name).extension}")
+            ?: throw IOException("Empty playlist name")
+        val source = File(dir, name)
+        if (!source.isFile) throw IOException("Playlist no longer exists")
+        if (target == name) return@synchronized name
+        val destination = File(dir, target)
+        if (destination.exists()) throw IOException("Playlist already exists")
+        if (!source.renameTo(destination)) throw IOException("Could not rename playlist")
+        target
+    }
+
+    fun deleteWithUndo(name: String): Undo = synchronized(READ_MODIFY_WRITE_LOCK) {
+        val bytes = bytesOf(name)
+        delete(name)
+        Undo { forgotten ->
+            if (File(dir, name).exists()) throw IOException("Playlist already exists")
+            val restored = if (forgotten.isEmpty()) bytes else transform(bytes) { text ->
+                forgotten.fold(text) { rest, path -> M3u.take(rest, dir, path).first }
+            }
+            save(name, restored)
+        }
+    }
+
+    fun removeWithUndo(name: String, paths: Collection<String>): Undo = synchronized(READ_MODIFY_WRITE_LOCK) {
+        val removed = mutableListOf<Pair<String, List<M3u.Entry>>>()
+        edit(name) { original ->
+            paths.distinct().fold(original) { text, path ->
+                val (rest, entries) = M3u.take(text, dir, path)
+                removed += path to entries
+                rest
+            }
+        }
+        Undo { forgotten ->
+            if (!File(dir, name).isFile) throw IOException("Playlist no longer exists")
+            edit(name) { original ->
+                removed.asReversed().fold(original) { text, (path, entries) ->
+                    if (path in forgotten) text else M3u.putBack(text, dir, path, entries)
+                }
+            }
+        }
+    }
+
+    fun reorder(name: String, expected: List<String>, order: List<Int>) {
+        synchronized(READ_MODIFY_WRITE_LOCK) {
+            if (order.sorted() != expected.indices.toList()) throw IOException("Invalid playlist order")
+            edit(name) { text ->
+                if (M3u.parse(text, dir) != expected) throw IOException("Playlist changed meanwhile")
+                M3u.reorder(text, dir, order)
+            }
+        }
+    }
+
     fun names(): List<String> =
         dir.listFiles { file -> file.isFile && file.extension.lowercase() in EXTENSIONS }
             ?.map { it.name }
@@ -33,7 +93,9 @@ class PlaylistStore(val dir: File) {
         return M3u.parse(TextCharset.decode(file.readBytes()).text, dir)
     }
 
-    fun write(name: String, paths: List<String>) = save(name, M3u.write(paths, dir).toByteArray())
+    fun write(name: String, paths: List<String>) = synchronized(READ_MODIFY_WRITE_LOCK) {
+        save(name, M3u.write(paths, dir).toByteArray())
+    }
 
     private fun save(name: String, bytes: ByteArray) {
         dir.mkdirs()
@@ -47,8 +109,9 @@ class PlaylistStore(val dir: File) {
     }
 
     /** Adds what is not in it yet, at the end, in the given order. Returns how many were new. */
-    fun add(name: String, paths: List<String>): Int {
+    fun add(name: String, paths: List<String>, requireFiles: Boolean = false): Int {
         synchronized(READ_MODIFY_WRITE_LOCK) {
+            if (requireFiles && paths.any { !File(it).isFile }) throw IOException("File no longer exists")
             val file = File(dir, name)
             val current = if (file.isFile) read(name) else emptyList()
             val new = paths.distinct().filter { it !in current }
@@ -88,6 +151,14 @@ class PlaylistStore(val dir: File) {
     /** Unlike [remove] this leaves every other line as it is: nobody asked to change a list another app wrote. */
     fun takeOut(name: String, path: String) = edit(name) { M3u.take(it, dir, path).first }
 
+    fun removeFromAll(path: String): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+        buildList {
+            for (name in names()) {
+                try { takeOut(name, path) } catch (e: Exception) { add(e) }
+            }
+        }
+    }
+
     /** Undoes [takeOut]; a song that is in the list again stays once, and a list deleted meanwhile stays deleted. */
     fun putBack(name: String, path: String, entries: List<M3u.Entry>) {
         if (File(dir, name).isFile) edit(name) { M3u.putBack(it, dir, path, entries) }
@@ -96,20 +167,25 @@ class PlaylistStore(val dir: File) {
     private fun edit(name: String, change: (String) -> String) {
         synchronized(READ_MODIFY_WRITE_LOCK) {
             val bytes = bytesOf(name)
-            val (text, charsetName) = TextCharset.decode(bytes)
-            val charset = charset(charsetName)
-            val content = text.toByteArray(charset)
-            val mark = bytes.copyOf((bytes.size - content.size).coerceAtLeast(0))
-            if (!(mark + content).contentEquals(bytes)) throw IOException("Unknown characters in a playlist")
-            val changed = change(text)
-            if (changed == text) return
-            // Fails for a character the list's own character set does not have, where toByteArray() writes "?".
-            val encoded = charset.newEncoder().encode(CharBuffer.wrap(changed))
-            save(name, mark + ByteArray(encoded.remaining()).also { encoded.get(it) })
+            val changed = transform(bytes, change)
+            if (!changed.contentEquals(bytes)) save(name, changed)
         }
     }
 
-    fun delete(name: String) {
+    private fun transform(bytes: ByteArray, change: (String) -> String): ByteArray {
+        val (text, charsetName) = TextCharset.decode(bytes)
+        val charset = charset(charsetName)
+        val content = text.toByteArray(charset)
+        val mark = bytes.copyOf((bytes.size - content.size).coerceAtLeast(0))
+        if (!(mark + content).contentEquals(bytes)) throw IOException("Unknown characters in a playlist")
+        val changed = change(text)
+        if (changed == text) return bytes
+        // Fails for a character the list's own character set does not have, where toByteArray() writes "?".
+        val encoded = charset.newEncoder().encode(CharBuffer.wrap(changed))
+        return mark + ByteArray(encoded.remaining()).also { encoded.get(it) }
+    }
+
+    fun delete(name: String) = synchronized(READ_MODIFY_WRITE_LOCK) {
         val file = File(dir, name)
         if (!file.delete() && file.exists()) throw IOException("Could not delete $name")
     }
@@ -129,10 +205,21 @@ class PlaylistStore(val dir: File) {
         }
 
     companion object {
+        fun music() = PlaylistStore(File(android.os.Environment.getExternalStoragePublicDirectory(
+            android.os.Environment.DIRECTORY_MUSIC), "Playlists"))
+
+        fun video() = PlaylistStore(File(android.os.Environment.getExternalStoragePublicDirectory(
+            android.os.Environment.DIRECTORY_MOVIES), "Playlists"))
+
         const val FAVORITES_FILE = "Favorites.m3u8"
         private const val MAX_PLAYLIST_BYTES = 8L * 1024 * 1024
         private val EXTENSIONS = setOf("m3u8", "m3u")
         private val READ_MODIFY_WRITE_LOCK = Any()
+        private val undos = java.util.WeakHashMap<Undo, Boolean>()
+
+        fun forgetUndo(path: String) = synchronized(READ_MODIFY_WRITE_LOCK) {
+            undos.keys.forEach { it.forget(path) }
+        }
 
         /** A file name for a new playlist: what the user typed, without characters a file name can't have. */
         fun fileName(title: String): String? =
@@ -148,6 +235,28 @@ class PlaylistStore(val dir: File) {
  * handled as strings (java.nio.file only exists from Android 8).
  */
 object M3u {
+    internal fun reorder(text: String, baseDir: File, order: List<Int>): String {
+        val prefix = mutableListOf<String>()
+        val blocks = mutableListOf<String>()
+        val pending = mutableListOf<String>()
+        for (line in lines(text)) {
+            pending += line
+            if (parse(line, baseDir).isEmpty()) continue
+            if (blocks.isEmpty()) {
+                val info = pending.indexOfFirst { it.trimStart().startsWith("#EXTINF") }
+                val count = if (info >= 0) info else pending.lastIndex
+                prefix += pending.take(count)
+                repeat(count) { pending.removeAt(0) }
+            }
+            blocks += pending.joinToString("")
+            pending.clear()
+        }
+        return prefix.joinToString("") + order.mapIndexed { index, source ->
+            val block = blocks[source]
+            if (index < order.lastIndex || pending.isNotEmpty()) block.withLineEnd() else block
+        }.joinToString("") + pending.joinToString("")
+    }
+
     fun parse(text: String, baseDir: File): List<String> =
         text.removePrefix("\uFEFF").lineSequence()
             // Not trimmed: a file name may begin or end with a space.

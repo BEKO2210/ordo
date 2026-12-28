@@ -1933,4 +1933,13 @@
     <string name="file_job_write_recovery_kept_format">El archivo original se conserva en %1$s. Ordo no pudo terminar de restaurarlo. Abre esta carpeta para recuperar la copia.</string>
     <string name="vault_pdf_android7_unsupported">No se pueden abrir los PDF de la bóveda en esta versión de Android.</string>
     <string name="navigation_home">Inicio</string>
+    <string name="playlist_reorder">Reordenar lista</string>
+    <string name="playlist_saved">Lista guardada</string>
+    <string name="playlist_deleted">Lista eliminada</string>
+    <string name="playlist_removed">Eliminado de la lista</string>
+    <string name="playlist_delete_confirm">¿Eliminar «%1$s»? Los archivos se conservarán.</string>
+    <string name="playlist_empty">Aún no hay listas.</string>
+    <string name="video_play_as_music">Reproducir como música</string>
+    <string name="video_add_to_music_playlist">Añadir a una lista de música…</string>
+    <string name="video_no_audio">«%1$s» no tiene pista de audio.</string>
 </resources>

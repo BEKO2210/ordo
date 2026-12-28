@@ -49,6 +49,8 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.home.HomeNavigationGuard
+import me.zhanghai.android.files.viewer.image.bindFileSharing
+import me.zhanghai.android.files.viewer.image.editedShareModel
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.coil.RecipeThumbnailTransformation
@@ -136,6 +138,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     ).also { _binding = it }.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        bindFileSharing()
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
@@ -424,7 +427,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         bar.findViewById<MaterialButton>(R.id.selectionShareButton).apply {
             setText(R.string.share)
             setIconResource(R.drawable.share_icon_control_normal_24dp)
-            setOnClickListener { selectedImages.values.createGalleryShareIntent()?.let { startActivitySafe(it) } }
+            setOnClickListener { selectedImages.values.shareGalleryImages(editedShareModel) }
         }
         bar.findViewById<MaterialButton>(R.id.selectionDeleteButton).apply {
             setText(R.string.delete)

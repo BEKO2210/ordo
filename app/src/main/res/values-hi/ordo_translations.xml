@@ -2489,4 +2489,13 @@
     <string name="file_job_write_recovery_kept_format">मूल फ़ाइल %1$s पर सुरक्षित है। Ordo उसे पूरी तरह बहाल नहीं कर सका। कॉपी वापस पाने के लिए यह फ़ोल्डर खोलें।</string>
     <string name="vault_pdf_android7_unsupported">इस Android संस्करण में वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
     <string name="navigation_home">होम</string>
+    <string name="playlist_reorder">प्लेलिस्ट का क्रम बदलें</string>
+    <string name="playlist_saved">प्लेलिस्ट सहेजी गई</string>
+    <string name="playlist_deleted">प्लेलिस्ट मिटाई गई</string>
+    <string name="playlist_removed">प्लेलिस्ट से हटाया गया</string>
+    <string name="playlist_delete_confirm">“%1$s” मिटाएँ? फ़ाइलें सुरक्षित रहेंगी।</string>
+    <string name="playlist_empty">अभी कोई प्लेलिस्ट नहीं है।</string>
+    <string name="video_play_as_music">संगीत की तरह चलाएँ</string>
+    <string name="video_add_to_music_playlist">संगीत की प्लेलिस्ट में जोड़ें…</string>
+    <string name="video_no_audio">“%1$s” में कोई ऑडियो ट्रैक नहीं है।</string>
 </resources>
