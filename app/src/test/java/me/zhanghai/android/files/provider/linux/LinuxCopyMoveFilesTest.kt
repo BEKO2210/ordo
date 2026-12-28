@@ -5,9 +5,6 @@
 
 package me.zhanghai.android.files.provider.linux
 
-import io.mockk.unmockkStatic
-import io.mockk.mockkStatic
-import io.mockk.every
 import android.system.Os
 import android.system.ErrnoException
 import android.system.OsConstants
