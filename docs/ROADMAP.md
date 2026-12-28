@@ -286,6 +286,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.9
 
+- [\#597 Website: verification for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/597)
 - [\#596 Website: key file for IndexNow](https://github.com/BEKO2210/ordo/pull/596)
 - [\#595 Website: guides on offline AI, privacy, switching and media](https://github.com/BEKO2210/ordo/pull/595)
 
