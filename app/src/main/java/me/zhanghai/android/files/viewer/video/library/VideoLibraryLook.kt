@@ -31,8 +31,10 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMarginsRelative
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
@@ -71,37 +73,53 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
     private val toolbar = binding.toolbar
     private var side = activity.resources.getDimensionPixelSize(R.dimen.space_gutter)
     private val bar: GlassBar
+    /** Title and, when pinned, the folder chips share one ground; the soft edge sits under that stack. */
+    private val header = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(paper)
+    }
 
-    /** Under the toolbar the list fades away instead of being cut through its words. */
+    /** Under the bar the list fades away instead of being cut through its words. */
     private val edge = View(activity).apply {
         background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(paper, paper, ColorUtils.setAlphaComponent(paper, 0)))
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    /**
+     * On a low window the chips stay a row of the list and scroll away with the films, fading before the bar;
+     * otherwise they pin under the title on the same ground.
+     */
+    val foldersScrollWithPage: Boolean
+        get() = activity.resources.configuration.screenHeightDp < SHORT_WINDOW_DP
+
     init {
         // On the window, so that it reaches under the system bars.
         activity.window.setBackgroundDrawable(ColorDrawable(paper))
         binding.root.background = null
-        // The list reaches up to the edge of the screen; the toolbar lies over it, and the folders are a row of it.
+        // The list reaches up to the edge of the screen; the bar lies over it.
         binding.root.removeView(toolbar)
         binding.root.removeView(binding.folderScroller)
         val height = px(64f)
-        (list.parent as FrameLayout).addView(toolbar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
-        (list.parent as FrameLayout).addView(edge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(21f)))
         // The buttons stand in the middle of this height.
         toolbar.minimumHeight = height
         toolbar.setBackgroundColor(paper)
+        header.addView(toolbar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
+        (list.parent as FrameLayout).addView(header, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        (list.parent as FrameLayout).addView(edge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(21f)))
         bar = GlassBar(toolbar, if (wide) 32f else 28f) { side - px(4f) }
         bar.overFilm = false
-        toolbar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) list.post { list.invalidateItemDecorations() }
+        val onBarSize = { _: View, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int ->
+            list.post { list.invalidateItemDecorations() }
+            sizeEdge()
             updateBar()
         }
+        header.addOnLayoutChangeListener(onBarSize)
+        binding.folderScroller.addOnLayoutChangeListener(onBarSize)
         list.isVerticalFadingEdgeEnabled = false
         list.addItemDecoration(object : RecyclerView.ItemDecoration() {
             override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
-                // Only the big picture goes under the toolbar.
-                if (parent.getChildAdapterPosition(view) == 0 && view.id != R.id.videoHero) outRect.top = toolbar.height
+                // Only the big picture goes under the bar; the offset grows with the chips and with a large font.
+                if (parent.getChildAdapterPosition(view) == 0 && view.id != R.id.videoHero) outRect.top = barHeight()
             }
         })
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -122,12 +140,39 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
 
     private fun px(dp: Float) = activity.dpToDimensionPixelSize(dp)
 
+    /** Toolbar plus pinned chips when they sit in the bar; measured, so a missing row or a large font is included. */
+    fun barHeight(): Int = header.height.takeIf { it > 0 } ?: toolbar.layoutParams.height
+
+    /** Puts the folder chips under the title, or leaves them for a list row on a short window. */
+    fun placeFolders() {
+        val folders = binding.folderScroller
+        if (!foldersScrollWithPage && folders.isVisible) {
+            if (folders.parent !== header) {
+                (folders.parent as? ViewGroup)?.removeView(folders)
+                header.addView(folders)
+            }
+            folders.updatePadding(top = px(4f), bottom = px(8f))
+        } else if (folders.parent === header) {
+            header.removeView(folders)
+        }
+        sizeEdge()
+        list.invalidateItemDecorations()
+        updateBar()
+    }
+
+    private fun sizeEdge() {
+        val tall = foldersScrollWithPage && binding.folderScroller.isVisible
+        edge.layoutParams = edge.layoutParams.apply { height = px(if (tall) 55f else 21f) }
+    }
+
     /** Clear while the big picture lies under it, else a plain bar: nothing of the list ever shows through. */
     private fun updateBar() {
         val hero = list.findViewHolderForAdapterPosition(0)?.itemView?.takeIf { it.id == R.id.videoHero }
         val over = hero != null && hero.bottom > 2 * toolbar.height && !toolbar.hasExpandedActionView()
-        toolbar.background.alpha = if (over) 0 else 255
-        edge.translationY = toolbar.height.toFloat()
+        val solid = if (over) 0 else 255
+        toolbar.background.alpha = solid
+        header.background?.alpha = solid
+        edge.translationY = barHeight().toFloat()
         edge.alpha = if (over || !list.canScrollVertically(-1)) 0f else 1f
         bar.overFilm = over
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = !over && !activity.isDarkScreen
@@ -164,6 +209,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
             (folders.parent as? ViewGroup)?.removeView(folders)
             (row as ViewGroup).addView(folders)
         }
+        folders.updatePadding(top = 0, bottom = 0)
         // Its chips reach to the screen's edge while scrolling, aligned with the cards at rest.
         (row.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = -side; marginEnd = -side }
     }
@@ -266,7 +312,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         (root.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = -side; marginEnd = -side }
         root.findViewById<View>(R.id.heroText).apply {
             // On its side the words keep to the left, where the picture is dark enough for them.
-            setPaddingRelative(side, toolbar.height, if (list.width > resources.displayMetrics.heightPixels) list.width - (list.width * 0.45f).toInt() else side, paddingBottom)
+            setPaddingRelative(side, barHeight(), if (list.width > resources.displayMetrics.heightPixels) list.width - (list.width * 0.45f).toInt() else side, paddingBottom)
         }
         root.findViewById<View>(R.id.selectedCheck).updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = side }
         root.findViewById<View>(R.id.heroInfo).setOnClickListener { onInfo() }
@@ -347,6 +393,8 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         const val CARD = 220f
         const val TABLET_CARD = 280f
         const val HERO_SHARE = 0.45f
+        /** Below this window height the folder chips scroll with the page instead of pinning under the title. */
+        const val SHORT_WINDOW_DP = 480
         val DARK = 0xFF0E0F11.toInt()
         // Solid: a sheer one shows its overlapping round end as a dot.
         val TRACK = 0xFF85878C.toInt()

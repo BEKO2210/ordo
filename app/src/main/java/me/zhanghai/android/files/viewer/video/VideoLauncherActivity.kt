@@ -325,14 +325,16 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 }
             }
         }
-        // In the new design the folders stand in the list, under the big picture.
+        // In the new design the folders pin under the title, or scroll with the page on a short window.
+        val look = look
         adapter.submit(
-            if (look != null && binding.folderScroller.isVisible) {
+            if (look != null && binding.folderScroller.isVisible && look.foldersScrollWithPage) {
                 rows.toMutableList().apply { add(if (firstOrNull() is Row.Hero) 1 else 0, Row.Folders) }
             } else {
                 rows
             }
         )
+        look?.placeFolders()
         val hasAccess = library != null || hasStorageAccess()
         binding.emptyText.setText(
             when {
@@ -410,7 +412,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val recycler = binding.recyclerView
         recycler.setPaddingRelative(side, recycler.paddingTop, side, recycler.paddingBottom)
         (recycler.layoutManager as GridLayoutManager).spanCount = columns
-        binding.folderScroller.setPaddingRelative(side, 0, side, 0)
+        binding.folderScroller.setPaddingRelative(
+            side, binding.folderScroller.paddingTop, side, binding.folderScroller.paddingBottom
+        )
         look?.align(side)
         recycler.invalidateItemDecorations()
         @android.annotation.SuppressLint("NotifyDataSetChanged")
@@ -950,17 +954,21 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     }
 
     /**
-     * Camera names ("VID_20261118_141941_…") read as the moment they were taken, "18. Nov. · 14:19" in the
-     * device's language; any other name stays as it is. TalkBack still hears the real name.
+     * Machine-made names (cameras, `lv_…`, `grok_video_…`, screen recordings, WhatsApp …) read as a moment,
+     * "18. Nov. · 14:19" in the device's language — from the name when it holds a stamp, else from the file.
+     * A title a person could have typed stays as it is. TalkBack still hears the real name.
      */
     private fun displayTitle(video: VideoItem): String {
         if (!Settings.VIDEO_CAMERA_NAMES.valueCompat) return video.title
-        val time = VideoLibrary.cameraTime(video.title) ?: return video.title
-        val calendar = java.util.Calendar.getInstance().apply {
-            clear()
-            set(time[0], time[1] - 1, time[2], time[3], time[4])
+        val time = VideoLibrary.cameraTime(video.title)
+        val millis = when {
+            time != null -> java.util.Calendar.getInstance().apply {
+                clear()
+                set(time[0], time[1] - 1, time[2], time[3], time[4])
+            }.timeInMillis
+            VideoLibrary.isMachineMade(video.title) && video.dateAddedMs > 0L -> video.dateAddedMs
+            else -> return video.title
         }
-        val millis = calendar.timeInMillis
         return getString(
             R.string.video_library_camera_title_format,
             DateUtils.formatDateTime(this, millis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH),

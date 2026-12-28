@@ -129,11 +129,13 @@ Die Sammlung: oben „Weiterschauen“ (die gemerkten Stellen aus `VideoResumeSt
 als waagrechte Kartenreihe mit Fortschrittsbalken und „Noch 0:41“), darunter „Alle Videos“ aus MediaStore (alle
 Speicher, nur vorhandene Dateien, versteckte nur bei „Versteckte Dateien zeigen“), neueste zuerst, als Raster mit
 16:9-Vorschau und Laufzeit in der Ecke; ohne Vorschau (kaputte Datei) steht ein ruhiges Video-Symbol mittig. Kamera-
-Namen (`VID_`, `PXL_`, `IMG_`, `MVIMG_` oder Samsungs `JJJJMMTT_hhmmss`) heißen nach ihrem Zeitpunkt, z. B.
-„18. Nov. · 14:19“ in der Gerätesprache; TalkBack nennt zusätzlich den echten Namen. Die Liste blendet oben und unten
-über 55 dp weich aus wie die Musiksammlung. Eine Chip-Reihe filtert nach Ordner (Reihenfolge nach neuestem Video; ab zwei
-Ordnern sichtbar). Spalten: etwa 180 dp je Spalte, mindestens zwei; ab 600 dp so breit wie der Inhalt der
-Musiksammlung (`musicContentWidthDp`). Vorschauen kommen von der Plattform (`ContentResolver.loadThumbnail` ab
+Namen und andere klar maschinelle Titel (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, Samsungs `JJJJMMTT_hhmmss`,
+`lv_<Ziffern>_<yyyyMMddHHmmss>`, `grok_video_…`, Screenrecorder, WhatsApp Video / `VID-…-WA…`) heißen nach ihrem
+Zeitpunkt, z. B. „18. Nov. · 14:19“ in der Gerätesprache — aus dem Namen, wenn er einen Stempel trägt, sonst aus der
+Datei; ein Titel, den ein Mensch tippen könnte, bleibt. TalkBack nennt zusätzlich den echten Namen. Die Liste blendet
+oben und unten über 55 dp weich aus wie die Musiksammlung. Eine Chip-Reihe filtert nach Ordner (Reihenfolge nach
+neuestem Video; ab zwei Ordnern sichtbar). Spalten: etwa 180 dp je Spalte, mindestens zwei; ab 600 dp so breit wie der
+Inhalt der Musiksammlung (`musicContentWidthDp`). Vorschauen kommen von der Plattform (`ContentResolver.loadThumbnail` ab
 Android 10, darunter `ThumbnailUtils.createVideoThumbnail`) in einen Speicher-Cache. Ohne Speicherzugriff dieselbe
 Bitte mit Knopf wie in der Musik, ohne Videos ein ruhiger Hinweis. Ein Tipp spielt das Video mit seinem Ordner (nach
 Namen sortiert) als Warteschlange; aus „Weiterschauen“ springt der Player gleich an die Stelle (`EXTRA_RESUME`, nur
@@ -173,8 +175,13 @@ Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Gesten und 
 
 - **Bibliothek** (`library/VideoLibraryLook`): Oben steht der zuletzt angefangene Film von Rand zu Rand, mit Name, Fortschritt,
   „Weiterschauen“ und „Videoinfos“. Gibt das Gerät von ihm kein Bild her, steht dort der nächste angefangene mit Bild, und
-  ohne jedes Bild ein Cover aus dem Namen. Darunter die Ordner als Teil der Liste, „Auch angefangen“ und die Regale; eine
-  Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit: die Länge oder, nach dem Anfangen, was übrig ist.
+  ohne jedes Bild ein Cover aus dem Namen. Die Ordner-Chips sitzen unter dem Titel in derselben Leiste auf demselben Grund,
+  mit weichem Rand darunter; nur die Filme scrollen weg. Die seitliche Chip-Reihe blendet genau am Bildschirmrand aus
+  (`EdgeFadeHorizontalScrollView` / `fadeEnds`), nicht mitten durch die erste und letzte Pille. Auf einem niedrigen Fenster
+  (Höhe unter 480 dp) scrollen die Chips mit der Seite und blenden vor der Leiste aus statt hart abgeschnitten zu werden.
+  Der Platz, den die Liste der Leiste lässt, wächst mit der Chip-Zeile (auch wenn sie fehlt oder die Schrift groß ist).
+  Darunter „Auch angefangen“ und die Regale; eine Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit:
+  die Länge oder, nach dem Anfangen, was übrig ist.
 - **Player** (`VideoPlayerLook`): Zurück, −10, Pause, +10 und Weiter stehen auf dem Bild, darunter die Spulleiste mit den Zeiten
   (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und fünf Werkzeuge mit Namen. Im Hochformat rückt alles direkt unter
   den Film. Kapitel sind Lücken in der Spulleiste. Dunkel wird nur der Rand, nicht der Film.

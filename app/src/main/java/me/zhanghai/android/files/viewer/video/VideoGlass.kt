@@ -39,6 +39,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.ColourWorld
+import me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView
 import me.zhanghai.android.files.design.KindTone
 import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.onTile
@@ -275,10 +276,22 @@ internal fun View.asGlassBubble(radiusDp: Float = 21f) {
     background = filmGlass(context, radiusDp)
 }
 
-/** A row to push fades at both ends instead of being cut. */
+/**
+ * Soft fades at both ends of a sideways row instead of a hard cut. With padding and [ViewGroup.clipToPadding]
+ * false the framework would draw the fade at the padding while chips run on past it; [EdgeFadeHorizontalScrollView]
+ * keeps the fade at the view's edge, and any other [HorizontalScrollView] moves its side padding onto the child
+ * (as MusicLook does for the music tabs).
+ */
 internal fun HorizontalScrollView.fadeEnds() {
     isHorizontalFadingEdgeEnabled = true
     setFadingEdgeLength(context.dpToDimensionPixelSize(21f))
+    if (this is EdgeFadeHorizontalScrollView) return
+    val start = paddingStart
+    val end = paddingEnd
+    if (start == 0 && end == 0) return
+    val child = getChildAt(0) ?: return
+    setPaddingRelative(0, paddingTop, 0, paddingBottom)
+    child.setPaddingRelative(child.paddingStart + start, child.paddingTop, child.paddingEnd + end, child.paddingBottom)
 }
 
 internal fun checkedColors(@ColorInt checked: Int, @ColorInt other: Int) = ColorStateList(
