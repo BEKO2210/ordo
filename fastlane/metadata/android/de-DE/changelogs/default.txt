@@ -1,10 +1,8 @@
-Ordo 1.4.0:
-• Neues Design zum Einschalten: Einstellungen, Aussehen, Design. Auch in Bildern, Musik, Video und Bildeditor
-• 12 Akzentfarben und 10 Ordnerfarben mit Vorschau
-• Ordo Bilder: eigene Einstellungen, Alben ausblenden
-• Bildeditor: schmalere Leiste, mehr Platz fürs Foto
-• PDF: zu einer Seite springen, merkt sich die letzte Seite, dunkle Seiten
-• Video bis 3-fach
-• Schnellzugriff: gedrückt halten zum Entfernen
-• Gesicherte APKs erscheinen sofort
-• ZIP antippen: öffnen oder entpacken
+Ordo 1.4.1:
+• Startseite: ein Tipp auf das Haus im Ordnerpfad führt immer zurück
+• Das App-Symbol öffnet deine Startseite, auch nach einer Ordner-Verknüpfung
+• Video: Wiedergabelisten, und Videos als Musik abspielen
+• Kopieren, Verschieben und Sichern: noch besser gegen Abbrüche geschützt
+• Texteditor: Text einer gelöschten Datei als neue Datei speichern
+• PDF braucht weniger Speicher
+• Viele Fehlerbehebungen beim Übertragen auf den Fernseher, bei Video und Netzwerk
