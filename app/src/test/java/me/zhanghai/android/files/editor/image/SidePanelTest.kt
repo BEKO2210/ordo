@@ -27,7 +27,9 @@ import com.google.android.material.chip.Chip
 import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
+import androidx.core.content.edit
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.editor.image.studio.AreaCardView
 import me.zhanghai.android.files.editor.image.studio.HintPill
 import me.zhanghai.android.files.editor.image.studio.LookCardView
@@ -76,6 +78,8 @@ class SidePanelTest {
     fun tearDown() {
         close()
         Settings.DESIGN.putValue("classic")
+        // switchingPanelToTheBottomWhileSpotsAreOpenShowsThePanel leaves this set; later tests need the side panel.
+        defaultSharedPreferences.edit { remove("image_editor_panel_bottom") }
     }
 
     private fun close() {
@@ -89,6 +93,7 @@ class SidePanelTest {
         RuntimeEnvironment.setQualifiers("$language-$size-land-${if (night) "night" else "notnight"}-hdpi")
         RuntimeEnvironment.setFontScale(fontScale)
         useRobolectricApplication()
+        defaultSharedPreferences.edit { remove("image_editor_panel_bottom") }
         Settings.DESIGN.putValue(design)
         Settings.MOTION.putValue("off")
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
@@ -277,9 +282,15 @@ class SidePanelTest {
             val ruler = view<ValueRulerView>(R.id.ruler)
             assertTrue("it says what it sets", ruler.isShown && ruler.titled && ruler.contentDescription == "Pinselgröße")
             val low = size == SIZES[0]
-            assertTrue("$size $scale ${ruler.place()} on $photo", ruler.place().bottom <= photo.top + if (!low) 1 else px(if (scale > 1f) 48 else 16))
+            val card = (view<View>(R.id.rulerRow).parent as View).place()
+            if (low) {
+                // Undo/Redo and the brush card stand beside the photo, not on a strip that shrinks it.
+                assertTrue("$size $scale $card on $photo", card.right <= photo.left + px(8) || card.bottom <= photo.top + px(if (scale > 1f) 48 else 16))
+            } else {
+                assertTrue("$size $scale $card on $photo", card.bottom <= photo.top + 1)
+            }
             val undo = view<View>(R.id.studioHistory).place()
-            assertFalse("$size $scale", Rect.intersects(undo, (view<View>(R.id.rulerRow).parent as View).place()))
+            assertFalse("$size $scale", Rect.intersects(undo, card))
             view<View>(R.id.plus).performClick()
             assertEquals("9 %", ruler.stateDescription.toString().replace('\u202F', ' '))
             open(Tool.COLOR)
@@ -292,6 +303,100 @@ class SidePanelTest {
         open(Tool.AI)
         open(Tool.HEAL)
         assertFalse(view<View>(R.id.controls).isShown)
+    }
+
+    /** Stage height the photo may use (padding box), not the drawn rect — crop insets by its handles. */
+    private fun stageRoom(): Int {
+        val preview = view<ImageView>(R.id.preview)
+        return preview.height - preview.paddingTop - preview.paddingBottom
+    }
+
+    /** On a low window a 16:9 photo in "Remove spots" is at least 420 dp wide; the photo has everything above the bar of these tools. */
+    @Test
+    fun onALowWindowThePhotoKeepsItsHeightInSpotsCropAndPart() {
+        launch("golden", SIZES[0])
+        open(Tool.HEAL)
+        val spots = picture()
+        assertTrue("spots ${spots.width() / density}", spots.width() / density >= 420f)
+        // 360 dp less the 70 dp of the bar with Cancel and Done.
+        for (tool in listOf(Tool.HEAL, Tool.CROP, Tool.LOCAL)) {
+            open(tool)
+            assertTrue("$tool ${stageRoom() / density}", stageRoom() / density >= 285f)
+        }
+    }
+
+    /** Curve channels stay inside the panel on a low window; a drag on the plot does not have to scroll to find them. */
+    @Test
+    fun onALowWindowCurveChannelsStayInThePanel() {
+        launch("golden", SIZES[0])
+        open(Tool.CURVES)
+        val panel = view<View>(R.id.controls).place()
+        val names = listOf("Alle", "Rot", "Grün", "Blau")
+        for (name in names) {
+            val chip = view<View>(R.id.controls).all().filterIsInstance<Chip>().single { it.isShown && it.text.toString() == name }
+            val seen = seen(chip)
+            assertTrue("$name $seen of ${chip.place()} in $panel", seen == chip.place() && panel.contains(seen))
+        }
+    }
+
+    /** Looks: exactly two whole rows (four tiles) on a low window; no half tile — the fading edge hints at more. */
+    @Test
+    fun onALowWindowFourLooksAreInSight() {
+        launch("golden", SIZES[0])
+        open(Tool.LOOKS)
+        val cards = view<View>(R.id.specialControl).all().filterIsInstance<LookCardView>().filter { it.isShown }.toList()
+        val fully = cards.count { seen(it).height() >= it.height - px(4) }
+        val peeked = cards.count { val s = seen(it); s.height() in px(4) until it.height - px(4) }
+        assertTrue("fully $fully peeked $peeked of ${cards.size}", fully >= 4)
+        assertTrue("no half tile: $peeked", peeked == 0)
+        val scroll = view<View>(R.id.looksScroll)
+        assertTrue("fading edge hints more", scroll is ScrollView && (scroll as ScrollView).isVerticalFadingEdgeEnabled)
+    }
+
+    /** HSL: all eight colour dots are visible in two rows of four on a low window. */
+    @Test
+    fun onALowWindowAllEightColourDotsAreVisible() {
+        launch("golden", SIZES[0])
+        open(Tool.HSL)
+        val swatches = view<View>(R.id.specialControl).all()
+            .filter { it.contentDescription?.contains("°") == true && it.isShown }.toList()
+        assertEquals(8, swatches.size)
+        for (swatch in swatches) {
+            val seen = seen(swatch)
+            assertTrue("$seen of ${swatch.place()}", seen.width() >= swatch.width - px(4) && seen.height() >= swatch.height - px(4))
+            assertTrue("${swatch.width} x ${swatch.height}", swatch.width >= px(48) - 1 && swatch.height >= px(48) - 1)
+        }
+    }
+
+    /** Tone bands stay on one line at font scale 1.0 and 1.3 on a low window. */
+    @Test
+    fun onALowWindowToneBandsStayOnOneLine() {
+        for (scale in listOf(1f, 1.3f)) {
+            launch("golden", SIZES[0], scale)
+            open(Tool.GRADING)
+            val chips = view<View>(R.id.specialControl).all().filterIsInstance<Chip>().filter { it.isShown }.toList()
+            assertEquals("$scale", 3, chips.size)
+            val tops = chips.map { it.place().top }.toSet()
+            assertEquals("one line at $scale: ${chips.map { it.place() }}", 1, tops.size)
+        }
+    }
+
+    /** Switching "panel at the bottom" while Remove spots is open must bring the brush card home and show the panel. */
+    @Test
+    fun switchingPanelToTheBottomWhileSpotsAreOpenShowsThePanel() {
+        launch("golden", W90)
+        open(Tool.HEAL)
+        assertFalse(view<View>(R.id.controls).isShown)
+        val menu = view<androidx.appcompat.widget.Toolbar>(R.id.toolbar).menu
+        val item = menu.findItem(R.id.action_panel_bottom)
+        assertTrue(item.isVisible)
+        item.isChecked = false
+        menu.performIdentifierAction(R.id.action_panel_bottom, 0)
+        settle()
+        assertTrue("panel shown", view<View>(R.id.controls).isShown)
+        assertTrue("ruler in the panel", view<View>(R.id.rulerRow).isShown)
+        assertTrue(view<View>(R.id.rulerRow).parent === view<View>(R.id.controls) ||
+            (view<View>(R.id.rulerRow).parent as View).parent === view<View>(R.id.controls))
     }
 
     @Test

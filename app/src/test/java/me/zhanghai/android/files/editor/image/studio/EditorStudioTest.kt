@@ -14,12 +14,14 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.TextView
+import androidx.core.content.edit
 import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
 import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
@@ -69,6 +71,7 @@ class EditorStudioTest {
         controller?.pause()?.stop()?.destroy()
         Settings.DESIGN.putValue("classic")
         Settings.MOTION.putValue("full")
+        defaultSharedPreferences.edit { remove("image_editor_panel_bottom") }
         resetSnackbarManager()
     }
 
@@ -76,6 +79,7 @@ class EditorStudioTest {
         RuntimeEnvironment.setFontScale(fontScale)
         useRobolectricApplication()
         resetSnackbarManager()
+        defaultSharedPreferences.edit { remove("image_editor_panel_bottom") }
         Settings.DESIGN.putValue(design)
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         val file = temp.newFile("studio.png")
