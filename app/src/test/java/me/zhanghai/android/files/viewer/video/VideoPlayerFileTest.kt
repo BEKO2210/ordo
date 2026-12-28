@@ -111,6 +111,22 @@ class VideoPlayerFileTest {
     }
 
     @Test
+    fun lockingWhileResumeIsOfferedDoesNotForgetTheSavedPlace() {
+        val urlaub = film("Urlaub.mp4")
+        remember(urlaub, 45_000)
+        val key = VideoResumeStore.key(nio(urlaub).toUri().toString(), urlaub.length(), urlaub.lastModified())
+        val activity = launch(urlaub, resume = false)
+        waitFor("the resume pill") { activity.findViewById<View>(R.id.resumePill).isShown }
+        activity.findViewById<View>(R.id.lock).performClick()
+        idle()
+        assertFalse(activity.findViewById<View>(R.id.resumePill).isShown)
+        // onStop saves the place; with the pill only hidden, the undecided flag must keep 45:00.
+        controllers.single().pause().stop()
+        idle()
+        assertEquals(45_000L, VideoResumeStore(RuntimeEnvironment.getApplication()).read(key))
+    }
+
+    @Test
     fun videoInfoNamesTheFilesFolder() {
         val activity = launch(film("Urlaub.mp4"))
         activity.moreMenu().performIdentifierAction(R.id.actionFileInfo, 0)

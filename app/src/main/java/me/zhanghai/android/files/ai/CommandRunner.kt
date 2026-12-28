@@ -100,22 +100,38 @@ class CommandRunner internal constructor(
     fun undo(journal: Journal): Int {
         var undone = 0
         for (entry in journal.placed.asReversed()) {
-            val to = entry.to
-            if (!to.isFile || !entry.seen.matches(to, fileKey)) continue
-            val ok = if (journal.action == "copy") {
-                // For good only while the original holds the same: otherwise the copy may be the last one.
-                if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
-            } else {
-                putBack(entry.from) { to.renameTo(entry.from) }
+            val ok = try {
+                val to = entry.to
+                if (!to.isFile || !entry.seen.matches(to, fileKey)) false
+                else if (journal.action == "copy") {
+                    // For good only while the original holds the same: otherwise the copy may be the last one.
+                    if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
+                } else {
+                    putBack(entry.from) { claimName(to, entry.from) }
+                }
+            } catch (e: Exception) {
+                // Same as run(): one bad entry must not stop the rest or crash Undo.
+                e.printStackTrace()
+                false
             }
             if (ok) undone++
         }
         for (entry in journal.trashed.asReversed()) {
-            if (putBack(entry.original) { untrash(entry) }) undone++
+            val ok = try {
+                putBack(entry.original) { untrash(entry) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                false
+            }
+            if (ok) undone++
         }
         // Only empty: a file put there since, or one undo left alone, keeps its folder.
         for (dir in journal.created.asReversed()) {
-            if (isSafeDir(dir) && dir.list()?.isEmpty() == true) dir.delete()
+            try {
+                if (isSafeDir(dir) && dir.list()?.isEmpty() == true) dir.delete()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
         return undone
     }
@@ -162,19 +178,39 @@ class CommandRunner internal constructor(
                 file.copyTo(part)
                 // A time before 1970 is negative, which setLastModified() refuses with an exception.
                 part.setLastModified(file.lastModified().coerceAtLeast(0))
-                // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
-                if (part.length() != length || target.exists() || !part.renameTo(target)) return null
+                // claimName uses link(2): unlike rename(2) it fails with EEXIST instead of replacing a new file.
+                if (part.length() != length || !claimName(part, target)) return null
             } catch (e: IOException) {
                 return null
             } finally {
                 part.delete()
                 partFiles?.forget(part.path)
             }
-        } else if (!file.renameTo(target)) {
+        } else if (!claimName(file, target)) {
             return null
         }
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
+    }
+
+    /**
+     * Claims [target] for [from] without replacing a file created in between. Same idea as
+     * [me.zhanghai.android.files.provider.linux.LinuxCopyMove]'s O_EXCL open: link fails with EEXIST.
+     */
+    internal fun claimName(from: File, target: File): Boolean = try {
+        android.system.Os.link(from.path, target.path)
+        from.delete()
+        true
+    } catch (e: android.system.ErrnoException) {
+        when (e.errno) {
+            android.system.OsConstants.EEXIST -> false
+            // Cross-device: link cannot; rename would replace, so refuse rather than overwrite.
+            android.system.OsConstants.EXDEV -> false
+            else -> {
+                e.printStackTrace()
+                false
+            }
+        }
     }
 
     // Where the real path cannot be told (storage gone or failing), nothing is safe to touch.

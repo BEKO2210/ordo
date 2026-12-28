@@ -114,14 +114,26 @@ class VideoSubtitles(
     /** Closes an open sheet: it belongs to one film and to this screen. */
     var dismissSheet: (() -> Unit)? = null
 
+    /**
+     * True while Ordo's subtitle picker is open. The vault player must not finish in onStop for that one leave, or the
+     * picked file is delivered to nobody.
+     */
+    var pickingFile = false
+        private set
+
     // By key, not by lifecycle: the player is built after the screen has started (#261), and the lifecycle form
     // throws then. Posted, because a result kept over a restart arrives while this object is still being built.
     private val picker = activity.activityResultRegistry.register(PICKER_KEY, PickSubtitleContract()) { path ->
+        pickingFile = false
         handler.post { path?.let(::loadPicked) }
     }
 
+    // False in "Sound only" (no picture): no 50 ms ticker and no 0.9× for unread lines. PiP stays true.
+    private var visible = true
+
     private val ticker = object : Runnable {
         override fun run() {
+            if (!visible) return
             showCues(force = false)
             handler.removeCallbacks(this)
             if ((timeline != null || embeddedFormat != null) && player.isPlaying) handler.postDelayed(this, TICK_MS)
@@ -286,7 +298,20 @@ class VideoSubtitles(
 
     /** Ordo's own picker, opened in the film's folder. */
     fun pickFile() {
+        pickingFile = true
         picker.launch(currentPath()?.parent)
+    }
+
+    /** Picture gone ("Sound only"): stop the ticker and any reading-aid slowdown; PiP keeps [visible] true. */
+    fun setVisible(visible: Boolean) {
+        if (this.visible == visible) return
+        this.visible = visible
+        if (!visible) {
+            handler.removeCallbacks(ticker)
+            slowDown(false)
+        } else {
+            ticker.run()
+        }
     }
 
     /** Subtitle files as rows of "Video info", like its rows of the film's tracks (language, then the file). */
@@ -557,8 +582,10 @@ class VideoSubtitles(
         }
         val timeline = timeline ?: return
         val cues = timeline.cuesAt(player.currentPosition * 1000, entry.delayMs * 1000)
-        slowDown(Settings.VIDEO_SUBTITLE_SLOW_DOWN.valueCompat &&
-            timeline.fastAt(player.currentPosition * 1000, entry.delayMs * 1000))
+        slowDown(
+            visible && Settings.VIDEO_SUBTITLE_SLOW_DOWN.valueCompat &&
+                timeline.fastAt(player.currentPosition * 1000, entry.delayMs * 1000)
+        )
         if (!force && cues == shownCues) return
         shownCues = cues
         playerView.subtitleView?.setCues(intoPicture(cues, shownRatio))
