@@ -164,7 +164,7 @@ class VideoCastSession(
             }
 
             override fun onClosed(error: Throwable?) {
-                if (error != null) handler.post { if (attempt == currentAttempt) end(stopReceiver = false, lost = true) }
+                handler.post { if (attempt == currentAttempt) end(stopReceiver = false, lost = true) }
             }
         })
         client = newClient
@@ -268,12 +268,20 @@ class VideoCastSession(
     internal fun onStatus(newStatus: CastProtocol.MediaStatus) {
         // The receiver answers LOAD with a bare IDLE first (17.11.2026); only one with a reason means something.
         if (newStatus.playerState == "IDLE" && newStatus.idleReason == null) return
+        val wasOn = status?.playerState.let { it != null && it != "IDLE" }
         status = newStatus
         statusAtMs = System.currentTimeMillis()
         if (CastPlayback.isError(newStatus)) return showFailed()
         failed = false
-        // Watched to the end: back to the phone at the end (its "Watch again"), nothing left running for the TV.
-        if (newStatus.playerState == "IDLE" && newStatus.idleReason == "FINISHED") return end(stopReceiver = true)
+        if (newStatus.playerState == "IDLE") {
+            when (newStatus.idleReason) {
+                // Watched to the end: back to the phone at the end (its "Watch again"), nothing left running for the TV.
+                "FINISHED" -> return end(stopReceiver = true)
+                // Another app on the TV, or stop from the TV remote: the phone takes the film back.
+                // Only once this film was on: what ran there before it is interrupted by it.
+                "CANCELLED", "INTERRUPTED" -> if (wasOn) return end(stopReceiver = false, lost = true)
+            }
+        }
         render()
     }
 

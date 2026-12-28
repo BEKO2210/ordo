@@ -285,4 +285,25 @@ class VideoSeekProTest {
     fun aSnapshotIsNamedAfterTheFilmAndItsPlace() {
         assertEquals("Urlaub_00-00-00.000.jpg", seekPro.snapshotName())
     }
+
+    @Test
+    fun saveFrameWithThePipelineCopiesOnlyThePictureNotTheLetterbox() {
+        val copy = VideoSeekPro.snapshotCopy(
+            surfaceWidth = 1080, surfaceHeight = 2340, codedWidth = 1280, codedHeight = 720,
+            pixelAspectRatio = 1f, rotationDegrees = 90, resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT,
+            pipelineReportsNoSize = true
+        )
+        assertEquals(720, copy.bitmapWidth)
+        assertEquals(1280, copy.bitmapHeight)
+        assertEquals(android.graphics.Rect(0, 210, 1080, 2130), copy.srcRect)
+    }
+
+    @Test
+    fun uniqueJpegNamesSkipExistingFiles() {
+        val dir = java.io.File.createTempFile("ordo-snap", "").apply { delete(); mkdirs() }
+        val first = java.io.File(dir, "clip_00-00-10.000.jpg")
+        first.writeText("old")
+        val second = VideoSeekPro.uniqueJpegFile(dir, "clip_00-00-10.000.jpg")
+        assertEquals("clip_00-00-10.000 (2).jpg", second.name)
+    }
 }

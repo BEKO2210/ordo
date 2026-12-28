@@ -35,10 +35,9 @@ class VideoFrameLoader(private val context: Context, private val player: () -> P
 
     override fun supportsMimeType(mimeType: String): Boolean = true
 
-    override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> =
-        Futures.submit(Callable {
-            BitmapFactory.decodeByteArray(data, 0, data.size) ?: throw IllegalArgumentException("Not an image")
-        }, executor)
+    override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> = submit {
+        BitmapFactory.decodeByteArray(data, 0, data.size) ?: throw IllegalArgumentException("Not an image")
+    }
 
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> = frame(uri, 0L)
 
@@ -51,23 +50,27 @@ class VideoFrameLoader(private val context: Context, private val player: () -> P
         return frame(uri, maxOf(player.currentPosition, duration / 10))
     }
 
-    private fun frame(uri: Uri, positionMs: Long): ListenableFuture<Bitmap> =
-        Futures.submit(Callable {
-            val retriever = MediaMetadataRetriever()
-            try {
-                if (uri.scheme == ContentResolver.SCHEME_FILE) retriever.setDataSource(uri.path)
-                else retriever.setDataSource(context, uri)
-                val timeUs = positionMs * 1000
-                val option = MediaMetadataRetriever.OPTION_CLOSEST_SYNC
-                (if (Build.VERSION.SDK_INT >= 27) {
-                    retriever.getScaledFrameAtTime(timeUs, option, SIZE_PX, SIZE_PX)
-                } else {
-                    retriever.getFrameAtTime(timeUs, option)?.let(::scaled)
-                }) ?: throw IllegalStateException("No frame")
-            } finally {
-                retriever.release()
-            }
-        }, executor)
+    private fun frame(uri: Uri, positionMs: Long): ListenableFuture<Bitmap> = submit {
+        val retriever = MediaMetadataRetriever()
+        try {
+            if (uri.scheme == ContentResolver.SCHEME_FILE) retriever.setDataSource(uri.path)
+            else retriever.setDataSource(context, uri)
+            val timeUs = positionMs * 1000
+            val option = MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+            (if (Build.VERSION.SDK_INT >= 27) {
+                retriever.getScaledFrameAtTime(timeUs, option, SIZE_PX, SIZE_PX)
+            } else {
+                retriever.getFrameAtTime(timeUs, option)?.let(::scaled)
+            }) ?: throw IllegalStateException("No frame")
+        } finally {
+            retriever.release()
+        }
+    }
+
+    private fun submit(block: () -> Bitmap): ListenableFuture<Bitmap> {
+        if (executor.isShutdown) return Futures.immediateFailedFuture(IllegalStateException("released"))
+        return Futures.submit(Callable(block), executor)
+    }
 
     private fun scaled(bitmap: Bitmap): Bitmap {
         val scale = SIZE_PX.toFloat() / maxOf(bitmap.width, bitmap.height)
