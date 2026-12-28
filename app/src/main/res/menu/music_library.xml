@@ -71,4 +71,8 @@
     <item android:id="@+id/actionNewPlaylist" android:title="@string/music_playlist_new" android:visible="false" />
     <item android:id="@+id/actionRenamePlaylist" android:title="@string/rename" android:visible="false" />
     <item android:id="@+id/actionReorderPlaylist" android:title="@string/playlist_reorder" android:visible="false" />
+    <item
+        android:id="@+id/action_home"
+        android:title="@string/navigation_home"
+        app:showAsAction="never" />
 </menu>

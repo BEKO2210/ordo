@@ -1263,4 +1263,5 @@
         <item quantity="other">已調整 %1$,d 個名稱，因為該位置不允許某些字元。</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">原始檔案保存在 %1$s。Ordo 未能完成還原。請開啟此資料夾取回副本。</string>
+    <string name="navigation_home">首頁</string>
 </resources>

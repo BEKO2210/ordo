@@ -1941,6 +1941,7 @@
     <string name="ai_interrupted_text">Es posible que algunos archivos ya se hayan movido o copiado. Revisa las carpetas antes de volver a ejecutar una orden.</string>
     <string name="file_job_write_recovery_kept_format">El archivo original se conserva en %1$s. Ordo no pudo terminar de restaurarlo. Abre esta carpeta para recuperar la copia.</string>
     <string name="vault_pdf_android7_unsupported">No se pueden abrir los PDF de la bóveda en esta versión de Android.</string>
+    <string name="navigation_home">Inicio</string>
     <string name="playlist_reorder">Reordenar lista</string>
     <string name="playlist_saved">Lista guardada</string>
     <string name="playlist_deleted">Lista eliminada</string>

@@ -1941,6 +1941,7 @@
     <string name="ai_interrupted_text">Некоторые файлы, возможно, уже перемещены или скопированы. Проверьте папки, прежде чем снова запускать команду.</string>
     <string name="file_job_write_recovery_kept_format">Исходный файл сохранён в %1$s. Ordo не удалось завершить восстановление. Откройте эту папку, чтобы вернуть копию.</string>
     <string name="vault_pdf_android7_unsupported">PDF-файлы в сейфе нельзя открыть в этой версии Android.</string>
+    <string name="navigation_home">Главная</string>
     <string name="playlist_reorder">Изменить порядок в плейлисте</string>
     <string name="playlist_saved">Плейлист сохранён</string>
     <string name="playlist_deleted">Плейлист удалён</string>

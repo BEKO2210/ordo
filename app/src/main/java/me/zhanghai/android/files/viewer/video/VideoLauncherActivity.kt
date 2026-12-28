@@ -84,7 +84,7 @@ import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
  * What the "Ordo Video" icon opens: "Continue watching" from the player's saved places, then every video on the
  * device (MediaStore, newest first), filterable by folder. A tap plays the video with its folder as the queue.
  */
-class VideoLauncherActivity : AppActivity(), AppAccentActivity {
+class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.android.files.home.HomeNavigationGuard {
     override val appAccent: SettingLiveData<String>
         get() = Settings.VIDEO_ACCENT
 
@@ -787,6 +787,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         override fun handleOnBackPressed() = goBack()
     }
 
+    override fun onHomeNavigation(): Boolean {
+        // The selection and the search below it.
+        if (selected.isNotEmpty()) goBack()
+        if (binding.toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true) goBack()
+        return false
+    }
+
     /** Back leaves the selection, then the search, then the series' page. */
     private fun goBack() {
         val search = binding.toolbar.menu.findItem(R.id.actionSearch)
@@ -942,6 +949,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private fun onMenuItem(id: Int): Boolean {
         val videos = selectedVideos()
         when (id) {
+            R.id.action_home -> me.zhanghai.android.files.home.goHome(this)
             R.id.actionNewPlaylist -> playlistUi.new()
             R.id.actionAddToPlaylist -> {
                 playlistUi.pick(videos.map { it.path }, playlistData.keys.toList())

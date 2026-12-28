@@ -30,6 +30,7 @@ import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.design.FileActionSheet
@@ -43,7 +44,7 @@ import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 
-class AppsFragment : Fragment() {
+class AppsFragment : Fragment(), HomeNavigationGuard {
     private val viewModel by viewModels<AppsViewModel>()
 
     // The trash screen layout is a plain toolbar + refreshable list, which is all we need here.
@@ -61,6 +62,11 @@ class AppsFragment : Fragment() {
         override fun handleOnBackPressed() {
             searchItem?.collapseActionView()
         }
+    }
+
+    override fun onHomeNavigation(): Boolean {
+        if (closeSearchOnBack.isEnabled) closeSearchOnBack.handleOnBackPressed()
+        return false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -6,9 +6,10 @@
 package me.zhanghai.android.files.filelist
 
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.util.extraPath
-import me.zhanghai.android.files.util.startActivitySafe
 
 /**
  * Not exported. Launcher shortcuts and PendingIntents that open a folder point here, so they carry no stamp for
@@ -20,9 +21,15 @@ class FileListLaunchActivity : AppActivity() {
         super.onCreate(savedInstanceState)
 
         val path = intent.extraPath
-        if (savedInstanceState == null && path != null) {
-            startActivitySafe(FileListActivity.createViewIntent(path))
+        if (path == null) {
+            finish()
+            return
         }
-        finish()
+        lifecycleScope.launch {
+            ShortcutTasks.open(this@FileListLaunchActivity, "folder:${path.toUri()}") {
+                FileListActivity.createViewIntent(path)
+            }
+            finish()
+        }
     }
 }

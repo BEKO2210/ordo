@@ -138,6 +138,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.home.HomeCategory
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
@@ -222,7 +223,7 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 
-class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
+class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
     OpenArchiveDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
@@ -871,6 +872,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.findItem(R.id.action_copy_path)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_add_bookmark)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_new_task)?.isVisible = !isVirtualList
+        // Categories and the like have no path with a house in it.
+        menu.findItem(R.id.action_home)?.isVisible = isVirtualList && viewModel.pickOptions == null
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -1734,6 +1737,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onPickOptionsChanged(pickOptions: PickOptions?) {
+        binding.breadcrumbLayout.setPickerMode(pickOptions != null)
+        navigationFragment.setHomeVisible(pickOptions == null)
         val title = if (pickOptions == null) {
             showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
         } else {
@@ -2710,8 +2715,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 if (isDirectory) {
                     // The shortcut leaves the process: it must not carry a stamp, see FileListOrigin and createLaunchIntent.
                     FileListActivity.createLaunchIntent(path)
-                        .setAction(Intent.ACTION_VIEW)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 } else {
                     OpenFileActivity.createIntent(path, mimeType)
                 }
@@ -2777,6 +2780,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun closeNavigationDrawer() {
         binding.drawerLayout?.closeDrawer(GravityCompat.START)
+    }
+
+    override fun onHomeNavigation(): Boolean {
+        if (viewModel.pickOptions != null) return true
+        if (overlayActionMode.isActive) overlayActionMode.onBackPressedCallback.handleOnBackPressed()
+        if (searchBackCallback.isEnabled) searchBackCallback.handleOnBackPressed()
+        return false
     }
 
     private fun ensureStorageAccess() {
