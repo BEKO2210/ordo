@@ -64,10 +64,12 @@ class VaultRobolectricTest {
         useRobolectricApplication()
         clearVault()
         VaultProvider.revokeAll()
+        VaultSession.unlock {}
     }
 
     @After
     fun tearDown() {
+        VaultSession.lock()
         VaultProvider.revokeAll()
         clearVault()
     }

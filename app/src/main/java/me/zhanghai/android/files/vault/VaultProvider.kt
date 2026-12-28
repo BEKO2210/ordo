@@ -48,7 +48,7 @@ class VaultProvider : ContentProvider() {
     }
 
     override fun getType(uri: Uri): String? =
-        grants.entry(uri.lastPathSegment)?.let { MimeType.guessFromPath(it.name).value }
+        grantedEntry(uri)?.let { MimeType.guessFromPath(it.name).value }
 
     override fun query(
         uri: Uri,
@@ -57,7 +57,7 @@ class VaultProvider : ContentProvider() {
         selectionArgs: Array<out String>?,
         sortOrder: String?
     ): Cursor {
-        val entry = grants.entry(uri.lastPathSegment)
+        val entry = grantedEntry(uri)
         val columns = projection ?: arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
         return MatrixCursor(columns).apply {
             if (entry != null) {
@@ -77,6 +77,7 @@ class VaultProvider : ContentProvider() {
         if (mode != "r") {
             throw FileNotFoundException("Vault files are read-only")
         }
+        VaultSession.requireAccess()
         // Read before the grant check: a revoke in between closes the channel in add() below.
         val generation = channels.generation()
         val entry = grants.entry(uri.lastPathSegment) ?: throw FileNotFoundException("Not granted")
@@ -88,15 +89,21 @@ class VaultProvider : ContentProvider() {
         if (!channels.add(channel, generation)) {
             throw FileNotFoundException("Revoked")
         }
+        fun requireGrant() {
+            VaultSession.requireAccess()
+            if (channels.generation() != generation) throw FileNotFoundException("Revoked")
+        }
         val callback = object : ProxyFileDescriptorCallbackCompat() {
             override fun onGetSize(): Long = try {
-                channel.size()
+                requireGrant()
+                channel.size().also { requireGrant() }
             } catch (e: IOException) {
                 throw ErrnoException("onGetSize", OsConstants.EIO)
             }
 
             override fun onRead(offset: Long, size: Int, data: ByteArray): Int = try {
-                readAt(channel, offset, data, size)
+                requireGrant()
+                readAt(channel, offset, data, size).also { requireGrant() }
             } catch (e: IOException) {
                 // Also after a lock: revoke closed the channel.
                 throw ErrnoException("onRead", OsConstants.EIO)
@@ -147,10 +154,13 @@ class VaultProvider : ContentProvider() {
         fun isVault(path: Path): Boolean = path.toString().startsWith("content://$authority/")
 
         /** Locking the vault: no new opens, and every descriptor still open fails its next read. */
-        fun revokeAll() {
+        fun revokeAll(deferClose: Boolean = false) {
             grants.revokeAll()
-            channels.revoke()
+            channels.revoke(if (deferClose) VaultSession::closeLater else null)
         }
+
+        private fun grantedEntry(uri: Uri): VaultEntry? =
+            if (VaultSession.isValid()) grants.entry(uri.lastPathSegment) else null
 
         /** Fills [data] with up to [size] bytes from [offset]; fewer only at the end of the file. */
         @Throws(IOException::class)

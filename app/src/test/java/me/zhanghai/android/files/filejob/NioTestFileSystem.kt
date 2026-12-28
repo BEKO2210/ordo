@@ -85,6 +85,15 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var afterMove: (Path) -> Unit = {}
 
+    @Volatile
+    var beforeMove: (Path, Path) -> Unit = { _, _ -> }
+
+    @Volatile
+    var beforeCreate: (Path) -> Unit = {}
+
+    @Volatile
+    var wrapAttributes: (BasicFileAttributes) -> BasicFileAttributes = { it }
+
     /** Called before a file's times are set; throws where that must fail. */
     @Volatile
     var beforeSetTimes: (Path) -> Unit = {}
@@ -141,6 +150,7 @@ internal class NioTestFileSystem : FileSystem() {
 
         // shortcut: opening without TRUNCATE_EXISTING still truncates; no job writes into the middle of a file.
         override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
+            if (StandardOpenOption.CREATE_NEW in options) beforeCreate(path)
             io { NioFiles.newOutputStream(path.nio, *options.nio()).close() }
             val stream = try {
                 if (writesThroughPipes) PipeTo(File(path.toString()))
@@ -158,6 +168,7 @@ internal class NioTestFileSystem : FileSystem() {
             options: Set<OpenOption>,
             vararg attributes: FileAttribute<*>
         ): SeekableByteChannel {
+            if (StandardOpenOption.CREATE_NEW in options) beforeCreate(file)
             val channel = io { java.nio.channels.FileChannel.open(file.nio, options.toTypedArray().nio().toSet()) }
             return object : SeekableByteChannel {
                 override fun read(destination: ByteBuffer): Int = channel.read(destination)
@@ -214,6 +225,7 @@ internal class NioTestFileSystem : FileSystem() {
                     throw FileAlreadyExistsException(source.toString(), target.toString(), null)
                 }
             }
+            beforeMove(source, target)
             val nioOptions = options.mapNotNull {
                 when (it) {
                     StandardCopyOption.ATOMIC_MOVE -> java.nio.file.StandardCopyOption.ATOMIC_MOVE
@@ -301,7 +313,7 @@ internal class NioTestFileSystem : FileSystem() {
                 )
             }
             @Suppress("UNCHECKED_CAST")
-            return Attributes(attributes) as A
+            return wrapAttributes(Attributes(attributes)) as A
         }
 
         override fun readAttributes(path: Path, attributes: String, vararg options: LinkOption): Map<String, Any> =

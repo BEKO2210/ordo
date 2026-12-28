@@ -33,6 +33,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.app.okHttpClient
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
@@ -181,7 +182,7 @@ object Client {
     @Throws(DavException::class)
     fun findProperties(path: Path, noFollowLinks: Boolean): Response {
         synchronized(collectionMemberCache) {
-            collectionMemberCache.remove(path)?.let { return it }
+            collectionMemberCache.remove(path)?.takeUnless { FreshFileAttributes.required }?.let { return it }
         }
         try {
             return findProperties(

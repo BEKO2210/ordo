@@ -23,6 +23,7 @@ import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
@@ -409,10 +410,13 @@ object DocumentResolver {
         if (getMimeType(sourcePath) == MimeType.DIRECTORY.value && queryChildren(sourcePath).isNotEmpty()) {
             throw ResolverException(DirectoryNotEmptyException(sourcePath.toString()))
         }
+        val source = sourcePath as java8.nio.file.Path
+        val sourceState = ForeignCopyMove.movedFileState(source)
         val targetUri = copy(sourcePath, targetPath, true, intervalMillis, listener)
         try {
             val sourceUri = getDocumentUri(sourcePath)
             val sourceParentUri = getDocumentUri(sourcePath.requireParent())
+            ForeignCopyMove.requireUnchanged(source, sourceState)
             remove(sourceUri, sourceParentUri)
         } catch (e: ResolverException) {
             // The provider may have deleted the source and failed afterwards: then the copy is the only one.
@@ -490,7 +494,10 @@ object DocumentResolver {
 
     @Throws(ResolverException::class)
     fun queryDocument(path: Path, uri: Uri): Cursor {
-        directoryCursorCache.remove(path)?.let { return it }
+        directoryCursorCache.remove(path)?.let {
+            if (!FreshFileAttributes.required) return it
+            it.close()
+        }
         // A null projection means all supported columns should be included according to
         // [DocumentsProvider.queryDocument]. This is fine for functionality and performance as
         // DocumentsProviderHelper in DocumentsUI is doing the same thing.
@@ -585,7 +592,7 @@ object DocumentResolver {
 
     @Throws(ResolverException::class)
     private fun queryDocumentId(path: Path): String {
-        pathDocumentIdCache[path]?.let { return it }
+        pathDocumentIdCache[path]?.takeUnless { FreshFileAttributes.required }?.let { return it }
         val parentPath = path.parent
         val treeUri = path.treeUri
         val documentId = if (parentPath != null) {

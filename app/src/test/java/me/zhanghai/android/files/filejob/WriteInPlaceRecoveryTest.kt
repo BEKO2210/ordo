@@ -1,0 +1,229 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.filejob
+
+import android.net.Uri
+import android.os.Looper
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.spyk
+import io.mockk.unmockkStatic
+import java.io.File
+import java.io.IOException
+import java.net.URI
+import java.util.Properties
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
+import java8.nio.file.AccessDeniedException
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.backup.BackupStatus
+import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.provider.common.DelegateOutputStream
+import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
+import me.zhanghai.android.files.provider.common.inPlaceWrites
+import me.zhanghai.android.files.provider.linux.ShadowFolderSync
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.SyscallLog
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.LooperMode
+
+@Config(shadows = [ShadowFolderSync::class, ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
+@LooperMode(LooperMode.Mode.PAUSED)
+class WriteInPlaceRecoveryTest : FileJobTestBase() {
+    private lateinit var recovery: File
+
+    @Before
+    fun prepareRecovery() {
+        SyscallLog.reset()
+        val executor = FileJobService::class.java.getDeclaredField("executorService").apply { isAccessible = true }
+            .get(controller.get()) as ExecutorService
+        executor.shutdown()
+        assertTrue(executor.awaitTermination(20, TimeUnit.SECONDS))
+        recovery = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "test-in-place")
+        assertTrue(recovery.mkdirs() || recovery.isDirectory)
+        mockkStatic("me.zhanghai.android.files.provider.common.InPlaceWriteJournalKt")
+        every { inPlaceWrites } returns InPlaceWriteJournal(recovery)
+        fs.beforeCreate = { throw AccessDeniedException(it.toString()) }
+    }
+
+    @After
+    fun removeRecovery() {
+        SyscallLog.reset()
+        unmockkStatic("me.zhanghai.android.files.provider.common.InPlaceWriteJournalKt")
+        if (::recovery.isInitialized) recovery.deleteRecursively()
+    }
+
+    private fun restart() = InPlaceWriteJournal(recovery).recover { fs.path(File(URI(it).path)) }
+
+    private fun backups() = recovery.listFiles()!!.filter { it.name.endsWith(".old") }
+
+    @Test
+    fun aKilledSaveRestoresTheSyncedOriginalOnTheNextStart() {
+        val target = file("note.txt", "original")
+        val originalTime = target.lastModified()
+        fs.wrapOutput = { _, output ->
+            assertEquals("original", backups().single().readText())
+            val record = recovery.listFiles()!!.single { it.name.endsWith(".record") }
+            val fields = Properties().apply { record.inputStream().use { load(it) } }
+            assertEquals("8", fields.getProperty("size"))
+            assertTrue(fields.getProperty("target").contains("note.txt"))
+            assertEquals(originalTime.toString(), fields.getProperty("time"))
+            object : DelegateOutputStream(output) {
+                override fun write(bytes: ByteArray, offset: Int, length: Int) {
+                    output.write(bytes, offset, minOf(3, length))
+                    throw Killed()
+                }
+            }
+        }
+
+        assertThrows(Killed::class.java) {
+            WriteFileJob(target.path(), "modified".toByteArray(), null).runJob()
+        }
+        assertEquals("mod", target.readText())
+        fs.wrapOutput = { _, output -> output }
+
+        restart()
+
+        assertEquals("original", target.readText())
+        assertTrue(backups().isEmpty())
+        assertTrue(recovery.list()!!.isEmpty())
+    }
+
+    @Test
+    fun aKilledSaveKeepsTheCompleteNewContentEvenWhenItsSizeDidNotChange() {
+        val target = file("note.txt", "original")
+        fs.wrapOutput = { _, output ->
+            object : DelegateOutputStream(output) {
+                override fun close() {
+                    super.close()
+                    throw Killed()
+                }
+            }
+        }
+
+        assertThrows(Killed::class.java) {
+            WriteFileJob(target.path(), "modified".toByteArray(), null).runJob()
+        }
+        fs.wrapOutput = { _, output -> output }
+        restart()
+
+        assertEquals("modified", target.readText())
+        assertTrue(recovery.list()!!.isEmpty())
+    }
+
+    @Test
+    fun aFailedRollbackKeepsTheCopyAndNeverOverwritesALaterSave() {
+        val target = file("note.txt", "original")
+        fs.wrapOutput = { _, output -> FailingAfter(output, 3) }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        WriteFileJob(target.path(), "modified".toByteArray(), null).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        val backup = backups().single()
+        assertEquals("original", backup.readText())
+        target.writeText("a later save")
+        fs.wrapOutput = { _, output -> output }
+        restart()
+        assertEquals("a later save", target.readText())
+        assertEquals("original", backup.readText())
+        val manager = RuntimeEnvironment.getApplication().getSystemService(android.app.NotificationManager::class.java)
+        assertTrue(manager.activeNotifications.any {
+            it.notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString().contains(backup.path)
+        })
+    }
+
+    @Test
+    fun noRoomForTheRecoveryCopyFailsBeforeOpeningTheOriginalForWriting() {
+        val target = file("note.txt", "original")
+        val fullDirectory = spyk(recovery)
+        every { fullDirectory.usableSpace } returns 1L
+        every { inPlaceWrites } returns InPlaceWriteJournal(fullDirectory)
+        var opened = false
+        fs.wrapOutput = { _, output -> opened = true; output }
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, message ->
+                assertTrue(message.contains(RuntimeEnvironment.getApplication().getString(R.string.file_job_reason_full)))
+                ErrorResult(FileJobErrorAction.NEGATIVE, false)
+            }
+        }
+
+        WriteFileJob(target.path(), "modified".toByteArray(), null).runJobOk(prompts)
+
+        assertFalse(opened)
+        assertEquals("original", target.readText())
+        assertEquals(1, prompts.errors.size)
+    }
+
+    @Test
+    fun anUnsyncedJournalNeverAllowsTheOriginalToBeOpenedForWriting() {
+        val target = file("note.txt", "original")
+        var opened = false
+        fs.wrapOutput = { _, output -> opened = true; output }
+        SyscallLog.before = {
+            if (it == "fsync ${recovery.path}") throw SyscallException("fsync", android.system.OsConstants.EINVAL)
+        }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        WriteFileJob(target.path(), "modified".toByteArray(), null).runJobOk(prompts)
+
+        assertFalse(opened)
+        assertEquals("original", target.readText())
+        assertEquals(1, prompts.errors.size)
+        assertEquals("original", backups().single().readText())
+    }
+
+    @Test
+    fun aRecoveryFailureFinishesTheSaveCallbackAndBackupScreensWithoutStartingTheirWork() {
+        val target = file("note.txt", "original")
+        val journal = mockk<InPlaceWriteJournal>()
+        every { journal.recover(any()) } throws IOException("Recovery unavailable")
+        every { inPlaceWrites } returns journal
+        val completed = mutableListOf<Boolean>()
+
+        WriteFileJob(target.path(), "modified".toByteArray(), { completed += it }).runJob()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf(false), completed)
+        assertEquals("original", target.readText())
+        val uri = Uri.fromFile(target)
+        val jobs = listOf(
+            BackupJob(listOf(target.path()), false, uri, null),
+            RestorePreviewJob(uri, null),
+            RestoreBackupJob(uri, null, 1, 8, 0)
+        )
+        try {
+            for (job in jobs) {
+                BackupStatusLiveData.value = when (job) {
+                    is BackupJob -> BackupStatus.Running(job.id, -1, null)
+                    is RestorePreviewJob -> BackupStatus.RestoreChecking(job.id, uri)
+                    else -> BackupStatus.RestoreRunning(job.id, 0, null)
+                }
+                job.runJob()
+                shadowOf(Looper.getMainLooper()).idle()
+                val status = BackupStatusLiveData.value
+                assertTrue(status is BackupStatus.Failed || status is BackupStatus.RestoreFailed)
+                assertEquals("original", target.readText())
+            }
+        } finally {
+            BackupStatusLiveData.value = BackupStatus.Idle
+        }
+    }
+
+    private class Killed : Error()
+}

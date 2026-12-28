@@ -21,6 +21,8 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.ftp.client.Client
 import org.apache.commons.net.ftp.FTPFile
 import org.junit.After
@@ -117,6 +119,51 @@ class FtpCopyMoveTest {
         assertThrows(IOException::class.java) { FtpCopyMove.move(source, target, replace) }
         verify(exactly = 0) { Client.delete(source, any()) }
         verify { Client.delete(part, false) }
+    }
+
+    @Test(timeout = 10_000)
+    fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        val metadata = file()
+        var copied = false
+        every { Client.listFile(source, any()) } answers {
+            if (copied) org.junit.Assert.assertTrue(FreshFileAttributes.required)
+            metadata
+        }
+        every { Client.listFileOrNull(target, any()) } returns null
+        every { Client.renameFile(source, target) } throws IOException("553 Cross-device link")
+        every { Client.retrieveFile(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        every { Client.storeFile(part) } answers {
+            object : ByteArrayOutputStream() {
+                override fun close() {
+                    copied = true
+                    metadata.size = 4
+                }
+            }
+        }
+
+        assertThrows(FileInUseException::class.java) { FtpCopyMove.move(source, target, replace) }
+
+        verify(exactly = 0) { Client.delete(source, any()) }
+        verify(exactly = 0) { Client.delete(target, any()) }
+    }
+
+    @Test(timeout = 10_000)
+    fun anUnavailableSourceCheckAfterCopyNeverDeletesEitherFile() {
+        every { Client.listFileOrNull(target, any()) } returns null
+        every { Client.renameFile(source, target) } throws IOException("553 Cross-device link")
+        every { Client.retrieveFile(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        every { Client.storeFile(part) } answers {
+            object : ByteArrayOutputStream() {
+                override fun close() {
+                    every { Client.listFile(source, any()) } throws IOException("Connection lost")
+                }
+            }
+        }
+
+        assertThrows(IOException::class.java) { FtpCopyMove.move(source, target, replace) }
+
+        verify(exactly = 0) { Client.delete(source, any()) }
+        verify(exactly = 0) { Client.delete(target, any()) }
     }
 
     @Test(timeout = 10_000)

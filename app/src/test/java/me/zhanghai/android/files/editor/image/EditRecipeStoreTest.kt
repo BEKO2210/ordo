@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.editor.image
 
 import me.zhanghai.android.files.testing.NoJournal
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import org.junit.Before
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,10 +16,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class EditRecipeStoreTest {
     @get:Rule val noJournal = NoJournal()
     @get:Rule val temporaryFolder = TemporaryFolder()
+
+    @Before
+    fun setUp() = useRobolectricApplication()
 
     @Test
     fun writableOriginalGetsAtomicSiblingWithoutChangingOriginal() {
@@ -44,9 +52,7 @@ class EditRecipeStoreTest {
         store.save(original.toPath(), recipe)
         directory.resolve("a.jpg.ordo-edit.json.bak").writeText("older")
         val renamed = directory.resolve("b.jpg").toPath()
-        java.nio.file.Files.move(original.toPath(), renamed)
-
-        store.moveBeside(original.toPath().parent.resolve("a.jpg"), renamed)
+        store.rename(original.toPath(), renamed) { java.nio.file.Files.move(original.toPath(), renamed) }
 
         assertFalse(directory.resolve("a.jpg.ordo-edit.json").exists())
         assertFalse(directory.resolve("a.jpg.ordo-edit.json.bak").exists())
@@ -69,12 +75,10 @@ class EditRecipeStoreTest {
 
         // Renamed, it keeps the edit: under another long name, then under a short one.
         val long = directory.resolve("ö".repeat(125) + ".jpg")
-        assertTrue(original.renameTo(long))
-        store.moveBeside(original.toPath(), long.toPath())
+        store.rename(original.toPath(), long.toPath()) { assertTrue(original.renameTo(long)) }
         assertEquals(recipe.toJson(), store.load(long.toPath())!!.recipe.toJson())
         val short = directory.resolve("kurz.jpg")
-        assertTrue(long.renameTo(short))
-        store.moveBeside(long.toPath(), short.toPath())
+        store.rename(long.toPath(), short.toPath()) { assertTrue(long.renameTo(short)) }
         assertEquals(recipe.toJson(), store.load(short.toPath())!!.recipe.toJson())
         assertEquals(0, privateDirectory.toFile().list()!!.size)
     }

@@ -15,6 +15,9 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import java8.nio.file.Paths
 import kotlin.random.Random
 import me.zhanghai.android.files.R
@@ -92,6 +95,83 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertEquals(mapOf("a.txt" to "data"), docs())
         assertFalse(entry.file.exists())
         assertFalse(entry.infoFile.exists())
+    }
+
+    @Test(timeout = 30_000)
+    fun restoringWaitsUntilManualTrashDeletionHasFinished() {
+        val entry = trashed("album", "").apply {
+            file.delete()
+            file.mkdirs()
+        }
+        file("a.jpg", "first", entry.file)
+        file("b.jpg", "second", entry.file)
+        val firstDeleted = CountDownLatch(1)
+        val continueDeleting = CountDownLatch(1)
+        val failure = AtomicReference<Throwable>()
+        fs.afterDelete = { path ->
+            if (path.parent == entry.file.path() && firstDeleted.count > 0) {
+                firstDeleted.countDown()
+                check(continueDeleting.await(10, TimeUnit.SECONDS))
+            }
+        }
+        val deletion = Thread {
+            try {
+                DeleteFileJob(listOf(entry.file.path(), entry.infoFile.path()), true).runJobOk()
+            } catch (e: Throwable) {
+                failure.set(e)
+            }
+        }
+        val restore = RestoreTrashJob(listOf(entry))
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        val restoration = Thread {
+            try {
+                restore.runJobOk(prompts)
+            } catch (e: Throwable) {
+                failure.set(e)
+            }
+        }
+        deletion.start()
+        try {
+            assertTrue(firstDeleted.await(10, TimeUnit.SECONDS))
+            restoration.start()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+            while (restoration.isAlive && restoration.state != Thread.State.BLOCKED && System.nanoTime() < deadline) {
+                Thread.yield()
+            }
+            assertEquals(Thread.State.BLOCKED, restoration.state)
+        } finally {
+            continueDeleting.countDown()
+            deletion.join(10_000)
+            restoration.join(10_000)
+        }
+        failure.get()?.let { throw it }
+        assertFalse(deletion.isAlive)
+        assertFalse(restoration.isAlive)
+        assertTrue(restore.restoredPaths.isEmpty())
+        assertEquals(1, prompts.errors.size)
+        assertFalse(File(entry.originalPath).exists())
+        assertFalse(entry.file.exists())
+        assertFalse(entry.infoFile.exists())
+    }
+
+    @Test
+    fun skippingATrashPayloadKeepsItsRestoreRecord() {
+        val entry = trashed("a.txt", "only copy")
+        fs.beforeDelete = { path ->
+            if (path == entry.file.path()) throw IOException("Cannot delete payload")
+        }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        DeleteFileJob(listOf(entry.file.path(), entry.infoFile.path()), true).runJobOk(prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals("only copy", entry.file.readText())
+        assertEquals("info", entry.infoFile.readText())
+        fs.beforeDelete = {}
+        val restore = RestoreTrashJob(listOf(entry))
+        restore.runJobOk()
+        assertEquals(listOf(Paths.get(entry.originalPath)), restore.restoredPaths)
+        assertEquals("only copy", File(entry.originalPath).readText())
     }
 
     @Test
@@ -230,7 +310,7 @@ class RestoreFileJobTest : FileJobTestBase() {
             var calls = 0
             mockkObject(LinuxCopyMove)
             try {
-                every { LinuxCopyMove.syncDirectoryOf(any()) } answers {
+                every { LinuxCopyMove.syncDirectoryOf(any<String>()) } answers {
                     if (calls++ == 0) {
                         change()
                         throw IOException("sync")

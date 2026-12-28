@@ -22,6 +22,8 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.webdav.client.Client
 import me.zhanghai.android.files.provider.webdav.client.isDirectory
 import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
@@ -91,5 +93,27 @@ class WebDavCopyMoveTest {
         assertThrows(IOException::class.java) { WebDavCopyMove.move(source, target, options) }
         verify(exactly = 0) { Client.delete(source) }
         verify { Client.delete(part) }
+    }
+
+    @Test(timeout = 10_000)
+    fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        val response = Client.findProperties(source, true)
+        var size = 3L
+        every { response.size } answers { size }
+        every { Client.findProperties(source, any()) } answers {
+            if (size != 3L) org.junit.Assert.assertTrue(FreshFileAttributes.required)
+            response
+        }
+        every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        every { Client.put(part) } answers {
+            object : ByteArrayOutputStream() {
+                override fun close() { size = 4L }
+            }
+        }
+
+        assertThrows(FileInUseException::class.java) { WebDavCopyMove.move(source, target, options) }
+
+        verify(exactly = 0) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
     }
 }

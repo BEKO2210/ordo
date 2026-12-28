@@ -1254,4 +1254,5 @@
     <plurals name="file_job_done_renamed_format">
         <item quantity="other">已调整 %1$,d 个名称，因为该位置不允许某些字符。</item>
     </plurals>
+    <string name="file_job_write_recovery_kept_format">原文件保存在 %1$s。Ordo 未能完成恢复。请打开此文件夹取回副本。</string>
 </resources>

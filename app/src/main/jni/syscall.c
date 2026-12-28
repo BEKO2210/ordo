@@ -18,6 +18,7 @@
 #include <sys/sendfile.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
+#include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/xattr.h>
 #include <unistd.h>
@@ -1470,6 +1471,26 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_rename(
     free(newPath);
     if (errno) {
         throwSyscallException(env, "rename");
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_renameNoReplace(
+        JNIEnv *env, jclass clazz, jobject javaOldPath, jobject javaNewPath) {
+    char *oldPath = mallocStringFromByteString(env, javaOldPath);
+    char *newPath = mallocStringFromByteString(env, javaNewPath);
+#ifdef __NR_renameat2
+    // RENAME_NOREPLACE is 1, including on kernels older than the libc wrapper.
+    TEMP_FAILURE_RETRY(syscall(__NR_renameat2, AT_FDCWD, oldPath, AT_FDCWD, newPath, 1));
+#else
+    errno = ENOSYS;
+#endif
+    int error = errno;
+    free(oldPath);
+    free(newPath);
+    if (error) {
+        errno = error;
+        throwSyscallException(env, "renameat2");
     }
 }
 

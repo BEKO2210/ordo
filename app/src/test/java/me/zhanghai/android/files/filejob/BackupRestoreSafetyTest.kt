@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.os.Environment
 import android.os.Looper
 import android.system.Os
@@ -23,6 +24,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
@@ -37,6 +39,9 @@ import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
 import me.zhanghai.android.files.compat.NioUtilsCompat
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.After
@@ -47,6 +52,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 
@@ -277,6 +283,55 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         assertArrayEquals(fromBackup, File(storage, "Photos/pic (restored).bin").readBytes())
     }
 
+    @Test
+    fun restoredPictureEditsFollowTheConflictNameAndNeverAttachToTheExistingPicture() {
+        val existing = file("Photos/p.jpg", "existing", storage)
+        val source = ordoBackupZip(
+            "Photos/p.jpg" to "backup".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json.bak" to "older".toByteArray()
+        )
+
+        val done = restore(source, null, 3, 15) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(3, 0, 0), listOf(done.restored, done.skipped, done.failed))
+        assertEquals("existing", existing.readText())
+        assertFalse(File(storage, "Photos/p.jpg.ordo-edit.json").exists())
+        assertFalse(File(storage, "Photos/p.jpg.ordo-edit.json.bak").exists())
+        assertEquals("backup", File(storage, "Photos/p (restored).jpg").readText())
+        assertEquals("edit", File(storage, "Photos/p (restored).jpg.ordo-edit.json").readText())
+        assertEquals("older", File(storage, "Photos/p (restored).jpg.ordo-edit.json.bak").readText())
+    }
+
+    @Test
+    fun anEditReadBeforeItsPictureIsReportedUnrestoredWithoutAttachingToAnotherPicture() {
+        val existing = file("Photos/p.jpg", "existing", storage)
+        val source = ordoBackupZip(
+            "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
+            "Photos/p.jpg" to "backup".toByteArray()
+        )
+
+        val done = restore(source, null, 2, 10) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(1, 0, 1), listOf(done.restored, done.skipped, done.failed))
+        assertEquals("existing", existing.readText())
+        assertFalse(File(storage, "Photos/p.jpg.ordo-edit.json").exists())
+        assertEquals("backup", File(storage, "Photos/p (restored).jpg").readText())
+    }
+
+    @Test
+    fun anExistingOrphanEditReservesItsPictureNameDuringRestore() {
+        val orphan = file("Photos/p.jpg.ordo-edit.json.bak", "other edit", storage)
+        val source = ordoBackupZip("Photos/p.jpg" to "picture".toByteArray())
+
+        val done = restore(source, null, 1, 7) as BackupStatus.RestoreDone
+
+        assertEquals(1, done.restored)
+        assertEquals("other edit", orphan.readText())
+        assertFalse(File(storage, "Photos/p.jpg").exists())
+        assertEquals("picture", File(storage, "Photos/p (restored).jpg").readText())
+    }
+
     @Test(timeout = 60_000)
     fun cancelMidRestoreKeepsFinishedFilesAndDropsPartialWrites() {
         val big = ByteArray(400_000) { (it and 0xFF).toByte() }
@@ -356,6 +411,90 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         assertEquals(2, entries.size)
         entries.forEach { assertArrayEquals(bytes, Vault.store.open(it).use { stream -> stream.readBytes() }) }
         assertFalse(reimport.exists())
+    }
+
+    @Test
+    fun aFileThatGrowsAfterTheScanIsReportedMissingInsteadOfBackedUpAsAPrefix() {
+        val picture = file("DCIM/a.jpg", "whole picture", storage)
+        val note = file("DCIM/note.txt", "short", storage)
+        val target = file("growing.zip", "")
+        fs.beforeRead = { path ->
+            if (path == note.path()) note.appendText(" and longer")
+        }
+        every { Os.readlink(any()) } returns target.path
+        val job = BackupJob(listOf(picture.parentFile!!.path()), false, Uri.fromFile(target), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        job.runJobOk()
+
+        val done = status() as BackupStatus.Done
+        assertEquals(1, done.fileCount)
+        assertEquals(listOf("DCIM/note.txt"), done.skipped)
+        ZipFile(target).use { zip ->
+            assertEquals(null, zip.getEntry("DCIM/note.txt"))
+            assertEquals("whole picture", zip.getInputStream(zip.getEntry("DCIM/a.jpg")).reader().readText())
+        }
+        assertEquals("short and longer", note.readText())
+    }
+
+    @Test
+    fun aBackupReportsPrivatePictureEditsThatItCannotInclude() {
+        val picture = file("DCIM/${"a".repeat(246)}.jpg", "picture", storage)
+        val context = RuntimeEnvironment.getApplication()
+        val recipes = EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
+        val sidecar = recipes.save(picture.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
+        val target = file("private-edit.zip", "")
+        every { Os.readlink(any()) } returns target.path
+        val job = BackupJob(listOf(picture.parentFile!!.path()), false, Uri.fromFile(target), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        job.runJobOk()
+
+        val done = status() as BackupStatus.Done
+        assertEquals(1, done.fileCount)
+        assertEquals(listOf("DCIM/${picture.name}${EditRecipeStore.SUFFIX}"), done.skipped)
+        assertTrue(java.nio.file.Files.exists(sidecar))
+        ZipFile(target).use { zip ->
+            assertEquals("picture", zip.getInputStream(zip.getEntry("DCIM/${picture.name}")).reader().readText())
+        }
+    }
+
+    @Test
+    fun aFileThatGrowsDuringReadingFailsTheBackupInsteadOfPublishingAPrefix() {
+        val note = file("DCIM/note.txt", "short", storage)
+        fs.wrapInput = { input ->
+            object : FilterInputStream(input) {
+                private var changed = false
+                override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
+                    val read = super.read(bytes, offset, length)
+                    if (read > 0 && !changed) {
+                        changed = true
+                        note.appendText(" and longer")
+                    }
+                    return read
+                }
+            }
+        }
+        val target = file("growing-during-read.zip", "")
+        every { Os.readlink(any()) } returns target.path
+        val job = BackupJob(listOf(note.parentFile!!.path()), false, Uri.fromFile(target), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        // This fixture represents the picker's document with a host file, as the other backup
+        // suites do. Robolectric's DocumentsContract cannot delete that file URI by itself.
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } answers {
+                File(secondArg<Uri>().path!!).delete()
+            }
+            job.runJobOk()
+
+            assertTrue(status() is BackupStatus.Failed)
+            assertFalse(target.exists())
+            assertEquals("short and longer", note.readText())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
     }
 
     private fun file(relative: String, bytes: ByteArray, root: File) {

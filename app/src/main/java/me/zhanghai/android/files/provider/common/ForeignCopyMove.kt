@@ -115,6 +115,7 @@ internal object ForeignCopyMove {
             }
             else -> throw AssertionError()
         }
+        if (!sync && target is LinuxPath) LinuxCopyMove.syncCopiedPath(target.toByteString())
         // We don't take error when copying attribute fatal, so errors will only be logged from
         // now on.
         // A copied symlink must not have its times written through to the link target.
@@ -194,53 +195,76 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     private fun requireOtherFile(source: Path, target: Path) {
         if (source.fileName?.toString() != target.fileName?.toString()) return
-        val probe = uniquePartFile(target)
-        val journalPath = probe.toJournalString()
-        partFileJournal?.record(journalPath)
-        try {
-            val besideSource = try {
-                probe.createFile()
-                source.resolveSibling(probe.fileName.toString())
-            } catch (e: IOException) {
-                e.printStackTrace()
+        repeat(8) {
+            val probe = uniquePartFile(target)
+            if (probe.exists(LinkOption.NOFOLLOW_LINKS)) return@repeat
+            val journalPath = probe.toJournalString()
+            var created = false
+            partFileJournal?.record(journalPath)
+            try {
+                try {
+                    probe.createFile()
+                    created = true
+                } catch (e: FileAlreadyExistsException) {
+                    return@repeat
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                    return
+                } catch (e: UnsupportedOperationException) {
+                    e.printStackTrace()
+                    return
+                }
+                val besideSource = source.resolveSibling(probe.fileName.toString())
+                if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
+                }
                 return
-            } catch (e: UnsupportedOperationException) {
-                e.printStackTrace()
-                return
+            } finally {
+                if (created) {
+                    deleteQuietly(probe)
+                    partFileJournal?.forgetIfGone(journalPath)
+                } else {
+                    partFileJournal?.forget(journalPath)
+                }
             }
-            if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
-                throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
-            }
-        } finally {
-            deleteQuietly(probe)
-            partFileJournal?.forgetIfGone(journalPath)
         }
+        throw FileSystemException(source.toString(), target.toString(), "Cannot create a probe next to the target")
     }
 
-    /**
-     * For [requireUnchanged], taken before [source] is copied. Only of a local file: servers name the time of a file
-     * differently from one request to the next.
-     */
     @Throws(IOException::class)
-    internal fun movedFileState(source: Path): Pair<Long, FileTime>? =
-        source.takeIf { it.isLinuxPath }?.let { fileState(it) }
+    internal fun movedFileState(
+        source: Path,
+        read: () -> BasicFileAttributes = { source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
+    ): Pair<Long?, FileTime?>? = fileState(read)
 
     /** Whoever deletes [source] after copying it must not delete what somebody put or wrote there meanwhile. */
-    @Throws(FileInUseException::class)
-    internal fun requireUnchanged(source: Path, state: Pair<Long, FileTime>?) {
+    @Throws(IOException::class)
+    internal fun requireUnchanged(
+        source: Path, state: Pair<Long?, FileTime?>?,
+        read: () -> BasicFileAttributes = { source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
+    ) {
         if (state == null) return
-        val newState = try {
-            fileState(source)
-        } catch (e: IOException) {
-            state
+        val newState = fileState(read)
+        requireUnchanged(source, state, newState)
+    }
+
+    internal fun requireUnchanged(source: Path, state: Pair<Long?, FileTime?>?, newState: Pair<Long?, FileTime?>?) {
+        if (state == null) return
+        if (newState == null || state.first != null && state.first != newState.first ||
+            state.second != null && state.second != newState.second) {
+            throw FileInUseException(source.toString())
         }
-        if (newState != state) throw FileInUseException(source.toString())
     }
 
     /** Size and time of a file, null for anything else: both change while a recording or a download writes to it. */
-    private fun fileState(path: Path): Pair<Long, FileTime>? =
-        path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-            .takeIf { it.isRegularFile }?.let { it.size() to it.lastModifiedTime() }
+    private fun fileState(read: () -> BasicFileAttributes): Pair<Long?, FileTime?>? = FreshFileAttributes.read {
+        read()
+            .takeIf { it.isRegularFile }?.let {
+                val size = if (it is ReportedFileMetadata) it.reportedSize else it.size()
+                val time = it.lastModifiedTime().takeIf { _ -> it !is ReportedFileMetadata || it.hasLastModifiedTime }
+                (size to time).takeIf { size != null || time != null }
+            }
+    }
 
     /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
     internal fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {

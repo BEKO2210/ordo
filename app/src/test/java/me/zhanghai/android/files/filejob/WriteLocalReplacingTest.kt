@@ -19,7 +19,7 @@ import org.junit.Test
 /** The text editor's save of a local file: through a temporary file, but never at the cost of a link or a name. */
 class WriteLocalReplacingTest : FileJobTestBase() {
     private fun save(file: File, text: String) =
-        writeLocalReplacing(file.path()) { path: Path -> path.newOutputStream().use { it.write(text.toByteArray()) } }
+        writeLocalReplacing(file.path(), text.toByteArray()) { path: Path -> path.newOutputStream().use { it.write(text.toByteArray()) } }
 
     private fun leftovers(dir: File) = dir.list()!!.filter { it.startsWith(".ordo-") }
 
@@ -71,7 +71,7 @@ class WriteLocalReplacingTest : FileJobTestBase() {
         assumeLocked(runCatching { File(dir, "probe").createNewFile() }.getOrDefault(false))
 
         assertThrows(IOException::class.java) {
-            writeLocalReplacing(target.path()) { path ->
+            writeLocalReplacing(target.path(), "new".toByteArray()) { path ->
                 path.newOutputStream().use {
                     it.write("ne".toByteArray())
                     throw IOException("No space left on device")

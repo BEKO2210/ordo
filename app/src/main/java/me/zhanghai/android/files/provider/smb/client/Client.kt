@@ -35,6 +35,7 @@ import com.rapid7.client.dcerpc.mssrvs.ServerService
 import com.rapid7.client.dcerpc.transport.SMBTransportFactories
 import java8.nio.channels.SeekableByteChannel
 import jcifs.context.SingletonContext
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.isSafeRemoteEntryName
 import me.zhanghai.android.files.provider.common.newInputStream
@@ -509,7 +510,7 @@ object Client {
             }
         } else {
             synchronized(directoryFileInformationCache) {
-                directoryFileInformationCache[path]?.let {
+                directoryFileInformationCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                     if (openReparsePoint || !it.fileAttributes.hasBits(
                             FileAttributes.FILE_ATTRIBUTE_REPARSE_POINT.value
                         )) {

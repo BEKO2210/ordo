@@ -6,6 +6,11 @@
 package me.zhanghai.android.files.provider.linux
 
 import android.system.OsConstants
+import android.system.ErrnoException
+import android.system.Os
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -80,6 +85,45 @@ class LinuxCopyMoveFilesTest {
     }
 
     @Test
+    @Config(sdk = [30])
+    fun aNameTakenAtPublicationNeverReplacesTheOtherFile() {
+        for (supported in listOf(true, false)) {
+            SyscallLog.noReplaceSupported = supported
+            target.delete()
+            on("rename ${source.path}") { target.writeText("other") }
+
+            assertThrows(FileAlreadyExistsException::class.java) { move() }
+
+            assertEquals("content", source.readText())
+            assertEquals("other", target.readText())
+        }
+    }
+
+    @Test
+    @Config(sdk = [24])
+    fun android7UsesAnExclusiveLinkBeforeRemovingTheSource() {
+        on("link ${source.path}") { target.writeText("other") }
+
+        assertThrows(FileAlreadyExistsException::class.java) { move() }
+
+        assertEquals("content", source.readText())
+        assertEquals("other", target.readText())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+    }
+
+    @Test
+    @Config(sdk = [24])
+    fun aFileSystemWithoutHardLinksStillMovesUnderTheFolderLock() {
+        on("link ${source.path}") { fail(OsConstants.EPERM) }
+
+        move()
+
+        assertOnlyTheTarget()
+        assertFalse(source.exists())
+        assertTrue(SyscallLog.calls.any { it.startsWith("rename ${source.path}") })
+    }
+
+    @Test
     fun aCopyHasItsRealNameOnlyWhenItIsComplete() {
         var seen = emptyList<String>()
         on("sendfile") { seen = folder.list()!!.toList() }
@@ -88,6 +132,20 @@ class LinuxCopyMoveFilesTest {
         assertOnlyTheTarget()
         assertTrue(source.exists())
         assertTrue(SyscallLog.calls.toString(), "open exclusively ${folder.path}/.photo.jpg.ordo-part" in SyscallLog.calls)
+    }
+
+    @Test
+    fun copyingSeveralFilesSyncsTheirDirectoryOnceBeforeReturning() {
+        LinuxCopyMove.withCopyDirectorySync {
+            copy()
+            LinuxCopyMove.copy(
+                source.path.toByteString(), File(folder, "second.jpg").path.toByteString(), options()
+            )
+            assertEquals(0, SyscallLog.calls.count { it == "fsync ${folder.path}" })
+        }
+        assertEquals("content", target.readText())
+        assertEquals("content", File(folder, "second.jpg").readText())
+        assertEquals(1, SyscallLog.calls.count { it == "fsync ${folder.path}" })
     }
 
     @Test
@@ -153,6 +211,21 @@ class LinuxCopyMoveFilesTest {
         on("fsync") { fail(OsConstants.EIO) }
         assertThrows(IOException::class.java) { move() }
         assertEquals("content", source.readText())
+    }
+
+    @Test
+    fun aMoveKeepsTheSourceWhenOpeningTheTargetDirectoryFails() {
+        twoDrives()
+        mockkStatic(Os::class)
+        try {
+            every { Os.open(folder.path, any(), any()) } throws ErrnoException("open", OsConstants.EIO)
+            assertThrows(IOException::class.java) { move() }
+        } finally {
+            unmockkStatic(Os::class)
+        }
+        assertEquals("content", source.readText())
+        assertEquals("content", target.readText())
+        assertFalse("remove ${source.path}" in SyscallLog.calls)
     }
 
     @Test

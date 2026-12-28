@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.sftp.client
 
 import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.util.closeSafe
@@ -52,7 +53,7 @@ object Client {
     fun lstat(path: Path): FileAttributes {
         val client = getClient(path.authority)
         synchronized(directoryFileAttributesCache) {
-            directoryFileAttributesCache[path]?.let {
+            directoryFileAttributesCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                 return it.also { directoryFileAttributesCache -= path }
             }
         }
@@ -198,7 +199,7 @@ object Client {
     fun stat(path: Path): FileAttributes {
         val client = getClient(path.authority)
         synchronized(directoryFileAttributesCache) {
-            directoryFileAttributesCache[path]?.let {
+            directoryFileAttributesCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                 if (it.type != FileMode.Type.SYMLINK) {
                     return it.also { directoryFileAttributesCache -= path }
                 }

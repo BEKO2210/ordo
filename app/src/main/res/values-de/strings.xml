@@ -1328,4 +1328,5 @@
         <item quantity="one">%1$,d Name angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
         <item quantity="other">%1$,d Namen angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
     </plurals>
+    <string name="file_job_write_recovery_kept_format">Die Originaldatei liegt unter %1$s. Ordo konnte sie nicht vollständig wiederherstellen. Öffne diesen Ordner, um die Kopie zu retten.</string>
 </resources>

@@ -1923,4 +1923,5 @@
     <string name="restore_without_vault_action">Восстановить без файлов сейфа</string>
     <string name="ai_interrupted_title">Последняя команда была прервана</string>
     <string name="ai_interrupted_text">Некоторые файлы, возможно, уже перемещены или скопированы. Проверьте папки, прежде чем снова запускать команду.</string>
+    <string name="file_job_write_recovery_kept_format">Исходный файл сохранён в %1$s. Ordo не удалось завершить восстановление. Откройте эту папку, чтобы вернуть копию.</string>
 </resources>

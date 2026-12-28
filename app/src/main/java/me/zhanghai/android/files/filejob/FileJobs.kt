@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filejob
 
-import com.google.common.io.ByteStreams
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.ai.CommandRunner
 
@@ -129,6 +128,7 @@ import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
+import me.zhanghai.android.files.provider.common.PublishingLocks
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
 import me.zhanghai.android.files.provider.common.UserActionRequiredException
 import me.zhanghai.android.files.provider.common.asByteStringListPath
@@ -151,6 +151,7 @@ import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.forgetIfGone
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -717,9 +718,8 @@ private fun FileJob.showErrorDialog(
     notificationMessage: CharSequence? = message.takeUnless { namesVaultFiles }
 ): ErrorResult =
     prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText)
-        ?: ask(
-            if (namesVaultFiles) getString(R.string.file_job_write_notification_title) else title, notificationMessage
-        ) { answer ->
+        // Vault callers use titles without file names; only their detailed messages need redaction.
+        ?: ask(title, notificationMessage) { answer ->
             FileJobErrorDialogActivity::class.createIntent().putArgs(
                 FileJobErrorDialogFragment.Args(
                     title, message, readOnlyFileStore, showAll, positiveButtonText,
@@ -1098,7 +1098,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         )
 
     @Throws(IOException::class)
-    override fun run() {
+    override fun run() = LinuxCopyMove.withCopyDirectorySync {
         val isExtract = sources.all { it.isArchivePath }
         val scanInfo = scan(
             sources, if (isExtract) {
@@ -1390,10 +1390,34 @@ class DeleteFileJob(
         if (deletePaths.isEmpty()) {
             return
         }
-        val scanInfo = scan(deletePaths, R.plurals.file_job_delete_scan_notification_title_format)
+        val trashRecords = deletePaths.mapNotNull { path ->
+            val files = path.parent ?: return@mapNotNull null
+            val trash = files.parent ?: return@mapNotNull null
+            if (files.fileName.toString() != "files" || trash.fileName.toString() != Trash.DIRECTORY_NAME) {
+                return@mapNotNull null
+            }
+            path to trash.resolve("info").resolve(path.fileName.toString() + Trash.INFO_SUFFIX)
+        }.toMap()
+        val selectedPaths = deletePaths.toHashSet()
+        val records = trashRecords.values.toHashSet()
+        val payloads = deletePaths.filter { it !in records }
+        val scanInfo = scan(payloads, R.plurals.file_job_delete_scan_notification_title_format)
         val transferInfo = TransferInfo(scanInfo, null)
-        for (path in deletePaths) {
-            deleteRecursively(path, transferInfo, actionAllInfo)
+        for (path in payloads) {
+            val info = trashRecords[path]
+            if (info == null) {
+                deleteRecursively(path, transferInfo, actionAllInfo)
+            } else {
+                synchronized(Trash.entryLock) {
+                    if (!Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) {
+                        deleteRecursively(path, transferInfo, actionAllInfo)
+                    }
+                    if (info in selectedPaths && Files.notExists(path, LinkOption.NOFOLLOW_LINKS) &&
+                        info.exists(LinkOption.NOFOLLOW_LINKS)) {
+                        delete(info, null, actionAllInfo)
+                    }
+                }
+            }
             throwIfInterrupted()
         }
     }
@@ -2242,10 +2266,11 @@ private fun FileJob.rename(path: Path, newPath: Path) {
     do {
         retry = false
         try {
-            moveAtomically(path, newPath)
             if (path.isLinuxPath && newPath.isLinuxPath) {
                 EditRecipeStore(File(service.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
-                    .moveBeside(path.toFile().toPath(), newPath.toFile().toPath())
+                    .rename(path.toFile().toPath(), newPath.toFile().toPath()) { moveAtomically(path, newPath) }
+            } else {
+                moveAtomically(path, newPath)
             }
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
@@ -2957,6 +2982,10 @@ class WriteFileJob(
     override val namesVaultFiles: Boolean
         get() = VaultProvider.isVault(file)
 
+    override fun onPreparationFailed(exception: Exception) {
+        listener?.let { mainExecutor.execute { it(false) } }
+    }
+
     @Throws(IOException::class)
     override fun run() {
         var successful = false
@@ -3010,10 +3039,10 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
 /**
  * Replaces a local file through a temporary file in its folder ([writeReplacing]). A link is
  * followed, so its target gets the text and the link stays; the file keeps its mode. A folder that
- * refuses new files may still hold a writable file: that one is written in place ([writeInPlace]).
+ * refuses new files may still hold a writable file: that one is written in place ([inPlaceWrites]).
  */
 @Throws(IOException::class)
-internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
+internal fun writeLocalReplacing(file: Path, content: ByteArray, writeTo: (Path) -> Unit) {
     var target = file
     var links = 0
     // shortcut: at most 40 links, as the kernel follows; a longer chain replaces the 40th link.
@@ -3026,18 +3055,21 @@ internal fun writeLocalReplacing(file: Path, writeTo: (Path) -> Unit) {
     val journalPath = temp.toJournalString()
     partFileJournal?.record(journalPath)
     try {
-        writeThrough(temp, target, writeTo)
+        PublishingLocks.withTarget(target) {
+            inPlaceWrites.recoverTarget(target)
+            writeThrough(temp, target, content, writeTo)
+        }
     } finally {
         if (temp.exists(LinkOption.NOFOLLOW_LINKS)) partFileJournal?.release(journalPath)
         else partFileJournal?.forget(journalPath)
     }
 }
 
-private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
+private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: (Path) -> Unit) {
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
-        writeInPlace(target, writeTo)
+        inPlaceWrites.write(target, content, writeTo)
         return
     }
     writeReplacing(
@@ -3052,7 +3084,11 @@ private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
                 // Best effort: a file system without modes keeps its default.
             }
         },
-        { temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING) },
+        {
+            temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            if (target is LinuxPath) LinuxCopyMove.syncDirectoryOf(target.toByteString())
+            else LinuxCopyMove.syncDirectoryOf(target.toString())
+        },
         { temp.deleteIfExists() }
     )
 }
@@ -3060,58 +3096,35 @@ private fun writeThrough(temp: Path, target: Path, writeTo: (Path) -> Unit) {
 /**
  * Replaces a file on a network or SAF path through a part file ([ForeignCopyMove.copyReplacing]): a connection
  * lost mid-write leaves the original. A folder that refuses new files may still hold a writable file: that one is
- * written in place ([writeInPlace]).
+ * written in place ([inPlaceWrites]).
  */
 @Throws(IOException::class)
-internal fun writeForeignReplacing(file: Path, writeTo: (Path) -> Unit) {
-    var partCreated = false
-    try {
-        ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
-                part, _ ->
-            part.createFile()
-            partCreated = true
-            // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
-            // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
-            try {
-                file.getMode()?.let { part.setMode(it) }
-            } catch (e: IOException) {
-            } catch (e: UnsupportedOperationException) {
-            }
-            writeTo(part)
-        }
-    } catch (e: AccessDeniedException) {
-        if (partCreated) throw e
-        writeInPlace(file, writeTo)
-    } catch (e: UnsupportedOperationException) {
-        if (partCreated) throw e
-        writeInPlace(file, writeTo)
-    }
-}
-
-private const val WRITE_IN_PLACE_MAX_SIZE = 16L * 1024 * 1024
-
-/**
- * Writes over [file] itself, where no temporary file can be made. Opening it empties it, so its content is read first
- * and put back when the write fails; a file that cannot be read is not touched.
- */
-// shortcut: held in memory, as the editor holds the text; a process killed in the middle still leaves half a file.
-@Throws(IOException::class)
-private fun writeInPlace(file: Path, writeTo: (Path) -> Unit) {
-    // The editor opens far less; a file another app has made this large since is not worth running out of memory for.
-    // Counted while reading: a size asked for beforehand can be missing or out of date.
-    val original = file.newInputStream().use { ByteStreams.limit(it, WRITE_IN_PLACE_MAX_SIZE + 1).readBytes() }
-    if (original.size > WRITE_IN_PLACE_MAX_SIZE) throw IOException("Too large to be written in place: $file")
-    try {
-        writeTo(file)
-    } catch (e: Throwable) {
+internal fun writeForeignReplacing(file: Path, content: ByteArray, writeTo: (Path) -> Unit) =
+    PublishingLocks.withTarget(file) {
+        inPlaceWrites.recoverTarget(file)
+        var partCreated = false
         try {
-            file.newOutputStream().use { it.write(original) }
-        } catch (suppressed: Exception) {
-            e.addSuppressed(suppressed)
+            ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
+                    part, _ ->
+                part.createFile()
+                partCreated = true
+                // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
+                // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
+                try {
+                    file.getMode()?.let { part.setMode(it) }
+                } catch (e: IOException) {
+                } catch (e: UnsupportedOperationException) {
+                }
+                writeTo(part)
+            }
+        } catch (e: AccessDeniedException) {
+            if (partCreated) throw e
+            inPlaceWrites.write(file, content, writeTo)
+        } catch (e: UnsupportedOperationException) {
+            if (partCreated) throw e
+            inPlaceWrites.write(file, content, writeTo)
         }
-        throw e
     }
-}
 
 @Throws(IOException::class)
 private fun FileJob.write(
@@ -3141,9 +3154,9 @@ private fun FileJob.write(
             if (externalFileStorageRoots != null) {
                 writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
             } else if (file.isLinuxPath) {
-                writeLocalReplacing(file, writeTo)
+                writeLocalReplacing(file, content, writeTo)
             } else {
-                writeForeignReplacing(file, writeTo)
+                writeForeignReplacing(file, content, writeTo)
             }
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
@@ -3234,7 +3247,7 @@ private fun FileJob.writeExternalTextFile(
                 }
             }
             try {
-                Os.rename(tempPath, "$directoryPath/$fileName")
+                PublishingLocks.withTarget(file) { Os.rename(tempPath, "$directoryPath/$fileName") }
             } catch (e: ErrnoException) {
                 throw IOException("Cannot replace external text file", e)
             }
@@ -3350,6 +3363,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                 val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
                 target.parent?.createDirectories()
                 synchronized(Trash.entryLock) {
+                    if (!entry.infoFile.isFile) throw NoSuchFileException(entry.infoFile.path)
                     moveAtomically(Paths.get(entry.file.path), target)
                     entry.infoFile.delete()
                 }
@@ -3591,6 +3605,10 @@ class RestorePreviewJob(
     private val source: Uri,
     private val password: String?
 ) : FileJob() {
+    override fun onPreparationFailed(exception: Exception) {
+        postIfStillChecking(BackupStatus.RestoreFailed(source, false, exception.toUserMessage(service)))
+    }
+
     @Throws(IOException::class)
     override fun run() {
         try {
@@ -3718,6 +3736,10 @@ class RestoreBackupJob(
     private val vaultFileCount: Int,
     private val restoreVault: Boolean = false
 ) : FileJob() {
+    override fun onPreparationFailed(exception: Exception) {
+        postRestoreIfCurrent(BackupStatus.RestoreFailed(source, false, exception.toUserMessage(service)))
+    }
+
     private var restored = 0
     private var skipped = 0
     private var failed = 0
@@ -3725,6 +3747,7 @@ class RestoreBackupJob(
     private var vaultEntries: MutableList<VaultEntry>? = null
     private val heldEdits = mutableListOf<HeldEdit>()
     private val restoredFolders = mutableSetOf<File>()
+    private val restoredFiles = mutableMapOf<String, String>()
     private val vaultSkipped: Int
         get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
@@ -3976,18 +3999,32 @@ class RestoreBackupJob(
         relativePath: String
     ) {
         val storageRoot = Environment.getExternalStorageDirectory()
+        val editEnding = VAULT_EDIT_ENDINGS.values.firstOrNull { relativePath.endsWith(it) }
+        val picture = editEnding?.let { relativePath.removeSuffix(it) }
+        val restoredPicture = picture?.let { restoredFiles[it] }
+        if (editEnding == null) restoredFiles.remove(relativePath)
         // Restoring the same backup twice adds no second copy: only a file with other content is kept as well.
         val twins = mutableListOf<File>()
-        val destination = freeRestorePath(relativePath) { candidate ->
+        fun isTaken(candidate: String): Boolean {
             val state = restoreDestinationState(storageRoot, candidate)
             if (state is RestoreDestinationState.ExistingFile && state.size == entry.size) {
                 twins += File(storageRoot, candidate)
             }
-            state !is RestoreDestinationState.Missing
+            return state !is RestoreDestinationState.Missing
+        }
+        val destination = if (editEnding != null) {
+            restoredPicture?.plus(editEnding)?.also { isTaken(it) }
+        } else {
+            freeRestorePath(relativePath) { candidate ->
+                isTaken(candidate) || VAULT_EDIT_ENDINGS.values.any { ending ->
+                    (candidate.substringAfterLast('/') + ending).toByteArray().size <= 255 &&
+                        restoreDestinationState(storageRoot, candidate + ending) !is RestoreDestinationState.Missing
+                }
+            }
         }
         val digest = if (twins.isEmpty()) null else MessageDigest.getInstance("SHA-256")
         var sink = try {
-            RestoreEntrySink.create(storageRoot, destination)
+            destination?.let { RestoreEntrySink.create(storageRoot, it) }
         } catch (e: Exception) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
@@ -4021,7 +4058,9 @@ class RestoreBackupJob(
                 throw CorruptRestoreArchiveException()
             }
             val hash = digest?.digest()
-            if (hash != null && twins.any { twin -> hasContent(hash) { FileInputStream(twin) } }) {
+            val identical = if (hash == null) null else twins.firstOrNull { twin -> hasContent(hash) { FileInputStream(twin) } }
+            if (identical != null) {
+                if (editEnding == null) restoredFiles[relativePath] = identical.relativeTo(storageRoot).path
                 ++skipped
             } else if (sink == null) {
                 ++failed
@@ -4029,6 +4068,7 @@ class RestoreBackupJob(
                 try {
                     sink.finish(entry.lastModifiedTime?.toMillis())
                     restoredFolders += sink.folders
+                    if (editEnding == null) restoredFiles[relativePath] = checkNotNull(destination)
                     ++restored
                 } catch (e: IOException) {
                     e.printStackTrace()
@@ -4205,7 +4245,7 @@ private class RestoreEntrySink private constructor(
         if (Files.exists(targetPath, LinkOption.NOFOLLOW_LINKS)) {
             throw FileAlreadyExistsException(target.path)
         }
-        Files.move(Paths.get(temporary.path), targetPath)
+        Paths.get(temporary.path).moveTo(targetPath)
         finished = true
         partFileJournal?.forget(temporary.path)
         if (lastModifiedMillis != null) {
@@ -4298,6 +4338,10 @@ class BackupJob(
     private val target: Uri,
     private val password: String?
 ) : FileJob() {
+    override fun onPreparationFailed(exception: Exception) {
+        postIfCurrent(BackupStatus.Failed(null, false, exception.toUserMessage(service)))
+    }
+
     private val skipped = mutableListOf<String>()
     private var isTargetCut = false
 
@@ -4391,7 +4435,18 @@ class BackupJob(
                     for (source in sources) {
                         throwIfInterrupted()
                         val inputStream = try {
-                            source.open()
+                            source.open().also { input ->
+                                try {
+                                    source.verify()
+                                } catch (e: Exception) {
+                                    try {
+                                        input.close()
+                                    } catch (closing: Exception) {
+                                        e.addSuppressed(closing)
+                                    }
+                                    throw e
+                                }
+                            }
                         } catch (e: IOException) {
                             if (e is InterruptedIOException && e.isJobCancel()) throw e
                             e.printStackTrace()
@@ -4415,6 +4470,13 @@ class BackupJob(
                                         source.name.substringAfterLast('/')
                                     )
                                 }
+                            }
+                            try {
+                                if (inputStream.read() != -1) throw FileInUseException(source.name)
+                                source.verify()
+                            } catch (e: IOException) {
+                                if (e is InterruptedIOException && e.isJobCancel()) throw e
+                                throw BackupSourceException(source.name, e)
                             }
                         }
                         if (source.name != BACKUP_VAULT_INDEX) {
@@ -4481,6 +4543,8 @@ class BackupJob(
         val storageRoot = Environment.getExternalStorageDirectory().path
         val usedNames = mutableSetOf<String>()
         val sources = mutableListOf<BackupSource>()
+        val recipeDirectory = File(service.noBackupFilesDir, "image-edit-recipes").toPath()
+        val recipes = EditRecipeStore(recipeDirectory)
         // The target may lie in a folder that is backed up (A15: the ZIP held an entry for itself).
         val targetPaths = targetPaths(storageRoot)
         val targetNames = targetPaths.map { it.substringAfterLast('/') }.toSet()
@@ -4520,9 +4584,31 @@ class BackupJob(
                             skipped += entryName
                             return FileVisitResult.CONTINUE
                         }
+                        try {
+                            val picture = file.toFile().toPath()
+                            val sidecar = recipes.sidecarFor(picture)
+                            if (sidecar.parent == recipeDirectory) {
+                                val recipe = recipes.find(picture)
+                                if (recipe != null) skipped += entryName + EditRecipeStore.SUFFIX
+                                val backup = sidecar.resolveSibling(sidecar.fileName.toString() + ".bak")
+                                if (java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                                    skipped += entryName + EditRecipeStore.SUFFIX + ".bak"
+                                }
+                            }
+                        } catch (e: IOException) {
+                            if (e is InterruptedIOException && e.isJobCancel()) throw e
+                            e.printStackTrace()
+                            skipped += entryName + EditRecipeStore.SUFFIX
+                        }
                         val name = uniqueEntryName(entryName, usedNames)
                         sources += BackupSource(
-                            name, attributes.size(), attributes.lastModifiedTime()
+                            name, attributes.size(), attributes.lastModifiedTime(), verify = {
+                                val current = file.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+                                if (!current.isRegularFile || current.fileKey() != attributes.fileKey() ||
+                                    current.size() != attributes.size() || current.lastModifiedTime() != attributes.lastModifiedTime()) {
+                                    throw FileInUseException(file.toString())
+                                }
+                            }
                         ) { file.newInputStream() }
                     }
                     return FileVisitResult.CONTINUE
@@ -4576,7 +4662,7 @@ class BackupJob(
                 indexSize += lineSize
                 vaultPaths += path
                 vaultSources += BackupSource(
-                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", file.size, file.lastModifiedTime, file.open
+                    "$BACKUP_VAULT_FOLDER/${vaultPaths.size}", file.size, file.lastModifiedTime, open = file.open
                 )
             }
             if (vaultSources.isNotEmpty()) {
@@ -4663,6 +4749,7 @@ class BackupJob(
         val name: String,
         val size: Long,
         val lastModifiedTime: FileTime,
+        val verify: () -> Unit = {},
         val open: () -> InputStream
     )
 

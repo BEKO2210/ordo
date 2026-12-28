@@ -22,6 +22,8 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.smb.client.Authority
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
@@ -135,6 +137,27 @@ class SmbCopyMoveTest {
         verify { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
         verify(exactly = 0) { target.fileSystem }
+    }
+
+    @Test(timeout = 10_000)
+    fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        var metadata = information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(source, true) } answers {
+            if (metadata.endOfFile != 3L) org.junit.Assert.assertTrue(FreshFileAttributes.required)
+            metadata
+        }
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers {
+            metadata = FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
+        }
+
+        assertThrows(FileInUseException::class.java) { SmbCopyMove.move(source, target, replace) }
+
+        verify(exactly = 0) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
     }
 
     @Test(timeout = 10_000)

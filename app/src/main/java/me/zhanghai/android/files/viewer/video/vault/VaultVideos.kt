@@ -28,6 +28,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultEntry
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
 /**
@@ -70,9 +71,9 @@ object VaultVideos {
     internal val channels = OpenChannels()
 
     /** Locking the vault: no new reads, and every channel still open closes now, so playback stops at once. */
-    fun revokeAll() {
+    fun revokeAll(deferClose: Boolean = false) {
         granted.clear()
-        channels.revoke()
+        channels.revoke(if (deferClose) VaultSession::closeLater else null)
     }
 
     /** Plays [entries] (the vault's videos, in its order) from [start]; the vault must be unlocked. */
@@ -85,7 +86,8 @@ object VaultVideos {
         context.startActivity(intent)
     }
 
-    internal fun idOf(uri: Uri): String? = uri.pathSegments.firstOrNull()?.takeIf { it in granted.keys }
+    internal fun idOf(uri: Uri): String? =
+        uri.pathSegments.firstOrNull()?.takeIf { it in granted.keys && VaultSession.isValid() }
 
     /** Routes `ordo-vault:` to [VaultDataSource] and everything else to [upstream]. */
     @UnstableApi
@@ -156,13 +158,14 @@ internal class OpenChannels {
     @Synchronized
     fun count(): Int = open.size
 
-    fun revoke() {
+    fun revoke(deferClose: ((() -> Unit) -> Unit)? = null) {
         val closing = synchronized(this) {
             generation++
             open.toList().also { open.clear() }
         }
         // Closed outside the lock: a read blocked in the channel must not hold up the revoke.
-        closing.forEach { runCatching { it.close() } }
+        val close = { closing.forEach { runCatching { it.close() } } }
+        if (deferClose != null) deferClose(close) else close()
     }
 }
 
@@ -174,6 +177,7 @@ class VaultDataSource : BaseDataSource(false) {
     private var bytesRemaining = 0L
     private var uri: Uri? = null
     private var opened = false
+    private var channelGeneration = 0
 
     @Throws(IOException::class)
     override fun open(dataSpec: DataSpec): Long {
@@ -182,6 +186,7 @@ class VaultDataSource : BaseDataSource(false) {
         val generation = VaultVideos.channels.generation()
         val id = VaultVideos.idOf(dataSpec.uri)
             ?: throw DataSourceException(PlaybackException.ERROR_CODE_IO_NO_PERMISSION)
+        VaultSession.requireAccess()
         val newChannel = Vault.store.openSeekable(id)
         if (!VaultVideos.channels.add(newChannel, generation)) {
             throw DataSourceException(PlaybackException.ERROR_CODE_IO_NO_PERMISSION)
@@ -200,6 +205,7 @@ class VaultDataSource : BaseDataSource(false) {
             throw e
         }
         channel = newChannel
+        channelGeneration = generation
         uri = dataSpec.uri
         opened = true
         transferStarted(dataSpec)
@@ -209,6 +215,8 @@ class VaultDataSource : BaseDataSource(false) {
     @Throws(IOException::class)
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
         if (length == 0) return 0
+        VaultSession.requireAccess()
+        if (VaultVideos.channels.generation() != channelGeneration) throw IOException("Vault grant revoked")
         if (bytesRemaining == 0L) return C.RESULT_END_OF_INPUT
         val channel = channel ?: throw IOException("Data source is not open")
         val byteBuffer = ByteBuffer.wrap(buffer, offset, minOf(length.toLong(), bytesRemaining).toInt())
@@ -217,6 +225,8 @@ class VaultDataSource : BaseDataSource(false) {
             read = channel.read(byteBuffer)
         } while (read == 0)
         if (read == -1) throw EOFException("$bytesRemaining bytes missing")
+        VaultSession.requireAccess()
+        if (VaultVideos.channels.generation() != channelGeneration) throw IOException("Vault grant revoked")
         bytesRemaining -= read
         bytesTransferred(read)
         return read

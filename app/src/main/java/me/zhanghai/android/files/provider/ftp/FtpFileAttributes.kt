@@ -13,6 +13,7 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.provider.common.AbstractBasicFileAttributes
 import me.zhanghai.android.files.provider.common.BasicFileType
 import me.zhanghai.android.files.provider.common.FileTimeParceler
+import me.zhanghai.android.files.provider.common.ReportedFileMetadata
 import org.apache.commons.net.ftp.FTPFile
 
 @Parcelize
@@ -23,7 +24,9 @@ internal data class FtpFileAttributes(
     override val type: BasicFileType,
     override val size: Long,
     override val fileKey: Parcelable,
-) : AbstractBasicFileAttributes() {
+    override val reportedSize: Long? = size,
+    override val hasLastModifiedTime: Boolean = true
+) : AbstractBasicFileAttributes(), ReportedFileMetadata {
     companion object {
         fun from(file: FTPFile, path: FtpPath): FtpFileAttributes {
             val lastModifiedTime = FileTime.from(file.timestamp?.toInstant() ?: Instant.EPOCH)
@@ -38,7 +41,8 @@ internal data class FtpFileAttributes(
             val size = file.size.let { if (it != -1L) it else 0 }
             val fileKey = path
             return FtpFileAttributes(
-                lastModifiedTime, lastAccessTime, creationTime, type, size, fileKey
+                lastModifiedTime, lastAccessTime, creationTime, type, size, fileKey, file.size.takeIf { it >= 0 },
+                file.timestamp != null
             )
         }
     }

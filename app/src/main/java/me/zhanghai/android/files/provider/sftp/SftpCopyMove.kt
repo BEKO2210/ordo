@@ -303,7 +303,11 @@ internal object SftpCopyMove {
                 copyOptions.progressListener
             )
         }
+        val sourceState = if (sourceAttributes.type == FileMode.Type.REGULAR) {
+            ForeignCopyMove.movedFileState(source) { SftpFileAttributeView(source, true).readAttributes() }
+        } else null
         copy(source, target, copyOptions)
+        ForeignCopyMove.requireUnchanged(source, sourceState) { SftpFileAttributeView(source, true).readAttributes() }
         try {
             Client.remove(source)
         } catch (e: ClientException) {

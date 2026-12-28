@@ -127,10 +127,12 @@ class ImageViewerPathsViewModel : ViewModel() {
             val newPath = try {
                 withContext(NonCancellable + Dispatchers.IO) {
                     path.resolveSibling(newName).also {
-                        path.moveTo(it, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                        val rename = { path.moveTo(it, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE); Unit }
                         if (path.isLinuxPath && it.isLinuxPath) {
                             EditRecipeStore(File(application.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
-                                .moveBeside(path.toFile().toPath(), it.toFile().toPath())
+                                .rename(path.toFile().toPath(), it.toFile().toPath(), rename)
+                        } else {
+                            rename()
                         }
                     }
                 }
@@ -138,7 +140,8 @@ class ImageViewerPathsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _renameError.tryEmit(RenameError(path, e.toUserMessage(languageContext), e is FileAlreadyExistsException))
+                _renameError.tryEmit(RenameError(path, e.toUserMessage(languageContext),
+                    e is FileAlreadyExistsException || e is java.nio.file.FileAlreadyExistsException))
                 return@launch
             }
             withContext(NonCancellable) {

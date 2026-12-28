@@ -13,6 +13,7 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.provider.common.AbstractContentProviderFileAttributes
 import me.zhanghai.android.files.provider.common.FileTimeParceler
+import me.zhanghai.android.files.provider.common.ReportedFileMetadata
 
 @Parcelize
 internal class DocumentFileAttributes(
@@ -20,21 +21,24 @@ internal class DocumentFileAttributes(
     override val mimeType: String?,
     override val size: Long,
     override val fileKey: Parcelable,
-    private val flags: Int
-) : AbstractContentProviderFileAttributes() {
+    private val flags: Int,
+    override val reportedSize: Long? = size,
+    override val hasLastModifiedTime: Boolean = true
+) : AbstractContentProviderFileAttributes(), ReportedFileMetadata {
     fun flags(): Int = flags
 
     companion object {
         fun from(
-            lastModifiedTimeMillis: Long,
+            lastModifiedTimeMillis: Long?,
             mimeType: String?,
-            size: Long,
+            size: Long?,
             flags: Int,
             uri: Uri
         ): DocumentFileAttributes {
-            val lastModifiedTime = FileTime.from(Instant.ofEpochMilli(lastModifiedTimeMillis))
+            val lastModifiedTime = FileTime.from(Instant.ofEpochMilli(lastModifiedTimeMillis ?: 0))
             val fileKey = uri
-            return DocumentFileAttributes(lastModifiedTime, mimeType, size, fileKey, flags)
+            return DocumentFileAttributes(lastModifiedTime, mimeType, size ?: 0, fileKey, flags, size,
+                lastModifiedTimeMillis != null)
         }
     }
 }

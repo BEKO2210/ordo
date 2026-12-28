@@ -25,6 +25,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.util.getArgs
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultProvider
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -141,20 +142,26 @@ class BackgroundPromptTest : FileJobTestBase() {
         clearVault()
         runCatching { FileSystemProvider.installProvider(ContentFileSystemProvider) }
         val entry = Vault.store.add("/storage/emulated/0/secret.txt", "old".byteInputStream())
-        val file = Paths.get(URI(VaultProvider.grant(entry).toString()))
-        assertEquals("secret.txt", file.fileName.toString())
+        // The editor receives its grant from an unlocked vault, before attempting the refused save.
+        VaultSession.unlock {}
+        try {
+            val file = Paths.get(URI(VaultProvider.grant(entry).toString()))
+            assertEquals("secret.txt", file.fileName.toString())
 
-        FileJobService.write(file, "new".toByteArray(), context, null, null)
-        val (notification, intent) = question(FileJobErrorDialogActivity::class.java)
+            FileJobService.write(file, "new".toByteArray(), context, null, null)
+            val (notification, intent) = question(FileJobErrorDialogActivity::class.java)
 
-        assertTrue(string(R.string.file_job_write_error_title) in notification.texts())
-        assertEquals(emptyList<String>(), notification.texts().filter { "secret" in it })
-        assertTrue(intent.extras!!.getArgs<FileJobErrorDialogFragment.Args>().namesVaultFiles)
-        val message = answer(FileJobErrorDialogActivity::class.java, DialogInterface.BUTTON_NEGATIVE)
-        assertTrue(message, "“secret.txt”" in message)
-        awaitIdle()
-        assertEquals("old", Vault.store.open(entry).use { it.readBytes().decodeToString() })
-        clearVault()
+            assertTrue(string(R.string.file_job_write_error_title) in notification.texts())
+            assertEquals(emptyList<String>(), notification.texts().filter { "secret" in it })
+            assertTrue(intent.extras!!.getArgs<FileJobErrorDialogFragment.Args>().namesVaultFiles)
+            val message = answer(FileJobErrorDialogActivity::class.java, DialogInterface.BUTTON_NEGATIVE)
+            assertTrue(message, "“secret.txt”" in message)
+            awaitIdle()
+            assertEquals("old", Vault.store.open(entry).use { it.readBytes().decodeToString() })
+            clearVault()
+        } finally {
+            VaultSession.lock()
+        }
     }
 
     /** Opening a file, sharing or installing is no question: started once, never kept to be started again. */

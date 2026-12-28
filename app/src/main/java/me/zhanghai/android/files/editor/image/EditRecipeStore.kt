@@ -7,12 +7,15 @@ package me.zhanghai.android.files.editor.image
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 
@@ -32,7 +35,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
      * Without any edit left in [recipe] the saved file goes. [keepBackup] keeps the file being replaced as
      * `<sidecar>.bak` (an edit this version could not read).
      */
-    fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path {
+    fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path = synchronized(operationLock) {
         // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
         if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
         val sidecar = sidecarFor(original)
@@ -44,7 +47,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
         if (recipe.operations.isEmpty()) {
             // Every edit was taken back: no empty file stays beside the picture. A private one of an earlier version
             // may turn up once the current one is gone, hence until none is found.
-            while (true) Files.delete(find(original) ?: return sidecar)
+            while (true) Files.delete(find(original) ?: return@synchronized sidecar)
         }
         // A name of its own, created new: a file that happens to have the temporary name is never written over.
         withPartFile(sidecar.parent.toFile()) { part ->
@@ -57,7 +60,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
                 Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
             }
         }
-        return sidecar
+        sidecar
     }
 
     fun load(original: Path): LoadedRecipe? {
@@ -65,33 +68,67 @@ class EditRecipeStore(private val privateDirectory: Path) {
         return EditRecipe.parse(readRecipeFile(sidecar))
     }
 
-    /**
-     * After the picture [from] was renamed to [to] in its folder: its recipe goes along, the one beside it (and its
-     * `.bak`) or the private one, which is named by the picture's path. The file list and the viewer both call this.
-     */
-    fun moveBeside(from: Path, to: Path) {
-        for (ending in listOf(SUFFIX, "$SUFFIX.bak")) {
-            val old = from.resolveSibling(from.fileName.toString() + ending)
-            if (!Files.isRegularFile(old, LinkOption.NOFOLLOW_LINKS)) continue
-            val newer = to.resolveSibling(to.fileName.toString() + ending)
-            try {
-                try {
-                    Files.move(old, newer, StandardCopyOption.ATOMIC_MOVE)
-                } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-                    Files.move(old, newer)
-                }
-            } catch (e: java.io.IOException) {
-                e.printStackTrace()
-            }
+    fun rename(from: Path, to: Path, renamePicture: () -> Unit) = synchronized(operationLock) {
+        if (from == to || !Files.isRegularFile(from)) {
+            renamePicture()
+            return@synchronized
         }
+        val originalKey = Files.readAttributes(from, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey()
+        val old = find(from) ?: sidecarFor(from)
+        val newer = if (Files.isWritable(to.parent) && fitsBeside(to.fileName.toString())) {
+            to.resolveSibling(to.fileName.toString() + SUFFIX)
+        } else {
+            val named = if (Files.isSymbolicLink(from)) from.toRealPath() else to.parent.toRealPath().resolve(to.fileName)
+            privateDirectory.resolve(privateName(named, from))
+        }
+        val moves = listOf("", ".bak").map { ending ->
+            old.resolveSibling(old.fileName.toString() + ending) to
+                newer.resolveSibling(newer.fileName.toString() + ending)
+        }.filter { (source, target) ->
+            source != target && !(from.fileName.toString().equals(to.fileName.toString(), true) &&
+                Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS) &&
+                Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(source, target))
+        }
+        for ((_, target) in moves) {
+            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) throw FileAlreadyExistsException(target.toString())
+        }
+        val copied = mutableListOf<Pair<Path, Path>>()
         try {
-            val real = to.toRealPath()
-            val old = privateDirectory.resolve(privateName(real.resolveSibling(from.fileName.toString()), real))
-            val newer = sidecarFor(to)
-            if (Files.isRegularFile(old) && !Files.exists(newer)) Files.move(old, newer)
-        } catch (e: java.io.IOException) {
-            e.printStackTrace()
+            for ((source, target) in moves) {
+                if (!Files.exists(source, LinkOption.NOFOLLOW_LINKS)) continue
+                Files.createDirectories(target.parent)
+                Files.newInputStream(source, LinkOption.NOFOLLOW_LINKS).use { input ->
+                    Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use { output ->
+                        copied += source to target
+                        input.copyTo(output)
+                    }
+                }
+                target.toFile().sync()
+            }
+            copied.map { it.second.parent }.distinct().forEach { LinuxCopyMove.syncDirectoryOf("$it/") }
+            renamePicture()
+        } catch (e: Throwable) {
+            val originalRemains = try {
+                Files.readAttributes(from, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey() == originalKey
+            } catch (_: NoSuchFileException) {
+                false
+            } catch (check: Exception) {
+                e.addSuppressed(check)
+                false
+            }
+            if (originalRemains) {
+                for ((_, target) in copied.asReversed()) {
+                    try {
+                        Files.delete(target)
+                    } catch (cleanup: Exception) {
+                        e.addSuppressed(cleanup)
+                    }
+                }
+            }
+            throw e
         }
+        LinuxCopyMove.syncDirectoryOf(to.toString())
+        for ((source, _) in copied) Files.delete(source)
     }
 
     /**
@@ -142,6 +179,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     companion object {
+        private val operationLock = Any()
+
         const val SUFFIX = ".ordo-edit.json"
 
         /** A file name has at most 255 bytes. */

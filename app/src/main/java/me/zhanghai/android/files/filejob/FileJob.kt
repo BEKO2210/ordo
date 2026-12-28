@@ -10,6 +10,7 @@ import java.io.InterruptedIOException
 import java.util.Random
 import java.util.concurrent.atomic.AtomicBoolean
 import java8.nio.file.Path
+import me.zhanghai.android.files.provider.common.inPlaceWrites
 
 abstract class FileJob {
     val id = Random().nextInt()
@@ -46,6 +47,12 @@ abstract class FileJob {
         val target = unfinishedTarget
         if (target != null) runningJobs.started(id, target)
         try {
+            try {
+                inPlaceWrites.recover()
+            } catch (e: Exception) {
+                onPreparationFailed(e)
+                throw e
+            }
             run()
             me.zhanghai.android.files.about.RateOrdo.recordSuccess(service)
             summary()?.let { service.showFinished(id, it, false) }
@@ -66,6 +73,8 @@ abstract class FileJob {
 
     @Throws(IOException::class)
     protected abstract fun run()
+
+    protected open fun onPreparationFailed(exception: Exception) = Unit
 
     /** The folder that is incomplete when the process dies in the middle of this job. */
     internal open val unfinishedTarget: Path? = null

@@ -17,6 +17,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.WeakHashMap
 import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
@@ -305,7 +306,7 @@ object Client {
     @Throws(IOException::class)
     private fun listFileNoFollowLinks(path: Path, preserveCacheForSymbolicLink: Boolean): FTPFile {
         synchronized(directoryFilesCache) {
-            directoryFilesCache[path]?.let {
+            directoryFilesCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                 if (!(it.isSymbolicLink && preserveCacheForSymbolicLink)) {
                     directoryFilesCache -= path
                 }

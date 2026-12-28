@@ -46,7 +46,7 @@ fun Path.checkAccess(vararg modes: AccessMode) {
 
 // Can handle ProgressCopyOption.
 @Throws(IOException::class)
-fun Path.copyTo(target: Path, vararg options: CopyOption) {
+fun Path.copyTo(target: Path, vararg options: CopyOption) = PublishingLocks.withTarget(target) {
     val provider = provider
     if (provider == target.provider) {
         provider.copy(this, target, *options)
@@ -129,7 +129,7 @@ fun Path.getMode(vararg options: LinkOption): Set<PosixFileModeBit>? =
 fun Path.getOwner(vararg options: LinkOption): UserPrincipal = Files.getOwner(this, *options)
 
 @Throws(IOException::class)
-fun Path.moveTo(target: Path, vararg options: CopyOption) {
+fun Path.moveTo(target: Path, vararg options: CopyOption) = PublishingLocks.withTarget(target) {
     val provider = provider
     if (provider == target.provider) {
         provider.move(this, target, *options)

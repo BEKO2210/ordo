@@ -50,6 +50,7 @@ object SyscallLog {
     var before: (String) -> Unit = {}
     /** Files opened for writing get a descriptor whose content cannot be written to disk: sync() fails. */
     var unsyncable = false
+    var noReplaceSupported = true
     val xattrs = mutableMapOf<String, MutableMap<String, ByteArray>>()
     /** Folders that are volumes of their own: a rename from one to another, or to the rest of the disk, is refused. */
     var volumes = listOf<String>()
@@ -64,6 +65,7 @@ object SyscallLog {
         calls.clear()
         before = {}
         unsyncable = false
+        noReplaceSupported = true
         xattrs.clear()
     }
 
@@ -205,6 +207,32 @@ class ShadowSyscall {
             }
             Files.move(path(oldPath), path(newPath), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         }
+    }
+
+    @Implementation
+    fun renameNoReplace(oldPath: ByteString, newPath: ByteString) {
+        call("rename", "$oldPath -> $newPath") {
+            if (!SyscallLog.noReplaceSupported) throw SyscallException("renameat2", OsConstants.ENOSYS)
+            if (SyscallLog.volumeOf(oldPath.toString()) != SyscallLog.volumeOf(newPath.toString())) {
+                throw SyscallException("renameat2", OsConstants.EXDEV)
+            }
+            Files.move(path(oldPath), path(newPath))
+        }
+    }
+
+    @Implementation
+    fun link(oldPath: ByteString, newPath: ByteString) {
+        call("link", "$oldPath -> $newPath") {
+            if (SyscallLog.volumeOf(oldPath.toString()) != SyscallLog.volumeOf(newPath.toString())) {
+                throw SyscallException("link", OsConstants.EXDEV)
+            }
+            Files.createLink(path(newPath), path(oldPath))
+        }
+    }
+
+    @Implementation
+    fun realpath(value: ByteString): ByteString = call("realpath", "$value") {
+        nameOfDisk(path(value).toRealPath().toString())
     }
 
     @Implementation

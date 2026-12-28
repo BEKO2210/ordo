@@ -7,7 +7,6 @@ package me.zhanghai.android.files.vault
 
 import android.net.Uri
 import android.os.Environment
-import android.os.SystemClock
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -20,7 +19,6 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.util.showToast
-import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 class VaultViewModel : ViewModel() {
     private val _isUnlocked = MutableLiveData(false)
@@ -49,11 +47,13 @@ class VaultViewModel : ViewModel() {
 
     var hasPrompted = false
 
-    private var viewerStartedAt = 0L
+    private var viewerStarted = false
 
     private var reloadJob: Job? = null
 
     fun unlock() {
+        VaultSession.unlock(::lock)
+        viewerStarted = false
         _isUnlocked.value = true
         reload()
     }
@@ -63,29 +63,27 @@ class VaultViewModel : ViewModel() {
             return
         }
         _isUnlocked.value = false
+        viewerStarted = false
+        _openedFile.value = null
         _items.value = emptyList()
         selectedIds.clear()
         isSelecting = false
         // A viewer or player still open loses its file too.
-        VaultProvider.revokeAll()
-        VaultVideos.revokeAll()
+        VaultSession.lock()
     }
 
     // A viewer on top of the vault must not lock it right away, or the file it shows would be
     // deleted under it. Coming back later than the timeout locks instead.
     fun onStop() {
-        if (viewerStartedAt == 0L) {
+        if (!viewerStarted) {
             lock()
         }
     }
 
     fun onStart() {
-        if (viewerStartedAt != 0L) {
-            if (SystemClock.elapsedRealtime() - viewerStartedAt > VIEWER_TIMEOUT_MILLIS) {
-                lock()
-            }
-            viewerStartedAt = 0
-        }
+        if (!VaultSession.isValid()) lock()
+        VaultSession.returnedToVault()
+        viewerStarted = false
     }
 
     fun reload() {
@@ -123,7 +121,7 @@ class VaultViewModel : ViewModel() {
 
     /** Hands [entry] to a viewer: it decrypts while reading, nothing is written out. */
     fun open(entry: VaultEntry) {
-        if (_isUnlocked.value == true) {
+        if (_isUnlocked.value == true && VaultSession.isValid()) {
             _openedFile.value = VaultProvider.grant(entry) to entry
         }
     }
@@ -137,7 +135,8 @@ class VaultViewModel : ViewModel() {
 
     /** A viewer is on top: stopping now must not lock the vault under it. */
     fun onViewerStarted() {
-        viewerStartedAt = SystemClock.elapsedRealtime()
+        viewerStarted = VaultSession.isValid()
+        VaultSession.viewerStarted()
     }
 
     fun delete(entries: List<VaultEntry>) {
@@ -159,8 +158,7 @@ class VaultViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        VaultProvider.revokeAll()
-        VaultVideos.revokeAll()
+        VaultSession.lock()
     }
 
     private val recoveredFolder: String
@@ -169,7 +167,4 @@ class VaultViewModel : ViewModel() {
     private val recoveredName: String
         get() = application.getString(R.string.vault_recovered_file_name)
 
-    companion object {
-        private const val VIEWER_TIMEOUT_MILLIS = 2 * 60 * 1000L
-    }
 }

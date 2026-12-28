@@ -19,6 +19,7 @@ import java.util.concurrent.CountDownLatch
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.player.LongFormPositionStore
+import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -222,6 +223,29 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals("choice", remembered().getValue("video_subtitles")["film|${film.path().toUri()}"])
         assertEquals("bright", remembered().getValue("video_picture_adjust")["film|${film.path().toUri()}"])
         assertEquals("56:1", remembered().getValue("pdf_pages")["${film.path().toUri()}"])
+    }
+
+    @Test
+    fun movingToVaultRemovesTheLoudnessCacheWrittenByThePlayer() {
+        val song = file("secret.mp3", "undecodable audio")
+        val other = file("secret.mp3|17|23", "other audio")
+        val analysis = LoudnessAnalysis(context)
+        analysis.measure(song)
+        analysis.measure(other)
+        val cache = preferences(LoudnessAnalysis.CACHE_NAME)
+        assertTrue(cache.contains(song.path))
+        assertTrue(cache.contains(other.path))
+        val legacyKey = "${song.path}|${song.length()}|${song.lastModified()}"
+        cache.edit().putString(legacyKey, "-3.0;1.0").commit()
+
+        moveToVault(song)
+
+        assertFalse(cache.contains(song.path))
+        assertFalse(cache.contains(legacyKey))
+        assertTrue(cache.contains(other.path))
+        val kept = Vault.store.kept(Vault.store.entries().single())
+        assertTrue(kept.containsKey("preference/audio_loudness/${song.path}"))
+        assertTrue(kept.containsKey("preference/audio_loudness/$legacyKey"))
     }
 
     /** Beside the file list a PDF can stay open while it goes into the vault: its page must not name it outside. */

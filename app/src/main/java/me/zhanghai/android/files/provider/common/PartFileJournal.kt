@@ -269,9 +269,10 @@ private fun isThereOrNull(path: String): Boolean? =
 
 /** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
 internal fun putBackReplacedFiles() {
+    inPlaceWrites.recover()
     replaceJournal?.putBack(::isThereOrNull) { backup, target ->
         // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
-        Files.move(backup.toJournalPath(), target.toJournalPath())
+        backup.toJournalPath().moveTo(target.toJournalPath())
     }
 }
 

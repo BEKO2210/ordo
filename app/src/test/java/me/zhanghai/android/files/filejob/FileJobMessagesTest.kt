@@ -34,6 +34,7 @@ class FileJobMessagesTest : FileJobTestBase() {
     fun theUsualTroublesHaveWords() {
         assertEquals(R.string.file_job_reason_full, reason(OsConstants.ENOSPC))
         assertEquals(R.string.file_job_reason_full, IOException("write failed: ENOSPC (No space left)").userMessageRes())
+        assertEquals(R.string.file_job_reason_full, IOException("No space left on device").userMessageRes())
         assertEquals(R.string.file_job_reason_too_big, reason(OsConstants.EFBIG))
         assertEquals(R.string.file_job_reason_drive, reason(OsConstants.EIO))
         assertEquals(R.string.file_job_reason_access, AccessDeniedException("a").userMessageRes())

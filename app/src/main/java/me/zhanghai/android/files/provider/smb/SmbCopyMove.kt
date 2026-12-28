@@ -258,7 +258,12 @@ internal object SmbCopyMove {
                 copyOptions.progressListener
             )
         }
+        val sourceState = if (!sourceInformation.fileAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value) &&
+            !sourceInformation.fileAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_REPARSE_POINT.value)) {
+            ForeignCopyMove.movedFileState(source) { SmbFileAttributeView(source, true).readAttributes() }
+        } else null
         copy(source, target, copyOptions)
+        ForeignCopyMove.requireUnchanged(source, sourceState) { SmbFileAttributeView(source, true).readAttributes() }
         try {
             Client.delete(source)
         } catch (e: ClientException) {
