@@ -13,6 +13,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.Surface
+import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +23,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.slot
@@ -294,12 +296,16 @@ class VideoSeekProTest {
     @Test
     fun aFrameCopyDeliveredAfterClosingThePlayerIsRecycledWithoutSaving() {
         val surfaceView = playerView().videoSurfaceView as SurfaceView
-        val surface = surfaceView.holder.surface
+        // Robolectric's holder has no surface.
+        val surface = mockk<Surface>()
+        val holder = mockk<SurfaceHolder>(relaxed = true)
+        every { holder.surface } returns surface
         val copied = slot<Bitmap>()
         val callback = slot<PixelCopy.OnPixelCopyFinishedListener>()
-        mockkObject(surface, player)
+        mockkObject(surfaceView, player)
         mockkStatic(PixelCopy::class)
         try {
+            every { surfaceView.holder } returns holder
             every { surface.isValid } returns true
             every { player.videoSize } returns VideoSize(16, 16)
             every { PixelCopy.request(surfaceView, capture(copied), capture(callback), any()) } answers { }
@@ -315,7 +321,7 @@ class VideoSeekProTest {
             assertEquals(0, ShadowToast.shownToastCount())
         } finally {
             unmockkStatic(PixelCopy::class)
-            unmockkObject(surface, player)
+            unmockkObject(surfaceView, player)
         }
     }
 
