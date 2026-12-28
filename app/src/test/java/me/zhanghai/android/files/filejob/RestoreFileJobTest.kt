@@ -200,9 +200,12 @@ class RestoreFileJobTest : FileJobTestBase() {
         }
         file("a.jpg", "first", entry.file)
         file("b.jpg", "second", entry.file)
+        val payload = entry.file
+        val payloadPath = payload.path()
+        val recordPath = entry.infoFile.path()
         mockkObject(Trash)
-        every { Trash.payloadOf(entry.file.path()) } returns entry.file
-        every { Trash.payloadOf(entry.infoFile.path()) } returns entry.file
+        every { Trash.payloadOf(payloadPath) } returns payload
+        every { Trash.payloadOf(recordPath) } returns payload
         val firstDeleted = CountDownLatch(1)
         val continueDeleting = CountDownLatch(1)
         val restorationFinished = CountDownLatch(1)
@@ -260,9 +263,12 @@ class RestoreFileJobTest : FileJobTestBase() {
     @Test
     fun skippingATrashPayloadKeepsItsRestoreRecord() {
         val entry = trashed("a.txt", "only copy")
+        val payload = entry.file
+        val payloadPath = payload.path()
+        val recordPath = entry.infoFile.path()
         mockkObject(Trash)
-        every { Trash.payloadOf(entry.file.path()) } returns entry.file
-        every { Trash.payloadOf(entry.infoFile.path()) } returns entry.file
+        every { Trash.payloadOf(payloadPath) } returns payload
+        every { Trash.payloadOf(recordPath) } returns payload
         fs.beforeDelete = { path ->
             if (path == entry.file.path()) throw IOException("Cannot delete payload")
         }
