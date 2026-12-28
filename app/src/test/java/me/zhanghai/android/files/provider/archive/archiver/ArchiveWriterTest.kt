@@ -112,6 +112,33 @@ class ArchiveWriterTest {
         assertEquals(0, entries[2].second.size)
     }
 
+    @Test(timeout = 5_000)
+    fun writingPastTheEntrySizeFailsInsteadOfSpinning() {
+        val time = FileTime.from(Instant.ofEpochSecond(1))
+        val channel = BytesChannel()
+        val error = assertThrows(java.io.IOException::class.java) {
+            WriteArchive(channel, Archive.FORMAT_TAR, Archive.FILTER_NONE, null).use { archive ->
+                archive.Entry(
+                    "over.txt", time, null, null, PosixFileType.REGULAR_FILE, 3, null, null,
+                    PosixFileMode.FILE_DEFAULT, null
+                ).use { archive.writeEntry(it) }
+                archive.newDataOutputStream().use { it.write("toolong".toByteArray()) }
+            }
+        }
+        assertTrue(error.message, error.message!!.contains("full"))
+    }
+
+    @Test
+    fun aShortVaultStreamFailsInsteadOfBeingStoredPadded() {
+        val time = FileTime.from(Instant.ofEpochSecond(1))
+        val channel = BytesChannel()
+        assertThrows(me.zhanghai.android.files.backup.BackupSourceException::class.java) {
+            ArchiveWriter(channel, Archive.FORMAT_TAR, Archive.FILTER_NONE, null).use { writer ->
+                writer.write(ByteArrayInputStream("ab".toByteArray()), "short.txt", 6, time, 0, null)
+            }
+        }
+    }
+
     @Test
     fun vaultStreamsAndFolderMarkersAreStoredAsGiven() {
         val time = FileTime.from(Instant.ofEpochSecond(1_234_567_890, 42))

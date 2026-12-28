@@ -79,6 +79,21 @@ class ForeignCopyMoveJvmTest {
         assertEquals(targetFile.name, java.nio.file.Files.readSymbolicLink(copiedLink.toPath()).toString())
     }
 
+    @Test fun copyingASymlinkDoesNotChangeTheLinkTargetsTimes() {
+        val targetFile = folder.newFile("photo.jpg").apply {
+            writeText("picture")
+            setLastModified(1_500_000_000_000L)
+        }
+        val before = targetFile.lastModified()
+        val linkFile = folder.root.resolve("alias")
+        java.nio.file.Files.createSymbolicLink(linkFile.toPath(), java.nio.file.Paths.get(targetFile.name))
+        linkFile.setLastModified(1_700_000_000_000L)
+        val copiedLink = folder.root.resolve("copied-alias")
+        source(linkFile).copyTo(target(copiedLink), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.COPY_ATTRIBUTES)
+        assertEquals(before, targetFile.lastModified())
+        assertTrue(java.nio.file.Files.isSymbolicLink(copiedLink.toPath()))
+    }
+
     @Test fun moveCopiesThenDeletesSource() {
         val sourceFile = folder.newFile("move-source.txt").apply { writeText("move") }
         val targetFile = folder.root.resolve("move-target.txt")

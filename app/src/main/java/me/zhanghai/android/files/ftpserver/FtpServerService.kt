@@ -8,6 +8,7 @@ package me.zhanghai.android.files.ftpserver
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.os.IBinder
 import androidx.annotation.WorkerThread
 import androidx.core.content.ContextCompat
@@ -111,7 +112,10 @@ class FtpServerService : Service() {
         val port = Settings.FTP_SERVER_PORT.valueCompat
         val homeDirectory = Settings.FTP_SERVER_HOME_DIRECTORY.valueCompat
         val writable = Settings.FTP_SERVER_WRITABLE.valueCompat
-        val server = FtpServer(username, password, port, homeDirectory, writable)
+        val connectivityManager = getSystemService(ConnectivityManager::class.java)
+        val server = FtpServer(username, password, port, homeDirectory, writable) {
+            connectivityManager.mobileAddresses()
+        }
         this.server = server
         try {
             server.start()

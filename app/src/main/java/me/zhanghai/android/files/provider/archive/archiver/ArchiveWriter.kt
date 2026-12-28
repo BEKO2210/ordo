@@ -104,7 +104,10 @@ class ArchiveWriter @Throws(IOException::class) constructor(
             name, lastModifiedTime, null, null, PosixFileType.REGULAR_FILE, size, null, null,
             PosixFileMode.FILE_DEFAULT, null
         ).use { archive.writeEntry(it) }
-        inputStream.copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+        // Cap at the announced size like the file-path write: a longer stream must not spin in
+        // writeData, a shorter one must fail instead of being stored padded.
+        BackupSourceStream(inputStream, size, name)
+            .copyTo(archive.newDataOutputStream(), intervalMillis, listener)
     }
 
     // Ordo: an empty folder entry, such as the marker that opens every backup.

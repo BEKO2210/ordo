@@ -155,6 +155,15 @@ class DocumentMoveTest {
         assertEquals(null, state()["b/other.txt"])
     }
 
+    @Test
+    fun aShortCopyDoesNotLookSuccessful() {
+        file("a/other.txt", "all of it")
+        provider.shortReads = true
+        assertThrows(IOException::class.java) { path("a/other.txt").copyTo(path("b/other.txt")) }
+        assertEquals("all of it", state()["a/other.txt"])
+        assertEquals(null, state()["b/other.txt"])
+    }
+
     /** An unreadable folder must not look empty: a move would then delete it with everything inside. */
     @Test
     fun aFolderThatCannotBeListedIsNotEmpty() {
