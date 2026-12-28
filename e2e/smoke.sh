@@ -3,6 +3,8 @@
 # Start, home screen, every settings section, back paths. Read-only.
 . "$(dirname "$0")/lib.sh" "$@"
 launch
+# The first start after an install takes seconds on a weak tablet (A8: 7 s, later 1.2 s).
+ui wait categoryTitle 15 >/dev/null
 check "home shows categories" scroll_to "Audio"
 # On a cold start with a big storage the card can take ~5 s on a tablet: wait for it instead of racing it.
 # With a large display size (Galaxy S21 Ultra at 600 dpi) it sits below the fold: scroll on to it.
