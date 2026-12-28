@@ -42,7 +42,8 @@ open_clip() {
     ui tap "01-menus.mkv" >/dev/null; wait_on viewer.video.VideoPlayerActivity 8; sleep 3
     media_key PAUSE 1.5
 }
-controls() { on viewer.video.VideoPlayerActivity || open_clip; ui has "Weitere Optionen|More options" || { read -r W H < <(screen_size); a shell input tap $((W / 2)) $((H / 2)); sleep 1; }; }
+# A sheet that is still open would take the tap in the middle (S21 in landscape: the "More" sheet's Audio track card).
+controls() { on viewer.video.VideoPlayerActivity || open_clip; ! ui has design_bottom_sheet || back 1; ui has "Weitere Optionen|More options" || { read -r W H < <(screen_size); a shell input tap $((W / 2)) $((H / 2)); sleep 1; }; }
 # shows TEXT: on the sheet, scrolled to when it lies below a landscape window (Video info's rows, A15 qa8).
 shows() { ui wait "$1" 5 >/dev/null || scroll_to "$1" 4; }
 # entry ENTRY EXPECTED NAME: ⋮ › ENTRY shows EXPECTED; the screen is NAME; Back closes the sheet.
