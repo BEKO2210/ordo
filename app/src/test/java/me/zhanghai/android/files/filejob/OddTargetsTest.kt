@@ -163,6 +163,38 @@ class OddTargetsTest : KillTestBase() {
         assertEquals(setOf(name, target.name), storage.list()!!.toSet())
     }
 
+    @Test
+    fun rawNamesNeverBorrowAnEditUnderTheirDecodedSpelling() {
+        for (name in listOf("caf\uF7E9.jpg", "caf\uF7E9/p.jpg")) {
+            val picture = put(storage, name)
+            val other = File(picture.raw.toString() + ".ordo-edit.json")
+            other.parentFile!!.mkdirs()
+            other.writeText("somebody else's edit")
+            val target = dir("out-${picture.name.length}", card)
+            CopyFileJob(listOf(picture.raw), target.linux).runJobOk()
+            assertEquals(listOf(picture.name), target.list()!!.toList())
+            assertArrayEquals(picture.readBytes(), File(target, picture.name).readBytes())
+            DeleteFileJob(listOf(picture.raw), permanently = true).runJobOk()
+            assertFalse(picture.exists())
+            assertEquals("somebody else's edit", other.readText())
+        }
+    }
+
+    @Test
+    fun explicitlySelectedFilesAllReachAFolderWithARawName() {
+        val target = dir("caf\uF7E9", storage)
+        val picture = put(card, "p.jpg")
+        val edit = put(card, "p.jpg.ordo-edit.json")
+        val selected = listOf(picture.linux, edit.linux)
+        val expected = listOf(picture, edit).associate { it.name to it.readBytes() }
+
+        MoveFileJob(selected, target.raw).runJobOk()
+
+        assertEquals(expected.keys, target.list()!!.toSet())
+        for ((name, bytes) in expected) assertArrayEquals(bytes, File(target, name).readBytes())
+        assertTrue(card.list()!!.isEmpty())
+    }
+
     private fun assertNoRecords() {
         for (name in listOf("part-files", "replaced-files")) {
             assertEquals(name, "", File(application.noBackupFilesDir, name).takeIf { it.exists() }?.readText().orEmpty())

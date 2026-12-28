@@ -29,6 +29,7 @@ import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.archive.ArchiveFileSystemProvider
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
+import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.linux.SyscallLog
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
@@ -162,6 +163,34 @@ class ImageFileUnitJobTest : KillTestBase() {
             assertFalse(target.exists())
             RenameFileJob(source.linux, target.name).runJobOk()
             assertUnit(target)
+        }
+    }
+
+    @Test
+    fun aKillAfterThePictureRenameOnAFullVolumeLeavesNoEditAtTheOldName() {
+        class Killed : Error()
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("after-full-$privately", storage), privately = privately)
+            val old = recipes.filesFor(source.toPath()).values.toList()
+            val target = File(source.parentFile, "after.jpg")
+            SyscallLog.before = { call ->
+                if (call.startsWith("fsync ") && target.exists()) throw Killed()
+            }
+            try {
+                org.junit.Assert.assertThrows(Killed::class.java) {
+                    DiskSteps.watch({ call ->
+                        if (call.method.endsWith(".write")) call.fail(IOException("ENOSPC"))
+                    }) { RenameFileJob(source.linux, target.name).runJobOk() }
+                }
+            } finally {
+                SyscallLog.before = {}
+            }
+            startAgain()
+            putBackReplacedFiles()
+            assertUnit(target)
+            assertFalse(source.exists())
+            assertTrue(old.none { it.toFile().exists() })
+            assertFalse(application.noBackupFilesDir.list()!!.any { it.startsWith("pending-recipe-") })
         }
     }
 
@@ -476,6 +505,32 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun undoKeepsACopyEditedDuringThePictureComparison() {
+        for (name in listOf("p.jpg", "a".repeat(242) + ".jpg")) {
+            val root = dir("undo-${name.length}", storage)
+            val source = file(name, "picture", dir("source", root))
+            val destination = dir("destination", root)
+            val runner = CommandRunner(root, false, trash = { null }, untrash = { false },
+                trashEnabled = { false }, transfer = ImageFileUnits::transferLocal, deleteFile = ImageFileUnits::deleteLocal)
+            val journal = runner.run(CommandPlan("copy", "source", "destination"), source.parentFile!!, destination,
+                listOf(source), emptyMap(), CommandFiles.snapshot(listOf(source)))
+            val copy = journal.placed.single().to
+            val latest = EditRecipe(listOf(ExposureOperation(1f)))
+            var saved = false
+            DiskSteps.watch({ call ->
+                if (!saved && call.toString().startsWith("io.FileInputStream.read(65536 bytes")) {
+                    assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                    recipes.save(copy.toPath(), latest)
+                    saved = true
+                }
+            }) { assertEquals(0, runner.undo(journal)) }
+            assertTrue(saved)
+            assertEquals("picture", copy.readText())
+            assertEquals(latest, recipes.load(copy.toPath())!!.recipe)
+        }
+    }
+
+    @Test
     fun aTargetThatRefusesSidecarsUsesPrivateStorage() {
         for (privately in listOf(false, true)) {
             val source = picture(dir("fallback-source-$privately", storage), privately = privately)
@@ -555,6 +610,23 @@ class ImageFileUnitJobTest : KillTestBase() {
             RenameFileJob(File(parent, "renamed-0.jpg").linux, longName).runJobOk()
             assertUnit(File(parent, longName))
             assertEquals(2, recipes.filesFor(File(parent, longName).toPath()).size)
+        }
+    }
+
+    @Test
+    fun replacingThroughAnotherProviderCannotDeleteTheOnlyPicture() {
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("alias-$privately", storage), privately = privately)
+            val original = key(source)
+            val foreign = fs.path(source)
+            for ((from, to) in listOf(source.linux to foreign, foreign to source.linux)) {
+                org.junit.Assert.assertThrows(java8.nio.file.FileSystemException::class.java) {
+                    from.moveTo(to, java8.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+                assertEquals(original, key(source))
+                assertUnit(source)
+                assertFalse(source.parentFile!!.list()!!.any { ".ordo-part" in it || ".ordo-bak" in it })
+            }
         }
     }
 

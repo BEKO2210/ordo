@@ -22,7 +22,6 @@ import me.zhanghai.android.files.filejob.userMessageRes
 import me.zhanghai.android.files.provider.common.NameRecord
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
-import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
@@ -479,16 +478,15 @@ internal class PrimaryAliasResolver(
  * deleteRecursively() walks through links to folders.
  */
 internal fun File.deleteTree(): Boolean {
-    if (isFile || isLink()) {
+    if (isFile) {
         return try {
-            Paths.get(path).delete()
-            true
+            ImageFileUnits.deleteLocal(this)
         } catch (e: IOException) {
+            // Keep the payload and its record for the next purge.
             e.printStackTrace()
             false
         }
     }
-    // A file, an empty folder or a link.
     if (delete()) return true
     if (isLink()) return false
     listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree() }

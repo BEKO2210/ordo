@@ -7,6 +7,7 @@ package me.zhanghai.android.files.editor.image
 
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.io.InterruptedIOException
 import java.util.UUID
 import java8.nio.file.CopyOption
@@ -26,6 +27,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.filejob.userMessageRes
+import me.zhanghai.android.files.provider.common.ByteStringListPath
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
@@ -37,6 +39,7 @@ import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.sync
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toJournalPath
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -102,26 +105,42 @@ internal object ImageFileUnits {
     }
 
     fun deleteLocal(file: File): Boolean {
-        Paths.get(file.path).delete()
-        return true
+        if (!isPicture(pictureName(file)) || java.nio.file.Files.isSymbolicLink(file.toPath())) return file.delete()
+        return synchronized(EditRecipeStore.operationLock) {
+            val edits = appOrNull()?.let { store.filesFor(file.toPath(), true).values.map { it.toFile() } }
+                ?: endings.map { File(file.path + it) }.filter { it.isFile }
+            if (!file.delete()) return@synchronized false
+            if (edits.isNotEmpty()) EditRecipeStore.invalidateLookup()
+            var complete = true
+            for (edit in edits) if (!edit.delete()) complete = false
+            complete
+        }
     }
 
-    fun sameEdits(first: File, second: File): Boolean {
-        if (!isPicture(first.name) && !isPicture(second.name)) return true
-        fun hashes(file: File): Map<String, List<Byte>> = store.filesFor(file.toPath()).mapValues { (_, recipe) ->
-            val digest = java.security.MessageDigest.getInstance("SHA-256")
-            recipe.toFile().inputStream().use { input ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-                    digest.update(buffer, 0, count)
-                }
+    fun deleteUnchangedCopy(original: File, copy: File, delete: (File) -> Boolean): Boolean {
+        if (!isPicture(copy.name)) return delete(copy)
+        return LinuxCopyMove.withNameLock {
+            synchronized(EditRecipeStore.operationLock) {
+                editHashes(original) == editHashes(copy) && delete(copy)
             }
-            digest.digest().toList()
         }
-        return hashes(first) == hashes(second)
+    }
+
+    fun editHashes(file: File) = store.filesFor(file.toPath()).mapKeys { EditRecipeStore.SUFFIX + it.key }
+        .mapValues { (_, recipe) ->
+            java.nio.file.Files.newInputStream(recipe, java.nio.file.LinkOption.NOFOLLOW_LINKS).use(::recipeHash)
+        }
+
+    private fun recipeHash(input: InputStream): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun <T> withoutRecipes(action: () -> T): T {
@@ -150,11 +169,20 @@ internal object ImageFileUnits {
         false
     }
 
-    private fun pictureName(path: Path): String {
-        val name = path.fileName?.toString().orEmpty()
-        if (path.isLinuxPath && path.parent?.fileName?.toString() == "files" &&
-            path.parent?.parent?.fileName?.toString() == Trash.DIRECTORY_NAME) {
-            val info = File(path.parent.parent.toString(), "info/$name${Trash.INFO_SUFFIX}")
+    // A replacement character from decoding a raw name could address a different file.
+    private fun hasRawName(path: Path): Boolean = path is ByteStringListPath<*> &&
+        '\uFFFD' in path.toString() && path.toByteString() != path.toString().toByteString()
+
+    fun isPicture(path: Path): Boolean = !hasRawName(path) && isPicture(pictureName(path))
+
+    private fun pictureName(path: Path): String =
+        if (path.isLinuxPath) pictureName(path.toFile()) else path.fileName?.toString().orEmpty()
+
+    private fun pictureName(file: File): String {
+        val name = file.name
+        val parent = file.parentFile
+        if (parent?.name == "files" && parent.parentFile?.name == Trash.DIRECTORY_NAME) {
+            val info = File(parent.parentFile, "info/$name${Trash.INFO_SUFFIX}")
             return try {
                 Trash.readInfo(info)?.getProperty("path")?.substringAfterLast('/') ?: "payload.jpg"
             } catch (_: java.io.FileNotFoundException) {
@@ -165,7 +193,7 @@ internal object ImageFileUnits {
     }
 
     fun recipes(path: Path, includeShadowed: Boolean = false): Map<String, Path> {
-        if (!isPicture(pictureName(path))) return emptyMap()
+        if (!isPicture(path) || path.parent == null) return emptyMap()
         if (path.isLinuxPath && appOrNull() != null) {
             try {
                 val found = store.filesFor(path.toFile().toPath(), includeShadowed).mapKeys { EditRecipeStore.SUFFIX + it.key }
@@ -189,7 +217,7 @@ internal object ImageFileUnits {
 
     fun companionOf(path: Path): Path? {
         val name = path.fileName?.toString() ?: return null
-        return companionName(name)?.let { path.resolveSibling(it) }
+        return companionName(name)?.takeUnless { hasRawName(path) }?.let { path.resolveSibling(it) }
     }
 
     private fun companionName(name: String): String? {
@@ -205,12 +233,14 @@ internal object ImageFileUnits {
 
     fun isCompanionFile(file: File): Boolean = companionName(file.name)?.let { File(file.parentFile, it).isFile } == true
 
-    fun withoutCompanions(paths: List<Path>): List<Path> {
+    fun withoutCompanions(paths: List<Path>, target: Path? = null): List<Path> {
+        if (target != null && hasRawName(target)) return paths
         val selected = paths.toHashSet()
         return paths.distinct().filter { companionOf(it) !in selected }
     }
 
-    fun accompaniesPicture(path: Path): Boolean = companionOf(path)?.let(::exists) == true
+    fun accompaniesPicture(path: Path, target: Path? = null): Boolean =
+        companionOf(path)?.let { (target == null || !hasRawName(target)) && exists(it) } == true
 
     private fun sync(path: Path) {
         if (path.isLinuxPath) {
@@ -290,7 +320,8 @@ internal object ImageFileUnits {
         val state = ForeignCopyMove.movedFileState(source)
         target.parent.createDirectories()
         val oldKey = if (move != null) RecipeMove.key(source) else null
-        source.copyTo(target, LinkOption.NOFOLLOW_LINKS)
+        if (source.provider == target.provider) source.copyTo(target, LinkOption.NOFOLLOW_LINKS)
+        else ForeignCopyMove.copy(source, target, LinkOption.NOFOLLOW_LINKS, sync = true)
         move?.copied(source, target, oldKey)
         sync(target)
         ForeignCopyMove.requireUnchanged(source, state)
@@ -335,6 +366,7 @@ internal object ImageFileUnits {
     fun transfer(source: Path, target: Path, move: Boolean, options: Array<out CopyOption>, action: () -> Unit) {
         if (raw.get() == true || source == target) return action()
         retained.get().remove(source)
+        if (hasRawName(source) || hasRawName(target)) return withoutRecipes(action)
         if (move && source.isLinuxPath && Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
             return withoutRecipes { moveFolder(source, target, action) }
         }
@@ -362,6 +394,7 @@ internal object ImageFileUnits {
             if (occupied) {
                 if (source.isLinuxPath && target.isLinuxPath && Files.isSameFile(source, target)) return@withoutRecipes action()
                 if (!replacing) throw FileAlreadyExistsException(target.toString())
+                if (move && (!source.isLinuxPath || !target.isLinuxPath)) ForeignCopyMove.requireOtherFile(source, target)
             }
             if (!source.isLinuxPath && edits.isEmpty() && !lookupFailed && !target.isLinuxPath && !replacing) {
                 return@withoutRecipes action()
@@ -373,6 +406,9 @@ internal object ImageFileUnits {
             val replacement = locked(target.isLinuxPath) {
                 if (occupied && targetImage) {
                     val old = recipes(target, true)
+                    if (old.isNotEmpty() && Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
+                        throw IOException(application.getString(R.string.image_unit_replace_failed))
+                    }
                     if (old.isNotEmpty() || target.isLinuxPath &&
                         Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) Replacement.prepare(target, old) else null
                 } else null
@@ -402,7 +438,7 @@ internal object ImageFileUnits {
                 }
                 if (move) {
                     val copyOptions = (options.filter { it != StandardCopyOption.ATOMIC_MOVE } +
-                        StandardCopyOption.COPY_ATTRIBUTES).distinct().toTypedArray()
+                        StandardCopyOption.COPY_ATTRIBUTES + LinkOption.NOFOLLOW_LINKS).distinct().toTypedArray()
                     if (source.provider != target.provider) {
                         ForeignCopyMove.copy(source, target, *copyOptions, sync = true)
                     } else source.copyTo(target, *copyOptions)
@@ -508,7 +544,7 @@ internal object ImageFileUnits {
         val recipes = store
         Files.walkFileTree(source, object : java8.nio.file.SimpleFileVisitor<Path>() {
             override fun visitFile(file: Path, attributes: BasicFileAttributes): java8.nio.file.FileVisitResult {
-                if (attributes.isRegularFile && isPicture(file.fileName.toString())) {
+                if (attributes.isRegularFile && isPicture(file)) {
                     val future = target.resolveForeign(source.relativize(file)).toFile().toPath()
                     val original = file.toFile().toPath()
                     for (orphan in recipes.privateFilesFor(future, original).values) {
@@ -554,7 +590,7 @@ internal object ImageFileUnits {
     }
 
     fun delete(path: Path, action: () -> Unit) {
-        if (raw.get() == true || !isPicture(pictureName(path))) return action()
+        if (raw.get() == true || !isPicture(path)) return action()
         locked(path.isLinuxPath) {
             withoutRecipes {
                 val edits = recipes(path, true)
@@ -604,6 +640,11 @@ internal object ImageFileUnits {
             }
         }
 
+        private fun discardBackup() {
+            if (exists(backup)) backup.delete()
+            for ((_, saved) in pairs) if (exists(saved)) saved.delete()
+        }
+
         fun finish() {
             val previous = journalRecord
             record.put("committed", true)
@@ -611,8 +652,7 @@ internal object ImageFileUnits {
             val journal = replaceJournal ?: throw IOException(application.getString(R.string.image_unit_replace_failed))
             try {
                 journal.recordRequired(journalRecord, previous)
-                if (exists(backup)) backup.delete()
-                for ((_, saved) in pairs) if (exists(saved)) saved.delete()
+                discardBackup()
                 journal.forget(journalRecord)
             } finally {
                 journal.release(previous)
@@ -621,20 +661,9 @@ internal object ImageFileUnits {
         }
 
         companion object {
-            private fun sameBytes(first: Path, second: Path): Boolean {
-                fun hash(path: Path): ByteArray = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS).use { input ->
-                    val digest = java.security.MessageDigest.getInstance("SHA-256")
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        digest.update(buffer, 0, count)
-                    }
-                    digest.digest()
-                }
-                return hash(first).contentEquals(hash(second))
-            }
+            private fun sameBytes(first: Path, second: Path): Boolean =
+                Files.newInputStream(first, LinkOption.NOFOLLOW_LINKS).use(::recipeHash) ==
+                    Files.newInputStream(second, LinkOption.NOFOLLOW_LINKS).use(::recipeHash)
 
             fun prepare(target: Path, recipes: Map<String, Path>): Replacement {
                 val extension = pictureName(target).substringAfterLast('.', "jpg")
@@ -669,10 +698,8 @@ internal object ImageFileUnits {
                 }
                 val unit = Replacement(record)
                 locked(unit.target.isLinuxPath) {
-                    if (record.getBoolean("committed")) {
-                        if (exists(unit.backup)) unit.backup.delete()
-                        for ((_, saved) in unit.pairs) if (exists(saved)) saved.delete()
-                    } else unit.restore()
+                    if (!exists(unit.backup.parent)) throw NoSuchFileException(unit.backup.parent.toString())
+                    if (record.getBoolean("committed")) unit.discardBackup() else unit.restore()
                 }
             }
         }

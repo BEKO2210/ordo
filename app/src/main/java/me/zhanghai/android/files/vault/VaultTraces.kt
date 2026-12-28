@@ -51,9 +51,6 @@ import org.json.JSONArray
 internal class VaultTraces(private val path: Path) {
     val kept = LinkedHashMap<String, String>()
 
-    /** Files that went into the vault with this one. */
-    val removedFiles = mutableSetOf<Path>()
-
     private val removals = mutableListOf<() -> Unit>()
     private val editChecks = mutableListOf<() -> Boolean>()
     private val editRemovals = mutableListOf<() -> Unit>()
@@ -68,7 +65,7 @@ internal class VaultTraces(private val path: Path) {
         attempt(::collectPreferences)
     }
 
-    private val localPicture = path.isLinuxPath && ImageFileUnits.isPicture(path.fileName.toString())
+    private val localPicture = path.isLinuxPath && ImageFileUnits.isPicture(path)
 
     fun collectEdit() {
         if (localPicture) synchronized(EditRecipeStore.operationLock) { readEdits() }
@@ -112,9 +109,7 @@ internal class VaultTraces(private val path: Path) {
                 // Not with java.nio, which a cancelled job interrupts: the picture is gone by now.
                 if (!file.holds(bytes)) throw IOException("The edit was saved again meanwhile")
                 if (file.parentFile == picture.parentFile) {
-                    val sibling = path.resolveSibling(file.name)
-                    java8.nio.file.Files.delete(sibling)
-                    removedFiles.add(sibling)
+                    java8.nio.file.Files.delete(path.resolveSibling(file.name))
                 } else if (!file.delete()) {
                     throw IOException("Cannot delete the edit")
                 }

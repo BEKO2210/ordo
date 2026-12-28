@@ -12,6 +12,7 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.provider.common.moveTo
 import java.io.File
 import java.io.IOException
@@ -33,6 +34,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -302,6 +304,30 @@ class TrashStorageTest {
         assertTrue(kept.file.exists())
         assertTrue(kept.infoFile.exists())
         assertEquals(listOf("kept.txt"), Trash.entries().map { it.name })
+    }
+
+    @Test
+    fun purgeRemovesAdjacentAndPrivateEditsOfThePayloadOnly() {
+        val store = EditRecipeStore(File(RuntimeEnvironment.getApplication().noBackupFilesDir, "image-edit-recipes").toPath())
+        for (privately in listOf(false, true)) {
+            val entry = trashFile("expired-$privately.jpg", PLAUSIBLE)
+            val fresh = trashFile("fresh-$privately.jpg", PLAUSIBLE + 31 * 86_400_000L)
+            fun edits(file: File): List<File> {
+                val path = if (privately) store.privateSidecarFor(file.toPath()) else store.sidecarFor(file.toPath())
+                path.parent.toFile().mkdirs()
+                return listOf(path.toFile(), File("$path.bak")).onEach { it.writeText(file.name) }
+            }
+            val expired = edits(entry.file)
+            val kept = edits(fresh.file)
+
+            Trash.purgeExpired(fresh.deletedAt)
+
+            assertFalse(entry.file.exists())
+            assertFalse(entry.infoFile.exists())
+            assertTrue(expired.none { it.exists() })
+            assertTrue(fresh.file.exists())
+            assertTrue(kept.all { it.readText() == fresh.file.name })
+        }
     }
 
     @Test

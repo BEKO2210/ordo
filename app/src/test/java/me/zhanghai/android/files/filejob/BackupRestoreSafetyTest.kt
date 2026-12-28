@@ -556,8 +556,9 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
             every { Os.readlink(any()) } returns target.path
             val job = BackupJob(listOf(picture.parentFile!!.path()), false, Uri.fromFile(target), null)
             BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
-            job.runJobOk()
+            job.runJob()
             val done = status() as BackupStatus.Done
+            assertEquals(string(R.string.backup_done_toast), ShadowToast.getTextOfLatestToast())
             assertEquals(3, done.fileCount)
             assertTrue(done.skipped.isEmpty())
             ZipFile(target).use { zip ->
@@ -568,7 +569,9 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
             recipes.filesFor(picture.toPath()).values.forEach { java.nio.file.Files.delete(it) }
             assertTrue(picture.delete())
             val restored = restore(Uri.fromFile(target), null, 3, 14) as BackupStatus.RestoreDone
-            assertEquals(0, restored.failed)
+            assertEquals(string(R.string.restore_done_title), ShadowToast.getTextOfLatestToast())
+            ShadowToast.reset()
+            assertEquals(listOf(3, 0, 0), listOf(restored.restored, restored.skipped, restored.failed))
             assertEquals("picture", picture.readText())
             val found = recipes.filesFor(picture.toPath())
             assertArrayEquals(edit, found.getValue("").toFile().readBytes())

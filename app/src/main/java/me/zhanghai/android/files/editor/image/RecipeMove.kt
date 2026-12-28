@@ -33,19 +33,11 @@ internal class RecipeMove(private val picture: Path, private val destination: Pa
     }
 
     fun withoutSpace(from: Path, to: Path) {
-        val oldKey = key(from)
-        try {
-            Files.createLink(to, from)
-            published.add(Published(from, to, null, oldKey, oldKey))
-            return
-        } catch (e: IOException) {
-            if (e is java.io.InterruptedIOException || !Files.notExists(to, LinkOption.NOFOLLOW_LINKS)) throw e
-        } catch (_: UnsupportedOperationException) {
-            // Shared Android storage usually refuses hard links.
-        }
+        val oldKey = key(from) ?: throw FileInUseException(from.toString())
+        val pictureKey = key(picture) ?: throw FileInUseException(picture.toString())
         val record = File(application.noBackupFilesDir, PREFIX + UUID.randomUUID())
         NameRecord.create(record, JSONArray(listOf(
-            picture.toString(), destination.toString(), from.toString(), to.toString(), oldKey.toString(), key(picture).toString()
+            picture.toString(), destination.toString(), from.toString(), to.toString(), oldKey.toString(), pictureKey.toString()
         )).toString())
         try {
             from.moveTo(to, StandardCopyOption.ATOMIC_MOVE)
@@ -58,41 +50,35 @@ internal class RecipeMove(private val picture: Path, private val destination: Pa
         published.add(Published(from, to, record, oldKey, oldKey))
     }
 
-    fun rollback(error: Exception): Boolean {
+    fun rollback(error: Exception): Boolean = settle(error)
+
+    fun finish() {
+        settle(null)
+    }
+
+    private fun settle(error: Exception?): Boolean {
         var complete = true
         for (file in published.asReversed()) {
             try {
                 if (file.newKey == null || key(file.to) != file.newKey) throw FileInUseException(file.to.toString())
                 if (file.record == null) {
                     if (file.oldKey == null || key(file.from) != file.oldKey) throw FileInUseException(file.from.toString())
-                    file.to.delete()
+                    if (error == null) file.from.delete() else file.to.delete()
                 } else {
-                    file.to.moveTo(file.from, StandardCopyOption.ATOMIC_MOVE)
-                    LinuxCopyMove.syncDirectoryOf(file.from.toString())
+                    if (error != null) {
+                        file.to.moveTo(file.from, StandardCopyOption.ATOMIC_MOVE)
+                        LinuxCopyMove.syncDirectoryOf(file.from.toString())
+                    }
                     forget(file.record)
                 }
             } catch (e: IOException) {
                 complete = false
-                error.addSuppressed(e)
-                ImageFileUnits.report(picture, e)
+                error?.addSuppressed(e)
+                ImageFileUnits.report(if (error == null) destination else picture, e)
             }
         }
+        if (published.isNotEmpty()) EditRecipeStore.invalidateLookup()
         return complete
-    }
-
-    fun finish() {
-        for (file in published) {
-            try {
-                if (file.newKey == null || key(file.to) != file.newKey) throw FileInUseException(file.to.toString())
-                if (file.record == null) {
-                    if (file.oldKey == null || key(file.from) != file.oldKey) throw FileInUseException(file.from.toString())
-                    file.from.delete()
-                } else forget(file.record)
-            } catch (e: IOException) {
-                ImageFileUnits.report(destination, e)
-            }
-        }
-        EditRecipeStore.invalidateLookup()
     }
 
     companion object {
@@ -123,9 +109,11 @@ internal class RecipeMove(private val picture: Path, private val destination: Pa
                             if (key(to).toString() != data.getString(4)) throw FileInUseException(to.toString())
                             to.moveTo(from, StandardCopyOption.ATOMIC_MOVE)
                             LinuxCopyMove.syncDirectoryOf(from.toString())
-                        }
-                    } else if (key(target).toString() != data.getString(5)) {
-                        throw FileInUseException(target.toString())
+                            EditRecipeStore.invalidateLookup()
+                        } else if (key(from).toString() != data.getString(4)) throw FileInUseException(from.toString())
+                    } else {
+                        if (key(target).toString() != data.getString(5)) throw FileInUseException(target.toString())
+                        if (key(to).toString() != data.getString(4)) throw FileInUseException(to.toString())
                     }
                     forget(record)
                 } catch (e: IOException) {
