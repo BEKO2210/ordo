@@ -249,6 +249,21 @@ class VideoThumbnailCacheTest {
         assertEquals(0, active)
     }
 
+    @Test fun `queued decodes are not timed out while waiting for a permit`() = runTest {
+        val work = VideoThumbnailWork(1)
+        val finish = CompletableDeferred<Unit>()
+        launch { work.run { withContext(NonCancellable) { finish.await() }; 1 } }
+        runCurrent()
+        var decoded = false
+        val queued = launch { work.run { decoded = true; 1 } }
+        advanceTimeBy(12_000)
+        runCurrent()
+        assertFalse(decoded)
+        finish.complete(Unit)
+        queued.join()
+        assertTrue(decoded)
+    }
+
     @Test fun `cancelled running request releases its permit for later rows`() = runTest {
         val work = VideoThumbnailWork(1)
         val running = launch { work.run { CompletableDeferred<Unit>().await() } }

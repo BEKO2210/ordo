@@ -57,8 +57,7 @@ class AutoReload(
     fun stop() {
         pending?.cancel()
         debounce.reset()
-        dirty = false
-        immediate = false
+        if (!immediate) dirty = false
     }
 
     private fun start() {

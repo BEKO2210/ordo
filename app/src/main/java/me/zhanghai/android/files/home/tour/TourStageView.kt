@@ -167,7 +167,11 @@ class TourStageView @JvmOverloads constructor(context: Context, attrs: Attribute
         if (seconds >= SCENE_LENGTH) {
             when {
                 !Motion.full -> { seconds = if (Motion.any) SCENE_LENGTH else StageScene.STILL; clock.cancel() }
-                accessibility?.isTouchExplorationEnabled != true -> show(scene + 1, byHand = false)
+                accessibility?.isTouchExplorationEnabled == true -> {
+                    seconds = SCENE_LENGTH
+                    clock.cancel()
+                }
+                else -> show(scene + 1, byHand = false)
             }
         }
         tellProgress()

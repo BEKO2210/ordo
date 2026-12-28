@@ -114,15 +114,17 @@ internal class VideoThumbnailWork(parallelism: Int = 2) {
     private val localPermits = Semaphore(parallelism)
     private val providerPermits = Semaphore(1)
 
-    suspend fun <T : Any> run(local: Boolean = true, block: suspend () -> T): T? = withTimeoutOrNull(10_000) {
+    suspend fun <T : Any> run(local: Boolean = true, block: suspend () -> T): T? {
         // Await cancellation must not join an uninterruptible native call. The worker owns the permit.
         val worker = CoroutineScope(currentCoroutineContext().minusKey(Job)).async {
             (if (local) localPermits else providerPermits).withPermit {
-                currentCoroutineContext().ensureActive()
-                block().also { currentCoroutineContext().ensureActive() }
+                withTimeoutOrNull(10_000) {
+                    currentCoroutineContext().ensureActive()
+                    block().also { currentCoroutineContext().ensureActive() }
+                }
             }
         }
-        try {
+        return try {
             worker.await()
         } finally {
             // Cancel queued work immediately; running native work releases its permit only on return.

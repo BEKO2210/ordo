@@ -181,6 +181,17 @@ class AutoReloadTest {
     }
 
     @Test
+    fun stopKeepsAnExplicitReloadWaitingForTheRunningScan() = runTest {
+        val loads = Loads(this, 2000)
+        loads.auto.reloadNow()
+        testScheduler.advanceTimeBy(100)
+        loads.auto.reloadNow()
+        loads.auto.stop()
+        val dirty = AutoReload::class.java.getDeclaredField("dirty").apply { isAccessible = true }
+        assertEquals(true, dirty.get(loads.auto))
+    }
+
+    @Test
     fun stopDropsPendingChanges() = runTest {
         val loads = Loads(this, 100)
         signals(loads.auto, 5, 20)

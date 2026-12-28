@@ -141,7 +141,7 @@ internal class GalleryFolderIndex(
     private val isShared: (String) -> Boolean = ::isSharedStoragePath,
     private val readRecipe: (Path) -> RecipeThumbnailInfo? = ::readRecipeThumbnail
 ) {
-    private class Folder(val sharedPath: String?, val names: Set<String>, val writable: Boolean)
+    private class Folder(val sharedPath: String?, val names: Set<String>?, val writable: Boolean)
 
     private val folders = HashMap<String, Folder>()
 
@@ -149,12 +149,13 @@ internal class GalleryFolderIndex(
         if (data.isNullOrBlank()) return GalleryRowFile(null, false, null)
         val file = File(data)
         val folder = file.parent?.let { folders.getOrPut(it) { readFolder(File(it)) } }
-        val listed = folder != null && file.name in folder.names
+        val listed = folder != null && folder.names != null && file.name in folder.names
         val filePath = if (listed) folder!!.sharedPath?.let { "$it/${file.name}" } else sharedStoragePath(data)
         // The listing compares names exactly, shared storage ignores case: a name not found is asked for on the disk.
-        if (filePath == null && !listed && !file.exists()) return GalleryRowFile(null, true, null)
+        if (filePath == null && !listed && folder?.names != null && !file.exists()) return GalleryRowFile(null, true, null)
         // As readRecipeThumbnail looks: the file beside the picture, else a private one when none can lie there.
-        val mayHaveRecipe = !listed || file.name + EditRecipeStore.SUFFIX in folder!!.names ||
+        val mayHaveRecipe = folder == null || folder.names == null ||
+            !listed || file.name + EditRecipeStore.SUFFIX in folder.names ||
             hasPrivateRecipes && !(folder.writable && EditRecipeStore.fitsBeside(file.name))
         val recipe = if (filePath != null && mayHaveRecipe) {
             runCatching { Paths.get(filePath) }.getOrNull()?.let(readRecipe)
@@ -167,9 +168,8 @@ internal class GalleryFolderIndex(
     private fun readFolder(folder: File): Folder {
         // Canonical once per folder, not per picture: shared storage has no links to files.
         val canonical = runCatching { folder.canonicalPath }.getOrNull()
-        return Folder(
-            canonical?.takeIf(isShared), folder.list()?.toHashSet() ?: emptySet(), folder.canWrite()
-        )
+        val names = folder.list()?.toHashSet()
+        return Folder(canonical?.takeIf(isShared), names, folder.canWrite())
     }
 }
 
