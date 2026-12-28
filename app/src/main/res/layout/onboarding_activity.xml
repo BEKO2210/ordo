@@ -30,11 +30,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"
-            android:layout_marginHorizontal="@dimen/phi_13"
+            android:layout_marginStart="@dimen/phi_13"
+            android:layout_marginEnd="@dimen/phi_13"
             android:layout_marginTop="@dimen/phi_5"
             android:minWidth="48dp"
             android:minHeight="48dp"
-            android:paddingHorizontal="@dimen/phi_8"
+            android:paddingStart="@dimen/phi_8"
+            android:paddingEnd="@dimen/phi_8"
             android:text="@string/onboarding_skip"
             android:letterSpacing="0"
             android:textAllCaps="false"
@@ -264,7 +266,8 @@
             android:id="@+id/footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/phi_21"
+            android:layout_marginStart="@dimen/phi_21"
+            android:layout_marginEnd="@dimen/phi_21"
             android:orientation="vertical">
 
             <me.zhanghai.android.files.home.tour.TourProgressView

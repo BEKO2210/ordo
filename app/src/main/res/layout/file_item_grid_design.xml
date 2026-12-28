@@ -9,7 +9,8 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/phi_8"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/phi_5"
+    android:paddingStart="@dimen/phi_5"
+    android:paddingEnd="@dimen/phi_5"
     android:paddingTop="@dimen/phi_5"
     android:paddingBottom="@dimen/phi_8">
 

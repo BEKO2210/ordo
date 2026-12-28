@@ -262,7 +262,7 @@ class FileProvider : ContentProvider() {
             modeBits.hasBits(ParcelFileDescriptor.MODE_READ_WRITE) -> OsConstants.O_RDWR
             write -> OsConstants.O_WRONLY
             else -> OsConstants.O_RDONLY
-        } or OsConstants.O_CLOEXEC
+        } or (if (Build.VERSION.SDK_INT >= 27) OsConstants.O_CLOEXEC else 0)
         // Never O_CREAT: a create in a directory swapped after the check would leave a file behind that the
         // descriptor check can only refuse, not undo. Every URI Ordo hands out names a file that exists: a document
         // another app asked to create is created before its URI is returned (FileListFragment.pickPaths).

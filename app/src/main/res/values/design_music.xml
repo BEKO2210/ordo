@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo Music in the new design; the classic one never uses these. Three neutral steps and a hairline: the covers are the
      colour. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <color name="music_backdrop">#F5F6F8</color>
     <color name="music_panel">#FFFFFF</color>
     <color name="music_raised">#FFFFFF</color>
@@ -165,7 +165,7 @@
     <style name="Widget.Ordo.MusicStudio.Heading" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:accessibilityHeading">true</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Section</item>
         <item name="android:textSize">@dimen/music_section_text</item>

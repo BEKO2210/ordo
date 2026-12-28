@@ -42,7 +42,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/phi_13"
+            android:paddingStart="@dimen/phi_13"
+            android:paddingEnd="@dimen/phi_13"
             android:paddingTop="@dimen/phi_34"
             android:paddingBottom="@dimen/phi_13">
 
