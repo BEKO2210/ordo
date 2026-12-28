@@ -34,11 +34,56 @@ class EditRecipeStore(private val privateDirectory: Path) {
         return privateDirectory.resolve(privateName(named, content))
     }
 
+    internal fun privateSidecarFor(original: Path, content: Path = original): Path =
+        privateDirectory.resolve(privateName(original.toFile().canonicalFile.toPath(), content))
+
+    internal fun filesFor(original: Path, includeShadowed: Boolean = false): Map<String, Path> {
+        val result = linkedMapOf<String, Path>()
+        val adjacent = original.resolveSibling(original.fileName.toString() + SUFFIX)
+        for (ending in listOf("", ".bak")) {
+            if ((adjacent.fileName.toString() + ending).toByteArray().size <= 255) {
+                val file = adjacent.resolveSibling(adjacent.fileName.toString() + ending)
+                if (recipeExists(file)) result[ending] = file
+            }
+        }
+        if (result.size == 2 && !includeShadowed) return result
+        val names = lookupCache.get()?.let { cache ->
+            val version = lookupVersion.get()
+            cache[privateDirectory]?.takeIf { it.first == version }?.second ?: run {
+                val found = try {
+                    Files.newDirectoryStream(privateDirectory).use { entries -> entries.map { it.fileName.toString() }.toSet() }
+                } catch (_: NoSuchFileException) {
+                    emptySet()
+                }
+                cache[privateDirectory] = version to found
+                found
+            }
+        }
+        if (names != null) {
+            if (names.isEmpty()) return result
+        } else {
+            try {
+                Files.readAttributes(privateDirectory, BasicFileAttributes::class.java)
+            } catch (_: NoSuchFileException) {
+                return result
+            }
+        }
+        val privateRecipe = privateSidecarFor(original)
+        for (ending in listOf("", ".bak")) {
+            val file = privateRecipe.resolveSibling(privateRecipe.fileName.toString() + ending)
+            if ((ending !in result || includeShadowed) && (names == null || file.fileName.toString() in names) && recipeExists(file)) {
+                result[if (ending in result) "$ending.shadowed" else ending] = file
+            }
+        }
+        return result
+    }
+
     /**
      * Without any edit left in [recipe] the saved file goes. [keepBackup] keeps the file being replaced as
      * `<sidecar>.bak` (an edit this version could not read).
      */
     fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path = synchronized(operationLock) {
+        invalidateLookup()
         // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
         if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
         val sidecar = sidecarFor(original)
@@ -161,6 +206,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
         val legacy = privateDirectory.resolve(contentHash(original) + SUFFIX)
         if (!recipeExists(legacy)) return null
         return try {
+            invalidateLookup()
             Files.move(legacy, sidecar, StandardCopyOption.ATOMIC_MOVE)
             sidecar
         } catch (_: java.io.IOException) {
@@ -186,7 +232,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
 
     /** The name for the picture [file] as if it were called [named]. */
     private fun privateName(named: Path, file: Path): String {
-        val key = "$named\u0000${Files.size(file)}\u0000${Files.getLastModifiedTime(file).toMillis()}"
+        val attributes = Files.readAttributes(file, BasicFileAttributes::class.java)
+        val key = "$named\u0000${attributes.size()}\u0000${attributes.lastModifiedTime().toMillis()}"
         return KEY_PREFIX + MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8)).hex() + SUFFIX
     }
 
@@ -204,7 +251,21 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     companion object {
-        private val operationLock = Any()
+        internal val operationLock = Any()
+        private val lookupVersion = java.util.concurrent.atomic.AtomicLong()
+        private val lookupCache = ThreadLocal<MutableMap<Path, Pair<Long, Set<String>>>>()
+
+        internal fun invalidateLookup() { lookupVersion.incrementAndGet() }
+
+        internal fun <T> cachingFiles(action: () -> T): T {
+            val previous = lookupCache.get()
+            lookupCache.set(mutableMapOf())
+            try {
+                return action()
+            } finally {
+                if (previous == null) lookupCache.remove() else lookupCache.set(previous)
+            }
+        }
 
         const val SUFFIX = ".ordo-edit.json"
 
@@ -222,7 +283,9 @@ private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
  * A recipe file may come from anywhere (a shared folder, another app): read it only when it is a small regular file and
  * not a link. Real recipes are a few kilobytes; 64 operations stay far below the limit.
  */
-fun readRecipeFile(sidecar: Path): String {
+fun readRecipeFile(sidecar: Path): String = String(readRecipeBytes(sidecar), StandardCharsets.UTF_8)
+
+internal fun readRecipeBytes(sidecar: Path): ByteArray {
     // One open without following links, and a bounded read: the file cannot grow or turn into a link after a check.
     val bytes = Files.newInputStream(sidecar, LinkOption.NOFOLLOW_LINKS).use { input ->
         val buffer = java.io.ByteArrayOutputStream()
@@ -235,7 +298,7 @@ fun readRecipeFile(sidecar: Path): String {
         }
         buffer.toByteArray()
     }
-    return String(bytes, StandardCharsets.UTF_8)
+    return bytes
 }
 
 // The brush budget (20,000 points, ~23 bytes each) alone writes ~460 KB: the reader must take what the editor saves.

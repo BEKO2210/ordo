@@ -10,6 +10,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.trash.isLink
 
 /**
@@ -28,7 +29,9 @@ class CommandRunner internal constructor(
     private val partFiles: PartFileJournal? = null,
     /** With the trash off, undoing a copy deletes it. */
     private val trashEnabled: () -> Boolean = { true },
-    private val fileKey: (File) -> Any? = CommandFiles::fileKey
+    private val fileKey: (File) -> Any? = CommandFiles::fileKey,
+    private val transfer: ((File, File, Boolean, () -> Unit) -> Unit)? = null,
+    private val deleteFile: (File) -> Boolean = File::delete
 ) {
     /** A file this command placed somewhere, as it was right after, to recognise it on undo. */
     data class Placed(val from: File, val to: File, val seen: CommandFiles.Seen)
@@ -59,7 +62,7 @@ class CommandRunner internal constructor(
         var changed = 0
         val created = mutableListOf<File>()
         val sourceOk = isSafeDir(source)
-        for (file in files) {
+        for (file in ImageFileUnits.withoutCompanionFiles(files)) {
             if (!sourceOk || !isSafeFile(file, source)) {
                 skipped++
                 continue
@@ -105,7 +108,7 @@ class CommandRunner internal constructor(
                 if (!to.isFile || !entry.seen.matches(to, fileKey)) false
                 else if (journal.action == "copy") {
                     // For good only while the original holds the same: otherwise the copy may be the last one.
-                    if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
+                    if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && deleteFile(to)
                 } else {
                     putBack(entry.from) { moveTo(to, entry.from) }
                 }
@@ -150,7 +153,8 @@ class CommandRunner internal constructor(
     }
 
     private fun hasSameContent(a: File, b: File): Boolean = try {
-        a.isFile && a.length() == b.length() && a.inputStream().use { first ->
+        a.isFile && a.length() == b.length() && (transfer == null || ImageFileUnits.sameEdits(a, b)) &&
+            a.inputStream().use { first ->
             DataInputStream(b.inputStream()).use { second ->
                 val one = ByteArray(1 shl 16)
                 val two = ByteArray(one.size)
@@ -170,25 +174,31 @@ class CommandRunner internal constructor(
         // Never overwrite: an existing file of the same name is skipped and stays untouched.
         if (target.exists()) return null
         val length = file.length()
-        if (copy) {
-            // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
-            val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
-            partFiles?.record(part.path)
-            try {
-                file.copyTo(part)
-                // A time before 1970 is negative, which setLastModified() refuses with an exception.
-                part.setLastModified(file.lastModified().coerceAtLeast(0))
-                // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
-                if (part.length() != length || !moveTo(part, target)) return null
-            } catch (e: IOException) {
-                return null
-            } finally {
-                part.delete()
-                partFiles?.forget(part.path)
+        fun placeFile(): Boolean {
+            if (copy) {
+                // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
+                val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
+                partFiles?.record(part.path)
+                try {
+                    file.copyTo(part)
+                    // A time before 1970 is negative, which setLastModified() refuses with an exception.
+                    part.setLastModified(file.lastModified().coerceAtLeast(0))
+                    // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
+                    if (part.length() != length || !moveTo(part, target)) return false
+                } catch (e: IOException) {
+                    return false
+                } finally {
+                    part.delete()
+                    partFiles?.forget(part.path)
+                }
+            } else if (!moveTo(file, target)) {
+                return false
             }
-        } else if (!moveTo(file, target)) {
-            return null
+            return true
         }
+        val action = { if (!placeFile()) throw IOException("Cannot place $file") }
+        if (transfer == null) action() else transfer.invoke(file, target, !copy, action)
+        if (!copy && file.exists()) return null
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
     }
@@ -198,13 +208,18 @@ class CommandRunner internal constructor(
      * taken first (O_EXCL). Shared storage has no hard links, which would do it in one step.
      */
     internal fun moveTo(from: File, target: File): Boolean = try {
-        when {
-            !target.createNewFile() -> false
-            from.renameTo(target) -> true
-            else -> {
-                target.delete()
-                false
+        fun moveFile(): Boolean =
+            when {
+                !target.createNewFile() -> false
+                from.renameTo(target) -> true
+                else -> {
+                    target.delete()
+                    false
+                }
             }
+        if (transfer == null) moveFile() else {
+            transfer.invoke(from, target, true) { if (!moveFile()) throw IOException("Cannot move $from") }
+            !from.exists()
         }
     } catch (e: IOException) {
         e.printStackTrace()

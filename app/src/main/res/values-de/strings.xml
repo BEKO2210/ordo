@@ -1337,4 +1337,6 @@
         <item quantity="other">%1$,d Namen angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">Die Originaldatei liegt unter %1$s. Ordo konnte sie nicht vollständig wiederherstellen. Öffne diesen Ordner, um die Kopie zu retten.</string>
+    <string name="image_unit_incomplete">Einige Bildbearbeitungen konnten nicht übertragen oder entfernt werden. Quelldateien wurden möglicherweise beibehalten. Prüfen Sie Quelle und Ziel, bevor Sie etwas löschen.</string>
+    <string name="image_unit_replace_failed">Das vorhandene Bild und seine Bearbeitung konnten nicht sicher aufbewahrt werden. Das Ersetzen wurde angehalten.</string>
 </resources>

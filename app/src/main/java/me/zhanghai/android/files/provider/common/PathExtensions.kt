@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessMode
@@ -49,11 +50,13 @@ fun Path.checkAccess(vararg modes: AccessMode) {
 // Can handle ProgressCopyOption.
 @Throws(IOException::class)
 fun Path.copyTo(target: Path, vararg options: CopyOption) = LinuxCopyMove.withNameLock {
-    val provider = provider
-    if (provider == target.provider) {
-        provider.copy(this, target, *options)
-    } else {
-        ForeignCopyMove.copy(this, target, *options)
+    ImageFileUnits.transfer(this, target, false, options) {
+        val provider = provider
+        if (provider == target.provider) {
+            provider.copy(this, target, *options)
+        } else {
+            ForeignCopyMove.copy(this, target, *options)
+        }
     }
 }
 
@@ -98,7 +101,7 @@ fun Path.createSymbolicLink(target: ByteString, vararg attributes: FileAttribute
 
 @Throws(IOException::class)
 fun Path.delete() {
-    Files.delete(this)
+    LinuxCopyMove.withNameLock { ImageFileUnits.delete(this) { Files.delete(this) } }
 }
 
 @Throws(IOException::class)
@@ -132,11 +135,13 @@ fun Path.getOwner(vararg options: LinkOption): UserPrincipal = Files.getOwner(th
 
 @Throws(IOException::class)
 fun Path.moveTo(target: Path, vararg options: CopyOption) = LinuxCopyMove.withNameLock {
-    val provider = provider
-    if (provider == target.provider) {
-        provider.move(this, target, *options)
-    } else {
-        ForeignCopyMove.move(this, target, *options)
+    ImageFileUnits.transfer(this, target, true, options) {
+        val provider = provider
+        if (provider == target.provider) {
+            provider.move(this, target, *options)
+        } else {
+            ForeignCopyMove.move(this, target, *options)
+        }
     }
 }
 

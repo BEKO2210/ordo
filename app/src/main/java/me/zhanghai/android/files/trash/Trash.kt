@@ -18,6 +18,8 @@ import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
@@ -227,7 +229,12 @@ object Trash {
                 if (root in unreadableRoots) {
                     emptyList<File>()
                 } else {
-                    files.filter { it.path !in knownFiles && it.exists() }
+                    val names = files.mapTo(hashSetOf()) { it.name }
+                    files.filter { file ->
+                        file.path !in knownFiles && file.exists() && ImageFileUnits.endings.none {
+                            file.name.endsWith(it) && file.name.removeSuffix(it) in names
+                        }
+                    }
                 }
             }
         )
@@ -299,6 +306,7 @@ object Trash {
             } ?: return@mapNotNull null
             val entry = parseInfo(id, root, properties) ?: return@mapNotNull null
             knownFiles?.add(entry.file.path)
+            ImageFileUnits.endings.forEach { knownFiles?.add(entry.file.path + it) }
             entry.takeIf { it.file.exists() }
         }
     }
@@ -448,10 +456,19 @@ internal class PrimaryAliasResolver(
  * deleteRecursively() walks through links to folders.
  */
 internal fun File.deleteTree(): Boolean {
+    if (isFile || isLink()) {
+        return try {
+            Paths.get(path).delete()
+            true
+        } catch (e: IOException) {
+            e.printStackTrace()
+            false
+        }
+    }
     // A file, an empty folder or a link.
     if (delete()) return true
     if (isLink()) return false
-    listFiles()?.forEach { it.deleteTree() }
+    listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree() }
     return delete()
 }
 

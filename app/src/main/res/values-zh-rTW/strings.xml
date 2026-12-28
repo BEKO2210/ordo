@@ -1263,4 +1263,6 @@
         <item quantity="other">已調整 %1$,d 個名稱，因為該位置不允許某些字元。</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">原始檔案保存在 %1$s。Ordo 未能完成還原。請開啟此資料夾取回副本。</string>
+    <string name="image_unit_incomplete">部分圖片編輯無法傳輸或移除。來源檔案可能已保留。刪除任何內容前，請檢查來源與目的地。</string>
+    <string name="image_unit_replace_failed">無法安全保留現有圖片及其編輯。已停止取代。</string>
 </resources>

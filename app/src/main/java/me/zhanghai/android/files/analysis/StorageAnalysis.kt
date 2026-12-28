@@ -9,6 +9,7 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 
 class ScannedFile(val path: String, val size: Long, val lastModified: Long) {
     val name: String
@@ -176,8 +177,9 @@ object StorageAnalysis {
         /** Called with the share of bytes hashed, 0 to 1. */
         onProgress: (Float) -> Unit = {}
     ): List<DuplicateGroup> {
-        val candidates = files.filter { !it.isHidden && it.size > 0 }
+        val candidates = files.filter { !it.isHidden && it.size > 0 && !ImageFileUnits.isCompanionFile(File(it.path)) }
             .groupBy { it.size }.values.filter { it.size > 1 }
+            .map { group -> group.filterNot { ImageFileUnits.hasEdit(File(it.path)) } }.filter { it.size > 1 }
         var hashedBytes = 0L
         var reporter: HashProgress? = null
         fun addHashed(bytes: Long) {

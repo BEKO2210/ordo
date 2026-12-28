@@ -2488,4 +2488,6 @@
     <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
     <string name="file_job_write_recovery_kept_format">मूल फ़ाइल %1$s पर सुरक्षित है। Ordo उसे पूरी तरह बहाल नहीं कर सका। कॉपी वापस पाने के लिए यह फ़ोल्डर खोलें।</string>
     <string name="vault_pdf_android7_unsupported">इस Android संस्करण में वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
+    <string name="image_unit_incomplete">कुछ तस्वीरों के संपादन स्थानांतरित या हटाए नहीं जा सके। मूल फ़ाइलें रखी गई हो सकती हैं। कुछ भी हटाने से पहले स्रोत और गंतव्य जाँचें।</string>
+    <string name="image_unit_replace_failed">मौजूदा तस्वीर और उसके संपादन को सुरक्षित नहीं रखा जा सका। बदलना रोक दिया गया।</string>
 </resources>

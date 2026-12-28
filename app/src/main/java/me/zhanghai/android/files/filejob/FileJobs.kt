@@ -96,6 +96,7 @@ import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.editor.image.MAX_RECIPE_FILE_BYTES
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
@@ -190,6 +191,8 @@ import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.vault.isEditPlaceTaken
 import me.zhanghai.android.files.vault.putBackTime
 import me.zhanghai.android.files.vault.putBackTraces
+import me.zhanghai.android.files.vault.keptEditBytes
+import me.zhanghai.android.files.vault.vaultEditValues
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
@@ -814,6 +817,7 @@ private fun FileJob.handleVisitFailed(
     actionAllInfo: ActionAllInfo,
     type: CopyMoveType?
 ): FileVisitResult {
+    if (ImageFileUnits.wasHandled(file)) return FileVisitResult.CONTINUE
     if (exception is InterruptedIOException && exception.isJobCancel()) {
         throw exception
     }
@@ -1010,8 +1014,23 @@ class ArchiveFileJob(
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 val fileInTarget = target.resolveForeign(source.relativize(file))
+                if (file != source && ImageFileUnits.accompaniesPicture(file)) return FileVisitResult.CONTINUE
                 if (archive(file, writer, fileInTarget, archiveFile, transferInfo, ::skipUnreadable)) {
                     ++transferInfo.finishedFileCount
+                    if (file != source && ImageFileUnits.isPicture(file.fileName.toString())) {
+                        try {
+                            for ((ending, recipe) in ImageFileUnits.recipes(file)) {
+                                archive(
+                                    recipe, writer, fileInTarget.resolveSibling(fileInTarget.fileName.toString() + ending),
+                                    archiveFile, transferInfo, ::skipUnreadable
+                                )
+                            }
+                        } catch (e: IOException) {
+                            if (e is InterruptedIOException && e.isJobCancel()) throw e
+                            e.printStackTrace()
+                            transferInfo.skipFileIgnoringSize()
+                        }
+                    }
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1080,7 +1099,8 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
     )
 }
 
-class CopyFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+    private val sources = ImageFileUnits.withoutCompanions(sources)
     override val unfinishedTarget: Path?
         get() = targetDirectory
 
@@ -1151,6 +1171,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 val fileInTarget = directoryTargets.of(file)
+                if (file != source && ImageFileUnits.accompaniesPicture(file)) return FileVisitResult.CONTINUE
                 if (isExtract && fileInTarget.escapes(directoryTargets.root)) {
                     return FileVisitResult.CONTINUE
                 }
@@ -1362,9 +1383,10 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
 }
 
 class DeleteFileJob(
-    private val paths: List<Path>,
+    paths: List<Path>,
     private val permanently: Boolean = false
 ) : FileJob() {
+    private val paths = ImageFileUnits.withoutCompanions(paths)
     private val trashed = mutableListOf<CommandRunner.Trashed>()
     private var transferInfo: TransferInfo? = null
 
@@ -1477,6 +1499,9 @@ class DeleteFileJob(
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                if (ImageFileUnits.wasHandled(file) || file != path && ImageFileUnits.accompaniesPicture(file)) {
+                    return FileVisitResult.CONTINUE
+                }
                 if (!delete(file, transferInfo, actionAllInfo) && file != path) {
                     retainDirectoryAndParents(file.parent, path, retainedDirectories)
                 }
@@ -1603,7 +1628,8 @@ private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPa
     )
 }
 
-class MoveFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+    private val sources = ImageFileUnits.withoutCompanions(sources)
     override val unfinishedTarget: Path?
         get() = targetDirectory
 
@@ -1677,9 +1703,14 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                if (ImageFileUnits.wasHandled(file) || ImageFileUnits.accompaniesPicture(file)) return FileVisitResult.CONTINUE
                 val fileInTarget = directoryTargets.of(file)
                 try {
                     moveAtomically(file, fileInTarget)
+                    if (ImageFileUnits.wasRetained(file)) {
+                        retainDirectoryAndParents(file.parent, source, retainedDirectories)
+                        return FileVisitResult.CONTINUE
+                    }
                     transferInfo.addTransferredFile(fileInTarget)
                     ++transferInfo.finishedFileCount
                     throwIfInterrupted()
@@ -2075,7 +2106,7 @@ private fun FileJob.copyOrMove(
             }
         }
     } while (retry)
-    return true
+    return !ImageFileUnits.wasRetained(source)
 }
 
 private fun FileJob.postCopyMoveNotification(
@@ -2266,12 +2297,7 @@ private fun FileJob.rename(path: Path, newPath: Path) {
     do {
         retry = false
         try {
-            if (path.isLinuxPath && newPath.isLinuxPath) {
-                EditRecipeStore(File(service.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
-                    .rename(path.toFile().toPath(), newPath.toFile().toPath()) { moveAtomically(path, newPath) }
-            } else {
-                moveAtomically(path, newPath)
-            }
+            moveAtomically(path, newPath)
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
@@ -3363,7 +3389,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 if (!Trash.withClaim(entry.file) {
                     moveAtomically(Paths.get(entry.file.path), target)
-                    entry.infoFile.delete()
+                    if (!ImageFileUnits.wasRetained(Paths.get(entry.file.path))) entry.infoFile.delete()
                 }) throw FileInUseException(entry.file.path)
                 restoredPaths.add(target)
                 if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
@@ -3409,7 +3435,8 @@ private fun logVaultError(exception: IOException) {
     Log.w("VaultJob", exception.stackTraceWithoutMessages())
 }
 
-class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
+class MoveToVaultJob(paths: List<Path>) : FileJob() {
+    private val paths = ImageFileUnits.withoutCompanions(paths)
     // Chosen as well, but already in the vault with their picture.
     private val movedAlong = mutableSetOf<Path>()
 
@@ -3433,27 +3460,32 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     private fun moveToVault(path: Path) {
         while (true) {
             try {
-                val size = path.readAttributes(BasicFileAttributes::class.java).size()
-                val state = ForeignCopyMove.movedFileState(path)
-                val traces = VaultTraces(path)
-                var entry: VaultEntry? = null
-                try {
-                    path.newInputStream().use { entry = Vault.store.add(path.toString(), it, kept = traces.kept) }
-                    ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
-                    ForeignCopyMove.requireUnchanged(path, state)
-                    path.delete()
-                } catch (e: IOException) {
-                    // The original stays, so the copy must go or the file would exist twice. But a server may have
-                    // deleted the original although its answer was lost: then this copy is the only one. A file that
-                    // changed meanwhile is not the one that was copied, and the old version is only here.
-                    if (e !is NoSuchFileException && e !is FileInUseException
-                        && path.exists(LinkOption.NOFOLLOW_LINKS)) {
-                        entry?.let { Vault.store.delete(it) }
+                LinuxCopyMove.withNameLock {
+                    synchronized(EditRecipeStore.operationLock) {
+                        val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                        val state = ForeignCopyMove.movedFileState(path)
+                        val traces = VaultTraces(path)
+                        var entry: VaultEntry? = null
+                        try {
+                            path.newInputStream().use { entry = Vault.store.add(path.toString(), it, kept = traces.kept) }
+                            ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+                            ForeignCopyMove.requireUnchanged(path, state)
+                            traces.requireEditsUnchanged()
+                            ImageFileUnits.withoutRecipes { path.delete() }
+                        } catch (e: IOException) {
+                            // The original stays, so the copy must go or the file would exist twice. But a server may have
+                            // deleted the original although its answer was lost: then this copy is the only one. A file that
+                            // changed meanwhile is not the one that was copied, and the old version is only here.
+                            if (e !is NoSuchFileException && e !is FileInUseException
+                                && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                                entry?.let { Vault.store.delete(it) }
+                            }
+                            throw e
+                        }
+                        traces.remove()
+                        movedAlong += traces.removedFiles
                     }
-                    throw e
                 }
-                traces.remove()
-                movedAlong += traces.removedFiles
                 // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
                 // named ".ts" is recognized by its content.
                 VideoThumbnailFetcher.clearCache()
@@ -3506,15 +3538,19 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         var restored: Pair<Path, Any>? = null
         while (true) {
             try {
-                val kept = Vault.store.kept(entry)
-                val target = restored?.takeIf { fileState(it.first) == it.second }?.first
-                    ?: copyOut(entry, kept).also {
-                        restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
+                LinuxCopyMove.withNameLock {
+                    synchronized(EditRecipeStore.operationLock) {
+                        val kept = Vault.store.kept(entry)
+                        val target = restored?.takeIf { fileState(it.first) == it.second }?.first
+                            ?: copyOut(entry, kept).also {
+                                restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
+                            }
+                        putBackTraces(kept, entry.originalPath, File(target.toString()))
+                        LinuxCopyMove.syncDirectoryOf(target.toString())
+                        if (!Vault.store.delete(entry)) {
+                            throw IOException("Cannot remove ${entry.name} from the vault")
+                        }
                     }
-                putBackTraces(kept, entry.originalPath, File(target.toString()))
-                LinuxCopyMove.syncDirectoryOf(target.toString())
-                if (!Vault.store.delete(entry)) {
-                    throw IOException("Cannot remove ${entry.name} from the vault")
                 }
                 return
             } catch (e: IOException) {
@@ -3756,6 +3792,7 @@ class RestoreBackupJob(
     private val pendingEdits = mutableListOf<Triple<ReadArchive.Entry, String, File>>()
     private val restoredFolders = mutableSetOf<File>()
     private val restoredFiles = mutableMapOf<String, String>()
+    private val backupEdits = mutableMapOf<String, MutableMap<String, String>>()
     private val vaultSkipped: Int
         get() = if (restoreVault) 0 else vaultFileCount
     private var processedSize = 0L
@@ -3767,6 +3804,7 @@ class RestoreBackupJob(
     override fun run() {
         try {
             postProgress(0, null)
+            indexPictureEdits()
             openRestoreChannel(source).use {
                 ReadArchive(it, listOfNotNull(password)).use { archive ->
                     var isFirstEntry = true
@@ -3936,7 +3974,7 @@ class RestoreBackupJob(
         val picture = path.removeSuffix(ending)
         if (heldEdits.any { it.picture != picture || it.key == key }) restoreHeldEdits()
         if (key == null) {
-            restoreVaultEntry(path, entry.size, addedAt, heldEdits.associate { it.key to it.text }) {
+            restoreVaultEntry(path, entry.size, addedAt, vaultEditValues(heldEdits.associate { it.key to it.bytes })) {
                 archive.newDataInputStream()
             }
             // Those the picture did not take.
@@ -3945,8 +3983,6 @@ class RestoreBackupJob(
             val bytes = ByteArrayOutputStream().also { readAndVerifyEntry(archive, entry.size, it) }.toByteArray()
             val edit = HeldEdit(picture, key, path, bytes, addedAt)
             heldEdits += edit
-            // No text of ours: as text it would not be the same file any more.
-            if (!edit.text.toByteArray().contentEquals(bytes)) restoreHeldEdits()
         }
     }
 
@@ -4060,14 +4096,23 @@ class RestoreBackupJob(
         val twins = mutableListOf<File>()
         fun isTaken(candidate: String): Boolean {
             val state = restoreDestinationState(storageRoot, candidate)
-            if (state is RestoreDestinationState.ExistingFile && state.size == entry.size) {
+            if (state is RestoreDestinationState.ExistingFile && state.size == entry.size &&
+                (!ImageFileUnits.isPicture(relativePath) || samePictureEdits(File(storageRoot, candidate), relativePath))) {
                 twins += File(storageRoot, candidate)
             }
             return state !is RestoreDestinationState.Missing
         }
-        val destination = if (editEnding != null) {
-            restoredPicture?.plus(editEnding)?.also { isTaken(it) }
-                ?: freeRestorePath(relativePath) { it == relativePath || isTaken(it) }
+        var sinkRoot = storageRoot
+        val destination = if (editEnding != null && restoredPicture != null) {
+            val pictureFile = File(storageRoot, restoredPicture)
+            val recipeFile = ImageFileUnits.destination(Paths.get(pictureFile.path), editEnding).toFile()
+            if (!recipeFile.toPath().startsWith(storageRoot.toPath())) sinkRoot = service.noBackupFilesDir
+            val candidate = recipeFile.relativeTo(sinkRoot).path
+            val state = restoreDestinationState(sinkRoot, candidate)
+            if (state is RestoreDestinationState.ExistingFile && state.size == entry.size) twins += recipeFile
+            candidate
+        } else if (editEnding != null) {
+            freeRestorePath(relativePath) { it == relativePath || isTaken(it) }
         } else {
             freeRestorePath(relativePath) { candidate ->
                 isTaken(candidate) || VAULT_EDIT_ENDINGS.values.any { ending ->
@@ -4078,7 +4123,7 @@ class RestoreBackupJob(
         }
         val digest = if (twins.isEmpty()) null else MessageDigest.getInstance("SHA-256")
         var sink = try {
-            destination?.let { RestoreEntrySink.create(storageRoot, it) }
+            destination?.let { RestoreEntrySink.create(sinkRoot, it) }
         } catch (e: Exception) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
@@ -4131,6 +4176,50 @@ class RestoreBackupJob(
         } finally {
             sink?.abort()
         }
+    }
+
+    private fun indexPictureEdits() {
+        openRestoreChannel(source).use { channel ->
+            ReadArchive(channel, listOfNotNull(password)).use { archive ->
+                var first = true
+                var legacy = true
+                while (true) {
+                    throwIfInterrupted()
+                    val entry = archive.readEntry(StandardCharsets.UTF_8) ?: break
+                    if (first) {
+                        legacy = !isBackupFormatMarker(entry.name, entry.type == PosixFileType.DIRECTORY)
+                        first = false
+                    }
+                    val path = checkedRestoreEntryPath(entry, legacy)
+                    if (path.isVault || entry.type != PosixFileType.REGULAR_FILE) continue
+                    val ending = ImageFileUnits.endings.firstOrNull { path.relativePath.endsWith(it) } ?: continue
+                    val picture = path.relativePath.removeSuffix(ending)
+                    backupEdits.getOrPut(picture) { mutableMapOf() }[ending] = recipeHash(archive.newDataInputStream())
+                }
+            }
+        }
+    }
+
+    private fun recipeHash(input: InputStream): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(RESTORE_BUFFER_SIZE)
+        while (true) {
+            throwIfInterrupted()
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun samePictureEdits(picture: File, path: String): Boolean = try {
+        val edits = ImageFileUnits.store.filesFor(picture.toPath()).mapKeys { EditRecipeStore.SUFFIX + it.key }
+            .mapValues { (_, recipe) -> FileInputStream(recipe.toFile()).use(::recipeHash) }
+        edits == backupEdits[path].orEmpty()
+    } catch (e: IOException) {
+        if (e is InterruptedIOException && e.isJobCancel()) throw e
+        e.printStackTrace()
+        false
     }
 
     private fun postProgressIfNeeded(fileName: String, notificationText: String = fileName) {
@@ -4632,22 +4721,7 @@ class BackupJob(
                             skipped += entryName
                             return FileVisitResult.CONTINUE
                         }
-                        try {
-                            val picture = file.toFile().toPath()
-                            val sidecar = recipes.sidecarFor(picture)
-                            if (sidecar.parent == recipeDirectory) {
-                                val recipe = recipes.find(picture)
-                                if (recipe != null) skipped += entryName + EditRecipeStore.SUFFIX
-                                val backup = sidecar.resolveSibling(sidecar.fileName.toString() + ".bak")
-                                if (java.nio.file.Files.exists(backup, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                                    skipped += entryName + EditRecipeStore.SUFFIX + ".bak"
-                                }
-                            }
-                        } catch (e: IOException) {
-                            if (e is InterruptedIOException && e.isJobCancel()) throw e
-                            e.printStackTrace()
-                            skipped += entryName + EditRecipeStore.SUFFIX
-                        }
+                        if (ImageFileUnits.accompaniesPicture(file)) return FileVisitResult.CONTINUE
                         val name = uniqueEntryName(entryName, usedNames)
                         sources += BackupSource(
                             name, attributes.size(), attributes.lastModifiedTime()
@@ -4658,6 +4732,28 @@ class BackupJob(
                             } catch (e: Throwable) {
                                 try { channel.close() } catch (close: Throwable) { e.addSuppressed(close) }
                                 throw e
+                            }
+                        }
+                        if (ImageFileUnits.isPicture(file.fileName.toString())) {
+                            try {
+                                for ((ending, recipe) in recipes.filesFor(file.toFile().toPath())) {
+                                    val recipeName = name + EditRecipeStore.SUFFIX + ending
+                                    if (!usedNames.add(recipeName)) throw IOException("Duplicate recipe entry: $recipeName")
+                                    val saved = recipe.toFile()
+                                    sources += BackupSource(
+                                        recipeName, saved.length(), FileTime.fromMillis(saved.lastModified())
+                                    ) {
+                                        val input = FileInputStream(saved)
+                                        try { input to input.channel.size() } catch (e: Throwable) {
+                                            try { input.close() } catch (close: Throwable) { e.addSuppressed(close) }
+                                            throw e
+                                        }
+                                    }
+                                }
+                            } catch (e: IOException) {
+                                if (e is InterruptedIOException && e.isJobCancel()) throw e
+                                e.printStackTrace()
+                                skipped += name + EditRecipeStore.SUFFIX
                             }
                         }
                     }
@@ -4691,8 +4787,8 @@ class BackupJob(
             // before the picture, so that the restore has it when the picture comes. An older Ordo restores both.
             val files = entries.flatMap { entry ->
                 val kept = Vault.store.kept(entry)
-                VAULT_EDIT_ENDINGS.filterKeys { it in kept }.map { (key, ending) ->
-                    val bytes = kept.getValue(key).toByteArray()
+                VAULT_EDIT_ENDINGS.filterKeys { keptEditBytes(kept, it) != null }.map { (key, ending) ->
+                    val bytes = checkNotNull(keptEditBytes(kept, key))
                     BackupSource(
                         entry.originalPath + ending, bytes.size.toLong(), FileTime.fromMillis(entry.addedAt)
                     ) { bytes.inputStream() to bytes.size.toLong() }
