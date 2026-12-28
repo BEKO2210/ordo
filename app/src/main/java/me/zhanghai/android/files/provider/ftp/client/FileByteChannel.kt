@@ -31,6 +31,9 @@ class FileByteChannel(
     // STOR at offset 0 truncates; after any write, a later write at 0 would destroy what was already stored.
     private var hasWritten = false
 
+    // Also when it failed: closing then must not empty a file the server refused to replace.
+    private var isWriteTried = false
+
     private inline fun <R> useClient(block: () -> R): R =
         synchronized(clientLock) {
             if (!isInSync) throw IOException("The connection was lost during an earlier transfer")
@@ -75,6 +78,7 @@ class FileByteChannel(
         if (position == 0L && hasWritten) {
             throw IOException("Unsupported non-sequential write")
         }
+        isWriteTried = true
         useClient {
             client.restartOffset = position
             ByteBufferInputStream(source).use {
@@ -111,8 +115,8 @@ class FileByteChannel(
                 }
             }
         }
-        // Emptied already: the next write starts the file, and closing need not do it again.
         hasWritten = false
+        isWriteTried = true
     }
 
     @Throws(IOException::class)
@@ -127,7 +131,7 @@ class FileByteChannel(
     override fun onClose() {
         synchronized(clientLock) {
             try {
-                if (truncate && !hasWritten && isInSync) onTruncate(0)
+                if (truncate && !isWriteTried && isInSync) onTruncate(0)
             } finally {
                 releaseClient(isInSync)
             }
