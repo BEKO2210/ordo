@@ -368,6 +368,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     /** Ordo's own open-cache copy of an archive entry, not a user folder that happens to be named open_cache. */
     private fun isOwnOpenCachePath(pathUri: String): Boolean {
+        // Resolving the path touches the storage, and this runs in onCreate: only for the few that can be meant.
+        if ("/${AppPrivateStorage.OPEN_CACHE_DIRECTORY}/" !in pathUri) return false
         val path = try {
             val uri = URI.create(pathUri)
             if (uri.scheme != "file") return false

@@ -320,6 +320,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private fun showQuickAccessMenu(anchor: View, item: QuickAccessItem) {
         val position = binding.quickAccessList.getChildAdapterPosition(anchor)
         if (quickAccessAdapter.items.getOrNull(position)?.path != item.path) return
+        if (!QuickAccessRemoval.isThere(item)) return
         val context = requireContext()
         PopupMenu(context, anchor, Gravity.END).apply {
             inflate(R.menu.home_quick_access)

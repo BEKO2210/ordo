@@ -25,7 +25,7 @@ import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.getIconRes
 import me.zhanghai.android.files.compat.isRemovableCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
-import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
+import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.player.isPlayableAudioMimeType
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.composed
@@ -251,7 +251,8 @@ class HomeRepository(private val context: Context) {
     fun loadQuickAccess(): List<QuickAccessItem> {
         @Suppress("DEPRECATION")
         val external = Environment.getExternalStorageDirectory()
-        val standard = StandardDirectoriesLiveData.valueCompat.filter { it.isEnabled }.map {
+        // From the settings, not from the LiveData: that one stands still while nobody observes it.
+        val standard = standardDirectories.filter { it.isEnabled }.map {
             QuickAccessItem(
                 it.getTitle(context), Paths.get(external.resolve(it.relativePath).path), it.iconRes,
                 QuickAccessKind.Standard(it.relativePath), hideIfEmpty = true

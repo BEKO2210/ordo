@@ -9,7 +9,7 @@ import android.view.Menu
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
-import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
+import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
@@ -31,6 +31,12 @@ object QuickAccessRemoval {
         add(R.id.action_remove_from_quick_access)
     }
 
+    /** False for a tile that is still on screen while home reloads, after it was removed. */
+    fun isThere(item: QuickAccessItem): Boolean = when (val kind = item.kind) {
+        is QuickAccessKind.Bookmark -> Settings.BOOKMARK_DIRECTORIES.valueCompat.any { it.id == kind.directory.id }
+        is QuickAccessKind.Standard -> standardDirectories.any { it.key == kind.relativePath && it.isEnabled }
+    }
+
     fun remove(item: QuickAccessItem): Undo = when (val kind = item.kind) {
         is QuickAccessKind.Bookmark -> {
             val index = Settings.BOOKMARK_DIRECTORIES.valueCompat.indexOfFirst { it.id == kind.directory.id }
@@ -44,7 +50,7 @@ object QuickAccessRemoval {
             val previous = if (index != -1) {
                 settingsList[index]
             } else {
-                StandardDirectoriesLiveData.valueCompat.find { it.key == key }!!.toSettings()
+                standardDirectories.find { it.key == key }!!.toSettings()
             }
             val disabled = previous.copy(isEnabled = false)
             if (index != -1) settingsList[index] = disabled else settingsList += disabled

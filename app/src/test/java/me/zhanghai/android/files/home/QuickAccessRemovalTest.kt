@@ -93,6 +93,22 @@ class QuickAccessRemovalTest {
         assertTrue(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
     }
 
+    /** A tile stays on screen until home has loaded again: a second removal then must find nothing to undo. */
+    @Test
+    fun aRemovedEntryIsNotThereUntilItIsUndone() {
+        Settings.STANDARD_DIRECTORY_SETTINGS.putValue(listOf(StandardDirectorySettings("Download", null, true)))
+        val project = BookmarkDirectory("Project", Paths.get("/storage/emulated/0/Project"))
+        BookmarkDirectories.add(project)
+        val tile = QuickAccessItem("Project", project.path, R.drawable.directory_icon_white_24dp, QuickAccessKind.Bookmark(project))
+        for (item in listOf(tile, standard("Download"))) {
+            assertTrue(QuickAccessRemoval.isThere(item))
+            val undo = QuickAccessRemoval.remove(item)
+            assertFalse(QuickAccessRemoval.isThere(item))
+            QuickAccessRemoval.undo(undo)
+            assertTrue(QuickAccessRemoval.isThere(item))
+        }
+    }
+
     private fun bookmark(name: String) =
         QuickAccessItem(name, Paths.get("/storage/emulated/0/$name"), R.drawable.directory_icon_white_24dp,
             QuickAccessKind.Bookmark(BookmarkDirectory(name, Paths.get("/storage/emulated/0/$name"))))

@@ -120,6 +120,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun reload() = auto.reloadNow()
 
     fun removeQuickAccess(item: QuickAccessItem) {
+        // Twice on the same tile: a second undo would put the bookmark in twice.
+        if (!QuickAccessRemoval.isThere(item)) return
         val offer = QuickAccessRemovalOffer(QuickAccessRemoval.remove(item), item.name)
         quickAccessRemovalOffers += offer
         _quickAccessRemoval.value = offer
