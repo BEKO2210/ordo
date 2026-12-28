@@ -296,4 +296,46 @@ class EditRecipeStoreTest {
         assertFalse(destination.toFile().exists())
     }
 
+    @Test
+    fun aRecipeIsStillFoundWhenTheFolderBecomesReadOnly() {
+        val directory = temporaryFolder.newFolder("changed-permissions")
+        val original = directory.resolve("image.jpg").apply { writeText("picture") }
+        val store = EditRecipeStore(temporaryFolder.newFolder("changed-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        store.save(original.toPath(), recipe)
+        directory.setWritable(false)
+        try {
+            assertEquals(recipe, store.load(original.toPath())!!.recipe)
+        } finally {
+            directory.setWritable(true)
+        }
+    }
+
+    @Test
+    fun aPrivateRecipeIsStillFoundWhenTheFolderBecomesWritable() {
+        val directory = temporaryFolder.newFolder("now-writable")
+        val original = directory.resolve("image.jpg").apply { writeText("picture") }
+        val store = EditRecipeStore(temporaryFolder.newFolder("was-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        directory.setWritable(false)
+        try {
+            store.save(original.toPath(), recipe)
+        } finally {
+            directory.setWritable(true)
+        }
+        assertEquals(recipe, store.load(original.toPath())!!.recipe)
+    }
+
+    @Test
+    fun aDirectoryOrDanglingLinkAtTheRecipePathIsAnErrorRatherThanNoEdit() {
+        val original = temporaryFolder.newFile("photo.jpg")
+        val sidecar = original.toPath().resolveSibling(original.name + EditRecipeStore.SUFFIX)
+        val store = EditRecipeStore(temporaryFolder.newFolder("invalid-private").toPath())
+        java.nio.file.Files.createDirectory(sidecar)
+        assertThrows(java.io.IOException::class.java) { store.load(original.toPath()) }
+        java.nio.file.Files.delete(sidecar)
+        java.nio.file.Files.createSymbolicLink(sidecar, sidecar.resolveSibling("missing"))
+        assertThrows(java.io.IOException::class.java) { store.load(original.toPath()) }
+    }
+
 }

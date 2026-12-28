@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.editor.image
 
+import java.io.IOException
+import java.nio.file.attribute.BasicFileAttributes
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -143,17 +145,34 @@ class EditRecipeStore(private val privateDirectory: Path) {
      * picture's whole content: while any is left, [readLegacy] reads the picture once to find it and renames it.
      */
     fun find(original: Path, readLegacy: Boolean = true): Path? {
-        val sidecar = sidecarFor(original)
-        if (Files.isRegularFile(sidecar)) return sidecar
-        if (!readLegacy || sidecar.parent != privateDirectory || !hasLegacyRecipes()) return null
+        if (fitsBeside(original.fileName.toString())) {
+            val adjacent = original.resolveSibling(original.fileName.toString() + SUFFIX)
+            if (recipeExists(adjacent)) return adjacent
+        }
+        try {
+            Files.readAttributes(privateDirectory, BasicFileAttributes::class.java)
+        } catch (_: NoSuchFileException) {
+            return null
+        }
+        val sidecar = privateDirectory.resolve(privateName(original))
+        if (recipeExists(sidecar)) return sidecar
+        if (!readLegacy || !hasLegacyRecipes()) return null
         val legacy = privateDirectory.resolve(contentHash(original) + SUFFIX)
-        if (!Files.isRegularFile(legacy)) return null
+        if (!recipeExists(legacy)) return null
         return try {
             Files.move(legacy, sidecar, StandardCopyOption.ATOMIC_MOVE)
             sidecar
         } catch (_: java.io.IOException) {
-            if (Files.isRegularFile(sidecar)) sidecar else legacy
+            if (recipeExists(sidecar)) sidecar else legacy
         }
+    }
+
+    private fun recipeExists(path: Path): Boolean = try {
+        val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        if (!attributes.isRegularFile) throw IOException("Not a regular recipe: $path")
+        true
+    } catch (_: NoSuchFileException) {
+        false
     }
 
     private fun hasLegacyRecipes(): Boolean = try {
