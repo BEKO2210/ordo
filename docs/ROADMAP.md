@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-27**.
+Stand der neuesten Quelldaten: **2026-12-28**.
 
 ## Aktuelle Version
 
@@ -85,65 +85,74 @@ Issues:
 - [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
 - [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · offen
 
-## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
+## [1\.4\.0 – New design](https://github.com/BEKO2210/ordo/milestone/17)
 
 Fortschritt: `░░░░░ 0/0`
 
-A complete PDF suite: fast reader with search, outline, night mode, reflow; highlights, notes, ink; fill and sign forms; merge, split, reorder, compress, password; images to PDF; on-device AI summary and questions about a document.
+A second design for the whole app, switched on in the settings; Classic stays.
 
 Issues:
 - Keine.
 
-## [1\.3\.0 – Notizen &amp; Editor](https://github.com/BEKO2210/ordo/milestone/6)
+## [1\.5\.0 – Ordo PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
 Fortschritt: `░░░░░ 0/0`
 
-Notes and a real editor: Markdown with live preview, rich notes with checklists and attachments, code editor with syntax highlighting for common languages, JSON/YAML/XML validate-format-query, diff, large files; on-device AI to write, explain, fix and convert.
+A PDF app of its own: read, search, bookmarks, dark pages; highlights, notes, forms, signature; order and merge pages; camera scanner with on-device OCR. Later: compress, convert, edit existing text. No subscription.
 
 Issues:
 - Keine.
 
-## [1\.4\.0 – Scanner](https://github.com/BEKO2210/ordo/milestone/7)
+## [1\.5\.5 – Scanner](https://github.com/BEKO2210/ordo/milestone/7)
 
 Fortschritt: `░░░░░ 0/0`
 
-Camera scanner at app-store level: edge detection, perspective, cleanup, multi-page to PDF, on-device OCR (searchable PDF, copy text), QR and barcode reading and creating, ID/receipt modes.
+Camera scanner for Ordo PDF: edge detection, perspective, cleanup, multi-page, on-device OCR (searchable PDF, copy text), QR and barcodes.
 
 Issues:
 - Keine.
 
-## [1\.5\.0 – Rekorder](https://github.com/BEKO2210/ordo/milestone/8)
+## [1\.6\.0 – Ordo Bridge \(MCP\) &amp; Share](https://github.com/BEKO2210/ordo/milestone/10)
 
 Fortschritt: `░░░░░ 0/0`
 
-Voice recorder with high-quality formats, markers, trimming, background recording, on-device transcription and summaries, speaker labels where possible.
+AI agents on the computer read chosen folders over Wi-Fi: pairing by QR code, read-only first, one tap on the phone ends it. On the same pairing: files between phone and computer without account or cloud.
 
 Issues:
 - Keine.
 
-## [1\.6\.0 – Browser](https://github.com/BEKO2210/ordo/milestone/9)
+## [1\.7\.0 – Search in everything](https://github.com/BEKO2210/ordo/milestone/18)
 
 Fortschritt: `░░░░░ 0/0`
 
-Private browser: tracker and ad blocking, reader mode, downloads straight into Ordo's folders, tabs, bookmarks, no telemetry; files and media from the web open in Ordo's own viewers.
+File names, documents, PDF text, text in pictures, music, video, archives; the index stays on the device, the vault stays out of it.
 
 Issues:
 - Keine.
 
-## [1\.7\.0 – Ordo Bridge \(MCP\)](https://github.com/BEKO2210/ordo/milestone/10)
+## [1\.8\.0 – Understand documents](https://github.com/BEKO2210/ordo/milestone/19)
 
 Fortschritt: `░░░░░ 0/0`
 
-Connect AI agents (Claude Code, Codex, others) to the phone over Wi-Fi via MCP: pairing code, read-only first, every change confirmed on the phone, delete only to the trash, visible audit log, one-tap disconnect.
+Find, sort and add up invoices, contracts and deadlines, on the device, with a preview before anything changes.
 
 Issues:
 - Keine.
 
-## [1\.8\.0 – Ordo Desktop](https://github.com/BEKO2210/ordo/milestone/11)
+## [1\.9\.0 – History &amp; automations](https://github.com/BEKO2210/ordo/milestone/20)
 
 Fortschritt: `░░░░░ 0/0`
 
-Desktop companion for Windows (.exe), Linux and macOS: manage the phone's files over the Bridge, live view of the phone screen, drag and drop, same confirmations and audit log.
+Every file action traceable and undoable where possible; simple rules on top.
+
+Issues:
+- Keine.
+
+## [1\.10\.0 – AI chat](https://github.com/BEKO2210/ordo/milestone/21)
+
+Fortschritt: `░░░░░ 0/0`
+
+Free conversation with the language model on the device, offline and without an account, also about one's own files.
 
 Issues:
 - Keine.
@@ -162,6 +171,33 @@ Issues:
 Fortschritt: `░░░░░ 0/0`
 
 Protection for people who are not tech-savvy (parents, grandparents): on-device malware/APK scanner, stalkerware and spy-app detection (Spyhound know-how), scam and phishing link warnings in browser and downloads, permission audit (camera, microphone, location, accessibility, device admin), room check for hidden cameras (camhound), a simple safe mode with confirmations, and remote help for family over Ordo Bridge. Nothing leaves the phone without consent.
+
+Issues:
+- Keine.
+
+## [Later – Notes &amp; editor](https://github.com/BEKO2210/ordo/milestone/6)
+
+Fortschritt: `░░░░░ 0/0`
+
+Markdown with live preview, notes with checklists and attachments, code editor, JSON/YAML/XML, diff, large files.
+
+Issues:
+- Keine.
+
+## [Later – Ordo Desktop](https://github.com/BEKO2210/ordo/milestone/11)
+
+Fortschritt: `░░░░░ 0/0`
+
+Desktop companion for Windows, Linux and macOS on top of the Bridge.
+
+Issues:
+- Keine.
+
+## [Later – Recorder](https://github.com/BEKO2210/ordo/milestone/8)
+
+Fortschritt: `░░░░░ 0/0`
+
+Voice recorder with markers, trimming, background recording, on-device transcription.
 
 Issues:
 - Keine.
