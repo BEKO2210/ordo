@@ -34,6 +34,7 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         // The files were too many to survive the end of the process.
         if (args.files.isEmpty()) {
             dismiss()
+            return
         }
         if (Trash.deleteOffer(args.files.map { it.path }) == DeleteOffer.PERMANENT) (requireDialog() as AlertDialog).markDeletion()
     }

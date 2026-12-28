@@ -44,11 +44,11 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = BatchRenameDialogBinding.inflate(layoutInflater)
         val files = files
-        fun newNames() = BatchRename.newNames(
-            files.map { it.name to it.attributes.isDirectory }, binding.patternEdit.text.toString()
-        )
+        val names = files.map { it.name to it.attributes.isDirectory }
+        fun newNames(count: Int = names.size) =
+            BatchRename.newNames(names, binding.patternEdit.text.toString(), count = count)
         fun updatePreview() {
-            val preview = files.zip(newNames()).take(PREVIEW_COUNT)
+            val preview = files.zip(newNames(PREVIEW_COUNT))
                 .joinToString("\n") { (file, newName) -> "${file.name} → $newName" }
             binding.previewText.text = if (files.size > PREVIEW_COUNT) "$preview\n…" else preview
         }

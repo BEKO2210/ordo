@@ -36,6 +36,18 @@ class BatchRenameTest {
     }
 
     @Test
+    fun aPreviewHasTheNamesTheFilesWillGet() {
+        val files = (1..120).map { "f$it.txt" to false }
+        assertEquals(listOf("Rom 001.txt", "Rom 002.txt"), BatchRename.newNames(files, "Rom", count = 2))
+    }
+
+    @Test(timeout = 5_000)
+    fun thousandsOfFilesAreCheckedAtOnce() {
+        val names = (1..50_000).map { "a rather long name of a picture $it.jpg" }
+        assertEquals(null, BatchRename.conflict(names.mapIndexed { i, name -> name to "Rom $i.jpg" }, names))
+    }
+
+    @Test
     fun customStart() {
         assertEquals(listOf("x 09", "x 10"), BatchRename.newNames(listOf("a" to true, "b" to true), "x", 9))
     }

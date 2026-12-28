@@ -64,7 +64,7 @@ class ProviderFileSystemView(private val user: User) : FileSystemView {
         }
         val homeReal = File(home.toString()).canonicalPath
         val real = file.canonicalPath
-        return real != homeReal && !real.startsWith("$homeReal/")
+        return real != homeReal && !real.startsWith(homeReal.trimEnd('/') + "/")
     }
 
     override fun isRandomAccessible(): Boolean =

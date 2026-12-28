@@ -98,6 +98,9 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
                     } catch (e: IOException) {
                         if (e is InterruptedIOException && e.isJobCancel()) throw e
                         false
+                    } catch (e: StackOverflowError) {
+                        // A regular expression that is too much for this file.
+                        false
                     }
                 if (matches) {
                     paths.add(file)

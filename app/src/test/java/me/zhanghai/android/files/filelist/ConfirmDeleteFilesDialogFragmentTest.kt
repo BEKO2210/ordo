@@ -111,6 +111,15 @@ class ConfirmDeleteFilesDialogFragmentTest {
         assertEquals(listOf("Album"), Host.last!!.first.map { it.name })
     }
 
+    /** What is left of a selection of thousands after the end of the process. */
+    @Test
+    fun withoutFilesItClosesAndDeletesNothing() {
+        Settings.TRASH_ENABLED.putValue(false)
+        show()
+        assertTrue(host().childFragmentManager.fragments.none { it is ConfirmDeleteFilesDialogFragment })
+        assertNull(Host.last)
+    }
+
     /** Android ends the app when a saved state passes about 1 MB; thousands of files are more than that. */
     @Test
     fun aLargeSelectionStaysInTheProcessWhenItIsSaved() {

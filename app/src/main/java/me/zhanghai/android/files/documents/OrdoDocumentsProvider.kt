@@ -192,6 +192,9 @@ class OrdoDocumentsProvider : DocumentsProvider() {
                         try {
                             setDataSource(file.path)
                             embeddedPicture
+                        } catch (e: RuntimeException) {
+                            // How it says that a file is broken.
+                            null
                         } finally {
                             release()
                         }
