@@ -300,8 +300,10 @@ class ImageEditorFragment : Fragment() {
                     it.isChecked = !it.isChecked
                     defaultSharedPreferences.edit { putBoolean(KEY_PANEL_BOTTOM, it.isChecked) }
                     applyPanelPosition()
-                    // Chips and buttons lie differently beside the picture.
-                    if (studio == null) fillTool(tool)
+                    // Chips and buttons lie differently beside the picture; the new design also moves the floating
+                    // brush card of "Remove spots" home or out when the column appears or goes.
+                    val studio = studio
+                    if (studio == null) fillTool(tool) else studio.showTool(tool) { fillTool(tool) }
                 }
                 R.id.action_copy_image_settings -> {
                     showToast(
@@ -2058,10 +2060,17 @@ class ImageEditorFragment : Fragment() {
 
     private fun showCurves() {
         binding.rulerRow.isVisible = false
-        binding.specialControl.layoutParams.height = if (studio == null && isSidePanel) {
-            // Whole in a low window too: a drag on it draws and does not scroll.
-            if (sidePanelHasRoom(resources.configuration.screenHeightDp)) ViewGroup.LayoutParams.WRAP_CONTENT else dp(192)
-        } else dp(if (studio == null) 256 else if (isSidePanel) 340 else 300)
+        val lowStudio = studio != null && isSidePanel && !sidePanelHasRoom(resources.configuration.screenHeightDp)
+        binding.specialControl.layoutParams.height = when {
+            studio == null && isSidePanel -> {
+                // Whole in a low window too: a drag on it draws and does not scroll.
+                if (sidePanelHasRoom(resources.configuration.screenHeightDp)) ViewGroup.LayoutParams.WRAP_CONTENT else dp(192)
+            }
+            // Low new-design column: curve and channels share the free height; channels stand beside the plot.
+            lowStudio -> 0
+            else -> dp(if (studio == null) 256 else if (isSidePanel) 340 else 300)
+        }
+        (binding.specialControl.layoutParams as LinearLayout.LayoutParams).weight = if (lowStudio) 1f else 0f
         binding.specialControl.removeAllViews()
         val channels = if (studio == null) binding.choiceRow else ChipGroup(requireContext()).apply {
             isSingleLine = true
@@ -2123,10 +2132,9 @@ class ImageEditorFragment : Fragment() {
             clipToPadding = false
             isFillViewport = true
         }
-        // Beside the picture the eight colours wrap into two rows of four instead of running off the panel. On a phone on its side
-        // two rows would leave the new design's ruler no room.
-        val oneRow = studio != null && !sidePanelHasRoom(resources.configuration.screenHeightDp)
-        val row: ViewGroup = if (isSidePanel && !oneRow) {
+        // Beside the picture the eight colours wrap into two rows of four instead of running off the panel.
+        // On a low window 48 dp cells keep all eight in sight without a scrolling row.
+        val row: ViewGroup = if (isSidePanel) {
             ChipGroup(requireContext()).apply {
                 isSingleLine = false
                 chipSpacingHorizontal = 0
@@ -2151,16 +2159,18 @@ class ImageEditorFragment : Fragment() {
                     configureRuler()
                 }
             }
-            row.addView(swatch, if (isSidePanel && oneRow) LinearLayout.LayoutParams(dp(48), dp(48)) else if (isSidePanel) {
-                // Four in a line of the slim column.
-                if (studio != null) LinearLayout.LayoutParams(dp(56), dp(48))
-                else LinearLayout.LayoutParams(sidePanelLine / 4, dp(48))
+            row.addView(swatch, if (isSidePanel) {
+                // Four in a line of the slim column; on a low window 48 dp cells keep two rows in sight.
+                if (studio != null) {
+                    val cell = if (sidePanelHasRoom(resources.configuration.screenHeightDp)) 56 else 48
+                    LinearLayout.LayoutParams(dp(cell), dp(48))
+                } else LinearLayout.LayoutParams(sidePanelLine / 4, dp(48))
             } else {
                 LinearLayout.LayoutParams(dp(46), dp(48), 1f) // 46 dp holds the 23 dp selection ring
             })
         }
         if (isSidePanel) {
-            binding.specialControl.addView(if (oneRow) studio!!.strip(row) else row, ViewGroup.LayoutParams(
+            binding.specialControl.addView(row, ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         } else {
@@ -2176,7 +2186,7 @@ class ImageEditorFragment : Fragment() {
     /** The new design says which colour is chosen, in a word. */
     private fun nameHueRange() {
         val studio = studio ?: return
-        // With a large font on a phone on its side the ruler needs that line.
+        // With a large font on a phone on its side the ruler needs that line; at 1.0–1.3 the name stays.
         if (isSidePanel && !sidePanelHasRoom(resources.configuration.screenHeightDp) && resources.configuration.fontScale > 1.3f) return
         studio.slot(studio.heading(HSL_NAMES[hslRange]))
     }
@@ -2207,8 +2217,8 @@ class ImageEditorFragment : Fragment() {
         choices(items) { index -> adjustment = items[index]; configureRuler() }
         adjustment = items.first()
         val bands = ChipGroup(requireContext()).apply {
-            // Not in a scrolling row: a band that does not fit the line wraps instead of leaving the panel.
-            isSingleLine = false
+            // One line at font scale 1.0–1.3 (segment shortens names if needed); wrapping is fine at 2.0.
+            isSingleLine = isSidePanel && studio != null && resources.configuration.fontScale <= 1.3f
             isSingleSelection = true
             isSelectionRequired = true
         }

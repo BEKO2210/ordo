@@ -387,7 +387,8 @@ internal class EditorStudio(
             change()
         }
         showAiStudio(tool == Tool.AI)
-        if (inColumn) floatRuler(tool == Tool.HEAL)
+        // Off when the panel lies below: otherwise the brush card stays floating and the panel stays gone.
+        floatRuler(inColumn && tool == Tool.HEAL)
         placeHistogram()
         val chosen = binding.toolRow.children.firstOrNull { it.tag == tool } ?: return
         chosen.post { bringIntoView(chosen) }
@@ -493,27 +494,72 @@ internal class EditorStudio(
 
     /**
      * A tool with nothing but its ruler: beside the photo the panel gives its place to it, and the ruler stands on a small card
-     * in the free corner over it, where it hides nothing that is worked on.
+     * in the free corner over it, where it hides nothing that is worked on. On a low window Undo/Redo and the card stand in the
+     * empty space beside the photo (stacked at the left edge), so the photo keeps the full height between the top and the bar.
      */
+    private var floatStack: LinearLayout? = null
+    /** Index of [history] in [bar] before a low-window float moves it; close, space, history, space, more, save. */
+    private var historyIndex = 2
+
     private fun floatRuler(on: Boolean) {
-        if (on == (rulerCard.parent != null)) return
+        val low = !sidePanelHasRoom(context.resources.configuration.screenHeightDp)
+        val floating = floatStack != null || rulerCard.parent != null
+        // Idle calls must not force the panel visible: the AI studio may have hidden it.
+        if (!on && !floating) return
+        // Clear any previous float first: showTool may already have moved the ruler row home.
+        if (binding.rulerRow.parent === rulerCard) rulerCard.removeView(binding.rulerRow)
+        floatStack?.let { stack ->
+            stack.removeAllViews()
+            (stack.parent as? ViewGroup)?.removeView(stack)
+            floatStack = null
+            if (history.parent == null) {
+                bar.addView(history, historyIndex.coerceAtMost(bar.childCount), LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
+            }
+        }
+        if (rulerCard.parent != null) {
+            rulerCard.removeAllViews()
+            (rulerCard.parent as ViewGroup).removeView(rulerCard)
+        }
+        if (binding.rulerRow.parent == null) bringRulerHome()
         binding.controls.visibility = if (on) View.GONE else if (isAiStudioOpen) View.INVISIBLE else View.VISIBLE
-        if (on) {
-            (binding.rulerRow.parent as ViewGroup).removeView(binding.rulerRow)
-            rulerCard.addView(binding.rulerRow, FrameLayout.LayoutParams(MATCH_PARENT, rulerHeight))
+        if (!on) {
+            placeBar()
+            fitStage()
+            return
+        }
+        (binding.rulerRow.parent as ViewGroup).removeView(binding.rulerRow)
+        rulerCard.addView(binding.rulerRow, FrameLayout.LayoutParams(MATCH_PARENT, rulerHeight))
+        if (low) {
+            val parent = history.parent as ViewGroup
+            historyIndex = parent.indexOfChild(history).coerceAtLeast(0)
+            parent.removeView(history)
+            // Narrow enough to sit in the letterbox beside a 16:9 photo; wider only if the photo fills the stage.
+            val width = minOf(columnWidth, dp(152))
+            val stack = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(history, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { bottomMargin = dp(8) })
+                addView(rulerCard, LinearLayout.LayoutParams(width, WRAP_CONTENT))
+            }
+            floatStack = stack
+            // Clear of the cutout and the status bar: the test window puts a 40 dp cutout on the start edge.
+            stage.addView(stack, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply {
+                marginStart = insets.left + dp(8)
+                topMargin = insets.top
+                bottomMargin = insets.bottom
+            })
+        } else {
             // Beside Undo and Redo, which stand in the middle.
-            val stage = context.resources.displayMetrics.widthPixels - dp(56) - insets.left - insets.right
-            val room = (stage - 2 * dp(48)) / 2 - dp(13) - dp(8)
+            val stageWidth = context.resources.displayMetrics.widthPixels - dp(56) - insets.left - insets.right
+            val room = (stageWidth - 2 * dp(48)) / 2 - dp(13) - dp(8)
             binding.appBar.addView(rulerCard, FrameLayout.LayoutParams(minOf(columnWidth, room), WRAP_CONTENT, Gravity.START).apply {
                 marginStart = dp(13)
                 topMargin = dp(4)
                 bottomMargin = dp(4)
             })
-        } else {
-            rulerCard.removeAllViews()
-            binding.appBar.removeView(rulerCard)
         }
         placeBar()
+        fitStage()
     }
 
     /** A tap on it marks what is clipped, in both designs. */
@@ -687,7 +733,15 @@ internal class EditorStudio(
     private fun select(index: Int) = options.forEachIndexed { position, (_, option) ->
         option.isSelected = position == index
         if (position != index) return@forEachIndexed
-        if (inColumn) placeRuler(option)
+        if (inColumn) {
+            // On a low window the ruler stays at the foot only when a special block (HSL dots, looks, …) needs that line;
+            // otherwise it stays under the option, as before — moving it for Light put the title over "Auto" at font 2.0.
+            if (sidePanelHasRoom(context.resources.configuration.screenHeightDp) || !binding.specialControl.isShown) {
+                placeRuler(option)
+            } else {
+                bringRulerHome()
+            }
+        }
         option.strip?.centre(option) ?: option.post {
             option.requestRectangleOnScreen(android.graphics.Rect(0, 0, option.width, option.height + binding.rulerRow.height), !Motion.any)
         }
@@ -801,19 +855,19 @@ internal class EditorStudio(
         val chips = group.children.filterIsInstance<Chip>().toList()
         val beside = dp(20)
         val room = if (inColumn) columnWidth - dp(32) else context.resources.displayMetrics.widthPixels - dp(40)
-        if (chips.sumOf { it.paint.measureText(it.text.toString()).roundToInt() + beside } <= room) {
-            chips.forEach {
-                it.isChipIconVisible = false
-                it.chipStartPadding = beside / 4f
-                it.chipEndPadding = beside / 4f
-                it.textStartPadding = beside / 4f
-                it.textEndPadding = beside / 4f
-            }
-            return
-        }
+        // Drop icons first and measure the real chip width: paint text alone underestimates the pill.
         chips.forEach {
-            it.contentDescription = it.text
-            TooltipCompat.setTooltipText(it, it.text)
+            it.isChipIconVisible = false
+            it.chipStartPadding = beside / 4f
+            it.chipEndPadding = beside / 4f
+            it.textStartPadding = beside / 4f
+            it.textEndPadding = beside / 4f
+            it.measure(0, 0)
+        }
+        if (chips.sumOf { it.measuredWidth } <= room) return
+        chips.forEach {
+            if (it.contentDescription.isNullOrEmpty()) it.contentDescription = it.text
+            TooltipCompat.setTooltipText(it, it.contentDescription)
         }
         val name = { chips.forEach { it.text = if (it.isChecked) it.contentDescription else null } }
         name()
@@ -828,18 +882,34 @@ internal class EditorStudio(
     fun tintBand(band: Int, hue: Float, amount: Float) {
         val pill = bandPills.getOrNull(band) ?: return
         val colour = android.graphics.Color.HSVToColor(floatArrayOf(hue, .75f, 1f))
-        pill.isChipIconVisible = true
         pill.chipIcon = dot(androidx.core.graphics.ColorUtils.blendARGB(QUIET, colour, (amount * 2f).coerceIn(0f, 1f)))
+        // segment may have dropped icons so three names stay on one line; a dot only where the chip has no name left.
+        if (pill.text.isNullOrEmpty()) pill.isChipIconVisible = true
     }
 
     /** The curve on its ground; under it the channels in words and the way back to a straight line. */
     fun curve(view: View, channels: ChipGroup): View = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(FrameLayout(context).apply {
+        val plot = FrameLayout(context).apply {
             background = pane(context, 12, if (inColumn) RAISED else BAR)
             addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        addView(strip(channels), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
+        }
+        // On a low window the four channels stand as a column beside the curve, so both fit without scrolling.
+        if (inColumn && !sidePanelHasRoom(context.resources.configuration.screenHeightDp)) {
+            orientation = LinearLayout.HORIZONTAL
+            channels.isSingleLine = false
+            channels.chipSpacingVertical = dp(4)
+            channels.chipSpacingHorizontal = 0
+            addView(plot, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+            // Narrow enough that each channel chip wraps onto its own line; selection stays in the ChipGroup.
+            addView(channels, LinearLayout.LayoutParams(dp(88), WRAP_CONTENT).apply {
+                marginStart = dp(6)
+                gravity = Gravity.CENTER_VERTICAL
+            })
+        } else {
+            orientation = LinearLayout.VERTICAL
+            addView(plot, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            addView(strip(channels), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
+        }
     }
 
     /** The theme colours the fragment asks for, in the studio's greys. */
@@ -881,14 +951,18 @@ internal class EditorStudio(
     /** Whole rows of looks are in sight: a part of the last one was an empty tile with nothing to say what it is. */
     private fun fitLooks(row: ViewGroup, room: Int) {
         val cards = row.children.filterIsInstance<LookCardView>().toList()
+        if (cards.isEmpty()) return
         val width = (columnWidth - 2 * dp(8)) / 2
         val lines = cards.maxOf { it.linesAt(width) }
         val rest = cards.maxOf { it.heightBelow(lines, width) }
         val rows = (cards.size + 1) / 2
-        val natural = dp(84) + rest
-        var inSight = (room + natural - 1) / natural
-        if (room / inSight - rest < dp(64)) inSight = (inSight - 1).coerceAtLeast(1)
-        val picture = if (rows * natural <= room) dp(84) else room / inSight - rest
+        val low = !sidePanelHasRoom(context.resources.configuration.screenHeightDp)
+        val picture = if (low) {
+            // Exactly two whole landscape rows; the scroll's fading edge hints that more wait below.
+            looksLowPicture(room, rest, width, dp(40))
+        } else {
+            looksInSightPicture(room, rest, dp(84), dp(64), rows)
+        }
         cards.forEach { it.fit(lines, picture) }
     }
 
@@ -1002,19 +1076,35 @@ internal class EditorStudio(
         val touched = tool in TOUCHED
         // A tall screen has the room; a phone on its side gives it to the photo.
         val hasRoom = sidePanelHasRoom(context.resources.configuration.screenHeightDp)
-        val top = if (!touched && !(inColumn && hasRoom)) 0
-            // A phone on its side lets the ruler's card reach a little over the photo's corner rather than make it smaller.
-            else if (rulerCard.parent != null && !hasRoom) insets.top + bar.height else binding.appBar.height
+        // "Remove spots" hides the panel; its last height must not eat the photo before the next layout pass.
+        val panelGone = binding.controls.visibility != View.VISIBLE || floatStack != null
+        val top = when {
+            // Low window: the photo keeps the full height; Undo/Redo (and the brush card) stand beside it or over a corner.
+            inColumn && !hasRoom -> 0
+            !touched && !(inColumn && hasRoom) -> 0
+            else -> binding.appBar.height
+        }
         val bottom = when {
-            !onPhoto -> 0
+            !onPhoto || panelGone -> 0
             touched || binding.rulerRow.visibility == View.GONE -> panel.height - panel.paddingTop
             else -> panel.height - binding.rulerRow.top
         }.coerceAtLeast(0)
         val preview = binding.preview
         // The crop's handles keep clear of the screen's edges, where a swipe goes back.
         val side = if (tool == Tool.CROP) dp(20) else 0
-        if (preview.paddingTop == top && preview.paddingBottom == bottom && preview.paddingLeft == side) return floatButtons()
-        preview.setPadding(side, top, side, bottom)
+        // Low-window brush stack: its own column at the start; the photo is centred in what remains.
+        val stack = floatStack
+        val stackPad = if (stack == null) 0 else {
+            val width = stack.width.takeIf { it > 0 } ?: minOf(columnWidth, dp(152))
+            val margin = (stack.layoutParams as? FrameLayout.LayoutParams)?.marginStart ?: (insets.left + dp(8))
+            margin + width
+        }
+        val padStart = maxOf(side, stackPad)
+        val padEnd = side
+        if (preview.paddingTop == top && preview.paddingBottom == bottom &&
+            preview.paddingStart == padStart && preview.paddingEnd == padEnd
+        ) return floatButtons()
+        preview.setPaddingRelative(padStart, top, padEnd, bottom)
     }
 
     /** Where the picture lies now. */
@@ -1075,7 +1165,14 @@ internal class EditorStudio(
         if (inColumn) panel.setPadding(0, insets.top + dp(8), 0, foot + dp(8))
         else panel.setPadding(insets.left, dp(if (onPhoto) 34 else 8), insets.right, dp(8))
         if (!onPhoto) panel.setBackgroundColor(if (inColumn) BAR else CANVAS)
+        // The low-window brush stack is often built before the test (or the window) sends cutout insets.
+        floatStack?.updateLayoutParams<FrameLayout.LayoutParams> {
+            marginStart = insets.left + dp(8)
+            topMargin = insets.top
+            bottomMargin = insets.bottom
+        }
         placeBar()
+        if (floatStack != null) fitStage()
         rail?.post(::fitRail)
     }
 
@@ -1355,4 +1452,28 @@ internal class EditorStudio(
         val REACHED = setOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS)
         val STRIPS = setOf(Tool.LOOKS, Tool.LOCAL, Tool.CROP, Tool.AI)
     }
+}
+
+/**
+ * Picture height for look cards so a whole number of rows fits in [room]. When [room] is 0 (panel not yet laid out,
+ * freeform collapse) the natural height is kept and nothing divides by zero.
+ */
+internal fun looksInSightPicture(room: Int, rest: Int, naturalPicture: Int, minPicture: Int, rows: Int): Int {
+    if (room <= 0) return naturalPicture
+    val natural = naturalPicture + rest
+    if (natural <= 0) return naturalPicture
+    var inSight = (room + natural - 1) / natural
+    if (inSight <= 0) return naturalPicture
+    if (room / inSight - rest < minPicture) inSight = (inSight - 1).coerceAtLeast(1)
+    return if (rows * natural <= room) naturalPicture else room / inSight - rest
+}
+
+/**
+ * On a low window: exactly two whole landscape rows of look tiles. Scrolling is hinted by the list's fading edge,
+ * not by a half tile. [minPicture] is in the same pixel unit as [room].
+ */
+internal fun looksLowPicture(room: Int, rest: Int, cardWidth: Int, minPicture: Int): Int {
+    if (room <= 0 || cardWidth <= 0) return minPicture
+    val landscape = (cardWidth * 3 / 4).coerceAtLeast(minPicture)
+    return (room / 2 - rest).coerceIn(minPicture, landscape)
 }
