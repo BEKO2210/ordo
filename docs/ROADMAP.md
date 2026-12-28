@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-28**.
 
 ## Aktuelle Version
 
-[v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) – Ordo 1\.3\.8 (2026-12-25)
+[v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) – Ordo 1\.3\.9 (2026-12-28)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) (2026-12-28) – Ordo 1\.3\.9: Ordo 1\.3\.9:
 - [v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) (2026-12-25) – Ordo 1\.3\.8: Ordo 1\.3\.8:
 - [v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) (2026-12-24) – Ordo 1\.3\.7: Ordo 1\.3\.7:
 - [v1\.3\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.3.6) (2026-12-23) – Ordo 1\.3\.6: Ordo 1\.3\.6:
@@ -283,64 +284,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.8
+## Änderungen seit v1\.3\.9
 
-- [\#593 A new archive and restored files keep their names after a power cut](https://github.com/BEKO2210/ordo/pull/593)
-- [\#591 Exporting an edited picture never leaves a half picture or takes another file's place](https://github.com/BEKO2210/ordo/pull/591)
-- [\#592 Picture editor: the row of Looks stays where it is, and its Looks are there at once](https://github.com/BEKO2210/ordo/pull/592)
-- [\#590 No file is lost when Ordo, the card or the power goes away in the middle](https://github.com/BEKO2210/ordo/pull/590)
-- [\#588 Backup: a password manager no longer offers a saved password for a new backup](https://github.com/BEKO2210/ordo/pull/588)
-- [\#587 release: Ordo 1\.3\.9, safer files, steadier servers, a quieter vault](https://github.com/BEKO2210/ordo/pull/587)
-- [\#586 A failure after the screen was closed no longer crashes Ordo](https://github.com/BEKO2210/ordo/pull/586)
-- [\#583 Vault: a file that went in leaves no traces outside](https://github.com/BEKO2210/ordo/pull/583)
-- [\#582 Play on: closing the player gives its memory back](https://github.com/BEKO2210/ordo/pull/582)
-- [\#581 e2e: the scripts know a landscape tablet with 4 GB](https://github.com/BEKO2210/ordo/pull/581)
-- [\#580 Vault: names stay out of notifications, and a file that changes meanwhile is never deleted](https://github.com/BEKO2210/ordo/pull/580)
-- [\#577 Undo, selections and drafts keep what the user has](https://github.com/BEKO2210/ordo/pull/577)
-- [\#578 Back from the search of the home screen goes home](https://github.com/BEKO2210/ordo/pull/578)
-- [\#576 Assistant: what a command did can always be undone](https://github.com/BEKO2210/ordo/pull/576)
-- [\#575 Vault and backup: no lost key, no silent failures](https://github.com/BEKO2210/ordo/pull/575)
-- [\#574 Long words of other languages are shown whole](https://github.com/BEKO2210/ordo/pull/574)
-- [\#573 test: a wait that times out names the error that ended a worker](https://github.com/BEKO2210/ordo/pull/573)
-- [\#572 Assistant: questions about the whole phone open the storage analysis](https://github.com/BEKO2210/ordo/pull/572)
-- [\#571 Servers that allow uploading but not renaming get their files again](https://github.com/BEKO2210/ordo/pull/571)
-- [\#570 SMB: a share the server closed is opened again, its files do not count as gone](https://github.com/BEKO2210/ordo/pull/570)
-- [\#569 e2e: sheets\-polish scrolls to the film in landscape](https://github.com/BEKO2210/ordo/pull/569)
-- [\#568 Tests: two waits that could never end, and a reason for those that time out](https://github.com/BEKO2210/ordo/pull/568)
-- [\#567 Store listing: the film and one title picture in every language](https://github.com/BEKO2210/ordo/pull/567)
-- [\#564 Playback: music from a server waits for a lost connection](https://github.com/BEKO2210/ordo/pull/564)
-- [\#562 README: show which code is new in Ordo](https://github.com/BEKO2210/ordo/pull/562)
-- [\#566 fix\(i18n\): correct ten translations after a second reading](https://github.com/BEKO2210/ordo/pull/566)
-- [\#565 Portuguese: Ordo's own texts and plurals](https://github.com/BEKO2210/ordo/pull/565)
-- [\#563 File picker: offer Ordo's places without reading MediaStore](https://github.com/BEKO2210/ordo/pull/563)
-- [\#561 WebDAV: a refused upload is a question, not the end of the job](https://github.com/BEKO2210/ordo/pull/561)
-- [\#560 Servers: survive a lost connection and upload at full speed](https://github.com/BEKO2210/ordo/pull/560)
-- [\#559 Never delete a server folder with its content when only the folder was meant](https://github.com/BEKO2210/ordo/pull/559)
-- [\#558 Keep both when an archive holds a file and a folder of the same name](https://github.com/BEKO2210/ordo/pull/558)
-- [\#557 Plain error messages in the viewers, the text editor and the properties](https://github.com/BEKO2210/ordo/pull/557)
-- [\#556 A backup that was cut off never looks like a whole one; sort tests for the new design](https://github.com/BEKO2210/ordo/pull/556)
-- [\#554 Files that are gone, sticks that are pulled out, films on the TV](https://github.com/BEKO2210/ordo/pull/554)
-- [\#555 Large unsaved texts, app backups, shortcuts to server files, checksums](https://github.com/BEKO2210/ordo/pull/555)
-- [\#551 A copy cut off on a server no longer looks like the whole file](https://github.com/BEKO2210/ordo/pull/551)
-- [\#553 Texts that were wrong, missing or misspelt](https://github.com/BEKO2210/ordo/pull/553)
-- [\#552 Numbers that were wrong: hidden files, folders on Home, free space, remaining time, order of videos](https://github.com/BEKO2210/ordo/pull/552)
-- [\#549 Fix crashes when leaving the PDF viewer, on a damaged page, and in the assistant behind another app](https://github.com/BEKO2210/ordo/pull/549)
-- [\#550 Unusual names: umlauts from a Mac, playlists, long names, upper and lower case on servers](https://github.com/BEKO2210/ordo/pull/550)
-- [\#548 Keep large picture edits, a new playlist and two dialogs when the screen turns or the app restarts](https://github.com/BEKO2210/ordo/pull/548)
-- [\#547 Fix five ways to lose a file: skipped files, short copies, vault restore, long names, WebDAV](https://github.com/BEKO2210/ordo/pull/547)
-- [\#546 fix: songs at 352\.8 and 384 kHz play on devices that refuse these rates](https://github.com/BEKO2210/ordo/pull/546)
-- [\#545 fix: the assistant's result and its Undo appear after the screen turned](https://github.com/BEKO2210/ordo/pull/545)
-- [\#544 test: the device tests know the new home page and the new file list](https://github.com/BEKO2210/ordo/pull/544)
-- [\#543 fix: the keyboard no longer puts a space into a typed file name](https://github.com/BEKO2210/ordo/pull/543)
-- [\#541 fix: the line below the title is no longer cut off with a larger font](https://github.com/BEKO2210/ordo/pull/541)
-- [\#542 fix: taking back every edit of a picture leaves no file behind](https://github.com/BEKO2210/ordo/pull/542)
-- [\#539 fix: an FTP answer that comes too late is never taken for the next command's](https://github.com/BEKO2210/ordo/pull/539)
-- [\#540 test: ten checks look at what the app does instead of its source text](https://github.com/BEKO2210/ordo/pull/540)
-- [\#538 test: Phone Hand becomes part of the device tests](https://github.com/BEKO2210/ordo/pull/538)
-- [\#537 fix: the assistant's text field has a visible outline in the dark theme](https://github.com/BEKO2210/ordo/pull/537)
-- [\#534 feat: a question about one word offers to go on without it \(\#522\)](https://github.com/BEKO2210/ordo/pull/534)
-- [\#536 docs: quality report for Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/536)
-- [\#535 docs: what's new lists Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/535)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
