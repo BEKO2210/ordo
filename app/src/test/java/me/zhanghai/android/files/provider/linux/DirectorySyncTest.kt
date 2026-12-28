@@ -13,7 +13,9 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import java.io.File
+import java.io.IOException
 import java8.nio.file.FileSystemException
+import me.zhanghai.android.files.testing.DiskSteps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Rule
@@ -24,7 +26,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [24, 28])
+@Config(sdk = [24, 28, 36])
 class DirectorySyncTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -40,12 +42,29 @@ class DirectorySyncTest {
     fun aMissingDirectoryReportsAFileSystemError() {
         val path = File(folder.root, "missing/published.txt").path
 
-        val error = assertThrows(FileSystemException::class.java) {
-            LinuxCopyMove.syncDirectoryOf(path, requireSync = true)
-        }
+        for (requireSync in listOf(false, true)) {
+            val error = assertThrows(FileSystemException::class.java) {
+                LinuxCopyMove.syncDirectoryOf(path, requireSync)
+            }
 
-        assertEquals(path, error.file)
-        assertEquals(OsConstants.ENOENT, (error.cause as ErrnoException).errno)
+            assertEquals(path, error.file)
+            assertEquals(OsConstants.ENOENT, (error.cause as ErrnoException).errno)
+        }
+    }
+
+    @Test
+    fun aHostDirectorySyncFailureIsReported() {
+        val path = File(folder.root, "published.txt").path
+        DiskSteps.watch({ call ->
+            if (call.method.endsWith(".force")) call.fail(IOException("I/O error"))
+        }) {
+            val error = assertThrows(FileSystemException::class.java) {
+                LinuxCopyMove.syncDirectoryOf(path, requireSync = true)
+            }
+
+            assertEquals(path, error.file)
+            assertEquals(OsConstants.EIO, (error.cause as ErrnoException).errno)
+        }
     }
 
     @Test

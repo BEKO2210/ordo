@@ -221,7 +221,18 @@ internal object ForeignCopyMove {
                 return
             } finally {
                 if (created) {
-                    deleteQuietly(probe)
+                    // Retry once; a permanent failure keeps its record for the next start.
+                    for (attempt in 0..1) {
+                        try {
+                            probe.deleteIfExists()
+                            break
+                        } catch (e: IOException) {
+                            if (attempt == 1) e.printStackTrace()
+                        } catch (e: UnsupportedOperationException) {
+                            e.printStackTrace()
+                            break
+                        }
+                    }
                     partFileJournal?.forgetIfGone(journalPath)
                 } else {
                     partFileJournal?.forget(journalPath)

@@ -6,13 +6,22 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java.io.IOException
 import java8.nio.file.Path
+import java8.nio.file.StandardCopyOption
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
+import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.testing.DiskSteps
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 
 /**
  * [KilledAtEveryStepTest] for a target that is no local folder: a network drive or another app's folder goes through
@@ -63,6 +72,68 @@ class KilledForeignTest : KillTestBase() {
     @Test
     fun moveFromANetworkDrive() =
         stopAtEveryStep(card, storage) { MoveFileJob(listOf(File(card, "Trip").foreign), storage.linux).go() }
+
+    @Test
+    fun aMoveCleansItsProbeAfterATransientDeleteFailure() {
+        val journal = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "part-files")
+        for (toNetwork in listOf(true, false)) {
+            val source = put(if (toNetwork) storage else card, "photo.jpg")
+            val target = put(if (toNetwork) card else storage, "photo.jpg").apply { writeText("old") }
+            val expected = source.readBytes()
+            var failed = false
+            DiskSteps.watch({ call ->
+                if (!failed && call.method.endsWith(".unlink") && ".photo.jpg.ordo-part-" in call.toString()) {
+                    failed = true
+                    call.fail(IOException("No space left on device"))
+                }
+            }) {
+                val from = if (toNetwork) source.linux else source.foreign
+                val to = if (toNetwork) target.foreign else target.linux
+                from.moveTo(to, StandardCopyOption.REPLACE_EXISTING)
+            }
+            assertTrue("The probe delete must fail", failed)
+            assertFalse(source.exists())
+            assertArrayEquals(expected, target.readBytes())
+            assertEquals(listOf("photo.jpg"), target.parentFile!!.list()!!.toList())
+            assertEquals("", journal.readText())
+        }
+    }
+
+    @Test
+    fun anUnremovableMoveProbeStaysRecordedUntilCleanup() {
+        val appStorage = RuntimeEnvironment.getApplication().noBackupFilesDir
+        val journal = File(appStorage, "part-files")
+        val source = put(storage, "photo.jpg")
+        val target = put(card, "photo.jpg").apply { writeText("old") }
+        val expected = source.readBytes()
+        var probe: Path? = null
+        var attempts = 0
+        fs.beforeDelete = { path ->
+            if (path.fileName.toString().startsWith(".photo.jpg.ordo-part-")) {
+                probe = path
+                ++attempts
+                throw IOException("No space left on device")
+            }
+        }
+
+        source.linux.moveTo(target.foreign, StandardCopyOption.REPLACE_EXISTING)
+
+        assertEquals(2, attempts)
+        assertFalse(source.exists())
+        assertArrayEquals(expected, target.readBytes())
+        val part = File(probe!!.toString())
+        assertTrue(part.exists())
+        assertEquals(listOf(probe!!.toJournalString()), journal.readLines())
+
+        fs.beforeDelete = {}
+        DiskSteps(listOf(storage, card, appStorage)).take().putBack()
+        startAgain()
+        cleanUpLeftOverPartFiles()
+
+        assertFalse(part.exists())
+        assertArrayEquals(expected, target.readBytes())
+        assertEquals("", journal.readText())
+    }
 
     @Test
     fun saveOnANetworkDrive() {
