@@ -47,6 +47,13 @@ class StripScrollView @JvmOverloads constructor(context: Context, attrs: Attribu
         overScrollMode = OVER_SCROLL_IF_CONTENT_SCROLLS
     }
 
+    // Fade at the view's edges even when this strip has side padding (same as EdgeFadeHorizontalScrollView).
+    override fun isPaddingOffsetRequired(): Boolean = true
+
+    override fun getLeftPaddingOffset(): Int = -paddingLeft
+
+    override fun getRightPaddingOffset(): Int = paddingRight
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
         val row = row

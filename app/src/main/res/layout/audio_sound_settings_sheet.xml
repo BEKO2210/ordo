@@ -146,7 +146,7 @@
                 android:layout_marginBottom="@dimen/klang_space_sm"
                 android:accessibilityHeading="true"
                 android:text="@string/audio_sound_presets" />
-            <HorizontalScrollView
+            <me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/klang_space_lg_neg"
@@ -163,7 +163,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal" />
-            </HorizontalScrollView>
+            </me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView>
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/fineTuneCard"

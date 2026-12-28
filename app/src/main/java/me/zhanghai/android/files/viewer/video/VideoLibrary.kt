@@ -109,14 +109,56 @@ class VideoLibrary(
         }
 
         private val CAMERA_NAME = Regex("""^(?:(?:VID|PXL|IMG|MVIMG)_)?(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})""")
+        /** TikTok and kin: `lv_<digits>_<yyyyMMddHHmmss>`. */
+        private val LV_NAME = Regex("""^lv_\d+_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})""")
+        /** Grok and kin: `grok_video_2026-12-27-05-24-21` (time may be truncated). */
+        private val GROK_NAME =
+            Regex("""^grok_video_(\d{4})-(\d{2})-(\d{2})(?:[_-](\d{2})[_-](\d{2})(?:[_-](\d{2}))?)?""")
+        /** Screen recordings: `Screenrecorder-2026-12-27-14-14-15` or `ScreenRecording_20261227_141415`. */
+        private val SCREEN_NAME = Regex(
+            """^(?:Screenrecorder-|ScreenRecording[_-])(\d{4})[_-](\d{2})[_-](\d{2})[_-](\d{2})[_-](\d{2})(?:[_-](\d{2}))?""",
+            RegexOption.IGNORE_CASE
+        )
+        /** Compact screen recording: `ScreenRecording_20261227_141415`. */
+        private val SCREEN_COMPACT = Regex(
+            """^ScreenRecording[_-](\d{4})(\d{2})(\d{2})[_-](\d{2})(\d{2})(\d{2})""",
+            RegexOption.IGNORE_CASE
+        )
+        /** A name a device wrote: known prefixes, not something a person would type as a title. */
+        private val MACHINE_MADE = Regex(
+            """^(?:(?:VID|PXL|IMG|MVIMG)_\d|lv_\d+_|\d{8}_\d{6}|grok_video_|Screenrecorder-|ScreenRecording[_-]|WhatsApp Video|VID-\d{8}-WA)""",
+            RegexOption.IGNORE_CASE
+        )
 
         /**
-         * The moment a camera wrote into a file name ("VID_20261118_141941_…", "PXL_20261118_141941123", Samsung's
-         * "20261118_141941") as year, month (1–12), day, hour, minute; null for any other name or an impossible date.
+         * The moment a machine wrote into a file name — cameras (`VID_`, `PXL_`, …), `lv_<id>_<yyyyMMddHHmmss>`,
+         * `grok_video_…`, screen recordings — as year, month (1–12), day, hour, minute; null when the name
+         * holds no usable stamp (or an impossible date). WhatsApp's date-only `VID-…-WA…` is machine-made but
+         * has no clock in the name, so [isMachineMade] sends the library to the file's time instead.
          */
         fun cameraTime(name: String): IntArray? {
-            val groups = CAMERA_NAME.find(name)?.groupValues ?: return null
-            val (year, month, day, hour, minute) = groups.drop(1).take(5).map { it.toInt() }
+            stamp(CAMERA_NAME.find(name)?.groupValues?.drop(1))?.let { return it }
+            stamp(LV_NAME.find(name)?.groupValues?.drop(1))?.let { return it }
+            GROK_NAME.find(name)?.groupValues?.drop(1)?.let { g ->
+                val hour = g.getOrNull(3) ?: return@let
+                val minute = g.getOrNull(4) ?: return@let
+                stamp(listOf(g[0], g[1], g[2], hour, minute))?.let { return it }
+            }
+            stamp(SCREEN_NAME.find(name)?.groupValues?.drop(1)?.take(5))?.let { return it }
+            stamp(SCREEN_COMPACT.find(name)?.groupValues?.drop(1))?.let { return it }
+            return null
+        }
+
+        /** True for names a device made (long digit runs, known prefixes); false for a title a person could have typed. */
+        fun isMachineMade(name: String): Boolean = cameraTime(name) != null || MACHINE_MADE.containsMatchIn(name)
+
+        private fun stamp(groups: List<String>?): IntArray? {
+            if (groups == null || groups.size < 5) return null
+            val year = groups[0].toIntOrNull() ?: return null
+            val month = groups[1].toIntOrNull() ?: return null
+            val day = groups[2].toIntOrNull() ?: return null
+            val hour = groups[3].toIntOrNull() ?: return null
+            val minute = groups[4].toIntOrNull() ?: return null
             if (year < 1990 || hour > 23 || minute > 59) return null
             // Not lenient: 31 February must not quietly become 3 March.
             val valid = runCatching {

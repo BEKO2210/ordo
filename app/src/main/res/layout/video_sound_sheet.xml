@@ -161,7 +161,7 @@
             android:layout_marginBottom="@dimen/klang_space_sm"
             android:accessibilityHeading="true"
             android:text="@string/audio_sound_presets" />
-        <HorizontalScrollView
+        <me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/klang_space_lg_neg"
@@ -178,7 +178,7 @@
                 app:selectionRequired="true"
                 app:singleLine="true"
                 app:singleSelection="true" />
-        </HorizontalScrollView>
+        </me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView>
 
         <TextView
             android:id="@+id/surroundNote"

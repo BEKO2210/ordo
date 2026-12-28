@@ -49,7 +49,7 @@
 
 与 Ordo Musik 相同：`BuiltInApp.VIDEO` 与 `launcher.VideoAlias`（蓝色手写体）及 `utils/launcher-icon-colors.py` 的七种颜色；Manifest 中所有别名默认关闭，仅在“设置 › 内置应用”下开关打开。图标：Material Symbols `play_circle`（填充，比例 0,62 与音乐音符相同，由 codex 选定）在同一色块上，并作为单色图层。`VideoLauncherActivity` 在独立任务中运行（`taskAffinity` `me.zhanghai.android.files.video`，`documentLaunchMode=intoExisting`）；播放器留在其中。
 
-媒体库：顶部“继续观看”（`VideoResumeStore` 记住的位置，最近观看在前，最多 20，横向卡片行带进度条和“剩余 0:41”），其下为 MediaStore 的“所有视频”（所有存储，仅存在文件，隐藏文件仅在“显示隐藏文件”时），最新在前，网格 16:9 预览与角落时长；无预览（损坏文件）时中间显示平静的视频图标。相机文件名（`VID_`、`PXL_`、`IMG_`、`MVIMG_` 或三星 `JJJJMMTT_hhmmss`）按拍摄时间命名，例如设备语言下的“18. Nov. · 14:19”；TalkBack 另报真实名。列表上下 55 dp 软淡出，与音乐媒体库相同。标签行按文件夹筛选（按最新视频排序；两个以上文件夹时显示）。列宽约 180 dp，至少两列；600 dp 起与音乐媒体库内容同宽（`musicContentWidthDp`）。预览来自平台（Android 10 起 `ContentResolver.loadThumbnail`，更早 `ThumbnailUtils.createVideoThumbnail`），进内存缓存。无存储权限时与音乐相同的请求与按钮；无视频时平静提示。单击以该视频所在文件夹（按名称排序）为队列播放；从“继续观看”进入时播放器直接跳到位置（`EXTRA_RESUME`，仅与 Ordo 的 token 同时有效）。无 Android 逻辑在 `VideoLibrary`，在 `VideoLibraryTest` 中测试。
+媒体库：顶部“继续观看”（`VideoResumeStore` 记住的位置，最近观看在前，最多 20，横向卡片行带进度条和“剩余 0:41”），其下为 MediaStore 的“所有视频”（所有存储，仅存在文件，隐藏文件仅在“显示隐藏文件”时），最新在前，网格 16:9 预览与角落时长；无预览（损坏文件）时中间显示平静的视频图标。相机文件名及其他明显由机器生成的标题（`VID_`、`PXL_`、`IMG_`、`MVIMG_`、三星 `JJJJMMTT_hhmmss`、`lv_<数字>_<yyyyMMddHHmmss>`、`grok_video_…`、Screenrecorder、WhatsApp Video / `VID-…-WA…`）按时间命名，例如设备语言下的“18. Nov. · 14:19”——名称里有时间戳则用名称，否则用文件时间；人能手打的标题保持原样。TalkBack 另报真实名。列表上下 55 dp 软淡出，与音乐媒体库相同。标签行按文件夹筛选（按最新视频排序；两个以上文件夹时显示）。列宽约 180 dp，至少两列；600 dp 起与音乐媒体库内容同宽（`musicContentWidthDp`）。预览来自平台（Android 10 起 `ContentResolver.loadThumbnail`，更早 `ThumbnailUtils.createVideoThumbnail`），进内存缓存。无存储权限时与音乐相同的请求与按钮；无视频时平静提示。单击以该视频所在文件夹（按名称排序）为队列播放；从“继续观看”进入时播放器直接跳到位置（`EXTRA_RESUME`，仅与 Ordo 的 token 同时有效）。无 Android 逻辑在 `VideoLibrary`，在 `VideoLibraryTest` 中测试。
 
 ## 剧集、已观看、搜索、选择（媒体库 Pro）
 
@@ -65,8 +65,7 @@
 ID、手势和设置相同。
 
 - **媒体库**（`library/VideoLibraryLook`）：最近看过一部分的影片铺满顶部，带有名称、进度、“继续观看”和“视频信息”。如果设备无法给出它的画面，
-  则换成下一部有画面的影片；若都没有画面，则显示由名称生成的封面。下方是作为列表一部分的文件夹、“其他看过一部分的”和各个分栏；带箭头的标题会
-  打开整个分栏。每张卡片只显示一个时间：时长，或开始观看后的剩余时间。
+  则换成下一部有画面的影片；若都没有画面，则显示由名称生成的封面。文件夹标签固定在标题下方、同一条栏同一底色上，下方有柔和淡出，只有影片随滚动离开。横向标签在屏幕边缘淡出（`EdgeFadeHorizontalScrollView` / `fadeEnds`），不会从第一枚和最后一枚胶囊中间切断。窗口高度低于 480 dp 时标签随页面滚动，并在栏前淡出而非硬切。列表为栏预留的空间随标签行增高（行缺失或大字体时也一样）。其下是“其他看过一部分的”和各个分栏；带箭头的标题会打开整个分栏。每张卡片只显示一个时间：时长，或开始观看后的剩余时间。
 - **播放器**（`VideoPlayerLook`）：上一个、−10、暂停、+10 和下一个位于画面上，下方是带时间的进度条（右侧为剩余时间，点按显示总时长）和五个带名称
   的工具。竖屏时它们紧贴在影片下方。章节显示为进度条上的缺口。只有边缘变暗，影片本身不变暗。
 - **面板**（`VideoSheetLook`）：“更多”是磁贴网格。声音面板不使用专业术语，开关就放在它所控制的均衡器旁边。

@@ -127,9 +127,11 @@ The library: at the top Continue watching (remembered positions from `VideoResum
 as a horizontal card row with progress bar and “0:41 left”), below that All videos from MediaStore (all
 storage, only existing files, hidden only with Show hidden files), newest first, as a grid with
 16:9 preview and runtime in the corner; without preview (broken file) a calm video icon in the centre. Camera
-names (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, or Samsung `JJJJMMTT_hhmmss`) are titled by their timestamp, e.g.
-“18 Nov · 14:19” in the device language; TalkBack also names the real file. The list fades softly over 55 dp top and bottom
-like the music library. A chip row filters by folder (order by newest video; visible from two
+names and other clearly machine-made titles (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, Samsung `JJJJMMTT_hhmmss`,
+`lv_<digits>_<yyyyMMddHHmmss>`, `grok_video_…`, Screenrecorder, WhatsApp Video / `VID-…-WA…`) are titled by their
+timestamp, e.g. “18 Nov · 14:19” in the device language — from the name when it holds a stamp, otherwise from the
+file; a title a person could have typed stays. TalkBack also names the real file. The list fades softly over 55 dp top
+and bottom like the music library. A chip row filters by folder (order by newest video; visible from two
 folders). Columns: about 180 dp per column, at least two; from 600 dp as wide as the music library content
 (`musicContentWidthDp`). Previews come from the platform (`ContentResolver.loadThumbnail` from
 Android 10, below that `ThumbnailUtils.createVideoThumbnail`) into a memory cache. Without storage access the same
@@ -171,7 +173,11 @@ Only while Settings › Appearance › Design is set to "New" (`Settings.isNewDe
 
 - **Library** (`library/VideoLibraryLook`): the film started last stands at the top from edge to edge, with its name, progress,
   "Continue watching" and "Video info". If the device gives no picture of it, the next started one with a picture takes its
-  place, and without any picture a cover made from the name. Below it the folders as part of the list, "Also started" and the
+  place, and without any picture a cover made from the name. The folder chips sit under the title in the same bar on the same
+  ground, with a soft edge below them; only the films scroll away. The sideways chip row fades exactly at the screen edge
+  (`EdgeFadeHorizontalScrollView` / `fadeEnds`), not through the middle of the first and last pill. On a low window (height
+  under 480 dp) the chips scroll with the page and fade out before the bar instead of being cut hard. The space the list
+  leaves for the bar grows with the chip row (also when it is absent or the font is large). Below that "Also started" and the
   shelves; a heading with an arrow opens the whole shelf. Every card shows one time: the length or, once started, what is left.
 - **Player** (`VideoPlayerLook`): previous, −10, pause, +10 and next stand on the picture, below it the seek line with its times
   (on the right what is left; a tap shows the whole length) and five tools with their names. Upright, all of it moves right

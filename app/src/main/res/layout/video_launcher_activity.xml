@@ -18,7 +18,7 @@
         app:popupTheme="?actionBarPopupTheme"
         app:title="@string/launcher_video_label" />
 
-    <HorizontalScrollView
+    <me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView
         android:id="@+id/folderScroller"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -36,7 +36,7 @@
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true" />
-    </HorizontalScrollView>
+    </me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView>
 
     <FrameLayout
         android:layout_width="match_parent"

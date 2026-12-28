@@ -1692,6 +1692,14 @@ class ImageEditorFragment : Fragment() {
     private fun HorizontalScrollView.fadeScrolledEdge() {
         isHorizontalFadingEdgeEnabled = true
         setFadingEdgeLength(dp(24))
+        // Same fault as VideoGlass.fadeEnds: padding + clipToPadding=false puts the fade inside the chips.
+        if (this is me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView || clipToPadding) return
+        val start = paddingStart
+        val end = paddingEnd
+        if (start == 0 && end == 0) return
+        val child = getChildAt(0) ?: return
+        setPaddingRelative(0, paddingTop, 0, paddingBottom)
+        child.setPaddingRelative(child.paddingStart + start, child.paddingTop, child.paddingEnd + end, child.paddingBottom)
     }
 
     private fun contextDivider() = View(requireContext()).apply {
