@@ -93,11 +93,13 @@ class IconResourcesTest {
 
     private val pictogramName = Regex(".*_icon_.*24dp\\.xml|file_.*_icon\\.xml|(edit|notification|open_as)_icon\\.xml")
 
-    // Logos, letter marks and the folder in two tones that Material Symbols do not have.
+    // Logos, letter marks, the folder in two tones and the four tones of the picture editor (whites, highlights, shadows,
+    // blacks side by side as one row of discs) that Material Symbols do not have.
     private val ownGlyphs = setOf(
         "github_icon_white_24dp.xml", "qq_icon_white_24dp.xml", "tim_icon_white_24dp.xml",
         "twitter_icon_white_24dp.xml", "wechat_icon_white_24dp.xml", "file_directory_icon.xml", "file_excel_icon.xml",
-        "file_pdf_icon.xml", "file_powerpoint_icon.xml", "file_word_icon.xml"
+        "file_pdf_icon.xml", "file_powerpoint_icon.xml", "file_word_icon.xml", "studio_whites_icon_24dp.xml",
+        "studio_highlights_icon_24dp.xml", "studio_shadows_icon_24dp.xml", "studio_blacks_icon_24dp.xml"
     )
 
     private fun pictograms(): List<File> =
@@ -124,7 +126,8 @@ class IconResourcesTest {
             val vector = parse(file)
             assertEquals(file.path, 24.0, vector.getAttribute("android:width").removeSuffix("dp").toDouble(), 0.0)
             for (path in vector.paths()) {
-                assertTrue(file.path, path.getAttribute("android:fillColor").first() in "@?")
+                val color = path.getAttribute("android:fillColor").ifEmpty { path.getAttribute("android:strokeColor") }
+                assertTrue(file.path, color.firstOrNull() in listOf('@', '?'))
             }
         }
     }

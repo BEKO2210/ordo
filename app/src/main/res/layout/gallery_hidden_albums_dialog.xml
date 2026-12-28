@@ -5,13 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
+    <com.google.android.material.loadingindicator.LoadingIndicator
         android:id="@+id/progress"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_margin="@dimen/phi_34"
-        android:indeterminate="true" />
+        android:layout_margin="@dimen/phi_34" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/albums"
