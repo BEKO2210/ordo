@@ -297,7 +297,6 @@ class ImageFileUnitJobTest : KillTestBase() {
                     return calls
                 }
                 val old = execute(true)
-                println("OLDWAY $direction move=$move replace=$replace gaps=" + old.count { it.startsWith("no target") })
                 assertEquals("$direction move=$move replace=$replace", old, execute(false))
             }
         }
