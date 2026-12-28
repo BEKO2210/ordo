@@ -91,10 +91,21 @@ fun homeTileSpanSize(position: Int, count: Int, columns: Int): Int =
     homeTileSpanCount(columns) /
         if (homeTileIsStrip(position, count, columns)) homeTileLastRowCount(count, columns) else columns
 
-fun homeRecentColumns(widthDp: Int): Int =
-    if (widthDp < TABLET_MIN_WIDTH_DP) 4 else tabletTileColumns(widthDp, 8)
+fun homeRecentColumns(widthDp: Int, newDesign: Boolean = false): Int =
+    if (widthDp < TABLET_MIN_WIDTH_DP) (if (newDesign) 3 else 4) else tabletTileColumns(widthDp, 8)
 
-fun homeRecentNameLines(widthDp: Int): Int = if (widthDp < TABLET_MIN_WIDTH_DP) 1 else 2
+internal fun homeRecentRowWidth(available: Int, margins: Int, columns: Int, newDesign: Boolean): Int =
+    ((if (newDesign) available / (columns - 0.4f) else available.toFloat() / columns).toInt() - margins).coerceAtLeast(1)
+
+internal fun homeRecentImageHeight(
+    width: Int, windowHeight: Int, legacyWidth: Int, shortWindow: Boolean, captionHeight: Int
+): Int = if (shortWindow) phiTileHeight(legacyWidth)
+    else minOf(width * 4 / 3, windowHeight / 3 - captionHeight).coerceAtLeast(1)
+
+internal fun homeRecentShortWindow(heightDp: Int): Boolean = heightDp < SHORT_WINDOW_HEIGHT_DP
+
+fun homeRecentNameLines(widthDp: Int, newDesign: Boolean = false): Int =
+    if (widthDp < TABLET_MIN_WIDTH_DP && !newDesign) 1 else 2
 
 fun homeQuickAccessColumns(widthDp: Int): Int = when {
     widthDp < TABLET_MIN_WIDTH_DP -> 3
@@ -103,7 +114,8 @@ fun homeQuickAccessColumns(widthDp: Int): Int = when {
 }
 
 /** Two rows of recents hide the categories on a short landscape phone; one row leaves them on screen. */
-fun homeRecentGridRows(heightDp: Int): Int = if (heightDp < SHORT_WINDOW_HEIGHT_DP) 1 else 2
+fun homeRecentGridRows(heightDp: Int, newDesign: Boolean = false, fontScale: Float = 1f): Int =
+    if (homeRecentShortWindow(heightDp) || newDesign && heightDp / fontScale.coerceAtLeast(1f) < SHORT_WINDOW_HEIGHT_DP) 1 else 2
 
 fun homeStorageColumns(widthDp: Int, storageCount: Int): Int =
     if (widthDp >= WIDE_MIN_WIDTH_DP && storageCount >= 2) 2 else 1

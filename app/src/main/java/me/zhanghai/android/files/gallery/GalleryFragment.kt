@@ -53,6 +53,7 @@ import me.zhanghai.android.files.viewer.image.bindFileSharing
 import me.zhanghai.android.files.viewer.image.editedShareModel
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.coil.TileSizeResolver
 import me.zhanghai.android.files.coil.RecipeThumbnailTransformation
 import me.zhanghai.android.files.coil.recipeThumbnailCacheKey
 import me.zhanghai.android.files.databinding.GalleryAlbumItemBinding
@@ -214,7 +215,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
 
     private fun arrange(width: Int): GalleryCells = design!!.run {
         if (binding.recyclerView.adapter === adapter) {
-            timeline(adapter.sections.map { it.images.size }, width, adapter.memories.isNotEmpty())
+            timeline(adapter.sections.map { it.images.size }, adapter.timeline, width, adapter.memories.isNotEmpty())
         } else {
             albums(albumAdapter.itemCount, width)
         }
@@ -892,12 +893,21 @@ private fun ViewGroup.inflate(@LayoutRes classic: Int, @LayoutRes design: Int): 
     LayoutInflater.from(context).inflate(if (Settings.isNewDesign) design else classic, this, false)
 
 internal fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
+    if (Settings.isNewDesign) {
+        (this as? me.zhanghai.android.files.ui.FocusCropImageView)?.focusCropEnabled = true
+        requestLayout()
+    }
     val imageContext = context
     val baseKey = galleryThumbnailBaseKey(image)
     val recipeThumbnail = image.thumbnailRecipe
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
     load(Uri.parse(image.uri)) {
         crossfade(true)
+        if (Settings.isNewDesign) {
+            size(TileSizeResolver(this@loadGalleryThumbnail))
+            transitionFactory(coil.transition.CrossfadeTransition.Factory(preferExactIntrinsicSize = true))
+            scale(coil.size.Scale.FILL)
+        }
         placeholder(galleryThumbnailLoadingDrawable(imageContext))
         error(galleryThumbnailErrorDrawable(imageContext))
         memoryCacheKey(cacheKey)

@@ -31,6 +31,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import coil.dispose
 import coil.load
+import me.zhanghai.android.files.coil.TileSizeResolver
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
@@ -75,7 +76,6 @@ class RecentFileAdapter(
             notifyDataSetChanged()
         }
 
-    // In the horizontal row one page of cards fits the width, like one row of the grid.
     var isRow = false
         set(value) {
             field = value
@@ -105,7 +105,7 @@ class RecentFileAdapter(
         }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = ViewHolder(
-        HomeRecentItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        HomeRecentItemBinding.inflate(LayoutInflater.from(parent.context), parent, false), parent
     )
 
     override fun getItemCount() = items.size
@@ -115,9 +115,9 @@ class RecentFileAdapter(
             width = if (isRow) {
                 // The list spans the screen; its width may still be 0 on the first layout pass.
                 val view = holder.itemView
-                val listWidth = view.resources.displayMetrics.widthPixels - sideInsets
+                val listWidth = if (Settings.isNewDesign) holder.listWidth else view.resources.displayMetrics.widthPixels - sideInsets
                 val padding = view.context.getDimensionPixelSizeByAttr(R.attr.ordoCardListGutter)
-                (listWidth - 2 * padding) / columns - leftMargin - rightMargin
+                homeRecentRowWidth(listWidth - 2 * padding, leftMargin + rightMargin, columns, Settings.isNewDesign)
             } else {
                 ViewGroup.LayoutParams.MATCH_PARENT
             }
@@ -125,12 +125,23 @@ class RecentFileAdapter(
         holder.bind(items[position])
     }
 
+    override fun onViewRecycled(holder: ViewHolder) {
+        if (Settings.isNewDesign) holder.recycle()
+    }
+
     companion object {
         const val COLUMNS = 4
     }
 
-    inner class ViewHolder(private val binding: HomeRecentItemBinding) :
+    inner class ViewHolder(private val binding: HomeRecentItemBinding, private val list: ViewGroup) :
         RecyclerView.ViewHolder(binding.root) {
+        val listWidth: Int
+            get() = list.width.takeIf { it > 0 } ?: itemView.resources.displayMetrics.widthPixels - sideInsets
+
+        fun recycle() {
+            binding.thumbnailImage.dispose()
+        }
+
         fun bind(item: RecentFile) {
             val iconRes = (item.mimeType?.asMimeTypeOrNull() ?: MimeType.GENERIC).iconRes
             val isDirectory = iconRes == R.drawable.file_directory_icon
@@ -141,7 +152,20 @@ class RecentFileAdapter(
                 binding.thumbnailImage.clipToRoundRect(binding.root.context.dpToDimension(13f))
                 binding.thumbnailImage.apply {
                     dispose()
+                    focusCropEnabled = false
+                    imageMatrix = android.graphics.Matrix()
                     scaleType = ImageView.ScaleType.FIT_XY
+                    background = GlassDrawable(context, context.dpToDimension(13f))
+                    val available = listWidth -
+                        2 * context.getDimensionPixelSizeByAttr(R.attr.ordoCardListGutter)
+                    val margins = binding.root.layoutParams as ViewGroup.MarginLayoutParams
+                    legacyWidth = available / homeRecentColumns(resources.configuration.screenWidthDp) -
+                        margins.leftMargin - margins.rightMargin
+                    val font = binding.nameText.paint.fontMetricsInt
+                    val fontPadding = if (binding.nameText.includeFontPadding) font.bottom - font.descent + font.ascent - font.top else 0
+                    captionHeight = binding.nameText.lineHeight * nameLines + binding.nameText.paddingTop +
+                        binding.nameText.paddingBottom + fontPadding + margins.topMargin + margins.bottomMargin
+                    requestLayout()
                     bindFolderIcon(item.path, isDirectory, tile = tile)
                     if (tile == MimeTypeIcon.AUDIO) {
                         // Songs without a cover are told apart by the one painted from their title.
@@ -166,7 +190,10 @@ class RecentFileAdapter(
                         load(item.path to attributes) {
                             placeholder(picture)
                             error(picture)
-                            listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
+                            size(TileSizeResolver(this@apply))
+                            crossfade(false)
+                            scale(coil.size.Scale.FILL)
+                            listener(onSuccess = { _, _ -> focusCropEnabled = true })
                         }
                     }
                 }

@@ -174,6 +174,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             // No centring snap: it kept the first and last file half outside the row. The row scrolls freely under
             // its padding, so the first file starts at the padding and the last ends there.
             clipToPadding = false
+            if (Settings.isNewDesign) addOnLayoutChangeListener { view, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) view.post {
+                    if (_binding?.recentList === view) recentAdapter.notifyDataSetChanged()
+                }
+            }
         }
         tileAdapter = TileAdapter()
         binding.categoryList.apply {
@@ -257,7 +262,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         Settings.HOME_RECENT_VIEW.observe(viewLifecycleOwner) { view ->
             val isRow = view == RECENT_VIEW_ROW
             if (recentAdapter.isRow != isRow || binding.recentList.layoutManager == null) {
-                val recentColumns = homeRecentColumns(homeWidthDp())
+                val recentColumns = homeRecentColumns(homeWidthDp(), Settings.isNewDesign)
                 recentAdapter.columns = recentColumns
                 binding.recentList.layoutManager = if (isRow) {
                     LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -654,8 +659,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             tileAdapter.columns = categoryColumns
             binding.categoryList.layoutManager = tileAdapter.createLayoutManager(requireContext())
         }
-        val recentColumns = homeRecentColumns(widthDp)
-        recentAdapter.nameLines = homeRecentNameLines(widthDp)
+        val recentColumns = homeRecentColumns(widthDp, Settings.isNewDesign)
+        recentAdapter.nameLines = homeRecentNameLines(widthDp, Settings.isNewDesign)
         if (recentAdapter.columns != recentColumns) {
             recentAdapter.columns = recentColumns
             if (!recentAdapter.isRow) {
@@ -699,7 +704,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         recentAdapter.items = if (recentAdapter.isRow) {
             files
         } else {
-            files.take(homeRecentGridRows(homeHeightDp()) * recentAdapter.columns)
+            files.take(homeRecentGridRows(homeHeightDp(), Settings.isNewDesign, resources.configuration.fontScale) * recentAdapter.columns)
         }
     }
 
