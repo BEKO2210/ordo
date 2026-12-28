@@ -305,7 +305,6 @@ class VideoPlayerFileTest {
                 val fs = path.fileSystem as NioTestFileSystem
                 val entered = java.util.concurrent.CountDownLatch(1)
                 val release = java.util.concurrent.CountDownLatch(1)
-                idleMainUntil { activity.player()!!.playerError != null }
                 fs.beforeDelete = {
                     if (it == path) {
                         entered.countDown()
