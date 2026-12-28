@@ -79,7 +79,9 @@ class AudioPlaybackServiceTest {
 
     private fun controllerInfo(packageName: String, trusted: Boolean) =
         MediaSession.ControllerInfo.createTestOnlyControllerInfo(
-            packageName, Process.myUid(), 10_000, 1_000_000, 1, trusted, Bundle.EMPTY, true
+            // Its process and user: only Ordo's own user is Ordo.
+            packageName, 1, if (packageName == RuntimeEnvironment.getApplication().packageName) Process.myUid() else 10_999,
+            1_000_000, 1, trusted, Bundle.EMPTY, true
         )
 
     // Media3 keeps the session's callback to itself; it is what a connected controller's requests reach.
