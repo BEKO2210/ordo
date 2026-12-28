@@ -1932,4 +1932,13 @@
     <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
     <string name="file_job_write_recovery_kept_format">O arquivo original está guardado em %1$s. O Ordo não conseguiu concluir a restauração. Abra esta pasta para recuperar a cópia.</string>
     <string name="vault_pdf_android7_unsupported">Os PDFs do cofre não podem ser abertos nesta versão do Android.</string>
+    <string name="playlist_reorder">Reordenar lista</string>
+    <string name="playlist_saved">Lista salva</string>
+    <string name="playlist_deleted">Lista excluída</string>
+    <string name="playlist_removed">Removido da lista</string>
+    <string name="playlist_delete_confirm">Excluir “%1$s”? Os arquivos serão mantidos.</string>
+    <string name="playlist_empty">Ainda não há listas.</string>
+    <string name="video_play_as_music">Reproduzir como música</string>
+    <string name="video_add_to_music_playlist">Adicionar à lista de músicas…</string>
+    <string name="video_no_audio">“%1$s” não tem faixa de áudio.</string>
 </resources>

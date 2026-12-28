@@ -44,6 +44,7 @@ import me.zhanghai.android.files.ui.glideSheetHeight
 class PlayerQueueSheet : BottomSheetDialogFragment() {
     private val player: Player?
         get() = (activity as? AudioPlayerActivity)?.queuePlayer()
+            ?: (activity as? me.zhanghai.android.files.viewer.video.VideoPlayerActivity)?.queuePlayer()
 
     private val adapter = QueueAdapter()
     private var songsLoadJob: Job? = null
@@ -140,7 +141,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             skipCollapsed = true
             state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
         }
-        if (songs.isEmpty()) {
+        if (songs.isEmpty() && activity is AudioPlayerActivity) {
             songsLoadJob?.cancel()
             val context = requireContext().applicationContext
             songsLoadJob = viewLifecycleOwner.lifecycleScope.launch {

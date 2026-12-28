@@ -283,4 +283,13 @@
     </string-array>
     <string name="settings_open_in_other_apps_none">Ordo opens everything itself</string>
     <string name="settings_open_in_other_apps_some">Other apps open: %1$s</string>
+    <string name="playlist_reorder">Reorder playlist</string>
+    <string name="playlist_saved">Playlist saved</string>
+    <string name="playlist_deleted">Playlist deleted</string>
+    <string name="playlist_removed">Removed from playlist</string>
+    <string name="playlist_delete_confirm">Delete “%1$s”? The files themselves stay.</string>
+    <string name="playlist_empty">No playlists yet.</string>
+    <string name="video_play_as_music">Play as music</string>
+    <string name="video_add_to_music_playlist">Add to music playlist…</string>
+    <string name="video_no_audio">“%1$s” has no audio track.</string>
 </resources>
