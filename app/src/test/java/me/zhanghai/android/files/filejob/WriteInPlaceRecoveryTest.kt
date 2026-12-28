@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filejob
 
 import android.net.Uri
 import android.os.Looper
+import android.system.ErrnoException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -29,7 +30,6 @@ import me.zhanghai.android.files.provider.linux.ShadowFolderSync
 import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
 import me.zhanghai.android.files.provider.linux.SyscallLog
-import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -176,7 +176,7 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
         var opened = false
         fs.wrapOutput = { _, output -> opened = true; output }
         SyscallLog.before = {
-            if (it == "fsync ${recovery.path}") throw SyscallException("fsync", android.system.OsConstants.EINVAL)
+            if (it == "fsync ${recovery.path}") throw ErrnoException("fsync", android.system.OsConstants.EINVAL)
         }
         val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
 

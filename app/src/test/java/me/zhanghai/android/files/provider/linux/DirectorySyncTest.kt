@@ -37,6 +37,18 @@ class DirectorySyncTest {
     }
 
     @Test
+    fun aMissingDirectoryReportsAFileSystemError() {
+        val path = File(folder.root, "missing/published.txt").path
+
+        val error = assertThrows(FileSystemException::class.java) {
+            LinuxCopyMove.syncDirectoryOf(path, requireSync = true)
+        }
+
+        assertEquals(path, error.file)
+        assertEquals(OsConstants.ENOENT, (error.cause as ErrnoException).errno)
+    }
+
+    @Test
     fun anOpenFailureIsStillReported() {
         val path = File(folder.root, "published.txt").path
         mockkStatic(Os::class)
