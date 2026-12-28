@@ -494,7 +494,7 @@ footer.foot p { padding: 10px 0; }
 .guide-section p, .guide-section li { color: var(--muted); max-width: 70ch; overflow-wrap: break-word; text-wrap: pretty; }
 .guide-section p strong, .guide-section li strong { color: var(--text); font-weight: 500; }
 .guide-section ul, .guide-section ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 10px; }
-.guide-section a { overflow-wrap: anywhere; }
+.guide-section a, .guide-section code { overflow-wrap: anywhere; }
 .guide-cards { display: grid; gap: 12px; }
 .guide-card { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
 .guide-card h3 { margin: 0; color: var(--text); font-size: 1.05rem; }
@@ -506,6 +506,20 @@ footer.foot p { padding: 10px 0; }
 .guide-table th { color: var(--text); font-weight: 500; background: var(--surface-2); }
 .guide-table tr:last-child td { border-bottom: 0; }
 .guide-table td:first-child, .guide-table th:first-child { color: var(--text); }
+@media (max-width: 719px) {
+  .guide-table { min-width: 0; }
+  .guide-table:not(.versus) th, .guide-table:not(.versus) td { padding: 12px; }
+  .guide-table:not(.versus) td:first-child { width: 38%; hyphens: auto; }
+  .versus { min-width: 0; }
+  .versus thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .versus, .versus tbody, .versus tr, .versus td { display: block; }
+  .versus tr { padding: 16px; border-bottom: 1px solid var(--line); }
+  .versus tr:last-child { border-bottom: 0; }
+  .versus td { padding: 0; border: 0; }
+  .versus td:first-child { font-size: 1.0625rem; font-weight: 500; }
+  .versus td[data-app] { margin-top: 10px; }
+  .versus td[data-app]::before { content: attr(data-app); display: block; color: var(--text); font-size: 0.8125rem; font-weight: 500; }
+}
 .table-note { font-size: 0.875rem; color: var(--muted); }
 .guide .more-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .guide .more-links a { font-weight: 500; }
