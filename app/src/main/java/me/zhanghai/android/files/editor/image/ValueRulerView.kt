@@ -217,9 +217,12 @@ class ValueRulerView @JvmOverloads constructor(
         namePaint.textSize = 13 * scaled
         val room = width - valueWidth - 12 * density
         val needed = namePaint.measureText(name)
-        if (needed > room) namePaint.textSize *= room / needed
-        valueAt = if (rtl) valueWidth / 2 + density else width - valueWidth / 2 - density
+        // On the slim card beside the photo (28.12.2026) the two lay over each other: there the value stands alone.
+        val hasName = nameFits(needed, room)
+        if (hasName && needed > room) namePaint.textSize *= room / needed
+        valueAt = if (!hasName) width / 2f else if (rtl) valueWidth / 2 + density else width - valueWidth / 2 - density
         canvas.drawText(text, valueAt, baseline, valuePaint)
+        if (!hasName) return
         namePaint.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
         canvas.drawText(name, if (rtl) width - density else density, baseline, namePaint)
     }
@@ -459,3 +462,6 @@ private val TICK_STEPS = listOf(1, 2, 5, 10, 20, 50)
 /** How far a drag at [speed] dp per second moves the scale: a slow finger sets single steps, a fast one crosses the range. */
 internal fun dragGain(speed: Float): Float =
     if (speed < 240f) .3f + .7f * ((speed - 40f) / 200f).coerceIn(0f, 1f) else 1f + .6f * ((speed - 240f) / 960f).coerceAtMost(1f)
+
+/** Whether a name that needs [needed] fits into [room]; a little smaller is fine, below 80 % it is too small to read. */
+internal fun nameFits(needed: Float, room: Float): Boolean = needed * .8f <= room
