@@ -60,8 +60,9 @@ if len(paper) / len(original) <= 0.4 or len(print_) / len(original) <= 0.01:
     sys.exit(1)
 pixels = list(im.crop(box).getdata())
 paper_color, print_color = (high, low) if sys.argv[2] == "white" else (low, high)
-for positions, color in [(paper, paper_color), (print_, print_color)]:
-    if sum(abs(pixels[i] - color) < 20 for i in positions) / len(positions) <= 0.9:
+# The viewer's own dark edge above and below a page can count as print (A15: 3 of 21 %), and it never turns white.
+for positions, color, share in [(paper, paper_color, 0.9), (print_, print_color, 0.75)]:
+    if sum(abs(pixels[i] - color) < 20 for i in positions) / len(positions) <= share:
         sys.exit(1)
 if not reference.exists():
     im.save(reference)
