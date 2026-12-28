@@ -83,6 +83,14 @@ class ImageViewerPathsViewModel : ViewModel() {
         if (_paths.value == null) _paths.value = initial
     }
 
+    internal fun showCopy(original: Path, copy: Path) {
+        val list = _paths.value.orEmpty().toMutableList()
+        val index = (list.indexOf(original) + 1).coerceIn(0, list.size)
+        list.add(index, copy)
+        focusPageAfterPathsUpdate = index
+        _paths.value = list
+    }
+
     fun delete(path: Path, permanently: Boolean) {
         viewModelScope.launch {
             var trashMove = false

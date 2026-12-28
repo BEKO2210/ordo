@@ -9,9 +9,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import io.mockk.coEvery
 import io.mockk.every
-import io.mockk.mockkObject
+import io.mockk.spyk
 import io.mockk.mockkStatic
-import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -115,26 +114,36 @@ class ImageEditorViewModelTest {
 
     @Test
     fun cancellingAnAiExportDuringTheFinalWriteDeletesTheCopyAndReportsNoSuccess() {
-        val application = RuntimeEnvironment.getApplication()
         val source = File.createTempFile("image-editor-ai-cancel", ".png")
-        val output = File(application.cacheDir, "ai-cancel-${System.nanoTime()}.png").apply { delete() }
+        source.outputStream().use {
+            Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        val outputs = mutableListOf<File>()
         val writeStarted = CountDownLatch(1)
         val releaseWrite = CountDownLatch(1)
         mockkStatic("me.zhanghai.android.files.editor.image.ImageEditorViewModelKt")
-        mockkObject(BitmapRecipeRenderer)
         try {
             coEvery { decodePictureOriented(any(), any(), any()) } coAnswers {
                 Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
             }
-            every { BitmapRecipeRenderer.write(any(), any(), any(), any(), any()) } answers {
-                writeStarted.countDown()
-                releaseWrite.await()
-                output.writeBytes(byteArrayOf(1, 2, 3))
-                output
-            }
             val model = viewModel()
             model.initialize(source, 32)
             idleMainUntil { model.isLoaded }
+            val field = ImageEditorViewModel::class.java.getDeclaredField("draft").apply { isAccessible = true }
+            val draft = spyk(field.get(model) as ImageSessionDraft).also { field.set(model, it) }
+            every { draft.writePixels(any(), any(), any()) } answers {
+                val base = callOriginal()
+                outputs += File(RuntimeEnvironment.getApplication().noBackupFilesDir,
+                    "image-editor-drafts/${draft.token}/${base.id}.argb")
+                if (outputs.size == 2) {
+                    check(outputs.last().length() > 0)
+                    writeStarted.countDown()
+                    check(releaseWrite.await(10, TimeUnit.SECONDS))
+                }
+                base
+            }
+            model.set(ExposureOperation(.5f))
+            val before = model.uiState.value.recipe
             ImageEditorViewModel::class.java.getDeclaredField("cutoutMask")
                 .apply { isAccessible = true }.set(model, floatArrayOf(1f))
             ImageEditorViewModel::class.java.getDeclaredField("cutoutMaskSize")
@@ -147,13 +156,17 @@ class ImageEditorViewModelTest {
             idleMainUntil { model.uiState.value.exportProgress == null }
 
             assertNull(model.uiState.value.exportedFile)
-            assertFalse(output.exists())
+            assertFalse(model.uiState.value.hasAi)
+            assertFalse(model.uiState.value.error)
+            assertEquals(before, model.uiState.value.recipe)
+            assertTrue(outputs.none { it.exists() })
+            model.undo()
+            assertFalse(model.uiState.value.dirty)
+            model.discardDraft(null)
         } finally {
             releaseWrite.countDown()
-            unmockkObject(BitmapRecipeRenderer)
             unmockkStatic("me.zhanghai.android.files.editor.image.ImageEditorViewModelKt")
             source.delete()
-            output.delete()
         }
     }
 

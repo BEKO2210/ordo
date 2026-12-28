@@ -9,7 +9,6 @@ import android.view.Menu
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,16 +22,8 @@ import me.zhanghai.android.files.editor.image.ai.ImageAiModels
 
 internal class AiStepSession(val mode: AiMode) {
     var bestQuality = false
-    var copy: File? = null
-    var earlier: BrushMask? = null
-    var done = BrushMask()
 }
 
-/**
- * An AI step, one thing at a time: say on the photo what to do, then offer the one button that can do something now, then work,
- * then show the result, which a held finger compares with the photo before. The states never mix. X gives the step back, the
- * tick keeps the copy it wrote.
- */
 internal class AiStepFlow(
     private val fragment: Fragment, private val studio: EditorStudio, private val model: ImageEditorViewModel, private val host: Host
 ) {
@@ -43,11 +34,10 @@ internal class AiStepFlow(
         fun paint(mask: BrushMask, onPainted: (BrushMask) -> Unit)
         fun stopPainting()
         fun toAiStudio()
-        fun openCopy(file: File)
     }
 
     /** What the user sees; see the class. */
-    internal enum class State { MAKE, READY, WORKING, RESULT }
+    internal enum class State { MAKE, READY, WORKING }
 
     private val session get() = model.aiStepSession
     private val mode get() = session?.mode
@@ -56,12 +46,6 @@ internal class AiStepFlow(
     private var bestQuality: Boolean
         get() = session?.bestQuality == true
         set(value) { session?.bestQuality = value }
-    private var copy: File?
-        get() = session?.copy
-        set(value) { session?.copy = value }
-    private var earlier: BrushMask?
-        get() = session?.earlier
-        set(value) { session?.earlier = value }
 
     val isOpen: Boolean
         get() = mode != null
@@ -76,7 +60,6 @@ internal class AiStepFlow(
         }
         state = null
         update(model.uiState.value)
-        copy?.let(::showCopy)
         val opened = session
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             val app = fragment.requireContext().applicationContext
@@ -89,73 +72,30 @@ internal class AiStepFlow(
     /** Leaves the step without a word; what it painted or selected goes with it. */
     fun close() {
         if (mode == null) return
-        if (state == State.WORKING) model.cancelExport()
-        val abandoned = copy
+        if (state == State.WORKING && model.uiState.value.exportProgress != null) model.cancelExport()
         model.aiStepSession = null
         state = null
-        studio.result.result = null
-        studio.result.comparing = true
         studio.endExample()
         studio.working(false)
         studio.photoButton(null)
         host.stopPainting()
         model.eraseStrokes = BrushMask()
         model.clearCutout()
-        abandoned?.let(model::discardCopy)
     }
 
-    /** X: the copy just written goes as well. */
-    private fun cancel() {
-        copy?.let {
-            model.discardCopy(it)
-            model.consumeMessages()
-        }
-        host.toAiStudio()
-    }
-
-    private fun keep() {
-        val file = copy ?: return
-        model.consumeMessages()
-        studio.said(R.string.image_editor_exported, R.string.image_editor_open) { host.openCopy(file) }
-        // Kept: leaving the step deletes only a copy nobody wanted.
-        copy = null
-        host.toAiStudio()
-    }
+    private fun cancel() = host.toAiStudio()
 
     fun onBack(): Boolean {
         if (mode == null) return false
-        if (state == State.WORKING) model.cancelExport() else cancel()
+        if (state != State.WORKING) cancel()
+        else if (model.uiState.value.aiBusy) model.clearCutout() else model.cancelExport()
         return true
-    }
-
-    /** True when the finished copy belongs to this step, which then shows it on the photo. */
-    fun onExported(file: File): Boolean {
-        if (mode == null) return false
-        if (file == copy) return true
-        // More was painted: the new copy holds everything, the one before is not needed.
-        copy?.let(model::discardCopy)
-        copy = file
-        earlier = null
-        showCopy(file)
-        return true
-    }
-
-    private fun showCopy(file: File) {
-        val opened = session
-        fragment.viewLifecycleOwner.lifecycleScope.launch {
-            val picture = model.loadCopy(file)
-            if (session !== opened || copy != file) return@launch
-            studio.result.result = picture
-            studio.result.comparing = earlier == null
-            update(model.uiState.value)
-        }
     }
 
     fun update(ui: ImageEditorUiState) {
         val mode = mode ?: return
         val now = when {
             ui.exportProgress != null || ui.aiBusy -> State.WORKING
-            copy != null && earlier == null -> State.RESULT
             mode == AiMode.UPSCALE -> State.READY
             mode == AiMode.ERASE -> if (model.eraseStrokes.strokes.isEmpty()) State.MAKE else State.READY
             else -> if (model.hasCutout) State.READY else State.MAKE
@@ -203,7 +143,10 @@ internal class AiStepFlow(
                     AiMode.UPSCALE -> {
                         studio.showExample()
                         studio.step(studio.sentence(R.string.image_editor_ai_upscale_hint), studio.mainButton(R.string.image_editor_ai_upscale_run) {
-                            host.withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) { model.upscale() }
+                            val requested = session
+                            host.withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) {
+                                if (session === requested) model.upscale()
+                            }
                         })
                     }
                     else -> {
@@ -213,25 +156,9 @@ internal class AiStepFlow(
                 }
             }
             State.WORKING -> {
-                studio.endExample()
-                studio.photoButton(null)
-            }
-            State.RESULT -> {
                 host.stopPainting()
                 studio.endExample()
                 studio.photoButton(null)
-                studio.toolBar(title, ::cancel, ::keep) { anchor ->
-                    studio.menu(anchor) {
-                        add(R.string.image_editor_open).setOnMenuItemClickListener { copy?.let(host::openCopy); true }
-                    }
-                }
-                studio.hint(R.string.image_editor_hint_result)
-                val more = when (mode) {
-                    AiMode.ERASE -> R.string.image_editor_ai_erase_more
-                    AiMode.UPSCALE -> 0
-                    else -> R.string.image_editor_ai_cutout_more
-                }
-                if (more != 0) studio.step(studio.sideButton(more, ::again))
             }
         }
     }
@@ -242,34 +169,13 @@ internal class AiStepFlow(
         update(model.uiState.value)
     }
 
-    private fun again() {
-        if (mode == AiMode.ERASE) {
-            // The copy stays on the photo; what is painted now is removed together with what was painted before.
-            earlier = done
-            model.eraseStrokes = BrushMask()
-            studio.result.comparing = false
-        } else {
-            copy?.let(model::discardCopy)
-            copy = null
-            studio.result.result = null
-            model.clearCutout()
-        }
-        model.consumeMessages()
-        update(model.uiState.value)
-    }
-
-    private var done: BrushMask
-        get() = session?.done ?: BrushMask()
-        set(value) { session?.done = value }
-
     private fun erase() {
         if (model.eraseStrokes.strokes.isEmpty()) return
         val eraser = if (bestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
-        val painted = BrushMask(earlier?.strokes.orEmpty() + model.eraseStrokes.strokes)
+        val painted = model.eraseStrokes
         val requested = session
         host.withModel(eraser, R.string.image_editor_ai_erase) {
             if (session === requested) {
-                done = painted
                 model.erase(eraser, painted)
             }
         }

@@ -13,10 +13,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.ai.ImageAi
+import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
 import me.zhanghai.android.files.editor.image.LinearGradientMask
@@ -99,15 +104,14 @@ internal class StudioShots(private val folder: File) {
                 val page = activity.findViewById<View>(R.id.studioContent).each().first { it is AiStudioPage } as AiStudioPage
                 if (name == "phone") cards()
                 page.show(AiStudioState(true, emptyMap(), 0))
-                eraseStep(name, model, file)
+                eraseStep(name, model)
             }
             if (tool == Tool.LOCAL) areaStep(name)
         }
         controller.pause().stop().destroy()
     }
 
-    /** Removing an object in its four states. */
-    private fun eraseStep(name: String, model: ImageEditorViewModel, photo: File) {
+    private fun eraseStep(name: String, model: ImageEditorViewModel) {
         val fragment = activity.supportFragmentManager.fragments.single()
         val step = fragment.javaClass.getDeclaredField("aiStep").apply { isAccessible = true }.get(fragment) as AiStepFlow
         fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
@@ -124,16 +128,16 @@ internal class StudioShots(private val folder: File) {
         step.update(model.uiState.value.copy(exportProgress = .62f, exportTitle = R.string.image_editor_ai_erasing))
         settle()
         shot("$name-ai-erase-c")
-        step.onExported(photo)
-        Thread.sleep(500)
-        settle()
-        step.update(model.uiState.value)
-        settle()
-        shot("$name-ai-erase-d")
-        // Not the button: it would delete the photo that stands in for the copy.
-        step.close()
-        activity.findViewById<ViewGroup>(R.id.toolRow).children.single { it.tag == Tool.LIGHT }.performClick()
-        settle()
+        mockkObject(ImageAi)
+        try {
+            every { ImageAi.erase(any(), any(), any(), any()) } returns Unit
+            model.erase(ImageAiModel.MI_GAN)
+            waitFor { model.uiState.value.hasAi && !step.isOpen }
+            settle()
+            shot("$name-ai-erase-d")
+        } finally {
+            unmockkObject(ImageAi)
+        }
     }
 
     /** A part of the photo in its three steps, then a second one. */
@@ -202,7 +206,7 @@ internal class StudioShots(private val folder: File) {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(5)
+            Thread.yield()
         }
     }
 

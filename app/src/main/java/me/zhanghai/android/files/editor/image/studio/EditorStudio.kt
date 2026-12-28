@@ -209,6 +209,7 @@ internal class EditorStudio(
                 val original = source.findItem(item.itemId)
                 item.isVisible = original.isVisible && item.itemId !in inBar
                 item.isEnabled = original.isEnabled
+                item.title = original.title
                 if (original.isCheckable) item.isChecked = original.isChecked
             }
             menu.findItem(R.id.action_export).setTitle(R.string.image_editor_save_copy)
@@ -428,7 +429,7 @@ internal class EditorStudio(
 
     private val pill = HintPill(context)
     private val brush = BrushPreviewView(context)
-    val result = ResultView(context)
+    private val transparency = TransparencyView(context)
     private val textButton = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
         gravity = Gravity.CENTER
@@ -701,15 +702,6 @@ internal class EditorStudio(
         exampleJob?.cancel()
         exampleJob = null
         endSplit()
-    }
-
-    // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
-    private var message: com.google.android.material.snackbar.Snackbar? = null
-
-    /** Says that something is done, with what can be done with it. */
-    fun said(text: Int, action: Int, onAction: () -> Unit) {
-        message = com.google.android.material.snackbar.Snackbar.make(frame, text, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-            .setAnchorView(if (dock.isShown) dock else null).setAction(action) { onAction() }.also { it.show() }
     }
 
     /** The adjustments of a tool as options in [group]. A second tap right after the first puts one back to its start. */
@@ -1103,7 +1095,8 @@ internal class EditorStudio(
     private val picture = RectF()
 
     private fun setUpStage() {
-        for (view in listOf(result, scan, split, brush)) stage.addView(view, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        stage.addView(transparency, 0, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        for (view in listOf(scan, split, brush)) stage.addView(view, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         stage.addView(textButton, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         // The margin keeps a long sentence off the edges; floatButtons places it.
         stage.addView(pill, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { rightMargin = dp(24) })
@@ -1169,7 +1162,7 @@ internal class EditorStudio(
         picture.set(bounds)
         scan.imageBounds = bounds
         split.imageBounds = bounds
-        result.imageBounds = bounds
+        transparency.imageBounds = bounds
         brush.imageBounds = RectF(bounds)
         split.labelTop = binding.appBar.height
         floatButtons()
@@ -1243,6 +1236,10 @@ internal class EditorStudio(
 
     fun render(state: ImageEditorUiState) {
         val menu = binding.toolbar.menu
+        save.isEnabled = menu.findItem(R.id.action_save).isEnabled
+        transparency.isVisible = state.hasAi && !host.showingOriginal
+        undo.contentDescription = menu.findItem(R.id.action_undo).title
+        redo.contentDescription = menu.findItem(R.id.action_redo).title
         undo.isEnabled = menu.findItem(R.id.action_undo).isEnabled
         redo.isEnabled = menu.findItem(R.id.action_redo).isEnabled
         compare.isEnabled = menu.findItem(R.id.action_compare).isEnabled

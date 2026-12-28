@@ -100,9 +100,15 @@ object ImageAi {
         val bounds = strokeBounds(strokes.strokes, width, height) ?: return
         val box = cropAroundMask(bounds, width, height)
         val mask = strokes.prepare(width, height)
-        val crop = Bitmap.createBitmap(picture, box.left, box.top, box.width, box.height)
-        val planes = argbToPlanes(scaledPixels(crop, INPAINT_SIDE, INPAINT_SIDE), INPAINT_SIDE, INPAINT_SIDE)
-        if (crop !== picture) crop.recycle()
+        val crop = Bitmap.createBitmap(INPAINT_SIDE, INPAINT_SIDE, Bitmap.Config.ARGB_8888)
+        val planes = try {
+            android.graphics.Canvas(crop).drawBitmap(picture,
+                android.graphics.Rect(box.left, box.top, box.right, box.bottom),
+                android.graphics.Rect(0, 0, INPAINT_SIDE, INPAINT_SIDE), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            argbToPlanes(scaledPixels(crop, INPAINT_SIDE, INPAINT_SIDE), INPAINT_SIDE, INPAINT_SIDE)
+        } finally {
+            crop.recycle()
+        }
         // Every model pixel that touches paint is a hole: a soft brush edge must not leave half the object behind.
         val hole = FloatArray(INPAINT_SIDE * INPAINT_SIDE) { i ->
             val x = box.left + ((i % INPAINT_SIDE) + .5f) * box.width / INPAINT_SIDE
@@ -115,27 +121,44 @@ object ImageAi {
                 "mask" to (hole to longArrayOf(1, 1, INPAINT_SIDE.toLong(), INPAINT_SIDE.toLong()))
             )).getValue("output")
         }
-        val fill = resizePlanes(generated, 3, INPAINT_SIDE, INPAINT_SIDE, box.width, box.height)
-        val pixels = IntArray(box.width * box.height)
-        picture.getPixels(pixels, 0, box.width, box.left, box.top, box.width, box.height)
-        val boxMask = FloatArray(pixels.size) { i -> mask.valueAt(box.left + i % box.width, box.top + i / box.width) }
-        pasteMasked(pixels, box.width, Box(0, 0, box.width, box.height), fill, boxMask)
-        picture.setPixels(pixels, 0, box.width, box.left, box.top, box.width, box.height)
+        val plane = INPAINT_SIDE * INPAINT_SIDE
+        require(generated.size == 3 * plane)
+        val channels = Array(3) { generated.copyOfRange(it * plane, (it + 1) * plane) }
+        val fill = FloatArray(3 * box.width)
+        val pixels = IntArray(box.width)
+        val boxMask = FloatArray(box.width)
+        val row = Box(0, 0, box.width, 1)
+        for (y in 0 until box.height) {
+            picture.getPixels(pixels, 0, box.width, box.left, box.top + y, box.width, 1)
+            for (x in pixels.indices) {
+                boxMask[x] = mask.valueAt(box.left + x, box.top + y)
+                if (boxMask[x] > 0f) for (c in channels.indices) {
+                    fill[c * box.width + x] = samplePlane(channels[c], INPAINT_SIDE, INPAINT_SIDE,
+                        (x + .5f) / box.width, (y + .5f) / box.height)
+                }
+            }
+            pasteMasked(pixels, box.width, row, fill, boxMask)
+            picture.setPixels(pixels, 0, box.width, box.left, box.top + y, box.width, 1)
+        }
     }
 
-    /** [picture] at four times its size (after shrinking it to [UPSCALE_MAX_INPUT] pixels when larger). */
+    /** Consumes [picture] and returns it at four times its size (after shrinking it to [UPSCALE_MAX_INPUT] pixels when larger). */
     fun upscale(
         context: Context, picture: Bitmap, shouldCancel: () -> Boolean, onProgress: (Float) -> Unit
     ): Bitmap {
         val (width, height) = upscaleInputSize(picture.width, picture.height, UPSCALE_MAX_INPUT)
-        val input = scaled(picture, width, height)
+        val input = scaledPixels(picture, width, height)
+        picture.recycle()
         val output = Bitmap.createBitmap(width * 4, height * 4, Bitmap.Config.ARGB_8888)
         try {
             ImageAiModel.REAL_ESRGAN.load(context).use { model ->
                 upscaleTiled(width, height, 4, UPSCALE_TILE, UPSCALE_OVERLAP,
                     read = { box ->
-                        IntArray(box.width * box.height).also {
-                            input.getPixels(it, 0, box.width, box.left, box.top, box.width, box.height)
+                        IntArray(box.width * box.height).also { pixels ->
+                            for (y in 0 until box.height) {
+                                val start = (box.top + y) * width + box.left
+                                input.copyInto(pixels, y * box.width, start, start + box.width)
+                            }
                         }
                     },
                     model = { planes, w, h ->
@@ -148,8 +171,6 @@ object ImageAi {
         } catch (e: Throwable) {
             output.recycle()
             throw e
-        } finally {
-            if (input !== picture) input.recycle()
         }
         return output
     }

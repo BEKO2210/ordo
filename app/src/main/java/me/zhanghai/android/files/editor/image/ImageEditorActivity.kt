@@ -28,13 +28,14 @@ class ImageEditorActivity : AppActivity(), NightModeHelper.OnNightModeChangedLis
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val path = intent.extraPath
-        if (path == null || !path.isLinuxPath) { finish(); return }
+        if (path == null || !path.isLinuxPath || me.zhanghai.android.files.vault.VaultProvider.isVault(path)) { finish(); return }
         if (savedInstanceState == null) supportFragmentManager.commit {
             add(android.R.id.content, ImageEditorFragment.newInstance(path.toFile().path))
         }
     }
 
     companion object {
+        internal const val SAVED_COPY = "saved_copy"
         fun createIntent(context: Context, path: Path) = Intent(context, ImageEditorActivity::class.java).apply { extraPath = path }
     }
 }

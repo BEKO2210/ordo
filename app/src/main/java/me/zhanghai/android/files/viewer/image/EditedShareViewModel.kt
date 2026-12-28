@@ -34,7 +34,9 @@ import me.zhanghai.android.files.editor.image.ExportTooLargeException
 import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.ImageExportOptionsStore
 import me.zhanghai.android.files.editor.image.LutStore
-import me.zhanghai.android.files.editor.image.exportEditedPicture
+import me.zhanghai.android.files.editor.image.ImageSessionDraft
+import me.zhanghai.android.files.editor.image.ImageStep
+import me.zhanghai.android.files.editor.image.exportStep
 import me.zhanghai.android.files.editor.image.exportFiles
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.MimeType
@@ -69,7 +71,12 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
     private var exportChoice = CompletableDeferred<ImageExportOptions>()
     private var delivered = CompletableDeferred<Unit>()
 
-    fun share(items: List<Item>) {
+    fun share(items: List<Item>) = share(items, null, null)
+
+    internal fun shareStep(file: File, step: ImageStep, draft: ImageSessionDraft) =
+        share(listOf(Item(Paths.get(file.path), MimeType.IMAGE_ANY)), step, draft)
+
+    private fun share(items: List<Item>, step: ImageStep?, draft: ImageSessionDraft?) {
         if (items.isEmpty()) return
         active.get()?.cancel()
         cancel()
@@ -86,7 +93,10 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                 val store = EditRecipeStore(File(app.noBackupFilesDir, "image-edit-recipes").toPath())
                 val recipes = selection.map { item ->
                     ensureActive()
-                    if (item.path.isLinuxPath && !item.path.isArchivePath &&
+                    if (step != null) {
+                        check(!app.isAppPrivatePath(item.path))
+                        step.recipe
+                    } else if (item.path.isLinuxPath && !item.path.isArchivePath &&
                         (item.mimeType.isImage || MimeType.guessFromPath(item.path.toString()).isImage) &&
                         !app.isAppPrivatePath(item.path)) {
                         store.load(item.path.toFile().toPath())?.let { loaded ->
@@ -96,8 +106,8 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                     } else null
                 }
                 val exportOptions = if (recipes.any { it != null }) {
-                    publish(State.Choice)
-                    if (version.await()) {
+                    if (step == null) publish(State.Choice)
+                    if (step != null || version.await()) {
                         withContext(Dispatchers.Main.immediate) { options = ImageExportOptionsStore.read() }
                         publish(State.Options)
                         export.await()
@@ -124,8 +134,8 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                                     val target = File(folder, UUID.randomUUID().toString()).also {
                                         if (!it.mkdir()) throw IOException("Cannot create $it")
                                     }
-                                    val file = exportEditedPicture(
-                                        app, source, recipe, lutStore, exportOptions,
+                                    val file = exportStep(
+                                        app, source, step ?: ImageStep(null, recipe), draft, lutStore, exportOptions,
                                         output = { extension -> exportFiles(target, source.nameWithoutExtension, extension) },
                                         onProgress = { progress ->
                                             val current = mutableState.value
