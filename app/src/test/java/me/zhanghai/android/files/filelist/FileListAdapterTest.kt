@@ -267,7 +267,8 @@ class FileListAdapterTest {
         listAdapter.replaceListAndIsSearching(listOf(item), isSearching = true)
         listener.offerShowInFolder = true
         val holder = bind(listAdapter, 0)
-        listAdapter.onBindViewHolder(holder, 0, emptyList())
+        // The menu asks anew each time it opens.
+        assertTrue(holder.menuButton.performClick())
         assertTrue(holder.popupMenu.menu.findItem(R.id.action_show_in_folder).isVisible)
         assertTrue(holder.popupMenu.menu.performIdentifierAction(R.id.action_show_in_folder, 0))
         assertEquals(item, listener.showInFolderFile)

@@ -30,6 +30,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -41,6 +42,9 @@ class FileListRevealTest {
 
     @Before fun setUp() {
         useRobolectricApplication()
+        // Otherwise Robolectric draws the frames of an animation all at once, without the time between them.
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
     }
 
     /** Rows of different heights, as names over two lines make them. */
