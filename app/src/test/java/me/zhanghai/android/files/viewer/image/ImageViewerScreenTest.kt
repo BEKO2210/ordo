@@ -467,6 +467,9 @@ open class ImageViewerScreenTest {
             waitFor("the edit") { activity.page(0)?.findViewById<View>(R.id.editedChip)?.isShown == true }
             val shown = activity.page(0)!!.findViewById<ImageView>(R.id.editedImage).drawable
             assertEquals("$operation", shape, shown.intrinsicWidth.toFloat() / shown.intrinsicHeight, .01f)
+            // The original below is larger than the crop and must not look out around it.
+            val behind = activity.page(0)!!.findViewById<ImageView>(R.id.editedImage).background
+            assertEquals(255, (behind as android.graphics.drawable.ColorDrawable).alpha)
         }
     }
 

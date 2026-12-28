@@ -38,10 +38,12 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
+    <!-- Opaque: a cropped edit is smaller than the original, which lies below and shows only while it is held. -->
     <com.github.chrisbanes.photoview.PhotoView
         android:id="@+id/editedImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="?android:attr/windowBackground"
         android:visibility="gone" />
 
     <com.google.android.material.chip.Chip
