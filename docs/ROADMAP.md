@@ -286,7 +286,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.9
 
-- Keine zusammengeführten Pull Requests.
+- [\#596 Website: key file for IndexNow](https://github.com/BEKO2210/ordo/pull/596)
+- [\#595 Website: guides on offline AI, privacy, switching and media](https://github.com/BEKO2210/ordo/pull/595)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
