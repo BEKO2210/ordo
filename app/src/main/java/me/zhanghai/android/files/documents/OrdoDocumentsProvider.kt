@@ -154,7 +154,8 @@ class OrdoDocumentsProvider : DocumentsProvider() {
         when (parentDocumentId) {
             OrdoDocumentIds.ROOT -> favourites().forEach { (base, name) -> addFile(cursor, base, name) }
             OrdoDocumentIds.RECENT -> recent().forEach { addFile(cursor, it, null) }
-            else -> fileOf(parentDocumentId).listFiles()?.filter { !it.isHidden }?.forEach { addFile(cursor, it, null) }
+            else -> fileOf(parentDocumentId).listFiles()
+                ?.filter { !it.isHidden && !OrdoDocumentIds.isPrivate(it.canonicalFile) }?.forEach { addFile(cursor, it, null) }
         }
         return cursor
     }

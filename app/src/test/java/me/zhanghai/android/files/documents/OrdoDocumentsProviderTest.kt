@@ -254,6 +254,13 @@ class OrdoDocumentsProviderTest {
     }
 
     @Test
+    fun aFolderDoesNotNameThePrivateOnesInIt() {
+        val android = File(music, "Android").apply { mkdirs() }
+        for (name in listOf("data", "obb", "shown")) File(android, name).mkdirs()
+        assertEquals(listOf("shown"), children(id(android)).column(Document.COLUMN_DISPLAY_NAME))
+    }
+
+    @Test
     fun isChildDocumentFollowsTheFolderTree() {
         val album = File(music, "Album")
         val track = File(album, "t.mp3").apply { writeText("x") }
