@@ -1,7 +1,2 @@
-Ordo 1.3.9:
-• Dateien sicherer: seltene Fälle behoben, in denen beim Kopieren, Löschen, Sichern oder Wiederherstellen etwas verloren ging
-• Server: Ordo verbindet sich nach Abbrüchen neu, lädt schneller hoch und spielt Musik weiter
-• Tresor: Namen bleiben geheim, auch in Playlists; zurückgeholte Dateien behalten ihr Datum und ihre Bearbeitung
-• KI-Assistent: Rückgängig ist zuverlässiger
-• Behoben: Abstürze im PDF-Betrachter und im Assistenten
-• Zurück aus der Suche führt zur Startseite
+Ordo 1.3.10:
+• Teilen aus Bildern, Dateiliste und „Zuletzt verwendet“: Bei bearbeiteten Bildern fragt Ordo jetzt, ob die bearbeitete Fassung oder das Original verschickt wird. Bisher ging dort immer das Original hinaus, auch mit weggeschnittenen Teilen.
