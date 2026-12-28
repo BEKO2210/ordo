@@ -117,15 +117,15 @@ class HomeNavigationTest {
     }
 
     @Test
-    fun aTaskRemovedDuringNavigationReportsTheFailureAndKeepsTheCurrentScreen() {
+    fun aTaskRemovedDuringNavigationStillLeadsHome() {
         val controller = Robolectric.buildActivity(Host::class.java).setup()
         try {
             val task = mockk<ActivityManager.AppTask>()
             every { task.taskInfo } throws IllegalArgumentException("Task removed")
             shadowOf(context.getSystemService(ActivityManager::class.java)).setAppTasks(listOf(task))
             goHome(controller.get())
-            idleMainUntil { ShadowToast.getTextOfLatestToast() == context.getString(R.string.error) }
-            assertNull(shadowOf(controller.get()).nextStartedActivity)
+            idleMainUntil { shadowOf(controller.get()).peekNextStartedActivity() != null }
+            assertEquals(HomeNavigationActivity::class.java.name, shadowOf(controller.get()).nextStartedActivity.component!!.className)
             assertFalse(controller.get().isFinishing)
         } finally {
             controller.pause().stop().destroy()

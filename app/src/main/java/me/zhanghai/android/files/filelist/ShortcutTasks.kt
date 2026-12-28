@@ -9,8 +9,6 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.content.Intent
 import android.net.Uri
-import me.zhanghai.android.files.R
-import me.zhanghai.android.files.util.showToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -45,13 +43,12 @@ internal object ShortcutTasks {
             existing.moveToFront()
             true
         } catch (e: IllegalArgumentException) {
+            // Its window closed meanwhile: opened anew.
             e.printStackTrace()
-            activity.showToast(R.string.error)
-            true
+            false
         } catch (e: SecurityException) {
             e.printStackTrace()
-            activity.showToast(R.string.error)
-            true
+            false
         }
     }
 }

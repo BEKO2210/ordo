@@ -2792,14 +2792,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     override fun onHomeNavigation(): Boolean {
         if (viewModel.pickOptions != null) return true
-        if (overlayActionMode.isActive) {
-            overlayActionMode.onBackPressedCallback.handleOnBackPressed()
-            return true
-        }
-        if (searchBackCallback.isEnabled) {
-            searchBackCallback.handleOnBackPressed()
-            return true
-        }
+        if (overlayActionMode.isActive) overlayActionMode.onBackPressedCallback.handleOnBackPressed()
+        if (searchBackCallback.isEnabled) searchBackCallback.handleOnBackPressed()
         return false
     }
 

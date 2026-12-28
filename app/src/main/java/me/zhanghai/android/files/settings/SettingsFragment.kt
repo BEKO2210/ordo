@@ -56,9 +56,8 @@ class SettingsFragment : Fragment(), HomeNavigationGuard {
     }
 
     override fun onHomeNavigation(): Boolean {
-        if (!closeSearchOnBack.isEnabled) return false
-        closeSearchOnBack.handleOnBackPressed()
-        return true
+        if (closeSearchOnBack.isEnabled) closeSearchOnBack.handleOnBackPressed()
+        return false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

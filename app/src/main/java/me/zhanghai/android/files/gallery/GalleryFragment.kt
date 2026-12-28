@@ -114,15 +114,8 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     private val storageAccess = GalleryStorageAccess(this, ::updatePermissionAndReload)
 
     override fun onHomeNavigation(): Boolean {
-        if (selectionBackCallback.isEnabled) {
-            selectionBackCallback.handleOnBackPressed()
-            return true
-        }
-        val search = optionsMenu?.findItem(R.id.action_search)
-        if (search?.isActionViewExpanded == true) {
-            search.collapseActionView()
-            return true
-        }
+        if (selectionBackCallback.isEnabled) selectionBackCallback.handleOnBackPressed()
+        optionsMenu?.findItem(R.id.action_search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
         return false
     }
 

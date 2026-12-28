@@ -133,9 +133,8 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private var reveal: kotlinx.coroutines.Job? = null
 
     override fun onHomeNavigation(): Boolean {
-        if (viewModel.selectedPaths.isEmpty()) return false
-        back.handleOnBackPressed()
-        return true
+        if (viewModel.selectedPaths.isNotEmpty()) back.handleOnBackPressed()
+        return false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

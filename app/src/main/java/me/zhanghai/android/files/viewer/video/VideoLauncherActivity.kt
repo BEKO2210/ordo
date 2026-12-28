@@ -698,11 +698,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
     }
 
     override fun onHomeNavigation(): Boolean {
-        if (selected.isEmpty() && binding.toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded != true) {
-            return false
-        }
-        goBack()
-        return true
+        // The selection and the search below it.
+        if (selected.isNotEmpty()) goBack()
+        if (binding.toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true) goBack()
+        return false
     }
 
     /** Back leaves the selection, then the search, then the series' page. */

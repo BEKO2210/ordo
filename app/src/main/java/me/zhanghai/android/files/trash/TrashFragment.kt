@@ -90,9 +90,8 @@ class TrashFragment : Fragment(), HomeNavigationGuard, ConfirmDeleteTrashEntries
     }
 
     override fun onHomeNavigation(): Boolean {
-        if (!selectionBackCallback.isEnabled) return false
-        selectionBackCallback.handleOnBackPressed()
-        return true
+        if (selectionBackCallback.isEnabled) selectionBackCallback.handleOnBackPressed()
+        return false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

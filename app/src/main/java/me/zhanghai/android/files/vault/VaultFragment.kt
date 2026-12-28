@@ -127,10 +127,7 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
         get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
 
     override fun onHomeNavigation(): Boolean {
-        if (selectionBackCallback.isEnabled) {
-            selectionBackCallback.handleOnBackPressed()
-            return true
-        }
+        if (selectionBackCallback.isEnabled) selectionBackCallback.handleOnBackPressed()
         viewModel.lock()
         return false
     }

@@ -15,11 +15,10 @@ import androidx.lifecycle.withStarted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.activity
-import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 
+/** What a screen ends before it is left for Home, such as a selection or the vault. True where there is no way home: a picker. */
 interface HomeNavigationGuard {
     fun onHomeNavigation(): Boolean
 }
@@ -56,13 +55,12 @@ fun goHome(context: Context) {
                     }
             }
         } catch (e: IllegalArgumentException) {
+            // A window closed meanwhile: the way over the main task always works.
             e.printStackTrace()
-            activity.showToast(R.string.error)
-            return@launch
+            false
         } catch (e: SecurityException) {
             e.printStackTrace()
-            activity.showToast(R.string.error)
-            return@launch
+            false
         }
         if (homeInTask) {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)

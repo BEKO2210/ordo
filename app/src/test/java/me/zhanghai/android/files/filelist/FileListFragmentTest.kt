@@ -1164,36 +1164,34 @@ class FileListFragmentTest {
     // Pick modes
 
     @Test
-    fun homeHandlesSelectionAndSearchLikeBackBeforeLeavingTheFolder() {
+    fun homeEndsSelectionAndSearchAndLeadsHomeWithOneTap() {
         Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
         file("notes.txt")
         file("other.txt")
         launch()
         val home = activity.findViewById<View>(R.id.action_home)
+        fun assertLeadsHome() {
+            assertTrue(home.performClick())
+            idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+            assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+                startedActivity().component!!.className)
+        }
         assertTrue(home.isVisible)
         assertTrue(row("notes.txt").performLongClick())
         assertTrue(viewModel.selectedFiles.isNotEmpty())
-        assertTrue(home.performClick())
+        assertLeadsHome()
         assertTrue(viewModel.selectedFiles.isEmpty())
-        assertEquals(nio(rootDir), viewModel.currentPath)
-        assertFalse(activity.isFinishing)
-        assertEquals(null, shadowOf(activity).nextStartedActivity)
         val search = toolbar.menu.findItem(R.id.action_search)
         assertTrue(search.expandActionView())
         (search.actionView as SearchView).setQuery("notes", true)
         idleMainUntil { viewModel.searchState.isSearching && viewModel.fileListStateful is Success }
         assertEquals(listOf("notes.txt"), names())
-        assertTrue(home.performClick())
+        assertLeadsHome()
         assertFalse(search.isActionViewExpanded)
         assertFalse(viewModel.searchState.isSearching)
         awaitList(nio(rootDir))
         assertEquals(listOf("notes.txt", "other.txt"), names())
-        assertFalse(activity.isFinishing)
-        assertEquals(null, shadowOf(activity).nextStartedActivity)
-        assertTrue(home.performClick())
-        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
-        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
-            startedActivity().component!!.className)
+        assertLeadsHome()
     }
 
     @Test

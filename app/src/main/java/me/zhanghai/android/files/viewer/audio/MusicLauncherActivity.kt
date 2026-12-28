@@ -939,9 +939,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     override fun navigateHome() = me.zhanghai.android.files.home.goHome(this)
 
     override fun onHomeNavigation(): Boolean {
-        if (selection.isEmpty() && !searchItem.isActionViewExpanded) return false
-        backInLibrary.handleOnBackPressed()
-        return true
+        // The selection and the search below it.
+        if (selection.isNotEmpty()) backInLibrary.handleOnBackPressed()
+        if (searchItem.isActionViewExpanded) backInLibrary.handleOnBackPressed()
+        return false
     }
 
     override fun navigateTo(path: java8.nio.file.Path) {}
