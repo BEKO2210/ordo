@@ -370,16 +370,44 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
-    fun anExistingOrphanEditReservesItsPictureNameDuringRestore() {
+    fun anExistingOrphanEditIsSetAsideDuringRestore() {
         val orphan = file("Photos/p.jpg.ordo-edit.json.bak", "other edit", storage)
         val source = ordoBackupZip("Photos/p.jpg" to "picture".toByteArray())
 
         val done = restore(source, null, 1, 7) as BackupStatus.RestoreDone
 
         assertEquals(1, done.restored)
-        assertEquals("other edit", orphan.readText())
-        assertFalse(File(storage, "Photos/p.jpg").exists())
-        assertEquals("picture", File(storage, "Photos/p (restored).jpg").readText())
+        assertEquals("other edit", File(orphan.path + ".1").readText())
+        assertFalse(orphan.exists())
+        assertEquals("picture", File(storage, "Photos/p.jpg").readText())
+        assertFalse(File(storage, "Photos/p (restored).jpg").exists())
+    }
+
+    @Test
+    fun matchingPictureBytesNeedOnlyOneReadOfTheBackupEvenWithTwoDifferentEdits() {
+        val bytes = Random(417).nextBytes(512 * 1024)
+        val picture = file("Photos/twin.jpg", "", storage).apply { writeBytes(bytes) }
+        val suffix = EditRecipeStore.SUFFIX
+        val old = File(picture.path + suffix).apply { writeText("old") }
+        val source = ordoBackupZip(
+            "Photos/twin.jpg" to bytes, "Photos/twin.jpg$suffix" to "new".toByteArray(),
+            "Photos/twin.jpg$suffix.bak" to "backup".toByteArray(), "Photos/after.txt" to "end".toByteArray()
+        )
+        repeat(2) { pass ->
+            ShadowZipReadArchive.bytesRead = 0L
+            val result = restore(source, null, 4, bytes.size + 12L) as BackupStatus.RestoreDone
+            assertEquals(File(folder.root, "backup.zip").length(), ShadowZipReadArchive.bytesRead)
+            assertEquals(0, result.failed)
+            assertEquals(if (pass == 0) 4 else 0, result.restored)
+            assertEquals(if (pass == 0) 0 else 4, result.skipped)
+            assertEquals("old", old.readText())
+            val restored = File(storage, "Photos/twin (restored).jpg")
+            assertArrayEquals(bytes, restored.readBytes())
+            assertEquals("new", File(restored.path + suffix).readText())
+            assertEquals("backup", File(restored.path + suffix + ".bak").readText())
+            assertEquals("end", File(storage, "Photos/after.txt").readText())
+            assertTrue(restorePartialFiles().isEmpty())
+        }
     }
 
     @Test(timeout = 60_000)

@@ -1250,7 +1250,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 }
                 !trashed.exists()
             }) {
-                File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX).delete()
+                Trash.removeInfo(File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX))
                 true
             } else {
                 false

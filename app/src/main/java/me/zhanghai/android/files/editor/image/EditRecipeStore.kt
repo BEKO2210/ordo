@@ -47,6 +47,21 @@ class EditRecipeStore(private val privateDirectory: Path) {
             }
         }
         if (result.size == 2 && !includeShadowed) return result
+        for ((ending, file) in privateFilesFor(original, original)) {
+            if (ending !in result || includeShadowed) {
+                result[if (ending in result) "$ending.shadowed" else ending] = file
+            }
+        }
+        return result
+    }
+
+    internal fun privateFilesFor(original: Path, content: Path): Map<String, Path> =
+        privateFilesFor { privateSidecarFor(original, content) }
+
+    internal fun privateFilesFor(original: Path, size: Long, modified: Long): Map<String, Path> =
+        privateFilesFor { privateDirectory.resolve(privateName(original.toFile().canonicalFile.toPath(), size, modified)) }
+
+    private fun privateFilesFor(sidecar: () -> Path): Map<String, Path> {
         val names = lookupCache.get()?.let { cache ->
             val version = lookupVersion.get()
             cache[privateDirectory]?.takeIf { it.first == version }?.second ?: run {
@@ -60,19 +75,20 @@ class EditRecipeStore(private val privateDirectory: Path) {
             }
         }
         if (names != null) {
-            if (names.isEmpty()) return result
+            if (names.isEmpty()) return emptyMap()
         } else {
             try {
                 Files.readAttributes(privateDirectory, BasicFileAttributes::class.java)
             } catch (_: NoSuchFileException) {
-                return result
+                return emptyMap()
             }
         }
-        val privateRecipe = privateSidecarFor(original)
+        val result = linkedMapOf<String, Path>()
+        val privateRecipe = sidecar()
         for (ending in listOf("", ".bak")) {
             val file = privateRecipe.resolveSibling(privateRecipe.fileName.toString() + ending)
-            if ((ending !in result || includeShadowed) && (names == null || file.fileName.toString() in names) && recipeExists(file)) {
-                result[if (ending in result) "$ending.shadowed" else ending] = file
+            if ((names == null || file.fileName.toString() in names) && recipeExists(file)) {
+                result[ending] = file
             }
         }
         return result
@@ -233,7 +249,11 @@ class EditRecipeStore(private val privateDirectory: Path) {
     /** The name for the picture [file] as if it were called [named]. */
     private fun privateName(named: Path, file: Path): String {
         val attributes = Files.readAttributes(file, BasicFileAttributes::class.java)
-        val key = "$named\u0000${attributes.size()}\u0000${attributes.lastModifiedTime().toMillis()}"
+        return privateName(named, attributes.size(), attributes.lastModifiedTime().toMillis())
+    }
+
+    private fun privateName(named: Path, size: Long, modified: Long): String {
+        val key = "$named\u0000$size\u0000$modified"
         return KEY_PREFIX + MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8)).hex() + SUFFIX
     }
 
@@ -254,6 +274,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
         internal val operationLock = Any()
         private val lookupVersion = java.util.concurrent.atomic.AtomicLong()
         private val lookupCache = ThreadLocal<MutableMap<Path, Pair<Long, Set<String>>>>()
+
+        internal val version: Long get() = lookupVersion.get()
 
         internal fun invalidateLookup() { lookupVersion.incrementAndGet() }
 

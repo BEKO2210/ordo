@@ -117,7 +117,8 @@ internal object LinuxCopyMove {
                     progressListener?.invoke(copiedSize)
                     // A move removes the source next, a replace the old file, and a stick may be pulled out once the
                     // copy looks done: the content must be on disk first.
-                    if (sync || targetStat != null || isRemovable(target.toString())) {
+                    if (sync || copyOptions.copyAttributes || copyOptions.replaceExisting ||
+                        targetStat != null || isRemovable(target.toString())) {
                         destFd.sync()
                     }
                     successful = true

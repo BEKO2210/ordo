@@ -57,6 +57,7 @@ class ShadowZipReadArchive {
         val buffer = ByteBuffer.allocate(8192)
         channel.position(0)
         while (channel.read(buffer.apply { clear() }) > 0) {
+            bytesRead += buffer.position().toLong()
             bytes.write(buffer.array(), 0, buffer.position())
         }
         val file = File.createTempFile("ordo-zip-shadow", ".zip")
@@ -144,6 +145,8 @@ class ShadowZipReadArchive {
 
     companion object {
         const val PASSWORD = "right"
+        @JvmField
+        var bytesRead = 0L
 
         /** While restoring, the first read on this entry blocks until [releaseBlockedEntry] counts down. */
         @JvmField

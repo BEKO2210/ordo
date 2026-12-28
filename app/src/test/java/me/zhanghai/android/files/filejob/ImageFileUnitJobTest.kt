@@ -12,6 +12,7 @@ import java.io.File
 import java.io.IOException
 import java.util.Random
 import java8.nio.file.Paths
+import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.ai.CommandRunner
@@ -21,8 +22,12 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.backup.BACKUP_VAULT_FOLDER
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.archive.ArchiveFileSystemProvider
+import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.linux.SyscallLog
@@ -68,6 +73,255 @@ class ImageFileUnitJobTest : KillTestBase() {
 
     private fun replacing() = ScriptedPrompts().apply {
         answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE, true)
+    }
+
+    private fun key(file: File): Any = checkNotNull(java.nio.file.Files.readAttributes(
+        file.toPath(), java.nio.file.attribute.BasicFileAttributes::class.java
+    ).fileKey())
+
+    @Test
+    fun sameVolumeMovesAndReplacementsKeepThePictureInode() {
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("inode-$privately", storage), privately = privately)
+            val original = key(source)
+            val destination = dir("inode-moved-$privately", storage)
+            MoveFileJob(listOf(source.linux), destination.linux).runJobOk()
+            val moved = File(destination, source.name)
+            assertEquals(original, key(moved))
+            assertUnit(moved)
+            val target = picture(dir("inode-replaced-$privately", storage), privately = !privately, text = "old")
+            val prompts = MoveFileJob(listOf(moved.linux), target.parentFile!!.linux).runJobOk(replacing())
+            assertEquals(1, prompts.conflicts.size)
+            assertEquals(original, key(target))
+            assertUnit(target)
+            RenameFileJob(target.linux, "final.jpg").runJobOk()
+            val renamed = File(target.parentFile, "final.jpg")
+            assertEquals(original, key(renamed))
+            assertUnit(renamed)
+        }
+    }
+
+    @Test
+    fun trashWithNoSpaceForAnyDataWriteKeepsThePictureAndItsOrigin() {
+        for (privately in listOf(false, true)) for (links in listOf(false, true)) {
+            val source = picture(dir("full-$privately-$links", storage), privately = privately)
+            val original = key(source)
+            val saved = recipes.filesFor(source.toPath()).mapValues { key(it.value.toFile()) }
+            var writes = 0
+            SyscallLog.before = { call ->
+                if (!links && call.startsWith("link ")) throw SyscallException("link", OsConstants.EPERM)
+            }
+            try {
+                DiskSteps.watch({ call ->
+                    if (call.method.endsWith(".write")) {
+                        ++writes
+                        call.fail(IOException("ENOSPC"))
+                    }
+                }) { DeleteFileJob(listOf(source.linux)).runJobOk() }
+            } finally {
+                SyscallLog.before = {}
+            }
+            assertTrue(writes > 0)
+            assertFalse(source.exists())
+            startAgain()
+            putBackReplacedFiles()
+            val entry = Trash.entries().single { it.originalPath == source.path }
+            assertEquals(original, key(entry.file))
+            assertEquals(saved, recipes.filesFor(entry.file.toPath()).mapValues { key(it.value.toFile()) })
+            assertUnit(entry.file)
+            assertTrue(Trash.scan().orphans.isEmpty())
+            RestoreTrashJob(listOf(entry)).runJobOk()
+            assertFalse(entry.infoFile.exists())
+            assertEquals(original, key(source))
+            assertUnit(source)
+        }
+    }
+
+    @Test
+    fun aKillBetweenRecipeAndPictureRenamesOnAFullVolumeIsRecoverable() {
+        class Killed : Error()
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("killed-full-$privately", storage), privately = privately)
+            val target = File(source.parentFile, "after.jpg")
+            SyscallLog.before = { call ->
+                if (call.startsWith("link ")) throw SyscallException("link", OsConstants.EPERM)
+                if (call == "rename ${source.path} -> ${target.path}") throw Killed()
+            }
+            try {
+                org.junit.Assert.assertThrows(Killed::class.java) {
+                    DiskSteps.watch({ call ->
+                        if (call.method.endsWith(".write")) call.fail(IOException("ENOSPC"))
+                    }) { RenameFileJob(source.linux, target.name).runJobOk() }
+                }
+            } finally {
+                SyscallLog.before = {}
+            }
+            startAgain()
+            putBackReplacedFiles()
+            assertUnit(source)
+            assertFalse(target.exists())
+            RenameFileJob(source.linux, target.name).runJobOk()
+            assertUnit(target)
+        }
+    }
+
+    @Test
+    fun replacementNeverShowsTheIncomingRecipeBesideTheReplacedPicture() {
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("publish-$privately", storage), privately = privately, text = "new")
+            val target = picture(dir("prior-$privately", storage), privately = !privately, text = "old")
+            val states = DiskSteps(listOf(storage, application.noBackupFilesDir)).record {
+                MoveFileJob(listOf(source.linux), target.parentFile!!.linux).runJobOk(replacing())
+            }
+            for (state in states) {
+                state.putBack()
+                for (file in target.parentFile!!.listFiles().orEmpty().toList() + source) {
+                    if (file.isFile && file.name.endsWith(".jpg")) file.setLastModified(TIME)
+                }
+                if (target.exists()) assertUnit(target, target.readText(), state.before)
+                startAgain()
+                putBackReplacedFiles()
+                assertUnit(target, target.readText(), state.before)
+                if (source.exists()) assertUnit(source, "new", state.before)
+            }
+            assertUnit(target, "new")
+        }
+    }
+
+    @Test
+    fun failedRenameRemovesOnlyTheNewRecipesAndCanBeRetried() {
+        for (privately in listOf(false, true)) {
+            val source = picture(dir("retry-$privately", storage), privately = privately)
+            val target = File(source.parentFile, "again.jpg")
+            val suffix = EditRecipeStore.SUFFIX
+            val orphan = File(target.path + suffix).apply { writeText("from an earlier attempt") }
+            var tried = false
+            SyscallLog.before = { call ->
+                if (call == "rename ${source.path} -> ${target.path}") {
+                    tried = true
+                    assertFalse(target.exists())
+                    assertArrayEquals(edit + "picture".toByteArray(), orphan.readBytes())
+                    throw SyscallException("rename", OsConstants.EIO)
+                }
+            }
+            try {
+                RenameFileJob(source.linux, target.name).runJobOk(ScriptedPrompts().apply {
+                    answerErrors(FileJobErrorAction.NEGATIVE)
+                })
+            } finally {
+                SyscallLog.before = {}
+            }
+            assertTrue(tried)
+            assertUnit(source)
+            assertFalse(target.exists())
+            assertFalse(orphan.exists())
+            assertFalse(File(orphan.path + ".bak").exists())
+            assertEquals("from an earlier attempt", File(orphan.path + ".bak.1").readText())
+            RenameFileJob(source.linux, target.name).runJobOk()
+            assertUnit(target)
+        }
+    }
+
+    @Test
+    fun noOrphanBecomesTheArrivingPicturesEditOrBackup() {
+        for (privately in listOf(false, true)) for (operation in listOf("copy", "move", "restore")) {
+            val source = picture(dir("incoming-$operation-$privately", storage), privately = privately)
+            val destination = dir("orphan-$operation-$privately", storage)
+            val target = File(destination, source.name)
+            val base = target.path + EditRecipeStore.SUFFIX
+            File(base).writeText("old")
+            File("$base.bak").writeText("older")
+            File("$base.bak.1").writeText("oldest")
+            val privateFile = recipes.privateSidecarFor(target.toPath(), source.toPath()).toFile()
+            privateFile.parentFile!!.mkdirs()
+            privateFile.writeText("old private")
+            when (operation) {
+                "copy" -> CopyFileJob(listOf(source.linux), destination.linux).runJobOk()
+                "move" -> MoveFileJob(listOf(source.linux), destination.linux).runJobOk()
+                else -> {
+                    val entry = Trash.moveToTrashEntry(source.linux)
+                    RestoreTrashJob(listOf(TrashEntry(entry.id, entry.root, target.path, entry.deletedAt))).runJobOk()
+                }
+            }
+            assertUnit(target)
+            assertEquals("oldest", File("$base.bak.1").readText())
+            assertEquals("old", File("$base.bak.2").readText())
+            assertEquals("older", File("$base.bak.3").readText())
+            assertEquals("old private", File(privateFile.path + ".bak.1").readText())
+        }
+    }
+
+    @Test
+    fun extractingAPictureSetsAsideAnOrphanEvenWithoutAnIncomingEdit() {
+        runCatching { FileSystemProvider.installProvider(ArchiveFileSystemProvider) }
+        val archive = File(folder.root, "orphan.zip")
+        archive.writeBytes(zipBytes("p.jpg" to "picture"))
+        val target = dir("extracted", storage)
+        val orphan = file("p.jpg${EditRecipeStore.SUFFIX}", "prior", target)
+        val picture = File(target, "p.jpg")
+        val content = file("original", "picture", folder.root)
+        content.setLastModified(java.util.zip.ZipFile(archive).use { it.getEntry("p.jpg").time })
+        val hidden = recipes.privateSidecarFor(picture.toPath(), content.toPath()).toFile()
+        hidden.parentFile!!.mkdirs()
+        hidden.writeText("old private")
+        CopyFileJob(listOf(archive.linux.createArchiveRootPath().resolve("p.jpg")), target.linux).runJobOk()
+        assertEquals("old private", File(hidden.path + ".bak.1").readText())
+        assertEquals("picture", picture.readText())
+        assertTrue(recipes.filesFor(picture.toPath()).isEmpty())
+        assertEquals("prior", File(orphan.path + ".bak.1").readText())
+    }
+
+    @Test
+    fun anEditSavedWhilePictureBytesAreInFlightReachesTheCopy() {
+        for (privately in listOf(false, true)) for (move in listOf(false, true)) {
+            val name = if (privately) "a".repeat(242) + ".jpg" else "new.jpg"
+            val source = file(name, "picture", dir("saving-$privately-$move", storage))
+            val destination = dir("saved-$privately-$move", card)
+            val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+            var saved = false
+            SyscallLog.before = { call ->
+                if (!saved && call.startsWith("sendfile")) {
+                    assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                    saved = true
+                    val save = java.util.concurrent.FutureTask { recipes.save(source.toPath(), recipe) }
+                    Thread(save).start()
+                    save.get(10, java.util.concurrent.TimeUnit.SECONDS)
+                }
+            }
+            try {
+                if (move) MoveFileJob(listOf(source.linux), destination.linux).runJobOk()
+                else CopyFileJob(listOf(source.linux), destination.linux).runJobOk()
+            } finally {
+                SyscallLog.before = {}
+            }
+            assertTrue(saved)
+            assertEquals(!move, source.exists())
+            assertEquals(recipe, recipes.load(File(destination, name).toPath())!!.recipe)
+        }
+    }
+
+    @Test
+    fun aSlowProviderDoesNotBlockTheEditorForPicturesOrVideos() {
+        for (name in listOf("a.jpg", "a.mp4")) {
+            val source = file(name, "bytes", storage)
+            val target = dir("remote-$name", card)
+            val foreign = NioTestFileSystem()
+            var checked = false
+            foreign.beforeCreate = {
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                checked = true
+            }
+            CopyFileJob(listOf(source.linux), foreign.path(target)).runJobOk()
+            assertTrue(checked)
+            assertEquals("bytes", File(target, name).readText())
+            var deleted = false
+            foreign.beforeDelete = {
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                deleted = true
+            }
+            DeleteFileJob(listOf(foreign.path(File(target, name))), permanently = true).runJobOk()
+            assertTrue(deleted)
+        }
     }
 
     @Test

@@ -3389,7 +3389,7 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                 target.parent?.createDirectories()
                 if (!Trash.withClaim(entry.file) {
                     moveAtomically(Paths.get(entry.file.path), target)
-                    if (!ImageFileUnits.wasRetained(Paths.get(entry.file.path))) entry.infoFile.delete()
+                    if (!ImageFileUnits.wasRetained(Paths.get(entry.file.path))) Trash.removeInfo(entry.infoFile)
                 }) throw FileInUseException(entry.file.path)
                 restoredPaths.add(target)
                 if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
@@ -3461,30 +3461,29 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
         while (true) {
             try {
                 LinuxCopyMove.withNameLock {
-                    synchronized(EditRecipeStore.operationLock) {
-                        val size = path.readAttributes(BasicFileAttributes::class.java).size()
-                        val state = ForeignCopyMove.movedFileState(path)
-                        val traces = VaultTraces(path)
-                        var entry: VaultEntry? = null
-                        try {
-                            path.newInputStream().use { entry = Vault.store.add(path.toString(), it, kept = traces.kept) }
-                            ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
-                            ForeignCopyMove.requireUnchanged(path, state)
-                            traces.requireEditsUnchanged()
-                            ImageFileUnits.withoutRecipes { path.delete() }
-                        } catch (e: IOException) {
-                            // The original stays, so the copy must go or the file would exist twice. But a server may have
-                            // deleted the original although its answer was lost: then this copy is the only one. A file that
-                            // changed meanwhile is not the one that was copied, and the old version is only here.
-                            if (e !is NoSuchFileException && e !is FileInUseException
-                                && path.exists(LinkOption.NOFOLLOW_LINKS)) {
-                                entry?.let { Vault.store.delete(it) }
-                            }
-                            throw e
+                    val size = path.readAttributes(BasicFileAttributes::class.java).size()
+                    val state = ForeignCopyMove.movedFileState(path)
+                    val traces = VaultTraces(path)
+                    var entry: VaultEntry? = null
+                    try {
+                        path.newInputStream().use {
+                            entry = Vault.store.add(path.toString(), it, kept = traces.kept, beforeInfo = traces::collectEdit)
                         }
-                        traces.remove()
-                        movedAlong += traces.removedFiles
+                        ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+                        ForeignCopyMove.requireUnchanged(path, state)
+                        traces.deleteOriginal()
+                    } catch (e: IOException) {
+                        // The original stays, so the copy must go or the file would exist twice. But a server may have
+                        // deleted the original although its answer was lost: then this copy is the only one. A file that
+                        // changed meanwhile is not the one that was copied, and the old version is only here.
+                        if (e !is NoSuchFileException && e !is FileInUseException
+                            && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                            entry?.let { Vault.store.delete(it) }
+                        }
+                        throw e
                     }
+                    traces.remove()
+                    movedAlong += traces.removedFiles
                 }
                 // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
                 // named ".ts" is recognized by its content.
@@ -3539,17 +3538,15 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         while (true) {
             try {
                 LinuxCopyMove.withNameLock {
-                    synchronized(EditRecipeStore.operationLock) {
-                        val kept = Vault.store.kept(entry)
-                        val target = restored?.takeIf { fileState(it.first) == it.second }?.first
-                            ?: copyOut(entry, kept).also {
-                                restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
-                            }
-                        putBackTraces(kept, entry.originalPath, File(target.toString()))
-                        LinuxCopyMove.syncDirectoryOf(target.toString())
-                        if (!Vault.store.delete(entry)) {
-                            throw IOException("Cannot remove ${entry.name} from the vault")
+                    val kept = Vault.store.kept(entry)
+                    val target = restored?.takeIf { fileState(it.first) == it.second }?.first
+                        ?: copyOut(entry, kept).also {
+                            restored = it to (fileState(it) ?: throw NoSuchFileException(it.toString()))
                         }
+                    putBackTraces(kept, entry.originalPath, File(target.toString()))
+                    LinuxCopyMove.syncDirectoryOf(target.toString())
+                    if (!Vault.store.delete(entry)) {
+                        throw IOException("Cannot remove ${entry.name} from the vault")
                     }
                 }
                 return
@@ -3792,6 +3789,7 @@ class RestoreBackupJob(
     private val pendingEdits = mutableListOf<Triple<ReadArchive.Entry, String, File>>()
     private val restoredFolders = mutableSetOf<File>()
     private val restoredFiles = mutableMapOf<String, String>()
+    private val identicalEdits = mutableSetOf<String>()
     private val backupEdits = mutableMapOf<String, MutableMap<String, String>>()
     private val vaultSkipped: Int
         get() = if (restoreVault) 0 else vaultFileCount
@@ -3804,15 +3802,17 @@ class RestoreBackupJob(
     override fun run() {
         try {
             postProgress(0, null)
-            indexPictureEdits()
             openRestoreChannel(source).use {
                 ReadArchive(it, listOfNotNull(password)).use { archive ->
                     var isFirstEntry = true
                     var isLegacyBackup = true
                     var vaultIndex: Map<String, String>? = null
-                    while (true) {
+                    var next: ReadArchive.Entry? = null
+                    var exhausted = false
+                    while (!exhausted) {
                         throwIfInterrupted()
-                        val entry = archive.readEntry(StandardCharsets.UTF_8) ?: break
+                        val entry = next ?: archive.readEntry(StandardCharsets.UTF_8) ?: break
+                        next = null
                         if (isFirstEntry) {
                             isFirstEntry = false
                             isLegacyBackup =
@@ -3862,28 +3862,39 @@ class RestoreBackupJob(
                         val path = entryPath.relativePath
                         val ending = VAULT_EDIT_ENDINGS.values.firstOrNull { path.endsWith(it) }
                         if (ending != null && path.removeSuffix(ending) !in restoredFiles) {
-                            val part = File(service.cacheDir, "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}")
-                            if (part.exists()) throw FileAlreadyExistsException(part.path)
-                            partFileJournal?.record(part.path)
-                            val created = try {
-                                part.createNewFile()
-                            } catch (e: IOException) {
-                                partFileJournal?.release(part.path)
-                                throw e
-                            }
-                            if (!created) {
-                                partFileJournal?.forget(part.path)
-                                throw FileAlreadyExistsException(part.path)
-                            }
-                            pendingEdits += Triple(entry, path, part)
-                            FileOutputStream(part).use { output -> readAndVerifyEntry(archive, entry.size, output) }
+                            deferEdit(archive, entry, path, ending)
                         } else {
-                            restoreEntry(archive.newDataInputStream(), entry, path)
+                            restoreEntry(archive.newDataInputStream(), entry, path) {
+                                // Only an equal picture needs a look ahead at the recipes BackupJob writes next.
+                                while (true) {
+                                    throwIfInterrupted()
+                                    val following = archive.readEntry(StandardCharsets.UTF_8)
+                                    if (following == null) {
+                                        exhausted = true
+                                        break
+                                    }
+                                    val suffix = ImageFileUnits.endings.firstOrNull { following.name == path + it }
+                                    if (suffix == null) {
+                                        next = following
+                                        break
+                                    }
+                                    val edit = checkedRestoreEntryPath(following, isLegacyBackup)
+                                    if (edit.isVault || following.type != PosixFileType.REGULAR_FILE || following.size < 0) {
+                                        throw UnsafeRestoreArchiveException()
+                                    }
+                                    normalFileCount = incrementRestoreCount(normalFileCount)
+                                    if (normalFileCount > expectedFileCount) throw ChangedRestoreArchiveException()
+                                    deferEdit(archive, following, edit.relativePath, suffix)
+                                }
+                            }
                         }
                     }
                     restoreHeldEdits()
                     for ((entry, path, part) in pendingEdits) {
-                        FileInputStream(part).use { input -> restoreEntry(input, entry, path) }
+                        if (identicalEdits.remove(path)) {
+                            processedSize = addRestoreSize(processedSize, entry.size)
+                            ++skipped
+                        } else FileInputStream(part).use { input -> restoreEntry(input, entry, path) }
                     }
                 }
             }
@@ -3951,7 +3962,7 @@ class RestoreBackupJob(
                 if (part.delete() || !part.exists()) partFileJournal?.forget(part.path)
                 else {
                     partFileJournal?.release(part.path)
-                    IOException("Cannot remove $part").printStackTrace()
+                    ImageFileUnits.report(Paths.get(part.path), IOException("Cannot remove $part"))
                 }
             }
             pendingEdits.clear()
@@ -4085,7 +4096,8 @@ class RestoreBackupJob(
     private fun restoreEntry(
         input: InputStream,
         entry: ReadArchive.Entry,
-        relativePath: String
+        relativePath: String,
+        readCompanions: () -> Unit = {}
     ) {
         val storageRoot = Environment.getExternalStorageDirectory()
         val editEnding = VAULT_EDIT_ENDINGS.values.firstOrNull { relativePath.endsWith(it) }
@@ -4096,8 +4108,7 @@ class RestoreBackupJob(
         val twins = mutableListOf<File>()
         fun isTaken(candidate: String): Boolean {
             val state = restoreDestinationState(storageRoot, candidate)
-            if (state is RestoreDestinationState.ExistingFile && state.size == entry.size &&
-                (!ImageFileUnits.isPicture(relativePath) || samePictureEdits(File(storageRoot, candidate), relativePath))) {
+            if (state is RestoreDestinationState.ExistingFile && state.size == entry.size) {
                 twins += File(storageRoot, candidate)
             }
             return state !is RestoreDestinationState.Missing
@@ -4114,12 +4125,7 @@ class RestoreBackupJob(
         } else if (editEnding != null) {
             freeRestorePath(relativePath) { it == relativePath || isTaken(it) }
         } else {
-            freeRestorePath(relativePath) { candidate ->
-                isTaken(candidate) || VAULT_EDIT_ENDINGS.values.any { ending ->
-                    (candidate.substringAfterLast('/') + ending).toByteArray().size <= 255 &&
-                        restoreDestinationState(storageRoot, candidate + ending) !is RestoreDestinationState.Missing
-                }
-            }
+            freeRestorePath(relativePath, ::isTaken)
         }
         val digest = if (twins.isEmpty()) null else MessageDigest.getInstance("SHA-256")
         var sink = try {
@@ -4156,9 +4162,21 @@ class RestoreBackupJob(
                 throw CorruptRestoreArchiveException()
             }
             val hash = digest?.digest()
-            val identical = if (hash == null) null else twins.firstOrNull { twin -> hasContent(hash) { FileInputStream(twin) } }
+            val isPicture = editEnding == null && ImageFileUnits.isPicture(relativePath)
+            var checkedEdits = false
+            val identical = if (hash == null) null else twins.firstOrNull { twin ->
+                if (!hasContent(hash) { FileInputStream(twin) }) return@firstOrNull false
+                if (!isPicture) return@firstOrNull true
+                if (!checkedEdits) {
+                    readCompanions()
+                    checkedEdits = true
+                }
+                samePictureEdits(twin, relativePath)
+            }
             if (identical != null) {
-                if (editEnding == null) restoredFiles[relativePath] = identical.relativeTo(storageRoot).path
+                if (isPicture) {
+                    backupEdits[relativePath]?.keys?.forEach { identicalEdits.add(relativePath + it) }
+                } else if (editEnding == null) restoredFiles[relativePath] = identical.relativeTo(storageRoot).path
                 ++skipped
             } else if (sink == null) {
                 ++failed
@@ -4178,26 +4196,28 @@ class RestoreBackupJob(
         }
     }
 
-    private fun indexPictureEdits() {
-        openRestoreChannel(source).use { channel ->
-            ReadArchive(channel, listOfNotNull(password)).use { archive ->
-                var first = true
-                var legacy = true
-                while (true) {
-                    throwIfInterrupted()
-                    val entry = archive.readEntry(StandardCharsets.UTF_8) ?: break
-                    if (first) {
-                        legacy = !isBackupFormatMarker(entry.name, entry.type == PosixFileType.DIRECTORY)
-                        first = false
-                    }
-                    val path = checkedRestoreEntryPath(entry, legacy)
-                    if (path.isVault || entry.type != PosixFileType.REGULAR_FILE) continue
-                    val ending = ImageFileUnits.endings.firstOrNull { path.relativePath.endsWith(it) } ?: continue
-                    val picture = path.relativePath.removeSuffix(ending)
-                    backupEdits.getOrPut(picture) { mutableMapOf() }[ending] = recipeHash(archive.newDataInputStream())
-                }
-            }
+    private fun deferEdit(archive: ReadArchive, entry: ReadArchive.Entry, path: String, ending: String) {
+        val part = File(service.cacheDir, "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}")
+        if (part.exists()) throw FileAlreadyExistsException(part.path)
+        partFileJournal?.record(part.path)
+        val created = try {
+            part.createNewFile()
+        } catch (e: IOException) {
+            partFileJournal?.release(part.path)
+            throw e
         }
+        if (!created) {
+            partFileJournal?.forget(part.path)
+            throw FileAlreadyExistsException(part.path)
+        }
+        pendingEdits += Triple(entry, path, part)
+        val digest = MessageDigest.getInstance("SHA-256")
+        java.security.DigestOutputStream(FileOutputStream(part), digest).use { output ->
+            readAndVerifyEntry(archive, entry.size, output)
+        }
+        val edits = backupEdits.getOrPut(path.removeSuffix(ending)) { mutableMapOf() }
+        if (ending in edits) throw UnsafeRestoreArchiveException()
+        edits[ending] = digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun recipeHash(input: InputStream): String {
@@ -4394,12 +4414,10 @@ private class RestoreEntrySink private constructor(
         if (Files.exists(targetPath, LinkOption.NOFOLLOW_LINKS)) {
             throw FileAlreadyExistsException(target.path)
         }
-        Paths.get(temporary.path).moveTo(targetPath)
+        if (lastModifiedMillis != null) temporary.setLastModified(lastModifiedMillis)
+        ImageFileUnits.publishRestored(Paths.get(temporary.path), targetPath)
         finished = true
         partFileJournal?.forget(temporary.path)
-        if (lastModifiedMillis != null) {
-            target.setLastModified(lastModifiedMillis)
-        }
     }
 
     fun abort() {

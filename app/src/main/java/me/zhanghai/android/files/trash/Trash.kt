@@ -16,7 +16,11 @@ import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.filejob.userMessageRes
+import me.zhanghai.android.files.provider.common.NameRecord
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -174,12 +178,22 @@ object Trash {
         }
         File(root, "$DIRECTORY_NAME/.nomedia").let { if (!it.exists()) it.createNewFile() }
         val id = "$now-${UUID.randomUUID().toString().take(8)}"
-        FileOutputStream(File(infoDir, id + INFO_SUFFIX)).use {
-            formatInfo(pathString, now).store(it, null)
-            // On disk before the rename: after a power cut the file must not sit in the trash without its origin.
-            it.fd.sync()
+        val entry = TrashEntry(id, root, pathString, now)
+        val info = entry.infoFile
+        if (!info.createNewFile()) throw IOException("Trash record already exists")
+        try {
+            FileOutputStream(info).use {
+                formatInfo(pathString, now).store(it, null)
+                it.fd.sync()
+            }
+            LinuxCopyMove.syncDirectoryOf(info.path)
+        } catch (e: IOException) {
+            if (!info.delete() || e.userMessageRes() != R.string.file_job_reason_full) throw e
+            val fallback = TrashEntry("$id-names", root, pathString, now)
+            NameRecord.create(fallback.infoFile, pathString)
+            return fallback
         }
-        return TrashEntry(id, root, pathString, now)
+        return entry
     }
 
     /** Returns where the file now lives in the trash; its file name is the entry id. */
@@ -198,7 +212,7 @@ object Trash {
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
                 if (!entry.file.exists()) {
-                    entry.infoFile.delete()
+                    removeInfo(entry.infoFile)
                 }
                 throw e
             }
@@ -271,11 +285,20 @@ object Trash {
     @Throws(IOException::class)
     fun readInfo(infoFile: File): Properties? =
         try {
-            Properties().also { properties -> infoFile.inputStream().use { properties.load(it) } }
+            if (infoFile.name.endsWith("-names$INFO_SUFFIX") && !infoFile.isLink() && infoFile.isDirectory) {
+                val time = infoFile.name.substringBefore('-').toLongOrNull() ?: throw IOException("Invalid trash date")
+                formatInfo(NameRecord.read(infoFile), time)
+            } else Properties().also { properties -> infoFile.inputStream().use { properties.load(it) } }
         } catch (e: IllegalArgumentException) {
             e.printStackTrace()
             null
         }
+
+    internal fun removeInfo(info: File) {
+        val removed = if (info.name.endsWith("-names$INFO_SUFFIX") && info.isDirectory) NameRecord.remove(info)
+            else info.delete()
+        if (!removed && info.exists()) ImageFileUnits.report(Paths.get(info.path), IOException("Cannot remove $info"))
+    }
 
     fun entries(): List<TrashEntry> = roots().flatMap { entriesIn(it) }.sortedByDescending { it.deletedAt }
 
@@ -407,7 +430,7 @@ object Trash {
                     // Restored meanwhile: nothing of it is left here to delete.
                     if (entry.file.exists() && entry.file.deleteTree()) {
                         FolderColors.delete(Paths.get(entry.file.path))
-                        entry.infoFile.delete()
+                        removeInfo(entry.infoFile)
                     }
                 }
             }

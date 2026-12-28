@@ -61,7 +61,6 @@ internal class VaultTraces(private val path: Path) {
     init {
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         if (path.isLinuxPath) {
-            collectEdit()
             removals += { PlaylistStore.forgetUndo(path.toString()) }
             attempt { collectPlaylists(PlaylistStore.music(), KEPT_PLAYLIST) }
             attempt { collectPlaylists(PlaylistStore.video(), KEPT_VIDEO_PLAYLIST) }
@@ -69,23 +68,38 @@ internal class VaultTraces(private val path: Path) {
         attempt(::collectPreferences)
     }
 
-    fun requireEditsUnchanged() {
-        if (editChecks.any { !it() }) throw FileInUseException(path.toString())
+    private val localPicture = path.isLinuxPath && ImageFileUnits.isPicture(path.fileName.toString())
+
+    fun collectEdit() {
+        if (localPicture) synchronized(EditRecipeStore.operationLock) { readEdits() }
     }
 
-    fun remove() {
+    fun deleteOriginal() {
+        if (!localPicture) return ImageFileUnits.withoutRecipes { path.delete() }
+        synchronized(EditRecipeStore.operationLock) {
+            if (editChecks.any { !it() }) throw FileInUseException(path.toString())
+            ImageFileUnits.withoutRecipes { path.delete() }
+            removeEdits()
+        }
+    }
+
+    private fun removeEdits() {
         if (editRemovals.isNotEmpty()) EditRecipeStore.invalidateLookup()
         editRemovals.forEach { remove ->
             try { remove() } catch (e: IOException) { ImageFileUnits.report(path, e) }
         }
+    }
+
+    fun remove() {
         removals.forEach { attempt(it) }
     }
 
-    private fun collectEdit() {
+    private fun readEdits() {
         val picture = File(path.toString())
-        if (!ImageFileUnits.isPicture(picture.name)) return
-        val store = EditRecipeStore(File(application.noBackupFilesDir, "image-edit-recipes").toPath())
-        for ((ending, recipe) in store.filesFor(picture.toPath())) {
+        val store = ImageFileUnits.store
+        val files = store.filesFor(picture.toPath())
+        editChecks += { store.filesFor(picture.toPath()) == files }
+        for ((ending, recipe) in files) {
             val key = if (ending.isEmpty()) "edit" else "edit.bak"
             val file = recipe.toFile()
             val bytes = try { readRecipeBytes(recipe) } catch (e: IllegalArgumentException) {
@@ -99,7 +113,7 @@ internal class VaultTraces(private val path: Path) {
                 if (!file.holds(bytes)) throw IOException("The edit was saved again meanwhile")
                 if (file.parentFile == picture.parentFile) {
                     val sibling = path.resolveSibling(file.name)
-                    sibling.delete()
+                    java8.nio.file.Files.delete(sibling)
                     removedFiles.add(sibling)
                 } else if (!file.delete()) {
                     throw IOException("Cannot delete the edit")
@@ -220,7 +234,8 @@ internal fun putBackTime(kept: Map<String, String>, part: Path) {
 /** After [file] came out of the vault; may run again after a failure. The vault's copy must stay until this is through. */
 @Throws(IOException::class)
 internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file: File) {
-    if (VAULT_EDIT_ENDINGS.keys.any { keptEditBytes(kept, it) != null }) {
+    if (VAULT_EDIT_ENDINGS.keys.any { keptEditBytes(kept, it) != null }) synchronized(EditRecipeStore.operationLock) {
+        EditRecipeStore.invalidateLookup()
         for ((key, edit) in editFiles(file)) {
             val bytes = keptEditBytes(kept, key) ?: continue
             if (edit.holds(bytes)) continue
