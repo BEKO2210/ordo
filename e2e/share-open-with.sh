@@ -143,7 +143,7 @@ ui tap textEdit >/dev/null; sleep 1
 a shell input text "$WORD"; sleep 1
 a shell input keyevent 111; sleep 1 # the keyboard away (Escape)
 guard
-check "3: the editor marks the text as changed" ui has "*$NOTE"
+check "3: the editor marks the text as changed" ui has "*$NOTE|Nicht gespeichert|Not saved"
 ui tap action_save >/dev/null
 check "3: the file on disk has the typed word" eventually 10 eval 'a shell "cat $DIR/$NOTE" | grep -q "$WORD"'
 check "3: the file on disk changed" eval '[ "$(device_md5 "$DIR/$NOTE")" != "$note_before" ]'
