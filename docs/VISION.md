@@ -25,10 +25,10 @@ steht nur das Ziel. Die Recherche zu jedem Modul steht im [Index der Modulpläne
 | 1.4.0 | **Neues Design** | zweites Design für die ganze App, umschaltbar; Klassisch bleibt |
 | 1.5.0 | **[Ordo PDF](research/1.2-pdf.md) mit [Scanner](research/1.4-scanner.md) und Texterkennung** | so ruhig wie ReadEra, so viel wie Acrobat und Xodo, ohne Abo: lesen, suchen, markieren, Formulare, Unterschrift, Seiten ordnen und zusammenfügen; später Komprimieren, Umwandeln, vorhandenen Text ändern |
 | 1.6.0 | **[Ordo Bridge (MCP)](research/1.7-bridge.md) und Ordo Share** | KI-Agenten am PC lesen freigegebene Ordner über WLAN, sicherer als jede Fernsteuerung, siehe unten; auf derselben Kopplung per QR-Code: Dateien zwischen Handy und PC ohne Konto und Cloud |
-| 1.7.0 | **Suche in allem** | Dateinamen, Dokumente, PDF-Text, Text in Bildern, Musik, Video, Archive; Index nur auf dem Gerät, der Tresor bleibt draußen |
-| 1.8.0 | **Dokumente verstehen** | Rechnungen, Verträge und Fristen finden, sortieren und zusammenrechnen, lokal und mit Vorschau |
+| 1.7.0 | **Suche in allem** | Dateinamen, Dokumente, PDF-Text, Text in Bildern, Musik, Video, Archive; Index nur auf dem Gerät, gebaut in Ruhe am Ladekabel, mit einem Tipp löschbar, der Tresor bleibt draußen |
+| 1.8.0 | **Dokumente verstehen** | Rechnungen, Verträge und Fristen finden, sortieren und zusammenrechnen, lokal und mit Vorschau; dazu die **Landkarte**: was zusammengehört (gleiche Firma, Person oder Reise, Rechnung und Vertrag, ältere und neuere Fassung) |
 | 1.9.0 | **Verlauf und Automationen** | jede Dateiaktion nachvollziehbar und, wo es geht, umkehrbar; darauf einfache Regeln („Wenn eine Rechnung kommt, dann …“) |
-| 1.10.0 | **KI-Chat** | freies Gespräch mit dem Sprachmodell auf dem Gerät, offline und ohne Konto, auch über eigene Dateien |
+| 1.10.0 | **KI-Chat** | freies Gespräch mit dem Sprachmodell auf dem Gerät, offline und ohne Konto, auch über eigene Dateien: Er fragt den Index und die Landkarte, nennt die Datei und öffnet sie |
 | später | **[Notizen & Editor](research/1.3-notizen-editor.md)**, **[Rekorder](research/1.5-rekorder.md)**, **[Ordo Desktop](research/1.8-desktop.md)** | gleicher Anspruch, noch ohne Termin |
 | 2.0.0 | **Alles auf 100 % + neue Optik** | |
 | 3.0.0 | **[Ordo Schutz](research/3.0-schutz.md)** | Schutz für Eltern und Menschen, die neu mit dem Handy sind: Malware- und APK-Scanner, Stalkerware-Erkennung, Betrugs- und Phishing-Warnungen, Berechtigungsprüfung, Raumcheck auf versteckte Kameras, einfacher Modus, Familienhilfe über die Bridge |
