@@ -71,6 +71,7 @@ class LocaleConfigCompat(context: Context) {
                 getLocaleConfigResourceId(context)
             } catch (e: Exception) {
                 Log.w(TAG, "The resource file pointed to by the given resource ID isn't found.", e)
+                ResourcesCompat.ID_NULL
             }
             if (resourceId == ResourcesCompat.ID_NULL) {
                 status = STATUS_NOT_SPECIFIED

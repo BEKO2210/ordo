@@ -88,14 +88,22 @@ object FolderColors {
         }
     }
 
-    /** Bounded by 500 entries, never a tree scan. Coalesce repeated listings of the same parent. */
-    fun prune(parent: Path) {
+    /**
+     * Bounded by 500 entries, never a tree scan. Coalesce repeated listings of the same parent.
+     * [childNames] must come from the provider listing: unprivileged [File.list] can be empty for
+     * folders Ordo still shows (Android/data with root or all-files access).
+     */
+    fun prune(parent: Path, childNames: Collection<String>) {
         val key = key(parent) ?: return
+        val names = childNames.toList()
         worker.execute {
-            if (pendingPrunes.size >= 500 || !pendingPrunes.add(key)) return@execute
-            schedulePrune(key)
+            if (pendingPrunes.size >= 500 && key !in pendingPrunes) return@execute
+            pendingChildNames[key] = names
+            if (pendingPrunes.add(key)) schedulePrune(key)
         }
     }
+
+    private val pendingChildNames = mutableMapOf<String, List<String>>()
 
     private fun schedulePrune(key: String) {
         worker.schedule({ runScheduledPrune(key) }, 30, TimeUnit.SECONDS)
@@ -108,18 +116,23 @@ object FolderColors {
             return
         }
         val mounted = storageMounted(key)
-        val children = if (mounted) File(key).list() else null
-        when (pruneWake(activeOperations.get(), children, storageMounted(key))) {
+        val children = pendingChildNames[key]?.toTypedArray()
+        when (pruneWake(activeOperations.get(), if (mounted) children else null, storageMounted(key))) {
             // Keep the pending key: dropping it here would lose the parent until the next listing.
             PruneWake.Defer -> schedulePrune(key)
-            PruneWake.Skip -> pendingPrunes.remove(key)
+            PruneWake.Skip -> {
+                pendingPrunes.remove(key)
+                pendingChildNames.remove(key)
+            }
             PruneWake.Apply -> {
                 if (children == null) {
                     pendingPrunes.remove(key)
+                    pendingChildNames.remove(key)
                     return
                 }
                 val present = children.toHashSet()
                 pendingPrunes.remove(key)
+                pendingChildNames.remove(key)
                 updateNow { colors.prune(key) { it.substringAfterLast('/') in present } }
             }
         }

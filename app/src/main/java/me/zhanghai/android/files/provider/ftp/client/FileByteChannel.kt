@@ -25,6 +25,9 @@ class FileByteChannel(
     // False once a command ended without its answer: that may still come, and the next command would take it for its own.
     private var isInSync = true
 
+    // STOR at offset 0 truncates; after any write, a later write at 0 would destroy what was already stored.
+    private var hasWritten = false
+
     private inline fun <R> useClient(block: () -> R): R =
         synchronized(clientLock) {
             if (!isInSync) throw IOException("The connection was lost during an earlier transfer")
@@ -66,6 +69,9 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onWrite(position: Long, source: ByteBuffer) {
+        if (position == 0L && hasWritten) {
+            throw IOException("Unsupported non-sequential write")
+        }
         useClient {
             client.restartOffset = position
             ByteBufferInputStream(source).use {
@@ -74,6 +80,7 @@ class FileByteChannel(
                 }
             }
         }
+        hasWritten = true
     }
 
     @Throws(IOException::class)
@@ -89,6 +96,10 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onTruncate(size: Long) {
+        if (size > 0) {
+            // REST + empty STOR does not shrink the file on vsftpd/ProFTPD; do not pretend it worked.
+            throw IOException("Unsupported truncate to non-zero size")
+        }
         useClient {
             client.restartOffset = size
             InputStream::class.nullInputStream().use {
@@ -97,6 +108,7 @@ class FileByteChannel(
                 }
             }
         }
+        hasWritten = false
     }
 
     @Throws(IOException::class)

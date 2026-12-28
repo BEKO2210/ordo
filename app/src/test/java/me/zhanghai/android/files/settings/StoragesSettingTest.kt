@@ -31,8 +31,11 @@ import me.zhanghai.android.files.util.toBase64
 import me.zhanghai.android.files.util.toByteArray
 import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
+import me.zhanghai.android.files.storage.FtpServerAuthenticator
+import me.zhanghai.android.files.storage.withoutSecret
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -160,5 +163,21 @@ class StoragesSettingTest {
         Settings.STORAGES.putValue(listOf(FileSystemRoot(null, true)))
         Settings.STORAGES.awaitStored()
         assertNull(defaultSharedPreferences.getString("key_storages_secrets", null))
+    }
+
+    /** A failed Keystore read must not erase the blob when the list is edited without passwords. */
+    @Test
+    fun aFailedDecryptDoesNotEraseSavedPasswordsOnEdit() {
+        Settings.STORAGES.putValue(all)
+        Settings.STORAGES.awaitStored()
+        val before = defaultSharedPreferences.getString("key_storages_secrets", null)
+        assertNotNull(before)
+        FakeAndroidKeyStore.keys.remove("ordo_storages")
+        Settings.STORAGES.forceDecryptFailureForTest()
+        val emptied = Settings.STORAGES.loaded().map { it.withoutSecret() ?: it }
+        Settings.STORAGES.putValue(emptied)
+        Settings.STORAGES.awaitStored()
+        assertEquals(before, defaultSharedPreferences.getString("key_storages_secrets", null))
+        assertNull(FtpServerAuthenticator.getPassword(ftp.authority))
     }
 }

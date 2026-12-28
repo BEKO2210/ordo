@@ -47,10 +47,29 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
                 if (Thread.interrupted()) {
                     throw InterruptedIOException()
                 }
-                if (pattern.containsMatchIn(line.composed())) {
+                if (lineMatches(line)) {
                     return true
                 }
             }
+        }
+        return false
+    }
+
+    private fun lineMatches(line: String): Boolean {
+        if (line.length <= MAX_LINE_LENGTH) {
+            return pattern.containsMatchIn(line.composed())
+        }
+        // A huge single line (minified JS/JSON) must not allocate multiple full copies and ignore cancel.
+        var start = 0
+        while (start < line.length) {
+            if (Thread.interrupted()) {
+                throw InterruptedIOException()
+            }
+            val end = minOf(start + MAX_LINE_LENGTH, line.length)
+            if (pattern.containsMatchIn(line.substring(start, end).composed())) {
+                return true
+            }
+            start += MAX_LINE_LENGTH / 2
         }
         return false
     }
@@ -124,5 +143,6 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
     companion object {
         private const val BINARY_CHECK_SIZE = 4096
         private const val MAX_CONTENT_SIZE = 20L * 1024 * 1024
+        private const val MAX_LINE_LENGTH = 64 * 1024
     }
 }

@@ -314,6 +314,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var bottomActionMode: ToolbarActionMode
 
+    // Hide the paste bar on a virtual list without clearing the process-wide paste state.
+    private var suppressPasteClear = false
+
     private lateinit var layoutManager: GridLayoutManager
 
     private lateinit var adapter: FileListAdapter
@@ -853,13 +856,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         super.onPrepareOptionsMenu(menu)
         // Without a terminal app the entry could only say that none was found.
         menu.findItem(R.id.action_open_in_terminal)?.isVisible =
-            Terminal.installedApps(requireContext()).isNotEmpty()
+            !isVirtualList && Terminal.installedApps(requireContext()).isNotEmpty()
 
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
         menu.findItem(R.id.action_create_shortcut)?.isVisible =
-            folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
+            !isVirtualList &&
+                folderShortcutAvailable(currentPath.isLinuxPath, true, Build.VERSION.SDK_INT)
+        // Virtual lists hide breadcrumbs; path actions would hit the hidden default folder.
+        menu.findItem(R.id.action_copy_path)?.isVisible = !isVirtualList
+        menu.findItem(R.id.action_add_bookmark)?.isVisible = !isVirtualList
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -1881,7 +1888,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val areAllFilesArchiveFiles = files.all { it.isArchiveFile }
             menu.findItem(R.id.action_extract).isVisible = areAllFilesArchiveFiles
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
-            menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly
+            menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly && !isVirtualList
+            // Share of a directory URI is broken; the single-item menu already hides it for folders.
+            menu.findItem(R.id.action_share).isVisible = files.none { it.attributes.isDirectory }
         }
         updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
         if (!overlayActionMode.isActive) {
@@ -2187,6 +2196,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         filter: Int,
         password: String?
     ) {
+        if (isVirtualList) return
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archive(
             makePathListForJob(files), archiveFile, format, filter, password, requireContext()
@@ -2258,6 +2268,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             if (files.isEmpty()) {
                 if (bottomActionMode.isActive) {
                     bottomActionMode.finish()
+                }
+                return
+            }
+            // Category / AI lists hide breadcrumbs; paste would hit the hidden default folder.
+            // Finish without clearing paste state so leaving the list brings the bar back.
+            if (isVirtualList) {
+                if (bottomActionMode.isActive) {
+                    suppressPasteClear = true
+                    bottomActionMode.finish()
+                    suppressPasteClear = false
                 }
                 return
             }
@@ -2348,6 +2368,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
 
     private fun onBottomActionModeFinished() {
+        if (suppressPasteClear) return
         val pickOptions = viewModel.pickOptions
         if (pickOptions == null) {
             viewModel.clearPasteState()
@@ -2480,7 +2501,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         setClass(requireContext(), TextEditorInternalActivity::class.java)
                     }
                     // The neighbours' paths are for Ordo's viewer: none of them when the tap goes to another app.
-                    if (own || withChooser) maybeAddImageViewerActivityExtras(this, path, mimeType)
+                    if (own) maybeAddImageViewerActivityExtras(this, path, mimeType)
                     if (own) maybeAddAudioPlayerActivityExtras(this, path, mimeType)
                     if (own) maybeAddVideoPlayerActivityExtras(this, path, mimeType)
                     // PDFs open in Ordo's own viewer; "Open with" still offers every other app.

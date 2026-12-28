@@ -127,7 +127,8 @@ object Client {
             return netShareInfos.mapNotNull {
                 if (!(it.type.hasBits(ShareTypes.STYPE_PRINTQ.value)
                         || it.type.hasBits(ShareTypes.STYPE_DEVICE.value)
-                        || it.type.hasBits(ShareTypes.STYPE_IPC.value))) {
+                        || it.type.hasBits(ShareTypes.STYPE_IPC.value))
+                    && me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(it.netName)) {
                     path.resolve(it.netName)
                 } else {
                     null
@@ -149,7 +150,9 @@ object Client {
             return try {
                 directory.iterator(FileIdFullDirectoryInformation::class.java).asSequence()
                     .filter { fileInformation ->
-                        !fileInformation.fileName.let { it == "." || it == ".." }
+                        me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(
+                            fileInformation.fileName
+                        )
                     }
                     .map { fileInformation ->
                         path.resolve(fileInformation.fileName).also {

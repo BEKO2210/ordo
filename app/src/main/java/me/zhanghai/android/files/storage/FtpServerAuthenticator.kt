@@ -18,7 +18,10 @@ object FtpServerAuthenticator : Authenticator {
         } ?: Settings.STORAGES.loaded().find {
             it is FtpServer && it.authority == authority
         } as FtpServer?
-        return server?.password
+        val password = server?.password ?: return null
+        // A failed Keystore read leaves "" in memory: never send that as if it were the saved password.
+        if (password.isEmpty() && Settings.STORAGES.secretsUnavailable) return null
+        return password
     }
 
     fun addTransientServer(server: FtpServer) {
