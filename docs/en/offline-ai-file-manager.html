@@ -110,7 +110,7 @@
         {"@type": "Question", "name": "Do AI commands work without the internet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, after the one-time model download. Ordo processes commands and file names on the phone, so the commands do not need a network connection."}},
         {"@type": "Question", "name": "What does Ordo download for AI commands?", "acceptedAnswer": {"@type": "Answer", "text": "Setup downloads Qwen3.5-4B, a 4-bit model of about 2.6 GB, with a pinned revision and a SHA-256 check. The optional picture and video AI tools download their own models on first use."}},
         {"@type": "Question", "name": "What phone is needed for the AI commands?", "acceptedAnswer": {"@type": "Answer", "text": "A 64-bit Arm phone with Armv8.2 dot-product support, at least 10 GB of RAM and about 5.7 GB free for setup. Phones sold with 12 GB meet the memory figure; other Ordo features start at Android 7.0."}},
-        {"@type": "Question", "name": "Can the AI delete files?", "acceptedAnswer": {"@type": "Answer", "text": "Deleting always means moving files to the trash. Ordo shows a plan first, acts only after confirmation, and system folders are protected. Files in the trash can be restored for 30 days."}},
+        {"@type": "Question", "name": "Can the AI delete files?", "acceptedAnswer": {"@type": "Answer", "text": "Deleting always means moving files to the trash. Ordo shows a plan first, acts only after confirmation, and system folders are protected. Files in the trash can be restored for 30 days (you can change that)."}},
         {"@type": "Question", "name": "Does Ordo send my file names to the model host?", "acceptedAnswer": {"@type": "Answer", "text": "No. The download host sees your IP address, and Android’s download service adds connection details, but Ordo does not add file names, commands or an account. The model then runs only on the phone."}}
       ]
     }
@@ -195,7 +195,7 @@
 
     <section class="guide-section" id="limits" aria-labelledby="h-limits">
       <h2 id="h-limits">Limits to know before setup</h2>
-      <p>The command set is limited to the file operations listed above. System folders stay protected, and deleting always means the trash, where files can be restored for 30 days.</p>
+      <p>The command set is limited to the file operations listed above. System folders stay protected, and deleting always means the trash, where files can be restored for 30 days (you can change that).</p>
       <p>A model can misunderstand a request even when every safety check works. The complete file list, the confirmation step and undo are there so that you can catch a wrong plan before or after it runs. If the phone does not meet the hardware requirements, the AI stays unavailable; the rest of Ordo still works.</p>
       <p>For the wider picture, read <a href="private-open-source-file-manager.html">privacy and source code</a> or see how <a href="file-and-media-manager.html">files, music, video and pictures</a> fit together in the same app.</p>
     </section>
@@ -209,7 +209,7 @@
       <details><summary>Do AI commands work without the internet?</summary><p>Yes, after the one-time model download. Ordo processes commands and file names on the phone, so the commands do not need a network connection.</p></details>
       <details><summary>What does Ordo download for AI commands?</summary><p>Setup downloads Qwen3.5-4B, a 4-bit model of about 2.6 GB, with a pinned revision and a SHA-256 check. The optional picture and video AI tools download their own models on first use.</p></details>
       <details><summary>What phone is needed for the AI commands?</summary><p>A 64-bit Arm phone with Armv8.2 dot-product support, at least 10 GB of RAM and about 5.7 GB free for setup. Phones sold with 12 GB meet the memory figure; other Ordo features start at Android 7.0.</p></details>
-      <details><summary>Can the AI delete files?</summary><p>Deleting always means moving files to the trash. Ordo shows a plan first, acts only after confirmation, and system folders are protected. Files in the trash can be restored for 30 days.</p></details>
+      <details><summary>Can the AI delete files?</summary><p>Deleting always means moving files to the trash. Ordo shows a plan first, acts only after confirmation, and system folders are protected. Files in the trash can be restored for 30 days (you can change that).</p></details>
       <details><summary>Does Ordo send my file names to the model host?</summary><p>No. The download host sees your IP address, and Android’s download service adds connection details, but Ordo does not add file names, commands or an account. The model then runs only on the phone.</p></details>
     </div>
   </div>
