@@ -5,10 +5,7 @@
 
 package me.zhanghai.android.files.vault
 
-import java.io.File
 import java.time.Duration
-import me.zhanghai.android.files.app.application
-import me.zhanghai.android.files.testing.FakeAndroidKeyStore
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -26,14 +23,11 @@ class VaultOpenUnlockTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
-        FakeAndroidKeyStore.install()
-        File(application.noBackupFilesDir, "vault").deleteRecursively()
+        clearVault()
     }
 
     @After
-    fun tearDown() {
-        File(application.noBackupFilesDir, "vault").deleteRecursively()
-    }
+    fun tearDown() = clearVault()
 
     @Test
     fun consumeOpenedFileAloneDoesNotKeepTheVaultUnlockedOnStop() {

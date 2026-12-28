@@ -31,7 +31,7 @@ class PictureProbeTest {
 
     @Test
     fun aSlowProbeReturnsNullWithoutWaitingForTheRead() {
-        PictureProbe.probeReaderForTest = {
+        PictureProbe.probeReaderForTest = { _, _ ->
             delay(2_000)
             PicturePolicy.Probe(1920, 1080, hdr = false, drm = false)
         }

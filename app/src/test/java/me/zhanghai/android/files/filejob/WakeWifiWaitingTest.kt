@@ -34,7 +34,7 @@ class WakeWifiWaitingTest : FileJobTestBase() {
         val source = file("src/a.txt", "a")
         val target = dir("target")
         fs.beforeRead = {
-            fs.beforeRead = null
+            fs.beforeRead = {}
             throw java.io.IOException("once")
         }
         val copy = CopyFileJob(listOf(source.path()), target.path()).also { it.prompts = prompts }

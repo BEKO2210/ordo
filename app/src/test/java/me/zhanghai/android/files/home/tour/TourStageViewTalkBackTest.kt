@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.home.tour
 
 import android.view.accessibility.AccessibilityManager
-import androidx.test.core.app.ApplicationProvider
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
@@ -14,6 +13,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
@@ -26,10 +26,9 @@ class TourStageViewTalkBackTest {
 
     @Test
     fun talkBackStopsTheSceneClockAtTheEnd() {
-        val stage = TourStageView(ApplicationProvider.getApplicationContext())
-        shadowOf(
-            ApplicationProvider.getApplicationContext().getSystemService(AccessibilityManager::class.java)
-        ).setTouchExplorationEnabled(true)
+        val application = RuntimeEnvironment.getApplication()
+        shadowOf(application.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+        val stage = TourStageView(application)
         stage.show(0, byHand = true)
         repeat(50) { stage.tick(200) }
         val seconds = TourStageView::class.java.getDeclaredField("seconds").apply { isAccessible = true }.getFloat(stage)

@@ -53,14 +53,11 @@ class CommandModelTest {
     @Test
     fun anIoErrorDuringAdoptKeepsACorrectDownload() {
         putDownload(bytes)
-        val broken = object : File(download.path) {
-            override fun length(): Long = bytes.size.toLong()
-            override fun inputStream(): java.io.FileInputStream = throw java.io.IOException("No space left")
-        }
-        assertEquals(CommandModel.Adopt.IoError, CommandModel.adoptResult(part, broken, internal))
+        // A file where the folder should be: the private copy cannot be written.
+        val blocked = File(File(context.cacheDir, "blocked").apply { writeText("x") }, "model")
+        assertEquals(CommandModel.Adopt.IoError, CommandModel.adoptResult(part, download, blocked))
         assertTrue(download.exists())
         assertTrue(download.readBytes().contentEquals(bytes))
-        assertFalse(internal.exists())
     }
 
     @Test
