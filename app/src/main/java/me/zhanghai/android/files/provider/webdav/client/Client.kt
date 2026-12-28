@@ -215,10 +215,9 @@ object Client {
             val client = getClient(path.authority)
             val resource = DavResource(client, path.url)
             val patchSupport = resource.getPatchSupport()
-            val channel = FileByteChannel(resource, patchSupport, isAppend)
+            val channel = FileByteChannel(resource, patchSupport, isAppend, truncate)
             // Pieces are written into the old file; without support for pieces the first write replaces it as a whole.
-            // Still truncate when opening with TRUNCATE_EXISTING so an empty save does not keep the old bytes.
-            if (truncate) {
+            if (truncate && patchSupport != PatchSupport.NONE) {
                 channel.truncate(0)
             }
             return NotifyEntryModifiedSeekableByteChannel(channel, path as Java8Path)

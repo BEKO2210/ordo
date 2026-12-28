@@ -98,6 +98,8 @@ object FolderColors {
         val names = childNames.toList()
         worker.execute {
             if (pendingPrunes.size >= 500 && key !in pendingPrunes) return@execute
+            // Most folders hold no coloured one: nothing to keep in memory for them.
+            if (colors.snapshot().keys.none { it.substringBeforeLast('/') == key }) return@execute
             pendingChildNames[key] = names
             if (pendingPrunes.add(key)) schedulePrune(key)
         }
@@ -133,7 +135,7 @@ object FolderColors {
                 val present = children.toHashSet()
                 pendingPrunes.remove(key)
                 pendingChildNames.remove(key)
-                updateNow { colors.prune(key) { it.substringAfterLast('/') in present } }
+                updateNow { colors.prune(key) { it.substringAfterLast('/') in present || File(it).exists() } }
             }
         }
     }

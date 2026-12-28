@@ -23,7 +23,8 @@ import java.nio.ByteBuffer
 class FileByteChannel(
     private val resource: DavResource,
     private val patchSupport: PatchSupport,
-    isAppend: Boolean
+    isAppend: Boolean,
+    private val truncate: Boolean = false
 ) : AbstractFileByteChannel(isAppend) {
     private var nextSequentialWritePosition = 0L
     private var sequentialWriteOutputStream: OutputStream? = null
@@ -87,7 +88,12 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onClose(): Unit = withIOException {
-        sequentialWriteOutputStream?.close()
+        val outputStream = sequentialWriteOutputStream
+        when {
+            outputStream != null -> outputStream.close()
+            // Opened to be replaced, and nothing was written: the file is empty now.
+            truncate && patchSupport == PatchSupport.NONE -> onTruncate(0)
+        }
     }
 
     /** Whoever uses a channel expects an IOException, also when the server refuses. */

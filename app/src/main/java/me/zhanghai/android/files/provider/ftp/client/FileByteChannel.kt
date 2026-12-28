@@ -18,7 +18,10 @@ class FileByteChannel(
     private val client: FTPClient,
     private val releaseClient: (isInSync: Boolean) -> Unit,
     private val path: String,
-    isAppend: Boolean
+    isAppend: Boolean,
+    // The first write replaces the old file anyway; only without one is it emptied, on close. Never before: a
+    // connection that breaks right after opening must not cost what was there.
+    private val truncate: Boolean = false
 ) : AbstractFileByteChannel(isAppend, joinCancelledRead = true) {
     private val clientLock = Any()
 
@@ -108,6 +111,7 @@ class FileByteChannel(
                 }
             }
         }
+        // Emptied already: the next write starts the file, and closing need not do it again.
         hasWritten = false
     }
 
@@ -121,6 +125,12 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onClose() {
-        synchronized(clientLock) { releaseClient(isInSync) }
+        synchronized(clientLock) {
+            try {
+                if (truncate && !hasWritten && isInSync) onTruncate(0)
+            } finally {
+                releaseClient(isInSync)
+            }
+        }
     }
 }

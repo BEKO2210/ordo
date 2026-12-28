@@ -245,20 +245,13 @@ object FtpFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
                 } catch (e: IOException) {
                     throw e.toFileSystemExceptionForFtp(file.toString())
                 }
-            } else if (openOptions.write && openOptions.truncateExisting) {
-                // Without an immediate empty STOR, open+close with TRUNCATE_EXISTING leaves the old bytes.
-                try {
-                    Client.createFile(file)
-                } catch (e: IOException) {
-                    throw e.toFileSystemExceptionForFtp(file.toString())
-                }
             }
         }
         if (attributes.isNotEmpty()) {
             throw UnsupportedOperationException(attributes.contentToString())
         }
         try {
-            return Client.openByteChannel(file, openOptions.append)
+            return Client.openByteChannel(file, openOptions.append, openOptions.write && openOptions.truncateExisting)
         } catch (e: IOException) {
             throw e.toFileSystemExceptionForFtp(file.toString())
         }
