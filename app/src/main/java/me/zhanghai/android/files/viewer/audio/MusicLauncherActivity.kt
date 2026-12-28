@@ -103,6 +103,7 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.ui.applyPillColors
+import me.zhanghai.android.fastscroll.FastScroller
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.startActivitySafe
@@ -129,6 +130,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     // The new design's look and its start page; both null in the classic design.
     private var look: MusicLook? = null
     private var start: MusicStart? = null
+    private var fastScroller: FastScroller? = null
     private val adapter = Adapter()
     // The accent for text and bars: in the light theme darkened until it reads at 4.5:1 on the surface.
     private val accentColor by lazy {
@@ -270,9 +272,14 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
         onBackPressedDispatcher.addCallback(this, backInLibrary)
         binding.content.recyclerView.adapter = adapter
-        ThemedFastScroller.create(binding.content.recyclerView, look?.scrollHandle())
+        fastScroller = ThemedFastScroller.create(binding.content.recyclerView, look?.scrollHandle())
         setUpTabs()
         look?.styleBars()
+        look?.installAreasStay(
+            onTitel = ::scrollToFirstSong,
+            onArea = { StartListener().onOpenArea(it) },
+            onInset = { fastScroller?.setPadding(0, it, 0, 0) }
+        )
         look?.let { binding.content.recyclerView.addItemDecoration(it.BottomFade()) }
         binding.content.recyclerView.addItemDecoration(GridSpacing())
         // The container still resizes when its centred content has reached the width cap.
@@ -283,6 +290,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 updateTitle()
                 parallaxHeader(recyclerView)
+                updateAreasStay()
             }
         })
         binding.content.tabs.getTabAt(tab)?.select()
@@ -391,7 +399,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 binding.content.appBar.setExpanded(false, Motion.any)
                 backInLibrary.isEnabled = true
                 // The item counts as expanded only after this returns.
-                binding.root.post { updateTitle() }
+                binding.root.post {
+                    updateTitle()
+                    updateAreasStay()
+                }
                 return true
             }
 
@@ -606,6 +617,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         binding.content.accessButton.isVisible = !hasAccess
         binding.content.emptyGroup.isVisible = rows.isEmpty() && (library != null || !hasAccess)
         binding.content.recyclerView.isVisible = rows.isNotEmpty()
+        updateAreasStay()
     }
 
     private fun twoPaneFor(group: MusicGroup?): Boolean =
@@ -1304,6 +1316,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             tabs.tabGravity = if (equal) TabLayout.GRAVITY_FILL else TabLayout.GRAVITY_START
         }
         if (!tabletLayout) look?.insetTabs(tabSide)
+        look?.alignAreasStay(if (tabletLayout) side else getDimensionPixelSizeByAttr(R.attr.ordoGutter))
         // The open side menu names these two already.
         if (look != null) persistentDrawer?.let { menu ->
             for (index in listOf(TAB_PLAYLISTS, TAB_FAVORITES)) {
@@ -1461,6 +1474,25 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
     // Reached from the start page's list, so back leads there again.
     private fun backToStart(): Boolean = listsAreas() && section == SECTION_LIBRARY && tab != TAB_SONGS
+
+    /** The pinned area pills: only on the new phone start page with tiles, never while searching or selecting. */
+    private fun updateAreasStay() {
+        val look = look ?: return
+        val allowed = listsAreas() && onStartPage() && selection.isEmpty() && !searchItem.isActionViewExpanded &&
+            resources.configuration.screenHeightDp >= MIN_START_HEIGHT_DP &&
+            adapter.itemCount > 0 && adapter.getItemViewType(0) == TYPE_START
+        val under = allowed && look.areasHaveScrolledUnder(binding.content.recyclerView, 0)
+        look.setAreasStayVisible(under)
+    }
+
+    /** "Titel" in the pinned row: first song under the row, which stays. */
+    private fun scrollToFirstSong() {
+        val list = binding.content.recyclerView
+        val index = (0 until adapter.itemCount).indexOfFirst { adapter.getItemViewType(it) == TYPE_ROW }
+        if (index < 0) return
+        (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(index, look?.areasStayInset() ?: 0)
+        list.post { updateAreasStay() }
+    }
 
     private inner class StartListener : MusicStart.Listener {
         override fun onOpenArea(area: MusicStart.Area) {

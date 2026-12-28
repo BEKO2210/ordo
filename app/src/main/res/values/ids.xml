@@ -7,4 +7,6 @@
 <resources>
     <!-- The Looks row is built in code; the id lets end-to-end flows scroll it. -->
     <item name="looksScroll" type="id" />
+    <!-- Slim area pills under the Musik title once the start-page tiles have scrolled away (MusicLook). -->
+    <item name="musicAreasStay" type="id" />
 </resources>
