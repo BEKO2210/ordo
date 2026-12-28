@@ -3032,7 +3032,8 @@ class ImageEditorFragment : Fragment() {
         leaveDialog = MaterialAlertDialogBuilder(requireContext()).apply(build).show().also { dialog ->
             dialog.setOnDismissListener {
                 leaveDialog = null
-                if (!requireActivity().isChangingConfigurations) leaveDialogOpen = false
+                val host = activity
+                if (host == null || !host.isChangingConfigurations) leaveDialogOpen = false
             }
         }
     }
