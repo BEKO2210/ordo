@@ -317,6 +317,10 @@ set_video_colour "Wie Ordo|Same as Ordo"
 open_paused; c_ordo=$(play_colour)/$(line_colour); back 2
 set_video_colour "Bernstein|Amber"
 open_paused; c_amber=$(play_colour)/$(line_colour); back 2
+if [ "$c_amber" = "$c_ordo" ]; then # Ordo itself is set to amber on this phone (S21, 28.12.2026)
+    set_video_colour "Violett|Violet"
+    open_paused; c_amber=$(play_colour)/$(line_colour); back 2
+fi
 set_video_colour "Wie Ordo|Same as Ordo"
 check "Ordo Video's own colour tints the play button or the seek line ($c_ordo -> $c_amber)" \
     test -n "$c_ordo" -a -n "$c_amber" -a "$c_ordo" != "$c_amber"
