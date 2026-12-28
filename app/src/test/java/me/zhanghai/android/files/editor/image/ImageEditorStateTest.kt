@@ -371,7 +371,7 @@ class ImageEditorStateTest {
     @Test fun aHealSpotTakenBackDoesNotReturnWithTheNextDrag() {
         val stroke = BrushStroke(listOf(MaskPoint(.5f, .5f)), .08f, .5f)
         val state = ImageEditorState(EditRecipe(emptyList()), sourceSize = ImageSize(sourceWidth, sourceHeight))
-        state.set(HealOperation(listOf(stroke)))
+        state.updateHeal(HealOperation(listOf(stroke)))
         state.setGeometrySession(true)
         state.beginChange()
         state.set(CropOperation(.1f, 0f, 1f, 1f))

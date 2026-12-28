@@ -88,11 +88,13 @@ class EditRecipeTest {
         assertThrows(IllegalArgumentException::class.java) {
             EditRecipe.parse("""{"version":1,"operations":$deep}""")
         }
-        // org.json also takes single quotes, which hide the brackets from the count.
+        // org.json also takes single quotes, which hide the brackets from the count. Android's goes in until the stack
+        // ends, the one of these tests stops by itself.
         val hidden = "[".repeat(200_000) + "]".repeat(200_000)
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(Exception::class.java) {
             EditRecipe.parse("""{"version":1,"note":'"',"operations":$hidden}""")
         }
+    }
     }
 
     @Test

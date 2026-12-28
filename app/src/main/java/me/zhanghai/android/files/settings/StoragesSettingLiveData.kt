@@ -67,10 +67,11 @@ class StoragesSettingLiveData(
         if (encrypted != null || unread != null) {
             val decryption = worker.submit(Callable {
                 val servers = encrypted?.let(::decrypt)
-                if (encrypted != null && servers == null) {
+                val older = unread?.let(::decrypt)
+                // Not over older ones that can be read: then the Keystore works, and these are damaged.
+                if (encrypted != null && servers == null && older == null) {
                     sharedPreferences.edit { putString(key + UNREAD_SUFFIX, encrypted) }
                 }
-                val older = unread?.let(::decrypt)
                 isUnreadRead = older != null && (encrypted == null || servers != null)
                 older.orEmpty() + servers.orEmpty()
             })

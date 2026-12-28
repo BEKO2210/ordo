@@ -6,7 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
 
 // @see androidx.room.CoroutinesRoom.execute
 suspend fun <T> runWithCancellationSignal(block: (CancellationSignal) -> T): T {
@@ -14,7 +13,8 @@ suspend fun <T> runWithCancellationSignal(block: (CancellationSignal) -> T): T {
     return suspendCancellableCoroutine { continuation ->
         @OptIn(DelicateCoroutinesApi::class)
         val job = GlobalScope.launch(Dispatchers.IO) {
-            continuation.resume(block(signal))
+            // Whoever waits gets what went wrong; thrown here it would end the app (a cancelled thumbnail does that).
+            continuation.resumeWith(runCatching { block(signal) })
         }
         continuation.invokeOnCancellation {
             signal.cancel()

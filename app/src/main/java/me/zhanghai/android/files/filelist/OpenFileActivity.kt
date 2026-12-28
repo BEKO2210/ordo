@@ -64,12 +64,6 @@ class OpenFileActivity : AppActivity() {
             finish()
             return
         }
-        if (savedInstanceState?.getBoolean(STATE_APK_DIALOG) == true) {
-            // Dialog was up: show it again with the restored isOwnStart (do not re-run I/O).
-            isApkDialogVisible = true
-            openApk(path)
-            return
-        }
         lifecycleScope.launch {
             // The type comes from the file, never from the intent: this activity is exported, and a type
             // another app names would choose which app gets the file (and whether the installer opens).
@@ -198,13 +192,11 @@ class OpenFileActivity : AppActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
-        outState.putBoolean(STATE_APK_DIALOG, isApkDialogVisible)
     }
 
     companion object {
         private const val ACTION_OPEN_FILE = "me.zhanghai.android.files.intent.action.OPEN_FILE"
         private const val STATE_OWN_START = "ordo_open_file_own_start"
-        private const val STATE_APK_DIALOG = "ordo_open_file_apk_dialog"
 
         fun createIntent(path: Path, mimeType: MimeType): Intent =
             Intent(application, OpenFileActivity::class.java)

@@ -220,8 +220,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onDestroy() {
         super.onDestroy()
 
-        // Keep a draft the user never saw (load failed after process death).
-        if (requireActivity().isFinishing && restoredText == null) TextEditorDrafts.delete(draftFileName)
+        if (requireActivity().isFinishing) TextEditorDrafts.delete(draftFileName)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -502,13 +501,3 @@ internal fun canSave(
 
 /** False when the user typed after the snapshot that was written, so the editor stays dirty. */
 internal fun savedTextIsCurrent(current: String, saved: String): Boolean = current == saved
-
-/** A restored draft keeps the stamp it was typed against, so Save still reports a conflict. */
-internal fun stampForRestoredDraft(
-    draftStampMillis: Long?,
-    draftStampSize: Long?,
-    fileStampMillis: Long,
-    fileStampSize: Long
-): Pair<Long, Long> =
-    if (draftStampMillis != null && draftStampSize != null) draftStampMillis to draftStampSize
-    else fileStampMillis to fileStampSize

@@ -32,10 +32,4 @@ class TextEditorSaveTest {
         assertFalse(canSave(true, DataState.Success("a"), ready))
         assertFalse(canSave(false, DataState.Success("a"), ActionState.Running<Unit, Unit>(Unit)))
     }
-
-    @Test
-    fun restoredDraftKeepsItsOwnStampNotTheFilesNewOne() {
-        assertEquals(10L to 20L, stampForRestoredDraft(10L, 20L, 99L, 88L))
-        assertEquals(99L to 88L, stampForRestoredDraft(null, null, 99L, 88L))
-    }
 }

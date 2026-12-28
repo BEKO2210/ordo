@@ -1221,7 +1221,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // The pill may be hidden for lock or an error without that counting as a decline; a minute of watching from the
         // start does.
         if (resumeUndecided) {
-            if (trackedPosition < RESUME_DECLINED_MS) return
+            // A short film is watched to its end before that.
+            val decided = if (trackedDuration > 0) minOf(RESUME_DECLINED_MS, trackedDuration * 9 / 10) else RESUME_DECLINED_MS
+            if (trackedPosition < decided) return
             resumeUndecided = false
             binding.resumePill.isVisible = false
         }
@@ -1270,7 +1272,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             handler.postDelayed(hideResumePill, RESUME_PILL_MS)
         }
         // Nothing to ask after all (kept from the screen before): the place is saved again from here on.
-        offer.invokeOnCompletion { if (it == null && !binding.resumePill.isVisible && !controls.isLocked) resumeUndecided = false }
+        offer.invokeOnCompletion {
+            if (it == null && trackedMediaId == mediaId && !binding.resumePill.isVisible && !controls.isLocked) {
+                resumeUndecided = false
+            }
+        }
     }
 
     private fun followVideoOrientation(videoSize: VideoSize) {

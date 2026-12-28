@@ -18,7 +18,7 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.util.composed
 
 // Name search with optional regex plus full-text search, used when the plain name search is not enough.
-class ContentSearch(query: String, useRegex: Boolean, private val searchContent: Boolean) {
+class ContentSearch(query: String, private val useRegex: Boolean, private val searchContent: Boolean) {
     private val pattern: Regex = if (useRegex) {
         try {
             Regex(query.composed(), RegexOption.IGNORE_CASE)
@@ -56,7 +56,8 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
     }
 
     private fun lineMatches(line: String): Boolean {
-        if (line.length <= MAX_LINE_LENGTH) {
+        // Only words are looked for in pieces: "^", "\b" or ".*" would mean something else there.
+        if (useRegex || line.length <= MAX_LINE_LENGTH) {
             return pattern.containsMatchIn(line.composed())
         }
         // A huge single line (minified JS/JSON) must not allocate multiple full copies and ignore cancel.

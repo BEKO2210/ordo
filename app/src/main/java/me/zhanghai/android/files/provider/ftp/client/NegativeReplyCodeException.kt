@@ -18,11 +18,12 @@ class NegativeReplyCodeException(
             || replyCode == FTPReply.UNRECOGNIZED_COMMAND || replyCode == FTPReply.COMMAND_NOT_IMPLEMENTED
 
     /**
-     * 550: the path is not there. A positive code: a server without MLST listed the folder, and the name was not in it.
-     * Everything else is a real error.
+     * 550: the path is not there; 501 says the same after MLST on Apache's server, which Ordo's own is. A positive
+     * code: a server without MLST listed the folder, and the name was not in it. Everything else is a real error.
      */
     val isAbsent: Boolean
-        get() = replyCode == FTPReply.FILE_UNAVAILABLE || FTPReply.isPositiveCompletion(replyCode)
+        get() = replyCode == FTPReply.FILE_UNAVAILABLE || replyCode == FTPReply.SYNTAX_ERROR_IN_ARGUMENTS ||
+            FTPReply.isPositiveCompletion(replyCode)
 
     fun toFileSystemException(file: String?, other: String? = null): FileSystemException =
         when (replyCode) {

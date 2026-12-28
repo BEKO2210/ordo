@@ -492,7 +492,8 @@ class BackupFragment : Fragment() {
         }
         val isWaiting = !hasUsb && binding.usbRadio.isChecked &&
             (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled())
-        if (isWaiting && usbPulse == null) {
+        if (isWaiting && usbPulse == null &&
+            viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             usbPulse = ObjectAnimator.ofFloat(binding.usbIcon, View.ALPHA, 1f, 0.35f).apply {
                 duration = 900
                 repeatCount = ValueAnimator.INFINITE

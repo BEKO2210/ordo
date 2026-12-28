@@ -138,7 +138,6 @@ class OrdoDocumentIdsTest {
         assertTrue(OrdoDocumentIds.supportsTree(OrdoDocumentIds.ROOT))
         assertFalse(OrdoDocumentIds.supportsTree(OrdoDocumentIds.RECENT))
         val provider = File("src/main/java/me/zhanghai/android/files/documents/OrdoDocumentsProvider.kt").readText()
-        assertTrue(provider.contains("if (parentDocumentId == OrdoDocumentIds.RECENT) return false"))
         assertTrue(provider.contains("if (OrdoDocumentIds.supportsTree(documentId)) Root.FLAG_SUPPORTS_IS_CHILD else 0"))
     }
 

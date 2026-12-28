@@ -104,12 +104,7 @@ class TextEditorViewModel(
             }
             currentCoroutineContext().ensureActive()
             // A restored draft must keep the stamp it was typed against, not the file's new stamp.
-            val fileStamp = stamp!!
-            val chosen = stampForRestoredDraft(
-                draftStamp?.first?.toMillis(), draftStamp?.second,
-                fileStamp.first.toMillis(), fileStamp.second
-            )
-            loadedStamp = FileTime.fromMillis(chosen.first) to chosen.second
+            loadedStamp = draftStamp ?: stamp
             draftStamp = null
             _bytesState.value = DataState.Success(bytes)
         } catch (e: CancellationException) {

@@ -36,6 +36,7 @@ import com.rapid7.client.dcerpc.transport.SMBTransportFactories
 import java8.nio.channels.SeekableByteChannel
 import jcifs.context.SingletonContext
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.isSafeRemoteEntryName
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.util.closeSafe
@@ -128,7 +129,7 @@ object Client {
                 if (!(it.type.hasBits(ShareTypes.STYPE_PRINTQ.value)
                         || it.type.hasBits(ShareTypes.STYPE_DEVICE.value)
                         || it.type.hasBits(ShareTypes.STYPE_IPC.value))
-                    && me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(it.netName)) {
+                    && isSafeSmbName(it.netName)) {
                     path.resolve(it.netName)
                 } else {
                     null
@@ -150,9 +151,7 @@ object Client {
             return try {
                 directory.iterator(FileIdFullDirectoryInformation::class.java).asSequence()
                     .filter { fileInformation ->
-                        me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(
-                            fileInformation.fileName
-                        )
+                        isSafeSmbName(fileInformation.fileName)
                     }
                     .map { fileInformation ->
                         path.resolve(fileInformation.fileName).also {
@@ -776,3 +775,6 @@ private class ConnectTimeoutSocketFactory(
         it.connect(InetSocketAddress(host, port))
     }
 }
+
+/** The backslash separates folders here: a server must not name an entry with one. */
+internal fun isSafeSmbName(name: String): Boolean = isSafeRemoteEntryName(name) && '\\' !in name

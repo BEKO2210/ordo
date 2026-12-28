@@ -511,6 +511,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     /** Selects the main subject with [model] (u2netp or BiRefNet). */
     fun cutoutAuto(model: ImageAiModel) {
         val picture = uiState.value.preview ?: return
+        cutoutPoints.clear()
         runOnPreview(picture) {
             closeTapCutoutNow()
             ImageAi.autoMask(getApplication(), model, picture)
@@ -601,6 +602,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     // Not in viewModelScope: the model must also go when the editor is left.
     @OptIn(DelicateCoroutinesApi::class)
     private fun closeTapCutout() {
+        // Here, on the main thread, where the taps are noted too.
+        cutoutPoints.clear()
         GlobalScope.launch(aiDispatcher) { closeTapCutoutNow() }
     }
 
@@ -608,7 +611,6 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         tapCutout?.close()
         tapCutout = null
         tapCutoutFor = null
-        cutoutPoints.clear()
     }
 
     /**
@@ -656,6 +658,11 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     throw e
                 }
                 if (result !== edited) edited.recycle()
+                // A model run ends by itself; what was cancelled meanwhile is not written.
+                if (shouldCancel()) {
+                    result.recycle()
+                    throw CancellationException()
+                }
                 val stepped = SystemClock.elapsedRealtime()
                 val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
                 val output = try {

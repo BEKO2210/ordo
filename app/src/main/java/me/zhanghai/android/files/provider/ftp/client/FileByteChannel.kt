@@ -92,6 +92,7 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onAppend(source: ByteBuffer) {
+        isWriteTried = true
         useClient {
             ByteBufferInputStream(source).use {
                 if (!client.appendFile(path, it)) {

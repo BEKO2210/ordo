@@ -14,6 +14,7 @@ import android.util.Log
 import android.util.LruCache
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,7 +45,8 @@ internal object PictureProbe {
         if (uri.scheme != "file" && uri.scheme != ContentResolver.SCHEME_CONTENT) return null
         val appContext = context.applicationContext
         val read = running.getOrPut(mediaId) {
-            probeScope.async(Dispatchers.IO) {
+            // Started once it is in the map, or a quick one would be entered after it took itself out.
+            probeScope.async(Dispatchers.IO, CoroutineStart.LAZY) {
                 try {
                     // A result that comes too late is there for the next time.
                     (probeReaderForTest?.invoke(appContext, uri) ?: read(appContext, uri))

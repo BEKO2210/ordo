@@ -548,8 +548,15 @@ internal class VideoSeekPro(
         val copied = if (copy.srcRect == null) {
             Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888)
         } else {
-            Bitmap.createBitmap(surface.width, surface.height, Bitmap.Config.ARGB_8888)
+            // Zoomed in, the surface is several screens large: copied no larger than a saved frame may be.
+            val longest = maxOf(surface.width, surface.height)
+            val shrink = minOf(1f, MAX_SNAPSHOT_PX.toFloat() / longest)
+            Bitmap.createBitmap(
+                (surface.width * shrink).roundToInt().coerceAtLeast(1),
+                (surface.height * shrink).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888
+            )
         }
+        val surfaceWidth = surface.width
         val name = snapshotName()
         PixelCopy.request(surface, copied, { result ->
             if (result != PixelCopy.SUCCESS) {
@@ -560,8 +567,15 @@ internal class VideoSeekPro(
             }
             val bitmap = if (copy.srcRect == null) copied else {
                 Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888).also {
+                    val scale = copied.width.toFloat() / surfaceWidth
+                    val picture = copy.srcRect.let { rect ->
+                        Rect(
+                            (rect.left * scale).roundToInt(), (rect.top * scale).roundToInt(),
+                            (rect.right * scale).roundToInt(), (rect.bottom * scale).roundToInt()
+                        )
+                    }
                     Canvas(it).drawBitmap(
-                        copied, copy.srcRect, Rect(0, 0, it.width, it.height), Paint(Paint.FILTER_BITMAP_FLAG)
+                        copied, picture, Rect(0, 0, it.width, it.height), Paint(Paint.FILTER_BITMAP_FLAG)
                     )
                     copied.recycle()
                 }
