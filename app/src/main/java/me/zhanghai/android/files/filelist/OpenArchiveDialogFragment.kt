@@ -85,6 +85,8 @@ class OpenArchiveDialogFragment : BottomSheetDialogFragment() {
 
     private fun addChoice(parent: ViewGroup, icon: Int, title: Int, text: Int, action: () -> Unit) {
         val row = parent.context.layoutInflater.inflate(R.layout.archive_choice_row, parent, false)
+        // On a card like the actions of every other sheet of that design.
+        if (Settings.isNewDesign) row.setBackgroundResource(R.drawable.design_row)
         row.findViewById<ImageView>(R.id.actionIcon).setImageResource(icon)
         row.findViewById<TextView>(R.id.actionTitle).setText(title)
         row.findViewById<TextView>(R.id.actionText).setText(text)
