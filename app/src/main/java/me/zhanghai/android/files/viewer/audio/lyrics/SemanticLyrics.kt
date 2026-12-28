@@ -112,12 +112,13 @@ private sealed class SyntacticLrc {
         val timeWordMarksRegex = "<(\\d+)[.:](\\d+)([.:]\\d+)?>".toRegex()
         val metadataRegex = "\\[([a-zA-Z#]+):([^]]*)]".toRegex()
 
-        private fun parseTime(match: MatchResult, second: Boolean): ULong {
+        private fun parseTime(match: MatchResult, second: Boolean): ULong? {
             val offset = if (second) 3 else 0
-            val minute = match.groupValues[offset+1].toULong()
-            val milliseconds = ((match.groupValues[offset+2] + match.groupValues[offset+3]
-                .replace(':', '.')).toDouble() * 1000L).toULong()
-            return minute * 60u * 1000u + milliseconds
+            val minute = match.groupValues[offset + 1].toULongOrNull() ?: return null
+            val milliseconds = ((match.groupValues[offset + 2] + match.groupValues[offset + 3]
+                .replace(':', '.')).toDoubleOrNull() ?: return null) * 1000.0
+            if (milliseconds < 0 || milliseconds > ULong.MAX_VALUE.toDouble()) return null
+            return minute * 60u * 1000u + milliseconds.toULong()
         }
 
         fun parseLrc(text: String, multiLineEnabled: Boolean): List<SyntacticLrc>? {
@@ -166,9 +167,10 @@ private sealed class SyntacticLrc {
                                 || lastOrNull is LineEndSyncPoint
                                 || (lastOrNull is SpeakerTag && lastOrNull.speaker.isBackground)))
                         out.add(NewLine.SyntheticNewLine())
-                    out.add(SyncPoint(parseTime(tmMatch, false)))
+                    val start = parseTime(tmMatch, false) ?: return null
+                    out.add(SyncPoint(start))
                     if (tmMatch.groupValues[4].isNotEmpty()) { // [00:01.02-00:03.03] duration ext
-                        out.add(LineEndSyncPoint(parseTime(tmMatch, true)))
+                        out.add(LineEndSyncPoint(parseTime(tmMatch, true) ?: return null))
                     }
                     pos += tmMatch.value.length
                     continue
@@ -256,7 +258,7 @@ private sealed class SyntacticLrc {
                 // but only word marks in a lrc file.
                 val wmMatch = timeWordMarksRegex.matchAt(text, pos)
                 if (wmMatch != null) {
-                    out.add(WordSyncPoint(parseTime(wmMatch, false)))
+                    out.add(WordSyncPoint(parseTime(wmMatch, false) ?: return null))
                     pos += wmMatch.value.length
                     continue
                 }
@@ -370,6 +372,8 @@ private sealed class SyntacticLrc {
     }
 }
 
+private fun ULongRange.millisSpan(): Long = (last - first + 1uL).toLong()
+
 private fun splitBidirectionalWords(syncedLyrics: SyncedLyrics) {
     syncedLyrics.text.forEach { line ->
         if (line.words.isNullOrEmpty()) return@forEach
@@ -395,7 +399,7 @@ private fun splitBidirectionalWords(syncedLyrics: SyncedLyrics) {
             // Estimate how long this word will take based on character to time ratio. To avoid
             // this estimation, add a word sync point to bidirectional barriers :)
             val barrierTime = min(evilWord.timeRange.first + ((line.words.map {
-                it.timeRange.count() / it.charRange.count().toFloat()
+                it.timeRange.millisSpan() / it.charRange.count().toFloat()
             }.average().let { if (it.isNaN()) 100.0 else it } * (barrier.first -
                     evilWord.charRange.first))).toULong(), evilWord.timeRange.last - 1uL)
             val firstPart = Word(
@@ -606,9 +610,7 @@ fun parseLrc(lyricText: String, trimEnabled: Boolean, multiLineEnabled: Boolean)
                 val ts = (element.timestamp.toLong() + offset).coerceAtLeast(0).toULong()
                 if (syncPointStreak > 1) {
                     compressedEnds.add(ts)
-                    if (compressedEnds.size != syncPointStreak - 1) {
-                        throw IllegalStateException("while parsing lrc, compressedEnds too small: $compressedEnds, ${syncPointStreak - 1}, $lyricText")
-                    }
+                    while (compressedEnds.size < syncPointStreak - 1) compressedEnds.add(ts)
                 } else {
                     if (compressedEnds.isNotEmpty())
                         throw IllegalStateException("while parsing lrc, $compressedEnds not empty but syncPointStreak is 1; lrc file: $lyricText")
@@ -669,7 +671,8 @@ fun parseLrc(lyricText: String, trimEnabled: Boolean, multiLineEnabled: Boolean)
                         val endInclusive = if (i + 1 < currentLine.size) {
                             // If we have a next word (with sync point), use its sync
                             // point minus 1ms as end point of this word
-                            currentLine[i + 1].first - 1uL
+                            val next = currentLine[i + 1].first
+                            if (next > current.first) next - 1uL else current.first
                         } else if (lastWordSyncPoint != null &&
                             lastWordSyncPoint > current.first
                         ) {
@@ -793,7 +796,7 @@ fun parseLrc(lyricText: String, trimEnabled: Boolean, multiLineEnabled: Boolean)
                     // to time ratio. To avoid this estimation, add a last word
                     // sync point to the line after the text :)
                     wordWithoutEnd.begin + (lyric.words.subList(0, lyric.words.size - 1)
-                        .map { it.timeRange.count() / it.charRange.count().toFloat() }
+                        .map { it.timeRange.millisSpan() / it.charRange.count().toFloat() }
                         .average().let { if (it.isNaN()) 100.0 else it } *
                             lyric.text.substring(wordWithoutEnd.charRange).length).toULong()
                 }
@@ -1037,7 +1040,7 @@ fun SyltLyrics.toSyncedLyrics(trimEnabled: Boolean): SyncedLyrics {
                     // to time ratio. To avoid this estimation, add a last word
                     // sync point to the line after the text :)
                     wordWithoutEnd.begin + (lyric.words.subList(0, lyric.words.size - 1)
-                        .map { it.timeRange.count() / it.charRange.count().toFloat() }
+                        .map { it.timeRange.millisSpan() / it.charRange.count().toFloat() }
                         .average().let { if (it.isNaN()) 100.0 else it } *
                             lyric.text.substring(wordWithoutEnd.charRange).length).toULong()
                 }

@@ -16,6 +16,16 @@ import org.junit.Test
 
 /** The LRC dialects beyond plain lines (speakers, durations, multi-line, bidi) and ID3 SYLT frames. */
 class SemanticLyricsTest {
+    @Test
+    fun compressedLineEndTagsDoNotThrow() {
+        val lyrics = synced("[00:01.00][00:02.00][00:03.00-00:04.00]Hallo", multiLine = true)
+        assertEquals("Hallo", lyrics.text.first().text)
+    }
+
+    @Test
+    fun absurdTimeTagsAreIgnored() {
+        assertNull(parseLrc("[123456789012345678901:00]Text", trimEnabled = true, multiLineEnabled = false))
+    }
     private fun synced(lrc: String, multiLine: Boolean = false) =
         parseLrc(lrc, trimEnabled = true, multiLineEnabled = multiLine) as SyncedLyrics
 

@@ -41,6 +41,7 @@ import java.io.File
 import java.util.UUID
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -72,24 +73,26 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
         if (mutableState.value == TagEditorWriteState.Saving) return
         mutableState.value = TagEditorWriteState.Saving
         viewModelScope.launch(Dispatchers.IO) {
-            val done = mutableListOf<SongEdit>()
-            val result = runCatching {
-                val backupDir = TagEditUndo.backupDir(getApplication())
-                for (file in files) done += SongEdit(file, SongTagIo.write(file, changes, backupDir))
-                MusicTagEditorActivity.scan(getApplication(), files)
-                done.toList()
-            }
-            if (result.isFailure) {
-                result.exceptionOrNull()?.printStackTrace()
-                // Keep a backup when restoring it failed: deleting it would make recovery impossible.
-                done.forEach { edit ->
-                    if (runCatching { SongTagIo.restore(edit) }.isSuccess) edit.backup.delete()
+            withContext(NonCancellable) {
+                val done = mutableListOf<SongEdit>()
+                val result = runCatching {
+                    val backupDir = TagEditUndo.backupDir(getApplication())
+                    for (file in files) done += SongEdit(file, SongTagIo.write(file, changes, backupDir))
+                    MusicTagEditorActivity.scan(getApplication(), files)
+                    done.toList()
                 }
+                if (result.isFailure) {
+                    result.exceptionOrNull()?.printStackTrace()
+                    // Keep a backup when restoring it failed: deleting it would make recovery impossible.
+                    done.forEach { edit ->
+                        if (runCatching { SongTagIo.restore(edit) }.isSuccess) edit.backup.delete()
+                    }
+                }
+                mutableState.postValue(result.fold(
+                    onSuccess = { TagEditorWriteState.Success(it) },
+                    onFailure = { TagEditorWriteState.Failed(it.message ?: it.javaClass.simpleName) }
+                ))
             }
-            mutableState.postValue(result.fold(
-                onSuccess = { TagEditorWriteState.Success(it) },
-                onFailure = { TagEditorWriteState.Failed(it.message ?: it.javaClass.simpleName) }
-            ))
         }
     }
 }
@@ -255,7 +258,11 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 else -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             }
-            if (field == TagField.LYRICS) minLines = 3
+            if (field == TagField.LYRICS) {
+                minLines = 3
+                // Saved in STATE_INPUTS only; a second copy in the view state blows the binder limit.
+                isSaveEnabled = false
+            }
             doAfterTextChanged { layout.error = null }
         }
         layout.addView(edit)
@@ -503,7 +510,13 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     var target = File(music, source.name)
                     var index = 2
                     while (target.exists()) target = File(music, "${source.nameWithoutExtension} ($index).${source.extension}").also { index++ }
-                    source.copyTo(target)
+                    try {
+                        source.copyTo(target)
+                        target
+                    } catch (e: java.io.IOException) {
+                        target.delete()
+                        throw e
+                    }
                 }.getOrNull()
             }
             if (copy == null) {

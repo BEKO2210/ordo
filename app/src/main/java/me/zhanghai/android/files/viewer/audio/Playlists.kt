@@ -48,15 +48,27 @@ class PlaylistStore(val dir: File) {
     /** Adds what is not in it yet, at the end, in the given order. Returns how many were new. */
     fun add(name: String, paths: List<String>): Int {
         synchronized(READ_MODIFY_WRITE_LOCK) {
-            val current = read(name)
+            val file = File(dir, name)
+            val current = if (file.isFile) read(name) else emptyList()
             val new = paths.distinct().filter { it !in current }
-            if (new.isNotEmpty() || !File(dir, name).exists()) write(name, current + new)
+            if (new.isEmpty()) {
+                if (!file.exists()) write(name, emptyList())
+                return 0
+            }
+            if (!file.isFile) {
+                write(name, new)
+                return new.size
+            }
+            edit(name) { text ->
+                val start = if (text.isEmpty() || text.endsWith('\n') || text.endsWith('\r')) text else text + "\n"
+                start + new.joinToString("") { M3u.appendLine(it, dir) }
+            }
             return new.size
         }
     }
 
     fun remove(name: String, paths: Collection<String>) {
-        synchronized(READ_MODIFY_WRITE_LOCK) { write(name, read(name).filter { it !in paths }) }
+        synchronized(READ_MODIFY_WRITE_LOCK) { paths.forEach { takeOut(name, it) } }
     }
 
     /** The entries of [path] in the playlist [name], for [putBack]. */
@@ -87,7 +99,9 @@ class PlaylistStore(val dir: File) {
         }
     }
 
-    fun delete(name: String): Boolean = File(dir, name).delete()
+    fun delete(name: String) {
+        if (!File(dir, name).delete()) throw IOException("Could not delete $name")
+    }
 
     fun isFavorite(path: String): Boolean = path in read(FAVORITES_FILE)
 
@@ -137,6 +151,8 @@ object M3u {
         append("#EXTM3U\n")
         for (path in paths) append(line(path, baseDir)).append('\n')
     }
+
+    internal fun appendLine(path: String, baseDir: File): String = line(path, baseDir) + "\n"
 
     private fun line(path: String, baseDir: File): String {
         val line = relative(normalize(path), normalize(baseDir.path))

@@ -57,6 +57,8 @@ class AudioFocusController(
 
     fun onUserPause() {
         resumeOnGain = false
+        // playWhenReady was already false (delayed focus): pause() does not change it, so onPlaybackPaused never runs.
+        if (!player.playWhenReady) abandon()
     }
 
     override fun onAudioFocusChange(focusChange: Int) {
