@@ -222,6 +222,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
     }
 
+    private var loadJob: kotlinx.coroutines.Job? = null
+
     private fun load() {
         if (!hasStorageAccess()) {
             library = null
@@ -232,7 +234,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val sort = VideoPrefs.sort(Settings.VIDEO_SORT.valueCompat)
         val hiddenFolders = Settings.VIDEO_HIDDEN_FOLDERS.valueCompat
-        lifecycleScope.launch {
+        // An older answer must not come after a newer one.
+        loadJob?.cancel()
+        loadJob = lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) {
                 val collator = Collator.getInstance()
                 val loaded = VideoLibrary(

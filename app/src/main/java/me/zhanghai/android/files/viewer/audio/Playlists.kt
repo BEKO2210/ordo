@@ -27,7 +27,8 @@ class PlaylistStore(val dir: File) {
 
     fun read(name: String): List<String> {
         val file = File(dir, name)
-        if (!file.isFile) return emptyList()
+        // No playlist is that large, and the library reads all of them each time it opens.
+        if (!file.isFile || file.length() > MAX_PLAYLIST_BYTES) return emptyList()
         // Plain .m3u files of other apps are often Windows-1252: the shared detector, not UTF-8 alone.
         return M3u.parse(TextCharset.decode(file.readBytes()).text, dir)
     }
@@ -122,6 +123,7 @@ class PlaylistStore(val dir: File) {
 
     companion object {
         const val FAVORITES_FILE = "Favorites.m3u8"
+        private const val MAX_PLAYLIST_BYTES = 8L * 1024 * 1024
         private val EXTENSIONS = setOf("m3u8", "m3u")
         private val READ_MODIFY_WRITE_LOCK = Any()
 

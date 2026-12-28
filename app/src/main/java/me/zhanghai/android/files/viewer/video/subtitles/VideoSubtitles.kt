@@ -96,6 +96,7 @@ class VideoSubtitles(
     private var initialApplied = false
     private var scanJob: Job? = null
     private var loadJob: Job? = null
+    private var loadingFile: FileSubtitle? = null
     private var timeline: SubtitleTimeline<Cue>? = null
     /** The file on screen and the charset it was read with. */
     var activeFile: FileSubtitle? = null
@@ -199,8 +200,9 @@ class VideoSubtitles(
             // Cues already prepared keep their old file styles: read the file on screen again, or have the renderer
             // send a track's cues again (a seek to here, one short re-buffer).
             if (reread) {
-                activeFile?.let(::loadFile)
-                if (activeFile == null && embeddedFormat != null) {
+                val file = loadingFile ?: activeFile
+                file?.let(::loadFile)
+                if (file == null && embeddedFormat != null) {
                     embedded.clear()
                     player.seekTo(player.currentPosition)
                 }
@@ -256,8 +258,9 @@ class VideoSubtitles(
                 parameters.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
             }
             is SubtitleChoice.Track -> {
-                stopFile()
+                // First: a track that is gone meanwhile must not take the file on screen with it.
                 val (group, index) = findTrack(choice) ?: return
+                stopFile()
                 parameters.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                     .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
             }
@@ -482,6 +485,7 @@ class VideoSubtitles(
 
     private fun loadFile(file: FileSubtitle) {
         loadJob?.cancel()
+        loadingFile = file
         val forId = mediaId
         val loadEntry = entry
         val options = options()
@@ -490,6 +494,7 @@ class VideoSubtitles(
                 runCatching { parse(file, loadEntry, options) }
             }
             if (forId != mediaId) return@launch
+            loadingFile = null
             result.onSuccess { parsed ->
                 timeline = parsed.timeline
                 updateEmbedded()
@@ -523,6 +528,7 @@ class VideoSubtitles(
 
     private fun stopFile() {
         loadJob?.cancel()
+        loadingFile = null
         handler.removeCallbacks(ticker)
         if (timeline != null) {
             playerView.subtitleView?.setCues(emptyList())

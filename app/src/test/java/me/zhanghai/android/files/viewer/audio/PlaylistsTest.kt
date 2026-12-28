@@ -39,6 +39,13 @@ class PlaylistsTest {
     }
 
     @Test
+    fun aFileThatCanBeNoPlaylistIsNotRead() {
+        store.dir.mkdirs()
+        java.io.RandomAccessFile(File(store.dir, "Huge.m3u8"), "rw").use { it.setLength(3_000_000_000) }
+        assertEquals(emptyList<String>(), store.read("Huge.m3u8"))
+    }
+
+    @Test
     fun songsWithUnusualNamesComeBack() {
         val songs = listOf(
             song("Rock/ends with a space "), song("Playlists/ begins with one.mp3"), song("Playlists/#1 Hit.mp3"),

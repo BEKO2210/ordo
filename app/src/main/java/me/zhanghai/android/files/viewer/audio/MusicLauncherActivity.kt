@@ -1396,7 +1396,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun play(songs: List<MusicSong>, index: Int, lyrics: Boolean = false) {
         // The song that is already in the session: the player opens and it plays on from where it is, in any list
         // (also in another list than the one it was started from); no new queue, no seek.
-        if (MusicLibrary.isSameSong(songs[index].path, controller?.currentMediaItem?.mediaId)) {
+        val song = songs.getOrNull(index) ?: return // the list changed under the finger
+        if (MusicLibrary.isSameSong(song.path, controller?.currentMediaItem?.mediaId)) {
             val resume = AudioPlayerActivity.createResumeIntent(this)
             startActivitySafe(if (lyrics) AudioPlayerActivity.withLyrics(resume) else resume)
             return

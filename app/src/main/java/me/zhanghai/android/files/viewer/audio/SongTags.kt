@@ -105,6 +105,7 @@ object SongTagIo {
      */
     fun write(file: File, changes: TagChanges, backupDir: File, beforeReplace: (File) -> Unit = {}): File =
         withPartFile(file.parentFile!!, file.extension) { temp ->
+            val before = file.length() to file.lastModified()
             file.copyTo(temp)
             val audio = AudioFileIO.read(temp)
             val tag = audio.tagOrCreateAndSetDefault
@@ -126,6 +127,7 @@ object SongTagIo {
             audio.commit()
             verify(read(temp), changes)
             beforeReplace(temp)
+            if (file.length() to file.lastModified() != before) throw IOException("$file was changed meanwhile")
             backupDir.mkdirs()
             val backup = File(backupDir, "${UUID.randomUUID()}.${file.extension}")
             file.copyTo(backup)

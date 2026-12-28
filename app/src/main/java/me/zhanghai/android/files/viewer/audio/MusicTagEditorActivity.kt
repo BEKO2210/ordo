@@ -425,7 +425,11 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     private fun save() {
         if (!writable) return
         val edited = edited()
-        val problems = SongTagIo.validate(edited)
+        val changes = SongTagIo.changes(original, edited, coverChange)
+        // What the file came with stays as it is, a year such as "2024-05-01" too.
+        val problems = SongTagIo.validate(edited).filterKeys {
+            it in changes.fields || it == TagField.TRACK && TagField.TRACK_TOTAL in changes.fields
+        }
         for ((field, problem) in problems) {
             inputs[field]!!.error = getString(
                 when (problem) {
@@ -439,7 +443,6 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             inputs[problems.keys.first()]!!.requestFocus()
             return
         }
-        val changes = SongTagIo.changes(original, edited, coverChange)
         if (changes.isEmpty) {
             Snackbar.make(binding.root, R.string.music_tag_nothing_changed, Snackbar.LENGTH_SHORT).show()
             return
