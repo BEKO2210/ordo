@@ -68,7 +68,8 @@ check "the test file is in the trash" test "$(trash_count ordo-e2e-recentdel)" -
 
 # Restore is a different job from the delete. The card has to come back from that job, not from leaving the app.
 open_trash() {
-    ui tap menuButton >/dev/null 2>&1; sleep 1
+    # Home lays itself out again when its numbers arrive, and a tap in that moment opens nothing.
+    ui tap menuButton >/dev/null 2>&1; ui wait titleText 3 >/dev/null || ui tap menuButton >/dev/null 2>&1; sleep 1
     local _
     for _ in 1 2 3 4 5 6 7 8; do
         ui has "Papierkorb|Trash" titleText && break

@@ -167,6 +167,19 @@ class HomeRepositoryLoadTest {
     }
 
     @Test
+    fun theRecipeBesideAnEditedPictureStaysOutOfTheRecentFiles() {
+        val pictures = temp.newFolder("Pictures")
+        val files = listOf("a.jpg", "a.jpg.ordo-edit.json", "notes.json").map { File(pictures, it).apply { writeText("1") } }
+        FakeMedia.rows = files.mapIndexed { index, file ->
+            arrayOf(index + 1L, file.path, file.name, "application/json", 1L, 1000L + index)
+        }
+        val repository = HomeRepository(RuntimeEnvironment.getApplication())
+        val expected = listOf("notes.json", "a.jpg")
+        assertEquals(expected, repository.load(emptyList(), emptyList()).recentFiles.map { it.name })
+        assertEquals(expected, repository.loadRecentFiles(20).map { it.name })
+    }
+
+    @Test
     fun theFolderOfASavedAppShowsAndSortsByItsTotalSize() {
         savedApps()
         // The Linux provider needs native syscalls; this one maps the same calls to java.nio on the real folder.

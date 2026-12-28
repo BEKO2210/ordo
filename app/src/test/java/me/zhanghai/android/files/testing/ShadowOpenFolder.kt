@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.testing
 
+import android.system.ErrnoException
+import android.system.OsConstants
 import java.io.File
 import java.io.FileDescriptor
 import org.robolectric.annotation.Implementation
@@ -19,5 +21,10 @@ import org.robolectric.shadows.ShadowLinux
 class ShadowOpenFolder : ShadowLinux() {
     @Implementation
     public override fun open(path: String, flags: Int, mode: Int): FileDescriptor =
-        if (File(path).isDirectory) FileDescriptor() else super.open(path, flags, mode)
+        when {
+            File(path).isDirectory -> FileDescriptor()
+            // Robolectric says EIO here as well.
+            flags and OsConstants.O_CREAT == 0 && !File(path).exists() -> throw ErrnoException("open", OsConstants.ENOENT)
+            else -> super.open(path, flags, mode)
+        }
 }

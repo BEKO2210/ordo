@@ -7,6 +7,7 @@ package me.zhanghai.android.files.home
 
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.provider.common.readAttributes
 
 import android.content.ContentUris
@@ -130,7 +131,9 @@ class HomeRepository(private val context: Context) {
             .toList()
 
     // Nobody looks for the parts of a saved app here: saving one filled the list with base.apk and split_*.apk.
-    private fun isRecentFile(row: MediaRow) = savedAppFolder(row.data) == null && java.io.File(row.data).isFile
+    // Nor for the recipe Ordo keeps beside an edited picture: after a day of editing the list held nothing else.
+    private fun isRecentFile(row: MediaRow) = !row.data.endsWith(EditRecipeStore.SUFFIX) &&
+        savedAppFolder(row.data) == null && java.io.File(row.data).isFile
 
     /** The Audio category the home screen shows, restricted to what the player plays, recently modified first. */
     fun loadRecentAudio(limit: Int): List<Path> =
