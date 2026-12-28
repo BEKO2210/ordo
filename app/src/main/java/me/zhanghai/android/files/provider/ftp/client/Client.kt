@@ -342,10 +342,18 @@ object Client {
     @Throws(IOException::class)
     fun setLastModifiedTime(path: Path, lastModifiedTime: Instant) {
         val lastModifiedTimeString = TIMESTAMP_FORMATTER.format(lastModifiedTime)
-        useClient(path.authority) { client ->
-            if (!client.setModificationTimeCompat(path.remotePath, lastModifiedTimeString)) {
-                client.throwNegativeReplyCodeException()
+        val isSupported = useClient(path.authority) { client ->
+            if (!client.hasFeature(FTPCmd.MFMT)) {
+                false
+            } else {
+                if (!client.setModificationTimeCompat(path.remotePath, lastModifiedTimeString)) {
+                    client.throwNegativeReplyCodeException()
+                }
+                true
             }
+        }
+        if (!isSupported) {
+            throw IOException("Missing feature ${FTPCmd.MFMT.command}")
         }
         LocalWatchService.onEntryModified(path as Java8Path)
     }

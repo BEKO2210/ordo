@@ -23,14 +23,18 @@ import java.nio.channels.AsynchronousCloseException
 import java.nio.channels.ClosedByInterruptException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Future
+import java.util.concurrent.atomic.AtomicBoolean
 
 // What every server has to accept.
 private const val MAX_WRITE_SIZE = 32 * 1024
 
 class FileByteChannel(
     private val file: RemoteFile,
-    isAppend: Boolean
+    isAppend: Boolean,
+    private val onReleased: () -> Unit = {}
 ) : AbstractFileByteChannel(isAppend) {
+    private val isReleased = AtomicBoolean()
+
     override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> =
         try {
             RemoteFileAccessor.asyncRead(file, position, size)
@@ -100,6 +104,7 @@ class FileByteChannel(
         when {
             this is SFTPException && statusCode == Response.StatusCode.INVALID_HANDLE -> {
                 setClosed()
+                release()
                 AsynchronousCloseException().apply { initCause(this@maybeToSpecificException) }
             }
             findCauseByClass<InterruptedException>() != null -> {
@@ -118,6 +123,14 @@ class FileByteChannel(
             if (e.statusCode != Response.StatusCode.NO_SUCH_FILE) {
                 throw e
             }
+        } finally {
+            release()
+        }
+    }
+
+    private fun release() {
+        if (isReleased.compareAndSet(false, true)) {
+            onReleased()
         }
     }
 }
