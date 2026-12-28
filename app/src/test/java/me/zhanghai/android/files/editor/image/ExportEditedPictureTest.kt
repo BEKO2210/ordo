@@ -150,12 +150,13 @@ class ExportEditedPictureTest {
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)
         }.toByteArray()
         bitmap.recycle()
-        val tiff = java.nio.ByteBuffer.allocate(56 + jpeg.size).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+        val tiff = java.nio.ByteBuffer.allocate(68 + jpeg.size).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
             put('I'.code.toByte()); put('I'.code.toByte()); putShort(42); putInt(8)
-            putShort(0); putInt(14)
+            // An empty first directory would end the reading before the one with the thumbnail.
+            putShort(1); putShort(0x112); putShort(3); putInt(1); putInt(1); putInt(26)
             putShort(3)
             putShort(0x103); putShort(3); putInt(1); putInt(6)
-            putShort(0x201); putShort(4); putInt(1); putInt(56)
+            putShort(0x201); putShort(4); putInt(1); putInt(68)
             putShort(0x202); putShort(4); putInt(1); putInt(jpeg.size)
             putInt(0); put(jpeg)
         }.array()
