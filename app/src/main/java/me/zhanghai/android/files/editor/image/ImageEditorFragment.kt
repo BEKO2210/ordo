@@ -250,7 +250,7 @@ class ImageEditorFragment : Fragment() {
                 outState.putString(STATE_DRAFT_FILE, draftFileName)
             }
         }
-        outState.putBoolean(STATE_LEAVE_DIALOG, leaveDialog?.isShowing == true)
+        outState.putBoolean(STATE_LEAVE_DIALOG, leaveDialogOpen)
         (exportOptionsDialog as? AlertDialog)?.takeIf { it.isShowing }?.let {
             val options = imageExportOptions(it)
             outState.putBoolean(STATE_EXPORT_DIALOG, true)
@@ -271,7 +271,8 @@ class ImageEditorFragment : Fragment() {
             model.initialize(source, maxOf(1, preview.width, preview.height), restoredDraft, draftFileName)
         }
         // "Save changes?" was open before a rotation: ask again.
-        if (state?.getBoolean(STATE_LEAVE_DIALOG) == true && model.uiState.value.dirty) leave()
+        if (state?.getBoolean(STATE_LEAVE_DIALOG) == true &&
+            (model.uiState.value.dirty || isWaitingForRestoredDraft())) leave()
         // No visible title: it would be cut short between the actions on phones; TalkBack still reads the window title.
         requireActivity().title = getString(R.string.image_editor_title)
         binding.toolbar.title = null
@@ -1115,8 +1116,8 @@ class ImageEditorFragment : Fragment() {
             model.uiState.value.recipe.operations, index
         )
         localOverlay.contentDescription = getString(R.string.image_editor_heal_description)
-        localOverlay.onMaskChanged = { mask, _ ->
-            model.updateHeal(HealOperation((mask as BrushMask).strokes))
+        localOverlay.onMaskChanged = { mask, final ->
+            model.updateHeal(HealOperation((mask as BrushMask).strokes), final)
         }
     }
 
@@ -2964,8 +2965,7 @@ class ImageEditorFragment : Fragment() {
         exportDialog = null
         studio = null
         aiStep = null
-        leaveDialog?.dismiss()
-        leaveDialog = null
+        dismissLeaveDialog()
         // A −/+ held while the view goes away never sees the finger lift: stop it and record its change.
         heldRepeat?.let { repeatHandler.removeCallbacks(it); heldRepeat = null; model.endChange() }
         super.onDestroyView()
@@ -3024,20 +3024,57 @@ class ImageEditorFragment : Fragment() {
             if (Locale.getDefault().language == "de") "\u202F%" else "%"
 
     private var leaveDialog: Dialog? = null
+    private var leaveDialogOpen = false
+
+    private fun isWaitingForRestoredDraft(): Boolean =
+        !model.isLoaded && !model.uiState.value.error && (restoredDraft != null || draftFileName != null)
+
+    private fun dismissLeaveDialog() {
+        leaveDialog?.dismiss()
+        leaveDialog = null
+        if (activity?.isChangingConfigurations != true) leaveDialogOpen = false
+    }
+
+    private fun showLeaveDialog(build: MaterialAlertDialogBuilder.() -> Unit) {
+        leaveDialogOpen = true
+        leaveDialog = MaterialAlertDialogBuilder(requireContext()).apply(build).show().also { dialog ->
+            dialog.setOnDismissListener {
+                leaveDialog = null
+                val host = activity
+                if (host == null || !host.isChangingConfigurations) leaveDialogOpen = false
+            }
+        }
+    }
 
     private fun leave() {
-        if (!model.uiState.value.dirty) { requireActivity().finish(); return }
-        leaveDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.image_editor_leave_title)
-            .setPositiveButton(R.string.save) { _, _ -> saveAndLeave() }
-            .setNegativeButton(R.string.discard) { _, _ -> requireActivity().finish() }
-            .setNeutralButton(R.string.image_editor_cancel, null).show()
+        val state = model.uiState.value
+        if (isWaitingForRestoredDraft()) {
+            showLeaveDialog {
+                setTitle(R.string.image_editor_leave_title)
+                setNegativeButton(R.string.discard) { _, _ -> requireActivity().finish() }
+                setNeutralButton(R.string.image_editor_cancel, null)
+            }
+            return
+        }
+        val keepsDraft = restoredDraft != null || draftFileName != null
+        if (!state.dirty && !(state.error && keepsDraft)) { requireActivity().finish(); return }
+        showLeaveDialog {
+            setTitle(R.string.image_editor_leave_title)
+            setPositiveButton(R.string.save) { _, _ -> saveAndLeave() }
+            setNegativeButton(R.string.discard) { _, _ -> requireActivity().finish() }
+            setNeutralButton(R.string.image_editor_cancel, null)
+        }
     }
 
     private fun displayName(resolver: ContentResolver, uri: Uri): String? {
-        val cursor: Cursor = resolver.query(uri,
-            arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null) ?: return null
-        return cursor.use {
-            if (!it.moveToFirst()) null else it.getString(0)
+        return try {
+            val cursor: Cursor = resolver.query(uri,
+                arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null) ?: return null
+            cursor.use {
+                if (!it.moveToFirst()) null else it.getString(0)
+            }
+        } catch (_: Exception) {
+            null
         }
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()

@@ -15,6 +15,7 @@ import androidx.core.content.edit
 // shortcut: no cap on the number of marks (a few bytes each); add one like VideoResumeStore's if it ever grows large.
 class VideoWatchedStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private var completedPlaybackKey: String? = null
 
     fun all(): Map<String, Long> = preferences.all.mapNotNull { (key, value) -> (value as? Long)?.let { key to it } }
         .toMap()
@@ -27,10 +28,14 @@ class VideoWatchedStore(context: Context) {
 
     /** From the player: [resumeKey] is its resume key; marks the video once it is finished. */
     fun onProgress(resumeKey: String, positionMs: Long, durationMs: Long) {
-        if (!VideoShelves.isFinished(positionMs, durationMs)) return
-        VideoShelves.watchedKeyFromResumeKey(resumeKey)?.let { key ->
-            if (!preferences.contains(key)) set(listOf(key), true)
+        val key = VideoShelves.watchedKeyFromResumeKey(resumeKey) ?: return
+        if (!VideoShelves.isFinished(positionMs, durationMs)) {
+            if (completedPlaybackKey == key) completedPlaybackKey = null
+            return
         }
+        if (completedPlaybackKey == key) return
+        completedPlaybackKey = key
+        set(listOf(key), true)
     }
 
     companion object {

@@ -10,6 +10,7 @@ import kotlin.math.roundToLong
 
 /** The pure parts of seek preview, chapters, frame step, A-B repeat and zoom: no Android in here (unit-tested). */
 internal object SeekLogic {
+    const val MAX_CHAPTERS = 1_000
     /** About this many thumbnails over a whole film, never closer than 1 s nor further apart than 10 s. */
     const val THUMB_BUCKETS = 200
     const val MIN_BUCKET_MS = 1_000L
@@ -34,6 +35,7 @@ internal object SeekLogic {
     /** Visible chapters by start, one per start time; a film with fewer than two has no chapters worth showing. */
     fun normalizeChapters(chapters: List<Chapter>): List<Chapter> {
         val sorted = chapters.filter { it.startMs >= 0 }.sortedBy { it.startMs }.distinctBy { it.startMs }
+            .take(MAX_CHAPTERS)
         return if (sorted.size < 2) emptyList() else sorted
     }
 

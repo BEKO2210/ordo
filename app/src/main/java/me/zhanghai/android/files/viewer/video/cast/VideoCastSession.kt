@@ -245,7 +245,7 @@ class VideoCastSession(
     /** The player screen goes away: the TV stops too (nothing would be left to control it). */
     fun release() {
         end(stopReceiver = true, handBack = false)
-        handler.removeCallbacksAndMessages(null)
+        handler.removeCallbacks(ticker)
     }
 
     val isCasting: Boolean get() = phase == CastManager.Phase.CASTING
@@ -482,18 +482,18 @@ class VideoCastSession(
             // The TV seeks with ranges, which need the size up front.
             val size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length }?.takeIf { it >= 0 }
                 ?: throw java.io.IOException("Unknown file size")
-            return CastFileServer.Source(size, contentType) { offset ->
+            return CastFileServer.Source(size, contentType, open = { offset ->
                 val descriptor = checkNotNull(resolver.openAssetFileDescriptor(uri, "r"))
                 descriptor.createInputStream().also { it.channel.position(descriptor.startOffset + offset) }
-            }
+            })
         }
         return source(Paths.get(URI.create(mediaId)), contentType)
     }
 
     internal fun source(path: Path, contentType: String): CastFileServer.Source {
-        return CastFileServer.Source(path.readAttributes(BasicFileAttributes::class.java).size(), contentType) { offset ->
+        return CastFileServer.Source(path.readAttributes(BasicFileAttributes::class.java).size(), contentType, open = { offset ->
             ChannelInputStream(path.newByteChannel(setOf(StandardOpenOption.READ)).apply { position(offset) })
-        }
+        })
     }
 
     /** Background thread: SRT/VTT files beside the film as WebVTT, the device's language first. */
@@ -518,9 +518,9 @@ class VideoCastSession(
                     } else {
                         text
                     }.toByteArray(Charsets.UTF_8)
-                    subtitle to CastFileServer.Source(vtt.size.toLong(), "text/vtt; charset=utf-8") { offset ->
+                    subtitle to CastFileServer.Source(vtt.size.toLong(), "text/vtt; charset=utf-8", open = { offset ->
                         java.io.ByteArrayInputStream(vtt, offset.toInt(), vtt.size - offset.toInt())
-                    }
+                    })
                 }.getOrNull()
             }
         }.getOrDefault(emptyList())

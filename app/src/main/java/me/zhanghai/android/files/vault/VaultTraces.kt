@@ -162,9 +162,9 @@ private fun playlistStore() = PlaylistStore(
 internal val VAULT_EDIT_ENDINGS =
     mapOf("edit" to EditRecipeStore.SUFFIX, "edit.bak" to "${EditRecipeStore.SUFFIX}.bak")
 
-private fun editFiles(picture: File): Map<String, File> {
+private fun editFiles(picture: File, content: File = picture): Map<String, File> {
     val store = EditRecipeStore(File(application.noBackupFilesDir, "image-edit-recipes").toPath())
-    val edit = store.sidecarFor(picture.toPath()).toFile()
+    val edit = store.sidecarFor(picture.toPath(), content.toPath()).toFile()
     return VAULT_EDIT_ENDINGS.mapValues { File(edit.path.removeSuffix(EditRecipeStore.SUFFIX) + it.value) }
 }
 
@@ -172,10 +172,17 @@ private fun File.holds(text: String): Boolean =
     isFile && length() == text.toByteArray().size.toLong() && readText() == text
 
 /** Whether an edit already lies where the one in [kept] would go with its picture at [picturePath]. */
-internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String): Boolean =
-    VAULT_EDIT_ENDINGS.any { (key, ending) ->
-        kept[key]?.let { text -> File(picturePath + ending).let { it.exists() && !it.holds(text) } } == true
+internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String, content: File? = null): Boolean {
+    val picture = File(picturePath)
+    // Before a restored picture exists its private sidecar name cannot be computed yet.
+    val files = try {
+        editFiles(picture, content ?: picture)
+    } catch (e: IOException) {
+        if (content != null) throw e
+        VAULT_EDIT_ENDINGS.mapValues { (_, ending) -> File(picturePath + ending) }
     }
+    return files.any { (key, file) -> kept[key]?.let { text -> file.exists() && !file.holds(text) } == true }
+}
 
 /** The file's own date, for [part] on its way out of the vault. A drive that takes no dates still gets the file. */
 internal fun putBackTime(kept: Map<String, String>, part: Path) {

@@ -80,7 +80,7 @@ class VideoPlayerFileTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(10)
+            Thread.yield()
         }
     }
 

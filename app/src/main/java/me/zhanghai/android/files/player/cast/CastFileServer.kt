@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.player.cast
 
 import java.io.Closeable
+import java.io.IOException
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -25,12 +26,19 @@ import java.util.concurrent.TimeUnit
  */
 class CastFileServer(bindAddress: InetAddress, private val allowedClient: InetAddress?) : Closeable {
     /** One servable file: its size, its type and a way to read it from an offset. */
-    class Source(val size: Long, val contentType: String, val open: (offset: Long) -> InputStream)
+    class Source(
+        val size: Long,
+        val contentType: String,
+        val open: (offset: Long) -> InputStream,
+        val release: () -> Unit = {}
+    )
 
     private val serverSocket = ServerSocket().apply { bind(InetSocketAddress(bindAddress, 0)) }
     private val workers = Executors.newCachedThreadPool { Thread(it, "cast-http").apply { isDaemon = true } }
     private val random = SecureRandom()
     @Volatile private var files: Map<String, Source> = emptyMap()
+    private val lock = Any()
+    private var closed = false
     private val acceptStopped = CountDownLatch(1)
 
     val port: Int get() = serverSocket.localPort
@@ -44,18 +52,34 @@ class CastFileServer(bindAddress: InetAddress, private val allowedClient: InetAd
     fun serve(track: Source, cover: Source?): Pair<String, String?> {
         val trackPath = "/" + token()
         val coverPath = cover?.let { "/" + token() }
-        files = buildMap {
+        replace(buildMap {
             put(trackPath, track)
             if (coverPath != null) put(coverPath, cover)
-        }
+        })
         return url(trackPath) to coverPath?.let(::url)
     }
 
     /** Like [serve] for any number of files (a film and its subtitles); returns their URLs in the same order. */
     fun serveAll(sources: List<Source>): List<String> {
         val paths = sources.map { "/" + token() }
-        files = paths.zip(sources).toMap()
+        replace(paths.zip(sources).toMap())
         return paths.map(::url)
+    }
+
+    private fun replace(newFiles: Map<String, Source>) {
+        var old: Map<String, Source>? = null
+        val accepted = synchronized(lock) {
+            if (closed) false else {
+                old = files
+                files = newFiles
+                true
+            }
+        }
+        if (!accepted) {
+            newFiles.values.forEach { runCatching { it.release() } }
+            throw IOException("Cast server is closed")
+        }
+        old.orEmpty().values.forEach { runCatching { it.release() } }
     }
 
     /**
@@ -65,10 +89,14 @@ class CastFileServer(bindAddress: InetAddress, private val allowedClient: InetAd
      * the background (shutdownNow).
      */
     override fun close() {
-        files = emptyMap()
+        val old = synchronized(lock) {
+            closed = true
+            files.also { files = emptyMap() }
+        }
         runCatching { serverSocket.close() }
         workers.shutdownNow()
         acceptStopped.await(ACCEPT_STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        old.values.forEach { runCatching { it.release() } }
     }
 
     private fun url(path: String) = "http://$host:$port$path"

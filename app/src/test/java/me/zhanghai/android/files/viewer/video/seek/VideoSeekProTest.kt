@@ -11,6 +11,7 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.PixelCopy
 import android.view.Surface
 import android.view.SurfaceView
 import android.view.View
@@ -18,10 +19,14 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.FrameLayout
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.slot
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.time.Duration
 import java.util.Locale
 import java8.nio.file.Paths
@@ -284,6 +289,34 @@ class VideoSeekProTest {
     @Test
     fun aSnapshotIsNamedAfterTheFilmAndItsPlace() {
         assertEquals("Urlaub_00-00-00.000.jpg", seekPro.snapshotName())
+    }
+
+    @Test
+    fun aFrameCopyDeliveredAfterClosingThePlayerIsRecycledWithoutSaving() {
+        val surfaceView = playerView().videoSurfaceView as SurfaceView
+        val surface = surfaceView.holder.surface
+        val copied = slot<Bitmap>()
+        val callback = slot<PixelCopy.OnPixelCopyFinishedListener>()
+        mockkObject(surface, player)
+        mockkStatic(PixelCopy::class)
+        try {
+            every { surface.isValid } returns true
+            every { player.videoSize } returns VideoSize(16, 16)
+            every { PixelCopy.request(surfaceView, capture(copied), capture(callback), any()) } answers { }
+            press(R.string.video_seek_snapshot)
+            assertTrue(copied.isCaptured)
+
+            controller.pause().stop().destroy()
+            ShadowToast.reset()
+            callback.captured.onPixelCopyFinished(PixelCopy.SUCCESS)
+            idle()
+
+            assertTrue(copied.captured.isRecycled)
+            assertEquals(0, ShadowToast.shownToastCount())
+        } finally {
+            unmockkStatic(PixelCopy::class)
+            unmockkObject(surface, player)
+        }
     }
 
     @Test

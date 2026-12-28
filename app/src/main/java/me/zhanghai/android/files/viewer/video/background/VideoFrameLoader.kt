@@ -22,6 +22,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * The media notification's and lock screen's cover: a frame of the playing video. Media3 asks with the item's
@@ -69,7 +70,11 @@ class VideoFrameLoader(private val context: Context, private val player: () -> P
 
     private fun submit(block: () -> Bitmap): ListenableFuture<Bitmap> {
         if (executor.isShutdown) return Futures.immediateFailedFuture(IllegalStateException("released"))
-        return Futures.submit(Callable(block), executor)
+        return try {
+            Futures.submit(Callable(block), executor)
+        } catch (e: RejectedExecutionException) {
+            Futures.immediateFailedFuture(e)
+        }
     }
 
     private fun scaled(bitmap: Bitmap): Bitmap {

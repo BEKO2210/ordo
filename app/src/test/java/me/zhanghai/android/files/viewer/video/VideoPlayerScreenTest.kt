@@ -13,6 +13,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.media3.common.Player
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
@@ -21,6 +24,9 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.video.background.VideoBackgroundPrefs
+import me.zhanghai.android.files.viewer.video.background.VideoBackground
+import me.zhanghai.android.files.viewer.video.background.VideoPlaybackService
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -190,6 +196,22 @@ class VideoPlayerScreenTest {
     }
 
     @Test
+    fun aVaultFilmStopsAnEarlierSoundOnlyPlayback() {
+        val background = VideoBackgroundPrefs.BACKGROUND.valueCompat
+        VideoBackgroundPrefs.BACKGROUND.putValue(VideoBackgroundPrefs.BACKGROUND_AUDIO)
+        try {
+            launch(intent().also { VideoPlayerActivity.putVaultExtras(it, listOf(VaultVideos.uri("v1")), 0) })
+
+            assertEquals(
+                VideoPlaybackService::class.java.name,
+                shadowOf(RuntimeEnvironment.getApplication()).nextStoppedService?.component?.className
+            )
+        } finally {
+            VideoBackgroundPrefs.BACKGROUND.putValue(background)
+        }
+    }
+
+    @Test
     fun theResizeButtonCyclesThePictureFormat() {
         val activity = launchFilms("a.mp4")
         val view = activity.findViewById<PlayerView>(R.id.playerView)
@@ -324,6 +346,24 @@ class VideoPlayerScreenTest {
         assertEquals(
             AspectRatioFrameLayout.RESIZE_MODE_ZOOM, recreated.findViewById<PlayerView>(R.id.playerView).resizeMode
         )
+    }
+
+    @Test
+    fun closingThePlayerReleasesItsSessionExactlyOnce() {
+        launchFilms("a.mp4")
+        val session = checkNotNull(VideoBackground.session)
+        val controller = controllers.single()
+        mockkObject(session)
+        try {
+            controller.pause().stop().destroy()
+            controllers.remove(controller)
+
+            verify(exactly = 1) { session.release() }
+            assertEquals(null, VideoBackground.session)
+            assertEquals(null, VideoBackground.mediaKeySession)
+        } finally {
+            unmockkObject(session)
+        }
     }
 
     @Test

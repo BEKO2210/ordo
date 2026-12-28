@@ -2487,4 +2487,5 @@
     <string name="ai_interrupted_title">पिछला कमांड बीच में रुक गया</string>
     <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
     <string name="file_job_write_recovery_kept_format">मूल फ़ाइल %1$s पर सुरक्षित है। Ordo उसे पूरी तरह बहाल नहीं कर सका। कॉपी वापस पाने के लिए यह फ़ोल्डर खोलें।</string>
+    <string name="vault_pdf_android7_unsupported">इस Android संस्करण में वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
 </resources>

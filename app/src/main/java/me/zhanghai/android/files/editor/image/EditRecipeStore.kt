@@ -23,10 +23,13 @@ class EditRecipeStore(private val privateDirectory: Path) {
      * A private recipe is named by the picture's path, size and time, so that looking it up costs a few file checks
      * instead of reading the whole picture.
      */
-    fun sidecarFor(original: Path): Path {
+    fun sidecarFor(original: Path, content: Path = original): Path {
         val sibling = original.resolveSibling(original.fileName.toString() + SUFFIX)
         val parent = original.parent
-        return if (parent != null && Files.isWritable(parent) && fitsBeside(original.fileName.toString())) sibling else privateDirectory.resolve(privateName(original))
+        if (parent != null && Files.isWritable(parent) && fitsBeside(original.fileName.toString())) return sibling
+        val named = if (original == content || Files.isSymbolicLink(content)) content.toRealPath()
+            else original.parent.toRealPath().resolve(original.fileName)
+        return privateDirectory.resolve(privateName(named, content))
     }
 
     /**
@@ -72,12 +75,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
             return@synchronized
         }
         val old = find(from) ?: sidecarFor(from)
-        val newer = if (Files.isWritable(to.parent) && fitsBeside(to.fileName.toString())) {
-            to.resolveSibling(to.fileName.toString() + SUFFIX)
-        } else {
-            val named = if (Files.isSymbolicLink(from)) from.toRealPath() else to.parent.toRealPath().resolve(to.fileName)
-            privateDirectory.resolve(privateName(named, from))
-        }
+        val newer = sidecarFor(to, from)
         for (ending in listOf("", ".bak")) {
             val source = old.resolveSibling(old.fileName.toString() + ending)
             if (Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
@@ -165,8 +163,6 @@ class EditRecipeStore(private val privateDirectory: Path) {
     } catch (_: NoSuchFileException) {
         false
     }
-
-    private fun privateName(original: Path): String = original.toRealPath().let { privateName(it, it) }
 
     /** The name for the picture [file] as if it were called [named]. */
     private fun privateName(named: Path, file: Path): String {

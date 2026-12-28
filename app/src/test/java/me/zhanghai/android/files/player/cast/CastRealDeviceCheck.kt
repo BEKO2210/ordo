@@ -81,12 +81,12 @@ class CastRealDeviceCheck {
 
         val server = CastFileServer(client.localAddress, InetAddress.getByName(host))
         try {
-            val source = CastFileServer.Source(file.length(), "audio/mpeg") { offset ->
+            val source = CastFileServer.Source(file.length(), "audio/mpeg", open = { offset ->
                 file.inputStream().also { it.skip(offset) }
-            }
+            })
             // CAST_COVER: a JPEG shown as the album cover on the TV.
             val coverFile = System.getenv("CAST_COVER")?.let(::File)?.takeIf { it.isFile }
-            val cover = coverFile?.let { c -> CastFileServer.Source(c.length(), "image/jpeg") { c.inputStream().also { s -> s.skip(it) } } }
+            val cover = coverFile?.let { c -> CastFileServer.Source(c.length(), "image/jpeg", open = { c.inputStream().also { s -> s.skip(it) } }) }
             val (url, coverUrl) = server.serve(source, cover)
             log("serving ${file.name} (${file.length()} bytes) at $url, cover $coverUrl")
             client.load(

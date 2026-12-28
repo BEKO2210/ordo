@@ -1931,4 +1931,5 @@
     <string name="ai_interrupted_title">O último comando foi interrompido</string>
     <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
     <string name="file_job_write_recovery_kept_format">O arquivo original está guardado em %1$s. O Ordo não conseguiu concluir a restauração. Abra esta pasta para recuperar a cópia.</string>
+    <string name="vault_pdf_android7_unsupported">Os PDFs do cofre não podem ser abertos nesta versão do Android.</string>
 </resources>

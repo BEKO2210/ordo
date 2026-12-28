@@ -116,6 +116,19 @@ class ImageEditorStateTest {
         assertEquals(ExposureOperation(.2f), state.recipe.operations.single())
     }
 
+    @Test fun healBrushUpdatesDuringOneStrokeAreUndoneTogether() {
+        val state = ImageEditorState(EditRecipe(listOf(ExposureOperation(.2f))))
+        val first = BrushStroke(listOf(MaskPoint(.4f, .4f)), .08f, .5f)
+        val second = BrushStroke(listOf(MaskPoint(.6f, .6f)), .08f, .5f)
+
+        state.updateHeal(HealOperation(listOf(first)), final = false)
+        state.updateHeal(HealOperation(listOf(first, second)), final = true)
+
+        assertTrue(state.undo())
+        assertTrue(state.recipe.operations.none { it is HealOperation })
+        assertFalse(state.undo())
+    }
+
     @Test fun lookPreviewBaseChangesForOtherEditsButNotLutStrength() {
         val exposure = ExposureOperation(0.5f)
         val lut = LutOperation("a".repeat(64), 0.8f)

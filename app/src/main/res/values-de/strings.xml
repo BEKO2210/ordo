@@ -800,6 +800,7 @@
     <string name="vault_damaged_file_name">Beschädigte Datei</string>
     <string name="vault_item_damaged_description_format">Hinzugefügt %1$s · %2$s\nNicht wiederherstellbar. Du kannst die Datei nur löschen.</string>
     <string name="vault_restore_damaged_skipped">Die übrigen Dateien werden wiederhergestellt. Beschädigte bleiben im Tresor.</string>
+    <string name="vault_pdf_android7_unsupported">PDFs im Tresor können auf dieser Android-Version nicht geöffnet werden.</string>
     <string name="vault_move_action">In den Tresor</string>
     <string name="vault_move_title">In den Tresor verschieben?</string>
     <string name="vault_move_confirm_action">Verschieben</string>

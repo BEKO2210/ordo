@@ -3553,7 +3553,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
     /** Copies the file out of the vault, to its old name when that is free. */
     @Throws(IOException::class)
     private fun copyOut(entry: VaultEntry, kept: Map<String, String>): Path {
-        val target = Paths.get(
+        var target = Paths.get(
             Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
         )
         target.parent?.createDirectories()
@@ -3579,6 +3579,9 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 }
                 // Before it gets its name, with which Android reads the date for the gallery.
                 putBackTime(kept, part)
+                target = Paths.get(Trash.restoreTarget(entry.originalPath) {
+                    File(it).exists() || isEditPlaceTaken(kept, it, File(part.toString()))
+                })
                 part.moveTo(target)
             } catch (e: IOException) {
                 if (created) {

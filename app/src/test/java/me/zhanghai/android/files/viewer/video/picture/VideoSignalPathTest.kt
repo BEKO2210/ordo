@@ -275,8 +275,12 @@ class VideoSignalPathTest {
         val share = view { it is TextView && it.text == activity.getString(R.string.video_meter_share) }!!
         assertTrue(share.isShown)
         share.performClick()
-        val chooser = shadowOf(activity).nextStartedActivity
-        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        var chooser: Intent? = null
+        waitFor("the CSV share sheet") {
+            chooser = shadowOf(activity).nextStartedActivity
+            chooser != null
+        }
+        assertEquals(Intent.ACTION_CHOOSER, chooser!!.action)
         val csv = File(activity.cacheDir, AppPrivateStorage.SHARED_CSV_FILE).readLines()
         assertEquals(PictureMeter.HEADER, csv.first())
         assertTrue("rows: $csv", csv.size >= 2)

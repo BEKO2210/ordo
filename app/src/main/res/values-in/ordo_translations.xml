@@ -1933,4 +1933,5 @@
     <string name="ai_interrupted_title">Perintah terakhir terhenti</string>
     <string name="ai_interrupted_text">Sebagian berkas mungkin sudah dipindahkan atau disalin. Periksa folder sebelum menjalankan perintah lagi.</string>
     <string name="file_job_write_recovery_kept_format">File asli disimpan di %1$s. Ordo tidak dapat menyelesaikan pemulihannya. Buka folder ini untuk memulihkan salinannya.</string>
+    <string name="vault_pdf_android7_unsupported">PDF di Brankas tidak dapat dibuka pada versi Android ini.</string>
 </resources>
