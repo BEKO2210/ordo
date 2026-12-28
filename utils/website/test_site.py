@@ -153,7 +153,11 @@ class SiteTest(unittest.TestCase):
             for video in expected:
                 clip = proof.split(f'<article id="{video["slug"]}">', 1)[1].split("</article>", 1)[0]
                 label, description = video[lang][1].split(". ", 1)
-                self.assertIn(f">{label}</small>", clip)
+                if label.startswith("Design"):
+                    self.assertNotIn("release-label", clip)
+                    self.assertIn("preview-note", proof)
+                else:
+                    self.assertIn(f">{label}</small>", clip)
                 self.assertIn(f"<p>{description}</p>", clip)
 
     @patch.object(site, "RELEASED", "1.4.0")
@@ -229,7 +233,8 @@ class SiteTest(unittest.TestCase):
             for text in (("Mit einem Tipp aufs Haus", "Tap the house")[i],
                          ("Stell Konzertvideos", "Make a playlist of concert videos")[i]):
                 self.assertIn(f'<small class="release-label">{label}</small> {text}', bodies["home"])
-            self.assertIn(f'Design · {label}</small>', bodies["home"])
+            self.assertIn('class="preview-note"', bodies["home"])
+            self.assertNotIn('design-label', bodies["home"])
             self.assertIn(f'<section id="part-5"><small class="release-label">{label}</small>', bodies["video"])
             self.assertRegex(bodies["video"], f'<a href="#part-5">[^<]*<small class="release-label">{re.escape(label)}</small>\\s*</a>')
 

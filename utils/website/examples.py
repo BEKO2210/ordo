@@ -140,7 +140,7 @@ def diagram(p, index):
 
 # Photos are excerpts, leaving the nearby instructions in the normal reading flow.
 INSETS = {
-    ("gallery", 0): "gallery", ("gallery", 1): "editor-local",
+    ("gallery", 0): "gallery",
     ("music", 0): "album", ("gallery", 2): "gallery-selection",
     ("ai", 0): "home-dark", ("offline", 3): "files", ("offline", 4): "editor-ai",
     ("private", 3): "backup", ("alternative", 2): "files",
@@ -155,8 +155,21 @@ PANELS = {
 }
 
 
+def circled_face(p):
+    """The tool on the picture the text speaks of: Ordo's circle on a face, as in the backlight scene."""
+    base = f"{p.root}media/site/face-after-"
+    alt = p.t("Der Kreis liegt auf dem Gesicht und hellt es auf", "The circle lies on the face and brightens it")
+    return (f'<span class="screen inset circled"><img src="{base}360.webp" srcset="{base}360.webp 360w, {base}720.webp 720w" '
+            f'sizes="(min-width: 760px) 300px, 64vw" width="360" height="480" alt="{alt}" loading="lazy" decoding="async">'
+            '<svg viewBox="0 0 1086 1448" aria-hidden="true"><g transform="translate(592 434) rotate(-4)" fill="none" stroke="white" stroke-width="6">'
+            '<ellipse rx="255" ry="413"/><ellipse rx="102" ry="165" stroke-dasharray="14 14"/><path d="M0 413V0H255"/>'
+            '<g fill="white"><circle r="15"/><circle cx="255" r="19"/><circle cy="413" r="19"/></g></g></svg></span>')
+
+
 def section_visual(p, index, body):
     key = (p.key, index)
+    if key == ("gallery", 1):
+        return circled_face(p) + body
     if key == ("vault", 2):
         return p.shot("backup", "inset inset-restore") + body
     if key == ("offline", 0):
