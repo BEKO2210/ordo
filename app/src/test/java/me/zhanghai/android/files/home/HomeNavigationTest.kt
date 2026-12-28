@@ -181,6 +181,18 @@ class HomeNavigationTest {
     }
 
     @Test
+    fun theAppIconOverAnOpenWindowAddsNoSecondHome() {
+        val controller = Robolectric.buildActivity(HomeActivity::class.java,
+            Intent(context, HomeActivity::class.java).setAction(Intent.ACTION_MAIN))
+        shadowOf(controller.get()).setIsTaskRoot(false)
+        controller.create()
+        assertTrue(controller.get().isFinishing)
+        assertFalse(controller.get() in HomeActivity.instances)
+        assertNull(shadowOf(controller.get()).nextStartedActivityForResult)
+        controller.destroy()
+    }
+
+    @Test
     fun returningFromTheDefaultFolderExitsUnlessHomeWasExplicitlyRequested() {
         Settings.SHOW_HOME_ON_START.putValue(false)
         for (explicit in listOf(false, true)) {

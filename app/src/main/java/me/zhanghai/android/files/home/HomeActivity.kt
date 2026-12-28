@@ -36,6 +36,11 @@ class HomeActivity : AppActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && !isTaskRoot && intent.action == Intent.ACTION_MAIN) {
+            // The app icon over a window that did not start with it (Home from a shortcut's folder): only brought to the front.
+            finish()
+            return
+        }
         instances.add(this)
         explicitHome = savedInstanceState?.getBoolean(STATE_EXPLICIT_HOME) ?: (intent.action == ACTION_HOME)
         if (!explicitHome && !Settings.SHOW_HOME_ON_START.valueCompat) {

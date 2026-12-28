@@ -872,6 +872,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         menu.findItem(R.id.action_copy_path)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_add_bookmark)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_new_task)?.isVisible = !isVirtualList
+        // Categories and the like have no path with a house in it.
+        menu.findItem(R.id.action_home)?.isVisible = isVirtualList && viewModel.pickOptions == null
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

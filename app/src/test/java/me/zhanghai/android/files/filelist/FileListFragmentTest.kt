@@ -1234,6 +1234,18 @@ class FileListFragmentTest {
     }
 
     @Test
+    fun aCategoryWithoutAPathOffersHomeInItsMenu() {
+        launch(FileListActivity.createCategoryIntent(me.zhanghai.android.files.home.HomeCategory.APKS), expectSuccess = false)
+        idleMainUntil { toolbar.menu.findItem(R.id.action_home) != null }
+        fragment.onPrepareOptionsMenu(toolbar.menu)
+        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
+        assertTrue(activity.onOptionsItemSelected(toolbar.menu.findItem(R.id.action_home)))
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+            startedActivity().component!!.className)
+    }
+
+    @Test
     fun everyPickerHidesHomeInBothTheBreadcrumbAndTheDrawer() {
         val actions = listOf(Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
             Intent.ACTION_CREATE_DOCUMENT, Intent.ACTION_OPEN_DOCUMENT_TREE)
