@@ -2040,7 +2040,6 @@ class ImageEditorFragment : Fragment() {
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom), final)
         }
         updateCropLockedAspect()
-        cropOverlay.bringToFront()
         updateCropBounds()
         configureRuler()
     }
@@ -3019,13 +3018,6 @@ class ImageEditorFragment : Fragment() {
         clippingOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         cutoutOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         studio?.placePicture(cropOverlay.imageBounds)
-        if (tool == Tool.CROP && cropOverlay.isVisible) {
-            cropOverlay.bringToFront()
-            studio?.placeCropFrame(cropOverlay.frameRect())
-        } else {
-            studio?.clearCropFrame()
-            cropOverlay.clearSystemGestureExclusion()
-        }
     }
 
     private fun updateClippingVisibility() {

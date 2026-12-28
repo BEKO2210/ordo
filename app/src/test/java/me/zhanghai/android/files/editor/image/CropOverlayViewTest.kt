@@ -119,7 +119,7 @@ class CropOverlayViewTest {
         view.crop = NormalizedCrop(0f, 0.25f, 0.5f, 0.75f)
         view.imageBounds = RectF(0f, 0f, 1000f, 1000f)
         view.layout(0, 0, 1000, 1000)
-        assertTrue(view.systemGestureExclusionRectsForTest.isNotEmpty())
+        assertTrue(view.gestureExclusion.isNotEmpty())
     }
 
     @Test
@@ -133,8 +133,65 @@ class CropOverlayViewTest {
     fun hidingClearsGestureExclusion() {
         view.crop = NormalizedCrop(0f, 0.25f, 0.5f, 0.75f)
         view.imageBounds = RectF(0f, 0f, 1000f, 1000f)
-        assertTrue(view.systemGestureExclusionRectsForTest.isNotEmpty())
+        assertTrue(view.gestureExclusion.isNotEmpty())
         view.visibility = android.view.View.GONE
-        assertTrue(view.systemGestureExclusionRectsForTest.isEmpty())
+        assertTrue(view.gestureExclusion.isEmpty())
+    }
+
+    @Test
+    fun grabbingAHandleBesideItsMiddleDoesNotMakeItJump() {
+        val before = view.crop
+        drag(715f, 500f, 715f, 500f)
+        assertEquals(before, finals.last())
+        drag(690f, 712f, 690f, 712f)
+        assertEquals(before, finals.last())
+    }
+
+    @Test
+    fun aLockedRatioHoldsForEveryHandleWhateverTheFingerDoes() {
+        val random = kotlin.random.Random(599)
+        repeat(3000) {
+            val aspect = listOf(1f, 4f / 3, 16f / 9, 9f / 16, 2.6f, 0.3f).random(random)
+            var crop = moveCropCorner(NormalizedCrop(0.3f, 0.3f, 0.6f, 0.6f), 2, 0.6f, 0.6f, aspect)
+            repeat(6) {
+                val handle = random.nextInt(9)
+                crop = movedCrop(crop, handle, random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1, aspect)
+                val width = crop.right - crop.left
+                val height = crop.bottom - crop.top
+                val told = "$it: handle $handle, aspect $aspect: $crop"
+                assertEquals(told, aspect, width / height, aspect * 0.001f)
+                assertTrue(told, crop.left >= 0f && crop.top >= 0f && crop.right <= 1.0001f && crop.bottom <= 1.0001f)
+                assertTrue(told, width >= MINIMUM_CROP_SIDE - 0.001f && height >= MINIMUM_CROP_SIDE - 0.001f)
+            }
+        }
+    }
+
+    @Test
+    fun aSmallFrameCanStillBeMoved() {
+        view.crop = NormalizedCrop(0.4f, 0.4f, 0.46f, 0.46f)
+        drag(444f, 444f, 544f, 444f)
+        assertEquals(0.525f, finals.last().left, 0.001f)
+        assertEquals(0.06f, finals.last().right - finals.last().left, 0.001f)
+    }
+
+    @Test
+    fun backLeavesAllThreeHandlesAtTheSideAndNoMoreThanAndroidGrants() {
+        val density = 2.625f
+        val rects = cropGestureExclusionRects(RectF(0f, 300f, 1080f, 1700f), 1080, 2000, density)
+        for (side in listOf(rects.filter { it.left == 0 }, rects.filter { it.right == 1080 })) {
+            assertEquals(3, side.size)
+            assertTrue(side.sumOf { it.height() } <= 200 * density)
+        }
+    }
+
+    @Test
+    fun aScreenReaderFindsAllHandlesAndCanUseThem() {
+        val provider = androidx.core.view.ViewCompat.getAccessibilityDelegate(view)!!.getAccessibilityNodeProvider(view)!!
+        val host = provider.createAccessibilityNodeInfo(android.view.View.NO_ID)!!
+        assertEquals(9, host.childCount)
+        val labels = (0..8).map { provider.createAccessibilityNodeInfo(it)!!.contentDescription.toString() }
+        assertEquals(9, labels.toSet().size)
+        provider.performAction(7, android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null)
+        assertEquals(NormalizedCrop(0.23f, 0.25f, 0.75f, 0.75f), finals.last())
     }
 }
