@@ -37,6 +37,8 @@
             android:title="@string/video_signal_title" />
     </group>
     <group android:id="@+id/groupVideoPlayback">
+        <item android:id="@+id/actionQueue" android:icon="@drawable/queue_music_icon_white_24dp" android:title="@string/music_queue" android:orderInCategory="46" />
+        <item android:id="@+id/actionShuffle" android:icon="@drawable/shuffle_icon_24dp" android:title="@string/audio_player_shuffle" android:checkable="true" android:orderInCategory="47" />
         <item
             android:id="@+id/actionSpeed"
             android:icon="@drawable/audio_speed_icon_24dp"
@@ -55,6 +57,9 @@
             android:visible="false" />
     </group>
     <group android:id="@+id/groupVideoFile">
+        <item android:id="@+id/actionAddToPlaylist" android:visible="false" android:icon="@drawable/playlist_add_icon_white_24dp" android:title="@string/music_playlist_add" android:orderInCategory="64" />
+        <item android:id="@+id/actionAddToMusicPlaylist" android:visible="false" android:icon="@drawable/playlist_add_icon_white_24dp" android:title="@string/video_add_to_music_playlist" android:orderInCategory="65" />
+        <item android:id="@+id/actionPlayAsMusic" android:visible="false" android:icon="@drawable/audio_icon_white_24dp" android:title="@string/video_play_as_music" android:orderInCategory="66" />
         <item
             android:id="@+id/actionFileInfo"
             android:icon="@drawable/information_icon_white_24dp"

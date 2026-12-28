@@ -17,6 +17,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.player.isPlayableAudioMimeType
 import me.zhanghai.android.files.player.songTitle
 import me.zhanghai.android.files.settings.Settings
@@ -277,3 +278,13 @@ internal fun MusicSong.withFileTimes(fileModifiedMs: Long): MusicSong =
 
 // MediaStore writes "<unknown>" where a tag is missing.
 private fun String?.known(): String? = this?.takeIf { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
+
+internal fun readPlaylistVideos(paths: Collection<String>): List<MusicSong> = paths.distinct().mapNotNull { path ->
+    val mime = MimeType.guessFromPath(path)
+    if (!mime.isVideo) return@mapNotNull null
+    val file = File(path)
+    if (!file.isFile) return@mapNotNull null
+    additionalSongCache.getOrLoad(path, file.lastModified()) { readAdditionalSong(file, mime.value) }
+        ?: MusicSong(file.absolutePath, songTitle(null, path), null, null, 0, 0, 0, mime.value, null,
+            dateModifiedMs = file.lastModified(), sizeBytes = file.length())
+}

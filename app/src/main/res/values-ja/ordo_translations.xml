@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">モバイルデータでダウンロード</string>
     <string name="image_editor_ai_card_tap_text">残すものをタップ</string>
     <string name="image_editor_show_clipping">白とび・黒つぶれを表示</string>
+    <string name="image_editor_crop_corner_top_left">切り抜きの左上</string>
+    <string name="image_editor_crop_corner_top_right">切り抜きの右上</string>
+    <string name="image_editor_crop_corner_bottom_right">切り抜きの右下</string>
+    <string name="image_editor_crop_corner_bottom_left">切り抜きの左下</string>
+    <string name="image_editor_crop_edge_top">切り抜きの上辺</string>
+    <string name="image_editor_crop_edge_right">切り抜きの右辺</string>
+    <string name="image_editor_crop_edge_bottom">切り抜きの下辺</string>
+    <string name="image_editor_crop_edge_left">切り抜きの左辺</string>
+    <string name="image_editor_crop_move">切り抜き枠を移動</string>
     <string name="image_editor_before">変更前</string>
     <string name="image_editor_after">変更後</string>
     <string name="image_editor_hue_red">レッド</string>
@@ -1932,4 +1941,13 @@
     <string name="ai_interrupted_text">一部のファイルはすでに移動またはコピーされている可能性があります。もう一度コマンドを実行する前にフォルダを確認してください。</string>
     <string name="file_job_write_recovery_kept_format">元のファイルは %1$s に保存されています。Ordo は復元を完了できませんでした。このフォルダを開いてコピーを取り出してください。</string>
     <string name="vault_pdf_android7_unsupported">この Android バージョンでは保管庫の PDF を開けません。</string>
+    <string name="playlist_reorder">プレイリストの順序を変更</string>
+    <string name="playlist_saved">プレイリストを保存しました</string>
+    <string name="playlist_deleted">プレイリストを削除しました</string>
+    <string name="playlist_removed">プレイリストから削除しました</string>
+    <string name="playlist_delete_confirm">「%1$s」を削除しますか？ファイル自体は残ります。</string>
+    <string name="playlist_empty">プレイリストはまだありません。</string>
+    <string name="video_play_as_music">音楽として再生</string>
+    <string name="video_add_to_music_playlist">音楽のプレイリストに追加…</string>
+    <string name="video_no_audio">「%1$s」には音声トラックがありません。</string>
 </resources>

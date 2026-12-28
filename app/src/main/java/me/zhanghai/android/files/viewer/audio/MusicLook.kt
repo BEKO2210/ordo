@@ -317,19 +317,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
     /** The bar's buttons start and end where the page's [side] margins do. */
     fun alignToolbar(side: Int) = binding.content.toolbar.alignButtons(side)
 
-    fun styleRow(row: MusicLibraryRowBinding) {
-        row.art.root.layoutParams = row.art.root.layoutParams.apply { width = rowArtSize; height = rowArtSize }
-        // Numbers and the playing sign share one narrow column of their own.
-        row.numberSlot.layoutParams = row.numberSlot.layoutParams.apply {
-            width = activity.dpToDimensionPixelSize(30)
-            height = activity.dpToDimensionPixelSize(48)
-        }
-        row.root.updatePadding(top = activity.dpToDimensionPixelSize(5), bottom = activity.dpToDimensionPixelSize(5))
-        if (isTablet) {
-            row.title.textSize = 18f
-            for (text in listOf(row.info, row.duration)) text.textSize = 15f
-        }
-    }
+    fun styleRow(row: MusicLibraryRowBinding) = stylePlaylistRow(row)
 
     fun styleAlbum(album: MusicLibraryAlbumBinding) {
         album.title.setTypeface(album.title.typeface, android.graphics.Typeface.BOLD)
@@ -343,28 +331,7 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
     }
 
     /** "Play" is the page's one filled pill, "Shuffle" an outline of the same size. */
-    fun styleActions(actions: MusicLibraryActionsBinding) {
-        val ink = MaterialColors.getColor(actions.root, com.google.android.material.R.attr.colorOnSurface)
-        for (button in listOf(actions.play, actions.shuffle)) button.apply {
-            insetTop = 0
-            insetBottom = 0
-            minHeight = activity.dpToDimensionPixelSize(48)
-            cornerRadius = activity.dpToDimensionPixelSize(24)
-            setPaddingRelative(activity.dpToDimensionPixelSize(13), 0, activity.dpToDimensionPixelSize(13), 0)
-            elevation = 0f
-            stateListAnimator = null
-            springOnTouch()
-        }
-        val onPlay = ContextCompat.getColor(activity, R.color.music_on_play)
-        actions.play.backgroundTintList = ContextCompat.getColorStateList(activity, R.color.music_play)
-        actions.play.setTextColor(onPlay)
-        actions.play.iconTint = ColorStateList.valueOf(onPlay)
-        actions.shuffle.backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-        actions.shuffle.strokeColor = ContextCompat.getColorStateList(activity, R.color.music_handle)
-        actions.shuffle.strokeWidth = activity.dpToDimensionPixelSize(1)
-        actions.shuffle.setTextColor(ink)
-        actions.shuffle.iconTint = ColorStateList.valueOf(ink)
-    }
+    fun styleActions(actions: MusicLibraryActionsBinding) = stylePlaylistActions(actions)
 
     /**
      * An album's page begins in the calm tone of its [cover] and fades into the neutral ground; [scrolled] from 0 to 1 takes the
@@ -482,3 +449,44 @@ private fun smallPixels(bitmap: Bitmap): IntArray? = runCatching {
     val small = Bitmap.createScaledBitmap(bitmap, 24, 24, true)
     IntArray(24 * 24).also { small.getPixels(it, 0, 24, 0, 0, 24, 24) }
 }.getOrNull()
+
+internal fun stylePlaylistRow(row: MusicLibraryRowBinding) {
+    val activity = row.root.context
+    val isTablet = activity.resources.configuration.smallestScreenWidthDp >= 600
+    val rowArtSize = activity.dpToDimensionPixelSize(if (isTablet) 64 else 50)
+    row.art.root.layoutParams = row.art.root.layoutParams.apply { width = rowArtSize; height = rowArtSize }
+    // Numbers and the playing sign share one narrow column of their own.
+    row.numberSlot.layoutParams = row.numberSlot.layoutParams.apply {
+        width = activity.dpToDimensionPixelSize(30)
+        height = activity.dpToDimensionPixelSize(48)
+    }
+    row.root.updatePadding(top = activity.dpToDimensionPixelSize(5), bottom = activity.dpToDimensionPixelSize(5))
+    if (isTablet) {
+        row.title.textSize = 18f
+        for (text in listOf(row.info, row.duration)) text.textSize = 15f
+    }
+}
+
+internal fun stylePlaylistActions(actions: MusicLibraryActionsBinding) {
+    val activity = actions.root.context
+    val ink = MaterialColors.getColor(actions.root, com.google.android.material.R.attr.colorOnSurface)
+    for (button in listOf(actions.play, actions.shuffle)) button.apply {
+        insetTop = 0
+        insetBottom = 0
+        minHeight = activity.dpToDimensionPixelSize(48)
+        cornerRadius = activity.dpToDimensionPixelSize(24)
+        setPaddingRelative(activity.dpToDimensionPixelSize(13), 0, activity.dpToDimensionPixelSize(13), 0)
+        elevation = 0f
+        stateListAnimator = null
+        springOnTouch()
+    }
+    val onPlay = ContextCompat.getColor(activity, R.color.music_on_play)
+    actions.play.backgroundTintList = ContextCompat.getColorStateList(activity, R.color.music_play)
+    actions.play.setTextColor(onPlay)
+    actions.play.iconTint = ColorStateList.valueOf(onPlay)
+    actions.shuffle.backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+    actions.shuffle.strokeColor = ContextCompat.getColorStateList(activity, R.color.music_handle)
+    actions.shuffle.strokeWidth = activity.dpToDimensionPixelSize(1)
+    actions.shuffle.setTextColor(ink)
+    actions.shuffle.iconTint = ColorStateList.valueOf(ink)
+}

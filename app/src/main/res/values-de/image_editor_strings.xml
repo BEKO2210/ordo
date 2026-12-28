@@ -170,6 +170,15 @@
     <string name="image_editor_ai_mobile_data">Über mobile Daten laden</string>
     <string name="image_editor_ai_card_tap_text">Tippe an, was bleibt</string>
     <string name="image_editor_show_clipping">Abgeschnittene Töne zeigen</string>
+    <string name="image_editor_crop_corner_top_left">Zuschnitt oben links</string>
+    <string name="image_editor_crop_corner_top_right">Zuschnitt oben rechts</string>
+    <string name="image_editor_crop_corner_bottom_right">Zuschnitt unten rechts</string>
+    <string name="image_editor_crop_corner_bottom_left">Zuschnitt unten links</string>
+    <string name="image_editor_crop_edge_top">Obere Zuschnittkante</string>
+    <string name="image_editor_crop_edge_right">Rechte Zuschnittkante</string>
+    <string name="image_editor_crop_edge_bottom">Untere Zuschnittkante</string>
+    <string name="image_editor_crop_edge_left">Linke Zuschnittkante</string>
+    <string name="image_editor_crop_move">Zuschnitt verschieben</string>
     <string name="image_editor_before">Vorher</string>
     <string name="image_editor_after">Nachher</string>
     <string name="image_editor_hue_red">Rot</string>

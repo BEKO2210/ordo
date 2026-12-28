@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.vault
 
 import android.content.Context
-import android.os.Environment
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.core.content.edit
@@ -57,7 +56,9 @@ internal class VaultTraces(private val path: Path) {
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         if (path.isLinuxPath) {
             attempt(::collectEdit)
-            attempt(::collectPlaylists)
+            removals += { PlaylistStore.forgetUndo(path.toString()) }
+            attempt { collectPlaylists(PlaylistStore.music(), KEPT_PLAYLIST) }
+            attempt { collectPlaylists(PlaylistStore.video(), KEPT_VIDEO_PLAYLIST) }
         }
         attempt(::collectPreferences)
     }
@@ -86,16 +87,15 @@ internal class VaultTraces(private val path: Path) {
         }
     }
 
-    private fun collectPlaylists() {
-        val store = playlistStore()
+    private fun collectPlaylists(store: PlaylistStore, prefix: String) {
+        removals += { store.removeFromAll(path.toString()).forEach { error -> attempt { throw error } } }
         for (name in store.names()) {
             // One list that cannot be read is no reason to leave the song in the others.
             attempt {
                 val entries = store.entriesOf(name, path.toString())
                 if (entries.isNotEmpty()) {
-                    kept[KEPT_PLAYLIST + name] =
+                    kept[prefix + name] =
                         JSONArray(entries.map { JSONArray(listOf(it.line, it.text)) }).toString()
-                    removals += { store.takeOut(name, path.toString()) }
                 }
             }
         }
@@ -152,11 +152,8 @@ private fun fileOfKey(key: String, fields: Int): String =
 
 private const val KEPT_TIME = "modified"
 private const val KEPT_PLAYLIST = "playlist/"
+private const val KEPT_VIDEO_PLAYLIST = "videoPlaylist/"
 private const val KEPT_PREFERENCE = "preference/"
-
-private fun playlistStore() = PlaylistStore(
-    File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Playlists")
-)
 
 /** The edit of a picture and the one an older Ordo could not read (EditRecipeStore), by their key in [VaultTraces.kept]. */
 internal val VAULT_EDIT_ENDINGS =
@@ -211,11 +208,14 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
         ImageRecipeChanges.notifyChanged()
     }
     for ((key, value) in kept) {
-        if (key.startsWith(KEPT_PLAYLIST)) {
+        if (key.startsWith(KEPT_PLAYLIST) || key.startsWith(KEPT_VIDEO_PLAYLIST)) {
+            val video = key.startsWith(KEPT_VIDEO_PLAYLIST)
+            val store = if (video) PlaylistStore.video() else PlaylistStore.music()
+            val prefix = if (video) KEPT_VIDEO_PLAYLIST else KEPT_PLAYLIST
             val json = JSONArray(value)
             val entries = List(json.length()) { json.getJSONArray(it).run { M3u.Entry(getInt(0), getString(1)) } }
             // The song itself is back: a list that cannot be written must not hold it in the vault.
-            attempt { playlistStore().putBack(key.removePrefix(KEPT_PLAYLIST), file.path, entries) }
+            attempt { store.putBack(key.removePrefix(prefix), file.path, entries) }
         } else if (key.startsWith(KEPT_PREFERENCE) && file.path == originalPath) {
             val (name, preferenceKey) = key.removePrefix(KEPT_PREFERENCE).split('/', limit = 2)
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)

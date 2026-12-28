@@ -213,6 +213,7 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     private var missingInARow = 0
+    private var silentVideo: String? = null
 
     // This queue was heard already: a server that is away now had its connection cut, and the music waits for it. One
     // that never answered is reported soon. Read by the player's own threads too.
@@ -220,6 +221,20 @@ class AudioPlaybackService : MediaSessionService() {
     private var hasPlayed = false
 
     private val playerListener = object : Player.Listener {
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+            if (tracks.groups.any { it.type == C.TRACK_TYPE_AUDIO }) {
+                silentVideo = null
+                return
+            }
+            if (!tracks.groups.any { it.type == C.TRACK_TYPE_VIDEO }) return
+            silentVideo = player.currentMediaItem?.mediaId
+            pauseSilentVideo()
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (playWhenReady && silentVideo != null && silentVideo == player.currentMediaItem?.mediaId) pauseSilentVideo()
+        }
+
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) missingInARow = 0
         }
@@ -316,6 +331,7 @@ class AudioPlaybackService : MediaSessionService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (mediaItem?.mediaId != silentVideo) silentVideo = null
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) hasPlayed = false
             // The user jumped in the queue (next, previous, a tap): a book continues where it stopped. A new queue is
             // handled in onSetMediaItems and a restored one has its own position; when the queue moves on by itself
@@ -351,6 +367,13 @@ class AudioPlaybackService : MediaSessionService() {
                 cancelSleepTimer()
             }
         }
+    }
+
+    private fun pauseSilentVideo() {
+        player.pause()
+        android.widget.Toast.makeText(applicationContext,
+            getString(R.string.video_no_audio, player.mediaMetadata.shownTitle.orEmpty()),
+            android.widget.Toast.LENGTH_LONG).show()
     }
 
     /**
@@ -427,6 +450,10 @@ class AudioPlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
             .apply {
+                trackSelectionParameters = trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    .build()
                 // The modes of the last session are restored here, not from a session callback.
                 shuffleModeEnabled = modes.shuffleEnabled
                 repeatMode = modes.repeatMode

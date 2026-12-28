@@ -2444,6 +2444,15 @@
     <string name="image_editor_ai_mobile_data">मोबाइल डेटा से डाउनलोड करें</string>
     <string name="image_editor_ai_card_tap_text">जो रखना है, उसे टैप करें</string>
     <string name="image_editor_show_clipping">कटे हुए टोन दिखाएं</string>
+    <string name="image_editor_crop_corner_top_left">क्रॉप का ऊपरी बायाँ कोना</string>
+    <string name="image_editor_crop_corner_top_right">क्रॉप का ऊपरी दायाँ कोना</string>
+    <string name="image_editor_crop_corner_bottom_right">क्रॉप का निचला दायाँ कोना</string>
+    <string name="image_editor_crop_corner_bottom_left">क्रॉप का निचला बायाँ कोना</string>
+    <string name="image_editor_crop_edge_top">क्रॉप की ऊपरी धार</string>
+    <string name="image_editor_crop_edge_right">क्रॉप की दाईं धार</string>
+    <string name="image_editor_crop_edge_bottom">क्रॉप की निचली धार</string>
+    <string name="image_editor_crop_edge_left">क्रॉप की बाईं धार</string>
+    <string name="image_editor_crop_move">क्रॉप फ़्रेम खिसकाएँ</string>
     <string name="image_editor_before">पहले</string>
     <string name="image_editor_after">बाद में</string>
     <string name="image_editor_hue_red">लाल</string>
@@ -2488,4 +2497,13 @@
     <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
     <string name="file_job_write_recovery_kept_format">मूल फ़ाइल %1$s पर सुरक्षित है। Ordo उसे पूरी तरह बहाल नहीं कर सका। कॉपी वापस पाने के लिए यह फ़ोल्डर खोलें।</string>
     <string name="vault_pdf_android7_unsupported">इस Android संस्करण में वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
+    <string name="playlist_reorder">प्लेलिस्ट का क्रम बदलें</string>
+    <string name="playlist_saved">प्लेलिस्ट सहेजी गई</string>
+    <string name="playlist_deleted">प्लेलिस्ट मिटाई गई</string>
+    <string name="playlist_removed">प्लेलिस्ट से हटाया गया</string>
+    <string name="playlist_delete_confirm">“%1$s” मिटाएँ? फ़ाइलें सुरक्षित रहेंगी।</string>
+    <string name="playlist_empty">अभी कोई प्लेलिस्ट नहीं है।</string>
+    <string name="video_play_as_music">संगीत की तरह चलाएँ</string>
+    <string name="video_add_to_music_playlist">संगीत की प्लेलिस्ट में जोड़ें…</string>
+    <string name="video_no_audio">“%1$s” में कोई ऑडियो ट्रैक नहीं है।</string>
 </resources>

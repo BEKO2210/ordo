@@ -277,4 +277,13 @@
     </string-array>
     <string name="settings_open_in_other_apps_none">Ordo öffnet alles selbst</string>
     <string name="settings_open_in_other_apps_some">Andere Apps öffnen: %1$s</string>
+    <string name="playlist_reorder">Wiedergabeliste sortieren</string>
+    <string name="playlist_saved">Wiedergabeliste gespeichert</string>
+    <string name="playlist_deleted">Wiedergabeliste gelöscht</string>
+    <string name="playlist_removed">Aus der Wiedergabeliste entfernt</string>
+    <string name="playlist_delete_confirm">„%1$s“ löschen? Die Dateien selbst bleiben erhalten.</string>
+    <string name="playlist_empty">Noch keine Wiedergabelisten.</string>
+    <string name="video_play_as_music">Als Musik abspielen</string>
+    <string name="video_add_to_music_playlist">Zur Musikliste hinzufügen…</string>
+    <string name="video_no_audio">„%1$s“ hat keine Tonspur.</string>
 </resources>

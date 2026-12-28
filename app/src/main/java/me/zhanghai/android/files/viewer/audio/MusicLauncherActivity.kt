@@ -31,8 +31,6 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
-import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.activity.OnBackPressedCallback
@@ -147,18 +145,13 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     // Library (with its tabs), recently played or most played: the side menu's first three entries.
     private var section = SECTION_LIBRARY
     // Playlists and favourites: M3U8 files in Music/Playlists, read with the library (name → song paths).
-    private val playlists by lazy {
-        @Suppress("DEPRECATION")
-        PlaylistStore(java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Playlists"))
-    }
+    private val playlists by lazy { PlaylistStore.music() }
     private var playlistData: Map<String, List<String>> = emptyMap()
     // The playlist open in the Playlists section.
     private var playlistName: String? = null
     // Songs selected with a long press (paths, in the order they were picked).
     private val selection = linkedSetOf<String>()
-    private var playlistDialog: PlaylistDialog? = null
-    // "Add to playlist" was open before a rotation; it comes back once the lists are read.
-    private var playlistPickToRestore: List<String>? = null
+    private lateinit var playlistUi: PlaylistUi
     private var keepQueryOnCollapse = false
     // Ordo's play history (PlayHistoryStore), as paths.
     private var history = emptyList<PlayHistoryStore.Entry>()
@@ -253,6 +246,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
         binding = MusicLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        playlistUi = PlaylistUi(this, binding.content.root, { playlists }) { old, name ->
+            if (old != null && playlistName == old) playlistName = name
+            load()
+        }
         if (Settings.isNewDesign) {
             look = MusicLook(this, binding)
             start = MusicStart(this, StartListener())
@@ -321,10 +318,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         setUpNavigation()
         binding.content.toolbar.setOnMenuItemClickListener { item -> onToolbarItem(item.itemId) }
         binding.content.accessButton.setOnClickListener { requestAccess() }
-        savedInstanceState?.getStringArrayList(STATE_PLAYLIST_DIALOG_SONGS)?.let { paths ->
-            val name = savedInstanceState.getString(STATE_PLAYLIST_DIALOG_NAME)
-            if (name != null) newPlaylist(paths, name) else playlistPickToRestore = paths
-        }
+        playlistUi.restore(savedInstanceState?.getBundle("playlistUi"))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -364,9 +358,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         outState.putInt(STATE_SECTION, section)
         outState.putString(STATE_PLAYLIST, playlistName)
         outState.putPaths(STATE_SELECTION, selection)
-        val open = playlistDialog?.takeIf { it.dialog.isShowing }
-        (open?.paths ?: playlistPickToRestore)?.let { outState.putPaths(STATE_PLAYLIST_DIALOG_SONGS, it) }
-        outState.putString(STATE_PLAYLIST_DIALOG_NAME, open?.name?.text?.toString())
+        outState.putBundle("playlistUi", playlistUi.save())
     }
 
     /** Thousands of songs would be past the limit for saved state, and the app would crash: they are not kept. */
@@ -468,10 +460,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             history = withContext(Dispatchers.IO) { PlayHistoryStore(context).read() }
             positions = withContext(Dispatchers.IO) { readPositions() }
             playlistData = withContext(Dispatchers.IO) { readPlaylists() }
-            playlistPickToRestore?.let {
-                playlistPickToRestore = null
-                pickPlaylist(it)
-            }
             val (loaded, savedState) = withContext(Dispatchers.IO) {
                 MusicLibrary(
                     queryMusic(context), showHiddenFiles, Collator.getInstance(),
@@ -480,7 +468,8 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                     PlaybackStateStore(context).read()?.let { restorableState(it, ::pathUriExists) }
             }
             library = loaded
-            songsByPath = loaded.songs.associateBy { it.path }
+            val playlistVideos = withContext(Dispatchers.IO) { readPlaylistVideos(playlistData.values.flatten()) }
+            songsByPath = (loaded.songs + playlistVideos).associateBy { it.path }
             start?.songs = loaded.songs
             // A song deleted meanwhile (the library follows MediaStore) leaves the selection.
             val hadSelection = selection.isNotEmpty()
@@ -797,7 +786,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 ) { it.toggleFavorite(song.path) }
                 R.id.actionAddToPlaylist -> pickPlaylist(listOf(song.path))
                 R.id.actionRemoveFromPlaylist -> playlistName?.let { name ->
-                    changePlaylists(null) { it.remove(name, listOf(song.path)) }
+                    playlistUi.remove(name, listOf(song.path))
                 }
                 R.id.actionEditTags ->
                     editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, listOf(song.path)))
@@ -1038,49 +1027,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         }
     }
 
-    /** The open dialog for [paths]: "add to playlist", or "new playlist" with its field for the [name]. */
-    private class PlaylistDialog(val dialog: AlertDialog, val paths: List<String>, val name: EditText?)
-
-    /** "Add to playlist": the existing lists (favourites aside) and a new one. */
-    private fun pickPlaylist(paths: List<String>) {
-        val names = playlistData.keys.filter { it != PlaylistStore.FAVORITES_FILE }
-        val labels = (listOf(getString(R.string.music_playlist_new)) + names.map(PlaylistStore::title)).toTypedArray()
-        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.music_playlist_add)
-            .setItems(labels) { _, which ->
-                if (which == 0) {
-                    newPlaylist(paths)
-                } else {
-                    val name = names[which - 1]
-                    changePlaylists(R.string.music_playlist_added, PlaylistStore.title(name)) { it.add(name, paths) }
-                }
-            }
-            .show()
-        playlistDialog = PlaylistDialog(dialog, paths, null)
-    }
-
-    private fun newPlaylist(paths: List<String>, initialName: String = "") {
-        val input = com.google.android.material.textfield.TextInputEditText(this)
-        input.setText(initialName)
-        val layout = com.google.android.material.textfield.TextInputLayout(this).apply {
-            hint = getString(R.string.music_playlist_name)
-            setStartIconDrawable(R.drawable.queue_music_icon_white_24dp)
-            addView(input)
-            val gutter = getDimensionPixelSizeByAttr(R.attr.ordoGutter)
-            setPadding(gutter, resources.getDimensionPixelSize(R.dimen.phi_8), gutter, 0)
-        }
-        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.music_playlist_new)
-            .setView(layout)
-            .setPositiveButton(R.string.music_tag_save) { _, _ ->
-                val name = PlaylistStore.fileName(input.text.toString()) ?: return@setPositiveButton
-                changePlaylists(R.string.music_playlist_added, PlaylistStore.title(name)) { it.add(name, paths) }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-        playlistDialog = PlaylistDialog(dialog, paths, input)
-        input.requestFocus()
-    }
+    private fun pickPlaylist(paths: List<String>) = playlistUi.pick(paths, playlistData.keys.toList())
 
     private fun toggleSelection(path: String) {
         if (!selection.remove(path)) selection += path
@@ -1121,6 +1068,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         menu.findItem(R.id.actionShowAsList).isVisible = Settings.isNewDesign && !selecting && shownGroup == null
         menu.findItem(R.id.actionDeletePlaylist).isVisible =
             !selecting && playlistName != null && playlistName != PlaylistStore.FAVORITES_FILE
+        menu.findItem(R.id.actionRenamePlaylist).isVisible =
+            !selecting && playlistName != null && playlistName != PlaylistStore.FAVORITES_FILE
+        menu.findItem(R.id.actionReorderPlaylist).isVisible = !selecting && playlistName != null
+        menu.findItem(R.id.actionNewPlaylist).isVisible = !selecting && section == SECTION_PLAYLISTS && playlistName == null
         if (selecting) {
             val queued = (controller?.mediaItemCount ?: 0) > 0
             menu.findItem(R.id.actionSelectionPlayNext).isVisible = queued
@@ -1135,16 +1086,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             R.id.actionEditAll -> shownGroup?.let {
                 editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, it.songs.map(MusicSong::path)))
             }
-            R.id.actionDeletePlaylist -> playlistName?.let { name ->
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setMessage(getString(R.string.music_playlist_delete_confirm, PlaylistStore.title(name)))
-                    .setPositiveButton(R.string.music_playlist_delete) { _, _ ->
-                        playlistName = null
-                        changePlaylists(null) { it.delete(name) }
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
+            R.id.actionNewPlaylist -> playlistUi.new()
+            R.id.actionRenamePlaylist -> playlistName?.let { playlistUi.rename(it) }
+            R.id.actionReorderPlaylist -> playlistName?.let(playlistUi::reorder)
+            R.id.actionDeletePlaylist -> playlistName?.let(playlistUi::delete)
             R.id.actionSelectionPlayNext, R.id.actionSelectionQueue -> musicActions()?.let { actions ->
                 if (itemId == R.id.actionSelectionPlayNext) {
                     actions.playNext(paths)
@@ -1807,8 +1752,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         private const val STATE_SECTION = "section"
         private const val STATE_PLAYLIST = "playlist"
         private const val STATE_SELECTION = "selection"
-        private const val STATE_PLAYLIST_DIALOG_SONGS = "playlist_dialog_songs"
-        private const val STATE_PLAYLIST_DIALOG_NAME = "playlist_dialog_name"
         private const val MAX_STATE_CHARS = 50_000
         private const val SECTION_FAVORITES = 3
         private const val SECTION_PLAYLISTS = 4

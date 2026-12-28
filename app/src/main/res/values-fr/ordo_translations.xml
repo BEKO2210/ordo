@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">Télécharger via les données mobiles</string>
     <string name="image_editor_ai_card_tap_text">Touchez ce qui reste</string>
     <string name="image_editor_show_clipping">Afficher les tons écrêtés</string>
+    <string name="image_editor_crop_corner_top_left">Coin supérieur gauche du recadrage</string>
+    <string name="image_editor_crop_corner_top_right">Coin supérieur droit du recadrage</string>
+    <string name="image_editor_crop_corner_bottom_right">Coin inférieur droit du recadrage</string>
+    <string name="image_editor_crop_corner_bottom_left">Coin inférieur gauche du recadrage</string>
+    <string name="image_editor_crop_edge_top">Bord supérieur du recadrage</string>
+    <string name="image_editor_crop_edge_right">Bord droit du recadrage</string>
+    <string name="image_editor_crop_edge_bottom">Bord inférieur du recadrage</string>
+    <string name="image_editor_crop_edge_left">Bord gauche du recadrage</string>
+    <string name="image_editor_crop_move">Déplacer le cadre de recadrage</string>
     <string name="image_editor_before">Avant</string>
     <string name="image_editor_after">Après</string>
     <string name="image_editor_hue_red">Rouge</string>
@@ -1932,4 +1941,13 @@
     <string name="ai_interrupted_text">Certains fichiers ont peut-être déjà été déplacés ou copiés. Vérifiez les dossiers avant de relancer une commande.</string>
     <string name="file_job_write_recovery_kept_format">Le fichier original est conservé dans %1$s. Ordo n’a pas pu terminer sa restauration. Ouvrez ce dossier pour récupérer la copie.</string>
     <string name="vault_pdf_android7_unsupported">Les PDF du coffre-fort ne peuvent pas être ouverts sur cette version d’Android.</string>
+    <string name="playlist_reorder">Réorganiser la liste</string>
+    <string name="playlist_saved">Liste enregistrée</string>
+    <string name="playlist_deleted">Liste supprimée</string>
+    <string name="playlist_removed">Retiré de la liste</string>
+    <string name="playlist_delete_confirm">Supprimer « %1$s » ? Les fichiers seront conservés.</string>
+    <string name="playlist_empty">Aucune liste pour le moment.</string>
+    <string name="video_play_as_music">Lire comme de la musique</string>
+    <string name="video_add_to_music_playlist">Ajouter à une liste musicale…</string>
+    <string name="video_no_audio">« %1$s » ne contient aucune piste audio.</string>
 </resources>
