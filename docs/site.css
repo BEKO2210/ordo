@@ -651,20 +651,17 @@ td { color: var(--text) }
 }
 
 .release-label {
-  display: inline-block; font: 520 .825rem/1.35 Geologica, sans-serif;
-  color: #233d79; background: #e2ecff; padding: .3em .65em; border-radius: .5em;
-  vertical-align: middle; letter-spacing: 0;
+  display: inline-block; font: 520 .7rem/1.3 Geologica, sans-serif; color: var(--blue);
+  border: 1px solid color-mix(in srgb, var(--blue) 45%, transparent); padding: .15em .55em; border-radius: 1em;
+  vertical-align: .12em; letter-spacing: .01em; white-space: nowrap;
 }
-:is(.sample,.pair,.inset) > .design-label {
-  position: absolute; z-index: 1; bottom: .75rem; left: 50%; transform: translateX(-50%);
-  text-align: center; width: max-content; max-width: 95%; box-shadow: 0 2px 6px #10193324;
-}
+.preview-note { margin-top: .5rem; font-size: .82rem; line-height: 1.5; opacity: .82; max-width: 30ch }
+.circled { position: relative; display: block; overflow: clip }
+.circled svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .inset, .pair { position: relative }
-.pair > .design-label { bottom: -.7rem }
-.prose section > .release-label, .recipe .design-label { margin-bottom: .85rem }
+.prose section > .release-label { margin-bottom: .85rem }
 .reading nav a { flex-wrap: wrap; gap: .45rem }
 .simulation { min-width: 0; width: 100% }
-.simulation > .design-label { display: table; margin: 1rem auto 0 }
 .article-top.ai .simulation { padding-block: 2rem }
 @media (max-width: 759px) { .article-top.ai .simulation { padding-top: 0 } }
 @media (min-width: 760px) {
@@ -694,7 +691,6 @@ td { color: var(--text) }
   border: 1px solid #aa8267; border-radius: 50%; flex: none;
 }
 .recipe p { font-size: .91rem; color: #d3bbaa }
-.recipe .design-label { color: #ffd7b6; background: #50352b }
 .lightbox { width: 100%; aspect-ratio: 1; position: relative; overflow: clip; background: #161317 }
 .frame {
   position: absolute; inset: 0; --edited: 84%; user-select: none; -webkit-user-select: none;

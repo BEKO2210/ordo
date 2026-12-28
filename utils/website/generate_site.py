@@ -135,7 +135,9 @@ class Page:
     def design_label(self, shot=None):
         if not self.preview_design(shot):
             return ""
-        return f'<small class="release-label design-label">{self.release_note(design=True)}</small>'
+        # Told once in the footer, never on a picture.
+        self.shows_new_design = True
+        return ""
 
     def t(self, de, en):
         return (de, en)[self.i]
@@ -311,9 +313,14 @@ class Page:
 
     def footer(self):
         t = self.t
+        note = ""
+        if getattr(self, "shows_new_design", False):
+            note = t(f"Ein Teil der Bilder zeigt schon das neue Design aus Version {VERSION}. Sie erscheint in Kürze.",
+                     f"Some pictures already show the new design of version {VERSION}, coming soon.")
+            note = f'<p class="preview-note">{note}</p>'
         return f'''<footer><div class="wrap footer">
 <div>{self.brand()}<p>{t("Von Belkis Aslani, auf Basis von Material Files von Hai Zhang.", "By Belkis Aslani, based on Material Files by Hai Zhang.")}</p>
-{self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}</div>
+{self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}{note}</div>
 <nav aria-label="{t("Funktionen", "Features")}">{self.topics(FEATURES, False)}</nav>
 <nav aria-label="{t("Ratgeber", "Guides")}">{self.topics(READING, False)}</nav>
 <nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
