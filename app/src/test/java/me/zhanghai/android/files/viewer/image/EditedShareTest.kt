@@ -45,6 +45,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
 
 /** Share in the viewer: which pictures ask for the version, and the cache file the edited one is written to. */
 @RunWith(RobolectricTestRunner::class)
@@ -184,6 +185,7 @@ class EditedShareTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun renderingAnOversizedFallbackPictureReportsItAsTooLarge() {
         val application = RuntimeEnvironment.getApplication()
         val source = folder.newFile("huge.jxl").apply {
