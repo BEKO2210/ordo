@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.coil.VideoFrameFetcher
 import me.zhanghai.android.files.databinding.TrashFragmentBinding
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
@@ -61,7 +62,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.getColorByAttr
 
-class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listener {
+class TrashFragment : Fragment(), HomeNavigationGuard, ConfirmDeleteTrashEntriesDialogFragment.Listener {
     private val viewModel by viewModels<TrashViewModel>()
 
     private lateinit var binding: TrashFragmentBinding
@@ -86,6 +87,12 @@ class TrashFragment : Fragment(), ConfirmDeleteTrashEntriesDialogFragment.Listen
     /** The new design only: back leaves the selection first. */
     private val selectionBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = endSelection()
+    }
+
+    override fun onHomeNavigation(): Boolean {
+        if (!selectionBackCallback.isEnabled) return false
+        selectionBackCallback.handleOnBackPressed()
+        return true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

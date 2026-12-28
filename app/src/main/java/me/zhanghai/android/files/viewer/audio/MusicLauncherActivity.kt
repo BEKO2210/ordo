@@ -122,7 +122,8 @@ internal fun musicContentWidthDp(windowWidthDp: Int): Int = when {
  * player at the bottom while something plays or can be resumed. It never jumps into the player on its own.
  */
 @androidx.annotation.OptIn(UnstableApi::class)
-class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentActivity {
+class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentActivity,
+    me.zhanghai.android.files.home.HomeNavigationGuard {
     override val appAccent: SettingLiveData<String>
         get() = Settings.MUSIC_ACCENT
 
@@ -864,6 +865,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     }
 
     private fun navigationItems(): List<NavigationItem?> = listOf(
+        me.zhanghai.android.files.navigation.HomeItem(),
         MusicNavigationItem(MusicNavigation.IDS[0]!!, R.drawable.audio_icon_white_24dp, R.string.music_nav_library,
             { section == SECTION_LIBRARY }) { openSection(SECTION_LIBRARY) },
         MusicNavigationItem(MusicNavigation.IDS[1]!!, R.drawable.history_icon_white_24dp, R.string.music_nav_recent,
@@ -933,6 +935,14 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
     override val currentPath: java8.nio.file.Path?
         get() = null
+
+    override fun navigateHome() = me.zhanghai.android.files.home.goHome(this)
+
+    override fun onHomeNavigation(): Boolean {
+        if (selection.isEmpty() && !searchItem.isActionViewExpanded) return false
+        backInLibrary.handleOnBackPressed()
+        return true
+    }
 
     override fun navigateTo(path: java8.nio.file.Path) {}
 
@@ -1131,6 +1141,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private fun onToolbarItem(itemId: Int): Boolean {
         val paths = selection.toList()
         when (itemId) {
+            R.id.action_home -> navigateHome()
             R.id.actionShowAsList -> startActivitySafe(FileListActivity.createCategoryIntent(HomeCategory.AUDIO))
             R.id.actionEditAll -> shownGroup?.let {
                 editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, it.songs.map(MusicSong::path)))

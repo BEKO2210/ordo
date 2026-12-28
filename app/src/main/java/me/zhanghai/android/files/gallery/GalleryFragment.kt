@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.coil.RecipeThumbnailTransformation
@@ -76,7 +77,7 @@ import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.trash.bind
 import me.zhanghai.android.files.util.startActivitySafe
 
-class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
+class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener,
     ConfirmDeleteGalleryImagesDialogFragment.Listener {
     private val viewModel by activityViewModels<GalleryViewModel>()
@@ -111,6 +112,19 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private val storageAccess = GalleryStorageAccess(this, ::updatePermissionAndReload)
+
+    override fun onHomeNavigation(): Boolean {
+        if (selectionBackCallback.isEnabled) {
+            selectionBackCallback.handleOnBackPressed()
+            return true
+        }
+        val search = optionsMenu?.findItem(R.id.action_search)
+        if (search?.isActionViewExpanded == true) {
+            search.collapseActionView()
+            return true
+        }
+        return false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

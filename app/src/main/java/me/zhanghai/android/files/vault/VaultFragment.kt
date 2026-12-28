@@ -51,6 +51,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.design.Kind
 import me.zhanghai.android.files.design.PageListHeader
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
@@ -89,7 +90,7 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
-class VaultFragment : Fragment() {
+class VaultFragment : Fragment(), HomeNavigationGuard {
     private val viewModel by viewModels<VaultViewModel>()
 
     private lateinit var binding: VaultFragmentBinding
@@ -124,6 +125,15 @@ class VaultFragment : Fragment() {
 
     private val isDeviceSecure: Boolean
         get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
+
+    override fun onHomeNavigation(): Boolean {
+        if (selectionBackCallback.isEnabled) {
+            selectionBackCallback.handleOnBackPressed()
+            return true
+        }
+        viewModel.lock()
+        return false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

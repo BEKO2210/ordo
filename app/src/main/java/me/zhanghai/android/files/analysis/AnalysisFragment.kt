@@ -46,6 +46,7 @@ import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
@@ -84,7 +85,7 @@ import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.startActivitySafe
 
-class AnalysisFragment : Fragment() {
+class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private sealed class Row {
         class Header(val text: String) : Row()
         class FileRow(val file: ScannedFile) : Row()
@@ -130,6 +131,12 @@ class AnalysisFragment : Fragment() {
 
     // Waits out the scan picture's shortest time, so a scan of a split second does not flash by.
     private var reveal: kotlinx.coroutines.Job? = null
+
+    override fun onHomeNavigation(): Boolean {
+        if (viewModel.selectedPaths.isEmpty()) return false
+        back.handleOnBackPressed()
+        return true
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

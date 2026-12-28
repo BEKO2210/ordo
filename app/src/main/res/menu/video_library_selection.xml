@@ -35,4 +35,8 @@
         android:id="@+id/actionShowInFolderSelection"
         android:title="@string/file_action_show_in_folder"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_home"
+        android:title="@string/navigation_home"
+        app:showAsAction="never" />
 </menu>

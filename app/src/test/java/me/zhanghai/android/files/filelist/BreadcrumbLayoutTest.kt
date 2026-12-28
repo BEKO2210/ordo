@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
+import android.view.View
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
@@ -53,7 +55,7 @@ class BreadcrumbLayoutTest {
                 )
             )
         }
-        val items = layout.getChildAt(0) as LinearLayout
+        val items = (layout.getChildAt(1) as HorizontalScrollView).getChildAt(0) as LinearLayout
 
         assertEquals(4, items.childCount)
         assertEquals("Root", bindingAt(items, 0).text.text.toString())
@@ -74,6 +76,40 @@ class BreadcrumbLayoutTest {
         assertEquals(listOf(archive), listener.copied)
         assertTrue(menu.menu.performIdentifierAction(R.id.action_open_in_new_task, 0))
         assertEquals(listOf(archive), listener.openedInNewTask)
+    }
+
+    @Test
+    fun homeStaysAtTheStartWhenThePathScrollsInEitherDesignAndDirection() {
+        val context = RuntimeEnvironment.getApplication()
+        for (design in listOf(false, true)) for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
+            val layout = BreadcrumbLayout(context).apply {
+                layoutDirection = direction
+                if (design) setUpDesign()
+                setListener(listener)
+                setData(BreadcrumbData(
+                    (0..20).map { Paths.get("/folder$it") },
+                    (0..20).map { index -> { _: Context -> "Long folder name $index" } }, 20
+                ))
+            }
+            val width = (320 * context.resources.displayMetrics.density).toInt()
+            layout.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            layout.layout(0, 0, width, layout.measuredHeight)
+            val home = layout.findViewById<View>(R.id.action_home)
+            val scroll = layout.getChildAt(1) as HorizontalScrollView
+            val start = home.left
+            scroll.scrollTo(500, 0)
+            assertEquals(start, home.left)
+            assertEquals(context.getString(R.string.navigation_home), home.contentDescription)
+            assertTrue(home.width >= 48 * context.resources.displayMetrics.density)
+            assertTrue(home.height >= 48 * context.resources.displayMetrics.density)
+            assertEquals(if (direction == View.LAYOUT_DIRECTION_LTR) 0 else width - home.width, home.left)
+            assertTrue(home.isVisible)
+            layout.setPickerMode(true)
+            assertFalse(home.isVisible)
+            layout.setPickerMode(false)
+            assertTrue(home.isVisible)
+        }
     }
 
     private fun bindingAt(items: LinearLayout, index: Int): BreadcrumbItemBinding =

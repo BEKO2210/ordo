@@ -15,12 +15,14 @@ import android.widget.LinearLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.BreadcrumbItemBinding
+import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getDimensionPixelSize
@@ -28,7 +30,7 @@ import me.zhanghai.android.files.util.getResourceIdByAttr
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.withTheme
 
-class BreadcrumbLayout : HorizontalScrollView {
+class BreadcrumbLayout : LinearLayout {
     private val tabLayoutHeight = context.getDimensionPixelSize(R.dimen.tab_layout_height)
     // Using a color state list resource somehow results in red color in dark mode on API 21.
     // Run `git revert 5bb2fd1` once we no longer support API 21.
@@ -45,6 +47,8 @@ class BreadcrumbLayout : HorizontalScrollView {
     )
 
     private val itemsLayout: LinearLayout
+    private val pathScroll: HorizontalScrollView
+    private val homeButton: AppCompatImageButton
     private var isDesign = false
 
     private lateinit var listener: Listener
@@ -72,11 +76,31 @@ class BreadcrumbLayout : HorizontalScrollView {
     ) : super(context, attrs, defStyleAttr, defStyleRes)
 
     init {
-        isHorizontalScrollBarEnabled = false
+        orientation = HORIZONTAL
         itemsLayout = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         itemsLayout.setPaddingRelative(paddingStart, paddingTop, paddingEnd, paddingBottom)
         setPaddingRelative(0, 0, 0, 0)
-        addView(itemsLayout, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        homeButton = AppCompatImageButton(context).apply {
+            id = R.id.action_home
+            contentDescription = context.getString(R.string.navigation_home)
+            setImageResource(R.drawable.settings_home_icon_white_24dp)
+            imageTintList = itemColor
+            setBackgroundResource(context.getResourceIdByAttr(android.R.attr.selectableItemBackgroundBorderless))
+            val padding = context.dpToDimensionPixelSize(12)
+            setPadding(padding, padding, padding, padding)
+            setOnClickListener { goHome(context) }
+        }
+        val touchSize = context.dpToDimensionPixelSize(48)
+        addView(homeButton, LayoutParams(touchSize, touchSize))
+        pathScroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(itemsLayout, HorizontalScrollView.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        }
+        addView(pathScroll, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+    }
+
+    fun setPickerMode(picker: Boolean) {
+        homeButton.isVisible = !picker
     }
 
     override fun jumpDrawablesToCurrentState() {
@@ -134,8 +158,9 @@ class BreadcrumbLayout : HorizontalScrollView {
             )
         )
         itemsLayout.setPaddingRelative(context.dpToDimensionPixelSize(18), 0, context.dpToDimensionPixelSize(21), 0)
-        isHorizontalFadingEdgeEnabled = true
-        setFadingEdgeLength(context.dpToDimensionPixelSize(21))
+        homeButton.imageTintList = itemColor
+        pathScroll.isHorizontalFadingEdgeEnabled = true
+        pathScroll.setFadingEdgeLength(context.dpToDimensionPixelSize(21))
     }
 
     fun setListener(listener: Listener) {
@@ -161,12 +186,12 @@ class BreadcrumbLayout : HorizontalScrollView {
         val scrollX = if (layoutDirection == View.LAYOUT_DIRECTION_LTR) {
             selectedItemView.left - itemsLayout.paddingStart
         } else {
-            selectedItemView.right - width + itemsLayout.paddingStart
+            selectedItemView.right - pathScroll.width + itemsLayout.paddingStart
         }
         if (!isFirstScroll && isShown) {
-            smoothScrollTo(scrollX, 0)
+            pathScroll.smoothScrollTo(scrollX, 0)
         } else {
-            scrollTo(scrollX, 0)
+            pathScroll.scrollTo(scrollX, 0)
         }
         isFirstScroll = false
     }

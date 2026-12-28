@@ -1163,6 +1163,52 @@ class FileListFragmentTest {
 
     // Pick modes
 
+    @Test
+    fun homeHandlesSelectionAndSearchLikeBackBeforeLeavingTheFolder() {
+        file("notes.txt")
+        launch()
+        val home = activity.findViewById<View>(R.id.action_home)
+        assertTrue(home.isVisible)
+        assertTrue(row("notes.txt").performLongClick())
+        assertTrue(viewModel.selectedFiles.isNotEmpty())
+        home.performClick()
+        assertTrue(viewModel.selectedFiles.isEmpty())
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        val search = toolbar.menu.findItem(R.id.action_search)
+        assertTrue(search.expandActionView())
+        (search.actionView as SearchView).setQuery("notes", true)
+        idleMainUntil { viewModel.searchState.isSearching && viewModel.fileListStateful is Success }
+        home.performClick()
+        assertFalse(search.isActionViewExpanded)
+        assertFalse(viewModel.searchState.isSearching)
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        home.performClick()
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+            startedActivity().component!!.className)
+    }
+
+    @Test
+    fun everyPickerHidesHomeInBothTheBreadcrumbAndTheDrawer() {
+        val actions = listOf(Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
+            Intent.ACTION_CREATE_DOCUMENT, Intent.ACTION_OPEN_DOCUMENT_TREE)
+        for ((index, action) in actions.withIndex()) {
+            if (index != 0) controller.pause().stop().destroy()
+            launch(pickIntent(action))
+            val home = activity.findViewById<View>(R.id.action_home)
+            assertFalse(action, home.isVisible)
+            val drawer = fragment.childFragmentManager.fragments
+                .filterIsInstance<me.zhanghai.android.files.navigation.NavigationFragment>().single()
+            val adapters = (drawer.requireView().findViewById<RecyclerView>(R.id.recyclerView).adapter
+                as androidx.recyclerview.widget.ConcatAdapter).adapters
+            val items = adapters.filterIsInstance<me.zhanghai.android.files.navigation.NavigationListAdapter>().single().list
+            assertFalse(action, items.any { it is me.zhanghai.android.files.navigation.HomeItem })
+            me.zhanghai.android.files.home.goHome(activity)
+            assertEquals(null, shadowOf(activity).nextStartedActivity)
+            assertFalse(activity.isFinishing)
+        }
+    }
+
     private fun pickIntent(action: String, type: String = "*/*"): Intent =
         FileListActivity.own(Intent(RuntimeEnvironment.getApplication(), FileListActivity::class.java))
             .setAction(action)

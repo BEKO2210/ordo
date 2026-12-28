@@ -55,6 +55,7 @@ import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
     private var isOwnStart = false
     private var pendingArchive: Path? = null
+    private var openingArchive: Path? = null
     private var isArchiveDialogVisible = false
     private val pickArchiveTarget = registerForActivityResult(FileListActivity.OpenDirectoryContract()) { target ->
         val source = pendingArchive
@@ -75,6 +76,11 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
         intent.removeExtra(FileListOrigin.EXTRA)
         pendingArchive = savedInstanceState?.getString(STATE_ARCHIVE_SOURCE)?.let { Paths.get(URI(it)) }
+        openingArchive = savedInstanceState?.getString(STATE_ARCHIVE_OPEN)?.let { Paths.get(URI(it)) }
+        openingArchive?.let {
+            openArchivePath(it)
+            return
+        }
         isArchiveDialogVisible = supportFragmentManager.fragments.any { it is OpenArchiveDialogFragment }
         if (pendingArchive != null || isArchiveDialogVisible) return
         val path = intent.extraPath
@@ -83,6 +89,10 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             return
         }
         lifecycleScope.launch {
+            if (!isOwnStart && ShortcutTasks.resume(this@OpenFileActivity, "file:${path.toUri()}")) {
+                finish()
+                return@launch
+            }
             // The type comes from the file, never from the intent: this activity is exported, and a type
             // another app names would choose which app gets the file (and whether the installer opens).
             // Everything below works on the resolved name, so a symlink swapped in afterwards changes nothing, and a
@@ -178,15 +188,31 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             showToast(R.string.file_open_unavailable)
             return
         }
-        startActivitySafe(intent)
+        startFileActivity(intent)
+    }
+
+    private suspend fun startFileActivity(target: Intent) {
+        if (isOwnStart) {
+            startActivitySafe(target)
+        } else {
+            val path = intent.extraPath ?: return
+            ShortcutTasks.open(this, "file:${path.toUri()}") { target }
+        }
     }
 
     private var isApkDialogVisible = false
 
     override fun openArchive(file: FileItem) {
         isArchiveDialogVisible = false
-        startActivitySafe(FileListActivity.createViewIntent(file.listablePath))
-        finish()
+        openArchivePath(file.listablePath)
+    }
+
+    private fun openArchivePath(path: Path) {
+        openingArchive = path
+        lifecycleScope.launch {
+            startFileActivity(FileListActivity.createViewIntent(path))
+            finish()
+        }
     }
 
     override fun extractArchive(file: FileItem) {
@@ -200,7 +226,7 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
         if (pendingArchive == null && !isChangingConfigurations) finish()
     }
 
-    private fun openApk(path: Path) {
+    private suspend fun openApk(path: Path) {
         if (!isOwnStart) {
             viewApk(path)
             return
@@ -213,7 +239,7 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                 MaterialAlertDialogBuilder(this)
                     .setMessage(R.string.file_open_apk_message)
                     .setPositiveButton(R.string.install) { _, _ -> installApk(path) }
-                    .setNegativeButton(R.string.view) { _, _ -> viewApk(path) }
+                    .setNegativeButton(R.string.view) { _, _ -> lifecycleScope.launch { viewApk(path) } }
                     .setNeutralButton(android.R.string.cancel, null)
                     .setOnDismissListener { finish() }
                     .show()
@@ -225,8 +251,8 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
         startActivitySafe(path.fileProviderUri.createInstallPackageIntent())
     }
 
-    private fun viewApk(path: Path) {
-        startActivitySafe(FileListActivity.createViewIntent(path.createArchiveRootPath()))
+    private suspend fun viewApk(path: Path) {
+        startFileActivity(FileListActivity.createViewIntent(path.createArchiveRootPath()))
     }
 
     private fun openFileMimeType(path: String): MimeType {
@@ -243,12 +269,14 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
         outState.putString(STATE_ARCHIVE_SOURCE, pendingArchive?.toUri()?.toString())
+        outState.putString(STATE_ARCHIVE_OPEN, openingArchive?.toUri()?.toString())
     }
 
     companion object {
         private const val ACTION_OPEN_FILE = "me.zhanghai.android.files.intent.action.OPEN_FILE"
         private const val STATE_OWN_START = "ordo_open_file_own_start"
         private const val STATE_ARCHIVE_SOURCE = "ordo_open_archive_source"
+        private const val STATE_ARCHIVE_OPEN = "ordo_open_archive_open"
 
         fun createIntent(path: Path, mimeType: MimeType): Intent =
             Intent(application, OpenFileActivity::class.java)

@@ -13,6 +13,8 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.commit
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import java8.nio.file.Path
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.file.MimeType
@@ -23,14 +25,29 @@ import me.zhanghai.android.files.util.putArgs
 
 class FileListActivity : AppActivity() {
     private lateinit var fragment: FileListFragment
+    private var routingShortcut = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null || savedInstanceState.getBoolean(STATE_ROUTING_SHORTCUT)) {
             val (admitted, isOwnStart) = FileListOrigin.admit(intent)
+            val path = admitted.extraPath
+            if (!isOwnStart && path != null && admitted.action == Intent.ACTION_VIEW &&
+                admitted.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT == 0 &&
+                admitted.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0 &&
+                admitted.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK) != 0) {
+                routingShortcut = true
+                lifecycleScope.launch {
+                    ShortcutTasks.open(this@FileListActivity, "folder:${path.toUri()}") {
+                        admitted
+                    }
+                    finish()
+                }
+                return
+            }
             fragment = FileListFragment().putArgs(FileListFragment.Args(admitted, isOwnStart))
             supportFragmentManager.commit { add(android.R.id.content, fragment) }
         } else {
@@ -40,13 +57,19 @@ class FileListActivity : AppActivity() {
     }
 
     override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
-        if (fragment.onKeyShortcut(keyCode, event)) {
+        if (::fragment.isInitialized && fragment.onKeyShortcut(keyCode, event)) {
             return true
         }
         return super.onKeyShortcut(keyCode, event)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_ROUTING_SHORTCUT, routingShortcut)
+    }
+
     companion object {
+        private const val STATE_ROUTING_SHORTCUT = "routing_shortcut"
         fun createViewIntent(path: Path): Intent =
             own(FileListActivity::class.createIntent())
                 .setAction(Intent.ACTION_VIEW)
@@ -63,7 +86,9 @@ class FileListActivity : AppActivity() {
                 FileListLaunchActivity::class.createIntent()
             } else {
                 FileListActivity::class.createIntent()
-            }).apply { extraPath = path }
+            }).setAction(Intent.ACTION_VIEW)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+                .apply { extraPath = path }
 
         /** Opens the containing folder and asks its normal file list to reveal and select [path]. */
         fun createShowInFolderIntent(path: Path): Intent =
