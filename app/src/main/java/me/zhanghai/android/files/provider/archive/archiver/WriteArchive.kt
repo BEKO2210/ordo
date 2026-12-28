@@ -148,16 +148,24 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
             oneByteBuffer.clear()
             oneByteBuffer.put(b.toByte())
             oneByteBuffer.flip()
-            while (oneByteBuffer.hasRemaining()) {
-                Archive.writeData(archive, oneByteBuffer)
-            }
+            writeFully(oneByteBuffer)
         }
 
         @Throws(IOException::class)
         override fun write(b: ByteArray, off: Int, len: Int) {
-            val buffer = ByteBuffer.wrap(b, off, len)
+            writeFully(ByteBuffer.wrap(b, off, len))
+        }
+
+        @Throws(IOException::class)
+        private fun writeFully(buffer: ByteBuffer) {
             while (buffer.hasRemaining()) {
+                val before = buffer.position()
                 Archive.writeData(archive, buffer)
+                if (buffer.position() == before) {
+                    // libarchive clamps to the remaining entry size and returns 0 once it is full:
+                    // spinning here would burn the CPU forever.
+                    throw IOException("Archive entry is full (${buffer.remaining()} bytes left)")
+                }
             }
         }
     }

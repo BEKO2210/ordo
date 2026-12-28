@@ -74,7 +74,7 @@ class ByteString internal constructor(
     fun contains(byte: Byte): Boolean = indexOf(byte) != -1
 
     fun indexOf(substring: ByteString, fromIndex: Int = 0): Int {
-        for (index in fromIndex.coerceAtLeast(0)..<length - substring.length) {
+        for (index in fromIndex.coerceAtLeast(0)..length - substring.length) {
             if (startsWith(substring, index)) {
                 return index
             }

@@ -37,6 +37,7 @@ import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toCopyOptions
 import me.zhanghai.android.files.provider.common.toInt
 import me.zhanghai.android.files.provider.common.toLinkOptions
+import me.zhanghai.android.files.provider.common.scansMediaStore
 import me.zhanghai.android.files.provider.common.toOpenOptions
 import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
@@ -101,9 +102,14 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
                 e.printStackTrace()
             }
         }
-        val javaFile = file.toFile()
-        MediaScanner.scan(javaFile)
-        return MediaScanner.createScanOnCloseFileChannel(fileChannel, javaFile)
+        // Reads (thumbnails, playback, copy sources) must not queue MediaProvider work; only opens that can
+        // change the file, so a save or a copy target is still scanned afterwards.
+        if (openOptions.scansMediaStore()) {
+            val javaFile = file.toFile()
+            MediaScanner.scan(javaFile)
+            return MediaScanner.createScanOnCloseFileChannel(fileChannel, javaFile)
+        }
+        return fileChannel
     }
 
     @Throws(IOException::class)

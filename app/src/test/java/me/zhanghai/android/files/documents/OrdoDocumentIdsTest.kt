@@ -104,6 +104,20 @@ class OrdoDocumentIdsTest {
         assertEquals(files[0], OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(files[0]), bases, recent))
         assertNull(OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(secretFile), bases, recent))
         assertNull(OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(files[59]), bases, recent))
+        // After it leaves the recent list, a persisted grant still opens via fileOfGranted; tree stays narrow.
+        assertEquals(files[59], OrdoDocumentIds.fileOfGranted(OrdoDocumentIds.idOf(files[59])))
+        assertNull(OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(files[59]), bases, recent))
+    }
+
+    @Test
+    fun adoptedStorageAppPrivateTreesStayPrivate() {
+        assertTrue(
+            OrdoDocumentIds.isPrivate(
+                File("/mnt/expand/uuid/user/0/com.example/shared_prefs/x.xml")
+            )
+        )
+        assertTrue(OrdoDocumentIds.isPrivate(File("/mnt/expand/uuid/data/com.example/files/x")))
+        assertFalse(OrdoDocumentIds.isPrivate(File("/storage/emulated/0/Music/song.mp3")))
     }
 
     @Test

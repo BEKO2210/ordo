@@ -66,6 +66,8 @@ public final class FakeLibArchive {
         public byte[] passphrase;
         public final Map<String, String> formatOptions = new HashMap<>();
         public boolean freed;
+        /** Bytes still accepted for the current entry; libarchive clamps and returns 0 when this hits 0. */
+        long remainingEntryBytes = Long.MAX_VALUE;
     }
 
     public static final class ReadState {
@@ -143,15 +145,23 @@ public final class FakeLibArchive {
         if (state.passphrase != null) {
             entry.password = new String(state.passphrase, StandardCharsets.UTF_8);
         }
+        state.remainingEntryBytes = entry.size >= 0 ? entry.size : Long.MAX_VALUE;
         emit(state, encodeHeader(entry));
     }
 
     static void writeData(long archive, ByteBuffer buffer) throws ArchiveException {
         WriteState state = write(archive);
-        // Like the JNI: the bytes from position to limit, at most one block per call.
-        int length = Math.min(buffer.remaining(), 4096);
+        // Like libarchive: clamp to the remaining entry size; once full, advance nothing (return 0).
+        if (state.remainingEntryBytes <= 0) {
+            return;
+        }
+        int length = (int) Math.min(Math.min(buffer.remaining(), 4096), state.remainingEntryBytes);
+        if (length <= 0) {
+            return;
+        }
         byte[] bytes = new byte[length];
         buffer.get(bytes);
+        state.remainingEntryBytes -= length;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(RECORD_DATA);
         writeBytes(out, bytes);

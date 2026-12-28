@@ -20,6 +20,9 @@ import android.os.CancellationSignal
 import android.os.OperationCanceledException
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.io.FileNotFoundException
 import java8.nio.file.Paths
@@ -325,5 +328,43 @@ class OrdoDocumentsProviderTest {
         val photo = File(music, "p.png").apply { writeBytes(png(10, 10)) }
         val signal = CancellationSignal().apply { cancel() }
         assertThrows(OperationCanceledException::class.java) { provider.openDocumentThumbnail(id(photo), null, signal) }
+    }
+
+    @Test
+    fun bookmarksRootBlocksOpenDocumentTreeOnApi30() {
+        val cursor = provider.queryDocument(OrdoDocumentIds.ROOT, null)
+        assertTrue(cursor.moveToFirst())
+        val flags = cursor.getInt(cursor.getColumnIndexOrThrow(Document.COLUMN_FLAGS))
+        assertTrue(flags and Document.FLAG_DIR_BLOCKS_OPEN_DOCUMENT_TREE != 0)
+        cursor.close()
+        // Tree navigation under ROOT still works so a single bookmark folder can be chosen.
+        assertTrue(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
+    }
+
+    @Test
+    fun aPersistedFileStillOpensAfterLeavingRecentlyUsed() {
+        val photo = File(storage, "picked.png").apply { writeBytes(png(8, 8)) }
+        FakeMedia.rows = listOf(photo)
+        provider = newProvider()
+        provider.openDocument(id(photo), "r", null).close()
+        FakeMedia.rows = emptyList()
+        provider = newProvider()
+        // Tree must not widen: outside favourites, isChildDocument stays false.
+        assertFalse(provider.isChildDocument(OrdoDocumentIds.ROOT, id(photo)))
+        provider.openDocument(id(photo), "r", null).close()
+    }
+
+    @Test
+    fun aFailedThumbnailCompressIsNotHandedOut() {
+        mockkObject(OrdoDocumentsProvider)
+        try {
+            every { OrdoDocumentsProvider.compressJpegThumbnail(any(), any()) } returns false
+            val photo = File(music, "fail.png").apply { writeBytes(png(10, 10)) }
+            assertThrows(FileNotFoundException::class.java) {
+                provider.openDocumentThumbnail(id(photo), Point(100, 100), null)
+            }
+        } finally {
+            unmockkObject(OrdoDocumentsProvider)
+        }
     }
 }

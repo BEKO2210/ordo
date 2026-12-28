@@ -117,7 +117,11 @@ internal object ForeignCopyMove {
         }
         // We don't take error when copying attribute fatal, so errors will only be logged from
         // now on.
-        val targetAttributeView = target.getFileAttributeView(BasicFileAttributeView::class.java)!!
+        // A copied symlink must not have its times written through to the link target.
+        val targetAttributeView = target.getFileAttributeView(
+            BasicFileAttributeView::class.java,
+            *if (sourceAttributes.isSymbolicLink) arrayOf(LinkOption.NOFOLLOW_LINKS) else emptyArray()
+        )!!
         val lastModifiedTime = sourceAttributes.lastModifiedTime()
             .takeIf { it != FileTime::class.EPOCH }
         val lastAccessTime = if (copyOptions.copyAttributes) {
@@ -603,8 +607,14 @@ internal object ForeignCopyMove {
             replaceJournal?.forget(journalRecord)
             throw e
         }
-        replaceJournal?.forget(journalRecord)
+        // Same order as LinuxCopyMove.renamePartOverTarget: remove the aside first, then drop the journal
+        // record only when it is gone; otherwise keep the record so putBack can still finish the cleanup.
         deleteQuietly(backup)
+        if (backup.notExists(LinkOption.NOFOLLOW_LINKS)) {
+            replaceJournal?.forget(journalRecord)
+        } else {
+            replaceJournal?.release(journalRecord)
+        }
         return result
     }
 

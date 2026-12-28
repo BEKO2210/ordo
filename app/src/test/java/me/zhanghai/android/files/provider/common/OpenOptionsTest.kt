@@ -21,6 +21,15 @@ class OpenOptionsTest {
         assertFalse(readOnly.create || readOnly.truncateExisting)
     }
 
+    @Test fun mediaStoreScanIsOnlyForOpensThatCanChangeTheFile() {
+        assertFalse(setOf<OpenOption>(StandardOpenOption.READ).toOpenOptions().scansMediaStore())
+        assertTrue(setOf<OpenOption>(StandardOpenOption.WRITE).toOpenOptions().scansMediaStore())
+        assertTrue(setOf<OpenOption>(StandardOpenOption.DELETE_ON_CLOSE).toOpenOptions().scansMediaStore())
+        assertTrue(
+            setOf<OpenOption>(StandardOpenOption.READ, StandardOpenOption.WRITE).toOpenOptions().scansMediaStore()
+        )
+    }
+
     @Test fun incompatibleAndUnknownOptionsThrow() {
         assertThrows(IllegalStateException::class.java) {
             setOf<OpenOption>(StandardOpenOption.READ, StandardOpenOption.APPEND).toOpenOptions()
