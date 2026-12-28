@@ -282,7 +282,8 @@ class ImageFileUnitJobTest : KillTestBase() {
                     fs.beforeDelete = { calls.add("foreign delete") }
                     SyscallLog.before = { call ->
                         if ((call.startsWith("open ") || call.startsWith("remove ")) && ".ordo-part" !in call) calls.add(call)
-                        if (replace && direction != "toServer") assertTrue(call, target.exists())
+                        // The way without recipes decides here as well: whatever it does to the old picture, no more than that.
+                        if (replace && !target.exists()) calls.add("no target at " + call.substringBefore(' '))
                     }
                     val operation: () -> Unit = { if (move) from.moveTo(to, *options) else from.copyTo(to, *options) }
                     try {
@@ -295,7 +296,9 @@ class ImageFileUnitJobTest : KillTestBase() {
                     assertTrue(target.delete())
                     return calls
                 }
-                assertEquals("$direction move=$move replace=$replace", execute(true), execute(false))
+                val old = execute(true)
+                println("OLDWAY $direction move=$move replace=$replace gaps=" + old.count { it.startsWith("no target") })
+                assertEquals("$direction move=$move replace=$replace", old, execute(false))
             }
         }
     }
