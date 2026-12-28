@@ -114,7 +114,7 @@ internal class EditorStudio(
     private val bar = frame.findViewById<LinearLayout>(R.id.studioBar)
     private val undo = frame.findViewById<ImageButton>(R.id.studioUndo)
     private val redo = frame.findViewById<ImageButton>(R.id.studioRedo)
-    private val history = frame.findViewById<View>(R.id.studioHistory)
+    private val history = frame.findViewById<LinearLayout>(R.id.studioHistory)
     private val save = frame.findViewById<TextView>(R.id.studioSave)
     private val row = frame.findViewById<LinearLayout>(R.id.studioRow)
     private val slot = frame.findViewById<FrameLayout>(R.id.studioSlot)
@@ -519,6 +519,7 @@ internal class EditorStudio(
             (stack.parent as? ViewGroup)?.removeView(stack)
             floatStack = null
             if (history.parent == null) {
+                history.orientation = LinearLayout.HORIZONTAL
                 bar.addView(history, historyIndex.coerceAtMost(bar.childCount), LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
             }
         }
@@ -557,16 +558,19 @@ internal class EditorStudio(
                 if (withBrush) addView(rulerCard, LinearLayout.LayoutParams(width, WRAP_CONTENT))
             }
             val start = startInset() + dp(8)
-            val stackPad = start + if (withBrush) width else history.width.takeIf { it > 0 } ?: dp(96)
+            val stackPad = start + if (withBrush) width else dp(48)
             val side = if (tool == Tool.CROP) dp(20) else 0
             val stageW = stage.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
             val stageH = stage.height.takeIf { it > 0 } ?: context.resources.displayMetrics.heightPixels
-            val topPad = binding.appBar.height.takeIf { it > 0 } ?: dp(48)
+            // With the buttons in it: right after another of these tools the bar is still low without them.
+            val topPad = maxOf(binding.appBar.height, insets.top + dp(48))
             val photoW = picture.width().takeIf { it > 0f } ?: 16f
             val photoH = picture.height().takeIf { it > 0f } ?: 9f
             // Heal needs the brush card beside the photo; others only float when that keeps the photo larger.
             if (withBrush || preferFloatHistory(stageW, stageH, stackPad, topPad, 0, side, photoW, photoH)) {
                 floatStack = stack
+                // One above the other they take the photo 48 dp, not 96.
+                if (!withBrush) history.orientation = LinearLayout.VERTICAL
                 // Clear of the cutout and the status bar: the test window puts a 40 dp cutout on the start edge.
                 stage.addView(stack, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL).apply {
                     marginStart = start
@@ -574,6 +578,7 @@ internal class EditorStudio(
                     bottomMargin = insets.bottom
                 })
             } else {
+                stack.removeAllViews()
                 bar.addView(history, historyIndex.coerceAtMost(bar.childCount), LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
             }
         } else if (withBrush) {
@@ -1129,7 +1134,7 @@ internal class EditorStudio(
         // Low-window brush stack: its own column at the start; the photo is centred in what remains.
         val stack = floatStack
         val stackPad = if (stack == null) 0 else {
-            val width = stack.width.takeIf { it > 0 } ?: minOf(columnWidth, if (tool == Tool.HEAL) dp(152) else dp(96))
+            val width = stack.width.takeIf { it > 0 } ?: minOf(columnWidth, if (tool == Tool.HEAL) dp(152) else dp(48))
             val margin = (stack.layoutParams as? FrameLayout.LayoutParams)?.marginStart ?: (startInset() + dp(8))
             margin + width
         }
