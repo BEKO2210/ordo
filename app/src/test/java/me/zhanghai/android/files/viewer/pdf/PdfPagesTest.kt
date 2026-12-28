@@ -16,6 +16,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -84,5 +85,47 @@ class PdfPagesTest {
         every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } returns Unit
         assertNotNull(pages.render(2, 100, 100))
         assertEquals(3, pages.count)
+    }
+
+    @Test(timeout = 20_000)
+    fun aRenderThatBecameUnwantedWhileWaitingIsNotStarted() {
+        val drawing = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } answers {
+            drawing.countDown()
+            goOn.await()
+        }
+
+        val first = thread { pages.render(0, 100, 100) }
+        drawing.await()
+        val active = AtomicBoolean(true)
+        val checked = CountDownLatch(1)
+        val checks = AtomicBoolean(false)
+        var result: Bitmap? = null
+        val second = thread {
+            result = pages.render(1, 100, 100) {
+                if (checks.compareAndSet(false, true)) checked.countDown()
+                active.get()
+            }
+        }
+        checked.await()
+        active.set(false)
+        goOn.countDown()
+        first.join()
+        second.join()
+
+        assertNull(result)
+        verify(exactly = 0) { renderer.openPage(1) }
+    }
+
+    @Test
+    fun aPageThatFinishesAfterItWasCancelledGivesItsBitmapBack() {
+        val bitmap = mockk<Bitmap>(relaxed = true)
+        every { Bitmap.createBitmap(any<Int>(), any<Int>(), any<Bitmap.Config>()) } returns bitmap
+        val active = AtomicBoolean(true)
+        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } answers { active.set(false) }
+
+        assertNull(pages.render(0, 100, 100) { active.get() })
+        verify(exactly = 1) { bitmap.recycle() }
     }
 }
