@@ -286,6 +286,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.9
 
+- [\#601 README: the release link leads to the list of releases](https://github.com/BEKO2210/ordo/pull/601)
 - [\#594 Ordo 1\.4\.0: the new design, more colours, settings for Ordo Images](https://github.com/BEKO2210/ordo/pull/594)
 - [\#598 Website: verification file for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/598)
 - [\#597 Website: verification for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/597)
