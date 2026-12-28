@@ -69,6 +69,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var beforeRead: (Path) -> Unit = {}
 
+    /** Called before a channel read, e.g. to hold a media loader while testing its UI. */
+    @Volatile
+    var beforeChannelRead: (Path) -> Unit = {}
+
     /** Called before a folder is listed, e.g. to make it unreadable. */
     @Volatile
     var beforeList: (Path) -> Unit = {}
@@ -160,7 +164,10 @@ internal class NioTestFileSystem : FileSystem() {
         ): SeekableByteChannel {
             val channel = io { java.nio.channels.FileChannel.open(file.nio, options.toTypedArray().nio().toSet()) }
             return object : SeekableByteChannel {
-                override fun read(destination: ByteBuffer): Int = channel.read(destination)
+                override fun read(destination: ByteBuffer): Int {
+                    beforeChannelRead(file)
+                    return channel.read(destination)
+                }
                 override fun write(source: ByteBuffer): Int = channel.write(source)
                 override fun position(): Long = channel.position()
                 override fun position(newPosition: Long): SeekableByteChannel = apply { channel.position(newPosition) }
