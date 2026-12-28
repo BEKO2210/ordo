@@ -11,8 +11,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** FLAG_SECURE, the vault-viewer timeout, private file URIs, and a show list that died with the process. */
+@RunWith(RobolectricTestRunner::class)
 class ImageViewerGuardsTest {
     private val pkg = "com.beko2210.ordo"
     private val roots = listOf("/data/data/$pkg", "/data/user/0/$pkg")

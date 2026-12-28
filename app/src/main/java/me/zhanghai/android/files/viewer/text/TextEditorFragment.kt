@@ -86,6 +86,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreate(savedInstanceState)
 
         setHasOptionsMenu(true)
+        argsFile = args.file
         // Before the ViewModel's first load runs: the draft stamp must win over the file's new stamp.
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_DRAFT_STAMP_MILLIS)) {
             viewModel.restoreDraftStamp(
@@ -125,8 +126,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        argsFile = args.file
 
         val activity = requireActivity() as AppCompatActivity
         activity.lifecycleScope.launchWhenCreated {
