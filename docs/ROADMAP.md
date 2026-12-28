@@ -287,6 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#603 Website: no labels on pictures](https://github.com/BEKO2210/ordo/pull/603)
 - [\#602 Website: rebuilt from the ground up](https://github.com/BEKO2210/ordo/pull/602)
 
 ## Testabdeckung auf dem Weg zu 2.0
