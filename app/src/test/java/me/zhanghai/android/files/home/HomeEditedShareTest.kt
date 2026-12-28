@@ -53,7 +53,7 @@ class HomeEditedShareTest {
         every { anyConstructed<HomeRepository>().load(any(), any()) } returns HomeState(isLoading = false)
         every { anyConstructed<HomeRepository>().loadCounts(any()) } answers { firstArg() }
         controller = Robolectric.buildActivity(AppCompatActivity::class.java)
-        controller.get().setTheme(R.style.Theme_MaterialFiles)
+        controller.get().setTheme(R.style.Theme_MaterialFiles_Material3)
         controller.setup()
     }
 
