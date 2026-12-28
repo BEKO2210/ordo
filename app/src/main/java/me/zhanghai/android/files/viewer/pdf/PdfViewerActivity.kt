@@ -42,6 +42,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
@@ -79,8 +80,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private var pages: PdfPages? = null
 
-    /** All that were made, also those the pager keeps for later: it has only a handful. */
-    private val pageViews = mutableListOf<PhotoView>()
+    /** The pages currently bound, so the dark switch reaches them without keeping recycled views. */
+    private val pageViews = mutableSetOf<PhotoView>()
 
     /** Turns light into dark; null shows the pages as they are. */
     private var pageFilter: ColorFilter? = null
@@ -428,29 +429,46 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     )
                     maximumScale = 6f
                     colorFilter = pageFilter
-                    pageViews += this
                 }
             )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            holder.renderJob?.cancel()
             val view = holder.view
             view.setImageDrawable(null)
             view.tag = position
+            view.colorFilter = pageFilter
+            pageViews += view
             val metrics = resources.displayMetrics
-            lifecycleScope.launch {
+            holder.renderJob = lifecycleScope.launch {
+                val renderJob = coroutineContext[Job] ?: return@launch
                 val bitmap = withContext(Dispatchers.IO) {
-                    pages.render(position, metrics.widthPixels, metrics.heightPixels)
+                    pages.render(position, metrics.widthPixels, metrics.heightPixels) { renderJob.isActive }
                 }
-                if (view.tag == position) {
+                if (renderJob.isActive && view.tag == position) {
                     view.setImageBitmap(bitmap)
                     if (bitmap == null) {
                         showToast(getString(R.string.pdf_viewer_page_error_format, position + 1), Toast.LENGTH_LONG)
                     }
+                } else {
+                    bitmap?.recycle()
                 }
             }
         }
 
-        inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view)
+        override fun onViewRecycled(holder: ViewHolder) {
+            super.onViewRecycled(holder)
+
+            holder.renderJob?.cancel()
+            holder.renderJob = null
+            holder.view.tag = null
+            holder.view.setImageDrawable(null)
+            pageViews -= holder.view
+        }
+
+        inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view) {
+            var renderJob: Job? = null
+        }
     }
 }
 
