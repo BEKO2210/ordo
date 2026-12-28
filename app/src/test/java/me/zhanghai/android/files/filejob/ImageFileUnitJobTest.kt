@@ -10,7 +10,6 @@ import android.os.Looper
 import android.system.OsConstants
 import java.io.File
 import java.io.IOException
-import java.io.InterruptedIOException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.copyTo
@@ -145,6 +144,31 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun serverReplacementAttachesTheEditEvenWhenRemovingTheOldFilesFails() {
+        for (move in listOf(true, false)) {
+            val source = picture(dir("server-source-$move", card))
+            val target = picture(dir("server-target-$move", card), text = "old")
+            var refused = false
+            fs.beforeDelete = { path ->
+                if (".ordo-bak-" in path.fileName.toString()) {
+                    refused = true
+                    assertUnit(target)
+                    throw IOException("Disconnected")
+                }
+            }
+            val errors = mutableListOf<IOException>()
+            ImageFileUnits.reporting({ _, error -> errors.add(error) }) {
+                if (move) fs.path(source).moveTo(fs.path(target), StandardCopyOption.REPLACE_EXISTING)
+                else fs.path(source).copyTo(fs.path(target), StandardCopyOption.REPLACE_EXISTING)
+            }
+            assertTrue(refused)
+            assertEquals("Disconnected", errors.single().message)
+            assertUnit(target)
+            if (move) assertTrue(source.parentFile!!.list()!!.isEmpty()) else assertUnit(source)
+        }
+    }
+
+    @Test
     fun aQuotaBoundaryOnTheSameDeviceFallsBackToCopyAndDelete() {
         for (privately in listOf(false, true)) {
             val source = picture(dir("quota-$privately", storage), privately = privately)
@@ -216,6 +240,94 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun aFolderRenameFinishesWhileAnotherJobKeepsSavingEdits() {
+        val album = dir("album", storage)
+        picture(album, privately = true)
+        val other = file("outside.jpg", "other", storage)
+        val latest = EditRecipe(listOf(ExposureOperation(1f)))
+        var walks = 0
+        SyscallLog.before = { call ->
+            if (call == "opendir $album") {
+                ++walks
+                if (!LinuxCopyMove.nameLock.isHeldByCurrentThread) {
+                    val save = java.util.concurrent.FutureTask { recipes.save(other.toPath(), latest) }
+                    Thread(save).start()
+                    save.get(10, java.util.concurrent.TimeUnit.SECONDS)
+                } else assertTrue(Thread.holdsLock(EditRecipeStore.operationLock))
+            }
+        }
+        try {
+            RenameFileJob(album.linux, "renamed").runJobOk()
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertEquals(2, walks)
+        assertEquals(latest, recipes.load(other.toPath())!!.recipe)
+        assertUnit(File(storage, "renamed/p.jpg"))
+        assertFalse(album.exists())
+    }
+
+    @Test
+    fun aPrivateListingDuringSaveDoesNotHideTheFinishedEdit() {
+        val source = file("x".repeat(242) + ".jpg", "photo", storage)
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        var listed = false
+        EditRecipeStore.cachingFiles {
+            DiskSteps.watch({ call ->
+                if (!listed && call.method == "io.FileDescriptor.sync") {
+                    listed = true
+                    assertTrue(recipes.filesFor(source.toPath()).isEmpty())
+                }
+            }) { recipes.save(source.toPath(), recipe) }
+            assertTrue(listed)
+            assertEquals(recipes.sidecarFor(source.toPath()), recipes.filesFor(source.toPath()).getValue(""))
+        }
+    }
+
+    @Test
+    fun fullPrivateStorageDoesNotBlockAnAlbumRenameOrDiscardItsRecipes() {
+        val album = dir("album", storage)
+        val source = picture(album, privately = true)
+        val old = recipes.filesFor(source.toPath()).values.associate { it.toFile() to it.toFile().readBytes() }
+        picture(album, "other.jpg")
+        SyscallLog.before = { call ->
+            if (call.startsWith("open exclusively ") && "image-edit-recipes" in call) {
+                throw SyscallException("open", OsConstants.ENOSPC)
+            }
+        }
+        try {
+            assertEquals(application.getString(R.string.image_unit_incomplete), RenameFileJob(album.linux, "after").runJob())
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertFalse(album.exists())
+        assertEquals("picture", File(storage, "after/p.jpg").readText())
+        assertUnit(File(storage, "after/other.jpg"))
+        for ((file, bytes) in old) assertArrayEquals(bytes, file.readBytes())
+    }
+
+    @Test
+    fun aCaseOnlyRenameChangesBothAdjacentNamesAfterThePicture() {
+        val source = picture(storage, "Photo.jpg")
+        val target = File(storage, "photo.jpg")
+        java.nio.file.Files.createLink(target.toPath(), source.toPath())
+        SyscallLog.before = { call ->
+            if (call == "rename $source -> $target") {
+                assertUnit(source)
+                assertTrue(target.delete())
+            }
+        }
+        try {
+            RenameFileJob(source.linux, target.name).runJobOk()
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertUnit(target)
+        assertFalse(source.exists())
+        for (ending in ImageFileUnits.endings) assertFalse(File(source.path + ending).exists())
+    }
+
+    @Test
     fun aCaseOnlyRenameChangesThePrivateKey() {
         val source = picture(storage, "Photo.jpg", true)
         val older = recipes.filesFor(source.toPath()).values.toList()
@@ -237,25 +349,52 @@ class ImageFileUnitJobTest : KillTestBase() {
 
     @Test
     fun cancellationDuringRecipeTransferStopsBeforeTheNextPicture() {
-        for (move in listOf(false, true)) {
-            val source = picture(dir("cancel-$move", storage))
+        for (move in listOf(false, true)) for (late in listOf(false, true)) {
+            val parent = dir("cancel-$move-$late", storage)
+            val source = if (late) file("p.jpg", "picture", parent) else picture(parent)
             val next = file("next.jpg", "next", source.parentFile!!)
-            val target = dir("cancel-$move", card)
+            val target = dir("cancel-$move-$late", card)
+            val latest = EditRecipe(listOf(ExposureOperation(1f)))
+            var writingRecipe = false
             var interrupted = false
             fs.beforeCreate = {
-                if ("ordo-edit" in it.toString()) {
-                    interrupted = true
-                    throw InterruptedIOException()
-                }
+                writingRecipe = "ordo-edit" in it.toString()
+                if (late && !writingRecipe) recipes.save(source.toPath(), latest)
             }
             val sources = listOf(source.linux, next.linux)
             val job = if (move) MoveFileJob(sources, fs.path(target)) else CopyFileJob(sources, fs.path(target))
-            job.runJobOk()
+            DiskSteps.watch({ call ->
+                if (writingRecipe && !interrupted && call.method == "io.FileDescriptor.sync") {
+                    interrupted = true
+                    Thread.currentThread().interrupt()
+                }
+            }) { assertEquals(application.getString(R.string.image_unit_incomplete), job.runJob()) }
+            ShadowToast.reset()
             assertTrue(interrupted)
-            assertUnit(source)
+            assertEquals("picture", File(target, source.name).readText())
+            if (late) {
+                assertEquals(!move, source.exists())
+                assertEquals(latest.toJson(), File(source.path + EditRecipeStore.SUFFIX).readText())
+            } else assertUnit(source)
             assertTrue(next.exists())
             assertFalse(File(target, next.name).exists())
         }
+    }
+
+    @Test
+    fun aLocalCommandMovesAPdfWithoutTheNativeProvider() {
+        val source = file("notes.pdf", "pages", storage)
+        val target = File(dir("documents", storage), source.name)
+        val runner = CommandRunner(storage, false, trash = { null }, untrash = { false },
+            transfer = ImageFileUnits::transferLocal)
+        SyscallLog.before = { throw AssertionError("Unexpected provider call: $it") }
+        try {
+            assertTrue(runner.moveTo(source, target))
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertFalse(source.exists())
+        assertEquals("pages", target.readText())
     }
 
     @Test
@@ -278,6 +417,13 @@ class ImageFileUnitJobTest : KillTestBase() {
                     val to = if (direction == "toServer") fs.path(target) else target.linux
                     val options = if (replace) arrayOf(StandardCopyOption.REPLACE_EXISTING) else emptyArray()
                     val calls = mutableListOf<String>()
+                    val probes = mutableListOf<String>()
+                    fs.beforeReadAttributes = { path ->
+                        if (direction == "fromServer") {
+                            if (ImageFileUnits.companionOf(path) == from) probes.add(path.fileName.toString())
+                            else calls.add(if (path == from) "picture attributes" else "other attributes")
+                        }
+                    }
                     fs.beforeRead = { calls.add("foreign read") }
                     fs.beforeDelete = { calls.add("foreign delete") }
                     SyscallLog.before = { call ->
@@ -293,6 +439,9 @@ class ImageFileUnitJobTest : KillTestBase() {
                     }
                     assertEquals(!move, source.exists())
                     assertEquals("source", target.readText())
+                    if (direction == "fromServer") {
+                        assertEquals(if (raw) emptyList() else ImageFileUnits.endings.map { source.name + it }, probes)
+                    }
                     assertTrue(target.delete())
                     return calls
                 }
@@ -454,8 +603,8 @@ class ImageFileUnitJobTest : KillTestBase() {
         val target = picture(dir("cancel-target", card), privately = true, text = "old")
         var count = 0
         SyscallLog.before = { call ->
-            if (call.startsWith("open exclusively ") && ".ordo-bak-" in call && ++count == 2) {
-                throw InterruptedIOException()
+            if (call.startsWith("fsync ") && ".ordo-bak-" in call && ++count == 2) {
+                Thread.currentThread().interrupt()
             }
         }
         try {
@@ -495,21 +644,72 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
-    fun aReplacementInterruptedWithTheOldPictureAlreadyAsideIsRecovered() {
-        val target = File(storage, "hidden.jpg")
-        val old = picture(storage, ".ordo-bak-previous.jpg")
-        val pairs = org.json.JSONArray()
-        for (ending in ImageFileUnits.endings) {
-            pairs.put(org.json.JSONArray(listOf(target.path + ending, old.path + ending)))
+    fun recoverySetsAsideAllRecipesWhenTheReplacementIsGoneOrChanged() {
+        class Killed : Error()
+        for (changed in listOf(false, true)) {
+            val source = picture(dir("incoming-$changed", storage), text = "new")
+            val target = picture(dir("previous-$changed", storage), privately = true, text = "old")
+            val expected = listOf(source, target).flatMap { image ->
+                recipes.filesFor(image.toPath()).values.map { it.toFile().readBytes().toList() }
+            }
+            SyscallLog.before = { call ->
+                if (call == "fsync ${target.parent}" && !source.exists()) throw Killed()
+            }
+            try {
+                org.junit.Assert.assertThrows(Killed::class.java) {
+                    source.linux.moveTo(target.linux, StandardCopyOption.REPLACE_EXISTING)
+                }
+            } finally {
+                SyscallLog.before = {}
+            }
+            assertUnit(target, "new")
+            if (changed) target.writeText("unrelated") else assertTrue(target.delete())
+            startAgain()
+            putBackReplacedFiles()
+            assertNoStagingFiles("changed=$changed")
+            assertTrue(File(application.noBackupFilesDir, "replaced-files").readText().isEmpty())
+            assertEquals(changed, target.exists())
+            if (changed) {
+                assertEquals("unrelated", target.readText())
+                assertTrue(recipes.filesFor(target.toPath()).isEmpty())
+            }
+            val saved = target.parentFile!!.listFiles()!!.filter { ".bak." in it.name }
+            assertEquals(4, saved.size)
+            assertEquals(expected.toSet(), saved.map { it.readBytes().toList() }.toSet())
         }
-        val record = org.json.JSONObject().put("target", target.path).put("backup", old.path)
-            .put("recipes", pairs).put("committed", false)
-        File(application.noBackupFilesDir, "replaced-files").writeText(ImageFileUnits.JOURNAL_PREFIX + record + "\n")
-        startAgain()
-        putBackReplacedFiles()
-        assertUnit(target)
-        assertFalse(old.exists())
-        assertFalse(storage.list()!!.any { ".ordo-bak-" in it })
+    }
+
+    @Test
+    fun replacementPublishesPrivatelyWhenTheFolderRefusesRecipes() {
+        class Killed : Error()
+        for (restart in listOf(false, true)) {
+            val source = picture(dir("incoming-$restart", storage))
+            val target = picture(dir("destination-$restart", storage), text = "old")
+            var kill = restart
+            SyscallLog.before = { call ->
+                if (call.startsWith("open exclusively ${target.parent}/") && "ordo-edit" in call) {
+                    throw SyscallException("open", OsConstants.EACCES)
+                }
+                if (kill && !source.exists() && call == "fsync ${application.noBackupFilesDir}/image-edit-recipes") {
+                    kill = false
+                    throw Killed()
+                }
+            }
+            try {
+                val job = MoveFileJob(listOf(source.linux), target.parentFile!!.linux)
+                if (restart) {
+                    org.junit.Assert.assertThrows(Killed::class.java) { job.runJobOk(replacing()) }
+                    startAgain()
+                    putBackReplacedFiles()
+                } else job.runJobOk(replacing())
+            } finally {
+                SyscallLog.before = {}
+            }
+            assertUnit(target)
+            assertTrue(recipes.filesFor(target.toPath()).values.all { it.parent.toFile().name == "image-edit-recipes" })
+            assertNoStagingFiles("private fallback")
+            assertFalse(source.exists())
+        }
     }
 
     @Test
@@ -767,6 +967,20 @@ class ImageFileUnitJobTest : KillTestBase() {
         CopyFileJob(listOf(incoming.linux), links.linux).runJobOk(replacing())
         assertEquals("different", link.readText())
         assertUnit(original)
+    }
+
+    @Test
+    fun anEditedPictureReplacesALinkWithoutTouchingTheReferencedPicture() {
+        val original = picture(dir("original", storage), privately = true)
+        val link = File(dir("links", storage), "alias.jpg")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), original.toPath())
+        val incoming = picture(dir("incoming", storage), link.name, text = "new")
+        MoveFileJob(listOf(incoming.linux), link.parentFile!!.linux).runJobOk(replacing())
+        assertFalse(java.nio.file.Files.isSymbolicLink(link.toPath()))
+        assertFalse(incoming.exists())
+        assertUnit(link, "new")
+        assertUnit(original)
+        assertNoStagingFiles("link")
     }
 
     @Test

@@ -131,31 +131,35 @@ class EditRecipeStore(private val privateDirectory: Path) {
     fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path = synchronized(operationLock) {
         if (replacing == original) throw FileInUseException(original.toString())
         invalidateLookup()
-        // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
-        if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
-        val sidecar = sidecarFor(original)
-        Files.createDirectories(sidecar.parent)
-        if (keepBackup && Files.isRegularFile(sidecar, LinkOption.NOFOLLOW_LINKS)) {
-            Files.copy(sidecar, sidecar.resolveSibling(sidecar.fileName.toString() + ".bak"),
-                StandardCopyOption.REPLACE_EXISTING)
-        }
-        if (recipe.operations.isEmpty()) {
-            // Every edit was taken back: no empty file stays beside the picture. A private one of an earlier version
-            // may turn up once the current one is gone, hence until none is found.
-            while (true) Files.delete(find(original) ?: return@synchronized sidecar)
-        }
-        // A name of its own, created new: a file that happens to have the temporary name is never written over.
-        withPartFile(sidecar.parent.toFile()) { part ->
-            val temporary = part.toPath()
-            Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
-            part.sync()
-            try {
-                Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-                Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
+        try {
+            // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
+            if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
+            val sidecar = sidecarFor(original)
+            Files.createDirectories(sidecar.parent)
+            if (keepBackup && Files.isRegularFile(sidecar, LinkOption.NOFOLLOW_LINKS)) {
+                Files.copy(sidecar, sidecar.resolveSibling(sidecar.fileName.toString() + ".bak"),
+                    StandardCopyOption.REPLACE_EXISTING)
             }
+            if (recipe.operations.isEmpty()) {
+                // Every edit was taken back: no empty file stays beside the picture. A private one of an earlier version
+                // may turn up once the current one is gone, hence until none is found.
+                while (true) Files.delete(find(original) ?: return@synchronized sidecar)
+            }
+            // A name of its own, created new: a file that happens to have the temporary name is never written over.
+            withPartFile(sidecar.parent.toFile()) { part ->
+                val temporary = part.toPath()
+                Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
+                part.sync()
+                try {
+                    Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                    Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+            sidecar
+        } finally {
+            invalidateLookup()
         }
-        sidecar
     }
 
     fun load(original: Path): LoadedRecipe? {

@@ -100,6 +100,9 @@ internal class NioTestFileSystem : FileSystem() {
     var beforeCreate: (Path) -> Unit = {}
 
     @Volatile
+    var beforeReadAttributes: (Path) -> Unit = {}
+
+    @Volatile
     var wrapAttributes: (BasicFileAttributes) -> BasicFileAttributes = { it }
 
     /** Called before a file's times are set; throws where that must fail. */
@@ -333,6 +336,7 @@ internal class NioTestFileSystem : FileSystem() {
             vararg options: LinkOption
         ): A {
             if (type != BasicFileAttributes::class.java) throw UnsupportedOperationException(type.name)
+            beforeReadAttributes(path)
             val attributes = io {
                 NioFiles.readAttributes(
                     path.nio, java.nio.file.attribute.BasicFileAttributes::class.java, *options.nio()
