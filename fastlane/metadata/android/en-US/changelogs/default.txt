@@ -1,2 +1,3 @@
 Ordo 1.3.10:
 • Sharing from Images, the file list and recent files: for edited pictures Ordo now asks whether to send the edited version or the original. Until now the original was always sent there, including parts you had cropped away.
+• Images: cropped and turned pictures are no longer stretched in the viewer.

@@ -1,2 +1,3 @@
 Ordo 1.3.10:
 • Teilen aus Bildern, Dateiliste und „Zuletzt verwendet“: Bei bearbeiteten Bildern fragt Ordo jetzt, ob die bearbeitete Fassung oder das Original verschickt wird. Bisher ging dort immer das Original hinaus, auch mit weggeschnittenen Teilen.
+• Bilder: Zugeschnittene und gedrehte Bilder werden in der Ansicht nicht mehr verzerrt.

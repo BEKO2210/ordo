@@ -1,6 +1,9 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.image
 
+import me.zhanghai.android.files.editor.image.RotateOperation
+import me.zhanghai.android.files.editor.image.CropOperation
+import android.graphics.Bitmap
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
@@ -445,6 +448,36 @@ class ImageViewerScreenTest {
         assertTrue(chip()!!.isShown)
         // The original file is untouched: the edit is only a recipe beside it.
         assertTrue(file.readBytes().contentEquals(PNG))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aCroppedOrTurnedPictureKeepsItsShape() {
+        // 400 x 300: its left half is 200 x 300, turned it is 300 x 400. Stretched to the original both were 4:3.
+        val shapes = mapOf(
+            CropOperation(0f, 0f, .5f, 1f) to 200f / 300f, RotateOperation(1) to 300f / 400f
+        )
+        for ((operation, shape) in shapes) {
+            val file = temp.newFile("shape-${operation.javaClass.simpleName}.png")
+            file.outputStream().use {
+                Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            EditRecipeStore(temp.newFolder().toPath()).save(file.toPath(), EditRecipe(listOf(operation)))
+            val activity = launchPictures(file)
+            waitFor("the edit") { activity.page(0)?.findViewById<View>(R.id.editedChip)?.isShown == true }
+            val shown = activity.page(0)!!.findViewById<ImageView>(R.id.editedImage).drawable
+            assertEquals("$operation", shape, shown.intrinsicWidth.toFloat() / shown.intrinsicHeight, .01f)
+            // The original below is larger than the crop and must not look out around it.
+            val behind = activity.page(0)!!.findViewById<ImageView>(R.id.editedImage).background
+            assertEquals(255, (behind as android.graphics.drawable.ColorDrawable).alpha)
+        }
+    }
+
+    @Test
+    fun aSmallCropIsCutFromALargerPicture() {
+        assertEquals(2048, editedDecodeEdge(EditRecipe(listOf(ExposureOperation(1f)))))
+        assertEquals(4096, editedDecodeEdge(EditRecipe(listOf(CropOperation(0f, 0f, .5f, .5f)))))
+        assertEquals(4096, editedDecodeEdge(EditRecipe(listOf(CropOperation(0f, 0f, .01f, .01f)))))
     }
 
     @Test
