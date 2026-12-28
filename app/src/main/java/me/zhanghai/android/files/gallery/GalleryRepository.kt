@@ -8,6 +8,7 @@ package me.zhanghai.android.files.gallery
 import android.content.ContentUris
 import android.content.Context
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
 import java8.nio.file.Path
@@ -139,8 +140,10 @@ internal class GalleryRowFile(val filePath: String?, val missing: Boolean, val r
 internal class GalleryFolderIndex(
     private val hasPrivateRecipes: Boolean,
     private val isShared: (String) -> Boolean = ::isSharedStoragePath,
-    private val readRecipe: (Path) -> RecipeThumbnailInfo? = ::readRecipeThumbnail
+    private val readRecipe: (Path) -> RecipeThumbnailInfo? = ::readRecipeThumbnail,
+    private val isMounted: (File) -> Boolean = { Environment.getExternalStorageState(it) == Environment.MEDIA_MOUNTED }
 ) {
+    /** [names] is null when the folder could not be read. */
     private class Folder(val sharedPath: String?, val names: Set<String>?, val writable: Boolean)
 
     private val folders = HashMap<String, Folder>()
@@ -168,7 +171,8 @@ internal class GalleryFolderIndex(
     private fun readFolder(folder: File): Folder {
         // Canonical once per folder, not per picture: shared storage has no links to files.
         val canonical = runCatching { folder.canonicalPath }.getOrNull()
-        val names = folder.list()?.toHashSet()
+        // A deleted folder has no files. One on a card that is out, or that cannot be read now, says nothing about them.
+        val names = folder.list()?.toHashSet() ?: emptySet<String>().takeIf { isMounted(folder) && !folder.exists() }
         return Folder(canonical?.takeIf(isShared), names, folder.canWrite())
     }
 }

@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.app.Application
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import kotlinx.coroutines.cancel
@@ -20,11 +20,11 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class TagEditorWriteViewModelTest {
     @get:Rule val journal = NoJournal()
-    @get:Rule val instant = InstantTaskExecutorRule()
     @get:Rule val folder = TemporaryFolder()
 
     @Test
@@ -40,6 +40,7 @@ class TagEditorWriteViewModelTest {
         model.viewModelScope.cancel()
         val end = System.currentTimeMillis() + 5_000
         while (model.state.value !is TagEditorWriteState.Success && System.currentTimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(10)
         }
         assertTrue(model.state.value is TagEditorWriteState.Success)

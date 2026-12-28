@@ -33,7 +33,6 @@ class CategoryFileListLiveData(
     private var future: Future<Unit>? = null
     private val handler = Handler(Looper.getMainLooper())
     private var pendingSince = 0L
-    private var changedWhileInactive = false
     private var observerRegistered = false
     private val reload = Runnable {
         pendingSince = 0
@@ -46,10 +45,6 @@ class CategoryFileListLiveData(
     // not show deleted files all that time.
     private val observer = object : ContentObserver(handler) {
         override fun onChange(selfChange: Boolean) {
-            if (!hasActiveObservers()) {
-                changedWhileInactive = true
-                return
-            }
             val now = SystemClock.uptimeMillis()
             if (pendingSince == 0L) pendingSince = now
             handler.removeCallbacks(reload)
@@ -64,10 +59,6 @@ class CategoryFileListLiveData(
 
     // A confirmed delete leaves the list at once; when the job is done, the files on disk decide what shows.
     private val pendingDeletesListener = PendingDeletes.Listener { finished ->
-        if (!hasActiveObservers()) {
-            changedWhileInactive = true
-            if (!finished) return@Listener
-        }
         val loaded = loaded
         if (finished) {
             // Not the loaded list again: it still holds the deleted files and would flash them back in. The reload
@@ -96,6 +87,7 @@ class CategoryFileListLiveData(
 
     init {
         PendingDeletes.addListener(pendingDeletesListener)
+        value = Loading(null)
     }
 
     override fun onActive() {
@@ -106,12 +98,8 @@ class CategoryFileListLiveData(
             )
             observerRegistered = true
         }
-        if (changedWhileInactive) {
-            changedWhileInactive = false
-            loadValue(quiet = true)
-        } else if (value == null) {
-            loadValue()
-        }
+        // What changed while nobody was looking was not reported, and a load may have been broken off.
+        loadValue(quiet = true)
     }
 
     override fun onInactive() {
@@ -126,10 +114,8 @@ class CategoryFileListLiveData(
 
     /** [quiet]: reload behind the list that is showing, without a loading state: nobody asked for this reload. */
     fun loadValue(quiet: Boolean = false) {
-        if (!hasActiveObservers()) {
-            changedWhileInactive = true
-            return
-        }
+        // [onActive] loads.
+        if (!hasActiveObservers()) return
         val generation = ++loadGeneration
         future?.cancel(true)
         if (!(quiet && value is Success)) {

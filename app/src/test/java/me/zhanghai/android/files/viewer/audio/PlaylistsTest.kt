@@ -154,7 +154,6 @@ class PlaylistsTest {
     }
 
     @Test
-    @Test
     fun addAndRemoveLeaveAnotherAppsLinesUntouched() {
         store.dir.mkdirs()
         val original = "#EXTM3U\n#EXTINF:9,Title\n../Rock/a.mp3\nhttp://host/stream.mp3\n"

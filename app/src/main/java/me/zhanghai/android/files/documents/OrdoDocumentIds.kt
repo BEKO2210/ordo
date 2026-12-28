@@ -52,13 +52,12 @@ object OrdoDocumentIds {
     }
 
     /**
-     * A persisted document URI may outlive the recent list and a removed bookmark. Plain document calls
-     * ([queryDocument], [openDocument], …) may use this: any canonical existing file that is not private or
-     * hidden. Tree checks must keep using [fileOf] with [bases] only, so a tree grant never widens.
+     * A single file another app was given stays readable for it when it leaves the recent list. Never a folder: the
+     * grant for a bookmark's folder ends with the bookmark, and tree checks use [fileOf] with the bookmarks only.
      */
     fun fileOfGranted(id: String): File? {
         val file = parse(id) ?: return null
-        return file.takeIf { it.exists() }
+        return file.takeIf { it.isFile }
     }
 
     private fun parse(id: String): File? {

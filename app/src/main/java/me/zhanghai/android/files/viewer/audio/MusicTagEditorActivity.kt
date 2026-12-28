@@ -72,27 +72,26 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
     fun write(files: List<File>, changes: TagChanges) {
         if (mutableState.value == TagEditorWriteState.Saving) return
         mutableState.value = TagEditorWriteState.Saving
-        viewModelScope.launch(Dispatchers.IO) {
-            withContext(NonCancellable) {
-                val done = mutableListOf<SongEdit>()
-                val result = runCatching {
-                    val backupDir = TagEditUndo.backupDir(getApplication())
-                    for (file in files) done += SongEdit(file, SongTagIo.write(file, changes, backupDir))
-                    MusicTagEditorActivity.scan(getApplication(), files)
-                    done.toList()
-                }
-                if (result.isFailure) {
-                    result.exceptionOrNull()?.printStackTrace()
-                    // Keep a backup when restoring it failed: deleting it would make recovery impossible.
-                    done.forEach { edit ->
-                        if (runCatching { SongTagIo.restore(edit) }.isSuccess) edit.backup.delete()
-                    }
-                }
-                mutableState.postValue(result.fold(
-                    onSuccess = { TagEditorWriteState.Success(it) },
-                    onFailure = { TagEditorWriteState.Failed(it.message ?: it.javaClass.simpleName) }
-                ))
+        // Leaving the screen neither undoes nor cuts what the user has confirmed.
+        viewModelScope.launch(Dispatchers.IO + NonCancellable) {
+            val done = mutableListOf<SongEdit>()
+            val result = runCatching {
+                val backupDir = TagEditUndo.backupDir(getApplication())
+                for (file in files) done += SongEdit(file, SongTagIo.write(file, changes, backupDir))
+                MusicTagEditorActivity.scan(getApplication(), files)
+                done.toList()
             }
+            if (result.isFailure) {
+                result.exceptionOrNull()?.printStackTrace()
+                // Keep a backup when restoring it failed: deleting it would make recovery impossible.
+                done.forEach { edit ->
+                    if (runCatching { SongTagIo.restore(edit) }.isSuccess) edit.backup.delete()
+                }
+            }
+            mutableState.postValue(result.fold(
+                onSuccess = { TagEditorWriteState.Success(it) },
+                onFailure = { TagEditorWriteState.Failed(it.message ?: it.javaClass.simpleName) }
+            ))
         }
     }
 }

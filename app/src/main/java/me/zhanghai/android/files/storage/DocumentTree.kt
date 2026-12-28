@@ -57,15 +57,8 @@ data class DocumentTree(
     override fun getDefaultName(context: Context): String =
         uri.storageVolume?.getDescriptionCompat(context)
             // Only a name the provider gave is kept; a failed query is tried again at the next bind.
-            ?: cachedDisplayName()
+            ?: (displayNames[uri] ?: uri.displayName?.also { displayNames[uri] = it })
             ?: uri.value.lastPathSegment ?: uri.value.toString()
-
-    private fun cachedDisplayName(): String? {
-        if (displayNames.containsKey(uri)) return displayNames[uri]
-        val name = uri.displayName
-        displayNames[uri] = name
-        return name
-    }
 
     override val description: String
         get() = uri.value.toString()
@@ -81,6 +74,6 @@ data class DocumentTree(
             .putArgs(EditDocumentTreeDialogFragment.Args(this))
 
     companion object {
-        private val displayNames = ConcurrentHashMap<DocumentTreeUri, String?>()
+        private val displayNames = ConcurrentHashMap<DocumentTreeUri, String>()
     }
 }

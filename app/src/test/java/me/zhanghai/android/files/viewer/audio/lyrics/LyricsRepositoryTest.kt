@@ -192,7 +192,6 @@ class LyricsRepositoryTest {
     }
 
     @Test
-    @Test
     fun cancellationBeforeCacheLeavesNoLyricsEntry() {
         val file = local(taggedSong())
         try {

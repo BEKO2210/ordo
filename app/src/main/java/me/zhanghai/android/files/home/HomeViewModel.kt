@@ -23,15 +23,17 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.viewModelScope
 import kotlin.coroutines.cancellation.CancellationException
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.settings.StandardDirectorySettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = HomeRepository(application)
-    private val bookmarkObserver = Observer<List<BookmarkDirectory>> { reload() }
-    private val standardDirectoryObserver = Observer<List<StandardDirectorySettings>> { reload() }
+    // An observer is told the present value at once, which is no change.
+    private var observesSettings = false
+    private val bookmarkObserver = Observer<List<BookmarkDirectory>> { if (observesSettings) reload() }
+    private val standardDirectoryObserver = Observer<List<StandardDirectorySettings>> { if (observesSettings) reload() }
     // The last reload's numbers right away; the reload below replaces them.
     private val _state = MutableLiveData(
         HomeNumbersCache.parse(defaultSharedPreferences.getString(NUMBERS_KEY, null)) ?: HomeState()
@@ -76,6 +78,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         PendingDeletes.addFinishListener(jobFinishedListener)
         Settings.BOOKMARK_DIRECTORIES.observeForever(bookmarkObserver)
         Settings.STANDARD_DIRECTORY_SETTINGS.observeForever(standardDirectoryObserver)
+        observesSettings = true
         reload()
     }
 
@@ -192,7 +195,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (BuildConfig.DEBUG) Log.e(TAG, "reload failed", e)
+            Log.e(TAG, "reload failed", e)
             _state.value = _state.value?.copy(isLoading = false)
         }
     }

@@ -2242,13 +2242,8 @@ private fun FileJob.rename(path: Path, newPath: Path) {
         try {
             moveAtomically(path, newPath)
             if (path.isLinuxPath && newPath.isLinuxPath) {
-                // The file has its new name already: an edit that stays behind is no reason to rename once more.
-                try {
-                    EditRecipeStore(File(service.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
-                        .moveBeside(path.toFile().toPath(), newPath.toFile().toPath())
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                }
+                EditRecipeStore(File(service.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
+                    .moveBeside(path.toFile().toPath(), newPath.toFile().toPath())
             }
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e

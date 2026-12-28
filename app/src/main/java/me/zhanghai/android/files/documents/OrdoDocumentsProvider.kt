@@ -251,9 +251,8 @@ class OrdoDocumentsProvider : DocumentsProvider() {
     private fun fileOf(documentId: String): File =
         OrdoDocumentIds.fileOf(documentId, bases())
             ?: OrdoDocumentIds.fileOf(documentId, emptyList(), recent())
-            // Persisted picks stay open after the file leaves "Recently used" or a bookmark is removed.
-            // Tree grants still go through isChildDocument (bases only) and never widen.
-            ?: OrdoDocumentIds.fileOfGranted(documentId)
+            // A picked file stays open for its app after it left "Recently used".
+            ?: OrdoDocumentIds.fileOfGranted(documentId)?.takeIf { hasAccess() }
             ?: throw FileNotFoundException(documentId)
 
     private fun addFile(cursor: MatrixCursor, file: File, name: String?) {
