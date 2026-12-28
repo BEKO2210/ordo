@@ -8,12 +8,15 @@ package me.zhanghai.android.files.vault
 import android.database.Cursor
 import android.net.Uri
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.Duration
@@ -136,6 +139,78 @@ class VaultRobolectricTest {
         assertTrue(viewModel.selectedIds.isEmpty())
         assertEquals(0, provider.query(uri, null, null, null, null).rows())
         assertThrows(FileNotFoundException::class.java) { provider.openFile(uri, "r") }
+    }
+
+    @Test
+    fun lockingEndsTheViewerSoLeavingAfterUnlockLocksAgain() {
+        val entry = add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        val provider = provider()
+        for (foreign in listOf(false, true)) {
+            viewModel.unlock()
+            viewModel.open(entry)
+            val uri = viewModel.openedFile.value!!.first
+            viewModel.onViewerStarted(isForeign = foreign)
+
+            viewModel.lock()
+
+            assertNull(viewModel.openedFile.value)
+            assertNull(provider.getType(uri))
+            viewModel.unlock()
+            viewModel.onStop()
+            assertEquals(false, viewModel.isUnlocked.value)
+        }
+        idleMainUntil { viewModel.isLoading.value == false }
+    }
+
+    @Test
+    fun lockingCancelsTheForeignExpiryAndForgetsTheForeignView() {
+        val entry = add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        viewModel.open(entry)
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.lock()
+        viewModel.unlock()
+        idleMainUntil { viewModel.isLoading.value == false }
+        val fresh = VaultProvider.grant(entry)
+
+        viewModel.endForeignView()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(VIEWER_TIMEOUT_MILLIS))
+
+        assertEquals(true, viewModel.isUnlocked.value)
+        assertEquals("text/plain", provider().getType(fresh))
+        viewModel.onStop()
+        assertEquals(false, viewModel.isUnlocked.value)
+    }
+
+    @Test
+    fun theProviderRefusesAnExpiredForeignTokenBeforeTheMainQueueWakes() {
+        val entry = add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        val provider = provider()
+        var elapsed = SystemClock.elapsedRealtime()
+        mockkStatic(SystemClock::class)
+        try {
+            every { SystemClock.elapsedRealtime() } answers { elapsed }
+            viewModel.open(entry)
+            val uri = viewModel.consumeOpenedFile()!!.first
+            viewModel.onViewerStarted(isForeign = true)
+            viewModel.onStop()
+            elapsed += VIEWER_TIMEOUT_MILLIS - 1
+            assertEquals("text/plain", provider.getType(uri))
+            elapsed++
+
+            assertNull(provider.getType(uri))
+            assertEquals(0, provider.query(uri, null, null, null, null).rows())
+            val failure = assertThrows(FileNotFoundException::class.java) { provider.openFile(uri, "r") }
+            assertEquals("Not granted", failure.message)
+            assertEquals(true, viewModel.isUnlocked.value)
+            viewModel.onStart()
+            assertEquals(false, viewModel.isUnlocked.value)
+        } finally {
+            viewModel.lock()
+            unmockkStatic(SystemClock::class)
+        }
     }
 
     @Test

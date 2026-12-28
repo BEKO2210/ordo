@@ -16,6 +16,7 @@ class DialogHostFragment :
     Fragment(),
     ConfirmReplaceFileDialogFragment.Listener,
     OpenApkDialogFragment.Listener,
+    OpenArchiveDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionInSettingsRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionRationaleDialogFragment.Listener,
@@ -25,6 +26,9 @@ class DialogHostFragment :
     override fun replaceFile(file: FileItem) { calls += "replace:${file.path}" }
     override fun installApk(file: FileItem) { calls += "install:${file.path}" }
     override fun viewApk(file: FileItem) { calls += "view:${file.path}" }
+    override fun openArchive(file: FileItem) { calls += "openArchive:${file.path}" }
+    override fun extractArchive(file: FileItem) { calls += "extractArchive:${file.path}" }
+    override fun archiveDialogDismissed() { calls += "archiveDismissed" }
     override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) {
         calls += "storage:$shouldRequest"
     }

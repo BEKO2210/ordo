@@ -135,16 +135,40 @@ class LinuxCopyMoveFilesTest {
     }
 
     @Test
-    fun aMoveToACardThatIsGoneKeepsTheSource() {
-        twoDrives()
-        mockkStatic(Os::class)
-        try {
-            every { Os.open(folder.path, any(), any()) } throws ErrnoException("open", OsConstants.EIO)
-            assertThrows(IOException::class.java) { move() }
-        } finally {
-            unmockkStatic(Os::class)
+    fun folderOpenPermissionAndUnsupportedErrorsStillAllowAMove() {
+        for (errno in listOf(OsConstants.EACCES, OsConstants.EPERM, OsConstants.EINVAL)) {
+            SyscallLog.reset()
+            target.delete()
+            source.writeText("content")
+            twoDrives()
+            mockkStatic(Os::class)
+            try {
+                every { Os.open(folder.path, any(), any()) } throws ErrnoException("open", errno)
+                move()
+            } finally {
+                unmockkStatic(Os::class)
+            }
+            assertFalse(source.exists())
+            assertEquals("content", target.readText())
         }
-        assertEquals("content", source.readText())
+    }
+
+    @Test
+    fun aMoveToACardThatIsGoneKeepsTheSource() {
+        for (errno in listOf(OsConstants.ENOENT, OsConstants.ENOTCONN, OsConstants.EIO,
+            OsConstants.ENODEV, OsConstants.ENXIO)) {
+            SyscallLog.reset()
+            target.delete()
+            twoDrives()
+            mockkStatic(Os::class)
+            try {
+                every { Os.open(folder.path, any(), any()) } throws ErrnoException("open", errno)
+                assertThrows(IOException::class.java) { move() }
+            } finally {
+                unmockkStatic(Os::class)
+            }
+            assertEquals("errno $errno", "content", source.readText())
+        }
     }
 
     @Test

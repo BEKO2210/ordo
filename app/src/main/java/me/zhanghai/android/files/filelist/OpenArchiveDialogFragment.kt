@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -17,7 +18,9 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -37,9 +40,10 @@ import me.zhanghai.android.files.util.showOnce
 /** What a tap on an archive asks: look inside, or put its files into a folder. */
 class OpenArchiveDialogFragment : BottomSheetDialogFragment() {
     private val args by args<Args>()
+    private var acted = false
 
     private val listener: Listener
-        get() = requireParentFragment() as Listener
+        get() = (parentFragment ?: requireActivity()) as Listener
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val context = requireContext()
@@ -49,9 +53,11 @@ class OpenArchiveDialogFragment : BottomSheetDialogFragment() {
                 .setTitle(file.name)
                 .setMessage(file.shortDescription(context))
                 .setView(
-                    LinearLayout(context).apply {
-                        orientation = LinearLayout.VERTICAL
-                        addChoices(this)
+                    NestedScrollView(context).apply {
+                        addView(LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addChoices(this)
+                        })
                     }
                 )
                 .setNegativeButton(android.R.string.cancel, null)
@@ -97,6 +103,8 @@ class OpenArchiveDialogFragment : BottomSheetDialogFragment() {
             }
         })
         row.setOnClickListener {
+            if (acted) return@setOnClickListener
+            acted = true
             // First closed: the action may open another screen.
             dismiss()
             action()
@@ -104,9 +112,22 @@ class OpenArchiveDialogFragment : BottomSheetDialogFragment() {
         parent.addView(row)
     }
 
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        if (!acted) ((parentFragment ?: activity) as? Listener)?.archiveDialogDismissed()
+    }
+
     companion object {
         fun show(file: FileItem, fragment: Fragment) {
             OpenArchiveDialogFragment().putArgs(Args(file)).showOnce(fragment)
+        }
+
+        fun show(file: FileItem, activity: FragmentActivity) {
+            val manager = activity.supportFragmentManager
+            if (manager.findFragmentByTag(OpenArchiveDialogFragment::class.java.name) == null) {
+                OpenArchiveDialogFragment().putArgs(Args(file))
+                    .showNow(manager, OpenArchiveDialogFragment::class.java.name)
+            }
         }
     }
 
@@ -116,5 +137,6 @@ class OpenArchiveDialogFragment : BottomSheetDialogFragment() {
     interface Listener {
         fun openArchive(file: FileItem)
         fun extractArchive(file: FileItem)
+        fun archiveDialogDismissed() {}
     }
 }

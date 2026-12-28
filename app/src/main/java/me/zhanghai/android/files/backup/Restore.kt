@@ -26,8 +26,6 @@ fun isBackupFormatMarker(name: String, isDirectory: Boolean): Boolean =
 /**
  * Entry names can be read without the password, so vault files are named by a running number. This entry, whose
  * content is encrypted like every file's, holds the path each number came from, one "1<tab>DCIM/a.jpg" per line.
- * shortcut: a vault file that an older backup named ".ordo-vault/index" is left out of the vault file count,
- * upgrade if that count ever decides more than a notice.
  */
 const val BACKUP_VAULT_INDEX = "$BACKUP_VAULT_FOLDER/index"
 
@@ -37,10 +35,17 @@ fun vaultIndexText(paths: List<String>): String =
 fun vaultIndexLine(number: Int, path: String): String = "$number\t$path\n"
 
 /** The entry name of each vault file to the path it came from. */
-fun parseVaultIndex(text: String): Map<String, String> =
-    text.lineSequence().filter { it.isNotEmpty() }.associate {
-        "$BACKUP_VAULT_FOLDER/${it.substringBefore('\t')}" to it.substringAfter('\t')
+fun parseVaultIndex(text: String): Map<String, String> {
+    val index = linkedMapOf<String, String>()
+    for (line in text.lineSequence().filter { it.isNotEmpty() }) {
+        val number = line.substringBefore('\t')
+        require(number == (index.size + 1).toString() && '\t' in line) { "Invalid vault index" }
+        val path = line.substringAfter('\t')
+        require(path.isNotEmpty()) { "Invalid vault index" }
+        index["$BACKUP_VAULT_FOLDER/$number"] = path
     }
+    return index
+}
 
 /** An index is a few lines per vault file; anything larger is a vault file of that name from a backup without index. */
 const val BACKUP_VAULT_INDEX_MAX_SIZE = 16L * 1024 * 1024
@@ -76,7 +81,7 @@ fun restoreEntryPath(name: String, isLegacyBackup: Boolean = false): RestoreEntr
         "The backup contains an absolute path."
     }
     require('\\' !in name) { "The backup contains a path with backslashes." }
-    require(name.none { Character.isISOControl(it) }) {
+    require(name.none { it != '\t' && Character.isISOControl(it) }) {
         "The backup contains a path with control characters."
     }
     val segments = name.split('/')

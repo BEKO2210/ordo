@@ -387,7 +387,8 @@ internal object LinuxCopyMove {
             Os.open(directory, OsConstants.O_RDONLY, 0)
         } catch (e: ErrnoException) {
             // A card or a stick that is gone: the name is not on it, and the source must stay.
-            if (e.errno == OsConstants.EIO || e.errno == OsConstants.ENODEV || e.errno == OsConstants.ENXIO) {
+            if (e.errno == OsConstants.EIO || e.errno == OsConstants.ENODEV || e.errno == OsConstants.ENXIO ||
+                e.errno == OsConstants.ENOENT || e.errno == OsConstants.ENOTCONN) {
                 throw FileSystemException(path, null, e.message).apply { initCause(e) }
             }
             // Writable but not readable: nothing more can be done for the name.

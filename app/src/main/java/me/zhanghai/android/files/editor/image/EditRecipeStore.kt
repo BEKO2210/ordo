@@ -75,13 +75,17 @@ class EditRecipeStore(private val privateDirectory: Path) {
             if (!Files.isRegularFile(old, LinkOption.NOFOLLOW_LINKS)) continue
             val newer = to.resolveSibling(to.fileName.toString() + ending)
             try {
+                if (Files.exists(newer, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(old, newer)) {
+                    Files.move(old, newer, StandardCopyOption.ATOMIC_MOVE)
+                    continue
+                }
                 // The edit of a picture that is gone from there: kept as the backup, never lost to a rename.
                 if (ending == SUFFIX && Files.isRegularFile(newer, LinkOption.NOFOLLOW_LINKS)) {
-                    Files.move(newer, to.resolveSibling(to.fileName.toString() + "$SUFFIX.bak"), StandardCopyOption.REPLACE_EXISTING)
+                    moveToFreeName(newer, to.resolveSibling(to.fileName.toString() + "$SUFFIX.bak"))
                 }
-                try {
-                    Files.move(old, newer, StandardCopyOption.ATOMIC_MOVE)
-                } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                if (ending == "$SUFFIX.bak") {
+                    moveToFreeName(old, newer)
+                } else {
                     Files.move(old, newer)
                 }
             } catch (e: java.io.IOException) {
@@ -95,6 +99,19 @@ class EditRecipeStore(private val privateDirectory: Path) {
             if (Files.isRegularFile(old) && !Files.exists(newer)) Files.move(old, newer)
         } catch (e: java.io.IOException) {
             e.printStackTrace()
+        }
+    }
+
+    private fun moveToFreeName(source: Path, target: Path) {
+        var candidate = target
+        var number = 1
+        while (true) {
+            try {
+                Files.move(source, candidate)
+                return
+            } catch (_: java.nio.file.FileAlreadyExistsException) {
+                candidate = target.resolveSibling(target.fileName.toString() + ".${number++}")
+            }
         }
     }
 

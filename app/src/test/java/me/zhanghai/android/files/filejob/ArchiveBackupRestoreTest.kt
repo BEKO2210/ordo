@@ -230,6 +230,52 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
+    fun backupUsesTheOpenedFileSizeWhenItsNameIsReplaced() {
+        val original = "the entire original photograph"
+        val photo = file("DCIM/a.jpg", original, storage)
+        fs.afterOpenRead = { path ->
+            if (path == photo.path()) {
+                val replacement = File(storage, "replacement").apply { writeText("new") }
+                java.nio.file.Files.move(replacement.toPath(), photo.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+
+        runBackup(File(storage, "DCIM"))
+
+        val done = status() as BackupStatus.Done
+        assertEquals(1, done.fileCount)
+        assertEquals(original.length.toLong(), done.size)
+        assertEquals(original, unzip(target).getValue("DCIM/a.jpg"))
+        assertEquals("new", photo.readText())
+    }
+
+    @Test
+    fun backupCapsGrowthButRejectsASourceThatShrinksAfterSizing() {
+        val photo = file("DCIM/a.jpg", "whole", storage)
+        var changed = false
+        fs.beforeChannelRead = {
+            if (!changed) {
+                changed = true
+                photo.appendText(" and later")
+            }
+        }
+        runBackup(File(storage, "DCIM"))
+        assertEquals("whole", unzip(target).getValue("DCIM/a.jpg"))
+        assertEquals(5L, (status() as BackupStatus.Done).size)
+
+        changed = false
+        fs.beforeChannelRead = {
+            if (!changed) {
+                changed = true
+                photo.writeText("cut")
+            }
+        }
+        ShadowToast.reset()
+        runBackup(File(storage, "DCIM"))
+        assertTrue(status() is BackupStatus.Failed)
+    }
+
+    @Test
     fun finishedBackupWhoseScreenMovedOnDoesNotReportDone() {
         file("DCIM/a.jpg", "a", storage)
         val job = BackupJob(listOf(File(storage, "DCIM").path()), false, pickedTarget(), null)
@@ -287,12 +333,7 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         try {
             every { DocumentsContract.deleteDocument(any(), any()) } returns false
             file("DCIM/a.jpg", "a", storage)
-            fs.wrapInput = { input ->
-                input.close()
-                object : InputStream() {
-                    override fun read(): Int = throw IOException("gone")
-                }
-            }
+            fs.beforeChannelRead = { throw IOException("gone") }
 
             runBackup(File(storage, "DCIM"))
 
@@ -685,6 +726,34 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
+    fun aBackupRestoresTabsInBothPlainAndIndexedVaultPaths() {
+        val plain = file("DCIM/day\tone.jpg", "photo", storage)
+        val secretPath = "Docs/\tprivate\tname.txt\t"
+        Vault.store.add(File(storage, secretPath).path, "secret".byteInputStream())
+
+        runBackup(File(storage, "DCIM"), includeVault = true)
+
+        val backup = status() as BackupStatus.Done
+        assertEquals(2, backup.fileCount)
+        assertTrue(backup.skipped.isEmpty())
+        assertTrue(plain.delete())
+        clearVault()
+        ShadowToast.reset()
+        val source = Uri.fromFile(target)
+        val preview = check(source) as BackupStatus.RestorePreview
+        assertEquals(1, preview.fileCount)
+        assertEquals(1, preview.vaultFileCount)
+
+        val done = restore(source, preview.fileCount, preview.size, preview.vaultFileCount, true)
+            as BackupStatus.RestoreDone
+
+        assertEquals(listOf(2, 0, 0, 0, 1), counts(done))
+        assertEquals("photo", plain.readText())
+        assertEquals(listOf(secretPath to "secret"), vaultFileTexts())
+        assertEquals(emptyList<String>(), vaultLeftovers())
+    }
+
+    @Test
     fun backupRestoresIntoTheVaultOfASecondDeviceWithItsOwnKey() {
         val secret = Random(5).nextBytes(90_000)
         val tax = Random(6).nextBytes(10)
@@ -716,6 +785,25 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
 
         assertEquals(listOf("DCIM/s.jpg" to "s", "Docs/t.pdf" to "t", "u.txt" to "u"), vaultFileTexts())
         assertEquals(listOf("DCIM/a.jpg", "DCIM/b.jpg"), plainFiles())
+    }
+
+    @Test
+    fun aLegacyVaultFileNamedIndexRestoresWithTheOtherFiles() {
+        for (contents in listOf("a personal index", "", "1\t", "not an index\n2\tPhotos/a.jpg")) {
+            clearVault()
+            ShadowToast.reset()
+            val source = ordoBackup(
+                BACKUP_VAULT_INDEX to contents, "$BACKUP_VAULT_FOLDER/DCIM/s.jpg" to "photo",
+                "$BACKUP_VAULT_FOLDER/1" to "numbered personal file"
+            )
+
+            val preview = check(source) as BackupStatus.RestorePreview
+            assertEquals(3, preview.vaultFileCount)
+            val done = restore(source, 0, 0, 3, restoreVault = true) as BackupStatus.RestoreDone
+
+            assertEquals(listOf(3, 0, 0, 0, 3), counts(done))
+            assertEquals(listOf("1" to "numbered personal file", "DCIM/s.jpg" to "photo", "index" to contents), vaultFileTexts())
+        }
     }
 
     @Test

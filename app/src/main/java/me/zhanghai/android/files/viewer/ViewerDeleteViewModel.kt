@@ -35,6 +35,9 @@ internal class ViewerDeleteViewModel(application: Application) : AndroidViewMode
     private val mutableResults = MutableLiveData<List<ViewerDeleteResult>>(emptyList())
     val results: LiveData<List<ViewerDeleteResult>> = mutableResults
 
+    fun isDeleting(mediaId: String?): Boolean = mediaId in pending ||
+        mutableResults.value.orEmpty().any { it.mediaId == mediaId && it.failure == null }
+
     fun consume(result: ViewerDeleteResult) {
         mutableResults.value = mutableResults.value.orEmpty() - result
     }
@@ -67,7 +70,7 @@ internal class ViewerDeleteViewModel(application: Application) : AndroidViewMode
                 player?.let {
                     val wasCurrent = it.currentMediaItem?.mediaId == mediaId
                     close = !removeDeletedCurrent(it, mediaId)
-                    if (wasCurrent && !close) { it.prepare(); it.play() }
+                    if (wasCurrent && !close && !isDeleting(it.currentMediaItem?.mediaId)) { it.prepare(); it.play() }
                     if (it.mediaItemCount == 0) it.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
                 }
             } catch (e: Exception) {

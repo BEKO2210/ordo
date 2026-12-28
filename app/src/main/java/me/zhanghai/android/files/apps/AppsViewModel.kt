@@ -162,6 +162,12 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
 
         private fun writeBackupLocked(apkFiles: List<File>, directory: File, baseName: String): File {
             val target = File(directory, if (apkFiles.size == 1) "$baseName.apk" else baseName)
+            val targetPath = target.toPath()
+            if (apkFiles.size != 1 &&
+                !java.nio.file.Files.notExists(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS) &&
+                !java.nio.file.Files.isDirectory(targetPath, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                throw IOException("Not a backup directory: $target")
+            }
             val work = backupWorkDirectory(directory, target.name)
             val temporary = File(work, "new")
             val previous = File(work, "old")
@@ -181,7 +187,10 @@ class AppsViewModel(application: Application) : AndroidViewModel(application) {
                     result = copies[0].moveTo(target)
                     targetInstalled = true
                 } else {
-                    target.listFiles()?.forEach { entry ->
+                    val entries = target.listFiles() ?: if (target.exists()) {
+                        throw IOException("Cannot read $target")
+                    } else emptyArray()
+                    entries.forEach { entry ->
                         if (entry.isDirectory || entry.extension != "apk") {
                             val copy = File(temporary, entry.name)
                             if (entry.isDirectory) entry.copyRecursively(copy, overwrite = false)

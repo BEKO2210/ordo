@@ -3,11 +3,15 @@ package me.zhanghai.android.files.filelist
 
 import android.content.DialogInterface
 import android.os.Looper
+import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
+import androidx.core.widget.NestedScrollView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -217,6 +221,73 @@ class FileListDialogsTest {
         assertEquals("Replace “keep.txt”?", dialog.message())
         dialog.click(DialogInterface.BUTTON_POSITIVE)
         assertEquals(listOf("replace:/sdcard/keep.txt"), DialogHostFragment.calls)
+    }
+
+    @Test
+    fun archiveChoicesScrollToTheLastChoiceInAShortClassicWindow() {
+        val design = Settings.DESIGN.valueCompat
+        Settings.DESIGN.putValue("classic")
+        try {
+            OpenArchiveDialogFragment.show(fakeFileItem("/sdcard/pack.zip", "application/zip"), host)
+            val dialog = dialog()
+            val extract = dialog.archiveChoice(R.string.archive_extract)
+            val scroll = generateSequence(extract.parent) { it.parent }.filterIsInstance<NestedScrollView>().first()
+            val width = (320 * dialog.context.resources.displayMetrics.density).toInt()
+            val height = (80 * dialog.context.resources.displayMetrics.density).toInt()
+            scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+            scroll.layout(0, 0, width, height)
+
+            assertTrue(scroll.canScrollVertically(1))
+            scroll.isSmoothScrollingEnabled = false
+            scroll.fullScroll(View.FOCUS_DOWN)
+
+            assertTrue(scroll.scrollY > 0)
+            assertFalse(scroll.canScrollVertically(1))
+            extract.performClick()
+            idle()
+            assertEquals(listOf("extractArchive:/sdcard/pack.zip"), DialogHostFragment.calls)
+        } finally {
+            Settings.DESIGN.putValue(design)
+        }
+    }
+
+    @Test
+    fun rapidArchiveChoicesActOnlyOnceInBothDesigns() {
+        val design = Settings.DESIGN.valueCompat
+        try {
+            for (look in listOf("classic", "golden")) {
+                Settings.DESIGN.putValue(look)
+                for (first in listOf(R.string.apps_open, R.string.archive_extract)) {
+                    DialogHostFragment.calls.clear()
+                    OpenArchiveDialogFragment.show(fakeFileItem("/sdcard/pack.zip", "application/zip"), host)
+                    idle()
+                    val dialog = (host.childFragmentManager.fragments.single() as DialogFragment).requireDialog()
+                    val open = dialog.archiveChoice(R.string.apps_open)
+                    val extract = dialog.archiveChoice(R.string.archive_extract)
+                    val chosen = if (first == R.string.apps_open) open else extract
+
+                    chosen.performClick()
+                    chosen.performClick()
+                    (if (chosen === open) extract else open).performClick()
+                    idle()
+
+                    val action = if (first == R.string.apps_open) "openArchive" else "extractArchive"
+                    assertEquals(look, listOf("$action:/sdcard/pack.zip"), DialogHostFragment.calls)
+                    assertTrue(host.childFragmentManager.fragments.isEmpty())
+                }
+            }
+        } finally {
+            Settings.DESIGN.putValue(design)
+        }
+    }
+
+    private fun android.app.Dialog.archiveChoice(text: Int): View {
+        val views = arrayListOf<View>()
+        window!!.decorView.findViewsWithText(views, context.getString(text), View.FIND_VIEWS_WITH_TEXT)
+        return generateSequence(views.first { it is TextView && it.text.toString() == context.getString(text) }) {
+            it.parent as? View
+        }.first { it.isClickable }
     }
 
     @Test

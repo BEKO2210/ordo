@@ -210,6 +210,87 @@ class TagEditorLifecycleRegressionTest {
         assertEquals("Changed", restored.field(TagField.TITLE).editText!!.text.toString())
     }
 
+    @Test fun anEvictedCoverKeepsRestoredTextEditableAndTheOriginalCover() {
+        val cover = File(RuntimeEnvironment.getApplication().cacheDir, "tag-cover-state-gone")
+        cover.writeBytes(byteArrayOf(4, 5, 6))
+        val saved = Bundle().apply {
+            putBundle("inputs", Bundle().apply {
+                TagField.entries.forEach { putString(it.name, if (it == TagField.TITLE) "Draft" else "") }
+            })
+            putInt("coverKind", 2)
+            putString("coverFile", cover.path)
+            putString("coverType", "image/png")
+        }
+        assertTrue(cover.delete())
+
+        val restored = launch(saved)
+        await { restored.get().field(TagField.TITLE).isEnabled }
+
+        assertRecoveredEditor(restored.get(), "Draft")
+        val next = Bundle()
+        restored.saveInstanceState(next)
+        assertEquals(0, next.getInt("coverKind"))
+        assertNull(next.getString("coverFile"))
+        destroy(restored)
+        val again = launch(next).get()
+        await { again.field(TagField.TITLE).isEnabled }
+        assertEquals("Draft", again.field(TagField.TITLE).editText!!.text.toString())
+        assertFalse(again.findViewById<View>(R.id.notice).isShown)
+    }
+
+    @Test fun anEvictedOrBrokenLargeDraftFallsBackToEditableOriginalValues() {
+        for (broken in listOf(false, true)) {
+            val first = launch()
+            await { first.get().field(TagField.TITLE).isEnabled }
+            first.get().field(TagField.TITLE).editText!!.setText("Draft")
+            first.get().field(TagField.LYRICS).editText!!.setText("x".repeat(50_001))
+            val saved = Bundle()
+            first.saveInstanceState(saved)
+            val name = requireNotNull(saved.getString("draft"))
+            assertNull(saved.getBundle("inputs"))
+            destroy(first)
+            if (broken) TagEditorDrafts.replace(name, "broken") else TagEditorDrafts.delete(name)
+            saved.putInt("coverKind", 2)
+            saved.putString("coverFile", File(RuntimeEnvironment.getApplication().cacheDir, "missing-cover").path)
+            saved.putString("coverType", "image/png")
+
+            val restored = launch(saved)
+            await { restored.get().field(TagField.TITLE).isEnabled }
+
+            assertRecoveredEditor(restored.get(), "Original")
+            assertEquals("", restored.get().field(TagField.LYRICS).editText!!.text.toString())
+            val next = Bundle()
+            restored.saveInstanceState(next)
+            assertEquals(0, next.getInt("coverKind"))
+            destroy(restored)
+            val again = launch(next)
+            await { again.get().field(TagField.TITLE).isEnabled }
+            assertFalse(again.get().findViewById<View>(R.id.notice).isShown)
+            destroy(again)
+            TagEditorDrafts.delete(name)
+        }
+    }
+
+    private fun assertRecoveredEditor(activity: MusicTagEditorActivity, title: String) {
+        assertEquals(title, activity.field(TagField.TITLE).editText!!.text.toString())
+        assertTrue(activity.findViewById<View>(R.id.removeCover).isEnabled)
+        assertTrue(activity.findViewById<View>(R.id.changeCover).isEnabled)
+        val menu = activity.findViewById<Toolbar>(R.id.toolbar).menu
+        assertTrue(menu.findItem(R.id.actionSave).isVisible)
+        assertTrue(menu.findItem(R.id.actionSave).isEnabled)
+        val notices = arrayListOf<View>()
+        activity.window.decorView.findViewsWithText(notices, activity.getString(R.string.music_tag_read_failed),
+            View.FIND_VIEWS_WITH_TEXT)
+        assertEquals(1, notices.count { it.isShown })
+        activity.field(TagField.TITLE).editText!!.setText("Ready to save")
+        menu.performIdentifierAction(R.id.actionSave, 0)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("Title: Original → Ready to save",
+            dialog.findViewById<android.widget.TextView>(android.R.id.message)!!.text.toString())
+        dialog.dismiss()
+        activity.field(TagField.TITLE).editText!!.setText(title)
+    }
+
     class CoverProvider : android.content.ContentProvider() {
         override fun onCreate() = true
         override fun openFile(uri: android.net.Uri, mode: String): android.os.ParcelFileDescriptor {

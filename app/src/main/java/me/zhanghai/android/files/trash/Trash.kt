@@ -372,8 +372,22 @@ object Trash {
         retentionDays > 0 && deletedAt >= EARLIEST_DELETED_AT &&
             now - deletedAt > retentionDays * 24L * 60 * 60 * 1000
 
-    /** Held while an entry is purged or restored, so a restore never gets a folder the purge has half deleted. */
+    /** Protects entry claims, never a question waiting for its answer. */
     val entryLock = Any()
+    private val claimedEntries = mutableSetOf<String>()
+
+    fun withClaim(payload: File, action: () -> Unit): Boolean {
+        val key = File(payload.parentFile!!.canonicalFile, payload.name).path
+        synchronized(entryLock) {
+            if (!claimedEntries.add(key)) return false
+        }
+        try {
+            action()
+        } finally {
+            synchronized(entryLock) { claimedEntries.remove(key) }
+        }
+        return true
+    }
 
     // Runs on app start in background; deletes entries older than the retention setting.
     fun purgeExpired(now: Long = System.currentTimeMillis()) {
@@ -381,7 +395,7 @@ object Trash {
         val scan = scan()
         for (entry in scan.entries) {
             if (isExpired(entry, retentionDays, now)) {
-                synchronized(entryLock) {
+                withClaim(entry.file) {
                     // Restored meanwhile: nothing of it is left here to delete.
                     if (entry.file.exists() && entry.file.deleteTree()) {
                         FolderColors.delete(Paths.get(entry.file.path))
@@ -397,7 +411,7 @@ object Trash {
             if (infoFileForPayload(orphan)?.exists() == true) continue
             val deletedAt = orphan.name.substringBefore('-').toLongOrNull() ?: continue
             if (isExpired(deletedAt, retentionDays, now)) {
-                synchronized(entryLock) {
+                withClaim(orphan) {
                     if (orphan.deleteTree()) {
                         FolderColors.delete(Paths.get(orphan.path))
                     }

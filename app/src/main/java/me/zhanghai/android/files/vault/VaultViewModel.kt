@@ -62,6 +62,11 @@ class VaultViewModel : ViewModel() {
     }
 
     fun lock() {
+        expiryJob?.cancel()
+        expiryJob = null
+        viewerStartedAt = 0L
+        isViewerForeign = false
+        _openedFile.value = null
         if (_isUnlocked.value != true) {
             return
         }
@@ -79,19 +84,14 @@ class VaultViewModel : ViewModel() {
     fun onStop() {
         if (viewerStartedAt == 0L) {
             lock()
-        } else if (isViewerForeign) {
-            // Another app keeps reading for as long as it likes, and nobody may ever come back here.
-            expiryJob?.cancel()
-            expiryJob = viewModelScope.launch {
-                delay(VIEWER_TIMEOUT_MILLIS)
-                lock()
-            }
         }
     }
 
     /** The other app loses its file: when the user is back, and before anything else is opened (split screen). */
     fun endForeignView() {
         if (isViewerForeign) {
+            expiryJob?.cancel()
+            expiryJob = null
             isViewerForeign = false
             VaultProvider.revokeAll()
         }
@@ -101,7 +101,7 @@ class VaultViewModel : ViewModel() {
         expiryJob?.cancel()
         endForeignView()
         if (viewerStartedAt != 0L) {
-            if (SystemClock.elapsedRealtime() - viewerStartedAt > VIEWER_TIMEOUT_MILLIS) {
+            if (SystemClock.elapsedRealtime() - viewerStartedAt >= VIEWER_TIMEOUT_MILLIS) {
                 lock()
             }
             viewerStartedAt = 0
@@ -160,8 +160,16 @@ class VaultViewModel : ViewModel() {
 
     /** A viewer is on top: stopping now must not lock the vault under it. */
     fun onViewerStarted(isForeign: Boolean = false) {
+        expiryJob?.cancel()
         isViewerForeign = isForeign
         viewerStartedAt = SystemClock.elapsedRealtime()
+        if (isForeign) {
+            VaultProvider.limitForeignView()
+            expiryJob = viewModelScope.launch {
+                delay(VIEWER_TIMEOUT_MILLIS)
+                lock()
+            }
+        }
     }
 
     fun delete(entries: List<VaultEntry>) {
@@ -187,6 +195,7 @@ class VaultViewModel : ViewModel() {
     }
 
     override fun onCleared() {
+        expiryJob?.cancel()
         VaultProvider.revokeAll()
         VaultVideos.revokeAll()
     }
@@ -197,7 +206,4 @@ class VaultViewModel : ViewModel() {
     private val recoveredName: String
         get() = application.getString(R.string.vault_recovered_file_name)
 
-    companion object {
-        private const val VIEWER_TIMEOUT_MILLIS = 2 * 60 * 1000L
-    }
 }

@@ -454,7 +454,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         player.playWhenReady = savedInstanceState?.getBoolean(STATE_PLAY_WHEN_READY) ?: true
         // The picture decides first whether the player starts with its OpenGL pipeline (a quick probe of the file).
-        picture?.prepare(player) ?: player.prepare()
+        prepareAfterError(player)
         // After setMediaItems, so the first item is not announced twice; a recreated screen offers no pill.
         player.addListener(playerListener)
         seekPro = VideoSeekPro(
@@ -1116,6 +1116,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     private fun playPause() {
         val player = player ?: return
+        if (deleteModel.isDeleting(player.currentMediaItem?.mediaId)) return
         if (binding.endPanel.isVisible) {
             player.seekTo(0L)
             player.play()
@@ -1127,7 +1128,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     /** After an error the player is idle; the next button or play gives the (next) video a new try. */
     private fun prepareAfterError(player: Player) {
-        if (player.playbackState != Player.STATE_IDLE) return
+        if (player.playbackState != Player.STATE_IDLE || deleteModel.isDeleting(player.currentMediaItem?.mediaId)) return
         // Through the picture (#104), which decides the pipeline first; a play press right after takes over at once.
         val exoPlayer = this.player
         val picture = picture
@@ -1571,7 +1572,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         val failure = result.failure
         if (failure != null) {
             failure.printStackTrace()
-            if (player.currentMediaItem?.mediaId == result.mediaId) player.prepare()
+            if (player.currentMediaItem?.mediaId == result.mediaId) prepareAfterError(player)
             if (result.permanently) {
                 Toast.makeText(this, failure.toUserMessage(this), Toast.LENGTH_LONG).show()
             } else if (!isFinishing && !isDestroyed) {
@@ -1586,8 +1587,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         dropFromQueueRequest(result.mediaId)
         if (!removeDeletedCurrent(player, result.mediaId)) {
             finish()
-        } else if (wasCurrent) {
-            player.prepare()
+        } else if (wasCurrent && !deleteModel.isDeleting(player.currentMediaItem?.mediaId)) {
+            prepareAfterError(player)
             player.play()
         }
     }

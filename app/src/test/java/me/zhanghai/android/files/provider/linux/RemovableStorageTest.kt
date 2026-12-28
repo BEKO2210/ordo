@@ -25,9 +25,15 @@ class RemovableStorageTest {
     }
 
     @Test
-    fun syncingAFolderNeverFailsForAMissingOne() {
+    fun syncingAMissingFolderFailsSoAMoveKeepsItsSource() {
         val folder = Files.createTempDirectory("sync").toFile()
-        LinuxCopyMove.syncDirectoryOf(File(folder, "a.jpg").path)
-        LinuxCopyMove.syncDirectoryOf(File(folder, "missing/a.jpg").path)
+        try {
+            LinuxCopyMove.syncDirectoryOf(File(folder, "a.jpg").path)
+            org.junit.Assert.assertThrows(java.io.IOException::class.java) {
+                LinuxCopyMove.syncDirectoryOf(File(folder, "missing/a.jpg").path)
+            }
+        } finally {
+            folder.deleteRecursively()
+        }
     }
 }

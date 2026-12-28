@@ -9,9 +9,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.io.IOException
+import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +23,9 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.file.MpegTsSniffer
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
@@ -47,8 +52,18 @@ import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
-class OpenFileActivity : AppActivity() {
+class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
     private var isOwnStart = false
+    private var pendingArchive: Path? = null
+    private var isArchiveDialogVisible = false
+    private val pickArchiveTarget = registerForActivityResult(FileListActivity.OpenDirectoryContract()) { target ->
+        val source = pendingArchive
+        pendingArchive = null
+        if (source != null && target != null) {
+            FileJobService.copy(listOf(source.createArchiveRootPath()), target, this)
+        }
+        finish()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +74,9 @@ class OpenFileActivity : AppActivity() {
         isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
             ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
         intent.removeExtra(FileListOrigin.EXTRA)
+        pendingArchive = savedInstanceState?.getString(STATE_ARCHIVE_SOURCE)?.let { Paths.get(URI(it)) }
+        isArchiveDialogVisible = supportFragmentManager.fragments.any { it is OpenArchiveDialogFragment }
+        if (pendingArchive != null || isArchiveDialogVisible) return
         val path = intent.extraPath
         if (path == null) {
             finish()
@@ -86,7 +104,7 @@ class OpenFileActivity : AppActivity() {
                     openFile(canonicalPath, mimeType)
                 }
             }
-            if (!isFinishing && !isApkDialogVisible) finish()
+            if (!isFinishing && !isApkDialogVisible && !isArchiveDialogVisible) finish()
         }
     }
 
@@ -102,7 +120,7 @@ class OpenFileActivity : AppActivity() {
         return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null || isOwnStart && Trash.isSharedMedia(it) }
     }
 
-    private fun openFile(path: Path, mimeType: MimeType) {
+    private suspend fun openFile(path: Path, mimeType: MimeType) {
         if (Trash.isSharedMedia(path.toString()) &&
             !(mimeType.isImage || mimeType.isVideo || mimeType.isPlayableAudio)) {
             // Only pictures, videos and audio from Android/media, and only in Ordo's viewers: no grant leaves the app.
@@ -111,6 +129,21 @@ class OpenFileActivity : AppActivity() {
         }
         if (mimeType.isApk) {
             openApk(path)
+            return
+        }
+        if (path.isArchiveFile(mimeType)) {
+            val file = withContext(Dispatchers.IO) {
+                try { path.loadFileItem() } catch (e: IOException) { null }
+            }
+            if (file == null) {
+                showToast(R.string.file_open_unavailable)
+            } else {
+                // Home was pressed while the file was read: no dialog can be shown before the user is back.
+                withStarted {
+                    isArchiveDialogVisible = true
+                    OpenArchiveDialogFragment.show(file, this)
+                }
+            }
             return
         }
         // Only for a start from Ordo itself (#497).
@@ -149,6 +182,23 @@ class OpenFileActivity : AppActivity() {
     }
 
     private var isApkDialogVisible = false
+
+    override fun openArchive(file: FileItem) {
+        isArchiveDialogVisible = false
+        startActivitySafe(FileListActivity.createViewIntent(file.listablePath))
+        finish()
+    }
+
+    override fun extractArchive(file: FileItem) {
+        isArchiveDialogVisible = false
+        pendingArchive = file.path
+        pickArchiveTarget.launch(file.path.parent)
+    }
+
+    override fun archiveDialogDismissed() {
+        isArchiveDialogVisible = false
+        if (pendingArchive == null && !isChangingConfigurations) finish()
+    }
 
     private fun openApk(path: Path) {
         if (!isOwnStart) {
@@ -192,11 +242,13 @@ class OpenFileActivity : AppActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
+        outState.putString(STATE_ARCHIVE_SOURCE, pendingArchive?.toUri()?.toString())
     }
 
     companion object {
         private const val ACTION_OPEN_FILE = "me.zhanghai.android.files.intent.action.OPEN_FILE"
         private const val STATE_OWN_START = "ordo_open_file_own_start"
+        private const val STATE_ARCHIVE_SOURCE = "ordo_open_archive_source"
 
         fun createIntent(path: Path, mimeType: MimeType): Intent =
             Intent(application, OpenFileActivity::class.java)

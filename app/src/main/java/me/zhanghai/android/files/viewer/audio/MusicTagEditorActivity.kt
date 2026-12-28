@@ -454,9 +454,8 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                 }
                 if (draft.isFailure) {
                     showNotice(getString(R.string.music_tag_read_failed), copy = false)
-                    return@launch
                 }
-                draft.getOrThrow()
+                draft.getOrNull()
             }
             for ((field, layout) in inputs) {
                 val value = original[field]
@@ -480,14 +479,16 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     if (latest != null) CoverChange.Set(latest.first) else {
                         if (restored.isFailure) {
                             showNotice(getString(R.string.music_tag_read_failed), copy = false)
-                            return@launch
+                            coverStateFile = null
+                            CoverChange.Keep
+                        } else {
+                            coverStateFile = saved.file
+                            CoverChange.Set(Cover(restored.getOrThrow(), saved.mimeType))
                         }
-                        CoverChange.Set(Cover(restored.getOrThrow(), saved.mimeType))
                     }
                 }
                 else -> CoverChange.Keep
             }
-            (restoredCover as? SavedCover.Set)?.file?.let { coverStateFile = it }
             restoredInputs = null
             restoredCover = null
             fieldsLoaded = true

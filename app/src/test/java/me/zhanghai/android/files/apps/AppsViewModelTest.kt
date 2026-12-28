@@ -131,6 +131,34 @@ class AppsViewModelTest {
     }
 
     @Test
+    fun splitBackupRefusesFilesAndLinksWithoutMovingThem() {
+        val dir = Files.createTempDirectory("apks").toFile()
+        try {
+            val base = File(dir, "base.apk").apply { writeText("base") }
+            val split = File(dir, "split.apk").apply { writeText("split") }
+            val out = File(dir, "out").apply { mkdirs() }
+            val target = File(out, "N")
+            target.writeText("only copy")
+            org.junit.Assert.assertThrows(java.io.IOException::class.java) {
+                AppsViewModel.writeBackup(listOf(base, split), out, "N")
+            }
+            assertEquals("only copy", target.readText())
+            assertEquals(listOf("N"), out.list()!!.toList())
+            target.delete()
+            for (destination in listOf(File(dir, "missing"), File(dir, "folder").apply { mkdirs() })) {
+                Files.createSymbolicLink(target.toPath(), destination.toPath())
+                org.junit.Assert.assertThrows(java.io.IOException::class.java) {
+                    AppsViewModel.writeBackup(listOf(base, split), out, "N")
+                }
+                assertEquals(destination.toPath(), Files.readSymbolicLink(target.toPath()))
+                Files.delete(target.toPath())
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun matchesQuery() {
         fun matches(query: String) = AppsViewModel.matchesQuery("Über Eats", "com.Ubercab.eats", query)
         assertTrue(matches(""))

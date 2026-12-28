@@ -55,6 +55,47 @@ class EditRecipeStoreTest {
     }
 
     @Test
+    fun renamingOntoTheSameRecipeKeepsItActive() {
+        val directory = temporaryFolder.newFolder("same")
+        val original = directory.resolve("Photo.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("photo.jpg")
+        val store = EditRecipeStore(temporaryFolder.newFolder("same-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        val sidecar = store.save(original.toPath(), recipe)
+        java.nio.file.Files.move(original.toPath(), renamed.toPath())
+        val alias = directory.resolve("photo.jpg" + EditRecipeStore.SUFFIX).toPath()
+        java.nio.file.Files.createLink(alias, sidecar)
+
+        store.moveBeside(original.toPath(), renamed.toPath())
+
+        assertEquals(recipe, store.load(renamed.toPath())!!.recipe)
+        assertFalse(directory.resolve("photo.jpg" + EditRecipeStore.SUFFIX + ".bak").exists())
+    }
+
+    @Test
+    fun renamePreservesEveryExistingBackupAndBothOldRecipes() {
+        val directory = temporaryFolder.newFolder("occupied")
+        val original = directory.resolve("a.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("b.jpg")
+        val store = EditRecipeStore(temporaryFolder.newFolder("occupied-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        store.save(original.toPath(), recipe)
+        directory.resolve("a.jpg" + EditRecipeStore.SUFFIX + ".bak").writeText("source backup")
+        directory.resolve("b.jpg" + EditRecipeStore.SUFFIX).writeText("destination recipe")
+        directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak").writeText("destination backup")
+        directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.1").writeText("older backup")
+        java.nio.file.Files.move(original.toPath(), renamed.toPath())
+
+        store.moveBeside(original.toPath(), renamed.toPath())
+
+        assertEquals(recipe, store.load(renamed.toPath())!!.recipe)
+        assertEquals("destination backup", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak").readText())
+        assertEquals("older backup", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.1").readText())
+        assertEquals("destination recipe", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.2").readText())
+        assertEquals("source backup", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.3").readText())
+    }
+
+    @Test
     fun aPictureWithAVeryLongNameKeepsItsEditInOrdo() {
         val directory = temporaryFolder.newFolder("pictures")
         val original = directory.resolve("ü".repeat(125) + ".jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
