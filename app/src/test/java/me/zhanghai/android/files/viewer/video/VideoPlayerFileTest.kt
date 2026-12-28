@@ -72,7 +72,7 @@ class VideoPlayerFileTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(5)
+            Thread.sleep(10)
         }
     }
 
@@ -115,15 +115,28 @@ class VideoPlayerFileTest {
         val urlaub = film("Urlaub.mp4")
         remember(urlaub, 45_000)
         val key = VideoResumeStore.key(nio(urlaub).toUri().toString(), urlaub.length(), urlaub.lastModified())
-        val activity = launch(urlaub, resume = false)
-        waitFor("the resume pill") { activity.findViewById<View>(R.id.resumePill).isShown }
-        activity.findViewById<View>(R.id.lock).performClick()
-        idle()
-        assertFalse(activity.findViewById<View>(R.id.resumePill).isShown)
-        // onStop saves the place; with the pill only hidden, the undecided flag must keep 45:00.
-        controllers.single().pause().stop()
-        idle()
-        assertEquals(45_000L, VideoResumeStore(RuntimeEnvironment.getApplication()).read(key))
+        val fs = nio(urlaub).fileSystem as NioTestFileSystem
+        val release = java.util.concurrent.CountDownLatch(1)
+        // The dummy bytes are not a film. Hold the loader so a decoder error cannot hide the offer
+        // before the test presses Lock. Metadata (and therefore the saved place) remains readable.
+        fs.beforeChannelRead = { path ->
+            if (path == nio(urlaub)) check(release.await(30, java.util.concurrent.TimeUnit.SECONDS))
+        }
+        try {
+            val activity = launch(urlaub, resume = false)
+            waitFor("the resume pill") { activity.findViewById<View>(R.id.resumePill).isShown }
+            activity.findViewById<View>(R.id.lock).performClick()
+            idle()
+            assertFalse(activity.findViewById<View>(R.id.resumePill).isShown)
+            // onStop saves the place; with the pill only hidden, the undecided flag must keep 45 seconds.
+            release.countDown()
+            controllers.single().pause().stop()
+            idle()
+            assertEquals(45_000L, VideoResumeStore(RuntimeEnvironment.getApplication()).read(key))
+        } finally {
+            release.countDown()
+            fs.beforeChannelRead = {}
+        }
     }
 
     @Test
@@ -145,6 +158,8 @@ class VideoPlayerFileTest {
         idle()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        // Deliver AlertDialog's posted listener before callers wait for a background delete.
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
@@ -162,6 +177,83 @@ class VideoPlayerFileTest {
         delete(activity)
         waitFor("the last file gone") { !second.exists() }
         waitFor("the player closed") { activity.isFinishing }
+    }
+
+    @Test
+    fun overlappingDeletesFollowMediaIdsAndKeepTheNewSelection() {
+        val first = film("a.mp4")
+        val second = film("b.mp4")
+        val third = film("c.mp4")
+        val activity = launch(first, second, third)
+        val player = activity.player()!!
+        val fs = nio(first).fileSystem as NioTestFileSystem
+        val entered = List(2) { java.util.concurrent.CountDownLatch(1) }
+        val release = List(2) { java.util.concurrent.CountDownLatch(1) }
+        fs.beforeDelete = { path ->
+            val index = listOf("a.mp4", "b.mp4").indexOf(path.fileName.toString())
+            if (index >= 0) {
+                entered[index].countDown()
+                check(release[index].await(10, java.util.concurrent.TimeUnit.SECONDS))
+            }
+        }
+        try {
+            delete(activity)
+            assertTrue(entered[0].await(10, java.util.concurrent.TimeUnit.SECONDS))
+            player.seekToNextMediaItem()
+            delete(activity)
+            assertTrue(entered[1].await(10, java.util.concurrent.TimeUnit.SECONDS))
+            release[0].countDown()
+            awaitDeleteState { player.mediaItemCount == 2 }
+            assertEquals(nio(second).toUri().toString(), player.currentMediaItem!!.mediaId)
+            release[1].countDown()
+            awaitDeleteState { player.mediaItemCount == 1 }
+            assertEquals(nio(third).toUri().toString(), player.currentMediaItem!!.mediaId)
+            assertFalse(activity.isFinishing)
+            assertTrue(third.exists())
+            assertFalse(first.exists())
+            assertFalse(second.exists())
+        } finally {
+            release.forEach { it.countDown() }
+            fs.beforeDelete = {}
+        }
+    }
+
+    private fun awaitDeleteState(condition: () -> Boolean) {
+        val end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(15)
+        while (!condition()) {
+            check(System.nanoTime() < end) { "Delete did not complete" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+    }
+
+    @Test
+    fun queuedDeleteFailuresAreShownOnceWhenThePlayerIsCreated() {
+        val first = film("a.mp4")
+        val second = film("b.mp4")
+        val intent = Intent(RuntimeEnvironment.getApplication(), VideoPlayerActivity::class.java)
+        VideoPlayerActivity.putExtras(intent, listOf(nio(first), nio(second)), 0, false)
+        // createPlayer waits for STARTED. Results retained over recreation can already be queued then.
+        val controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, intent).create()
+        controllers += controller
+        val activity = controller.get()
+        val model = androidx.lifecycle.ViewModelProvider(activity)[me.zhanghai.android.files.viewer.ViewerDeleteViewModel::class.java]
+        val results = model.results as androidx.lifecycle.MutableLiveData<List<me.zhanghai.android.files.viewer.ViewerDeleteResult>>
+        results.value = listOf(first, second).map { file ->
+            me.zhanghai.android.files.viewer.ViewerDeleteResult(nio(file).toUri().toString(), nio(file), false,
+                java.io.IOException("Trash unavailable"))
+        }
+        val before = ShadowDialog.getShownDialogs().size
+
+        controller.start().resume().visible()
+        waitFor("queued failures delivered") { activity.player() != null && model.results.value.orEmpty().isEmpty() }
+
+        val dialogs = ShadowDialog.getShownDialogs().drop(before)
+        assertEquals(2, dialogs.size)
+        assertTrue(dialogs.all { it is AlertDialog })
+        assertTrue(first.exists())
+        assertTrue(second.exists())
+        assertEquals(2, activity.player()!!.mediaItemCount)
     }
 
     @Test

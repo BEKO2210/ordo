@@ -28,7 +28,7 @@ class ViewerDeleteQueueTest {
             // no next title at all (nextMediaItemIndex -1).
             if (shuffle) player.setShuffleOrder(DefaultShuffleOrder(intArrayOf(1, 0, 2), 0L))
             val next = player.getMediaItemAt(player.nextMediaItemIndex).mediaId
-            removeDeletedCurrent(player, start)
+            removeDeletedCurrent(player, player.getMediaItemAt(start).mediaId)
             return listOf(player.currentMediaItem?.mediaId, next, player.mediaItemCount.toString())
         } finally {
             player.release()

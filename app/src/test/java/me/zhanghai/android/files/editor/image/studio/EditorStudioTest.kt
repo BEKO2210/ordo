@@ -16,6 +16,7 @@ import android.widget.ListView
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import java.io.File
 import java.time.Duration
@@ -98,7 +99,7 @@ class EditorStudioTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(5)
+            Thread.sleep(10)
         }
     }
 
@@ -356,6 +357,35 @@ class EditorStudioTest {
         settle()
         assertFalse("working, there is only the way to stop", "Entfernen" in words())
         assertTrue("Abbrechen" in words())
+    }
+
+    @Test
+    fun rotatingAnEraseStepKeepsThePaintedMaskAndTheAction() {
+        launch()
+        open(Tool.AI)
+        var fragment = activity.supportFragmentManager.fragments.single()
+        fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
+            .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.ERASE)
+        val mask = me.zhanghai.android.files.editor.image.BrushMask(listOf(
+            me.zhanghai.android.files.editor.image.BrushStroke(
+                listOf(me.zhanghai.android.files.editor.image.MaskPoint(.4f, .6f)), .1f, .5f)
+        ))
+        val overlayField = fragment.javaClass.getDeclaredField("localOverlay").apply { isAccessible = true }
+        val overlay = overlayField.get(fragment) as me.zhanghai.android.files.editor.image.LocalMaskOverlayView
+        overlay.onMaskChanged!!.invoke(mask, true)
+        controller!!.recreate()
+        activity = controller!!.get()
+        settle()
+        fragment = activity.supportFragmentManager.fragments.single()
+        val restored = overlayField.get(fragment) as me.zhanghai.android.files.editor.image.LocalMaskOverlayView
+        assertEquals(mask, model.eraseStrokes)
+        assertEquals(mask, restored.mask)
+        assertTrue(restored.isVisible)
+        assertTrue(view<View>(R.id.studioRoot).all().filterIsInstance<TextView>().any {
+            it.isShown && it.text.toString() == activity.getString(R.string.image_editor_ai_erase_run)
+        })
+        open(Tool.LIGHT)
+        assertTrue(model.eraseStrokes.strokes.isEmpty())
     }
 
     @Test

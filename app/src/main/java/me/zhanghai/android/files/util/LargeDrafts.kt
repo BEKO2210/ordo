@@ -39,6 +39,26 @@ internal class LargeDrafts(private val directoryName: String) {
         }
     }
 
+    fun newName(): String = "${UUID.randomUUID()}.draft"
+
+    fun replace(name: String, text: String) {
+        val file = requireNotNull(file(name))
+        val directory = file.parentFile!!
+        java.nio.file.Files.createDirectories(directory.toPath())
+        val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
+        directory.listFiles()?.filter { it != file && it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
+        me.zhanghai.android.files.provider.common.withPartFile(directory) { part ->
+            part.outputStream().use { output ->
+                output.write(text.toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+            java.nio.file.Files.move(part.toPath(), file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+
+    fun readRequired(name: String): String = requireNotNull(file(name)).readText()
+
     fun read(name: String?): String? {
         val file = file(name) ?: return null
         return StrictMode::class.withDiskAccessAllowed {

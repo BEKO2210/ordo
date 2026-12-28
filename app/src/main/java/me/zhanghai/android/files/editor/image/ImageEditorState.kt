@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 class ImageEditorState(
     initial: EditRecipe = EditRecipe(emptyList()),
     // Differs from [initial] when unsaved edits are restored after process death: they must stay "dirty".
-    private val savedRecipe: EditRecipe = initial,
+    private var savedRecipe: EditRecipe = initial,
     // Heal spots and masks follow the picture content through geometry changes; a free turn depends on its shape.
     private val sourceSize: ImageSize = ImageSize(1, 1)
 ) {
@@ -37,6 +37,10 @@ class ImageEditorState(
     val canUndo: Boolean get() = undo.isNotEmpty()
     val canRedo: Boolean get() = redo.isNotEmpty()
     val isDirty: Boolean get() = recipe != savedRecipe
+
+    fun markSaved(recipe: EditRecipe) {
+        savedRecipe = recipe
+    }
 
     fun setGeometrySession(active: Boolean) {
         if (geometrySession == active) return

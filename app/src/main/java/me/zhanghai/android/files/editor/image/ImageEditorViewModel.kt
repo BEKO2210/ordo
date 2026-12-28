@@ -47,6 +47,8 @@ data class ImageEditorUiState(
     val originalPreview: Bitmap? = null,
     val recipe: EditRecipe = EditRecipe(emptyList()),
     val dirty: Boolean = false,
+    val saving: Boolean = false,
+    val saveResult: ImageSaveResult? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val loading: Boolean = true,
@@ -71,11 +73,17 @@ data class ImageEditorUiState(
     val aiBusy: Boolean = false
 )
 
+data class ImageSaveResult(val failure: Exception?)
+
 data class LookPreview(val lutId: String, val key: String?, val title: String, val bitmap: Bitmap?)
 
 data class SavedLookPreview(val look: SavedLook, val bitmap: Bitmap?)
 
-class ImageEditorViewModel(application: Application) : AndroidViewModel(application) {
+class ImageEditorViewModel @JvmOverloads constructor(
+    application: Application,
+    private val ioDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.IO
+) : AndroidViewModel(application) {
+    internal var aiStepSession: me.zhanghai.android.files.editor.image.studio.AiStepSession? = null
     private val mutableUiState = MutableStateFlow(ImageEditorUiState())
     val uiState: StateFlow<ImageEditorUiState> = mutableUiState.asStateFlow()
 
@@ -406,28 +414,42 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     /** The unsaved recipe for the fragment's saved state; null when nothing is unsaved. */
     fun draftJson(): String? = if (::editor.isInitialized && editor.isDirty) editor.recipe.toJson() else null
 
-    /** [onComplete] gets the failure, or null when the recipe was saved. */
-    fun save(onComplete: (Exception?) -> Unit = {}) {
-        if (!::editor.isInitialized) return onComplete(IllegalStateException("Picture not loaded"))
-        val recipe = editor.recipe
-        viewModelScope.launch {
-            val failure = withContext(Dispatchers.IO) {
-                try {
-                    store.save(sourceFile.toPath(), recipe, keepUnreadableBackup)
-                    null
-                } catch (e: Exception) {
-                    e
-                }
-            }
-            if (failure == null) {
-                keepUnreadableBackup = false
-                // File lists and the gallery show the new edit badge and thumbnail.
-                ImageRecipeChanges.notifyChanged()
-                // The caller closes the editor: a change made while the file was written is saved too, not lost.
-                if (editor.recipe != recipe) return@launch save(onComplete)
-            }
-            onComplete(failure)
+    fun save() {
+        if (mutableUiState.value.saving) return
+        if (!::editor.isInitialized) {
+            mutableUiState.update { it.copy(saveResult = ImageSaveResult(IllegalStateException("Picture not loaded"))) }
+            return
         }
+        mutableUiState.update { it.copy(saving = true, saveResult = null) }
+        viewModelScope.launch {
+            while (true) {
+                val recipe = editor.recipe
+                val failure = withContext(ioDispatcher) {
+                    try {
+                        store.save(sourceFile.toPath(), recipe, keepUnreadableBackup)
+                        null
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        e
+                    }
+                }
+                if (failure == null) {
+                    keepUnreadableBackup = false
+                    editor.markSaved(recipe)
+                    ImageRecipeChanges.notifyChanged()
+                    if (editor.recipe != recipe) continue
+                }
+                mutableUiState.update {
+                    it.copy(saving = false, dirty = editor.isDirty, saveResult = ImageSaveResult(failure))
+                }
+                break
+            }
+        }
+    }
+
+    fun consumeSaveResult() {
+        mutableUiState.update { it.copy(saveResult = null) }
     }
 
     /** The export result and a failure are shown once; the fragment clears them after showing. */
