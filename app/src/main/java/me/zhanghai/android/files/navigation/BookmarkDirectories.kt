@@ -26,10 +26,13 @@ object BookmarkDirectories {
 
     fun replace(bookmarkDirectory: BookmarkDirectory) {
         val bookmarkDirectories = Settings.BOOKMARK_DIRECTORIES.valueCompat.toMutableList()
-            .apply { this[indexOfFirst { it.id == bookmarkDirectory.id }] = bookmarkDirectory }
+        val index = bookmarkDirectories.indexOfFirst { it.id == bookmarkDirectory.id }
+        if (index == -1) return
+        bookmarkDirectories[index] = bookmarkDirectory
+        Settings.BOOKMARK_DIRECTORIES.putValue(
             // As in [add]: moved to the folder of another bookmark, it takes that one's place.
-            .filter { it.id == bookmarkDirectory.id || it.path != bookmarkDirectory.path }
-        Settings.BOOKMARK_DIRECTORIES.putValue(bookmarkDirectories)
+            bookmarkDirectories.filter { it.id == bookmarkDirectory.id || it.path != bookmarkDirectory.path }
+        )
     }
 
     fun remove(bookmarkDirectory: BookmarkDirectory) {

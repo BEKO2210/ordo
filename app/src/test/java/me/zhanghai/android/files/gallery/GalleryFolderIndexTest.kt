@@ -60,6 +60,12 @@ class GalleryFolderIndexTest {
     }
 
     @Test
+    fun aRowIsNotMissingWhenItsFolderCouldNotBeListed() {
+        val path = File(temporary.root, "absent-folder/photo.jpg").path
+        assertFalse(index().row(path).missing)
+    }
+
+    @Test
     fun aDeletedFileLeavesTheList() {
         val kept = picture("kept.jpg")
         val index = index()

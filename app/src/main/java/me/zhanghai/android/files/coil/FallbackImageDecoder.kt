@@ -8,6 +8,7 @@ package me.zhanghai.android.files.coil
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.os.Build
 import android.util.Size
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
@@ -122,10 +123,19 @@ private fun platformCanDecode(bytes: ByteArray): Boolean {
     }
 }
 
-private fun Options.fallbackBox(picture: android.util.Size?): Pair<Int, Int> = fallbackBox(
-    size.widthPx(scale) { FALLBACK_EDGE_CAP_PX }, size.heightPx(scale) { FALLBACK_EDGE_CAP_PX },
-    picture?.width ?: 0, picture?.height ?: 0
-)
+private fun Options.fallbackBox(picture: android.util.Size?): Pair<Int, Int> {
+    val pictureWidth = picture?.width ?: 0
+    val pictureHeight = picture?.height ?: 0
+    val boxWidth = size.widthPx(scale) { FALLBACK_EDGE_CAP_PX }.coerceFallbackEdge(pictureWidth)
+    val boxHeight = size.heightPx(scale) { FALLBACK_EDGE_CAP_PX }.coerceFallbackEdge(pictureHeight)
+    return fallbackBox(boxWidth, boxHeight, pictureWidth, pictureHeight)
+}
+
+internal fun Int.coerceFallbackEdge(pictureEdge: Int): Int = when {
+    this <= 0 || this == Int.MAX_VALUE ->
+        (pictureEdge.takeIf { it > 0 } ?: FALLBACK_EDGE_CAP_PX).coerceIn(1, FALLBACK_EDGE_CAP_PX)
+    else -> coerceIn(1, FALLBACK_EDGE_CAP_PX)
+}
 
 /**
  * The native decoders scale to the box in both directions and decode the whole picture first: the box never exceeds
@@ -182,7 +192,10 @@ internal suspend fun <T : Any> BufferedSource.decodePlatformFirst(
     native: suspend (ByteArray) -> T
 ): T? {
     var platformFailed = false
-    if (probeKey in PLATFORM_DECODES) {
+    val useCachedPlatformDecode = probeKey in PLATFORM_DECODES &&
+        !(probeKey.startsWith("${FallbackImageFormat.AVIF.name}:") &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+    if (useCachedPlatformDecode) {
         // The same cap as the probe path: the peek below buffers what it reads, so an endless source must stop here.
         if (runInterruptible { request(MAX_FALLBACK_INPUT_BYTES + 1) }) {
             throw IOException("Picture file too large to decode")

@@ -64,6 +64,16 @@ class BookmarkDirectoriesTest {
     }
 
     @Test
+    fun replaceIgnoresABookmarkThatWasRemovedElsewhere() {
+        val bookmark = BookmarkDirectory("Mine", Paths.get("/storage/emulated/0/First"))
+        BookmarkDirectories.add(bookmark)
+        BookmarkDirectories.replace(bookmark.copy(name = "Renamed"))
+        assertEquals("Renamed", Settings.BOOKMARK_DIRECTORIES.valueCompat.single().name)
+        BookmarkDirectories.replace(bookmark.copy(name = "Gone"))
+        assertEquals("Renamed", Settings.BOOKMARK_DIRECTORIES.valueCompat.single().name)
+    }
+
+    @Test
     fun theSameFolderIsBookmarkedOnlyOnce() {
         val folder = Paths.get("/storage/emulated/0/Download")
         val first = BookmarkDirectory(null, folder)

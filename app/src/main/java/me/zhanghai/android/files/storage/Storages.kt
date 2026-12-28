@@ -29,7 +29,7 @@ object Storages {
             }
         }
         Settings.STORAGES.putValue(storages)
-        old?.let { disconnectLater(it) }
+        if (old != null && closesCachedConnection(old, storage)) disconnectLater(old)
     }
 
     fun replace(storage: Storage) {
@@ -40,7 +40,7 @@ object Storages {
         val old = storages[index]
         storages[index] = storage
         Settings.STORAGES.putValue(storages)
-        disconnectLater(old)
+        if (closesCachedConnection(old, storage)) disconnectLater(old)
     }
 
     fun move(fromPosition: Int, toPosition: Int) {
@@ -73,6 +73,32 @@ object Storages {
             is SmbServer -> SmbClient.disconnect(storage.authority)
             is WebDavServer -> WebDavClient.disconnect(storage.authority)
             else -> {}
+        }
+    }
+
+    /**
+     * Cached network sessions are keyed by authority and password; a display-name-only edit must not drop them.
+     */
+    internal fun closesCachedConnection(old: Storage, new: Storage): Boolean {
+        if (old::class != new::class) return true
+        return when (old) {
+            is FtpServer -> {
+                val updated = new as FtpServer
+                old.authority != updated.authority || old.password != updated.password
+            }
+            is SftpServer -> {
+                val updated = new as SftpServer
+                old.authority != updated.authority || old.authentication != updated.authentication
+            }
+            is SmbServer -> {
+                val updated = new as SmbServer
+                old.authority != updated.authority || old.password != updated.password
+            }
+            is WebDavServer -> {
+                val updated = new as WebDavServer
+                old.authority != updated.authority || old.authentication != updated.authentication
+            }
+            else -> false
         }
     }
 }

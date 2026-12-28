@@ -581,6 +581,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
             selectedImages.clear()
             viewModel.isSelecting = false
         }
+        binding.recyclerView.adapter = null
         design = null
         _binding = null
         super.onDestroyView()

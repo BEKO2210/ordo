@@ -61,6 +61,7 @@ object MediaStoreThumbnail {
             if (filePath != null && File(filePath).lastModified() / 1000 != dateModifiedSeconds) return null
             context.contentResolver.loadThumbnail(uri, Size(width, height), signal)
         } catch (e: Exception) {
+            signal.throwIfCanceled()
             // No permission, file gone, a provider that fails: decode the file instead.
             null
         }

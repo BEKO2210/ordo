@@ -30,4 +30,11 @@ class FallbackBoxTest {
     fun aPictureClaimingHundredsOfMegapixelsIsRefused() {
         fallbackBox(4096, 4096, 22000, 22000)
     }
+
+    @Test
+    fun undefinedTargetEdgesUseThePictureOrTheCap() {
+        assertEquals(900, Int.MIN_VALUE.coerceFallbackEdge(900))
+        assertEquals(4096, Int.MAX_VALUE.coerceFallbackEdge(0))
+        assertEquals(100, (-5).coerceFallbackEdge(0))
+    }
 }
