@@ -74,9 +74,16 @@ class PlaylistStore(val dir: File) {
         }
     }
 
+    /** Of a list that may be changed: one too large to read must fail here, never count as empty. */
+    private fun bytesOf(name: String): ByteArray {
+        val file = File(dir, name)
+        if (file.length() > MAX_PLAYLIST_BYTES) throw IOException("$name is too large for a playlist")
+        return file.readBytes()
+    }
+
     /** The entries of [path] in the playlist [name], for [putBack]. */
     fun entriesOf(name: String, path: String): List<M3u.Entry> =
-        M3u.take(TextCharset.decode(File(dir, name).readBytes()).text, dir, path).second
+        M3u.take(TextCharset.decode(bytesOf(name)).text, dir, path).second
 
     /** Unlike [remove] this leaves every other line as it is: nobody asked to change a list another app wrote. */
     fun takeOut(name: String, path: String) = edit(name) { M3u.take(it, dir, path).first }
@@ -88,7 +95,7 @@ class PlaylistStore(val dir: File) {
 
     private fun edit(name: String, change: (String) -> String) {
         synchronized(READ_MODIFY_WRITE_LOCK) {
-            val bytes = File(dir, name).readBytes()
+            val bytes = bytesOf(name)
             val (text, charsetName) = TextCharset.decode(bytes)
             val charset = charset(charsetName)
             val content = text.toByteArray(charset)
