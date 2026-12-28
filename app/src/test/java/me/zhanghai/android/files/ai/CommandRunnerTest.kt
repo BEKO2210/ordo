@@ -77,6 +77,43 @@ class CommandRunnerTest {
         assertEquals(0, music.list()!!.size)
     }
 
+    @Test
+    fun aFileThatAppearedMeanwhileIsNeverReplaced() {
+        val from = file(download, "from.mp3", "new")
+        val target = file(music, "from.mp3", "keep")
+        assertFalse(runner().moveTo(from, target))
+        assertEquals("keep", target.readText())
+        assertTrue(from.exists())
+        assertTrue(target.delete())
+        assertTrue(runner().moveTo(from, target))
+        assertEquals("new", target.readText())
+        assertFalse(from.exists())
+        // Nothing to move: the name is given back.
+        assertFalse(runner().moveTo(File(download, "gone.mp3"), File(music, "gone.mp3")))
+        assertFalse(File(music, "gone.mp3").exists())
+    }
+
+    @Test
+    fun undoContinuesAfterOneEntryThrows() {
+        val a = file(download, "a.mp3")
+        val b = file(download, "b.mp3")
+        val journal = runner().run(
+            CommandPlan("copy", "Download", "Music"), download, music, listOf(a, b), emptyMap(), snapshot(listOf(a, b))
+        )
+        var calls = 0
+        val undoing = CommandRunner(
+            root, false,
+            trash = { f ->
+                if (calls++ == 0) throw IllegalArgumentException("trash failed")
+                File(bin, f.name).let { t -> if (f.renameTo(t)) CommandRunner.Trashed(f, t) else null }
+            },
+            untrash = { e -> (e.handle as File).renameTo(e.original) },
+            fileKey = ::jvmFileKey
+        )
+        assertEquals(1, undoing.undo(journal))
+        assertEquals(1, listOf(File(music, "a.mp3"), File(music, "b.mp3")).count { it.exists() })
+    }
+
     /** A new destination two folders deep: undo takes both away again, not only the inner one. */
     @Test
     fun undo_removesEveryFolderTheCommandMade() {

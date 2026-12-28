@@ -464,21 +464,34 @@
     <string name="onboarding_allow">Izinkan akses</string>
     <string name="onboarding_page">Halaman %1$d dari %2$d</string>
     <string name="onboarding_welcome_title">Selamat datang di Ordo</string>
-    <string name="onboarding_welcome_text">Berkas Anda, tersusun rapi. Cepat, aman, dan gratis – tanpa iklan, tanpa pelacakan.</string>
-    <string name="onboarding_safety_title">Aman sejak awal</string>
-    <string name="onboarding_feature_trash">Berkas yang dihapus tersimpan di Sampah selama 30 hari – tidak ada yang hilang secara tidak sengaja.</string>
-    <string name="onboarding_feature_vault">Brankas mengunci berkas pribadi dengan AES-256 dan kunci layar Anda.</string>
-    <string name="onboarding_feature_privacy">Tanpa iklan, tanpa pelacakan, tanpa akun. Data Anda tetap berada di ponsel Anda.</string>
-    <string name="onboarding_ai_title">AI yang tidak pernah meninggalkan ponsel Anda</string>
     <string name="onboarding_ai_example">Pindahkan semua MP3 dari Download ke Musik</string>
-    <string name="onboarding_ai_text">Sampaikan apa yang Anda inginkan dengan kata-kata sendiri. Ordo menampilkan rencananya dulu dan hanya bertindak setelah Anda mengonfirmasi. Atur kapan saja melalui tongkat ajaib di bilah pencarian.</string>
     <string name="onboarding_access_title">Akses ke berkas Anda</string>
-    <string name="onboarding_access_text">Untuk menyortir, memindahkan, dan melindungi berkas Anda, Ordo memerlukan akses ke berkas tersebut. Android hanya akan menanyakannya sekali.</string>
     <string name="onboarding_access_done">Akses diberikan. Semuanya sudah siap.</string>
-    <string name="onboarding_apps_title">Lebih dari sekadar berkas</string>
-    <string name="onboarding_feature_analysis">“Analisis penyimpanan” menampilkan folder yang memakan ruang dan menemukan berkas duplikat.</string>
-    <string name="onboarding_feature_music">Ordo Music memutar lagu Anda, lengkap dengan equalizer dan lirik.</string>
-    <string name="onboarding_feature_video">Ordo Video memutar film Anda. Tambahkan ikon layar beranda untuk keduanya di Setelan › Aplikasi bawaan.</string>
+    <string name="tour_welcome_text">Berkas Anda, tertata rapi.</string>
+    <string name="tour_look_title">Pilih tampilan Anda</string>
+    <string name="tour_look_text">Bisa diubah kapan saja di Setelan.</string>
+    <string name="tour_pictures_title">Foto yang bersinar</string>
+    <string name="tour_pictures_text">Cahaya, warna, dan gaya dengan satu ketukan. Foto asli tetap utuh.</string>
+    <string name="tour_before">Sebelum</string>
+    <string name="tour_after">Sesudah</string>
+    <string name="tour_music_title">Musik Anda, selera Anda</string>
+    <string name="tour_music_text">Putar lagu Anda dengan ekualiser dan lirik.</string>
+    <string name="tour_command_title">Cukup katakan keinginan Anda</string>
+    <string name="tour_command_text">Ordo menampilkan rencananya dulu dan mulai setelah Anda setuju.</string>
+    <string name="tour_command_plan">Download → Musik</string>
+    <string name="tour_command_note">Memerlukan ponsel dengan memori 12 GB dan satu kali unduhan 2,6 GB.</string>
+    <string name="tour_vault_title">Yang pribadi tetap pribadi</string>
+    <string name="tour_vault_text">Brankas mengenkripsi berkas Anda dan hanya terbuka dengan kunci layar Anda.</string>
+    <string name="tour_access_why">Ordo memerlukan akses untuk menampilkan, menata, dan melindungi berkas Anda.</string>
+    <string name="tour_access_private">Semua tetap di ponsel Anda: tanpa akun, tanpa iklan, tanpa pelacakan.</string>
+    <string name="tour_access_row">Izinkan akses untuk mengelola semua file</string>
+    <string name="tour_access_switch">Android membuka sebuah halaman: aktifkan tombolnya, lalu kembali.</string>
+    <string name="tour_access_dialog">Android bertanya satu kali.</string>
+    <string name="tour_access_denied">Tanpa akses, Ordo tidak bisa menampilkan berkas. Anda bisa mengizinkannya kapan saja.</string>
+    <string name="tour_ready_title">Semua siap</string>
+    <string name="tour_ready_text">Selamat menikmati Ordo.</string>
+    <string name="settings_tour_title">Lihat tur</string>
+    <string name="settings_tour_summary">Mengenal Ordo dalam setengah menit</string>
     <string name="settings_group_general">Umum</string>
     <string name="settings_group_files">Berkas</string>
     <string name="settings_group_more">Lainnya</string>
@@ -499,11 +512,17 @@
     <string name="settings_accent_title">Warna aksen</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Biru\u00A0langit</item>
         <item>Biru</item>
-        <item>Mint</item>
         <item>Ungu</item>
-        <item>Amber</item>
+        <item>Fuchsia</item>
+        <item>Merah\u00A0muda</item>
+        <item>Merah\u00A0rubi</item>
         <item>Oranye</item>
+        <item>Amber</item>
+        <item>Limau</item>
+        <item>Mint</item>
+        <item>Toska</item>
     </string-array>
     <string name="settings_accent_custom_title">Warna kustom</string>
     <string name="settings_accent_custom_summary">Pilih warna apa saja sebagai aksen</string>
@@ -763,6 +782,9 @@
     <string name="colour_world_number_description">Dunia warna %1$s, ketuk untuk memasukkan nomor</string>
     <string name="file_list_view_title">Tampilan</string>
     <string name="file_list_sort_title">Urutkan menurut</string>
+    <string name="file_list_sort_chip_format">Urutkan: %1$s</string>
+    <string name="file_list_view_chip_format">Tampilan: %1$s</string>
+    <string name="file_list_error_title">Folder ini tidak dapat ditampilkan</string>
     <string name="file_list_empty_title">Ruang untuk hal baru</string>
     <string name="file_list_empty_text">Buat sesuatu di sini, atau pindahkan berkas ke folder ini.</string>
     <string name="file_list_empty_create">Buat berkas atau folder</string>
@@ -794,6 +816,9 @@
     <string name="home_categories">Kategori</string>
     <string name="home_storage">Penyimpanan</string>
     <string name="home_quick_access">Akses cepat</string>
+    <string name="home_quick_access_actions">Tindakan akses cepat untuk %1$s</string>
+    <string name="home_quick_access_remove">Hapus dari akses cepat</string>
+    <string name="home_quick_access_removed">%1$s dihapus dari akses cepat. Folder dan berkas di dalamnya tidak berubah.</string>
     <string name="home_permission_message">Izinkan akses penyimpanan untuk menampilkan berkas, kategori, dan penggunaan penyimpanan Anda.</string>
     <string name="home_permission_action">Izinkan akses</string>
     <string name="home_category_images">Gambar</string>
@@ -802,6 +827,7 @@
     <string name="gallery_yesterday">Kemarin</string>
     <string name="gallery_timeline">Linimasa</string>
     <string name="gallery_albums">Album</string>
+    <string name="gallery_memories">Kenangan</string>
     <string name="gallery_search_hint">Nama atau tanggal</string>
     <string name="gallery_no_results">Tidak ada gambar yang cocok</string>
     <string name="gallery_show_as_list">Tampilkan sebagai daftar</string>
@@ -869,9 +895,12 @@
     <string name="backup_target_other_summary">Anda akan memilih lokasinya di langkah berikutnya</string>
     <string name="backup_target_usb_missing_error">Belum ada drive USB yang ditemukan. Sambungkan drive USB atau pilih lokasi lain.</string>
     <string name="backup_content_title">Apa yang ingin dicadangkan?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Tambah folder</string>
     <string name="backup_remove_folder_format">Hapus %1$s dari daftar</string>
     <string name="backup_folder_removed">Folder dihapus. Berkas di dalamnya tetap utuh.</string>
+    <string name="backup_folder_unavailable">Tidak tersedia</string>
+    <string name="backup_folder_unavailable_error">Folder yang dipilih tidak tersedia. Sambungkan kembali penyimpanannya atau hapus centangnya.</string>
     <string name="backup_folder_removed_undo">Urungkan</string>
     <string name="backup_add_folder_error">Folder ini tidak dapat dicadangkan. Pilih folder di perangkat Anda.</string>
     <string name="backup_content_empty_error">Pilih setidaknya satu folder.</string>
@@ -953,6 +982,7 @@
     <string name="trash_delete_permanently_action">Hapus permanen</string>
     <string name="trash_empty_action">Kosongkan Sampah</string>
     <string name="trash_move_message_one_format">Pindahkan “%1$s” ke Sampah?</string>
+    <string name="trash_move_message_directory_format">Pindahkan folder “%1$s” dan isinya ke Sampah?</string>
     <string name="trash_not_supported_message">Berkas ini tidak dapat dipindahkan ke Sampah dan akan dihapus permanen.</string>
     <string name="file_job_trash_error_title">Kesalahan saat memindahkan ke Sampah</string>
     <string name="file_job_restore_trash_error_title">Kesalahan saat memulihkan</string>
@@ -994,7 +1024,7 @@
     <string name="apps_info">Info aplikasi</string>
     <string name="apps_backup">Simpan APK</string>
     <string name="apps_uninstall">Hapus instalan</string>
-    <string name="apps_backup_done_format">Disimpan ke %1$s</string>
+    <string name="apps_backup_done">APK disimpan</string>
     <string name="apps_backup_failed">Tidak dapat menyimpan APK</string>
     <string name="file_list_paste_action_move_here">Pindahkan ke sini</string>
     <string name="file_list_paste_action_copy_here">Salin ke sini</string>
@@ -1011,6 +1041,13 @@
     <string name="pdf_viewer_page_format">Halaman %1$d dari %2$d</string>
     <string name="pdf_viewer_error">PDF ini tidak dapat dibuka. Mungkin rusak atau dilindungi sandi.</string>
     <string name="pdf_viewer_page_error_format">Halaman %1$d tidak dapat ditampilkan. Mungkin rusak atau terlalu besar.</string>
+    <string name="pdf_viewer_go_to_page">Buka halaman</string>
+    <string name="pdf_viewer_page_label">Halaman</string>
+    <string name="pdf_viewer_page_count_format">dari %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Masukkan nomor halaman dari 1 hingga %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Dilanjutkan dari halaman %1$d</string>
+    <string name="pdf_viewer_dark">Gelap</string>
+    <string name="pdf_viewer_dark_pages">Halaman gelap</string>
     <string name="home_customize_recent">Berkas terbaru</string>
     <string name="home_recent_view_grid">Kisi</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1187,6 +1224,7 @@
     <string name="folder_color_blue">Biru</string>
     <string name="folder_color_teal">Biru kehijauan</string>
     <string name="folder_color_green">Hijau</string>
+    <string name="folder_color_lime">Limau</string>
     <string name="folder_color_description">Warna folder: %1$s</string>
     <string name="folder_color_default">Default</string>
     <string name="image_editor_local">Lokal</string>
@@ -1250,6 +1288,10 @@
     <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
     <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
+    <string name="file_job_reason_unknown">Tidak berhasil. Coba lagi.</string>
+    <string name="archive_open_text">Lihat isinya tanpa mengekstrak</string>
+    <string name="archive_extract">Ekstrak</string>
+    <string name="archive_extract_text">Letakkan file ke dalam folder</string>
     <string name="trash_undo_action">Urungkan</string>
     <string name="video_settings_background">Tetap putar di latar belakang</string>
     <string-array name="video_settings_background_entries">
@@ -1609,6 +1651,8 @@
         <item>1,25×</item>
         <item>1,5×</item>
         <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>
@@ -1831,4 +1875,61 @@
     <string name="video_settings_subtitle_sounds_summary">Catatan seperti [MUSIK] atau (PINTU DIBANTING) dalam berkas subtitel</string>
     <string name="video_settings_subtitle_speaker_colors">Warnai nama pembicara</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Setiap nama pembicara, seperti ANNA:, mendapat warnanya sendiri: kuning, sian, hijau</string>
+    <string name="image_editor_ai_studio">Alat AI</string>
+    <string name="image_editor_ai_studio_text">Semuanya terjadi di perangkat Anda</string>
+    <string name="image_editor_ai_card_cutout">Hapus latar</string>
+    <string name="image_editor_ai_card_cutout_text">Hanya subjek yang tersisa</string>
+    <string name="image_editor_ai_card_erase_text">Cukup sapukan</string>
+    <string name="image_editor_ai_card_upscale_text">Lebih banyak detail</string>
+    <string name="image_editor_ai_card_auto">Perbaiki otomatis</string>
+    <string name="image_editor_ai_card_auto_text">Cahaya dan kontras</string>
+    <string name="image_editor_ai_card_heal_text">Cukup sekali ketuk</string>
+    <string name="image_editor_ai_card_download">Mengunduh %1$s satu kali</string>
+    <string name="image_editor_reset_value">Atur ulang nilai</string>
+    <string name="image_editor_ai_card_tap">Potong</string>
+    <string name="image_editor_ai_mobile_data">Unduh lewat data seluler</string>
+    <string name="image_editor_ai_card_tap_text">Ketuk yang dipertahankan</string>
+    <string name="image_editor_show_clipping">Tampilkan nada yang terpotong</string>
+    <string name="image_editor_before">Sebelum</string>
+    <string name="image_editor_after">Sesudah</string>
+    <string name="image_editor_hue_red">Merah</string>
+    <string name="image_editor_hue_orange">Jingga</string>
+    <string name="image_editor_hue_lime">Hijau limau</string>
+    <string name="image_editor_hue_green">Hijau</string>
+    <string name="image_editor_hue_cyan">Sian</string>
+    <string name="image_editor_hue_blue">Biru</string>
+    <string name="image_editor_hue_violet">Ungu</string>
+    <string name="image_editor_hue_pink">Merah muda</string>
+    <string name="image_editor_tool_filter">Filter</string>
+    <string name="image_editor_tool_spots">Hapus noda</string>
+    <string name="image_editor_tool_part">Satu bagian</string>
+    <string name="image_editor_tool_colors">Warna-warna</string>
+    <string name="image_editor_tool_tint">Rona</string>
+    <string name="image_editor_hint_erase">Sapukan pada yang ingin dihapus</string>
+    <string name="image_editor_hint_tap">Ketuk yang ingin dipertahankan</string>
+    <string name="image_editor_hint_heal">Ketuk noda</string>
+    <string name="image_editor_hint_curves">Tarik garis: atas lebih terang, bawah lebih gelap</string>
+    <string name="image_editor_hint_area">Seret untuk memindah, tarik titik untuk ukuran</string>
+    <string name="image_editor_hint_area_brush">Sapukan pada bagian yang ingin diubah</string>
+    <string name="image_editor_hint_result">Tahan untuk membandingkan</string>
+    <string name="image_editor_ai_erase_more">Hapus yang lain</string>
+    <string name="image_editor_ai_cutout_more">Pilih yang lain</string>
+    <string name="image_editor_ai_quality_slow">Kualitas terbaik (lebih lama)</string>
+    <string name="image_editor_ai_finding">Mencari subjek …</string>
+    <string name="image_editor_area_title">Bagian mana yang ingin diubah?</string>
+    <string name="image_editor_area_gradient">Gradasi</string>
+    <string name="image_editor_area_gradient_example">mis. langit</string>
+    <string name="image_editor_area_circle">Lingkaran</string>
+    <string name="image_editor_area_circle_example">mis. wajah</string>
+    <string name="image_editor_area_brush_example">sapukan sendiri</string>
+    <string name="image_editor_area_more">Area lain</string>
+    <string name="image_editor_area_show">Tampilkan area</string>
+    <string name="image_editor_channel_all">Semua</string>
+    <string name="image_editor_turn">Putar</string>
+    <string name="image_editor_save_copy">Simpan salinan</string>
+    <string name="file_job_write_notification_title">Menulis</string>
+    <string name="restore_without_vault_message">Pulihkan berkas lainnya tanpa berkas brankas?</string>
+    <string name="restore_without_vault_action">Pulihkan tanpa berkas brankas</string>
+    <string name="ai_interrupted_title">Perintah terakhir terhenti</string>
+    <string name="ai_interrupted_text">Sebagian berkas mungkin sudah dipindahkan atau disalin. Periksa folder sebelum menjalankan perintah lagi.</string>
 </resources>

@@ -51,6 +51,28 @@ class CommandModelTest {
     }
 
     @Test
+    fun anIoErrorDuringAdoptKeepsACorrectDownload() {
+        putDownload(bytes)
+        // A file where the folder should be: the private copy cannot be written.
+        val blocked = File(File(context.cacheDir, "blocked").apply { writeText("x") }, "model")
+        assertEquals(CommandModel.Adopt.IoError, CommandModel.adoptResult(part, download, blocked))
+        assertTrue(download.exists())
+        assertTrue(download.readBytes().contentEquals(bytes))
+    }
+
+    @Test
+    fun verifyLockedKeepsTheDownloadWhenThePrivateCopyCannotBeWritten() {
+        putDownload(bytes)
+        val parent = internal.parentFile!!
+        parent.parentFile?.mkdirs()
+        parent.deleteRecursively()
+        File(parent.path).writeText("not-a-directory")
+        assertFalse(CommandModel.verifyLocked(context, part))
+        assertTrue(download.exists())
+        assertTrue(download.readBytes().contentEquals(bytes))
+    }
+
+    @Test
     fun aFileCheckedInSharedStorageByAnEarlierVersionIsCopiedInNotDownloadedAgain() {
         putDownload(bytes)
         // What the earlier version stored after hashing the download in place.

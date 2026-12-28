@@ -50,7 +50,7 @@
                 android:paddingStart="16dp" android:paddingEnd="16dp" android:visibility="gone" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="horizontal" android:gravity="center_vertical"
-                android:paddingStart="16dp" android:paddingEnd="8dp">
+                android:paddingStart="16dp" android:paddingEnd="16dp">
                 <TextView android:id="@+id/valueText" android:layout_width="0dp"
                     android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center"
                     android:minHeight="32dp" android:paddingTop="8dp"
@@ -64,7 +64,7 @@
             </LinearLayout>
             <LinearLayout android:id="@+id/rulerRow" android:layout_width="match_parent"
                 android:layout_height="72dp" android:gravity="center_vertical"
-                android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">
+                android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp">
                 <com.google.android.material.button.MaterialButton android:id="@+id/minus"
                     style="?attr/materialButtonOutlinedStyle" android:layout_width="48dp"
                     android:layout_height="48dp" android:minWidth="0dp" android:minHeight="0dp"
@@ -73,8 +73,8 @@
                     app:icon="@drawable/audio_remove_icon_24dp" />
                 <me.zhanghai.android.files.editor.image.ValueRulerView android:id="@+id/ruler"
                     android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:layout_marginStart="8dp"
-                    android:layout_marginEnd="8dp" />
+                    android:layout_weight="1" android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp" />
                 <com.google.android.material.button.MaterialButton android:id="@+id/plus"
                     style="?attr/materialButtonOutlinedStyle" android:layout_width="48dp"
                     android:layout_height="48dp" android:minWidth="0dp" android:minHeight="0dp"

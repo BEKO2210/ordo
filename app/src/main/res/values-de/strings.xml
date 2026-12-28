@@ -173,6 +173,7 @@
         <item quantity="other">Stelle SELinux Kontext von %1$,d Dateien wieder her</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">Schreibe</string>
     <string name="file_job_write_notification_title_format">Schreibe \"%1$s\"</string>
     <string name="file_job_create_error_title">Fehler beim Erstellen</string>
     <string name="file_job_create_error_message_format">Es ist ein Fehler beim Erstellen der Datei \"%1$s\" aufgetreten.\n%2$s</string>
@@ -334,6 +335,13 @@
     <string name="colour_world_number_description">Farbwelt %1$s, tippen zum Eingeben einer Nummer</string>
     <string name="file_list_view_title">Ansicht</string>
     <string name="file_list_sort_title">Sortieren nach</string>
+    <string name="file_list_sort_chip_format">Sortieren: %1$s</string>
+    <string name="file_list_view_chip_format">Ansicht: %1$s</string>
+    <string name="file_list_error_title">Dieser Ordner lässt sich nicht anzeigen</string>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d Element</item>
+        <item quantity="other">%1$,d Elemente</item>
+    </plurals>
     <string name="file_list_empty_title">Hier ist noch Platz</string>
     <string name="file_list_empty_text">Lege hier etwas an oder verschiebe Dateien in diesen Ordner.</string>
     <string name="file_list_empty_create">Datei oder Ordner anlegen</string>
@@ -719,6 +727,9 @@
     <string name="home_categories">Kategorien</string>
     <string name="home_storage">Speicher</string>
     <string name="home_quick_access">Schnellzugriff</string>
+    <string name="home_quick_access_actions">Schnellzugriff-Aktionen für %1$s</string>
+    <string name="home_quick_access_remove">Aus Schnellzugriff entfernen</string>
+    <string name="home_quick_access_removed">%1$s aus Schnellzugriff entfernt. Der Ordner und seine Dateien bleiben unverändert.</string>
     <string name="home_permission_message">Erlaube den Speicherzugriff, um Dateien, Kategorien und die Speicherbelegung anzuzeigen.</string>
     <string name="home_permission_action">Zugriff erlauben</string>
     <string name="home_category_images">Bilder</string>
@@ -727,11 +738,16 @@
     <string name="gallery_yesterday">Gestern</string>
     <string name="gallery_timeline">Zeitleiste</string>
     <string name="gallery_albums">Alben</string>
+    <string name="gallery_memories">Erinnerungen</string>
     <string name="gallery_search_hint">Name oder Datum</string>
     <string name="gallery_no_results">Keine passenden Bilder</string>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d Bild</item>
         <item quantity="other">%1$d Bilder</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Vor %1$d Jahr</item>
+        <item quantity="other">Vor %1$d Jahren</item>
     </plurals>
     <string name="gallery_show_as_list">Als Liste anzeigen</string>
     <string name="gallery_empty">Noch keine Bilder</string>
@@ -820,6 +836,7 @@
     <string name="backup_target_other_summary">Den Ort wählst du im nächsten Schritt</string>
     <string name="backup_target_usb_missing_error">Noch kein USB-Stick erkannt. Schließe ihn an oder wähle den anderen Ort.</string>
     <string name="backup_content_title">Was sichern?</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$d Datei, nur mit Passwort</item>
         <item quantity="other">%1$d Dateien, nur mit Passwort</item>
@@ -827,6 +844,8 @@
     <string name="backup_add_folder">Ordner hinzufügen</string>
     <string name="backup_remove_folder_format">%1$s aus der Liste entfernen</string>
     <string name="backup_folder_removed">Ordner entfernt. Seine Dateien bleiben erhalten.</string>
+    <string name="backup_folder_unavailable">Nicht verfügbar</string>
+    <string name="backup_folder_unavailable_error">Ein gewählter Ordner ist nicht verfügbar. Verbinde den Speicher oder entferne das Häkchen.</string>
     <string name="backup_folder_removed_undo">Rückgängig</string>
     <string name="backup_add_folder_error">Dieser Ordner lässt sich nicht sichern. Wähle einen Ordner auf deinem Gerät.</string>
     <string name="backup_content_empty_error">Wähle mindestens einen Ordner aus.</string>
@@ -892,9 +911,11 @@
         <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie wurden ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
-        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Du kannst auch nur die übrigen Dateien wiederherstellen.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Du kannst auch nur die übrigen Dateien wiederherstellen.</item>
     </plurals>
+    <string name="restore_without_vault_message">Die übrigen Dateien ohne Tresordateien wiederherstellen?</string>
+    <string name="restore_without_vault_action">Ohne Tresordateien wiederherstellen</string>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d Datei ist wieder im Tresor.</item>
         <item quantity="other">%1$d Dateien sind wieder im Tresor.</item>
@@ -936,6 +957,7 @@
     <string name="trash_delete_permanently_action">Endgültig löschen</string>
     <string name="trash_empty_action">Papierkorb leeren</string>
     <string name="trash_move_message_one_format">„%1$s“ in den Papierkorb verschieben?</string>
+    <string name="trash_move_message_directory_format">Ordner „%1$s“ mit allem darin in den Papierkorb verschieben?</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">%1$d Element in den Papierkorb verschieben?</item>
         <item quantity="other">%1$d Elemente in den Papierkorb verschieben?</item>
@@ -1013,7 +1035,7 @@
     <string name="apps_info">App-Info</string>
     <string name="apps_backup">APK sichern</string>
     <string name="apps_uninstall">Deinstallieren</string>
-    <string name="apps_backup_done_format">Gespeichert unter %1$s</string>
+    <string name="apps_backup_done">APK gesichert</string>
     <string name="apps_backup_failed">Die APK ließ sich nicht sichern</string>
 
     <!-- Ordo: paste bar -->
@@ -1036,6 +1058,13 @@
     <string name="pdf_viewer_page_format">Seite %1$d von %2$d</string>
     <string name="pdf_viewer_error">Diese PDF lässt sich nicht öffnen. Sie ist vielleicht beschädigt oder mit Passwort geschützt.</string>
     <string name="pdf_viewer_page_error_format">Seite %1$d lässt sich nicht anzeigen. Sie ist vielleicht beschädigt oder zu groß.</string>
+    <string name="pdf_viewer_go_to_page">Gehe zu Seite</string>
+    <string name="pdf_viewer_page_label">Seite</string>
+    <string name="pdf_viewer_page_count_format">von %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Gib eine Seitenzahl von 1 bis %1$d ein.</string>
+    <string name="pdf_viewer_resume_notice_format">Weiter auf Seite %1$d</string>
+    <string name="pdf_viewer_dark">Dunkel</string>
+    <string name="pdf_viewer_dark_pages">Seiten dunkel</string>
     <string name="home_customize_recent">Zuletzt verwendet</string>
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Waagerecht</string>
@@ -1212,6 +1241,7 @@
     <string name="folder_color_blue">Blau</string>
     <string name="folder_color_teal">Türkis</string>
     <string name="folder_color_green">Grün</string>
+    <string name="folder_color_lime">Limette</string>
     <string name="folder_color_description">Ordnerfarbe: %1$s</string>
     <string name="folder_color_default">Standard</string>
     <string name="image_editor_local">Bereich</string>
@@ -1277,6 +1307,10 @@
     <string name="file_job_reason_access">Der Zugriff ist hier nicht erlaubt. Wähle einen anderen Ort oder prüfe die Rechte der App oder des Servers.</string>
     <string name="file_job_reason_gone">Das ist nicht mehr da. Die Datei oder der Ordner wurde inzwischen verschoben oder gelöscht.</string>
     <string name="file_job_reason_connection">Die Verbindung ist abgebrochen. Prüfe WLAN und Server und versuche es dann erneut.</string>
+    <string name="file_job_reason_unknown">Das hat nicht geklappt. Versuche es erneut.</string>
+    <string name="archive_open_text">Inhalt ansehen, ohne zu entpacken</string>
+    <string name="archive_extract">Entpacken</string>
+    <string name="archive_extract_text">Dateien in einen Ordner legen</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d Datei kopiert.</item>
         <item quantity="other">%1$,d Dateien kopiert.</item>

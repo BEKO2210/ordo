@@ -100,6 +100,17 @@ class AudioFocusControllerTest {
     }
 
     @Test
+    fun pauseDuringADelayedGrantGivesFocusBack() {
+        audioManager.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_DELAYED)
+        player.play()
+        assertFalse(focus.requestForPlayback())
+        focus.onUserPause()
+        assertTrue(audioManager.lastAbandonedAudioFocusRequest != null)
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertFalse(player.playWhenReady)
+    }
+
+    @Test
     fun aRefusedRequestPausesAndNeverResumesByItself() {
         audioManager.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
         player.play()

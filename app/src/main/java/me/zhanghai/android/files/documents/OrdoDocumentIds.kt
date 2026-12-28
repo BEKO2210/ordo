@@ -47,13 +47,18 @@ object OrdoDocumentIds {
      * [recent] files.
      */
     fun fileOf(id: String, bases: List<File>, recent: Collection<File> = emptyList()): File? {
+        val file = parse(id) ?: return null
+        return file.takeIf { file in recent || bases.any { base -> isInside(file, base) } }
+    }
+
+    private fun parse(id: String): File? {
         if (!id.startsWith(PATH_PREFIX)) return null
         val raw = id.removePrefix(PATH_PREFIX)
         if (raw.isEmpty() || '\u0000' in raw || !raw.startsWith("/")) return null
         val file = runCatching { File(raw).canonicalFile }.getOrNull() ?: return null
         // The same rules as the listings: what is never listed can never be opened by its id.
         if (isPrivate(file) || isHidden(file)) return null
-        return file.takeIf { file in recent || bases.any { base -> isInside(file, base) } }
+        return file
     }
 
     /** Pictures larger than this many pixels get no thumbnail at all: decoding them could exhaust memory. */
@@ -93,6 +98,10 @@ object OrdoDocumentIds {
         if (AppPrivateStorage.isSystemPath(file.path)) return true
         val parts = file.path.split('/').filter { it.isNotEmpty() }.map { it.lowercase() }
         if (parts.firstOrNull() == "data") return true
+        // Adopted storage keeps app-private trees under /mnt/expand/<uuid>/… — not caught by "data" first.
+        if (parts.size >= 4 && parts[0] == "mnt" && parts[1] == "expand") {
+            if (parts[3] != "media") return true
+        }
         return parts.zipWithNext().any { (parent, child) -> parent == "android" && child in PRIVATE_IN_ANDROID }
     }
 

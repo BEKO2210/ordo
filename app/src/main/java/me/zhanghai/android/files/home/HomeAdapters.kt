@@ -34,10 +34,12 @@ import coil.load
 import me.zhanghai.android.files.databinding.HomeGoldenTileBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.KindTileDrawable
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.SignOnGlassDrawable
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.kind
+import me.zhanghai.android.files.design.signGround
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asMimeTypeOrNull
@@ -53,9 +55,11 @@ import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.WordBreaks
+import me.zhanghai.android.files.util.activity
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import java.util.Locale
 import me.zhanghai.android.files.analysis.StorageInsights
@@ -112,7 +116,7 @@ class RecentFileAdapter(
                 // The list spans the screen; its width may still be 0 on the first layout pass.
                 val view = holder.itemView
                 val listWidth = view.resources.displayMetrics.widthPixels - sideInsets
-                val padding = view.resources.getDimensionPixelSize(R.dimen.home_list_padding)
+                val padding = view.context.getDimensionPixelSizeByAttr(R.attr.ordoCardListGutter)
                 (listWidth - 2 * padding) / columns - leftMargin - rightMargin
             } else {
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -344,7 +348,10 @@ class StorageAdapter(
     }
 }
 
-class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
+class QuickAccessAdapter(
+    private val onClick: (QuickAccessItem) -> Unit,
+    private val onLongClick: (View, QuickAccessItem) -> Unit
+) :
     RecyclerView.Adapter<QuickAccessAdapter.ViewHolder>() {
     var items: List<QuickAccessItem> = emptyList()
         set(value) { field = value; notifyDataSetChanged() }
@@ -360,8 +367,6 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         binding.root.background = GlassDrawable(parent.context)
         binding.root.clipToRoundRect(parent.context.dpToDimension(21f))
         binding.root.minimumHeight = parent.context.dpToDimensionPixelSize(76)
-        binding.iconImage.setBackgroundResource(R.drawable.home_icon_circle)
-        binding.iconImage.scaleType = ImageView.ScaleType.CENTER
         binding.nameText.setTextColor(
             parent.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         )
@@ -376,11 +381,22 @@ class QuickAccessAdapter(private val onClick: (QuickAccessItem) -> Unit) :
         RecyclerView.ViewHolder(root) {
         fun bind(item: QuickAccessItem) {
             iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+            // The new design shows them as what they are: folders, the known ones with their sign.
             iconImage.bindFolderIcon(
-                item.path, item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
+                item.path, Settings.isNewDesign || item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
             )
             nameText.text = item.name
             itemView.setOnClickListener { onClick(item) }
+            itemView.setOnLongClickListener {
+                onLongClick(it, item)
+                true
+            }
+            ViewCompat.replaceAccessibilityAction(
+                itemView,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                itemView.context.getString(R.string.home_quick_access_actions, item.name),
+                null
+            )
         }
     }
 }
@@ -411,8 +427,18 @@ fun ImageView.setTileSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
 }
 
 // Icon in its category color on a 15 % tinted circle, the tonal look of Material 3.
-fun ImageView.setTintedCircleIcon(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) =
+fun ImageView.setTintedCircleIcon(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
+    if (Settings.isNewDesign && context.activity is PageActivity) return setOrbSign(iconRes, colorRes)
     setTintedCircleIconColor(iconRes, ContextCompat.getColor(context, colorRes))
+}
+
+/** On the pages and sheets of the new design the same white sign on its tone as on the home screen. */
+fun ImageView.setOrbSign(@DrawableRes iconRes: Int, @ColorRes colorRes: Int) {
+    background = signGround(kindOf(colorRes).tone(context))
+    backgroundTintList = null
+    setImageResource(iconRes)
+    imageTintList = ColorStateList.valueOf(Color.WHITE)
+}
 
 fun ImageView.setTintedCircleIconColor(@DrawableRes iconRes: Int, @ColorInt color: Int) {
     setImageResource(iconRes)

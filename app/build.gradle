@@ -36,8 +36,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // CI passes -PversionCodeOverride so every Play upload gets a higher number (docs/PLAY-AUTO-UPLOAD.md).
-        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 65
-        versionName '1.3.9'
+        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 66
+        versionName '1.4.0'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         // Ordo's Custom Web Receiver (docs/cast/index.html) in the Cast console; casting falls back to Google's
         // Default Media Receiver when it does not start.
@@ -71,6 +71,9 @@ android {
         // For "Invalid package reference in library; not included in Android: javax.security.sasl.
         // Referenced from org.apache.mina.proxy.ProxyAuthException."
         warning 'InvalidPackage', 'MissingTranslation'
+        // A call the oldest supported Android does not have is a crash there (the picture editor, until 28.12.2026):
+        // fatal, so that lintVitalRelease and with it every release build stops at it.
+        fatal 'NewApi'
     }
     buildTypes {
         // utils/device-coverage.sh: -PdeviceCoverage instruments the debug APK with JaCoCo (off by default, the
@@ -124,7 +127,10 @@ android {
             // Each Robolectric SDK (and instrumentedPackages) config keeps its own sandbox with a full android-all;
             // the default 512 MB runs out once several are loaded in one test JVM.
             all {
-                maxHeapSize = "2g"
+                // 2 GB ran out with the pictures of nearly 600 classes (27.12.2026).
+                maxHeapSize = "3g"
+                // And 3 GB with the screens of the new design (28.12.2026): what the sandboxes keep goes with the process.
+                forkEvery = 120
                 // A failure in CI shows its message, not only the exception's class and line.
                 testLogging { exceptionFormat = "full" }
                 // Test files lie outside the storage volumes, so the app asks for root and runs the host's su. On the
@@ -221,7 +227,7 @@ dependencies {
     // FFmpeg audio fallback for AC3/E-AC3/DTS/TrueHD (docs/VIDEO-PLAYER.md, "FFmpeg-Ton")
     implementation project(':ffmpeg')
 
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 
     // Leak detection in debug builds only (not in release or beta).
     debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'

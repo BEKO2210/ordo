@@ -65,6 +65,7 @@
             android:duplicateParentState="true" />
 
         <me.zhanghai.android.files.ui.DisabledAlphaImageView
+            android:id="@+id/markImage"
             android:layout_width="@dimen/badge_size"
             android:layout_height="@dimen/badge_size"
             android:layout_gravity="end|bottom"
@@ -80,7 +81,8 @@
         android:layout_weight="1"
         android:duplicateParentState="true"
         android:orientation="vertical"
-        android:paddingVertical="@dimen/space_item">
+        android:paddingTop="@dimen/space_item"
+        android:paddingBottom="@dimen/space_item">
 
         <!-- Lint says android:ellipsize="middle" and android:maxLines="1" crashes. -->
         <TextView

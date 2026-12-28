@@ -36,9 +36,11 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
 import me.zhanghai.android.files.design.AmbientDrawable
 import me.zhanghai.android.files.design.ColourWorldSheet
 import me.zhanghai.android.files.viewer.audio.MiniPlayer
+import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -55,6 +57,12 @@ import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
+import me.zhanghai.android.files.design.FileActionSheet
+import me.zhanghai.android.files.design.fileActionIcon
+import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity
+import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
+import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileProviderUri
@@ -84,6 +92,7 @@ import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionInt
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.showToast
@@ -94,6 +103,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.util.viewModels
+import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
 class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener, NavigationFragment.Listener,
@@ -108,6 +118,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private val binding get() = _binding!!
     private lateinit var menu: Menu
     private var pendingTransfer: Pair<Boolean, Path>? = null
+    private var quickAccessRemovalMessage: Snackbar? = null
 
     private val allFilesAccessLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -186,7 +197,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             requireActivity().window.setBackgroundDrawable(AmbientDrawable(requireContext()))
         }
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
-        quickAccessAdapter = QuickAccessAdapter { startActivity(FileListActivity.createViewIntent(it.path)) }
+        quickAccessAdapter = QuickAccessAdapter(
+            onClick = { startActivity(FileListActivity.createViewIntent(it.path)) },
+            onLongClick = ::showQuickAccessMenu
+        )
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
         applyHomeLayout()
         binding.searchCard.setOnClickListener { startActivity(FileListActivity.createSearchIntent()) }
@@ -284,6 +298,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         StorageVolumeListLiveData.observe(viewLifecycleOwner) {
             if (seenVolumes && hasStorageAccess()) viewModel.reload() else seenVolumes = true
         }
+        viewModel.quickAccessRemoval.observe(viewLifecycleOwner) { offer ->
+            if (offer != null) showQuickAccessRemoved(offer) else quickAccessRemovalMessage?.dismiss()
+        }
         viewModel.state.observe(viewLifecycleOwner) { homeState ->
             updateRecentItems()
             updateTiles(homeState)
@@ -298,6 +315,73 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 binding.storageList.post { replayStorageBars() }
             }
         }
+    }
+
+    private fun showQuickAccessMenu(anchor: View, item: QuickAccessItem) {
+        val position = binding.quickAccessList.getChildAdapterPosition(anchor)
+        if (quickAccessAdapter.items.getOrNull(position)?.path != item.path) return
+        if (!QuickAccessRemoval.isThere(item)) return
+        val context = requireContext()
+        PopupMenu(context, anchor, Gravity.END).apply {
+            inflate(R.menu.home_quick_access)
+            QuickAccessRemoval.configureMenu(menu, item)
+            setOnMenuItemClickListener { menuItem -> onQuickAccessAction(menuItem.itemId, item) }
+            if (Settings.isNewDesign) {
+                FileActionSheet.show(
+                    context, item.name, item.path.toString(), menu,
+                    bindPreview = {
+                        it.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+                        it.bindFolderIcon(
+                            item.path, Settings.isNewDesign || item.iconRes == R.drawable.directory_icon_white_24dp,
+                            it.imageTintList
+                        )
+                    },
+                    actionIcon = {
+                        when (it.itemId) {
+                            R.id.action_open -> R.drawable.directory_line_icon_24dp
+                            else -> fileActionIcon(it)
+                        }
+                    }
+                ) { menu.performIdentifierAction(it, 0) }
+            } else {
+                show()
+            }
+        }
+    }
+
+    private fun onQuickAccessAction(action: Int, item: QuickAccessItem): Boolean {
+        when (action) {
+            R.id.action_open -> startActivity(FileListActivity.createViewIntent(item.path))
+            R.id.action_rename -> {
+                val bookmark = (item.kind as? QuickAccessKind.Bookmark)?.directory ?: return false
+                startActivitySafe(
+                    EditBookmarkDirectoryDialogActivity::class.createIntent()
+                        .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmark))
+                )
+            }
+            R.id.action_remove_from_quick_access -> viewModel.removeQuickAccess(item)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun showQuickAccessRemoved(offer: HomeViewModel.QuickAccessRemovalOffer) {
+        quickAccessRemovalMessage?.dismiss()
+        quickAccessRemovalMessage = Snackbar.make(
+            binding.root, getString(R.string.home_quick_access_removed, offer.name), QUICK_ACCESS_REMOVAL_MILLIS
+        ).setAction(R.string.trash_undo_action) { viewModel.undoQuickAccessRemoval(offer.undo) }
+            // That the folder stays is the important half: it must not end in dots.
+            .setTextMaxLines(5)
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(snackbar: Snackbar, event: Int) {
+                    // Only when the time is over or it is swiped away. Turned, the new screen shows the same offer again
+                    // and pushes this message out (consecutive): the offer must stay.
+                    if (event == DISMISS_EVENT_TIMEOUT || event == DISMISS_EVENT_SWIPE) {
+                        viewModel.dismissQuickAccessRemoval(offer.undo)
+                    }
+                }
+            })
+            .also { it.show() }
     }
 
     private fun showRecentFileMenu(anchor: View, recent: RecentFile) {
@@ -454,7 +538,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             clipScrollAboveMini()
             // Above the navigation bar and, with the search bar at the bottom, above that too.
             val miniParams = binding.miniPlayer.root.layoutParams as FrameLayout.LayoutParams
-            val gutter = resources.getDimensionPixelSize(R.dimen.space_gutter)
+            val gutter = requireContext().getDimensionPixelSizeByAttr(R.attr.ordoGutter)
             val lift = miniBaseBottom + insets.bottom + if (headerAtBottom) barHeight else 0
             if (miniParams.bottomMargin != lift || miniParams.marginStart != gutter) {
                 miniParams.bottomMargin = lift
@@ -688,11 +772,14 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 summary.category.iconRes, summary.category.titleRes, summary.category.colorRes,
                 summary(summary.count.toInt(), summary.size)
             ) {
-                if (summary.category == HomeCategory.IMAGES) {
-                    startActivity(Intent(context, GalleryActivity::class.java))
-                } else {
-                    startActivity(FileListActivity.createCategoryIntent(summary.category))
+                // Songs and videos too open in their own app in the new design; its menu leads on to the list of files.
+                val app = when (summary.category) {
+                    HomeCategory.IMAGES -> GalleryActivity::class.java
+                    HomeCategory.AUDIO -> MusicLauncherActivity::class.java.takeIf { Settings.isNewDesign }
+                    HomeCategory.VIDEOS -> VideoLauncherActivity::class.java.takeIf { Settings.isNewDesign }
+                    else -> null
                 }
+                startActivity(app?.let { Intent(context, it) } ?: FileListActivity.createCategoryIntent(summary.category))
             }
         }
         // Sign and name are the ones the tile choice lists (HomeTiles.SIGNS).
@@ -832,6 +919,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     }
 
     override fun onDestroyView() {
+        quickAccessRemovalMessage?.dismiss()
+        quickAccessRemovalMessage = null
         super.onDestroyView()
         miniPlayer = null
         goldenHome = null
@@ -848,5 +937,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         private const val STATE_TRANSFER_PATH = "recentTransferPath"
         // Finger travel before letting go refreshes; the stock 64 dp fired by accident while scrolling.
         private const val PULL_TRIGGER_DP = 120
+        // Long enough to reach the action, like the undo of the trash.
+        private const val QUICK_ACCESS_REMOVAL_MILLIS = 6000
     }
 }

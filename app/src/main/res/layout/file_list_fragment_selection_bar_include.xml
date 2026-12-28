@@ -22,7 +22,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/phi_5">
+            android:paddingStart="@dimen/phi_5"
+            android:paddingEnd="@dimen/phi_5">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectionMoveButton"

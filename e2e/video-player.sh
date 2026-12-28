@@ -284,6 +284,22 @@ play_colour() {
     read -r l t r b < <(ui bounds playPause | head -1) || return 1
     pixel $((l + (r - l) / 8)) $(((t + b) / 2))
 }
+# The most colourful pixel of the bar below the film: in the new design the play button is always white on grey, and the
+# seek line alone carries the colour.
+line_colour() {
+    local l t r b
+    read -r l t r b < <(ui bounds bottomBar | head -1) || return 1
+    raw_screenshot "$tmp/screen.raw" >/dev/null || return 1
+    python3 - "$tmp/screen.raw" "$l" "$t" "$r" "$b" <<'PY'
+import struct, sys
+data = open(sys.argv[1], "rb").read()
+w, h = struct.unpack("<II", data[:8])
+head = len(data) - w * h * 4
+l, t, r, b = map(int, sys.argv[2:])
+pixels = (data[head + (y * w + x) * 4: head + (y * w + x) * 4 + 3] for y in range(max(t, 0), min(b, h), 2) for x in range(max(l, 0), min(r, w), 2))
+print("%02x%02x%02x" % tuple(max(pixels, key=lambda p: max(p) - min(p))))
+PY
+}
 set_video_colour() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
     if ! ui tap actionSettings >/dev/null || ! wait_on settings.SettingsActivity 6 || ! scroll_to "$1" 8 ||
@@ -298,11 +314,15 @@ open_paused() {
     pause
 }
 set_video_colour "Wie Ordo|Same as Ordo"
-open_paused; c_ordo=$(play_colour); back 2
+open_paused; c_ordo=$(play_colour)/$(line_colour); back 2
 set_video_colour "Bernstein|Amber"
-open_paused; c_amber=$(play_colour); back 2
+open_paused; c_amber=$(play_colour)/$(line_colour); back 2
+if [ "$c_amber" = "$c_ordo" ]; then # Ordo itself is set to amber on this phone (S21, 28.12.2026)
+    set_video_colour "Violett|Violet"
+    open_paused; c_amber=$(play_colour)/$(line_colour); back 2
+fi
 set_video_colour "Wie Ordo|Same as Ordo"
-check "Ordo Video's own colour tints the play button ($c_ordo -> $c_amber)" \
+check "Ordo Video's own colour tints the play button or the seek line ($c_ordo -> $c_amber)" \
     test -n "$c_ordo" -a -n "$c_amber" -a "$c_ordo" != "$c_amber"
 
 # Ordo Video's settings page has its groups; the player's ⋮ › Video info names resolution and codec in plain words
@@ -323,7 +343,8 @@ fi
 pass "Video info shows resolution and frame rate"
 scroll_to "Video-Codec: H.264|Video codec: H.264" 2
 check "Video info names the codec in words" ui has "Video-Codec: H.264|Video codec: H.264"
-back 1; back 2
+# In the new design Back leads from a sheet of "More" to "More", then to the film, then out of it.
+back 1; for _ in 1 2 3; do on viewer.video.VideoPlayerActivity || break; back 2; done
 
 # 9. Rotating (phone: the rotate button) keeps the position and playback.
 open_video 02-clip.mp4; pause

@@ -114,7 +114,7 @@ class FtpServerServiceTest {
 
     @Test
     fun aServerWithAnEmptyPasswordDoesNotStart() {
-        val server = FtpServer("ordo", "", 0, Settings.FTP_SERVER_HOME_DIRECTORY.valueCompat, false)
+        val server = FtpServer("ordo", "", 0, Settings.FTP_SERVER_HOME_DIRECTORY.valueCompat, false) { emptySet() }
         assertThrows(IllegalStateException::class.java) { server.start() }
     }
 

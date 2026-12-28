@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.text
 import java.io.IOException
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

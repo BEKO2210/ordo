@@ -29,7 +29,9 @@ import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 
 /** What went wrong and what helps, in words for everybody. An error without such words keeps its technical text. */
 internal fun Throwable.toUserMessage(context: Context): String =
-    userMessageRes()?.let { context.getString(it) } ?: toString()
+    // Never a class name: it says nothing to anybody but us, and the log has it.
+    userMessageRes()?.let { context.getString(it) } ?: localizedMessage?.takeIf { it.isNotBlank() }
+        ?: context.getString(R.string.file_job_reason_unknown)
 
 @StringRes
 internal fun Throwable.userMessageRes(): Int? {
@@ -48,7 +50,8 @@ internal fun Throwable.userMessageRes(): Int? {
         errno == OsConstants.EFBIG || causes.any { "EFBIG" in it.message.orEmpty() } -> R.string.file_job_reason_too_big
         errno == OsConstants.EIO || errno == OsConstants.ENODEV || errno == OsConstants.ENXIO
             || errno == OsConstants.ENOTCONN -> R.string.file_job_reason_drive
-        causes.any { it is ReadOnlyFileSystemException } -> R.string.file_job_reason_read_only
+        // The inside of an archive says it with the second.
+        causes.any { it is ReadOnlyFileSystemException || it is UnsupportedOperationException } -> R.string.file_job_reason_read_only
         causes.any { it is AccessDeniedException } -> R.string.file_job_reason_access
         causes.any { it is NoSuchFileException } -> R.string.file_job_reason_gone
         causes.any {

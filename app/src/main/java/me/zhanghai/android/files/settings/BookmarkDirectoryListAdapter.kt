@@ -12,6 +12,7 @@ import com.h6ah4i.android.widget.advrecyclerview.utils.AbstractDraggableItemView
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.isTransformedTouchPointInViewCompat
 import me.zhanghai.android.files.databinding.BookmarkDirectoryItemBinding
+import me.zhanghai.android.files.design.dressDragRow
 import me.zhanghai.android.files.filelist.toUserFriendlyString
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -30,6 +31,7 @@ class BookmarkDirectoryListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(
             BookmarkDirectoryItemBinding.inflate(parent.context.layoutInflater, parent, false)
+                .apply { if (Settings.isNewDesign) (root as ViewGroup).dressDragRow() }
         )
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {

@@ -151,7 +151,11 @@ object Client {
                         if (relation != Response.HrefRelation.MEMBER) {
                             return@propfind
                         }
-                        this += path.resolve(response.hrefName())
+                        val name = response.hrefName()
+                        if (!me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(name)) {
+                            return@propfind
+                        }
+                        this += path.resolve(name)
                             .also {
                                 if (response.isSuccess()) {
                                     collectionMemberCache[it] = response
@@ -211,7 +215,7 @@ object Client {
             val client = getClient(path.authority)
             val resource = DavResource(client, path.url)
             val patchSupport = resource.getPatchSupport()
-            val channel = FileByteChannel(resource, patchSupport, isAppend)
+            val channel = FileByteChannel(resource, patchSupport, isAppend, truncate)
             // Pieces are written into the old file; without support for pieces the first write replaces it as a whole.
             if (truncate && patchSupport != PatchSupport.NONE) {
                 channel.truncate(0)

@@ -464,21 +464,34 @@
     <string name="onboarding_allow">アクセスを許可</string>
     <string name="onboarding_page">ページ %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Ordoへようこそ</string>
-    <string name="onboarding_welcome_text">ファイルをすっきり整理できます。高速・安全・無料で、広告もトラッキングもありません。</string>
-    <string name="onboarding_safety_title">最初から安心</string>
-    <string name="onboarding_feature_trash">削除したファイルは30日間ゴミ箱に保管されるため、誤って失う心配はありません。</string>
-    <string name="onboarding_feature_vault">保管庫では、プライベートなファイルをAES-256と画面ロックで保護します。</string>
-    <string name="onboarding_feature_privacy">広告なし、トラッキングなし、アカウント不要。データはお使いのデバイス内にとどまります。</string>
-    <string name="onboarding_ai_title">デバイス内で完結するAI</string>
     <string name="onboarding_ai_example">ダウンロードのMP3をすべてミュージックに移動</string>
-    <string name="onboarding_ai_text">やりたいことを自分の言葉で伝えるだけです。Ordoはまず実行プランを表示し、確認してから操作を行います。検索バーの魔法の杖アイコンからいつでも設定できます。</string>
     <string name="onboarding_access_title">ファイルへのアクセス</string>
-    <string name="onboarding_access_text">ファイルの整理、移動、保護を行うには、Ordoにファイルへのアクセス権が必要です。Androidの確認画面が一度だけ表示されます。</string>
     <string name="onboarding_access_done">アクセスが許可されました。準備完了です。</string>
-    <string name="onboarding_apps_title">ファイル管理以上の機能</string>
-    <string name="onboarding_feature_analysis">「ストレージを分析」では、容量を消費しているフォルダの確認や重複ファイルの検出ができます。</string>
-    <string name="onboarding_feature_music">Ordo Musicでは、イコライザーや歌詞表示付きで音楽を再生できます。</string>
-    <string name="onboarding_feature_video">Ordo Videoで動画を再生できます。どちらのアイコンも「設定 › 内蔵アプリ」からホーム画面に追加できます。</string>
+    <string name="tour_welcome_text">ファイルを、きれいに整理。</string>
+    <string name="tour_look_title">デザインを選ぶ</string>
+    <string name="tour_look_text">設定からいつでも変更できます。</string>
+    <string name="tour_pictures_title">輝く写真</string>
+    <string name="tour_pictures_text">光も色もルックもワンタップ。元の写真はそのまま残ります。</string>
+    <string name="tour_before">編集前</string>
+    <string name="tour_after">編集後</string>
+    <string name="tour_music_title">あなたの音楽を、好きな音で</string>
+    <string name="tour_music_text">イコライザーと歌詞つきで曲を楽しめます。</string>
+    <string name="tour_command_title">やりたいことを伝えるだけ</string>
+    <string name="tour_command_text">Ordoはまず計画を見せ、同意してから始めます。</string>
+    <string name="tour_command_plan">ダウンロード → ミュージック</string>
+    <string name="tour_command_note">12 GBのメモリを搭載したスマホと、2.6 GBのダウンロード（1回のみ）が必要です。</string>
+    <string name="tour_vault_title">大切なものは秘密のまま</string>
+    <string name="tour_vault_text">保管庫はファイルを暗号化し、画面ロックでだけ開きます。</string>
+    <string name="tour_access_why">ファイルの表示、整理、保護のために、Ordoにはアクセスが必要です。</string>
+    <string name="tour_access_private">すべてスマホの中だけ。アカウントも広告も追跡もありません。</string>
+    <string name="tour_access_row">全ファイルの管理を許可</string>
+    <string name="tour_access_switch">Androidの画面が開きます。スイッチをオンにして戻ってください。</string>
+    <string name="tour_access_dialog">Androidが1回だけ確認します。</string>
+    <string name="tour_access_denied">アクセスがないと、Ordoはファイルを表示できません。いつでも許可できます。</string>
+    <string name="tour_ready_title">準備完了</string>
+    <string name="tour_ready_text">Ordoをお楽しみください。</string>
+    <string name="settings_tour_title">ツアーを見る</string>
+    <string name="settings_tour_summary">30秒でわかるOrdo</string>
     <string name="settings_group_general">一般</string>
     <string name="settings_group_files">ファイル</string>
     <string name="settings_group_more">その他</string>
@@ -499,11 +512,17 @@
     <string name="settings_accent_title">アクセントカラー</string>
     <string-array name="settings_accent_entries">
         <item>オーロラ</item>
+        <item>アジュール</item>
         <item>ブルー</item>
-        <item>ミント</item>
         <item>バイオレット</item>
-        <item>アンバー</item>
+        <item>フクシア</item>
+        <item>ピンク</item>
+        <item>ルビーレッド</item>
         <item>オレンジ</item>
+        <item>アンバー</item>
+        <item>ライム</item>
+        <item>ミント</item>
+        <item>ターコイズ</item>
     </string-array>
     <string name="settings_accent_custom_title">カスタムカラー</string>
     <string name="settings_accent_custom_summary">好きな色をアクセントに設定</string>
@@ -763,6 +782,9 @@
     <string name="colour_world_number_description">カラーワールド %1$s、タップして番号を入力</string>
     <string name="file_list_view_title">表示</string>
     <string name="file_list_sort_title">並べ替え</string>
+    <string name="file_list_sort_chip_format">並べ替え: %1$s</string>
+    <string name="file_list_view_chip_format">表示: %1$s</string>
+    <string name="file_list_error_title">このフォルダを表示できません</string>
     <string name="file_list_empty_title">ここはまだ空です</string>
     <string name="file_list_empty_text">ここで新しく作成するか、このフォルダにファイルを移動してください。</string>
     <string name="file_list_empty_create">ファイルまたはフォルダを作成</string>
@@ -792,6 +814,9 @@
     <string name="home_categories">カテゴリ</string>
     <string name="home_storage">ストレージ</string>
     <string name="home_quick_access">クイックアクセス</string>
+    <string name="home_quick_access_actions">%1$sのクイックアクセス操作</string>
+    <string name="home_quick_access_remove">クイックアクセスから外す</string>
+    <string name="home_quick_access_removed">%1$sをクイックアクセスから外しました。フォルダと中のファイルはそのままです。</string>
     <string name="home_permission_message">ファイル、カテゴリ、ストレージの使用状況を表示するには、ストレージへのアクセスを許可してください。</string>
     <string name="home_permission_action">アクセスを許可</string>
     <string name="home_category_images">画像</string>
@@ -800,6 +825,7 @@
     <string name="gallery_yesterday">昨日</string>
     <string name="gallery_timeline">タイムライン</string>
     <string name="gallery_albums">アルバム</string>
+    <string name="gallery_memories">思い出</string>
     <string name="gallery_search_hint">名前または日付</string>
     <string name="gallery_no_results">一致する画像がありません</string>
     <string name="gallery_show_as_list">リストで表示</string>
@@ -867,9 +893,12 @@
     <string name="backup_target_other_summary">次のステップで保存先を選択します</string>
     <string name="backup_target_usb_missing_error">USBメモリがまだ見つかりません。接続するか、その他の場所を選択してください。</string>
     <string name="backup_content_title">何をバックアップしますか？</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">フォルダを追加</string>
     <string name="backup_remove_folder_format">%1$sをリストから除外</string>
     <string name="backup_folder_removed">フォルダを除外しました。中のファイルはそのまま残ります。</string>
+    <string name="backup_folder_unavailable">利用できません</string>
+    <string name="backup_folder_unavailable_error">選択したフォルダは利用できません。ストレージを再接続するか、チェックを外してください。</string>
     <string name="backup_folder_removed_undo">元に戻す</string>
     <string name="backup_add_folder_error">このフォルダはバックアップできません。端末内のフォルダを選択してください。</string>
     <string name="backup_content_empty_error">フォルダを1つ以上選択してください。</string>
@@ -951,6 +980,7 @@
     <string name="trash_delete_permanently_action">完全に削除</string>
     <string name="trash_empty_action">ゴミ箱を空にする</string>
     <string name="trash_move_message_one_format">「%1$s」をゴミ箱に移動しますか？</string>
+    <string name="trash_move_message_directory_format">フォルダ「%1$s」とその中身をゴミ箱に移動しますか？</string>
     <string name="trash_not_supported_message">これらのファイルはゴミ箱に移動できないため、完全に削除されます。</string>
     <string name="file_job_trash_error_title">ゴミ箱への移動中にエラーが発生しました</string>
     <string name="file_job_restore_trash_error_title">復元中にエラーが発生しました</string>
@@ -992,7 +1022,7 @@
     <string name="apps_info">アプリ情報</string>
     <string name="apps_backup">APKを保存</string>
     <string name="apps_uninstall">アンインストール</string>
-    <string name="apps_backup_done_format">%1$sに保存しました</string>
+    <string name="apps_backup_done">APKを保存しました</string>
     <string name="apps_backup_failed">APKを保存できませんでした</string>
     <string name="file_list_paste_action_move_here">ここに移動</string>
     <string name="file_list_paste_action_copy_here">ここにコピー</string>
@@ -1009,6 +1039,13 @@
     <string name="pdf_viewer_page_format">%1$d / %2$dページ</string>
     <string name="pdf_viewer_error">このPDFを開けません。破損しているか、パスワードで保護されている可能性があります。</string>
     <string name="pdf_viewer_page_error_format">%1$d ページ目を表示できません。破損しているか、大きすぎる可能性があります。</string>
+    <string name="pdf_viewer_go_to_page">ページに移動</string>
+    <string name="pdf_viewer_page_label">ページ</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">1～%1$dのページ番号を入力してください。</string>
+    <string name="pdf_viewer_resume_notice_format">%1$dページから再開します</string>
+    <string name="pdf_viewer_dark">ダーク</string>
+    <string name="pdf_viewer_dark_pages">ページをダーク表示</string>
     <string name="home_customize_recent">最近のファイル</string>
     <string name="home_recent_view_grid">グリッド</string>
     <string name="home_recent_view_row">横並び</string>
@@ -1185,6 +1222,7 @@
     <string name="folder_color_blue">ブルー</string>
     <string name="folder_color_teal">ティール</string>
     <string name="folder_color_green">グリーン</string>
+    <string name="folder_color_lime">ライム</string>
     <string name="folder_color_description">フォルダの色：%1$s</string>
     <string name="folder_color_default">デフォルト</string>
     <string name="image_editor_local">部分補正</string>
@@ -1248,6 +1286,10 @@
     <string name="file_job_reason_access">ここへのアクセスは許可されていません。別の場所を選ぶか、アプリまたはサーバーの権限を確認してください。</string>
     <string name="file_job_reason_gone">項目が見つかりません。ファイルまたはフォルダは移動または削除されました。</string>
     <string name="file_job_reason_connection">接続が切れました。Wi-Fiとサーバーを確認してから、もう一度お試しください。</string>
+    <string name="file_job_reason_unknown">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="archive_open_text">展開せずに中身を見る</string>
+    <string name="archive_extract">展開</string>
+    <string name="archive_extract_text">ファイルをフォルダに取り出す</string>
     <string name="trash_undo_action">元に戻す</string>
     <string name="video_settings_background">バックグラウンドで再生を続ける</string>
     <string-array name="video_settings_background_entries">
@@ -1607,6 +1649,8 @@
         <item>1.25×</item>
         <item>1.5×</item>
         <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>
@@ -1829,4 +1873,61 @@
     <string name="video_settings_subtitle_sounds_summary">字幕ファイル内の［音楽］や（ドアがバタンと閉まる音）などの注記</string>
     <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>
     <string name="video_settings_subtitle_speaker_colors_summary">ANNA: などの話者名ごとに個別の色を割り当てます（黄、シアン、緑）</string>
+    <string name="image_editor_ai_studio">AIツール</string>
+    <string name="image_editor_ai_studio_text">すべてこのデバイス上で行われます</string>
+    <string name="image_editor_ai_card_cutout">背景を削除</string>
+    <string name="image_editor_ai_card_cutout_text">被写体だけを残す</string>
+    <string name="image_editor_ai_card_erase_text">なぞるだけ</string>
+    <string name="image_editor_ai_card_upscale_text">より細やかに</string>
+    <string name="image_editor_ai_card_auto">自動で補正</string>
+    <string name="image_editor_ai_card_auto_text">明るさとコントラスト</string>
+    <string name="image_editor_ai_card_heal_text">ワンタップで完了</string>
+    <string name="image_editor_ai_card_download">初回のみ%1$sをダウンロード</string>
+    <string name="image_editor_reset_value">値をリセット</string>
+    <string name="image_editor_ai_card_tap">切り抜き</string>
+    <string name="image_editor_ai_mobile_data">モバイルデータでダウンロード</string>
+    <string name="image_editor_ai_card_tap_text">残すものをタップ</string>
+    <string name="image_editor_show_clipping">白とび・黒つぶれを表示</string>
+    <string name="image_editor_before">変更前</string>
+    <string name="image_editor_after">変更後</string>
+    <string name="image_editor_hue_red">レッド</string>
+    <string name="image_editor_hue_orange">オレンジ</string>
+    <string name="image_editor_hue_lime">ライム</string>
+    <string name="image_editor_hue_green">グリーン</string>
+    <string name="image_editor_hue_cyan">シアン</string>
+    <string name="image_editor_hue_blue">ブルー</string>
+    <string name="image_editor_hue_violet">バイオレット</string>
+    <string name="image_editor_hue_pink">ピンク</string>
+    <string name="image_editor_tool_filter">フィルター</string>
+    <string name="image_editor_tool_spots">シミ消し</string>
+    <string name="image_editor_tool_part">一部だけ</string>
+    <string name="image_editor_tool_colors">色ごと</string>
+    <string name="image_editor_tool_tint">色合い</string>
+    <string name="image_editor_hint_erase">消したいところをなぞる</string>
+    <string name="image_editor_hint_tap">残したいものをタップ</string>
+    <string name="image_editor_hint_heal">シミをタップ</string>
+    <string name="image_editor_hint_curves">線を動かす：上で明るく、下で暗く</string>
+    <string name="image_editor_hint_area">ドラッグで移動、点でサイズ変更</string>
+    <string name="image_editor_hint_area_brush">変えたい部分をなぞる</string>
+    <string name="image_editor_hint_result">長押しで元の写真と比較</string>
+    <string name="image_editor_ai_erase_more">ほかも消す</string>
+    <string name="image_editor_ai_cutout_more">選び直す</string>
+    <string name="image_editor_ai_quality_slow">最高画質（時間がかかります）</string>
+    <string name="image_editor_ai_finding">被写体を探しています …</string>
+    <string name="image_editor_area_title">どの部分を変えますか？</string>
+    <string name="image_editor_area_gradient">グラデーション</string>
+    <string name="image_editor_area_gradient_example">例：空</string>
+    <string name="image_editor_area_circle">円</string>
+    <string name="image_editor_area_circle_example">例：顔</string>
+    <string name="image_editor_area_brush_example">自分でなぞる</string>
+    <string name="image_editor_area_more">範囲を追加</string>
+    <string name="image_editor_area_show">範囲を表示</string>
+    <string name="image_editor_channel_all">すべて</string>
+    <string name="image_editor_turn">回転</string>
+    <string name="image_editor_save_copy">コピーを保存</string>
+    <string name="file_job_write_notification_title">書き込み中</string>
+    <string name="restore_without_vault_message">保管庫のファイルを除いて、ほかのファイルを復元しますか?</string>
+    <string name="restore_without_vault_action">保管庫のファイルなしで復元</string>
+    <string name="ai_interrupted_title">前回のコマンドは中断されました</string>
+    <string name="ai_interrupted_text">一部のファイルはすでに移動またはコピーされている可能性があります。もう一度コマンドを実行する前にフォルダを確認してください。</string>
 </resources>

@@ -5,6 +5,10 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import me.zhanghai.android.files.viewer.video.background.VideoSelection
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -31,9 +35,23 @@ class VideoPrefsTest {
     @Test
     fun speedsAreTheOfferedOnes() {
         assertEquals(1.25f, VideoPrefs.speed("1.25"), 0f)
+        assertEquals(2.5f, VideoPrefs.speed("2.5"), 0f)
+        assertEquals(3f, VideoPrefs.speed("3"), 0f)
         assertEquals(1f, VideoPrefs.speed("4"), 0f)
         assertEquals(3f, VideoPrefs.holdSpeed("3"), 0f)
         assertEquals(2f, VideoPrefs.holdSpeed(""), 0f)
+    }
+
+    /** The sound and the player's session cut a speed off at their ends, silently: none on offer lies outside. */
+    @Test
+    @OptIn(UnstableApi::class)
+    fun soundAndSessionTakeEverySpeed() {
+        for (speed in VideoPrefs.SPEEDS) {
+            assertEquals(
+                speed, speed.coerceIn(DefaultAudioSink.MIN_PLAYBACK_SPEED, DefaultAudioSink.MAX_PLAYBACK_SPEED), 0f
+            )
+            assertEquals(speed, VideoSelection.clampSpeed(speed), 0f)
+        }
     }
 
     @Test

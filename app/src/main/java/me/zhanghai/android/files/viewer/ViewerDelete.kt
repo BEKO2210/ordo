@@ -90,13 +90,21 @@ internal suspend fun deleteViewerFile(path: Path, permanently: Boolean) {
     }
 }
 
-/**
- * Takes the deleted current item at [index] out of [player]'s queue; the item after it becomes current, as the next
- * button would choose it (shuffle order, "repeat all" wraps). Removed alone, the player picks by its repeat mode: with
- * "repeat one" it finds no next item and went back to the first (farm 1.1.1).
- */
-internal fun removeDeletedCurrent(player: Player, index: Int) {
-    val next = player.nextMediaItemIndex
-    if (next != C.INDEX_UNSET) player.seekToDefaultPosition(next)
-    player.removeMediaItem(index)
+internal fun removeDeletedCurrent(player: Player, mediaId: String): Boolean {
+    val wasCurrent = player.currentMediaItem?.mediaId == mediaId
+    var next = player.nextMediaItemIndex
+    val visited = mutableSetOf<Int>()
+    while (next != C.INDEX_UNSET && player.getMediaItemAt(next).mediaId == mediaId && visited.add(next)) {
+        next = player.currentTimeline.getNextWindowIndex(
+            next, if (player.repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else player.repeatMode,
+            player.shuffleModeEnabled
+        )
+    }
+    if (next in visited) next = C.INDEX_UNSET
+    // With repeat-one, removing the current item alone can return to the first item.
+    if (wasCurrent && next != C.INDEX_UNSET) player.seekToDefaultPosition(next)
+    for (index in player.mediaItemCount - 1 downTo 0) {
+        if (player.getMediaItemAt(index).mediaId == mediaId) player.removeMediaItem(index)
+    }
+    return player.mediaItemCount > 0 && (!wasCurrent || next != C.INDEX_UNSET)
 }

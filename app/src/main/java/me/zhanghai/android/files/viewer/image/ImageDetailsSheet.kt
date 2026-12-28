@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.ImageView
 import androidx.annotation.StringRes
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -48,7 +49,9 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.content.isContentPath
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createViewLocation
 import me.zhanghai.android.files.util.getResourceIdByAttr
@@ -82,7 +85,11 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = ImageDetailsSheetBinding.inflate(inflater, container, false)
+        _binding = ImageDetailsSheetBinding.bind(
+            inflater.inflate(
+                if (Settings.isNewDesign) R.layout.image_details_sheet_design else R.layout.image_details_sheet, container, false
+            )
+        )
         return binding.root
     }
 
@@ -119,12 +126,14 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.glideSheetHeight()
 
         val dialog = dialog as? BottomSheetDialog ?: return
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         // The picture moves up out of the way instead of being dimmed.
         dialog.window?.setDimAmount(0f)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        if (Settings.isNewDesign) sheet.asDetailsSheet()
         sheet.removeOnLayoutChangeListener(sheetLayoutListener)
         sheet.addOnLayoutChangeListener(sheetLayoutListener)
         dialog.behavior.apply {
@@ -258,7 +267,13 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
     }
 
     private fun addRow(@StringRes label: Int, value: String): View {
-        val row = ImageDetailsRowBinding.inflate(layoutInflater, binding.rows, true)
+        val row = ImageDetailsRowBinding.bind(
+            layoutInflater.inflate(
+                if (Settings.isNewDesign) R.layout.image_details_row_design else R.layout.image_details_row, binding.rows, false
+            )
+        )
+        binding.rows.addView(row.root)
+        row.root.findViewById<ImageView>(R.id.sign)?.showDetailSign(label)
         row.label.setText(label)
         row.value.text = value
         return row.root

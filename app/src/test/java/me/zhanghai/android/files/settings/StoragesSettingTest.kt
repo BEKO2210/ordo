@@ -31,8 +31,10 @@ import me.zhanghai.android.files.util.toBase64
 import me.zhanghai.android.files.util.toByteArray
 import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
+import me.zhanghai.android.files.storage.withSecretOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -160,5 +162,34 @@ class StoragesSettingTest {
         Settings.STORAGES.putValue(listOf(FileSystemRoot(null, true)))
         Settings.STORAGES.awaitStored()
         assertNull(defaultSharedPreferences.getString("key_storages_secrets", null))
+    }
+
+    /** A Keystore that fails once, and an edit in between: the passwords are back at the next start. */
+    @Test
+    fun aKeystoreThatFailedOnceCostsNoPassword() {
+        Settings.STORAGES.putValue(all)
+        Settings.STORAGES.awaitStored()
+        val storageKey = FakeAndroidKeyStore.keys.remove("ordo_storages")!!
+        val edited = StoragesSettingLiveData(emptyList())
+        val renamed = FtpServer(1, "Neuer Name", ftp.authority, "", "b")
+        edited.putValue(edited.loaded().map { if (it.id == 1L) renamed else it })
+        edited.awaitStored()
+        FakeAndroidKeyStore.keys["ordo_storages"] = storageKey
+
+        val storages = StoragesSettingLiveData(emptyList())
+        assertEquals(secrets(all), secrets(storages.loaded()))
+        assertEquals("b", (storages.loaded()[1] as FtpServer).relativePath)
+        idleMainUntil { secrets(storages.valueCompat) == secrets(all) }
+        storages.awaitStored()
+        assertNull(defaultSharedPreferences.getString("key_storages_secrets_unread", null))
+        assertEquals(secrets(all), secrets(reload()))
+    }
+
+    /** A password typed in meanwhile stays, and one for another server is never used. */
+    @Test
+    fun whatIsNewerOrAnotherServerKeepsItsOwn() {
+        assertEquals("neu", (FtpServer(1, null, ftp.authority, "neu", "a").withSecretOf(ftp) as FtpServer).password)
+        val other = FtpServer(1, null, ftp.authority.copy(host = "other.example"), "", "a")
+        assertEquals("", (other.withSecretOf(ftp) as FtpServer).password)
     }
 }

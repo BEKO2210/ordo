@@ -10,7 +10,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="17dp"
+        android:paddingStart="17dp"
+        android:paddingEnd="17dp"
         android:paddingBottom="@dimen/phi_21">
 
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
@@ -52,7 +53,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:layout_marginTop="@dimen/phi_13"
             android:gravity="center_vertical"
             android:orientation="horizontal">
@@ -88,7 +90,8 @@
             android:id="@+id/worldApply"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:layout_marginTop="@dimen/phi_13"
             android:minHeight="@dimen/phi_55"
             android:text="@string/colour_world_apply" />
@@ -98,7 +101,8 @@
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:minHeight="48dp"
             android:text="@string/colour_world_ordo" />
     </LinearLayout>

@@ -108,7 +108,7 @@ object MusicSelection {
 
 /**
  * [MusicActions] on a connected session controller of Ordo's own ([player] and [send], e.g. a MediaController and
- * its sendCustomCommand). [catalog] is read when needed; call [play] off the main thread when it queries MediaStore.
+ * its sendCustomCommand). [catalog] is read when needed; [play] must run on the controller's application thread.
  */
 class ControllerMusicActions(
     private val player: Player,

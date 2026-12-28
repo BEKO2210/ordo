@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A box of 24 dp in a target of 48 dp. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item android:width="48dp" android:height="48dp">
+                <shape>
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
+            <item android:width="24dp" android:height="24dp" android:gravity="center">
+                <shape>
+                    <corners android:radius="@dimen/phi_8" />
+                    <solid android:color="?colorPrimary" />
+                </shape>
+            </item>
+            <item
+                android:width="18dp"
+                android:height="18dp"
+                android:drawable="@drawable/check_icon_on_primary_36dp"
+                android:gravity="center" />
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item android:width="48dp" android:height="48dp">
+                <shape>
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
+            <item android:width="24dp" android:height="24dp" android:gravity="center">
+                <shape>
+                    <corners android:radius="@dimen/phi_8" />
+                    <stroke android:width="2dp" android:color="?colorOutline" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

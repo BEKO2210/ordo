@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Tablets are held further away and have the room: rows of the new design with larger texts and signs. -->
+<resources>
+    <dimen name="display_section_text">22sp</dimen>
+    <dimen name="display_section_line">28sp</dimen>
+    <dimen name="folder_title_text">28sp</dimen>
+    <dimen name="file_name_text">18sp</dimen>
+    <dimen name="file_name_grid_text">16sp</dimen>
+    <dimen name="file_facts_text">15sp</dimen>
+    <dimen name="gallery_caption_text">15sp</dimen>
+    <dimen name="header_chip_text">16sp</dimen>
+    <dimen name="header_chip_height">40dp</dimen>
+    <dimen name="header_chip_radius">20dp</dimen>
+    <dimen name="page_row_text">18sp</dimen>
+    <dimen name="page_info_text">16sp</dimen>
+    <dimen name="page_info_line">22sp</dimen>
+    <dimen name="page_sign">48dp</dimen>
+    <dimen name="page_sign_padding">10dp</dimen>
+    <dimen name="page_sign_slot">66dp</dimen>
+    <dimen name="page_row_padding">18dp</dimen>
+</resources>

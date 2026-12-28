@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ui
 
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -14,6 +15,9 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.TailRoom
+import me.zhanghai.android.files.design.floatOverPage
+import me.zhanghai.android.files.settings.Settings
 
 /**
  * A bottom bar reaches the screen edge; only its content stays clear of the system bars and the
@@ -33,6 +37,7 @@ fun View.fitBottomBarInsets() {
 /** Wires the bar from `restore_delete_bar_include.xml`. */
 fun View.setUpRestoreDeleteBar(onRestore: () -> Unit, onDelete: () -> Unit) {
     fitBottomBarInsets()
+    if (Settings.isNewDesign) (this as ViewGroup).floatOverPage(findViewById<View>(R.id.restoreButton).parent as View)
     findViewById<View>(R.id.restoreButton).setOnClickListener { onRestore() }
     findViewById<View>(R.id.deletePermanentlyButton).setOnClickListener { onDelete() }
 }
@@ -45,6 +50,7 @@ fun View.showRestoreDeleteBar(show: Boolean, list: RecyclerView) {
             .start()
     }
     isVisible = show
+    if (Settings.isNewDesign) return TailRoom.follow(list, this, show)
     // Keeps the last rows reachable above the bar. The list's own bottom padding is set to the navigation bar's
     // height by CoordinatorScrollingFrameLayout on every measure, so the bar's height goes to the list's parent;
     // the bar's own padding is that same navigation bar height, which the list already keeps free.

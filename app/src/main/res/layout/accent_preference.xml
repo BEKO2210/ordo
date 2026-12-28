@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Header like a standard preference row (icon centred on title and summary), the colour controls below it on
-     the text edge. Measure: φ scale. The icon column keeps AndroidX's 56 dp (icon_frame) so the text edge is the
-     page's. Swatches: 34 dp circle in a 55 dp cell; the first cell starts 45.5 dp in (56 - (55 - 34) / 2) so its
-     circle, not its cell, sits on the text edge. Nothing clips: the 3 dp ring gap stays inside the cell. -->
+<!-- Header like a standard preference row (icon centred on title and summary) with the preview at its end, the colours
+     below it over the whole width. The icon column keeps AndroidX's 56 dp (icon_frame) so the text edge is the
+     page's. Swatches: 40 dp circle in a 55 dp cell; the row reaches (55 - 40) / 2 = 7.5 dp past both edges so that the
+     first and the last circle, not their cells, stand on them. Nothing clips: the 3 dp ring gap stays inside the cell. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -58,24 +58,25 @@
                 android:textAppearance="?textAppearanceCaption"
                 android:textColor="?android:textColorSecondary" />
         </LinearLayout>
+
+        <!-- Below the header at large font (placeColorPreview): the title needs the width there. -->
+        <me.zhanghai.android.files.colorpicker.ColorPreviewView
+            android:id="@+id/accent_preview"
+            android:layout_width="110dp"
+            android:layout_height="68dp"
+            android:layout_marginStart="@dimen/space_item"
+            android:importantForAccessibility="no" />
     </LinearLayout>
 
-    <!-- Filled in code: one 55 dp round touch target per accent; a second, equally long line where the width
-         does not hold them all (SwatchRowsLayout). -->
+    <!-- Filled in code: one round touch target per colour, over the whole width; more lines where it does not hold
+         them all (SwatchRowsLayout). -->
     <me.zhanghai.android.files.settings.SwatchRowsLayout
         android:id="@+id/swatches"
-        android:layout_marginStart="45.5dp"
+        android:layout_marginStart="-7.5dp"
+        android:layout_marginEnd="-7.5dp"
         android:layout_marginTop="@dimen/space_item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:clipToPadding="false" />
-
-    <me.zhanghai.android.files.colorpicker.ColorPreviewView
-        android:id="@+id/accent_preview"
-        android:layout_width="@dimen/phi_144"
-        android:layout_height="@dimen/phi_89"
-        android:layout_marginStart="56dp"
-        android:layout_marginTop="@dimen/space_card_v"
-        android:importantForAccessibility="no" />
 </LinearLayout>

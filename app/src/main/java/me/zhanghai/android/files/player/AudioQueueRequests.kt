@@ -25,6 +25,12 @@ object AudioQueueRequests {
 
     fun from(token: String?): Request? = token?.let { pending[it] }
 
+    /** Replaces the queue for an open player (e.g. after a delete) while the token stays the same. */
+    fun update(token: String?, transform: (Request) -> Request) {
+        if (token == null) return
+        pending.computeIfPresent(token) { _, request -> transform(request) }
+    }
+
     /** The player has taken the queue over (or is gone for good): the token is void. */
     fun release(token: String?) {
         token?.let { pending.remove(it) }

@@ -231,7 +231,8 @@ check "it starts with the ZIP signature" eval '[ "$(magic $SRC/ordo-pack.zip 2)"
 a pull "$SRC/ordo-pack.zip" "$tmp/pack.zip" >/dev/null 2>&1
 check "the host reads the ZIP: three members, bytes equal" host_check zip "$tmp/pack.zip"
 check "the sources are untouched" eval '[ "$(dmd5 $SRC/ordo-b.bin)" = "$mb" ]'
-check_or_abort "the ZIP opens as a folder" eval 'open_dir "$SRC" ordo-pack.zip && ui tap ordo-pack.zip >/dev/null && ui see ordo-a.txt'
+check_or_abort "the ZIP opens as a folder" eval 'open_dir "$SRC" ordo-pack.zip && ui tap ordo-pack.zip >/dev/null && ui wait "Öffnen|Open" 5 >/dev/null && ui tap "Öffnen|Open" >/dev/null && ui see ordo-a.txt'
+check "nothing can be created inside it" eval '! ui has speedDialView && ! ui has sd_main_fab'
 check "the folder lists the three sources' names" eval 'ui has ordo-b.bin && ui has ordo-sub'
 ui tap ordo-sub >/dev/null
 check "a subfolder inside the ZIP opens" ui see ordo-c.txt
@@ -319,7 +320,7 @@ guard
 
 # The AES ZIP as a folder: either the password is asked or the members are listed; nothing else may happen.
 open_dir "$SRC" ordo-pw.zip >/dev/null
-ui tap ordo-pw.zip >/dev/null
+ui tap ordo-pw.zip >/dev/null; ui wait "Öffnen|Open" 5 >/dev/null; ui tap "Öffnen|Open" >/dev/null
 check "an AES ZIP opened as a folder lists its members or asks for the password" \
     eventually 20 eval 'ui has ordo-a.txt || on fileaction.ArchivePasswordDialogActivity'
 if on fileaction.ArchivePasswordDialogActivity; then ui tap button2 >/dev/null; sleep 2; close_job_error; fi

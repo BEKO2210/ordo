@@ -14,6 +14,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.navigation.BookmarkDirectory
 
 data class RecentFile(
     val path: Path,
@@ -40,10 +41,16 @@ data class StorageSummary(
     val total: Long,
     @DrawableRes val iconRes: Int
 )
+sealed class QuickAccessKind {
+    data class Standard(val relativePath: String) : QuickAccessKind()
+    data class Bookmark(val directory: BookmarkDirectory) : QuickAccessKind()
+}
+
 data class QuickAccessItem(
     val name: String,
     val path: Path,
     val iconRes: Int,
+    val kind: QuickAccessKind,
     val hideIfEmpty: Boolean = false
 )
 data class HomeState(

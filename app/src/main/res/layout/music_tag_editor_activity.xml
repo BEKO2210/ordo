@@ -38,9 +38,9 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:orientation="vertical"
-                android:paddingStart="@dimen/space_gutter"
+                android:paddingStart="?ordoGutter"
                 android:paddingTop="@dimen/phi_13"
-                android:paddingEnd="@dimen/space_gutter"
+                android:paddingEnd="?ordoGutter"
                 android:paddingBottom="@dimen/space_section">
 
                 <!-- Why nothing can be saved (format, storage, Android version), with a way out where there is one. -->

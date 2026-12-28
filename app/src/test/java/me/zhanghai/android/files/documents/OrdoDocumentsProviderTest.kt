@@ -20,6 +20,9 @@ import android.os.CancellationSignal
 import android.os.OperationCanceledException
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.io.FileNotFoundException
 import java8.nio.file.Paths
@@ -251,10 +254,17 @@ class OrdoDocumentsProviderTest {
     }
 
     @Test
+    fun aFolderDoesNotNameThePrivateOnesInIt() {
+        val android = File(music, "Android").apply { mkdirs() }
+        for (name in listOf("data", "obb", "shown")) File(android, name).mkdirs()
+        assertEquals(listOf("shown"), children(id(android)).column(Document.COLUMN_DISPLAY_NAME))
+    }
+
+    @Test
     fun isChildDocumentFollowsTheFolderTree() {
         val album = File(music, "Album")
         val track = File(album, "t.mp3").apply { writeText("x") }
-        assertTrue(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
+        assertFalse(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
         assertTrue(provider.isChildDocument(id(music), id(track)))
         assertTrue(provider.isChildDocument(id(album), id(track)))
         assertFalse(provider.isChildDocument(id(album), id(song)))
@@ -325,5 +335,29 @@ class OrdoDocumentsProviderTest {
         val photo = File(music, "p.png").apply { writeBytes(png(10, 10)) }
         val signal = CancellationSignal().apply { cancel() }
         assertThrows(OperationCanceledException::class.java) { provider.openDocumentThumbnail(id(photo), null, signal) }
+    }
+
+    @Test
+    fun bookmarksRootBlocksOpenDocumentTreeOnApi30() {
+        val cursor = provider.queryDocument(OrdoDocumentIds.ROOT, null)
+        assertTrue(cursor.moveToFirst())
+        val flags = cursor.getInt(cursor.getColumnIndexOrThrow(Document.COLUMN_FLAGS))
+        assertTrue(flags and Document.FLAG_DIR_BLOCKS_OPEN_DOCUMENT_TREE != 0)
+        cursor.close()
+        assertFalse(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
+    }
+
+    @Test
+    fun aFailedThumbnailCompressIsNotHandedOut() {
+        mockkObject(OrdoDocumentsProvider)
+        try {
+            every { OrdoDocumentsProvider.compressJpegThumbnail(any(), any()) } returns false
+            val photo = File(music, "fail.png").apply { writeBytes(png(10, 10)) }
+            assertThrows(FileNotFoundException::class.java) {
+                provider.openDocumentThumbnail(id(photo), Point(100, 100), null)
+            }
+        } finally {
+            unmockkObject(OrdoDocumentsProvider)
+        }
     }
 }

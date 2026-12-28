@@ -84,6 +84,101 @@ class RestoreFileJobTest : FileJobTestBase() {
     private fun docs(): Map<String, String> = tree(dir("docs"))
 
     @Test
+    fun deletingOnlyATrashRecordKeepsItAndReportsTheSkip() {
+        val entry = trashed("photo.jpg", "only copy")
+        val record = entry.infoFile.path()
+        val payload = entry.file
+        mockkObject(Trash)
+        every { Trash.payloadOf(record) } returns payload
+        val job = DeleteFileJob(listOf(record), permanently = true)
+
+        job.runJobOk()
+
+        assertEquals("only copy", entry.file.readText())
+        assertTrue(entry.infoFile.isFile)
+        assertEquals("1 skipped.", job.summary())
+        val notice = org.robolectric.Shadows.shadowOf(controller.get()
+            .getSystemService(android.app.NotificationManager::class.java)).getNotification(job.id.inv())
+        assertEquals("1 skipped.", notice?.extras?.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString())
+    }
+
+    @Test
+    fun aDeleteQuestionClaimsOnlyItsEntryAndReleasesItOnSkipOrCancel() {
+        mockkObject(Trash)
+        me.zhanghai.android.files.settings.Settings.TRASH_RETENTION_DAYS.putValue("30")
+        for (answer in listOf(FileJobErrorAction.NEGATIVE, FileJobErrorAction.NEUTRAL, FileJobErrorAction.CANCELED)) {
+            val entry = trashed("held-$answer.jpg", "only copy")
+            val other = trashed("other-$answer.jpg", "other copy")
+            val deleted = trashed("deleted-$answer.jpg", "delete this copy")
+            val expired = trashed("expired-$answer.jpg", "expired copy")
+            every { Trash.payloadOf(any()) } answers {
+                val path = firstArg<java8.nio.file.Path>().toString()
+                listOf(entry, other, deleted, expired).firstOrNull {
+                    path == it.file.path || path == it.infoFile.path
+                }?.file
+            }
+            every { Trash.scan() } returns me.zhanghai.android.files.trash.TrashScan(
+                listOf(entry, expired).map { TrashEntry(it.id, it.root, it.originalPath, 1_704_067_200_000L) }, emptyList()
+            )
+            fs.beforeDelete = { if (it == entry.file.path()) throw IOException("cannot delete") }
+            val prompts = ScriptedPrompts().apply {
+                onError = { _, _ ->
+                    assertFalse("A question must not hold the trash monitor", Thread.holdsLock(Trash.entryLock))
+                    val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+                    try {
+                        worker.submit {
+                            RestoreTrashJob(listOf(other)).runJobOk()
+                            DeleteFileJob(listOf(deleted.file.path(), deleted.infoFile.path()), true).runJobOk()
+                            val skip = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+                            RestoreTrashJob(listOf(entry)).runJobOk(skip)
+                            assertEquals(1, skip.errors.size)
+                            val competing = DeleteFileJob(listOf(entry.file.path(), entry.infoFile.path()), true)
+                            competing.runJobOk()
+                            assertEquals("2 skipped.", competing.summary())
+                            Trash.purgeExpired(Long.MAX_VALUE / 2)
+                        }.get(20, java.util.concurrent.TimeUnit.SECONDS)
+                    } catch (e: Exception) {
+                        throw AssertionError("Another entry must finish while the question waits", e)
+                    } finally {
+                        worker.shutdownNow()
+                    }
+                    assertEquals("other copy", File(other.originalPath).readText())
+                    assertFalse(deleted.file.exists())
+                    assertFalse(deleted.infoFile.exists())
+                    assertFalse(expired.file.exists())
+                    assertEquals("only copy", entry.file.readText())
+                    assertTrue(entry.infoFile.exists())
+                    ErrorResult(answer, false)
+                }
+            }
+
+            DeleteFileJob(listOf(entry.file.path()), permanently = true).runJobOk(prompts)
+            assertEquals(1, prompts.errors.size)
+
+            fs.beforeDelete = {}
+            RestoreTrashJob(listOf(entry)).runJobOk()
+            assertEquals("only copy", File(entry.originalPath).readText())
+            assertFalse(entry.infoFile.exists())
+        }
+    }
+
+    @Test
+    fun aTrashRecordGoneSinceTheScanIsNoError() {
+        val entry = trashed("photo.jpg", "restored meanwhile")
+        val payload = entry.file
+        val info = entry.infoFile
+        mockkObject(Trash)
+        every { Trash.payloadOf(any()) } answers {
+            // Another job finishes with this entry right now.
+            payload.delete()
+            info.delete()
+            payload
+        }
+
+        DeleteFileJob(listOf(info.path()), permanently = true).runJobOk()
+    }
+
+    @Test
     fun restoreFromTrashPutsTheFileBackAndForgetsIt() {
         val entry = trashed("a.txt", "data")
 

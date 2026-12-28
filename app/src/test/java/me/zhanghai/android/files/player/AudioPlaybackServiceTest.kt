@@ -9,6 +9,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Looper
+import android.os.Process
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -78,7 +79,9 @@ class AudioPlaybackServiceTest {
 
     private fun controllerInfo(packageName: String, trusted: Boolean) =
         MediaSession.ControllerInfo.createTestOnlyControllerInfo(
-            packageName, 0, 10_000, 1_000_000, 1, trusted, Bundle.EMPTY, true
+            // Its process and user: only Ordo's own user is Ordo.
+            packageName, 1, if (packageName == RuntimeEnvironment.getApplication().packageName) Process.myUid() else 10_999,
+            1_000_000, 1, trusted, Bundle.EMPTY, true
         )
 
     // Media3 keeps the session's callback to itself; it is what a connected controller's requests reach.
@@ -244,6 +247,20 @@ class AudioPlaybackServiceTest {
         assertTrue(shadowOf(controller.get()).isStoppedBySelf)
         assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3"), store.read()!!.paths)
         assertFalse(soundStatus(session).getBoolean(AudioPlayerCommands.EXTRA_SLEEP_ACTIVE))
+    }
+
+    @Test
+    fun seekingBackToAChapterDoesNotEraseItsStoredPlace() {
+        val ch1 = tempFile().toURI().toString()
+        val ch3 = tempFile().toURI().toString()
+        LongFormPositionStore(context).save(ch3, 1_500_000L, 3_600_000L, System.currentTimeMillis())
+        val session = startService()
+        session.player.setMediaItems(listOf(item(ch1), item(ch3)), 1, 0L)
+        idle()
+        assertEquals(
+            1_500_000L,
+            LongFormPositionStore(context).read().single { it.pathUri == ch3 }.positionMs
+        )
     }
 
     @Test

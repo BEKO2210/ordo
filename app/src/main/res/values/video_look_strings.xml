@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
+<resources>
+    <string name="video_look_also_started">Also started</string>
+    <string name="video_look_lock">Lock</string>
+    <string name="video_look_rotate">Rotate</string>
+    <string name="video_look_voices_summary">Makes voices louder than music and noise</string>
+    <string name="video_look_voices_state">Voices are easier to hear now</string>
+    <string name="video_look_understand_summary">Lifts voices and softens loud scenes. Subtitles help too.</string>
+    <string name="video_look_level_measured">This film is measured and its volume is evened out</string>
+    <string name="video_look_curve_hint">Hold a point, then drag it up or down</string>
+    <string name="video_look_isolate_summary">Separates voices from music and noise on your phone and turns the rest down. For films, not for music.</string>
+</resources>

@@ -53,6 +53,8 @@ import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
+            // In the new design every group has its heading, the first one too.
+            if (Settings.isNewDesign) add(null)
             // No divider on top when every built-in app is turned off for the menu.
             builtInAppItems.takeIf { it.isNotEmpty() }?.let { addAll(it); add(null) }
             addAll(storageItems)
@@ -91,6 +93,9 @@ private val builtInAppItems: List<NavigationItem>
     }
 
 private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
+    override val groupTitleRes: Int
+        get() = R.string.navigation_apps
+
     override val id: Long
         get() = app.labelRes.toLong()
 
@@ -142,6 +147,9 @@ private abstract class PathItem(val path: Path) : NavigationItem() {
 private class PathStorageItem(
     private val storage: Storage
 ) : PathItem(storage.path!!), NavigationRoot {
+    override val groupTitleRes: Int
+        get() = R.string.storage_list_title
+
     init {
         require(storage.isVisible)
     }
@@ -171,6 +179,9 @@ private class PathStorageItem(
 private class IntentStorageItem(
     private val storage: Storage
 ) : NavigationItem() {
+    override val groupTitleRes: Int
+        get() = R.string.storage_list_title
+
     init {
         require(storage.isVisible)
     }
@@ -204,6 +215,9 @@ private val storageVolumeItems: List<NavigationItem>
 private class StorageVolumeItem(
     private val storageVolume: StorageVolume
 ) : PathItem(Paths.get(storageVolume.pathCompat)), NavigationRoot {
+    override val groupTitleRes: Int
+        get() = R.string.storage_list_title
+
     override val id: Long
         get() = storageVolume.hashCode().toLong()
 
@@ -256,6 +270,9 @@ private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
 }
 
 private class AddStorageItem : NavigationItem() {
+    override val groupTitleRes: Int
+        get() = R.string.storage_list_title
+
     override val id: Long = R.string.navigation_add_storage.toLong()
 
     @DrawableRes
@@ -279,6 +296,9 @@ private val standardDirectoryItems: List<NavigationItem>
 private class StandardDirectoryItem(
     private val standardDirectory: StandardDirectory
 ) : PathItem(Paths.get(getExternalStorageDirectory(standardDirectory.relativePath))) {
+    override val groupTitleRes: Int
+        get() = R.string.video_library_folders
+
     init {
         require(standardDirectory.isEnabled)
     }
@@ -403,6 +423,9 @@ private val bookmarkDirectoryItems: List<NavigationItem>
 private class BookmarkDirectoryItem(
     private val bookmarkDirectory: BookmarkDirectory
 ) : PathItem(bookmarkDirectory.path) {
+    override val groupTitleRes: Int
+        get() = R.string.settings_bookmark_directories_title
+
     // We cannot simply use super.getId() because different bookmark directories may have
     // the same path.
     override val id: Long
@@ -470,6 +493,9 @@ private abstract class MenuItem(
     @DrawableRes override val iconRes: Int,
     @StringRes val titleRes: Int
 ) : NavigationItem() {
+    override val groupTitleRes: Int
+        get() = R.string.settings_group_more
+
     override fun getTitle(context: Context): String = context.getString(titleRes)
 }
 

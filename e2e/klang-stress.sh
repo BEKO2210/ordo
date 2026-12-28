@@ -71,7 +71,7 @@ tap_fast() {
 }
 toggled=0
 eq=$(ui bounds equalizerEnabled | head -1)
-mapfile -t presets < <(ui bounds "Rock|Pop|Bass|Jazz|Klassik|Classical|Gesang|Vocal|Höhen|Treble|Nacht|Night" | head -4)
+mapfile -t presets < <(ui bounds "Rock|Pop|Bass|Jazz|Klassik|Classical|Gesang|Vocal|Höhen|Treble|Nacht|Night" name | head -4)
 storm_start=$SECONDS
 # Back to the start, so the 150-s title does not end during the storm.
 a shell input keyevent KEYCODE_MEDIA_PREVIOUS; resume

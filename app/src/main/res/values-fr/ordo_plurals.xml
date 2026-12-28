@@ -226,10 +226,20 @@
         <item quantity="many">%d réglages trouvés</item>
         <item quantity="other">%d réglages trouvés</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d élément</item>
+        <item quantity="many">%1$,d éléments</item>
+        <item quantity="other">%1$,d éléments</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d image</item>
         <item quantity="many">%1$d images</item>
         <item quantity="other">%1$d images</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Il y a %1$d an</item>
+        <item quantity="many">Il y a %1$d ans</item>
+        <item quantity="other">Il y a %1$d ans</item>
     </plurals>
     <plurals name="home_category_summary">
         <item quantity="one">%1$d · %2$s</item>
@@ -267,9 +277,9 @@
         <item quantity="other">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils ont été ignorés, car le coffre-fort n\'était pas déverrouillé. Restaurez à nouveau la sauvegarde et déverrouillez le coffre-fort pour les récupérer.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">La sauvegarde contient aussi %1$d fichier du coffre-fort. Il retourne dans le coffre-fort, chiffré pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Sinon, seuls les autres fichiers sont restaurés.</item>
-        <item quantity="many">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Sinon, seuls les autres fichiers sont restaurés.</item>
-        <item quantity="other">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Sinon, seuls les autres fichiers sont restaurés.</item>
+        <item quantity="one">La sauvegarde contient aussi %1$d fichier du coffre-fort. Il retourne dans le coffre-fort, chiffré pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Vous pouvez aussi restaurer uniquement les autres fichiers.</item>
+        <item quantity="many">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Vous pouvez aussi restaurer uniquement les autres fichiers.</item>
+        <item quantity="other">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Vous pouvez aussi restaurer uniquement les autres fichiers.</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d fichier est de retour dans le coffre-fort.</item>

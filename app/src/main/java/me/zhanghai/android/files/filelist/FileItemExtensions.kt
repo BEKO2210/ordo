@@ -69,6 +69,8 @@ val FileItem.supportsThumbnail: Boolean
             }
         }
         return when {
+            // An app saved in several parts.
+            contentSize != null -> true
             mimeType.isApk && path.isGetPackageArchiveInfoCompatible -> true
             mimeType.isImage -> true
             mimeType.isMedia && path.isMediaMetadataRetrieverCompatible -> true

@@ -12,6 +12,10 @@ import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbManager
 import android.net.Uri
@@ -21,6 +25,7 @@ import android.os.Environment
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -28,6 +33,8 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.CompoundButton
+import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -35,11 +42,14 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -55,9 +65,11 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.createOpenDocumentTreeIntentCompat
 import me.zhanghai.android.files.compat.directoryCompat
@@ -71,17 +83,25 @@ import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.databinding.ArchivePasswordDialogBinding
 import me.zhanghai.android.files.databinding.BackupFragmentBinding
 import me.zhanghai.android.files.databinding.BackupItemBinding
+import me.zhanghai.android.files.design.dressForm
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.pageColumns
+import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.home.setOrbSign
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.file.takeCircleAway
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.navigation.StandardDirectory
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.fitBottomBarInsets
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getParcelableSafe
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.isMaterial3Theme
@@ -101,6 +121,8 @@ class BackupFragment : Fragment() {
 
     private var items = emptyList<BackupItem>()
     private var isItemsLoaded = false
+    private var reloadItemsOnResume = false
+    private var loadItemsJob: Job? = null
 
     /** The file the picker made, kept until the list is loaded: after a rotation the result comes first. */
     private var pendingTarget: Uri? = null
@@ -115,6 +137,7 @@ class BackupFragment : Fragment() {
     private var lastStatus: BackupStatus? = null
 
     private var restorePasswordDialog: AlertDialog? = null
+    private var withoutVaultDialog: AlertDialog? = null
 
     private val addFolderLauncher = registerForActivityResult(
         FileListActivity.OpenDirectoryContract()
@@ -192,6 +215,7 @@ class BackupFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
 
         binding.usbIcon.setTintedCircleIcon(R.drawable.usb_icon_white_24dp, R.color.home_backup)
         binding.restoreIcon.setTintedCircleIcon(
@@ -235,10 +259,15 @@ class BackupFragment : Fragment() {
         }
 
         binding.startBar.fitBottomBarInsets()
+        if (Settings.isNewDesign) dressPageParts()
         binding.startBar.addOnLayoutChangeListener { bar, _, top, _, bottom, _, _, _, _ ->
             // CoordinatorScrollingFrameLayout already pads the form for what is in bar's padding.
-            binding.formContent.updatePadding(bottom = bottom - top - bar.paddingBottom)
-            revealFocusedField()
+            val room = bottom - top - bar.paddingBottom
+            // Not inside the layout pass: the form would keep the height it was measured with before.
+            bar.post {
+                if (binding.formContent.paddingBottom != room) binding.formContent.updatePadding(bottom = room)
+                revealFocusedField()
+            }
         }
         binding.startButton.setOnClickListener { start() }
         biometricPrompt = BiometricPrompt(
@@ -259,27 +288,85 @@ class BackupFragment : Fragment() {
                         errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
                         showToast(errString)
                     }
-                    // Without the unlock the other files still come back. A prompt the system closed (the app
-                    // went to the background) is no answer: the preview stays.
+                    // A prompt the system closed (the app went to the background) is no answer: the preview stays.
+                    // Back must not start a restore; restore without vault is an explicit second choice.
                     val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (view != null) binding.statusButton.isEnabled = true
                     if (preview != null && errorCode != BiometricPrompt.ERROR_CANCELED) {
-                        startRestore(preview, false)
+                        offerRestoreWithoutVault()
                     }
                 }
             }
         )
 
+        reloadItemsOnResume = false
         loadItems()
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    updateUsb()
-                    delay(USB_POLL_INTERVAL_MILLIS)
+                try {
+                    while (true) {
+                        updateUsb()
+                        delay(USB_POLL_INTERVAL_MILLIS)
+                    }
+                } finally {
+                    // Home leaves STARTED but keeps the view: stop the pulse so API 24–32 do not keep vsync.
+                    usbPulse?.cancel()
+                    usbPulse = null
+                    binding.usbIcon.alpha = 1f
                 }
             }
         }
         BackupStatusLiveData.observe(viewLifecycleOwner) { updateStatus(it) }
+    }
+
+    private fun dressPageParts() {
+        val context = requireContext()
+        // The button floats: a soft fade behind it instead of a bar with an edge.
+        val ground = context.getColorByAttr(android.R.attr.colorBackground)
+        binding.startBar.getChildAt(0).isVisible = false
+        binding.startBar.elevation = 0f
+        val fade = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground)
+        )
+        val height = context.dpToDimensionPixelSize(21)
+        binding.startBar.background = LayerDrawable(arrayOf(fade, ColorDrawable(ground))).apply {
+            setLayerHeight(0, height)
+            setLayerGravity(0, Gravity.TOP)
+            setLayerInset(1, 0, height, 0, 0)
+        }
+        // It opens the list of files.
+        binding.restoreRow.addView(ImageView(context).apply {
+            setImageResource(R.drawable.arrow_end_icon_white_24dp)
+            imageTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }, LinearLayout.LayoutParams(context.dpToDimensionPixelSize(21), context.dpToDimensionPixelSize(21)).apply {
+            marginStart = context.dpToDimensionPixelSize(13)
+        })
+        binding.restoreIcon.setImageResource(R.drawable.archive_icon_white_24dp)
+        val inColumns = pageColumns(context) > 1
+        // Beside each other: first where, what and how, then the way back; the button below what it needs to know.
+        if (inColumns) binding.formContent.run {
+            val restore = listOf(getChildAt(0), getChildAt(1))
+            restore.forEach(::removeView)
+            restore.forEach(::addView)
+        }
+        // The long list has a column of its own.
+        binding.formContent.dressForm { section -> if (section == 1) 1 else 0 }
+        val margin = pageMargin(context)
+        binding.startButton.updateLayoutParams<LinearLayout.LayoutParams> {
+            // On a tablet a button, not a bar across the whole page.
+            if (resources.configuration.screenWidthDp >= 600) {
+                width = if (inColumns) resources.displayMetrics.widthPixels / 2 - 2 * margin else context.dpToDimensionPixelSize(440)
+                gravity = if (inColumns) Gravity.START else Gravity.CENTER_HORIZONTAL
+                binding.startButton.textSize = 18f
+            }
+            setMargins(margin, context.dpToDimensionPixelSize(21), margin, context.dpToDimensionPixelSize(8))
+        }
+        TextViewCompat.setTextAppearance(binding.statusTitle, R.style.TextAppearance_Ordo_Display)
+        for (text in listOf(binding.statusMessage, binding.statusDetail)) {
+            TextViewCompat.setTextAppearance(text, R.style.TextAppearance_Ordo_Page_Row)
+            text.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -288,12 +375,30 @@ class BackupFragment : Fragment() {
         updateProtection()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (reloadItemsOnResume) {
+            reloadItemsOnResume = false
+            loadItems()
+        }
+    }
+
+    override fun onPause() {
+        reloadItemsOnResume = true
+        isItemsLoaded = false
+        loadItemsJob?.cancel()
+        loadItemsJob = null
+        super.onPause()
+    }
+
     override fun onDestroyView() {
         usbPulse?.cancel()
         usbPulse = null
         restorePasswordDialog?.setOnDismissListener(null)
         restorePasswordDialog?.dismiss()
         restorePasswordDialog = null
+        withoutVaultDialog?.dismiss()
+        withoutVaultDialog = null
 
         super.onDestroyView()
     }
@@ -405,7 +510,8 @@ class BackupFragment : Fragment() {
         }
         val isWaiting = !hasUsb && binding.usbRadio.isChecked &&
             (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled())
-        if (isWaiting && usbPulse == null) {
+        if (isWaiting && usbPulse == null &&
+            viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             usbPulse = ObjectAnimator.ofFloat(binding.usbIcon, View.ALPHA, 1f, 0.35f).apply {
                 duration = 900
                 repeatCount = ValueAnimator.INFINITE
@@ -420,15 +526,19 @@ class BackupFragment : Fragment() {
     }
 
     private fun loadItems() {
+        isItemsLoaded = false
+        binding.startButton.isEnabled = false
         val context = requireContext()
         val standardDirectories = StandardDirectoriesLiveData.valueCompat
         val extraFolders = Settings.BACKUP_EXTRA_FOLDERS.valueCompat
-        viewLifecycleOwner.lifecycleScope.launch {
+        loadItemsJob?.cancel()
+        loadItemsJob = viewLifecycleOwner.lifecycleScope.launch {
             items = withContext(Dispatchers.IO) {
                 loadBackupItems(context, standardDirectories, extraFolders)
             }
             bindItems()
             isItemsLoaded = true
+            binding.startButton.isEnabled = true
             startPendingBackup()
         }
     }
@@ -465,8 +575,9 @@ class BackupFragment : Fragment() {
         for (item in items) {
             val itemBinding = BackupItemBinding.inflate(layoutInflater, binding.itemList, true)
             itemBinding.iconImage.setTintedCircleIcon(item.iconRes, item.colorRes)
-            if (item.iconRes == R.drawable.directory_icon_white_24dp) {
+            if (item.iconRes == R.drawable.directory_icon_white_24dp || Settings.isNewDesign && item.key.startsWith("/")) {
                 itemBinding.iconImage.bindFolderIcon(Paths.get(item.key), themeTint = itemBinding.iconImage.imageTintList)
+                itemBinding.iconImage.takeCircleAway()
             }
             itemBinding.titleText.text = item.title
             itemBinding.summaryText.text = item.summary
@@ -497,6 +608,7 @@ class BackupFragment : Fragment() {
         addBinding.root.setOnClickListener {
             addFolderLauncher.launch(Paths.get(Environment.getExternalStorageDirectory().path))
         }
+        if (Settings.isNewDesign) (binding.itemList.parent as ViewGroup).dressTexts()
         updateProtection()
     }
 
@@ -557,6 +669,8 @@ class BackupFragment : Fragment() {
     private fun validate(): Boolean {
         val error = when {
             binding.usbRadio.isChecked && !hasUsb -> R.string.backup_target_usb_missing_error
+            items.any { it.key !in Settings.BACKUP_EXCLUDED.valueCompat && !it.available } ->
+                R.string.backup_folder_unavailable_error
             checkedKeys().isEmpty() -> R.string.backup_content_empty_error
             else -> null
         }
@@ -691,7 +805,24 @@ class BackupFragment : Fragment() {
             passwordBinding.passwordEdit.requestFocus()
         }
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        // The dialog has its own window; the activity's FLAG_SECURE does not cover it.
+        if (!BuildConfig.DEBUG) {
+            dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         dialog.show()
+    }
+
+    /** After the unlock prompt was left or failed: only an explicit yes restores without vault files. */
+    private fun offerRestoreWithoutVault() {
+        if (!isAdded || withoutVaultDialog?.isShowing == true) return
+        withoutVaultDialog = MaterialAlertDialogBuilder(requireContext())
+            .setMessage(R.string.restore_without_vault_message)
+            .setPositiveButton(R.string.restore_without_vault_action) { _, _ ->
+                val current = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                if (current != null) startRestore(current, false)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun updateStatus(status: BackupStatus) {
@@ -722,6 +853,7 @@ class BackupFragment : Fragment() {
         binding.cancelButton.isVisible = false
         binding.cancelButton.isEnabled = true
         binding.statusButton.isVisible = false
+        binding.statusButton.isEnabled = true
         binding.statusMessage.text = null
         binding.statusDetail.text = null
         val context = requireContext()
@@ -778,6 +910,8 @@ class BackupFragment : Fragment() {
                 binding.statusIcon.setTintedCircleIcon(
                     R.drawable.error_icon_white_24dp, R.color.home_trash
                 )
+                // Grey says nothing went wrong.
+                if (Settings.isNewDesign) binding.statusIcon.setOrbSign(R.drawable.error_icon_white_24dp, R.color.home_videos)
                 binding.statusTitle.setText(R.string.backup_failed_title)
                 binding.statusMessage.maxLines = Int.MAX_VALUE
                 binding.statusMessage.text = status.message ?: getString(
@@ -849,6 +983,8 @@ class BackupFragment : Fragment() {
                 binding.statusButton.isVisible = true
                 binding.statusButton.setText(R.string.restore_confirm_action)
                 binding.statusButton.setOnClickListener {
+                    // A second tap before RestoreRunning arrives must not start another job.
+                    it.isEnabled = false
                     // Vault files go back into the vault, so the vault is unlocked first, as for a backup of it.
                     if (status.vaultFileCount > 0 && isDeviceSecure) {
                         biometricPrompt.authenticate(
@@ -986,6 +1122,8 @@ class BackupFragment : Fragment() {
     }
 
     private fun startRestore(preview: BackupStatus.RestorePreview, restoreVault: Boolean) {
+        // Still the preview: a second call after RestoreRunning was posted must not start another job.
+        if (BackupStatusLiveData.value !is BackupStatus.RestorePreview) return
         FileJobService.restoreBackup(
             preview.source, preview.password, preview.fileCount, preview.size, preview.vaultFileCount,
             restoreVault, requireContext()
@@ -1009,6 +1147,7 @@ class BackupFragment : Fragment() {
         private const val PASSWORD_VAULT_MIN_LENGTH = 12
 
         private const val USB_POLL_INTERVAL_MILLIS = 1500L
+        private const val ANDROID_MEDIA_PATH = "Android/media"
 
         class RemovableSplit(val usb: Int?, val sd: Int?)
 
@@ -1050,40 +1189,65 @@ class BackupFragment : Fragment() {
                 )
             }
             val storage = Environment.getExternalStorageDirectory()
-            // Android/ holds app data the system blocks anyway; empty folders are noise.
+            val androidMedia = File(storage, ANDROID_MEDIA_PATH)
             val folders = storage.listFiles { file ->
                 file.isDirectory && !file.isHidden && file.name != "Android" &&
                     !file.list().isNullOrEmpty()
-            }.orEmpty()
+            }.orEmpty().toMutableList()
+            if (androidMedia.isDirectory && containsFiles(androidMedia)) {
+                folders += androidMedia
+            }
             items += folders.map { folder ->
                 val standardDirectory = standardDirectories.find { it.relativePath == folder.name }
+                val isAndroidMedia = folder == androidMedia
                 BackupItem(
                     folder.path,
                     standardDirectory?.iconRes ?: R.drawable.directory_icon_white_24dp,
-                    when (folder.name) {
-                        Environment.DIRECTORY_DCIM, Environment.DIRECTORY_PICTURES ->
-                            R.color.home_images
-                        Environment.DIRECTORY_MOVIES -> R.color.home_videos
-                        Environment.DIRECTORY_MUSIC -> R.color.home_audio
-                        Environment.DIRECTORY_DOCUMENTS -> R.color.home_documents
-                        Environment.DIRECTORY_DOWNLOADS -> R.color.home_downloads
+                    when {
+                        isAndroidMedia -> R.color.home_images
+                        folder.name == Environment.DIRECTORY_DCIM ||
+                            folder.name == Environment.DIRECTORY_PICTURES -> R.color.home_images
+                        folder.name == Environment.DIRECTORY_MOVIES -> R.color.home_videos
+                        folder.name == Environment.DIRECTORY_MUSIC -> R.color.home_audio
+                        folder.name == Environment.DIRECTORY_DOCUMENTS -> R.color.home_documents
+                        folder.name == Environment.DIRECTORY_DOWNLOADS -> R.color.home_downloads
                         else -> R.color.home_archives
                     },
-                    standardDirectory?.getTitle(context) ?: folder.name, null
+                    when {
+                        isAndroidMedia -> context.getString(R.string.backup_android_media)
+                        else -> standardDirectory?.getTitle(context) ?: folder.name
+                    },
+                    null
                 )
             }.sortedBy { it.title.lowercase() }
             for (path in extraFolders.sorted()) {
-                if (File(path).isDirectory && folders.none { it.path == path }) {
+                if (folders.none { it.path == path }) {
+                    val file = File(path)
+                    val isAvailable = file.isDirectory
                     items += BackupItem(
                         path, R.drawable.directory_icon_white_24dp, R.color.home_archives,
-                        File(path).name,
+                        file.name,
                         // The path only says something new for a folder inside another one.
-                        backupEntryName(path, storage.path).takeIf { it.contains('/') },
-                        removable = true
+                        if (isAvailable) backupEntryName(path, storage.path).takeIf { it.contains('/') }
+                        else context.getString(R.string.backup_folder_unavailable),
+                        removable = true,
+                        available = isAvailable
                     )
                 }
             }
             return items
+        }
+
+        private fun containsFiles(folder: File, visited: MutableSet<String> = mutableSetOf()): Boolean {
+            val canonical = try {
+                folder.canonicalPath
+            } catch (e: IOException) {
+                return false
+            }
+            if (!visited.add(canonical)) return false
+            return folder.listFiles()?.any { entry ->
+                entry.isFile || entry.isDirectory && containsFiles(entry, visited)
+            } == true
         }
     }
 }
@@ -1096,7 +1260,8 @@ private class BackupItem(
     val title: String,
     val summary: String?,
     /** Added by the user, so it can be taken off the list again. */
-    val removable: Boolean = false
+    val removable: Boolean = false,
+    val available: Boolean = true
 )
 
 /** The row is the control; its box, radio button or switch only shows the state. */

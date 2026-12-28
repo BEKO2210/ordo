@@ -119,6 +119,15 @@ class ProviderFtpFileTest {
         assertEquals(0, openListings)
     }
 
+    @Test
+    fun restAndAppeStillWriteIntoTheExistingFile() {
+        val root = fileSystem.getPath(folder.root.path)
+        val existing = folder.newFile("append.bin").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        val upload = file(fileSystem.getPath(existing.path), root)
+        upload.createOutputStream(2).use { it.write(byteArrayOf(9, 9)) }
+        assertArrayEquals(byteArrayOf(1, 2, 9, 9), existing.readBytes())
+    }
+
     // Ordo (or the user) deletes another file of the folder while an upload into it is half written.
     @Test
     fun uploadSurvivesADeleteOfASiblingFileMidTransfer() {

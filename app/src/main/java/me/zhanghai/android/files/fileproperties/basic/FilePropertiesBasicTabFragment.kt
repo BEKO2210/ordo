@@ -12,6 +12,7 @@ import java8.nio.file.FileVisitor
 import java8.nio.file.Files
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -82,10 +83,16 @@ class FilePropertiesBasicTabFragment : FilePropertiesTabFragment() {
                     R.string.file_properties_basic_contents, getDirectoryContentsText(0, 0)
                 )
                 contentJob = viewLifecycleOwner.lifecycleScope.launch {
-                    getDirectoryContents(
-                        path,
-                        GET_DIRECTORY_CONTENTS_INTERVAL_MILLIS
-                    ) { (count, size) -> textView.text = getDirectoryContentsText(count, size) }
+                    try {
+                        getDirectoryContents(
+                            path,
+                            GET_DIRECTORY_CONTENTS_INTERVAL_MILLIS
+                        ) { (count, size) -> textView.text = getDirectoryContentsText(count, size) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             } else {
                 addItemView(R.string.file_properties_basic_size, getSizeText(file))

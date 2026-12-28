@@ -101,7 +101,7 @@ class AccentPreferenceBehaviorTest {
     }
 
     @Test
-    fun appAccentAddsSameAsOrdoBeforeTheSixColors() {
+    fun appAccentAddsSameAsOrdoBeforeTheTwelveColors() {
         controller.pause().stop().destroy()
         Settings.MUSIC_ACCENT.putValue("ordo")
         controller = launch(SettingsActivity.SECTION_MUSIC)
@@ -111,7 +111,7 @@ class AccentPreferenceBehaviorTest {
         val root = bind(preference)
         val swatches = root.findViewById<SwatchRowsLayout>(R.id.swatches)
 
-        assertEquals(7, swatches.childCount)
+        assertEquals(13, swatches.childCount)
         assertEquals(
             controller.get().getString(R.string.settings_accent_same_as_ordo),
             swatches.getChildAt(0).contentDescription.toString()

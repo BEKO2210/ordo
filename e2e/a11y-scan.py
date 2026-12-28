@@ -31,11 +31,13 @@ def findings(path, density):
             continue
         name = node.get("resource-id") or node.get("class")
         where = BOUNDS % (left, top, right, bottom)
-        if not labelled(node):
-            found.append(f"unlabelled {name} {where}")
         # A side cut off at the display edge is a partly visible row or card, not a small target.
-        small_w = width < MIN_DP and not (right >= screen_w or left <= 0)
-        small_h = height < MIN_DP and not (bottom >= screen_h or top <= 0)
+        cut_w = width < MIN_DP and (right >= screen_w or left <= 0)
+        cut_h = height < MIN_DP and (bottom >= screen_h or top <= 0)
+        small_w, small_h = width < MIN_DP and not cut_w, height < MIN_DP and not cut_h
+        # Nor is its text missing: the dump leaves out children that are off the screen. Its own name would be there.
+        if not labelled(node) and not (cut_w or cut_h):
+            found.append(f"unlabelled {name} {where}")
         if small_w or small_h:
             found.append(f"small {name} {width:.0f}x{height:.0f}dp {where}")
     return found

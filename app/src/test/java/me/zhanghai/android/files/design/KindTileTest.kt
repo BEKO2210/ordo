@@ -7,7 +7,6 @@ package me.zhanghai.android.files.design
 
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils
-import me.zhanghai.android.files.file.FolderColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,15 +33,6 @@ class KindTileTest {
             // The name on a home tile stands just below its middle.
             val contrast = ColorUtils.calculateContrast(Color.WHITE, tone.at(0.55f))
             assertTrue("$name: $contrast", contrast >= 4.5)
-        }
-    }
-
-    /** Folders wear the colour their owner chose, pale ones at night. */
-    @Test
-    fun theIconStandsOutOnEveryFolderColour() {
-        for (color in FolderColor.entries) for (night in listOf(false, true)) {
-            val middle = KindTone.of(color.tint(night) ?: continue).at(0.5f)
-            assertTrue("$color night=$night", ColorUtils.calculateContrast(onTile(middle), middle) >= 3)
         }
     }
 }

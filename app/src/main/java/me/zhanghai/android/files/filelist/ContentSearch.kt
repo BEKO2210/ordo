@@ -13,11 +13,12 @@ import java8.nio.file.Files
 import java8.nio.file.Path
 import java8.nio.file.SimpleFileVisitor
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.util.composed
 
 // Name search with optional regex plus full-text search, used when the plain name search is not enough.
-class ContentSearch(query: String, useRegex: Boolean, private val searchContent: Boolean) {
+class ContentSearch(query: String, private val useRegex: Boolean, private val searchContent: Boolean) {
     private val pattern: Regex = if (useRegex) {
         try {
             Regex(query.composed(), RegexOption.IGNORE_CASE)
@@ -46,10 +47,30 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
                 if (Thread.interrupted()) {
                     throw InterruptedIOException()
                 }
-                if (pattern.containsMatchIn(line.composed())) {
+                if (lineMatches(line)) {
                     return true
                 }
             }
+        }
+        return false
+    }
+
+    private fun lineMatches(line: String): Boolean {
+        // Only words are looked for in pieces: "^", "\b" or ".*" would mean something else there.
+        if (useRegex || line.length <= MAX_LINE_LENGTH) {
+            return pattern.containsMatchIn(line.composed())
+        }
+        // A huge single line (minified JS/JSON) must not allocate multiple full copies and ignore cancel.
+        var start = 0
+        while (start < line.length) {
+            if (Thread.interrupted()) {
+                throw InterruptedIOException()
+            }
+            val end = minOf(start + MAX_LINE_LENGTH, line.length)
+            if (pattern.containsMatchIn(line.substring(start, end).composed())) {
+                return true
+            }
+            start += MAX_LINE_LENGTH / 2
         }
         return false
     }
@@ -74,9 +95,11 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
                     attributes.isRegularFile && attributes.size() <= MAX_CONTENT_SIZE &&
                     try {
                         file.newInputStream().use { contentMatches(it) }
-                    } catch (e: InterruptedIOException) {
-                        throw e
                     } catch (e: IOException) {
+                        if (e is InterruptedIOException && e.isJobCancel()) throw e
+                        false
+                    } catch (e: StackOverflowError) {
+                        // A regular expression that is too much for this file.
                         false
                     }
                 if (matches) {
@@ -124,5 +147,6 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
     companion object {
         private const val BINARY_CHECK_SIZE = 4096
         private const val MAX_CONTENT_SIZE = 20L * 1024 * 1024
+        private const val MAX_LINE_LENGTH = 64 * 1024
     }
 }

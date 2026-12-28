@@ -64,6 +64,7 @@ import me.zhanghai.android.files.viewer.video.VideoRepeatMode
 import me.zhanghai.android.files.viewer.audio.KlangMath
 import me.zhanghai.android.files.viewer.audio.KlangPictureView
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
 
 /** The open video player's session, for [VideoPlaybackService] and the notification's way back to it. */
 object VideoBackground {
@@ -425,7 +426,7 @@ class VideoBackgroundController(
         val checked = when {
             !sleepTimer.isActive -> 0
             sleepTimer.endOfVideo -> labels.lastIndex
-            else -> SLEEP_MINUTES.indexOf(sleepTimer.minutes) + 1
+            else -> SLEEP_MINUTES.indexOf(sleepTimer.minutes).let { if (it >= 0) it + 1 else -1 }
         }
         sheet.segments(card, labels, checked, 3, tall = true) { index ->
             when (index) {
@@ -435,7 +436,7 @@ class VideoBackgroundController(
             }
             sheet.dialog.dismiss()
         }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     private fun setSleepTimer(minutes: Int, endOfVideo: Boolean) {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages of the new design (design/Page.kt). -->
+<resources>
+    <string name="page_settings_appearance">颜色、深色模式、语言</string>
+    <string name="page_settings_launcher_icons">应用图标及其颜色</string>
+    <string name="page_settings_storage">位置和书签</string>
+    <string name="page_settings_trash">已删除文件保留多久</string>
+    <string name="page_form_address">地址</string>
+    <string name="page_form_host">服务器地址</string>
+    <string name="page_form_sign_in_with">登录方式</string>
+    <string name="page_form_login">登录</string>
+    <string name="page_form_more">更多</string>
+    <string name="page_form_connect">连接</string>
+    <string name="page_form_save_unchecked">不检查直接保存</string>
+    <string name="page_storages_hint">这里是 Ordo 能打开的所有位置：你的设备、SD 卡和服务器，例如家里的 NAS。</string>
+    <string name="page_bookmarks_hint">你常用的文件夹，例如“账单”。它们会显示在侧边菜单中。</string>
+    <string name="text_editor_unsaved">未保存</string>
+</resources>

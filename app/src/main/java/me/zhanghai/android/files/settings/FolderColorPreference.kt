@@ -50,11 +50,14 @@ class FolderColorPreference @JvmOverloads constructor(
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         val binding = AccentPreferenceBinding.bind(holder.itemView)
-        binding.accentPreview.visibility = View.GONE
+        placeColorPreview(binding.root, binding.accentPreview)
+        binding.accentPreview.setFolderColor(selected)
+        binding.accentPreview.alpha = if (isEnabled) 1f else 0.38f
         context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary)).use { it.getColorStateList(0) }
             ?.let { (holder.findViewById(android.R.id.title) as TextView).setTextColor(it) }
         bindFolderColorSwatches(binding.swatches, selected, false, isEnabled) { color ->
             if (color != selected && callChangeListener(color.value)) {
+                binding.accentPreview.setFolderColor(color)
                 persistString(color.value)
                 notifyChanged()
             }
@@ -74,7 +77,10 @@ internal fun bindFolderColorSwatches(
     row.removeAllViews()
     val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
     val ringColor = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
-    val themeTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.file_icon_grey))
+    val themeTint = ColorStateList.valueOf(
+        if (Settings.isNewDesign) ContextCompat.getColor(context, R.color.file_icon_grey)
+        else context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+    )
     FolderColor.entries.forEach { color ->
         val chosen = color == selected
         val swatch = AccentSwatchView(

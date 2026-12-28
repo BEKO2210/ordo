@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Music in the new design; the classic one never uses these. Three neutral steps and a hairline: the covers are the
+     colour. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="music_backdrop">#F5F6F8</color>
+    <color name="music_panel">#FFFFFF</color>
+    <color name="music_raised">#FFFFFF</color>
+    <!-- Round buttons and pills, also on the colour of a cover. -->
+    <color name="music_glass">#120E1014</color>
+    <color name="music_glass_rim">#260E1014</color>
+    <color name="music_quiet">#4A4F57</color>
+    <color name="music_handle">#660E1014</color>
+    <!-- The player's play button: the strongest neutral there is. -->
+    <color name="music_play">#15171B</color>
+    <color name="music_on_play">#FFFFFF</color>
+
+    <dimen name="music_cover_radius">10dp</dimen>
+    <!-- The least a cover in the row measures; as many as fit share the width (MusicStart). -->
+    <dimen name="music_recent_size">90dp</dimen>
+    <dimen name="music_section_text">17sp</dimen>
+    <dimen name="music_player_side">@dimen/space_gutter</dimen>
+    <dimen name="music_player_seek_height">55dp</dimen>
+    <dimen name="music_player_play">64dp</dimen>
+    <dimen name="music_song_text">24sp</dimen>
+    <dimen name="music_heading_gap">10dp</dimen>
+    <dimen name="music_player_gap">@dimen/phi_8</dimen>
+    <dimen name="music_dock_gap">@dimen/phi_21</dimen>
+    <dimen name="music_transport_gap">@dimen/phi_13</dimen>
+    <!-- Lets the outer signs, not their 48 dp targets, stand on the cover's edges; on tablets it draws the row together. -->
+    <dimen name="music_transport_inset">-12dp</dimen>
+    <dimen name="music_cover_gap">26dp</dimen>
+    <dimen name="music_time_text">13sp</dimen>
+    <dimen name="music_dock_height">56dp</dimen>
+    <dimen name="music_dock_text">12sp</dimen>
+    <dimen name="music_dock_icon">24dp</dimen>
+    <!-- The player on its side: the cover's share of the width beside 1.2 for the controls. -->
+    <item name="music_player_cover_weight" type="dimen" format="float">0.8</item>
+
+    <!-- The library's toolbar buttons as round panes; applied through ?actionBarTheme, so the layouts stay shared. -->
+    <style name="ThemeOverlay.Ordo.MusicStudio" parent="">
+        <item name="actionBarTheme">@style/ThemeOverlay.Ordo.MusicStudio.Toolbar</item>
+        <!-- The side menu's ground. -->
+        <item name="android:colorBackground">@color/music_panel</item>
+        <item name="android:textColorSecondary">@color/music_quiet</item>
+        <item name="colorOnSurfaceVariant">@color/music_quiet</item>
+    </style>
+    <!-- A tablet is held further away: the library's texts one step larger. -->
+    <style name="ThemeOverlay.Ordo.MusicStudio.Tablet" parent="">
+        <item name="textAppearanceBody1">@style/TextAppearance.Ordo.MusicTablet.Title</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.Ordo.MusicTablet.Body</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.Ordo.MusicTablet.Info</item>
+    </style>
+    <style name="TextAppearance.Ordo.MusicTablet.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Ordo.MusicTablet.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Ordo.MusicTablet.Info" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <!-- The side menu marks its place in neutral: the screen's one accent is the cover's. -->
+    <style name="ThemeOverlay.Ordo.MusicStudio.Menu" parent="">
+        <item name="colorPrimary">?colorOnSurface</item>
+        <item name="colorOnSecondaryContainer">?colorOnSurface</item>
+    </style>
+    <!-- The sheets over the player as well: neutral; the one accent, the player's, is set by KlangLook. -->
+    <style name="ThemeOverlay.Ordo.MusicStudio.Sheet" parent="">
+        <item name="colorPrimary">?colorOnSurface</item>
+        <item name="colorOnPrimary">@color/music_backdrop</item>
+        <item name="colorPrimaryContainer">@color/music_raised</item>
+        <item name="colorOnPrimaryContainer">?colorOnSurface</item>
+        <item name="colorSurfaceContainerHigh">@color/music_panel</item>
+        <item name="colorSurfaceContainerHighest">@color/music_raised</item>
+        <item name="colorOutline">@color/music_handle</item>
+        <item name="colorOnSurfaceVariant">@color/music_quiet</item>
+        <item name="android:textColorSecondary">@color/music_quiet</item>
+    </style>
+    <style name="ThemeOverlay.Ordo.MusicStudio.Toolbar" parent="">
+        <item name="colorControlNormal">?colorOnSurface</item>
+        <item name="actionButtonStyle">@style/Widget.Ordo.MusicStudio.ActionButton</item>
+        <item name="actionOverflowButtonStyle">@style/Widget.Ordo.MusicStudio.Overflow</item>
+        <item name="toolbarNavigationButtonStyle">@style/Widget.Ordo.MusicStudio.Navigation</item>
+    </style>
+    <style name="Widget.Ordo.MusicStudio.ActionButton" parent="Widget.AppCompat.ActionButton">
+        <item name="android:background">@drawable/music_glass_circle</item>
+    </style>
+    <style name="Widget.Ordo.MusicStudio.Overflow" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:background">@drawable/music_glass_circle</item>
+    </style>
+    <style name="Widget.Ordo.MusicStudio.Navigation" parent="Widget.AppCompat.Toolbar.Button.Navigation">
+        <item name="android:background">@drawable/music_glass_circle</item>
+    </style>
+
+    <!-- Under the transport: small and grey, a sign over its word. -->
+    <style name="Widget.Ordo.MusicStudio.Small" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">@dimen/music_dock_height</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:padding">2dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ordo.Klang.Label</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+        <item name="android:textSize">@dimen/music_dock_text</item>
+        <item name="autoSizeMaxTextSize">@dimen/music_dock_text</item>
+        <item name="autoSizeMinTextSize">9sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">@dimen/phi_5</item>
+        <item name="iconSize">@dimen/music_dock_icon</item>
+        <item name="iconTint">?android:textColorSecondary</item>
+        <item name="rippleColor">?colorControlHighlight</item>
+    </style>
+
+    <!-- A pill beside a heading. -->
+    <style name="Widget.Ordo.MusicStudio.Pill" parent="Widget.Ordo.Klang.Segment">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Ordo.Klang.Pill</item>
+        <item name="backgroundTint">@color/music_glass</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">@dimen/phi_5</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconTint">?colorOnSurface</item>
+        <item name="android:insetTop">5dp</item>
+        <item name="android:insetBottom">5dp</item>
+        <item name="android:paddingStart">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_13</item>
+        <item name="autoSizeTextType">none</item>
+    </style>
+
+    <!-- A way into the library: sign and name on a flat tile. -->
+    <style name="Widget.Ordo.MusicStudio.Area" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/music_area_tile</item>
+        <item name="android:clickable">true</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_8</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:textSize">15sp</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+        <item name="autoSizeMinTextSize">11sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="drawableTint">?colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Ordo.MusicStudio.Heading" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Section</item>
+        <item name="android:textSize">@dimen/music_section_text</item>
+    </style>
+
+    <style name="TextAppearance.Ordo.Display.Music">
+        <item name="android:textSize">28sp</item>
+    </style>
+    <style name="TextAppearance.Ordo.Display.Song">
+        <item name="android:textSize">@dimen/music_song_text</item>
+    </style>
+</resources>

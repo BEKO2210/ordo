@@ -9,11 +9,14 @@ import android.content.Context
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.ComponentDialog
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 
 /**
@@ -31,6 +34,24 @@ internal object VideoMoreSheet {
         Group(R.id.groupVideoFile, R.drawable.file_video_icon, R.string.video_more_file)
     )
 
+    /** The entries that open a sheet of their own. */
+    private val SHEETS = setOf(
+        R.id.actionSound, R.id.actionAudioTrack, R.id.actionSubtitles, R.id.actionPictureAdjust, R.id.actionSignalPath,
+        R.id.actionSpeed, R.id.actionSleepTimer, R.id.actionVideoChapters, R.id.actionFileInfo
+    )
+
+    /** Back in a sheet opened from here leads here again, one step, not past it to the film. */
+    fun returnOnBack(activity: VideoPlayerActivity, dialog: ComponentDialog) {
+        if (!activity.isMoreBehind) return
+        activity.isMoreBehind = false
+        dialog.onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                dialog.dismiss()
+                show(activity, activity.moreMenu)
+            }
+        })
+    }
+
     /**
      * [items] in [groups] order, each group keeping the items' order; an item of an unknown group goes to the last one,
      * so no entry is ever lost. Empty groups are left out (as index → items).
@@ -40,16 +61,26 @@ internal object VideoMoreSheet {
             .toSortedMap().map { (index, entries) -> index to entries }
 
     fun show(context: Context, menu: Menu) {
+        (context as? VideoPlayerActivity)?.isMoreBehind = false
         val sheet = KlangSheet(context, R.drawable.more_vertical_icon_white_24dp, R.string.video_more_title)
         val items = (0 until menu.size()).map { menu.getItem(it) }.filter { it.isVisible }
         val grid = sheet.grid()
+        val perRow = if (Settings.isNewDesign) VideoMoreTiles.columns(sheet, items) else 0
         for ((index, entries) in grouped(items, GROUPS.map { it.id }) { it.groupId }) {
             val group = GROUPS[index]
             val card = sheet.card(group.icon, null, parent = grid)
             sheet.section(card, group.icon, context.getString(group.title))
+            if (Settings.isNewDesign) {
+                VideoMoreTiles.add(sheet, card, entries, perRow) { item ->
+                    sheet.dialog.dismiss()
+                    (context as? VideoPlayerActivity)?.isMoreBehind = item.itemId in SHEETS
+                    menu.performIdentifierAction(item.itemId, 0)
+                }
+                continue
+            }
             for (item in entries) entry(sheet, card, menu, item)
         }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     private fun entry(sheet: KlangSheet, card: android.view.ViewGroup, menu: Menu, item: MenuItem) {

@@ -18,12 +18,21 @@ class FileByteChannel(
     private val client: FTPClient,
     private val releaseClient: (isInSync: Boolean) -> Unit,
     private val path: String,
-    isAppend: Boolean
+    isAppend: Boolean,
+    // The first write replaces the old file anyway; only without one is it emptied, on close. Never before: a
+    // connection that breaks right after opening must not cost what was there.
+    private val truncate: Boolean = false
 ) : AbstractFileByteChannel(isAppend, joinCancelledRead = true) {
     private val clientLock = Any()
 
     // False once a command ended without its answer: that may still come, and the next command would take it for its own.
     private var isInSync = true
+
+    // STOR at offset 0 truncates; after any write, a later write at 0 would destroy what was already stored.
+    private var hasWritten = false
+
+    // Also when it failed: closing then must not empty a file the server refused to replace.
+    private var isWriteTried = false
 
     private inline fun <R> useClient(block: () -> R): R =
         synchronized(clientLock) {
@@ -66,6 +75,10 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onWrite(position: Long, source: ByteBuffer) {
+        if (position == 0L && hasWritten) {
+            throw IOException("Unsupported non-sequential write")
+        }
+        isWriteTried = true
         useClient {
             client.restartOffset = position
             ByteBufferInputStream(source).use {
@@ -74,10 +87,12 @@ class FileByteChannel(
                 }
             }
         }
+        hasWritten = true
     }
 
     @Throws(IOException::class)
     override fun onAppend(source: ByteBuffer) {
+        isWriteTried = true
         useClient {
             ByteBufferInputStream(source).use {
                 if (!client.appendFile(path, it)) {
@@ -89,6 +104,10 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onTruncate(size: Long) {
+        if (size > 0) {
+            // REST + empty STOR does not shrink the file on vsftpd/ProFTPD; do not pretend it worked.
+            throw IOException("Unsupported truncate to non-zero size")
+        }
         useClient {
             client.restartOffset = size
             InputStream::class.nullInputStream().use {
@@ -97,6 +116,8 @@ class FileByteChannel(
                 }
             }
         }
+        hasWritten = false
+        isWriteTried = true
     }
 
     @Throws(IOException::class)
@@ -109,6 +130,12 @@ class FileByteChannel(
 
     @Throws(IOException::class)
     override fun onClose() {
-        synchronized(clientLock) { releaseClient(isInSync) }
+        synchronized(clientLock) {
+            try {
+                if (truncate && !isWriteTried && isInSync) onTruncate(0)
+            } finally {
+                releaseClient(isInSync)
+            }
+        }
     }
 }

@@ -63,7 +63,7 @@ Hintergrund (ProcessLifecycleOwner), eine vom System verweigerte Umschaltung und
 echten Activity: vorgegebene Pläne bis Vorschau, Ausführen und Rückgängig, Filter-Chips, Rückfragen, Ablehnungen und
 die Ergebnisliste; Modellantworten kommen wie bei DebugAiActivity von außen. Der Download läuft gegen Robolectrics
 DownloadManager, das fertige Modell ist eine Sparse-Datei mit gespeichertem Prüfstempel. Ohne llama.cpp auf der JVM
-bleiben Laden und Antworten des Modells sowie die Zeichenansichten (AuroraView, Teile von AiOrbView) Gerätetests.
+bleiben Laden und Antworten des Modells sowie die Zeichenansichten (Teile von AiOrbView) Gerätetests.
 
 ## Bekannte Lücken
 

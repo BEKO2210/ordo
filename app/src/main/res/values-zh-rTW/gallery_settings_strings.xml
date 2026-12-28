@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
+<resources>
+    <string name="settings_pictures_start">啟動時顯示</string>
+    <string name="settings_pictures_start_last">上次的位置</string>
+    <string name="settings_pictures_size">圖片大小</string>
+    <string name="settings_pictures_size_small">小</string>
+    <string name="settings_pictures_size_normal">標準</string>
+    <string name="settings_pictures_size_large">大</string>
+    <string name="settings_pictures_hidden">隱藏的相簿</string>
+    <string name="settings_pictures_hide">隱藏相簿</string>
+    <string name="settings_pictures_hidden_none">顯示所有相簿</string>
+    <string name="settings_pictures_hidden_count">已隱藏：%1$d</string>
+    <string name="settings_pictures_show_again">輕觸即可重新顯示</string>
+    <string name="settings_pictures_hide_hint">時間軸和相簿清單不顯示勾選的相簿。不會刪除任何內容：搜尋、檔案管理員和其他應用程式仍能找到這些圖片。</string>
+    <string name="gallery_all_hidden">所有相簿都已隱藏。你可以在設定中重新顯示。</string>
+    <string name="settings_pictures_export">匯出的副本</string>
+    <string name="settings_pictures_strip_on">副本不會透露拍攝地點和裝置</string>
+    <string name="settings_pictures_strip_off">副本保留位置和相機資訊</string>
+</resources>

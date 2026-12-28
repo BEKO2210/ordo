@@ -11,16 +11,21 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.annotation.Px
 import androidx.annotation.StyleRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -31,8 +36,10 @@ import me.zhanghai.android.files.compat.setTextAppearanceCompat
 import me.zhanghai.android.files.compat.use
 import me.zhanghai.android.files.databinding.NavigationDividerItemBinding
 import me.zhanghai.android.files.databinding.NavigationItemBinding
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AutoMirrorDrawable
 import me.zhanghai.android.files.ui.SimpleAdapter
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorStateListByAttr
 import me.zhanghai.android.files.util.layoutInflater
 
@@ -157,9 +164,16 @@ class NavigationListAdapter(
         getItem(position)?.id ?: list.subList(0, position).count { it == null }.toLong()
 
     override fun getItemViewType(position: Int): Int {
-        val viewType = if (getItem(position) != null) ViewType.ITEM else ViewType.DIVIDER
+        val viewType = when {
+            getItem(position) != null -> ViewType.ITEM
+            Settings.isNewDesign && groupTitle(position) != null -> ViewType.HEADING
+            else -> ViewType.DIVIDER
+        }
         return viewType.ordinal
     }
+
+    /** The new design names the group below a divider instead of drawing a line. */
+    private fun groupTitle(position: Int): Int? = if (position + 1 < itemCount) getItem(position + 1)?.groupTitleRes else null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (ViewType.entries[viewType]) {
@@ -193,6 +207,16 @@ class NavigationListAdapter(
                         TypedValue.COMPLEX_UNIT_PX, viewAttributes.itemSubtitleTextSize
                     )
                     binding.subtitleText.setTextColor(viewAttributes.itemSubtitleTextColor)
+                    if (Settings.isNewDesign) {
+                        binding.subtitleText.setTextColor(ContextCompat.getColor(parent.context, R.color.page_text_secondary))
+                    } else {
+                        // As light as the names in the file list and the settings.
+                        binding.titleText.typeface = Typeface.SANS_SERIF
+                    }
+                    if (Settings.isNewDesign && parent.resources.configuration.smallestScreenWidthDp >= 600) {
+                        binding.titleText.textSize = 16f
+                        binding.subtitleText.textSize = 14f
+                    }
                 }
             ViewType.DIVIDER ->
                 DividerHolder(
@@ -207,6 +231,17 @@ class NavigationListAdapter(
                         viewAttributes.dividerVerticalPadding
                     )
                 }
+            ViewType.HEADING -> HeadingHolder(TextView(parent.context).apply {
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
+                setTextColor(ContextCompat.getColor(context, R.color.page_text_secondary))
+                setPaddingRelative(
+                    // The symbols have 5 dp of air of their own.
+                    viewAttributes.itemHorizontalPadding + context.dpToDimensionPixelSize(5), context.dpToDimensionPixelSize(21), viewAttributes.itemHorizontalPadding,
+                    context.dpToDimensionPixelSize(5)
+                )
+                ViewCompat.setAccessibilityHeading(this, true)
+            })
         }
     }
 
@@ -231,7 +266,7 @@ class NavigationListAdapter(
                 binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
                 binding.iconImage.bindFolderIcon(
                     item.folderIconPath, item.folderIconPath != null,
-                    if (item.tintsIcon) viewAttributes.itemIconTint else null
+                    if (item.tintsIcon) viewAttributes.itemIconTint else null, asGlyph = true
                 )
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
                 binding.titleText.text = item.getTitle(binding.titleText.context)
@@ -239,11 +274,12 @@ class NavigationListAdapter(
                 loadSubtitle(item, binding.subtitleText)
             }
             ViewType.DIVIDER -> {}
+            ViewType.HEADING -> (holder.itemView as TextView).setText(groupTitle(position)!!)
         }
     }
 
     // Free space comes from the file system, which the main thread must not ask.
-    private fun loadSubtitle(item: NavigationItem, view: android.widget.TextView) {
+    private fun loadSubtitle(item: NavigationItem, view: TextView) {
         view.setTag(R.id.subtitleText, item)
         val context = view.context.applicationContext
         subtitleExecutor.execute {
@@ -285,12 +321,15 @@ class NavigationListAdapter(
 
     private enum class ViewType {
         ITEM,
-        DIVIDER
+        DIVIDER,
+        HEADING
     }
 
     private class ItemHolder(val binding: NavigationItemBinding) : RecyclerView.ViewHolder(
         binding.root
     )
+
+    private class HeadingHolder(view: TextView) : RecyclerView.ViewHolder(view)
 
     private class DividerHolder(
         val binding: NavigationDividerItemBinding

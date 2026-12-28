@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.provider.document
 
 import android.net.Uri
-import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract
 import androidx.core.net.toUri
 import java8.nio.channels.FileChannel
 import java8.nio.channels.SeekableByteChannel
@@ -46,6 +46,7 @@ import me.zhanghai.android.files.provider.common.toOpenOptions
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
+import me.zhanghai.android.files.util.hasBits
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -363,13 +364,15 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
             throw AccessDeniedException(path.toString())
         }
         if (accessModes.write) {
-            // Before Android 10, ParcelFileDescriptor.parseMode() parses "w" as "wt", and we would
-            // truncate the file to empty. So work around that with "wa" on older platforms.
-            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) "w" else "wa"
-            try {
-                DocumentResolver.openOutputStream(path, mode).use {}
+            // Never open for write just to probe: on API 29+ mode "w" truncates, and FTP LIST calls
+            // isWritable for every entry. Use the document flag instead.
+            val flags = try {
+                DocumentResolver.getFlags(path)
             } catch (e: ResolverException) {
                 throw e.toFileSystemException(path.toString())
+            }
+            if (!flags.hasBits(DocumentsContract.Document.FLAG_SUPPORTS_WRITE)) {
+                throw AccessDeniedException(path.toString())
             }
         }
         if (accessModes.read) {

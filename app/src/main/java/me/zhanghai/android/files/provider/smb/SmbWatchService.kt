@@ -149,10 +149,10 @@ internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
                     }
                     future = Client.requestDirectoryChangeNotification(directory, COMPLETION_FILTER)
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
+            } catch (t: Throwable) {
+                t.printStackTrace()
                 key.setInvalid()
-                if (!(e is InterruptedException || e is InterruptedIOException)) {
+                if (!(t is InterruptedException || t is InterruptedIOException)) {
                     key.signal()
                 }
                 watchService.removeNotifier(this)
@@ -174,7 +174,8 @@ internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
                 FileNotifyAction.FILE_ACTION_RENAMED_OLD_NAME ->
                     StandardWatchEventKinds.ENTRY_DELETE
                 FileNotifyAction.FILE_ACTION_MODIFIED -> StandardWatchEventKinds.ENTRY_MODIFY
-                else -> throw AssertionError(this)
+                // Stream / tunnelling / delete-on-close actions: treat as modify, never crash.
+                else -> StandardWatchEventKinds.ENTRY_MODIFY
             }
 
         companion object {

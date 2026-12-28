@@ -48,11 +48,23 @@ ui tap "Speicher hinzufügen…|Add storage…" >/dev/null; sleep 1
 ui tap "FTP-Server|FTP server" >/dev/null
 check_or_abort "the form for an FTP server opens" ui wait hostEdit 6
 field hostEdit "$HOST"
-ui tap portEdit >/dev/null; a shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do a shell input keyevent KEYCODE_DEL; done
-a shell input text "$PORT"; ime_off
-field nameEdit "$NAME"
-scroll_to usernameEdit 4 scrollView >/dev/null 2>&1; field usernameEdit test
-scroll_to passwordEdit 4 scrollView >/dev/null 2>&1; field passwordEdit test
+fill_place() {
+    ui tap portEdit >/dev/null; a shell input keyevent KEYCODE_MOVE_END; for _ in 1 2 3 4 5; do a shell input keyevent KEYCODE_DEL; done
+    a shell input text "$PORT"; ime_off
+    scroll_to nameEdit 4 scrollView >/dev/null 2>&1; field nameEdit "$NAME"
+}
+fill_login() {
+    scroll_to usernameEdit 4 scrollView >/dev/null 2>&1; field usernameEdit test
+    scroll_to passwordEdit 4 scrollView >/dev/null 2>&1; field passwordEdit test
+}
+# The new design has port and name folded away below the login.
+if ui visible portEdit; then
+    fill_place; fill_login
+else
+    fill_login
+    scroll_to serverFormMore 4 scrollView >/dev/null 2>&1; ui tap serverFormMore >/dev/null; sleep 1
+    scroll_to portEdit 4 scrollView >/dev/null 2>&1; fill_place
+fi
 ui tap saveOrConnectAndAddButton >/dev/null
 check_or_abort "the server is added" ui waitgone saveOrConnectAndAddButton 15
 # Android may ask over Ordo whether to save the password (Pixel 9): Back says neither yes nor "never".

@@ -43,6 +43,7 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.player.visibleTitle
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -367,7 +368,7 @@ object CastManager {
             }
             fun text(key: Int) = retriever.extractMetadata(key)?.takeIf { it.isNotBlank() }
             Tags(
-                text(MediaMetadataRetriever.METADATA_KEY_TITLE),
+                visibleTitle(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)),
                 text(MediaMetadataRetriever.METADATA_KEY_ARTIST) ?: text(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST),
                 text(MediaMetadataRetriever.METADATA_KEY_ALBUM),
                 text(MediaMetadataRetriever.METADATA_KEY_MIMETYPE),

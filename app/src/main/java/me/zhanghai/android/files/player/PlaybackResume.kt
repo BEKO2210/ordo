@@ -6,9 +6,8 @@
 package me.zhanghai.android.files.player
 
 import android.content.ContentResolver
+import java.io.File
 import java.net.URI
-import java8.nio.file.Files
-import java8.nio.file.Paths
 
 /**
  * The saved queue without the files that are gone. The start moves to the next file that is left (at position 0),
@@ -46,9 +45,15 @@ internal fun pathUriExists(pathUri: String): Boolean =
             ContentResolver.SCHEME_CONTENT -> false
             // Only a local file is known to be gone. A server that cannot be reached right now (SMB, SFTP, WebDAV …)
             // keeps its songs in the queue: the player reports a missing one when it gets there.
-            "file" -> Files.exists(Paths.get(uri))
+            "file" -> filePathUriReachable(uri)
             else -> true
         }
     } catch (_: Exception) {
         false
     }
+
+/** A missing file on a volume that is not mounted yet keeps its queue entry; only a gone file under a present parent is dropped. */
+internal fun filePathUriReachable(uri: URI): Boolean {
+    val file = File(uri)
+    return file.exists() || file.parentFile?.exists() == false
+}

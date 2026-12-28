@@ -371,5 +371,5 @@ fun FragmentActivity.showVideoInfo(info: VideoInfo, path: Path?, onSignalPath: (
             }
         }
     }
-    sheet.show()
+    sheet.showVideoSheet()
 }

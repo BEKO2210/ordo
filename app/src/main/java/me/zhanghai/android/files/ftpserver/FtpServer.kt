@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ftpserver
 
+import java.net.InetAddress
 import java8.nio.file.Path
 import org.apache.ftpserver.ConnectionConfigFactory
 import org.apache.ftpserver.FtpServer
@@ -19,7 +20,8 @@ class FtpServer(
     private val password: String?,
     private val port: Int,
     private val homeDirectory: Path,
-    private val writable: Boolean
+    private val writable: Boolean,
+    private val mobileAddresses: () -> Set<InetAddress>
 ) {
     private lateinit var server: FtpServer
 
@@ -31,7 +33,10 @@ class FtpServer(
         server = FtpServerFactory()
             .apply {
                 val listener = ListenerFactory()
-                    .apply { port = this@FtpServer.port }
+                    .apply {
+                        port = this@FtpServer.port
+                        sessionFilter = NoMobileDataFilter(mobileAddresses)
+                    }
                     .createListener()
                 addListener("default", listener)
                 val user = BaseUser().apply {

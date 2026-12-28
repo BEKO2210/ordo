@@ -12,8 +12,13 @@ import android.media.MediaFormat
 import android.net.Uri
 import android.util.Log
 import android.util.LruCache
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -25,17 +30,34 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal object PictureProbe {
     private const val TIMEOUT_MS = 400L
     private val cache = LruCache<String, PicturePolicy.Probe>(64)
+    // Not a child of the caller: a timeout must not keep waiting for MediaExtractor on the caller's coroutine.
+    private val probeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Tests only: when set, [probe] uses this instead of [read] (still on IO, still behind the timeout). */
+    internal var probeReaderForTest: ((Context, Uri) -> PicturePolicy.Probe?)? = null
+
+    // One read per film, however often a source that hangs is opened again.
+    private val running = ConcurrentHashMap<String, Deferred<PicturePolicy.Probe?>>()
 
     suspend fun probe(context: Context, mediaId: String): PicturePolicy.Probe? {
         cache.get(mediaId)?.let { return it }
         val uri = Uri.parse(mediaId)
         if (uri.scheme != "file" && uri.scheme != ContentResolver.SCHEME_CONTENT) return null
-        // The extractor's native read can't be interrupted: after the timeout it finishes unseen.
-        val probe = withTimeoutOrNull(TIMEOUT_MS) {
-            runInterruptible(Dispatchers.IO) { read(context.applicationContext, uri) }
+        val appContext = context.applicationContext
+        val read = running.getOrPut(mediaId) {
+            // Started once it is in the map, or a quick one would be entered after it took itself out.
+            probeScope.async(Dispatchers.IO, CoroutineStart.LAZY) {
+                try {
+                    // A result that comes too late is there for the next time.
+                    (probeReaderForTest?.invoke(appContext, uri) ?: read(appContext, uri))
+                        ?.also { cache.put(mediaId, it) }
+                } finally {
+                    running.remove(mediaId)
+                }
+            }
         }
+        val probe = withTimeoutOrNull(TIMEOUT_MS) { read.await() }
         if (Log.isLoggable(PICTURE_LOG_TAG, Log.DEBUG)) Log.d(PICTURE_LOG_TAG, "probe $mediaId: $probe")
-        probe?.let { cache.put(mediaId, it) }
         return probe
     }
 

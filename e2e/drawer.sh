@@ -86,7 +86,7 @@ check "back stays on the home screen" on home.HomeActivity
 apps=(viewer.audio.MusicLauncherActivity viewer.video.VideoLauncherActivity gallery.ImagesLauncherActivity)
 tools=(apps.AppsActivity analysis.AnalysisActivity trash.TrashActivity vault.VaultActivity backup.BackupActivity
     ftpserver.FtpServerActivity settings.SettingsActivity about.AboutActivity legal.LegalActivity)
-tool_titles=("Apps" "Speicher analysieren|Analyze storage" "Papierkorb|Trash" "Tresor|Vault" "Sicherung|Backup"
+tool_titles=("Apps" "Speicher analysieren|Analyse storage" "Papierkorb|Trash" "Tresor|Vault" "Sicherung|Backup"
     "FTP-Server|FTP server" "Einstellungen|Settings" "Über|About" "Impressum & Datenschutz|Legal notice & privacy")
 count=${#entries[@]}
 menu_complete() {

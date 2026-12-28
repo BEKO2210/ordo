@@ -20,7 +20,8 @@
         android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_gutter"
+        android:paddingStart="?ordoGutter"
+        android:paddingEnd="?ordoGutter"
         android:paddingTop="@dimen/space_item">
 
     <LinearLayout

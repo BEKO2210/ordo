@@ -373,6 +373,30 @@ class VideoPlayerScreenTest {
     }
 
     @Test
+    fun theSpeedSheetGoesUpToThreeAndARecreateKeepsIt() = threeTimesTheSpeedAndARecreateKeepsIt()
+
+    @Test
+    fun inTheNewDesignTooTheSpeedSheetGoesUpToThree() {
+        Settings.DESIGN.putValue("golden")
+        try {
+            threeTimesTheSpeedAndARecreateKeepsIt()
+        } finally {
+            Settings.DESIGN.putValue("classic")
+        }
+    }
+
+    private fun threeTimesTheSpeedAndARecreateKeepsIt() {
+        val activity = launchFilms("a.mp4")
+        activity.click(R.id.speed)
+        clickInSheet("3×")
+        assertEquals(3f, activity.player()!!.playbackParameters.speed)
+        controllers.single().recreate()
+        val recreated = controllers.single().get()
+        waitFor("the new player") { recreated.player() != null }
+        assertEquals(3f, recreated.player()!!.playbackParameters.speed)
+    }
+
+    @Test
     fun theSleepTimerCanStopAtTheEndOfTheFilmAndOutlivesARecreate() {
         val activity = launchFilms("a.mp4")
         activity.moreMenu().performIdentifierAction(R.id.actionSleepTimer, 0)

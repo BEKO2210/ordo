@@ -136,8 +136,14 @@
     <plurals name="settings_search_results">
         <item quantity="other">%d 件の設定が見つかりました</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="other">%1$,d 項目</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="other">画像 %1$d 枚</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="other">%1$d年前</item>
     </plurals>
     <plurals name="home_category_summary">
         <item quantity="other">%1$d · %2$s</item>
@@ -161,7 +167,7 @@
         <item quantity="other">このバックアップには保管庫のファイルも %1$d 件含まれています。保管庫のロックが解除されていないため、復元されませんでした。バックアップをもう一度復元し、保管庫のロックを解除すると元に戻せます。</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="other">このバックアップには保管庫のファイルも %1$d 件含まれています。これらはこの端末用に暗号化されて保管庫に戻ります。先に Ordo から保管庫のロック解除を求められます。解除しない場合、ほかのファイルのみが復元されます。</item>
+        <item quantity="other">このバックアップには保管庫のファイルも %1$d 件含まれています。これらはこの端末用に暗号化されて保管庫に戻ります。先に Ordo から保管庫のロック解除を求められます。ほかのファイルだけを復元することもできます。</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="other">ファイル %1$d 件を保管庫に戻しました。</item>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
+<resources>
+    <string name="settings_pictures_start">Commencer par</string>
+    <string name="settings_pictures_start_last">Comme la dernière fois</string>
+    <string name="settings_pictures_size">Taille des images</string>
+    <string name="settings_pictures_size_small">Petite</string>
+    <string name="settings_pictures_size_normal">Normale</string>
+    <string name="settings_pictures_size_large">Grande</string>
+    <string name="settings_pictures_hidden">Albums masqués</string>
+    <string name="settings_pictures_hide">Masquer des albums</string>
+    <string name="settings_pictures_hidden_none">Tous les albums sont affichés</string>
+    <string name="settings_pictures_hidden_count">Masqués : %1$d</string>
+    <string name="settings_pictures_show_again">Touchez pour l’afficher à nouveau</string>
+    <string name="settings_pictures_hide_hint">Les albums cochés n’apparaissent ni dans la chronologie ni dans la liste des albums. Rien n’est supprimé : la recherche, le gestionnaire de fichiers et les autres applis trouvent toujours les images.</string>
+    <string name="gallery_all_hidden">Tous les albums sont masqués. Vous pouvez les afficher à nouveau dans les réglages.</string>
+    <string name="settings_pictures_export">Copies exportées</string>
+    <string name="settings_pictures_strip_on">La copie ne révèle ni où ni avec quoi la photo a été prise</string>
+    <string name="settings_pictures_strip_off">La copie garde la localisation et les données de l’appareil photo</string>
+</resources>

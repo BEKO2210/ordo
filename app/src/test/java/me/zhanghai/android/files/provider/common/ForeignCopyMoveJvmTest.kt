@@ -8,6 +8,7 @@ package me.zhanghai.android.files.provider.common
 import java.io.InterruptedIOException
 import java.util.Random
 import java8.nio.file.FileAlreadyExistsException
+import java8.nio.file.FileSystemException
 import java8.nio.file.LinkOption
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
@@ -55,6 +56,48 @@ class ForeignCopyMoveJvmTest {
         }
     }
 
+    @Test fun aFileMovedOverItselfByAnotherWayIsKept() {
+        val file = folder.newFile("only.txt").apply { writeText("the only copy") }
+
+        assertThrows(java.io.IOException::class.java) {
+            source(file).moveTo(target(file), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        assertEquals("the only copy", file.readText())
+        assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
+    }
+
+    @Test fun aCollidingProbeDoesNotHideThatAMoveIsOntoItself() {
+        val file = folder.newFile("only.txt").apply { writeText("the only copy") }
+        var collisions = 0
+        targetFileSystem.testProvider.beforeCreate = {
+            if (collisions++ == 0) throw java.nio.file.FileAlreadyExistsException("taken")
+        }
+
+        val error = assertThrows(FileSystemException::class.java) {
+            source(file).moveTo(target(file), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        assertFalse(error is NoSuchFileException)
+        assertEquals("Source and target are the same file", error.reason)
+        assertEquals("the only copy", file.readText())
+        assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
+    }
+
+    @Test fun movingWithoutReplaceDoesNotCreateAProbe() {
+        val file = folder.newFile("only.txt").apply { writeText("the only copy") }
+        var created = false
+        targetFileSystem.testProvider.beforeCreate = { created = true }
+
+        assertThrows(FileAlreadyExistsException::class.java) {
+            source(file).moveTo(target(file))
+        }
+
+        assertFalse(created)
+        assertEquals("the only copy", file.readText())
+        assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
+    }
+
     @Test fun existingTargetIsRejectedWithoutChangingEitherFile() {
         val sourceFile = folder.newFile("source.txt").apply { writeText("source") }
         val targetFile = folder.newFile("target.txt").apply { writeText("target") }
@@ -77,6 +120,20 @@ class ForeignCopyMoveJvmTest {
         source(linkFile).copyTo(target(copiedLink), LinkOption.NOFOLLOW_LINKS)
         assertTrue(java.nio.file.Files.isSymbolicLink(copiedLink.toPath()))
         assertEquals(targetFile.name, java.nio.file.Files.readSymbolicLink(copiedLink.toPath()).toString())
+    }
+
+    @Test fun copyingASymlinkDoesNotChangeTheLinkTargetsTimes() {
+        val targetFile = folder.newFile("photo.jpg").apply {
+            writeText("picture")
+            setLastModified(1_500_000_000_000L)
+        }
+        val before = targetFile.lastModified()
+        val linkFile = folder.root.resolve("alias")
+        java.nio.file.Files.createSymbolicLink(linkFile.toPath(), java.nio.file.Paths.get(targetFile.name))
+        val copiedLink = folder.root.resolve("copied-alias")
+        source(linkFile).copyTo(target(copiedLink), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.COPY_ATTRIBUTES)
+        assertEquals(before, targetFile.lastModified())
+        assertTrue(java.nio.file.Files.isSymbolicLink(copiedLink.toPath()))
     }
 
     @Test fun moveCopiesThenDeletesSource() {

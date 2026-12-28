@@ -75,6 +75,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.VideoInfo
 import me.zhanghai.android.files.viewer.video.audioCodecName
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
 import me.zhanghai.android.files.viewer.video.videoCodecName
 import me.zhanghai.android.files.viewer.video.picture.PicturePolicy.Off
 import me.zhanghai.android.files.viewer.video.picture.PicturePolicy.Pipeline
@@ -527,6 +528,17 @@ class VideoPicture(
     }.getOrDefault(false) // A failed query fails Media3's own decoder choice as well: FFmpeg then draws.
 
     // Per app version: a faster build measures again instead of trusting an older, slower one's time.
+    /** For the next start; only when it moved by a tenth: each write rewrites the whole settings file. */
+    private fun keepBudget(model: DetailPlus.Model, meanMs: Float) {
+        val pixels = detailSourceSize.first.toLong() * detailSourceSize.second
+        if (pixels <= 0) return
+        val value = meanMs * 1_000_000f / pixels
+        val kept = detailPreferences.getFloat(budgetKey(model), 0f)
+        if (kotlin.math.abs(value - kept) > kept * 0.1f) {
+            detailPreferences.edit().putFloat(budgetKey(model), value).apply()
+        }
+    }
+
     private fun budgetKey(model: DetailPlus.Model) = "detail_plus_ms_per_mp_${model.name}_${BuildConfig.VERSION_CODE}"
 
     /** The decoded path and descriptive metadata used only to recognize anime for Automatic. */
@@ -582,7 +594,7 @@ class VideoPicture(
             hdrSlowSeconds = HdrToneMap.slowSeconds(
                 hdrSlowSeconds, mean, hdr?.count ?: 0, now - steadySince >= DetailPlus.SETTLE_MS, fps
             )
-            if (hdrSlowSeconds >= HdrToneMap.SLOW_SECONDS) {
+            if (hdrTooSlow == null && hdrSlowSeconds >= HdrToneMap.SLOW_SECONDS) {
                 Log.i(PICTURE_LOG_TAG, "HDR to SDR off: $mean ms over ${hdr?.count} frames, budget at $fps fps")
                 // Kept for the process: the rebuilt screen says why (notice once, and in the signal path).
                 hdrTooSlow = HdrSlow(mean, HdrToneMap.budgetMs(fps))
@@ -606,8 +618,7 @@ class VideoPicture(
         if (detail != null && detailMs != null && detail.count >= 10) {
             val mean = detailMs.toFloat()
             detailBudget.record(model, detailSourceSize.first, detailSourceSize.second, mean)
-            val pixels = detailSourceSize.first.toLong() * detailSourceSize.second
-            if (pixels > 0) detailPreferences.edit().putFloat(budgetKey(model), mean * 1_000_000f / pixels).apply()
+            keepBudget(model, mean)
             autoDecision = autoDecision?.takeIf { it.model == model }?.copy(predictedMs = mean) ?: autoDecision
         }
         val steady = now - steadySince >= DetailPlus.SETTLE_MS
@@ -940,7 +951,7 @@ class VideoPicture(
         }
         handler.postDelayed(ticker, SIGNAL_REFRESH_MS)
         sheet.dialog.setOnDismissListener { handler.removeCallbacks(ticker) }
-        sheet.show()
+        sheet.showVideoSheet()
     }
 
     /**
@@ -1050,7 +1061,7 @@ class VideoPicture(
         val mixer = if (audio != null && device != null && Build.VERSION.SDK_INT >= 34) {
             runCatching { audio.getPreferredMixerAttributes(MEDIA_ATTRIBUTES, device) }.getOrNull()
         } else null
-        val mixerRate = mixer?.format?.sampleRate
+        val mixerRate = (if (Build.VERSION.SDK_INT >= 34) mixer?.format?.sampleRate else null)
             ?: audio?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 0
         val bitPerfect = Build.VERSION.SDK_INT >= 34 &&
             mixer?.mixerBehavior == android.media.AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT

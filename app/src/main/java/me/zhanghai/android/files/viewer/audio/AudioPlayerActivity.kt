@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.audio
 
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.design.TitleCoverDrawable
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -48,6 +49,9 @@ import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
+import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
+import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -68,7 +72,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.ListenableFuture
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -84,6 +87,7 @@ import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.player.restorableState
+import me.zhanghai.android.files.player.shownTitle
 import me.zhanghai.android.files.player.cast.CastManager
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings as OrdoSettings
@@ -93,9 +97,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.Lyrics
 import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
-import me.zhanghai.android.files.viewer.deleteViewerFile
 import me.zhanghai.android.files.viewer.ownPath
-import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.viewer.video.network.VideoBuffering
 import me.zhanghai.android.files.util.startActivitySafe
@@ -110,6 +112,9 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         get() = OrdoSettings.MUSIC_ACCENT
 
     private lateinit var binding: AudioPlayerActivityBinding
+    /** The new design's part of the screen; null in the classic one. */
+    private var studio: PlayerStudio? = null
+    private val deleteModel by viewModels<ViewerDeleteViewModel>()
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var artworkJob: Job? = null
@@ -239,7 +244,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
-        binding = AudioPlayerActivityBinding.inflate(layoutInflater)
+        if (OrdoSettings.isNewDesign) {
+            binding = AudioPlayerActivityBinding.bind(layoutInflater.inflate(R.layout.audio_player_studio, null))
+            studio = PlayerStudio(binding)
+        } else {
+            binding = AudioPlayerActivityBinding.inflate(layoutInflater)
+        }
         // The atmosphere lies behind every layout variant of the player without touching their XML.
         atmosphere = PlayerAtmosphereView(this)
         lyricsView = PlayerLyricsView(
@@ -325,10 +335,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 confirmDelete()
                 true
             } else if (item.itemId == R.id.actionOutput) {
-                // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
-                if (!SystemOutputSwitcherDialogController.showDialog(this)) {
-                    startActivitySafe(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-                }
+                showOutputPicker()
                 true
             } else false
         }
@@ -350,7 +357,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // From Android 11 the flowing wave draws into a small surface laid exactly over the slider, so it never redraws
         // the window (a child surface there stays under dialogs and sheets). It only shows the wave: it takes no
         // touches and is hidden from accessibility, both stay with the slider.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        // The new design's bars stand still and need none.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && studio == null) {
             val seek = binding.seekBar
             val parent = seek.parent as ViewGroup
             val index = parent.indexOfChild(seek)
@@ -396,6 +404,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 return
             }
         }
+        deleteModel.results.observe(this) { results -> results.forEach(::showDeleteResult) }
         showPlaceholder()
         openLyricsPending = savedInstanceState?.getBoolean(STATE_LYRICS_VISIBLE) == true ||
             (savedInstanceState == null && intent.getBooleanExtra(EXTRA_LYRICS, false))
@@ -452,6 +461,14 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
     }
 
+    /** Android's own choice of headphones and speakers. */
+    internal fun showOutputPicker() {
+        // Android 6–10 has no system output picker; connecting a Bluetooth speaker is the next best thing.
+        if (!SystemOutputSwitcherDialogController.showDialog(this)) {
+            startActivitySafe(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        }
+    }
+
     private fun showCastChooser() {
         if (supportFragmentManager.findFragmentByTag(CastChooserSheet.TAG) == null) {
             CastChooserSheet().show(supportFragmentManager, CastChooserSheet.TAG)
@@ -504,6 +521,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 )
             )
         }
+        studio?.setCasting(device != null)
     }
 
     private val resumeNotice = ResumeNotice(this, { binding.root })
@@ -635,20 +653,20 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         if (player.mediaItemCount > 0) return
         val context = applicationContext
         lifecycleScope.launch {
-            val state = withContext(Dispatchers.IO) {
-                PlaybackStateStore(context).read()?.let { restorableState(it, ::pathUriExists) }
+            val items = withContext(Dispatchers.IO) {
+                val state = PlaybackStateStore(context).read()?.let { restorableState(it, ::pathUriExists) }
+                    ?: return@withContext null
+                state to state.paths.map { AudioPlaybackService.mediaItem(it) }
             }
             if (isFinishing || isDestroyed) return@launch
-            if (state == null) {
+            if (items == null) {
                 finish()
                 return@launch
             }
+            val (state, mediaItems) = items
             if (controller !== player || player.mediaItemCount > 0) return@launch
             // At least 1 ms: the saved queue has its own position and never takes a long-form track's stored one.
-            player.setMediaItems(
-                state.paths.map { AudioPlaybackService.mediaItem(it) }, state.currentIndex,
-                state.positionMs.coerceAtLeast(1L)
-            )
+            player.setMediaItems(mediaItems, state.currentIndex, state.positionMs.coerceAtLeast(1L))
             player.prepare()
         }
     }
@@ -659,11 +677,6 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ?.let { runCatching { java.net.URI.create(it) }.getOrNull() }
             ?.takeIf { it.scheme == "file" }?.path
 
-    /**
-     * "Delete": the file list's question. The song leaves the queue first, so the service lets go of the file; then
-     * the next song plays, or the player closes after the last one. A failed delete shows why and puts the song back,
-     * paused where it was.
-     */
     private fun confirmDelete() {
         val mediaId = controller?.currentMediaItem?.mediaId ?: return
         val path = deletablePath(mediaId) ?: return
@@ -672,42 +685,22 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun deleteCurrent(mediaId: String, path: Path, permanently: Boolean) {
-        val player = controller?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
-        val index = player.currentMediaItemIndex
-        val position = player.currentPosition
-        val hasNext = player.hasNextMediaItem()
-        removeDeletedCurrent(player, index)
-        lifecycleScope.launch {
-            try {
-                deleteViewerFile(path, permanently)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                e.printStackTrace()
-                controller?.let {
-                    it.addMediaItem(index, AudioPlaybackService.mediaItem(mediaId))
-                    it.seekTo(index, position)
-                }
-                if (permanently) {
-                    val message = e.toUserMessage(this@AudioPlayerActivity)
-                    Toast.makeText(this@AudioPlayerActivity, message, Toast.LENGTH_LONG).show()
-                } else if (!isFinishing && !isDestroyed) {
-                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
-                    trashFailedDialog(this@AudioPlayerActivity, path, e.toUserMessage(this@AudioPlayerActivity)) {
-                        deleteCurrent(mediaId, path, true)
-                    }.show()
-                }
-                return@launch
+        deleteModel.delete(mediaId, path, permanently, audio = true)
+    }
+
+    private fun showDeleteResult(result: ViewerDeleteResult) {
+        deleteModel.consume(result)
+        val failure = result.failure
+        if (failure != null) {
+            failure.printStackTrace()
+            if (result.permanently) {
+                Toast.makeText(this, failure.toUserMessage(this), Toast.LENGTH_LONG).show()
+            } else if (!isFinishing && !isDestroyed) {
+                trashFailedDialog(this, result.path, failure.toUserMessage(this)) {
+                    deleteCurrent(result.mediaId, result.path, true)
+                }.show()
             }
-            if (hasNext) {
-                controller?.play()
-            } else {
-                // With the queue empty the service ends too: an empty session left active keeps the media buttons
-                // from the next player. Titles before the deleted last one stay queued.
-                controller?.takeIf { it.mediaItemCount == 0 }?.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
-                finish()
-            }
-        }
+        } else if (result.close) finish()
     }
 
     private fun showFavorite() {
@@ -716,6 +709,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             setIcon(if (favorite) R.drawable.favorite_icon_white_24dp else R.drawable.favorite_border_icon_white_24dp)
             setTitle(if (favorite) R.string.music_favorite_remove else R.string.music_favorite_add)
         }
+        studio?.showFavorite(favoritePath != null, favorite)
     }
 
     private fun updateUi(player: Player) {
@@ -745,8 +739,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val metadata = player.mediaMetadata
         updateLyrics(player)
         val item = player.currentMediaItem
-        binding.title.text = metadata.title?.takeIf { it.isNotBlank() }
-            ?: metadata.displayTitle?.takeIf { it.isNotBlank() }
+        binding.title.text = metadata.shownTitle
             ?: item?.mediaMetadata?.displayTitle
             ?: getString(R.string.audio_player_unknown_title)
         val artist = metadata.artist?.takeIf { it.isNotBlank() }
@@ -754,6 +747,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         binding.artist.text = metadata.albumTitle?.takeIf { it.isNotBlank() }?.let {
             getString(R.string.audio_player_artist_album_format, artist, it)
         } ?: artist
+        val knownArtist = metadata.artist?.takeIf { it.isNotBlank() }?.toString()
+        studio?.showSong(
+            item?.mediaId, artist, metadata.albumTitle,
+            knownArtist?.let { { startActivitySafe(MusicLauncherActivity.createArtistIntent(this, it)) } }
+        )
         // Kept in every layout for stable view binding; artist and album read as one calm line.
         binding.album.isVisible = false
         val showPlay = Util.shouldShowPlayButton(player)
@@ -783,7 +781,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             wavePlaying = flows
             binding.seekBar.setWaveEnabled(flows)
         }
-        atmosphere.playing = flows
+        atmosphere.playing = flows && studio == null
         binding.shuffle.isActivated = player.shuffleModeEnabled
         binding.shuffle.contentDescription = getString(
             if (player.shuffleModeEnabled) R.string.audio_player_shuffle_on else R.string.audio_player_shuffle_off
@@ -936,6 +934,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val fallback = themeColors()
         val isLight = ColorUtils.calculateLuminance(surface) > 0.5
         val coverColors = OrdoSettings.MUSIC_COVER_COLORS.valueCompat
+        val neutral = ContextCompat.getColor(this, R.color.music_backdrop)
         artworkJob = lifecycleScope.launch {
             val (target, look) = withContext(Dispatchers.Default) {
                 val size = CoverBlur.SIZE
@@ -949,8 +948,16 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 val target = scheme?.let {
                     intArrayOf(it.accent, it.onAccent, AudioPlayerColorWash.inactiveTrack(it.accent, it.tint))
                 } ?: fallback
-                CoverBlur.blur(pixels, size, size)
                 val veil = scheme?.tint ?: surface
+                if (studio != null) {
+                    // The new design: one calm tone of the cover, no picture and no fields of colour behind the controls.
+                    val tone = AudioPlayerColorWash.seed(pixels)?.takeIf { coverColors }
+                        ?.let { PlayerStudio.tone(it, isLight) } ?: neutral
+                    val accent = readable(target[0], tone)
+                    return@withContext intArrayOf(accent, onTile(accent), target[2]) to
+                        PlayerAtmosphereView.Look(null, IntArray(0), tone, 1f)
+                }
+                CoverBlur.blur(pixels, size, size)
                 val secondaryText = AudioPlayerColorWash.readableText(themeSecondary, veil, onSurface)
                 val fields = scheme?.let { intArrayOf(it.accent, it.container) } ?: IntArray(0)
                 val alpha = AudioPlayerColorWash.veilAlpha(
@@ -982,6 +989,12 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             themeColor(android.R.attr.textColorSecondary), veil,
             themeColor(com.google.android.material.R.attr.colorOnSurface)
         )
+        studio?.let {
+            // Neutral on the cover's tone: the theme's grey is a blue one.
+            val ink = themeColor(com.google.android.material.R.attr.colorOnSurface)
+            secondaryText = AudioPlayerColorWash.readableText(ColorUtils.blendARGB(ink, veil, 0.24f), veil, ink)
+            it.setQuietColor(secondaryText)
+        }
         for (view in listOf(binding.artist, binding.album, binding.elapsed, binding.remaining)) {
             view.setTextColor(secondaryText)
         }
@@ -1102,6 +1115,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ViewCompat.setBackgroundTintList(it, accentList)
             it.setTextColor(onAccent)
         }
+        studio?.applyColors(accent)
     }
 
     private fun currentDuration(): Long =
@@ -1154,6 +1168,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
      * are seen and not hidden behind small toolbar icons (as Apple Music and Spotify show them in the player).
      */
     private fun setUpPills() {
+        studio?.let {
+            lyricsPill = it.lyricsPill
+            queuePill = it.queuePill
+            lyricsPill.setOnClickListener { showLyrics() }
+            queuePill.setOnClickListener { showQueue() }
+            return
+        }
         val parent = binding.artist.parent as android.widget.LinearLayout
         val row = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
@@ -1193,6 +1214,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // Always there, as the toolbar icon was: the queue also opens with a single song (to add more).
         queuePill.isVisible = player.mediaItemCount > 0
         queuePill.text = getString(R.string.music_queue_next, next)
+        // The new design's row is grey and coloured by its layout.
+        if (studio != null) return
         val stroke = ColorStateList.valueOf(ColorUtils.setAlphaComponent(colors[0], PILL_STROKE_ALPHA))
         for (pill in listOf(lyricsPill, queuePill)) {
             pill.strokeColor = stroke
@@ -1251,7 +1274,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val container = binding.artworkContainer
         val parent = container.parent as? android.view.View ?: return
         if (parent.width == 0 || parent.height == 0) return
-        val size = if (container.tag == ARTWORK_LAYOUT_SPLIT) {
+        val size = studio?.coverSize() ?: if (container.tag == ARTWORK_LAYOUT_SPLIT) {
             val inset = resources.getDimensionPixelSize(R.dimen.audio_player_split_artwork_inset)
             minOf(parent.width - inset, parent.height - inset)
         } else {
@@ -1277,6 +1300,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             }
         }
     }
+
+    /** The colour the controls show now, for the sheets over the new design's player. */
+    internal val accent: Int
+        get() = colors[0]
 
     /** The session's player for the queue sheet. */
     internal fun queuePlayer(): Player? = controller

@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.3.9"><img alt="release 1.3.9" src="https://img.shields.io/badge/release-1.3.9-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases/tag/v1.4.0"><img alt="release 1.4.0" src="https://img.shields.io/badge/release-1.4.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -26,13 +26,16 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/en/whats-new.html">What’s new</a> · <a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
 
 <!-- AUTO:new -->
-> **New in 1.3.9**
-> - Safer files: fixed rare cases where copying, deleting, backing up or restoring could lose something
-> - Servers: Ordo reconnects after a lost connection, uploads faster and keeps your music playing
-> - Vault: names stay private, in playlists too; restored files keep their date and edits
-> - AI assistant: undo is more reliable
-> - Fixed: crashes in the PDF viewer and the assistant
-> - Back from the search leads to the home screen
+> **New in 1.4.0**
+> - New design to switch on: Settings, Appearance, Design. Also in Images, Music, Video and the picture editor
+> - 12 accent colors and 10 folder colors with a preview
+> - Ordo Images: its own settings, hide albums
+> - Picture editor: slimmer panel, more room for the photo
+> - PDF: go to a page, remembers the last page, dark pages
+> - Video up to 3x
+> - Quick access: hold an entry to remove it
+> - Saved APKs show up at once
+> - Tap a ZIP: open it or extract it
 >
 > [All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)
 <!-- /AUTO:new -->
@@ -45,7 +48,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.3.9 · [release v1.3.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.4.0 · [release v1.4.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
@@ -57,6 +60,9 @@ Current version 1.3.9 · [release v1.3.9](https://github.com/BEKO2210/ordo/relea
 ### Everything has its place.
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
+
+In the New design, tapping an installed app opens an action sheet with its icon and name, plus symbols for Open, App info, Save APK and Uninstall. Open appears only for launchable apps; Uninstall only for non-system apps. Classic keeps its text popup.
+
 From a folder’s menu, **Open in terminal** can start Termux or a TermHere-compatible app; Ordo asks each time unless you choose a default terminal in Settings or in the chooser. If Termux blocks the command or lacks storage access, Ordo shows the matching setup command and can copy it before opening Termux.
 
 <p align="center">
@@ -74,16 +80,20 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 
 ### Your pictures. Your edit. Your original.
 
-**Ordo Images** combines a searchable timeline and folder albums with a non-destructive editor. Select several pictures to share or delete; adjust light, colour, curves and HSL; crop, heal and mask; then copy the look or export a new file. HEIC/HEIF, AVIF and JPEG XL work alongside common formats.
+**Ordo Images** combines a searchable timeline and folder albums with a non-destructive editor. Select several pictures to share or delete; adjust light, colour, curves and HSL; crop, heal and mask; then copy the look or export a new file. HEIC/HEIF, AVIF and JPEG XL work alongside common formats. Its own settings choose what it starts with, how large the pictures are and which albums it leaves out.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/gallery.webp" width="49%" alt="The timeline of Ordo Images, new and classic">
   <img src="docs/screenshots/en/pairs/gallery-selection.webp" width="49%" alt="Three pictures selected, new and classic">
 </p>
 <p align="center">
-  <img src="docs/screenshots/en/new/editor-light.png" width="30%" alt="Editor: exposure with histogram">
+  <img src="docs/screenshots/en/new/editor-light.png" width="30%" alt="Editor: exposure on the ruler">
   <img src="docs/screenshots/en/new/editor-curves.png" width="30%" alt="Editor: RGB curves">
-  <img src="docs/screenshots/en/new/editor-looks.png" width="30%" alt="Editor: looks with strength">
+  <img src="docs/screenshots/en/new/editor-looks.png" width="30%" alt="Editor: filters with strength">
+</p>
+<p align="center">
+  <img src="docs/screenshots/en/new/editor-local.png" width="30%" alt="Editor: only a part of the picture, here a circle">
+  <img src="docs/screenshots/en/new/editor-ai.png" width="30%" alt="Editor: AI tools on the device">
 </p>
 
 [Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md)
@@ -122,7 +132,7 @@ The vault protects files with **AES-256-GCM** and your device screen lock. Back 
 
 ### Made to feel like yours.
 
-Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. Choose accent and folder colours, motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
+Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/settings.webp" width="49%" alt="Settings, new and classic">
@@ -131,7 +141,7 @@ Ordo has two styles: **New**, colourful and clear, with a million colour worlds,
 <p align="center">
   <img src="docs/screenshots/en/new/colour-world.png" width="30%" alt="One of a million colour worlds">
   <img src="docs/screenshots/en/new/icon-colours.png" width="30%" alt="Launcher icon colours">
-  <img src="docs/screenshots/en/new/sound.png" width="30%" alt="Equalizer on the curve">
+  <img src="docs/screenshots/en/new/sound.png" width="30%" alt="Sound: bass, voices, treble and presets">
 </p>
 
 ### More screen. More context.
@@ -209,7 +219,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 **Make it yours**
 
-- Six accent colors, your own or your wallpaper’s; light, dark and true black
+- 12 accent colors, your own or your wallpaper’s; light, dark and true black
 - Folder colors: a default for all, plus one per folder
 - Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
 <!-- /AUTO:features -->
@@ -250,7 +260,7 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
 
-The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use and save results as new copies. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
+The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use and save results as new copies. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
 
 ## Installation
 
@@ -290,7 +300,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 109 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 91 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 3740 tests in 614 test classes in `app/src/test`.
+Device tests: 109 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 91 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 4222 tests in 672 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

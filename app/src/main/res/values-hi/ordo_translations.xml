@@ -494,21 +494,34 @@
     <string name="onboarding_allow">एक्सेस की अनुमति दें</string>
     <string name="onboarding_page">%2$d में से पेज %1$d</string>
     <string name="onboarding_welcome_title">Ordo में आपका स्वागत है</string>
-    <string name="onboarding_welcome_text">आपकी फ़ाइलें, बिल्कुल व्यवस्थित। तेज़, सुरक्षित और मुफ़्त – कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं।</string>
-    <string name="onboarding_safety_title">शुरुआत से ही सुरक्षित</string>
-    <string name="onboarding_feature_trash">डिलीट की गई फ़ाइलें 30 दिनों तक ट्रैश में रहती हैं – गलती से कुछ भी नहीं खोता।</string>
-    <string name="onboarding_feature_vault">वॉल्ट निजी फ़ाइलों को AES-256 और आपके स्क्रीन लॉक से सुरक्षित रखता है।</string>
-    <string name="onboarding_feature_privacy">कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं, कोई अकाउंट नहीं। आपका डेटा आपके फ़ोन पर ही रहता है।</string>
-    <string name="onboarding_ai_title">AI जो आपके फ़ोन से कभी बाहर नहीं जाता</string>
     <string name="onboarding_ai_example">Download से सभी MP3 फ़ाइलें Music में ले जाएं</string>
-    <string name="onboarding_ai_text">अपने शब्दों में बताएं कि आप क्या चाहते हैं। Ordo पहले प्लान दिखाता है और तभी काम करता है जब आप कन्फ़र्म करें। इसे कभी भी सर्च बार में जादुई छड़ी से सेट अप करें।</string>
     <string name="onboarding_access_title">आपकी फ़ाइलों का एक्सेस</string>
-    <string name="onboarding_access_text">आपकी फ़ाइलों को सॉर्ट करने, मूव करने और सुरक्षित रखने के लिए Ordo को उनका एक्सेस चाहिए। Android आपसे एक बार पूछता है।</string>
     <string name="onboarding_access_done">एक्सेस मिल गया। अब आप तैयार हैं।</string>
-    <string name="onboarding_apps_title">फ़ाइलों से कहीं ज़्यादा</string>
-    <string name="onboarding_feature_analysis">“स्टोरेज विश्लेषण” दिखाता है कि कौन से फ़ोल्डर जगह घेर रहे हैं और डुप्लिकेट फ़ाइलें ढूँढता है।</string>
-    <string name="onboarding_feature_music">Ordo Music आपके गाने चलाता है, इक्वलाइज़र और लिरिक्स के साथ।</string>
-    <string name="onboarding_feature_video">Ordo Video आपकी फ़िल्में चलाता है। दोनों के लिए होम स्क्रीन आइकन सेटिंग › बिल्ट-इन ऐप्स में जोड़ें।</string>
+    <string name="tour_welcome_text">आपकी फ़ाइलें, सलीके से।</string>
+    <string name="tour_look_title">अपना रूप चुनें</string>
+    <string name="tour_look_text">इसे सेटिंग में कभी भी बदला जा सकता है।</string>
+    <string name="tour_pictures_title">चमकती तस्वीरें</string>
+    <string name="tour_pictures_text">एक टैप में रोशनी, रंग और लुक। मूल फ़ोटो वैसी ही रहती है।</string>
+    <string name="tour_before">पहले</string>
+    <string name="tour_after">बाद में</string>
+    <string name="tour_music_title">आपका संगीत, आपका अंदाज़</string>
+    <string name="tour_music_text">अपने गाने इक्वलाइज़र और बोल के साथ सुनें।</string>
+    <string name="tour_command_title">बस बताएं कि क्या करना है</string>
+    <string name="tour_command_text">Ordo पहले योजना दिखाता है और आपकी सहमति पर शुरू करता है।</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string name="tour_command_note">12 GB मेमोरी वाला फ़ोन और एक बार 2.6 GB का डाउनलोड चाहिए।</string>
+    <string name="tour_vault_title">निजी चीज़ें निजी रहती हैं</string>
+    <string name="tour_vault_text">वॉल्ट आपकी फ़ाइलें एन्क्रिप्ट करता है और सिर्फ़ आपके स्क्रीन लॉक से खुलता है।</string>
+    <string name="tour_access_why">आपकी फ़ाइलें दिखाने, व्यवस्थित करने और सुरक्षित रखने के लिए Ordo को एक्सेस चाहिए।</string>
+    <string name="tour_access_private">सब कुछ आपके फ़ोन पर रहता है: न खाता, न विज्ञापन, न ट्रैकिंग।</string>
+    <string name="tour_access_row">सभी फ़ाइलें मैनेज करने का ऐक्सेस दें</string>
+    <string name="tour_access_switch">Android एक पेज खोलेगा: स्विच चालू करें, फिर वापस आएं।</string>
+    <string name="tour_access_dialog">Android आपसे एक बार पूछेगा।</string>
+    <string name="tour_access_denied">एक्सेस के बिना Ordo कोई फ़ाइल नहीं दिखा सकता। आप कभी भी अनुमति दे सकते हैं।</string>
+    <string name="tour_ready_title">सब तैयार है</string>
+    <string name="tour_ready_text">Ordo का आनंद लें।</string>
+    <string name="settings_tour_title">टूर देखें</string>
+    <string name="settings_tour_summary">आधे मिनट में Ordo की सैर</string>
     <string name="settings_group_general">सामान्य</string>
     <string name="settings_group_files">फ़ाइलें</string>
     <string name="settings_group_more">अधिक</string>
@@ -529,11 +542,17 @@
     <string name="settings_accent_title">एक्सेंट रंग</string>
     <string-array name="settings_accent_entries">
         <item>ऑरोरा</item>
+        <item>आसमानी</item>
         <item>नीला</item>
-        <item>मिंट</item>
         <item>बैंगनी</item>
-        <item>ऐंबर</item>
+        <item>फ़्यूशिया</item>
+        <item>गुलाबी</item>
+        <item>रूबी लाल</item>
         <item>नारंगी</item>
+        <item>ऐंबर</item>
+        <item>लाइम</item>
+        <item>मिंट</item>
+        <item>फ़िरोज़ी</item>
     </string-array>
     <string name="settings_accent_custom_title">कस्टम रंग</string>
     <string name="settings_accent_custom_summary">एक्सेंट के लिए कोई भी रंग चुनें</string>
@@ -971,6 +990,9 @@
     <string name="colour_world_number_description">रंगों की दुनिया %1$s, नंबर दर्ज करने के लिए टैप करें</string>
     <string name="file_list_view_title">व्यू</string>
     <string name="file_list_sort_title">इसके अनुसार सॉर्ट करें</string>
+    <string name="file_list_sort_chip_format">क्रम: %1$s</string>
+    <string name="file_list_view_chip_format">दृश्य: %1$s</string>
+    <string name="file_list_error_title">यह फ़ोल्डर नहीं दिखाया जा सकता</string>
     <string name="file_list_empty_title">कुछ नए के लिए जगह है</string>
     <string name="file_list_empty_text">यहां कुछ बनाएं या इस फ़ोल्डर में फ़ाइलें मूव करें।</string>
     <string name="file_list_empty_create">फ़ाइल या फ़ोल्डर बनाएं</string>
@@ -1339,6 +1361,9 @@
     <string name="home_categories">श्रेणियां</string>
     <string name="home_storage">स्टोरेज</string>
     <string name="home_quick_access">क्विक एक्सेस</string>
+    <string name="home_quick_access_actions">%1$s के लिए क्विक एक्सेस क्रियाएँ</string>
+    <string name="home_quick_access_remove">क्विक एक्सेस से हटाएँ</string>
+    <string name="home_quick_access_removed">%1$s को क्विक एक्सेस से हटाया गया। फ़ोल्डर और उसकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
     <string name="home_permission_message">अपनी फ़ाइलें, श्रेणियां और स्टोरेज उपयोग देखने के लिए स्टोरेज एक्सेस की अनुमति दें।</string>
     <string name="home_permission_action">एक्सेस की अनुमति दें</string>
     <string name="home_category_images">इमेज</string>
@@ -1347,6 +1372,7 @@
     <string name="gallery_yesterday">कल</string>
     <string name="gallery_timeline">टाइमलाइन</string>
     <string name="gallery_albums">एल्बम</string>
+    <string name="gallery_memories">यादें</string>
     <string name="gallery_search_hint">नाम या तारीख़</string>
     <string name="gallery_no_results">कोई मिलती-जुलती तस्वीर नहीं</string>
     <string name="gallery_show_as_list">सूची के रूप में दिखाएं</string>
@@ -1423,9 +1449,12 @@
     <string name="backup_target_other_summary">आप अगले चरण में जगह चुनेंगे</string>
     <string name="backup_target_usb_missing_error">अभी तक कोई USB ड्राइव नहीं मिली। इसे कनेक्ट करें या दूसरी जगह चुनें।</string>
     <string name="backup_content_title">क्या बैकअप करें?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">फ़ोल्डर जोड़ें</string>
     <string name="backup_remove_folder_format">%1$s को लिस्ट से हटाएं</string>
     <string name="backup_folder_removed">फ़ोल्डर हटा दिया गया। इसकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
+    <string name="backup_folder_unavailable">उपलब्ध नहीं</string>
+    <string name="backup_folder_unavailable_error">चुना गया फ़ोल्डर उपलब्ध नहीं है। उसका स्टोरेज फिर से कनेक्ट करें या उसका टिक हटाएं।</string>
     <string name="backup_folder_removed_undo">पहले जैसा करें</string>
     <string name="backup_add_folder_error">इस फ़ोल्डर का बैकअप नहीं लिया जा सकता। अपने डिवाइस पर कोई फ़ोल्डर चुनें।</string>
     <string name="backup_content_empty_error">कम से कम एक फ़ोल्डर चुनें।</string>
@@ -1507,6 +1536,7 @@
     <string name="trash_delete_permanently_action">हमेशा के लिए डिलीट करें</string>
     <string name="trash_empty_action">ट्रैश खाली करें</string>
     <string name="trash_move_message_one_format">क्या “%1$s” को ट्रैश में भेजें?</string>
+    <string name="trash_move_message_directory_format">क्या फ़ोल्डर “%1$s” और इसकी सामग्री को ट्रैश में भेजें?</string>
     <string name="trash_not_supported_message">इन फ़ाइलों को ट्रैश में नहीं भेजा जा सकता और ये हमेशा के लिए डिलीट हो जाएंगी।</string>
     <string name="file_job_trash_error_title">ट्रैश में भेजते समय त्रुटि</string>
     <string name="file_job_restore_trash_error_title">रीस्टोर करते समय त्रुटि</string>
@@ -1548,7 +1578,7 @@
     <string name="apps_info">ऐप जानकारी</string>
     <string name="apps_backup">APK सेव करें</string>
     <string name="apps_uninstall">अनइंस्टॉल करें</string>
-    <string name="apps_backup_done_format">%1$s में सेव किया गया</string>
+    <string name="apps_backup_done">APK सेव हो गया</string>
     <string name="apps_backup_failed">APK सेव नहीं हो सका</string>
     <string name="file_list_paste_action_move_here">यहाँ मूव करें</string>
     <string name="file_list_paste_action_copy_here">यहां कॉपी करें</string>
@@ -1565,6 +1595,13 @@
     <string name="pdf_viewer_page_format">%2$d में से पेज %1$d</string>
     <string name="pdf_viewer_error">यह PDF नहीं खोली जा सकती। हो सकता है यह खराब हो या पासवर्ड से सुरक्षित हो।</string>
     <string name="pdf_viewer_page_error_format">पेज %1$d नहीं दिखाया जा सकता। हो सकता है कि यह खराब हो या बहुत बड़ा हो।</string>
+    <string name="pdf_viewer_go_to_page">पेज पर जाएं</string>
+    <string name="pdf_viewer_page_label">पेज</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">1 से %1$d के बीच का पेज नंबर दर्ज करें।</string>
+    <string name="pdf_viewer_resume_notice_format">पेज %1$d से जारी</string>
+    <string name="pdf_viewer_dark">डार्क</string>
+    <string name="pdf_viewer_dark_pages">डार्क पेज</string>
     <string name="home_customize_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
     <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>
@@ -1741,6 +1778,7 @@
     <string name="folder_color_blue">नीला</string>
     <string name="folder_color_teal">टील</string>
     <string name="folder_color_green">हरा</string>
+    <string name="folder_color_lime">लाइम</string>
     <string name="folder_color_description">फ़ोल्डर का रंग: %1$s</string>
     <string name="folder_color_default">डिफ़ॉल्ट</string>
     <string name="image_editor_local">लोकल</string>
@@ -1804,6 +1842,10 @@
     <string name="file_job_reason_access">यहाँ एक्सेस की अनुमति नहीं है। कोई दूसरी जगह चुनें, या ऐप या सर्वर की अनुमतियाँ जाँचें।</string>
     <string name="file_job_reason_gone">यह अब वहाँ नहीं है। इस बीच फ़ाइल या फ़ोल्डर को हटा दिया गया या कहीं और ले जाया गया।</string>
     <string name="file_job_reason_connection">कनेक्शन टूट गया। Wi-Fi और सर्वर जाँचें, फिर दोबारा कोशिश करें।</string>
+    <string name="file_job_reason_unknown">यह नहीं हो पाया। फिर से कोशिश करें।</string>
+    <string name="archive_open_text">एक्सट्रैक्ट किए बिना अंदर की फ़ाइलें देखें</string>
+    <string name="archive_extract">एक्सट्रैक्ट करें</string>
+    <string name="archive_extract_text">फ़ाइलों को एक फ़ोल्डर में रखें</string>
     <string name="trash_undo_action">पहले जैसा करें</string>
     <string name="video_settings_background">बैकग्राउंड में चलाना जारी रखें</string>
     <string-array name="video_settings_background_entries">
@@ -2163,6 +2205,8 @@
         <item>1.25×</item>
         <item>1.5×</item>
         <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>
@@ -2385,4 +2429,61 @@
     <string name="video_settings_subtitle_sounds_summary">सबटाइटल फ़ाइलों में [संगीत] या (दरवाज़ा ज़ोर से बंद होता है) जैसे नोट्स</string>
     <string name="video_settings_subtitle_speaker_colors">बोलने वालों के नाम रंगीन करें</string>
     <string name="video_settings_subtitle_speaker_colors_summary">हर बोलने वाले का नाम, जैसे ANNA:, अलग रंग में दिखता है: पीला, सियान, हरा</string>
+    <string name="image_editor_ai_studio">AI टूल</string>
+    <string name="image_editor_ai_studio_text">सब कुछ आपके डिवाइस पर ही होता है</string>
+    <string name="image_editor_ai_card_cutout">बैकग्राउंड हटाएं</string>
+    <string name="image_editor_ai_card_cutout_text">सिर्फ़ विषय रहता है</string>
+    <string name="image_editor_ai_card_erase_text">बस उस पर पेंट करें</string>
+    <string name="image_editor_ai_card_upscale_text">ज़्यादा पिक्सेल, ज़्यादा बारीकी</string>
+    <string name="image_editor_ai_card_auto">अपने आप बेहतर करें</string>
+    <string name="image_editor_ai_card_auto_text">रोशनी और कंट्रास्ट</string>
+    <string name="image_editor_ai_card_heal_text">एक टैप काफ़ी है</string>
+    <string name="image_editor_ai_card_download">एक बार %1$s डाउनलोड होगा</string>
+    <string name="image_editor_reset_value">मान रीसेट करें</string>
+    <string name="image_editor_ai_card_tap">काटकर निकालें</string>
+    <string name="image_editor_ai_mobile_data">मोबाइल डेटा से डाउनलोड करें</string>
+    <string name="image_editor_ai_card_tap_text">जो रखना है, उसे टैप करें</string>
+    <string name="image_editor_show_clipping">कटे हुए टोन दिखाएं</string>
+    <string name="image_editor_before">पहले</string>
+    <string name="image_editor_after">बाद में</string>
+    <string name="image_editor_hue_red">लाल</string>
+    <string name="image_editor_hue_orange">नारंगी</string>
+    <string name="image_editor_hue_lime">हल्का हरा</string>
+    <string name="image_editor_hue_green">हरा</string>
+    <string name="image_editor_hue_cyan">सियान</string>
+    <string name="image_editor_hue_blue">नीला</string>
+    <string name="image_editor_hue_violet">बैंगनी</string>
+    <string name="image_editor_hue_pink">गुलाबी</string>
+    <string name="image_editor_tool_filter">फ़िल्टर</string>
+    <string name="image_editor_tool_spots">दाग हटाएं</string>
+    <string name="image_editor_tool_part">सिर्फ़ एक हिस्सा</string>
+    <string name="image_editor_tool_colors">रंग</string>
+    <string name="image_editor_tool_tint">रंगत</string>
+    <string name="image_editor_hint_erase">जो हटाना है उस पर पेंट करें</string>
+    <string name="image_editor_hint_tap">जो रखना है उस पर टैप करें</string>
+    <string name="image_editor_hint_heal">दाग पर टैप करें</string>
+    <string name="image_editor_hint_curves">रेखा खींचें: ऊपर चमकीला, नीचे गहरा</string>
+    <string name="image_editor_hint_area">खिसकाने के लिए खींचें, आकार के लिए बिंदु</string>
+    <string name="image_editor_hint_area_brush">जिस हिस्से को बदलना है उस पर पेंट करें</string>
+    <string name="image_editor_hint_result">तुलना के लिए दबाए रखें</string>
+    <string name="image_editor_ai_erase_more">कुछ और हटाएं</string>
+    <string name="image_editor_ai_cutout_more">कुछ और चुनें</string>
+    <string name="image_editor_ai_quality_slow">सबसे अच्छी क्वालिटी (ज़्यादा समय)</string>
+    <string name="image_editor_ai_finding">विषय खोजा जा रहा है …</string>
+    <string name="image_editor_area_title">आप कौन सा हिस्सा बदलना चाहते हैं?</string>
+    <string name="image_editor_area_gradient">ग्रेडिएंट</string>
+    <string name="image_editor_area_gradient_example">जैसे आसमान</string>
+    <string name="image_editor_area_circle">गोला</string>
+    <string name="image_editor_area_circle_example">जैसे चेहरा</string>
+    <string name="image_editor_area_brush_example">खुद पेंट करें</string>
+    <string name="image_editor_area_more">एक और हिस्सा</string>
+    <string name="image_editor_area_show">हिस्सा दिखाएं</string>
+    <string name="image_editor_channel_all">सभी</string>
+    <string name="image_editor_turn">घुमाएं</string>
+    <string name="image_editor_save_copy">कॉपी सेव करें</string>
+    <string name="file_job_write_notification_title">लिखा जा रहा है</string>
+    <string name="restore_without_vault_message">वॉल्ट फ़ाइलों के बिना बाकी फ़ाइलें रीस्टोर करें?</string>
+    <string name="restore_without_vault_action">वॉल्ट फ़ाइलों के बिना रीस्टोर करें</string>
+    <string name="ai_interrupted_title">पिछला कमांड बीच में रुक गया</string>
+    <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.fragment.app.commit
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper.OnThemeChangedListener
@@ -31,7 +32,7 @@ import me.zhanghai.android.files.util.getArgsOrNull
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 
-class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChangedListener, AppAccentActivity {
+class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, OnNightModeChangedListener, AppAccentActivity {
     // Ordo Musik's and Ordo Video's pages are drawn in that app's colour, so its choice shows at once.
     override val appAccent: SettingLiveData<String>?
         get() = when (section) {
@@ -139,10 +140,12 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         const val SECTION_MUSIC = "music"
         /** Ordo Video's own settings page (its library's menu); not listed in Ordo's overview. */
         const val SECTION_VIDEO = "video"
+        /** Ordo Images' own settings page (the gallery's menu); not listed in Ordo's overview. */
+        const val SECTION_PICTURES = "pictures"
         val SECTIONS = listOf(
             SECTION_APPEARANCE, SECTION_AI, SECTION_LAUNCHER_ICONS, SECTION_FILES, SECTION_STORAGE, SECTION_TRASH
         )
-        val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO
+        val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO + SECTION_PICTURES
         /** The FTP server's page is an activity of its own ([FtpServerActivity]); the search covers it as well. */
         const val PAGE_FTP_SERVER = "ftp_server"
         /** The standard folders' page, likewise an activity of its own ([StandardDirectoryListActivity]). */
@@ -176,6 +179,7 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
                 SECTION_LAUNCHER_ICONS -> R.xml.settings_launcher_icons
                 SECTION_MUSIC -> R.xml.settings_music
                 SECTION_VIDEO -> R.xml.settings_video
+                SECTION_PICTURES -> R.xml.settings_pictures
                 PAGE_FTP_SERVER -> R.xml.ftp_server
                 else -> R.xml.settings
             }
@@ -191,6 +195,7 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
                 SECTION_LAUNCHER_ICONS -> R.string.settings_section_launcher_icons
                 SECTION_MUSIC -> R.string.settings_music_title
                 SECTION_VIDEO -> R.string.settings_video_title
+                SECTION_PICTURES -> R.string.launcher_images_label
                 PAGE_FTP_SERVER -> R.string.ftp_server_title
                 PAGE_STANDARD_DIRECTORIES -> R.string.settings_standard_directories_title
                 else -> R.string.settings_title

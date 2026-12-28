@@ -12,11 +12,13 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.util.activity
 
 /** Shows [view] in [dialog] at its full height, and takes it away with the screen it belongs to. */
 internal fun BottomSheetDialog.showSheet(context: Context, view: View) {
     setContentView(view)
+    glideSheetHeight()
     // Half a list would hide what the popup of the classic design showed at once.
     behavior.skipCollapsed = true
     behavior.state = BottomSheetBehavior.STATE_EXPANDED

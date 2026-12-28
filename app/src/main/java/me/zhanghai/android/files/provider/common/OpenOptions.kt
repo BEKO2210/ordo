@@ -81,3 +81,6 @@ fun Set<OpenOption>.toOpenOptions(): OpenOptions {
         sync, dsync, noFollowLinks
     )
 }
+
+/** Local opens that can change the file (or remove it) should notify MediaStore; pure reads must not. */
+fun OpenOptions.scansMediaStore(): Boolean = write || deleteOnClose

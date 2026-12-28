@@ -19,6 +19,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.storage.Storage
+import me.zhanghai.android.files.storage.withSecretOf
 import me.zhanghai.android.files.storage.withoutSecret
 import me.zhanghai.android.files.util.asBase64
 import me.zhanghai.android.files.util.toBase64
@@ -28,6 +29,9 @@ import me.zhanghai.android.files.util.toByteArray
  * The storages. The list itself is stored readable but without passwords, keys and tokens; the servers that have one
  * are stored once more as a whole, encrypted with a key from the Android Keystore. When that key is lost, as some
  * phones do after a system update, only the passwords are gone and every server is still in the list.
+ *
+ * Passwords that cannot be decrypted are kept aside: a Keystore that failed once must not cost them with the next edit.
+ * They come back at the first start at which they can be read, for servers that have no newer one.
  *
  * The Keystore is another process that can take long or hang, so it is only asked on a worker thread: at first the
  * value may lack the passwords, [loaded] waits for them. What is in memory is the truth; nobody else writes the keys.
@@ -43,6 +47,10 @@ class StoragesSettingLiveData(
     @Volatile
     private var loading: Future<Map<Long, Storage>>? = null
 
+    // What was kept aside is readable again: it goes once a list that has it is stored.
+    @Volatile
+    private var isUnreadRead = false
+
     init {
         init()
     }
@@ -55,16 +63,30 @@ class StoragesSettingLiveData(
         defaultValue: List<Storage>
     ): List<Storage> {
         val encrypted = sharedPreferences.getString(key + SECRETS_SUFFIX, null)
-        if (encrypted != null) {
-            val decryption = worker.submit(Callable { decrypt(encrypted) })
+        val unread = sharedPreferences.getString(key + UNREAD_SUFFIX, null)
+        if (encrypted != null || unread != null) {
+            val decryption = worker.submit(Callable {
+                val servers = encrypted?.let(::decrypt)
+                val older = unread?.let(::decrypt)
+                // Not over older ones that can be read: then the Keystore works, and these are damaged.
+                if (encrypted != null && servers == null && older == null) {
+                    sharedPreferences.edit { putString(key + UNREAD_SUFFIX, encrypted) }
+                }
+                isUnreadRead = older != null && (encrypted == null || servers != null)
+                older.orEmpty() + servers.orEmpty()
+            })
             loading = decryption
             worker.execute {
                 val servers = decryption.get()
                 mainHandler.post {
                     // A list put meanwhile has them already.
                     if (loading === decryption) {
-                        value = value!!.map { servers[it.id] ?: it }
+                        value = value!!.map { it.withSecretOf(servers[it.id]) }
                         loading = null
+                        if (isUnreadRead) {
+                            val storages = value!!
+                            worker.execute { store(storages) }
+                        }
                     }
                 }
             }
@@ -76,7 +98,7 @@ class StoragesSettingLiveData(
     fun loaded(): List<Storage> {
         val servers = loading?.get()
         val storages = value!!
-        return if (servers != null) storages.map { servers[it.id] ?: it } else storages
+        return if (servers != null) storages.map { it.withSecretOf(servers[it.id]) } else storages
     }
 
     /** [value] must come from [loaded], or passwords that are still being decrypted would be lost. */
@@ -121,16 +143,18 @@ class StoragesSettingLiveData(
                     .toParcelBytes().toBase64().value
             )
             putString(key + SECRETS_SUFFIX, encrypted)
+            if (isUnreadRead) remove(key + UNREAD_SUFFIX)
         }
     }
 
-    private fun decrypt(encrypted: String): Map<Long, Storage> =
+    /** Null when it cannot be read now. */
+    private fun decrypt(encrypted: String): Map<Long, Storage>? =
         try {
             aead(create = false).decrypt(encrypted.asBase64().toByteArray(), ASSOCIATED_DATA)
                 .toParcelValue<List<Storage>>().associateBy { it.id }
         } catch (e: Exception) {
             e.printStackTrace()
-            emptyMap()
+            null
         }
 
     // Null without anything to encrypt, when it does not work, or when what comes back is not what went in: the
@@ -159,6 +183,7 @@ class StoragesSettingLiveData(
 
     companion object {
         private const val SECRETS_SUFFIX = "_secrets"
+        private const val UNREAD_SUFFIX = "_secrets_unread"
         private const val KEYSTORE_ALIAS = "ordo_storages"
         private val ASSOCIATED_DATA = "ordo_storages".toByteArray()
     }

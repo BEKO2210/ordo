@@ -1,0 +1,243 @@
+/* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
+package me.zhanghai.android.files.home
+
+import android.app.AppOpsManager
+import android.Manifest
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ListView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.children
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java8.nio.file.Paths
+import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.BookmarkDirectories
+import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity
+import me.zhanghai.android.files.navigation.StandardDirectorySettings
+import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.resetSnackbarManager
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.util.valueCompat
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+
+/** Long press on quick-access tiles, removal with undo, and rename for bookmarks. */
+@RunWith(RobolectricTestRunner::class)
+class HomeQuickAccessMenuTest {
+    private lateinit var controller: ActivityController<AppCompatActivity>
+    private val application get() = RuntimeEnvironment.getApplication()
+    private val downloadTitle get() = application.getString(R.string.navigation_standard_directory_downloads)
+    private val external get() = android.os.Environment.getExternalStorageDirectory()
+    private val projectsDir get() = File(external, "Projects")
+
+    @Before
+    fun setUp() {
+        useRobolectricApplication()
+        resetSnackbarManager()
+        runCatching { FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider) }
+        shadowOf(application.getSystemService(AppOpsManager::class.java)).setMode(
+            "android:manage_external_storage", application.applicationInfo.uid, application.packageName,
+            AppOpsManager.MODE_ALLOWED
+        )
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("emulated")
+        shadowOf(application).grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        resetHomeSettings()
+        Settings.BOOKMARK_DIRECTORIES.putValue(emptyList())
+        Settings.STANDARD_DIRECTORY_SETTINGS.putValue(
+            listOf(StandardDirectorySettings("Download", null, true), StandardDirectorySettings("DCIM", null, false))
+        )
+        // An empty standard folder is no tile.
+        File(external, "Download").mkdirs()
+        File(external, "Download/file.txt").writeText("x")
+        projectsDir.mkdirs()
+        BookmarkDirectories.add(BookmarkDirectory("Projects", Paths.get(projectsDir.path)))
+    }
+
+    @After
+    fun tearDown() {
+        if (::controller.isInitialized && !controller.get().isDestroyed) controller.pause().stop().destroy()
+        resetSnackbarManager()
+        resetHomeSettings()
+        Settings.BOOKMARK_DIRECTORIES.putValue(emptyList())
+        Settings.STANDARD_DIRECTORY_SETTINGS.putValue(emptyList())
+    }
+
+    private fun launch(design: String): HomeFragment {
+        Settings.DESIGN.putValue(design)
+        // In the manifest, so that the recreated activity has the theme too.
+        shadowOf(application.packageManager).addOrUpdateActivity(android.content.pm.ActivityInfo().apply {
+            packageName = application.packageName
+            name = AppCompatActivity::class.java.name
+            theme = R.style.Theme_MaterialFiles_Material3
+        })
+        controller = Robolectric.buildActivity(AppCompatActivity::class.java)
+        controller.setup()
+        val fragment = HomeFragment()
+        controller.get().supportFragmentManager.beginTransaction().add(android.R.id.content, fragment).commitNow()
+        ShadowLooper.idleMainLooper()
+        idleMainUntil { tileNames().containsAll(listOf(downloadTitle, "Projects")) }
+        return fragment
+    }
+
+    private fun tiles(): RecyclerView = controller.get().findViewById(R.id.quickAccessList)
+
+    private fun tileNames(): Set<String> =
+        tiles().children.map { it.findViewById<TextView>(R.id.nameText).text.toString() }.toSet()
+
+    private fun tileNamed(name: String): View {
+        idleMainUntil { name in tileNames() }
+        return tiles().children.first { it.findViewById<TextView>(R.id.nameText).text == name }
+    }
+
+    private fun popupList(): ListView = shadowOf(application).latestPopupWindow.contentView.descendants()
+        .filterIsInstance<ListView>().first()
+
+    private fun View.descendants(): Sequence<View> =
+        sequenceOf(this) + ((this as? ViewGroup)?.children?.flatMap { it.descendants() } ?: emptySequence())
+
+    private fun menuTitles(design: String): List<String> = if (design == "golden") {
+        val sheet = ShadowDialog.getLatestDialog() as BottomSheetDialog
+        sheet.findViewById<ViewGroup>(R.id.sheetList)!!.children
+            .flatMap { (it as ViewGroup).children }
+            .map { it.findViewById<TextView>(R.id.actionTitle).text.toString() }
+            .toList()
+    } else {
+        val menu = popupList()
+        (0 until menu.adapter.count).map { (menu.adapter.getItem(it) as MenuItem).title.toString() }
+    }
+
+    private fun longPress(name: String, design: String) {
+        assertTrue(tileNamed(name).performLongClick())
+        ShadowLooper.idleMainLooper()
+        if (design == "classic") assertTrue(shadowOf(application).latestPopupWindow.isShowing)
+        else assertTrue((ShadowDialog.getLatestDialog() as BottomSheetDialog).isShowing)
+    }
+
+    private fun clickMenu(design: String, titleRes: Int) {
+        val text = application.getString(titleRes)
+        if (design == "golden") {
+            val sheet = ShadowDialog.getLatestDialog() as BottomSheetDialog
+            val row = sheet.findViewById<ViewGroup>(R.id.sheetList)!!.children
+                .flatMap { (it as ViewGroup).children }
+                .single { it.findViewById<TextView>(R.id.actionTitle).text == text }
+            assertTrue(row.performClick())
+        } else {
+            val menu = popupList()
+            val position = menuTitles(design).indexOf(text)
+            assertTrue(position >= 0)
+            menu.performItemClick(menu, position, position.toLong())
+        }
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun viewModel(fragment: HomeFragment) = ViewModelProvider(fragment)[HomeViewModel::class.java]
+
+    @Test
+    fun longPressShowsTheRightActionsForBookmarkAndStandardFolderInBothDesigns() {
+        for (design in listOf("classic", "golden")) {
+            launch(design)
+            longPress(downloadTitle, design)
+            assertEquals(
+                listOf(R.string.apps_open, R.string.home_quick_access_remove).map(application::getString),
+                menuTitles(design)
+            )
+            if (design == "classic") shadowOf(application).latestPopupWindow.dismiss()
+            else ShadowDialog.getLatestDialog().dismiss()
+
+            longPress("Projects", design)
+            assertEquals(
+                listOf(R.string.apps_open, R.string.rename, R.string.home_quick_access_remove).map(application::getString),
+                menuTitles(design)
+            )
+            controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun removingATileUpdatesSettingsLeavesTheDirectoryOnDiskAndUndoRestoresIt() {
+        val fragment = launch("classic")
+        val vm = viewModel(fragment)
+        val before = tiles().childCount
+        assertTrue(projectsDir.isDirectory)
+        longPress("Projects", "classic")
+        clickMenu("classic", R.string.home_quick_access_remove)
+        idleMainUntil { tiles().childCount == before - 1 }
+        assertTrue(Settings.BOOKMARK_DIRECTORIES.valueCompat.isEmpty())
+        assertTrue(projectsDir.isDirectory)
+        val saved = vm.quickAccessRemoval.value!!
+        vm.undoQuickAccessRemoval(saved.undo)
+        idleMainUntil { "Projects" in tileNames() }
+        assertEquals(before, tiles().childCount)
+        assertEquals("Projects", Settings.BOOKMARK_DIRECTORIES.valueCompat.single().name)
+        assertEquals(null, vm.quickAccessRemoval.value)
+    }
+
+    @Test
+    fun renameOpensTheBookmarkEditorForThatEntry() {
+        launch("classic")
+        longPress("Projects", "classic")
+        clickMenu("classic", R.string.rename)
+        val intent = shadowOf(application).nextStartedActivity
+        assertEquals(EditBookmarkDirectoryDialogActivity::class.java.name, intent.component!!.className)
+    }
+
+    @Test
+    fun removalOfferSurvivesRotationLikeTheRecentFileUndo() {
+        val fragment = launch("classic")
+        val vm = viewModel(fragment)
+        longPress(downloadTitle, "classic")
+        clickMenu("classic", R.string.home_quick_access_remove)
+        val saved = vm.quickAccessRemoval.value!!
+        assertNotNull(saved)
+        controller.recreate()
+        val newFragment = controller.get().supportFragmentManager.fragments.filterIsInstance<HomeFragment>().single()
+        org.junit.Assert.assertSame("the view model is kept", vm, viewModel(newFragment))
+        assertEquals(saved, viewModel(newFragment).quickAccessRemoval.value)
+        assertFalse(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
+        viewModel(newFragment).undoQuickAccessRemoval(saved.undo)
+        assertTrue(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
+    }
+
+    @Test
+    fun dismissingASecondRemovalShowsTheFirstOfferAgain() {
+        val fragment = launch("classic")
+        val vm = viewModel(fragment)
+        longPress(downloadTitle, "classic")
+        clickMenu("classic", R.string.home_quick_access_remove)
+        val first = vm.quickAccessRemoval.value!!
+        longPress("Projects", "classic")
+        clickMenu("classic", R.string.home_quick_access_remove)
+        val second = vm.quickAccessRemoval.value!!
+        assertTrue(first.undo !== second.undo)
+        assertEquals("Projects", second.name)
+        vm.dismissQuickAccessRemoval(second.undo)
+        assertEquals(first, vm.quickAccessRemoval.value)
+        assertFalse(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
+        assertTrue(Settings.BOOKMARK_DIRECTORIES.valueCompat.isEmpty())
+        vm.undoQuickAccessRemoval(first.undo)
+        assertTrue(Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.first { it.id == "Download" }.isEnabled)
+        assertEquals(null, vm.quickAccessRemoval.value)
+    }
+}

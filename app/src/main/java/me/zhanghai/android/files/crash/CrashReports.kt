@@ -76,7 +76,9 @@ object CrashReports {
                 // Switched off: what is there now is not offered later either, once switched back on.
                 if (enabled) pendingReport(context) else null.also { markHandled(context) }
             } ?: return@launch
-            CrashReportDialogFragment.show(report, fragment)
+            // Left meanwhile: a dialog cannot come up any more, so it is offered the next time.
+            if (fragment.childFragmentManager.isStateSaved) offered = false
+            else CrashReportDialogFragment.show(report, fragment)
         }
     }
 

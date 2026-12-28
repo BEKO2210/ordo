@@ -174,6 +174,7 @@
         <item quantity="other">Restoring SELinux context for %1$,d files</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">Writing</string>
     <string name="file_job_write_notification_title_format">Writing “%1$s”</string>
     <string name="file_job_create_error_title">Error while creating</string>
     <string name="file_job_create_error_message_format">There was an error creating “%1$s”.\n%2$s</string>
@@ -342,6 +343,13 @@
     <string name="colour_world_number_description">Colour world %1$s, tap to enter a number</string>
     <string name="file_list_view_title">View</string>
     <string name="file_list_sort_title">Sort by</string>
+    <string name="file_list_sort_chip_format">Sort: %1$s</string>
+    <string name="file_list_view_chip_format">View: %1$s</string>
+    <string name="file_list_error_title">This folder can’t be shown</string>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="other">%1$,d items</item>
+    </plurals>
     <string name="file_list_empty_title">Room for something new</string>
     <string name="file_list_empty_text">Create something here, or move files into this folder.</string>
     <string name="file_list_empty_create">Create file or folder</string>
@@ -783,8 +791,8 @@
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Language</string>
-    <string name="settings_theme_color_title">Theme color</string>
-    <string name="settings_theme_color_summary">Color that appears most frequently in the app</string>
+    <string name="settings_theme_color_title">Theme colour</string>
+    <string name="settings_theme_color_summary">Colour that appears most frequently in the app</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">Night mode</string>
     <string-array name="settings_night_mode_entries">
@@ -803,7 +811,7 @@
         <item>Ellipsize the end</item>
         <item>Marquee</item>
     </string-array>
-    <string name="settings_behavior_title">Behavior</string>
+    <string name="settings_behavior_title">Behaviour</string>
     <string name="settings_show_home_on_start_title">Show home screen at startup</string>
     <string name="settings_default_directory_title">Default folder</string>
     <string name="settings_storages_title" translatable="false">@string/storage_list_title</string>
@@ -848,6 +856,9 @@
     <string name="home_categories">Categories</string>
     <string name="home_storage">Storage</string>
     <string name="home_quick_access">Quick access</string>
+    <string name="home_quick_access_actions">Quick access actions for %1$s</string>
+    <string name="home_quick_access_remove">Remove from quick access</string>
+    <string name="home_quick_access_removed">%1$s removed from quick access. The folder and its files are unchanged.</string>
     <string name="home_permission_message">Allow storage access to show your files, categories, and storage usage.</string>
     <string name="home_permission_action">Allow access</string>
     <string name="home_category_images">Images</string>
@@ -856,11 +867,16 @@
     <string name="gallery_yesterday">Yesterday</string>
     <string name="gallery_timeline">Timeline</string>
     <string name="gallery_albums">Albums</string>
+    <string name="gallery_memories">Memories</string>
     <string name="gallery_search_hint">Name or date</string>
     <string name="gallery_no_results">No matching pictures</string>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d picture</item>
         <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
     </plurals>
     <string name="gallery_show_as_list">Show as list</string>
     <string name="gallery_empty">No pictures yet</string>
@@ -888,7 +904,7 @@
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>
     <string name="about_github_title">View on GitHub</string>
-    <string name="about_licenses_title">Licenses</string>
+    <string name="about_licenses_title">Licences</string>
     <string name="about_privacy_policy_title">Privacy policy</string>
     <string name="about_author_title">Based on Material Files by</string>
     <string name="about_author_name_title">Hai Zhang</string>
@@ -953,6 +969,7 @@
     <string name="backup_target_other_summary">You choose the place in the next step</string>
     <string name="backup_target_usb_missing_error">No USB drive found yet. Plug it in or choose the other place.</string>
     <string name="backup_content_title">What to back up?</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$d file, only with a password</item>
         <item quantity="other">%1$d files, only with a password</item>
@@ -960,6 +977,8 @@
     <string name="backup_add_folder">Add folder</string>
     <string name="backup_remove_folder_format">Remove %1$s from the list</string>
     <string name="backup_folder_removed">Folder removed. Its files stay as they are.</string>
+    <string name="backup_folder_unavailable">Not available</string>
+    <string name="backup_folder_unavailable_error">A chosen folder isn’t available. Reconnect its storage or uncheck it.</string>
     <string name="backup_folder_removed_undo">Undo</string>
     <string name="backup_add_folder_error">This folder can’t be backed up. Choose a folder on your device.</string>
     <string name="backup_content_empty_error">Choose at least one folder.</string>
@@ -1025,9 +1044,11 @@
         <item quantity="other">The backup also contains %1$d vault files. They were left out because the vault was not unlocked. Restore the backup again and unlock the vault to bring them back.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">The backup also contains %1$d vault file. It goes back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. If you don’t, only the other files are restored.</item>
-        <item quantity="other">The backup also contains %1$d vault files. They go back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. If you don’t, only the other files are restored.</item>
+        <item quantity="one">The backup also contains %1$d vault file. It goes back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. You can also restore only the other files.</item>
+        <item quantity="other">The backup also contains %1$d vault files. They go back into the vault, encrypted for this device. Ordo asks you to unlock the vault first. You can also restore only the other files.</item>
     </plurals>
+    <string name="restore_without_vault_message">Restore the other files without vault files?</string>
+    <string name="restore_without_vault_action">Restore without vault files</string>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d file is back in the vault.</item>
         <item quantity="other">%1$d files are back in the vault.</item>
@@ -1069,6 +1090,7 @@
     <string name="trash_delete_permanently_action">Delete permanently</string>
     <string name="trash_empty_action">Empty trash</string>
     <string name="trash_move_message_one_format">Move “%1$s” to trash?</string>
+    <string name="trash_move_message_directory_format">Move folder “%1$s” and its contents to trash?</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">Move %1$d item to trash?</item>
         <item quantity="other">Move %1$d items to trash?</item>
@@ -1104,8 +1126,8 @@
     </string-array>
 
     <!-- Ordo: storage analysis -->
-    <string name="navigation_analysis">Analyze storage</string>
-    <string name="analysis_title">Analyze storage</string>
+    <string name="navigation_analysis">Analyse storage</string>
+    <string name="analysis_title">Analyse storage</string>
     <string name="analysis_tab_folders">Folders</string>
     <string name="analysis_empty">Nothing found here</string>
     <plurals name="analysis_duplicate_header_format">
@@ -1146,7 +1168,7 @@
     <string name="apps_info">App info</string>
     <string name="apps_backup">Save APK</string>
     <string name="apps_uninstall">Uninstall</string>
-    <string name="apps_backup_done_format">Saved to %1$s</string>
+    <string name="apps_backup_done">APK saved</string>
     <string name="apps_backup_failed">Couldn’t save the APK</string>
 
     <!-- Ordo: paste bar -->
@@ -1169,6 +1191,13 @@
     <string name="pdf_viewer_page_format">Page %1$d of %2$d</string>
     <string name="pdf_viewer_error">This PDF can’t be opened. It may be damaged or password-protected.</string>
     <string name="pdf_viewer_page_error_format">Page %1$d can’t be shown. It may be damaged or too large.</string>
+    <string name="pdf_viewer_go_to_page">Go to page</string>
+    <string name="pdf_viewer_page_label">Page</string>
+    <string name="pdf_viewer_page_count_format">of %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Enter a page number from 1 to %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Continues on page %1$d</string>
+    <string name="pdf_viewer_dark">Dark</string>
+    <string name="pdf_viewer_dark_pages">Dark pages</string>
     <string name="home_customize_recent">Recent files</string>
     <string name="home_recent_view_grid">Grid</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1352,6 +1381,7 @@
     <string name="folder_color_blue">Blue</string>
     <string name="folder_color_teal">Teal</string>
     <string name="folder_color_green">Green</string>
+    <string name="folder_color_lime">Lime</string>
     <string name="folder_color_description">Folder colour: %1$s</string>
     <string name="folder_color_default">Default</string>
     <string name="image_editor_local">Local</string>
@@ -1417,6 +1447,10 @@
     <string name="file_job_reason_access">Access isn’t allowed here. Choose another place, or check the permissions of the app or the server.</string>
     <string name="file_job_reason_gone">This is no longer there. The file or folder was moved or deleted meanwhile.</string>
     <string name="file_job_reason_connection">The connection was lost. Check the Wi-Fi and the server, then try again.</string>
+    <string name="file_job_reason_unknown">This didn’t work. Try again.</string>
+    <string name="archive_open_text">See what is inside without extracting it</string>
+    <string name="archive_extract">Extract</string>
+    <string name="archive_extract_text">Put the files into a folder</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d file copied.</item>
         <item quantity="other">%1$,d files copied.</item>

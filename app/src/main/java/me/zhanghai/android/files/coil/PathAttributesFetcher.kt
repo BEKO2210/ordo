@@ -35,7 +35,9 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.isRemotePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
+import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -114,7 +116,17 @@ class PathAttributesFetcher(
     private val pdfPageFetcherFactory: PdfPageFetcher.Factory<Path>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
-        val (path, attributes) = data
+        // A folder the list shows as one saved app (contentSize / savedAppFolder) has base.apk; only then use its sign.
+        val (path, attributes) = if (data.second.isDirectory && data.first.isLinuxPath) {
+            val base = data.first.resolve("base.apk")
+            if (base.isRegularFile()) {
+                base to base.readAttributes(BasicFileAttributes::class.java)
+            } else {
+                data
+            }
+        } else {
+            data
+        }
         val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
         if (mimeType.isVideo) {
             return VideoThumbnailFetcher(data, options).fetch()

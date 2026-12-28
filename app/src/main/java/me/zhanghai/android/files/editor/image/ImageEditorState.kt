@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 class ImageEditorState(
     initial: EditRecipe = EditRecipe(emptyList()),
     // Differs from [initial] when unsaved edits are restored after process death: they must stay "dirty".
-    private val savedRecipe: EditRecipe = initial,
+    private var savedRecipe: EditRecipe = initial,
     // Heal spots and masks follow the picture content through geometry changes; a free turn depends on its shape.
     private val sourceSize: ImageSize = ImageSize(1, 1)
 ) {
@@ -27,6 +27,9 @@ class ImageEditorState(
     private val redo = ArrayDeque<EditRecipe>()
     private var gestureStart: EditRecipe? = null
     private var geometryGestureBase: EditRecipe? = null
+    // While the crop tool is open, every drag maps heal spots and masks from the recipe the tool opened with, so
+    // narrowing then widening keeps them; each drag is still its own undo step.
+    private var geometrySession = false
 
     var recipe: EditRecipe = initial
         private set
@@ -34,6 +37,16 @@ class ImageEditorState(
     val canUndo: Boolean get() = undo.isNotEmpty()
     val canRedo: Boolean get() = redo.isNotEmpty()
     val isDirty: Boolean get() = recipe != savedRecipe
+
+    fun markSaved(recipe: EditRecipe) {
+        savedRecipe = recipe
+    }
+
+    fun setGeometrySession(active: Boolean) {
+        if (geometrySession == active) return
+        geometrySession = active
+        if (!active) geometryGestureBase = null
+    }
 
     fun beginChange() {
         if (gestureStart == null) gestureStart = recipe
@@ -169,7 +182,7 @@ class ImageEditorState(
     }
 
     fun endChange() {
-        geometryGestureBase = null
+        if (!geometrySession) geometryGestureBase = null
         val before = gestureStart ?: return
         gestureStart = null
         if (before != recipe) {
@@ -180,6 +193,7 @@ class ImageEditorState(
 
     fun undo(): Boolean {
         endChange()
+        geometryGestureBase = null
         val previous = undo.removeLastOrNull() ?: return false
         redo += recipe
         recipe = previous
@@ -188,10 +202,20 @@ class ImageEditorState(
 
     fun redo(): Boolean {
         endChange()
+        geometryGestureBase = null
         val next = redo.removeLastOrNull() ?: return false
         undo += recipe
         recipe = next
         return true
+    }
+
+    /** Goes back to [target], such as the recipe a tool was opened with, as one change that Undo takes back. */
+    fun restore(target: EditRecipe) {
+        endChange()
+        if (recipe == target) return
+        undo += recipe
+        redo.clear()
+        recipe = target
     }
 
     fun reset() {
@@ -509,6 +533,13 @@ fun insertCurvePoint(points: List<CurvePoint>, added: CurvePoint): List<CurvePoi
         .all { abs(it.x - added.x) >= MINIMUM_CURVE_GAP - 1e-6f } // 1f - .99f is a hair under .01f
     return candidate.takeIf { hasGap && isEditorCurve(it) }
 }
+
+/**
+ * Long-press removes an inner curve point only when the finger did not drag: a careful drag lasting ≥ 0.5 s must keep
+ * the point.
+ */
+fun shouldRemoveHeldCurvePoint(active: Int, pointCount: Int, heldMillis: Long, moved: Boolean): Boolean =
+    active in 1 until pointCount - 1 && heldMillis >= 500 && !moved
 
 /** [points] with the inner point [index] moved to ([x], [y]), held between its neighbours; unchanged if impossible. */
 fun moveCurvePoint(points: List<CurvePoint>, index: Int, x: Float, y: Float): List<CurvePoint> {

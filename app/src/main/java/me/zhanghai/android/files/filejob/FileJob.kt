@@ -23,6 +23,8 @@ abstract class FileJob {
 
     private val cleanupClaimed = AtomicBoolean()
     private val finishedNotified = AtomicBoolean()
+    /** Set when the executor runnable has entered; cancel before that finishes PendingDeletes itself. */
+    internal val entered = AtomicBoolean()
 
     /** Test seam: null in the app, where a dialog asks the user and the job waits for the answer. */
     internal var prompts: FileJobPrompts? = null
@@ -48,8 +50,11 @@ abstract class FileJob {
             me.zhanghai.android.files.about.RateOrdo.recordSuccess(service)
             summary()?.let { service.showFinished(id, it, false) }
         } catch (e: InterruptedIOException) {
-            // TODO
+            // A cancel stays silent; a network timeout is an InterruptedIOException too and must be told.
             e.printStackTrace()
+            if (!e.isJobCancel()) {
+                service.showFinished(id, e.toUserMessage(service), true)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             service.showFinished(id, e.toUserMessage(service), true)

@@ -8,17 +8,17 @@
     android:layout_gravity="center"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/phi_34"
+    android:paddingStart="@dimen/phi_34"
+    android:paddingEnd="@dimen/phi_34"
     android:paddingBottom="@dimen/phi_34"
     android:visibility="gone">
 
     <ImageView
         android:id="@+id/goldenEmptyImage"
-        android:layout_width="@dimen/phi_233"
-        android:layout_height="@dimen/phi_144"
+        android:layout_width="@dimen/phi_144"
+        android:layout_height="124dp"
         android:layout_marginBottom="@dimen/phi_21"
-        android:importantForAccessibility="no"
-        android:src="@drawable/design_golden_empty" />
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/goldenEmptyTitle"

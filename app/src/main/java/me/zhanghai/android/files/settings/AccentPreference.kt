@@ -44,10 +44,11 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.colorpicker.ColorPreviewView
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.ParcelableState
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 
 /**
- * Ordo's accent colours as six round swatches with a live miniature of the resulting theme. [AppAccentPreference]
+ * Ordo's accent colours as twelve round swatches with a live miniature of the resulting theme. [AppAccentPreference]
  * adds "Same as Ordo" in front, for Ordo Musik's and Ordo Video's own choice.
  */
 open class AccentPreference @JvmOverloads constructor(
@@ -59,9 +60,18 @@ open class AccentPreference @JvmOverloads constructor(
         get() = false
     private val ordoValues = context.resources.getStringArray(R.array.pref_entry_values_accent).toList()
     private val ordoColors = listOf(
-        R.color.accent_aurora_primary, R.color.accent_blue_primary, R.color.accent_mint_primary,
-        R.color.accent_violet_primary, R.color.accent_amber_primary, R.color.accent_orange_primary
+        R.color.accent_aurora_primary, R.color.accent_azure_primary, R.color.accent_blue_primary,
+        R.color.accent_violet_primary, R.color.accent_magenta_primary, R.color.accent_pink_primary,
+        R.color.accent_red_primary, R.color.accent_orange_primary, R.color.accent_amber_primary,
+        R.color.accent_lime_primary, R.color.accent_mint_primary, R.color.accent_turquoise_primary
     ).map { ContextCompat.getColor(context, it) }
+
+    // What Ordo's own Aurora looks like: the new design has the blue-violet of its folders there (CustomThemeHelper).
+    private val ordoSwatches = if (Settings.isNewDesign) {
+        listOf(ContextCompat.getColor(context, R.color.accent_folder_primary)) + ordoColors.drop(1)
+    } else {
+        ordoColors
+    }
     private val values: List<String> =
         (if (followsOrdo) listOf(AppAccent.FOLLOW) else emptyList()) + ordoValues
     private val names: List<String> =
@@ -72,8 +82,8 @@ open class AccentPreference @JvmOverloads constructor(
         (if (followsOrdo) listOf(
             CustomAccent.resolve(Settings.ACCENT.valueCompat, Settings.ACCENT_CUSTOM_COLOR.valueCompat)
                 ?.let { resultingAccent(context, it) }
-                ?: ordoColors[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
-        ) else emptyList()) + ordoColors
+                ?: ordoSwatches[ordoValues.indexOf(Settings.ACCENT.valueCompat).coerceAtLeast(0)]
+        ) else emptyList()) + if (followsOrdo) ordoColors else ordoSwatches
     private val boundSwatches = mutableListOf<BoundSwatch>()
     private var boundRoot: View? = null
     private var boundPreview: ColorPreviewView? = null
@@ -133,6 +143,7 @@ open class AccentPreference @JvmOverloads constructor(
         val visualValue = pendingValue ?: selected
         val preview = holder.findViewById(R.id.accent_preview) as ColorPreviewView
         boundPreview = preview
+        placeColorPreview(root as ViewGroup, preview)
         val previewColor = if (isEnabled && visualValue != CustomAccent.VALUE) {
             colorForValue(visualValue)
         } else {
@@ -342,7 +353,7 @@ internal class AccentSwatchView(
     context: Context,
     @ColorInt private val color: Int,
     @ColorInt private val ringColor: Int,
-    private val radiusDp: Float = 17f,
+    private val radiusDp: Float = 20f,
     // A thin edge for a swatch that would melt into the page (graphite on the dark theme).
     @ColorInt private val outlineColor: Int? = null
 ) : View(context) {
@@ -446,7 +457,7 @@ internal class AccentSwatchView(
     companion object {
         private val EMPHASIZED = PathInterpolator(0.2f, 0f, 0f, 1f)
 
-        // φ scale: a 34 dp circle in a 55 dp cell, a 3 dp ring 3 dp away from it (reaches 24.5 dp, cell edge is 27.5).
+        // A 40 dp circle in a 55 dp cell, a 3 dp ring 3 dp away from it (reaches 26 dp, cell edge is 27.5).
         private const val RING_DP = 3f
         private const val RING_GAP_DP = 3f
 
@@ -456,14 +467,15 @@ internal class AccentSwatchView(
 }
 
 /**
- * The swatches in as many equal lines as the width needs: all in one line where they fit, otherwise split evenly
- * (six as 3 + 3, seven as 4 + 3) instead of leaving one swatch alone on a second line. Fields keep their size.
+ * The swatches over the whole width, in as many lines as it needs: one where they fit, otherwise lines of nearly equal
+ * length (twelve as 6 + 6, nine as 5 + 4) that each reach from edge to edge. Fields keep their size; where they stand
+ * closer than that they overlap, and at least [PITCH_DP] of each stay free.
  */
 internal class SwatchRowsLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : ViewGroup(context, attrs) {
-    private var perLine = 1
+    private var lines = 1
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         if (childCount == 0) {
@@ -472,8 +484,10 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
         }
         measureChildren(widthMeasureSpec, heightMeasureSpec)
         val cell = getChildAt(0)
-        perLine = SwatchRows.perLine(childCount, MeasureSpec.getSize(widthMeasureSpec), cell.measuredWidth)
-        val lines = (childCount + perLine - 1) / perLine
+        val perLine = SwatchRows.perLine(
+            childCount, MeasureSpec.getSize(widthMeasureSpec), cell.measuredWidth, context.dpToDimensionPixelSize(PITCH_DP)
+        )
+        lines = (childCount + perLine - 1) / perLine
         setMeasuredDimension(
             resolveSize(perLine * cell.measuredWidth, widthMeasureSpec),
             resolveSize(lines * cell.measuredHeight, heightMeasureSpec)
@@ -482,21 +496,34 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        for (index in 0 until childCount) {
-            val child = getChildAt(index)
-            val start = index % perLine * child.measuredWidth
-            val x = if (rtl) width - start - child.measuredWidth else start
-            val y = index / perLine * child.measuredHeight
-            child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
+        var index = 0
+        for (line in 0 until lines) {
+            val count = childCount / lines + if (line < childCount % lines) 1 else 0
+            for (column in 0 until count) {
+                val child = getChildAt(index++)
+                val room = width - child.measuredWidth
+                val start = if (count > 1) room * column / (count - 1) else 0
+                val x = if (rtl) room - start else start
+                val y = line * child.measuredHeight
+                child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
+            }
         }
+    }
+
+    companion object {
+        /** From one colour to the next: more than the 48 dp a finger needs, and the ring stays clear of its neighbour. */
+        private const val PITCH_DP = 50
     }
 }
 
-/** How many of [count] equal fields of [cell] px go on a line of [width] px (0 = not limited). Unit-tested. */
+/**
+ * How many of [count] equal fields of [cell] px go on a line of [width] px (0 = not limited), at least [pitch] px from the
+ * start of one to that of the next. Unit-tested.
+ */
 object SwatchRows {
-    fun perLine(count: Int, width: Int, cell: Int): Int {
+    fun perLine(count: Int, width: Int, cell: Int, pitch: Int = cell): Int {
         if (count <= 0 || cell <= 0) return 1
-        val fit = if (width <= 0) count else (width / cell).coerceIn(1, count)
+        val fit = if (width <= 0) count else (1 + (width - cell) / pitch).coerceIn(1, count)
         val lines = (count + fit - 1) / fit
         return (count + lines - 1) / lines
     }
@@ -509,4 +536,12 @@ class AppAccentPreference @JvmOverloads constructor(
 ) : AccentPreference(context, attrs) {
     override val followsOrdo: Boolean
         get() = true
+}
+
+/** At large font the preview leaves the end of the header to the title and stands below it, on the text edge. */
+internal fun placeColorPreview(row: ViewGroup, preview: View) {
+    if (row.resources.configuration.fontScale <= 1.3f || preview.parent === row) return
+    (preview.parent as ViewGroup).removeView(preview)
+    (preview.layoutParams as ViewGroup.MarginLayoutParams).marginStart = row.context.dpToDimensionPixelSize(56)
+    row.addView(preview, 1)
 }

@@ -14,7 +14,8 @@ Ressourcen in `app/src/main/res/values/dimens_phi.xml`; Layouts nutzen nur diese
 | `phi_5` / `space_related` | 5 | Zusammengehöriges: Symbol und Beschriftung, Titel und Info-Text |
 | `phi_8` / `space_item` | 8 | Zeilen und Bedienelemente einer Gruppe |
 | `phi_13` / `space_card_v` | 13 | Innenabstand von Karten senkrecht |
-| `phi_21` / `space_card_h`, `space_gutter` | 21 | Innenabstand waagrecht, Abstand zwischen Karten, Bildschirmrand |
+| `phi_21` / `space_card_h`, `space_gutter` | 21 | Innenabstand waagrecht, Abstand zwischen Karten, Bildschirmrand im neuen Design |
+| `classic_gutter` | 16 | Bildschirmrand im klassischen Design; Layouts nehmen `?ordoGutter`, das den des gewählten Designs liefert |
 | `phi_34` / `space_section` | 34 | Abstand zwischen Abschnitten; Symbolfeld einer Zeile |
 | `phi_55` | 55 | Mindesthöhe einer Zeile, Kachelhöhe |
 | `phi_89` | 89 | Kachelbreite, Mindesthöhe einer Karte |
@@ -37,8 +38,8 @@ direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentr
 
 ## Das neue Design (1.3.0)
 
-Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ ist das Aussehen bis 1.2.3 und bleibt es, Pixel für
-Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg unberührt. Bausteine in `design/`:
+Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schlicht und so angeordnet wie bis 1.2.3: Rand
+16 dp, Namen ab 72 dp unter dem Titel, Ordner flach in der Akzentfarbe (hintere Lasche voll, Front 75 %). Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg unberührt. Bausteine in `design/`:
 
 - **Gleich groß und symmetrisch.** Kacheln einer Gruppe haben eine Größe, jede Reihe ist voll (`homeGoldenColumns`),
   der Inhalt steht auf der Mittelachse, links und rechts bleibt gleich viel Rand.
@@ -50,7 +51,59 @@ Pixel. Neuer Code fragt `Settings.isNewDesign` und lässt den klassischen Weg un
 - **Titelschrift** `font/ordo_display`: Roboto Flex, breit und fett, OFL 1.1, nur für Titel.
 - **Blätter von unten** statt Klappmenüs (`FileActionSheet`, `ViewSortSheet`), gebaut aus den vorhandenen Menüs, damit
   keine Aktion fehlt.
+  Auch die Apps-Liste nutzt `FileActionSheet`: oben App-Symbol, Name und Paketname, darunter Öffnen, App-Info,
+  APK sichern und Deinstallieren mit vorhandenen Symbolen. Öffnen bleibt ohne Start-Intent verborgen, Deinstallieren
+  bei System-Apps. Beide Designs verwenden denselben Aktionshandler; das klassische Textmenü bleibt unverändert.
+  Nur die Symbolzuordnung ist für Apps austauschbar (`actionIcon`); Anordnung und Symbole des Dateimenüs bleiben gleich.
+  Die gemeinsamen Zeilen haben laut XML mindestens 51 dp Höhe, Text als zugänglichen Namen und dekorative Symbole;
+  Farben folgen dem hellen oder dunklen Theme. Wie das Dateiblatt schließt sich das App-Blatt beim Zerstören der
+  Activity, auch beim Drehen, und lässt sich auf der neuen Seite wieder öffnen.
 - **Cover aus dem Titel** (`TitleCoverDrawable`) für Musik ohne Bild.
+- **Seiten aus Zeilen und Karten** (`design/Page.kt`, `values/design_pages.xml`): Einstellungen, Speicheranalyse, Papierkorb,
+  Tresor, Sicherung, Apps, Server und die kleinen Seiten sind eine `PageActivity`. Sie stehen auf einem neutralen Grund
+  (hell #F2F3F6, dunkel #0E0F11, Nachtmodus „schwarz“ bleibt schwarz), Karten liegen eine Stufe darüber, ohne Rahmen und
+  Schatten. `dressPage` setzt die Überschrift, die runden Knöpfe und die weichen Kanten oben und unten.
+  - Titel, Überschriften und Karten beginnen auf einer Linie: `page_margin`, 16 dp, ab 600 dp Breite 24 dp.
+  - `CardGroups` legt zusammengehörige Zeilen einer Liste auf eine Karte, feine Linien beginnen dort, wo der Text beginnt.
+    `dressForm` tut dasselbe für Seiten, die im XML aus Karten bestehen, `dressRow` für Datei-Zeilen.
+  - Eine Zeile: Titel 16 sp, Wert oder Erklärung 14 sp gedämpft. Bunte runde Zeichen (`setOrbSign`) nur, wo die Farbe die Sache
+    benennt (Einstellungsbereiche, Dateiarten); sonst einfarbige Symbole.
+  - Leisten über einer Liste (`floatingBar`) sind deckend, nichts scheint durch.
+- **Tablets** (ab 600 dp kleinster Breite, `values-sw600dp`): alles eine Stufe größer statt eines Handys in der Mitte. Zeilen 18/16 sp,
+  Überschriften 22 sp, Zeichen 48 dp, Dateibilder und Kacheln 1,25-fach, Videokarten ab 280 dp. Karten stehen ab 840 dp zu zweit, ab 1200 dp
+  zu dritt nebeneinander (`pageColumns`), und jede Reihe ist voll (`pageCardSpan`). Hat eine Seite der Einstellungen mehrere Abschnitte,
+  stehen diese als ganze Karten nebeneinander (`SectionColumns`). Text hat eine lesbare Breite (Texteditor 720 dp),
+  Bedienelemente bleiben beisammen (Mini-Player 640 dp, Videoleiste höchstens 960 dp und nie breiter als der Film).
+- **Auswählen**: Kästchen stehen in Listen (Papierkorb, Tresor) nur beim Auswählen. „Auswählen“, langes Drücken oder im Papierkorb ein Tipp
+  beginnt damit; Zurück beendet zuerst die Auswahl.
+- **Seitenmenü**: über jeder Gruppe steht klein, was sie ist (`NavigationItem.groupTitleRes`), statt einer Linie.
+- **Texteditor**: der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ steht als
+  gefülltes Wort daneben, sobald es etwas zu speichern gibt, sonst unter den drei Punkten.
+- **Fenster** (`ThemeOverlay.Ordo.NewDesign.Windows`): Dialoge, Blätter und Menüs liegen überall auf derselben neutralen Fläche.
+  Die Hauptaktion ist eine Pille, der Ausweg steht als Text daneben; Löschen für immer ist rot.
+- **Neutraler Grund unter Fotos** (`design/FloatingGlass.kt`): `neutralBackdrop` für die Fläche, eine Stufe heller Leisten, noch
+  eine Stufe Knöpfe und das Gewählte einer Leiste. Farbe trägt nur einen Zustand: Violett für Ausgewähltes, Rot fürs Löschen.
+- **Schwebendes Glas** (`floatAsGlass`): Schalter und Aktionsleisten liegen als runde Leiste über dem Inhalt, dahinter blendet
+  er weich aus. Jede Aktion trägt ein Wort; nur Zurück, Suche, Mehr und Schließen kommen ohne aus.
+- **Ordo Bilder als Mosaik** (`gallery/GalleryLayout.kt`): Bilder von Rand zu Rand mit 2 dp Fuge, das erste eines Tages groß, jede
+  Reihe voll; der Tag bleibt als Überschrift oben stehen.
+- **Erster Start** (`home/tour`): fünf Schritte in beiden Stilen. `TourFlow` legt die Reihenfolge fest, die Szenen der Bühne
+  (`StageScene`) sind Funktionen der Zeit und zeigen ohne Animationen ihr Endbild, die Vorschau (`HomePreview`) besteht aus
+  den Layouts der Startseite. Die Fotos darin malt `Scenery`; die App liefert keine Bilder mit.
+- **Der Ordner** (`FolderDrawable`) ist Ordos Zeichen: hinteres Blatt mit Reiter, vorderes Blatt etwas tiefer, Licht von oben,
+  feine Kante, weicher Schatten innerhalb der eigenen Fläche. Gezeichnet aus Pfaden (100 Einheiten breit), kein Bild, daher
+  in jeder Größe scharf; alle Ordner einer Farbe teilen sich die Farben (`FolderLook`). Grundfarbe ist ein ruhiges Blauviolett
+  (`FolderLook.ORDO`); die eigene Ordnerfarbe, eine Farbwelt oder ein selbst gewählter Akzent färben ihn. Ordner, die jedes
+  Handy hat (Download, DCIM, Music …), tragen ab 32 dp Breite ein geprägtes Zeichen (`folderSign`). Liste, Raster, Startseite,
+  Analyse, Sicherung, Papierkorb, Lesezeichen und Auswahlfenster nehmen ihn alle über `bindFolderIcon`.
+- **Bilder im Ordner**: Aus lokalen Ordnern schauen bis zu drei Bilder (unter 64 dp Breite eines), Videos oder Song-Cover heraus (`FolderContents`,
+  `FolderPeekFetcher`). Gelesen wird im Hintergrund, zwei Ordner zugleich, einmal je Änderung des Ordners; verlässt die Zeile den
+  Schirm, hört das Laden auf. Nie für Ordner mit `.nomedia`, versteckte Dateien, Server, Archive und Ordos eigene Daten.
+- **Dateien ohne Bild** sind Seiten mit umgeknickter Ecke in der Farbe ihrer Art und mit ihrer kurzen Endung
+  (`FilePageDrawable`), ab 44 dp auf einer ruhigen Kachel, so groß wie ein Foto; ohne kurze Endung steht dort das Zeichen der
+  Art.
+- **Akzent**: Solange niemand eine andere Farbe wählt, ist das Blauviolett der Ordner der Akzent des neuen Designs
+  (`ThemeOverlay.Ordo.Accent.Folder` statt Aurora, `AccentContrastTest`).
 
 ## Grenzen
 
@@ -84,14 +137,14 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Startseite (umgestellt)
 
-- Abstände, Größen und Rundungen der Startseite nehmen nur noch die φ-Reihe: Bildschirmrand 21 dp (Listenrand
-  `phi_13` + Kartenrand `phi_8`), Abschnitte 34 dp, Karteninnenrand 13/21 dp, Kacheln 8 dp.
+- Abstände, Größen und Rundungen der Startseite nehmen nur noch die φ-Reihe: Bildschirmrand 21 dp, klassisch 16 dp (Listenrand
+  `?ordoCardListGutter` + Kartenrand `phi_8`), Abschnitte 34 dp, Karteninnenrand 13/21 dp, Kacheln 8 dp.
 - Kategorie-, Schnellzugriff- und „Zuletzt“-Kacheln sind φ : 1 breit zu hoch (`PhiTileCardView`, `PhiImageView`); braucht
   der Inhalt mehr Höhe (große Schrift, schmales Telefon), wächst die Kachel mit, statt etwas abzuschneiden.
 - Speicherkarte: Beschriftung zu Prozentwert 61,8 : 38,2; „Öffnen“ und „Analysieren“ bleiben gleich breit.
 - Zwei-Tasten-Zeilen (Speicherkarte, „Abspielen“/„Zufällig“ in Ordo Musik): eine Zeile, Schrift 14 → 12 sp; passt ein Wort
   dann noch nicht, entfallen die Symbole, danach stehen die Tasten untereinander. Nie ein Umbruch im Wort (`ActionRowFit`).
-- Rundungen: Karten 21 dp, Kacheln 13 dp, Suchleiste 21 dp (Höhe 48 dp bleibt). Keine Silbentrennung auf der Startseite.
+- Rundungen: Karten und Kacheln 13 dp, Suchleiste 21 dp (Höhe 48 dp bleibt). Keine Silbentrennung auf der Startseite.
 - Kategorien bleiben auf Handys dreispaltig. Ab 600 dp bestimmt eine Mindestbreite von 148 dp die Spaltenzahl, höchstens
   sechs Spalten: 924 dp ergeben fünf, 1480 dp sechs. Dadurch stehen die neun Kategorien auf Tablets in mehreren ruhigen
   Reihen und zeigen wie auf dem Handy immer Name sowie Anzahl und Größe.
@@ -102,19 +155,33 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Einstellungen (umgestellt)
 
+- „Kacheln der Startseite“ hat ein eigenes Raster (`design_grid_icon_24dp`), „Startseite anpassen“ behält das Haus.
+  Weitere bisher doppelte Symbole innerhalb einer Seite, alle durch vorhandene Drawables getrennt:
+
+  - Musik: Akzentfarbe / Symbolfarben → Symbolfarben mit `apps_icon_white_24dp` statt der Palette.
+  - Video: Bild-in-Bild / Zurück zu Bild-in-Bild → Zurück mit `design_back_icon_24dp`.
+  - Video: Helligkeitsgeste / Helligkeit merken → Merken mit `save_icon_control_normal_24dp`.
+  - Video: Akzentfarbe / Sprecherfarben der Untertitel → Sprecher mit `people_icon_control_normal_24dp`.
+
+  `SettingsIconsTest` prüft alle `res/xml/settings_*.xml` auf doppelte Icon-Referenzen innerhalb einer Seite;
+  derzeit sind keine Ausnahmen nötig.
 - Alle Einstellungsseiten und ihre Suchergebnisse sind auf großen Fenstern als zentrierte, höchstens 840 dp breite
   Spalte gesetzt. Dazu gehören „Eingebaute Apps“, Standardordner und Lesezeichenordner; auch Trennlinien enden an der
   Spaltenkante. Unter 840 dp füllt die Spalte wie bisher die Fensterbreite.
 - Gilt nur für Ordos eigene Zeilen: Kopf „Akzentfarbe“, Kategoriezeilen der Übersicht, Auswahl-Dialoge mit Bildern.
   Die Standardzeilen von AndroidX behalten ihre Maße.
-- Akzentfarben: sichtbarer Kreis 34 dp in einer 55-dp-Tippfläche (≥ 48 dp), Auswahlring 3 dp stark im Abstand von
-  3 dp zum Kreis; Farbvorschau 144 × 89 dp (φ : 1). Abstände 8 / 13 / 21 dp.
+- Akzent- und Ordnerfarben: sichtbarer Kreis 40 dp in einem 55-dp-Feld, Auswahlring 3 dp stark im Abstand von 3 dp zum
+  Kreis. Die Reihen füllen die ganze Breite, jede von Rand zu Rand und gleichmäßig (zwölf Akzente als 6 + 6, zehn
+  Ordnerfarben einschließlich Designfarbe als 5 + 5 mit genau gleichen Spalten, bei genug Platz alle in einer Reihe). Limette
+  schließt den Farbkreis von Grün zurück zu Gelb; gespeichert wird `lime`, alle bisherigen Werte bleiben gleich.
+  Mindestens 50 dp von Farbe zu Farbe (`SwatchRowsLayout`, `AccentPageTest`); Farbvorschau 110 × 68 dp (φ : 1) rechts im Kopf der Zeile, bei großer Schrift darunter, für Akzent und Ordnerfarbe. Abstände 8 / 13 / 21 dp.
 - Auswahl-Dialoge: Bildfläche 89 × 55 dp (φ : 1, Rundung 13 dp), Zeilenrand 21 dp waagrecht und 13 dp senkrecht,
   Auswahlrahmen 3 dp mit Rundung 21 dp.
 - Kategoriezeilen: Symbolfeld 34 dp, Zeilenrand 21/13 dp, Mindesthöhe 55 dp, Titel 16 sp, Info-Text 12 sp (Caption).
 - Ausrichtung: die Symbolspalte des Akzent-Kopfes bleibt 56 dp breit wie `icon_frame` der AndroidX-Zeilen, damit
-  Symbole und Textkante mit den Standardzeilen fluchten. Der erste Farbkreis beginnt deshalb 45,5 dp (56 − (55 − 34) / 2)
-  nach dem Zeilenrand und die Vorschau bei 56 dp: diese beiden Werte folgen der AndroidX-Kante, nicht der Reihe.
+  Symbole und Textkante mit den Standardzeilen fluchten. Der erste Farbkreis beginnt am Zeilenrand unter dem
+  Symbol, der letzte endet am anderen Rand (die Reihe ragt dafür (55 − 40) / 2 = 7,5 dp über beide hinaus), die Vorschau
+  des klassischen Designs steht bei 56 dp auf der Textkante.
 - Keine Silbentrennung, höchstens zwei Ebenen (Titel, Info-Text). Nicht gemessen: noch kein Lauf von
   `e2e/settings-visual.sh` und kein Versatz-Messwert nach der Umstellung.
 
@@ -145,6 +212,20 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
   (`phi_radius_xl`), Kopf mit 34-dp-Symbol, Textkante des Kopfes fluchtet mit den Einträgen.
 - `ordo_row_ripple` hat Rundung 21 dp (gilt auch für Einstellungs- und Analysezeilen). Keine Silbentrennung.
 - Nicht gemessen: Symbol-Text-Versatz im Menü, Zeilenhöhen auf dem Gerät.
+
+Im neuen Design (27.12.2026):
+
+- Zeilen 55 / 69 / 93 dp mit Bildern von 34 / 48 / 72 dp, Rundung 8 dp, keine Trennlinien. Name 16 sp mittel, darunter eine
+  Zeile: wie viel, dann wann („12 Elemente · 3. Dez.“). Bilder, Chips und Pfad beginnen auf derselben Linie, 21 dp vom Rand.
+- Raster (`file_item_grid_design.xml`): die Fläche hat das Seitenverhältnis des Ordners (1,16), damit Ordner und Fotos sie
+  gleich füllen; Name darunter, dann Anzahl oder Größe.
+- Beim Auswählen steht am Ende jeder Zeile statt der drei Punkte ein Kreis, im Raster oben links auf dem Bild; ausgewählt trägt
+  er einen Haken auf der Akzentfarbe, die Zeile ist getönt. Oben stehen Anzahl, Namen und „Alles auswählen“.
+- Versteckte und ausgeschnittene Dateien: nur das Bild ist blasser, der Name bleibt gut lesbar.
+- Unten läuft die Liste in die Grundfarbe aus, über den Systemtasten und der Auswahlleiste; dahinter scheint nichts durch.
+- Auswahlleiste deckend, Symbole als Linien (`fileActionIcon`), „Löschen“ abgesetzt am Ende und rot; ein Ausweg, das X oben.
+- Ein Ordner öffnet sich aus der angetippten Zeile heraus, zurück schließt er sich dorthin (`FolderMotion`, `ordoSpring`);
+  ohne Bewegung oder mit ausgeschalteter Listenanimation wechselt die Liste einfach.
 
 ### Speicheranalyse, Tresor, Sicherung (umgestellt)
 

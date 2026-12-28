@@ -14,6 +14,7 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,6 +62,15 @@ class BookmarkDirectoriesTest {
         val moved = first.copy(path = second.path)
         BookmarkDirectories.replace(moved)
         assertEquals(listOf(moved), Settings.BOOKMARK_DIRECTORIES.valueCompat)
+    }
+
+    @Test
+    fun replaceIgnoresABookmarkThatWasRemovedElsewhere() {
+        val bookmark = BookmarkDirectory("Mine", Paths.get("/storage/emulated/0/First"))
+        BookmarkDirectories.add(bookmark)
+        BookmarkDirectories.remove(bookmark)
+        BookmarkDirectories.replace(bookmark.copy(customName = "Gone"))
+        assertTrue(Settings.BOOKMARK_DIRECTORIES.valueCompat.isEmpty())
     }
 
     @Test

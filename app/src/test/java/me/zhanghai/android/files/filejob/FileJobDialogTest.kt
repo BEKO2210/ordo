@@ -203,6 +203,28 @@ class FileJobDialogTest {
     }
 
     @Test
+    fun aTypedNameSurvivesARotationAndStillRenames() {
+        val intent = FileJobConflictDialogActivity::class.createIntent().putArgs(
+            FileJobConflictDialogFragment.Args(
+                item("src/a.txt", false), item("target/a.txt", false), CopyMoveType.COPY
+            ) { action, name, all -> answers += listOf(action, name, all) }
+        )
+        val controller = Robolectric.buildActivity(FileJobConflictDialogActivity::class.java, intent).setup()
+        idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).findViewById<EditText>(R.id.nameEdit)!!.setText("b.txt")
+
+        controller.recreate()
+        idle()
+
+        (ShadowDialog.getLatestDialog() as AlertDialog).apply {
+            assertEquals("b.txt", findViewById<EditText>(R.id.nameEdit)!!.text.toString())
+            assertEquals(context.getString(R.string.rename), getButton(DialogInterface.BUTTON_POSITIVE).text)
+            click(DialogInterface.BUTTON_POSITIVE)
+        }
+        assertEquals(listOf(listOf(FileJobConflictAction.RENAME, "b.txt", false)), answers)
+    }
+
+    @Test
     fun anInvalidOrUnchangedNameDoesNotRename() {
         conflictDialog(item("src/a.txt", false), item("target/a.txt", false)).apply {
             val name = findViewById<EditText>(R.id.nameEdit)!!

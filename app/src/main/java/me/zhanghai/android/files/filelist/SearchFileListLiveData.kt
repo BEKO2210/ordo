@@ -87,7 +87,10 @@ class SearchFileListLiveData(
             try {
                 val searchContent = Settings.FILE_LIST_SEARCH_CONTENT.valueCompat
                 val useRegex = Settings.FILE_LIST_SEARCH_REGEX.valueCompat
-                val listener = { paths: List<Path> ->
+                val listener = listener@{ paths: List<Path> ->
+                    if (generation != this.generation) {
+                        return@listener
+                    }
                     for (path in paths) {
                         val fileItem = try {
                             path.loadFileItem()
@@ -98,7 +101,9 @@ class SearchFileListLiveData(
                         }
                         fileList.add(fileItem)
                     }
-                    postValue(Loading(fileList.toList()))
+                    if (generation == this.generation) {
+                        postValue(Loading(fileList.toList()))
+                    }
                 }
                 if (searchContent || useRegex) {
                     ContentSearch(query, useRegex, searchContent)
@@ -115,6 +120,12 @@ class SearchFileListLiveData(
                 }
                 // TODO: Retrieval of previous value is racy.
                 postValue(Failure(valueCompat.value, e))
+            } catch (t: Throwable) {
+                if (generation != this.generation) {
+                    return@submit
+                }
+                // OutOfMemoryError and friends are not Exception; without this the list stays on Loading forever.
+                postValue(Failure(valueCompat.value, Exception(t)))
             }
         }
     }

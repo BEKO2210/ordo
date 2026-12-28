@@ -13,13 +13,17 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.text.format.DateUtils
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
@@ -28,8 +32,11 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.ImageViewCompat
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
@@ -41,13 +48,25 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import java.net.URI
 import java8.nio.file.Paths
+import me.zhanghai.android.files.design.Kind
+import me.zhanghai.android.files.design.PageListHeader
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
+import me.zhanghai.android.files.design.asOneCard
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.dressRow
+import me.zhanghai.android.files.design.dressTexts
+import me.zhanghai.android.files.design.keepWordsWhole
+import me.zhanghai.android.files.design.markDeletion
+import me.zhanghai.android.files.design.pageMargin
+import me.zhanghai.android.files.design.rowLines
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
@@ -55,9 +74,11 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.home.setTintedCircleIcon
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.setUpRestoreDeleteBar
 import me.zhanghai.android.files.ui.showRestoreDeleteBar
 import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showToast
@@ -77,6 +98,26 @@ class VaultFragment : Fragment() {
 
     private val noticeAdapter = NoticeAdapter()
     private val adapter = Adapter()
+
+    /** The new design only: how many files there are, and the word that starts a selection. */
+    private val header = PageListHeader {
+        it.headerText.isVisible = false
+        it.headerTitle.text = resources.getQuantityString(R.plurals.file_list_subtitle_file_count_format, adapter.items.size, adapter.items.size)
+        it.headerButton.setText(R.string.select)
+        it.headerButton.isInvisible = isSelecting
+        it.headerButton.setOnClickListener {
+            viewModel.isSelecting = true
+            updateSelection()
+        }
+    }
+
+    private val isSelecting: Boolean
+        get() = viewModel.isSelecting || viewModel.selectedIds.isNotEmpty()
+
+    /** The new design only: back leaves the selection first. */
+    private val selectionBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = endSelection()
+    }
 
     private var wasUnlocked: Boolean? = null
     private var deleteDialog: AlertDialog? = null
@@ -106,8 +147,15 @@ class VaultFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
-        binding.recyclerView.adapter = ConcatAdapter(noticeAdapter, adapter)
+        binding.recyclerView.adapter =
+            if (Settings.isNewDesign) ConcatAdapter(noticeAdapter, header, adapter) else ConcatAdapter(noticeAdapter, adapter)
+        if (Settings.isNewDesign) {
+            binding.recyclerView.asOneCard { noticeAdapter.itemCount + header.itemCount }
+        }
+        activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, selectionBackCallback)
+        adapter.showsBoxes = Settings.isNewDesign && isSelecting
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
             onRestore = {
@@ -118,6 +166,7 @@ class VaultFragment : Fragment() {
                 if (viewModel.selectedIds.isNotEmpty()) {
                     showToast(R.string.vault_restore_damaged_skipped, Toast.LENGTH_LONG)
                 }
+                viewModel.isSelecting = false
                 adapter.notifyDataSetChanged()
                 updateSelection()
                 reloadWhileJobsRun()
@@ -128,6 +177,7 @@ class VaultFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.restoreButton)
             .setIconResource(R.drawable.lock_open_icon_white_24dp)
         binding.lockedIcon.setTintedCircleIcon(R.drawable.lock_icon_white_24dp, R.color.home_vault)
+        if (Settings.isNewDesign) dressLockedView()
         binding.unlockButton.setOnClickListener {
             if (isDeviceSecure) {
                 authenticate()
@@ -172,8 +222,8 @@ class VaultFragment : Fragment() {
         }
         viewModel.openedFile.observe(viewLifecycleOwner) {
             if (it != null) {
-                viewModel.consumeOpenedFile()
-                view(it.first, it.second)
+                val opened = viewModel.consumeOpenedFile()
+                if (opened != null) view(opened.first, opened.second)
             }
         }
     }
@@ -208,6 +258,24 @@ class VaultFragment : Fragment() {
         if (!requireActivity().isChangingConfigurations) {
             viewModel.onStop()
         }
+    }
+
+    private fun placeName(path: String): String = path.substringBeforeLast('/').let { folder ->
+        val root = Environment.getExternalStorageDirectory().path
+        if (folder == root && Settings.isNewDesign) getString(R.string.home_storage_internal) else folder.removePrefix("$root/")
+    }
+
+    private fun dressLockedView() {
+        val context = requireContext()
+        binding.unlockButton.keepWordsWhole()
+        TextViewCompat.setTextAppearance(binding.lockedTitle, R.style.TextAppearance_Ordo_Display)
+        TextViewCompat.setTextAppearance(
+            binding.lockedMessage, R.style.TextAppearance_Ordo_Page_Row
+        )
+        binding.lockedMessage.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        TextViewCompat.setTextAppearance(
+            binding.emptyView, R.style.TextAppearance_Ordo_Page_Row
+        )
     }
 
     private fun authenticate() {
@@ -249,6 +317,8 @@ class VaultFragment : Fragment() {
         }
         val isEmpty = adapter.items.isEmpty()
         noticeAdapter.isVisible = !isEmpty
+        header.isVisible = Settings.isNewDesign && !isEmpty
+        if (header.isVisible) header.notifyItemChanged(0)
         binding.emptyView.isVisible = isUnlocked && isEmpty && viewModel.isLoading.value != true
         binding.emptyView.setText(
             if (viewModel.isKeyLost.value == true) {
@@ -265,12 +335,14 @@ class VaultFragment : Fragment() {
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.vault, menu)
+        // A closed lock beside open files says "locked"; the word says what a tap does.
+        if (Settings.isNewDesign) menu.findItem(R.id.action_lock).icon = null
     }
 
     @Deprecated("Deprecated in Java")
     override fun onPrepareOptionsMenu(menu: Menu) {
         val isUnlocked = viewModel.isUnlocked.value == true
-        val hasSelection = viewModel.selectedIds.isNotEmpty()
+        val hasSelection = viewModel.selectedIds.isNotEmpty() || Settings.isNewDesign && viewModel.isSelecting
         menu.findItem(R.id.action_lock).isVisible = isUnlocked && !hasSelection
         menu.findItem(R.id.action_select_all).isVisible = adapter.items.isNotEmpty()
     }
@@ -279,7 +351,7 @@ class VaultFragment : Fragment() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             android.R.id.home -> {
-                requireActivity().finish()
+                if (selectionBackCallback.isEnabled) endSelection() else requireActivity().finish()
                 true
             }
             R.id.action_lock -> {
@@ -307,10 +379,12 @@ class VaultFragment : Fragment() {
                 )
             )
             .setPositiveButton(R.string.trash_delete_permanently_action) { _, _ ->
+                viewModel.isSelecting = false
                 viewModel.delete(entries)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .apply { markDeletion() }
     }
 
     companion object {
@@ -344,7 +418,8 @@ class VaultFragment : Fragment() {
                 setClass(requireContext(), TextEditorInternalActivity::class.java)
             }
         }
-        startActivitySafe(intent)
+        // Only after a real start: a toast for "no app" must not keep the vault unlocked in the background.
+        if (startActivitySafe(intent)) viewModel.onViewerStarted(isForeign = intent.component == null)
     }
 
     private fun toggleSelection(entry: VaultEntry, position: Int) {
@@ -355,10 +430,26 @@ class VaultFragment : Fragment() {
         updateSelection()
     }
 
+    private fun endSelection() {
+        viewModel.isSelecting = false
+        viewModel.selectedIds.clear()
+        adapter.notifyDataSetChanged()
+        updateSelection()
+    }
+
     private fun updateSelection() {
         val count = viewModel.selectedIds.size
+        val selecting = Settings.isNewDesign && isSelecting
+        selectionBackCallback.isEnabled = selecting
+        if (adapter.showsBoxes != selecting) {
+            adapter.showsBoxes = selecting
+            adapter.notifyDataSetChanged()
+            if (header.isVisible) header.notifyItemChanged(0)
+        }
         requireActivity().title = if (count > 0) {
             getString(R.string.trash_selected_format, count)
+        } else if (selecting) {
+            getString(R.string.select)
         } else {
             getString(R.string.vault_title)
         }
@@ -382,7 +473,22 @@ class VaultFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                VaultNoticeItemBinding.inflate(LayoutInflater.from(parent.context), parent, false).apply {
+                    if (!Settings.isNewDesign) return@apply
+                    // It keeps files from being lost: a card of its own with a sign in the colour of a warning.
+                    val context = root.context
+                    val margin = pageMargin(context)
+                    root.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(margin, 0, margin, context.dpToDimensionPixelSize(8)) }
+                    root.setCardBackgroundColor(context.getColorByAttr(R.attr.ordoCardColor))
+                    root.dressTexts()
+                    val row = root.getChildAt(0) as LinearLayout
+                    row.gravity = Gravity.CENTER_VERTICAL
+                    row.setPadding(context.dpToDimensionPixelSize(16), context.dpToDimensionPixelSize(13), context.dpToDimensionPixelSize(16), context.dpToDimensionPixelSize(13))
+                    (row.getChildAt(0) as ImageView).apply {
+                        setImageResource(R.drawable.error_icon_white_24dp)
+                        imageTintList = ColorStateList.valueOf(Kind.ARCHIVE.tone(context).at(0.2f))
+                    }
+                }
             )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {}
@@ -397,12 +503,16 @@ class VaultFragment : Fragment() {
                 notifyDataSetChanged()
             }
 
+        /** New design only: the boxes are there while files are selected; the classic ones always. */
+        var showsBoxes = false
+
         override fun getItemCount(): Int = items.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
                 CheckableFileItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             ).apply {
+                if (Settings.isNewDesign) binding.dressRow()
                 // Unlike in the trash, a tap on the row opens the file; the box selects it.
                 binding.checkBox.isClickable = true
                 binding.checkBox.isFocusable = true
@@ -427,6 +537,10 @@ class VaultFragment : Fragment() {
                     )
                 )
             )
+            if (Settings.isNewDesign) {
+                val tile = MimeType.guessFromPath(entry.name).icon.takeIf { entry.isReadable }
+                if (tile != null) holder.binding.iconImage.bindFolderIcon(null, false, tile = tile)
+            }
             val isUnreadable = !entry.isReadable
             holder.binding.nameText.text = if (isUnreadable) getString(R.string.vault_damaged_file_name) else entry.name
             val addedAt = DateUtils.formatDateTime(
@@ -434,28 +548,29 @@ class VaultFragment : Fragment() {
             )
             val size = entry.size.asFileSize().formatHumanReadable(context)
             // Two lines are for a long path, cut at its start; what happened to a damaged file must be read whole.
-            holder.binding.descriptionText.maxLines = if (entry.damage != null) 4 else 2
+            holder.binding.descriptionText.maxLines = if (Settings.isNewDesign) maxOf(4, rowLines(context)) else if (entry.damage != null) 4 else 2
             holder.binding.descriptionText.text = when (entry.damage) {
                 VaultEntry.Damage.INFO -> getString(R.string.vault_item_recovered_description_format, addedAt, size)
                 VaultEntry.Damage.CONTENT -> getString(R.string.vault_item_damaged_description_format, addedAt, size)
                 null -> getString(
                     R.string.vault_item_description_format, addedAt, size,
                     // "Download/Urlaub" reads better than the full "/storage/emulated/0/…" path.
-                    entry.originalPath.substringBeforeLast('/')
-                        .removePrefix(Environment.getExternalStorageDirectory().path + "/")
+                    placeName(entry.originalPath)
                 )
             }
             holder.binding.checkBox.isChecked = entry.id in viewModel.selectedIds
+            if (Settings.isNewDesign) holder.binding.checkBox.isVisible = showsBoxes
             holder.binding.checkBox.setOnClickListener {
                 toggleSelection(entry, holder.bindingAdapterPosition)
             }
             holder.binding.root.setOnClickListener {
-                if (viewModel.selectedIds.isEmpty() && MimeType.guessFromPath(entry.name).isVideo) {
+                if (!isSelecting && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
                     val videos = items.filter { MimeType.guessFromPath(it.name).isVideo }
+                    viewModel.endForeignView()
                     VaultVideos.play(requireContext(), videos, entry)
                     viewModel.onViewerStarted()
-                } else if (viewModel.selectedIds.isEmpty() && !isUnreadable) {
+                } else if (!isSelecting && !isUnreadable) {
                     viewModel.open(entry)
                 } else {
                     // Also the only thing left for a file that cannot be read: select it to delete it.

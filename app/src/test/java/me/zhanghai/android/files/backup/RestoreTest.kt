@@ -50,6 +50,18 @@ class RestoreTest {
     }
 
     @Test
+    fun aVaultEntryMissingFromTheIndexIsRejected() {
+        val index = parseVaultIndex(vaultIndexText(listOf("DCIM/photo.jpg")))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            vaultFileRestorePath("$BACKUP_VAULT_FOLDER/2", index)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            vaultFileRestorePath("$BACKUP_VAULT_FOLDER/7", emptyMap())
+        }
+    }
+
+    @Test
     fun recognizesBothVaultFolderNamesFromExistingBackups() {
         assertTrue(restoreEntryPath("Vault/photo.jpg", isLegacyBackup = true).isVault)
         assertTrue(restoreEntryPath("Tresor/photo.jpg", isLegacyBackup = true).isVault)

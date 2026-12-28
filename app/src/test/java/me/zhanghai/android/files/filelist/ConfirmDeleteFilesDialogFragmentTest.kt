@@ -111,6 +111,15 @@ class ConfirmDeleteFilesDialogFragmentTest {
         assertEquals(listOf("Album"), Host.last!!.first.map { it.name })
     }
 
+    /** What is left of a selection of thousands after the end of the process. */
+    @Test
+    fun withoutFilesItClosesAndDeletesNothing() {
+        Settings.TRASH_ENABLED.putValue(false)
+        show()
+        assertTrue(host().childFragmentManager.fragments.none { it is ConfirmDeleteFilesDialogFragment })
+        assertNull(Host.last)
+    }
+
     /** Android ends the app when a saved state passes about 1 MB; thousands of files are more than that. */
     @Test
     fun aLargeSelectionStaysInTheProcessWhenItIsSaved() {
@@ -201,6 +210,15 @@ class ConfirmDeleteFilesDialogFragmentTest {
         dialog.click(DialogInterface.BUTTON_NEGATIVE)
         assertNull(Host.last)
         assertFalse(dialog.isShowing)
+    }
+
+    /** Among the APKs it looks like one app; what else the user keeps in its folder goes too, so the question says so. */
+    @Test
+    fun trashOfAnAppSavedInSeveralPartsNamesTheFolderAndItsContents() {
+        Settings.TRASH_ENABLED.putValue(true)
+        val app = fileItem("/storage/emulated/0/Download/Ordo APKs/Maps 1.2 (com.maps)", directory = true)
+            .copy(contentSize = 15)
+        assertEquals("Move folder “Maps 1.2 (com.maps)” and its contents to trash?", show(app).message())
     }
 
     @Test

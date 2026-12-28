@@ -12,6 +12,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.ui.PlayerView
+import com.google.android.material.button.MaterialButton
 import com.google.common.util.concurrent.ListenableFuture
 import java.time.Duration
 import java8.nio.file.Paths
@@ -168,6 +169,15 @@ class VideoBackgroundSessionTest {
         player.pause()
         press(2)
         assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun aCustomSleepTimerDoesNotShowOffAsChecked() {
+        actions().setSleepTimer(20)
+        waitFor("the sleep timer") { background.sleepTimer.isActive }
+        background.showSleepTimerSheet()
+        val off = dialogText(activity.getString(R.string.video_sleep_off)) as MaterialButton
+        assertFalse(off.isChecked)
     }
 
     @Test

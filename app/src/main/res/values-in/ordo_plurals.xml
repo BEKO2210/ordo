@@ -136,8 +136,14 @@
     <plurals name="settings_search_results">
         <item quantity="other">%d pengaturan ditemukan</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="other">%1$,d item</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="other">%1$d gambar</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="other">%1$d tahun lalu</item>
     </plurals>
     <plurals name="home_category_summary">
         <item quantity="other">%1$d · %2$s</item>
@@ -161,7 +167,7 @@
         <item quantity="other">Cadangan ini juga berisi %1$d berkas brankas. Berkas tersebut dilewati karena brankas tidak dibuka. Pulihkan cadangan sekali lagi dan buka brankas untuk mengembalikannya.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="other">Cadangan ini juga berisi %1$d berkas brankas. Berkas tersebut dikembalikan ke brankas, terenkripsi untuk perangkat ini. Ordo akan meminta Anda membuka brankas terlebih dahulu. Jika tidak, hanya berkas lainnya yang dipulihkan.</item>
+        <item quantity="other">Cadangan ini juga berisi %1$d berkas brankas. Berkas tersebut dikembalikan ke brankas, terenkripsi untuk perangkat ini. Ordo akan meminta Anda membuka brankas terlebih dahulu. Anda juga dapat memulihkan berkas lainnya saja.</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="other">%1$d berkas kembali ke brankas.</item>

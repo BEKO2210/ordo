@@ -124,6 +124,8 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <string name="ai_running">Ordo 正在执行计划…</string>
+    <string name="ai_interrupted_title">上次命令已中断</string>
+    <string name="ai_interrupted_text">有些文件可能已经移动或复制。再次运行命令前请先检查文件夹。</string>
     <string name="ai_ask_which">有多个文件夹同名。是哪一个？</string>
     <plurals name="ai_skipped">
         <item quantity="other">已跳过 %d 个</item>

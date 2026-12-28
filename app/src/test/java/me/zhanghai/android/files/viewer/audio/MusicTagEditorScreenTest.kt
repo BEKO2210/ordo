@@ -157,6 +157,19 @@ class MusicTagEditorScreenTest {
         assertEquals(activity.getString(R.string.music_tag_nothing_changed), activity.snackbarText())
     }
 
+    /** Files often carry the whole date; it must not keep anybody from changing the title. */
+    @Test
+    fun aDateTheFileCameWithDoesNotStopTheSave() {
+        val file = song("a", "flac", mapOf(TagField.TITLE to "Alt", TagField.YEAR to "2024-05-01"))
+        val activity = open(file)
+        assertEquals("2024-05-01", activity.value(TagField.YEAR))
+        activity.type(TagField.TITLE, "Neu")
+        val before = latestDialog()
+        activity.save()
+        assertNull(activity.field(TagField.YEAR).error)
+        assertTrue(latestDialog() !== before)
+    }
+
     @Test
     fun aBadYearOrTrackIsMarkedAndNothingIsWritten() {
         val file = song("a", tags = mapOf(TagField.TITLE to "Alt"))
@@ -234,7 +247,7 @@ class MusicTagEditorScreenTest {
     fun aFormatOrdoCannotWriteIsOnlyShown() {
         val file = File(folder.root, "a.wav").apply { writeBytes(ByteArray(64)) }
         val activity = open(file)
-        assertTrue(activity.notice().isShown)
+        waitFor("the notice") { activity.notice().isShown }
         assertEquals(
             activity.getString(R.string.music_tag_readonly_format, "WAV"),
             activity.findViewById<TextView>(R.id.noticeText).text.toString()

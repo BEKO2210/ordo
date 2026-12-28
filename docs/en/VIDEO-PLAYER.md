@@ -60,7 +60,7 @@ such button.
 - Tap on the picture shows or hides the bar (after 300 ms, the double-tap window). Double-tap in the left 28%
   strip jumps 10 s back, in the right 10 s forward, each further quick tap 10 s more (display “+20 s”); in the
   centre play/pause (mpv-android zones). Right-to-left swipe mirrors the sides like the slider.
-- Speed in the sheet with chips 0.5 · 0.75 · 1 · 1.25 · 1.5 · 2, pitch unchanged. Picture format cycles Fit → Fill →
+- Speed in the sheet with chips 0.5 · 0.75 · 1 · 1.25 · 1.5 · 2 · 2.5 · 3, pitch unchanged. Picture format cycles Fit → Fill →
   Stretch, briefly shown and announced as the button state.
 - Lock: everything disappears except Hold to unlock; hold 600 ms to unlock, TalkBack unlocks with
   double-tap (Unlock action). Locked, no tap seeks.
@@ -127,9 +127,11 @@ The library: at the top Continue watching (remembered positions from `VideoResum
 as a horizontal card row with progress bar and “0:41 left”), below that All videos from MediaStore (all
 storage, only existing files, hidden only with Show hidden files), newest first, as a grid with
 16:9 preview and runtime in the corner; without preview (broken file) a calm video icon in the centre. Camera
-names (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, or Samsung `JJJJMMTT_hhmmss`) are titled by their timestamp, e.g.
-“18 Nov · 14:19” in the device language; TalkBack also names the real file. The list fades softly over 55 dp top and bottom
-like the music library. A chip row filters by folder (order by newest video; visible from two
+names and other clearly machine-made titles (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, Samsung `JJJJMMTT_hhmmss`,
+`lv_<digits>_<yyyyMMddHHmmss>`, `grok_video_…`, Screenrecorder, WhatsApp Video / `VID-…-WA…`) are titled by their
+timestamp, e.g. “18 Nov · 14:19” in the device language — from the name when it holds a stamp, otherwise from the
+file; a title a person could have typed stays. TalkBack also names the real file. The list fades softly over 55 dp top
+and bottom like the music library. A chip row filters by folder (order by newest video; visible from two
 folders). Columns: about 180 dp per column, at least two; from 600 dp as wide as the music library content
 (`musicContentWidthDp`). Previews come from the platform (`ContentResolver.loadThumbnail` from
 Android 10, below that `ThumbnailUtils.createVideoThumbnail`) into a memory cache. Without storage access the same
@@ -164,6 +166,27 @@ effective together with Ordo’s token). Logic without Android in `VideoLibrary`
   item) and Show in folder (one item; file list in the parent folder, scrolled to and selected). Back
   exits selection first, then search, then the series page.
 
+## The new design
+
+Only while Settings › Appearance › Design is set to "New" (`Settings.isNewDesign`); the classic one stays as it was. The files
+`…Look.kt` only dress the existing views: ids, gestures and settings are the same in both.
+
+- **Library** (`library/VideoLibraryLook`): the film started last stands at the top from edge to edge, with its name, progress,
+  "Continue watching" and "Video info". If the device gives no picture of it, the next started one with a picture takes its
+  place, and without any picture a cover made from the name. The folder chips sit under the title in the same bar on the same
+  ground, with a soft edge below them; only the films scroll away. The sideways chip row fades exactly at the screen edge
+  (`EdgeFadeHorizontalScrollView` / `fadeEnds`), not through the middle of the first and last pill. On a low window (height
+  under 480 dp) the chips scroll with the page and fade out before the bar instead of being cut hard. The space the list
+  leaves for the bar grows with the chip row (also when it is absent or the font is large). Below that "Also started" and the
+  shelves; a heading with an arrow opens the whole shelf. Every card shows one time: the length or, once started, what is left.
+- **Player** (`VideoPlayerLook`): previous, −10, pause, +10 and next stand on the picture, below it the seek line with its times
+  (on the right what is left; a tap shows the whole length) and five tools with their names. Upright, all of it moves right
+  under the film. Chapters are gaps in the seek line. Only the edges get darker, not the film.
+- **Sheets** (`VideoSheetLook`): "More" is a grid of tiles. The Sound sheet explains itself without technical terms, and its
+  switch stands at the equalizer it turns on.
+- **Colour:** one accent per screen (the chosen one, else orange) for progress, switches and ticks; everything else is neutral.
+  White text keeps 4.5:1 even over a white film (`VideoLookTest`).
+
 ## Vault videos
 
 A video in the vault opens (vault unlocked) in Ordo’s player; vault videos are the queue.
@@ -193,7 +216,7 @@ All screens of Ordo Music and Ordo Video (player, library, tag editor, Sound she
 take the accent colour from the theme (`colorPrimary`/`colorOnPrimary` of the accent overlays, whose contrasts
 `accent_colors.xml` sets for light and dark); no accent colour is fixed in there. Each of the two apps has in
 its settings its own Colour choice: Same as Ordo (default; follows Ordo’s accent and, when on, colours from the
-wallpaper) or one of Ordo’s six accents (`AccentPreference`, as `AppAccentPreference` with
+wallpaper) or one of Ordo’s twelve accents (`AccentPreference`, as `AppAccentPreference` with
 Same as Ordo first) or, from Android 12, a custom colour (`CustomAccentPreference`, Custom colour row below:
 colour pairs from Combo Studio or a hex code). A custom choice still applies when wallpaper colours are on,
 because it is explicit.
@@ -210,7 +233,7 @@ Via the library gear (`settings_video.xml`, values in `Settings.kt`, meaning in 
 
 - **Appearance:** Colour (see above).
 - **Playback:** At the end (same setting as the Repeat button), Resume (Ask / Always automatically / Never),
-  Default speed (0.5–2×), Double-tap jump (5/10/15/30 s; also applies to the ± buttons,
+  Default speed (0.5–3×), Double-tap jump (5/10/15/30 s; also applies to the ± buttons,
   their icon and TalkBack text; 15 s uses the plain arrow symbol because Material Symbols has no replay_15),
   Picture format at start (Fit / Fill / Stretch, like the button), Orientation (Follow the video / Like the system / Always
   landscape, phones only), Keep screen on.

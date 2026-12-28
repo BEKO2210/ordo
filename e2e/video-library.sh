@@ -105,8 +105,11 @@ end_mode() {
 }
 end_mode "Automatisch weiter|Play next automatically"
 scroll_back "Als Nächstes · S1 F2|Up next · S1 E2" 8
+scroll_in down; scroll_in down # to the very top: the line may still lie under the bar, where a tap does not reach it
 ui tap "Als Nächstes · S1 F2|Up next · S1 E2" >/dev/null; wait_on viewer.video.VideoPlayerActivity 8
-check "auto-advance stays in the season (S01E03 plays)" ui wait "Dark.S01E03" 22 # the rest of the episode, then the next
+# The title stands in the controls, and they are hidden while a film runs: the session knows it at any time.
+episode() { a shell dumpsys media_session | grep -A25 "package=$PKG" | grep -q "description=.*$1" || ui has "$1"; }
+check "auto-advance stays in the season (S01E03 plays)" eventually 25 episode "Dark.S01E03" # the rest of the episode, then the next
 media_key PAUSE 1.5
 back 2
 library
@@ -114,6 +117,7 @@ end_mode "Anhalten|Stop at the end"
 
 library
 scroll_to "Der lange Film" 4 # its title, below the window on a phone (A15, qa8)
+scroll_in up >/dev/null 2>&1; ui has "Der lange Film" || scroll_back "Der lange Film" 4 # not half in the gesture strip (S21)
 ui longtap "Der lange Film" >/dev/null
 # Trash shows in the toolbar only if there is room (ifRoom): on an upright phone it is in the overflow menu.
 ui has "In den Papierkorb|Move to trash|Löschen|Delete" || { ui tap "Weitere Optionen|More options" >/dev/null; sleep 1; }

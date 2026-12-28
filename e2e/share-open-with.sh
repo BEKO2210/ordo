@@ -98,7 +98,7 @@ share_selected() {
     ui tap selectionShareButton >/dev/null
 }
 share_plain() { open_dir && share_selected "$PLAIN"; }
-share_entry() { open_dir; ui tap ordo-e2e-share.zip >/dev/null; eventually 10 eval 'ui has "$ENTRY"' && share_selected "$ENTRY"; }
+share_entry() { open_dir; ui tap ordo-e2e-share.zip >/dev/null; ui wait "Öffnen|Open" 5 >/dev/null; ui tap "Öffnen|Open" >/dev/null; eventually 10 eval 'ui has "$ENTRY"' && share_selected "$ENTRY"; }
 open_note_with() { open_dir; row_menu "$NOTE" && ui tap "Öffnen mit|Open with"; }
 # The receiving side: Ordo's "Save as" opens its folder picker (create mode, Download, same name) and Save writes it.
 save_as_default() {
@@ -121,7 +121,7 @@ a shell "rm -f $DL/$PLAIN"
 
 # 2. An entry inside a ZIP: the share goes through a copy in the open cache.
 open_dir
-ui tap ordo-e2e-share.zip >/dev/null
+ui tap ordo-e2e-share.zip >/dev/null; ui wait "Öffnen|Open" 5 >/dev/null; ui tap "Öffnen|Open" >/dev/null
 check_or_abort "2: the ZIP opens in the list and shows its entry" eventually 10 eval 'ui has "$ENTRY"'
 share_selected "$ENTRY"
 check_or_abort "2: the share sheet opens for the entry" eventually 15 sheet_open
@@ -143,7 +143,7 @@ ui tap textEdit >/dev/null; sleep 1
 a shell input text "$WORD"; sleep 1
 a shell input keyevent 111; sleep 1 # the keyboard away (Escape)
 guard
-check "3: the editor marks the text as changed" ui has "*$NOTE"
+check "3: the editor marks the text as changed" ui has "*$NOTE|Nicht gespeichert|Not saved"
 ui tap action_save >/dev/null
 check "3: the file on disk has the typed word" eventually 10 eval 'a shell "cat $DIR/$NOTE" | grep -q "$WORD"'
 check "3: the file on disk changed" eval '[ "$(device_md5 "$DIR/$NOTE")" != "$note_before" ]'

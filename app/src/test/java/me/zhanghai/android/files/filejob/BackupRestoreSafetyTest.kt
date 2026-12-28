@@ -364,4 +364,22 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
             writeBytes(bytes)
         }
     }
+
+    /** A log or a recording: the backup knew its size from the walk through the folders and saved only that much. */
+    @Test
+    fun aFileThatGrewSinceTheScanIsSavedWhole() {
+        val note = file("DCIM/note.txt", "short", storage)
+        val target = file("growing.zip", "")
+        fs.beforeRead = { path -> if (path == note.path()) note.appendText(" and longer") }
+        every { Os.readlink(any()) } returns target.path
+        val job = BackupJob(listOf(note.parentFile!!.path()), false, Uri.fromFile(target), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        job.runJobOk()
+
+        assertEquals(1, (status() as BackupStatus.Done).fileCount)
+        ZipFile(target).use { zip ->
+            assertEquals(note.readText(), zip.getInputStream(zip.getEntry("DCIM/note.txt")).reader().readText())
+        }
+    }
 }

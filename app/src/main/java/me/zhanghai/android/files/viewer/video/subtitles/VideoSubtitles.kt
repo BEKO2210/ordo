@@ -61,6 +61,7 @@ import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.VideoInfo
+import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 /**
  * Subtitles of Ordo Video, without a new library. Tracks inside the film go through Media3's track selection.
@@ -95,6 +96,7 @@ class VideoSubtitles(
     private var initialApplied = false
     private var scanJob: Job? = null
     private var loadJob: Job? = null
+    private var loadingFile: FileSubtitle? = null
     private var timeline: SubtitleTimeline<Cue>? = null
     /** The file on screen and the charset it was read with. */
     var activeFile: FileSubtitle? = null
@@ -120,8 +122,12 @@ class VideoSubtitles(
         handler.post { path?.let(::loadPicked) }
     }
 
+    // False in "Sound only" (no picture): no 50 ms ticker and no 0.9× for unread lines. PiP stays true.
+    private var visible = true
+
     private val ticker = object : Runnable {
         override fun run() {
+            if (!visible) return
             showCues(force = false)
             handler.removeCallbacks(this)
             if ((timeline != null || embeddedFormat != null) && player.isPlaying) handler.postDelayed(this, TICK_MS)
@@ -194,8 +200,9 @@ class VideoSubtitles(
             // Cues already prepared keep their old file styles: read the file on screen again, or have the renderer
             // send a track's cues again (a seek to here, one short re-buffer).
             if (reread) {
-                activeFile?.let(::loadFile)
-                if (activeFile == null && embeddedFormat != null) {
+                val file = loadingFile ?: activeFile
+                file?.let(::loadFile)
+                if (file == null && embeddedFormat != null) {
                     embedded.clear()
                     player.seekTo(player.currentPosition)
                 }
@@ -251,8 +258,9 @@ class VideoSubtitles(
                 parameters.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
             }
             is SubtitleChoice.Track -> {
-                stopFile()
+                // First: a track that is gone meanwhile must not take the file on screen with it.
                 val (group, index) = findTrack(choice) ?: return
+                stopFile()
                 parameters.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                     .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
             }
@@ -287,6 +295,18 @@ class VideoSubtitles(
     /** Ordo's own picker, opened in the film's folder. */
     fun pickFile() {
         picker.launch(currentPath()?.parent)
+    }
+
+    /** Picture gone ("Sound only"): stop the ticker and any reading-aid slowdown; PiP keeps [visible] true. */
+    fun setVisible(visible: Boolean) {
+        if (this.visible == visible) return
+        this.visible = visible
+        if (!visible) {
+            handler.removeCallbacks(ticker)
+            slowDown(false)
+        } else {
+            ticker.run()
+        }
     }
 
     /** Subtitle files as rows of "Video info", like its rows of the film's tracks (language, then the file). */
@@ -440,6 +460,9 @@ class VideoSubtitles(
         store.write(id, newEntry)
     }
 
+    val isVaultFilm: Boolean
+        get() = VaultVideos.isVault(mediaId)
+
     private fun currentPath(): Path? =
         mediaId?.takeIf { !it.startsWith("${ContentResolver.SCHEME_CONTENT}:") }
             ?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
@@ -462,6 +485,7 @@ class VideoSubtitles(
 
     private fun loadFile(file: FileSubtitle) {
         loadJob?.cancel()
+        loadingFile = file
         val forId = mediaId
         val loadEntry = entry
         val options = options()
@@ -470,6 +494,7 @@ class VideoSubtitles(
                 runCatching { parse(file, loadEntry, options) }
             }
             if (forId != mediaId) return@launch
+            loadingFile = null
             result.onSuccess { parsed ->
                 timeline = parsed.timeline
                 updateEmbedded()
@@ -503,6 +528,7 @@ class VideoSubtitles(
 
     private fun stopFile() {
         loadJob?.cancel()
+        loadingFile = null
         handler.removeCallbacks(ticker)
         if (timeline != null) {
             playerView.subtitleView?.setCues(emptyList())
@@ -557,8 +583,10 @@ class VideoSubtitles(
         }
         val timeline = timeline ?: return
         val cues = timeline.cuesAt(player.currentPosition * 1000, entry.delayMs * 1000)
-        slowDown(Settings.VIDEO_SUBTITLE_SLOW_DOWN.valueCompat &&
-            timeline.fastAt(player.currentPosition * 1000, entry.delayMs * 1000))
+        slowDown(
+            visible && Settings.VIDEO_SUBTITLE_SLOW_DOWN.valueCompat &&
+                timeline.fastAt(player.currentPosition * 1000, entry.delayMs * 1000)
+        )
         if (!force && cues == shownCues) return
         shownCues = cues
         playerView.subtitleView?.setCues(intoPicture(cues, shownRatio))

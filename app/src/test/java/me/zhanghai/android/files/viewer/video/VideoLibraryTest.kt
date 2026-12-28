@@ -62,12 +62,31 @@ class VideoLibraryTest {
 
     @Test
     fun cameraNamesGiveTheirMoment() {
-        assertEquals(listOf(2026, 11, 18, 14, 19), VideoLibrary.cameraTime("VID_20261118_141941_123")?.toList())
-        assertEquals(listOf(2026, 11, 18, 14, 19), VideoLibrary.cameraTime("PXL_20261118_141941123")?.toList())
-        assertEquals(listOf(2026, 1, 2, 3, 4), VideoLibrary.cameraTime("20260102_030405")?.toList())
-        assertEquals(null, VideoLibrary.cameraTime("Urlaub 2026"))
-        assertEquals(null, VideoLibrary.cameraTime("VID_20261318_141941"))
-        assertEquals(null, VideoLibrary.cameraTime("VID_20260231_120000"))
+        val cases = listOf(
+            "VID_20261118_141941_123" to listOf(2026, 11, 18, 14, 19),
+            "PXL_20261118_141941123" to listOf(2026, 11, 18, 14, 19),
+            "20260102_030405" to listOf(2026, 1, 2, 3, 4),
+            "lv_7688081552466562321_20261227054721" to listOf(2026, 12, 27, 5, 47),
+            "grok_video_2026-12-27-05-24-21" to listOf(2026, 12, 27, 5, 24),
+            "grok_video_2026-12-27-05-2" to null, // truncated clock: not a full stamp
+            "Screenrecorder-2026-12-27-14-14-15" to listOf(2026, 12, 27, 14, 14),
+            "ScreenRecording_20261227_141415" to listOf(2026, 12, 27, 14, 14),
+            "VID-20261227-WA0001" to null, // date only → file time via isMachineMade
+            "Urlaub 2026" to null,
+            "VID_20261318_141941" to null,
+            "VID_20260231_120000" to null,
+            "Sommer am See" to null,
+        )
+        for ((name, want) in cases) {
+            assertEquals(name, want, VideoLibrary.cameraTime(name)?.toList())
+        }
+        assertEquals(true, VideoLibrary.isMachineMade("lv_1_20261227054721"))
+        assertEquals(true, VideoLibrary.isMachineMade("grok_video_2026-12-27-05-2"))
+        assertEquals(true, VideoLibrary.isMachineMade("WhatsApp Video 2026-12-27 at 14.14.15"))
+        assertEquals(true, VideoLibrary.isMachineMade("VID-20261227-WA0001"))
+        assertEquals(false, VideoLibrary.isMachineMade("Urlaub 2026"))
+        assertEquals(false, VideoLibrary.isMachineMade("Sommer am See"))
+        assertEquals(false, VideoLibrary.isMachineMade("My trip to Camera"))
     }
 
     @Test

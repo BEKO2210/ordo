@@ -17,9 +17,11 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.util.getQuantityString
@@ -196,11 +198,14 @@ fun deleteUnfinishedBackup() {
 private fun deleteUnfinishedBackup(uri: Uri) {
     try {
         val pfd = contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("Cannot open $uri")
-        val isComplete = ParcelFileDescriptor.AutoCloseInputStream(pfd).channel.use { channel ->
-            val tail = ByteBuffer.allocate(minOf(channel.size(), ZIP_END_SEARCH_SIZE).toInt())
-            channel.position(channel.size() - tail.capacity())
-            while (tail.hasRemaining() && channel.read(tail) >= 0) Unit
-            hasZipEnd(tail.array())
+        val isComplete = ParcelFileDescriptor.AutoCloseInputStream(pfd).use { input ->
+            val channel = input.channel
+            val size = channel.size()
+            val complete = channel.isCompleteBackup(size)
+            if (channel.size() != size) {
+                throw IOException("$uri changed while checking")
+            }
+            complete
         }
         if (!isComplete && !DocumentsContract.deleteDocument(contentResolver, uri)) {
             throw IOException("Cannot delete $uri")
@@ -213,19 +218,99 @@ private fun deleteUnfinishedBackup(uri: Uri) {
     markBackupFinished(uri)
 }
 
-// The end record (22 bytes) and a comment of at most 64 KiB.
+private const val ZIP_END_SIZE = 22
 private const val ZIP_END_SEARCH_SIZE = 22L + 65_535
+private const val ZIP_CENTRAL_HEADER_SIGNATURE = 0x02014b50L
+private const val ZIP_END_SIGNATURE = 0x06054b50L
+private const val ZIP64_END_SIGNATURE = 0x06064b50L
+private const val ZIP64_LOCATOR_SIGNATURE = 0x07064b50L
+private const val ZIP64_END_SIZE = 56
+private const val ZIP64_LOCATOR_SIZE = 20
+private const val ZIP16_MAX = 0xFFFF
+private const val ZIP32_MAX = 0xFFFFFFFFL
 
-/**
- * Whether [tail], the end of a file, holds the end record a ZIP gets only once it is closed. Its comment must reach to
- * the end of the file: a record before that belongs to a ZIP inside the backup.
- */
-internal fun hasZipEnd(tail: ByteArray): Boolean =
-    (tail.size - 22 downTo 0).any {
-        tail[it] == 0x50.toByte() && tail[it + 1] == 0x4b.toByte() && tail[it + 2] == 0x05.toByte() &&
-            tail[it + 3] == 0x06.toByte() &&
-            (tail[it + 20].toInt() and 0xFF) + (tail[it + 21].toInt() and 0xFF) * 256 == tail.size - 22 - it
+private fun FileChannel.isCompleteBackup(size: Long): Boolean {
+    if (size < ZIP_END_SIZE) return false
+    val tailSize = minOf(size, ZIP_END_SEARCH_SIZE).toInt()
+    val tail = readBytes(size - tailSize, tailSize)
+    val endOffsetInTail = tail.findZipEnd() ?: return false
+    val endOffset = size - tailSize + endOffsetInTail
+    val diskNumber = tail.u16(endOffsetInTail + 4)
+    val centralDirectoryDisk = tail.u16(endOffsetInTail + 6)
+    val entriesOnDisk = tail.u16(endOffsetInTail + 8)
+    val totalEntries = tail.u16(endOffsetInTail + 10)
+    val centralDirectorySize = tail.u32(endOffsetInTail + 12)
+    val centralDirectoryOffset = tail.u32(endOffsetInTail + 16)
+    val usesZip64 = diskNumber == ZIP16_MAX || centralDirectoryDisk == ZIP16_MAX ||
+        entriesOnDisk == ZIP16_MAX || totalEntries == ZIP16_MAX ||
+        centralDirectorySize == ZIP32_MAX || centralDirectoryOffset == ZIP32_MAX
+    val centralDirectory: Pair<Long, Long>
+    val centralDirectoryEnd: Long
+    if (usesZip64) {
+        val locatorOffset = endOffset - ZIP64_LOCATOR_SIZE
+        if (locatorOffset < 0) return false
+        val locator = readBytes(locatorOffset, ZIP64_LOCATOR_SIZE)
+        if (locator.u32(0) != ZIP64_LOCATOR_SIGNATURE || locator.u32(4) != 0L || locator.u32(16) != 1L) {
+            return false
+        }
+        val end64Offset = locator.u64(8) ?: return false
+        if (end64Offset > locatorOffset - ZIP64_END_SIZE) return false
+        val end64 = readBytes(end64Offset, ZIP64_END_SIZE)
+        if (end64.u32(0) != ZIP64_END_SIGNATURE) return false
+        val recordSize = end64.u64(4) ?: return false
+        if (recordSize < 44 || recordSize > locatorOffset - end64Offset - 12) return false
+        if (end64.u32(16) != 0L || end64.u32(20) != 0L) return false
+        val entriesOnDisk64 = end64.u64(24) ?: return false
+        val totalEntries64 = end64.u64(32) ?: return false
+        if (entriesOnDisk64 != totalEntries64) return false
+        val size64 = end64.u64(40) ?: return false
+        val offset64 = end64.u64(48) ?: return false
+        centralDirectory = offset64 to size64
+        centralDirectoryEnd = end64Offset
+    } else {
+        if (diskNumber != 0 || centralDirectoryDisk != 0 || entriesOnDisk != totalEntries) return false
+        centralDirectory = centralDirectoryOffset to centralDirectorySize
+        centralDirectoryEnd = endOffset
     }
+    val (offset, directorySize) = centralDirectory
+    if (directorySize < 4 || centralDirectoryEnd < offset || centralDirectoryEnd - offset < directorySize) {
+        return false
+    }
+    return readBytes(offset, 4).u32(0) == ZIP_CENTRAL_HEADER_SIGNATURE
+}
+
+private fun ByteArray.findZipEnd(): Int? {
+    if (size < ZIP_END_SIZE) return null
+    for (offset in size - ZIP_END_SIZE downTo 0) {
+        if (u32(offset) == ZIP_END_SIGNATURE && u16(offset + 20) == size - ZIP_END_SIZE - offset) {
+            return offset
+        }
+    }
+    return null
+}
+
+private fun FileChannel.readBytes(position: Long, length: Int): ByteArray {
+    val buffer = ByteBuffer.allocate(length)
+    position(position)
+    while (buffer.hasRemaining()) {
+        if (read(buffer) <= 0) throw EOFException()
+    }
+    return buffer.array()
+}
+
+private fun ByteArray.u16(offset: Int): Int =
+    (this[offset].toInt() and 0xFF) or ((this[offset + 1].toInt() and 0xFF) shl 8)
+
+private fun ByteArray.u32(offset: Int): Long =
+    u16(offset).toLong() or (u16(offset + 2).toLong() shl 16)
+
+private fun ByteArray.u64(offset: Int): Long? {
+    var value = 0L
+    for (index in 7 downTo 0) {
+        value = (value shl 8) or (this[offset + index].toLong() and 0xFFL)
+    }
+    return value.takeIf { it >= 0 }
+}
 
 /** Entry names mirror the folders on the device, so a restored backup looks familiar. */
 fun backupEntryName(path: String, storageRoot: String): String {
@@ -294,9 +379,8 @@ class BackupSourceStream(
         }
         val size = try {
             inputStream.read(buffer, offset, minOf(length.toLong(), remainingSize).toInt())
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             throw BackupSourceException(fileName, e)
         }
         if (size < 0) {

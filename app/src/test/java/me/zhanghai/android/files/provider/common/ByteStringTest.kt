@@ -55,7 +55,6 @@ class ByteStringTest {
         assertThrows(IllegalArgumentException::class.java) { value.split(ByteString.EMPTY) }
     }
 
-    @org.junit.Ignore("bug: substring search excludes the final legal start index")
     @Test fun substringSearchFindsAMatchAtTheLastPossibleIndex() {
         assertEquals(2, "abc".toByteString().indexOf("c".toByteString()))
         assertEquals(0, "abc".toByteString().indexOf("abc".toByteString()))

@@ -117,7 +117,11 @@ internal object ForeignCopyMove {
         }
         // We don't take error when copying attribute fatal, so errors will only be logged from
         // now on.
-        val targetAttributeView = target.getFileAttributeView(BasicFileAttributeView::class.java)!!
+        // A copied symlink must not have its times written through to the link target.
+        val targetAttributeView = target.getFileAttributeView(
+            BasicFileAttributeView::class.java,
+            *if (sourceAttributes.isSymbolicLink) arrayOf(LinkOption.NOFOLLOW_LINKS) else emptyArray()
+        )!!
         val lastModifiedTime = sourceAttributes.lastModifiedTime()
             .takeIf { it != FileTime::class.EPOCH }
         val lastAccessTime = if (copyOptions.copyAttributes) {
@@ -158,6 +162,7 @@ internal object ForeignCopyMove {
         }
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
+        if (copyOptions.replaceExisting && !targetWasFree) requireOtherFile(source, target)
         val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
         if (target.isLinuxPath) {
@@ -179,6 +184,75 @@ internal object ForeignCopyMove {
             removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
         }
+    }
+
+    /**
+     * The same file can be reached in two ways (a server on this very phone, a folder of the system's file picker):
+     * deleting the source of such a move would delete its target. An empty file made beside [target] shows it, as it
+     * then lies beside [source] too.
+     */
+    @Throws(IOException::class)
+    private fun requireOtherFile(source: Path, target: Path) {
+        if (source.fileName?.toString() != target.fileName?.toString()) return
+        if (source == target) {
+            throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
+        }
+        var lastExists: FileAlreadyExistsException? = null
+        repeat(8) {
+            val probe = uniquePartFile(target)
+            val journalPath = probe.toJournalString()
+            // A taken name is not our probe: keep it out of the journal and never delete it.
+            if (probe.exists(LinkOption.NOFOLLOW_LINKS)) {
+                lastExists = FileAlreadyExistsException(probe.toString())
+                return@repeat
+            }
+            partFileJournal?.record(journalPath)
+            var isOurs = false
+            var isGone = false
+            try {
+                val besideSource = try {
+                    probe.createFile()
+                    isOurs = true
+                    source.resolveSibling(probe.fileName.toString())
+                } catch (e: FileAlreadyExistsException) {
+                    if (!isOurs) {
+                        isGone = true
+                        lastExists = e
+                        return@repeat
+                    }
+                    throw e
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                    return
+                } catch (e: UnsupportedOperationException) {
+                    e.printStackTrace()
+                    return
+                }
+                if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    throw FileSystemException(
+                        source.toString(), target.toString(), "Source and target are the same file"
+                    )
+                }
+                return
+            } finally {
+                if (isOurs) {
+                    // Retry once; a kill or permanent failure stays in the journal for the next start.
+                    for (attempt in 0..1) {
+                        try {
+                            probe.deleteIfExists()
+                            break
+                        } catch (e: IOException) {
+                            if (attempt == 1) e.printStackTrace()
+                        } catch (e: UnsupportedOperationException) {
+                            e.printStackTrace()
+                            break
+                        }
+                    }
+                }
+                if (isGone) partFileJournal?.forget(journalPath) else partFileJournal?.forgetIfGone(journalPath)
+            }
+        }
+        throw lastExists ?: IOException("Cannot create a temporary probe next to $target")
     }
 
     /**
@@ -603,8 +677,10 @@ internal object ForeignCopyMove {
             replaceJournal?.forget(journalRecord)
             throw e
         }
-        replaceJournal?.forget(journalRecord)
+        // As LinuxCopyMove.renamePartOverTarget: the old file first, then its record. A record is never kept for one that
+        // could not be deleted: it would put the old file back once the new one is deleted or moved away.
         deleteQuietly(backup)
+        replaceJournal?.forget(journalRecord)
         return result
     }
 

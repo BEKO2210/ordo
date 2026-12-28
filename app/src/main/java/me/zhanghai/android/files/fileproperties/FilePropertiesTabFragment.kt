@@ -5,16 +5,19 @@
 
 package me.zhanghai.android.files.fileproperties
 
+import android.graphics.drawable.GradientDrawable
 import android.location.Geocoder
 import android.os.Bundle
+import android.text.Layout
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.view.forEach
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
@@ -26,12 +29,14 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FilePropertiesAddressItemBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabFragmentBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabItemBinding
+import me.zhanghai.android.files.design.keepWordsWhole
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.awaitGetFromLocation
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
 import me.zhanghai.android.files.util.isGeocoderPresent
 import me.zhanghai.android.files.util.layoutInflater
@@ -57,7 +62,11 @@ abstract class FilePropertiesTabFragment : Fragment() {
 
     /** The new design lists facts about the file; the boxes of the classic one look like a form to fill in. */
     private fun LinearLayout.asFacts() {
-        dividerDrawable = AppCompatResources.getDrawable(context, R.drawable.design_gap_3)
+        // One list of facts, parted by fine lines.
+        dividerDrawable = GradientDrawable().apply {
+            setColor(ContextCompat.getColor(context, R.color.page_hairline))
+            setSize(1, context.dpToDimensionPixelSize(1))
+        }
         val gutter = resources.getDimensionPixelSize(R.dimen.phi_21)
         setPadding(gutter, paddingTop, gutter, paddingBottom)
     }
@@ -164,29 +173,69 @@ abstract class FilePropertiesTabFragment : Fragment() {
             onClickListener: ((View) -> Unit)? = null
         ): TextView {
             val itemBinding =
-                getScrapItemBinding(FilePropertiesTabItemBinding::class.java)?.also { addView(it) }
+                getScrapItemBinding(FilePropertiesTabItemBinding::class.java)
+                    ?.also { linearLayout.addView(it.root.getTag(R.id.factRow) as View? ?: it.root) }
                     ?: FilePropertiesTabItemBinding.inflate(
                         linearLayout.context.layoutInflater, linearLayout, true
                     )
                         .also {
                             it.root.tag = it
                             if (Settings.isNewDesign) {
-                                it.root.setBackgroundResource(R.drawable.design_fact)
-                                it.textInputLayout.boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_NONE
-                                val inset = it.root.resources.getDimensionPixelSize(R.dimen.phi_13)
-                                it.root.setPadding(inset, inset / 2, inset, inset / 2)
-                                it.text.background = null
-                                // The name of the fact stands above it, as large as the font size makes it.
-                                val density = it.root.resources.displayMetrics.scaledDensity
-                                it.text.setPadding(0, (13 * density).toInt(), 0, inset / 4)
+                                it.dressAsFact()
                             }
                         }
-            itemBinding.textInputLayout.hint = hint
+            val row = itemBinding.root.getTag(R.id.factRow) as ViewGroup?
+            if (row != null) {
+                (row.getChildAt(0) as TextView).text = hint
+                (row as LinearLayout).arrangeFact(text)
+            } else {
+                itemBinding.textInputLayout.hint = hint
+            }
             itemBinding.textInputLayout.setDropDown(onClickListener != null)
             itemBinding.text.setText(text)
             itemBinding.text.setTextIsSelectable(onClickListener == null)
             itemBinding.text.setOnClickListener(onClickListener?.let { View.OnClickListener(it) })
             return itemBinding.text
+        }
+
+        /** What it is on the left, the value beside it; a path, and everything with large text, has the line below for itself. */
+        private fun LinearLayout.arrangeFact(value: String) {
+            val stacked = context.resources.configuration.fontScale > 1.3f || value.length > LONG_FACT
+            orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            for ((view, share) in listOf(getChildAt(0) to 0.37f, getChildAt(1) to 0.63f)) {
+                view.layoutParams = LinearLayout.LayoutParams(
+                    if (stacked) LinearLayout.LayoutParams.MATCH_PARENT else 0, LinearLayout.LayoutParams.WRAP_CONTENT, if (stacked) 0f else share
+                )
+            }
+        }
+
+        private fun FilePropertiesTabItemBinding.dressAsFact() {
+            val context = root.context
+            val inset = context.resources.getDimensionPixelSize(R.dimen.phi_13)
+            textInputLayout.boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_NONE
+            textInputLayout.isHintEnabled = false
+            text.background = null
+            text.setPadding(0, 0, 0, 0)
+            TextViewCompat.setTextAppearance(text, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+            val row = LinearLayout(context).apply {
+                isBaselineAligned = false
+                tag = this@dressAsFact
+                setPadding(0, inset, 0, inset)
+            }
+            val label = TextView(context).apply {
+                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+                setTextColor(ContextCompat.getColor(context, R.color.page_text_secondary))
+                // On the line of the value, which is a little larger.
+                setPaddingRelative(0, context.dpToDimensionPixelSize(2), inset, 0)
+                hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+                labelFor = R.id.text
+                keepWordsWhole()
+            }
+            linearLayout.removeView(root)
+            row.addView(label)
+            row.addView(root)
+            linearLayout.addView(row)
+            root.setTag(R.id.factRow, row)
         }
 
         fun addItemView(
@@ -197,6 +246,11 @@ abstract class FilePropertiesTabFragment : Fragment() {
 
         fun build() {
             scrapViews.clear()
+        }
+
+        private companion object {
+            /** More characters than this do not fit beside the name of the fact. */
+            const val LONG_FACT = 28
         }
     }
 }

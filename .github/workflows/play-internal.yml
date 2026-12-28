@@ -28,7 +28,7 @@ permissions:
 jobs:
   bundle:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     outputs:
       upload: ${{ steps.key.outputs.upload }}
     steps:

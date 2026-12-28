@@ -346,7 +346,22 @@ object Settings {
             R.string.pref_default_value_audio_player_sound_settings
         )
 
-    /** Last choices in the picture export dialog, shared by editor and batch export. */
+    /** Ordo Images' settings page (settings_pictures.xml); what the values mean: gallery/GallerySettings.kt. */
+    val GALLERY_START: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_gallery_start, R.string.pref_default_value_gallery_start)
+
+    /** Whether the albums were shown last, for "As you left it". */
+    val GALLERY_LEFT_AT_ALBUMS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_gallery_left_at_albums, R.bool.pref_default_value_false)
+
+    val GALLERY_PICTURE_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_gallery_picture_size, R.string.pref_default_value_gallery_picture_size)
+
+    /** The albums that Ordo Images leaves out, and nothing else in Ordo does; see gallery/GallerySettings.kt. */
+    val GALLERY_HIDDEN_ALBUMS: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(R.string.pref_key_gallery_hidden_albums, R.array.pref_default_value_empty_set)
+
+    /** Last choices in the picture export dialog, shared by editor, batch export and Ordo Images' settings page. */
     val IMAGE_EXPORT_FORMAT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_image_export_format, R.string.pref_default_value_image_export_format)
     val IMAGE_EXPORT_SIZE: SettingLiveData<String> =
@@ -354,7 +369,10 @@ object Settings {
     val IMAGE_EXPORT_STRIP_METADATA: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_image_export_strip_metadata, R.bool.pref_default_value_true)
 
-    /** "golden" (since 1.3.0, to be chosen in the settings until it is good enough for everybody) or "classic". */
+    /**
+     * "golden" or "classic". A new install starts in the new look (OnboardingActivity); without a choice, as after an
+     * update from before, it is the classic one.
+     */
     val DESIGN: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_design, R.string.pref_default_value_design)
 
@@ -433,6 +451,10 @@ object Settings {
             R.string.pref_default_value_open_apk_default_action,
             OpenApkDefaultAction::class.java
         )
+
+    /** The PDF viewer's switch: one choice for all PDFs, whatever the app's own theme is. */
+    val PDF_DARK_PAGES: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_pdf_dark_pages, R.bool.pref_default_value_false)
 
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,

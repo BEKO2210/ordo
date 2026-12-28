@@ -279,8 +279,11 @@ object CommandModel {
             return true
         }
         val download = downloadFile(context, part)
-        val ok = checkedCopy(part, internal) || adopt(part, download, internal)
-        download.delete()
+        // What is in place already is not copied again; a finished copy was checked while it was made.
+        val adopted = if (checkedCopy(part, internal)) Adopt.Ok else adoptResult(part, download, internal)
+        val ok = adopted == Adopt.Ok
+        // Keep a correct download when the copy into private storage failed (e.g. no space): do not delete 2.6 GB.
+        if (ok || adopted == Adopt.BadHash) download.delete()
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), ok)
             .putString(key(part, KEY_STAMP), stamp(internal)).apply()
         return ok
@@ -302,19 +305,31 @@ object CommandModel {
      * Copies [download] into [internal] (through a temporary file) and checks the copy, not the download: what is hashed
      * is exactly what will be loaded, whatever happens to the download meanwhile.
      */
-    internal fun adopt(part: Part, download: File, internal: File): Boolean {
-        if (download.length() != part.size) return false
+    internal fun adopt(part: Part, download: File, internal: File): Boolean =
+        adoptResult(part, download, internal) == Adopt.Ok
+
+    /** Why adopting failed: an I/O error must not delete a download whose bytes are still correct. */
+    internal enum class Adopt { Ok, WrongSize, IoError, BadHash, RenameFailed }
+
+    internal fun adoptResult(part: Part, download: File, internal: File): Adopt {
+        if (download.length() != part.size) return Adopt.WrongSize
         internal.parentFile?.mkdirs()
         val temporary = File(internal.path + ".part")
         try {
             download.inputStream().use { input -> temporary.outputStream().use { input.copyTo(it, 1 shl 20) } }
         } catch (e: IOException) {
             temporary.delete()
-            return false
+            return Adopt.IoError
         }
-        if (!checkedCopy(part, temporary)) return false
+        if (!checkedCopy(part, temporary)) {
+            temporary.delete()
+            return Adopt.BadHash
+        }
         internal.delete()
-        return temporary.renameTo(internal) || run { temporary.delete(); false }
+        return if (temporary.renameTo(internal)) Adopt.Ok else {
+            temporary.delete()
+            Adopt.RenameFailed
+        }
     }
 
     /** Frees the model from memory first, then deletes it, every adapter and their downloads. */

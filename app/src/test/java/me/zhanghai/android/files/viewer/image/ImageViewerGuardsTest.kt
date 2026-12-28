@@ -11,8 +11,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** FLAG_SECURE, the vault-viewer timeout, private file URIs, and a show list that died with the process. */
+@RunWith(RobolectricTestRunner::class)
 class ImageViewerGuardsTest {
     private val pkg = "com.beko2210.ordo"
     private val roots = listOf("/data/data/$pkg", "/data/user/0/$pkg")
@@ -160,6 +163,25 @@ class ImageViewerGuardsTest {
         assertFalse(launchTokenValid(1_000L, 1_001L))
         assertFalse(launchTokenValid(null, 0L))
         assertEquals(30_000L, IMAGE_VIEWER_LAUNCH_TOKEN_TTL_MILLIS)
+    }
+
+    @Test
+    fun externalContentNeedsAGrantAndMustNotBeAnOwnAuthority() {
+        val packages = listOf(pkg)
+        val media = android.net.Uri.parse("content://media/external/images/1")
+        assertTrue(externalContentUriRejected(media, packages, 0))
+        assertFalse(externalContentUriRejected(media, packages, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        assertTrue(externalContentUriRejected(
+            android.net.Uri.parse("content://$pkg.vault/id"), packages,
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        ))
+        assertTrue(externalContentUriRejected(
+            android.net.Uri.parse("content://user@$pkg.file_provider/x"), packages,
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        ))
+        assertFalse(externalContentUriRejected(
+            android.net.Uri.parse("file:///sdcard/a.png"), packages, 0
+        ))
     }
 
     @Test

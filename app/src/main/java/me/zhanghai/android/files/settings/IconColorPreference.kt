@@ -249,7 +249,7 @@ internal fun ImageView.swapIcon(icon: Drawable?) {
 
 /** On a tablet (600 dp and wider) a section sits on its own rounded card, One UI style; phones keep the plain list. */
 internal fun View.asTabletCard() {
-    if (resources.configuration.screenWidthDp < 600) return
+    if (resources.configuration.screenWidthDp < 600 || Settings.isNewDesign) return
     background = GradientDrawable().apply {
         cornerRadius = resources.getDimension(R.dimen.phi_radius_l)
         setColor(

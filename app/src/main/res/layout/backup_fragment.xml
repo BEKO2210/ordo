@@ -53,7 +53,8 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginStart="?ordoGutter"
+                    android:layout_marginEnd="?ordoGutter">
 
                     <LinearLayout
                         android:id="@+id/restoreRow"
@@ -63,8 +64,10 @@
                         android:gravity="center_vertical"
                         android:minHeight="@dimen/phi_row_min"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="@dimen/space_card_v"
-                        android:paddingVertical="8dp">
+                        android:paddingStart="@dimen/space_card_v"
+                        android:paddingEnd="@dimen/space_card_v"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
 
                         <ImageView
                             android:id="@+id/restoreIcon"
@@ -107,7 +110,8 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginStart="?ordoGutter"
+                    android:layout_marginEnd="?ordoGutter">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -124,7 +128,8 @@
                             android:orientation="horizontal"
                             android:paddingStart="@dimen/space_card_v"
                             android:paddingEnd="@dimen/space_related"
-                            android:paddingVertical="8dp">
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
 
                             <ImageView
                                 android:id="@+id/usbIcon"
@@ -184,7 +189,8 @@
                             android:visibility="gone"
                             android:paddingStart="@dimen/space_card_v"
                             android:paddingEnd="@dimen/space_related"
-                            android:paddingVertical="8dp">
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
 
                             <ImageView
                                 android:id="@+id/sdIcon"
@@ -240,7 +246,8 @@
                             android:orientation="horizontal"
                             android:paddingStart="@dimen/space_card_v"
                             android:paddingEnd="@dimen/space_related"
-                            android:paddingVertical="8dp">
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
 
                             <ImageView
                                 android:id="@+id/otherIcon"
@@ -295,7 +302,8 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginStart="?ordoGutter"
+                    android:layout_marginEnd="?ordoGutter">
 
                     <LinearLayout
                         android:id="@+id/itemList"
@@ -312,7 +320,8 @@
                     style="@style/Widget.Ordo.HomeCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_gutter">
+                    android:layout_marginStart="?ordoGutter"
+                    android:layout_marginEnd="?ordoGutter">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -327,8 +336,10 @@
                             android:gravity="center_vertical"
                             android:minHeight="@dimen/phi_row_min"
                             android:orientation="horizontal"
-                            android:paddingHorizontal="@dimen/space_card_v"
-                            android:paddingVertical="8dp">
+                            android:paddingStart="@dimen/space_card_v"
+                            android:paddingEnd="@dimen/space_card_v"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
 
                             <ImageView
                                 android:id="@+id/encryptIcon"
@@ -376,7 +387,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:paddingHorizontal="@dimen/space_card_v"
+                            android:paddingStart="@dimen/space_card_v"
+                            android:paddingEnd="@dimen/space_card_v"
                             android:paddingBottom="@dimen/space_card_v"
                             android:visibility="gone">
 
@@ -552,7 +564,8 @@
             android:id="@+id/errorText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_gutter"
+            android:layout_marginStart="?ordoGutter"
+            android:layout_marginEnd="?ordoGutter"
             android:layout_marginTop="@dimen/space_item"
             android:accessibilityLiveRegion="polite"
             android:hyphenationFrequency="none"
@@ -564,8 +577,10 @@
             android:id="@+id/startButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_gutter"
-            android:layout_marginVertical="@dimen/space_item"
+            android:layout_marginStart="?ordoGutter"
+            android:layout_marginEnd="?ordoGutter"
+            android:layout_marginTop="@dimen/space_item"
+            android:layout_marginBottom="@dimen/space_item"
             android:minHeight="@dimen/phi_row_min"
             android:text="@string/backup_start_action" />
     </LinearLayout>

@@ -21,7 +21,8 @@ class NonNegativeIntegerPreference : EditTextPreference {
     private var isIntegerSet = false
     var integer: Int = 0
         set(integer) {
-            if (integer < 0) {
+            // Used for the FTP server port: reject negatives and values above the TCP port range.
+            if (integer < 0 || integer > 65535) {
                 return
             }
             val changed = field != integer

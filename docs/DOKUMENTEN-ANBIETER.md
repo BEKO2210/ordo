@@ -29,19 +29,21 @@ bleibt daneben bestehen.
   Speicher, gibt es eben kein Vorschaubild. Jedes erzeugte Bild schreibt `openDocumentThumbnail` als JPEG in den
   App-Cache, Ordner `document-thumbnails`, Dateiname aus dem Hash der Dokument-Id
   (`documents/OrdoDocumentsProvider.kt`). Kein Code löscht Dateien aus diesem Ordner.
-- **Ordner-Freigaben nur für die Lesezeichen**: Der Ort „Lesezeichen“ erlaubt eine Freigabe als Ordner
-  (ACTION_OPEN_DOCUMENT_TREE), denn sein Inhalt sind die Ordner, die du selbst gewählt hast. „Zuletzt verwendet“ erlaubt
-  das nicht (kein `FLAG_SUPPORTS_IS_CHILD`, `isChildDocument` = falsch): Die Liste ändert sich von selbst, eine Freigabe
-  darauf gäbe der fremden App jede Datei, die später zuletzt verwendet wird. Dort gibt es nur einzelne Dateien.
+- **Ordner-Freigaben nur für einzelne Lesezeichen-Ordner**: Der Ort „Lesezeichen“ erlaubt das Navigieren für
+  ACTION_OPEN_DOCUMENT_TREE (`FLAG_SUPPORTS_IS_CHILD`), aber die oberste Ebene selbst ist ab API 30 mit
+  `FLAG_DIR_BLOCKS_OPEN_DOCUMENT_TREE` gesperrt: eine Freigabe auf „alle Lesezeichen“ würde später hinzugefügte Ordner
+  mit einschließen; `isChildDocument` ist für sie auf jedem Android falsch. Freigaben starten an einem einzelnen Lesezeichen-Ordner. „Zuletzt verwendet“ erlaubt keine
+  Ordner-Freigabe (kein `FLAG_SUPPORTS_IS_CHILD`, `isChildDocument` = falsch): Die Liste ändert sich von selbst.
 - **Geänderte Lesezeichen** melden die Orte neu (`notifyChange` auf die Roots-URI), eine offene Auswahl sieht sie sofort.
 - **Kein Schreiben, kein Anlegen, kein Löschen**: `openDocument` erlaubt nur `r`, keine Flags zum Schreiben.
 - **Nur mit Zugriff auf alle Dateien** (ab Android 11 `isExternalStorageManager`, davor Leserecht); ohne ihn und ohne
   vorhandenen Lesezeichen-Ordner meldet Ordo keinen Ort.
-- **Nie App-eigene Daten, nie der Tresor**: `/data`, `Android/data`, `Android/obb` und `Android/media` sind ausgeschlossen,
-  auch wenn ein Lesezeichen dorthin zeigt, und zwar in jeder Schreibweise (der geteilte Speicher unterscheidet keine
-  Groß- und Kleinschreibung, „android/DATA“ ist derselbe Ordner); verglichen wird je Pfadteil. Versteckte Dateien und
-  Ordner (Name mit „.“ vorn) werden weder gelistet noch über ihre Id geöffnet. Der Tresor speichert verschlüsselt in Ordos privatem Ordner und ist über den
-  Provider nicht erreichbar; ihn freizugeben bräuchte eine eigene, ausdrückliche Einstellung und ist nicht Teil
+- **Nie App-eigene Daten, nie der Tresor**: `/data`, `Android/data`, `Android/obb`, `Android/media` und
+  App-private Bäume unter `/mnt/expand/<uuid>/…` (alles außer `media`) sind ausgeschlossen, auch wenn ein Lesezeichen
+  dorthin zeigt, und zwar in jeder Schreibweise (der geteilte Speicher unterscheidet keine Groß- und Kleinschreibung,
+  „android/DATA“ ist derselbe Ordner); verglichen wird je Pfadteil. Versteckte Dateien und Ordner (Name mit „.“ vorn)
+  werden weder gelistet noch über ihre Id geöffnet. Der Tresor speichert verschlüsselt in Ordos privatem Ordner und ist
+  über den Provider nicht erreichbar; ihn freizugeben bräuchte eine eigene, ausdrückliche Einstellung und ist nicht Teil
   dieses Schritts.
 - **Sicherheit der Ids** (`OrdoDocumentIds`): Eine Dokument-Id ist `path:` plus kanonischer Pfad. Jede Id wird erneut
   kanonisiert (löst `..` und Symlinks auf). Sie gilt, wenn sie in einem der Lesezeichen-Ordner liegt („Music2“ zählt

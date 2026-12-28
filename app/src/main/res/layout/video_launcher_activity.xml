@@ -18,14 +18,14 @@
         app:popupTheme="?actionBarPopupTheme"
         app:title="@string/launcher_video_label" />
 
-    <HorizontalScrollView
+    <me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView
         android:id="@+id/folderScroller"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipToPadding="false"
         android:contentDescription="@string/video_library_folders"
-        android:paddingStart="@dimen/space_gutter"
-        android:paddingEnd="@dimen/space_gutter"
+        android:paddingStart="?ordoGutter"
+        android:paddingEnd="?ordoGutter"
         android:scrollbars="none"
         android:visibility="gone">
 
@@ -36,7 +36,7 @@
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true" />
-    </HorizontalScrollView>
+    </me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView>
 
     <FrameLayout
         android:layout_width="match_parent"

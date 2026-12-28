@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages of the new design (design/Page.kt). -->
+<resources>
+    <string name="page_settings_appearance">Farben, Nachtmodus, Sprache</string>
+    <string name="page_settings_launcher_icons">App-Symbole und ihre Farben</string>
+    <string name="page_settings_storage">Speicherorte und Lesezeichen</string>
+    <string name="page_settings_trash">Wie lange Gelöschtes bleibt</string>
+    <string name="page_form_address">Adresse</string>
+    <string name="page_form_host">Adresse des Servers</string>
+    <string name="page_form_sign_in_with">Anmelden mit</string>
+    <string name="page_form_login">Anmeldung</string>
+    <string name="page_form_more">Mehr</string>
+    <string name="page_form_connect">Verbinden</string>
+    <string name="page_form_save_unchecked">Ohne Prüfung speichern</string>
+    <string name="page_storages_hint">Hier steht alles, was Ordo öffnen kann: dein Gerät, SD-Karten und Server, zum Beispiel dein NAS zu Hause.</string>
+    <string name="page_bookmarks_hint">Ordner, die du oft brauchst, zum Beispiel Rechnungen. Sie stehen dann im Seitenmenü.</string>
+    <string name="text_editor_unsaved">Nicht gespeichert</string>
+</resources>

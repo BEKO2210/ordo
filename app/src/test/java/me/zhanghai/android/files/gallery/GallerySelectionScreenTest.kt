@@ -20,12 +20,14 @@ import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +40,7 @@ import org.robolectric.shadows.ShadowEnvironment
 
 /** What is selected in the gallery is what the grid shows: Delete never covers a picture that left it. */
 @RunWith(RobolectricTestRunner::class)
-class GallerySelectionScreenTest {
+open class GallerySelectionScreenTest {
     private val images = listOf("alpha", "beta", "gamma").mapIndexed { i, name ->
         GalleryImage("content://media/external/images/media/$i", "$name.jpg", "image/jpeg", 3000L - i, 0,
             bucketId = "1", bucketDisplayName = "Camera", filePath = "/storage/emulated/0/DCIM/$name.jpg")
@@ -46,9 +48,12 @@ class GallerySelectionScreenTest {
     private val controller by lazy { Robolectric.buildActivity(GalleryActivity::class.java) }
     private val activity get() = controller.get()
 
+    protected open val design = "classic"
+
     @Before
     fun setUp() {
         useRobolectricApplication()
+        Settings.DESIGN.putValue(design)
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         // Environment.isExternalStorageManager() asks about the first external folder, Robolectric has none.
         ShadowEnvironment.addExternalDir("emulated")
@@ -69,6 +74,7 @@ class GallerySelectionScreenTest {
         controller.pause().stop().destroy()
         idle()
         unmockkConstructor(GalleryRepository::class)
+        Settings.DESIGN.putValue("classic")
     }
 
     @Test
@@ -84,6 +90,27 @@ class GallerySelectionScreenTest {
         idleMainUntil { tile("alpha") != null }
         assertFalse(tile("alpha")!!.isSelected)
         assertEquals(selectedTitle(1), activity.title)
+    }
+
+    @Test
+    fun selectingAHitKeepsTheSearchAndLeavingTheSelectionReturnsToIt() {
+        activity.onBackPressedDispatcher.onBackPressed()
+        val item = activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_search)
+        item.expandActionView()
+        (item.actionView as SearchView).setQuery("a.jpg", false)
+        idleMainUntil { tile("alpha") != null && tile("beta") != null }
+        (item.actionView as SearchView).setQuery("ta.jpg", false)
+        idleMainUntil { tile("alpha") == null }
+        tile("beta")!!.performLongClick()
+        idle()
+        assertEquals(selectedTitle(1), activity.title)
+        assertEquals(null, tile("alpha"))
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertTrue(item.isActionViewExpanded)
+        assertEquals("ta.jpg", (item.actionView as SearchView).query.toString())
+        assertFalse(tile("beta")!!.isSelected)
+        assertEquals(null, tile("alpha"))
     }
 
     @Test
@@ -119,4 +146,9 @@ class GallerySelectionScreenTest {
         .find { it.contentDescription?.startsWith("$name.jpg") == true }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+}
+
+/** The same rules in the new design, which has its own bars around them. */
+class GallerySelectionNewDesignTest : GallerySelectionScreenTest() {
+    override val design = "golden"
 }

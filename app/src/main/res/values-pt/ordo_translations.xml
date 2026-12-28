@@ -464,21 +464,34 @@
     <string name="onboarding_allow">Permitir acesso</string>
     <string name="onboarding_page">Página %1$d de %2$d</string>
     <string name="onboarding_welcome_title">Boas-vindas ao Ordo</string>
-    <string name="onboarding_welcome_text">Seus arquivos, todos em ordem. Rápido, seguro e gratuito – sem anúncios nem rastreamento.</string>
-    <string name="onboarding_safety_title">Segurança desde o início</string>
-    <string name="onboarding_feature_trash">Os arquivos excluídos ficam na lixeira por 30 dias – nada se perde por acidente.</string>
-    <string name="onboarding_feature_vault">O cofre protege arquivos privados com AES-256 e seu bloqueio de tela.</string>
-    <string name="onboarding_feature_privacy">Sem anúncios, rastreamento ou conta. Seus dados ficam no seu celular.</string>
-    <string name="onboarding_ai_title">IA que nunca sai do seu celular</string>
     <string name="onboarding_ai_example">Mova todos os MP3s de Download para Música</string>
-    <string name="onboarding_ai_text">Diga com suas palavras o que você quer. O Ordo mostra o plano primeiro e só age quando você confirma. Configure a qualquer momento pela varinha na barra de pesquisa.</string>
     <string name="onboarding_access_title">Acesso aos seus arquivos</string>
-    <string name="onboarding_access_text">Para organizar, mover e proteger seus arquivos, o Ordo precisa acessá-los. O Android perguntará uma vez.</string>
     <string name="onboarding_access_done">Acesso concedido. Tudo pronto.</string>
-    <string name="onboarding_apps_title">Mais do que arquivos</string>
-    <string name="onboarding_feature_analysis">“Analisar armazenamento” mostra quais pastas ocupam espaço e encontra arquivos duplicados.</string>
-    <string name="onboarding_feature_music">O Ordo Music toca suas músicas, com equalizador e letras.</string>
-    <string name="onboarding_feature_video">O Ordo Video reproduz seus filmes. Adicione ícones de ambos à tela inicial em Configurações › Apps integrados.</string>
+    <string name="tour_welcome_text">Seus arquivos, bem organizados.</string>
+    <string name="tour_look_title">Escolha seu visual</string>
+    <string name="tour_look_text">Dá para mudar quando quiser nas configurações.</string>
+    <string name="tour_pictures_title">Fotos que brilham</string>
+    <string name="tour_pictures_text">Luz, cor e estilos com um toque. O original continua como está.</string>
+    <string name="tour_before">Antes</string>
+    <string name="tour_after">Depois</string>
+    <string name="tour_music_title">Sua música, seu som</string>
+    <string name="tour_music_text">Ouça suas músicas com equalizador e letras.</string>
+    <string name="tour_command_title">É só dizer o que você quer</string>
+    <string name="tour_command_text">O Ordo mostra primeiro o plano e começa quando você concorda.</string>
+    <string name="tour_command_plan">Download → Música</string>
+    <string name="tour_command_note">Precisa de um celular com 12 GB de memória e um único download de 2,6 GB.</string>
+    <string name="tour_vault_title">O que é privado continua privado</string>
+    <string name="tour_vault_text">O cofre criptografa seus arquivos e só abre com o bloqueio de tela.</string>
+    <string name="tour_access_why">O Ordo precisa de acesso para mostrar, organizar e proteger seus arquivos.</string>
+    <string name="tour_access_private">Tudo fica no seu celular: sem conta, sem anúncios, sem rastreamento.</string>
+    <string name="tour_access_row">Permitir acesso para gerenciar todos os arquivos</string>
+    <string name="tour_access_switch">O Android abre uma página: ative o botão e volte.</string>
+    <string name="tour_access_dialog">O Android pergunta uma vez.</string>
+    <string name="tour_access_denied">Sem acesso, o Ordo não consegue mostrar arquivos. Você pode permitir quando quiser.</string>
+    <string name="tour_ready_title">Tudo pronto</string>
+    <string name="tour_ready_text">Aproveite o Ordo.</string>
+    <string name="settings_tour_title">Ver o tour</string>
+    <string name="settings_tour_summary">O Ordo em meio minuto</string>
     <string name="settings_group_general">Geral</string>
     <string name="settings_group_files">Arquivos</string>
     <string name="settings_group_more">Mais</string>
@@ -499,11 +512,17 @@
     <string name="settings_accent_title">Cor de destaque</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Celeste</item>
         <item>Azul</item>
-        <item>Menta</item>
         <item>Violeta</item>
-        <item>Âmbar</item>
+        <item>Fúcsia</item>
+        <item>Rosa</item>
+        <item>Vermelho rubi</item>
         <item>Laranja</item>
+        <item>Âmbar</item>
+        <item>Lima</item>
+        <item>Menta</item>
+        <item>Turquesa</item>
     </string-array>
     <string name="settings_accent_custom_title">Cor personalizada</string>
     <string name="settings_accent_custom_summary">Escolha qualquer cor como destaque</string>
@@ -763,6 +782,9 @@
     <string name="colour_world_number_description">Mundo das cores %1$s, toque para digitar um número</string>
     <string name="file_list_view_title">Visualização</string>
     <string name="file_list_sort_title">Ordenar por</string>
+    <string name="file_list_sort_chip_format">Ordenar: %1$s</string>
+    <string name="file_list_view_chip_format">Visualização: %1$s</string>
+    <string name="file_list_error_title">Não é possível mostrar esta pasta</string>
     <string name="file_list_empty_title">Espaço para algo novo</string>
     <string name="file_list_empty_text">Crie algo aqui ou mova arquivos para esta pasta.</string>
     <string name="file_list_empty_create">Criar arquivo ou pasta</string>
@@ -792,6 +814,9 @@
     <string name="home_categories">Categorias</string>
     <string name="home_storage">Armazenamento</string>
     <string name="home_quick_access">Acesso rápido</string>
+    <string name="home_quick_access_actions">Ações de acesso rápido para %1$s</string>
+    <string name="home_quick_access_remove">Remover do acesso rápido</string>
+    <string name="home_quick_access_removed">%1$s removido do acesso rápido. A pasta e seus arquivos permanecem intactos.</string>
     <string name="home_permission_message">Permita o acesso ao armazenamento para mostrar seus arquivos, categorias e o uso do armazenamento.</string>
     <string name="home_permission_action">Permitir acesso</string>
     <string name="home_category_images">Imagens</string>
@@ -800,6 +825,7 @@
     <string name="gallery_yesterday">Ontem</string>
     <string name="gallery_timeline">Linha do tempo</string>
     <string name="gallery_albums">Álbuns</string>
+    <string name="gallery_memories">Lembranças</string>
     <string name="gallery_search_hint">Nome ou data</string>
     <string name="gallery_no_results">Nenhuma imagem encontrada</string>
     <string name="gallery_show_as_list">Mostrar como lista</string>
@@ -867,9 +893,12 @@
     <string name="backup_target_other_summary">Você escolhe o local na próxima etapa</string>
     <string name="backup_target_usb_missing_error">Nenhuma unidade USB encontrada ainda. Conecte uma ou escolha o outro local.</string>
     <string name="backup_content_title">O que incluir no backup?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Adicionar pasta</string>
     <string name="backup_remove_folder_format">Remover %1$s da lista</string>
     <string name="backup_folder_removed">Pasta removida. Os arquivos permanecem como estão.</string>
+    <string name="backup_folder_unavailable">Indisponível</string>
+    <string name="backup_folder_unavailable_error">Uma pasta escolhida não está disponível. Reconecte o armazenamento ou desmarque-a.</string>
     <string name="backup_folder_removed_undo">Desfazer</string>
     <string name="backup_add_folder_error">Não é possível fazer backup desta pasta. Escolha uma pasta no seu dispositivo.</string>
     <string name="backup_content_empty_error">Escolha pelo menos uma pasta.</string>
@@ -951,6 +980,7 @@
     <string name="trash_delete_permanently_action">Excluir permanentemente</string>
     <string name="trash_empty_action">Esvaziar lixeira</string>
     <string name="trash_move_message_one_format">Mover “%1$s” para a lixeira?</string>
+    <string name="trash_move_message_directory_format">Mover a pasta “%1$s” e seu conteúdo para a lixeira?</string>
     <string name="trash_not_supported_message">Estes arquivos não podem ser movidos para a lixeira e serão excluídos permanentemente.</string>
     <string name="file_job_trash_error_title">Erro ao mover para a lixeira</string>
     <string name="file_job_restore_trash_error_title">Erro ao restaurar</string>
@@ -992,7 +1022,7 @@
     <string name="apps_info">Informações do app</string>
     <string name="apps_backup">Salvar APK</string>
     <string name="apps_uninstall">Desinstalar</string>
-    <string name="apps_backup_done_format">Salvo em %1$s</string>
+    <string name="apps_backup_done">APK salvo</string>
     <string name="apps_backup_failed">Não foi possível salvar o APK</string>
     <string name="file_list_paste_action_move_here">Mover para cá</string>
     <string name="file_list_paste_action_copy_here">Copiar para cá</string>
@@ -1009,6 +1039,13 @@
     <string name="pdf_viewer_page_format">Página %1$d de %2$d</string>
     <string name="pdf_viewer_error">Não é possível abrir este PDF. Ele pode estar danificado ou protegido por senha.</string>
     <string name="pdf_viewer_page_error_format">Não é possível exibir a página %1$d. Ela pode estar danificada ou ser muito grande.</string>
+    <string name="pdf_viewer_go_to_page">Ir para a página</string>
+    <string name="pdf_viewer_page_label">Página</string>
+    <string name="pdf_viewer_page_count_format">de %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Digite um número de página de 1 a %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Continua na página %1$d</string>
+    <string name="pdf_viewer_dark">Escuro</string>
+    <string name="pdf_viewer_dark_pages">Páginas em escuro</string>
     <string name="home_customize_recent">Arquivos recentes</string>
     <string name="home_recent_view_grid">Grade</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1185,6 +1222,7 @@
     <string name="folder_color_blue">Azul</string>
     <string name="folder_color_teal">Verde-azulado</string>
     <string name="folder_color_green">Verde</string>
+    <string name="folder_color_lime">Lima</string>
     <string name="folder_color_description">Cor da pasta: %1$s</string>
     <string name="folder_color_default">Padrão</string>
     <string name="image_editor_local">Ajuste local</string>
@@ -1248,6 +1286,10 @@
     <string name="file_job_reason_access">O acesso não é permitido aqui. Escolha outro local ou verifique as permissões do app ou do servidor.</string>
     <string name="file_job_reason_gone">Isso não está mais lá. O arquivo ou a pasta foi movido ou excluído nesse meio-tempo.</string>
     <string name="file_job_reason_connection">A conexão foi perdida. Verifique o Wi-Fi e o servidor e tente novamente.</string>
+    <string name="file_job_reason_unknown">Não funcionou. Tente novamente.</string>
+    <string name="archive_open_text">Ver o conteúdo sem extrair</string>
+    <string name="archive_extract">Extrair</string>
+    <string name="archive_extract_text">Colocar os arquivos em uma pasta</string>
     <string name="trash_undo_action">Desfazer</string>
     <string name="video_settings_background">Continuar reproduzindo em segundo plano</string>
     <string-array name="video_settings_background_entries">
@@ -1607,6 +1649,8 @@
         <item>1,25×</item>
         <item>1,5×</item>
         <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
         <item>5 s</item>
@@ -1829,4 +1873,61 @@
     <string name="video_settings_subtitle_sounds_summary">Anotações como [MÚSICA] ou (PORTA BATE) em arquivos de legenda</string>
     <string name="video_settings_subtitle_speaker_colors">Colorir nomes de quem fala</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Cada nome, como ANNA:, recebe sua própria cor: amarelo, ciano, verde</string>
+    <string name="image_editor_ai_studio">Ferramentas de IA</string>
+    <string name="image_editor_ai_studio_text">Tudo acontece no seu dispositivo</string>
+    <string name="image_editor_ai_card_cutout">Remover fundo</string>
+    <string name="image_editor_ai_card_cutout_text">Só o motivo fica</string>
+    <string name="image_editor_ai_card_erase_text">É só pintar por cima</string>
+    <string name="image_editor_ai_card_upscale_text">Mais pixels, mais detalhes</string>
+    <string name="image_editor_ai_card_auto">Melhorar automaticamente</string>
+    <string name="image_editor_ai_card_auto_text">Luz e contraste</string>
+    <string name="image_editor_ai_card_heal_text">Um toque basta</string>
+    <string name="image_editor_ai_card_download">Baixa %1$s uma única vez</string>
+    <string name="image_editor_reset_value">Redefinir valor</string>
+    <string name="image_editor_ai_card_tap">Recortar</string>
+    <string name="image_editor_ai_mobile_data">Baixar com dados móveis</string>
+    <string name="image_editor_ai_card_tap_text">Toque no que fica</string>
+    <string name="image_editor_show_clipping">Mostrar tons cortados</string>
+    <string name="image_editor_before">Antes</string>
+    <string name="image_editor_after">Depois</string>
+    <string name="image_editor_hue_red">Vermelho</string>
+    <string name="image_editor_hue_orange">Laranja</string>
+    <string name="image_editor_hue_lime">Lima</string>
+    <string name="image_editor_hue_green">Verde</string>
+    <string name="image_editor_hue_cyan">Ciano</string>
+    <string name="image_editor_hue_blue">Azul</string>
+    <string name="image_editor_hue_violet">Violeta</string>
+    <string name="image_editor_hue_pink">Rosa</string>
+    <string name="image_editor_tool_filter">Filtros</string>
+    <string name="image_editor_tool_spots">Tirar manchas</string>
+    <string name="image_editor_tool_part">Só uma parte</string>
+    <string name="image_editor_tool_colors">Cores</string>
+    <string name="image_editor_tool_tint">Tom</string>
+    <string name="image_editor_hint_erase">Pinte sobre o que deve sumir</string>
+    <string name="image_editor_hint_tap">Toque no que deve ficar</string>
+    <string name="image_editor_hint_heal">Toque em uma mancha</string>
+    <string name="image_editor_hint_curves">Puxe a linha: para cima clareia, para baixo escurece</string>
+    <string name="image_editor_hint_area">Arraste para mover, puxe um ponto para ampliar</string>
+    <string name="image_editor_hint_area_brush">Pinte sobre a parte que quer mudar</string>
+    <string name="image_editor_hint_result">Segure para comparar</string>
+    <string name="image_editor_ai_erase_more">Remover mais alguma coisa</string>
+    <string name="image_editor_ai_cutout_more">Escolher outra coisa</string>
+    <string name="image_editor_ai_quality_slow">Melhor qualidade (demora mais)</string>
+    <string name="image_editor_ai_finding">Procurando o motivo …</string>
+    <string name="image_editor_area_title">Que parte você quer mudar?</string>
+    <string name="image_editor_area_gradient">Gradiente</string>
+    <string name="image_editor_area_gradient_example">ex.: céu</string>
+    <string name="image_editor_area_circle">Círculo</string>
+    <string name="image_editor_area_circle_example">ex.: um rosto</string>
+    <string name="image_editor_area_brush_example">pinte você mesmo</string>
+    <string name="image_editor_area_more">Outra área</string>
+    <string name="image_editor_area_show">Mostrar área</string>
+    <string name="image_editor_channel_all">Todos</string>
+    <string name="image_editor_turn">Girar</string>
+    <string name="image_editor_save_copy">Salvar cópia</string>
+    <string name="file_job_write_notification_title">Gravando</string>
+    <string name="restore_without_vault_message">Restaurar os outros arquivos sem os do cofre?</string>
+    <string name="restore_without_vault_action">Restaurar sem os arquivos do cofre</string>
+    <string name="ai_interrupted_title">O último comando foi interrompido</string>
+    <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
 </resources>

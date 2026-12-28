@@ -66,6 +66,56 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     /**
+     * After the picture [from] was renamed to [to] in its folder: its recipe goes along, the one beside it (and its
+     * `.bak`) or the private one, which is named by the picture's path. The file list and the viewer both call this.
+     */
+    fun moveBeside(from: Path, to: Path) {
+        for (ending in listOf(SUFFIX, "$SUFFIX.bak")) {
+            val old = from.resolveSibling(from.fileName.toString() + ending)
+            if (!Files.isRegularFile(old, LinkOption.NOFOLLOW_LINKS)) continue
+            val newer = to.resolveSibling(to.fileName.toString() + ending)
+            try {
+                if (Files.exists(newer, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(old, newer)) {
+                    Files.move(old, newer, StandardCopyOption.ATOMIC_MOVE)
+                    continue
+                }
+                // The edit of a picture that is gone from there: kept as the backup, never lost to a rename.
+                if (ending == SUFFIX && Files.isRegularFile(newer, LinkOption.NOFOLLOW_LINKS)) {
+                    moveToFreeName(newer, to.resolveSibling(to.fileName.toString() + "$SUFFIX.bak"))
+                }
+                if (ending == "$SUFFIX.bak") {
+                    moveToFreeName(old, newer)
+                } else {
+                    Files.move(old, newer)
+                }
+            } catch (e: java.io.IOException) {
+                e.printStackTrace()
+            }
+        }
+        try {
+            val real = to.toRealPath()
+            val old = privateDirectory.resolve(privateName(real.resolveSibling(from.fileName.toString()), real))
+            val newer = sidecarFor(to)
+            if (Files.isRegularFile(old) && !Files.exists(newer)) Files.move(old, newer)
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun moveToFreeName(source: Path, target: Path) {
+        var candidate = target
+        var number = 1
+        while (true) {
+            try {
+                Files.move(source, candidate)
+                return
+            } catch (_: java.nio.file.FileAlreadyExistsException) {
+                candidate = target.resolveSibling(target.fileName.toString() + ".${number++}")
+            }
+        }
+    }
+
+    /**
      * The saved recipe file of [original], or null. Private recipes saved by earlier versions are named by the
      * picture's whole content: while any is left, [readLegacy] reads the picture once to find it and renames it.
      */
@@ -91,9 +141,11 @@ class EditRecipeStore(private val privateDirectory: Path) {
         false
     }
 
-    private fun privateName(original: Path): String {
-        val real = original.toRealPath()
-        val key = "$real\u0000${Files.size(real)}\u0000${Files.getLastModifiedTime(real).toMillis()}"
+    private fun privateName(original: Path): String = original.toRealPath().let { privateName(it, it) }
+
+    /** The name for the picture [file] as if it were called [named]. */
+    private fun privateName(named: Path, file: Path): String {
+        val key = "$named\u0000${Files.size(file)}\u0000${Files.getLastModifiedTime(file).toMillis()}"
         return KEY_PREFIX + MessageDigest.getInstance("SHA-256").digest(key.toByteArray(StandardCharsets.UTF_8)).hex() + SUFFIX
     }
 

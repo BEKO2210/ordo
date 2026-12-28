@@ -14,6 +14,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Point
 import android.media.MediaMetadataRetriever
+import android.os.Build
 import android.os.CancellationSignal
 import android.os.Environment
 import android.os.Handler
@@ -27,6 +28,7 @@ import android.provider.DocumentsProvider
 import android.webkit.MimeTypeMap
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.OutputStream
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.home.HomeRepository
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -122,7 +124,18 @@ class OrdoDocumentsProvider : DocumentsProvider() {
                 add(Document.COLUMN_DOCUMENT_ID, documentId)
                 add(Document.COLUMN_DISPLAY_NAME, context!!.getString(topName))
                 add(Document.COLUMN_MIME_TYPE, Document.MIME_TYPE_DIR)
-                add(Document.COLUMN_FLAGS, 0)
+                // Block selecting "Your bookmarks" itself as a tree: a grant there would cover every
+                // folder bookmarked later. Individual bookmark folders stay selectable (API 30+).
+                add(
+                    Document.COLUMN_FLAGS,
+                    if ((documentId == OrdoDocumentIds.ROOT || documentId == OrdoDocumentIds.RECENT) &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ) {
+                        Document.FLAG_DIR_BLOCKS_OPEN_DOCUMENT_TREE
+                    } else {
+                        0
+                    }
+                )
                 add(Document.COLUMN_SIZE, null)
                 add(Document.COLUMN_LAST_MODIFIED, null)
             }
@@ -141,7 +154,8 @@ class OrdoDocumentsProvider : DocumentsProvider() {
         when (parentDocumentId) {
             OrdoDocumentIds.ROOT -> favourites().forEach { (base, name) -> addFile(cursor, base, name) }
             OrdoDocumentIds.RECENT -> recent().forEach { addFile(cursor, it, null) }
-            else -> fileOf(parentDocumentId).listFiles()?.filter { !it.isHidden }?.forEach { addFile(cursor, it, null) }
+            else -> fileOf(parentDocumentId).listFiles()
+                ?.filter { !it.isHidden && !OrdoDocumentIds.isPrivate(it.canonicalFile) }?.forEach { addFile(cursor, it, null) }
         }
         return cursor
     }
@@ -179,6 +193,9 @@ class OrdoDocumentsProvider : DocumentsProvider() {
                         try {
                             setDataSource(file.path)
                             embeddedPicture
+                        } catch (e: RuntimeException) {
+                            // How it says that a file is broken.
+                            null
                         } finally {
                             release()
                         }
@@ -198,7 +215,8 @@ class OrdoDocumentsProvider : DocumentsProvider() {
         // file, and nothing piles up in the cache (the open descriptor keeps the data readable).
         val thumbnail = File.createTempFile("thumbnail", ".jpg", directory)
         try {
-            thumbnail.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+            val written = thumbnail.outputStream().use { compressJpegThumbnail(bitmap, it) }
+            if (!written) throw FileNotFoundException(documentId)
             return AssetFileDescriptor(
                 ParcelFileDescriptor.open(thumbnail, ParcelFileDescriptor.MODE_READ_ONLY), 0, AssetFileDescriptor.UNKNOWN_LENGTH
             )
@@ -218,11 +236,11 @@ class OrdoDocumentsProvider : DocumentsProvider() {
     }
 
     override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean {
-        // No tree grants on "Recently used" (see OrdoDocumentIds.supportsTree).
-        if (parentDocumentId == OrdoDocumentIds.RECENT) return false
+        // Only a single folder can be granted: a grant on "Recently used" or on all bookmarks would take in whatever
+        // is added there later.
+        if (parentDocumentId == OrdoDocumentIds.RECENT || parentDocumentId == OrdoDocumentIds.ROOT) return false
         val bases = bases()
         val child = OrdoDocumentIds.fileOf(documentId, bases) ?: return false
-        if (parentDocumentId == OrdoDocumentIds.ROOT) return true
         val parent = OrdoDocumentIds.fileOf(parentDocumentId, bases) ?: return false
         return OrdoDocumentIds.isInside(child, parent)
     }
@@ -267,6 +285,10 @@ class OrdoDocumentsProvider : DocumentsProvider() {
         private const val RECENT_CACHE_MS = 10_000L
         private const val THUMBNAIL_MAX_PX = 512
         private const val THUMBNAIL_MAX_BYTES = 64L * 1024 * 1024
+
+        /** False when the JPEG could not be written (for example cache full): callers must not hand out a stub. */
+        internal fun compressJpegThumbnail(bitmap: Bitmap, stream: OutputStream): Boolean =
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, stream)
 
         private val ROOT_PROJECTION = arrayOf(
             Root.COLUMN_ROOT_ID, Root.COLUMN_DOCUMENT_ID, Root.COLUMN_TITLE, Root.COLUMN_SUMMARY, Root.COLUMN_ICON,

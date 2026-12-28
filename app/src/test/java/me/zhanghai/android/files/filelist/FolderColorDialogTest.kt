@@ -96,10 +96,16 @@ class FolderColorDialogTest {
 
     @Test
     fun pickingAColourStoresItForEveryFolderAndClosesTheDialog() {
-        val dialog = show(a, b)
-        dialog.swatch(FolderColor.RED).performClick()
-        idleMainUntil { FolderColors.get(a) == "red" && FolderColors.get(b) == "red" }
-        assertFalse(dialog.isShowing)
+        for (color in listOf(FolderColor.RED, FolderColor.LIME)) {
+            val dialog = show(a, b)
+            dialog.swatch(color).performClick()
+            idleMainUntil { FolderColors.get(a) == color.value && FolderColors.get(b) == color.value }
+            assertFalse(dialog.isShowing)
+            val reopened = show(a, b)
+            assertTrue(reopened.swatch(color).isSelected)
+            reopened.cancel()
+            idle()
+        }
     }
 
     @Test

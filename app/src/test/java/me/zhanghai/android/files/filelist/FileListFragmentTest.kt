@@ -603,6 +603,61 @@ class FileListFragmentTest {
         assertEquals(listOf("Docs"), names())
     }
 
+    // Archives
+
+    private fun archiveSheet(): android.app.Dialog {
+        file("pack.zip", 20)
+        launch()
+        assertTrue(row("pack.zip").performClick())
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = (childDialogs().single() as OpenArchiveDialogFragment).requireDialog()
+        assertTrue(dialog.isShowing)
+        assertEquals("a tap alone goes nowhere", nio(rootDir), viewModel.currentPath)
+        return dialog
+    }
+
+    private fun android.app.Dialog.choice(text: Int): View =
+        generateSequence(window!!.decorView.findViewWithText(string(text))) { it.parent as? View }.first { it.isClickable }
+
+    private fun View.findViewWithText(text: String): View {
+        val found = ArrayList<View>()
+        findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT)
+        return found.first { (it as TextView).text.toString() == text }
+    }
+
+    private fun aTappedArchiveOpensOnRequest() {
+        val speedDial = { fragment.requireView().findViewById<View>(R.id.speedDialView) }
+        val dialog = archiveSheet()
+        assertTrue(speedDial().isVisible)
+        dialog.window!!.decorView.findViewWithText(string(R.string.archive_open_text))
+        assertTrue(dialog.choice(R.string.apps_open).performClick())
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(viewModel.currentPath.fileSystem.isReadOnly)
+        assertFalse("nothing can be made in an archive", speedDial().isVisible)
+        back()
+        awaitList(nio(rootDir))
+        settle()
+        assertTrue("and outside it can again", speedDial().isVisible)
+    }
+
+    @Test
+    fun aTappedArchiveOpensOnRequestInTheClassicDesign() = aTappedArchiveOpensOnRequest()
+
+    @Test
+    fun aTappedArchiveOpensOnRequestInTheNewDesign() = inTheNewDesign { aTappedArchiveOpensOnRequest() }
+
+    @Test
+    fun aTappedArchiveIsExtractedIntoAChosenFolder() = inTheNewDesign {
+        val dialog = archiveSheet()
+        assertTrue(dialog.choice(R.string.archive_extract).performClick())
+        shadowOf(Looper.getMainLooper()).idle()
+        val picker = shadowOf(activity).nextStartedActivityForResult.intent
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.action)
+        assertEquals(nio(rootDir), picker.extraPath)
+        assertEquals(nio(rootDir), viewModel.currentPath)
+    }
+
     // Selection
 
     @Test

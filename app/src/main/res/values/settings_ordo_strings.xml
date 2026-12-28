@@ -23,11 +23,17 @@
     <string name="settings_accent_title">Accent colour</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
+        <item>Azure</item>
         <item>Blue</item>
-        <item>Mint</item>
         <item>Violet</item>
-        <item>Amber</item>
+        <item>Fuchsia</item>
+        <item>Pink</item>
+        <item>Ruby</item>
         <item>Orange</item>
+        <item>Amber</item>
+        <item>Lime</item>
+        <item>Mint</item>
+        <item>Turquoise</item>
     </string-array>
     <string name="settings_accent_custom_title">Custom colour</string>
     <string name="settings_accent_custom_summary">Choose any colour as\u00A0accent</string>
@@ -183,12 +189,12 @@
     <string name="music_tag_restore_error">The backup could not be restored</string>
     <string name="music_tag_cover_too_large">This picture is larger than 10 MB. Please pick a smaller one.</string>
     <string name="music_tag_read_failed">Ordo couldn’t read this file’s info.</string>
-    <string name="music_nav_favorites">Favorites</string>
+    <string name="music_nav_favorites">Favourites</string>
     <string name="music_nav_playlists">Playlists</string>
-    <string name="music_favorite_add">Add to favorites</string>
-    <string name="music_favorite_remove">Remove from favorites</string>
-    <string name="music_favorite_added">Added to favorites</string>
-    <string name="music_favorite_removed">Removed from favorites</string>
+    <string name="music_favorite_add">Add to favourites</string>
+    <string name="music_favorite_remove">Remove from favourites</string>
+    <string name="music_favorite_added">Added to favourites</string>
+    <string name="music_favorite_removed">Removed from favourites</string>
     <string name="music_playlist_add">Add to playlist…</string>
     <string name="music_playlist_new">New playlist</string>
     <string name="music_playlist_name">Name</string>
@@ -198,7 +204,7 @@
     <string name="music_playlist_delete_confirm">Delete “%1$s”? The songs themselves stay.</string>
     <string name="music_playlist_failed">The playlist couldn’t be saved.</string>
     <string name="music_playlists_empty">No playlists yet. Use ⋮ on a song, or hold a song to select several, to start one.</string>
-    <string name="music_favorites_empty">No favorites yet. Tap the heart in the player or use ⋮ on a song.</string>
+    <string name="music_favorites_empty">No favourites yet. Tap the heart in the player or use ⋮ on a song.</string>
     <plurals name="music_selected">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>

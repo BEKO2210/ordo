@@ -8,6 +8,7 @@ SETTINGS=me.zhanghai.android.files.settings.SettingsActivity
 TITLE="Ordnerfarbe|Folder colour"
 BLUE="Ordnerfarbe: Blau|Folder colour: Blue"
 RED="Ordnerfarbe: Rot|Folder colour: Red"
+LIME="Ordnerfarbe: Limette|Folder colour: Lime"
 THEME="Ordnerfarbe: Designfarbe|Folder colour: Theme colour"
 DEFAULT="Ordnerfarbe: Standard|Folder colour: Default"
 created=0
@@ -91,6 +92,24 @@ folder_menu() {
     ui see "$DEFAULT"
 }
 row_color() { ui see "$1, Ordnerfarbe: $2|$1, Folder colour: $3" nameText; }
+aligned_swatches() {
+    local bounds labels
+    labels="$THEME|$DEFAULT|Ordnerfarbe: Gelb|Folder colour: Yellow|Ordnerfarbe: Orange|Folder colour: Orange|$RED"
+    labels+="|Ordnerfarbe: Rosa|Folder colour: Pink|Ordnerfarbe: Violett|Folder colour: Purple|$BLUE"
+    labels+="|Ordnerfarbe: Türkis|Folder colour: Teal|Ordnerfarbe: Grün|Folder colour: Green|$LIME"
+    bounds=$(ui bounds "$labels") || return 1
+    python3 - "$bounds" <<'PY'
+import sys
+rows = {}
+for line in sys.argv[1].splitlines():
+    left, top, right, bottom = map(int, line.split())
+    assert right > left and bottom > top, line
+    rows.setdefault(top, []).append(left + right)
+columns = [sorted(row) for _, row in sorted(rows.items())]
+assert [len(row) for row in columns] in ([5, 5], [10]), columns
+assert all(row == columns[0] for row in columns), columns
+PY
+}
 cleanup() {
     if [ -n "$vol_id" ]; then
         a shell sm mount "$vol_id" >/dev/null 2>&1 || true
@@ -126,6 +145,14 @@ launch
 check_or_abort "test folder opens" open_list
 check_or_abort "appearance opens with folder colour" open_appearance
 changed=1
+check_or_abort "global lime is checked" choose_global "$LIME"
+check "ten folder swatches form aligned columns in settings" aligned_swatches
+launch
+check_or_abort "folder list reopens with global lime" open_list
+check "global lime survives process restart" row_color b Limette Lime
+check_or_abort "appearance reopens with global lime" open_appearance
+check_or_abort "global lime is reachable after restart" scroll_to "$LIME"
+check "global lime remains checked" ui checked "$LIME"
 check_or_abort "global blue is checked" choose_global "$BLUE"
 back; back
 check_or_abort "back returns to the folder list" ui see b nameText
@@ -137,6 +164,8 @@ check "global blue remains checked" ui checked "$BLUE"
 back; back
 check_or_abort "a has the colour action" folder_menu a
 check "a starts with Default selected" ui checked "$DEFAULT"
+check "ten folder swatches form aligned columns in the dialog" aligned_swatches
+check "dialog offers lime" ui has "$LIME"
 check_or_abort "red swatch is reachable" ui tap "$RED"
 check "a reports its own red" row_color a Rot Red
 check "b keeps global blue" row_color b Blau Blue
@@ -204,6 +233,16 @@ check "theme colour is checked again" choose_global "$THEME"
 back; back
 check "reset folder reports theme colour" row_color renamed-a Designfarbe "Theme colour"
 check "b reports theme colour" row_color b Designfarbe "Theme colour"
+check_or_abort "b has the colour action" folder_menu b
+check_or_abort "lime override is reachable" ui tap "$LIME"
+check "b reports its own lime" row_color b Limette Lime
+launch
+check_or_abort "folder list reopens with a lime override" open_list
+check "own lime survives process restart" row_color b Limette Lime
+check_or_abort "lime picker reopens" folder_menu b
+check "own lime remains checked" ui checked "$LIME"
+check_or_abort "lime override can be reset" ui tap "$DEFAULT"
+check "reset lime follows the theme" row_color b Designfarbe "Theme colour"
 cleanup
 created=0
 changed=0

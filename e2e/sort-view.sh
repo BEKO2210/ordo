@@ -52,9 +52,14 @@ TIME_DESC_DF=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 TIME_ASC=$(nl charlie.dat delta.TXT bravo.png alpha.txt echo ddir bdir)
 TIME_DESC=$(nl bdir ddir echo alpha.txt bravo.png delta.TXT charlie.dat)
 
-menu_open() { ui tap "sortChip|action_view_sort" >/dev/null; ui wait "$LIST" 5 >/dev/null; }
+# The chips of the new design scroll away with the list; the three dots offer the same sheet then.
+menu_open() {
+    ui tap "sortChip|action_view_sort" >/dev/null 2>&1 || {
+        ui tap "Weitere Optionen|More options" >/dev/null; ui tap "Anzeigen und Sortieren|View and sort" >/dev/null; }
+    ui wait "$LIST" 5 >/dev/null
+}
 # The classic menu closes after a tap, the sheet of the new design stays open and would cover the list.
-menu_close() { local _; for _ in 1 2 3; do ui has sheetView || break; back; done; }
+menu_close() { local _; for _ in 1 2 3; do ui has sheetView || break; back; done; ! ui has sheetView; }
 # pick LABEL: a radio entry of the menu.
 pick() { menu_open && scroll_to "$1" 6 && ui tap "$1" >/dev/null; sleep 1; menu_close; }
 # set_check LABEL on|off: a check entry is tapped only when it is not yet in that state.
@@ -63,10 +68,10 @@ set_check() {
     menu_open && scroll_to "$1" 6 || return 1
     ui checked "$1" && is=on
     if [ "$is" = "$2" ]; then back; else ui tap "$1" >/dev/null; fi
-    sleep 1
+    sleep 1.5 # the sheet glides away
     menu_close
 }
-checked_now() { menu_open && scroll_to "$1" 6 && ui checked "$1"; local r=$?; back; return $r; }
+checked_now() { menu_open && scroll_to "$1" 6 && ui checked "$1"; local r=$?; back; menu_close; return $r; }
 # arrange KEY asc|desc DF-on|off: the sort menu set to that.
 arrange() {
     pick "$1" || return 1
@@ -83,9 +88,11 @@ sorted_as() { eventually 10 order_is "$2" && pass "$1" || fail "$1 (saw: $(list_
 # shape: "rows-in-first-row row-height" of the open folder.
 # The columns are the distinct left edges (x1) of the itemLayout nodes in the first row, not nameText nodes with the
 # same y1: names of one and two lines start at different heights in a grid.
+# Beside the list a tablet shows the side menu, whose rows have the same id: only what starts right of its edge counts.
 shape() {
-    ui bounds itemLayout | awk '
-        NF >= 4 { y[NR] = $2; x[NR] = $1; h[NR] = $4 - $2; if (min == "" || $2 < min) min = $2 }
+    local left; read -r left _ < <(ui bounds breadcrumbLayout | head -1)
+    ui bounds itemLayout | awk -v left="${left:-0}" '
+        NF >= 4 && $1 >= left { y[NR] = $2; x[NR] = $1; h[NR] = $4 - $2; if (min == "" || $2 < min) min = $2 }
         END {
             for (i in y) if (y[i] - min < 10 && !(x[i] in seen)) { seen[x[i]] = 1; n++; if (hh == "") hh = h[i] }
             print n + 0, hh + 0

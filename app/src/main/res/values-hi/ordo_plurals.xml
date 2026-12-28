@@ -305,9 +305,17 @@
         <item quantity="one">आपका %1$,d फ़ाइल ऑपरेशन चल रहा है और अभी रूट एक्सेस मोड बदलने से अनपेक्षित त्रुटि हो सकती है। क्या आप इसे अभी बदलना चाहते हैं?</item>
         <item quantity="other">आपके %1$,d फ़ाइल ऑपरेशन चल रहे हैं और अभी रूट एक्सेस मोड बदलने से अनपेक्षित त्रुटि हो सकती है। क्या आप इसे अभी बदलना चाहते हैं?</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d आइटम</item>
+        <item quantity="other">%1$,d आइटम</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$d फ़ोटो</item>
         <item quantity="other">%1$d फ़ोटो</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d साल पहले</item>
+        <item quantity="other">%1$d साल पहले</item>
     </plurals>
     <plurals name="home_category_summary">
         <item quantity="one">%1$d · %2$s</item>
@@ -338,8 +346,8 @@
         <item quantity="other">बैकअप में %1$d वॉल्ट फ़ाइलें भी हैं। वॉल्ट अनलॉक न होने से उन्हें छोड़ दिया गया। उन्हें वापस पाने के लिए बैकअप दोबारा रीस्टोर करें और वॉल्ट अनलॉक करें।</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">बैकअप में %1$d वॉल्ट फ़ाइल भी है। वह इस डिवाइस के लिए एन्क्रिप्ट होकर वॉल्ट में वापस जाएगी। Ordo पहले आपसे वॉल्ट अनलॉक करने को कहेगा। ऐसा न करने पर सिर्फ़ बाकी फ़ाइलें रीस्टोर होंगी।</item>
-        <item quantity="other">बैकअप में %1$d वॉल्ट फ़ाइलें भी हैं। वे इस डिवाइस के लिए एन्क्रिप्ट होकर वॉल्ट में वापस जाएँगी। Ordo पहले आपसे वॉल्ट अनलॉक करने को कहेगा। ऐसा न करने पर सिर्फ़ बाकी फ़ाइलें रीस्टोर होंगी।</item>
+        <item quantity="one">बैकअप में %1$d वॉल्ट फ़ाइल भी है। वह इस डिवाइस के लिए एन्क्रिप्ट होकर वॉल्ट में वापस जाएगी। Ordo पहले आपसे वॉल्ट अनलॉक करने को कहेगा। आप सिर्फ़ बाकी फ़ाइलें भी रीस्टोर कर सकते हैं।</item>
+        <item quantity="other">बैकअप में %1$d वॉल्ट फ़ाइलें भी हैं। वे इस डिवाइस के लिए एन्क्रिप्ट होकर वॉल्ट में वापस जाएँगी। Ordo पहले आपसे वॉल्ट अनलॉक करने को कहेगा। आप सिर्फ़ बाकी फ़ाइलें भी रीस्टोर कर सकते हैं।</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d फ़ाइल वॉल्ट में वापस आ गई।</item>

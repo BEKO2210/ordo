@@ -147,6 +147,7 @@
         <item quantity="other">正在還原 %1$,d 個檔案的 SELinux 上下文</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">正在寫入</string>
     <string name="file_job_write_notification_title_format">正在寫入「%1$s」</string>
     <string name="file_job_create_error_title">建立時發生錯誤</string>
     <string name="file_job_create_error_message_format">在建立「%1$s」時發生錯誤。\n%2$s</string>
@@ -296,6 +297,12 @@
     <string name="colour_world_number_description">色彩世界 %1$s，輕觸即可輸入編號</string>
     <string name="file_list_view_title">檢視</string>
     <string name="file_list_sort_title">排序方式</string>
+    <string name="file_list_sort_chip_format">排序：%1$s</string>
+    <string name="file_list_view_chip_format">檢視：%1$s</string>
+    <string name="file_list_error_title">無法顯示此資料夾</string>
+    <plurals name="file_list_item_count">
+        <item quantity="other">%1$,d 個項目</item>
+    </plurals>
     <string name="file_list_empty_title">這裡還有空間</string>
     <string name="file_list_empty_text">在此新增內容，或將檔案移到此資料夾。</string>
     <string name="file_list_empty_create">新增檔案或資料夾</string>
@@ -699,6 +706,9 @@
     <string name="home_categories">分類</string>
     <string name="home_storage">儲存空間</string>
     <string name="home_quick_access">快速存取</string>
+    <string name="home_quick_access_actions">%1$s 的快速存取操作</string>
+    <string name="home_quick_access_remove">從快速存取中移除</string>
+    <string name="home_quick_access_removed">已從快速存取中移除 %1$s。資料夾及其中的檔案不受影響。</string>
     <string name="home_permission_message">允許存取儲存空間，以顯示你的檔案、分類和儲存空間用量。</string>
     <string name="home_permission_action">允許存取</string>
     <string name="home_category_images">圖片</string>
@@ -707,10 +717,14 @@
     <string name="gallery_yesterday">昨天</string>
     <string name="gallery_timeline">時間軸</string>
     <string name="gallery_albums">相簿</string>
+    <string name="gallery_memories">回憶</string>
     <string name="gallery_search_hint">名稱或日期</string>
     <string name="gallery_no_results">沒有相符的圖片</string>
     <plurals name="gallery_album_count">
         <item quantity="other">%1$d 張圖片</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="other">%1$d 年前</item>
     </plurals>
     <string name="gallery_show_as_list">以清單顯示</string>
     <string name="gallery_empty">還沒有圖片</string>
@@ -782,12 +796,15 @@
     <string name="backup_target_other_summary">你將在下一步選擇位置</string>
     <string name="backup_target_usb_missing_error">尚未找到 USB 隨身碟。請插入隨身碟或選擇其他位置。</string>
     <string name="backup_content_title">備份什麼？</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="other">%1$d 個檔案，僅限使用密碼</item>
     </plurals>
     <string name="backup_add_folder">新增資料夾</string>
     <string name="backup_remove_folder_format">從清單中移除 %1$s</string>
     <string name="backup_folder_removed">資料夾已移除。其中的檔案保持不變。</string>
+    <string name="backup_folder_unavailable">無法使用</string>
+    <string name="backup_folder_unavailable_error">所選資料夾無法使用。請重新連接其儲存裝置或取消勾選。</string>
     <string name="backup_folder_removed_undo">復原</string>
     <string name="backup_add_folder_error">無法備份此資料夾。請選擇裝置上的資料夾。</string>
     <string name="backup_content_empty_error">請至少選擇一個資料夾。</string>
@@ -847,8 +864,10 @@
         <item quantity="other">此備份還包含 %1$d 個保險庫檔案。由於保險庫未解鎖，這些檔案被略過。請再次還原備份並解鎖保險庫，即可取回它們。</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。它們會回到保險庫，並為此裝置加密。Ordo 會先請你解鎖保險庫。如果不解鎖，只會還原其餘檔案。</item>
+        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。它們會回到保險庫，並為此裝置加密。Ordo 會先請你解鎖保險庫。你也可以只還原其餘檔案。</item>
     </plurals>
+    <string name="restore_without_vault_message">是否在不含保險庫檔案的情況下還原其餘檔案？</string>
+    <string name="restore_without_vault_action">不含保險庫檔案地還原</string>
     <plurals name="restore_vault_done_format">
         <item quantity="other">%1$d 個檔案已回到保險庫。</item>
     </plurals>
@@ -887,6 +906,7 @@
     <string name="trash_delete_permanently_action">永久刪除</string>
     <string name="trash_empty_action">清空資源回收筒</string>
     <string name="trash_move_message_one_format">將「%1$s」移至資源回收筒？</string>
+    <string name="trash_move_message_directory_format">將資料夾「%1$s」及其內容移至資源回收筒？</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">將 %1$d 項移至資源回收筒？</item>
     </plurals>
@@ -945,7 +965,7 @@
     <string name="apps_info">應用程式資訊</string>
     <string name="apps_backup">儲存 APK</string>
     <string name="apps_uninstall">解除安裝</string>
-    <string name="apps_backup_done_format">已儲存到 %1$s</string>
+    <string name="apps_backup_done">APK 已儲存</string>
     <string name="apps_backup_failed">無法儲存 APK</string>
     <string name="file_list_paste_action_move_here">移動到此處</string>
     <string name="file_list_paste_action_copy_here">複製到此處</string>
@@ -965,6 +985,13 @@
     <string name="pdf_viewer_page_format">第 %1$d 頁，共 %2$d 頁</string>
     <string name="pdf_viewer_error">無法開啟此 PDF。它可能已損壞或受密碼保護。</string>
     <string name="pdf_viewer_page_error_format">無法顯示第 %1$d 頁。它可能已損壞或過大。</string>
+    <string name="pdf_viewer_go_to_page">前往頁面</string>
+    <string name="pdf_viewer_page_label">頁碼</string>
+    <string name="pdf_viewer_page_count_format">共 %1$d 頁</string>
+    <string name="pdf_viewer_page_range_error_format">請輸入 1 到 %1$d 之間的頁碼。</string>
+    <string name="pdf_viewer_resume_notice_format">從第 %1$d 頁繼續閱讀</string>
+    <string name="pdf_viewer_dark">深色</string>
+    <string name="pdf_viewer_dark_pages">深色頁面</string>
     <string name="home_customize_recent">最近的檔案</string>
     <string name="home_recent_view_grid">網格</string>
     <string name="home_recent_view_row">橫向</string>
@@ -1141,6 +1168,7 @@
     <string name="folder_color_blue">藍色</string>
     <string name="folder_color_teal">青色</string>
     <string name="folder_color_green">綠色</string>
+    <string name="folder_color_lime">萊姆綠</string>
     <string name="folder_color_description">資料夾顏色：%1$s</string>
     <string name="folder_color_default">預設</string>
     <string name="image_editor_local">局部</string>
@@ -1211,6 +1239,10 @@
     <string name="file_job_reason_access">此處不允許存取。請選擇其他位置，或檢查應用程式或伺服器的權限。</string>
     <string name="file_job_reason_gone">已不存在。該檔案或資料夾已被移動或刪除。</string>
     <string name="file_job_reason_connection">連線已中斷。請檢查 Wi-Fi 和伺服器，然後再試一次。</string>
+    <string name="file_job_reason_unknown">操作未成功，請再試一次。</string>
+    <string name="archive_open_text">無需解壓縮即可查看內容</string>
+    <string name="archive_extract">解壓縮</string>
+    <string name="archive_extract_text">將檔案放入資料夾</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="other">已複製 %1$,d 個檔案。</item>
     </plurals>

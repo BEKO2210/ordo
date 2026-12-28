@@ -96,7 +96,7 @@
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
             android:key="@string/pref_key_video_back_pip"
-            android:icon="@drawable/video_pip_icon_24dp"
+            android:icon="@drawable/design_back_icon_24dp"
             android:title="@string/video_settings_back_pip"
             android:summary="@string/video_settings_back_pip_summary"
             android:defaultValue="@bool/pref_default_value_false" />
@@ -191,7 +191,7 @@
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
             android:key="@string/pref_key_video_remember_brightness"
-            android:icon="@drawable/settings_video_brightness_icon_white_24dp"
+            android:icon="@drawable/save_icon_control_normal_24dp"
             android:title="@string/video_settings_remember_brightness"
             android:summary="@string/video_settings_remember_brightness_summary"
             android:defaultValue="@bool/pref_default_value_false" />
@@ -249,7 +249,7 @@
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
             android:key="@string/pref_key_video_subtitle_speaker_colors"
-            android:icon="@drawable/palette_icon_white_24dp"
+            android:icon="@drawable/people_icon_control_normal_24dp"
             android:title="@string/video_settings_subtitle_speaker_colors"
             android:summary="@string/video_settings_subtitle_speaker_colors_summary"
             android:defaultValue="@bool/pref_default_value_true" />

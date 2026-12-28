@@ -32,6 +32,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.pdf.PdfPageStore
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
@@ -106,8 +107,10 @@ internal class VaultTraces(private val path: Path) {
         for ((name, fields) in FILE_PREFERENCES) {
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
             for ((key, value) in preferences.all) {
-                val file = fileOfKey(key, fields)
-                if (file != uri && file != path.toString()) continue
+                // The loudness of a song is kept under its path alone; before 1.4.0 its size and time followed.
+                val files = setOf(fileOfKey(key, fields)) +
+                    if (name == LoudnessAnalysis.CACHE_NAME) setOf(key) else emptySet()
+                if (uri !in files && path.toString() !in files) continue
                 kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
                 removals += { preferences.edit { remove(key) } }
             }
@@ -117,6 +120,8 @@ internal class VaultTraces(private val path: Path) {
         removals += { LongFormPositionStore(application).forget(uri) }
         removals += { AudioPlaybackService.forget(application, uri) }
         removals += { VideoPlayerActivity.forget(uri) }
+        // Above only if it was there before the move: a PDF open beside the file list saves its page when it is left.
+        removals += { PdfPageStore(application).forget(uri) }
     }
 }
 
@@ -130,11 +135,12 @@ private fun attempt(action: () -> Unit) {
 
 /**
  * Where Ordo remembers something under a file's own key, always as a text or a time, and how many fields follow the
- * file in that key: "<file>|<size>|<time>", "<file>|<size>" or "film|<file>".
+ * file in that key: "<file>|<size>|<time>", "<file>|<size>", "film|<file>" or "<file>".
  */
 private val FILE_PREFERENCES = mapOf(
     VideoResumeStore.PREFERENCES_NAME to 2, VideoWatchedStore.PREFERENCES_NAME to 1,
-    SubtitleStore.PREFERENCES_NAME to 0, PictureAdjustStore.PREFERENCES_NAME to 0, LoudnessAnalysis.CACHE_NAME to 2
+    SubtitleStore.PREFERENCES_NAME to 0, PictureAdjustStore.PREFERENCES_NAME to 0, LoudnessAnalysis.CACHE_NAME to 2,
+    PdfPageStore.PREFERENCES_NAME to 0
 )
 
 /** Counted from the end: the name of a file may have a "|" too. */

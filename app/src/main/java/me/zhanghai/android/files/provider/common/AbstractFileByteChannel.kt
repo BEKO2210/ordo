@@ -9,6 +9,7 @@ import java8.nio.channels.SeekableByteChannel
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeout
@@ -61,10 +62,15 @@ abstract class AbstractFileByteChannel(
     ): Future<ByteBuffer> =
         @OptIn(DelicateCoroutinesApi::class)
         GlobalScope.async(Dispatchers.IO) {
-            withTimeout(timeoutMillis) {
-                runInterruptible {
-                    onRead(position, size)
+            try {
+                withTimeout(timeoutMillis) {
+                    runInterruptible {
+                        onRead(position, size)
+                    }
                 }
+            } catch (e: TimeoutCancellationException) {
+                // A timeout is a real failure the user must see, never a silent cancel.
+                throw IOException("Read timed out", e)
             }
         }
             .asFuture()
@@ -304,6 +310,7 @@ abstract class AbstractFileByteChannel(
 
     companion object {
         private const val BUFFER_SIZE = 1024 * 1024
-        private const val TIMEOUT_MILLIS = 15_000L
+        // For a whole buffer: also over a line of some 20 kB a second.
+        private const val TIMEOUT_MILLIS = 60_000L
     }
 }

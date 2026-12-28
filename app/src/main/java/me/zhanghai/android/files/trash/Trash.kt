@@ -44,6 +44,8 @@ class TrashEntry(
         get() = originalPath.substringAfterLast('/')
 }
 
+data class TrashScan(val entries: List<TrashEntry>, val orphans: List<File>)
+
 /** What a delete question offers. */
 enum class DeleteOffer { TRASH, TRASH_OR_PERMANENT, PERMANENT }
 
@@ -62,6 +64,8 @@ object Trash {
     const val INFO_SUFFIX = ".info"
     /** Android's own trash (MediaStore, Android 17): what other apps deleted. Nothing may be moved out of it. */
     const val SYSTEM_TRASH_DIRECTORY = ".trash-storage"
+    private const val FILES_DIRECTORY_NAME = "files"
+    private const val INFO_DIRECTORY_NAME = "info"
     private const val KEY_PATH = "path"
     private const val KEY_DELETED_AT = "deletedAt"
     private val PROTECTED_DIRECTORIES =
@@ -139,9 +143,21 @@ object Trash {
     fun deleteOffer(paths: Iterable<Path>): DeleteOffer =
         deleteOffer(isEnabled, isEnabled && paths.all(::canTrash), Settings.TRASH_OFFER_PERMANENT.valueCompat)
 
-    fun filesDir(root: String): File = File(root, "$DIRECTORY_NAME/files")
+    fun filesDir(root: String): File = File(root, "$DIRECTORY_NAME/$FILES_DIRECTORY_NAME")
 
-    fun infoDir(root: String): File = File(root, "$DIRECTORY_NAME/info")
+    /** The trashed file that [path], itself or its record, belongs to; null for anything outside the trash. */
+    fun payloadOf(path: Path): File? {
+        if (!path.isLinuxPath) return null
+        val file = File(path.toString())
+        val root = file.parentFile?.parentFile?.takeIf { it.name == DIRECTORY_NAME }?.parent ?: return null
+        return when (file.parentFile) {
+            filesDir(root) -> file
+            infoDir(root) -> File(filesDir(root), file.name.removeSuffix(INFO_SUFFIX))
+            else -> null
+        }
+    }
+
+    fun infoDir(root: String): File = File(root, "$DIRECTORY_NAME/$INFO_DIRECTORY_NAME")
 
     // Writes the info file first, so a crash mid-move never leaves a trashed file without origin.
     @Throws(IOException::class)
@@ -194,13 +210,27 @@ object Trash {
         return entry
     }
 
-    /** Trashed files whose record is gone (#441): the list cannot show them, so emptying the trash removes them too. */
-    fun orphans(): List<File> = roots().flatMap { root ->
-        // Payloads before records: a file trashed meanwhile got its record first, so it never looks orphaned here.
-        val files = filesDir(root).listFiles() ?: return@flatMap emptyList()
-        val records = infoDir(root).list()?.toHashSet() ?: emptySet<String>()
-        // exists(): restored between the two listings, payload and record are both gone.
-        files.filter { it.name + INFO_SUFFIX !in records && it.exists() }
+    /** Trashed files with no record or an invalid one; emptying the trash removes them too. */
+    fun orphans(): List<File> = scan().orphans
+
+    fun scan(): TrashScan {
+        // Payloads before records: a trash move writes its record first, so a new payload never looks orphaned.
+        val roots = roots()
+        val payloads = roots.associateWith { root -> filesDir(root).listFiles().orEmpty().toList() }
+        val knownFiles = hashSetOf<String>()
+        val unreadableRoots = hashSetOf<String>()
+        val entries = roots.flatMap { entriesIn(it, knownFiles, unreadableRoots) }
+            .sortedByDescending { it.deletedAt }
+        return TrashScan(
+            entries,
+            payloads.flatMap { (root, files) ->
+                if (root in unreadableRoots) {
+                    emptyList<File>()
+                } else {
+                    files.filter { it.path !in knownFiles && it.exists() }
+                }
+            }
+        )
     }
 
     fun formatInfo(originalPath: String, deletedAt: Long): Properties =
@@ -231,25 +261,47 @@ object Trash {
     }
 
     // Info files can be forged or corrupt; Properties.load() throws IllegalArgumentException on a bad \u escape.
+    @Throws(IOException::class)
     fun readInfo(infoFile: File): Properties? =
         try {
             Properties().also { properties -> infoFile.inputStream().use { properties.load(it) } }
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             e.printStackTrace()
             null
         }
 
     fun entries(): List<TrashEntry> = roots().flatMap { entriesIn(it) }.sortedByDescending { it.deletedAt }
 
-    private fun entriesIn(root: String): List<TrashEntry> =
-        infoDir(root).listFiles()?.mapNotNull { infoFile ->
+    private fun entriesIn(
+        root: String,
+        knownFiles: MutableSet<String>? = null,
+        unreadableRoots: MutableSet<String>? = null
+    ): List<TrashEntry> {
+        val directory = infoDir(root)
+        val infoFiles = directory.listFiles()
+        if (infoFiles == null) {
+            if (directory.exists()) {
+                unreadableRoots?.add(root)
+            }
+            return emptyList()
+        }
+        return infoFiles.mapNotNull { infoFile ->
             if (!infoFile.name.endsWith(INFO_SUFFIX)) {
                 return@mapNotNull null
             }
             val id = infoFile.name.removeSuffix(INFO_SUFFIX)
-            val properties = readInfo(infoFile) ?: return@mapNotNull null
-            parseInfo(id, root, properties)?.takeIf { it.file.exists() }
-        } ?: emptyList()
+            val properties = try {
+                readInfo(infoFile)
+            } catch (e: IOException) {
+                e.printStackTrace()
+                knownFiles?.add(File(filesDir(root), id).path)
+                return@mapNotNull null
+            } ?: return@mapNotNull null
+            val entry = parseInfo(id, root, properties) ?: return@mapNotNull null
+            knownFiles?.add(entry.file.path)
+            entry.takeIf { it.file.exists() }
+        }
+    }
 
     data class Summary(val count: Int, val size: Long)
 
@@ -320,15 +372,30 @@ object Trash {
         retentionDays > 0 && deletedAt >= EARLIEST_DELETED_AT &&
             now - deletedAt > retentionDays * 24L * 60 * 60 * 1000
 
-    /** Held while an entry is purged or restored, so a restore never gets a folder the purge has half deleted. */
+    /** Protects entry claims, never a question waiting for its answer. */
     val entryLock = Any()
+    private val claimedEntries = mutableSetOf<String>()
+
+    fun withClaim(payload: File, action: () -> Unit): Boolean {
+        val key = File(payload.parentFile!!.canonicalFile, payload.name).path
+        synchronized(entryLock) {
+            if (!claimedEntries.add(key)) return false
+        }
+        try {
+            action()
+        } finally {
+            synchronized(entryLock) { claimedEntries.remove(key) }
+        }
+        return true
+    }
 
     // Runs on app start in background; deletes entries older than the retention setting.
     fun purgeExpired(now: Long = System.currentTimeMillis()) {
         val retentionDays = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: return
-        for (entry in entries()) {
+        val scan = scan()
+        for (entry in scan.entries) {
             if (isExpired(entry, retentionDays, now)) {
-                synchronized(entryLock) {
+                withClaim(entry.file) {
                     // Restored meanwhile: nothing of it is left here to delete.
                     if (entry.file.exists() && entry.file.deleteTree()) {
                         FolderColors.delete(Paths.get(entry.file.path))
@@ -339,10 +406,12 @@ object Trash {
         }
         // Orphans (#441) have no record; their name still starts with the time they were trashed. A payload
         // without such a name has no known age and waits for "Empty trash".
-        for (orphan in orphans()) {
+        for (orphan in scan.orphans) {
+            // An invalid record may be forged: only a user's "Empty trash" removes its payload.
+            if (infoFileForPayload(orphan)?.exists() == true) continue
             val deletedAt = orphan.name.substringBefore('-').toLongOrNull() ?: continue
             if (isExpired(deletedAt, retentionDays, now)) {
-                synchronized(entryLock) {
+                withClaim(orphan) {
                     if (orphan.deleteTree()) {
                         FolderColors.delete(Paths.get(orphan.path))
                     }
@@ -350,6 +419,9 @@ object Trash {
             }
         }
     }
+
+    private fun infoFileForPayload(payload: File): File? =
+        payload.parentFile?.parentFile?.let { File(File(it, INFO_DIRECTORY_NAME), payload.name + INFO_SUFFIX) }
 }
 
 internal class PrimaryAliasResolver(

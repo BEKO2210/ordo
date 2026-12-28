@@ -16,6 +16,7 @@ import java.time.Instant
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.charset.StandardCharsets
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
@@ -133,8 +134,8 @@ class ReadArchive : Closeable {
     }
 
     private fun IOException.toArchiveException(message: String): ArchiveException =
-        when (this) {
-            is InterruptedIOException -> ArchiveException(OsConstants.EINTR, message, this)
+        when {
+            this is InterruptedIOException && isJobCancel() -> ArchiveException(OsConstants.EINTR, message, this)
             else -> ArchiveException(Archive.ERRNO_FATAL, message, this)
         }
 

@@ -21,6 +21,7 @@ import java.text.NumberFormat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangValueStepperBinding
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.showVideoSheet
 import me.zhanghai.android.files.viewer.video.VideoInfo
 
 /**
@@ -76,9 +77,12 @@ fun showSubtitleSheet(context: Context, subtitles: VideoSubtitles) {
             updateSections(choice)
         }.apply { isSelected = choice == current }
     }
-    sheet.textButton(choicesCard, context.getString(R.string.video_subtitles_load)) {
-        dialog.dismiss()
-        subtitles.pickFile()
+    // Not for a film from the vault: the picker takes its screen away, and the film ends with that.
+    if (!subtitles.isVaultFilm) {
+        sheet.textButton(choicesCard, context.getString(R.string.video_subtitles_load)) {
+            dialog.dismiss()
+            subtitles.pickFile()
+        }
     }
 
     // A file or a text track: the delay; a file: its charset.
@@ -256,7 +260,7 @@ fun showSubtitleSheet(context: Context, subtitles: VideoSubtitles) {
     }
     renders.forEach { it() }
 
-    sheet.show()
+    sheet.showVideoSheet()
 }
 
 private fun label(context: Context, subtitles: VideoSubtitles, choice: SubtitleChoice, trackNumber: Int): String =

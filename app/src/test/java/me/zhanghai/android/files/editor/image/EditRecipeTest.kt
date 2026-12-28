@@ -79,6 +79,24 @@ class EditRecipeTest {
     }
 
     @Test
+    fun deeplyNestedJsonIsRefusedBeforeItCanOverflow() {
+        assertEquals(1, jsonNestingDepth("""{"a":1}"""))
+        assertEquals(4, jsonNestingDepth("""{"a":[{"b":[]}]}"""))
+        assertEquals(1, jsonNestingDepth("""{"a":"[not{nesting"}"""))
+        val deep = "[".repeat(MAX_JSON_NESTING + 1) + "]".repeat(MAX_JSON_NESTING + 1)
+        assertTrue(jsonNestingDepth(deep) > MAX_JSON_NESTING)
+        assertThrows(IllegalArgumentException::class.java) {
+            EditRecipe.parse("""{"version":1,"operations":$deep}""")
+        }
+        // org.json also takes single quotes, which hide the brackets from the count. Android's goes in until the stack
+        // ends, the one of these tests stops by itself.
+        val hidden = "[".repeat(200_000) + "]".repeat(200_000)
+        assertThrows(Exception::class.java) {
+            EditRecipe.parse("""{"version":1,"note":'"',"operations":$hidden}""")
+        }
+    }
+
+    @Test
     fun craftedRecipesBeyondTheLimitsAreRefused() {
         fun recipe(operations: List<String>) = """{"version":1,"operations":[${operations.joinToString(",")}]}"""
         val exposure = """{"type":"exposure","ev":0.1}"""

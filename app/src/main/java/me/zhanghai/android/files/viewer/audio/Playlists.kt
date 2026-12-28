@@ -27,7 +27,8 @@ class PlaylistStore(val dir: File) {
 
     fun read(name: String): List<String> {
         val file = File(dir, name)
-        if (!file.isFile) return emptyList()
+        // No playlist is that large, and the library reads all of them each time it opens.
+        if (!file.isFile || file.length() > MAX_PLAYLIST_BYTES) return emptyList()
         // Plain .m3u files of other apps are often Windows-1252: the shared detector, not UTF-8 alone.
         return M3u.parse(TextCharset.decode(file.readBytes()).text, dir)
     }
@@ -48,20 +49,41 @@ class PlaylistStore(val dir: File) {
     /** Adds what is not in it yet, at the end, in the given order. Returns how many were new. */
     fun add(name: String, paths: List<String>): Int {
         synchronized(READ_MODIFY_WRITE_LOCK) {
-            val current = read(name)
+            val file = File(dir, name)
+            val current = if (file.isFile) read(name) else emptyList()
             val new = paths.distinct().filter { it !in current }
-            if (new.isNotEmpty() || !File(dir, name).exists()) write(name, current + new)
+            if (new.isEmpty()) {
+                if (!file.exists()) write(name, emptyList())
+                return 0
+            }
+            if (!file.isFile) {
+                write(name, new)
+                return new.size
+            }
+            edit(name) { text ->
+                val start = if (text.isEmpty() || text.endsWith('\n') || text.endsWith('\r')) text else text + "\n"
+                start + new.joinToString("") { M3u.appendLine(it, dir) }
+            }
             return new.size
         }
     }
 
     fun remove(name: String, paths: Collection<String>) {
-        synchronized(READ_MODIFY_WRITE_LOCK) { write(name, read(name).filter { it !in paths }) }
+        synchronized(READ_MODIFY_WRITE_LOCK) {
+            if (File(dir, name).isFile) paths.forEach { takeOut(name, it) }
+        }
+    }
+
+    /** Of a list that may be changed: one too large to read must fail here, never count as empty. */
+    private fun bytesOf(name: String): ByteArray {
+        val file = File(dir, name)
+        if (file.length() > MAX_PLAYLIST_BYTES) throw IOException("$name is too large for a playlist")
+        return file.readBytes()
     }
 
     /** The entries of [path] in the playlist [name], for [putBack]. */
     fun entriesOf(name: String, path: String): List<M3u.Entry> =
-        M3u.take(TextCharset.decode(File(dir, name).readBytes()).text, dir, path).second
+        M3u.take(TextCharset.decode(bytesOf(name)).text, dir, path).second
 
     /** Unlike [remove] this leaves every other line as it is: nobody asked to change a list another app wrote. */
     fun takeOut(name: String, path: String) = edit(name) { M3u.take(it, dir, path).first }
@@ -73,7 +95,7 @@ class PlaylistStore(val dir: File) {
 
     private fun edit(name: String, change: (String) -> String) {
         synchronized(READ_MODIFY_WRITE_LOCK) {
-            val bytes = File(dir, name).readBytes()
+            val bytes = bytesOf(name)
             val (text, charsetName) = TextCharset.decode(bytes)
             val charset = charset(charsetName)
             val content = text.toByteArray(charset)
@@ -87,7 +109,10 @@ class PlaylistStore(val dir: File) {
         }
     }
 
-    fun delete(name: String): Boolean = File(dir, name).delete()
+    fun delete(name: String) {
+        val file = File(dir, name)
+        if (!file.delete() && file.exists()) throw IOException("Could not delete $name")
+    }
 
     fun isFavorite(path: String): Boolean = path in read(FAVORITES_FILE)
 
@@ -105,6 +130,7 @@ class PlaylistStore(val dir: File) {
 
     companion object {
         const val FAVORITES_FILE = "Favorites.m3u8"
+        private const val MAX_PLAYLIST_BYTES = 8L * 1024 * 1024
         private val EXTENSIONS = setOf("m3u8", "m3u")
         private val READ_MODIFY_WRITE_LOCK = Any()
 
@@ -137,6 +163,8 @@ object M3u {
         append("#EXTM3U\n")
         for (path in paths) append(line(path, baseDir)).append('\n')
     }
+
+    internal fun appendLine(path: String, baseDir: File): String = line(path, baseDir) + "\n"
 
     private fun line(path: String, baseDir: File): String {
         val line = relative(normalize(path), normalize(baseDir.path))

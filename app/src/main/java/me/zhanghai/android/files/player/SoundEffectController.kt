@@ -207,7 +207,7 @@ class SoundEffectController(
             dynamicsTarget[AudioSettings.BAND_COUNT + channel] = inputGainDb + balanceAttenuation
         }
         dynamicsTarget[CLARITY_INDEX] = if (status.clarityAvailable && currentSettings.clarityEnabled) 1f else 0f
-        if (clarityLevelChanged(
+        if (Build.VERSION.SDK_INT >= 28 && clarityLevelChanged(
                 dynamicsApplied[CLARITY_INDEX], appliedClarityLevel, currentSettings.clarityLevel
             )) {
             applyClarity(dynamicsProcessing as DynamicsProcessing, dynamicsApplied[CLARITY_INDEX])

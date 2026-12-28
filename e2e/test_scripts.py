@@ -55,6 +55,10 @@ class A11yScan(unittest.TestCase):
     def test_small_target_cut_off_at_the_screen_edge_is_not_found(self):
         self.assertEqual([], scan(dump(SCREEN, node("[1067,529][1080,728]", text="OK"), node("[0,2400][500,2424]", text="OK"))))
 
+    def test_a_card_whose_text_is_below_the_screen_is_not_unlabelled(self):
+        self.assertEqual([], scan(dump(SCREEN, node("[59,2385][1021,2424]"))))
+        self.assertEqual(1, len(scan(dump(SCREEN, node("[59,2300][1021,2424]")))))
+
     def test_density_scales_the_target(self):
         self.assertEqual([], scan(dump(SCREEN, node("[100,100][196,196]", text="OK")), density=320))
         self.assertTrue(scan(dump(SCREEN, node("[100,100][170,170]", text="OK")), density=320))
@@ -298,6 +302,88 @@ class BuildAndSurroundChecks(unittest.TestCase):
                                  '\necho "FAIL reached file creation"'], capture_output=True, text=True)
         self.assertEqual(0, result.returncode)
         self.assertEqual("SKIP: needs a debug build\n", result.stdout)
+
+
+class PdfViewerChecks(unittest.TestCase):
+    def helpers(self):
+        from pathlib import Path
+        script = Path(HERE, "pdf-viewer.sh").read_text()
+        return script[script.index("white_share()"):script.index('\na shell am start -W')]
+
+    def paper_check(self, colors, candidate, mode, size=(1200, 1920)):
+        from PIL import Image, ImageDraw
+        light, dark = colors
+        with tempfile.TemporaryDirectory() as directory:
+            for name, paper, ink in [("light", light, dark), ("dark", dark, light),
+                                     ("blank", dark, dark), ("blank_white", light, light),
+                                     ("gray", (95, 99, 104), (95, 99, 104))]:
+                screen = Image.new("RGB", size, (95, 99, 104))
+                scale = min(size[0] / 595, (size[1] - 200) / 842)
+                left = (size[0] - 595 * scale) / 2
+                top = 120
+                draw = ImageDraw.Draw(screen)
+                draw.rectangle((left, top, left + 595 * scale, top + 842 * scale), fill=paper)
+                draw.rectangle((left + 60 * scale, top + 60 * scale,
+                                left + 535 * scale, top + 200 * scale), fill=ink)
+                screen.save(os.path.join(directory, name + ".png"))
+            script = ('set -euo pipefail\n'
+                      'screenshot() { cp "$SHOT" "$1"; }\n' + self.helpers() +
+                      '\nSHOT="$tmp/light.png"; white_share\n'
+                      'SHOT="$tmp/$CANDIDATE.png"; paper "$MODE"\n')
+            return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                                  env={**os.environ, "tmp": directory, "CANDIDATE": candidate, "MODE": mode})
+
+    def test_paper_and_print_swap_even_with_the_a8_screenshot_tint(self):
+        for colors in [((255, 255, 255), (0, 0, 0)), ((255, 243, 219), (36, 24, 0))]:
+            for size in [(1200, 1920), (1920, 1080)]:
+                for candidate, mode in [("dark", "dark"), ("light", "white")]:
+                    result = self.paper_check(colors, candidate, mode, size)
+                    self.assertEqual(0, result.returncode, (size, result.stderr))
+
+    def test_unchanged_paper_or_an_empty_pager_never_passes_for_inversion(self):
+        for colors in [((255, 255, 255), (0, 0, 0)), ((255, 243, 219), (36, 24, 0))]:
+            for candidate in ["light", "blank", "gray"]:
+                result = self.paper_check(colors, candidate, "dark")
+                self.assertEqual(1, result.returncode, (candidate, result.stderr))
+
+    def test_turning_dark_off_requires_the_print_as_well_as_the_paper(self):
+        for candidate in ["dark", "blank_white"]:
+            result = self.paper_check(((255, 243, 219), (36, 24, 0)), candidate, "white")
+            self.assertEqual(1, result.returncode, (candidate, result.stderr))
+
+    def test_swipe_waits_for_paper_then_the_target_page_and_its_render(self):
+        script = (self.helpers() + '\nW=1200; H=1920\n'
+                  'a() { echo "gesture $*"; }\n'
+                  'ui() { echo "state $*"; }\n'
+                  'white_share() { echo paper; }\n'
+                  'eventually() { shift; "$@"; }\n'
+                  'sleep() { echo "unexpected sleep"; }\n'
+                  'swipe_page 8 2 2\n')
+        result = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(["paper", "gesture shell input swipe 960 960 240 960 300",
+                          "state wait Seite 2 von 3|Page 2 of 3 5", "paper"], result.stdout.splitlines())
+
+    def test_a_missing_target_page_is_a_failure_without_another_swipe(self):
+        from pathlib import Path
+        source = Path(HERE, "pdf-viewer.sh").read_text()
+        start = source.index('\n', source.index('check "it says page 1 of 3"'))
+        flow = source[start:source.index('\nui tap "Seite 1 von 3')]
+        lib = Path(HERE, "lib.sh").read_text()
+        check = re.search(r"^check_or_abort\(\) \{.*?^\}", lib, re.M | re.S).group()
+        ordinary_check = re.search(r"^check\(\).*", lib, re.M).group()
+        script = (self.helpers() + '\n' + check + '\n' + ordinary_check + '\nW=1200; H=1920\n'
+                  'a() { echo gesture; }\n'
+                  'ui() { return 1; }\n'
+                  'white_share() { return 0; }\n'
+                  'eventually() { shift; "$@"; }\n'
+                  'pass() { :; }; fail() { echo "FAIL $*"; }; finish() { exit 1; }\n'
+                  'sleep() { :; }\n'
+                  + flow)
+        result = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("FAIL a swipe to the left shows page 2", result.stdout)
+        self.assertNotIn("and page 3", result.stdout)
 
 
 # a() runs adb with < /dev/null, so anything piped or redirected into "a ..." never reaches the device (#266).

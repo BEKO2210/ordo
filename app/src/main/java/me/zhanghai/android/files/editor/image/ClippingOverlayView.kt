@@ -25,6 +25,7 @@ class ClippingOverlayView @JvmOverloads constructor(
             if (field === value) return
             field = value
             bitmap?.recycle()
+            bitmap = null
             bitmap = value?.let {
                 Bitmap.createBitmap(it.pixels, it.width, it.height, Bitmap.Config.ARGB_8888)
             }

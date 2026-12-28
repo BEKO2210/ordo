@@ -60,7 +60,7 @@ Knopf nicht.
 - Tippen aufs Bild zeigt oder verbirgt die Leiste (nach 300 ms, dem Doppeltipp-Fenster). Doppeltipp im linken 28-%-
   Streifen springt 10 s zurück, im rechten 10 s vor, jeder weitere schnelle Tipp 10 s mehr (Anzeige „+20 s“); in der
   Mitte Abspielen/Pause (mpv-android-Zonen). Rechts-nach-links spiegelt die Seiten wie den Regler.
-- Tempo im Blatt mit Chips 0,5 · 0,75 · 1 · 1,25 · 1,5 · 2, Tonhöhe bleibt. Bildformat zyklisch Einpassen → Füllen →
+- Tempo im Blatt mit Chips 0,5 · 0,75 · 1 · 1,25 · 1,5 · 2 · 2,5 · 3, Tonhöhe bleibt. Bildformat zyklisch Einpassen → Füllen →
   Strecken, kurz eingeblendet und als Zustand des Knopfs angesagt.
 - Sperre: alles verschwindet bis auf „Zum Entsperren halten“; 600 ms halten entsperrt, TalkBack entsperrt per
   Doppeltipp (Aktion „Entsperren“). Gesperrt springt kein Tipp.
@@ -129,11 +129,13 @@ Die Sammlung: oben „Weiterschauen“ (die gemerkten Stellen aus `VideoResumeSt
 als waagrechte Kartenreihe mit Fortschrittsbalken und „Noch 0:41“), darunter „Alle Videos“ aus MediaStore (alle
 Speicher, nur vorhandene Dateien, versteckte nur bei „Versteckte Dateien zeigen“), neueste zuerst, als Raster mit
 16:9-Vorschau und Laufzeit in der Ecke; ohne Vorschau (kaputte Datei) steht ein ruhiges Video-Symbol mittig. Kamera-
-Namen (`VID_`, `PXL_`, `IMG_`, `MVIMG_` oder Samsungs `JJJJMMTT_hhmmss`) heißen nach ihrem Zeitpunkt, z. B.
-„18. Nov. · 14:19“ in der Gerätesprache; TalkBack nennt zusätzlich den echten Namen. Die Liste blendet oben und unten
-über 55 dp weich aus wie die Musiksammlung. Eine Chip-Reihe filtert nach Ordner (Reihenfolge nach neuestem Video; ab zwei
-Ordnern sichtbar). Spalten: etwa 180 dp je Spalte, mindestens zwei; ab 600 dp so breit wie der Inhalt der
-Musiksammlung (`musicContentWidthDp`). Vorschauen kommen von der Plattform (`ContentResolver.loadThumbnail` ab
+Namen und andere klar maschinelle Titel (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, Samsungs `JJJJMMTT_hhmmss`,
+`lv_<Ziffern>_<yyyyMMddHHmmss>`, `grok_video_…`, Screenrecorder, WhatsApp Video / `VID-…-WA…`) heißen nach ihrem
+Zeitpunkt, z. B. „18. Nov. · 14:19“ in der Gerätesprache — aus dem Namen, wenn er einen Stempel trägt, sonst aus der
+Datei; ein Titel, den ein Mensch tippen könnte, bleibt. TalkBack nennt zusätzlich den echten Namen. Die Liste blendet
+oben und unten über 55 dp weich aus wie die Musiksammlung. Eine Chip-Reihe filtert nach Ordner (Reihenfolge nach
+neuestem Video; ab zwei Ordnern sichtbar). Spalten: etwa 180 dp je Spalte, mindestens zwei; ab 600 dp so breit wie der
+Inhalt der Musiksammlung (`musicContentWidthDp`). Vorschauen kommen von der Plattform (`ContentResolver.loadThumbnail` ab
 Android 10, darunter `ThumbnailUtils.createVideoThumbnail`) in einen Speicher-Cache. Ohne Speicherzugriff dieselbe
 Bitte mit Knopf wie in der Musik, ohne Videos ein ruhiger Hinweis. Ein Tipp spielt das Video mit seinem Ordner (nach
 Namen sortiert) als Warteschlange; aus „Weiterschauen“ springt der Player gleich an die Stelle (`EXTRA_RESUME`, nur
@@ -165,6 +167,28 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
   Hinweis), Als gesehen/ungesehen markieren, In den Tresor (Rückfrage wie in der Dateiliste), Videoinfos (bei
   einem) und „Im Ordner zeigen“ (bei einem; Dateiliste im Elternordner, zur Datei gescrollt und ausgewählt). Zurück
   beendet erst die Auswahl, dann die Suche, dann die Serienseite.
+
+## Das neue Design
+
+Nur wenn Einstellungen › Aussehen › Design auf „Neu“ steht (`Settings.isNewDesign`); das klassische bleibt, wie es war. Die
+Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Gesten und Einstellungen sind in beiden dieselben.
+
+- **Bibliothek** (`library/VideoLibraryLook`): Oben steht der zuletzt angefangene Film von Rand zu Rand, mit Name, Fortschritt,
+  „Weiterschauen“ und „Videoinfos“. Gibt das Gerät von ihm kein Bild her, steht dort der nächste angefangene mit Bild, und
+  ohne jedes Bild ein Cover aus dem Namen. Die Ordner-Chips sitzen unter dem Titel in derselben Leiste auf demselben Grund,
+  mit weichem Rand darunter; nur die Filme scrollen weg. Die seitliche Chip-Reihe blendet genau am Bildschirmrand aus
+  (`EdgeFadeHorizontalScrollView` / `fadeEnds`), nicht mitten durch die erste und letzte Pille. Auf einem niedrigen Fenster
+  (Höhe unter 480 dp) scrollen die Chips mit der Seite und blenden vor der Leiste aus statt hart abgeschnitten zu werden.
+  Der Platz, den die Liste der Leiste lässt, wächst mit der Chip-Zeile (auch wenn sie fehlt oder die Schrift groß ist).
+  Darunter „Auch angefangen“ und die Regale; eine Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit:
+  die Länge oder, nach dem Anfangen, was übrig ist.
+- **Player** (`VideoPlayerLook`): Zurück, −10, Pause, +10 und Weiter stehen auf dem Bild, darunter die Spulleiste mit den Zeiten
+  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und fünf Werkzeuge mit Namen. Im Hochformat rückt alles direkt unter
+  den Film. Kapitel sind Lücken in der Spulleiste. Dunkel wird nur der Rand, nicht der Film.
+- **Blätter** (`VideoSheetLook`): „Mehr“ ist ein Raster aus Kacheln. Das Klang-Blatt erklärt sich ohne Fachwörter, und sein
+  Schalter steht beim Equalizer, den er einschaltet.
+- **Farbe:** eine Akzentfarbe je Bildschirm (die gewählte, sonst Orange) für Fortschritt, Schalter und Haken; alles andere ist
+  neutral. Weiße Schrift hält auch über weißem Film 4,5 : 1 (`VideoLookTest`).
 
 ## Tresor-Videos
 
@@ -200,7 +224,7 @@ Alle Bildschirme von Ordo Musik und Ordo Video (Player, Sammlung, Tag-Editor, Kl
 nehmen die Akzentfarbe aus dem Theme (`colorPrimary`/`colorOnPrimary` der Akzent-Overlays, deren Kontraste
 `accent_colors.xml` hell und dunkel festlegt); fest eingebaut ist dort keine Akzentfarbe. Jede der beiden Apps hat in
 ihren Einstellungen eine eigene Wahl „Farbe“: „Wie Ordo“ (Standard; folgt Ordos Akzent und, wenn eingeschaltet, den
-Farben des Hintergrundbilds) oder einer von Ordos sechs Akzenten (`AccentPreference`, als `AppAccentPreference` mit
+Farben des Hintergrundbilds) oder einer von Ordos zwölf Akzenten (`AccentPreference`, als `AppAccentPreference` mit
 „Wie Ordo“ vorn) oder, ab Android 12, eine eigene Farbe (`CustomAccentPreference`, Zeile „Eigene Farbe“ darunter:
 Farbpaare aus Combo Studio oder ein Hex-Code). Eine eigene Wahl gilt auch bei eingeschalteten Hintergrundbild-Farben,
 denn sie ist ausdrücklich.
@@ -217,7 +241,7 @@ Zahnrad in seiner Sammlung, Ordo Musiks über sein Seitenmenü.
 
 - **Aussehen:** Farbe (siehe oben).
 - **Wiedergabe:** Am Ende (dieselbe Einstellung wie die Wiederholen-Taste), Fortsetzen (Fragen mit Pille / Immer
-  automatisch / Nie), Standard-Tempo (0,5–2×), Sprungweite Doppeltipp (5/10/15/30 s; gilt auch für die ±-Tasten,
+  automatisch / Nie), Standard-Tempo (0,5–3×), Sprungweite Doppeltipp (5/10/15/30 s; gilt auch für die ±-Tasten,
   deren Symbol und TalkBack-Text; 15 s nutzt das schlichte Pfeilsymbol, weil Material Symbols kein replay_15 hat),
   Bildformat beim Start (Einpassen / Füllen / Strecken, wie die Taste), Ausrichtung (Nach Video / Wie System / Immer
   quer, nur Handy), Bildschirm bleibt an.

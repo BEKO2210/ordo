@@ -103,7 +103,9 @@ class TextEditorViewModel(
                 }
             }
             currentCoroutineContext().ensureActive()
-            loadedStamp = stamp
+            // A restored draft must keep the stamp it was typed against, not the file's new stamp.
+            loadedStamp = draftStamp ?: stamp
+            draftStamp = null
             _bytesState.value = DataState.Success(bytes)
         } catch (e: CancellationException) {
             e.printStackTrace()
@@ -113,6 +115,15 @@ class TextEditorViewModel(
     }
 
     private var loadedStamp: Pair<FileTime, Long>? = null
+    /** Stamp the unsaved draft was based on; restored after process death so Save still detects a conflict. */
+    private var draftStamp: Pair<FileTime, Long>? = null
+
+    /** Stamp to keep with an unsaved draft across process death. */
+    fun stampForDraft(): Pair<FileTime, Long>? = loadedStamp ?: draftStamp
+
+    fun restoreDraftStamp(millis: Long, size: Long) {
+        draftStamp = FileTime.fromMillis(millis) to size
+    }
 
     val encoding = MutableStateFlow(StandardCharsets.UTF_8)
 

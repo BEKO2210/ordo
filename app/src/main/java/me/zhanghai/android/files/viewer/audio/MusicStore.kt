@@ -18,6 +18,7 @@ import kotlinx.coroutines.ensureActive
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.player.isPlayableAudioMimeType
+import me.zhanghai.android.files.player.songTitle
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
@@ -78,8 +79,7 @@ internal fun queryMusicBlocking(context: Context, ensureActive: () -> Unit = {})
                         add(
                             MusicSong(
                                 path = path,
-                                title = cursor.getString(1)?.takeIf { it.isNotBlank() }
-                                    ?: path.substringAfterLast('/').substringBeforeLast('.'),
+                                title = songTitle(cursor.getString(1), path),
                                 artist = cursor.getString(2).known(),
                                 album = cursor.getString(3).known(),
                                 albumId = albumId,
@@ -180,9 +180,6 @@ private fun readAdditionalSong(file: File, guessedMimeType: String): MusicSong? 
     return try {
         retriever.setDataSource(file.absolutePath)
         fun text(key: Int): String? = retriever.extractMetadata(key)?.trim()?.takeIf { it.isNotEmpty() }
-        val title = text(MediaMetadataRetriever.METADATA_KEY_TITLE)
-            ?: file.nameWithoutExtension.takeIf { it.isNotBlank() }
-            ?: file.name
         val artist = text(MediaMetadataRetriever.METADATA_KEY_ARTIST).known()
             ?: text(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST).known()
         val album = text(MediaMetadataRetriever.METADATA_KEY_ALBUM).known()
@@ -191,7 +188,7 @@ private fun readAdditionalSong(file: File, guessedMimeType: String): MusicSong? 
             ?.takeIf(::isPlayableAudioMimeType) ?: guessedMimeType
         MusicSong(
             path = file.absolutePath,
-            title = title,
+            title = songTitle(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE), file.path),
             artist = artist,
             album = album,
             // MediaStore IDs are non-negative; keep synthetic albums in a separate, stable range.

@@ -16,6 +16,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.StrictMode
 import android.os.Environment
 import android.text.InputType
 import android.view.View
@@ -41,6 +42,7 @@ import java.io.File
 import java.util.UUID
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -50,6 +52,9 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.MusicTagEditorActivityBinding
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.ProcessMemory
+import me.zhanghai.android.files.util.withDiskAccessAllowed
+import me.zhanghai.android.files.util.LargeDrafts
+import org.json.JSONObject
 
 private sealed interface SavedCover {
     data object Keep : SavedCover
@@ -64,14 +69,112 @@ internal sealed interface TagEditorWriteState {
     class Success(val done: List<SongEdit>) : TagEditorWriteState
 }
 
+internal val TagEditorDrafts = LargeDrafts("music-tag-drafts")
+
 internal class TagEditorWriteViewModel(application: Application) : AndroidViewModel(application) {
     private val mutableState = MutableLiveData<TagEditorWriteState>(TagEditorWriteState.Idle)
     val state: LiveData<TagEditorWriteState> = mutableState
 
+    var draftName: String? = null
+        private set
+    var draftInputs: Map<TagField, String>? = null
+        private set
+    private var draftClosed = false
+    private val mutableDraftFailure = MutableLiveData<Exception?>()
+    val draftFailure: LiveData<Exception?> = mutableDraftFailure
+
+    fun restoreDraftName(name: String?) {
+        if (draftName == null) draftName = name
+    }
+
+    fun keepDraft(inputs: Map<TagField, String>) {
+        draftInputs = inputs
+    }
+
+    /** The process may die as soon as onSaveInstanceState returns; publish only a completed draft name. */
+    fun saveDraft(inputs: Map<TagField, String>) {
+        keepDraft(inputs)
+        if (draftClosed || (draftName == null && inputs.values.sumOf { it.length.toLong() } <= 50_000)) return
+        val name = draftName ?: TagEditorDrafts.newName()
+        try {
+            StrictMode::class.withDiskAccessAllowed {
+                val json = JSONObject().apply { inputs.forEach { (field, value) -> put(field.name, value) } }
+                TagEditorDrafts.replace(name, json.toString())
+            }
+            draftName = name
+            mutableDraftFailure.value = null
+        } catch (e: Exception) {
+            mutableDraftFailure.value = e
+        }
+    }
+
+    fun closeDraft() {
+        draftClosed = true
+        viewModelScope.launch(Dispatchers.IO + NonCancellable) { TagEditorDrafts.delete(draftName) }
+    }
+
+    fun deleteCover(file: File?) {
+        if (file != null) viewModelScope.launch(Dispatchers.IO + NonCancellable) { file.delete() }
+    }
+
+    private val mutableCoverBusy = MutableLiveData(false)
+    val coverBusy: LiveData<Boolean> = mutableCoverBusy
+    private val mutableCoverResult = MutableLiveData<Result<Pair<Cover, File>>?>()
+    val coverResult: LiveData<Result<Pair<Cover, File>>?> = mutableCoverResult
+
+    var pendingCoverUri: Uri? = null
+        private set
+    var pickingCover = false
+        private set
+
+    fun beginCoverPick() { pickingCover = true; mutableCoverBusy.value = true }
+
+    fun restoreCoverWork(uri: Uri?, picking: Boolean) {
+        if (mutableCoverBusy.value == true || mutableCoverResult.value != null) return
+        if (uri != null) loadCover(uri) else if (picking) beginCoverPick()
+    }
+
+    fun clearCoverResult() { mutableCoverResult.value = null }
+
+    fun loadCover(uri: Uri?) {
+        pickingCover = false
+        pendingCoverUri = uri
+        if (uri == null) { mutableCoverBusy.value = false; return }
+        mutableCoverBusy.value = true
+        viewModelScope.launch(NonCancellable) {
+            val result = withContext(Dispatchers.IO) {
+                val app = getApplication<Application>()
+                val resolver = app.contentResolver
+                var stateFile: File? = null
+                runCatching {
+                    val size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+                    if (size > MusicTagEditorActivity.MAX_COVER_BYTES) {
+                        throw java.io.IOException(app.getString(R.string.music_tag_cover_too_large))
+                    }
+                    val data = resolver.openInputStream(uri)!!.use { input ->
+                        with(me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository) {
+                            input.readAtMost(MusicTagEditorActivity.MAX_COVER_BYTES)
+                        }
+                    } ?: throw java.io.IOException(app.getString(R.string.music_tag_cover_too_large))
+                    val cover = Cover(data, resolver.getType(uri)?.takeIf { it.startsWith("image/") } ?: "image/jpeg")
+                    val file = File(app.cacheDir, "tag-cover-state-${UUID.randomUUID()}")
+                    stateFile = file
+                    file.outputStream().use { output -> output.write(data); output.fd.sync() }
+                    cover to file
+                }.onFailure { stateFile?.delete() }
+            }
+            if (draftClosed) result.getOrNull()?.second?.let(::deleteCover)
+            else mutableCoverResult.value = result
+            pendingCoverUri = null
+            mutableCoverBusy.value = false
+        }
+    }
+
     fun write(files: List<File>, changes: TagChanges) {
         if (mutableState.value == TagEditorWriteState.Saving) return
         mutableState.value = TagEditorWriteState.Saving
-        viewModelScope.launch(Dispatchers.IO) {
+        // Leaving the screen neither undoes nor cuts what the user has confirmed.
+        viewModelScope.launch(Dispatchers.IO + NonCancellable) {
             val done = mutableListOf<SongEdit>()
             val result = runCatching {
                 val backupDir = TagEditUndo.backupDir(getApplication())
@@ -121,9 +224,11 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     private var restoredCover: SavedCover? = null
     private var coverStateFile: File? = null
     private var fieldsLoaded = false
+    private val editingAllowed get() = writable && fieldsLoaded && writeModel.coverBusy.value != true &&
+        writeModel.state.value != TagEditorWriteState.Saving
 
     private val pickCover = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) loadCover(uri)
+        writeModel.loadCover(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -164,6 +269,8 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         }
         binding.art.root.radius = resources.getDimension(R.dimen.phi_21)
         createFields()
+        setEditable(false)
+        writeModel.restoreDraftName(savedInstanceState?.getString(STATE_DRAFT))
         restoredInputs = savedInstanceState?.getBundle(STATE_INPUTS)?.let { state ->
             TagField.entries.associateWith { state.getString(it.name).orEmpty() }
         }
@@ -176,32 +283,65 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                 else -> SavedCover.Keep
             }
         }.also { if (it is SavedCover.Set) coverStateFile = it.file }
-        binding.changeCover.setOnClickListener { pickCover.launch("image/*") }
+        binding.changeCover.setOnClickListener {
+            writeModel.beginCoverPick()
+            pickCover.launch("image/*")
+        }
         binding.removeCover.setOnClickListener {
-            coverStateFile?.delete()
+            writeModel.clearCoverResult()
+            writeModel.deleteCover(coverStateFile)
             coverStateFile = null
             coverChange = CoverChange.Remove
             showCover()
         }
         binding.editCopy.setOnClickListener { editCopy() }
+        writeModel.coverBusy.observe(this) { updateEditing() }
+        writeModel.coverResult.observe(this) { result ->
+            result?.fold(onSuccess = { (cover, file) ->
+                if (coverStateFile != file) writeModel.deleteCover(coverStateFile)
+                coverStateFile = file
+                coverChange = CoverChange.Set(cover)
+                if (!fieldsLoaded) restoredCover = SavedCover.Set(file, cover.mimeType)
+                showCover()
+            }, onFailure = { error ->
+                Snackbar.make(binding.root, getString(R.string.music_tag_failed,
+                    error.message ?: error.javaClass.simpleName), Snackbar.LENGTH_LONG).show()
+            })
+        }
+        writeModel.draftFailure.observe(this) { error ->
+            if (error != null) Snackbar.make(binding.root, getString(R.string.music_tag_failed,
+                error.message ?: error.javaClass.simpleName), Snackbar.LENGTH_LONG).show()
+        }
         writeModel.state.observe(this, ::showWriteState)
+        writeModel.restoreCoverWork(savedInstanceState?.getParcelable(STATE_COVER_URI),
+            savedInstanceState?.getBoolean(STATE_COVER_PICKING) == true)
         load()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (fieldsLoaded) {
+        val savedInputs = if (fieldsLoaded) edited() else restoredInputs ?: writeModel.draftInputs
+        if (savedInputs != null) writeModel.saveDraft(savedInputs)
+        outState.putString(STATE_DRAFT, writeModel.draftName)
+        outState.putParcelable(STATE_COVER_URI, writeModel.pendingCoverUri)
+        outState.putBoolean(STATE_COVER_PICKING, writeModel.pickingCover)
+        savedInputs?.takeIf { it.values.sumOf { value -> value.length.toLong() } <= 50_000 }?.let { values ->
             outState.putBundle(STATE_INPUTS, Bundle().apply {
-                edited().forEach { (field, value) -> putString(field.name, value) }
+                values.forEach { (field, value) -> putString(field.name, value) }
             })
         }
-        when (val change = coverChange) {
-            CoverChange.Keep -> outState.putInt(STATE_COVER_KIND, COVER_KEEP)
-            CoverChange.Remove -> outState.putInt(STATE_COVER_KIND, COVER_REMOVE)
-            is CoverChange.Set -> {
+        val savedCover = if (!fieldsLoaded) restoredCover else when (val change = coverChange) {
+            CoverChange.Keep -> SavedCover.Keep
+            CoverChange.Remove -> SavedCover.Remove
+            is CoverChange.Set -> coverStateFile?.let { SavedCover.Set(it, change.cover.mimeType) }
+        }
+        when (savedCover) {
+            SavedCover.Keep, null -> outState.putInt(STATE_COVER_KIND, COVER_KEEP)
+            SavedCover.Remove -> outState.putInt(STATE_COVER_KIND, COVER_REMOVE)
+            is SavedCover.Set -> {
                 outState.putInt(STATE_COVER_KIND, COVER_SET)
-                outState.putString(STATE_COVER_FILE, coverStateFile?.path)
-                outState.putString(STATE_COVER_TYPE, change.cover.mimeType)
+                outState.putString(STATE_COVER_FILE, savedCover.file.path)
+                outState.putString(STATE_COVER_TYPE, savedCover.mimeType)
             }
         }
     }
@@ -255,8 +395,14 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 else -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             }
-            if (field == TagField.LYRICS) minLines = 3
-            doAfterTextChanged { layout.error = null }
+            if (field == TagField.LYRICS) {
+                minLines = 3
+            }
+            isSaveEnabled = false
+            doAfterTextChanged {
+                layout.error = null
+                if (fieldsLoaded) writeModel.keepDraft(edited())
+            }
         }
         layout.addView(edit)
         val params = if (weight > 0f) {
@@ -299,7 +445,18 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             }
             original = SongTagIo.merge(tags)
             originalCover = tags.map { it.cover }.distinctBy { it?.data?.contentHashCode() }.singleOrNull()
-            val savedInputs = restoredInputs
+            val savedInputs = restoredInputs ?: writeModel.draftInputs ?: writeModel.draftName?.let { name ->
+                val draft = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val json = JSONObject(TagEditorDrafts.readRequired(name))
+                        TagField.entries.associateWith { json.getString(it.name) }
+                    }
+                }
+                if (draft.isFailure) {
+                    showNotice(getString(R.string.music_tag_read_failed), copy = false)
+                }
+                draft.getOrNull()
+            }
             for ((field, layout) in inputs) {
                 val value = original[field]
                 layout.editText!!.setText(savedInputs?.get(field) ?: value.orEmpty())
@@ -308,22 +465,34 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             }
             coverChange = when (val saved = restoredCover) {
                 SavedCover.Remove -> CoverChange.Remove
-                is SavedCover.Set -> withContext(Dispatchers.IO) {
-                    // The cache file may be gone (cache cleared while in the background): keep the old cover then.
-                    runCatching {
-                        saved.file.inputStream().use { input ->
-                            with(me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository) {
-                                input.readAtMost(MAX_COVER_BYTES)
-                            }
+                is SavedCover.Set -> {
+                    val restored = withContext(Dispatchers.IO) {
+                        runCatching {
+                            saved.file.inputStream().use { input ->
+                                with(me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository) {
+                                    input.readAtMost(MAX_COVER_BYTES)
+                                }
+                            } ?: throw java.io.IOException("Cover draft is too large")
                         }
-                    }.getOrNull()
-                }?.let { CoverChange.Set(Cover(it, saved.mimeType)) } ?: CoverChange.Keep
+                    }
+                    val latest = writeModel.coverResult.value?.getOrNull()
+                    if (latest != null) CoverChange.Set(latest.first) else {
+                        if (restored.isFailure) {
+                            showNotice(getString(R.string.music_tag_read_failed), copy = false)
+                            coverStateFile = null
+                            CoverChange.Keep
+                        } else {
+                            coverStateFile = saved.file
+                            CoverChange.Set(Cover(restored.getOrThrow(), saved.mimeType))
+                        }
+                    }
+                }
                 else -> CoverChange.Keep
             }
-            (restoredCover as? SavedCover.Set)?.file?.let { coverStateFile = it }
             restoredInputs = null
             restoredCover = null
             fieldsLoaded = true
+            writeModel.keepDraft(edited())
             showCover()
             showBlock(block)
         }
@@ -357,10 +526,19 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
 
     private fun setEditable(editable: Boolean) {
         writable = editable
+        updateEditing()
+    }
+
+    private fun updateEditing() {
+        val editable = editingAllowed
         inputs.values.forEach { it.isEnabled = editable }
         binding.changeCover.isEnabled = editable
         binding.removeCover.isEnabled = editable && currentCover() != null
-        binding.toolbar.menu.findItem(R.id.actionSave).isVisible = editable
+        binding.editCopy.isEnabled = writeModel.coverBusy.value != true && writeModel.state.value != TagEditorWriteState.Saving
+        binding.toolbar.menu.findItem(R.id.actionSave).apply {
+            isVisible = writable
+            isEnabled = editable
+        }
     }
 
     private fun currentCover(): Cover? = when (val change = coverChange) {
@@ -383,43 +561,19 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     .placeholder(placeholder).error(placeholder).crossfade(Motion.any).build()
             )
         }
-        binding.removeCover.isEnabled = writable && cover != null
-    }
-
-    private fun loadCover(uri: Uri) {
-        lifecycleScope.launch {
-            val cover = withContext(Dispatchers.IO) {
-                runCatching {
-                    val size = contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
-                    if (size > MAX_COVER_BYTES) return@runCatching null
-                    val data = contentResolver.openInputStream(uri)!!.use { input ->
-                        with(me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository) {
-                            input.readAtMost(MAX_COVER_BYTES)
-                        }
-                    } ?: return@runCatching null
-                    val cover = Cover(data, contentResolver.getType(uri)?.takeIf { it.startsWith("image/") } ?: "image/jpeg")
-                    val stateFile = File(cacheDir, "tag-cover-state-${UUID.randomUUID()}")
-                    stateFile.writeBytes(data)
-                    cover to stateFile
-                }.getOrNull()
-            }
-            if (cover == null) {
-                Snackbar.make(binding.root, R.string.music_tag_cover_too_large, Snackbar.LENGTH_LONG).show()
-                return@launch
-            }
-            coverStateFile?.delete()
-            coverStateFile = cover.second
-            coverChange = CoverChange.Set(cover.first)
-            showCover()
-        }
+        binding.removeCover.isEnabled = editingAllowed && cover != null
     }
 
     private fun edited(): Map<TagField, String> = inputs.mapValues { it.value.editText!!.text.toString() }
 
     private fun save() {
-        if (!writable) return
+        if (!editingAllowed) return
         val edited = edited()
-        val problems = SongTagIo.validate(edited)
+        val changes = SongTagIo.changes(original, edited, coverChange)
+        // What the file came with stays as it is, a year such as "2024-05-01" too.
+        val problems = SongTagIo.validate(edited).filterKeys {
+            it in changes.fields || it == TagField.TRACK && TagField.TRACK_TOTAL in changes.fields
+        }
         for ((field, problem) in problems) {
             inputs[field]!!.error = getString(
                 when (problem) {
@@ -433,7 +587,6 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             inputs[problems.keys.first()]!!.requestFocus()
             return
         }
-        val changes = SongTagIo.changes(original, edited, coverChange)
         if (changes.isEmpty) {
             Snackbar.make(binding.root, R.string.music_tag_nothing_changed, Snackbar.LENGTH_SHORT).show()
             return
@@ -462,11 +615,13 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun write(changes: TagChanges) {
-        binding.toolbar.menu.findItem(R.id.actionSave).isEnabled = false
+        if (!editingAllowed) return
         writeModel.write(files, changes)
+        updateEditing()
     }
 
     private fun showWriteState(state: TagEditorWriteState) {
+        updateEditing()
         saving?.dismiss()
         saving = null
         when (state) {
@@ -475,11 +630,10 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                 binding.root, R.string.music_tag_saving, Snackbar.LENGTH_INDEFINITE
             ).also { it.show() }
             is TagEditorWriteState.Failed -> {
-                binding.toolbar.menu.findItem(R.id.actionSave).isEnabled = true
                 Snackbar.make(binding.root, getString(R.string.music_tag_failed, state.message), Snackbar.LENGTH_LONG).show()
             }
             is TagEditorWriteState.Success -> {
-                coverStateFile?.delete()
+                writeModel.deleteCover(coverStateFile)
                 setResult(Activity.RESULT_OK, TagEditUndo.resultIntent(state.done))
                 finish()
             }
@@ -487,7 +641,10 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     }
 
     override fun onDestroy() {
-        if (isFinishing) coverStateFile?.delete()
+        if (isFinishing) {
+            writeModel.deleteCover(coverStateFile)
+            writeModel.closeDraft()
+        }
         super.onDestroy()
     }
 
@@ -503,7 +660,16 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     var target = File(music, source.name)
                     var index = 2
                     while (target.exists()) target = File(music, "${source.nameWithoutExtension} ($index).${source.extension}").also { index++ }
-                    source.copyTo(target)
+                    try {
+                        source.copyTo(target)
+                        target
+                    } catch (e: FileAlreadyExistsException) {
+                        // Somebody else's, made since the look above.
+                        throw e
+                    } catch (e: java.io.IOException) {
+                        target.delete()
+                        throw e
+                    }
                 }.getOrNull()
             }
             if (copy == null) {
@@ -523,8 +689,11 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         private const val EXTRA_PATHS = "me.zhanghai.android.files.viewer.audio.extra.TAG_PATHS"
         private const val EXTRA_PATHS_TOKEN = "me.zhanghai.android.files.viewer.audio.extra.TAG_PATHS_TOKEN"
         private const val MAX_INTENT_CHARS = 100_000
-        private const val MAX_COVER_BYTES = 10L * 1024 * 1024
+        internal const val MAX_COVER_BYTES = 10L * 1024 * 1024
         private const val STATE_INPUTS = "inputs"
+        private const val STATE_DRAFT = "draft"
+        private const val STATE_COVER_URI = "coverUri"
+        private const val STATE_COVER_PICKING = "coverPicking"
         private const val STATE_COVER_KIND = "coverKind"
         private const val STATE_COVER_FILE = "coverFile"
         private const val STATE_COVER_TYPE = "coverType"

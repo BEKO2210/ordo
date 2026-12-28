@@ -6,16 +6,29 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Intent
+import android.app.Activity
 import android.net.Uri
 import android.os.Environment
+import android.os.Looper
+import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import java.io.File
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -23,6 +36,8 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashStorageTest
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.extraPathUri
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
@@ -206,6 +221,146 @@ class OpenFileActivityLaunchTest {
         openAndWait(document, own = true)
         assertNull(started())
         assertTrue(unavailableToastShown())
+    }
+
+    @Test
+    fun recentAndShortcutArchivesAskInBothDesignsAndOpenOnlyAfterTheChoice() = withArchiveFiles {
+        val file = shared("Download/pack.zip")
+        for (design in listOf("classic", "golden")) {
+            Settings.DESIGN.putValue(design)
+            for (own in listOf(false, true)) {
+                openAndWait(file, own)
+                val dialog = archiveDialog()
+                assertEquals(design == "golden", dialog is BottomSheetDialog)
+                assertEquals(design == "classic", dialog is AlertDialog)
+                assertFalse(activity.isFinishing)
+                assertNull(started())
+                dialog.archiveChoice(R.string.apps_open)
+                dialog.archiveChoice(R.string.archive_extract)
+
+                controller.recreate()
+                val restored = archiveDialog()
+                assertFalse(activity.isFinishing)
+                assertNull(started())
+                restored.archiveChoice(R.string.apps_open).performClick()
+                idleMainUntil { activity.isFinishing }
+
+                val intent = started()!!
+                assertEquals(FileListActivity::class.java.name, intent.component!!.className)
+                assertEquals(Paths.get(file.canonicalPath).createArchiveRootPath().toUri().toString(), intent.extraPathUri)
+                assertNull(started())
+            }
+        }
+    }
+
+    @Test
+    fun archiveExtractionKeepsItsSourceWhileTheFolderPickerSurvivesRotation() = withArchiveFiles {
+        val file = shared("Download/pack.zip")
+        val source = Paths.get(file.canonicalPath)
+        val target = source.parent.resolve("extracted")
+        mockkObject(FileJobService.Companion)
+        try {
+            every { FileJobService.copy(any(), any(), any(), any()) } returns Unit
+            for ((index, design) in listOf("classic", "golden").withIndex()) {
+                Settings.DESIGN.putValue(design)
+                openAndWait(file, own = true)
+                archiveDialog().archiveChoice(R.string.archive_extract).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                val picker = shadowOf(activity).nextStartedActivityForResult
+                assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.intent.action)
+                assertEquals(source.parent, picker.intent.extraPath)
+                assertFalse(activity.isFinishing)
+
+                controller.recreate()
+                shadowOf(Looper.getMainLooper()).idle()
+                assertFalse(activity.isFinishing)
+                assertTrue(activity.supportFragmentManager.fragments.none { it is OpenArchiveDialogFragment })
+                assertNull(shadowOf(activity).nextStartedActivityForResult)
+                assertTrue(activity.activityResultRegistry.dispatchResult(picker.requestCode, Activity.RESULT_OK,
+                    Intent().apply { extraPath = target }))
+
+                assertTrue(activity.isFinishing)
+                verify(exactly = index + 1) { FileJobService.copy(listOf(source.createArchiveRootPath()), target, any(), any()) }
+            }
+        } finally {
+            unmockkObject(FileJobService.Companion)
+        }
+    }
+
+    @Test
+    fun cancellingEitherArchiveQuestionOrPickerClosesWithoutStartingAJob() = withArchiveFiles {
+        val file = shared("Download/pack.zip")
+        mockkObject(FileJobService.Companion)
+        try {
+            every { FileJobService.copy(any(), any(), any(), any()) } returns Unit
+            for (design in listOf("classic", "golden")) {
+                Settings.DESIGN.putValue(design)
+                openAndWait(file)
+                archiveDialog().cancel()
+                idleMainUntil { activity.isFinishing }
+                assertNull(started())
+
+                openAndWait(file)
+                archiveDialog().archiveChoice(R.string.archive_extract).performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                val picker = shadowOf(activity).nextStartedActivityForResult
+                assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, started()!!.action)
+                assertTrue(activity.activityResultRegistry.dispatchResult(picker.requestCode, Activity.RESULT_CANCELED, null))
+                assertTrue(activity.isFinishing)
+            }
+            verify(exactly = 0) { FileJobService.copy(any(), any(), any(), any()) }
+        } finally {
+            unmockkObject(FileJobService.Companion)
+        }
+    }
+
+    @Test
+    fun anArchiveReadWhileTheUserLeftAsksWhenTheyAreBack() = withArchiveFiles {
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val left = java.util.concurrent.CountDownLatch(1)
+        every { any<Path>().loadFileItem(any()) } answers {
+            reading.countDown()
+            left.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            fakeFileItem(firstArg<Path>().toString(), "application/zip")
+        }
+        open(OpenFileActivity.createIntent(Paths.get(shared("Download/pack.zip").path), MimeType.ANY))
+        idleMainUntil { reading.count == 0L }
+        controller.pause().stop().saveInstanceState(android.os.Bundle())
+        left.countDown()
+        Thread.sleep(300)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(activity.supportFragmentManager.fragments.none { it is OpenArchiveDialogFragment })
+        controller.start().resume()
+        archiveDialog()
+    }
+
+    private fun withArchiveFiles(action: () -> Unit) {
+        val design = Settings.DESIGN.valueCompat
+        mockkStatic("me.zhanghai.android.files.file.FileItemKt")
+        try {
+            every { any<Path>().loadFileItem(any()) } answers {
+                assertFalse(Looper.getMainLooper().isCurrentThread)
+                fakeFileItem(firstArg<Path>().toString(), "application/zip")
+            }
+            action()
+        } finally {
+            unmockkStatic("me.zhanghai.android.files.file.FileItemKt")
+            Settings.DESIGN.putValue(design)
+        }
+    }
+
+    private fun archiveDialog(): android.app.Dialog {
+        shadowOf(Looper.getMainLooper()).idle()
+        return activity.supportFragmentManager.fragments.filterIsInstance<OpenArchiveDialogFragment>()
+            .single().requireDialog().also { assertTrue(it.isShowing) }
+    }
+
+    private fun android.app.Dialog.archiveChoice(text: Int): View {
+        val views = arrayListOf<View>()
+        window!!.decorView.findViewsWithText(views, context.getString(text), View.FIND_VIEWS_WITH_TEXT)
+        return generateSequence(views.first { it is TextView && it.text.toString() == context.getString(text) }) {
+            it.parent as? View
+        }.first { it.isClickable }
     }
 
     @Test

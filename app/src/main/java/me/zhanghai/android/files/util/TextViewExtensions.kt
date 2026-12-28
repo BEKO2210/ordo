@@ -64,7 +64,7 @@ fun TextView.setOnEditorConfirmActionListener(listener: (TextView) -> Unit) {
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,
                 KeyEvent.KEYCODE_NUMPAD_ENTER -> true
                 else -> false
-            } && event.action == KeyEvent.ACTION_DOWN
+            }
         } else {
             when (actionId) {
                 EditorInfo.IME_NULL, EditorInfo.IME_ACTION_DONE, EditorInfo.IME_ACTION_NEXT -> true
@@ -72,7 +72,8 @@ fun TextView.setOnEditorConfirmActionListener(listener: (TextView) -> Unit) {
             }
         }
         if (isConfirmAction) {
-            listener(view)
+            // The release of the key is taken too, or the field passes the focus on to what is below it.
+            if (event == null || event.action == KeyEvent.ACTION_DOWN) listener(view)
             true
         } else {
             false

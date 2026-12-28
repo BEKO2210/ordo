@@ -261,9 +261,11 @@ private inline fun showToastAllowingReads(toast: () -> Toast) {
     }
 }
 
-fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
+/** True when the activity was started; false when only a toast explained why it was not. */
+fun Context.startActivitySafe(intent: Intent, options: Bundle? = null): Boolean {
     try {
         startActivity(intent, options)
+        return true
     } catch (e: ActivityNotFoundException) {
         showToast(R.string.activity_not_found)
     } catch (e: SecurityException) {
@@ -275,6 +277,7 @@ fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
         if (e.cause !is TransactionTooLargeException) throw e
         showToast(R.string.too_many_files)
     }
+    return false
 }
 
 fun Context.withTheme(@StyleRes themeRes: Int): Context =

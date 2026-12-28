@@ -107,6 +107,17 @@ class OrdoDocumentIdsTest {
     }
 
     @Test
+    fun adoptedStorageAppPrivateTreesStayPrivate() {
+        assertTrue(
+            OrdoDocumentIds.isPrivate(
+                File("/mnt/expand/uuid/user/0/com.example/shared_prefs/x.xml")
+            )
+        )
+        assertTrue(OrdoDocumentIds.isPrivate(File("/mnt/expand/uuid/data/com.example/files/x")))
+        assertFalse(OrdoDocumentIds.isPrivate(File("/storage/emulated/0/Music/song.mp3")))
+    }
+
+    @Test
     fun thumbnailsDecodeSubsampledNeverInFull() {
         assertEquals(1, OrdoDocumentIds.sampleSize(400, 300, 512))
         assertEquals(8, OrdoDocumentIds.sampleSize(4000, 3000, 512))
@@ -127,7 +138,6 @@ class OrdoDocumentIdsTest {
         assertTrue(OrdoDocumentIds.supportsTree(OrdoDocumentIds.ROOT))
         assertFalse(OrdoDocumentIds.supportsTree(OrdoDocumentIds.RECENT))
         val provider = File("src/main/java/me/zhanghai/android/files/documents/OrdoDocumentsProvider.kt").readText()
-        assertTrue(provider.contains("if (parentDocumentId == OrdoDocumentIds.RECENT) return false"))
         assertTrue(provider.contains("if (OrdoDocumentIds.supportsTree(documentId)) Root.FLAG_SUPPORTS_IS_CHILD else 0"))
     }
 

@@ -10,6 +10,7 @@ package me.zhanghai.android.files.testing
 import android.os.Environment
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import android.os.storage.StorageManager
 import java.security.Key
 import java.security.KeyStoreSpi
@@ -39,6 +40,10 @@ import org.robolectric.shadows.StorageVolumeBuilder
  */
 fun useRobolectricApplication() {
     noteWorkerErrors()
+    // One snackbar shows at a time, for the whole process: that of an earlier test would let every later one wait, and a
+    // waiting one is lost with the next garbage collection.
+    Class.forName("com.google.android.material.snackbar.SnackbarManager").getDeclaredField("snackbarManager")
+        .apply { isAccessible = true }.set(null, null)
     Class.forName("me.zhanghai.android.files.app.AppProviderKt").getDeclaredField("application").apply {
         isAccessible = true
         set(null, RuntimeEnvironment.getApplication())
@@ -100,7 +105,13 @@ fun idleMainUntil(condition: () -> Boolean) {
 fun busyWorkers(): String =
     (Thread.getAllStackTraces().filterKeys { it.name.startsWith("DefaultDispatcher") || it.name.startsWith("pool-") }
         .map { (thread, stack) -> "${thread.name} ${thread.state}: ${stack.take(12).joinToString(" < ")}" } + workerErrors)
-        .joinToString("\n")
+        .joinToString("\n") + "\n" + waitingMessages()
+
+/** What still waits on the main looper, by its clock: with nothing there the result was lost, not late. */
+private fun waitingMessages(): String = buildString {
+    appendLine("main looper at ${SystemClock.uptimeMillis()}:")
+    Looper.getMainLooper().dump({ appendLine(it) }, "")
+}
 
 /** What ended a worker since the test began. On a phone Ordo would crash; here the test only waits for a result in vain. */
 private val workerErrors = Collections.synchronizedList(mutableListOf<String>())

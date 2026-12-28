@@ -160,9 +160,11 @@ open_app() {
     sleep 1 # deliberate: the first frame, and a permission question that follows the start comes within it
 }
 # After a fresh install or cleared data Ordo first shows its welcome pages; they are skipped through their own button.
+# Without access to the files the first tap leads to the page that asks for it, the second one into the app.
 skip_onboarding() {
     on home.OnboardingActivity || return 0
-    ui tap "Überspringen|Skip" >/dev/null; wait_on home.HomeActivity 3
+    ui tap "Überspringen|Skip" >/dev/null; wait_on home.HomeActivity 3 ||
+        { ui tap "Überspringen|Skip" >/dev/null; wait_on home.HomeActivity 3; }
     on home.OnboardingActivity && { echo "first run: onboarding did not close"; return 1; }
     echo "first run: onboarding skipped"
 }
@@ -664,7 +666,7 @@ mv_pick() {
 mv_paste_bar() {
     local t label="copy here|hierher kopieren"; [ "$1" = copy ] || label="move here|hierher verschieben"
     ui wait action_paste 5 >/dev/null 2>&1; t=$(ui texts)
-    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
+    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt|items?|Elemente?)\|" <<<"$t"
 }
 # mv_more LABEL: the selection bar's overflow entry (Copy to…, Move to…, Select all).
 mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; more_entry "$1"; ui tap "$1" >/dev/null; sleep 1.5; }

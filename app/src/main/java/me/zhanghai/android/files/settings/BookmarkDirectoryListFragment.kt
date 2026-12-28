@@ -18,7 +18,12 @@ import com.h6ah4i.android.widget.advrecyclerview.animator.DraggableItemAnimator
 import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager
 import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
 import java8.nio.file.Path
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.BookmarkDirectoryListFragmentBinding
+import me.zhanghai.android.files.design.asMainAction
+import me.zhanghai.android.files.design.asOneCard
+import me.zhanghai.android.files.design.asPageHint
+import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -57,6 +62,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         binding.recyclerView.layoutManager = LinearLayoutManager(
             activity, RecyclerView.VERTICAL, false
         )
@@ -70,6 +76,11 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         }
         wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
         binding.recyclerView.adapter = wrappedAdapter
+        if (Settings.isNewDesign) {
+            binding.emptyView.asPageHint(R.string.page_bookmarks_hint)
+            binding.recyclerView.asOneCard(isColumn = true)
+            binding.fab.asMainAction()
+        }
         binding.recyclerView.itemAnimator = DraggableItemAnimator()
         dragDropManager.attachRecyclerView(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
@@ -80,6 +91,11 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         Settings.BOOKMARK_DIRECTORIES.observe(viewLifecycleOwner) {
             onBookmarkDirectoryListChanged(it)
         }
+    }
+
+    /** A short list leaves room below it to say what belongs there; it must not run into the rows. */
+    private fun hasRoomForHint(count: Int): Boolean = Settings.isNewDesign && count <= 2 && resources.configuration.run {
+        screenHeightDp >= 600 && fontScale < 1.5f
     }
 
     override fun onPause() {
@@ -96,7 +112,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
     }
 
     private fun onBookmarkDirectoryListChanged(bookmarkDirectories: List<BookmarkDirectory>) {
-        binding.emptyView.fadeToVisibilityUnsafe(bookmarkDirectories.isEmpty())
+        binding.emptyView.fadeToVisibilityUnsafe(bookmarkDirectories.isEmpty() || hasRoomForHint(bookmarkDirectories.size))
         adapter.replace(bookmarkDirectories)
     }
 

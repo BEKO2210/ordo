@@ -76,6 +76,9 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
     /** Runs before every delete; may throw what the delete then reports. */
     internal var beforeDelete: (() -> Unit)? = null
 
+    /** Runs before a missing file is created. */
+    internal var beforeCreate: (() -> Unit)? = null
+
     /** Runs before every rename; may throw what the rename then reports. */
     internal var beforeMove: (() -> Unit)? = null
 
@@ -106,6 +109,7 @@ internal class JvmTestFileSystemProvider : FileSystemProvider() {
             file.parentFile?.let {
                 if (!it.isDirectory) throw java.nio.file.NoSuchFileException(it.path)
             }
+            beforeCreate?.invoke()
             file.createNewFile()
         }
         val randomAccessFile = RandomAccessFile(file, if (parsed.write) "rw" else "r")

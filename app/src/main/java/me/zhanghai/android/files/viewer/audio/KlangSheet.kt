@@ -30,6 +30,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangSheetBinding
 import me.zhanghai.android.files.ui.MasonryLayout
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.glideSheetHeight
 
 /**
  * The frame Ordo Video's sheets share with Ordo Musik's Klang sheet: the handle, the header (accent symbol, title,
@@ -295,11 +296,12 @@ class KlangSheet(val context: Context, @DrawableRes icon: Int, title: CharSequen
 
     fun show() {
         // The player screen owns the sheet: it goes when the screen does.
-        (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(
-            object : androidx.lifecycle.DefaultLifecycleObserver {
-                override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) = dialog.dismiss()
-            }
-        )
+        val lifecycle = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+        val observer = object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) = dialog.dismiss()
+        }
+        lifecycle?.addObserver(observer)
+        dialog.setOnDismissListener { lifecycle?.removeObserver(observer) }
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         dialog.setContentView(binding.root)
         dialog.showExpanded()
@@ -332,6 +334,7 @@ internal fun BottomSheetDialog.showExpanded() {
         behavior.skipCollapsed = true
         behavior.isFitToContents = true
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        glideSheetHeight()
         // The last row and the button stay above the navigation bar (gesture strip or three buttons).
         val content = (sheet as? ViewGroup)?.getChildAt(0) ?: return@setOnShowListener
         val basePadding = content.paddingBottom

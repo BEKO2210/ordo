@@ -89,12 +89,18 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
 
     // Ordo: judged by where the path leads (see rootCheck), so /sdcard (a symlink to the primary volume) needs no root,
     // and no "..", or symlink a user can write into a volume, makes root reach for something else.
-    override fun isRootRequired(isAttributeAccess: Boolean, noFollowLinks: Boolean): Boolean =
-        rootCheckMemoized(toFile(), noFollowLinks, isAttributeAccess, { isRootRequired(it, isAttributeAccess) }) ==
+    override fun isRootRequired(isAttributeAccess: Boolean, noFollowLinks: Boolean): Boolean {
+        // toFile()/toString() replaces invalid path bytes with U+FFFD, so lstat would miss a real symlink and root
+        // could follow it: refuse root whenever the string path is lossy.
+        if ('\uFFFD' in toString()) return false
+        return rootCheckMemoized(toFile(), noFollowLinks, isAttributeAccess, { isRootRequired(it, isAttributeAccess) }) ==
             RootCheck.ROOT
+    }
 
-    override fun followsSharedSymlink(noFollowLinks: Boolean): Boolean =
-        rootCheck(toFile(), noFollowLinks, { isRootRequired(it, false) }) == RootCheck.SHARED_SYMLINK
+    override fun followsSharedSymlink(noFollowLinks: Boolean): Boolean {
+        if ('\uFFFD' in toString()) return true
+        return rootCheck(toFile(), noFollowLinks, { isRootRequired(it, false) }) == RootCheck.SHARED_SYMLINK
+    }
 
     private fun isRootRequired(file: File, isAttributeAccess: Boolean): Boolean {
         // Ordo: the app always reaches its own data, e.g. files opened from the vault.

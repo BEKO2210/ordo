@@ -49,7 +49,9 @@ import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
+import me.zhanghai.android.files.viewer.video.VideoPlayerLook
 
 /**
  * One film on a Chromecast or Google TV, driven from Ordo Video's player. Reuses the music's Cast stack (discovery,
@@ -266,12 +268,20 @@ class VideoCastSession(
     internal fun onStatus(newStatus: CastProtocol.MediaStatus) {
         // The receiver answers LOAD with a bare IDLE first (17.11.2026); only one with a reason means something.
         if (newStatus.playerState == "IDLE" && newStatus.idleReason == null) return
+        val wasOn = status?.let { it.playerState != "IDLE" && it.playerState != "LOADING" } == true
         status = newStatus
         statusAtMs = System.currentTimeMillis()
         if (CastPlayback.isError(newStatus)) return showFailed()
         failed = false
-        // Watched to the end: back to the phone at the end (its "Watch again"), nothing left running for the TV.
-        if (newStatus.playerState == "IDLE" && newStatus.idleReason == "FINISHED") return end(stopReceiver = true)
+        if (newStatus.playerState == "IDLE") {
+            when (newStatus.idleReason) {
+                // Watched to the end: back to the phone at the end (its "Watch again"), nothing left running for the TV.
+                "FINISHED" -> return end(stopReceiver = true)
+                // Another app on the TV, or stop from the TV remote: the phone takes the film back.
+                // Only once this film was on: what ran there before it is interrupted by it.
+                "CANCELLED", "INTERRUPTED" -> if (wasOn) return end(stopReceiver = false, lost = true)
+            }
+        }
         render()
     }
 
@@ -326,6 +336,7 @@ class VideoCastSession(
         val binding = panel ?: VideoCastPanelBinding.inflate(LayoutInflater.from(context), root, false).also { binding ->
             panel = binding
             root.addView(binding.root)
+            if (Settings.isNewDesign) VideoPlayerLook.dressCast(binding)
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)

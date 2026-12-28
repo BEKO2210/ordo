@@ -164,7 +164,9 @@ fun PreferenceFragmentCompat.highlightPreference(target: String) {
         ?.getPreferenceAdapterPosition(preference) ?: return
     if (position == RecyclerView.NO_POSITION) return
     // A third down the page, so the rows before it give it context.
-    (listView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(position, listView.height / 3)
+    val layoutManager = listView.layoutManager
+    if (layoutManager is LinearLayoutManager) layoutManager.scrollToPositionWithOffset(position, listView.height / 3)
+    else listView.scrollToPosition(position)
     listView.doOnNextLayout {
         val row = listView.findViewHolderForAdapterPosition(position)?.itemView ?: return@doOnNextLayout
         val resources = row.resources

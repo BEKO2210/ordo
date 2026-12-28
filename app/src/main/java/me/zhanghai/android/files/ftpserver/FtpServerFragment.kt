@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import me.zhanghai.android.files.databinding.FtpServerFragmentBinding
+import me.zhanghai.android.files.design.dressPage
 
 class FtpServerFragment : Fragment() {
     private lateinit var binding: FtpServerFragmentBinding
@@ -31,5 +32,6 @@ class FtpServerFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
     }
 }

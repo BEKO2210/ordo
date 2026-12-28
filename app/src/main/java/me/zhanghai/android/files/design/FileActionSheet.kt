@@ -12,10 +12,8 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.annotation.DrawableRes
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
-import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import me.zhanghai.android.files.R
@@ -29,24 +27,11 @@ import me.zhanghai.android.files.util.layoutInflater
 object FileActionSheet {
     private val PRIMARY = listOf(R.id.action_share, R.id.action_copy, R.id.action_cut, R.id.action_delete)
 
-    @DrawableRes
-    private fun iconOf(id: Int): Int = when (id) {
-        R.id.action_share -> R.drawable.share_icon_control_normal_24dp
-        R.id.action_copy -> R.drawable.copy_icon_control_normal_24dp
-        R.id.action_cut -> R.drawable.move_icon_control_normal_24dp
-        R.id.action_delete -> R.drawable.delete_icon_control_normal_24dp
-        R.id.action_open_with -> R.drawable.action_open_with_icon_24dp
-        R.id.action_copy_to -> R.drawable.action_copy_to_icon_24dp
-        R.id.action_move_to -> R.drawable.action_move_to_icon_24dp
-        R.id.action_rename -> R.drawable.action_rename_icon_24dp
-        R.id.action_extract -> R.drawable.extract_icon_control_normal_24dp
-        R.id.action_archive -> R.drawable.archive_icon_white_24dp
-        R.id.action_copy_path -> R.drawable.settings_link_icon_white_24dp
-        R.id.action_add_bookmark -> R.drawable.settings_bookmark_icon_white_24dp
-        R.id.action_create_shortcut -> R.drawable.action_shortcut_icon_24dp
-        R.id.action_folder_color -> R.drawable.palette_icon_white_24dp
-        else -> R.drawable.information_icon_white_24dp
-    }
+    /** Ways to find the file again, below what changes it; what is in neither group closes the list. */
+    private val PLACES = setOf(
+        R.id.action_copy_path, R.id.action_add_bookmark, R.id.action_create_shortcut, R.id.action_folder_color
+    )
+    private val ABOUT = setOf(R.id.action_properties)
 
     /** Side by side while every label fits on its line; on a narrow phone or with large text two by two. */
     private fun wrapIfCut(primary: LinearLayout) {
@@ -67,9 +52,10 @@ object FileActionSheet {
         }
     }
 
-    /** [bindPreview] draws the file into the picture on top; [menu] says what is offered; [onAction] gets its id. */
+    /** [bindPreview] draws the item on top; [menu] says what is offered; apps supply their own [actionIcon]. */
     fun show(
         context: Context, name: CharSequence, description: CharSequence, menu: Menu, bindPreview: (ImageView) -> Unit,
+        actionIcon: (MenuItem) -> Int = ::fileActionIcon,
         onAction: (Int) -> Unit
     ): BottomSheetDialog {
         val dialog = BottomSheetDialog(context)
@@ -83,7 +69,7 @@ object FileActionSheet {
         fun add(parent: LinearLayout, layout: Int, item: MenuItem) {
             val row = inflater.inflate(layout, parent, false)
             val icon = row.findViewById<ImageView>(R.id.actionIcon)
-            icon.setImageResource(iconOf(item.itemId))
+            icon.setImageResource(actionIcon(item))
             val title = row.findViewById<TextView>(R.id.actionTitle)
             title.text = item.title
             if (item.itemId == R.id.action_delete) {
@@ -104,7 +90,17 @@ object FileActionSheet {
             menu.findItem(id)?.takeIf { it.isVisible }?.let { add(primary, R.layout.file_action_sheet_primary, it) }
         }
         primary.doOnLayout { wrapIfCut(primary) }
-        menu.forEach { if (it.isVisible && it.itemId !in PRIMARY) add(list, R.layout.file_action_sheet_item, it) }
+        val others = menu.children.filter { it.isVisible && it.itemId !in PRIMARY }.toList()
+        for (group in listOf(
+            others.filter { it.itemId !in PLACES && it.itemId !in ABOUT }, others.filter { it.itemId in PLACES },
+            others.filter { it.itemId in ABOUT }
+        )) {
+            if (group.isEmpty()) continue
+            val rows = inflater.inflate(R.layout.file_action_sheet_group, list, false) as LinearLayout
+            rows.clipToOutline = true
+            group.forEach { add(rows, R.layout.file_action_sheet_item, it) }
+            list.addView(rows)
+        }
         primary.isVisible = primary.childCount > 0
         dialog.showSheet(context, view)
         return dialog

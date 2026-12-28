@@ -24,6 +24,10 @@ import java.util.concurrent.Future
 class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List<FileItem>>>() {
     private var future: Future<Unit>? = null
 
+    // Only the newest load may post; a cancelled I/O often surfaces as InterruptedIOException, not InterruptedException.
+    @Volatile
+    private var generation = 0
+
     private val observer: PathObserver
 
     @Volatile
@@ -67,6 +71,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
 
     /** [quiet]: reload behind the list that is showing, without a loading state: nobody asked for this reload. */
     fun loadValue(quiet: Boolean = false) {
+        val generation = ++this.generation
         future?.cancel(true)
         if (!(quiet && value is Success)) {
             value = Loading(loaded?.value)
@@ -81,13 +86,19 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
                     }
                     paths
                 }
-                me.zhanghai.android.files.settings.FolderColors.prune(path)
+                me.zhanghai.android.files.settings.FolderColors.prune(
+                    path, paths.map { it.fileName.toString() }
+                )
                 Success(paths.loadFileItems { _, e -> e.printStackTrace() })
             } catch (e: InterruptedException) {
                 // A newer load replaced this one.
                 return@submit
             } catch (e: Exception) {
+                // Also what a cancelled load runs into, which the check below drops; a timeout is shown.
                 Failure(loaded?.value, e)
+            }
+            if (generation != this.generation) {
+                return@submit
             }
             // Most reloads find what is already showing (MediaStore and folders report changes that change no item):
             // then there is nothing to sort, compare and draw again.
@@ -117,6 +128,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
     override fun close() {
         observer.close()
         PendingDeletes.removeListener(pendingDeletesListener)
+        ++generation
         future?.cancel(true)
     }
 }

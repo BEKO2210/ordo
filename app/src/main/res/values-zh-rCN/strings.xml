@@ -147,6 +147,7 @@
         <item quantity="other">正在还原 %1$,d 个文件的 SELinux 上下文</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">正在写入</string>
     <string name="file_job_write_notification_title_format">正在写入“%1$s”</string>
     <string name="file_job_create_error_title">创建时发生错误</string>
     <string name="file_job_create_error_message_format">在创建“%1$s”时发生错误。\n%2$s</string>
@@ -296,6 +297,12 @@
     <string name="colour_world_number_description">色彩世界 %1$s，点按可输入编号</string>
     <string name="file_list_view_title">视图</string>
     <string name="file_list_sort_title">排序方式</string>
+    <string name="file_list_sort_chip_format">排序：%1$s</string>
+    <string name="file_list_view_chip_format">视图：%1$s</string>
+    <string name="file_list_error_title">无法显示此文件夹</string>
+    <plurals name="file_list_item_count">
+        <item quantity="other">%1$,d 项</item>
+    </plurals>
     <string name="file_list_empty_title">这里还有空间</string>
     <string name="file_list_empty_text">在此新建内容，或将文件移动到此文件夹。</string>
     <string name="file_list_empty_create">新建文件或文件夹</string>
@@ -699,6 +706,9 @@
     <string name="home_categories">分类</string>
     <string name="home_storage">存储空间</string>
     <string name="home_quick_access">快速访问</string>
+    <string name="home_quick_access_actions">%1$s 的快速访问操作</string>
+    <string name="home_quick_access_remove">从快速访问中移除</string>
+    <string name="home_quick_access_removed">已从快速访问中移除 %1$s。文件夹及其中的文件不受影响。</string>
     <string name="home_permission_message">允许访问存储空间，以显示你的文件、分类和存储空间用量。</string>
     <string name="home_permission_action">允许访问</string>
     <string name="home_category_images">图片</string>
@@ -707,10 +717,14 @@
     <string name="gallery_yesterday">昨天</string>
     <string name="gallery_timeline">时间线</string>
     <string name="gallery_albums">相册</string>
+    <string name="gallery_memories">回忆</string>
     <string name="gallery_search_hint">名称或日期</string>
     <string name="gallery_no_results">没有匹配的图片</string>
     <plurals name="gallery_album_count">
         <item quantity="other">%1$d 张图片</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="other">%1$d 年前</item>
     </plurals>
     <string name="gallery_show_as_list">以列表显示</string>
     <string name="gallery_empty">还没有图片</string>
@@ -782,12 +796,15 @@
     <string name="backup_target_other_summary">你将在下一步选择位置</string>
     <string name="backup_target_usb_missing_error">尚未找到 USB 驱动器。请插入驱动器或选择其他位置。</string>
     <string name="backup_content_title">备份什么？</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="other">%1$d 个文件，仅限使用密码</item>
     </plurals>
     <string name="backup_add_folder">添加文件夹</string>
     <string name="backup_remove_folder_format">从列表中移除 %1$s</string>
     <string name="backup_folder_removed">文件夹已移除。其中的文件保持不变。</string>
+    <string name="backup_folder_unavailable">不可用</string>
+    <string name="backup_folder_unavailable_error">所选文件夹不可用。请重新连接其存储设备或取消勾选。</string>
     <string name="backup_folder_removed_undo">撤销</string>
     <string name="backup_add_folder_error">无法备份此文件夹。请选择设备上的文件夹。</string>
     <string name="backup_content_empty_error">请至少选择一个文件夹。</string>
@@ -847,8 +864,10 @@
         <item quantity="other">此备份还包含 %1$d 个保险库文件。由于保险库未解锁，这些文件被跳过。请再次恢复备份并解锁保险库，即可取回它们。</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="other">此备份还包含 %1$d 个保险库文件。它们会回到保险库，并为此设备加密。Ordo 会先请你解锁保险库。如果不解锁，只会恢复其余文件。</item>
+        <item quantity="other">此备份还包含 %1$d 个保险库文件。它们会回到保险库，并为此设备加密。Ordo 会先请你解锁保险库。你也可以只恢复其余文件。</item>
     </plurals>
+    <string name="restore_without_vault_message">是否在不含保险库文件的情况下恢复其余文件？</string>
+    <string name="restore_without_vault_action">不含保险库文件地恢复</string>
     <plurals name="restore_vault_done_format">
         <item quantity="other">%1$d 个文件已回到保险库。</item>
     </plurals>
@@ -887,6 +906,7 @@
     <string name="trash_delete_permanently_action">永久删除</string>
     <string name="trash_empty_action">清空回收站</string>
     <string name="trash_move_message_one_format">将“%1$s”移至回收站？</string>
+    <string name="trash_move_message_directory_format">将文件夹“%1$s”及其内容移至回收站？</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">将 %1$d 项移至回收站？</item>
     </plurals>
@@ -945,7 +965,7 @@
     <string name="apps_info">应用信息</string>
     <string name="apps_backup">保存 APK</string>
     <string name="apps_uninstall">卸载</string>
-    <string name="apps_backup_done_format">已保存到 %1$s</string>
+    <string name="apps_backup_done">APK 已保存</string>
     <string name="apps_backup_failed">无法保存 APK</string>
     <string name="file_list_paste_action_move_here">移动到此处</string>
     <string name="file_list_paste_action_copy_here">复制到此处</string>
@@ -965,6 +985,13 @@
     <string name="pdf_viewer_page_format">第 %1$d 页，共 %2$d 页</string>
     <string name="pdf_viewer_error">无法打开此 PDF。它可能已损坏或受密码保护。</string>
     <string name="pdf_viewer_page_error_format">无法显示第 %1$d 页。它可能已损坏或过大。</string>
+    <string name="pdf_viewer_go_to_page">跳转到页面</string>
+    <string name="pdf_viewer_page_label">页码</string>
+    <string name="pdf_viewer_page_count_format">共 %1$d 页</string>
+    <string name="pdf_viewer_page_range_error_format">请输入 1 到 %1$d 之间的页码。</string>
+    <string name="pdf_viewer_resume_notice_format">从第 %1$d 页继续阅读</string>
+    <string name="pdf_viewer_dark">深色</string>
+    <string name="pdf_viewer_dark_pages">深色页面</string>
     <string name="home_customize_recent">最近的文件</string>
     <string name="home_recent_view_grid">网格</string>
     <string name="home_recent_view_row">横向</string>
@@ -1141,6 +1168,7 @@
     <string name="folder_color_blue">蓝色</string>
     <string name="folder_color_teal">青色</string>
     <string name="folder_color_green">绿色</string>
+    <string name="folder_color_lime">青柠色</string>
     <string name="folder_color_description">文件夹颜色：%1$s</string>
     <string name="folder_color_default">默认</string>
     <string name="image_editor_local">局部</string>
@@ -1211,6 +1239,10 @@
     <string name="file_job_reason_access">此处不允许访问。请选择其他位置，或检查应用或服务器的权限。</string>
     <string name="file_job_reason_gone">已不存在。该文件或文件夹已被移动或删除。</string>
     <string name="file_job_reason_connection">连接已断开。请检查 Wi-Fi 和服务器，然后重试。</string>
+    <string name="file_job_reason_unknown">操作未成功，请重试。</string>
+    <string name="archive_open_text">无需解压即可查看内容</string>
+    <string name="archive_extract">解压</string>
+    <string name="archive_extract_text">将文件放入文件夹</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="other">已复制 %1$,d 个文件。</item>
     </plurals>

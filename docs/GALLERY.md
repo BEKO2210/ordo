@@ -37,6 +37,26 @@ wie die Zeitleiste. Der Betrachter wischt nur durch die Bilder dieses Albums.
 Die Startseite zeigt zusätzlich eine Kachel **Screenshots**, wenn `DCIM/Screenshots` oder `Pictures/Screenshots`
 vorhanden ist. Sie öffnet den ersten vorhandenen Ordner; `DCIM/Screenshots` hat Vorrang.
 
+## Im neuen Design
+
+Mit **Einstellungen > Aussehen > Design > Neu** reichen die Bilder der Zeitleiste von Rand zu Rand: Das erste Bild eines Tages
+steht groß (2 × 2 Felder), die übrigen füllen die Spalten daneben und darunter, jede Reihe ist voll. Zwei Bilder stehen als
+gleiches Paar, eines allein bekommt die Zeile für sich. Die Überschrift nennt Tag, Datum und Bildzahl und bleibt oben stehen,
+bis der nächste Tag sie wegschiebt. **Zeitleiste | Alben** schwebt unter den Bildern, auf breiten Bildschirmen steht es in der
+Kopfzeile. Alben sind Karten mit Name und Bildzahl auf dem Bild; groß ist nur das erste, Kamera oder sonst das neueste.
+
+**Auswählen** in der Kopfzeile startet die Auswahl ohne langen Druck; danach steht dort **Alles auswählen**, und das **X** links
+beendet sie. Unten liegen **Teilen**, **Im Ordner zeigen** (bei einem Bild), **Einstellungen einfügen** (mit kopiertem Rezept)
+und am Ende **Löschen**.
+
+Über „Heute“ steht **Erinnerungen**, wenn es Bilder von diesem Tag aus früheren Jahren gibt: eine Karte je Jahr, ein Tipp
+öffnet ihre Bilder im Bildbetrachter. Es zählt nur `DATE_TAKEN`; Bildschirmfotos bleiben außen vor.
+
+Der Bildbetrachter zeigt das Bild auf Schwarz, darüber Aufnahmetag und Uhrzeit statt des Dateinamens (der steht unter
+**Details**), darunter **Bearbeiten**, **Teilen**, **Details** und **Löschen** und einen Filmstreifen der Nachbarbilder. Den
+Filmstreifen gibt es nur für Dateien auf dem Gerät und nicht im Querformat des Telefons; ein Tipp blendet alles aus. Das
+klassische Design zeigt weiterhin das gleichmäßige Raster und den Dateinamen.
+
 ## Suche
 
 Die Suche im Werkzeugbalken filtert ohne Beachtung von Großschreibung und Akzenten nach einem Teil des Dateinamens.
@@ -96,3 +116,23 @@ die bisherige Bilder-Dateiliste.
 
 Die Oberfläche verwendet die gemeinsamen Theme-Attribute und Insets-Helfer. Damit folgt sie hellem, dunklem und
 schwarzem Modus sowie sowohl der Material-Components- als auch der Material-3-Theme-Familie.
+
+## Einstellungen
+
+Das Menü der Galerie öffnet unter **Einstellungen** die Seite von Ordo Bilder (`settings_pictures.xml`), wie bei Ordo Musik und
+Ordo Video. Die Suche in Ordos Einstellungen findet jede ihrer Zeilen.
+
+- **Starten mit** Zeitleiste (Vorgabe), Alben oder **Wie zuletzt** gilt für jeden Weg in die Galerie: Startbildschirm-Symbol,
+  Seitenmenü und die Kachel **Bilder**. Im neuen Design führt „Zurück“ erst zu diesem Bereich und dann hinaus; bei „Wie zuletzt“
+  verlässt es die Galerie sofort, sonst wäre der zuletzt gezeigte Bereich nie die Alben. Wer ein bestimmtes Bild öffnet, bekommt es.
+- **Größe der Bilder:** „Normal“ ist die Spaltenzahl, die die Breite vorgibt; „Klein“ hat ein Drittel Spalten mehr, „Groß“ ein
+  Drittel weniger (Telefon: 4, 3 oder 2). Geändert wird nur die Anordnung, die Stelle in der Zeitleiste bleibt.
+- **Ausgeblendete Alben:** „Alben ausblenden“ zeigt jedes Album mit Titelbild und Bildzahl; angehakte fehlen in Zeitleiste,
+  Erinnerungen und Albenliste. Fehlt der Zugriff, zeigt der Dialog denselben Hinweis und dieselbe Freigabe-Aktion wie die
+  Galerie und lädt nach der Freigabe ohne erneutes Öffnen. Gespeicherte ausgeblendete Alben bleiben auch ohne Zugriff gelistet.
+  Die Seite nennt ihre Zahl und listet sie auf, ein Tipp zeigt eines wieder, auch wenn sein Ordner
+  gerade leer oder die Speicherkarte nicht eingelegt ist. Die Suche der Galerie findet ihre Bilder weiterhin. Gemerkt wird
+  nur in Ordo Bilder (`GALLERY_HIDDEN_ALBUMS`, `gallery/GallerySettings.kt`): Dateimanager, Suche, Speicheranalyse und Sicherung
+  lesen es nicht, an den Dateien ändert sich nichts. Das ist kein Schutz vor fremden Blicken, dafür gibt es den Tresor.
+- **Exportierte Kopien:** Format, Größe und „Standort und Kameradaten entfernen“ sind dieselben Einstellungen wie im
+  Exportdialog (`IMAGE_EXPORT_*`): Was hier steht, ist dort vorausgewählt, und was du dort wählst, steht danach hier.

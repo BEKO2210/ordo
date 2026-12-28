@@ -40,11 +40,16 @@ import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.gallery.HiddenAlbumsDialogFragment
+import me.zhanghai.android.files.gallery.albumName
+import me.zhanghai.android.files.gallery.hiddenGalleryAlbums
+import me.zhanghai.android.files.gallery.setGalleryAlbumHidden
 import me.zhanghai.android.files.home.HomeCustomizeDialogFragment
 import me.zhanghai.android.files.home.HomeTiles
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.OpenWithDialogFragment
 import me.zhanghai.android.files.home.HomeTilesDialogFragment
+import me.zhanghai.android.files.home.OnboardingActivity
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
@@ -71,6 +76,13 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private val section: String?
         get() = (requireActivity() as SettingsActivity).section
 
+    // Design, accent, folders, light and dark, the home screen, movement, language: what belongs together lies on one card.
+    override val cardStarts: Set<String>
+        get() = listOf(
+            R.string.pref_key_wallpaper_colors, R.string.pref_key_folder_color,
+            R.string.pref_key_night_mode, R.string.pref_key_home_header_position, R.string.pref_key_motion, R.string.pref_key_locale
+        ).mapTo(mutableSetOf(), ::getString)
+
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(SettingsActivity.xmlRes(section))
 
@@ -89,7 +101,14 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
-        if (section == SettingsActivity.SECTION_APPEARANCE) bindHome()
+        if (section == SettingsActivity.SECTION_PICTURES) bindHiddenAlbums()
+        if (section == SettingsActivity.SECTION_APPEARANCE) {
+            bindHome()
+            preferenceScreen.findPreference<Preference>("tour")?.setOnPreferenceClickListener {
+                startActivitySafe(OnboardingActivity.createReplayIntent())
+                true
+            }
+        }
         bindOpenWith()
         if (section == null) {
             bindOverview()
@@ -346,7 +365,42 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
+    /** Ordo Images' page says how many albums are hidden and lists them below; a tap on one shows it again. */
+    private fun bindHiddenAlbums() {
+        val choose = preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_gallery_hidden_albums))!!
+        choose.setOnPreferenceClickListener {
+            HiddenAlbumsDialogFragment().showOnce(this)
+            true
+        }
+        val category = preferenceScreen.findPreference<PreferenceCategory>("pictures_hidden")!!
+        Settings.GALLERY_HIDDEN_ALBUMS.observe(this) { stored ->
+            val hidden = hiddenGalleryAlbums(stored)
+            choose.summary = if (hidden.isEmpty()) getString(R.string.settings_pictures_hidden_none)
+            else getString(R.string.settings_pictures_hidden_count, hidden.size)
+            while (category.preferenceCount > 1) category.removePreference(category.getPreference(1))
+            for ((key, name) in hidden.entries.sortedBy { it.value.lowercase() }) {
+                category.addPreference(Preference(category.context).apply {
+                    setIcon(R.drawable.visibility_icon_white_24dp)
+                    title = albumName(context, name)
+                    setSummary(R.string.settings_pictures_show_again)
+                    setOnPreferenceClickListener {
+                        setGalleryAlbumHidden(key, name, false)
+                        true
+                    }
+                })
+            }
+            category.tintIcons()
+        }
+    }
+
     private fun bindOverview() {
+        if (Settings.isNewDesign) {
+            // One line each, so that the rows keep one rhythm.
+            for ((key, summary) in listOf(
+                "section_appearance" to R.string.page_settings_appearance, "section_launcher_icons" to R.string.page_settings_launcher_icons,
+                "section_storage" to R.string.page_settings_storage, "section_trash" to R.string.page_settings_trash
+            )) preferenceScreen.findPreference<Preference>(key)!!.setSummary(summary)
+        }
         fun open(key: String, intent: () -> Intent) {
             preferenceScreen.findPreference<Preference>(key)!!.setOnPreferenceClickListener {
                 startActivitySafe(intent())

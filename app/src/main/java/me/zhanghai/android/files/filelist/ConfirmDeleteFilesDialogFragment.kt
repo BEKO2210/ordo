@@ -7,11 +7,13 @@ package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
 import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.markDeletion
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -32,7 +34,9 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         // The files were too many to survive the end of the process.
         if (args.files.isEmpty()) {
             dismiss()
+            return
         }
+        if (Trash.deleteOffer(args.files.map { it.path }) == DeleteOffer.PERMANENT) (requireDialog() as AlertDialog).markDeletion()
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -41,7 +45,13 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         var handled = false
         if (offer != DeleteOffer.PERMANENT) {
             val message = if (files.size == 1) {
-                getString(R.string.trash_move_message_one_format, files.single().name)
+                val file = files.single()
+                // Among the APKs this folder looks like one app, but everything in it goes.
+                val isSavedApp = file.contentSize != null
+                getString(
+                    if (isSavedApp) R.string.trash_move_message_directory_format
+                    else R.string.trash_move_message_one_format, file.name
+                )
             } else {
                 getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
             }

@@ -19,17 +19,33 @@ import me.zhanghai.android.files.filejob.PendingDeletes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.viewModelScope
+import kotlin.coroutines.cancellation.CancellationException
+import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.StandardDirectorySettings
+import me.zhanghai.android.files.settings.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = HomeRepository(application)
+    // An observer is told the present value at once, which is no change.
+    private var observesSettings = false
+    private val bookmarkObserver = Observer<List<BookmarkDirectory>> { if (observesSettings) reload() }
+    private val standardDirectoryObserver = Observer<List<StandardDirectorySettings>> { if (observesSettings) reload() }
     // The last reload's numbers right away; the reload below replaces them.
     private val _state = MutableLiveData(
         HomeNumbersCache.parse(defaultSharedPreferences.getString(NUMBERS_KEY, null)) ?: HomeState()
     )
     val state: LiveData<HomeState> = _state
+
+    data class QuickAccessRemovalOffer(val undo: QuickAccessRemoval.Undo, val name: String)
+
+    private val _quickAccessRemoval = MutableLiveData<QuickAccessRemovalOffer?>()
+    val quickAccessRemoval: LiveData<QuickAccessRemovalOffer?> = _quickAccessRemoval
+    // A second removal replaces the snackbar; keep earlier offers so the first can be shown again when the second ends.
+    private val quickAccessRemovalOffers = mutableListOf<QuickAccessRemovalOffer>()
 
     // Declared before init: its reload() uses it.
     private val auto = AutoReload(viewModelScope, QUIET_MS, MAX_WAIT_MS, MIN_PAUSE_MS, SystemClock::elapsedRealtime) { load() }
@@ -60,6 +76,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         PendingDeletes.addListener(pendingDeletesListener)
         PendingDeletes.addFinishListener(jobFinishedListener)
+        Settings.BOOKMARK_DIRECTORIES.observeForever(bookmarkObserver)
+        Settings.STANDARD_DIRECTORY_SETTINGS.observeForever(standardDirectoryObserver)
+        observesSettings = true
         reload()
     }
 
@@ -96,6 +115,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        Settings.BOOKMARK_DIRECTORIES.removeObserver(bookmarkObserver)
+        Settings.STANDARD_DIRECTORY_SETTINGS.removeObserver(standardDirectoryObserver)
         PendingDeletes.removeListener(pendingDeletesListener)
         PendingDeletes.removeFinishListener(jobFinishedListener)
         watchChanges(false)
@@ -112,6 +133,30 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun reload() = auto.reloadNow()
 
+    fun removeQuickAccess(item: QuickAccessItem) {
+        // Twice on the same tile: a second undo would put the bookmark in twice.
+        if (!QuickAccessRemoval.isThere(item)) return
+        val offer = QuickAccessRemovalOffer(QuickAccessRemoval.remove(item), item.name)
+        quickAccessRemovalOffers += offer
+        _quickAccessRemoval.value = offer
+        reload()
+    }
+
+    fun dismissQuickAccessRemoval(undo: QuickAccessRemoval.Undo) {
+        if (!quickAccessRemovalOffers.removeAll { it.undo === undo }) return
+        if (_quickAccessRemoval.value?.undo === undo) {
+            _quickAccessRemoval.value = quickAccessRemovalOffers.lastOrNull()
+        }
+    }
+
+    fun undoQuickAccessRemoval(undo: QuickAccessRemoval.Undo) {
+        if (quickAccessRemovalOffers.none { it.undo === undo }) return
+        QuickAccessRemoval.undo(undo)
+        quickAccessRemovalOffers.removeAll { it.undo === undo }
+        _quickAccessRemoval.value = quickAccessRemovalOffers.lastOrNull()
+        reload()
+    }
+
     /** Storage access was revoked: drop the numbers and recent files of the last load, also the cached ones. */
     fun clear() {
         defaultSharedPreferences.edit { remove(NUMBERS_KEY) }
@@ -120,32 +165,39 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun load() {
-        val generation = recentDeletes.generation
-        // Device tests count reloads in the log; release builds stay quiet.
-        if (BuildConfig.DEBUG) Log.d(TAG, "reload")
-        _state.value = _state.value?.copy(isLoading = true)
-        val quickAccess = repository.loadQuickAccess()
-        val storages = withContext(Dispatchers.IO) { repository.loadStorages() }
-        // The storage card needs only statfs: on a cold start it shows at once, not after the media scan.
-        // Later reloads keep the old card until the sections arrive, so held bars grow in together (HomeFragment.onResume).
-        if (_state.value?.storages.isNullOrEmpty()) _state.value = _state.value?.copy(storages = storages)
-        val partial = withContext(Dispatchers.IO) { repository.load(quickAccess, storages) }
-        val sections = _state.value?.withSections(partial) ?: return
-        val recent = recentDeletes.onLoaded(partial.recentFiles, PendingDeletes.paths, generation)
-        if (recent == null) {
-            // A stale read must leave the delete hold intact until the pending refresh finishes.
-            val state = _state.value
-            if (state != null && state.isLoading) _state.value = state.copy(isLoading = false)
-            return
+        try {
+            val generation = recentDeletes.generation
+            // Device tests count reloads in the log; release builds stay quiet.
+            if (BuildConfig.DEBUG) Log.d(TAG, "reload")
+            _state.value = _state.value?.copy(isLoading = true)
+            val quickAccess = repository.loadQuickAccess()
+            val storages = withContext(Dispatchers.IO) { repository.loadStorages() }
+            // The storage card needs only statfs: on a cold start it shows at once, not after the media scan.
+            // Later reloads keep the old card until the sections arrive, so held bars grow in together (HomeFragment.onResume).
+            if (_state.value?.storages.isNullOrEmpty()) _state.value = _state.value?.copy(storages = storages)
+            val partial = withContext(Dispatchers.IO) { repository.load(quickAccess, storages) }
+            val sections = _state.value?.withSections(partial) ?: return
+            val recent = recentDeletes.onLoaded(partial.recentFiles, PendingDeletes.paths, generation)
+            if (recent == null) {
+                // A stale read must leave the delete hold intact until the pending refresh finishes.
+                val state = _state.value
+                if (state != null && state.isLoading) _state.value = state.copy(isLoading = false)
+                return
+            }
+            reloadGate.markReloaded()
+            _state.value = if (recent === sections.recentFiles) sections else sections.copy(recentFiles = recent)
+            if (BuildConfig.DEBUG) Log.d(TAG, "reload sections")
+            val counts = withContext(Dispatchers.IO) { repository.loadCounts(partial) }
+            if (generation != recentDeletes.generation) return
+            _state.value = _state.value?.withCounts(counts)
+            _state.value?.let { done -> defaultSharedPreferences.edit { putString(NUMBERS_KEY, HomeNumbersCache.format(done)) } }
+            if (BuildConfig.DEBUG) Log.d(TAG, "reload done")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "reload failed", e)
+            _state.value = _state.value?.copy(isLoading = false)
         }
-        reloadGate.markReloaded()
-        _state.value = if (recent === sections.recentFiles) sections else sections.copy(recentFiles = recent)
-        if (BuildConfig.DEBUG) Log.d(TAG, "reload sections")
-        val counts = withContext(Dispatchers.IO) { repository.loadCounts(partial) }
-        if (generation != recentDeletes.generation) return
-        _state.value = _state.value?.withCounts(counts)
-        _state.value?.let { done -> defaultSharedPreferences.edit { putString(NUMBERS_KEY, HomeNumbersCache.format(done)) } }
-        if (BuildConfig.DEBUG) Log.d(TAG, "reload done")
     }
 
     companion object {

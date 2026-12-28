@@ -24,7 +24,9 @@ enum class FolderColor(
     PURPLE("purple", R.string.folder_color_purple, 0xFF7439A6.toInt(), 0xFFDDB8FF.toInt()),
     BLUE("blue", R.string.folder_color_blue, 0xFF225BB5.toInt(), 0xFFA9C7FF.toInt()),
     TEAL("teal", R.string.folder_color_teal, 0xFF006B63.toInt(), 0xFF78D8CB.toInt()),
-    GREEN("green", R.string.folder_color_green, 0xFF326B2D.toInt(), 0xFFA3D993.toInt());
+    GREEN("green", R.string.folder_color_green, 0xFF326B2D.toInt(), 0xFFA3D993.toInt()),
+    // Closes the colour circle from green back to yellow; preferences store value, never ordinal.
+    LIME("lime", R.string.folder_color_lime, 0xFF596500.toInt(), 0xFFCEDB82.toInt());
 
     @ColorInt
     fun tint(night: Boolean): Int? = if (night) dark else light

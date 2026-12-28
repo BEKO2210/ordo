@@ -7,6 +7,7 @@ package me.zhanghai.android.files.provider.remote
 
 import android.os.Parcel
 import android.os.Parcelable
+import androidx.annotation.VisibleForTesting
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.ForceableChannel
 import me.zhanghai.android.files.provider.common.force
@@ -28,7 +29,9 @@ class RemoteSeekableByteChannel : ForceableChannel, SeekableByteChannel, Parcela
     @Throws(IOException::class)
     override fun read(destination: ByteBuffer): Int =
         if (remoteChannel != null) {
-            val destinationBytes = ByteArray(destination.remaining())
+            // Binder transactions have a size limit; read may return fewer bytes than requested.
+            val length = binderTransactionLength(destination.remaining())
+            val destinationBytes = ByteArray(length)
             val size = remoteChannel.call { exception -> read(destinationBytes, exception) }
             if (size > 0) {
                 destination.put(destinationBytes, 0, size)
@@ -41,13 +44,21 @@ class RemoteSeekableByteChannel : ForceableChannel, SeekableByteChannel, Parcela
     @Throws(IOException::class)
     override fun write(source: ByteBuffer): Int =
         if (remoteChannel != null) {
-            val oldPosition = source.position()
-            val sourceBytes = ByteArray(source.remaining())
-            source.get(sourceBytes)
-            source.position(oldPosition)
-            val size = remoteChannel.call { exception -> write(sourceBytes, exception) }
-            source.position(oldPosition + size)
-            size
+            var total = 0
+            while (source.hasRemaining()) {
+                val oldPosition = source.position()
+                val length = binderTransactionLength(source.remaining())
+                val sourceBytes = ByteArray(length)
+                source.get(sourceBytes)
+                source.position(oldPosition)
+                val size = remoteChannel.call { exception -> write(sourceBytes, exception) }
+                source.position(oldPosition + size)
+                total += size
+                if (size < length) {
+                    break
+                }
+            }
+            total
         } else {
             localChannel!!.write(source)
         }
@@ -162,6 +173,12 @@ class RemoteSeekableByteChannel : ForceableChannel, SeekableByteChannel, Parcela
     }
 
     companion object {
+        private const val MAX_TRANSACTION_BYTES = 128 * 1024
+
+        @VisibleForTesting
+        internal fun binderTransactionLength(remaining: Int): Int =
+            minOf(remaining, MAX_TRANSACTION_BYTES)
+
         @JvmField
         val CREATOR = object : Parcelable.Creator<RemoteSeekableByteChannel> {
             override fun createFromParcel(source: Parcel): RemoteSeekableByteChannel =

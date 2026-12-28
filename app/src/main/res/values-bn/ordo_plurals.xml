@@ -305,9 +305,17 @@
         <item quantity="one">আপনার %1$,dটি ফাইল অপারেশন চলছে। এখন রুট অ্যাক্সেস মোড বদলালে অপ্রত্যাশিত ত্রুটি হতে পারে। আপনি কি এখনই বদলাতে চান?</item>
         <item quantity="other">আপনার %1$,dটি ফাইল অপারেশন চলছে। এখন রুট অ্যাক্সেস মোড বদলালে অপ্রত্যাশিত ত্রুটি হতে পারে। আপনি কি এখনই বদলাতে চান?</item>
     </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,dটি আইটেম</item>
+        <item quantity="other">%1$,dটি আইটেম</item>
+    </plurals>
     <plurals name="gallery_album_count">
         <item quantity="one">%1$dটি ছবি</item>
         <item quantity="other">%1$dটি ছবি</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d বছর আগে</item>
+        <item quantity="other">%1$d বছর আগে</item>
     </plurals>
     <plurals name="home_category_summary">
         <item quantity="one">%1$d · %2$s</item>
@@ -338,8 +346,8 @@
         <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। ভল্ট আনলক করা না থাকায় সেগুলো বাদ দেওয়া হয়েছে। ফিরিয়ে আনতে ব্যাকআপটি আবার রিস্টোর করুন এবং ভল্ট আনলক করুন।</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। এটি এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। না করলে শুধু বাকি ফাইলগুলো রিস্টোর হবে।</item>
-        <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। সেগুলো এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। না করলে শুধু বাকি ফাইলগুলো রিস্টোর হবে।</item>
+        <item quantity="one">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। এটি এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। আপনি চাইলে শুধু বাকি ফাইলগুলোও রিস্টোর করতে পারেন।</item>
+        <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। সেগুলো এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। আপনি চাইলে শুধু বাকি ফাইলগুলোও রিস্টোর করতে পারেন।</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$dটি ফাইল ভল্টে ফিরে এসেছে।</item>

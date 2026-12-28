@@ -223,22 +223,38 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
 
         private fun post(ensureOpen: Boolean, continuation: Continuation<*>, runnable: () -> Unit) {
             synchronized(lock) {
-                runnables.offer {
+                if (isClosed || !isAlive) {
+                    if (ensureOpen) {
+                        continuation.resumeWithException(ClosedWatchServiceException())
+                    } else {
+                        @Suppress("UNCHECKED_CAST")
+                        (continuation as Continuation<Unit>).resume(Unit)
+                    }
+                    return
+                }
+                val task = {
                     if (isClosed) {
                         if (ensureOpen) {
                             continuation.resumeWithException(ClosedWatchServiceException())
+                        } else {
+                            @Suppress("UNCHECKED_CAST")
+                            (continuation as Continuation<Unit>).resume(Unit)
                         }
-                        return@offer
+                    } else {
+                        runnable()
                     }
-                    runnable()
                 }
-            }
-            try {
-                Syscall.write(socketFds[1], ONE_BYTE)
-            } catch (e: InterruptedIOException) {
-                continuation.resumeWithException(e)
-            } catch (e: SyscallException) {
-                continuation.resumeWithException(e.toFileSystemException(null))
+                runnables.offer(task)
+                // Under the lock: the poller cannot close the socket or run the task meanwhile, so it is answered once.
+                try {
+                    Syscall.write(socketFds[1], ONE_BYTE)
+                } catch (e: InterruptedIOException) {
+                    runnables.remove(task)
+                    continuation.resumeWithException(e)
+                } catch (e: SyscallException) {
+                    runnables.remove(task)
+                    continuation.resumeWithException(e.toFileSystemException(null))
+                }
             }
         }
 
@@ -294,17 +310,18 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                                     }
                                     break
                                 }
-                                val key = keys[event.wd]!!
+                                // A wd may already be gone after cancel() or after IN_IGNORED; never crash the process.
+                                val key = keys[event.wd] ?: continue
                                 if (event.mask.hasBits(Constants.IN_IGNORED)) {
                                     key.setInvalid()
                                     key.signal()
                                     keys.remove(event.wd)
-                                } else {
-                                    val kind = maskToEventKind(event.mask)
-                                    val name = event.name
-                                        ?.let { key.watchable().fileSystem.getPath(it) }
-                                    key.addEvent(kind, name)
+                                    continue
                                 }
+                                val kind = inotifyMaskToEventKind(event.mask) ?: continue
+                                val name = event.name
+                                    ?.let { key.watchable().fileSystem.getPath(it) }
+                                key.addEvent(kind, name)
                             }
                         }
                     }
@@ -313,6 +330,33 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                 e.printStackTrace()
             } catch (e: SyscallException) {
                 e.printStackTrace()
+            } catch (e: Exception) {
+                // IN_UNMOUNT and similar must never kill the process; invalidate every watch so observers learn.
+                e.printStackTrace()
+            } catch (e: AssertionError) {
+                e.printStackTrace()
+            } finally {
+                synchronized(lock) {
+                    if (!isClosed) {
+                        for (fd in arrayOf(inotifyFd, socketFds[1], socketFds[0])) {
+                            try {
+                                Syscall.close(fd)
+                            } catch (e: SyscallException) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+                    isClosed = true
+                    for (key in keys.values) {
+                        key.setInvalid()
+                        key.signal()
+                    }
+                    keys.clear()
+                    while (true) {
+                        val runnable = runnables.poll() ?: break
+                        runnable()
+                    }
+                }
             }
         }
 
@@ -339,18 +383,6 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
             return mask
         }
 
-        private fun maskToEventKind(mask: Int): WatchEvent.Kind<Path> =
-            when {
-                mask.hasBits(Constants.IN_CREATE) || mask.hasBits(Constants.IN_MOVED_TO) ->
-                    StandardWatchEventKinds.ENTRY_CREATE
-                mask.hasBits(Constants.IN_DELETE_SELF) || mask.hasBits(Constants.IN_DELETE)
-                    || mask.hasBits(Constants.IN_MOVED_FROM) ->
-                    StandardWatchEventKinds.ENTRY_DELETE
-                mask.hasBits(Constants.IN_MOVE_SELF) || mask.hasBits(Constants.IN_MODIFY)
-                    || mask.hasBits(Constants.IN_ATTRIB) -> StandardWatchEventKinds.ENTRY_MODIFY
-                else -> throw AssertionError(mask)
-            }
-
         companion object {
             private val ONE_BYTE = ByteArray(1)
 
@@ -358,3 +390,20 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
         }
     }
 }
+
+/**
+ * Maps an inotify event mask to a watch kind. [Constants.IN_UNMOUNT] means the watched volume is gone: report
+ * [StandardWatchEventKinds.ENTRY_DELETE] so observers learn the folder disappeared. Unknown bits are skipped
+ * (never throw): a stick pull must not kill the process.
+ */
+internal fun inotifyMaskToEventKind(mask: Int): WatchEvent.Kind<Path>? =
+    when {
+        mask.hasBits(Constants.IN_CREATE) || mask.hasBits(Constants.IN_MOVED_TO) ->
+            StandardWatchEventKinds.ENTRY_CREATE
+        mask.hasBits(Constants.IN_DELETE_SELF) || mask.hasBits(Constants.IN_DELETE)
+            || mask.hasBits(Constants.IN_MOVED_FROM) || mask.hasBits(Constants.IN_UNMOUNT) ->
+            StandardWatchEventKinds.ENTRY_DELETE
+        mask.hasBits(Constants.IN_MOVE_SELF) || mask.hasBits(Constants.IN_MODIFY)
+            || mask.hasBits(Constants.IN_ATTRIB) -> StandardWatchEventKinds.ENTRY_MODIFY
+        else -> null
+    }

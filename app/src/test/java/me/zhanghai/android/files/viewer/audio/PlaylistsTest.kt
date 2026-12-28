@@ -39,6 +39,13 @@ class PlaylistsTest {
     }
 
     @Test
+    fun aFileThatCanBeNoPlaylistIsNotRead() {
+        store.dir.mkdirs()
+        java.io.RandomAccessFile(File(store.dir, "Huge.m3u8"), "rw").use { it.setLength(3_000_000_000) }
+        assertEquals(emptyList<String>(), store.read("Huge.m3u8"))
+    }
+
+    @Test
     fun songsWithUnusualNamesComeBack() {
         val songs = listOf(
             song("Rock/ends with a space "), song("Playlists/ begins with one.mp3"), song("Playlists/#1 Hit.mp3"),
@@ -151,6 +158,19 @@ class PlaylistsTest {
         // A file name has at most 255 bytes, and half an emoji is no character.
         assertEquals("\uD83C\uDFB5".repeat(50) + ".m3u8", PlaylistStore.fileName("\uD83C\uDFB5".repeat(90)))
         assertEquals("Party", PlaylistStore.title("Party.m3u8"))
+    }
+
+    @Test
+    fun addAndRemoveLeaveAnotherAppsLinesUntouched() {
+        store.dir.mkdirs()
+        val original = "#EXTM3U\n#EXTINF:5,Song\n../Rock/a.mp3\n#EXTINF:9,Title\nhttp://host/stream.mp3\n"
+        File(store.dir, "Other.m3u").writeText(original)
+        store.add("Other.m3u", listOf(song("b.mp3")))
+        assertTrue(File(store.dir, "Other.m3u").readText().contains("#EXTINF:9,Title"))
+        assertTrue(File(store.dir, "Other.m3u").readText().contains("http://host/stream.mp3"))
+        store.remove("Other.m3u", listOf(song("Rock/a.mp3")))
+        assertFalse(File(store.dir, "Other.m3u").readText().contains("../Rock/a.mp3"))
+        assertTrue(File(store.dir, "Other.m3u").readText().contains("#EXTINF:9,Title"))
     }
 
     @Test

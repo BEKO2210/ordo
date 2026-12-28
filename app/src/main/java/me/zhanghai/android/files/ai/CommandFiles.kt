@@ -88,11 +88,13 @@ object CommandFiles {
 
     /** Sorted as asked (largest or newest first; else by name, or newest for a list to look at) and cut to the limit. */
     private fun ordered(files: List<File>, plan: CommandPlan, byName: Boolean): List<File> {
+        // Read each value once: a growing download mid-sort makes TimSort throw on an inconsistent comparator.
         val sorted = when {
-            plan.sort == "size" -> files.sortedByDescending { it.length() }
-            plan.sort == "smallest" -> files.sortedBy { it.length() }
-            plan.sort == "oldest" -> files.sortedBy { it.lastModified() }
-            plan.sort == "newest" || !byName -> files.sortedByDescending { it.lastModified() }
+            plan.sort == "size" -> files.map { it to it.length() }.sortedByDescending { it.second }.map { it.first }
+            plan.sort == "smallest" -> files.map { it to it.length() }.sortedBy { it.second }.map { it.first }
+            plan.sort == "oldest" -> files.map { it to it.lastModified() }.sortedBy { it.second }.map { it.first }
+            plan.sort == "newest" || !byName ->
+                files.map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first }
             else -> files
         }
         return if (plan.limit > 0) sorted.take(plan.limit) else sorted

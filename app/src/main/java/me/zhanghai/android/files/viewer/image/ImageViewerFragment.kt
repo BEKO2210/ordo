@@ -62,6 +62,7 @@ import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.DepthPageTransformer
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.ui.Motion
@@ -127,6 +128,9 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private lateinit var binding: ImageViewerFragmentBinding
 
+    /** The views' looks in the new design; null in the classic one. */
+    private var design: ImageViewerDesign? = null
+
     private var systemBarsVisible: Boolean? = null
     private var currentRecipe: EditRecipe? = null
     private var recipeLoadJob: Job? = null
@@ -154,7 +158,12 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View =
-        ImageViewerFragmentBinding.inflate(inflater, container, false)
+        ImageViewerFragmentBinding.bind(
+            inflater.inflate(
+                if (Settings.isNewDesign) R.layout.image_viewer_fragment_design else R.layout.image_viewer_fragment,
+                container, false
+            )
+        )
             .also { binding = it }
             .root
 
@@ -182,7 +191,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.appBarLayout.updatePadding(left = bars.left, top = bars.top, right = bars.right)
-            val margin = resources.getDimensionPixelSize(R.dimen.image_viewer_bar_margin)
+            val margin = resources.getDimensionPixelSize(if (design != null) R.dimen.phi_13 else R.dimen.image_viewer_bar_margin)
             binding.bottomBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 leftMargin = margin + bars.left
                 rightMargin = margin + bars.right
@@ -205,6 +214,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                     .setDuration(mediumAnimTime.toLong())
                     .setInterpolator(FastOutSlowInInterpolator())
                     .start()
+                design?.onBarsVisible(visible, mediumAnimTime.toLong())
             }
             insets
         }
@@ -233,14 +243,18 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             replace(paths)
         }
         // The "Edited" chip sits just above the glass bar, wherever the bar ends up (3-button navigation, a taskbar).
-        binding.bottomBar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
-            val margin = binding.root.height - bar.top + resources.getDimensionPixelSize(R.dimen.image_viewer_bar_margin) / 2
-            if (bar.top <= 0 || margin == adapter.editedChipBottomMargin) return@addOnLayoutChangeListener
+        val barsLayoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val bar = binding.bottomBar
+            val margin = binding.root.height - (design?.barsTop ?: bar.top) + resources.getDimensionPixelSize(R.dimen.image_viewer_bar_margin) / 2
+            if (bar.top <= 0 || margin == adapter.editedChipBottomMargin) return@OnLayoutChangeListener
             adapter.editedChipBottomMargin = margin
             (binding.viewPager.getChildAt(0) as? ViewGroup)?.children?.forEach { page ->
                 page.findViewById<View>(R.id.editedChip)?.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = margin }
             }
         }
+        binding.bottomBar.addOnLayoutChangeListener(barsLayoutListener)
+        // In the new design the film strip lies between the bar and the chip.
+        binding.root.findViewById<View>(R.id.filmStrip)?.addOnLayoutChangeListener(barsLayoutListener)
         binding.viewPager.apply {
             // 1 is the default for the old androidx.viewpager.widget.ViewPager.
             offscreenPageLimit = 1
@@ -260,6 +274,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                     if (position !in paths.indices) return
                     updateTitle()
                     updateBottomBar()
+                    design?.select(position, paths[position])
                     setDisplayedImageHasGainmap(this@ImageViewerFragment.adapter.hasGainmap(paths[position]))
                     loadCurrentRecipe()
                     countShown()
@@ -325,6 +340,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         super.onResume()
 
         if (!::binding.isInitialized) return
+        if (paths.isNotEmpty()) design?.showTitle()
         val observer = binding.root.viewTreeObserver
         observer.removeOnWindowFocusChangeListener(vaultFocusListener)
         observer.addOnWindowFocusChangeListener(vaultFocusListener)
@@ -373,6 +389,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
 
         updateTitle()
+        design?.select(binding.viewPager.currentItem, currentPath)
         // A sheet restored after a rotation may have asked before the pager had its position back.
         detailsSheet?.bind()
     }
@@ -419,7 +436,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             R.id.action_edit_image -> {
-                editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath))
+                editCurrentImage()
                 true
             }
             R.id.action_copy_image_settings -> {
@@ -566,6 +583,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             currentRecipe = null
             detailsSheet?.dismissAllowingStateLoss()
             adapter.replace(paths)
+            design?.show(paths)
             binding.bottomBar.isVisible = false
             requireActivity().title = resources.getQuantityString(R.plurals.trash_undo_message, 1, 1)
             binding.toolbar.subtitle = null
@@ -584,6 +602,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
         updateTitle()
         updateBottomBar()
+        design?.run {
+            show(paths)
+            select(binding.viewPager.currentItem, currentPath)
+        }
         loadCurrentRecipe()
         detailsSheet?.bind()
         setDisplayedImageHasGainmap(adapter.hasGainmap(currentPath))
@@ -594,6 +616,25 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     /** Both bars are glass over the picture; the bottom bar carries the actions the overflow also offers. */
     private fun setUpGlassBars() {
+        if (Settings.isNewDesign) {
+            design = ImageViewerDesign(binding, viewLifecycleOwner) { binding.viewPager.setCurrentItem(it, Motion.any) }.apply {
+                show(paths)
+                infoButton.setOnClickListener { showDetails() }
+                bottomBarIconOnlySteps = iconOnlySteps
+            }
+        } else {
+            setUpClassicGlassBars()
+        }
+        binding.editButton.setOnClickListener { editCurrentImage() }
+        binding.shareButton.setOnClickListener { share() }
+        binding.deleteButton.setOnClickListener { confirmDelete() }
+        updateBottomBar()
+    }
+
+    private fun editCurrentImage() =
+        editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath), design?.editorOptions())
+
+    private fun setUpClassicGlassBars() {
         val barColor = requireContext().getColorByAttr(com.google.android.material.R.attr.colorSurface)
         val activity = requireActivity()
         binding.appBarLayout.setUpGlass(binding.blurTarget, barColor, activity)
@@ -614,18 +655,12 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 requireContext().getColorByAttr(com.google.android.material.R.attr.colorOutlineVariant), 0x66
             ))
         }
-        binding.editButton.setOnClickListener {
-            editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath))
-        }
-        binding.shareButton.setOnClickListener { share() }
-        binding.deleteButton.setOnClickListener { confirmDelete() }
         val share = IconLabelButton(binding.shareButton)
         val delete = IconLabelButton(binding.deleteButton)
         // Edit is the bar's main action and keeps its word longest.
         bottomBarIconOnlySteps = listOf(
             listOf(share, delete), listOf(share, delete, IconLabelButton(binding.editButton))
         )
-        updateBottomBar()
     }
 
     private var bottomBarIconOnlySteps: List<List<IconLabelButton>>? = null
@@ -656,6 +691,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         if (paths.isEmpty()) return
         val path = currentPath
         requireActivity().title = path.fileName.toString()
+        // In the new design the title bar shows the day instead (ImageViewerDesign.select).
+        if (design != null) binding.viewPager.contentDescription = path.fileName.toString()
         val size = paths.size
         binding.toolbar.subtitle = if (size > 1) {
             getString(

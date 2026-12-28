@@ -9,7 +9,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/phi_21"
+        android:paddingStart="@dimen/phi_21"
+        android:paddingEnd="@dimen/phi_21"
         android:paddingBottom="@dimen/phi_21">
 
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView

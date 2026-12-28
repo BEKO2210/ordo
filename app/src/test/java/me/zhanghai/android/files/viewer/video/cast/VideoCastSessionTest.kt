@@ -209,6 +209,24 @@ class VideoCastSessionTest {
     }
 
     @Test
+    fun whenTheTvStopsCleanlyThePhoneTakesTheFilmBack() {
+        casting(CastProtocol.MediaStatus(1, "PLAYING", null, 90.0, 300.0, 0))
+        session.onStatus(CastProtocol.MediaStatus(1, "IDLE", "CANCELLED", 120.0, 300.0, 0))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(CastManager.Phase.IDLE, session.phase)
+        assertFalse(session.isCasting)
+        assertEquals(listOf("ended 120000"), events)
+    }
+
+    @Test
+    fun whatRanOnTheTvBeforeDoesNotEndTheNewFilm() {
+        casting(CastProtocol.MediaStatus(0, "LOADING", null, 42.0, null, 0))
+        session.onStatus(CastProtocol.MediaStatus(1, "IDLE", "INTERRUPTED", 0.0, null, 0))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(session.isCasting)
+    }
+
+    @Test
     fun subtitleReadsAreCappedAtFourMebibytes() {
         val small = temp.newFile("small.vtt").apply { writeText("WEBVTT\n") }
         val large = temp.newFile("large.vtt")

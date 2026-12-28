@@ -30,7 +30,7 @@ private const val WIDE_MIN_WIDTH_DP = 840
 private const val SHORT_WINDOW_HEIGHT_DP = 480
 private const val TABLET_TILE_MIN_WIDTH_DP = 148
 
-// home_list_padding and home_card_margin, phi_13 and phi_8
+// The wider of the two ordoCardListGutter, and home_card_margin
 private const val LIST_PADDING_DP = 13
 private const val CARD_MARGIN_DP = 8
 

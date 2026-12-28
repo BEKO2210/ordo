@@ -21,6 +21,7 @@ import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
+import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -32,6 +33,7 @@ class CategoryFileListLiveData(
     private var future: Future<Unit>? = null
     private val handler = Handler(Looper.getMainLooper())
     private var pendingSince = 0L
+    private var observerRegistered = false
     private val reload = Runnable {
         pendingSince = 0
         loadValue(quiet = true)
@@ -71,6 +73,9 @@ class CategoryFileListLiveData(
     @Volatile
     private var mustPostNextLoad = false
 
+    @Volatile
+    private var loadGeneration = 0
+
     // Every value passes here on the main thread, also a load that finished just before a delete was confirmed.
     override fun setValue(value: Stateful<List<FileItem>>?) {
         loaded = value
@@ -81,22 +86,47 @@ class CategoryFileListLiveData(
     }
 
     init {
-        application.contentResolver.registerContentObserver(
-            MediaStore.Files.getContentUri("external"), true, observer
-        )
         PendingDeletes.addListener(pendingDeletesListener)
-        loadValue()
+        value = Loading(null)
+    }
+
+    override fun onActive() {
+        super.onActive()
+        if (!observerRegistered) {
+            application.contentResolver.registerContentObserver(
+                MediaStore.Files.getContentUri("external"), true, observer
+            )
+            observerRegistered = true
+        }
+        // What changed while nobody was looking was not reported, and a load may have been broken off.
+        loadValue(quiet = true)
+    }
+
+    override fun onInactive() {
+        handler.removeCallbacks(reload)
+        future?.cancel(true)
+        if (observerRegistered) {
+            application.contentResolver.unregisterContentObserver(observer)
+            observerRegistered = false
+        }
+        super.onInactive()
     }
 
     /** [quiet]: reload behind the list that is showing, without a loading state: nobody asked for this reload. */
     fun loadValue(quiet: Boolean = false) {
+        // [onActive] loads.
+        if (!hasActiveObservers()) return
+        val generation = ++loadGeneration
         future?.cancel(true)
         if (!(quiet && value is Success)) {
             value = Loading(loaded?.value)
         }
         future = executor.submit<Unit> {
             val result = try {
-                val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems()
+                val files = HomeRepository(application).loadCategoryPaths(category, query).loadFileItems().map {
+                    if (category != HomeCategory.APKS || !it.attributes.isDirectory) return@map it
+                    it.copy(contentSize = File(it.path.toString()).listFiles().orEmpty().sumOf { part -> part.length() })
+                }
                 Success(files)
             } catch (_: InterruptedException) {
                 // A newer load replaced this one: nobody will see this result.
@@ -104,19 +134,24 @@ class CategoryFileListLiveData(
             } catch (exception: Exception) {
                 Failure(loaded?.value, exception)
             }
+            if (generation != loadGeneration) return@submit
             // Most reloads find what is already showing (MediaStore and folders report changes that change no item):
             // then there is nothing to sort, compare and draw again.
             val showing = loaded
             if (result is Success && showing is Success && !mustPostNextLoad && result.value.showsSameAs(showing.value)) {
                 return@submit
             }
-            postValue(result)
+            handler.post { if (generation == loadGeneration) value = result }
         }
     }
 
     override fun close() {
-        application.contentResolver.unregisterContentObserver(observer)
+        if (observerRegistered) {
+            application.contentResolver.unregisterContentObserver(observer)
+            observerRegistered = false
+        }
         PendingDeletes.removeListener(pendingDeletesListener)
+        ++loadGeneration
         handler.removeCallbacks(reload)
         future?.cancel(true)
     }

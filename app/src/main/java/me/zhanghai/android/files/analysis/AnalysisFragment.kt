@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.storage.StorageManager
 import android.text.format.DateUtils
@@ -15,11 +16,16 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.getSystemService
-import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.core.view.doOnPreDraw
@@ -46,9 +52,19 @@ import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.databinding.AnalysisFragmentBinding
 import me.zhanghai.android.files.databinding.AnalysisHeaderItemBinding
 import me.zhanghai.android.files.databinding.AnalysisFileItemBinding
+import me.zhanghai.android.files.design.CardGroups
+import me.zhanghai.android.files.design.CardPlace
+import me.zhanghai.android.files.design.clipToRoundRect
+import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.floatingBar
+import me.zhanghai.android.files.design.markDeletion
+import me.zhanghai.android.files.design.pageMargin
+import me.zhanghai.android.files.design.tileRadius
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
@@ -58,9 +74,12 @@ import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.startActivitySafe
@@ -140,6 +159,7 @@ class AnalysisFragment : Fragment() {
         val activity = requireActivity() as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        activity.dressPage(binding.toolbar)
         activity.setTitle(R.string.analysis_title)
         // Wide screens use their width: rows side by side, so name and size are not a screen apart.
         val metrics = resources.displayMetrics
@@ -151,14 +171,46 @@ class AnalysisFragment : Fragment() {
             }
         }
         binding.recyclerView.adapter = adapter
+        if (Settings.isNewDesign) dressList(columns)
         binding.scanView.setKindColors(StorageInsights.KINDS.map {
-            ContextCompat.getColor(activity, AnalysisDashboard.kindColor(it))
+            AnalysisDashboard.kindColorOf(activity, it)
         }.toIntArray())
         dashboard = dashboard()
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
-        binding.actionBar.applySystemWindowInsetsToPadding(bottom = true)
+        if (Settings.isNewDesign) dressActionBar() else binding.actionBar.applySystemWindowInsetsToPadding(bottom = true)
         binding.deleteButton.setOnClickListener { confirmDelete() }
         viewModel.state.observe(viewLifecycleOwner) { onStateChanged(it) }
+    }
+
+    private fun dressList(columns: Int) {
+        val context = requireContext()
+        binding.recyclerView.addItemDecoration(CardGroups(context, columns) { position ->
+            when {
+                adapter.rows[position] is Row.Header -> CardPlace.NONE
+                position == 0 || adapter.rows[position - 1] is Row.Header -> CardPlace.FIRST
+                else -> CardPlace.NEXT
+            }
+        })
+    }
+
+    /** What was chosen and what to do with it, as one floating bar above the system's buttons. */
+    private fun dressActionBar() {
+        val context = requireContext()
+        val margin = context.dpToDimensionPixelSize(13)
+        binding.actionBar.background = floatingBar(context)
+        binding.actionBar.setPaddingRelative(
+            context.dpToDimensionPixelSize(21), context.dpToDimensionPixelSize(5), margin, context.dpToDimensionPixelSize(5)
+        )
+        binding.actionBar.updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(margin, 0, margin, margin) }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.actionBar) { bar, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            bar.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = margin + bottom }
+            insets
+        }
+        binding.deleteButton.backgroundTintList = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorErrorContainer))
+        val onError = context.getColorByAttr(com.google.android.material.R.attr.colorOnErrorContainer)
+        binding.deleteButton.setTextColor(onError)
+        binding.deleteButton.iconTint = ColorStateList.valueOf(onError)
     }
 
     private fun onStateChanged(state: AnalysisState) {
@@ -505,6 +557,7 @@ class AnalysisFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .apply { if (!toTrash) markDeletion() }
     }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -522,11 +575,20 @@ class AnalysisFragment : Fragment() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
             return if (viewType == 0) {
-                HeaderHolder(AnalysisHeaderItemBinding.inflate(inflater, parent, false))
+                HeaderHolder(AnalysisHeaderItemBinding.inflate(inflater, parent, false).apply {
+                    if (!Settings.isNewDesign) return@apply
+                    val margin = pageMargin(root.context)
+                    root.setPadding(margin, root.context.dpToDimensionPixelSize(21), margin, root.context.dpToDimensionPixelSize(8))
+                    TextViewCompat.setTextAppearance(
+                        root, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge
+                    )
+                    root.setTextColor(root.context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                })
             } else {
                 FileHolder(AnalysisFileItemBinding.inflate(inflater, parent, false).apply {
                     // The rounded tile clips the thumbnail.
                     iconImage.clipToOutline = true
+                    if (Settings.isNewDesign) dressRow()
                 })
             }
         }
@@ -608,8 +670,35 @@ class AnalysisFragment : Fragment() {
         }
     }
 
+    /** The row on the measures of a page; its size takes what it needs and leaves the rest to the name. */
+    private fun AnalysisFileItemBinding.dressRow() {
+        val context = root.context
+        root.updatePadding(left = context.dpToDimensionPixelSize(16), right = context.dpToDimensionPixelSize(16))
+        iconImage.updateLayoutParams {
+            width = context.dpToDimensionPixelSize(48)
+            height = context.dpToDimensionPixelSize(48)
+        }
+        iconImage.background = null
+        iconImage.clipToRoundRect(tileRadius(context.dpToDimension(48)))
+        nameText.updateLayoutParams<LinearLayout.LayoutParams> { weight = 1f }
+        sizeText.updateLayoutParams<LinearLayout.LayoutParams> { width = LinearLayout.LayoutParams.WRAP_CONTENT; weight = 0f }
+        (nameText.parent as LinearLayout).weightSum = 0f
+        TextViewCompat.setTextAppearance(nameText, R.style.TextAppearance_Ordo_Page_Row)
+        TextViewCompat.setTextAppearance(sizeText, R.style.TextAppearance_Ordo_Page_Info)
+        TextViewCompat.setTextAppearance(descriptionText, R.style.TextAppearance_Ordo_Page_Info)
+        nameText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+        sizeText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+        descriptionText.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        sizeText.fontFeatureSettings = "tnum"
+    }
+
     private fun ImageView.showFolderIcon(path: String) {
         dispose()
+        if (Settings.isNewDesign) {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            bindFolderIcon(Paths.get(path), tile = MimeTypeIcon.DIRECTORY)
+            return
+        }
         scaleType = ImageView.ScaleType.CENTER
         setImageResource(R.drawable.directory_icon_white_24dp)
         bindFolderIcon(Paths.get(path), themeTint = android.content.res.ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)))
@@ -617,18 +706,19 @@ class AnalysisFragment : Fragment() {
 
     // The real picture for photos, videos, music covers, APKs and PDFs, as in the file list; the type icon otherwise.
     private fun ImageView.showThumbnail(file: ScannedFile, mimeType: MimeType) {
-        scaleType = ImageView.ScaleType.CENTER
-        bindFolderIcon(null, false)
+        val isNewDesign = Settings.isNewDesign
+        scaleType = if (isNewDesign) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER
+        bindFolderIcon(null, false, tile = mimeType.icon.takeIf { isNewDesign })
+        val tile = if (isNewDesign) drawable else null
         if (mimeType.isImage || mimeType.isMedia || mimeType.isApk || mimeType.isPdf) {
             load(Paths.get(file.path) to ScannedAttributes(file)) {
                 tileSize(this@showThumbnail)
-                placeholder(mimeType.iconRes)
-                error(mimeType.iconRes)
+                if (tile != null) placeholder(tile).error(tile) else placeholder(mimeType.iconRes).error(mimeType.iconRes)
                 listener(onSuccess = { _, _ -> scaleType = ImageView.ScaleType.CENTER_CROP })
             }
         } else {
             dispose()
-            setImageResource(mimeType.iconRes)
+            if (tile == null) setImageResource(mimeType.iconRes)
         }
     }
 

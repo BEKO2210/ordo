@@ -8,7 +8,8 @@
 # folder and opens it, its back arrow returns to the albums; search filters by name and Back closes it; a long press selects
 # ("1 selected"), a tap adds ("2 selected"), a tap on a selected one removes it, Cancel clears; with a copied recipe the
 # selection bar offers "Paste settings", whose dialog writes a recipe next to the picture; a tap opens the viewer and Back
-# returns; "Show as list" in the overflow opens the file list and Back returns; Back leaves the app. The recipe clipboard
+# returns; "Show as list" in the overflow opens the file list and Back returns, "Settings" the settings of Ordo
+# Bilder; Back leaves the app. The recipe clipboard
 # is put back to what it was. A fourth file, g4-broken.jpg, holds no picture: its tile says "Preview unavailable" and
 # shows the broken-image pictogram in its middle (a screenshot), the good tiles do not say so.
 . "$(dirname "$0")/lib.sh" "$@"
@@ -144,16 +145,27 @@ check "Back closes the search and the list is complete again" eventually 6 eval 
 check_or_abort "a long press selects a picture" eval 'long_row g1-alpha.jpg; ui wait "1 ausgewählt|1 selected" 5'
 check "the selected picture says so" row_has g1-alpha.jpg 'Ausgewählt|Selected'
 check "the selection bar offers Cancel" ui has "Abbrechen|Cancel"
-# The bar once kept the status bar's height free above its buttons, over a row of pictures (22.12.2026).
+# The bar once kept the status bar's height (24 dp and more) free above its buttons, over a row of pictures
+# (22.12.2026). The floating bar of the new design has a few dp of air inside its rounded edge.
+DENSITY=$(a shell wm density | tr -d '\r' | awk 'END {print $NF}')
 bar_is_tight() {
     local bar button; read -r _ bar _ _ < <(ui bounds selectionBar); read -r _ button _ _ < <(ui bounds selectionDeleteButton)
-    [ -n "$button" ] && [ $((button - bar)) -lt 8 ]
+    [ -n "$button" ] && [ $((button - bar)) -lt $((16 * DENSITY / 160)) ]
 }
 check "the selection bar has no blank strip above its buttons" bar_is_tight
 check "a tap adds a second picture" eval 'tap_row g2-beta.jpg; ui wait "2 ausgewählt|2 selected" 5'
 check "a tap on a selected picture removes it" eval 'tap_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
 check "Cancel clears the selection" eval '! ui has "Abbrechen|Cancel" && ! row_has g1-alpha.jpg "Ausgewählt|Selected"'
+# The new design starts a selection with a word too, without the long press; the classic one has no such word.
+if ui has "Auswählen|Select"; then
+    ui tap "Auswählen|Select" >/dev/null
+    check "Select waits for the first picture" ui wait "0 ausgewählt|0 selected" 5
+    check "a tap then selects instead of opening" eval 'tap_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
+    check "Select all takes the others too" eval 'ui tap "Alles auswählen|Select all" >/dev/null; sleep 1; row_has g3-gamma.png "Ausgewählt|Selected"'
+    ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
+    check "the X ends it" ui has "Auswählen|Select"
+fi
 
 # Copy a recipe in the viewer, paste it from the gallery's selection bar.
 check_or_abort "a tap on a picture opens the viewer" eval 'tap_row g1-alpha.jpg; wait_on viewer.image.ImageViewerActivity 8'
@@ -173,6 +185,11 @@ overflow
 check "the overflow offers Show as list" ui wait "Als Liste anzeigen|Show as list" 4
 ui tap "Als Liste anzeigen|Show as list" >/dev/null
 check "it opens the file list" wait_on filelist.FileListActivity 8
+back 1.5
+check "Back returns to the gallery" on "$GALLERY"
+overflow
+ui tap "Einstellungen|Settings" >/dev/null
+check "the overflow opens the settings of Ordo Bilder" wait_on settings.SettingsActivity 8
 back 1.5
 check "Back returns to the gallery" on "$GALLERY"
 back 1.5

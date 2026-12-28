@@ -81,6 +81,13 @@
     </item>
 
     <item
+        android:id="@+id/action_view_sort_sheet"
+        android:orderInCategory="100"
+        android:title="@string/file_list_action_view_sort"
+        android:visible="false"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_search_content"
         android:checkable="true"
         android:orderInCategory="100"

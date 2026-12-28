@@ -34,11 +34,11 @@ class GalleryFolderIndexTest {
     @Before
     fun setUp() = useRobolectricApplication()
 
-    private fun index(hasPrivateRecipes: Boolean = false, shared: Boolean = true) =
-        GalleryFolderIndex(hasPrivateRecipes, { shared }) { path ->
+    private fun index(hasPrivateRecipes: Boolean = false, shared: Boolean = true, mounted: Boolean = true) =
+        GalleryFolderIndex(hasPrivateRecipes, { shared }, { path ->
             recipeLookups += path.toString()
             recipe
-        }
+        }, { mounted })
 
     private fun picture(name: String): File = temporary.newFile(name)
 
@@ -57,6 +57,12 @@ class GalleryFolderIndexTest {
         assertFalse(plainRow.missing)
         assertSame(recipe, editedRow.recipe)
         assertEquals(listOf(edited.canonicalPath), recipeLookups)
+    }
+
+    @Test
+    fun aRowIsNotMissingWhenItsFolderCouldNotBeListed() {
+        val path = File(temporary.root, "absent-folder/photo.jpg").path
+        assertFalse(index(mounted = false).row(path).missing)
     }
 
     @Test

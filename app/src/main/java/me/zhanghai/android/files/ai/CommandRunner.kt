@@ -100,22 +100,38 @@ class CommandRunner internal constructor(
     fun undo(journal: Journal): Int {
         var undone = 0
         for (entry in journal.placed.asReversed()) {
-            val to = entry.to
-            if (!to.isFile || !entry.seen.matches(to, fileKey)) continue
-            val ok = if (journal.action == "copy") {
-                // For good only while the original holds the same: otherwise the copy may be the last one.
-                if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
-            } else {
-                putBack(entry.from) { to.renameTo(entry.from) }
+            val ok = try {
+                val to = entry.to
+                if (!to.isFile || !entry.seen.matches(to, fileKey)) false
+                else if (journal.action == "copy") {
+                    // For good only while the original holds the same: otherwise the copy may be the last one.
+                    if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
+                } else {
+                    putBack(entry.from) { moveTo(to, entry.from) }
+                }
+            } catch (e: Exception) {
+                // Same as run(): one bad entry must not stop the rest or crash Undo.
+                e.printStackTrace()
+                false
             }
             if (ok) undone++
         }
         for (entry in journal.trashed.asReversed()) {
-            if (putBack(entry.original) { untrash(entry) }) undone++
+            val ok = try {
+                putBack(entry.original) { untrash(entry) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                false
+            }
+            if (ok) undone++
         }
         // Only empty: a file put there since, or one undo left alone, keeps its folder.
         for (dir in journal.created.asReversed()) {
-            if (isSafeDir(dir) && dir.list()?.isEmpty() == true) dir.delete()
+            try {
+                if (isSafeDir(dir) && dir.list()?.isEmpty() == true) dir.delete()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
         return undone
     }
@@ -163,18 +179,36 @@ class CommandRunner internal constructor(
                 // A time before 1970 is negative, which setLastModified() refuses with an exception.
                 part.setLastModified(file.lastModified().coerceAtLeast(0))
                 // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
-                if (part.length() != length || target.exists() || !part.renameTo(target)) return null
+                if (part.length() != length || !moveTo(part, target)) return null
             } catch (e: IOException) {
                 return null
             } finally {
                 part.delete()
                 partFiles?.forget(part.path)
             }
-        } else if (!file.renameTo(target)) {
+        } else if (!moveTo(file, target)) {
             return null
         }
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
+    }
+
+    /**
+     * Renames [from] to [target], never over a file that appeared there meanwhile: rename() replaces one, so the name is
+     * taken first (O_EXCL). Shared storage has no hard links, which would do it in one step.
+     */
+    internal fun moveTo(from: File, target: File): Boolean = try {
+        when {
+            !target.createNewFile() -> false
+            from.renameTo(target) -> true
+            else -> {
+                target.delete()
+                false
+            }
+        }
+    } catch (e: IOException) {
+        e.printStackTrace()
+        false
     }
 
     // Where the real path cannot be told (storage gone or failing), nothing is safe to touch.

@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.ai
 
+import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
 import android.content.DialogInterface
@@ -22,11 +23,13 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -75,6 +78,7 @@ class CommandSheetFragmentTest {
     @After
     fun tearDown() {
         if (::controller.isInitialized) runCatching { controller.pause().stop().destroy() }
+        Settings.DESIGN.putValue("classic")
         Settings.TRASH_ENABLED.putValue(false)
         Settings.TRASH_RETENTION_DAYS.putValue("30")
     }
@@ -222,7 +226,15 @@ class CommandSheetFragmentTest {
     }
 
     @Test
-    fun undoStaysWhenTheScreenTurnsWhileItIsOffered() {
+    fun undoStaysWhenTheScreenTurnsWhileItIsOffered() = undoStaysAfterATurn()
+
+    @Test
+    fun inTheNewDesignTooUndoStaysWhenTheScreenTurns() {
+        Settings.DESIGN.putValue("golden")
+        undoStaysAfterATurn()
+    }
+
+    private fun undoStaysAfterATurn() {
         val pdf = file("Download/a.pdf")
         folder("Documents")
         open(moveSheet())
@@ -230,7 +242,13 @@ class CommandSheetFragmentTest {
         click(R.id.confirmButton)
         waitFor("the result") { snackbarText() != null }
 
+        // It waits until the message of the old screen is gone, and Material keeps a waiting one only weakly.
+        val collecting = object : SimpleActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: Activity) = System.gc()
+        }
+        application.registerActivityLifecycleCallbacks(collecting)
         controller.recreate()
+        application.unregisterActivityLifecycleCallbacks(collecting)
 
         waitFor("the result on the turned screen") { snackbarText() != null }
         undoFromTheSnackbar(pdf)
@@ -834,6 +852,53 @@ class CommandSheetFragmentTest {
         controller.recreate()
         sheet = activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) as CommandSheetFragment
         waitFor("the restored input") { shown(R.id.commandLayout) && text(R.id.commandEdit) == "Sortiere Download" }
+    }
+
+    @Test
+    fun shouldReportInterrupted_onlyForAForeignProcessId() {
+        assertFalse(CommandSheetFragment.shouldReportInterrupted(null, "live"))
+        assertFalse(CommandSheetFragment.shouldReportInterrupted("live", "live"))
+        assertTrue(CommandSheetFragment.shouldReportInterrupted("dead", "live"))
+    }
+
+    @Test
+    fun aPresetPlanSurvivesARotationWithoutAModel() {
+        file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        controller.recreate()
+        sheet = activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) as CommandSheetFragment
+        waitFor("the preview again") { shown(R.id.previewCard) }
+        assertFalse(shown(R.id.setupLayout))
+        assertEquals(context.getString(R.string.ai_action_move), text(R.id.actionTitle))
+    }
+
+    @Test
+    fun aKilledProcessDuringARunShowsInterruptedInsteadOfResubmitting() {
+        file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        CommandSheetFragment::class.java.getDeclaredField("executing").apply { isAccessible = true }
+            .setBoolean(sheet, true)
+        val saved = activity.supportFragmentManager.saveFragmentInstanceState(sheet)!!
+        val mState = saved.javaClass.getDeclaredField("mState").apply { isAccessible = true }
+        val bundle = mState.get(saved) as android.os.Bundle
+        // New process: the UUID written by the dead one no longer matches.
+        (bundle.getBundle("savedInstanceState") ?: bundle).putString("executing", "dead-process-id")
+        sheet.dismiss()
+        waitFor("the sheet to close") { activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) == null }
+
+        val restored = moveSheet()
+        restored.setInitialSavedState(saved)
+        restored.show(activity.supportFragmentManager, CommandSheetFragment.TAG)
+        sheet = restored
+        waitForMessage(R.string.ai_interrupted_title)
+        assertEquals(context.getString(R.string.ai_interrupted_text), text(R.id.messageText))
+        assertFalse(shown(R.id.previewCard))
+        assertFalse(shown(R.id.setupLayout))
+        assertTrue(File(root, "Download/a.pdf").exists())
     }
 
     @Test

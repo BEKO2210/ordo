@@ -7,8 +7,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/space_card_h"
-    android:paddingVertical="@dimen/space_card_v"
+    android:paddingStart="@dimen/space_card_h"
+    android:paddingEnd="@dimen/space_card_h"
+    android:paddingTop="@dimen/space_card_v"
+    android:paddingBottom="@dimen/space_card_v"
     android:screenReaderFocusable="true">
 
     <TextView

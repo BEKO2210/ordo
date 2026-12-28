@@ -140,6 +140,21 @@ class LoudnessAnalysisTest {
     }
 
     @Test
+    fun theCacheIsKeyedByPathAndIgnoresAStaleStamp() {
+        val file = File("/music/retag.mp3")
+        cache.values[file.path] = "1|1|2.0;0.1"
+        var opened = 0
+        val analysis = LoudnessAnalysis(cache, {
+            opened++
+            FakeSource(stereo, 5.0)
+        })
+        assertNotNull(analysis.cachedOrMeasure(file))
+        assertEquals(1, opened)
+        assertEquals(1, cache.values.size)
+        assertTrue(cache.values.containsKey(file.path))
+    }
+
+    @Test
     fun cachedOrMeasureSkipsAFailedFile() {
         var opened = 0
         val analysis = LoudnessAnalysis(cache, {

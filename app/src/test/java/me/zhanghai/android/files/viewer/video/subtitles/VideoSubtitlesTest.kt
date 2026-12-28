@@ -345,6 +345,19 @@ class VideoSubtitlesTest {
     }
 
     @Test
+    fun hidingThePictureStopsTheReadingAidSlowdown() {
+        Settings.VIDEO_SUBTITLE_SLOW_DOWN.putValue(true)
+        file("Urlaub.srt", "1\n00:00:00,000 --> 00:00:00,500\nEin viel zu langer Satz für eine halbe Sekunde\n")
+        play(expectedFiles = 1)
+        load(fileChoice())
+        assertEquals(ReadingAid.SLOW_FACTOR, player.playbackParameters.speed, 0.001f)
+        // "Sound only": no picture, so no 0.9× for unread lines.
+        subtitles.setVisible(false)
+        assertEquals(1f, player.playbackParameters.speed, 0.001f)
+        subtitles.setVisible(true)
+    }
+
+    @Test
     fun aNewStyleReadsTheFileOnScreenAgain() {
         file("Urlaub.srt", "1\n00:00:00,000 --> 00:00:05,000\n<font color=\"#ff0000\">Rot</font>\n")
         play(expectedFiles = 1)

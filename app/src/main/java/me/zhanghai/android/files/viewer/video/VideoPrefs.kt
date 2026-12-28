@@ -19,7 +19,7 @@ object VideoPrefs {
     enum class Orientation { VIDEO, SYSTEM, LANDSCAPE }
 
     val JUMP_SECONDS = listOf(5, 10, 15, 30)
-    val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+    val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f)
     val HOLD_SPEEDS = listOf(1.5f, 2f, 3f)
 
     fun resume(value: String?): Resume = enumOf(value, Resume.ASK)

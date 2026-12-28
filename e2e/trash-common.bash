@@ -70,7 +70,8 @@ entries_gone() { local id; for id in "$@"; do entry_gone "$id" || return 1; done
 trash_is_empty() { a shell "[ -z \"\$(ls -A $TRASH/info 2>/dev/null)\" ] && [ -z \"\$(ls -A $TRASH/files 2>/dev/null)\" ]"; }
 
 open_trash() {
-    ui tap menuButton >/dev/null 2>&1; sleep 1
+    # Home lays itself out again when its numbers arrive, and a tap in that moment opens nothing.
+    ui tap menuButton >/dev/null 2>&1; ui wait titleText 3 >/dev/null || ui tap menuButton >/dev/null 2>&1; sleep 1
     local _
     for _ in 1 2 3 4 5 6 7 8; do
         ui has "Papierkorb|Trash" titleText && break

@@ -8,12 +8,15 @@ package me.zhanghai.android.files.vault
 import android.database.Cursor
 import android.net.Uri
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.Duration
@@ -29,6 +32,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -138,6 +142,78 @@ class VaultRobolectricTest {
     }
 
     @Test
+    fun lockingEndsTheViewerSoLeavingAfterUnlockLocksAgain() {
+        val entry = add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        val provider = provider()
+        for (foreign in listOf(false, true)) {
+            viewModel.unlock()
+            viewModel.open(entry)
+            val uri = viewModel.openedFile.value!!.first
+            viewModel.onViewerStarted(isForeign = foreign)
+
+            viewModel.lock()
+
+            assertNull(viewModel.openedFile.value)
+            assertNull(provider.getType(uri))
+            viewModel.unlock()
+            viewModel.onStop()
+            assertEquals(false, viewModel.isUnlocked.value)
+        }
+        idleMainUntil { viewModel.isLoading.value == false }
+    }
+
+    @Test
+    fun lockingCancelsTheForeignExpiryAndForgetsTheForeignView() {
+        val entry = add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        viewModel.open(entry)
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.lock()
+        viewModel.unlock()
+        idleMainUntil { viewModel.isLoading.value == false }
+        val fresh = VaultProvider.grant(entry)
+
+        viewModel.endForeignView()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(VIEWER_TIMEOUT_MILLIS))
+
+        assertEquals(true, viewModel.isUnlocked.value)
+        assertEquals("text/plain", provider().getType(fresh))
+        viewModel.onStop()
+        assertEquals(false, viewModel.isUnlocked.value)
+    }
+
+    @Test
+    fun theProviderRefusesAnExpiredForeignTokenBeforeTheMainQueueWakes() {
+        val entry = add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        val provider = provider()
+        var elapsed = SystemClock.elapsedRealtime()
+        mockkStatic(SystemClock::class)
+        try {
+            every { SystemClock.elapsedRealtime() } answers { elapsed }
+            viewModel.open(entry)
+            val uri = viewModel.consumeOpenedFile()!!.first
+            viewModel.onViewerStarted(isForeign = true)
+            viewModel.onStop()
+            elapsed += VIEWER_TIMEOUT_MILLIS - 1
+            assertEquals("text/plain", provider.getType(uri))
+            elapsed++
+
+            assertNull(provider.getType(uri))
+            assertEquals(0, provider.query(uri, null, null, null, null).rows())
+            val failure = assertThrows(FileNotFoundException::class.java) { provider.openFile(uri, "r") }
+            assertEquals("Not granted", failure.message)
+            assertEquals(true, viewModel.isUnlocked.value)
+            viewModel.onStart()
+            assertEquals(false, viewModel.isUnlocked.value)
+        } finally {
+            viewModel.lock()
+            unmockkStatic(SystemClock::class)
+        }
+    }
+
+    @Test
     fun lockingWhileLoadingKeepsTheListEmpty() {
         add("a.bin", 1)
         val viewModel = VaultViewModel()
@@ -156,9 +232,10 @@ class VaultRobolectricTest {
 
         viewModel.unlock()
         viewModel.open(entry)
-        viewModel.consumeOpenedFile()
+        assertNotNull(viewModel.consumeOpenedFile())
         assertNull(viewModel.openedFile.value)
-        // The viewer covers the screen: still unlocked when the user comes back within two minutes.
+        // The viewer covers the screen only after it actually started.
+        viewModel.onViewerStarted()
         viewModel.onStop()
         assertEquals(true, viewModel.isUnlocked.value)
         ShadowSystemClock.advanceBy(Duration.ofSeconds(119))
@@ -167,6 +244,47 @@ class VaultRobolectricTest {
         // Back on the vault screen, leaving it locks again.
         viewModel.onStop()
         assertEquals(false, viewModel.isUnlocked.value)
+    }
+
+    /** The phone may be put away with the other app still open: it must not read on for as long as Ordo lives. */
+    @Test
+    fun anotherAppsViewerLosesTheVaultAfterTheTimeoutEvenIfNobodyComesBack() {
+        add("a.txt", 1)
+        val viewModel = unlockedViewModel(1)
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.onStop()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(119))
+        assertEquals(true, viewModel.isUnlocked.value)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(false, viewModel.isUnlocked.value)
+
+        // Back from it, it has lost the file at once, also when something of Ordo's own is opened next.
+        viewModel.unlock()
+        val granted = VaultProvider.grant(Vault.store.entries().single())
+        fun type() = org.robolectric.RuntimeEnvironment.getApplication().contentResolver.getType(granted)
+        assertEquals("text/plain", type())
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.onStop()
+        viewModel.onStart()
+        assertNull(type())
+
+        // Side by side on a split screen neither stops.
+        val beside = VaultProvider.grant(Vault.store.entries().single())
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.open(Vault.store.entries().single())
+        assertNull(org.robolectric.RuntimeEnvironment.getApplication().contentResolver.getType(beside))
+        viewModel.consumeOpenedFile()
+        // No viewer came up for it: leaving locks.
+        viewModel.onStop()
+        assertEquals(false, viewModel.isUnlocked.value)
+        viewModel.unlock()
+
+        // Ordo's own player shows a film for hours.
+        viewModel.onStart()
+        viewModel.onViewerStarted()
+        viewModel.onStop()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(5))
+        assertEquals(true, viewModel.isUnlocked.value)
     }
 
     @Test
@@ -191,7 +309,9 @@ class VaultRobolectricTest {
         val viewModel = unlockedViewModel(2)
         viewModel.selectedIds += gone.id
         viewModel.delete(listOf(viewModel.items.value!!.single { it.id == gone.id }))
-        idleMainUntil { viewModel.items.value?.size == 1 }
+        // The list loses it at once, the disk a moment later.
+        assertEquals(listOf("kept.bin"), viewModel.items.value!!.map { it.name })
+        idleMainUntil { Vault.store.entries().size == 1 }
         assertEquals(listOf("kept.bin"), Vault.store.entries().map { it.name })
         assertTrue(viewModel.selectedIds.isEmpty())
     }

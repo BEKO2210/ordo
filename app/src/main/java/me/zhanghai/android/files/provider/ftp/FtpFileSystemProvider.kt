@@ -251,7 +251,7 @@ object FtpFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
             throw UnsupportedOperationException(attributes.contentToString())
         }
         try {
-            return Client.openByteChannel(file, openOptions.append)
+            return Client.openByteChannel(file, openOptions.append, openOptions.write && openOptions.truncateExisting)
         } catch (e: IOException) {
             throw e.toFileSystemExceptionForFtp(file.toString())
         }

@@ -5,9 +5,11 @@
 
 package me.zhanghai.android.files.viewer.audio.lyrics
 
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import kotlin.coroutines.cancellation.CancellationException
 import me.zhanghai.android.files.viewer.audio.SongTagIo
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
@@ -17,6 +19,7 @@ import org.jaudiotagger.tag.id3.framebody.FrameBodySYLT
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -187,6 +190,15 @@ class LyricsRepositoryTest {
     private fun endless() = object : InputStream() {
         override fun read(): Int = 0
         override fun read(b: ByteArray, off: Int, len: Int): Int = len.also { b.fill(0, off, off + len) }
+    }
+
+    @Test
+    fun cancellationBeforeCacheLeavesNoLyricsEntry() {
+        val file = local(taggedSong())
+        assertThrows(CancellationException::class.java) {
+            LyricsRepository.loadBlocking(file) { throw CancellationException() }
+        }
+        assertEquals(LyricsSource.EMBEDDED_SYNCED, LyricsRepository.loadBlocking(file)!!.source)
     }
 
     @Test

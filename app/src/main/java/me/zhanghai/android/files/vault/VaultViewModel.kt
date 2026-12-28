@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
@@ -44,9 +45,14 @@ class VaultViewModel : ViewModel() {
 
     val selectedIds = mutableSetOf<String>()
 
+    /** "Select" was tapped: the boxes are there before anything is ticked (new design). */
+    var isSelecting = false
+
     var hasPrompted = false
 
     private var viewerStartedAt = 0L
+    private var isViewerForeign = false
+    private var expiryJob: Job? = null
 
     private var reloadJob: Job? = null
 
@@ -56,12 +62,18 @@ class VaultViewModel : ViewModel() {
     }
 
     fun lock() {
+        expiryJob?.cancel()
+        expiryJob = null
+        viewerStartedAt = 0L
+        isViewerForeign = false
+        _openedFile.value = null
         if (_isUnlocked.value != true) {
             return
         }
         _isUnlocked.value = false
         _items.value = emptyList()
         selectedIds.clear()
+        isSelecting = false
         // A viewer or player still open loses its file too.
         VaultProvider.revokeAll()
         VaultVideos.revokeAll()
@@ -75,9 +87,21 @@ class VaultViewModel : ViewModel() {
         }
     }
 
+    /** The other app loses its file: when the user is back, and before anything else is opened (split screen). */
+    fun endForeignView() {
+        if (isViewerForeign) {
+            expiryJob?.cancel()
+            expiryJob = null
+            isViewerForeign = false
+            VaultProvider.revokeAll()
+        }
+    }
+
     fun onStart() {
+        expiryJob?.cancel()
+        endForeignView()
         if (viewerStartedAt != 0L) {
-            if (SystemClock.elapsedRealtime() - viewerStartedAt > VIEWER_TIMEOUT_MILLIS) {
+            if (SystemClock.elapsedRealtime() - viewerStartedAt >= VIEWER_TIMEOUT_MILLIS) {
                 lock()
             }
             viewerStartedAt = 0
@@ -120,21 +144,39 @@ class VaultViewModel : ViewModel() {
     /** Hands [entry] to a viewer: it decrypts while reading, nothing is written out. */
     fun open(entry: VaultEntry) {
         if (_isUnlocked.value == true) {
+            endForeignView()
+            // Counts again once the next viewer has really started; until then leaving locks.
+            viewerStartedAt = 0
             _openedFile.value = VaultProvider.grant(entry) to entry
         }
     }
 
-    fun consumeOpenedFile() {
+    /** Clears the one-shot open; the fragment calls [onViewerStarted] only after the viewer actually started. */
+    fun consumeOpenedFile(): Pair<Uri, VaultEntry>? {
+        val opened = _openedFile.value
         _openedFile.value = null
-        onViewerStarted()
+        return opened
     }
 
     /** A viewer is on top: stopping now must not lock the vault under it. */
-    fun onViewerStarted() {
+    fun onViewerStarted(isForeign: Boolean = false) {
+        expiryJob?.cancel()
+        isViewerForeign = isForeign
         viewerStartedAt = SystemClock.elapsedRealtime()
+        if (isForeign) {
+            VaultProvider.limitForeignView()
+            expiryJob = viewModelScope.launch {
+                delay(VIEWER_TIMEOUT_MILLIS)
+                lock()
+            }
+        }
     }
 
     fun delete(entries: List<VaultEntry>) {
+        // At once: "Restore" must not be offered for a file that is on its way out.
+        val ids = entries.map { it.id }.toSet()
+        selectedIds.removeAll(ids)
+        _items.value = _items.value.orEmpty().filterNot { it.id in ids }
         viewModelScope.launch {
             val isDeleted = withContext(Dispatchers.IO) {
                 try {
@@ -153,6 +195,7 @@ class VaultViewModel : ViewModel() {
     }
 
     override fun onCleared() {
+        expiryJob?.cancel()
         VaultProvider.revokeAll()
         VaultVideos.revokeAll()
     }
@@ -163,7 +206,4 @@ class VaultViewModel : ViewModel() {
     private val recoveredName: String
         get() = application.getString(R.string.vault_recovered_file_name)
 
-    companion object {
-        private const val VIEWER_TIMEOUT_MILLIS = 2 * 60 * 1000L
-    }
 }

@@ -5,9 +5,11 @@
 
 package me.zhanghai.android.files.ai
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -27,9 +29,11 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.graphics.drawable.DrawableWrapperCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isInvisible
@@ -61,7 +65,9 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.design.dressTexts
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
@@ -70,9 +76,12 @@ import me.zhanghai.android.files.ai.CommandCheck.Reason
 import me.zhanghai.android.files.databinding.CommandSheetBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.home.setOrbSign
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.valueCompat
 import java.io.File
 import java.time.LocalDateTime
@@ -103,6 +112,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var netNote: String? = null
     private var leftOut: List<String> = emptyList()
     private var executing = false
+    // The run itself: never stored in [job], so a new typed command cannot cancel its result and Undo.
+    private var runJob: Job? = null
+    // Process was killed mid-run: show once, do not start the command again.
+    private var interruptedRun = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         _binding = CommandSheetBinding.inflate(inflater, container, false)
@@ -114,6 +127,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             // The screen turned while the command runs: asking for it again would do it twice. Its result comes by itself.
             dismiss()
             return
+        }
+        // A new process: the old UUID is gone, half the work may already be on disk, and there is no journal to Undo.
+        if (state != null && shouldReportInterrupted(state.getString(STATE_EXECUTING), PROCESS)) {
+            interruptedRun = true
         }
         // No controls can submit a command until its saved design has loaded.
         binding.contentLayout.isInvisible = true
@@ -129,7 +146,48 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    /** The sheet on the neutral surface of the new design, with the user's accent as its one colour. */
+    private fun dressSheet() {
+        val context = requireContext()
+        binding.contentLayout.dressTexts()
+        TextViewCompat.setTextAppearance(binding.titleText, R.style.TextAppearance_Ordo_Display)
+        TextViewCompat.setTextAppearance(binding.percentText, R.style.TextAppearance_Ordo_Display)
+        binding.percentText.setTextColor(android.graphics.Color.WHITE)
+        for (card in listOf(binding.previewCard, binding.messageLayout, binding.setupPrivacy)) {
+            card.background = GradientDrawable().apply {
+                cornerRadius = context.dpToDimension(21)
+                setColor(ContextCompat.getColor(context, R.color.page_sheet_card))
+            }
+        }
+        val tint = ColorStateList.valueOf(accent)
+        val onAccent = context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
+        for (button in listOf(binding.setupButton, binding.hintActionButton)) {
+            button.backgroundTintList = tint
+            button.setTextColor(onAccent)
+        }
+        for (button in textButtons) {
+            button.setTextColor(tint)
+        }
+        binding.phaseText.setTextColor(tint)
+        binding.downloadProgress.setIndicatorColor(accent)
+        TextViewCompat.setCompoundDrawableTintList(binding.setupPrivacy, tint)
+        TextViewCompat.setCompoundDrawableTintList(binding.leftOutText, tint)
+        binding.commandLayout.setEndIconTintList(tint)
+        binding.commandLayout.boxStrokeColor = accent
+        binding.commandLayout.hintTextColor = tint
+        binding.commandLayout.boxBackgroundColor = ContextCompat.getColor(context, R.color.page_sheet_card)
+    }
+
+    private val textButtons
+        get() = listOf(binding.mobileDataButton, binding.cancelButton, binding.retryButton, binding.showAllFilesButton, binding.editButton)
+
+    /** What stands out in the sheet: the assistant's own blue-green, in the new design the user's accent. */
+    private val accent: Int
+        get() = if (Settings.isNewDesign) requireContext().getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        else ContextCompat.getColor(requireContext(), R.color.ai_accent)
+
     private fun bindDesign(state: Bundle?) {
+        if (Settings.isNewDesign) dressSheet() else for (button in textButtons) button.letterSpacing = 0f
         binding.loadingText.setFactory {
             TextView(requireContext()).apply {
                 gravity = Gravity.CENTER
@@ -181,7 +239,17 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 execute()
             }
         }
-        binding.retryButton.setOnClickListener { if (text.isNotEmpty()) submit() else showInput() }
+        // Opened with a ready plan, the sheet stays with it: the model is not asked for another one.
+        isOwnCommand = state?.getBoolean(STATE_OWN_COMMAND) == true
+        val presetPlan = (state?.getString(STATE_PLAN) ?: arguments?.getString(ARG_PLAN))
+            ?.takeUnless { isOwnCommand }?.let(CommandPlan::parse)
+        binding.retryButton.setOnClickListener {
+            when {
+                presetPlan != null && !isOwnCommand -> startJob { evaluate(evaluated ?: presetPlan) }
+                text.isNotEmpty() -> submit()
+                else -> showInput()
+            }
+        }
         // Debug builds only (DebugAiActivity, e2e tests): a model answer given from outside, so the rules, checks,
         // lists and hints run without the model. BuildConfig.DEBUG is a constant, so release builds drop this.
         val injected = if (BuildConfig.DEBUG) arguments?.getString(ARG_MODEL_ANSWER) else null
@@ -194,10 +262,17 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             answer { injected }
             return
         }
+        if (interruptedRun) {
+            text = state?.getString(STATE_TEXT).orEmpty()
+            binding.commandEdit.setText(text)
+            binding.removeModelButton.isVisible = false
+            showMessage(R.string.ai_interrupted_title, getString(R.string.ai_interrupted_text), retry = true)
+            return
+        }
         // Opened with a ready plan (e.g. an analysis suggestion): no model needed, straight to the preview.
-        val presetPlan = arguments?.getString(ARG_PLAN)?.let(CommandPlan::parse)
-        if (presetPlan != null && state == null) {
-            text = arguments?.getString(ARG_TEXT).orEmpty()
+        // Also after a rotation: falling through would open setup or re-ask the model and lose the suggestion.
+        if (presetPlan != null) {
+            text = state?.getString(STATE_TEXT) ?: arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
             binding.removeModelButton.isVisible = false
             startJob { evaluate(presetPlan) }
@@ -232,6 +307,9 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             outState.putString(STATE_TEXT, it.commandEdit.text.toString())
             outState.putBoolean(STATE_PENDING, ready != null || it.loadingLayout.isVisible)
             if (executing) outState.putString(STATE_EXECUTING, PROCESS)
+            // With what was changed in the preview since (a filter taken away).
+            outState.putBoolean(STATE_OWN_COMMAND, isOwnCommand)
+            if (arguments?.containsKey(ARG_PLAN) == true && !isOwnCommand) evaluated?.let { plan -> outState.putString(STATE_PLAN, plan.toJson()) }
         }
     }
 
@@ -244,6 +322,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundResource(R.drawable.ai_sheet_background)
+        dialog.glideSheetHeight()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val windowManager = requireContext().getSystemService(WindowManager::class.java)
@@ -268,6 +347,13 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     /** Glass with blur behind it; opaque without, because the glass alone lets the text below shine through sharp. */
     private fun applyBlur(blur: Boolean) {
         val dialog = dialog ?: return
+        if (Settings.isNewDesign) {
+            (dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.background?.mutate() as? GradientDrawable)?.run {
+                setColor(ContextCompat.getColor(requireContext(), R.color.page_sheet))
+                setStroke(0, 0)
+            }
+            return
+        }
         val glass = ContextCompat.getColor(requireContext(), R.color.ai_sheet_glass)
         (dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.background?.mutate() as? GradientDrawable)
             ?.setColor(if (blur) glass else ColorUtils.setAlphaComponent(glass, 255))
@@ -357,8 +443,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         if (!check.ok) {
             binding.setupButton.isEnabled = false
             binding.setupButton.text = getString(R.string.ai_setup_not_enough)
-            binding.setupButton.backgroundTintList =
-                ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_card))
+            binding.setupButton.backgroundTintList = ColorStateList.valueOf(
+                if (Settings.isNewDesign) ContextCompat.getColor(context, R.color.page_window_raised)
+                // The button mixes a translucent colour with the accent below it.
+                else ColorUtils.compositeColors(
+                    ContextCompat.getColor(context, R.color.home_card),
+                    context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
+                )
+            )
             binding.setupButton.setTextColor(
                 MaterialColors.getColor(binding.setupButton, android.R.attr.textColorSecondary)
             )
@@ -386,16 +478,22 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private fun bindCheck(row: TextView, ok: Boolean, label: String) {
         row.text = label
         row.contentDescription = label + ", " + getString(if (ok) R.string.ai_check_passed else R.string.ai_check_failed)
-        val color = ContextCompat.getColor(requireContext(), if (ok) R.color.ai_accent else R.color.ai_delete)
-        // Only the status mark is colored; the row's own icon keeps the neutral tint from the style.
-        val mark = ContextCompat.getDrawable(
-            requireContext(), if (ok) R.drawable.ai_check_icon_white_24dp else R.drawable.ai_cross_icon_white_24dp
-        )!!.mutate().apply { setTint(color) }
-        val icon = row.compoundDrawablesRelative[0]?.mutate()?.apply {
-            setTint(ContextCompat.getColor(requireContext(), android.R.color.darker_gray))
+        val context = requireContext()
+        val color = when {
+            !Settings.isNewDesign -> ContextCompat.getColor(context, if (ok) R.color.ai_accent else R.color.ai_delete)
+            ok -> context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            else -> context.getColorByAttr(androidx.appcompat.R.attr.colorError)
         }
+        // Only the status mark is colored; the row's own icon stays neutral.
+        val mark = ContextCompat.getDrawable(
+            context, if (ok) R.drawable.ai_check_icon_white_24dp else R.drawable.ai_cross_icon_white_24dp
+        )!!.mutate().apply { setTint(color) }
         TextViewCompat.setCompoundDrawableTintList(row, null)
-        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, mark, null)
+        val icon = row.compoundDrawablesRelative[0]?.mutate()?.apply {
+            setTint(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }
+        // The row gives its drawables its own tint, now none, so each has to keep its colour.
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon?.let(::OwnTint), null, OwnTint(mark), null)
     }
 
     /** Polls DownloadManager while the sheet is open; the download itself runs on without it. */
@@ -560,10 +658,16 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         if (!designBound) {
             return
         }
+        // A run in progress must keep its result and Undo; a second command waits.
+        if (executing || runJob?.isActive == true) {
+            return
+        }
         text = binding.commandEdit.text.toString().trim()
         if (text.isEmpty()) {
             return
         }
+        // From here on it is about what was typed, no longer about the plan the sheet was opened with.
+        isOwnCommand = true
         hideKeyboard()
         netNote = null
         leftOut = emptyList()
@@ -703,14 +807,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             else -> getString(R.string.ai_net_ask_model)
         }
         showMessage(R.string.ai_net_ask_title, question + "\n\n" + getString(R.string.ai_net_ask_refine))
-        binding.messageIcon.setTintedCircleIcon(R.drawable.ai_hint_icon_white_24dp, R.color.ai_accent)
+        binding.messageIcon.setSign(R.drawable.ai_hint_icon_white_24dp, R.color.ai_accent)
         binding.messageIcon.isVisible = true
         popIcon()
         // Only on a tap, and only up to the preview, which names the words that were left out.
         outcome.without?.let { without ->
             binding.folderChips.addView(glassChip(getString(R.string.ai_net_ask_without, quote(without.leftOut))).apply {
                 setChipIconResource(R.drawable.arrow_end_icon_white_24dp)
-                chipIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_accent))
+                chipIconTint = ColorStateList.valueOf(accent)
                 setOnClickListener { startJob { onNet(without) } }
                 reveal(60)
             })
@@ -739,7 +843,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         job = viewLifecycleOwner.lifecycleScope.launch { block() }
     }
 
+    private var evaluated: CommandPlan? = null
+    private var isOwnCommand = false
+
     private suspend fun evaluate(plan: CommandPlan) {
+        evaluated = plan
         if (plan.action == "show") {
             showResults(plan)
             return
@@ -778,7 +886,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         folders.forEachIndexed { i, folder ->
             binding.folderChips.addView(glassChip(display(folder)).apply {
                 setChipIconResource(R.drawable.directory_icon_white_24dp)
-                chipIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_accent))
+                chipIconTint = ColorStateList.valueOf(accent)
                 setOnClickListener {
                     val plan = if (outcome.forDestination) {
                         outcome.plan.copy(destination = folder.path)
@@ -844,7 +952,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             "delete" -> Triple(R.string.ai_action_delete, R.drawable.delete_icon_white_24dp, R.color.home_trash)
             else -> Triple(R.string.ai_action_organize, R.drawable.sort_icon_control_normal_24dp, R.color.home_assistant)
         }
-        binding.actionIcon.setTintedCircleIcon(iconRes, colorRes)
+        binding.actionIcon.setSign(iconRes, colorRes)
         binding.actionTitle.setText(titleRes)
         binding.routeText.text = when {
             outcome.destination != null ->
@@ -893,10 +1001,19 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val delete = plan.action == "delete"
         binding.confirmButton.text = getString(R.string.ai_confirm_format, getString(titleRes), files.size)
         binding.confirmButton.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(context, if (delete) R.color.ai_delete else R.color.ai_accent)
+            when {
+                !delete -> accent
+                Settings.isNewDesign -> context.getColorByAttr(com.google.android.material.R.attr.colorErrorContainer)
+                else -> ContextCompat.getColor(context, R.color.ai_delete)
+            }
         )
         binding.confirmButton.setTextColor(
-            ContextCompat.getColor(context, if (delete) R.color.ai_on_delete else R.color.ai_on_accent)
+            when {
+                delete && Settings.isNewDesign -> context.getColorByAttr(com.google.android.material.R.attr.colorOnErrorContainer)
+                delete -> ContextCompat.getColor(context, R.color.ai_on_delete)
+                Settings.isNewDesign -> context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
+                else -> ContextCompat.getColor(context, R.color.ai_on_accent)
+            }
         )
         show(binding.previewCard, withInput = true)
         binding.previewCard.reveal(0)
@@ -982,10 +1099,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     /** A whole top-level folder or many files: a second, explicit confirmation with count and size. */
     private fun confirmLargeDelete(outcome: Outcome.Ready) {
         val context = requireContext()
+        // The preview's snapshot: not a fresh main-thread stat of every file.
+        val bytes = files.sumOf { seen[it.path]?.length ?: it.length() }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
             .setTitle(context.quantity(R.plurals.ai_large_delete_title, files.size, files.size))
             .setMessage(getString(R.string.ai_large_delete_text, display(outcome.source),
-                files.sumOf { it.length() }.asFileSize().formatHumanReadable(context)))
+                bytes.asFileSize().formatHumanReadable(context)))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.ai_action_delete) { _, _ -> execute() }
             .show()
@@ -993,6 +1112,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     private fun execute() {
         val outcome = ready ?: return
+        if (executing || runJob?.isActive == true) return
         ready = null
         executing = true
         val plan = outcome.plan
@@ -1004,9 +1124,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val screen = ScreenInFront(requireActivity())
         job?.cancel()
         show(binding.loadingLayout)
+        // No second command while this one runs: hide the field that submit() would take.
+        binding.commandLayout.isVisible = false
         binding.cancelButton.isVisible = false
         binding.loadingText.setText(getString(R.string.ai_running))
-        job = UNDO_SCOPE.launch {
+        runJob = UNDO_SCOPE.launch {
             val journal = runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen)
             scan(context, journal)
             val done = when (plan.action) {
@@ -1042,6 +1164,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private val inFront = mutableListOf(origin)
         private var result: ((Activity) -> Snackbar)? = null
         private var shownOn: Activity? = null
+        // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
+        private var snackbar: Snackbar? = null
 
         init {
             application.registerActivityLifecycleCallbacks(this)
@@ -1067,7 +1191,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             if (activity === shownOn) return
             if (shownOn == null) Handler(Looper.getMainLooper()).postDelayed(::end, UNDO_MILLIS.toLong())
             shownOn = activity
-            result(activity).addCallback(object : Snackbar.Callback() {
+            snackbar = result(activity).addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(snackbar: Snackbar, event: Int) {
                     // Manual is also what the end of its screen counts as.
                     if (event != DISMISS_EVENT_MANUAL && activity === shownOn) end()
@@ -1078,6 +1202,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private fun end() {
             result = null
             shownOn = null
+            snackbar = null
             inFront.clear()
             application.unregisterActivityLifecycleCallbacks(this)
         }
@@ -1297,7 +1422,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     /** The hint card: a message that pops in with its icon; a tap anywhere goes back to the command. */
     private fun hint(message: String, titleRes: Int = R.string.ai_hint_title) {
         showMessage(titleRes, message)
-        binding.messageIcon.setTintedCircleIcon(R.drawable.ai_hint_icon_white_24dp, R.color.home_assistant)
+        binding.messageIcon.setSign(R.drawable.ai_hint_icon_white_24dp, R.color.home_assistant)
         binding.messageIcon.isVisible = true
         binding.hintDismissText.isVisible = true
         binding.messageLayout.setOnClickListener { showInput() }
@@ -1323,7 +1448,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         TransitionManager.beginDelayedTransition(binding.contentLayout, MaterialFadeThrough())
         listOf(binding.setupLayout, binding.loadingLayout, binding.messageLayout, binding.previewCard)
             .forEach { it.isVisible = it == view }
-        binding.commandLayout.isVisible = withInput || view == binding.loadingLayout
+        // Thinking keeps the field (and Cancel); a confirmed run must not take a second command.
+        binding.commandLayout.isVisible = withInput || (view == binding.loadingLayout && !executing)
         binding.exampleScroll.isVisible = view == binding.messageLayout
         binding.subtitleText.isVisible = view == binding.setupLayout
         binding.thinkingOrb.thinking = view == binding.loadingLayout
@@ -1355,12 +1481,21 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.commandEdit.clearFocus()
     }
 
+    private fun ImageView.setSign(iconRes: Int, colorRes: Int) =
+        if (Settings.isNewDesign) setOrbSign(iconRes, colorRes) else setTintedCircleIcon(iconRes, colorRes)
+
     private fun glassChip(label: String): Chip = Chip(requireContext()).apply {
         text = label
-        chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_card))
-        chipStrokeColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_glass_stroke))
-        chipStrokeWidth = resources.displayMetrics.density
-        closeIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_accent))
+        if (Settings.isNewDesign) {
+            chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.page_window_raised))
+            chipStrokeWidth = 0f
+            chipCornerRadius = context.dpToDimension(17)
+        } else {
+            chipBackgroundColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_card))
+            chipStrokeColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ai_glass_stroke))
+            chipStrokeWidth = resources.displayMetrics.density
+        }
+        closeIconTint = ColorStateList.valueOf(accent)
     }
 
     /** Fade and rise into place; skipped when the system turned animations off. */
@@ -1407,6 +1542,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private const val ARG_TEXT = "text"
         private const val ARG_MODEL_ANSWER = "model_answer"
 
+        /** True when [savedExecuting] was written by another process (killed mid-run), not a live rotation. */
+        internal fun shouldReportInterrupted(savedExecuting: String?, processId: String): Boolean =
+            savedExecuting != null && savedExecuting != processId
+
         /** Debug builds only: [answer] stands in for the model's JSON answer to [text] (see DebugAiActivity). */
         fun withModelAnswer(text: String, answer: String) = CommandSheetFragment().apply {
             check(BuildConfig.DEBUG)
@@ -1428,10 +1567,18 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private const val STATE_TEXT = "text"
         private const val STATE_PENDING = "pending"
         private const val STATE_EXECUTING = "executing"
+        private const val STATE_PLAN = "plan"
+        private const val STATE_OWN_COMMAND = "own_command"
         /** Tells a turned screen from one restored after the process, and the command with it, was gone. */
         private val PROCESS = java.util.UUID.randomUUID().toString()
         private val KINDS = CommandFiles.KINDS.keys + "other"
         // Undo outlives the sheet: it runs after the sheet is gone, from the snackbar.
         private val UNDO_SCOPE = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     }
+}
+
+/** A drawable whose colour a text view does not change. */
+@SuppressLint("RestrictedApi")
+private class OwnTint(drawable: Drawable) : DrawableWrapperCompat(drawable) {
+    override fun setTintList(tint: ColorStateList?) {}
 }

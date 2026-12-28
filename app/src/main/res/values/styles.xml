@@ -5,7 +5,7 @@
   ~ All Rights Reserved.
   -->
 
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The library's styles for switch and list rows keep the title on one line and cut it off ("Farben vom
          Hintergr…" at 320 dp); its plain rows wrap. Every settings title wraps. -->
@@ -83,18 +83,20 @@
 
     <!-- Filled, borderless card of the home screen. -->
     <style name="Widget.Ordo.HomeCard" parent="Widget.MaterialFiles.CardView">
-        <item name="cardBackgroundColor">@color/home_card</item>
+        <item name="cardBackgroundColor">?ordoCardColor</item>
         <item name="cardCornerRadius">@dimen/phi_radius_l</item>
         <item name="strokeWidth">0dp</item>
     </style>
 
     <style name="HomeSectionTitle" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <!-- Without the prefix too: AppCompat takes that of the parent first. -->
+        <item name="fontFamily">sans-serif-medium</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:hyphenationFrequency">none</item>
-        <item name="android:paddingStart">@dimen/space_gutter</item>
-        <item name="android:paddingEnd">@dimen/space_gutter</item>
+        <item name="android:paddingStart">?ordoGutter</item>
+        <item name="android:paddingEnd">?ordoGutter</item>
         <item name="android:paddingTop">@dimen/space_section</item>
         <item name="android:paddingBottom">@dimen/space_item</item>
     </style>
@@ -145,36 +147,88 @@
         <item name="android:drawablePadding">@dimen/space_card_v</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:hyphenationFrequency">none</item>
-        <item name="android:paddingHorizontal">@dimen/space_related</item>
+        <item name="android:paddingStart">@dimen/space_related</item>
+        <item name="android:paddingEnd">@dimen/space_related</item>
         <item name="android:textAppearance">?textAppearanceBody2</item>
         <item name="drawableTint">?android:textColorSecondary</item>
     </style>
 
-    <style name="Widget.Ordo.OnboardingPage" parent="">
+    <!-- The first start (home/tour): one page per step that scrolls when large text needs the room. -->
+    <style name="Widget.Ordo.TourPage" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="android:gravity">center</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:fadingEdgeLength">@dimen/phi_34</item>
+        <item name="android:fillViewport">true</item>
+        <item name="android:paddingStart">@dimen/phi_21</item>
+        <item name="android:paddingEnd">@dimen/phi_21</item>
+        <item name="android:requiresFadingEdge">vertical</item>
+        <item name="android:scrollbars">none</item>
+    </style>
+
+    <style name="Widget.Ordo.TourWords" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:gravity">center_horizontal</item>
         <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">@dimen/phi_8</item>
+        <item name="android:paddingBottom">@dimen/phi_21</item>
     </style>
 
-    <style name="Widget.Ordo.OnboardingTitle" parent="">
+    <style name="Widget.Ordo.TourTitle" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">32dp</item>
-        <item name="android:accessibilityHeading">true</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
         <item name="android:gravity">center</item>
-        <item name="android:textAppearance">?textAppearanceHeadline5</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:textSize">@dimen/tour_title</item>
     </style>
 
-    <style name="Widget.Ordo.OnboardingText" parent="">
+    <style name="Widget.Ordo.TourText" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginTop">@dimen/phi_8</item>
         <item name="android:gravity">center</item>
-        <item name="android:lineSpacingMultiplier">1.2</item>
-        <item name="android:textAppearance">?textAppearanceBody1</item>
-        <item name="android:textColor">?android:textColorSecondary</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">@color/tour_text</item>
+        <item name="android:textSize">@dimen/tour_text</item>
+    </style>
+
+    <!-- What the assistant needs, in small but never hidden. -->
+    <style name="Widget.Ordo.TourNote" parent="Widget.Ordo.TourText">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Widget.Ordo.TourReason" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_13</item>
+        <item name="android:paddingTop">@dimen/phi_13</item>
+        <item name="android:paddingBottom">@dimen/phi_13</item>
+    </style>
+
+    <style name="Widget.Ordo.TourReasonOrb" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="Widget.Ordo.TourReasonText" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/phi_13</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:textSize">@dimen/tour_reason</item>
     </style>
 
     <style name="Widget.Ordo.AudioPlayer.Title" parent="">
@@ -267,33 +321,22 @@
         <item name="waveAmplitudeRampProgressMax">0.1</item>
     </style>
 
-    <style name="Widget.Ordo.OnboardingFeature" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:background">@drawable/ai_glass_card</item>
-        <item name="android:drawablePadding">16dp</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:minHeight">72dp</item>
-        <item name="android:padding">16dp</item>
-        <item name="android:textAppearance">?textAppearanceBody1</item>
-        <item name="drawableTint">?attr/colorPrimary</item>
-    </style>
-
     <style name="Widget.Ordo.DashboardCard" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">@dimen/space_gutter</item>
         <item name="android:background">@drawable/ai_glass_card</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:paddingHorizontal">@dimen/space_card_h</item>
-        <item name="android:paddingVertical">@dimen/space_card_v</item>
+        <item name="android:paddingStart">@dimen/space_card_h</item>
+        <item name="android:paddingEnd">@dimen/space_card_h</item>
+        <item name="android:paddingTop">@dimen/space_card_v</item>
+        <item name="android:paddingBottom">@dimen/space_card_v</item>
     </style>
 
     <style name="Widget.Ordo.DashboardTitle" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:accessibilityHeading">true</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:textAppearance">@style/TextAppearance.Material3.TitleMedium</item>

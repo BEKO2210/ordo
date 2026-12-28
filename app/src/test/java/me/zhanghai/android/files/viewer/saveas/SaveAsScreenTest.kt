@@ -85,4 +85,25 @@ class SaveAsScreenTest {
         shadowOf(activity).receiveResult(picker.intent, Activity.RESULT_CANCELED, null)
         waitFor("closed") { activity.isFinishing }
     }
+
+    @Test
+    fun turnedBeforeThePickerOpensItStillOpensOnce() {
+        val controller = Robolectric.buildActivity(SaveAsActivity::class.java, intent(document)).setup()
+        val first = controller.get()
+        controller.recreate()
+        val activity = controller.get()
+        val activities = listOf(first, activity).distinct()
+        waitFor("the picker") {
+            activities.any { shadowOf(it).peekNextStartedActivityForResult() != null }
+        }
+        val opened = activities.flatMap { instance ->
+            generateSequence { shadowOf(instance).nextStartedActivityForResult }.toList()
+        }
+        assertEquals(1, opened.size)
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, opened.single().intent.action)
+
+        controller.recreate()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertNull(shadowOf(controller.get()).peekNextStartedActivityForResult())
+    }
 }

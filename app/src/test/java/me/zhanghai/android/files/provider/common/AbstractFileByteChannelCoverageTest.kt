@@ -111,6 +111,24 @@ class AbstractFileByteChannelCoverageTest {
         }.cause!!.message)
     }
 
+    @Test(timeout = 10_000)
+    fun aReadTimeoutIsAnIoExceptionNotASilentCancel() {
+        val channel = object : Channel() {
+            override fun onRead(position: Long, size: Int): ByteBuffer {
+                Thread.sleep(500)
+                return ByteBuffer.allocate(0)
+            }
+            override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> =
+                super.onReadAsync(position, size, 50)
+        }
+        val error = assertThrows(IOException::class.java) {
+            channel.read(ByteBuffer.allocate(1))
+        }
+        assertEquals("Read timed out", error.message)
+        assertFalse(error is InterruptedIOException)
+        channel.close()
+    }
+
     @Test fun ioFailureIsRethrownAndOtherFailureIsWrapped() {
         val expected = IOException("io")
         val ioFuture = CompletableFuture<ByteBuffer>().apply { completeExceptionally(expected) }

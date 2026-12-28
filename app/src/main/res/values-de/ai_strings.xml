@@ -147,6 +147,8 @@
         <item quantity="other">%d Sek.</item>
     </plurals>
     <string name="ai_running">Ordo führt den Plan aus …</string>
+    <string name="ai_interrupted_title">Letzter Befehl wurde unterbrochen</string>
+    <string name="ai_interrupted_text">Einige Dateien sind vielleicht schon verschoben oder kopiert. Prüf die Ordner, bevor du den Befehl noch einmal startest.</string>
     <string name="ai_ask_which">Mehrere Ordner heißen so. Welcher ist gemeint?</string>
     <plurals name="ai_skipped">
         <item quantity="one">%d übersprungen</item>

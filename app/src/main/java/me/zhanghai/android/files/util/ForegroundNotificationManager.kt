@@ -31,14 +31,7 @@ class ForegroundNotificationManager(private val service: Service) {
                 return
             }
             if (notifications.isEmpty()) {
-                try {
-                    service.startForeground(id, notification)
-                    foregroundId = id
-                } catch (e: IllegalStateException) {
-                    // Android 12+ refuses it once the app is in the background. The job goes on as long as it can.
-                    e.printStackTrace()
-                    notificationManager.notify(id, notification)
-                }
+                startForeground(id, notification)
                 notifications[id] = notification
             } else {
                 if (id == foregroundId) {
@@ -48,6 +41,18 @@ class ForegroundNotificationManager(private val service: Service) {
                 }
                 notifications[id] = notification
             }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startForeground(id: Int, notification: Notification) {
+        try {
+            service.startForeground(id, notification)
+            foregroundId = id
+        } catch (e: IllegalStateException) {
+            // Android 12+ refuses it once the app is in the background. The job goes on as long as it can.
+            e.printStackTrace()
+            notificationManager.notify(id, notification)
         }
     }
 
@@ -72,8 +77,8 @@ class ForegroundNotificationManager(private val service: Service) {
                     foregroundId = 0
                 } else {
                     notifications.entries.find { it.key != id }!!.let {
-                        service.startForeground(it.key, it.value)
-                        foregroundId = it.key
+                        foregroundId = 0
+                        startForeground(it.key, it.value)
                     }
                     notificationManager.cancel(id)
                     notifications -= id

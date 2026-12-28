@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Ordo contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Writes the pictograms from Material Symbols Rounded (filled) into the drawables.
+"""Writes the pictograms from Material Symbols Rounded (filled, or as lines) into the drawables.
 
 Material Symbols are licensed under Apache-2.0: https://github.com/google/material-design-icons
 Only the viewport and the path data of each drawable are replaced, so tint and mirroring stay.
@@ -20,7 +20,10 @@ RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
 # Drawable (without .xml, in drawable/ unless a folder is given) -> Material Symbol
 ICONS = {
     "design_icon_white_24dp": "dashboard",
+    "folder_chat_icon_24dp": "chat",
+    "folder_alert_icon_24dp": "priority_high",
     "swap_vert_icon_24dp": "swap_vert",
+    "studio_dot_icon_24dp": "circle",
     "action_open_with_icon_24dp": "open_in_new",
     "action_rename_icon_24dp": "edit",
     "action_copy_to_icon_24dp": "folder_copy",
@@ -159,7 +162,6 @@ ICONS = {
     "file_certificate_icon": "fingerprint",
     "file_code_icon": "code",
     "file_contact_icon": "person",
-    "file_directory_icon": "folder",
     "file_document_icon": "article",
     "file_ebook_icon": "book",
     "file_email_icon": "mail",
@@ -263,6 +265,84 @@ ICONS = {
     "expand_more_icon_24dp": "expand_more",
 }
 
+# The same as lines: where filled ones would stand beside symbols that only exist as lines.
+LINE_URL = URL.replace("_fill1_24px", "_24px")
+LINES = {
+    "share_line_icon_24dp": "share",
+    "edit_line_icon_24dp": "edit",
+    "information_line_icon_24dp": "info",
+    "delete_line_icon_24dp": "delete",
+    "directory_line_icon_24dp": "folder",
+    "paste_line_icon_24dp": "content_paste",
+    "settings_line_icon_24dp": "settings",
+    "video_speed_line_icon_24dp": "speed",
+    "video_aspect_ratio_line_icon_24dp": "aspect_ratio",
+    "video_lock_line_icon_24dp": "lock_open",
+    "video_rotation_line_icon_24dp": "screen_rotation",
+    "video_subtitles_line_icon_24dp": "subtitles",
+    "video_info_line_icon_24dp": "info",
+    "video_frames_line_icon_24dp": "filter_frames",
+    "video_voice_line_icon_24dp": "record_voice_over",
+    "video_track_line_icon_24dp": "surround_sound",
+    "video_timer_line_icon_24dp": "timer",
+    "video_pip_line_icon_24dp": "picture_in_picture_alt",
+    "video_folder_line_icon_24dp": "folder",
+    "video_camera_line_icon_24dp": "photo_camera",
+    "video_delete_line_icon_24dp": "delete",
+    "video_chapters_line_icon_24dp": "format_list_bulleted",
+    "copy_line_icon_24dp": "content_copy",
+    "move_line_icon_24dp": "drive_file_move",
+    "more_line_icon_24dp": "more_horiz",
+    "open_with_line_icon_24dp": "open_in_new",
+    "archive_line_icon_24dp": "folder_zip",
+    "extract_line_icon_24dp": "unarchive",
+    "link_line_icon_24dp": "link",
+    "bookmark_line_icon_24dp": "bookmark_add",
+    "shortcut_line_icon_24dp": "add_to_home_screen",
+    "palette_line_icon_24dp": "palette",
+    "lock_line_icon_24dp": "lock",
+    "select_all_line_icon_24dp": "select_all",
+    "refresh_line_icon_24dp": "refresh",
+}
+# The picture studio draws its tools and options in thin outlines, all in one weight: drawable -> Material Symbol
+OUTLINES = {
+    "studio_" + name + "_icon_24dp": symbol for name, symbol in {
+        "ai": "wand_shine", "light": "light_mode", "color": "palette", "looks": "style", "crop": "crop",
+        "heal": "healing", "local": "lasso_select", "curves": "line_curve", "hsl": "colors", "grading": "tonality",
+        "effects": "vignette", "detail": "details",
+        "exposure": "exposure", "contrast": "contrast", "highlights": "brightness_high", "shadows": "brightness_low",
+        "whites": "circle", "blacks": "brightness_empty", "levels": "equalizer", "temperature": "device_thermostat",
+        "tint": "invert_colors", "saturation": "water_drop", "vibrance": "flare", "clarity": "deblur", "texture": "texture",
+        "dehaze": "foggy", "midpoint": "filter_center_focus", "feather": "blur_on", "grain": "grain", "scatter": "scatter_plot",
+        "sharpen": "change_history", "radius": "adjust", "masking": "gradient", "noise": "noise_control_off",
+        "color_noise": "blur_circular", "lightness": "brightness_6", "strength": "opacity", "balance": "balance",
+        "blend": "join_inner", "size": "line_weight", "layer": "layers",
+        "close": "close", "undo": "undo", "redo": "redo", "compare": "compare", "auto": "wand_stars",
+        "clipping": "warning", "tap": "touch_app", "person": "person", "eraser": "ink_eraser",
+        "upscale": "hd", "rotate": "rotate_90_degrees_cw", "flip": "flip", "linear": "blur_linear",
+        "radial": "blur_circular", "brush": "brush", "whole": "image", "check": "check",
+        "download": "download", "info": "info",
+    }.items()
+}
+OUTLINE_URL = URL.replace("_fill1_24px", "_24px")
+OUTLINE_FILE = """<!-- Material Symbols "{0}" (Apache-2.0), written by utils/material-symbols.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960">
+    <path android:fillColor="@android:color/white"
+        android:pathData="{1}" />
+</vector>
+"""
+
+
+def outlines():
+    for drawable, symbol in OUTLINES.items():
+        with urllib.request.urlopen(OUTLINE_URL.format(symbol)) as response:
+            source = response.read().decode()
+        paths = re.findall(r'android:pathData="([^"]+)"', source)
+        if len(paths) != 1 or 'android:viewportWidth="960"' not in source:
+            sys.exit(f"{symbol}: unexpected source format")
+        (RES / "drawable" / (drawable + ".xml")).write_text(OUTLINE_FILE.format(symbol, paths[0]))
+
 
 def replace_once(pattern, replacement, text, name):
     text, count = re.subn(pattern, replacement, text)
@@ -273,9 +353,10 @@ def replace_once(pattern, replacement, text, name):
 
 def main():
     cache = {}
-    for drawable, symbol in ICONS.items():
+    for drawable, symbol in [*ICONS.items(), *((key, value + " line") for key, value in LINES.items())]:
         if symbol not in cache:
-            with urllib.request.urlopen(URL.format(symbol)) as response:
+            plain = symbol.removesuffix(" line")
+            with urllib.request.urlopen((URL if plain == symbol else LINE_URL).format(plain)) as response:
                 source = response.read().decode()
             paths = re.findall(r'android:pathData="([^"]+)"', source)
             if len(paths) != 1 or 'android:viewportWidth="960"' not in source:
@@ -290,7 +371,8 @@ def main():
         # Material Symbols are drawn for the default fill rule.
         text = re.sub(r'\s*android:fillType="evenOdd"', "", text)
         file.write_text(text)
-    print(f"{len(ICONS)} drawables written from {len(cache)} symbols")
+    outlines()
+    print(f"{len(ICONS) + len(LINES)} drawables written from {len(cache)} symbols")
 
 
 if __name__ == "__main__":

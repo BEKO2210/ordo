@@ -35,6 +35,7 @@ class CoverSwipe(
     private var decided = false
     private var dragging = false
     private var tracker: VelocityTracker? = null
+    private var leaving: Boolean? = null
 
     /** Feed every touch of the cover; true while a swipe owns the gesture. */
     fun onTouch(event: MotionEvent): Boolean {
@@ -54,7 +55,11 @@ class CoverSwipe(
                 if (!decided && hypot(dx, dy) > slop) {
                     decided = true
                     dragging = abs(dx) > 2 * abs(dy)
-                    if (dragging) view.parent?.requestDisallowInterceptTouchEvent(true)
+                    if (dragging) {
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                        view.animate().cancel()
+                        finishLeaving()
+                    }
                 }
                 if (dragging) {
                     val forward = dx < 0
@@ -101,6 +106,11 @@ class CoverSwipe(
             .setInterpolator(EMPHASIZED).setDuration(SETTLE_MS).start()
     }
 
+    /** A new touch cancels the way out, and with it the end action that changes the song: it is changed then. */
+    private fun finishLeaving() {
+        leaving?.let { leaving = null; go(it) }
+    }
+
     private fun leave(forward: Boolean) {
         view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
         val out = if (forward) -view.width * 1.1f else view.width * 1.1f
@@ -109,8 +119,9 @@ class CoverSwipe(
             show(0f)
             return
         }
+        leaving = forward
         view.animate().translationX(out).alpha(0f).setDuration(LEAVE_MS).setInterpolator(EMPHASIZED).withEndAction {
-            go(forward)
+            finishLeaving()
             // The next cover comes in from the other side.
             show(-out * ENTER_OFFSET)
             view.alpha = 0f

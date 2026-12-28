@@ -8,6 +8,7 @@ package me.zhanghai.android.files.design
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -42,6 +43,7 @@ import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
 
@@ -75,7 +77,8 @@ object ColourWorldSheet {
             view.isFocusable = false
             view.minimumHeight = context.dpToDimensionPixelSize(76)
             view.findViewById<ImageView>(R.id.iconImage).setImageResource(tile.icon)
-            view.findViewById<TextView>(R.id.nameText).setText(tile.title)
+            // On the deep part of the tile, in the light mode too.
+            view.findViewById<TextView>(R.id.nameText).run { setText(tile.title); setTextColor(Color.WHITE) }
             view.findViewById<View>(R.id.descriptionText).visibility = View.GONE
             view.layoutParams = GridLayout.LayoutParams(view.layoutParams).apply {
                 width = 0
@@ -105,9 +108,10 @@ object ColourWorldSheet {
             number.contentDescription = context.getString(R.string.colour_world_number_description, number.text)
             back.isInvisible = history.isEmpty()
             reset.isInvisible = world == null
-            val tone = Kind.AUDIO.tone(context, world)
-            apply.backgroundTintList = ColorStateList.valueOf(tone.at(ColourWorld.TEXT_AT))
-            apply.setTextColor(android.graphics.Color.WHITE)
+            // The button already wears the accent that the world would bring.
+            val accent = world?.accent ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            apply.backgroundTintList = ColorStateList.valueOf(accent)
+            apply.setTextColor(onTile(accent))
         }
 
         fun go(id: Int) {

@@ -21,6 +21,7 @@ class AudioFocusController(
     // Kept as Any so loading this class on API 24-25 never resolves the API 26 AudioFocusRequest type.
     private var request: Any? = null
     private var hasFocus = false
+    private var isRequested = false
     private var resumeOnGain = false
     private var behavior = AudioFocusBehavior.DUCK
 
@@ -36,6 +37,7 @@ class AudioFocusController(
     fun requestForPlayback(): Boolean {
         resumeOnGain = false
         if (hasFocus) return true
+        isRequested = true
         val result = if (Build.VERSION.SDK_INT >= 26) {
             requestFocusApi26()
         } else {
@@ -57,11 +59,15 @@ class AudioFocusController(
 
     fun onUserPause() {
         resumeOnGain = false
+        // playWhenReady was already false (delayed focus): pause() does not change it, so onPlaybackPaused never runs.
+        if (!player.playWhenReady) abandon()
     }
 
     override fun onAudioFocusChange(focusChange: Int) {
         when (focusChange) {
             AudioManager.AUDIOFOCUS_GAIN -> {
+                // On its way when the request was given back: no focus of ours any more.
+                if (!isRequested) return
                 hasFocus = true
                 onVolumeMultiplierChanged(1f)
                 if (resumeOnGain) player.play()
@@ -98,6 +104,7 @@ class AudioFocusController(
             audioManager.abandonAudioFocus(this)
         }
         request = null
+        isRequested = false
         hasFocus = false
         resumeOnGain = false
         onVolumeMultiplierChanged(1f)

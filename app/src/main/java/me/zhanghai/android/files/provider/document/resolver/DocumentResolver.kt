@@ -26,6 +26,7 @@ import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
+import me.zhanghai.android.files.provider.content.resolver.getInt
 import me.zhanghai.android.files.provider.content.resolver.getLong
 import me.zhanghai.android.files.provider.content.resolver.getString
 import me.zhanghai.android.files.provider.content.resolver.moveToFirstOrThrow
@@ -284,6 +285,15 @@ object DocumentResolver {
             cursor.moveToFirstOrThrow()
             cursor.getLong(DocumentsContract.Document.COLUMN_SIZE)
         }
+
+    @Throws(ResolverException::class)
+    fun getFlags(path: Path): Int {
+        val uri = getDocumentUri(path)
+        return query(uri, arrayOf(DocumentsContract.Document.COLUMN_FLAGS), null).use { cursor ->
+            cursor.moveToFirstOrThrow()
+            cursor.getInt(DocumentsContract.Document.COLUMN_FLAGS) ?: 0
+        }
+    }
 
     @Throws(ResolverException::class)
     fun getThumbnail(path: Path, width: Int, height: Int, signal: CancellationSignal): Bitmap? {

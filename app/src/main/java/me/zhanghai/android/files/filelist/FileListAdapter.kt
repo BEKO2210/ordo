@@ -6,25 +6,42 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
-import android.graphics.Typeface
+import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.util.TypedValue
+import android.view.Gravity
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.text.BidiFormatter
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import coil.request.Disposable
 import java8.nio.file.Path
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.launch
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
@@ -33,19 +50,22 @@ import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
+import me.zhanghai.android.files.databinding.FileItemGridDesignBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.design.FileActionSheet
 import me.zhanghai.android.files.design.bindFilePreview
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.design.shortDescription
-import me.zhanghai.android.files.design.tileRadius
+import me.zhanghai.android.files.design.showPeek
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.fileSize
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -55,7 +75,10 @@ import me.zhanghai.android.files.ui.WordBreaks
 import me.zhanghai.android.files.ui.AspectRatioFrameLayout
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
@@ -98,6 +121,17 @@ class FileListAdapter(
 
     private val selectedFiles = fileItemSetOf()
 
+    /** The files waiting to be moved somewhere else; the new design shows them faded until then. */
+    var cutPaths: Set<Path> = emptySet()
+        set(value) {
+            if (field == value) return
+            field = value
+            if (Settings.isNewDesign) notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+        }
+
+    // What is inside of the folders on screen, for the new design.
+    private val contentsScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     private val filePositionMap = mutableMapOf<Path, Int>()
 
     private lateinit var _nameEllipsize: TextUtils.TruncateAt
@@ -109,6 +143,7 @@ class FileListAdapter(
         }
 
     fun replaceSelectedFiles(files: FileItemSet) {
+        val wasSelecting = selectedFiles.isNotEmpty()
         val changedFiles = fileItemSetOf()
         val iterator = selectedFiles.iterator()
         while (iterator.hasNext()) {
@@ -123,6 +158,11 @@ class FileListAdapter(
                 selectedFiles.add(file)
                 changedFiles.add(file)
             }
+        }
+        if (Settings.isNewDesign && wasSelecting != selectedFiles.isNotEmpty()) {
+            // Every row changes between its menu and its mark.
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+            return
         }
         for (file in changedFiles) {
             val position = filePositionMap[file.path]
@@ -195,7 +235,9 @@ class FileListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val viewType = FileViewType.entries[viewType]
         val inflater = parent.context.layoutInflater
-        val holder = if (viewType.isGrid) {
+        val holder = if (viewType.isGrid && Settings.isNewDesign) {
+            ViewHolder(FileItemGridDesignBinding.inflate(inflater, parent, false))
+        } else if (viewType.isGrid) {
             ViewHolder(FileItemGridBinding.inflate(inflater, parent, false))
         } else {
             ViewHolder(FileItemListBinding.inflate(inflater, parent, false))
@@ -205,6 +247,11 @@ class FileListAdapter(
             itemLayout.apply {
                 val context = context
                 val isMaterial3Theme = context.isMaterial3Theme
+                if (Settings.isNewDesign) {
+                    foregroundCompat = context.getDrawableCompat(R.drawable.file_item_ripple)
+                    background = CheckableItemBackground.create(if (viewType.isGrid) 0f else 4f, 17f, context, 0.2f)
+                    return@apply
+                }
                 if (viewType.isGrid && isMaterial3Theme) {
                     foregroundCompat =
                         context.getDrawableCompat(R.drawable.file_item_grid_foreground_material3)
@@ -212,11 +259,7 @@ class FileListAdapter(
                 background = if (viewType.isGrid && isMaterial3Theme) {
                     CheckableItemBackground.create(4f, 12f, context)
                 } else {
-                    if (Settings.isNewDesign) {
-                        CheckableItemBackground.create(4f, 21f, context)
-                    } else {
-                        CheckableItemBackground.create(0f, 0f, context)
-                    }
+                    CheckableItemBackground.create(0f, 0f, context)
                 }
             }
             thumbnailOutlineView?.apply {
@@ -323,7 +366,8 @@ class FileListAdapter(
             // A minimum, so that two lines of text at a large font size grow the row instead of being cut.
             itemLayout.minimumHeight = context.dpToDimensionPixelSize(size.listItemHeightDp)
             val isNewDesign = Settings.isNewDesign
-            val thumbnailSizeDp = if (isNewDesign) size.designThumbnailSizeDp else size.listThumbnailSizeDp
+            val thumbnailSizeDp =
+                if (isNewDesign) (size.designThumbnailSizeDp * FileItemSize.designScale(context)).toInt() else size.listThumbnailSizeDp
             // The icon layout is the tap box: the thumbnail with 21 dp around it.
             val iconLayoutSize = context.dpToDimensionPixelSize(thumbnailSizeDp + 21)
             iconLayout.updateLayoutParams {
@@ -341,9 +385,36 @@ class FileListAdapter(
                 height = iconSize
             }
             if (isNewDesign) {
-                thumbnailImage.clipToRoundRect(tileRadius(thumbnailSize.toFloat()))
-                nameText.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                // Pictures and folders start on the line of the chips above them.
+                iconLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = context.dpToDimensionPixelSize(21) - (iconLayoutSize - thumbnailSize) / 2
+                }
+                TextViewCompat.setTextAppearance(nameText, R.style.TextAppearance_Ordo_FileName)
+                TextViewCompat.setTextAppearance(descriptionText!!, R.style.TextAppearance_Ordo_FileFacts_Row)
+                markImage?.setImageDrawable(null)
+                // Large text goes on in a second line instead of losing the date.
+                if (context.resources.configuration.fontScale > 1.3f) descriptionText.maxLines = 2
+                applyDesign()
+            } else {
+                // The icon starts on the line of the menu button above it, the name on that of the title and the path.
+                val air = (iconLayoutSize - thumbnailSize) / 2
+                iconLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = context.dpToDimensionPixelSize(16) - air
+                    marginEnd = context.dpToDimensionPixelSize(22) - air
+                }
             }
+        } else if (Settings.isNewDesign) {
+            menuButton.isVisible = !size.isCompactGrid
+            if (!size.isCompactGrid) {
+                nameText.gravity = Gravity.START
+                descriptionText!!.gravity = Gravity.START
+                // Its dots stay on the name's first line when large text makes that higher.
+                menuButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    topMargin = (nameText.lineHeight / 2 - context.dpToDimensionPixelSize(9)).coerceAtLeast(0)
+                }
+            }
+            if (size == FileItemSize.SMALL) nameText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            applyDesign()
         } else if (size.isCompactGrid) {
             // Narrow tiles have no room for the icon and the menu button next to the name; a long
             // press selects the file and a second one on it opens the menu.
@@ -374,6 +445,57 @@ class FileListAdapter(
         }
     }
 
+    /** While files are being selected every row says whether it is one of them, where its menu is else. */
+    private fun ViewHolder.showMark(file: FileItem, checked: Boolean, justChecked: Boolean) {
+        val context = itemView.context
+        val isSelecting = selectedFiles.isNotEmpty() && isFileSelectable(file)
+        val mark = when {
+            !isSelecting -> 0
+            checked -> R.drawable.file_mark_checked
+            viewType.isGrid -> R.drawable.file_mark_open_on_picture
+            else -> R.drawable.file_mark_open
+        }
+        val view = if (viewType.isGrid) markImage!! else menuButton
+        view.imageTintList = null
+        if (viewType.isGrid) {
+            view.setImageResource(mark)
+            if (!viewType.size.isCompactGrid) menuButton.isInvisible = isSelecting
+        } else if (isSelecting) {
+            view.setImageResource(mark)
+            view.setOnClickListener { selectFile(file) }
+            view.contentDescription = context.getString(R.string.select)
+        } else {
+            view.setImageResource(R.drawable.more_vertical_icon_white_24dp)
+            view.imageTintList = ColorStateList.valueOf(
+                context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+            )
+            view.setOnClickListener { showMenu() }
+            view.contentDescription = context.getString(androidx.appcompat.R.string.abc_action_menu_overflow_description)
+        }
+        // The row says it is chosen; a second button with the same meaning would only be in the way of TalkBack.
+        menuButton.importantForAccessibility =
+            if (isSelecting) View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        if (justChecked && Motion.any) {
+            view.scaleX = 0.6f
+            view.scaleY = 0.6f
+            view.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(OvershootInterpolator(2f)).start()
+        }
+    }
+
+    private fun ViewHolder.applyDesign() {
+        val context = itemView.context
+        ViewCompat.setAccessibilityDelegate(itemLayout, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.isCheckable = selectedFiles.isNotEmpty()
+                info.isChecked = itemLayout.isChecked
+            }
+        })
+        thumbnailImage.clipToRoundRect(context.dpToDimension(8f))
+        // White pages and pale photos keep an edge on a white screen.
+        thumbnailImage.foreground = context.getDrawableCompat(R.drawable.file_picture_edge)
+    }
+
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         throw UnsupportedOperationException()
     }
@@ -398,6 +520,7 @@ class FileListAdapter(
             !hasPickOptions && !isReadOnly && !file.path.isArchivePath
         menu.findItem(R.id.action_copy_to).isVisible = !hasPickOptions && !file.path.isArchivePath
         val checked = file in selectedFiles
+        val justChecked = checked && !holder.itemLayout.isChecked && payloads.isNotEmpty()
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
             if (isSingleLineCompat) {
@@ -406,9 +529,17 @@ class FileListAdapter(
                 isSelected = nameEllipsize == TextUtils.TruncateAt.MARQUEE
             }
         }
+        if (Settings.isNewDesign) {
+            // Only the picture: the name stays easy to read.
+            val alpha = if (file.isHidden || path in cutPaths) 0.45f else 1f
+            holder.iconImage.alpha = alpha
+            holder.thumbnailImage.alpha = alpha
+            holder.showMark(file, checked, justChecked)
+        }
         if (payloads.isNotEmpty()) {
             return
         }
+        holder.stopLoading()
         bindViewHolderAnimation(holder)
         holder.itemLayout.apply {
             setOnClickListener {
@@ -431,15 +562,24 @@ class FileListAdapter(
                 true
             }
         }
+        if (Settings.isNewDesign) {
+            bindDesign(holder, file)
+        } else {
+            bindClassic(holder, file)
+        }
+        bindMenu(menu, file)
+    }
+
+    private fun bindClassic(holder: ViewHolder, file: FileItem) {
+        val path = file.path
+        val isDirectory = file.attributes.isDirectory
         holder.iconLayout.setOnClickListener { selectFile(file) }
         val iconRes = file.mimeType.iconRes
         holder.iconImage.apply {
             isVisible = true
             setImageResource(iconRes)
         }
-        // A row of the new design wears its kind as a coloured tile; the grid draws its icons on the picture.
-        val tile = file.mimeType.icon.takeIf { Settings.isNewDesign && !viewType.isGrid }
-        holder.iconImage.bindFolderIcon(path, isDirectory, tile = tile) { description ->
+        holder.iconImage.bindFolderIcon(path, isDirectory) { description ->
             holder.nameText.contentDescription = description?.let { "${file.name}, $it" }
         }
         holder.directoryThumbnailImage?.bindFolderIcon(path, isDirectory)
@@ -447,11 +587,11 @@ class FileListAdapter(
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
         val shouldLoadThumbnailIcon = supportsThumbnail && holder.thumbnailIconImage != null &&
-            file.mimeType.isApk
+            (file.mimeType.isApk || file.contentSize != null)
         val attributes = file.attributes
         holder.thumbnailIconImage?.apply {
             dispose()
-            isVisible = !isDirectory
+            isVisible = !isDirectory || shouldLoadThumbnailIcon
             setImageResource(iconRes)
             if (shouldLoadThumbnailIcon) {
                 load(path to attributes)
@@ -473,6 +613,20 @@ class FileListAdapter(
                 setImageDrawable(null)
             }
         }
+        bindBadges(holder, file)
+        bindName(holder, file)
+        holder.descriptionText?.text = if (isDirectory && file.contentSize == null) {
+            null
+        } else {
+            val context = holder.descriptionText!!.context
+            val lastModificationTime = formatDate(attributes.lastModifiedTime().toInstant(), context)
+            val size = file.size.asFileSize().formatHumanReadable(context)
+            val descriptionSeparator = context.getString(R.string.file_item_description_separator)
+            listOf(lastModificationTime, size).joinToString(descriptionSeparator)
+        }
+    }
+
+    private fun bindBadges(holder: ViewHolder, file: FileItem) {
         holder.appIconBadgeImage.apply {
             dispose()
             setImageDrawable(null)
@@ -503,6 +657,9 @@ class FileListAdapter(
                 setImageDrawable(null)
             }
         }
+    }
+
+    private fun bindName(holder: ViewHolder, file: FileItem) {
         // The grid shows names on two lines; they wrap after a dot, dash, underscore or inner capital, never inside a
         // word (a single long word becomes one line shortened in the middle).
         if (viewType.isGrid) {
@@ -513,20 +670,109 @@ class FileListAdapter(
         } else {
             holder.nameText.text = file.name
         }
-        holder.descriptionText?.text = if (isDirectory) {
-            // Every row of the new design has its two lines, so the names keep one rhythm.
-            if (Settings.isNewDesign) {
-                formatDate(attributes.lastModifiedTime().toInstant(), holder.itemView.context)
+    }
+
+    /** The same file in the new design: a picture, a folder with what peeks out of it, or a page of its kind. */
+    private fun bindDesign(holder: ViewHolder, file: FileItem) {
+        val context = holder.itemView.context
+        val path = file.path
+        val attributes = file.attributes
+        val isDirectory = attributes.isDirectory
+        // The picture in the grid is most of the tile: a tap on it opens the file.
+        if (!viewType.isGrid) holder.iconLayout.setOnClickListener { selectFile(file) }
+        holder.iconImage.isVisible = true
+        holder.iconImage.bindFolderIcon(path, isDirectory, tile = file.mimeType.icon) { description ->
+            holder.nameText.contentDescription = description?.let { "${file.name}, $it" }
+        }
+        holder.thumbnailImage.apply {
+            isVisible = file.supportsThumbnail
+            if (!file.supportsThumbnail) {
+                dispose()
+                setImageDrawable(null)
+                return@apply
+            }
+            // A photo or a film appears on a quiet surface; whatever may have no picture shows its page until then.
+            val isPicture = file.mimeType.isImage || file.mimeType.isVideo
+            holder.iconImage.isInvisible = isPicture
+            background = if (isPicture) {
+                ColorDrawable(context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHigh))
             } else {
                 null
             }
-        } else {
-            val context = holder.descriptionText!!.context
-            val lastModificationTime = formatDate(attributes.lastModifiedTime().toInstant(), context)
-            val size = attributes.fileSize.formatHumanReadable(context)
-            val descriptionSeparator = context.getString(R.string.file_item_description_separator)
-            listOf(lastModificationTime, size).joinToString(descriptionSeparator)
+            foreground?.mutate()?.alpha = if (isPicture) 255 else 0
+            load(path to attributes) {
+                tag(RecipeThumbnailRequestTag::class.java, RecipeThumbnailRequestTag)
+                listener(
+                    onError = { _, _ ->
+                        isVisible = false
+                        holder.iconImage.isVisible = true
+                    },
+                    onSuccess = { _, _ ->
+                        foreground?.mutate()?.alpha = if (file.mimeType.isApk || file.contentSize != null) 0 else 255
+                        holder.iconImage.isInvisible = true
+                    }
+                )
+            }
         }
+        bindBadges(holder, file)
+        bindName(holder, file)
+        val facts = holder.descriptionText!!
+        if (!isDirectory || file.contentSize != null) {
+            val size = file.size.asFileSize().formatHumanReadable(context)
+            facts.text = if (viewType.isGrid) size else factLine(context, size, file)
+            return
+        }
+        facts.text = formatDate(attributes.lastModifiedTime().toInstant(), context)
+        if (!FolderContents.isAvailable(file)) return
+        val known = FolderContents.cached(file)
+        if (known != null) {
+            showContents(holder, file, known, false)
+        } else {
+            holder.contentsJob = contentsScope.launch { showContents(holder, file, FolderContents.load(file), true) }
+        }
+    }
+
+    private fun showContents(holder: ViewHolder, file: FileItem, contents: FolderContents, late: Boolean) {
+        val context = holder.itemView.context
+        contents.count?.let {
+            val count = if (it == 0) {
+                context.getString(R.string.empty)
+            } else {
+                context.resources.getQuantityString(R.plurals.file_list_item_count, it, it)
+            }
+            holder.descriptionText!!.text = if (viewType.isGrid) count else factLine(context, count, file)
+        }
+        val peek = contents.peek ?: return
+        val width = context.dpToDimensionPixelSize(
+            (if (viewType.isGrid) viewType.size.gridColumnWidthDp else viewType.size.designThumbnailSizeDp) *
+                FileItemSize.designScale(context)
+        )
+        holder.peekRequest = holder.iconImage.showPeek(peek, width, late)
+    }
+
+    /** One calm line: how much, then when. */
+    private fun factLine(context: Context, amount: String, file: FileItem): String {
+        val date = formatDate(file.attributes.lastModifiedTime().toInstant(), context)
+        if (context.resources.configuration.layoutDirection != View.LAYOUT_DIRECTION_RTL) return "$amount · $date"
+        // From right to left the numbers of one part would mix with the words of the other.
+        val bidi = BidiFormatter.getInstance(true)
+        return bidi.unicodeWrap(amount) + " · " + bidi.unicodeWrap(date)
+    }
+
+    override fun onViewRecycled(holder: ViewHolder) {
+        holder.stopLoading()
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+
+        contentsScope.coroutineContext.cancelChildren()
+    }
+
+    private fun bindMenu(menu: Menu, file: FileItem) {
+        val path = file.path
+        val isDirectory = file.attributes.isDirectory
+        val isReadOnly = path.fileSystem.isReadOnly
         val isArchivePath = path.isArchivePath
         menu.findItem(R.id.action_copy)
             .setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
@@ -570,14 +816,15 @@ class FileListAdapter(
         return when (sortOptions.by) {
             FileSortOptions.By.NAME -> file.name.takeFirstCodePoint().uppercase(Locale.getDefault())
             FileSortOptions.By.TYPE -> file.extension.uppercase(Locale.getDefault())
-            FileSortOptions.By.SIZE -> file.attributes.fileSize.formatHumanReadable(view.context)
+            FileSortOptions.By.SIZE -> file.size.asFileSize().formatHumanReadable(view.context)
             FileSortOptions.By.LAST_MODIFIED ->
                 file.attributes.lastModifiedTime().toInstant().formatShort(view.context)
         }
     }
 
     override val isAnimationEnabled: Boolean
-        get() = Settings.FILE_LIST_ANIMATION.valueCompat
+        // The new design moves the list as a whole, see FolderMotion.
+        get() = Settings.FILE_LIST_ANIMATION.valueCompat && !Settings.isNewDesign
 
     companion object {
         private val PAYLOAD_STATE_CHANGED = Any()
@@ -607,7 +854,8 @@ class FileListAdapter(
         val badgeImage: ImageView,
         val nameText: TextView,
         val descriptionText: TextView?,
-        val menuButton: ImageButton
+        val menuButton: ImageButton,
+        val markImage: ImageView? = null
     ) : RecyclerView.ViewHolder(root) {
         constructor(binding: FileItemListBinding) : this(
             binding.root,
@@ -622,7 +870,25 @@ class FileListAdapter(
             binding.badgeImage,
             binding.nameText,
             binding.descriptionText,
-            binding.menuButton
+            binding.menuButton,
+            binding.markImage
+        )
+
+        constructor(binding: FileItemGridDesignBinding) : this(
+            binding.root,
+            binding.itemLayout,
+            binding.iconLayout,
+            binding.iconImage,
+            null,
+            null,
+            null,
+            binding.thumbnailImage,
+            binding.appIconBadgeImage,
+            binding.badgeImage,
+            binding.nameText,
+            binding.descriptionText,
+            binding.menuButton,
+            binding.markImage
         )
 
         constructor(binding: FileItemGridBinding) : this(
@@ -642,6 +908,17 @@ class FileListAdapter(
         )
 
         lateinit var popupMenu: PopupMenu
+
+        /** What is being found out about the folder in this row. */
+        var contentsJob: Job? = null
+        var peekRequest: Disposable? = null
+
+        fun stopLoading() {
+            contentsJob?.cancel()
+            contentsJob = null
+            peekRequest?.dispose()
+            peekRequest = null
+        }
 
         /** The file this row shows, for its menu. */
         var file: FileItem? = null

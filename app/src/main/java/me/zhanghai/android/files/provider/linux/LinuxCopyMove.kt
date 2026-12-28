@@ -285,7 +285,13 @@ internal object LinuxCopyMove {
         }
         var renameSuccessful = false
         try {
-            Syscall.rename(source, target)
+            synchronized(nameLock) {
+                // Another job may have taken the free name since: rename() would put this file in its place.
+                if (!copyOptions.replaceExisting && runCatching { Syscall.lstat(target) }.isSuccess) {
+                    throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+                }
+                Syscall.rename(source, target)
+            }
             renameSuccessful = true
         } catch (e: SyscallException) {
             if (copyOptions.atomicMove) {
@@ -380,6 +386,13 @@ internal object LinuxCopyMove {
         val fd = try {
             Os.open(directory, OsConstants.O_RDONLY, 0)
         } catch (e: ErrnoException) {
+            // A card or a stick that is gone: the name is not on it, and the source must stay.
+            if (e.errno == OsConstants.EIO || e.errno == OsConstants.ENODEV || e.errno == OsConstants.ENXIO ||
+                e.errno == OsConstants.ENOTCONN ||
+                // A name that is no text came here with a replacement character, and such a folder is never found.
+                e.errno == OsConstants.ENOENT && '\uFFFD' !in directory) {
+                throw FileSystemException(path, null, e.message).apply { initCause(e) }
+            }
             // Writable but not readable: nothing more can be done for the name.
             return
         }
@@ -479,23 +492,28 @@ internal object LinuxCopyMove {
             ?: IOException("Cannot create a temporary copy next to $target")
     }
 
+    /** Between looking whether a name is free and taking it: jobs run side by side. */
+    private val nameLock = Any()
+
     private fun renamePartOverTarget(
         temp: ByteString,
         target: ByteString,
         replaceExisting: Boolean
     ) {
-        // shortcut: checked, then renamed, as move() does; a file created in between is replaced. renameat2()
-        // with RENAME_NOREPLACE would close that gap once the syscall layer has it.
-        if (!replaceExisting && runCatching { Syscall.lstat(target) }.isSuccess) {
-            try {
-                Syscall.remove(temp)
-            } catch (e: SyscallException) {
-                e.printStackTrace()
-            }
-            throw FileAlreadyExistsException(target.toString())
-        }
+        // shortcut: checked, then renamed, as move() does; a file another app creates in between is replaced.
+        // renameat2() with RENAME_NOREPLACE would close that gap once the syscall layer has it.
         try {
-            Syscall.rename(temp, target)
+            synchronized(nameLock) {
+                if (!replaceExisting && runCatching { Syscall.lstat(target) }.isSuccess) {
+                    try {
+                        Syscall.remove(temp)
+                    } catch (e: SyscallException) {
+                        e.printStackTrace()
+                    }
+                    throw FileAlreadyExistsException(target.toString())
+                }
+                Syscall.rename(temp, target)
+            }
             return
         } catch (e: SyscallException) {
             // The part file is gone (or the folder is): there is nothing to put in the target's place, so the
