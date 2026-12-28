@@ -99,8 +99,14 @@ internal class AiStudioPage(
     /** Three cards beside each other, two, or one where a word of a title would not fit into half the width. */
     private fun arrange(width: Int, gap: Int) {
         fun cardWidth(columns: Int) = (width - (columns - 1) * gap) / columns
+        val shape = cards.values.firstNotNullOfOrNull { it.hint?.before }?.let { it.height / it.width.toFloat() } ?: 1f
+        val words = context.dpToDimension(72)
+        fun fits(columns: Int): Boolean {
+            val rows = (cards.size + columns - 1) / columns
+            return rows * (shape * cardWidth(columns) + words) + context.dpToDimension(96) <= room
+        }
         val columns = when {
-            width >= context.dpToDimensionPixelSize(700) -> 3
+            width >= context.dpToDimensionPixelSize(700) -> if (fits(2)) 2 else 3
             cards.values.any { it.leastWidth > cardWidth(2) } -> 1
             else -> 2
         }
@@ -108,10 +114,9 @@ internal class AiStudioPage(
         val lines = cards.values.maxOf { it.linesAt(cardWidth) }
         cards.values.forEach { it.setLines(lines) }
         // The whole picture is to be seen: the card takes its shape, on a wide screen as far as all of them fit on the page.
-        val shape = cards.values.firstNotNullOfOrNull { it.hint?.before }?.let { it.height / it.width.toFloat() } ?: 1f
         val most = if (columns < 3) 1.2f * cardWidth else {
             val rows = (cards.size + columns - 1) / columns
-            ((room - context.dpToDimension(96)) / rows - context.dpToDimension(72)).coerceIn(.62f * cardWidth, 1.4f * cardWidth)
+            ((room - context.dpToDimension(96)) / rows - words).coerceIn(.62f * cardWidth, 1.4f * cardWidth)
         }
         cards.values.forEach { it.setPictureHeight((shape * cardWidth).coerceIn(minOf(.62f * cardWidth, most), most).toInt()) }
         if (columns == this.columns) return
