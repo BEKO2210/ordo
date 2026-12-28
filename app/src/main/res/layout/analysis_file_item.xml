@@ -9,8 +9,10 @@
     android:gravity="center_vertical"
     android:minHeight="@dimen/phi_row_min"
     android:orientation="horizontal"
-    android:paddingHorizontal="?ordoGutter"
-    android:paddingVertical="@dimen/space_item"
+    android:paddingStart="?ordoGutter"
+    android:paddingEnd="?ordoGutter"
+    android:paddingTop="@dimen/space_item"
+    android:paddingBottom="@dimen/space_item"
     android:stateListAnimator="@animator/ordo_row_press">
 
     <ImageView

@@ -30,6 +30,7 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.TextViewCompat
 import kotlin.math.roundToInt
@@ -331,7 +332,7 @@ internal class StudioOptionView(
         this.share = share
         value = text
         number.text = text
-        stateDescription = text
+        ViewCompat.setStateDescription(this, text)
         showChosen(chosen.value)
     }
 

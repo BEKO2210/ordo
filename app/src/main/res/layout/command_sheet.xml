@@ -15,7 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/space_gutter"
+        android:paddingStart="@dimen/space_gutter"
+        android:paddingEnd="@dimen/space_gutter"
         android:paddingBottom="@dimen/space_section">
 
         <!-- Only as wide as its touch target, with the rounded house highlight: with a keyboard the default focus
@@ -128,8 +129,10 @@
                 android:drawablePadding="@dimen/space_card_v"
                 android:gravity="center_vertical"
                 android:hyphenationFrequency="none"
-                android:paddingHorizontal="@dimen/space_card_h"
-                android:paddingVertical="@dimen/space_card_v"
+                android:paddingStart="@dimen/space_card_h"
+                android:paddingEnd="@dimen/space_card_h"
+                android:paddingTop="@dimen/space_card_v"
+                android:paddingBottom="@dimen/space_card_v"
                 android:text="@string/ai_setup_privacy"
                 android:textAppearance="?textAppearanceBody2"
                 app:drawableStartCompat="@drawable/ai_privacy_icon_white_24dp"
@@ -242,10 +245,12 @@
             android:id="@+id/exampleScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_gutter_negative"
+            android:layout_marginStart="@dimen/space_gutter_negative"
+            android:layout_marginEnd="@dimen/space_gutter_negative"
             android:layout_marginTop="@dimen/space_item"
             android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/space_gutter"
+            android:paddingStart="@dimen/space_gutter"
+            android:paddingEnd="@dimen/space_gutter"
             android:scrollbars="none"
             android:visibility="gone">
 
@@ -300,8 +305,10 @@
             android:layout_marginTop="@dimen/space_card_h"
             android:background="@drawable/ai_glass_card"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_card_h"
-            android:paddingVertical="@dimen/space_card_v"
+            android:paddingStart="@dimen/space_card_h"
+            android:paddingEnd="@dimen/space_card_h"
+            android:paddingTop="@dimen/space_card_v"
+            android:paddingBottom="@dimen/space_card_v"
             android:visibility="gone">
 
             <!-- Only for a hint (something Ordo cannot know yet): a bulb that pops in. -->
@@ -384,8 +391,10 @@
             android:layout_marginTop="@dimen/space_card_h"
             android:background="@drawable/ai_glass_card"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_card_h"
-            android:paddingVertical="@dimen/space_card_v"
+            android:paddingStart="@dimen/space_card_h"
+            android:paddingEnd="@dimen/space_card_h"
+            android:paddingTop="@dimen/space_card_v"
+            android:paddingBottom="@dimen/space_card_v"
             android:visibility="gone">
 
             <LinearLayout

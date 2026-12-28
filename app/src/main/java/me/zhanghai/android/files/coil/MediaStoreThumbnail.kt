@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.provider.MediaStore
 import android.util.Size
+import androidx.annotation.RequiresApi
 import java.io.File
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
@@ -40,7 +41,8 @@ object MediaStoreThumbnail {
         context: Context, path: Path, attributes: BasicFileAttributes, mimeType: String, width: Int, height: Int,
         signal: CancellationSignal
     ): Bitmap? {
-        if (!isImageThumbnailUsable(Build.VERSION.SDK_INT, mimeType, attributes.size())) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            !isImageThumbnailUsable(Build.VERSION.SDK_INT, mimeType, attributes.size())) return null
         return loadIndexed(context, path, attributes, false, width, height, signal)
     }
 
@@ -52,7 +54,8 @@ object MediaStoreThumbnail {
         context: Context, uri: Uri, mimeType: String, size: Long, dateModifiedSeconds: Long, filePath: String?,
         width: Int, height: Int, signal: CancellationSignal
     ): Bitmap? {
-        if (!isImageThumbnailUsable(Build.VERSION.SDK_INT, mimeType, size)) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            !isImageThumbnailUsable(Build.VERSION.SDK_INT, mimeType, size)) return null
         return try {
             // An index older than the file would give the picture the file had before.
             if (filePath != null && File(filePath).lastModified() / 1000 != dateModifiedSeconds) return null
@@ -74,6 +77,7 @@ object MediaStoreThumbnail {
         return loadIndexed(context, path, attributes, true, width, height, signal)
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun loadIndexed(
         context: Context, path: Path, attributes: BasicFileAttributes, video: Boolean, width: Int, height: Int,
         signal: CancellationSignal

@@ -1051,7 +1051,7 @@ class VideoPicture(
         val mixer = if (audio != null && device != null && Build.VERSION.SDK_INT >= 34) {
             runCatching { audio.getPreferredMixerAttributes(MEDIA_ATTRIBUTES, device) }.getOrNull()
         } else null
-        val mixerRate = mixer?.format?.sampleRate
+        val mixerRate = (if (Build.VERSION.SDK_INT >= 34) mixer?.format?.sampleRate else null)
             ?: audio?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 0
         val bitPerfect = Build.VERSION.SDK_INT >= 34 &&
             mixer?.mixerBehavior == android.media.AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT

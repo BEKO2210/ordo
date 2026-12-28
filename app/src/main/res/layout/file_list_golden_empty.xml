@@ -8,7 +8,8 @@
     android:layout_gravity="center"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/phi_34"
+    android:paddingStart="@dimen/phi_34"
+    android:paddingEnd="@dimen/phi_34"
     android:paddingBottom="@dimen/phi_34"
     android:visibility="gone">
 

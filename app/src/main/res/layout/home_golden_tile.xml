@@ -13,8 +13,10 @@
     android:gravity="center"
     android:minHeight="@dimen/home_golden_tile_height"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/phi_5"
-    android:paddingVertical="@dimen/phi_13"
+    android:paddingStart="@dimen/phi_5"
+    android:paddingEnd="@dimen/phi_5"
+    android:paddingTop="@dimen/phi_13"
+    android:paddingBottom="@dimen/phi_13"
     android:stateListAnimator="@animator/home_press_scale">
 
     <ImageView

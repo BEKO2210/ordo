@@ -20,6 +20,7 @@ import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.OverScroller
 import androidx.core.graphics.withTranslation
+import androidx.core.view.ViewCompat
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -435,7 +436,7 @@ class ValueRulerView @JvmOverloads constructor(
     }
 
     private fun updateAccessibility() {
-        stateDescription = valueLabel(value)
+        ViewCompat.setStateDescription(this, valueLabel(value))
     }
 }
 

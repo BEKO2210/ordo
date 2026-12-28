@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Screens of rows and cards in the new design (design/Page.kt): three neutral steps instead of shadows and tints, one
      accent. The classic design never uses these. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <color name="page_ground">#F2F3F6</color>
     <color name="page_card">#FFFFFF</color>
     <color name="page_raised">#ECEEF2</color>
@@ -116,7 +116,7 @@
 
     <!-- A heading above a card: it begins on the line of the title and of the cards. -->
     <style name="Widget.Ordo.PageHeading" parent="">
-        <item name="android:accessibilityHeading">true</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
         <item name="android:hyphenationFrequency">none</item>
         <item name="android:textAlignment">viewStart</item>
         <item name="android:textAppearance">@style/TextAppearance.Ordo.Display.Section</item>

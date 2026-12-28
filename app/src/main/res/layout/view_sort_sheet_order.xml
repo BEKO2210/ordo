@@ -9,8 +9,10 @@
     android:gravity="center_vertical"
     android:minHeight="@dimen/phi_55"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/phi_13"
-    android:paddingVertical="@dimen/phi_8">
+    android:paddingStart="@dimen/phi_13"
+    android:paddingEnd="@dimen/phi_13"
+    android:paddingTop="@dimen/phi_8"
+    android:paddingBottom="@dimen/phi_8">
 
     <ImageView
         android:id="@+id/choiceImage"

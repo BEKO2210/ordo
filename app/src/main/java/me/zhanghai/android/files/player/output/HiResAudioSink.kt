@@ -9,6 +9,7 @@ import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.AuxEffectInfo
 import androidx.media3.common.C
@@ -147,7 +148,9 @@ class HiResAudioSink(
         sinks.forEach { it.setOutputStreamOffsetUs(outputStreamOffsetUs) }
     override fun enableTunnelingV21() = sinks.forEach { it.enableTunnelingV21() }
     override fun disableTunneling() = sinks.forEach { it.disableTunneling() }
+    @RequiresApi(29)
     override fun setOffloadMode(offloadMode: Int) = sinks.forEach { it.setOffloadMode(offloadMode) }
+    @RequiresApi(29)
     override fun setOffloadDelayPadding(delayInFrames: Int, paddingInFrames: Int) =
         sinks.forEach { it.setOffloadDelayPadding(delayInFrames, paddingInFrames) }
     override fun setVolume(volume: Float) = sinks.forEach { it.setVolume(volume) }

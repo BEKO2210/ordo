@@ -41,7 +41,8 @@
             android:backgroundTint="?colorSurfaceContainerHighest"
             android:hyphenationFrequency="none"
             android:minHeight="48dp"
-            android:paddingHorizontal="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:textAppearance="?textAppearanceLabelLarge"
             android:textColor="?colorOnSurface"
             android:textSize="@dimen/page_info_text" />

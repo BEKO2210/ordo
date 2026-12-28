@@ -373,13 +373,13 @@ class ImageEditorFragment : Fragment() {
         histogramView = HistogramView(requireContext()).apply {
             onGlass = studio != null
             contentDescription = getString(R.string.image_editor_histogram)
-            stateDescription = getString(R.string.image_editor_state_off)
+            ViewCompat.setStateDescription(this, getString(R.string.image_editor_state_off))
             setOnClickListener {
                 clippingVisible = !clippingVisible
                 isActivated = clippingVisible
-                stateDescription = getString(
+                ViewCompat.setStateDescription(this, getString(
                     if (clippingVisible) R.string.image_editor_state_on else R.string.image_editor_state_off
-                )
+                ))
                 updateClippingVisibility()
             }
         }
@@ -1142,7 +1142,7 @@ class ImageEditorFragment : Fragment() {
                 // A hidden layer stays in the row, faded, and says so.
                 if (!operation.visible) {
                     alpha = .5f
-                    stateDescription = getString(R.string.image_editor_layer_hidden)
+                    ViewCompat.setStateDescription(this, getString(R.string.image_editor_layer_hidden))
                 }
                 setOnClickListener {
                     selectedLocalIndex = indexed.index
@@ -1685,9 +1685,9 @@ class ImageEditorFragment : Fragment() {
         button.strokeColor = ColorStateList.valueOf(themedColor(
             com.google.android.material.R.attr.colorOutlineVariant, android.R.attr.textColorSecondary
         ))
-        button.stateDescription = getString(
+        ViewCompat.setStateDescription(button, getString(
             if (checked) R.string.image_editor_state_on else R.string.image_editor_state_off
-        )
+        ))
     }
 
     /**
@@ -2613,7 +2613,7 @@ class ImageEditorFragment : Fragment() {
         val value = formatValue(binding.ruler.value)
         binding.valueText.text = getString(R.string.image_editor_value, getString(adjustment.label), value)
         balanceValueText()
-        binding.ruler.stateDescription = value
+        ViewCompat.setStateDescription(binding.ruler, value)
         // At an end of the range the step button in that direction rests.
         val halfStep = binding.ruler.step / 2f
         binding.minus.isEnabled = binding.ruler.isEnabled && binding.ruler.value > binding.ruler.minimum + halfStep
