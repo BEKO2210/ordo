@@ -240,10 +240,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
         }
         // Opened with a ready plan, the sheet stays with it: the model is not asked for another one.
-        val presetPlan = (state?.getString(STATE_PLAN) ?: arguments?.getString(ARG_PLAN))?.let(CommandPlan::parse)
+        isOwnCommand = state?.getBoolean(STATE_OWN_COMMAND) == true
+        val presetPlan = (state?.getString(STATE_PLAN) ?: arguments?.getString(ARG_PLAN))
+            ?.takeUnless { isOwnCommand }?.let(CommandPlan::parse)
         binding.retryButton.setOnClickListener {
             when {
-                presetPlan != null -> startJob { evaluate(evaluated ?: presetPlan) }
+                presetPlan != null && !isOwnCommand -> startJob { evaluate(evaluated ?: presetPlan) }
                 text.isNotEmpty() -> submit()
                 else -> showInput()
             }
@@ -306,7 +308,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             outState.putBoolean(STATE_PENDING, ready != null || it.loadingLayout.isVisible)
             if (executing) outState.putString(STATE_EXECUTING, PROCESS)
             // With what was changed in the preview since (a filter taken away).
-            if (arguments?.containsKey(ARG_PLAN) == true) evaluated?.let { plan -> outState.putString(STATE_PLAN, plan.toJson()) }
+            outState.putBoolean(STATE_OWN_COMMAND, isOwnCommand)
+            if (arguments?.containsKey(ARG_PLAN) == true && !isOwnCommand) evaluated?.let { plan -> outState.putString(STATE_PLAN, plan.toJson()) }
         }
     }
 
@@ -663,6 +666,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         if (text.isEmpty()) {
             return
         }
+        // From here on it is about what was typed, no longer about the plan the sheet was opened with.
+        isOwnCommand = true
         hideKeyboard()
         netNote = null
         leftOut = emptyList()
@@ -839,6 +844,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     }
 
     private var evaluated: CommandPlan? = null
+    private var isOwnCommand = false
 
     private suspend fun evaluate(plan: CommandPlan) {
         evaluated = plan
@@ -1562,6 +1568,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private const val STATE_PENDING = "pending"
         private const val STATE_EXECUTING = "executing"
         private const val STATE_PLAN = "plan"
+        private const val STATE_OWN_COMMAND = "own_command"
         /** Tells a turned screen from one restored after the process, and the command with it, was gone. */
         private val PROCESS = java.util.UUID.randomUUID().toString()
         private val KINDS = CommandFiles.KINDS.keys + "other"

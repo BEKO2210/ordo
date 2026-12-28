@@ -290,11 +290,10 @@ class EditFtpServerFragment : Fragment() {
         }
         set(value) {
             val adapter = binding.encodingEdit.adapter
-            val index = viewModel.charsets.indexOfFirst { it.name() == value }
-            val charset = if (index == -1) Authority.DEFAULT_ENCODING else viewModel.charsets[index].name()
-            val itemIndex = List(adapter.count) { adapter.getItem(it) as CharSequence }
-                .indexOfFirst { TextUtils.equals(it, charset) }
-            val item = adapter.getItem(if (itemIndex == -1) 0 else itemIndex) as CharSequence
+            // One this phone does not know becomes the default; the list shows the charsets in the same order.
+            val index = viewModel.charsets.indexOfFirst { it.name() == value }.takeIf { it != -1 }
+                ?: viewModel.charsets.indexOfFirst { it.name() == Authority.DEFAULT_ENCODING }.coerceAtLeast(0)
+            val item = adapter.getItem(index) as CharSequence
             binding.encodingEdit.setText(item, false)
         }
 

@@ -71,8 +71,8 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
 
     /** [quiet]: reload behind the list that is showing, without a loading state: nobody asked for this reload. */
     fun loadValue(quiet: Boolean = false) {
-        future?.cancel(true)
         val generation = ++this.generation
+        future?.cancel(true)
         if (!(quiet && value is Success)) {
             value = Loading(loaded?.value)
         }
@@ -93,11 +93,8 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
             } catch (e: InterruptedException) {
                 // A newer load replaced this one.
                 return@submit
-            } catch (e: java.io.InterruptedIOException) {
-                return@submit
-            } catch (e: java.nio.channels.ClosedByInterruptException) {
-                return@submit
             } catch (e: Exception) {
+                // Also what a cancelled load runs into, which the check below drops; a timeout is shown.
                 Failure(loaded?.value, e)
             }
             if (generation != this.generation) {

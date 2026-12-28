@@ -102,7 +102,9 @@ private fun Fragment.followDownload(
         viewLifecycleOwner.lifecycleScope.launch { ImageAiModels.cancel(context, model) }
         Unit
     }
-    val shown = studio?.downloadView(title, onCancel) ?: DownloadDialog(requireContext(), title, onCancel)
+    // Hidden, the download goes on, but the step it was for does not start by itself any more.
+    val shown = studio?.downloadView(title, onCancel)
+        ?: DownloadDialog(requireContext(), title, onHide = { cancelled = true }, onCancel = onCancel)
     viewLifecycleOwner.lifecycleScope.launch {
         // Leaving the editor (or turning it) ends only this view of the download, never the download.
         try {
@@ -166,7 +168,9 @@ interface ModelDownloadView {
     fun close()
 }
 
-private class DownloadDialog(context: Context, title: Int, onCancel: () -> Unit) : ModelDownloadView {
+private class DownloadDialog(
+    context: Context, title: Int, onHide: () -> Unit, onCancel: () -> Unit
+) : ModelDownloadView {
     private val bar = LinearProgressIndicator(context).apply { max = 1000 }
     private val text = TextView(context)
     private val dialog = MaterialAlertDialogBuilder(context).setTitle(title)
@@ -178,9 +182,9 @@ private class DownloadDialog(context: Context, title: Int, onCancel: () -> Unit)
             addView(text)
         })
         // Hide leaves the download running; Cancel stops it. Back is the same as Hide.
-        .setPositiveButton(R.string.hide) { _, _ -> }
+        .setPositiveButton(R.string.hide) { _, _ -> onHide() }
         .setNegativeButton(R.string.image_editor_cancel) { _, _ -> onCancel() }
-        .setOnCancelListener { }
+        .setOnCancelListener { onHide() }
         .setCancelable(true)
         .show()
 

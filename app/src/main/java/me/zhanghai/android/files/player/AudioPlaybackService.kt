@@ -331,7 +331,10 @@ class AudioPlaybackService : MediaSessionService() {
             if (mediaItem != null && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) {
                 // Until the stored place is read: this item stands at 0 now, and that must not be written over it.
                 resumingMediaId = mediaItem.mediaId
-                resumeFromStoreAfterFileCheck(mediaItem.mediaId, player.currentPosition) { position ->
+                resumeFromStoreAfterFileCheck(
+                    mediaItem.mediaId, player.currentPosition,
+                    isWanted = { player.currentMediaItem?.mediaId == mediaItem.mediaId }
+                ) { position ->
                     if (position == null && resumingMediaId == mediaItem.mediaId) resumingMediaId = null
                     if (position != null && player.currentMediaItem?.mediaId == mediaItem.mediaId) {
                         player.seekTo(position)
@@ -903,6 +906,8 @@ class AudioPlaybackService : MediaSessionService() {
         mediaId: String,
         startMs: Long,
         slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS,
+        // Asked when the file has been looked at: by then the user may be somewhere else in the queue.
+        isWanted: () -> Boolean = { true },
         result: (Long?) -> Unit
     ) {
         if (mediaId.isEmpty() || !isOwnMediaId(mediaId)) {
@@ -915,7 +920,7 @@ class AudioPlaybackService : MediaSessionService() {
                 handler.post {
                     if (destroyed) return@post
                     if (!exists) forgetLongForm(mediaId)
-                    result(if (exists) resumeFromStore(mediaId, startMs, slackMs) else null)
+                    result(if (exists && isWanted()) resumeFromStore(mediaId, startMs, slackMs) else null)
                 }
             }
         }

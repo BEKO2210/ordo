@@ -126,14 +126,14 @@ internal class VideoThumbnailWork(parallelism: Int = 2) {
         val pool = if (local) localPool else providerPool
         val started = CompletableDeferred<Unit>()
         val worker = CoroutineScope(currentCoroutineContext().minusKey(Job)).async {
-            try {
-                pool.permits.withPermit {
+            pool.permits.withPermit {
+                try {
                     started.complete(Unit)
                     currentCoroutineContext().ensureActive()
                     block().also { currentCoroutineContext().ensureActive() }
+                } finally {
+                    pool.finished.incrementAndGet()
                 }
-            } finally {
-                pool.finished.incrementAndGet()
             }
         }
         return try {

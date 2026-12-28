@@ -132,7 +132,11 @@ to_dock() {
     if ui has "Werkzeuge|Tools" && ! ui has "Fertig|Done"; then return 0; fi
     ui has toolScroll || { ui tap "Fertig|Done" >/dev/null || ui tap "Abbrechen|Cancel" >/dev/null; sleep 0.7; }
 }
-tool() { to_dock; reveal "$1" toolScroll && ui tap "$1" >/dev/null && sleep 0.7; }
+# The last tools of a rail may lie under a bar with three buttons, where a tap is refused: moved up, once more.
+tool() {
+    to_dock; reveal "$1" toolScroll || return 1
+    ui tap "$1" >/dev/null || { vswipe "Werkzeuge|Tools" up; ui tap "$1" >/dev/null; } && sleep 0.7
+}
 chip() { reveal "$1" "${2:-choiceScroll}" && ui tap "$1" >/dev/null && sleep 0.5; }
 # moves CHIP [ANCHOR] [UP DOWN]: the chip, then +, +, -: the value text differs after each of the three presses.
 # "minus plus" as UP DOWN turns it round for a control that starts at its top (a layer's opacity, 100 %).

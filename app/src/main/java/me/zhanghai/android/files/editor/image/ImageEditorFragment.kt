@@ -694,6 +694,10 @@ class ImageEditorFragment : Fragment() {
                 left = if (beside) 0 else navigation.left, right = if (beside) 0 else navigation.right,
                 bottom = panelPaddingBottom + navigation.bottom
             )
+            // The photo ends above three buttons, as in the new design (EditorStudio); a gesture line lies over it.
+            if (studio == null) binding.previewContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = if (beside) windowInsets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom else 0
+            }
             toolRail?.apply {
                 val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
                 setPadding(if (rtl) navigation.left else 0, dp(4), if (rtl) 0 else navigation.right, dp(4) + navigation.bottom)

@@ -95,7 +95,6 @@ class EditRecipeTest {
             EditRecipe.parse("""{"version":1,"note":'"',"operations":$hidden}""")
         }
     }
-    }
 
     @Test
     fun craftedRecipesBeyondTheLimitsAreRefused() {

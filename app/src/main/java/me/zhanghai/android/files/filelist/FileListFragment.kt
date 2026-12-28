@@ -867,6 +867,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         // Virtual lists hide breadcrumbs; path actions would hit the hidden default folder.
         menu.findItem(R.id.action_copy_path)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_add_bookmark)?.isVisible = !isVirtualList
+        menu.findItem(R.id.action_new_task)?.isVisible = !isVirtualList
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -2196,8 +2197,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         filter: Int,
         password: String?
     ) {
-        if (isVirtualList) return
-        val archiveFile = viewModel.currentPath.resolve(name)
+        // A category or an AI list has no folder of its own: beside the first of the files then.
+        val directory = if (isVirtualList) files.first().path.parent ?: return else viewModel.currentPath
+        val archiveFile = directory.resolve(name)
         FileJobService.archive(
             makePathListForJob(files), archiveFile, format, filter, password, requireContext()
         )
