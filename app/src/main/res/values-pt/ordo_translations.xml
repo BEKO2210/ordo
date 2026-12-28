@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">Baixar com dados móveis</string>
     <string name="image_editor_ai_card_tap_text">Toque no que fica</string>
     <string name="image_editor_show_clipping">Mostrar tons cortados</string>
+    <string name="image_editor_crop_corner_top_left">Canto superior esquerdo do corte</string>
+    <string name="image_editor_crop_corner_top_right">Canto superior direito do corte</string>
+    <string name="image_editor_crop_corner_bottom_right">Canto inferior direito do corte</string>
+    <string name="image_editor_crop_corner_bottom_left">Canto inferior esquerdo do corte</string>
+    <string name="image_editor_crop_edge_top">Borda superior do corte</string>
+    <string name="image_editor_crop_edge_right">Borda direita do corte</string>
+    <string name="image_editor_crop_edge_bottom">Borda inferior do corte</string>
+    <string name="image_editor_crop_edge_left">Borda esquerda do corte</string>
+    <string name="image_editor_crop_move">Mover moldura de corte</string>
     <string name="image_editor_before">Antes</string>
     <string name="image_editor_after">Depois</string>
     <string name="image_editor_hue_red">Vermelho</string>
@@ -1934,4 +1943,15 @@
     <string name="vault_pdf_android7_unsupported">Os PDFs do cofre não podem ser abertos nesta versão do Android.</string>
     <string name="image_unit_incomplete">Não foi possível transferir ou remover algumas edições. Os ficheiros de origem podem ter sido mantidos. Verifique a origem e o destino antes de eliminar qualquer coisa.</string>
     <string name="image_unit_replace_failed">Não foi possível preservar com segurança a imagem existente e a edição. A substituição foi interrompida.</string>
+    <string name="navigation_home">Início</string>
+    <string name="playlist_reorder">Reordenar lista</string>
+    <string name="playlist_saved">Lista salva</string>
+    <string name="playlist_deleted">Lista excluída</string>
+    <string name="playlist_removed">Removido da lista</string>
+    <string name="playlist_delete_confirm">Excluir “%1$s”? Os arquivos serão mantidos.</string>
+    <string name="playlist_empty">Ainda não há listas.</string>
+    <string name="video_play_as_music">Reproduzir como música</string>
+    <string name="video_add_to_music_playlist">Adicionar à lista de músicas…</string>
+    <string name="video_no_audio">“%1$s” não tem faixa de áudio.</string>
+    <string name="file_list_show_in_folder_hidden">Este arquivo está oculto. Ative “Mostrar arquivos ocultos” para vê-lo.</string>
 </resources>

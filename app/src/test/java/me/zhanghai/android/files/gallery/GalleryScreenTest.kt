@@ -299,6 +299,7 @@ class GalleryScreenTest {
         settle()
         assertSound()
         assertEquals("0 ausgewählt", activity.title.toString())
+        assertFalse(toolbar.menu.findItem(R.id.action_home).isVisible)
         assertFalse(selectionBar.isShown)
         assertTrue(tile("img4.jpg").findViewById<View>(R.id.selectionHint).isShown)
         tile("img4.jpg").performClick()
@@ -309,6 +310,7 @@ class GalleryScreenTest {
         assertFalse(selectionBar.isShown)
         activity.onBackPressedDispatcher.onBackPressed()
         assertEquals("Bilder", activity.title.toString())
+        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
         assertTrue(select.isVisible)
         // There is nothing to choose among the albums.
         activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()

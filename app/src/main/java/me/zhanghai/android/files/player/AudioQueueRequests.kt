@@ -15,7 +15,10 @@ import java8.nio.file.Path
  * Another app cannot forge one, and after the process is gone the token is void.
  */
 object AudioQueueRequests {
-    class Request(val paths: List<Path>, val startIndex: Int, val uris: List<String> = emptyList())
+    class Request(
+        val paths: List<Path>, val startIndex: Int, val uris: List<String> = emptyList(),
+        val playlist: Boolean = false, val shuffle: Boolean = false, val shuffleOrder: IntArray? = null
+    )
 
     private val pending = ConcurrentHashMap<String, Request>()
 

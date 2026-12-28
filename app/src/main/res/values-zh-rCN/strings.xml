@@ -1265,4 +1265,6 @@
     <string name="file_job_write_recovery_kept_format">原文件保存在 %1$s。Ordo 未能完成恢复。请打开此文件夹取回副本。</string>
     <string name="image_unit_incomplete">部分图片编辑无法传输或移除。源文件可能已保留。删除任何内容前，请检查源位置和目标位置。</string>
     <string name="image_unit_replace_failed">无法安全保留现有图片及其编辑。已停止替换。</string>
+    <string name="navigation_home">主页</string>
+    <string name="file_list_show_in_folder_hidden">此文件已隐藏。打开“显示隐藏文件”即可查看。</string>
 </resources>

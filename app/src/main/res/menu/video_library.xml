@@ -26,4 +26,14 @@
         android:title="@string/gallery_show_as_list"
         android:visible="false"
         app:showAsAction="never" />
+    <item android:id="@+id/actionRenamePlaylist" android:title="@string/rename" app:showAsAction="never" />
+    <item android:id="@+id/actionDeletePlaylist" android:title="@string/music_playlist_delete" app:showAsAction="never" />
+    <item android:id="@+id/actionReorderPlaylist" android:title="@string/playlist_reorder" app:showAsAction="never" />
+    <item android:id="@+id/actionPlayAsMusic" android:title="@string/video_play_as_music" app:showAsAction="never" />
+    <item android:id="@+id/actionAddToMusicPlaylist" android:title="@string/video_add_to_music_playlist" app:showAsAction="never" />
+    <item android:id="@+id/actionNewPlaylist" android:title="@string/music_playlist_new" android:visible="false" />
+    <item
+        android:id="@+id/action_home"
+        android:title="@string/navigation_home"
+        app:showAsAction="never" />
 </menu>

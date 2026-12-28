@@ -260,6 +260,20 @@ class FileListAdapterTest {
         }
     }
 
+    @Test
+    fun fileMenuCanOfferShowInFolder() {
+        val item = file("/items/a.txt", MimeType.TEXT_PLAIN)
+        val listAdapter = adapter(FileViewType.LIST)
+        listAdapter.replaceListAndIsSearching(listOf(item), isSearching = true)
+        listener.offerShowInFolder = true
+        val holder = bind(listAdapter, 0)
+        // The menu asks anew each time it opens.
+        assertTrue(holder.menuButton.performClick())
+        assertTrue(holder.popupMenu.menu.findItem(R.id.action_show_in_folder).isVisible)
+        assertTrue(holder.popupMenu.menu.performIdentifierAction(R.id.action_show_in_folder, 0))
+        assertEquals(item, listener.showInFolderFile)
+    }
+
     // The settings outlive a test class.
     @After
     fun restoreDesign() = Settings.DESIGN.putValue("classic")
@@ -329,6 +343,14 @@ class FileListAdapterTest {
         var selectedFiles = emptyList<FileItem>()
         var selectedFilesSelected = false
         var clearSelectedFilesCount = 0
+        var showInFolderFile: FileItem? = null
+        var offerShowInFolder = false
+
+        override fun canShowInFolder(file: FileItem) = offerShowInFolder
+
+        override fun showInFolder(file: FileItem) {
+            showInFolderFile = file
+        }
 
         override fun clearSelectedFiles() {
             ++clearSelectedFilesCount

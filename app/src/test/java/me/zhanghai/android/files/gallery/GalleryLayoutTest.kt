@@ -57,14 +57,19 @@ class GalleryLayoutTest {
 
     @Test
     fun everyRowOfAPhoneIsFull() {
-        // Four: the last one is a banner of 16 to 6.
-        assertEquals(listOf(0, 270, 320, 390), phone(4).box(4))
-        // Five: two share the last row.
-        assertEquals(listOf(0, 270, 155, 386), phone(5).box(4))
-        assertEquals(listOf(165, 270, 320, 386), phone(5).box(5))
+        assertEquals(listOf(165, 215, 320, 370), phone(4).box(4))
+        assertEquals(listOf(0, 270, 155, 425), phone(5).box(4))
+        assertEquals(listOf(165, 270, 320, 425), phone(5).box(5))
         // The same pair as on a day with two pictures.
         assertEquals(phone(2).height[1], phone(5).height[4])
-        for (count in 1..30) assertEquals("$count pictures", 320, phone(count).right(count))
+        for (count in 1..30) {
+            val day = phone(count)
+            day.assertSound(320, 10)
+            val area = (1..count).sumOf { (day.width[it] + 10).toLong() * (day.height[it] + 10) }
+            assertEquals("$count pictures", 330L * (day.total - 50 + 10), area)
+            val lastRow = (1..count).filter { day.top[it] + day.height[it] == day.total }
+            assertEquals(320, lastRow.maxOf { day.right(it) })
+        }
     }
 
     /** Small and large pictures on a phone: other columns, the same full rows. */
@@ -73,17 +78,20 @@ class GalleryLayoutTest {
         for (columns in listOf(2, 4)) for (count in 1..30) {
             val cells = mosaicCells(listOf(count), columns, 1078, MosaicMetrics(2, 120, 21), isWide = false)
             cells.assertSound(1078, 2)
-            val rows = (1..count).groupBy { cells.top[it] }.values
-            for (row in rows) assertEquals("$count in $columns", 1078, row.maxOf { cells.right(it) })
+            val area = (1..count).sumOf { (cells.width[it] + 2).toLong() * (cells.height[it] + 2) }
+            assertEquals(1080L * (cells.total - 120 + 2), area)
+            val lastBottom = (1..count).maxOf { cells.top[it] + cells.height[it] }
+            val lastRow = (1..count).filter { cells.top[it] + cells.height[it] == lastBottom }
+            assertEquals("$count in $columns", 1078, lastRow.maxOf { cells.right(it) })
         }
         // The first of a day over the whole width, the others in pairs.
         val large = mosaicCells(listOf(5), 2, 320, MosaicMetrics(10, 50, 20), isWide = false)
         assertEquals(listOf(0, 50, 320, 370), large.box(1))
         assertEquals(listOf(0, 380, 155, 535), large.box(2))
         assertEquals(listOf(165, 380, 320, 535), large.box(3))
-        // Six columns of a tablet become four: a pair still does not fill the height of the screen.
         val tablet = mosaicCells(listOf(2), 3, 1200, MosaicMetrics(10, 50, 20), isWide = true)
-        assertTrue(tablet.height[1] < 500)
+        assertEquals(1200, tablet.right(2))
+        assertEquals(tablet.width[1], tablet.height[1])
     }
 
     @Test
@@ -95,15 +103,14 @@ class GalleryLayoutTest {
 
     @Test
     fun theRowsOfATabletAreFullToo() {
-        // Twenty-one below the first section's two rows spread over three rows of seven.
         val cells = mosaicCells(listOf(1 + 16 + 21), 10, 990, MosaicMetrics(10, 50, 20))
-        assertEquals(listOf(990, 990, 990), listOf(24, 31, 38).map { cells.right(it) })
+        assertEquals(listOf(990, 990, 990, 990, 990), listOf(9, 17, 27, 32, 38).map { cells.right(it) })
     }
 
     @Test
     fun aDayWithTwoPicturesIsAPairOfEquals() {
         val cells = phone(1, 2)
-        assertEquals(listOf(0, 50, 320, 250), cells.box(1))
+        assertEquals(listOf(0, 50, 320, 290), cells.box(1))
         assertEquals(cells.width[3], cells.width[4])
         assertEquals(cells.box(3)[1], cells.box(4)[1])
         assertEquals(cells.height[3], cells.height[4])

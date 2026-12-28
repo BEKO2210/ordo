@@ -400,7 +400,8 @@ internal class EditorStudio(
     /** The first line of the panel: what the finger does on the picture, or what is done with it. */
     fun slot(view: View?) {
         slot.removeAllViews()
-        compare.isVisible = true
+        // Over the crop frame it would lie on a handle or on what the frame is moved by.
+        compare.isVisible = tool != Tool.CROP
         row.isVisible = view != null
         view?.let { slot.addView(it, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER_VERTICAL)) }
     }
@@ -1184,8 +1185,7 @@ internal class EditorStudio(
         val right = minOf(picture.right, stage.width.toFloat())
         val ceiling = maxOf(picture.top, binding.appBar.height.toFloat())
         val line = (minOf(picture.bottom, floor) - gap - size).coerceAtLeast(ceiling)
-        // Between the handles while cropping.
-        compare.translationX = if (tool == Tool.CROP) (left + right - compare.width) / 2 else right - gap - compare.width
+        compare.translationX = right - gap - compare.width
         compare.translationY = line
         textButton.translationX = left + gap
         textButton.translationY = line

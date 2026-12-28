@@ -104,6 +104,15 @@
     <string name="image_editor_ai_mobile_data">使用移动数据下载</string>
     <string name="image_editor_ai_card_tap_text">点按要保留的部分</string>
     <string name="image_editor_show_clipping">显示溢出区域</string>
+    <string name="image_editor_crop_corner_top_left">裁剪框左上角</string>
+    <string name="image_editor_crop_corner_top_right">裁剪框右上角</string>
+    <string name="image_editor_crop_corner_bottom_right">裁剪框右下角</string>
+    <string name="image_editor_crop_corner_bottom_left">裁剪框左下角</string>
+    <string name="image_editor_crop_edge_top">裁剪框上边</string>
+    <string name="image_editor_crop_edge_right">裁剪框右边</string>
+    <string name="image_editor_crop_edge_bottom">裁剪框下边</string>
+    <string name="image_editor_crop_edge_left">裁剪框左边</string>
+    <string name="image_editor_crop_move">移动裁剪框</string>
     <string name="image_editor_before">之前</string>
     <string name="image_editor_after">之后</string>
     <string name="image_editor_hue_red">红色</string>

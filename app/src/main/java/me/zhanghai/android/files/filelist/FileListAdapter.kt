@@ -296,6 +296,10 @@ class FileListAdapter(
     /** Does what the menu entry [itemId] says with [file], the one the menu was opened for. */
     private fun onMenuAction(itemId: Int, file: FileItem): Boolean =
         when (itemId) {
+            R.id.action_show_in_folder -> {
+                listener.showInFolder(file)
+                true
+            }
             R.id.action_open_with -> {
                 listener.openFileWith(file)
                 true
@@ -784,6 +788,7 @@ class FileListAdapter(
         // A folder is no file to hand to another app: "Open with" offered to edit it, "Share" sent it as one file.
         menu.findItem(R.id.action_open_with).isVisible = !isDirectory
         menu.findItem(R.id.action_share).isVisible = !isDirectory
+        menu.findItem(R.id.action_show_in_folder).isVisible = listener.canShowInFolder(file)
     }
 
     // Formatting a date is one of the slower steps of binding a row (measured: about 0.2 ms of 1.2). Its text only
@@ -925,6 +930,10 @@ class FileListAdapter(
     }
 
     interface Listener {
+        fun canShowInFolder(file: FileItem): Boolean
+
+        fun showInFolder(file: FileItem)
+
         fun clearSelectedFiles()
         fun selectFile(file: FileItem, selected: Boolean)
         fun selectFiles(files: FileItemSet, selected: Boolean)

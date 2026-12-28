@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">Descargar con datos móviles</string>
     <string name="image_editor_ai_card_tap_text">Toca lo que queda</string>
     <string name="image_editor_show_clipping">Mostrar tonos recortados</string>
+    <string name="image_editor_crop_corner_top_left">Esquina superior izquierda del recorte</string>
+    <string name="image_editor_crop_corner_top_right">Esquina superior derecha del recorte</string>
+    <string name="image_editor_crop_corner_bottom_right">Esquina inferior derecha del recorte</string>
+    <string name="image_editor_crop_corner_bottom_left">Esquina inferior izquierda del recorte</string>
+    <string name="image_editor_crop_edge_top">Borde superior del recorte</string>
+    <string name="image_editor_crop_edge_right">Borde derecho del recorte</string>
+    <string name="image_editor_crop_edge_bottom">Borde inferior del recorte</string>
+    <string name="image_editor_crop_edge_left">Borde izquierdo del recorte</string>
+    <string name="image_editor_crop_move">Mover marco de recorte</string>
     <string name="image_editor_before">Antes</string>
     <string name="image_editor_after">Después</string>
     <string name="image_editor_hue_red">Rojo</string>
@@ -1934,4 +1943,15 @@
     <string name="vault_pdf_android7_unsupported">No se pueden abrir los PDF de la bóveda en esta versión de Android.</string>
     <string name="image_unit_incomplete">No se pudieron transferir o eliminar algunas ediciones. Es posible que se hayan conservado los archivos de origen. Revise el origen y el destino antes de borrar nada.</string>
     <string name="image_unit_replace_failed">No se pudieron conservar de forma segura la imagen existente y su edición. Se detuvo la sustitución.</string>
+    <string name="navigation_home">Inicio</string>
+    <string name="playlist_reorder">Reordenar lista</string>
+    <string name="playlist_saved">Lista guardada</string>
+    <string name="playlist_deleted">Lista eliminada</string>
+    <string name="playlist_removed">Eliminado de la lista</string>
+    <string name="playlist_delete_confirm">¿Eliminar «%1$s»? Los archivos se conservarán.</string>
+    <string name="playlist_empty">Aún no hay listas.</string>
+    <string name="video_play_as_music">Reproducir como música</string>
+    <string name="video_add_to_music_playlist">Añadir a una lista de música…</string>
+    <string name="video_no_audio">«%1$s» no tiene pista de audio.</string>
+    <string name="file_list_show_in_folder_hidden">Este archivo está oculto. Activa «Mostrar archivos ocultos» para verlo.</string>
 </resources>

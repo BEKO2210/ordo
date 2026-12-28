@@ -161,6 +161,19 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun homeLocksTheVaultEvenIfItsWindowRemainsVisible() {
+        launch()
+        unlock(0)
+        assertTrue(menuItemVisible(R.id.action_home))
+        assertTrue(activity.onOptionsItemSelected(RoboMenuItem(R.id.action_home)))
+        assertEquals(false, viewModel.isUnlocked.value)
+        assertFalse(VaultSession.isValid())
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity.component!!.className)
+    }
+
+    @Test
     fun aFileThatLostItsInfoIsListedFirstAndStillOpens() {
         add("whole.txt", 2)
         val damaged = Vault.store.add("/storage/emulated/0/DCIM/a.pdf", "%PDF-1.7 text".toByteArray().inputStream(), 1)

@@ -508,18 +508,64 @@ const val MINIMUM_CROP_SIDE = .05f
 fun cropFractionForPosition(position: Float, start: Float, size: Float): Float =
     if (size <= 0f) 0f else ((position - start) / size).coerceIn(0f, 1f)
 
-/** [crop] with [corner] (0 top left, clockwise) moved to ([x], [y]), keeping [MINIMUM_CROP_SIDE]. */
-fun moveCropCorner(crop: NormalizedCrop, corner: Int, x: Float, y: Float): NormalizedCrop {
-    val left = x.coerceAtMost(crop.right - MINIMUM_CROP_SIDE)
-    val right = x.coerceAtLeast(crop.left + MINIMUM_CROP_SIDE)
-    val top = y.coerceAtMost(crop.bottom - MINIMUM_CROP_SIDE)
-    val bottom = y.coerceAtLeast(crop.top + MINIMUM_CROP_SIDE)
-    return when (corner) {
-        0 -> crop.copy(left = left, top = top)
-        1 -> crop.copy(right = right, top = top)
-        2 -> crop.copy(right = right, bottom = bottom)
-        else -> crop.copy(left = left, bottom = bottom)
+/** Width over height inside the displayed picture when the crop is locked to [pixelAspect]. */
+fun normalizedCropAspect(pixelAspect: Float, boundsWidth: Float, boundsHeight: Float): Float =
+    pixelAspect * boundsHeight / boundsWidth
+
+/** [crop] with [corner] (0 top left, clockwise) moved to ([x], [y]), keeping [MINIMUM_CROP_SIDE] and a locked [aspect]. */
+fun moveCropCorner(crop: NormalizedCrop, corner: Int, x: Float, y: Float, aspect: Float? = null): NormalizedCrop {
+    val fromLeft = corner == 1 || corner == 2
+    val fromTop = corner >= 2
+    if (aspect != null) {
+        val width = if (fromLeft) x - crop.left else crop.right - x
+        val height = if (fromTop) y - crop.top else crop.bottom - y
+        return lockedCrop(crop, (width + height * aspect) / 2, aspect, if (fromLeft) 1 else -1, if (fromTop) 1 else -1)
     }
+    return moveCropEdge(moveCropEdge(crop, if (fromLeft) 1 else 3, x, y), if (fromTop) 2 else 0, x, y)
+}
+
+/** [crop] with [edge] (0 top, clockwise) moved to ([x], [y]); with a locked [aspect] the frame grows to both sides of it. */
+fun moveCropEdge(crop: NormalizedCrop, edge: Int, x: Float, y: Float, aspect: Float? = null): NormalizedCrop {
+    if (aspect == null) return when (edge) {
+        0 -> crop.copy(top = y.coerceAtMost(crop.bottom - MINIMUM_CROP_SIDE).coerceAtLeast(0f))
+        1 -> crop.copy(right = x.coerceAtLeast(crop.left + MINIMUM_CROP_SIDE).coerceAtMost(1f))
+        2 -> crop.copy(bottom = y.coerceAtLeast(crop.top + MINIMUM_CROP_SIDE).coerceAtMost(1f))
+        else -> crop.copy(left = x.coerceAtMost(crop.right - MINIMUM_CROP_SIDE).coerceAtLeast(0f))
+    }
+    return when (edge) {
+        0 -> lockedCrop(crop, (crop.bottom - y) * aspect, aspect, 0, -1)
+        1 -> lockedCrop(crop, x - crop.left, aspect, 1, 0)
+        2 -> lockedCrop(crop, (y - crop.top) * aspect, aspect, 0, 1)
+        else -> lockedCrop(crop, crop.right - x, aspect, -1, 0)
+    }
+}
+
+/**
+ * [crop] resized to about [width] at exactly [aspect]. It grows to the right and down (1), to the left and up (-1) or to both
+ * sides (0, then it slides along the picture's edge); the side it does not grow to stays where it is.
+ */
+private fun lockedCrop(crop: NormalizedCrop, width: Float, aspect: Float, growX: Int, growY: Int): NormalizedCrop {
+    fun room(start: Float, end: Float, grow: Int) = when (grow) { 1 -> 1f - start; -1 -> end; else -> 1f }
+    val most = minOf(room(crop.left, crop.right, growX), room(crop.top, crop.bottom, growY) * aspect)
+    val least = maxOf(MINIMUM_CROP_SIDE, MINIMUM_CROP_SIDE * aspect).coerceAtMost(most)
+    val newWidth = width.coerceIn(least, most)
+    fun start(start: Float, end: Float, size: Float, grow: Int) = when (grow) {
+        1 -> start
+        -1 -> end - size
+        else -> (start + end - size) / 2
+    }.coerceIn(0f, 1f - size)
+    val left = start(crop.left, crop.right, newWidth, growX)
+    val top = start(crop.top, crop.bottom, newWidth / aspect, growY)
+    return NormalizedCrop(left, top, left + newWidth, top + newWidth / aspect)
+}
+
+/** Moves the frame by normalized ([dx], [dy]) without resizing. */
+fun moveCropFrame(crop: NormalizedCrop, dx: Float, dy: Float): NormalizedCrop {
+    val width = crop.right - crop.left
+    val height = crop.bottom - crop.top
+    val left = (crop.left + dx).coerceIn(0f, 1f - width)
+    val top = (crop.top + dy).coerceIn(0f, 1f - height)
+    return NormalizedCrop(left, top, left + width, top + height)
 }
 
 /** Smallest x distance the curve editor leaves between a touched point and its neighbours. */

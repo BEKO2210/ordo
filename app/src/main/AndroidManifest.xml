@@ -91,12 +91,20 @@
 
         <activity
             android:name="me.zhanghai.android.files.home.HomeActivity"
+            android:taskAffinity="${applicationId}.home"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.home.HomeNavigationActivity"
+            android:exported="false"
+            android:relinquishTaskIdentity="true"
+            android:taskAffinity="${applicationId}.home"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
 
         <!--
           Ordo's icon in the app list. Every icon colour is an alias (Settings > Built-in apps); this blue one is the
@@ -117,6 +125,7 @@
 
         <activity
             android:name="me.zhanghai.android.files.filelist.FileListActivity"
+            android:taskAffinity=""
             android:exported="true"
             android:visibleToInstantApps="true"
             tools:ignore="UnusedAttribute">
@@ -193,6 +202,7 @@
           -->
         <activity
             android:name="me.zhanghai.android.files.filelist.OpenFileActivity"
+            android:taskAffinity=""
             android:documentLaunchMode="always"
             android:excludeFromRecents="true"
             android:exported="true"
@@ -207,6 +217,7 @@
         <!-- Target of folder shortcuts: not exported, it starts FileListActivity with a one-time stamp. -->
         <activity
             android:name="me.zhanghai.android.files.filelist.FileListLaunchActivity"
+            android:taskAffinity=""
             android:autoRemoveFromRecents="true"
             android:exported="false"
             android:theme="@style/Theme.MaterialFiles.Translucent" />

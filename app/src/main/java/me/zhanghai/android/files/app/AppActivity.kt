@@ -7,11 +7,17 @@ package me.zhanghai.android.files.app
 
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.PageActivity
+import me.zhanghai.android.files.gallery.GalleryActivity
+import me.zhanghai.android.files.home.goHome
 
 abstract class AppActivity : AppCompatActivity() {
     private var isDelegateCreated = false
@@ -44,5 +50,20 @@ abstract class AppActivity : AppCompatActivity() {
             finish()
         }
         return true
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        val created = super.onCreateOptionsMenu(menu)
+        if (this !is PageActivity && this !is GalleryActivity) return created
+        menuInflater.inflate(R.menu.home_navigation, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_home) {
+            goHome(this)
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 }

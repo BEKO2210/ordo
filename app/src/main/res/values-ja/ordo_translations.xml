@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">モバイルデータでダウンロード</string>
     <string name="image_editor_ai_card_tap_text">残すものをタップ</string>
     <string name="image_editor_show_clipping">白とび・黒つぶれを表示</string>
+    <string name="image_editor_crop_corner_top_left">切り抜きの左上</string>
+    <string name="image_editor_crop_corner_top_right">切り抜きの右上</string>
+    <string name="image_editor_crop_corner_bottom_right">切り抜きの右下</string>
+    <string name="image_editor_crop_corner_bottom_left">切り抜きの左下</string>
+    <string name="image_editor_crop_edge_top">切り抜きの上辺</string>
+    <string name="image_editor_crop_edge_right">切り抜きの右辺</string>
+    <string name="image_editor_crop_edge_bottom">切り抜きの下辺</string>
+    <string name="image_editor_crop_edge_left">切り抜きの左辺</string>
+    <string name="image_editor_crop_move">切り抜き枠を移動</string>
     <string name="image_editor_before">変更前</string>
     <string name="image_editor_after">変更後</string>
     <string name="image_editor_hue_red">レッド</string>
@@ -1934,4 +1943,15 @@
     <string name="vault_pdf_android7_unsupported">この Android バージョンでは保管庫の PDF を開けません。</string>
     <string name="image_unit_incomplete">一部の画像の編集を転送または削除できませんでした。元のファイルが残っている場合があります。削除する前に転送元と転送先を確認してください。</string>
     <string name="image_unit_replace_failed">既存の画像と編集を安全に保持できなかったため、置き換えを中止しました。</string>
+    <string name="navigation_home">ホーム</string>
+    <string name="playlist_reorder">プレイリストの順序を変更</string>
+    <string name="playlist_saved">プレイリストを保存しました</string>
+    <string name="playlist_deleted">プレイリストを削除しました</string>
+    <string name="playlist_removed">プレイリストから削除しました</string>
+    <string name="playlist_delete_confirm">「%1$s」を削除しますか？ファイル自体は残ります。</string>
+    <string name="playlist_empty">プレイリストはまだありません。</string>
+    <string name="video_play_as_music">音楽として再生</string>
+    <string name="video_add_to_music_playlist">音楽のプレイリストに追加…</string>
+    <string name="video_no_audio">「%1$s」には音声トラックがありません。</string>
+    <string name="file_list_show_in_folder_hidden">このファイルは非表示です。「隠しファイルを表示する」をオンにすると表示されます。</string>
 </resources>

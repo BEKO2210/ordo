@@ -46,6 +46,7 @@ import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
@@ -84,7 +85,7 @@ import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.startActivitySafe
 
-class AnalysisFragment : Fragment() {
+class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private sealed class Row {
         class Header(val text: String) : Row()
         class FileRow(val file: ScannedFile) : Row()
@@ -130,6 +131,11 @@ class AnalysisFragment : Fragment() {
 
     // Waits out the scan picture's shortest time, so a scan of a split second does not flash by.
     private var reveal: kotlinx.coroutines.Job? = null
+
+    override fun onHomeNavigation(): Boolean {
+        if (viewModel.selectedPaths.isNotEmpty()) back.handleOnBackPressed()
+        return false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -443,6 +449,8 @@ class AnalysisFragment : Fragment() {
         menu.findItem(R.id.action_select_all).isVisible =
             page != null && !duplicates && page != AnalysisPage.Cleanup("folders")
         menu.findItem(R.id.action_open_folder).isVisible = page is AnalysisPage.Folder
+        val oneFile = selectedFiles().singleOrNull()?.takeUnless { page == AnalysisPage.Cleanup(StorageInsights.EMPTY_FOLDERS) }
+        menu.findItem(R.id.action_show_in_folder).isVisible = oneFile != null
     }
 
     @Deprecated("Deprecated in Java")
@@ -456,6 +464,12 @@ class AnalysisFragment : Fragment() {
                 (page as? AnalysisPage.Folder)?.let {
                     viewModel.openedFolder = it.path
                     startActivity(FileListActivity.createViewIntent(Paths.get(it.path)))
+                }
+                true
+            }
+            R.id.action_show_in_folder -> {
+                selectedFiles().singleOrNull()?.let {
+                    startActivitySafe(FileListActivity.createShowInFolderIntent(Paths.get(it.path)))
                 }
                 true
             }

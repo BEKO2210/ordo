@@ -35,4 +35,12 @@
         android:id="@+id/actionShowInFolderSelection"
         android:title="@string/file_action_show_in_folder"
         app:showAsAction="never" />
+    <item android:id="@+id/actionAddToPlaylist" android:title="@string/music_playlist_add" app:showAsAction="never" />
+    <item android:id="@+id/actionAddToMusicPlaylist" android:title="@string/video_add_to_music_playlist" app:showAsAction="never" />
+    <item android:id="@+id/actionPlayAsMusic" android:title="@string/video_play_as_music" app:showAsAction="never" />
+    <item android:id="@+id/actionRemoveFromPlaylist" android:title="@string/music_playlist_remove" app:showAsAction="never" />
+    <item
+        android:id="@+id/action_home"
+        android:title="@string/navigation_home"
+        app:showAsAction="never" />
 </menu>

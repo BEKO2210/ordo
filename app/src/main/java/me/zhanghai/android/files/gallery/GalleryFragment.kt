@@ -48,10 +48,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.viewer.image.bindFileSharing
 import me.zhanghai.android.files.viewer.image.editedShareModel
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.coil.TileSizeResolver
 import me.zhanghai.android.files.coil.RecipeThumbnailTransformation
 import me.zhanghai.android.files.coil.recipeThumbnailCacheKey
 import me.zhanghai.android.files.databinding.GalleryAlbumItemBinding
@@ -78,7 +80,7 @@ import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.trash.bind
 import me.zhanghai.android.files.util.startActivitySafe
 
-class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
+class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener,
     ConfirmDeleteGalleryImagesDialogFragment.Listener {
     private val viewModel by activityViewModels<GalleryViewModel>()
@@ -113,6 +115,12 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
     }
 
     private val storageAccess = GalleryStorageAccess(this, ::updatePermissionAndReload)
+
+    override fun onHomeNavigation(): Boolean {
+        if (selectionBackCallback.isEnabled) selectionBackCallback.handleOnBackPressed()
+        optionsMenu?.findItem(R.id.action_search)?.takeIf { it.isActionViewExpanded }?.collapseActionView()
+        return false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -207,7 +215,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
 
     private fun arrange(width: Int): GalleryCells = design!!.run {
         if (binding.recyclerView.adapter === adapter) {
-            timeline(adapter.sections.map { it.images.size }, width, adapter.memories.isNotEmpty())
+            timeline(adapter.sections.map { it.images.size }, adapter.timeline, width, adapter.memories.isNotEmpty())
         } else {
             albums(albumAdapter.itemCount, width)
         }
@@ -275,7 +283,12 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
                 return true
             }
         })
-        if (design != null) updateSelectionBar()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onPrepareOptionsMenu(menu: Menu) {
+        super.onPrepareOptionsMenu(menu)
+        updateSelectionBar()
     }
 
     @Deprecated("Deprecated in Java")
@@ -465,6 +478,7 @@ class GalleryFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFrag
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
         selectionBackCallback.isEnabled = selected || viewModel.isSelecting
+        optionsMenu?.findItem(R.id.action_home)?.isVisible = !selectionBackCallback.isEnabled
         if (design == null) bar.isVisible = selected
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
@@ -879,12 +893,21 @@ private fun ViewGroup.inflate(@LayoutRes classic: Int, @LayoutRes design: Int): 
     LayoutInflater.from(context).inflate(if (Settings.isNewDesign) design else classic, this, false)
 
 internal fun ImageView.loadGalleryThumbnail(image: GalleryImage, onUnavailable: () -> Unit = {}) {
+    if (Settings.isNewDesign) {
+        (this as? me.zhanghai.android.files.ui.FocusCropImageView)?.focusCropEnabled = true
+        requestLayout()
+    }
     val imageContext = context
     val baseKey = galleryThumbnailBaseKey(image)
     val recipeThumbnail = image.thumbnailRecipe
     val cacheKey = recipeThumbnailCacheKey(baseKey, recipeThumbnail?.revision)
     load(Uri.parse(image.uri)) {
         crossfade(true)
+        if (Settings.isNewDesign) {
+            size(TileSizeResolver(this@loadGalleryThumbnail))
+            transitionFactory(coil.transition.CrossfadeTransition.Factory(preferExactIntrinsicSize = true))
+            scale(coil.size.Scale.FILL)
+        }
         placeholder(galleryThumbnailLoadingDrawable(imageContext))
         error(galleryThumbnailErrorDrawable(imageContext))
         memoryCacheKey(cacheKey)

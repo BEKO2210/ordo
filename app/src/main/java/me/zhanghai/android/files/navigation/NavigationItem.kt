@@ -47,6 +47,8 @@ abstract class NavigationItem {
     open fun onLongClick(listener: Listener): Boolean = false
 
     interface Listener {
+        val isHome: Boolean get() = false
+        fun navigateHome()
         val currentPath: Path?
         fun navigateTo(path: Path)
         fun navigateToRoot(path: Path)

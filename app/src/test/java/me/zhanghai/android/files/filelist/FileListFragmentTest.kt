@@ -462,26 +462,60 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun showInFolderOpensTheParentWithTheFileSelected() {
+    fun showInFolderOpensTheParentWithoutSelectingTheFile() {
         file("a.txt")
         file("b.txt")
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "b.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(nio(rootDir), viewModel.currentPath)
-        assertEquals(setOf("b.txt"), selectedNames())
-        assertTrue(selectionBar.isVisible)
+        assertEquals(emptySet<String>(), selectedNames())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
-    fun showInFolderSelectsTheRightFileInAnySortOrder() {
+    fun showInFolderFindsTheRightFileInAnySortOrder() {
         for (name in listOf("a.txt", "b.txt", "c.txt", "d.txt")) file(name)
         Settings.FILE_LIST_SORT_OPTIONS.putValue(
             FileSortOptions(FileSortOptions.By.NAME, FileSortOptions.Order.DESCENDING, true)
         )
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "a.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(listOf("d.txt", "c.txt", "b.txt", "a.txt"), names())
-        assertEquals(setOf("a.txt"), selectedNames())
+        assertEquals(emptySet<String>(), selectedNames())
+    }
+
+    @Test
+    fun showInFolderSaysWhenTheFileIsHidden() {
+        file(".secret.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, ".secret.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(string(R.string.file_list_show_in_folder_hidden), ShadowToast.getTextOfLatestToast())
+        assertEquals(emptySet<String>(), selectedNames())
+    }
+
+    @Test
+    fun showInFolderSaysWhenTheFileIsGone() {
+        file("left.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "gone.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(string(R.string.file_job_reason_gone), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun showInFolderDoesNotRunAgainAfterRotation() {
+        file("b.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "b.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.saveInstanceState(Bundle())
+        controller.recreate().also { controller = it }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(emptySet<String>(), selectedNames())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
@@ -1201,6 +1235,70 @@ class FileListFragmentTest {
     }
 
     // Pick modes
+
+    @Test
+    fun homeEndsSelectionAndSearchAndLeadsHomeWithOneTap() {
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
+        file("notes.txt")
+        file("other.txt")
+        launch()
+        val home = activity.findViewById<View>(R.id.action_home)
+        fun assertLeadsHome() {
+            assertTrue(home.performClick())
+            idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+            assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+                startedActivity().component!!.className)
+        }
+        assertTrue(home.isVisible)
+        assertTrue(row("notes.txt").performLongClick())
+        assertTrue(viewModel.selectedFiles.isNotEmpty())
+        assertLeadsHome()
+        assertTrue(viewModel.selectedFiles.isEmpty())
+        val search = toolbar.menu.findItem(R.id.action_search)
+        assertTrue(search.expandActionView())
+        (search.actionView as SearchView).setQuery("notes", true)
+        idleMainUntil { viewModel.searchState.isSearching && viewModel.fileListStateful is Success }
+        assertEquals(listOf("notes.txt"), names())
+        assertLeadsHome()
+        assertFalse(search.isActionViewExpanded)
+        assertFalse(viewModel.searchState.isSearching)
+        awaitList(nio(rootDir))
+        assertEquals(listOf("notes.txt", "other.txt"), names())
+        assertLeadsHome()
+    }
+
+    @Test
+    fun aCategoryWithoutAPathOffersHomeInItsMenu() {
+        launch(FileListActivity.createCategoryIntent(me.zhanghai.android.files.home.HomeCategory.APKS), expectSuccess = false)
+        idleMainUntil { toolbar.menu.findItem(R.id.action_home) != null }
+        fragment.onPrepareOptionsMenu(toolbar.menu)
+        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
+        assertTrue(activity.onOptionsItemSelected(toolbar.menu.findItem(R.id.action_home)))
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+            startedActivity().component!!.className)
+    }
+
+    @Test
+    fun everyPickerHidesHomeInBothTheBreadcrumbAndTheDrawer() {
+        val actions = listOf(Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
+            Intent.ACTION_CREATE_DOCUMENT, Intent.ACTION_OPEN_DOCUMENT_TREE)
+        for ((index, action) in actions.withIndex()) {
+            if (index != 0) controller.pause().stop().destroy()
+            launch(pickIntent(action))
+            val home = activity.findViewById<View>(R.id.action_home)
+            assertFalse(action, home.isVisible)
+            val drawer = fragment.childFragmentManager.fragments
+                .filterIsInstance<me.zhanghai.android.files.navigation.NavigationFragment>().single()
+            val adapters = (drawer.requireView().findViewById<RecyclerView>(R.id.recyclerView).adapter
+                as androidx.recyclerview.widget.ConcatAdapter).adapters
+            val items = adapters.filterIsInstance<me.zhanghai.android.files.navigation.NavigationListAdapter>().single().list
+            assertFalse(action, items.any { it is me.zhanghai.android.files.navigation.HomeItem })
+            me.zhanghai.android.files.home.goHome(activity)
+            assertEquals(null, shadowOf(activity).nextStartedActivity)
+            assertFalse(activity.isFinishing)
+        }
+    }
 
     private fun pickIntent(action: String, type: String = "*/*"): Intent =
         FileListActivity.own(Intent(RuntimeEnvironment.getApplication(), FileListActivity::class.java))

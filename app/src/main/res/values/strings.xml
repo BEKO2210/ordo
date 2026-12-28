@@ -1479,4 +1479,6 @@
     <string name="file_job_write_recovery_kept_format">The original file is kept at %1$s. Ordo could not finish restoring it. Open this folder to recover the copy.</string>
     <string name="image_unit_incomplete">Some picture edits could not be transferred or removed. Source files may have been kept. Check source and target before deleting anything.</string>
     <string name="image_unit_replace_failed">The existing picture and its edit could not be kept safely. The replacement was stopped.</string>
+    <string name="navigation_home">Home</string>
+    <string name="file_list_show_in_folder_hidden">This file is hidden. Turn on “Show hidden files” to see it.</string>
 </resources>
