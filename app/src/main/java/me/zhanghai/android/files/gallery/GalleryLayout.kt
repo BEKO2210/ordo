@@ -28,12 +28,14 @@ internal class GalleryCells(val count: Int) {
     var tallest = 0
         private set
     private var filled = 0
+    private val bottomThrough = IntArray(count)
 
     fun add(left: Int, top: Int, width: Int, height: Int) {
         this.left[filled] = left
         this.top[filled] = top
         this.width[filled] = width
         this.height[filled] = height
+        bottomThrough[filled] = maxOf(if (filled > 0) bottomThrough[filled - 1] else 0, top + height)
         filled++
         total = maxOf(total, top + height)
         tallest = maxOf(tallest, height)
@@ -52,6 +54,16 @@ internal class GalleryCells(val count: Int) {
         while (low < high) {
             val middle = (low + high) / 2
             if (top[middle] > y) high = middle else low = middle + 1
+        }
+        return low
+    }
+
+    fun firstIntersecting(y: Int): Int {
+        var low = 0
+        var high = count
+        while (low < high) {
+            val middle = (low + high) / 2
+            if (bottomThrough[middle] > y) high = middle else low = middle + 1
         }
         return low
     }
@@ -76,29 +88,17 @@ internal class MosaicMetrics(
     val gap: Int, val headerHeight: Int, val sectionGap: Int, val headerMargin: Int = 0, val lead: Int = 0
 )
 
-/**
- * The timeline: per section a header, its first picture large and the others in [columns] beside and below it. Two pictures are
- * a pair of equals, one alone gets the row for itself. The rows below are full: on a phone the last pictures share the width and
- * a single one becomes a banner, on [isWide] screens the pictures spread evenly over the rows.
- */
 internal fun mosaicCells(
-    sections: List<Int>, columns: Int, width: Int, metrics: MosaicMetrics, isWide: Boolean = columns > 3
+    sections: List<Int>, columns: Int, width: Int, metrics: MosaicMetrics, isWide: Boolean = columns > 3,
+    aspectRatio: (Int) -> Float = { 0f }
 ): GalleryCells {
+    require(columns >= 2)
     val gap = metrics.gap
     val cells = GalleryCells(sections.sum() + sections.size + if (metrics.lead > 0) 1 else 0)
-    val size = (width + gap) / columns - gap
-
-    /** The place [index] of [count] equal ones that fill the width [from] there on. */
-    fun row(index: Int, count: Int, top: Int, height: Int, from: Int = 0) {
-        val room = width + gap - from
-        val left = from + index * room / count
-        cells.add(left, top, from + (index + 1) * room / count - gap - left, height)
-    }
-
-    /** Two beside each other look the same wherever they stand: 4 to 3. */
-    fun pairHeight(places: Int) = ((width + gap) / places - gap) * 3 / 4
-
+    val step = (width + gap + columns - 1) / columns
+    fun x(column: Int) = column * (width + gap) / columns
     var y = 0
+    var image = 0
     if (metrics.lead > 0) {
         cells.add(0, 0, width, metrics.lead)
         y = metrics.lead + metrics.sectionGap
@@ -106,51 +106,99 @@ internal fun mosaicCells(
     for (count in sections) {
         cells.addHeader(metrics.headerMargin, y, width - 2 * metrics.headerMargin, metrics.headerHeight)
         y += metrics.headerHeight
-        when {
-            count == 1 && !isWide -> {
-                row(0, 1, y, width * 10 / 16)
-                y += width * 10 / 16 + gap
+        val ratios = FloatArray(count) { aspectRatio(image + it) }
+        image += count
+        var placed = 0
+        var nextLarge = 0
+        var largeOnRight = false
+        val interval = if (isWide) maxOf(8, columns * 2) else 6
+        while (placed < count) {
+            if (ratios[placed] > 2.2f) {
+                cells.add(0, y, width, step - gap)
+                y += step
+                placed++
+                continue
             }
-            count <= 2 -> {
-                // Across a wide screen a pair or a single picture would be higher than the screen.
-                val places = if (isWide) (columns / 2).coerceAtLeast(2) else 2
-                val height = pairHeight(places)
-                for (index in 0..<count) row(index, places, y, height)
-                y += height + gap
-            }
-            else -> {
-                val large = 2 * (size + gap) - gap
-                cells.add(0, y, 2 * (width + gap) / columns - gap, large)
-                val beside = columns - 2
-                val besideCount = minOf(count - 1, beside * 2)
-                if (isWide) {
-                    for (index in 0..<besideCount) row(2 + index % beside, columns, y + index / beside * (size + gap), size)
-                } else {
-                    // Fewer than fit share both rows beside the large one.
-                    val from = 2 * (width + gap) / columns
-                    val first = (besideCount + 1) / 2
-                    for (index in 0..<first) row(index, first, y, size, from)
-                    for (index in 0..<besideCount - first) row(index, besideCount - first, y + size + gap, size, from)
-                }
-                y += large + gap
-                val below = count - 1 - besideCount
-                val rows = (below + columns - 1) / columns
-                for (row in 0..<rows) {
-                    val inRow = if (isWide) (row + 1) * below / rows - row * below / rows else minOf(columns, below - row * columns)
-                    // Of a few pictures below a wide section each would become a long strip.
-                    val places = if (!isWide || inRow * 2 >= columns) inRow else columns
-                    val height = when {
-                        isWide || inRow == columns -> size
-                        inRow == 1 -> width * 6 / 16
-                        inRow == 2 -> pairHeight(2)
-                        else -> (width + gap) / inRow - gap
+            val largeColumn = if (largeOnRight) columns - 2 else 0
+            val beforeLarge = if (!isWide && largeOnRight) (columns - 1) / 2 else 0
+            val featured = placed + beforeLarge >= nextLarge
+            val largeIndex = placed + largeColumn
+            val rows = if (featured && columns == 3 &&
+                ratios.getOrElse(largeIndex) { 0f }.let { it > 0f && it < 1f }) 3
+                else if (featured || nextLarge - placed > columns) 2 else 1
+            val capacity = columns * rows - if (featured) 2 * rows - 1 else 0
+            fun finishRows() {
+                // A short final block shares full rows; square tiles keep portraits intact at the day boundary.
+                val remaining = count - placed
+                val rowCount = (remaining + columns - 1) / columns
+                for (row in 0 until rowCount) {
+                    val inRow = (row + 1) * remaining / rowCount - row * remaining / rowCount
+                    val height = (width + gap + inRow - 1) / inRow - gap
+                    for (column in 0 until inRow) {
+                        val left = column * (width + gap) / inRow
+                        val right = (column + 1) * (width + gap) / inRow - gap
+                        cells.add(left, y, right - left, height)
+                        placed++
                     }
-                    for (index in 0..<inRow) row(index, places, y, height)
                     y += height + gap
                 }
             }
+            if (count - placed < capacity) {
+                finishRows()
+                continue
+            }
+            val start = placed
+            val boxes = IntArray(capacity * 4)
+            var largeAt = -1
+            val occupied = BooleanArray(columns * rows)
+            if (featured) {
+                for (row in 0 until rows) for (column in largeColumn until largeColumn + 2) {
+                    occupied[row * columns + column] = true
+                }
+            }
+            for (row in 0 until rows) for (column in 0 until columns) {
+                val large = featured && row == 0 && column == largeColumn
+                if (occupied[row * columns + column] && !large) continue
+                val ratio = ratios[placed]
+                var across = 1
+                var down = 1
+                if (large) {
+                    across = 2
+                    down = rows
+                    largeAt = placed
+                } else if (ratio > 0f && ratio < 1f && row + 1 < rows &&
+                    !occupied[(row + 1) * columns + column]) {
+                    down = 2
+                } else if (ratio > 1f && column + 1 < columns &&
+                    !occupied[row * columns + column + 1]) {
+                    across = 2
+                }
+                for (dy in 0 until down) for (dx in 0 until across) {
+                    occupied[(row + dy) * columns + column + dx] = true
+                }
+                val box = (placed - start) * 4
+                boxes[box] = x(column)
+                boxes[box + 1] = y + row * step
+                boxes[box + 2] = x(column + across) - gap - x(column)
+                boxes[box + 3] = down * step - gap
+                placed++
+            }
+            if (count - placed == 1) {
+                placed = start
+                finishRows()
+                continue
+            }
+            for (index in 0 until placed - start) {
+                val box = index * 4
+                cells.add(boxes[box], boxes[box + 1], boxes[box + 2], boxes[box + 3])
+            }
+            if (largeAt >= 0) {
+                nextLarge = largeAt + interval
+                largeOnRight = !largeOnRight
+            }
+            y += rows * step
         }
-        y += metrics.sectionGap - gap
+        y += metrics.sectionGap - if (count > 0) gap else 0
     }
     return cells
 }
@@ -202,7 +250,7 @@ internal class GalleryLayoutManager(private val arrange: (width: Int) -> Gallery
         get() = cells.total + paddingTop + paddingBottom
 
     val firstVisiblePosition: Int
-        get() = (cells.firstBelow(offset) - 1).coerceAtLeast(0)
+        get() = cells.firstIntersecting(offset - paddingTop).coerceIn(0, maxOf(0, cells.count - 1))
 
     override fun generateDefaultLayoutParams() =
         RecyclerView.LayoutParams(RecyclerView.LayoutParams.WRAP_CONTENT, RecyclerView.LayoutParams.WRAP_CONTENT)
@@ -274,8 +322,7 @@ internal class GalleryLayoutManager(private val arrange: (width: Int) -> Gallery
         }
         if (onTop >= 0) show(onTop, recycler)
         val end = cells.firstBelow(offset - paddingTop + height)
-        // From the tallest cell above the edge on: a large picture reaches further down than the small ones beside it.
-        for (position in cells.firstBelow(offset - paddingTop - cells.tallest)..<end) {
+        for (position in cells.firstIntersecting(offset - paddingTop)..<end) {
             if (isShown(position)) show(position, recycler)
         }
         placeHeaders()
@@ -284,7 +331,9 @@ internal class GalleryLayoutManager(private val arrange: (width: Int) -> Gallery
     private fun show(position: Int, recycler: RecyclerView.Recycler) {
         if (findViewByPosition(position) != null) return
         val view = recycler.getViewForPosition(position)
-        addView(view)
+        var childIndex = 0
+        while (childIndex < childCount && getPosition(getChildAt(childIndex)!!) < position) childIndex++
+        addView(view, childIndex)
         val isHeader = cells.isHeader[position]
         view.measure(
             View.MeasureSpec.makeMeasureSpec(

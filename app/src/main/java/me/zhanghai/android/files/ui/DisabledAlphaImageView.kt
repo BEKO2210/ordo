@@ -12,7 +12,7 @@ import androidx.annotation.AttrRes
 import me.zhanghai.android.files.util.getFloatByAttr
 import kotlin.math.roundToInt
 
-class DisabledAlphaImageView @JvmOverloads constructor(
+open class DisabledAlphaImageView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     @AttrRes defStyleAttr: Int = 0

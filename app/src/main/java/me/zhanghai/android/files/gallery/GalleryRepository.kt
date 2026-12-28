@@ -16,6 +16,9 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.coil.RecipeThumbnailInfo
 import me.zhanghai.android.files.coil.readRecipeThumbnail
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageSize
+import me.zhanghai.android.files.editor.image.RecipeRenderer
+import me.zhanghai.android.files.editor.image.UnknownOperation
 
 class GalleryRepository(private val context: Context) {
     fun load(): List<GalleryImage> {
@@ -34,6 +37,9 @@ class GalleryRepository(private val context: Context) {
             add(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
             add(MediaStore.Images.Media.DATA)
             add(MediaStore.Images.Media.SIZE)
+            add(MediaStore.Images.Media.WIDTH)
+            add(MediaStore.Images.Media.HEIGHT)
+            add(MediaStore.Images.Media.ORIENTATION)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 add(MediaStore.MediaColumns.RELATIVE_PATH)
                 add(MediaStore.MediaColumns.VOLUME_NAME)
@@ -78,6 +84,10 @@ class GalleryRepository(private val context: Context) {
                 } else {
                     -1
                 }
+                val widthColumn = cursor.getColumnIndex(MediaStore.Images.Media.WIDTH)
+                val heightColumn = cursor.getColumnIndex(MediaStore.Images.Media.HEIGHT)
+                val orientationColumn = cursor.getColumnIndex(MediaStore.Images.Media.ORIENTATION)
+                fun dimension(column: Int) = if (column >= 0 && !cursor.isNull(column)) cursor.getInt(column) else 0
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idColumn)
                     val imageCollection = if (volumeColumn >= 0) {
@@ -97,6 +107,9 @@ class GalleryRepository(private val context: Context) {
                     }
                     val filePath = row.filePath
                     val thumbnailRecipe = row.recipe
+                    val shape = galleryImageSize(
+                        dimension(widthColumn), dimension(heightColumn), dimension(orientationColumn), thumbnailRecipe
+                    )
                     add(
                         GalleryImage(
                             ContentUris.withAppendedId(imageCollection, id).toString(),
@@ -110,7 +123,9 @@ class GalleryRepository(private val context: Context) {
                             if (volumeColumn >= 0) cursor.getString(volumeColumn).orEmpty() else "",
                             thumbnailRecipe,
                             filePath,
-                            cursor.getLong(sizeColumn)
+                            cursor.getLong(sizeColumn),
+                            shape.width,
+                            shape.height
                         )
                     )
                 }
@@ -193,4 +208,19 @@ internal fun sharedStoragePath(data: String?): String? {
 internal fun isSharedStoragePath(canonicalPath: String): Boolean {
     val folded = canonicalPath.lowercase(java.util.Locale.ROOT)
     return folded.startsWith("/storage/") && !folded.contains("/android/data/") && !folded.contains("/android/obb/")
+}
+
+internal fun galleryImageSize(width: Int, height: Int, orientation: Int, thumbnailRecipe: RecipeThumbnailInfo?): ImageSize {
+    val unknown = ImageSize(0, 0)
+    if (width <= 0 || height <= 0) return unknown
+    val original = if (orientation == 90 || orientation == 270) ImageSize(height, width) else ImageSize(width, height)
+    if (thumbnailRecipe == null) return original
+    val recipe = thumbnailRecipe.recipe ?: return unknown
+    if (recipe.operations.any { it is UnknownOperation }) return unknown
+    return try {
+        RecipeRenderer.outputSize(original, recipe)
+    } catch (_: IllegalArgumentException) {
+        // Metadata can describe geometry the renderer cannot safely represent.
+        unknown
+    }
 }

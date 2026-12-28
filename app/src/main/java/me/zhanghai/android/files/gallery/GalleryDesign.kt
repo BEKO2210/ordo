@@ -338,14 +338,14 @@ internal class GalleryDesign(
         SpringAnimation(list, SpringAnimation.TRANSLATION_Y).setSpring(ordoSpring()).start()
     }
 
-    fun timeline(sections: List<Int>, width: Int, hasMemories: Boolean): GalleryCells = mosaicCells(
+    fun timeline(sections: List<Int>, images: List<GalleryImage>, width: Int, hasMemories: Boolean): GalleryCells = mosaicCells(
         // About 200 dp on a wide screen, three beside each other on a phone.
         sections, galleryColumnsOfSize(if (isWide) (width / density / 200).roundToInt().coerceAtLeast(4) else 3), width,
         MosaicMetrics(
             dp(2), headerHeight(context), dp(if (isWide) 16 else 8), galleryMargin(context) - dp(HEADER_PADDING_DP),
             if (hasMemories) headerHeight(context) + memoryHeight(context) else 0
         ), isWide
-    )
+    ) { index -> images[index].let { if (it.width > 0 && it.height > 0) it.width.toFloat() / it.height else 0f } }
 
     fun albums(count: Int, width: Int): GalleryCells =
         albumCells(count, if (isWide) (width / density / 260).roundToInt().coerceAtLeast(3) else 2, width, dp(8), galleryMargin(context))
