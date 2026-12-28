@@ -107,7 +107,7 @@ object MediaStoreThumbnail {
             } ?: return null
             resolver.loadThumbnail(ContentUris.withAppendedId(uri, id), Size(width, height), signal)
         } catch (e: Exception) {
-            if (video) signal.throwIfCanceled()
+            signal.throwIfCanceled()
             // No permission, file gone, a provider that fails: decode the file instead.
             null
         }

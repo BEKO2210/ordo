@@ -8,6 +8,7 @@ package me.zhanghai.android.files.coil
 import coil.disk.DiskCache
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -116,16 +117,18 @@ internal class VideoThumbnailWork(parallelism: Int = 2) {
 
     suspend fun <T : Any> run(local: Boolean = true, block: suspend () -> T): T? {
         // Await cancellation must not join an uninterruptible native call. The worker owns the permit.
+        val started = CompletableDeferred<Unit>()
         val worker = CoroutineScope(currentCoroutineContext().minusKey(Job)).async {
             (if (local) localPermits else providerPermits).withPermit {
-                withTimeoutOrNull(10_000) {
-                    currentCoroutineContext().ensureActive()
-                    block().also { currentCoroutineContext().ensureActive() }
-                }
+                started.complete(Unit)
+                currentCoroutineContext().ensureActive()
+                block().also { currentCoroutineContext().ensureActive() }
             }
         }
         return try {
-            worker.await()
+            // Its turn may take a while in a folder full of videos; the ten seconds are for its own decode.
+            started.await()
+            withTimeoutOrNull(10_000) { worker.await() }
         } finally {
             // Cancel queued work immediately; running native work releases its permit only on return.
             worker.cancel()

@@ -141,8 +141,7 @@ class CategoryFileListLiveData(
             if (result is Success && showing is Success && !mustPostNextLoad && result.value.showsSameAs(showing.value)) {
                 return@submit
             }
-            if (generation != loadGeneration) return@submit
-            postValue(result)
+            handler.post { if (generation == loadGeneration) value = result }
         }
     }
 
@@ -152,6 +151,7 @@ class CategoryFileListLiveData(
             observerRegistered = false
         }
         PendingDeletes.removeListener(pendingDeletesListener)
+        ++loadGeneration
         handler.removeCallbacks(reload)
         future?.cancel(true)
     }
