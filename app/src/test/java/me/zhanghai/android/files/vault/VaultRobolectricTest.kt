@@ -309,7 +309,9 @@ class VaultRobolectricTest {
         val viewModel = unlockedViewModel(2)
         viewModel.selectedIds += gone.id
         viewModel.delete(listOf(viewModel.items.value!!.single { it.id == gone.id }))
-        idleMainUntil { viewModel.items.value?.size == 1 }
+        // The list loses it at once, the disk a moment later.
+        assertEquals(listOf("kept.bin"), viewModel.items.value!!.map { it.name })
+        idleMainUntil { Vault.store.entries().size == 1 }
         assertEquals(listOf("kept.bin"), Vault.store.entries().map { it.name })
         assertTrue(viewModel.selectedIds.isEmpty())
     }
