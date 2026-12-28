@@ -45,6 +45,7 @@ import com.google.android.material.chip.ChipGroup
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
@@ -681,17 +682,25 @@ internal class EditorStudio(
         if (share != null) bar.setProgressCompat((share * 1000).toInt(), Motion.any)
     }
 
+    private var exampleJob: Job? = null
+
     /** What four times the pixels mean, on the photo itself: a coarse half beside the clear one. */
     fun showExample() {
         val photo = host.preview ?: return
-        fragment.viewLifecycleOwner.lifecycleScope.launch {
+        exampleJob?.cancel()
+        exampleJob = fragment.viewLifecycleOwner.lifecycleScope.launch {
             val coarse = withContext(Dispatchers.Default) { AiHints.coarse(photo) }
+            if (!isActive) return@launch
             split.original = coarse
             split.isVisible = true
         }
     }
 
-    fun endExample() = endSplit()
+    fun endExample() {
+        exampleJob?.cancel()
+        exampleJob = null
+        endSplit()
+    }
 
     // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
     private var message: com.google.android.material.snackbar.Snackbar? = null

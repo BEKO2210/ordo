@@ -96,6 +96,7 @@ import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.MAX_RECIPE_FILE_BYTES
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
@@ -2240,6 +2241,15 @@ private fun FileJob.rename(path: Path, newPath: Path) {
         retry = false
         try {
             moveAtomically(path, newPath)
+            if (path.isLinuxPath && newPath.isLinuxPath) {
+                // The file has its new name already: an edit that stays behind is no reason to rename once more.
+                try {
+                    EditRecipeStore(File(service.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
+                        .moveBeside(path.toFile().toPath(), newPath.toFile().toPath())
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+            }
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()

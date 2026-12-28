@@ -30,8 +30,8 @@ class FilePropertiesVideoTabFragment : FilePropertiesTabFragment() {
 
     private val viewModel by viewModels { { FilePropertiesVideoTabViewModel(args.path) } }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onActivityCreated(savedInstanceState: android.os.Bundle?) {
+        super.onActivityCreated(savedInstanceState)
 
         viewModel.videoInfoLiveData.observe(viewLifecycleOwner) { onVideoInfoChanged(it) }
     }

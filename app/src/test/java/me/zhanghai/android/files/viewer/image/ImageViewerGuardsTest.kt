@@ -163,6 +163,25 @@ class ImageViewerGuardsTest {
     }
 
     @Test
+    fun externalContentNeedsAGrantAndMustNotBeAnOwnAuthority() {
+        val packages = listOf(pkg)
+        val media = android.net.Uri.parse("content://media/external/images/1")
+        assertTrue(externalContentUriRejected(media, packages, 0))
+        assertFalse(externalContentUriRejected(media, packages, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        assertTrue(externalContentUriRejected(
+            android.net.Uri.parse("content://$pkg.vault/id"), packages,
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        ))
+        assertTrue(externalContentUriRejected(
+            android.net.Uri.parse("content://user@$pkg.file_provider/x"), packages,
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        ))
+        assertFalse(externalContentUriRejected(
+            android.net.Uri.parse("file:///sdcard/a.png"), packages, 0
+        ))
+    }
+
+    @Test
     fun symlinkIntoAppDataIsRejected() {
         val root = java.nio.file.Files.createTempDirectory("ordo-root")
         val outside = java.nio.file.Files.createTempDirectory("ordo-out")

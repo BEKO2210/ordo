@@ -176,6 +176,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     fun setCropping(active: Boolean) {
         if (cropping == active) return
         cropping = active
+        if (::editor.isInitialized) editor.setGeometrySession(active)
         if (!::editor.isInitialized) return
         requestPreview(immediate = true)
     }
@@ -290,29 +291,38 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
             val lookList = looks
             val savedList = savedLooks
             val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
-            val rendered = withContext(Dispatchers.Default) {
-                val renderContext = kotlin.coroutines.coroutineContext
-                val base = cachedBase ?: BitmapRecipeRenderer.render(
-                    sourcePreview, baseRecipe, ImageSize(size.first, size.second),
-                    shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
-                val choices = lookList.map { look ->
-                    val recipe = EditRecipe(baseRecipe.operations + LutOperation(look.lutId, 1f))
-                    val bitmap = cachedLooks[look.lutId] ?: BitmapRecipeRenderer.render(
-                        sourcePreview, recipe, ImageSize(size.first, size.second),
+            val rendered = try {
+                withContext(Dispatchers.Default) {
+                    val renderContext = kotlin.coroutines.coroutineContext
+                    val base = cachedBase ?: BitmapRecipeRenderer.render(
+                        sourcePreview, baseRecipe, ImageSize(size.first, size.second),
                         shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
-                    look.copy(bitmap = bitmap)
+                    val choices = lookList.map { look ->
+                        val recipe = EditRecipe(baseRecipe.operations + LutOperation(look.lutId, 1f))
+                        val bitmap = cachedLooks[look.lutId] ?: BitmapRecipeRenderer.render(
+                            sourcePreview, recipe, ImageSize(size.first, size.second),
+                            shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
+                        look.copy(bitmap = bitmap)
+                    }
+                    // shortcut: an own Look is previewed on the edit without its LUT, like the built-in ones; a Look
+                    // without a LUT applied to an edit with one shows that LUT on the picture but not on the tile.
+                    val saved = savedList.map { preview ->
+                        val bitmap = cachedLooks[savedLookKey(preview.look)] ?: BitmapRecipeRenderer.render(
+                            sourcePreview, applyLook(baseRecipe, preview.look.recipe, sourceSize),
+                            ImageSize(size.first, size.second),
+                            shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
+                        preview.copy(bitmap = bitmap)
+                    }
+                    Triple(base, choices, saved)
                 }
-                // shortcut: an own Look is previewed on the edit without its LUT, like the built-in ones; a Look
-                // without a LUT applied to an edit with one shows that LUT on the picture but not on the tile.
-                val saved = savedList.map { preview ->
-                    val bitmap = cachedLooks[savedLookKey(preview.look)] ?: BitmapRecipeRenderer.render(
-                        sourcePreview, applyLook(baseRecipe, preview.look.recipe, sourceSize),
-                        ImageSize(size.first, size.second),
-                        shouldCancel = { !renderContext.isActive }, lutResolver = lutStore)
-                    preview.copy(bitmap = bitmap)
-                }
-                Triple(base, choices, saved)
-            }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            } catch (_: OutOfMemoryError) {
+                null
+            } ?: return@launch
             lookPreviewRecipe = baseRecipe
             lookBasePreview = rendered.first
             if (!sameBase) lookPreviewCache.clear()
@@ -434,6 +444,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         exportJob?.cancel()
         mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null) }
         exportJob = viewModelScope.launch(Dispatchers.IO) {
+            val job = coroutineContext[kotlinx.coroutines.Job]
             try {
                 val output = exportEditedPicture(
                     getApplication(), sourceFile, editor.recipe, lutStore, options,
@@ -450,7 +461,8 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                 me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
                 mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
             } catch (_: CancellationException) {
-                mutableUiState.update { it.copy(exportProgress = null) }
+                // A restarted export owns progress; clearing here would hide the new job's dialog.
+                if (exportJob === job) mutableUiState.update { it.copy(exportProgress = null) }
             } catch (_: ExportTooLargeException) {
                 mutableUiState.update { it.copy(exportProgress = null, exportTooLarge = true) }
             } catch (_: Exception) {
@@ -482,14 +494,19 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     /** Adds a tap at [x], [y] (0..1 of the preview) to the cut-out and shows what it selects. */
     fun cutoutTap(x: Float, y: Float) {
         val picture = uiState.value.preview ?: return
+        // Record the tap before the job starts: a cancelled withContext never runs its block, and a later tap
+        // would otherwise drop earlier ones that were only queued.
+        cutoutPoints += x to y
+        val points = cutoutPoints.toList()
         runOnPreview(picture) {
             if (tapCutoutFor !== picture) {
-                closeTapCutoutNow()
+                tapCutout?.close()
                 tapCutout = ImageAi.TapCutout(getApplication(), picture)
                 tapCutoutFor = picture
+                cutoutPoints.clear()
+                cutoutPoints += points
             }
-            cutoutPoints += x to y
-            tapCutout!!.mask(cutoutPoints)
+            tapCutout!!.mask(cutoutPoints.toList())
         }
     }
 
@@ -613,6 +630,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
         val recipe = editor.recipe
         exportJob = viewModelScope.launch(Dispatchers.IO) {
             val context = kotlin.coroutines.coroutineContext
+            val job = context[kotlinx.coroutines.Job]
             val shouldCancel = { !context.isActive }
             try {
                 val started = SystemClock.elapsedRealtime()
@@ -657,7 +675,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
                     "write ${SystemClock.elapsedRealtime() - stepped} ms (${format.extension})")
                 mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
             } catch (_: CancellationException) {
-                mutableUiState.update { it.copy(exportProgress = null) }
+                if (exportJob === job) mutableUiState.update { it.copy(exportProgress = null) }
             } catch (e: Exception) {
                 e.printStackTrace()
                 mutableUiState.update { it.copy(exportProgress = null, error = true) }
@@ -750,7 +768,7 @@ class ImageEditorViewModel(application: Application) : AndroidViewModel(applicat
     ) = copy(
         preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
         dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
-        loading = preview == null, error = false, unknownOperations = unknown,
+        loading = preview == null, unknownOperations = unknown,
         // Plain "looks" would be the state's own list, empty until every preview is made.
         looks = this@ImageEditorViewModel.looks, savedLooks = this@ImageEditorViewModel.savedLooks,
         lookBasePreview = lookBasePreview,

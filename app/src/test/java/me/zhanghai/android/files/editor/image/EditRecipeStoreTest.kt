@@ -36,6 +36,25 @@ class EditRecipeStoreTest {
     }
 
     @Test
+    fun renameMovesTheSidecarWithThePicture() {
+        val directory = temporaryFolder.newFolder("pictures")
+        val original = directory.resolve("a.jpg").also { it.writeBytes(byteArrayOf(1)) }
+        val store = EditRecipeStore(temporaryFolder.newFolder("private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        store.save(original.toPath(), recipe)
+        directory.resolve("a.jpg.ordo-edit.json.bak").writeText("older")
+        val renamed = directory.resolve("b.jpg").toPath()
+        java.nio.file.Files.move(original.toPath(), renamed)
+
+        store.moveBeside(original.toPath().parent.resolve("a.jpg"), renamed)
+
+        assertFalse(directory.resolve("a.jpg.ordo-edit.json").exists())
+        assertFalse(directory.resolve("a.jpg.ordo-edit.json.bak").exists())
+        assertEquals(recipe.toJson(), store.load(renamed)!!.recipe.toJson())
+        assertEquals("older", directory.resolve("b.jpg.ordo-edit.json.bak").readText())
+    }
+
+    @Test
     fun aPictureWithAVeryLongNameKeepsItsEditInOrdo() {
         val directory = temporaryFolder.newFolder("pictures")
         val original = directory.resolve("ü".repeat(125) + ".jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }

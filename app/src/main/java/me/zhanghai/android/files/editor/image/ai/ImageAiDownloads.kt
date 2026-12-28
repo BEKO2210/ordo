@@ -48,7 +48,8 @@ private fun Fragment.askToDownload(
     studio: ModelDownloadStudio?, action: () -> Unit
 ) {
     val size = Formatter.formatShortFileSize(requireContext(), missing)
-    if (free < missing + SPARE_SPACE) {
+    // Download and the private copy both sit on disk until the copy is checked, so room for both is needed.
+    if (free < spaceForDownloadAndCopy(missing)) {
         studio?.run { return downloadView(title) {}.fail(getString(R.string.ai_download_no_space)) }
         MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_no_space)
             .setPositiveButton(android.R.string.ok, null).show()
@@ -176,23 +177,33 @@ private class DownloadDialog(context: Context, title: Int, onCancel: () -> Unit)
             addView(bar)
             addView(text)
         })
+        // Hide leaves the download running; Cancel stops it. Back is the same as Hide.
+        .setPositiveButton(R.string.hide) { _, _ -> }
         .setNegativeButton(R.string.image_editor_cancel) { _, _ -> onCancel() }
-        .setCancelable(false)
+        .setOnCancelListener { }
+        .setCancelable(true)
         .show()
 
     override fun show(text: CharSequence, share: Float?) {
+        if (!dialog.isShowing) return
         bar.isIndeterminate = share == null
         if (share != null) bar.setProgressCompat((share * 1000).toInt(), true)
         this.text.text = text
     }
 
     override fun fail(text: CharSequence) {
+        if (!dialog.isShowing) return
         this.text.text = text
         dialog.setCancelable(true)
     }
 
-    override fun close() = dialog.dismiss()
+    override fun close() {
+        if (dialog.isShowing) dialog.dismiss()
+    }
 }
 
 /** Room left over after a download, as for the command model. */
 private const val SPARE_SPACE = 50_000_000L
+
+/** Bytes free needed before starting: the download plus its private copy, and [SPARE_SPACE]. */
+internal fun spaceForDownloadAndCopy(missing: Long): Long = 2 * missing + SPARE_SPACE
