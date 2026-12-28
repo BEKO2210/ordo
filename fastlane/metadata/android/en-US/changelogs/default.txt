@@ -7,3 +7,4 @@ Ordo 1.4.0:
 • Video up to 3x
 • Quick access: hold an entry to remove it
 • Saved APKs show up at once
+• Tap a ZIP: open it or extract it
