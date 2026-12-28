@@ -796,12 +796,15 @@
     <string name="backup_target_other_summary">你將在下一步選擇位置</string>
     <string name="backup_target_usb_missing_error">尚未找到 USB 隨身碟。請插入隨身碟或選擇其他位置。</string>
     <string name="backup_content_title">備份什麼？</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="other">%1$d 個檔案，僅限使用密碼</item>
     </plurals>
     <string name="backup_add_folder">新增資料夾</string>
     <string name="backup_remove_folder_format">從清單中移除 %1$s</string>
     <string name="backup_folder_removed">資料夾已移除。其中的檔案保持不變。</string>
+    <string name="backup_folder_unavailable">無法使用</string>
+    <string name="backup_folder_unavailable_error">所選資料夾無法使用。請重新連接其儲存裝置或取消勾選。</string>
     <string name="backup_folder_removed_undo">復原</string>
     <string name="backup_add_folder_error">無法備份此資料夾。請選擇裝置上的資料夾。</string>
     <string name="backup_content_empty_error">請至少選擇一個資料夾。</string>

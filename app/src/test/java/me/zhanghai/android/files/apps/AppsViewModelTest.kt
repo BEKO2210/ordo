@@ -13,6 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 
 class AppsViewModelTest {
     @Test
@@ -71,6 +72,59 @@ class AppsViewModelTest {
             } catch (e: Exception) {
             }
             assertEquals("base", single.readText())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun replacingASplitBackupSwapsInACompleteFolder() {
+        val dir = Files.createTempDirectory("apks").toFile()
+        try {
+            val source = File(dir, "source").apply { mkdirs() }
+            val base = File(source, "base.apk").apply { writeText("old") }
+            val split = base.copyTo(File(source, "split_config.en.apk"))
+            val out = File(dir, "out")
+            val first = AppsViewModel.writeBackup(listOf(base, split), out, "N")
+            File(first, "notes.txt").writeText("mine")
+            val oldFolderKey = Files.readAttributes(
+                first.toPath(), BasicFileAttributes::class.java
+            ).fileKey()
+
+            base.writeText("new")
+            val saved = AppsViewModel.writeBackup(listOf(base, split), out, "N")
+            val newFolderKey = Files.readAttributes(
+                saved.toPath(), BasicFileAttributes::class.java
+            ).fileKey()
+
+            assertNotEquals(oldFolderKey, newFolderKey)
+            assertEquals("new", File(saved, "base.apk").readText())
+            assertEquals("mine", File(saved, "notes.txt").readText())
+            assertEquals(setOf("base.apk", "split_config.en.apk", "notes.txt"), saved.list()!!.toSet())
+            assertEquals(listOf("N"), out.list()!!.toList())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun anInterruptedReplacementRestoresTheOldUserFilesBeforeWriting() {
+        val dir = Files.createTempDirectory("apks").toFile()
+        try {
+            val source = File(dir, "source").apply { mkdirs() }
+            val base = File(source, "base.apk").apply { writeText("new") }
+            val split = base.copyTo(File(source, "split_config.en.apk"))
+            val out = File(dir, "out")
+            val work = AppsViewModel.backupWorkDirectory(out, "N")
+            val old = File(work, "old").apply { mkdirs() }
+            File(old, "notes.txt").writeText("mine")
+            File(work, "new").mkdirs()
+
+            val saved = AppsViewModel.writeBackup(listOf(base, split), out, "N")
+
+            assertEquals("mine", File(saved, "notes.txt").readText())
+            assertEquals(setOf("base.apk", "split_config.en.apk", "notes.txt"), saved.list()!!.toSet())
+            assertEquals(listOf("N"), out.list()!!.toList())
         } finally {
             dir.deleteRecursively()
         }

@@ -13,6 +13,8 @@ import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import java8.nio.file.Paths
@@ -95,6 +97,14 @@ class BackupRestoreJobTest : FileJobTestBase() {
             deleteUnfinishedBackup()
             assertFalse(withZip.exists())
 
+            // The same when the inner ZIP's end record is the last thing the cut-off backup wrote.
+            val withZipAtEnd = File(folder.root, "with-zip-at-end.zip").apply {
+                writeBytes("PK\u0003\u0004".toByteArray() + complete.readBytes())
+            }
+            markBackupUnfinished(Uri.fromFile(withZipAtEnd))
+            deleteUnfinishedBackup()
+            assertFalse(withZipAtEnd.exists())
+
             // An address made up to look like two: the second is not deleted.
             val victim = file("victim.zip", "PK\u0003\u0004 cut off")
             markBackupUnfinished(Uri.parse("content://evil/a\n${Uri.fromFile(victim)}\",\"${Uri.fromFile(victim)}"))
@@ -135,6 +145,13 @@ class BackupRestoreJobTest : FileJobTestBase() {
             deleteUnfinishedBackup()
             assertTrue(complete.exists())
 
+            // A whole ZIP64 backup stays too, even though its 32-bit end-record fields are saturated.
+            val zip64 = File(folder.root, "zip64.zip")
+            writeZip64Archive(zip64)
+            markBackupUnfinished(Uri.fromFile(zip64))
+            deleteUnfinishedBackup()
+            assertTrue(zip64.exists())
+
             // A finished backup leaves no record behind.
             markBackupUnfinished(Uri.fromFile(other))
             markBackupFinished(Uri.fromFile(other))
@@ -143,6 +160,47 @@ class BackupRestoreJobTest : FileJobTestBase() {
         } finally {
             unmockkStatic(DocumentsContract::class)
         }
+    }
+
+    private fun writeZip64Archive(file: File) {
+        val standard = java.io.ByteArrayOutputStream().also { output ->
+            ZipOutputStream(output).use { zip ->
+                zip.putNextEntry(ZipEntry("a.txt"))
+                zip.write(1)
+            }
+        }.toByteArray()
+        val endOffset = standard.size - 22
+        val source = ByteBuffer.wrap(standard).order(ByteOrder.LITTLE_ENDIAN)
+        val entries = source.getShort(endOffset + 10).toLong() and 0xFFFFL
+        val centralSize = source.getInt(endOffset + 12).toLong() and 0xFFFFFFFFL
+        val centralOffset = source.getInt(endOffset + 16).toLong() and 0xFFFFFFFFL
+        val base = standard.copyOf(endOffset)
+        val zip64Offset = base.size.toLong()
+        val archive = ByteBuffer.allocate(base.size + 56 + 20 + 22).order(ByteOrder.LITTLE_ENDIAN)
+        archive.put(base)
+        archive.putInt(0x06064b50)
+        archive.putLong(44)
+        archive.putShort(45)
+        archive.putShort(45)
+        archive.putInt(0)
+        archive.putInt(0)
+        archive.putLong(entries)
+        archive.putLong(entries)
+        archive.putLong(centralSize)
+        archive.putLong(centralOffset)
+        archive.putInt(0x07064b50)
+        archive.putInt(0)
+        archive.putLong(zip64Offset)
+        archive.putInt(1)
+        archive.putInt(0x06054b50)
+        archive.putShort(0)
+        archive.putShort(0)
+        archive.putShort(0xFFFF.toShort())
+        archive.putShort(0xFFFF.toShort())
+        archive.putInt(-1)
+        archive.putInt(-1)
+        archive.putShort(0)
+        file.writeBytes(archive.array())
     }
 
     @Test

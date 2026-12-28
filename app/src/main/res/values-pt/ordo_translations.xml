@@ -893,9 +893,12 @@
     <string name="backup_target_other_summary">Você escolhe o local na próxima etapa</string>
     <string name="backup_target_usb_missing_error">Nenhuma unidade USB encontrada ainda. Conecte uma ou escolha o outro local.</string>
     <string name="backup_content_title">O que incluir no backup?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Adicionar pasta</string>
     <string name="backup_remove_folder_format">Remover %1$s da lista</string>
     <string name="backup_folder_removed">Pasta removida. Os arquivos permanecem como estão.</string>
+    <string name="backup_folder_unavailable">Indisponível</string>
+    <string name="backup_folder_unavailable_error">Uma pasta escolhida não está disponível. Reconecte o armazenamento ou desmarque-a.</string>
     <string name="backup_folder_removed_undo">Desfazer</string>
     <string name="backup_add_folder_error">Não é possível fazer backup desta pasta. Escolha uma pasta no seu dispositivo.</string>
     <string name="backup_content_empty_error">Escolha pelo menos uma pasta.</string>

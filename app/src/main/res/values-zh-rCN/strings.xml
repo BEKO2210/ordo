@@ -796,12 +796,15 @@
     <string name="backup_target_other_summary">你将在下一步选择位置</string>
     <string name="backup_target_usb_missing_error">尚未找到 USB 驱动器。请插入驱动器或选择其他位置。</string>
     <string name="backup_content_title">备份什么？</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="other">%1$d 个文件，仅限使用密码</item>
     </plurals>
     <string name="backup_add_folder">添加文件夹</string>
     <string name="backup_remove_folder_format">从列表中移除 %1$s</string>
     <string name="backup_folder_removed">文件夹已移除。其中的文件保持不变。</string>
+    <string name="backup_folder_unavailable">不可用</string>
+    <string name="backup_folder_unavailable_error">所选文件夹不可用。请重新连接其存储设备或取消勾选。</string>
     <string name="backup_folder_removed_undo">撤销</string>
     <string name="backup_add_folder_error">无法备份此文件夹。请选择设备上的文件夹。</string>
     <string name="backup_content_empty_error">请至少选择一个文件夹。</string>

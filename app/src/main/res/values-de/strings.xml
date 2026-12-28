@@ -836,6 +836,7 @@
     <string name="backup_target_other_summary">Den Ort wählst du im nächsten Schritt</string>
     <string name="backup_target_usb_missing_error">Noch kein USB-Stick erkannt. Schließe ihn an oder wähle den anderen Ort.</string>
     <string name="backup_content_title">Was sichern?</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$d Datei, nur mit Passwort</item>
         <item quantity="other">%1$d Dateien, nur mit Passwort</item>
@@ -843,6 +844,8 @@
     <string name="backup_add_folder">Ordner hinzufügen</string>
     <string name="backup_remove_folder_format">%1$s aus der Liste entfernen</string>
     <string name="backup_folder_removed">Ordner entfernt. Seine Dateien bleiben erhalten.</string>
+    <string name="backup_folder_unavailable">Nicht verfügbar</string>
+    <string name="backup_folder_unavailable_error">Ein gewählter Ordner ist nicht verfügbar. Verbinde den Speicher oder entferne das Häkchen.</string>
     <string name="backup_folder_removed_undo">Rückgängig</string>
     <string name="backup_add_folder_error">Dieser Ordner lässt sich nicht sichern. Wähle einen Ordner auf deinem Gerät.</string>
     <string name="backup_content_empty_error">Wähle mindestens einen Ordner aus.</string>
