@@ -53,6 +53,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * Pro seeking on the video player's real screen: pinch to zoom and the two-finger tap that resets it, frame by frame
@@ -295,18 +296,21 @@ class VideoSeekProTest {
 
     @Test
     fun aFrameCopyDeliveredAfterClosingThePlayerIsRecycledWithoutSaving() {
-        val surfaceView = playerView().videoSurfaceView as SurfaceView
-        // Robolectric's holder has no surface.
+        // Robolectric's surface view has a holder without a surface.
         val surface = mockk<Surface>()
         val holder = mockk<SurfaceHolder>(relaxed = true)
+        every { surface.isValid } returns true
         every { holder.surface } returns surface
+        val surfaceView = object : SurfaceView(activity) {
+            override fun getHolder(): SurfaceHolder = holder
+        }
+        surfaceView.layout(0, 0, 16, 16)
+        ReflectionHelpers.setField(playerView(), "surfaceView", surfaceView)
         val copied = slot<Bitmap>()
         val callback = slot<PixelCopy.OnPixelCopyFinishedListener>()
-        mockkObject(surfaceView, player)
+        mockkObject(player)
         mockkStatic(PixelCopy::class)
         try {
-            every { surfaceView.holder } returns holder
-            every { surface.isValid } returns true
             every { player.videoSize } returns VideoSize(16, 16)
             every { PixelCopy.request(surfaceView, capture(copied), capture(callback), any()) } answers { }
             press(R.string.video_seek_snapshot)
@@ -321,7 +325,7 @@ class VideoSeekProTest {
             assertEquals(0, ShadowToast.shownToastCount())
         } finally {
             unmockkStatic(PixelCopy::class)
-            unmockkObject(surfaceView, player)
+            unmockkObject(player)
         }
     }
 
