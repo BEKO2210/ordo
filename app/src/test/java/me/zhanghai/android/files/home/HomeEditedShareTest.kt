@@ -38,6 +38,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class HomeEditedShareTest {
@@ -46,6 +47,8 @@ class HomeEditedShareTest {
 
     @Before fun setUp() {
         useRobolectricApplication()
+        // Environment.isExternalStorageManager() asks about the first external folder, Robolectric has none.
+        ShadowEnvironment.addExternalDir("emulated")
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         mockkConstructor(HomeRepository::class)
         every { anyConstructed<HomeRepository>().loadQuickAccess() } returns emptyList()
