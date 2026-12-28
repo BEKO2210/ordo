@@ -284,6 +284,6 @@
     <string name="playlist_delete_confirm">„%1$s“ löschen? Die Dateien selbst bleiben erhalten.</string>
     <string name="playlist_empty">Noch keine Wiedergabelisten.</string>
     <string name="video_play_as_music">Als Musik abspielen</string>
-    <string name="video_add_to_music_playlist">Zur Musik-Wiedergabeliste hinzufügen…</string>
+    <string name="video_add_to_music_playlist">Zur Musikliste hinzufügen…</string>
     <string name="video_no_audio">„%1$s“ hat keine Tonspur.</string>
 </resources>
