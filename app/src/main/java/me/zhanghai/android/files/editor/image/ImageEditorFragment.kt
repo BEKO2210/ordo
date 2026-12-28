@@ -111,6 +111,7 @@ class ImageEditorFragment : Fragment() {
     private lateinit var histogramView: HistogramView
     private var clippingVisible = false
     private var tool = Tool.LIGHT
+    private var cropRatioIndex = 0
     private var adjustment = Adjustment.EXPOSURE
     private var hslRange = 0
     private var gradingBand = 0
@@ -1977,6 +1978,7 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun chooseAspect(index: Int) {
+        cropRatioIndex = index
         val aspect = CropAspect.entries[index]
         // The crop tool's preview is turned but uncropped: ratios follow what the frame sits on.
         val state = model.uiState.value
@@ -1984,6 +1986,18 @@ class ImageEditorFragment : Fragment() {
         val crop = cropForAspect(bitmap.width, bitmap.height, aspect)
         cropOverlay.crop = crop
         model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom))
+        updateCropLockedAspect()
+    }
+
+    private fun updateCropLockedAspect() {
+        cropOverlay.lockedAspect = when (cropRatioIndex) {
+            0 -> null
+            1 -> {
+                val bitmap = model.uiState.value.preview ?: model.uiState.value.originalPreview
+                if (bitmap == null) null else bitmap.width.toFloat() / bitmap.height
+            }
+            else -> CROP_RATIOS[cropRatioIndex]
+        }
     }
 
     private fun showCropControls() {
@@ -2025,6 +2039,9 @@ class ImageEditorFragment : Fragment() {
             if (!final) model.beginChange()
             model.set(CropOperation(crop.left, crop.top, crop.right, crop.bottom), final)
         }
+        updateCropLockedAspect()
+        cropOverlay.bringToFront()
+        updateCropBounds()
         configureRuler()
     }
 
@@ -2753,7 +2770,9 @@ class ImageEditorFragment : Fragment() {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     moving = false
-                    container.postDelayed(show, 250)
+                    if (!(tool == Tool.CROP && cropOverlay.isVisible && cropOverlay.hitsCrop(event.x, event.y))) {
+                        container.postDelayed(show, 250)
+                    }
                 }
                 // Another finger, or one fewer: measure anew, so that the picture does not jump.
                 MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> {
@@ -3000,6 +3019,13 @@ class ImageEditorFragment : Fragment() {
         clippingOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         cutoutOverlay.imageBounds = RectF(cropOverlay.imageBounds)
         studio?.placePicture(cropOverlay.imageBounds)
+        if (tool == Tool.CROP && cropOverlay.isVisible) {
+            cropOverlay.bringToFront()
+            studio?.placeCropFrame(cropOverlay.frameRect())
+        } else {
+            studio?.clearCropFrame()
+            cropOverlay.clearSystemGestureExclusion()
+        }
     }
 
     private fun updateClippingVisibility() {

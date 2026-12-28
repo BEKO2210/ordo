@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">Descargar con datos móviles</string>
     <string name="image_editor_ai_card_tap_text">Toca lo que queda</string>
     <string name="image_editor_show_clipping">Mostrar tonos recortados</string>
+    <string name="image_editor_crop_corner_top_left">Esquina superior izquierda del recorte</string>
+    <string name="image_editor_crop_corner_top_right">Esquina superior derecha del recorte</string>
+    <string name="image_editor_crop_corner_bottom_right">Esquina inferior derecha del recorte</string>
+    <string name="image_editor_crop_corner_bottom_left">Esquina inferior izquierda del recorte</string>
+    <string name="image_editor_crop_edge_top">Borde superior del recorte</string>
+    <string name="image_editor_crop_edge_right">Borde derecho del recorte</string>
+    <string name="image_editor_crop_edge_bottom">Borde inferior del recorte</string>
+    <string name="image_editor_crop_edge_left">Borde izquierdo del recorte</string>
+    <string name="image_editor_crop_move">Mover marco de recorte</string>
     <string name="image_editor_before">Antes</string>
     <string name="image_editor_after">Después</string>
     <string name="image_editor_hue_red">Rojo</string>

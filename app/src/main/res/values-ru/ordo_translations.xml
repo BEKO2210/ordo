@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">Скачать по мобильной сети</string>
     <string name="image_editor_ai_card_tap_text">Коснитесь того, что останется</string>
     <string name="image_editor_show_clipping">Показать потерянные тона</string>
+    <string name="image_editor_crop_corner_top_left">Верхний левый угол обрезки</string>
+    <string name="image_editor_crop_corner_top_right">Верхний правый угол обрезки</string>
+    <string name="image_editor_crop_corner_bottom_right">Нижний правый угол обрезки</string>
+    <string name="image_editor_crop_corner_bottom_left">Нижний левый угол обрезки</string>
+    <string name="image_editor_crop_edge_top">Верхний край обрезки</string>
+    <string name="image_editor_crop_edge_right">Правый край обрезки</string>
+    <string name="image_editor_crop_edge_bottom">Нижний край обрезки</string>
+    <string name="image_editor_crop_edge_left">Левый край обрезки</string>
+    <string name="image_editor_crop_move">Переместить рамку обрезки</string>
     <string name="image_editor_before">До</string>
     <string name="image_editor_after">После</string>
     <string name="image_editor_hue_red">Красный</string>

@@ -2444,6 +2444,15 @@
     <string name="image_editor_ai_mobile_data">मोबाइल डेटा से डाउनलोड करें</string>
     <string name="image_editor_ai_card_tap_text">जो रखना है, उसे टैप करें</string>
     <string name="image_editor_show_clipping">कटे हुए टोन दिखाएं</string>
+    <string name="image_editor_crop_corner_top_left">क्रॉप का ऊपरी बायाँ कोना</string>
+    <string name="image_editor_crop_corner_top_right">क्रॉप का ऊपरी दायाँ कोना</string>
+    <string name="image_editor_crop_corner_bottom_right">क्रॉप का निचला दायाँ कोना</string>
+    <string name="image_editor_crop_corner_bottom_left">क्रॉप का निचला बायाँ कोना</string>
+    <string name="image_editor_crop_edge_top">क्रॉप की ऊपरी धार</string>
+    <string name="image_editor_crop_edge_right">क्रॉप की दाईं धार</string>
+    <string name="image_editor_crop_edge_bottom">क्रॉप की निचली धार</string>
+    <string name="image_editor_crop_edge_left">क्रॉप की बाईं धार</string>
+    <string name="image_editor_crop_move">क्रॉप फ़्रेम खिसकाएँ</string>
     <string name="image_editor_before">पहले</string>
     <string name="image_editor_after">बाद में</string>
     <string name="image_editor_hue_red">लाल</string>

@@ -1890,6 +1890,15 @@
     <string name="image_editor_ai_mobile_data">Unduh lewat data seluler</string>
     <string name="image_editor_ai_card_tap_text">Ketuk yang dipertahankan</string>
     <string name="image_editor_show_clipping">Tampilkan nada yang terpotong</string>
+    <string name="image_editor_crop_corner_top_left">Sudut kiri atas potongan</string>
+    <string name="image_editor_crop_corner_top_right">Sudut kanan atas potongan</string>
+    <string name="image_editor_crop_corner_bottom_right">Sudut kanan bawah potongan</string>
+    <string name="image_editor_crop_corner_bottom_left">Sudut kiri bawah potongan</string>
+    <string name="image_editor_crop_edge_top">Tepi atas potongan</string>
+    <string name="image_editor_crop_edge_right">Tepi kanan potongan</string>
+    <string name="image_editor_crop_edge_bottom">Tepi bawah potongan</string>
+    <string name="image_editor_crop_edge_left">Tepi kiri potongan</string>
+    <string name="image_editor_crop_move">Pindahkan bingkai potongan</string>
     <string name="image_editor_before">Sebelum</string>
     <string name="image_editor_after">Sesudah</string>
     <string name="image_editor_hue_red">Merah</string>

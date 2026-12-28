@@ -2444,6 +2444,15 @@
     <string name="image_editor_ai_mobile_data">মোবাইল ডেটা দিয়ে ডাউনলোড করুন</string>
     <string name="image_editor_ai_card_tap_text">যা থাকবে তাতে ট্যাপ করুন</string>
     <string name="image_editor_show_clipping">কাটা পড়া টোন দেখান</string>
+    <string name="image_editor_crop_corner_top_left">ক্রপের উপরের বাম কোণ</string>
+    <string name="image_editor_crop_corner_top_right">ক্রপের উপরের ডান কোণ</string>
+    <string name="image_editor_crop_corner_bottom_right">ক্রপের নিচের ডান কোণ</string>
+    <string name="image_editor_crop_corner_bottom_left">ক্রপের নিচের বাম কোণ</string>
+    <string name="image_editor_crop_edge_top">ক্রপের উপরের প্রান্ত</string>
+    <string name="image_editor_crop_edge_right">ক্রপের ডান প্রান্ত</string>
+    <string name="image_editor_crop_edge_bottom">ক্রপের নিচের প্রান্ত</string>
+    <string name="image_editor_crop_edge_left">ক্রপের বাম প্রান্ত</string>
+    <string name="image_editor_crop_move">ক্রপ ফ্রেম সরান</string>
     <string name="image_editor_before">আগে</string>
     <string name="image_editor_after">পরে</string>
     <string name="image_editor_hue_red">লাল</string>

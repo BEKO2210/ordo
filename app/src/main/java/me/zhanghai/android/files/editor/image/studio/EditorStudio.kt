@@ -242,6 +242,7 @@ internal class EditorStudio(
         var held = false
         compare.setOnTouchListener { view, event ->
             if (!view.isEnabled) return@setOnTouchListener false
+            if (touchOnCropFrame(view, event)) return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     view.isPressed = true
@@ -439,7 +440,16 @@ internal class EditorStudio(
         isFocusable = true
         isVisible = false
         accessibilityDelegate = ButtonRole
-        springOnTouch()
+        setOnTouchListener { view, event ->
+            if (touchOnCropFrame(view, event)) return@setOnTouchListener false
+            if (Motion.any) when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(90).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(340)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
+            }
+            false
+        }
     }
 
     /** Says on the photo what the finger does there; the first touch takes it away. */
@@ -1100,6 +1110,26 @@ internal class EditorStudio(
     // The stage
 
     private val picture = RectF()
+    private val cropFrame = RectF()
+
+    /** Where the open crop frame sits on the stage, so floating buttons stay off it. */
+    fun placeCropFrame(frame: RectF) {
+        cropFrame.set(frame)
+        floatButtons()
+    }
+
+    fun clearCropFrame() {
+        if (cropFrame.isEmpty) return
+        cropFrame.setEmpty()
+        floatButtons()
+    }
+
+    private fun touchOnCropFrame(view: View, event: MotionEvent): Boolean {
+        if (tool != Tool.CROP || cropFrame.isEmpty) return false
+        val x = event.x + view.translationX
+        val y = event.y + view.translationY
+        return cropFrame.contains(x, y)
+    }
 
     private fun setUpStage() {
         for (view in listOf(result, scan, split, brush)) stage.addView(view, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -1183,7 +1213,10 @@ internal class EditorStudio(
         val left = maxOf(picture.left, 0f)
         val right = minOf(picture.right, stage.width.toFloat())
         val ceiling = maxOf(picture.top, binding.appBar.height.toFloat())
-        val line = (minOf(picture.bottom, floor) - gap - size).coerceAtLeast(ceiling)
+        var line = (minOf(picture.bottom, floor) - gap - size).coerceAtLeast(ceiling)
+        if (tool == Tool.CROP && !cropFrame.isEmpty) {
+            line = minOf(line, cropFrame.top - gap - size).coerceAtLeast(ceiling)
+        }
         // Between the handles while cropping.
         compare.translationX = if (tool == Tool.CROP) (left + right - compare.width) / 2 else right - gap - compare.width
         compare.translationY = line

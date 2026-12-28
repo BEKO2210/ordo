@@ -1888,6 +1888,15 @@
     <string name="image_editor_ai_mobile_data">Télécharger via les données mobiles</string>
     <string name="image_editor_ai_card_tap_text">Touchez ce qui reste</string>
     <string name="image_editor_show_clipping">Afficher les tons écrêtés</string>
+    <string name="image_editor_crop_corner_top_left">Coin supérieur gauche du recadrage</string>
+    <string name="image_editor_crop_corner_top_right">Coin supérieur droit du recadrage</string>
+    <string name="image_editor_crop_corner_bottom_right">Coin inférieur droit du recadrage</string>
+    <string name="image_editor_crop_corner_bottom_left">Coin inférieur gauche du recadrage</string>
+    <string name="image_editor_crop_edge_top">Bord supérieur du recadrage</string>
+    <string name="image_editor_crop_edge_right">Bord droit du recadrage</string>
+    <string name="image_editor_crop_edge_bottom">Bord inférieur du recadrage</string>
+    <string name="image_editor_crop_edge_left">Bord gauche du recadrage</string>
+    <string name="image_editor_crop_move">Déplacer le cadre de recadrage</string>
     <string name="image_editor_before">Avant</string>
     <string name="image_editor_after">Après</string>
     <string name="image_editor_hue_red">Rouge</string>

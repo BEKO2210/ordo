@@ -171,6 +171,15 @@
     <string name="image_editor_ai_mobile_data">Download over mobile data</string>
     <string name="image_editor_ai_card_tap_text">Tap what stays</string>
     <string name="image_editor_show_clipping">Show clipping</string>
+    <string name="image_editor_crop_corner_top_left">Top left corner of crop</string>
+    <string name="image_editor_crop_corner_top_right">Top right corner of crop</string>
+    <string name="image_editor_crop_corner_bottom_right">Bottom right corner of crop</string>
+    <string name="image_editor_crop_corner_bottom_left">Bottom left corner of crop</string>
+    <string name="image_editor_crop_edge_top">Top edge of crop</string>
+    <string name="image_editor_crop_edge_right">Right edge of crop</string>
+    <string name="image_editor_crop_edge_bottom">Bottom edge of crop</string>
+    <string name="image_editor_crop_edge_left">Left edge of crop</string>
+    <string name="image_editor_crop_move">Move crop frame</string>
     <string name="image_editor_before">Before</string>
     <string name="image_editor_after">After</string>
     <string name="image_editor_hue_red">Red</string>
