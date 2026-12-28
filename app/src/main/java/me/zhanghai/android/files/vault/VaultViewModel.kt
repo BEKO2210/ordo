@@ -89,13 +89,17 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    fun onStart() {
-        expiryJob?.cancel()
-        // Back from the other app: whatever is opened next must not keep its access alive.
+    /** The other app loses its file: when the user is back, and before anything else is opened (split screen). */
+    fun endForeignView() {
         if (isViewerForeign) {
             isViewerForeign = false
             VaultProvider.revokeAll()
         }
+    }
+
+    fun onStart() {
+        expiryJob?.cancel()
+        endForeignView()
         if (viewerStartedAt != 0L) {
             if (SystemClock.elapsedRealtime() - viewerStartedAt > VIEWER_TIMEOUT_MILLIS) {
                 lock()
@@ -140,6 +144,7 @@ class VaultViewModel : ViewModel() {
     /** Hands [entry] to a viewer: it decrypts while reading, nothing is written out. */
     fun open(entry: VaultEntry) {
         if (_isUnlocked.value == true) {
+            endForeignView()
             _openedFile.value = VaultProvider.grant(entry) to entry
         }
     }

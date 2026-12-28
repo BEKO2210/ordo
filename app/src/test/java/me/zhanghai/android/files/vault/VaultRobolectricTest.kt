@@ -193,6 +193,13 @@ class VaultRobolectricTest {
         viewModel.onStart()
         assertNull(type())
 
+        // Side by side on a split screen neither stops.
+        val beside = VaultProvider.grant(Vault.store.entries().single())
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.open(Vault.store.entries().single())
+        assertNull(org.robolectric.RuntimeEnvironment.getApplication().contentResolver.getType(beside))
+        viewModel.consumeOpenedFile()
+
         // Ordo's own player shows a film for hours.
         viewModel.onStart()
         viewModel.onViewerStarted()

@@ -567,6 +567,7 @@ class VaultFragment : Fragment() {
                 if (!isSelecting && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
                     val videos = items.filter { MimeType.guessFromPath(it.name).isVideo }
+                    viewModel.endForeignView()
                     VaultVideos.play(requireContext(), videos, entry)
                     viewModel.onViewerStarted()
                 } else if (!isSelecting && !isUnreadable) {
