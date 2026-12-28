@@ -47,10 +47,11 @@ import java.nio.charset.StandardCharsets
 
 class TextEditorViewModel(
     file: Path,
-    private val externalFileStorageRoots: List<String>?
+    private var externalFileStorageRoots: List<String>?
 ) : ViewModel() {
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
+    private var skipLoadFile: Path? = null
 
     private val _bytesState = MutableStateFlow<DataState<ByteArray>>(DataState.Loading())
 
@@ -62,6 +63,10 @@ class TextEditorViewModel(
             _file.collectLatest {
                 loadJob?.cancel()?.also { loadJob = null }
                 reloadJob?.cancel()?.also { reloadJob = null }
+                if (skipLoadFile == it) {
+                    skipLoadFile = null
+                    return@collectLatest
+                }
                 loadJob = launch {
                     mapFileToBytesState(it)
                     if (isActive) {
@@ -92,8 +97,9 @@ class TextEditorViewModel(
             val bytes = runInterruptible(Dispatchers.IO) {
                 // Before reading: a change during the read then shows as a change, never as none.
                 stamp = file.writeStamp()
-                if (externalFileStorageRoots != null) {
-                    readExternalFile(file, externalFileStorageRoots)
+                val roots = externalFileStorageRoots
+                if (roots != null) {
+                    readExternalFile(file, roots)
                 } else {
                     val size = file.size()
                     if (size > MAX_FILE_SIZE) {
@@ -171,6 +177,14 @@ class TextEditorViewModel(
     val writeFileState = _writeFileState.asStateFlow()
 
     fun writeFile(path: Path, text: String, context: Context) {
+        writeFile(path, text, context, saveAs = false)
+    }
+
+    fun writeFileAs(path: Path, text: String, context: Context) {
+        writeFile(path, text, context, saveAs = true)
+    }
+
+    private fun writeFile(path: Path, text: String, context: Context, saveAs: Boolean) {
         viewModelScope.launch {
             check(_writeFileState.value.isReady)
             val argument = path to text
@@ -190,6 +204,14 @@ class TextEditorViewModel(
                         loadedStamp = withContext(Dispatchers.IO) { path.writeStamp() }
                         loadJob?.cancel()?.also { loadJob = null }
                         reloadJob?.cancel()?.also { reloadJob = null }
+                        if (saveAs) {
+                            draftStamp = null
+                            externalFileStorageRoots = null
+                            if (_file.value != path) {
+                                skipLoadFile = path
+                                _file.value = path
+                            }
+                        }
                         _bytesState.value = DataState.Success(bytes)
                     }
                     _writeFileState.value = if (successful) {
@@ -201,12 +223,15 @@ class TextEditorViewModel(
                     }
                 }
             }
-            if (externalFileStorageRoots != null) {
+            val roots = externalFileStorageRoots
+            if (!saveAs && roots != null) {
                 FileJobService.writeExternalText(
-                    path, bytes, externalFileStorageRoots, context, loadedStamp, listener
+                    path, bytes, roots, context, loadedStamp, listener
                 )
             } else {
-                FileJobService.write(path, bytes, context, loadedStamp, listener)
+                FileJobService.write(
+                    path, bytes, context, if (saveAs) null else loadedStamp, listener
+                )
             }
         }
     }
