@@ -1,8 +1,9 @@
-Ordo 1.4.1:
-• Startseite: ein Tipp auf das Haus im Ordnerpfad führt immer zurück
-• Das App-Symbol öffnet deine Startseite, auch nach einer Ordner-Verknüpfung
-• Video: Wiedergabelisten, und Videos als Musik abspielen
-• Kopieren, Verschieben und Sichern: noch besser gegen Abbrüche geschützt
-• Texteditor: Text einer gelöschten Datei als neue Datei speichern
-• PDF braucht weniger Speicher
-• Viele Fehlerbehebungen beim Übertragen auf den Fernseher, bei Video und Netzwerk
+Ordo 1.4.0:
+• Neues Design mit 12 Akzentfarben: Einstellungen, Aussehen
+• Bilder: Zeitleiste mit großen und kleinen Kacheln, neuer Zuschnitt, Teilen fragt nach der Fassung
+• Mit einem Tipp zur Startseite, größere Vorschau der letzten Dateien
+• Video: Wiedergabelisten, Videos als Musik, bis 3-fach
+• „Im Ordner zeigen“ führt sichtbar zur Datei
+• PDF: Seite wählen, letzte Seite, dunkle Seiten
+• ZIP antippen: öffnen oder entpacken
+• Kopieren, Verschieben und Sichern besser gegen Abbrüche geschützt
