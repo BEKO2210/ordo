@@ -142,6 +142,12 @@ class CheckTest(unittest.TestCase):
         self.assert_errors("invalid lastmod", "alternates differ", "missing URL", "unexpected URL",
                            "missing URL " + check.BASE + "more/")
 
+    def test_static_imports_are_requests(self):
+        for js in ('import "https://elsewhere.test/a.js";', "import {a, b} from 'https://elsewhere.test/a.js'", 'export * from "//elsewhere.test/a.js"'):
+            self.assertEqual(1, len(list(check.script_urls(js))), js)
+        for js in ('import "./a.js"', 'const text = "imported from https://elsewhere.test"'):
+            self.assertEqual([], list(check.script_urls(js)), js)
+
 
 if __name__ == "__main__":
     unittest.main()

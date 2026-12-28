@@ -50,7 +50,7 @@ def css_urls(css):
 
 def script_urls(js):
     """Literal requests only. A browser run is needed to catch constructed URLs."""
-    pattern = r"""(?:\b(?:fetch|sendBeacon|WebSocket|Worker|EventSource|import)\s*\(|\.src\s*=|\.open\(\s*['"]\w+['"],)"""
+    pattern = r"""(?:\b(?:fetch|sendBeacon|WebSocket|Worker|EventSource|import)\s*\(|\.src\s*=|\.open\(\s*['"]\w+['"],|\bimport\b(?=\s*['"])|\b(?:import|export)\b[^'"`;()]*?\bfrom)"""
     for match in re.finditer(pattern + r"""\s*['"`]((?:https?:|wss?:)?//[^'"`]+)""", js):
         yield match[1]
 
