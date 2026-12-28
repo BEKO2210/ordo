@@ -1236,6 +1236,10 @@
     <string name="file_job_reason_access">此處不允許存取。請選擇其他位置，或檢查應用程式或伺服器的權限。</string>
     <string name="file_job_reason_gone">已不存在。該檔案或資料夾已被移動或刪除。</string>
     <string name="file_job_reason_connection">連線已中斷。請檢查 Wi-Fi 和伺服器，然後再試一次。</string>
+    <string name="file_job_reason_unknown">操作未成功，請再試一次。</string>
+    <string name="archive_open_text">無需解壓縮即可查看內容</string>
+    <string name="archive_extract">解壓縮</string>
+    <string name="archive_extract_text">將檔案放入資料夾</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="other">已複製 %1$,d 個檔案。</item>
     </plurals>

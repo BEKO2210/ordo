@@ -1285,6 +1285,10 @@
     <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
     <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
+    <string name="file_job_reason_unknown">Tidak berhasil. Coba lagi.</string>
+    <string name="archive_open_text">Lihat isinya tanpa mengekstrak</string>
+    <string name="archive_extract">Ekstrak</string>
+    <string name="archive_extract_text">Letakkan file ke dalam folder</string>
     <string name="trash_undo_action">Urungkan</string>
     <string name="video_settings_background">Tetap putar di latar belakang</string>
     <string-array name="video_settings_background_entries">

@@ -1283,6 +1283,10 @@
     <string name="file_job_reason_access">L’accès n’est pas autorisé ici. Choisissez un autre emplacement ou vérifiez les autorisations de l’application ou du serveur.</string>
     <string name="file_job_reason_gone">Cet élément n’est plus là. Le fichier ou le dossier a été déplacé ou supprimé entre-temps.</string>
     <string name="file_job_reason_connection">La connexion a été perdue. Vérifiez le Wi-Fi et le serveur, puis réessayez.</string>
+    <string name="file_job_reason_unknown">L’opération a échoué. Réessayez.</string>
+    <string name="archive_open_text">Voir le contenu sans l’extraire</string>
+    <string name="archive_extract">Extraire</string>
+    <string name="archive_extract_text">Placer les fichiers dans un dossier</string>
     <string name="trash_undo_action">Annuler</string>
     <string name="video_settings_background">Poursuivre la lecture en arrière-plan</string>
     <string-array name="video_settings_background_entries">

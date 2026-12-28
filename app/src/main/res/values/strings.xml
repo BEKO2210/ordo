@@ -1444,6 +1444,10 @@
     <string name="file_job_reason_access">Access isn’t allowed here. Choose another place, or check the permissions of the app or the server.</string>
     <string name="file_job_reason_gone">This is no longer there. The file or folder was moved or deleted meanwhile.</string>
     <string name="file_job_reason_connection">The connection was lost. Check the Wi-Fi and the server, then try again.</string>
+    <string name="file_job_reason_unknown">This didn’t work. Try again.</string>
+    <string name="archive_open_text">See what is inside without extracting it</string>
+    <string name="archive_extract">Extract</string>
+    <string name="archive_extract_text">Put the files into a folder</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d file copied.</item>
         <item quantity="other">%1$,d files copied.</item>

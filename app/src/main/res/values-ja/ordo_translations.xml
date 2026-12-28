@@ -1283,6 +1283,10 @@
     <string name="file_job_reason_access">ここへのアクセスは許可されていません。別の場所を選ぶか、アプリまたはサーバーの権限を確認してください。</string>
     <string name="file_job_reason_gone">項目が見つかりません。ファイルまたはフォルダは移動または削除されました。</string>
     <string name="file_job_reason_connection">接続が切れました。Wi-Fiとサーバーを確認してから、もう一度お試しください。</string>
+    <string name="file_job_reason_unknown">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="archive_open_text">展開せずに中身を見る</string>
+    <string name="archive_extract">展開</string>
+    <string name="archive_extract_text">ファイルをフォルダに取り出す</string>
     <string name="trash_undo_action">元に戻す</string>
     <string name="video_settings_background">バックグラウンドで再生を続ける</string>
     <string-array name="video_settings_background_entries">

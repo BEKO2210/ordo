@@ -1283,6 +1283,10 @@
     <string name="file_job_reason_access">Доступ сюда запрещён. Выберите другое место или проверьте разрешения приложения либо сервера.</string>
     <string name="file_job_reason_gone">Этого больше нет. Файл или папка были перемещены либо удалены.</string>
     <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
+    <string name="file_job_reason_unknown">Не получилось. Попробуйте ещё раз.</string>
+    <string name="archive_open_text">Посмотреть содержимое без извлечения</string>
+    <string name="archive_extract">Извлечь</string>
+    <string name="archive_extract_text">Поместить файлы в папку</string>
     <string name="trash_undo_action">Отменить</string>
     <string name="video_settings_background">Продолжать воспроизведение в фоне</string>
     <string-array name="video_settings_background_entries">

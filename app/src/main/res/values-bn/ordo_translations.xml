@@ -1839,6 +1839,10 @@
     <string name="file_job_reason_access">এখানে অ্যাক্সেসের অনুমতি নেই। অন্য কোনো জায়গা বেছে নিন, অথবা অ্যাপ বা সার্ভারের অনুমতিগুলো পরীক্ষা করুন।</string>
     <string name="file_job_reason_gone">এটি আর সেখানে নেই। এর মধ্যে ফাইল বা ফোল্ডারটি সরানো বা মুছে ফেলা হয়েছে।</string>
     <string name="file_job_reason_connection">সংযোগ বিচ্ছিন্ন হয়ে গেছে। Wi-Fi এবং সার্ভার পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="file_job_reason_unknown">এটি কাজ করেনি। আবার চেষ্টা করুন।</string>
+    <string name="archive_open_text">এক্সট্র্যাক্ট না করেই ভেতরে কী আছে দেখুন</string>
+    <string name="archive_extract">এক্সট্র্যাক্ট করুন</string>
+    <string name="archive_extract_text">ফাইলগুলো একটি ফোল্ডারে রাখুন</string>
     <string name="trash_undo_action">আনডু</string>
     <string name="video_settings_background">ব্যাকগ্রাউন্ডে চালিয়ে যান</string>
     <string-array name="video_settings_background_entries">

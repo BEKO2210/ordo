@@ -223,6 +223,7 @@ import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
+    OpenArchiveDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
     BatchRenameDialogFragment.Listener,
     RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
@@ -1031,6 +1032,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onCurrentPathChanged(path: Path) {
         updateOverlayToolbar()
         updateBottomToolbar()
+        updateSpeedDial()
+    }
+
+    /** Whether a new file can be made here: not in a category, nor inside an archive. */
+    private val canCreateHere: Boolean
+        get() = !isVirtualList && viewModel.currentPathLiveData.value?.fileSystem?.isReadOnly != true
+
+    private fun updateSpeedDial() {
+        binding.speedDialView.isVisible = canCreateHere && !emptyHidesSpeedDial &&
+            !requireView().findViewById<View>(R.id.selectionBar).isVisible
     }
 
     private var goldenHeader: GoldenHeader? = null
@@ -1198,17 +1209,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
      */
     private fun updateGoldenEmpty(visible: Boolean, error: String?) {
         val view = view ?: return
-        val canCreate = !isVirtualList && !viewModel.searchState.isSearching && error == null
+        val canCreate = canCreateHere && !viewModel.searchState.isSearching && error == null
         // Nothing to sort and no other way to look at it.
         goldenHeader?.isShown = !visible
         // The button in the middle says what the round one does; both would overlap on a small phone.
         if (visible && (canCreate || error != null)) {
-            binding.speedDialView.isVisible = false
             emptyHidesSpeedDial = true
-        } else if (emptyHidesSpeedDial) {
-            binding.speedDialView.isVisible = !isVirtualList
+        } else {
             emptyHidesSpeedDial = false
         }
+        updateSpeedDial()
         view.findViewById<View>(R.id.goldenEmpty).fadeToVisibilityUnsafe(visible)
         // What fades away keeps its words.
         if (!visible) return
@@ -1934,7 +1944,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         selectionBar.isVisible = menu != null
         updateFade()
-        binding.speedDialView.isVisible = menu == null && !isVirtualList && !emptyHidesSpeedDial
+        updateSpeedDial()
         updateMiniPlacement()
         if (menu == null) {
             return
@@ -2434,7 +2444,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             return
         }
         if (file.isListable) {
-            openListable(file.listablePath)
+            if (file.isArchiveFile) OpenArchiveDialogFragment.show(file, this) else openListable(file.listablePath)
             return
         }
         openFileWithIntent(file, false)
@@ -2465,6 +2475,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         } else {
             FileJobService.installApk(path, requireContext())
         }
+    }
+
+    override fun openArchive(file: FileItem) {
+        openListable(file.listablePath)
+    }
+
+    override fun extractArchive(file: FileItem) {
+        pendingTransfer = true to listOf(file.path.createArchiveRootPath())
+        // The folder it lies in is where most people want it.
+        pickTransferTargetLauncher.launch(file.path.parent ?: viewModel.currentPath)
     }
 
     override fun viewApk(file: FileItem) {

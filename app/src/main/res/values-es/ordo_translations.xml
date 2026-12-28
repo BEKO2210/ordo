@@ -1283,6 +1283,10 @@
     <string name="file_job_reason_access">No se permite el acceso aquí. Elige otra ubicación o comprueba los permisos de la app o del servidor.</string>
     <string name="file_job_reason_gone">Ya no está ahí. El archivo o la carpeta se movió o eliminó mientras tanto.</string>
     <string name="file_job_reason_connection">Se perdió la conexión. Comprueba la conexión Wi-Fi y el servidor e inténtalo de nuevo.</string>
+    <string name="file_job_reason_unknown">No ha funcionado. Inténtalo de nuevo.</string>
+    <string name="archive_open_text">Ver el contenido sin extraerlo</string>
+    <string name="archive_extract">Extraer</string>
+    <string name="archive_extract_text">Poner los archivos en una carpeta</string>
     <string name="trash_undo_action">Deshacer</string>
     <string name="video_settings_background">Seguir reproduciendo en segundo plano</string>
     <string-array name="video_settings_background_entries">

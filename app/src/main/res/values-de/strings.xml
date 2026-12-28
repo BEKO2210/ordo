@@ -1304,6 +1304,10 @@
     <string name="file_job_reason_access">Der Zugriff ist hier nicht erlaubt. Wähle einen anderen Ort oder prüfe die Rechte der App oder des Servers.</string>
     <string name="file_job_reason_gone">Das ist nicht mehr da. Die Datei oder der Ordner wurde inzwischen verschoben oder gelöscht.</string>
     <string name="file_job_reason_connection">Die Verbindung ist abgebrochen. Prüfe WLAN und Server und versuche es dann erneut.</string>
+    <string name="file_job_reason_unknown">Das hat nicht geklappt. Versuche es erneut.</string>
+    <string name="archive_open_text">Inhalt ansehen, ohne zu entpacken</string>
+    <string name="archive_extract">Entpacken</string>
+    <string name="archive_extract_text">Dateien in einen Ordner legen</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d Datei kopiert.</item>
         <item quantity="other">%1$,d Dateien kopiert.</item>
