@@ -202,11 +202,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     private val hideHint = Runnable { binding.hint.isVisible = false }
     // The offer stays while the film is paused (nothing decided yet); it goes 5 s into playback.
+    // Hiding the pill for lock or an error must not count as declining: [resumeUndecided] alone decides.
+    private var resumeUndecided = false
     private val hideResumePill: Runnable = object : Runnable {
         override fun run() {
             if (player?.isPlaying == false) {
                 handler.postDelayed(this, RESUME_PILL_MS)
             } else {
+                resumeUndecided = false
                 binding.resumePill.isVisible = false
             }
         }
@@ -245,6 +248,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             showError(null)
             showEnd(false)
             binding.notice.isVisible = false
+            resumeUndecided = false
             binding.resumePill.isVisible = false
             mediaItem?.let { offerResume(it, showPill = true) }
         }
@@ -294,6 +298,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 return
             }
             showError(network?.errorMessage(this@VideoPlayerActivity, error) ?: errorMessage(error))
+            // Only the pill: the saved place stays until the user accepts, declines or the offer times out.
             binding.resumePill.isVisible = false
             controls.setShown(true)
         }
@@ -311,6 +316,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Opened here off the main thread: the first save opened it on the main thread (StrictMode, A15: 116 ms).
         lifecycleScope.launch(Dispatchers.IO) { watchedStore }
         resumeDirectly = savedInstanceState == null && intent.getBooleanExtra(EXTRA_RESUME, false)
+        resumeUndecided = savedInstanceState?.getBoolean(STATE_RESUME_UNDECIDED) == true
         val queue = resolveLaunchQueue(savedInstanceState)
         if (queue == null) {
             if (hasLaunchContent()) {
@@ -478,6 +484,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         )
         outState.putInt(STATE_RESIZE_MODE, resizeMode)
         outState.putBoolean(STATE_USER_ORIENTATION, userOrientation)
+        outState.putBoolean(STATE_RESUME_UNDECIDED, resumeUndecided)
         seekPro?.saveState(outState)
         background?.sleepTimer?.takeIf { it.isActive }?.let {
             outState.putLongArray(STATE_SLEEP, longArrayOf(it.minutes.toLong(), it.remainingMs, if (it.endOfVideo) 1 else 0))
@@ -486,6 +493,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     override fun onStart() {
         super.onStart()
+        subtitles?.setVisible(true)
         if (Settings.VIDEO_REMEMBER_BRIGHTNESS.valueCompat) {
             videoSettings.getFloat(KEY_BRIGHTNESS, -1f).takeIf { it > 0f }?.let { level ->
                 window.attributes = window.attributes.apply { screenBrightness = level }
@@ -500,6 +508,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
         if (::controls.isInitialized) controls.cancelGestures()
+        // Picture-in-picture still shows lines; "Sound only" must not slow the audio for unseen text.
+        subtitles?.setVisible(isInPictureInPictureMode)
         // The film pauses with the screen, its place is kept; "Sound only" keeps it playing without the picture.
         player?.let {
             trackedPosition = castSession?.positionOf(trackedMediaId) ?: it.currentPosition
@@ -509,7 +519,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             if (background?.onStop() != true && !isChangingConfigurations) it.pause()
         }
         // Also the guard against background playback (#100) or PiP showing a Tresor video: none outlives the screen.
-        if (isVault && !isChangingConfigurations) finish()
+        // Picking a subtitle file opens FileListActivity; that stop must not finish this vault player.
+        if (isVault && !isChangingConfigurations && subtitles?.pickingFile != true) finish()
         super.onStop()
     }
 
@@ -653,7 +664,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val items = request.uris.ifEmpty { request.paths.map { it.toUri().toString() } }
                         .map(::queueItem)
                     if (savedInstanceState != null) {
-                        LaunchQueue(items, savedIndex.coerceIn(items.indices), savedPosition)
+                        // After a delete the live index belongs to the shortened queue; the token may still list the
+                        // removed file. Prefer the media id written in onSaveInstanceState.
+                        val index = resolveSavedIndex(items.map { it.mediaId }, savedIndex, savedMediaId)
+                        LaunchQueue(items, index, savedPosition)
                     } else {
                         LaunchQueue(items, request.startIndex.coerceIn(items.indices), 0L)
                     }
@@ -785,6 +799,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             onPlayPauseTap = ::playPause,
             onLockedChanged = { locked ->
                 if (locked) {
+                    // Hide the pill only: locking must not count as declining the saved place.
                     binding.resumePill.isVisible = false
                     binding.hint.isVisible = false
                 }
@@ -1200,7 +1215,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // "Don't remember places" in the settings.
         if (Settings.VIDEO_NO_HISTORY.valueCompat) return
         // While "Resume at" is still offered nothing is decided: closing then must not forget the place.
-        if (binding.resumePill.isVisible) return
+        // The pill may be hidden for lock or an error without that counting as a decline.
+        if (resumeUndecided) return
         // Looping one video passes its end again and again: that never makes it "watched".
         if (repeatMode == VideoRepeatMode.ONE &&
             !VideoResumeStore.isWorthKeeping(trackedPosition, trackedDuration)) return
@@ -1234,11 +1250,13 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             }
             binding.resumePill.text = getString(R.string.video_player_resume_format, formatTime(position))
             binding.resumePill.setOnClickListener {
+                resumeUndecided = false
                 binding.resumePill.isVisible = false
                 if (this@VideoPlayerActivity.player?.currentMediaItem?.mediaId == mediaId) {
                     this@VideoPlayerActivity.player?.seekTo(position)
                 }
             }
+            resumeUndecided = true
             binding.resumePill.isVisible = true
             handler.removeCallbacks(hideResumePill)
             handler.postDelayed(hideResumePill, RESUME_PILL_MS)
@@ -1488,9 +1506,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         val path = currentPath()
         if (path == null) {
             val uri = player?.currentMediaItem?.mediaId?.let(Uri::parse) ?: return
-            val type = intent.type ?: contentResolver.getType(uri) ?: "video/*"
-            startChooser(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            // getType is a query to the app that owns the URI: off the main thread, like title loading.
+            lifecycleScope.launch {
+                val type = intent.type
+                    ?: withContext(Dispatchers.IO) { contentResolver.getType(uri) }
+                    ?: "video/*"
+                startChooser(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            }
             return
         }
         lifecycleScope.launch {
@@ -1546,6 +1569,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 finish()
                 return@launch
             }
+            dropFromQueueRequest(mediaId)
             removeDeletedCurrent(player, index)
             player.prepare()
             player.play()
@@ -1563,8 +1587,21 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             finish()
             return
         }
+        dropFromQueueRequest(mediaId)
         for (index in player.mediaItemCount - 1 downTo 0) {
             if (player.getMediaItemAt(index).mediaId == mediaId) player.removeMediaItem(index)
+        }
+    }
+
+    /** Keeps the token's queue in line with the live playlist so a recreate does not bring a deleted film back. */
+    private fun dropFromQueueRequest(mediaId: String?) {
+        if (mediaId == null) return
+        AudioQueueRequests.update(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) { request ->
+            AudioQueueRequests.Request(
+                request.paths.filter { it.toUri().toString() != mediaId },
+                request.startIndex,
+                request.uris.filter { it != mediaId }
+            )
         }
     }
 
@@ -1615,6 +1652,17 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private const val STATE_SLEEP = "sleepTimer"
         private const val STATE_RESIZE_MODE = "resizeMode"
         private const val STATE_USER_ORIENTATION = "userOrientation"
+        private const val STATE_RESUME_UNDECIDED = "resumeUndecided"
+
+        /**
+         * Index for a recreated player: the media id from the instance state wins over [savedIndex], which can still
+         * belong to a shortened live playlist while the token lists every original file.
+         */
+        internal fun resolveSavedIndex(mediaIds: List<String>, savedIndex: Int, savedMediaId: String?): Int {
+            if (mediaIds.isEmpty()) return 0
+            val byId = savedMediaId?.let { id -> mediaIds.indexOfFirst { it == id } }?.takeIf { it >= 0 }
+            return (byId ?: savedIndex).coerceIn(mediaIds.indices)
+        }
         private const val SESSION_ID = "video"
         private const val SEEK_MAX = 1_000
         private const val PROGRESS_UPDATE_INTERVAL_MS = 1_000L

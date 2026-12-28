@@ -115,7 +115,16 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private val accessLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { load() }
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { load() }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                // "Don't ask again": the system dialog will not return; send the user to Ordo's page.
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(android.net.Uri.fromParts("package", packageName, null))
+                )
+            }
+            load()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

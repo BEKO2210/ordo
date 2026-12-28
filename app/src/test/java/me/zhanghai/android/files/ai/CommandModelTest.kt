@@ -51,6 +51,31 @@ class CommandModelTest {
     }
 
     @Test
+    fun anIoErrorDuringAdoptKeepsACorrectDownload() {
+        putDownload(bytes)
+        val broken = object : File(download.path) {
+            override fun length(): Long = bytes.size.toLong()
+            override fun inputStream(): java.io.FileInputStream = throw java.io.IOException("No space left")
+        }
+        assertEquals(CommandModel.Adopt.IoError, CommandModel.adoptResult(part, broken, internal))
+        assertTrue(download.exists())
+        assertTrue(download.readBytes().contentEquals(bytes))
+        assertFalse(internal.exists())
+    }
+
+    @Test
+    fun verifyLockedKeepsTheDownloadWhenThePrivateCopyCannotBeWritten() {
+        putDownload(bytes)
+        val parent = internal.parentFile!!
+        parent.parentFile?.mkdirs()
+        parent.deleteRecursively()
+        File(parent.path).writeText("not-a-directory")
+        assertFalse(CommandModel.verifyLocked(context, part))
+        assertTrue(download.exists())
+        assertTrue(download.readBytes().contentEquals(bytes))
+    }
+
+    @Test
     fun aFileCheckedInSharedStorageByAnEarlierVersionIsCopiedInNotDownloadedAgain() {
         putDownload(bytes)
         // What the earlier version stored after hashing the download in place.

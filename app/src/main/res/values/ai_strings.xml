@@ -148,6 +148,8 @@
         <item quantity="other">%d s</item>
     </plurals>
     <string name="ai_running">Ordo is carrying out the plan…</string>
+    <string name="ai_interrupted_title">Last command was interrupted</string>
+    <string name="ai_interrupted_text">Some files may already be moved or copied. Check the folders before you run a command again.</string>
     <string name="ai_ask_which">Several folders have this name. Which one?</string>
     <plurals name="ai_skipped">
         <item quantity="one">%d skipped</item>

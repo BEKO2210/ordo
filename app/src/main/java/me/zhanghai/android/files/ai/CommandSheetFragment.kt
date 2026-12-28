@@ -112,6 +112,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var netNote: String? = null
     private var leftOut: List<String> = emptyList()
     private var executing = false
+    // The run itself: never stored in [job], so a new typed command cannot cancel its result and Undo.
+    private var runJob: Job? = null
+    // Process was killed mid-run: show once, do not start the command again.
+    private var interruptedRun = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         _binding = CommandSheetBinding.inflate(inflater, container, false)
@@ -123,6 +127,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             // The screen turned while the command runs: asking for it again would do it twice. Its result comes by itself.
             dismiss()
             return
+        }
+        // A new process: the old UUID is gone, half the work may already be on disk, and there is no journal to Undo.
+        if (state != null && shouldReportInterrupted(state.getString(STATE_EXECUTING), PROCESS)) {
+            interruptedRun = true
         }
         // No controls can submit a command until its saved design has loaded.
         binding.contentLayout.isInvisible = true
@@ -244,10 +252,18 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             answer { injected }
             return
         }
+        if (interruptedRun) {
+            text = state?.getString(STATE_TEXT).orEmpty()
+            binding.commandEdit.setText(text)
+            binding.removeModelButton.isVisible = false
+            showMessage(R.string.ai_interrupted_title, getString(R.string.ai_interrupted_text), retry = true)
+            return
+        }
         // Opened with a ready plan (e.g. an analysis suggestion): no model needed, straight to the preview.
+        // Also after a rotation: falling through would open setup or re-ask the model and lose the suggestion.
         val presetPlan = arguments?.getString(ARG_PLAN)?.let(CommandPlan::parse)
-        if (presetPlan != null && state == null) {
-            text = arguments?.getString(ARG_TEXT).orEmpty()
+        if (presetPlan != null) {
+            text = state?.getString(STATE_TEXT) ?: arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
             binding.removeModelButton.isVisible = false
             startJob { evaluate(presetPlan) }
@@ -628,6 +644,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private fun submit() {
         // Enter can arrive before the design has loaded; `design` is unset until then.
         if (!designBound) {
+            return
+        }
+        // A run in progress must keep its result and Undo; a second command waits.
+        if (executing || runJob?.isActive == true) {
             return
         }
         text = binding.commandEdit.text.toString().trim()
@@ -1061,10 +1081,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     /** A whole top-level folder or many files: a second, explicit confirmation with count and size. */
     private fun confirmLargeDelete(outcome: Outcome.Ready) {
         val context = requireContext()
+        // The preview's snapshot: not a fresh main-thread stat of every file.
+        val bytes = files.sumOf { seen[it.path]?.length ?: it.length() }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
             .setTitle(context.quantity(R.plurals.ai_large_delete_title, files.size, files.size))
             .setMessage(getString(R.string.ai_large_delete_text, display(outcome.source),
-                files.sumOf { it.length() }.asFileSize().formatHumanReadable(context)))
+                bytes.asFileSize().formatHumanReadable(context)))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.ai_action_delete) { _, _ -> execute() }
             .show()
@@ -1072,6 +1094,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     private fun execute() {
         val outcome = ready ?: return
+        if (executing || runJob?.isActive == true) return
         ready = null
         executing = true
         val plan = outcome.plan
@@ -1083,9 +1106,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val screen = ScreenInFront(requireActivity())
         job?.cancel()
         show(binding.loadingLayout)
+        // No second command while this one runs: hide the field that submit() would take.
+        binding.commandLayout.isVisible = false
         binding.cancelButton.isVisible = false
         binding.loadingText.setText(getString(R.string.ai_running))
-        job = UNDO_SCOPE.launch {
+        runJob = UNDO_SCOPE.launch {
             val journal = runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen)
             scan(context, journal)
             val done = when (plan.action) {
@@ -1405,7 +1430,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         TransitionManager.beginDelayedTransition(binding.contentLayout, MaterialFadeThrough())
         listOf(binding.setupLayout, binding.loadingLayout, binding.messageLayout, binding.previewCard)
             .forEach { it.isVisible = it == view }
-        binding.commandLayout.isVisible = withInput || view == binding.loadingLayout
+        // Thinking keeps the field (and Cancel); a confirmed run must not take a second command.
+        binding.commandLayout.isVisible = withInput || (view == binding.loadingLayout && !executing)
         binding.exampleScroll.isVisible = view == binding.messageLayout
         binding.subtitleText.isVisible = view == binding.setupLayout
         binding.thinkingOrb.thinking = view == binding.loadingLayout
@@ -1497,6 +1523,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private const val ARG_PLAN = "plan"
         private const val ARG_TEXT = "text"
         private const val ARG_MODEL_ANSWER = "model_answer"
+
+        /** True when [savedExecuting] was written by another process (killed mid-run), not a live rotation. */
+        internal fun shouldReportInterrupted(savedExecuting: String?, processId: String): Boolean =
+            savedExecuting != null && savedExecuting != processId
 
         /** Debug builds only: [answer] stands in for the model's JSON answer to [text] (see DebugAiActivity). */
         fun withModelAnswer(text: String, answer: String) = CommandSheetFragment().apply {

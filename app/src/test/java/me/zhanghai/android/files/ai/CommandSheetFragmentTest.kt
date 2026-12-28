@@ -855,6 +855,53 @@ class CommandSheetFragmentTest {
     }
 
     @Test
+    fun shouldReportInterrupted_onlyForAForeignProcessId() {
+        assertFalse(CommandSheetFragment.shouldReportInterrupted(null, "live"))
+        assertFalse(CommandSheetFragment.shouldReportInterrupted("live", "live"))
+        assertTrue(CommandSheetFragment.shouldReportInterrupted("dead", "live"))
+    }
+
+    @Test
+    fun aPresetPlanSurvivesARotationWithoutAModel() {
+        file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        controller.recreate()
+        sheet = activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) as CommandSheetFragment
+        waitFor("the preview again") { shown(R.id.previewCard) }
+        assertFalse(shown(R.id.setupLayout))
+        assertEquals(context.getString(R.string.ai_action_move), text(R.id.actionTitle))
+    }
+
+    @Test
+    fun aKilledProcessDuringARunShowsInterruptedInsteadOfResubmitting() {
+        file("Download/a.pdf")
+        folder("Documents")
+        open(moveSheet())
+        waitFor("the preview") { shown(R.id.previewCard) }
+        CommandSheetFragment::class.java.getDeclaredField("executing").apply { isAccessible = true }
+            .setBoolean(sheet, true)
+        val saved = activity.supportFragmentManager.saveFragmentInstanceState(sheet)!!
+        val mState = saved.javaClass.getDeclaredField("mState").apply { isAccessible = true }
+        val bundle = mState.get(saved) as android.os.Bundle
+        // New process: the UUID written by the dead one no longer matches.
+        bundle.putString("executing", "dead-process-id")
+        sheet.dismiss()
+        waitFor("the sheet to close") { activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) == null }
+
+        val restored = moveSheet()
+        restored.setInitialSavedState(saved)
+        restored.show(activity.supportFragmentManager, CommandSheetFragment.TAG)
+        sheet = restored
+        waitForMessage(R.string.ai_interrupted_title)
+        assertEquals(context.getString(R.string.ai_interrupted_text), text(R.id.messageText))
+        assertFalse(shown(R.id.previewCard))
+        assertFalse(shown(R.id.setupLayout))
+        assertTrue(File(root, "Download/a.pdf").exists())
+    }
+
+    @Test
     fun removingTheModelDeletesItAfterAConfirmation() {
         val model = readyModel()
         open(CommandSheetFragment())
