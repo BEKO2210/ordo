@@ -388,7 +388,9 @@ internal object LinuxCopyMove {
         } catch (e: ErrnoException) {
             // A card or a stick that is gone: the name is not on it, and the source must stay.
             if (e.errno == OsConstants.EIO || e.errno == OsConstants.ENODEV || e.errno == OsConstants.ENXIO ||
-                e.errno == OsConstants.ENOENT || e.errno == OsConstants.ENOTCONN) {
+                e.errno == OsConstants.ENOTCONN ||
+                // A name that is no text came here with a replacement character, and such a folder is never found.
+                e.errno == OsConstants.ENOENT && '\uFFFD' !in directory) {
                 throw FileSystemException(path, null, e.message).apply { initCause(e) }
             }
             // Writable but not readable: nothing more can be done for the name.

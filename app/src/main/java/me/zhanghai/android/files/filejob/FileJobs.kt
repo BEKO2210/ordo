@@ -1408,8 +1408,11 @@ class DeleteFileJob(
                                 deleteRecursively(path, transferInfo, actionAllInfo)
                             }
                         }
+                        // Gone as well when the entry was restored or purged meanwhile.
                         Files.notExists(Paths.get(payload.path), LinkOption.NOFOLLOW_LINKS) ->
-                            deleteRecursively(path, transferInfo, actionAllInfo)
+                            if (path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                                deleteRecursively(path, transferInfo, actionAllInfo)
+                            }
                         else -> transferInfo.skipFileIgnoringSize()
                     }
                 }

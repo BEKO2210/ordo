@@ -32,6 +32,8 @@ class RemovableStorageTest {
             org.junit.Assert.assertThrows(java.io.IOException::class.java) {
                 LinuxCopyMove.syncDirectoryOf(File(folder, "missing/a.jpg").path)
             }
+            // A name that is no text cannot be looked up as one: its move goes on, as ever.
+            LinuxCopyMove.syncDirectoryOf(File(folder, "caf\uFFFD/a.jpg").path)
         } finally {
             folder.deleteRecursively()
         }

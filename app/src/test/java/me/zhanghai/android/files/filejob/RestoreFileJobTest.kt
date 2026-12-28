@@ -163,6 +163,22 @@ class RestoreFileJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun aTrashRecordGoneSinceTheScanIsNoError() {
+        val entry = trashed("photo.jpg", "restored meanwhile")
+        val payload = entry.file
+        val info = entry.infoFile
+        mockkObject(Trash)
+        every { Trash.payloadOf(any()) } answers {
+            // Another job finishes with this entry right now.
+            payload.delete()
+            info.delete()
+            payload
+        }
+
+        DeleteFileJob(listOf(info.path()), permanently = true).runJobOk()
+    }
+
+    @Test
     fun restoreFromTrashPutsTheFileBackAndForgetsIt() {
         val entry = trashed("a.txt", "data")
 
