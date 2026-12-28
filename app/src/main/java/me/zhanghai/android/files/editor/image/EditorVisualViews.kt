@@ -351,7 +351,8 @@ class LocalMaskOverlayView @JvmOverloads constructor(
     private fun drawLinearMask(canvas: Canvas, value: LinearGradientMask, bounds: RectF) {
         val start = point(value.start, bounds); val end = point(value.end, bounds)
         overlayPaint.shader = android.graphics.LinearGradient(
-            start.x, start.y, end.x, end.y, tint, Color.TRANSPARENT, Shader.TileMode.CLAMP
+            start.x, start.y, end.x, end.y, if (value.invert) Color.TRANSPARENT else tint,
+            if (value.invert) tint else Color.TRANSPARENT, Shader.TileMode.CLAMP
         )
         canvas.drawRect(bounds, overlayPaint)
         overlayPaint.shader = null
@@ -485,6 +486,9 @@ class LocalMaskOverlayView @JvmOverloads constructor(
                 if (!bounds.contains(event.x, event.y)) return false
                 if (current is BrushMask) {
                     if (current.strokes.size >= maximumBrushStrokes) {
+                        // Or moving on would paint one too many, and the picture's edits could not be read any more.
+                        brushBlocked = true
+                        workingPoints.clear()
                         onBrushStrokeLimitReached?.invoke()
                         return true
                     }

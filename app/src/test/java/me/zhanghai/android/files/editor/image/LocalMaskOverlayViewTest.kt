@@ -87,4 +87,20 @@ class LocalMaskOverlayViewTest {
 
         assertEquals(mask, view.mask)
     }
+
+    /** One more, and the recipe is refused as a whole when the picture is opened again. */
+    @Test
+    fun noBrushStrokeBeyondTheLimitIsPainted() {
+        val full = BrushMask(List(3) { BrushStroke(listOf(MaskPoint(.5f, .5f)), .1f, .5f) })
+        view.maximumBrushStrokes = 3
+        view.mask = full
+        var reached = 0
+        view.onBrushStrokeLimitReached = { ++reached }
+
+        quickDrag(300f, 400f, 700f, 600f)
+
+        assertEquals(1, reached)
+        assertEquals(full, view.mask)
+        assertTrue(finals.isEmpty())
+    }
 }
