@@ -25,7 +25,7 @@ LANGS = {
         locale='en-US', release='release', license='License: {lic}', badge_license='license',
         new='New in {v}',
         all_new='[All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)',
-        status='Current version {v} · [release v{v}]({url}) · Android {min} and later '
+        status='Current version {v} · [all releases]({url}) · Android {min} and later '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='en', shots_alt=('Home in the new and the classic design',
                                    'Home in dark mode, new and classic'),
@@ -37,7 +37,7 @@ LANGS = {
         locale='de-DE', release='Version', license='Lizenz: {lic}', badge_license='Lizenz',
         new='Neu in {v}',
         all_new='[Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)',
-        status='Aktuelle Version {v} · [Release v{v}]({url}) · ab Android {min} '
+        status='Aktuelle Version {v} · [alle Releases]({url}) · ab Android {min} '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='de', shots_alt=('Startseite im neuen und im klassischen Stil',
                                    'Startseite im Dunkelmodus, neu und klassisch'),
@@ -144,7 +144,8 @@ def tests(root, t):
 
 def render(root, t, g, lic):
     loc, v = t['locale'], g['v']
-    url = f'https://github.com/{REPO}/releases/tag/v{v}'
+    # Not the version's own page: a version in Play's open test has none until its final build.
+    url = f'https://github.com/{REPO}/releases'
     shield = lambda s: s.replace('-', '--').replace(' ', '%20')
     log = f'fastlane/metadata/android/{loc}/changelogs/default.txt'
     return {
