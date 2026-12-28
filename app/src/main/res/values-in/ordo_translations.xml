@@ -1943,4 +1943,5 @@
     <string name="video_play_as_music">Putar sebagai musik</string>
     <string name="video_add_to_music_playlist">Tambahkan ke playlist musik…</string>
     <string name="video_no_audio">“%1$s” tidak memiliki trek audio.</string>
+    <string name="file_list_show_in_folder_hidden">Berkas ini tersembunyi. Aktifkan tampilan berkas tersembunyi untuk melihatnya.</string>
 </resources>

@@ -492,7 +492,7 @@ class FileListFragmentTest {
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, ".secret.txt"))))
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals(string(R.string.file_list_action_show_hidden_files), ShadowToast.getTextOfLatestToast())
+        assertEquals(string(R.string.file_list_show_in_folder_hidden), ShadowToast.getTextOfLatestToast())
         assertEquals(emptySet<String>(), selectedNames())
     }
 

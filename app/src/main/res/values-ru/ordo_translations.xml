@@ -1941,4 +1941,5 @@
     <string name="video_play_as_music">Воспроизвести как музыку</string>
     <string name="video_add_to_music_playlist">Добавить в музыкальный плейлист…</string>
     <string name="video_no_audio">В «%1$s» нет звуковой дорожки.</string>
+    <string name="file_list_show_in_folder_hidden">Этот файл скрыт. Включите показ скрытых файлов, чтобы увидеть его.</string>
 </resources>

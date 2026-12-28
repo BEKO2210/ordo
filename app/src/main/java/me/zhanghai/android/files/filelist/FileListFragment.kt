@@ -189,6 +189,7 @@ import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
@@ -471,7 +472,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.layoutManager = layoutManager
         adapter = FileListAdapter(this)
         binding.recyclerView.adapter = adapter
-        fileListReveal = FileListReveal(binding.recyclerView, layoutManager) { adapter.viewType.isGrid }
+        fileListReveal = FileListReveal(binding.recyclerView) {
+            requireContext().dpToDimension(if (adapter.viewType.isGrid) 12f else 17f)
+        }
         binding.recyclerView.addItemDecoration(
             object : RecyclerView.ItemDecoration() {
                 override fun getItemOffsets(
@@ -698,7 +701,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         miniBinding = null
         miniFastScroller = null
         goldenHeader = null
-        fileListReveal?.cancel()
+        fileListReveal?.stop()
         fileListReveal = null
         emptyHidesSpeedDial = false
     }
@@ -1252,7 +1255,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
-        if (expanded) fileListReveal?.cancel()
+        if (expanded) fileListReveal?.stop()
         updateViewSortMenuItems()
     }
 
@@ -1319,7 +1322,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             updateAdapterFileList()
         } else {
             // This resets animation as well.
-            fileListReveal?.cancel()
+            fileListReveal?.stop()
             adapter.clear()
         }
         if (stateful is Success) {
@@ -1327,16 +1330,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             folderMotion?.onListShown(currentPath)
             focusPath?.takeUnless { focusHandled }?.let { path ->
                 focusHandled = true
-                when (focusRevealOutcome(path, adapter.list, files.orEmpty())) {
-                    FocusRevealOutcome.READY -> {
-                        val index = focusedFileIndex(adapter.list, path)
-                        if (index >= 0) {
-                            fileListReveal?.reveal(index, adapter.getItem(index))
-                        }
-                    }
-                    FocusRevealOutcome.HIDDEN ->
-                        showToast(R.string.file_list_action_show_hidden_files)
-                    FocusRevealOutcome.MISSING -> showToast(R.string.file_job_reason_gone)
+                val index = focusedFileIndex(adapter.list, path)
+                when {
+                    index >= 0 -> fileListReveal?.reveal(index)
+                    focusedFileIndex(files.orEmpty(), path) >= 0 -> showToast(R.string.file_list_show_in_folder_hidden)
+                    else -> showToast(R.string.file_job_reason_gone)
                 }
             }
         }
@@ -1482,9 +1480,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun updateAdapterFileList() {
         val files = viewModel.fileListStateful.value?.let(::visibleFiles) ?: return
-        fileListReveal?.cancel()
         // An AI list keeps its own order (largest or newest first), like search results.
         adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching || showRequest != null)
+        focusPath?.let { fileListReveal?.onListChanged(focusedFileIndex(adapter.list, it)) }
     }
 
     private fun updateShowHiddenFilesMenuItem() {

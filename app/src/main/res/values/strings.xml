@@ -1477,4 +1477,5 @@
         <item quantity="other">%1$,d names adapted, because some characters aren’t allowed there.</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">The original file is kept at %1$s. Ordo could not finish restoring it. Open this folder to recover the copy.</string>
+    <string name="file_list_show_in_folder_hidden">This file is hidden. Turn on “Show hidden files” to see it.</string>
 </resources>

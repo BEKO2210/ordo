@@ -8,301 +8,213 @@ package me.zhanghai.android.files.filelist
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
-import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.View
-import androidx.core.graphics.ColorUtils
-import androidx.core.view.ViewCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearSmoothScroller
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
+import androidx.core.view.OneShotPreDrawListener
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java8.nio.file.Path
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.compat.foregroundCompat
-import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.ui.Motion
-import me.zhanghai.android.files.util.asColor
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
-import me.zhanghai.android.files.util.getDrawableCompat
 
-internal enum class FocusRevealOutcome { READY, HIDDEN, MISSING }
+private const val SCROLL_MILLIS = 800L
+private const val FADE_IN = 350f
+private const val HOLD = 150f
+private const val FADE_OUT = 450f
+private const val PAUSE = 200f
+private const val BLINK = FADE_IN + HOLD + FADE_OUT
+internal const val REVEAL_BLINKS_MILLIS = (2 * BLINK + PAUSE).toLong()
+internal const val REVEAL_STEADY_MILLIS = 1500L
 
-internal fun focusRevealOutcome(path: Path, visible: List<FileItem>, allInFolder: List<FileItem>): FocusRevealOutcome {
-    val index = focusedFileIndex(visible, path)
-    if (index >= 0) return FocusRevealOutcome.READY
-    if (focusedFileIndex(allInFolder, path) >= 0) return FocusRevealOutcome.HIDDEN
-    return FocusRevealOutcome.MISSING
+/** How strong the fill is [millis] after the first blink began, 0 to 1. */
+internal fun revealStrength(millis: Float): Float {
+    val inBlink = if (millis < BLINK + PAUSE) millis else millis - BLINK - PAUSE
+    return when {
+        inBlink < FADE_IN -> inBlink / FADE_IN
+        inBlink < FADE_IN + HOLD -> 1f
+        else -> 1f - (inBlink - FADE_IN - HOLD) / FADE_OUT
+    }.coerceIn(0f, 1f)
 }
-
-internal object FileListRevealTiming {
-    const val SCROLL_MIN_MS = 600
-    const val SCROLL_MAX_MS = 900
-    const val FADE_IN_MS = 350L
-    const val HOLD_MS = 150L
-    const val FADE_OUT_MS = 450L
-    const val PAUSE_MS = 200L
-    const val STEADY_FILL_MS = 1500L
-
-    fun scrollDurationMs(rowDistance: Int): Int {
-        if (rowDistance <= 0) return SCROLL_MIN_MS
-        val t = SCROLL_MIN_MS + (SCROLL_MAX_MS - SCROLL_MIN_MS) * (rowDistance.coerceAtMost(40) / 40f)
-        return t.toInt()
-    }
-}
-
-internal fun revealWaypointIndex(from: Int, to: Int, visibleRows: Int): Int? {
-    val distance = kotlin.math.abs(to - from)
-    val threshold = (visibleRows * 2f).toInt().coerceAtLeast(2)
-    if (distance <= threshold) return null
-    val step = (visibleRows * 1.5f).toInt().coerceAtLeast(1)
-    return (if (to > from) to - step else to + step).coerceIn(0, Int.MAX_VALUE)
-}
-
-internal fun centerScrollOffset(viewportHeight: Int, paddingTop: Int, paddingBottom: Int, itemHeight: Int): Int {
-    val inner = (viewportHeight - paddingTop - paddingBottom).coerceAtLeast(0)
-    return paddingTop + (inner - itemHeight) / 2
-}
-
-internal fun isRowFullyVisible(
-    itemTop: Int,
-    itemBottom: Int,
-    viewportTop: Int,
-    viewportBottom: Int
-): Boolean = itemTop >= viewportTop && itemBottom <= viewportBottom
 
 /**
- * Scrolls a folder list calmly to a file, then blinks its row without selecting it.
- * Touch, user scroll, or [cancel] stop everything; one running reveal replaces another.
+ * "Show in folder": the list scrolls calmly to a file, which then blinks twice. The fill is drawn over the list, never
+ * into a row, so a recycled or rebound row cannot keep it. A touch ends everything at once.
  */
-internal class FileListReveal(
-    private val list: RecyclerView,
-    private val layoutManager: GridLayoutManager,
-    private val isGrid: () -> Boolean,
-) {
-    private var programmaticScroll = false
-    private var highlight: RowHighlight? = null
-    private var scrollListener: RecyclerView.OnScrollListener? = null
-    private var touchListener: RecyclerView.SimpleOnItemTouchListener? = null
-    private var cancelled = false
+internal class FileListReveal(private val list: RecyclerView, private val cornerRadius: () -> Float) {
+    private val layoutManager get() = list.layoutManager as LinearLayoutManager
+    private var position = RecyclerView.NO_POSITION
+    private var animator: ValueAnimator? = null
+    private var pendingLayout: OneShotPreDrawListener? = null
+    private val endSteady = Runnable(::stop)
 
-    private val scrollWatcher = object : RecyclerView.OnScrollListener() {
-        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-            if (newState == RecyclerView.SCROLL_STATE_DRAGGING && !programmaticScroll) cancel()
+    private var strength = 0f
+        set(value) {
+            field = value
+            list.invalidate()
         }
-    }
 
-    fun reveal(index: Int, file: FileItem) {
-        cancel(keepHandled = false)
-        cancelled = false
-        list.addOnScrollListener(scrollWatcher)
-        if (touchListener == null) {
-            touchListener = object : RecyclerView.SimpleOnItemTouchListener() {
-                override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-                    if (e.actionMasked == MotionEvent.ACTION_DOWN) cancel()
-                    return false
-                }
-            }.also { list.addOnItemTouchListener(it) }
+    private val fill = object : RecyclerView.ItemDecoration() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = list.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         }
-        val animate = Motion.any
-        val rowHeight = list.getChildAt(0)?.height?.takeIf { it > 0 }
-            ?: list.context.dpToDimension(64f).toInt()
-        val visibleRows = ((list.height - list.paddingTop - list.paddingBottom) / rowHeight).coerceAtLeast(1)
-        val first = layoutManager.findFirstVisibleItemPosition()
-        val alreadyVisible = layoutManager.findViewByPosition(index)?.let { child ->
-            isRowFullyVisible(
-                child.top, child.bottom, list.paddingTop, list.height - list.paddingBottom
+        private val inset = list.context.dpToDimension(4f)
+
+        override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+            val row = layoutManager.findViewByPosition(position)?.takeIf { strength > 0f } ?: return
+            paint.alpha = (strength * FILL_ALPHA).roundToInt()
+            val radius = cornerRadius()
+            canvas.drawRoundRect(
+                row.left + inset, row.top + inset, row.right - inset, row.bottom - inset, radius, radius, paint
             )
-        } == true
-        if (alreadyVisible) {
-            startHighlight(index, file, animate)
+        }
+    }
+
+    private val touch = object : RecyclerView.SimpleOnItemTouchListener() {
+        override fun onInterceptTouchEvent(list: RecyclerView, event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) list.post(::stop)
+            return false
+        }
+    }
+
+    val isRunning get() = position != RecyclerView.NO_POSITION
+
+    fun reveal(position: Int) {
+        stop()
+        this.position = position
+        list.addItemDecoration(fill)
+        list.addOnItemTouchListener(touch)
+        afterLayout(::approach)
+    }
+
+    /** The list was loaded or sorted anew while this ran: the file is at [position] now, or gone. */
+    fun onListChanged(position: Int) {
+        if (!isRunning) return
+        if (position < 0) stop() else this.position = position
+    }
+
+    fun stop() {
+        if (!isRunning) return
+        position = RecyclerView.NO_POSITION
+        pendingLayout?.removeListener()
+        pendingLayout = null
+        animator?.removeAllListeners()
+        animator?.cancel()
+        animator = null
+        list.removeCallbacks(endSteady)
+        list.removeOnItemTouchListener(touch)
+        list.removeItemDecoration(fill)
+    }
+
+    private fun afterLayout(action: () -> Unit) {
+        list.requestLayout()
+        pendingLayout = OneShotPreDrawListener.add(list) {
+            pendingLayout = null
+            if (isRunning) action()
+        }
+    }
+
+    private fun approach() {
+        val height = viewport
+        if (layoutManager.findViewByPosition(position)?.let { it.top >= list.paddingTop && it.bottom <= list.paddingTop + height } == true) {
+            blink()
             return
         }
-        val from = first.coerceAtLeast(0)
-        val legs = buildScrollLegs(from, index, visibleRows)
-        if (!animate) {
-            jumpTo(index, rowHeight)
-            startHighlight(index, file, animate = false)
+        if (!Motion.any) {
+            jumpToMiddle(::blink)
             return
         }
-        runScrollLegs(legs, rowHeight) {
-            if (!cancelled) startHighlight(index, file, animate = true)
-        }
-    }
-
-    fun cancel(keepHandled: Boolean = true) {
-        if (keepHandled) cancelled = true
-        programmaticScroll = false
-        list.stopScroll()
-        list.removeOnScrollListener(scrollWatcher)
-        highlight?.stop()
-        highlight = null
-        scrollListener?.let { list.removeOnScrollListener(it) }
-        scrollListener = null
-        touchListener?.let { list.removeOnItemTouchListener(it) }
-        touchListener = null
-    }
-
-    private fun buildScrollLegs(from: Int, to: Int, visibleRows: Int): List<Int> {
-        val waypoint = revealWaypointIndex(from, to, visibleRows)
-        return if (waypoint == null) listOf(to) else listOf(waypoint, to)
-    }
-
-    private fun jumpTo(index: Int, rowHeight: Int) {
-        val offset = centerScrollOffset(list.height, list.paddingTop, list.paddingBottom, rowHeight)
-        layoutManager.scrollToPositionWithOffset(index, offset)
-    }
-
-    private fun runScrollLegs(targets: List<Int>, rowHeight: Int, onDone: () -> Unit) {
-        if (targets.isEmpty()) {
-            onDone()
+        val distance = distanceToMiddle(3 * height / 2)
+        if (distance != null) {
+            scroll(distance)
             return
         }
-        val target = targets.first()
-        val rest = targets.drop(1)
-        val distanceRows = kotlin.math.abs(
-            target - layoutManager.findFirstVisibleItemPosition().coerceAtLeast(0)
-        )
-        val durationMs = FileListRevealTiming.scrollDurationMs(distanceRows)
-        val scroller = object : LinearSmoothScroller(list.context) {
-            override fun calculateDtToFit(
-                viewStart: Int,
-                viewEnd: Int,
-                boxStart: Int,
-                boxEnd: Int,
-                snapPreference: Int
-            ): Int {
-                val boxMid = (boxStart + boxEnd) / 2
-                val viewMid = (viewStart + viewEnd) / 2
-                return boxMid - viewMid
-            }
-
-            override fun calculateTimeForScrolling(dx: Int): Int {
-                val total = kotlin.math.abs(distanceRows) * rowHeight.coerceAtLeast(1)
-                if (total == 0) return durationMs
-                return (durationMs * kotlin.math.abs(dx) / total).coerceIn(50, durationMs)
-            }
-
-            override fun calculateTimeForDeceleration(dx: Int): Int =
-                (durationMs * 0.35f).toInt().coerceAtLeast(50)
-        }.apply { targetPosition = target }
-        scrollListener = object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    recyclerView.removeOnScrollListener(this)
-                    scrollListener = null
-                    programmaticScroll = false
-                    if (rest.isEmpty()) onDone() else runScrollLegs(rest, rowHeight, onDone)
-                }
-            }
-        }.also { list.addOnScrollListener(it) }
-        programmaticScroll = true
-        layoutManager.startSmoothScroll(scroller)
+        // Too far to see it pass: about one and a half screens before the file, the rest is scrolled.
+        val first = layoutManager.findFirstVisibleItemPosition()
+        val shown = layoutManager.findLastVisibleItemPosition() - first + 1
+        val before = (3 * shown / 2).coerceAtLeast(1)
+        val start = if (position > first) (position - before).coerceAtLeast(0) else (position + before).coerceAtMost(list.adapter!!.itemCount - 1)
+        layoutManager.scrollToPositionWithOffset(start, 0)
+        afterLayout { distanceToMiddle(3 * height)?.let(::scroll) ?: jumpToMiddle(::blink) }
     }
 
-    private fun startHighlight(index: Int, file: FileItem, animate: Boolean) {
-        list.post {
-            if (cancelled) return@post
-            val row = layoutManager.findViewByPosition(index) ?: return@post
-            val itemLayout = row.findItemLayout() ?: return@post
-            focusForTalkBack(itemLayout, file.name)
-            highlight = RowHighlight(itemLayout, list.context, isGrid()).also {
-                if (animate) it.blinkTwice() else it.showSteady()
+    private val viewport get() = (list.height - list.paddingTop - list.paddingBottom).coerceAtLeast(1)
+
+    /**
+     * How far the file is from the middle of the list, or null when it is further away than [limit]. Rows have different
+     * heights, so the list is scrolled there and back before this frame is drawn.
+     */
+    private fun distanceToMiddle(limit: Int): Int? {
+        val direction = if (position > layoutManager.findFirstVisibleItemPosition()) 1 else -1
+        // Counted by the list itself: at its end a step is shorter than asked for.
+        var moved = 0
+        val counter = object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                moved += dy
             }
+        }
+        list.addOnScrollListener(counter)
+        while (layoutManager.findViewByPosition(position) == null && abs(moved) < limit && list.canScrollVertically(direction)) {
+            list.scrollBy(0, direction * (viewport / 4).coerceAtLeast(1))
+        }
+        val distance = layoutManager.findViewByPosition(position)
+            ?.let { moved + (it.top + it.bottom) / 2 - (list.paddingTop + viewport / 2) }
+        list.scrollBy(0, -moved)
+        list.removeOnScrollListener(counter)
+        return distance
+    }
+
+    private fun jumpToMiddle(then: () -> Unit) {
+        layoutManager.scrollToPositionWithOffset(position, viewport / 2)
+        afterLayout {
+            layoutManager.findViewByPosition(position)?.let { list.scrollBy(0, (it.top + it.bottom) / 2 - (list.paddingTop + viewport / 2)) }
+            then()
         }
     }
 
-    private fun View.findItemLayout(): View? =
-        if (id == R.id.itemLayout) this else (this as? android.view.ViewGroup)?.findViewById(R.id.itemLayout)
-
-    private fun focusForTalkBack(itemLayout: View, name: String) {
-        itemLayout.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED)
-        ViewCompat.performAccessibilityAction(
-            itemLayout,
-            AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS,
-            null
-        )
-        itemLayout.contentDescription = name
-        itemLayout.announceForAccessibility(name)
+    private fun scroll(distance: Int) {
+        var done = 0
+        animate(SCROLL_MILLIS, AccelerateDecelerateInterpolator(), {
+            val next = (distance * it).roundToInt()
+            list.scrollBy(0, next - done)
+            done = next
+        }) {
+            // Loaded or sorted anew on the way.
+            if (layoutManager.findViewByPosition(position) == null) jumpToMiddle(::blink) else blink()
+        }
     }
 
-    private class RowHighlight(
-        private val itemLayout: View,
-        context: Context,
-        grid: Boolean,
-    ) {
-        private val baseForeground = itemLayout.foregroundCompat
-        private val fillAlpha = 0.22f
-        private val cornerDp = if (grid) 12f else 17f
-        private val insetDp = if (grid) 4f else 4f
-        private val fillColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary).asColor().value
-        private val fillDrawable = GradientDrawable().apply {
-            cornerRadius = context.dpToDimension(cornerDp)
-            setColor(ColorUtils.setAlphaComponent(fillColor, (fillAlpha * 255).toInt()))
+    private fun blink() {
+        layoutManager.findViewByPosition(position)?.findViewById<View>(R.id.itemLayout)
+            ?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+        if (Motion.any) {
+            animate(REVEAL_BLINKS_MILLIS, LinearInterpolator(), { strength = revealStrength(it * REVEAL_BLINKS_MILLIS) }, ::stop)
+        } else {
+            strength = 1f
+            list.postDelayed(endSteady, REVEAL_STEADY_MILLIS)
         }
-        private var animator: Animator? = null
+    }
 
-        init {
-            val ripple = baseForeground ?: context.getDrawableCompat(R.drawable.file_item_ripple)
-                ?: ColorDrawable(Color.TRANSPARENT)
-            val layer = LayerDrawable(arrayOf(ripple, fillDrawable))
-            val inset = context.dpToDimension(insetDp).toInt()
-            layer.setLayerInset(1, inset, inset, inset, inset)
-            itemLayout.foregroundCompat = layer
-            fillDrawable.alpha = 0
+    private fun animate(millis: Long, curve: android.animation.TimeInterpolator, update: (Float) -> Unit, end: () -> Unit) {
+        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = millis
+            interpolator = curve
+            addUpdateListener { update(it.animatedValue as Float) }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) = end()
+            })
+            start()
         }
+    }
 
-        fun blinkTwice() {
-            val totalMs = (FileListRevealTiming.FADE_IN_MS + FileListRevealTiming.HOLD_MS +
-                FileListRevealTiming.FADE_OUT_MS + FileListRevealTiming.PAUSE_MS +
-                FileListRevealTiming.FADE_IN_MS + FileListRevealTiming.HOLD_MS +
-                FileListRevealTiming.FADE_OUT_MS).toInt()
-            animator = ValueAnimator.ofInt(0, totalMs).apply {
-                duration = totalMs.toLong()
-                addUpdateListener { updateFill((it.animatedValue as Int).toFloat()) }
-                addListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) = stop()
-                })
-                start()
-            }
-        }
-
-        fun showSteady() {
-            fillDrawable.alpha = (fillAlpha * 255).toInt()
-            itemLayout.postDelayed({
-                stop()
-            }, FileListRevealTiming.STEADY_FILL_MS)
-        }
-
-        fun stop() {
-            animator?.cancel()
-            animator = null
-            itemLayout.foregroundCompat = baseForeground
-        }
-
-        private fun updateFill(ms: Float) {
-            val cycle = FileListRevealTiming.FADE_IN_MS + FileListRevealTiming.HOLD_MS +
-                FileListRevealTiming.FADE_OUT_MS
-            val alpha = when {
-                ms < FileListRevealTiming.FADE_IN_MS -> ms / FileListRevealTiming.FADE_IN_MS
-                ms < FileListRevealTiming.FADE_IN_MS + FileListRevealTiming.HOLD_MS -> 1f
-                ms < cycle -> 1f - (ms - FileListRevealTiming.FADE_IN_MS - FileListRevealTiming.HOLD_MS) /
-                    FileListRevealTiming.FADE_OUT_MS
-                ms < cycle + FileListRevealTiming.PAUSE_MS -> 0f
-                ms < cycle + FileListRevealTiming.PAUSE_MS + FileListRevealTiming.FADE_IN_MS ->
-                    (ms - cycle - FileListRevealTiming.PAUSE_MS) / FileListRevealTiming.FADE_IN_MS
-                ms < cycle + FileListRevealTiming.PAUSE_MS + FileListRevealTiming.FADE_IN_MS +
-                    FileListRevealTiming.HOLD_MS -> 1f
-                else -> 1f - (ms - cycle - FileListRevealTiming.PAUSE_MS - FileListRevealTiming.FADE_IN_MS -
-                    FileListRevealTiming.HOLD_MS) / FileListRevealTiming.FADE_OUT_MS
-            }.coerceIn(0f, 1f)
-            fillDrawable.alpha = (alpha * fillAlpha * 255).toInt()
-        }
-
+    private companion object {
+        const val FILL_ALPHA = 0.30f * 255
     }
 }
