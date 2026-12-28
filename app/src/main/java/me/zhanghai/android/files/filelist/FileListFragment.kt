@@ -89,6 +89,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.viewer.image.bindFileSharing
+import me.zhanghai.android.files.viewer.image.shareFiles
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
@@ -167,7 +169,6 @@ import me.zhanghai.android.files.util.create
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
@@ -364,6 +365,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+        bindFileSharing()
 
         if (shouldFinishLostShow(
                 savedInstanceState != null,
@@ -2394,18 +2396,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun shareFile(path: Path, mimeType: MimeType) {
         shareFiles(listOf(path), listOf(mimeType))
-    }
-
-    private fun shareFiles(paths: List<Path>, mimeTypes: List<MimeType>) {
-        // The provider refuses archive entries: a job copies them to the open cache and shares the copy.
-        if (paths.any { it.isArchivePath }) {
-            FileJobService.share(paths, mimeTypes, requireContext())
-            return
-        }
-        val uris = paths.map { it.fileProviderUri }
-        val intent = uris.createSendStreamIntent(mimeTypes)
-            .withChooser()
-        startActivitySafe(intent)
     }
 
     override fun copyPath(file: FileItem) {

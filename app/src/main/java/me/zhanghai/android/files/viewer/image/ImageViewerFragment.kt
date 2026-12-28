@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.viewer.image
 
-import android.app.Dialog
 import android.content.Intent
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
@@ -21,7 +20,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
-import android.widget.ProgressBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
@@ -37,12 +35,9 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
@@ -52,12 +47,8 @@ import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
-import me.zhanghai.android.files.editor.image.showImageExportDialog
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
-import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.fileProviderUri
-import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -72,7 +63,6 @@ import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
 import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.args
-import me.zhanghai.android.files.util.createSendImageIntent
 import me.zhanghai.android.files.util.extraPathList
 import me.zhanghai.android.files.util.finish
 import me.zhanghai.android.files.util.getColorByAttr
@@ -81,7 +71,6 @@ import me.zhanghai.android.files.util.mediumAnimTime
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.trashFailedDialog
@@ -97,7 +86,6 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import java.io.File
 import java8.nio.file.Path
-import java8.nio.file.Paths
 import kotlin.math.abs
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
@@ -111,7 +99,6 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val args by args<Args>()
     private val argsPaths by lazy { args.intent.extraPathList }
     private val pathsModel by viewModels<ImageViewerPathsViewModel>()
-    private val editedShareModel by viewModels<EditedShareViewModel>()
 
     private lateinit var paths: MutableList<Path>
 
@@ -130,10 +117,6 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private var systemBarsVisible: Boolean? = null
     private var currentRecipe: EditRecipe? = null
     private var recipeLoadJob: Job? = null
-    private var shareJob: Job? = null
-    private var shareChoiceDialog: Dialog? = null
-    private var shareOptionsDialog: Dialog? = null
-    private var shareProgressDialog: Dialog? = null
 
     private lateinit var adapter: ImageViewerAdapter
 
@@ -288,12 +271,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 }
             }
         }
-        // Started only: the share sheet opens when the viewer is in front, also after a rotation during the render.
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                editedShareModel.state.collect(::onEditedShareState)
-            }
-        }
+        bindFileSharing()
         viewLifecycleOwner.lifecycleScope.launch {
             ImageRecipeChanges.updates.collect {
                 if (::adapter.isInitialized) {
@@ -708,93 +686,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             .load(path.toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() }
 
     private fun share() {
-        val path = currentPath
-        if (path.isArchivePath) {
-            FileJobService.share(listOf(path), listOf(MimeType.IMAGE_ANY), requireContext())
-            return
-        }
-        if (!path.isLinuxPath) {
-            shareOriginal(path)
-            return
-        }
-        // Read again, not the recipe of the page: a paste from the overflow saves without telling this fragment.
-        val context = requireContext()
-        shareJob?.cancel()
-        shareJob = viewLifecycleOwner.lifecycleScope.launch {
-            val recipe = withContext(Dispatchers.IO) { runCatching { loadRecipe(context, path) }.getOrNull() }
-            if (shareAsksForVersion(recipe)) showShareChoice(path, recipe!!) else shareOriginal(path)
-        }
-    }
-
-    private fun shareOriginal(path: Path) {
-        val intent = path.fileProviderUri.createSendImageIntent().withChooser()
-        startActivitySafe(intent)
-    }
-
-    /** The viewer shows the edit, so the edited version comes first and is preselected. */
-    private fun showShareChoice(path: Path, recipe: EditRecipe) {
-        var edited = true
-        shareChoiceDialog?.dismiss()
-        shareChoiceDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.image_viewer_share_which)
-            .setSingleChoiceItems(
-                arrayOf(getString(R.string.image_editor_edited), getString(R.string.image_editor_original)), 0
-            ) { _, which -> edited = which == 0 }
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.share) { _, _ ->
-                // Rendering reads the file directly, past the provider's checks: never for Ordo's own private files.
-                if (edited && !requireContext().isAppPrivatePath(path)) {
-                    // The same choices as "Export a copy".
-                    shareOptionsDialog = showImageExportDialog(requireContext(), R.string.share) { options ->
-                        editedShareModel.render(path.toFile(), recipe, options)
-                    }
-                } else shareOriginal(path)
-            }
-            .setOnDismissListener { shareChoiceDialog = null }
-            .show()
-    }
-
-    private fun onEditedShareState(state: EditedShareViewModel.State?) {
-        if (state !is EditedShareViewModel.State.Rendering) {
-            shareProgressDialog?.dismiss()
-            shareProgressDialog = null
-        }
-        when (state) {
-            is EditedShareViewModel.State.Rendering -> showShareProgress(state.progress)
-            is EditedShareViewModel.State.Ready -> {
-                editedShareModel.consume()
-                startActivitySafe(
-                    Paths.get(state.file.path).fileProviderUri.createSendImageIntent().withChooser()
-                )
-            }
-            EditedShareViewModel.State.Failed -> {
-                editedShareModel.consume()
-                showToast(R.string.image_viewer_share_edited_error)
-            }
-            null -> {}
-        }
-    }
-
-    private fun showShareProgress(progress: Float) {
-        val bar = shareProgressDialog?.findViewById<ProgressBar>(android.R.id.progress)
-            ?: ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal)
-                .apply { id = android.R.id.progress; max = 100 }
-        bar.progress = (progress * 100).toInt()
-        if (shareProgressDialog == null) shareProgressDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.image_viewer_share_preparing)
-            .setView(bar)
-            .setNegativeButton(R.string.image_editor_cancel) { _, _ -> editedShareModel.cancel() }
-            .setCancelable(false)
-            .show()
-    }
-
-    // A plain dialog outlives its window on rotation (WindowLeaked); a running render shows its progress again.
-    override fun onDestroyView() {
-        shareChoiceDialog?.dismiss()
-        shareOptionsDialog?.dismiss()
-        shareProgressDialog?.dismiss()
-        shareProgressDialog = null
-        super.onDestroyView()
+        shareFiles(listOf(currentPath), listOf(MimeType.IMAGE_ANY))
     }
 
     internal val currentPath: Path

@@ -19,6 +19,10 @@ import io.mockk.every
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import java.time.Duration
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.LoadedRecipe
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -26,6 +30,7 @@ import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +74,7 @@ class GallerySelectionScreenTest {
         controller.pause().stop().destroy()
         idle()
         unmockkConstructor(GalleryRepository::class)
+        unmockkConstructor(EditRecipeStore::class)
     }
 
     @Test
@@ -101,6 +107,29 @@ class GallerySelectionScreenTest {
         assertEquals(selectedTitle(2), activity.title)
         assertEquals(listOf(true, true, false), listOf("alpha", "beta", "gamma").map { tile(it)!!.isSelected })
         assertDeleteAsksFor(2)
+    }
+
+    @Test
+    fun sharingAnEditedSelectionAsksAndKeepsTheSelectionAcrossRotation() {
+        mockkConstructor(EditRecipeStore::class)
+        every { anyConstructed<EditRecipeStore>().load(any()) } answers {
+            assertTrue(Looper.myLooper() != Looper.getMainLooper())
+            LoadedRecipe(EditRecipe(listOf(ExposureOperation(1f))), emptyList())
+        }
+        activity.findViewById<View>(R.id.selectionShareButton).performClick()
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.listView?.adapter?.count == 2 }
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        assertEquals(selectedTitle(2), activity.title)
+        assertEquals(0, (ShadowDialog.getLatestDialog() as AlertDialog).listView.checkedItemPosition)
+        controller.recreate()
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.isShowing == true }
+        assertEquals(selectedTitle(2), activity.title)
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        assertEquals(selectedTitle(2), activity.title)
     }
 
     private fun assertDeleteAsksFor(count: Int) {

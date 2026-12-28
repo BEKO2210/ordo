@@ -172,9 +172,10 @@ fun Fragment.showToast(text: CharSequence, duration: Int = Toast.LENGTH_SHORT) {
     requireContext().showToast(text, duration)
 }
 
-fun Fragment.startActivitySafe(intent: Intent, options: Bundle? = null) {
+fun Fragment.startActivitySafe(intent: Intent, options: Bundle? = null): Boolean {
     try {
         startActivity(intent, options)
+        return true
     } catch (e: ActivityNotFoundException) {
         showToast(R.string.activity_not_found)
     } catch (e: SecurityException) {
@@ -186,6 +187,7 @@ fun Fragment.startActivitySafe(intent: Intent, options: Bundle? = null) {
         if (e.cause !is TransactionTooLargeException) throw e
         showToast(R.string.too_many_files)
     }
+    return false
 }
 
 fun Fragment.startActivityForResultSafe(intent: Intent, requestCode: Int, options: Bundle? = null) {

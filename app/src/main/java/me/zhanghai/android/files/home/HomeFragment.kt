@@ -50,6 +50,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.viewer.image.bindFileSharing
+import me.zhanghai.android.files.viewer.image.shareFiles
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
@@ -78,7 +80,6 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.ui.setGlassAmount
@@ -147,6 +148,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        bindFileSharing()
         recentAdapter = RecentFileAdapter(
             onClick = { file ->
                 startActivitySafe(
@@ -329,9 +331,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                     .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                     .withChooser()
             )
-            R.id.action_share -> startActivitySafe(
-                listOf(file.path.fileProviderUri).createSendStreamIntent(listOf(file.mimeType)).withChooser()
-            )
+            R.id.action_share -> shareFiles(listOf(file.path), listOf(file.mimeType))
             R.id.action_copy_to, R.id.action_move_to -> {
                 pendingTransfer = (action == R.id.action_copy_to) to file.path
                 transferTargetLauncher.launch(file.path.parent)

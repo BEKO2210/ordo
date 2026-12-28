@@ -35,6 +35,10 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.file.fileProviderUri
+import org.robolectric.shadows.ShadowToast
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
@@ -97,6 +101,7 @@ class ImageViewerScreenTest {
             resetSnackbarManager()
             unmockkObject(Trash)
             unmockkStatic(Paths::class)
+            unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         }
     }
 
@@ -190,8 +195,9 @@ class ImageViewerScreenTest {
     fun shareHandsTheOriginalToAChooser() {
         val activity = launchPictures(picture("a.png"))
         activity.findViewById<View>(R.id.shareButton).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        val chooser = shadowOf(activity).nextStartedActivity
+        var started: Intent? = null
+        idleMainUntil { started = started ?: shadowOf(activity).nextStartedActivity; started != null }
+        val chooser = started!!
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         @Suppress("DEPRECATION")
         val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
@@ -202,6 +208,37 @@ class ImageViewerScreenTest {
         assertTrue(stream.toString(), stream.toString().contains("a.png"))
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertNotNull(send.clipData)
+    }
+
+    @Test
+    fun anEditedPictureSharesTheOriginalOnlyAfterAnExplicitChoice() {
+        val file = picture("private.png")
+        File(file.path + EditRecipeStore.SUFFIX).writeText(EditRecipe(listOf(ExposureOperation(1f))).toJson())
+        val activity = launchPictures(file)
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        activity.findViewById<View>(R.id.shareButton).performClick()
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.listView?.adapter?.count == 2 }
+        assertNull(shadowOf(activity).nextStartedActivity)
+        val dialog = latestDialog()
+        assertEquals(0, dialog.listView.checkedItemPosition)
+        dialog.listView.performItemClick(null, 1, 1)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        var chooser: Intent? = null
+        idleMainUntil { chooser = chooser ?: shadowOf(activity).nextStartedActivity; chooser != null }
+        assertEquals(nio(file).fileProviderUri, chooser!!.clipData!!.getItemAt(0).uri)
+    }
+
+    @Test
+    fun anUnreadableRecipeReportsFailureWithoutSharing() {
+        val file = picture("damaged.png")
+        File(file.path + EditRecipeStore.SUFFIX).writeText("damaged recipe")
+        val activity = launchPictures(file)
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        activity.findViewById<View>(R.id.shareButton).performClick()
+        idleMainUntil { ShadowToast.getTextOfLatestToast() == activity.getString(R.string.image_viewer_share_edited_error) }
+        assertNull(shadowOf(activity).nextStartedActivity)
     }
 
     @Test
