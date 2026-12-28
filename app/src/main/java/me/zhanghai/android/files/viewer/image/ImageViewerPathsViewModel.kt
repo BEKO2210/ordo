@@ -22,8 +22,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.TrashUndo
@@ -126,6 +128,10 @@ class ImageViewerPathsViewModel : ViewModel() {
                 withContext(NonCancellable + Dispatchers.IO) {
                     path.resolveSibling(newName).also {
                         path.moveTo(it, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                        if (path.isLinuxPath && it.isLinuxPath) {
+                            EditRecipeStore(File(application.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
+                                .moveBeside(path.toFile().toPath(), it.toFile().toPath())
+                        }
                     }
                 }
             } catch (e: CancellationException) {

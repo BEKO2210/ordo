@@ -344,6 +344,38 @@ class ImageEditorStateTest {
         assertEquals(state.recipe, EditRecipe.parse(state.recipe.toJson()).recipe)
     }
 
+    @Test fun cropSessionKeepsHealSpotWhenNarrowedThenWidenedAcrossDrags() {
+        val stroke = BrushStroke(listOf(MaskPoint(.1f, .5f)), .08f, .5f)
+        val state = ImageEditorState(
+            EditRecipe(listOf(HealOperation(listOf(stroke)))), sourceSize = ImageSize(sourceWidth, sourceHeight)
+        )
+        state.setGeometrySession(true)
+        state.beginChange()
+        state.set(CropOperation(.3f, 0f, 1f, 1f))
+        state.endChange()
+        assertTrue(state.canUndo)
+        state.beginChange()
+        state.set(CropOperation(0f, 0f, 1f, 1f))
+        state.endChange()
+        assertEquals(stroke, state.recipe.operations.filterIsInstance<HealOperation>().single().strokes.single())
+        // Two separate undo steps for the two drags.
+        assertTrue(state.undo())
+        assertTrue(state.undo())
+        assertFalse(state.undo())
+        state.redo(); state.redo()
+        state.setGeometrySession(false)
+        state.set(CropOperation(.3f, 0f, 1f, 1f))
+        assertTrue(state.recipe.operations.none { it is HealOperation })
+    }
+
+    @Test fun heldCurvePointWithoutMovementIsRemovedAndADraggedOneStays() {
+        assertTrue(shouldRemoveHeldCurvePoint(1, 3, 500, moved = false))
+        assertFalse(shouldRemoveHeldCurvePoint(1, 3, 500, moved = true))
+        assertFalse(shouldRemoveHeldCurvePoint(1, 3, 499, moved = false))
+        assertFalse(shouldRemoveHeldCurvePoint(0, 3, 1000, moved = false))
+        assertFalse(shouldRemoveHeldCurvePoint(2, 3, 1000, moved = false))
+    }
+
     /** Monkey crash 1.1.8: a tap straight above a curve point gave two points on one x. */
     @Test
     fun curveEditingNeverLeavesTheCurveInvariant() {

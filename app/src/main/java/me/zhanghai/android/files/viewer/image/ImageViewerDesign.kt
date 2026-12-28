@@ -189,7 +189,14 @@ internal class ImageViewerDesign(
         val taken = withContext(Dispatchers.IO) {
             runCatching { path.readImageInfo(MimeType.guessFromPath(path.fileName.toString())).exifInfo?.dateTimeOriginal }.getOrNull()
                 ?: runCatching { path.getLastModifiedTime().toInstant() }.getOrNull()
-        } ?: return
+        }
+        if (taken == null) {
+            // Do not keep the previous picture's day when this one has none.
+            shownDay = null
+            binding.toolbar.title = path.fileName.toString()
+            binding.toolbar.asHeadline(16f, 22f, buttonsDp = 124)
+            return
+        }
         shownDay = taken.atZone(ZoneId.systemDefault()).format(dateFormatter)
         showTitle()
     }

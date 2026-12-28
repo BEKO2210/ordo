@@ -72,6 +72,8 @@ internal class AiStepFlow(
     /** Leaves the step without a word; what it painted or selected goes with it. */
     fun close() {
         if (mode == null) return
+        if (state == State.WORKING) model.cancelExport()
+        val abandoned = copy
         mode = null
         state = null
         copy = null
@@ -79,10 +81,12 @@ internal class AiStepFlow(
         studio.result.result = null
         studio.result.comparing = true
         studio.endExample()
+        studio.working(false)
         studio.photoButton(null)
         host.stopPainting()
         model.eraseStrokes = BrushMask()
         model.clearCutout()
+        abandoned?.let(model::discardCopy)
     }
 
     /** X: the copy just written goes as well. */

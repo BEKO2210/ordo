@@ -66,6 +66,27 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     /**
+     * After [from] was renamed to [to], moves a sidecar that sat beside the picture (and its `.bak`). Private
+     * recipes keyed by path are left to [find]'s legacy path; the file list and the viewer both call this.
+     */
+    fun moveBeside(from: Path, to: Path) {
+        for (ending in listOf(SUFFIX, "$SUFFIX.bak")) {
+            val old = from.resolveSibling(from.fileName.toString() + ending)
+            if (!Files.isRegularFile(old, LinkOption.NOFOLLOW_LINKS)) continue
+            val newer = to.resolveSibling(to.fileName.toString() + ending)
+            try {
+                try {
+                    Files.move(old, newer, StandardCopyOption.ATOMIC_MOVE)
+                } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                    Files.move(old, newer)
+                }
+            } catch (e: java.io.IOException) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    /**
      * The saved recipe file of [original], or null. Private recipes saved by earlier versions are named by the
      * picture's whole content: while any is left, [readLegacy] reads the picture once to find it and renames it.
      */

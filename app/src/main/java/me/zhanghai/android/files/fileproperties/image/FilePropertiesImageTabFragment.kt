@@ -34,8 +34,8 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
         { FilePropertiesImageTabViewModel(args.path, args.mimeType) }
     }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onActivityCreated(savedInstanceState: android.os.Bundle?) {
+        super.onActivityCreated(savedInstanceState)
 
         viewModel.imageInfoLiveData.observe(viewLifecycleOwner) { onImageInfoChanged(it) }
     }

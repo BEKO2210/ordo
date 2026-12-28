@@ -86,6 +86,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreate(savedInstanceState)
 
         setHasOptionsMenu(true)
+        // Before the ViewModel's first load runs: the draft stamp must win over the file's new stamp.
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_DRAFT_STAMP_MILLIS)) {
+            viewModel.restoreDraftStamp(
+                savedInstanceState.getLong(STATE_DRAFT_STAMP_MILLIS),
+                savedInstanceState.getLong(STATE_DRAFT_STAMP_SIZE)
+            )
+        }
 
         lifecycleScope.launchWhenStarted {
             onBackPressedCallback = object : OnBackPressedCallback(false) {
@@ -197,6 +204,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val text = restoredText
             ?: binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
             ?: return
+        viewModel.stampForDraft()?.let { stamp ->
+            outState.putLong(STATE_DRAFT_STAMP_MILLIS, stamp.first.toMillis())
+            outState.putLong(STATE_DRAFT_STAMP_SIZE, stamp.second)
+        }
         if (text.length <= MAX_KEPT_UNSAVED_TEXT_LENGTH) {
             outState.putString(STATE_UNSAVED_TEXT, text)
         } else {
@@ -208,7 +219,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onDestroy() {
         super.onDestroy()
 
-        if (requireActivity().isFinishing) TextEditorDrafts.delete(draftFileName)
+        // Keep a draft the user never saw (load failed after process death).
+        if (requireActivity().isFinishing && restoredText == null) TextEditorDrafts.delete(draftFileName)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -301,7 +313,17 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
                 binding.errorText.text = state.throwable.toUserMessage(requireContext())
-                binding.textEdit.fadeOutUnsafe()
+                val restored = restoredText
+                if (restored != null) {
+                    // Show the draft even when the file cannot be read; keep restoredText so the draft file stays.
+                    binding.textEdit.fadeInUnsafe()
+                    isSettingText = true
+                    binding.textEdit.setText(restored)
+                    isSettingText = false
+                    viewModel.isTextChanged.value = true
+                } else {
+                    binding.textEdit.fadeOutUnsafe()
+                }
             }
         }
     }
@@ -456,6 +478,8 @@ private const val PAPER_DP = 720
 private const val STATE_ENCODING = "encoding"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"
 private const val STATE_UNSAVED_TEXT_FILE = "unsaved_text_file"
+private const val STATE_DRAFT_STAMP_MILLIS = "draft_stamp_millis"
+private const val STATE_DRAFT_STAMP_SIZE = "draft_stamp_size"
 
 // A saved state is limited (about 1 MB for everything); a string takes 2 bytes per character.
 private const val MAX_KEPT_UNSAVED_TEXT_LENGTH = 100_000
@@ -477,3 +501,13 @@ internal fun canSave(
 
 /** False when the user typed after the snapshot that was written, so the editor stays dirty. */
 internal fun savedTextIsCurrent(current: String, saved: String): Boolean = current == saved
+
+/** A restored draft keeps the stamp it was typed against, so Save still reports a conflict. */
+internal fun stampForRestoredDraft(
+    draftStampMillis: Long?,
+    draftStampSize: Long?,
+    fileStampMillis: Long,
+    fileStampSize: Long
+): Pair<Long, Long> =
+    if (draftStampMillis != null && draftStampSize != null) draftStampMillis to draftStampSize
+    else fileStampMillis to fileStampSize

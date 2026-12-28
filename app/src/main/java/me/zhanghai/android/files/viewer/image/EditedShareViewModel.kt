@@ -45,7 +45,7 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
         job = viewModelScope.launch(Dispatchers.IO) {
             val app = getApplication<Application>()
             mutableState.value = try {
-                State.Ready(exportEditedPicture(
+                val file = exportEditedPicture(
                     app, source, recipe,
                     LutStore(File(app.applicationInfo.dataDir, "no_backup/image-edit-luts")), options,
                     output = { extension ->
@@ -53,7 +53,10 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                             source.nameWithoutExtension, extension))
                     },
                     onProgress = { progress -> if (isActive) mutableState.value = State.Rendering(progress) }
-                ))
+                )
+                // exportEditedPicture is blocking; cancellation is only observed in onProgress, so a cancelled
+                // job can still finish and must not open the share sheet or leave a file behind.
+                readyShareState(file, isActive)
             } catch (e: CancellationException) {
                 null
             } catch (e: Exception) {
@@ -77,6 +80,15 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
 
 /** Share asks which version only when a saved edit makes the picture on screen differ from the file. */
 internal fun shareAsksForVersion(recipe: EditRecipe?): Boolean = recipe?.operations?.isNotEmpty() == true
+
+/** [Ready] only while the job is still active; otherwise the produced file is discarded. */
+internal fun readyShareState(file: File, active: Boolean): EditedShareViewModel.State? {
+    if (!active) {
+        file.delete()
+        return null
+    }
+    return EditedShareViewModel.State.Ready(file)
+}
 
 /**
  * `<name>-bearbeitet.<ext>` in a new random folder inside [directory], emptied first: only the latest shared edit

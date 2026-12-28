@@ -31,6 +31,7 @@ data class EditRecipe(val operations: List<EditOperation>, val version: Int = CU
         const val CURRENT_VERSION = 2
 
         fun parse(json: String): LoadedRecipe {
+            require(jsonNestingDepth(json) <= MAX_JSON_NESTING) { "Edit recipe nesting too deep" }
             val root = JSONObject(json)
             val version = root.getInt("version")
             require(version in 1..CURRENT_VERSION) { "Unsupported edit recipe version: $version" }
@@ -392,3 +393,32 @@ internal const val MAX_BRUSH_POINTS_TOTAL = 20_000
 internal const val MAX_HEAL_STROKES = 64
 internal const val MAX_HEAL_SIZE = .15f
 internal const val MAX_ADJUSTMENTS_PER_LOCAL = 4
+/** org.json parses recursively; a crafted sidecar of nested arrays would StackOverflowError the loader. */
+internal const val MAX_JSON_NESTING = 32
+
+/** Greatest `[`/`{` nesting in [json] outside of strings; used before [JSONObject] so a hostile file cannot crash. */
+internal fun jsonNestingDepth(json: String): Int {
+    var depth = 0
+    var max = 0
+    var inString = false
+    var escape = false
+    for (char in json) {
+        if (inString) {
+            when {
+                escape -> escape = false
+                char == '\\' -> escape = true
+                char == '"' -> inString = false
+            }
+            continue
+        }
+        when (char) {
+            '"' -> inString = true
+            '{', '[' -> {
+                depth++
+                if (depth > max) max = depth
+            }
+            '}', ']' -> if (depth > 0) depth--
+        }
+    }
+    return max
+}

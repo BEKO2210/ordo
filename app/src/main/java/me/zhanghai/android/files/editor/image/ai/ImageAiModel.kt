@@ -235,7 +235,12 @@ object ImageAiModels {
         }
         val download = downloadFile(context, part)
         val ok = CommandModel.checkedCopy(part, internal) || CommandModel.adopt(part, download, internal)
-        download.delete()
+        if (ok) {
+            download.delete()
+        } else {
+            // A correct download stays for retry when the private copy failed (no space, I/O); only a wrong file goes.
+            CommandModel.checkedCopy(part, download)
+        }
         prefs.edit().remove(key(part, KEY_DOWNLOAD)).putBoolean(key(part, KEY_VERIFIED), ok)
             .putString(key(part, KEY_STAMP), stamp(internal)).apply()
         return ok

@@ -25,8 +25,8 @@ class FilePropertiesAudioTabFragment : FilePropertiesTabFragment() {
 
     private val viewModel by viewModels { { FilePropertiesAudioTabViewModel(args.path) } }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onActivityCreated(savedInstanceState: android.os.Bundle?) {
+        super.onActivityCreated(savedInstanceState)
 
         viewModel.audioInfoLiveData.observe(viewLifecycleOwner) { onAudioInfoChanged(it) }
     }

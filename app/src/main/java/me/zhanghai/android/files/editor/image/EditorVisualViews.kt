@@ -645,6 +645,12 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
     private val point = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private var active = -1
     private var downAt = 0L
+    private var moved = false
+    private var changedDuringGesture = false
+    private var pointsAtDown: List<CurvePoint> = IDENTITY_CURVE
+    private val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
     private val radius get() = 20 * density
     private val plot = RectF()
 
@@ -681,20 +687,35 @@ class CurveEditorView @JvmOverloads constructor(context: Context, attrs: Attribu
         updatePlot()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                pointsAtDown = points
+                moved = false
+                changedDuringGesture = false
+                downX = event.x
+                downY = event.y
                 active = nearest(event.x, event.y)
                 if (active < 0) {
                     val added = CurvePoint(fractionX(event.x).coerceIn(.01f, .99f), fractionY(event.y))
-                    insertCurvePoint(points, added)?.let { points = it; active = it.indexOf(added); onPointsChanged?.invoke(points, false) }
+                    insertCurvePoint(points, added)?.let {
+                        points = it; active = it.indexOf(added); changedDuringGesture = true
+                        onPointsChanged?.invoke(points, false)
+                    }
                 }
                 downAt = SystemClock.uptimeMillis(); parent.requestDisallowInterceptTouchEvent(true); return true
             }
             MotionEvent.ACTION_MOVE -> {
+                if (!moved && hypot(event.x - downX, event.y - downY) >= touchSlop) moved = true
                 if (active <= 0 || active >= points.lastIndex) return true
-                points = moveCurvePoint(points, active, fractionX(event.x), fractionY(event.y)); onPointsChanged?.invoke(points, false); return true
+                points = moveCurvePoint(points, active, fractionX(event.x), fractionY(event.y))
+                changedDuringGesture = true
+                onPointsChanged?.invoke(points, false); return true
             }
             MotionEvent.ACTION_UP -> {
-                if (active in 1 until points.lastIndex && SystemClock.uptimeMillis() - downAt >= 500) points = points.toMutableList().also { it.removeAt(active) }
-                onPointsChanged?.invoke(points, true); active = -1; return true
+                // A held point without movement goes; a dragged one stays, even past half a second.
+                if (shouldRemoveHeldCurvePoint(active, points.size, SystemClock.uptimeMillis() - downAt, moved)) {
+                    points = points.toMutableList().also { it.removeAt(active) }
+                }
+                if (points != pointsAtDown || changedDuringGesture) onPointsChanged?.invoke(points, true)
+                active = -1; return true
             }
             MotionEvent.ACTION_CANCEL -> { active = -1; return true }
         }

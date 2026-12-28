@@ -79,6 +79,18 @@ class EditRecipeTest {
     }
 
     @Test
+    fun deeplyNestedJsonIsRefusedBeforeItCanOverflow() {
+        assertEquals(1, jsonNestingDepth("""{"a":1}"""))
+        assertEquals(3, jsonNestingDepth("""{"a":[{"b":[]}]}"""))
+        assertEquals(2, jsonNestingDepth("""{"a":"[not{nesting"}"""))
+        val deep = "[".repeat(MAX_JSON_NESTING + 1) + "]".repeat(MAX_JSON_NESTING + 1)
+        assertTrue(jsonNestingDepth(deep) > MAX_JSON_NESTING)
+        assertThrows(IllegalArgumentException::class.java) {
+            EditRecipe.parse("""{"version":1,"operations":$deep}""")
+        }
+    }
+
+    @Test
     fun craftedRecipesBeyondTheLimitsAreRefused() {
         fun recipe(operations: List<String>) = """{"version":1,"operations":[${operations.joinToString(",")}]}"""
         val exposure = """{"type":"exposure","ev":0.1}"""

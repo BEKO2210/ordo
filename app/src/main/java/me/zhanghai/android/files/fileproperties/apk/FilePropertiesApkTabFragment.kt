@@ -28,8 +28,8 @@ class FilePropertiesApkTabFragment : FilePropertiesTabFragment() {
 
     private val viewModel by viewModels { { FilePropertiesApkTabViewModel(args.path) } }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onActivityCreated(savedInstanceState: android.os.Bundle?) {
+        super.onActivityCreated(savedInstanceState)
 
         viewModel.apkInfoLiveData.observe(viewLifecycleOwner) { onApkInfoChanged(it) }
     }

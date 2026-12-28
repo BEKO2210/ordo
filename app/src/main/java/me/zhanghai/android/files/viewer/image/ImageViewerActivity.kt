@@ -122,12 +122,16 @@ class ImageViewerActivity : AppActivity() {
     }
 
     private fun validateExternalLaunch() {
-        val uri = intent.dataString
+        val uri = intent.data
         val roots = privateRoots()
         val packages = listOf(packageName, BuildConfig.APPLICATION_ID).distinct()
+        val flags = intent.flags
         lifecycleScope.launch {
             val rejected = withContext(Dispatchers.IO) {
-                runCatching { externalImageUriRejected(uri, roots, packages) }.getOrDefault(true)
+                runCatching {
+                    externalImageUriRejected(uri?.toString(), roots, packages) ||
+                        externalContentUriRejected(uri, packages, flags)
+                }.getOrDefault(true)
             }
             externalValidationPending = false
             if (rejected) {
@@ -330,6 +334,22 @@ internal fun externalImageUriRejected(
 ): Boolean =
     fileUriTargetsAppData(uri, privateRoots) ||
         ownFileProviderExposesAppData(uri, packageNames, privateRoots)
+
+/**
+ * Same rule as [me.zhanghai.android.files.viewer.pdf.PdfViewerActivity] for content URIs: not an own
+ * authority, no `userId@`, and a read grant. Own launches and the gallery use a token and skip this.
+ */
+internal fun externalContentUriRejected(
+    uri: android.net.Uri?,
+    packageNames: List<String>,
+    flags: Int
+): Boolean {
+    if (uri == null || uri.scheme != android.content.ContentResolver.SCHEME_CONTENT) return false
+    val authority = uri.authority
+    if (authority.isNullOrEmpty() || '@' in authority) return true
+    if (packageNames.any { authority.startsWith(it) }) return true
+    return flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0
+}
 
 /** True when a `file://` URI points at [privateRoots] (the app's own data directory or one of its names). */
 internal fun fileUriTargetsAppData(uri: String?, privateRoots: List<String>): Boolean {

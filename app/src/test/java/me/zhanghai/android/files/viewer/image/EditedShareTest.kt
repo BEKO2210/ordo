@@ -34,6 +34,16 @@ class EditedShareTest {
     }
 
     @Test
+    fun aCancelledShareDropsTheFileAndDoesNotBecomeReady() {
+        val file = folder.newFile("done.jpg").apply { writeText("x") }
+        assertEquals(null, readyShareState(file, active = false))
+        assertFalse(file.exists())
+        val kept = folder.newFile("kept.jpg").apply { writeText("y") }
+        assertEquals(EditedShareViewModel.State.Ready(kept), readyShareState(kept, active = true))
+        assertTrue(kept.exists())
+    }
+
+    @Test
     fun theCacheFileKeepsTheExportNameAndEmptiesTheFolderFirst() {
         val directory = File(folder.root, AppPrivateStorage.SHARED_EDITS_DIRECTORY)
         val first = sharedEditFile(directory, "a", "jpg").apply { writeText("old") }
