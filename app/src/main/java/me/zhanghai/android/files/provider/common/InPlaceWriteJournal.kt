@@ -37,7 +37,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
     private val live = ConcurrentHashMap.newKeySet<String>()
     private val notified = ConcurrentHashMap.newKeySet<String>()
 
-    fun write(target: Path, content: ByteArray, writeTo: (Path) -> Unit) = PublishingLocks.withTarget(target) {
+    fun write(target: Path, content: ByteArray, writeTo: (Path) -> Unit) = LinuxCopyMove.withNameLock {
         recoverTarget(target)
         if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create $directory")
         LinuxCopyMove.syncDirectoryOf(directory.path, requireSync = true)
@@ -73,6 +73,9 @@ internal class InPlaceWriteJournal(private val directory: File) {
                 throw FileInUseException(target.toString())
             }
             val oldHash = FileInputStream(backup).use { fingerprint(it) }
+            if (target.newInputStream().use { fingerprint(it, size) } != oldHash) {
+                throw FileInUseException(target.toString())
+            }
             val fields = Properties().apply {
                 setProperty("target", target.toJournalString())
                 setProperty("size", size.toString())
@@ -89,7 +92,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
             } catch (e: Exception) {
                 val interrupted = Thread.interrupted()
                 try {
-                    restore(target, record, backup, fields)
+                    restore(target, record, backup, fields, content)
                 } catch (restore: Exception) {
                     e.addSuppressed(restore)
                     keep(record, backup, fields, e)
@@ -119,7 +122,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
             try {
                 val fields = readRecord(record)
                 val target = resolve(fields.getProperty("target"))
-                PublishingLocks.withTarget(target) {
+                LinuxCopyMove.withNameLock {
                     if (backup.name !in live && record.exists()) {
                         synchronized(live) { live += backup.name }
                         try {
@@ -141,10 +144,15 @@ internal class InPlaceWriteJournal(private val directory: File) {
                     }
                 }
             } catch (e: Exception) {
-                if (e is JournalException) throw e
                 if (e is InterruptedIOException && e !is SocketTimeoutException) throw e
                 e.printStackTrace()
-                if (backup.exists()) notifyKept(backup)
+                if (backup.exists()) {
+                    try {
+                        notifyKept(backup)
+                    } catch (notification: Exception) {
+                        notification.printStackTrace()
+                    }
+                }
             }
         }
         synchronized(live) {
@@ -175,7 +183,9 @@ internal class InPlaceWriteJournal(private val directory: File) {
         }
     }
 
-    private fun restore(target: Path, record: File, backup: File, fields: Properties) {
+    private fun restore(
+        target: Path, record: File, backup: File, fields: Properties, written: ByteArray? = null
+    ) {
         val limit = maxOf(fields.getProperty("size").toLong(), fields.getProperty("new").substringBefore(':').toLong())
         val current = try {
             target.newInputStream().use { fingerprint(it, limit) }
@@ -183,8 +193,15 @@ internal class InPlaceWriteJournal(private val directory: File) {
             null
         }
         if (current != fields.getProperty("new") && current != fields.getProperty("old")) {
-            if (FileInputStream(backup).use { fingerprint(it) } != fields.getProperty("old") ||
-                backup.length() != fields.getProperty("size").toLong()) {
+            val size = current?.substringBefore(':')?.toLong()
+            val isOurPartialWrite = written != null && size != null && size < written.size &&
+                written.inputStream(0, size.toInt()).use { fingerprint(it) } == current
+            if (!isOurPartialWrite) {
+                // A partial save and a later external edit cannot be distinguished after a crash.
+                keep(record, backup, fields, IOException("Target changed: $target"))
+                return
+            }
+            if (FileInputStream(backup).use { fingerprint(it) } != fields.getProperty("old")) {
                 throw IOException("Cannot read the complete recovery copy: $backup")
             }
             FileInputStream(backup).use { input ->

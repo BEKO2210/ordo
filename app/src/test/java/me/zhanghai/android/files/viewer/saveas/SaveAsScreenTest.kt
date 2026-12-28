@@ -92,14 +92,18 @@ class SaveAsScreenTest {
         val first = controller.get()
         controller.recreate()
         val activity = controller.get()
+        val activities = listOf(first, activity).distinct()
         waitFor("the picker") {
-            listOf(first, activity).distinct().any { shadowOf(it).peekNextStartedActivityForResult() != null }
+            activities.any { shadowOf(it).peekNextStartedActivityForResult() != null }
         }
-        val opened = listOf(first, activity).distinct().count { shadowOf(it).peekNextStartedActivityForResult() != null }
-        assertEquals(1, opened)
+        val opened = activities.flatMap { instance ->
+            generateSequence { shadowOf(instance).nextStartedActivityForResult }.toList()
+        }
+        assertEquals(1, opened.size)
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, opened.single().intent.action)
 
         controller.recreate()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-        assertNull(shadowOf(controller.get()).nextStartedActivityForResult.takeIf { controller.get() !== activity })
+        assertNull(shadowOf(controller.get()).peekNextStartedActivityForResult())
     }
 }

@@ -195,7 +195,7 @@ internal object FtpCopyMove {
             ForeignCopyMove.movedFileState(source) { FtpFileAttributeView(source, true).readAttributes() }
         } else null
         copy(source, target, copyOptions)
-        ForeignCopyMove.requireUnchanged(source, sourceState) { FtpFileAttributeView(source, true).readAttributes() }
+        ForeignCopyMove.requireUnchanged(source, sourceState, copiedTarget = target) { FtpFileAttributeView(source, true).readAttributes() }
         try {
             Client.delete(source, sourceFile.isDirectory)
         } catch (e: IOException) {

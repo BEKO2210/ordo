@@ -174,4 +174,44 @@ class PartFileJournalTest {
         journal.record("/a/.t\uFFFD.ordo-part")
         assertEquals(emptyList<String>(), records())
     }
+    @Test
+    fun recoveryClaimsTheRecordWithoutHoldingTheJournalMonitorDuringTheMove() {
+        val target = File(folder.root, "photo.jpg")
+        val backup = File(folder.root, ".photo.jpg.ordo-bak").apply { writeText("only copy") }
+        val record = PartFileJournal.replaceRecord(target.path, backup.path)
+        journalFile.writeText("$record\n")
+        val journal = afterKill()
+        var moves = 0
+
+        journal.putBack({ File(it).exists() }) { from, to ->
+            assertFalse(Thread.holdsLock(journal))
+            journal.putBack({ File(it).exists() }) { _, _ -> error("Already claimed") }
+            val other = part(".other.ordo-part")
+            journal.record(other.path)
+            journal.forget(other.path)
+            assertTrue(File(from).renameTo(File(to)))
+            ++moves
+        }
+
+        assertEquals(1, moves)
+        assertEquals("only copy", target.readText())
+        assertTrue(records().isEmpty())
+    }
+
+    @Test
+    fun aFailedRecoveryReleasesItsClaimForTheNextAttempt() {
+        val target = File(folder.root, "photo.jpg")
+        val backup = File(folder.root, ".photo.jpg.ordo-bak").apply { writeText("only copy") }
+        val record = PartFileJournal.replaceRecord(target.path, backup.path)
+        journalFile.writeText("$record\n")
+        val journal = afterKill()
+        journal.putBack({ File(it).exists() }) { _, _ -> throw IOException("Offline") }
+        assertEquals(listOf(record), records())
+
+        journal.putBack({ File(it).exists() }) { from, to -> assertTrue(File(from).renameTo(File(to))) }
+
+        assertEquals("only copy", target.readText())
+        assertTrue(records().isEmpty())
+    }
+
 }

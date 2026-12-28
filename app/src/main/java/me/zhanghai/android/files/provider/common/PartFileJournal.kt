@@ -139,17 +139,30 @@ internal class PartFileJournal(
             // Outside the lock: this may wait for a network timeout.
             val hasBackup = if (isBackup) isThere(backup!!) else false
             val hasTarget = if (hasBackup == true) isThere(target!!) else false
-            synchronized(this) {
-                if (record in live || hasBackup == null || hasTarget == null) {
-                    return@synchronized
+            val claimed = synchronized(this) {
+                if (record in live || hasBackup == null || hasTarget == null) false
+                else {
+                    live += record
+                    true
                 }
-                try {
-                    if (hasBackup && !hasTarget) {
-                        move(backup!!, target!!)
+            }
+            if (!claimed) continue
+            var restored = false
+            try {
+                if (hasBackup == true && hasTarget == false) move(backup!!, target!!)
+                restored = true
+            } catch (e: IOException) {
+                e.printStackTrace()
+            } finally {
+                synchronized(this) {
+                    live.remove(record)
+                    if (restored && record !in live) {
+                        try {
+                            write(read() - record)
+                        } catch (e: IOException) {
+                            e.printStackTrace()
+                        }
                     }
-                    write(read() - record)
-                } catch (e: IOException) {
-                    e.printStackTrace()
                 }
             }
         }
@@ -269,10 +282,13 @@ private fun isThereOrNull(path: String): Boolean? =
 
 /** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
 internal fun putBackReplacedFiles() {
-    inPlaceWrites.recover()
-    replaceJournal?.putBack(::isThereOrNull) { backup, target ->
-        // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
-        backup.toJournalPath().moveTo(target.toJournalPath())
+    try {
+        inPlaceWrites.recover()
+    } finally {
+        replaceJournal?.putBack(::isThereOrNull) { backup, target ->
+            // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
+            backup.toJournalPath().moveTo(target.toJournalPath())
+        }
     }
 }
 

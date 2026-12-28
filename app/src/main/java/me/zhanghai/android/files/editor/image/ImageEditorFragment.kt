@@ -410,7 +410,11 @@ class ImageEditorFragment : Fragment() {
                 }
             }
         }
-        showTool(Tool.LIGHT)
+        val aiSession = model.aiStepSession
+        if (studio != null && aiSession != null) {
+            studio!!.showTool(Tool.AI) { fillTool(Tool.AI) }
+            openAiMode(aiSession.mode)
+        } else showTool(Tool.LIGHT)
         configureRulerButtons()
         configurePreviewTouch()
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
@@ -2821,6 +2825,21 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun render(state: ImageEditorUiState) {
+        state.saveResult?.let { result ->
+            model.consumeSaveResult()
+            when (result.failure) {
+                null -> {
+                    if (model.uiState.value.dirty) model.save()
+                    else {
+                        requireActivity().setResult(android.app.Activity.RESULT_OK)
+                        requireActivity().finish()
+                        return
+                    }
+                }
+                is java.nio.file.NoSuchFileException -> showToast(R.string.image_editor_source_missing)
+                else -> showToast(R.string.image_editor_error)
+            }
+        }
         if (!showingOriginal && state.preview != null) {
             setPreviewBitmap(state.preview)
             binding.preview.post { updateCropBounds() }
@@ -2954,18 +2973,7 @@ class ImageEditorFragment : Fragment() {
     private var unknownShown = false
     private var unreadableShown = false
 
-    // The save outlives a rotation (view model scope): only the fragment that is still attached answers.
-
-    private fun saveAndLeave() = model.save { failure ->
-        val activity = activity ?: return@save
-        if (!isAdded) return@save
-        when (failure) {
-            null -> { activity.setResult(android.app.Activity.RESULT_OK); activity.finish() }
-            // The edit stays open (and in the draft): nothing is lost while the user decides.
-            is java.nio.file.NoSuchFileException -> showToast(R.string.image_editor_source_missing)
-            else -> showToast(R.string.image_editor_error)
-        }
-    }
+    private fun saveAndLeave() = model.save()
 
     private fun updateCropBounds() {
         // Posted and layout callbacks can run after a configuration change detached this fragment.

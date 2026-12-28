@@ -79,6 +79,58 @@ class TrashStorageTest {
     }
 
     @Test
+    fun aRecordIsKnownToBelongToItsPayload() {
+        val entry = trashFile("a.txt", 1_000)
+        assertEquals(entry.file, Trash.payloadOf(java8.nio.file.Paths.get(entry.file.path)))
+        assertEquals(entry.file, Trash.payloadOf(java8.nio.file.Paths.get(entry.infoFile.path)))
+        assertEquals(null, Trash.payloadOf(java8.nio.file.Paths.get("$root/files/a.txt")))
+        assertEquals(null, Trash.payloadOf(java8.nio.file.Paths.get("${entry.file.path}/inside.txt")))
+    }
+
+    @Test
+    fun anInvalidRecordPayloadIsAnOrphanButAutomaticPurgeLeavesIt() {
+        val invalid = trashFile("corrupt.txt", PLAUSIBLE)
+        invalid.infoFile.writeText("path=\\uZZZZ\ndeletedAt=$PLAUSIBLE\n")
+
+        assertEquals(listOf(invalid.file.path), Trash.orphans().map { it.path })
+
+        Trash.purgeExpired(Long.MAX_VALUE / 2)
+
+        assertTrue(invalid.file.exists())
+        assertTrue(invalid.infoFile.exists())
+    }
+
+    @Test
+    fun aRecordFolderThatCannotBeListedKeepsPayloadsOutOfOrphans() {
+        val entry = trashFile("only.txt", PLAUSIBLE)
+        assertTrue(entry.infoFile.parentFile!!.deleteRecursively())
+        Trash.infoDir(root).writeText("not a folder")
+        assertTrue(Trash.infoDir(root).isFile)
+
+        val scan = Trash.scan()
+
+        assertEquals(emptyList<TrashEntry>(), scan.entries)
+        assertEquals(emptyList<File>(), scan.orphans)
+        assertTrue(entry.file.exists())
+    }
+
+    @Test
+    fun aPayloadThatArrivesWhileRecordsAreReadIsNotAnOrphan() {
+        trashFile("existing.txt", 1_000)
+        val payload = File(Trash.filesDir(root), "$PLAUSIBLE-new")
+        payload.parentFile!!.mkdirs()
+        every { Trash.readInfo(any()) } answers {
+            payload.writeText("new")
+            callOriginal()
+        }
+
+        val scan = Trash.scan()
+
+        assertTrue(payload.exists())
+        assertTrue(scan.orphans.isEmpty())
+    }
+
+    @Test
     fun aFolderColourThatFailsToFollowKeepsTheRestoreRecord() {
         val file = File(root, "photo.jpg").apply { writeText("pixels") }
         mockkObject(FolderColors)
@@ -348,15 +400,19 @@ class TrashStorageTest {
         val entry = trashFile("a.txt", 1)
         val started = CountDownLatch(1)
         val release = CountDownLatch(1)
+        val finished = CountDownLatch(1)
         val calls = AtomicInteger()
         try {
             // The first load is still reading while the entry is restored and a second load ends first.
-            every { Trash.entries() } answers {
+            every { Trash.scan() } answers {
                 if (calls.getAndIncrement() == 0) {
                     started.countDown()
-                    listOf(entry).also { release.await() }
+                    TrashScan(listOf(entry), emptyList()).also {
+                        release.await()
+                        finished.countDown()
+                    }
                 } else {
-                    emptyList()
+                    TrashScan(emptyList(), emptyList())
                 }
             }
             val viewModel = TrashViewModel()
@@ -366,12 +422,43 @@ class TrashStorageTest {
             idleMainUntil { viewModel.isLoading.value == false }
             assertEquals(emptyList<TrashItem>(), viewModel.items.value)
             release.countDown()
-            Thread.sleep(200)
+            assertTrue(finished.await(10, TimeUnit.SECONDS))
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(emptyList<TrashItem>(), viewModel.items.value)
         } finally {
             release.countDown()
         }
+    }
+
+    @Test
+    fun reloadReadsEachInfoFileOnlyOnce() {
+        trashFile("good.txt", 1_000)
+        val invalid = trashFile("bad.txt", 2_000)
+        invalid.infoFile.writeText("path=\\uZZZZ\ndeletedAt=2000\n")
+        val reads = AtomicInteger()
+        every { Trash.readInfo(any()) } answers {
+            reads.incrementAndGet()
+            callOriginal()
+        }
+
+        val viewModel = TrashViewModel()
+        idleMainUntil { viewModel.isLoading.value == false }
+
+        assertEquals(2, reads.get())
+    }
+
+    @Test
+    fun anUnreadableRecordDoesNotOfferEmptyTrash() {
+        val entry = trashFile("only.txt", PLAUSIBLE)
+        assertTrue(entry.infoFile.delete())
+        assertTrue(entry.infoFile.mkdirs())
+
+        val viewModel = TrashViewModel()
+        idleMainUntil { viewModel.isLoading.value == false }
+
+        assertEquals(emptyList<TrashItem>(), viewModel.items.value)
+        assertFalse(viewModel.hasOrphans)
+        assertTrue(entry.file.exists())
     }
 
     @Test

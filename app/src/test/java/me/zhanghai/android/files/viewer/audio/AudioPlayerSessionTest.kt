@@ -24,6 +24,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -527,6 +528,120 @@ class AudioPlayerSessionTest {
         activity.addSongs("Zwei")
         waitFor("the list told about the new song") { changes > 0 }
         assertEquals(2, list.adapter!!.itemCount)
+    }
+
+    @Test
+    fun rotatingDuringADeleteDoesNotPrepareTheStoppedSongAgain() {
+        if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
+            FileSystemProvider.installProvider(NioTestFileSystem().provider())
+        }
+        val directory = java.nio.file.Files.createTempDirectory("audio-delete-rotation").toFile()
+        val file = File(directory, "a.wav").apply { writeBytes(wav.readBytes()) }
+        val path = java8.nio.file.Paths.get(java.net.URI.create("nio-test://${file.absolutePath}"))
+        val fs = path.fileSystem as NioTestFileSystem
+        val activity = launchShared()
+        activity.player().apply {
+            setMediaItem(AudioPlaybackService.mediaItem(path.toUri().toString()))
+            prepare()
+            pause()
+        }
+        idleMainUntil { activity.player().playbackState == Player.STATE_READY && !activity.player().playWhenReady }
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        fs.beforeDelete = {
+            if (it == path) {
+                entered.countDown()
+                check(release.await(20, java.util.concurrent.TimeUnit.SECONDS))
+                throw java8.nio.file.AccessDeniedException(it.toString())
+            }
+        }
+        try {
+            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionDelete, 0)
+            shadowOf(Looper.getMainLooper()).idle()
+            (org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog)
+                .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+            idleMainUntil { entered.count == 0L && activity.player().playbackState == Player.STATE_IDLE }
+            val controller = controllers.single()
+
+            controller.recreate()
+            val restored = controller.get()
+            idleMainUntil { restored.queuePlayer() != null }
+
+            assertEquals(Player.STATE_IDLE, restored.player().playbackState)
+            assertEquals(path.toUri().toString(), restored.player().currentMediaItem!!.mediaId)
+            assertTrue(file.exists())
+            org.robolectric.shadows.ShadowToast.reset()
+            release.countDown()
+            idleMainUntil { org.robolectric.shadows.ShadowToast.shownToastCount() == 1 }
+            assertTrue(file.exists())
+            assertEquals(1, restored.player().mediaItemCount)
+            assertEquals(path.toUri().toString(), restored.player().currentMediaItem!!.mediaId)
+            assertFalse(restored.player().playWhenReady)
+        } finally {
+            release.countDown()
+            fs.beforeDelete = {}
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aFailedDeleteWhileStoppedKeepsTheServiceQueueAndPosition() {
+        if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
+            FileSystemProvider.installProvider(NioTestFileSystem().provider())
+        }
+        val directory = java.nio.file.Files.createTempDirectory("audio-delete").toFile()
+        val files = listOf("a.wav", "b.wav", "c.wav").map { File(directory, it).apply { writeBytes(wav.readBytes()) } }
+        val paths = files.map { java8.nio.file.Paths.get(java.net.URI.create("nio-test://${it.absolutePath}")) }
+        val fs = paths[0].fileSystem as NioTestFileSystem
+        val activity = launchShared()
+        val player = activity.player()
+        player.setMediaItems(paths.map { AudioPlaybackService.mediaItem(it.toUri().toString()) }, 0, 7_000)
+        player.prepare()
+        player.pause()
+        awaitDeleteState { player.currentPosition == 7_000L && !player.playWhenReady }
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        fs.beforeDelete = { path ->
+            if (path == paths[0]) {
+                entered.countDown()
+                check(release.await(10, java.util.concurrent.TimeUnit.SECONDS))
+                throw java8.nio.file.AccessDeniedException(path.toString())
+            }
+        }
+        try {
+            org.robolectric.shadows.ShadowToast.reset()
+            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionDelete, 0)
+            shadowOf(Looper.getMainLooper()).idle()
+            (org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog)
+                .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+            awaitDeleteState { entered.count == 0L }
+            controllers.single().pause().stop()
+            release.countDown()
+            val deletion = androidx.lifecycle.ViewModelProvider(activity)[me.zhanghai.android.files.viewer.ViewerDeleteViewModel::class.java]
+            awaitDeleteState { deletion.results.value.orEmpty().isNotEmpty() ||
+                org.robolectric.shadows.ShadowToast.getTextOfLatestToast() != null }
+            controllers.single().start().resume()
+            awaitDeleteState { activity.queuePlayer() != null && org.robolectric.shadows.ShadowToast.getTextOfLatestToast() != null }
+            val restored = activity.player()
+            assertEquals(paths.map { it.toUri().toString() }, (0 until restored.mediaItemCount).map { restored.getMediaItemAt(it).mediaId })
+            assertEquals(paths[0].toUri().toString(), restored.currentMediaItem!!.mediaId)
+            assertEquals(7_000L, restored.currentPosition)
+            assertFalse(restored.playWhenReady)
+            assertTrue(files[0].exists())
+        } finally {
+            release.countDown()
+            fs.beforeDelete = {}
+            directory.deleteRecursively()
+        }
+    }
+
+    private fun awaitDeleteState(condition: () -> Boolean) {
+        val end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(15)
+        while (!condition()) {
+            check(System.nanoTime() < end) { "Delete did not complete" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
     }
 
     companion object {

@@ -7,13 +7,11 @@ package me.zhanghai.android.files.editor.image
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
-import java.nio.file.FileAlreadyExistsException
 import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
-import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.sync
@@ -73,7 +71,6 @@ class EditRecipeStore(private val privateDirectory: Path) {
             renamePicture()
             return@synchronized
         }
-        val originalKey = Files.readAttributes(from, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey()
         val old = find(from) ?: sidecarFor(from)
         val newer = if (Files.isWritable(to.parent) && fitsBeside(to.fileName.toString())) {
             to.resolveSibling(to.fileName.toString() + SUFFIX)
@@ -81,54 +78,66 @@ class EditRecipeStore(private val privateDirectory: Path) {
             val named = if (Files.isSymbolicLink(from)) from.toRealPath() else to.parent.toRealPath().resolve(to.fileName)
             privateDirectory.resolve(privateName(named, from))
         }
-        val moves = listOf("", ".bak").map { ending ->
-            old.resolveSibling(old.fileName.toString() + ending) to
-                newer.resolveSibling(newer.fileName.toString() + ending)
-        }.filter { (source, target) ->
-            source != target && !(from.fileName.toString().equals(to.fileName.toString(), true) &&
-                Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS) &&
-                Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(source, target))
+        for (ending in listOf("", ".bak")) {
+            val source = old.resolveSibling(old.fileName.toString() + ending)
+            if (Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
+                source.toFile().sync()
+                LinuxCopyMove.syncDirectoryOf("${source.parent}/")
+            }
         }
-        for ((_, target) in moves) {
-            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) throw FileAlreadyExistsException(target.toString())
-        }
-        val copied = mutableListOf<Pair<Path, Path>>()
+        renamePicture()
+        moveRecipes(old, newer)
+    }
+
+    fun moveBeside(from: Path, to: Path) = synchronized(operationLock) {
         try {
-            for ((source, target) in moves) {
-                if (!Files.exists(source, LinkOption.NOFOLLOW_LINKS)) continue
-                Files.createDirectories(target.parent)
-                Files.newInputStream(source, LinkOption.NOFOLLOW_LINKS).use { input ->
-                    Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use { output ->
-                        copied += source to target
-                        input.copyTo(output)
-                    }
-                }
-                target.toFile().sync()
+            val beside = from.resolveSibling(from.fileName.toString() + SUFFIX)
+            val backup = beside.resolveSibling(beside.fileName.toString() + ".bak")
+            val old = if (Files.isRegularFile(beside, LinkOption.NOFOLLOW_LINKS) ||
+                Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)) beside else {
+                val real = to.toRealPath()
+                privateDirectory.resolve(privateName(real.resolveSibling(from.fileName.toString()), real))
             }
-            copied.map { it.second.parent }.distinct().forEach { LinuxCopyMove.syncDirectoryOf("$it/") }
-            renamePicture()
-        } catch (e: Throwable) {
-            val originalRemains = try {
-                Files.readAttributes(from, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey() == originalKey
-            } catch (_: NoSuchFileException) {
-                false
-            } catch (check: Exception) {
-                e.addSuppressed(check)
-                false
-            }
-            if (originalRemains) {
-                for ((_, target) in copied.asReversed()) {
-                    try {
-                        Files.delete(target)
-                    } catch (cleanup: Exception) {
-                        e.addSuppressed(cleanup)
-                    }
-                }
-            }
-            throw e
+            moveRecipes(old, sidecarFor(to))
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
         }
-        LinuxCopyMove.syncDirectoryOf(to.toString())
-        for ((source, _) in copied) Files.delete(source)
+    }
+
+    private fun moveRecipes(old: Path, newer: Path) {
+        if (old == newer) return
+        for (ending in listOf("", ".bak")) {
+            val source = old.resolveSibling(old.fileName.toString() + ending)
+            val target = newer.resolveSibling(newer.fileName.toString() + ending)
+            try {
+                val hasSource = Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)
+                if (hasSource && Files.exists(target, LinkOption.NOFOLLOW_LINKS) && Files.isSameFile(source, target)) {
+                    Files.move(source, target, StandardCopyOption.ATOMIC_MOVE)
+                    continue
+                }
+                if (ending.isEmpty() && Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+                    moveToFreeName(target, newer.resolveSibling(newer.fileName.toString() + ".bak"))
+                }
+                if (!hasSource) continue
+                Files.createDirectories(target.parent)
+                moveToFreeName(source, target)
+            } catch (e: java.io.IOException) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun moveToFreeName(source: Path, target: Path) {
+        var candidate = target
+        var number = 1
+        while (true) {
+            try {
+                Files.move(source, candidate)
+                return
+            } catch (_: java.nio.file.FileAlreadyExistsException) {
+                candidate = target.resolveSibling(target.fileName.toString() + ".${number++}")
+            }
+        }
     }
 
     /**

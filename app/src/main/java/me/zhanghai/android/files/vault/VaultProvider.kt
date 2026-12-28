@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.OsConstants
@@ -89,10 +90,6 @@ class VaultProvider : ContentProvider() {
         if (!channels.add(channel, generation)) {
             throw FileNotFoundException("Revoked")
         }
-        fun requireGrant() {
-            VaultSession.requireAccess()
-            if (channels.generation() != generation) throw FileNotFoundException("Revoked")
-        }
         val callback = object : ProxyFileDescriptorCallbackCompat() {
             override fun onGetSize(): Long = try {
                 requireGrant()
@@ -112,6 +109,14 @@ class VaultProvider : ContentProvider() {
             override fun onRelease() {
                 channels.remove(channel)
                 runCatching { channel.close() }
+            }
+
+            private fun requireGrant() {
+                VaultSession.requireAccess()
+                if (channels.generation() != generation || grants.entry(uri.lastPathSegment) == null) {
+                    onRelease()
+                    throw FileNotFoundException("Expired or revoked")
+                }
             }
         }
         return try {
@@ -150,6 +155,8 @@ class VaultProvider : ContentProvider() {
         fun grant(entry: VaultEntry): Uri =
             Uri.Builder().scheme("content").authority(authority).appendPath(grants.grant(entry)).build()
 
+        fun limitForeignView() = grants.limitForeignView()
+
         // A content path prints as its URI.
         fun isVault(path: Path): Boolean = path.toString().startsWith("content://$authority/")
 
@@ -176,14 +183,28 @@ class VaultProvider : ContentProvider() {
 
 /** The entries the unlocked vault screen handed to a viewer, each under a fresh random token. */
 internal class VaultGrants {
-    private val granted: MutableMap<String, VaultEntry> = Collections.synchronizedMap(HashMap())
+    private data class Grant(val entry: VaultEntry, val createdAt: Long, var limited: Boolean = false)
+    private val granted: MutableMap<String, Grant> = Collections.synchronizedMap(HashMap())
 
     fun grant(entry: VaultEntry): String =
-        UUID.randomUUID().toString().also { granted[it] = entry }
+        UUID.randomUUID().toString().also { granted[it] = Grant(entry, SystemClock.elapsedRealtime()) }
 
-    fun entry(token: String?): VaultEntry? = token?.let { granted[it] }
+    fun entry(token: String?): VaultEntry? = synchronized(granted) {
+        val grant = granted[token] ?: return null
+        if (grant.limited && SystemClock.elapsedRealtime() - grant.createdAt >= VIEWER_TIMEOUT_MILLIS) {
+            granted.remove(token)
+            return null
+        }
+        grant.entry
+    }
+
+    fun limitForeignView() = synchronized(granted) {
+        granted.values.forEach { it.limited = true }
+    }
 
     fun revokeAll() {
         granted.clear()
     }
 }
+
+internal const val VIEWER_TIMEOUT_MILLIS = 2 * 60 * 1000L

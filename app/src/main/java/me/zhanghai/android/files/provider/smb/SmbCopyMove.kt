@@ -263,7 +263,7 @@ internal object SmbCopyMove {
             ForeignCopyMove.movedFileState(source) { SmbFileAttributeView(source, true).readAttributes() }
         } else null
         copy(source, target, copyOptions)
-        ForeignCopyMove.requireUnchanged(source, sourceState) { SmbFileAttributeView(source, true).readAttributes() }
+        ForeignCopyMove.requireUnchanged(source, sourceState, copiedTarget = target) { SmbFileAttributeView(source, true).readAttributes() }
         try {
             Client.delete(source)
         } catch (e: ClientException) {

@@ -68,7 +68,9 @@ class VaultSessionTest {
         clearVault()
     }
 
-    private fun assertRevokedWithoutReturningToTheVault(revoke: (VaultViewModel) -> Unit) {
+    private fun assertRevokedWithoutReturningToTheVault(
+        foreign: Boolean = false, revoke: (VaultViewModel) -> Unit
+    ) {
         val entry = Vault.store.add("/storage/emulated/0/secret.txt", "secret".byteInputStream())
         val viewModel = VaultViewModel()
         viewModel.unlock()
@@ -80,7 +82,7 @@ class VaultSessionTest {
             val bytes = ByteArray(6)
             assertEquals(6, opened.onRead(0, bytes.size, bytes))
             assertArrayEquals("secret".toByteArray(), bytes)
-            viewModel.onViewerStarted()
+            viewModel.onViewerStarted(isForeign = foreign)
             viewModel.onStop()
 
             revoke(viewModel)
@@ -98,10 +100,38 @@ class VaultSessionTest {
     }
 
     @Test
-    fun anOpenViewerLosesReadAccessAtTheDeadlineWithoutAnOnStart() {
-        assertRevokedWithoutReturningToTheVault {
+    fun aForeignViewerLosesReadAccessAtTheDeadlineWithoutAnOnStart() {
+        assertRevokedWithoutReturningToTheVault(foreign = true) {
             ShadowSystemClock.advanceBy(Duration.ofMinutes(2))
         }
+    }
+
+    @Test
+    fun anInternalViewerCanStillReadAfterTwoMinutes() {
+        val entry = Vault.store.add("/storage/emulated/0/secret.txt", "secret".byteInputStream())
+        val viewModel = VaultViewModel()
+        viewModel.unlock()
+        val provider = Robolectric.setupContentProvider(VaultProvider::class.java)
+        viewModel.open(entry)
+        val uri = viewModel.consumeOpenedFile()!!.first
+        provider.openFile(uri, "r").use {
+            val opened = callback.captured
+            viewModel.onViewerStarted()
+            viewModel.onStop()
+            ShadowSystemClock.advanceBy(Duration.ofMinutes(5))
+
+            val bytes = ByteArray(6)
+            assertEquals(6, opened.onRead(0, bytes.size, bytes))
+            assertArrayEquals("secret".toByteArray(), bytes)
+            assertTrue(VaultSession.isValid())
+            opened.onRelease()
+        }
+        viewModel.lock()
+    }
+
+    @Test
+    fun returningToTheVaultRevokesAnAlreadyOpenForeignDescriptor() {
+        assertRevokedWithoutReturningToTheVault(foreign = true) { it.onStart() }
     }
 
     @Test

@@ -73,7 +73,7 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
     private fun backups() = recovery.listFiles()!!.filter { it.name.endsWith(".old") }
 
     @Test
-    fun aKilledSaveRestoresTheSyncedOriginalOnTheNextStart() {
+    fun aKilledSaveKeepsBothThePartialFileAndTheSyncedOriginalOnTheNextStart() {
         val target = file("note.txt", "original")
         val originalTime = target.lastModified()
         fs.wrapOutput = { _, output ->
@@ -99,9 +99,12 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
 
         restart()
 
-        assertEquals("original", target.readText())
-        assertTrue(backups().isEmpty())
-        assertTrue(recovery.list()!!.isEmpty())
+        assertEquals("mod", target.readText())
+        assertEquals("original", backups().single().readText())
+        val fields = Properties().apply {
+            recovery.listFiles()!!.single { it.name.endsWith(".record") }.inputStream().use { load(it) }
+        }
+        assertEquals("true", fields.getProperty("kept"))
     }
 
     @Test
@@ -223,6 +226,113 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
         } finally {
             BackupStatusLiveData.value = BackupStatus.Idle
         }
+    }
+
+    @Test
+    fun recoveryNeverOverwritesAnUnknownLaterVersionOrRecreatesADeletedFile() {
+        for (replacement in listOf<String?>("external", "new", null)) {
+            val target = file("note-${replacement ?: "deleted"}.txt", "original")
+            fs.wrapOutput = { _, output ->
+                object : DelegateOutputStream(output) {
+                    override fun write(bytes: ByteArray, offset: Int, length: Int) {
+                        output.write(bytes, offset, minOf(3, length))
+                        throw Killed()
+                    }
+                }
+            }
+            assertThrows(Killed::class.java) {
+                WriteFileJob(target.path(), "modified".toByteArray(), null).runJob()
+            }
+            if (replacement == null) assertTrue(target.delete()) else target.writeText(replacement)
+            fs.wrapOutput = { _, output -> output }
+
+            restart()
+
+            if (replacement == null) assertFalse(target.exists()) else assertEquals(replacement, target.readText())
+            assertTrue(backups().all { it.readText() == "original" })
+        }
+        assertEquals(3, backups().size)
+    }
+
+    @Test
+    fun unreliableMetadataCannotAcceptARecoveryCopyOfAnEarlierVersion() {
+        val target = file("note.txt", "original")
+        fs.wrapAttributes = { attributes ->
+            object : java8.nio.file.attribute.BasicFileAttributes by attributes,
+                me.zhanghai.android.files.provider.common.ReportedFileMetadata {
+                override val reportedSize: Long? = null
+                override val hasLastModifiedTime: Boolean = false
+                override fun size() = 0L
+                override fun lastModifiedTime() = java8.nio.file.attribute.FileTime.fromMillis(0)
+            }
+        }
+        var firstRead = true
+        fs.wrapInput = { input ->
+            if (!firstRead) input else {
+                firstRead = false
+                object : java.io.FilterInputStream(input) {
+                    override fun close() {
+                        super.close()
+                        target.writeText("external")
+                    }
+                }
+            }
+        }
+        var opened = false
+        fs.wrapOutput = { _, output -> opened = true; output }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+
+        WriteFileJob(target.path(), "modified".toByteArray(), null).runJobOk(prompts)
+
+        assertFalse(opened)
+        assertEquals("external", target.readText())
+        assertEquals(1, prompts.errors.size)
+        assertTrue(backups().isEmpty())
+    }
+
+    @Test
+    fun aRecordThatCannotBeMarkedKeptDoesNotBlockTheRemainingRecoveryRecords() {
+        val first = file("first.txt", "original")
+        val second = file("second.txt", "original")
+        fs.wrapOutput = { _, output ->
+            object : DelegateOutputStream(output) {
+                override fun close() {
+                    super.close()
+                    throw Killed()
+                }
+            }
+        }
+        for (target in listOf(first, second)) {
+            assertThrows(Killed::class.java) {
+                WriteFileJob(target.path(), "modified".toByteArray(), null).runJob()
+            }
+        }
+        first.writeText("external")
+        fs.wrapOutput = { _, output -> output }
+        val failedRecord = recovery.listFiles()!!.filter { it.name.endsWith(".record") }.single {
+            Properties().apply { it.inputStream().use { load(it) } }.getProperty("target").contains("first.txt")
+        }
+        val laterRecord = recovery.listFiles()!!.single { it.name.endsWith(".record") && it != failedRecord }
+        val directory = spyk(recovery)
+        every { directory.listFiles() } returns arrayOf(failedRecord, laterRecord)
+        var syncFailures = 2
+        SyscallLog.before = {
+            if (it == "fsync ${recovery.path}" && syncFailures-- > 0) {
+                throw ErrnoException("fsync", android.system.OsConstants.EIO)
+            }
+        }
+        mockkStatic(androidx.core.app.NotificationManagerCompat::class)
+        try {
+            every { androidx.core.app.NotificationManagerCompat.from(any()) } throws IllegalStateException("Unavailable")
+            InPlaceWriteJournal(directory).recover { fs.path(File(URI(it).path)) }
+        } finally {
+            unmockkStatic(androidx.core.app.NotificationManagerCompat::class)
+        }
+
+        assertEquals("external", first.readText())
+        assertEquals("modified", second.readText())
+        assertFalse(laterRecord.exists())
+        assertEquals("original", File(recovery, failedRecord.name.removeSuffix(".record")).readText())
     }
 
     private class Killed : Error()

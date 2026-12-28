@@ -7,12 +7,18 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
+import java.io.IOException
+import java8.nio.file.Paths
 import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.viewer.ViewerDeleteResult
+import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +32,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowToast
 
 /** The music player screen without a playback service, and its Sound sheet writing the settings. */
 @RunWith(RobolectricTestRunner::class)
@@ -74,6 +81,32 @@ class AudioPlayerScreenTest {
             idle()
         }
         assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    fun allDeleteResultsWaitingWhileStoppedAreShownExactlyOnce() {
+        val activity = launch(intent())
+        val controller = controllers.single()
+        val model = ViewModelProvider(activity)[ViewerDeleteViewModel::class.java]
+        val results = model.results as MutableLiveData<List<ViewerDeleteResult>>
+        controller.pause().stop()
+        ShadowToast.reset()
+        for (name in listOf("a.mp3", "b.mp3", "c.mp3")) {
+            val path = Paths.get("/storage/emulated/0/Music/$name")
+            results.value = results.value.orEmpty() +
+                ViewerDeleteResult(path.toUri().toString(), path, true, IOException("Cannot delete $name"))
+        }
+        assertEquals(0, ShadowToast.shownToastCount())
+
+        controller.start().resume()
+        idle()
+
+        assertEquals(3, ShadowToast.shownToastCount())
+        assertTrue(results.value.orEmpty().isEmpty())
+        assertFalse(activity.isFinishing)
+        controller.recreate()
+        idle()
+        assertEquals(3, ShadowToast.shownToastCount())
     }
 
     @Test

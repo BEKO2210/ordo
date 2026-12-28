@@ -4,11 +4,11 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-27**.
+Stand der neuesten Quelldaten: **2026-12-28**.
 
 ## Aktuelle Version
 
-[v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) – Ordo 1\.3\.8 (2026-12-25)
+[v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) – Ordo 1\.3\.9 (2026-12-28)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -85,65 +85,74 @@ Issues:
 - [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
 - [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · offen
 
-## [1\.2\.0 – PDF](https://github.com/BEKO2210/ordo/milestone/4)
+## [1\.4\.0 – New design](https://github.com/BEKO2210/ordo/milestone/17)
 
 Fortschritt: `░░░░░ 0/0`
 
-A complete PDF suite: fast reader with search, outline, night mode, reflow; highlights, notes, ink; fill and sign forms; merge, split, reorder, compress, password; images to PDF; on-device AI summary and questions about a document.
+A second design for the whole app, switched on in the settings; Classic stays.
 
 Issues:
 - Keine.
 
-## [1\.3\.0 – Notizen &amp; Editor](https://github.com/BEKO2210/ordo/milestone/6)
+## [1\.5\.0 – Ordo PDF](https://github.com/BEKO2210/ordo/milestone/4)
 
 Fortschritt: `░░░░░ 0/0`
 
-Notes and a real editor: Markdown with live preview, rich notes with checklists and attachments, code editor with syntax highlighting for common languages, JSON/YAML/XML validate-format-query, diff, large files; on-device AI to write, explain, fix and convert.
+A PDF app of its own: read, search, bookmarks, dark pages; highlights, notes, forms, signature; order and merge pages; camera scanner with on-device OCR. Later: compress, convert, edit existing text. No subscription.
 
 Issues:
 - Keine.
 
-## [1\.4\.0 – Scanner](https://github.com/BEKO2210/ordo/milestone/7)
+## [1\.5\.5 – Scanner](https://github.com/BEKO2210/ordo/milestone/7)
 
 Fortschritt: `░░░░░ 0/0`
 
-Camera scanner at app-store level: edge detection, perspective, cleanup, multi-page to PDF, on-device OCR (searchable PDF, copy text), QR and barcode reading and creating, ID/receipt modes.
+Camera scanner for Ordo PDF: edge detection, perspective, cleanup, multi-page, on-device OCR (searchable PDF, copy text), QR and barcodes.
 
 Issues:
 - Keine.
 
-## [1\.5\.0 – Rekorder](https://github.com/BEKO2210/ordo/milestone/8)
+## [1\.6\.0 – Ordo Bridge \(MCP\) &amp; Share](https://github.com/BEKO2210/ordo/milestone/10)
 
 Fortschritt: `░░░░░ 0/0`
 
-Voice recorder with high-quality formats, markers, trimming, background recording, on-device transcription and summaries, speaker labels where possible.
+AI agents on the computer read chosen folders over Wi-Fi: pairing by QR code, read-only first, one tap on the phone ends it. On the same pairing: files between phone and computer without account or cloud.
 
 Issues:
 - Keine.
 
-## [1\.6\.0 – Browser](https://github.com/BEKO2210/ordo/milestone/9)
+## [1\.7\.0 – Search in everything](https://github.com/BEKO2210/ordo/milestone/18)
 
 Fortschritt: `░░░░░ 0/0`
 
-Private browser: tracker and ad blocking, reader mode, downloads straight into Ordo's folders, tabs, bookmarks, no telemetry; files and media from the web open in Ordo's own viewers.
+File names, documents, PDF text, text in pictures, music, video, archives; the index stays on the device, the vault stays out of it.
 
 Issues:
 - Keine.
 
-## [1\.7\.0 – Ordo Bridge \(MCP\)](https://github.com/BEKO2210/ordo/milestone/10)
+## [1\.8\.0 – Understand documents](https://github.com/BEKO2210/ordo/milestone/19)
 
 Fortschritt: `░░░░░ 0/0`
 
-Connect AI agents (Claude Code, Codex, others) to the phone over Wi-Fi via MCP: pairing code, read-only first, every change confirmed on the phone, delete only to the trash, visible audit log, one-tap disconnect.
+Find, sort and add up invoices, contracts and deadlines, on the device, with a preview before anything changes.
 
 Issues:
 - Keine.
 
-## [1\.8\.0 – Ordo Desktop](https://github.com/BEKO2210/ordo/milestone/11)
+## [1\.9\.0 – History &amp; automations](https://github.com/BEKO2210/ordo/milestone/20)
 
 Fortschritt: `░░░░░ 0/0`
 
-Desktop companion for Windows (.exe), Linux and macOS: manage the phone's files over the Bridge, live view of the phone screen, drag and drop, same confirmations and audit log.
+Every file action traceable and undoable where possible; simple rules on top.
+
+Issues:
+- Keine.
+
+## [1\.10\.0 – AI chat](https://github.com/BEKO2210/ordo/milestone/21)
+
+Fortschritt: `░░░░░ 0/0`
+
+Free conversation with the language model on the device, offline and without an account, also about one's own files.
 
 Issues:
 - Keine.
@@ -166,8 +175,36 @@ Protection for people who are not tech-savvy (parents, grandparents): on-device 
 Issues:
 - Keine.
 
+## [Later – Notes &amp; editor](https://github.com/BEKO2210/ordo/milestone/6)
+
+Fortschritt: `░░░░░ 0/0`
+
+Markdown with live preview, notes with checklists and attachments, code editor, JSON/YAML/XML, diff, large files.
+
+Issues:
+- Keine.
+
+## [Later – Ordo Desktop](https://github.com/BEKO2210/ordo/milestone/11)
+
+Fortschritt: `░░░░░ 0/0`
+
+Desktop companion for Windows, Linux and macOS on top of the Bridge.
+
+Issues:
+- Keine.
+
+## [Later – Recorder](https://github.com/BEKO2210/ordo/milestone/8)
+
+Fortschritt: `░░░░░ 0/0`
+
+Voice recorder with markers, trimming, background recording, on-device transcription.
+
+Issues:
+- Keine.
+
 ## Veröffentlichte Versionen
 
+- [v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) (2026-12-28) – Ordo 1\.3\.9: Ordo 1\.3\.9:
 - [v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) (2026-12-25) – Ordo 1\.3\.8: Ordo 1\.3\.8:
 - [v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) (2026-12-24) – Ordo 1\.3\.7: Ordo 1\.3\.7:
 - [v1\.3\.6](https://github.com/BEKO2210/ordo/releases/tag/v1.3.6) (2026-12-23) – Ordo 1\.3\.6: Ordo 1\.3\.6:
@@ -247,64 +284,12 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.8
+## Änderungen seit v1\.3\.9
 
-- [\#593 A new archive and restored files keep their names after a power cut](https://github.com/BEKO2210/ordo/pull/593)
-- [\#591 Exporting an edited picture never leaves a half picture or takes another file's place](https://github.com/BEKO2210/ordo/pull/591)
-- [\#592 Picture editor: the row of Looks stays where it is, and its Looks are there at once](https://github.com/BEKO2210/ordo/pull/592)
-- [\#590 No file is lost when Ordo, the card or the power goes away in the middle](https://github.com/BEKO2210/ordo/pull/590)
-- [\#588 Backup: a password manager no longer offers a saved password for a new backup](https://github.com/BEKO2210/ordo/pull/588)
-- [\#587 release: Ordo 1\.3\.9, safer files, steadier servers, a quieter vault](https://github.com/BEKO2210/ordo/pull/587)
-- [\#586 A failure after the screen was closed no longer crashes Ordo](https://github.com/BEKO2210/ordo/pull/586)
-- [\#583 Vault: a file that went in leaves no traces outside](https://github.com/BEKO2210/ordo/pull/583)
-- [\#582 Play on: closing the player gives its memory back](https://github.com/BEKO2210/ordo/pull/582)
-- [\#581 e2e: the scripts know a landscape tablet with 4 GB](https://github.com/BEKO2210/ordo/pull/581)
-- [\#580 Vault: names stay out of notifications, and a file that changes meanwhile is never deleted](https://github.com/BEKO2210/ordo/pull/580)
-- [\#577 Undo, selections and drafts keep what the user has](https://github.com/BEKO2210/ordo/pull/577)
-- [\#578 Back from the search of the home screen goes home](https://github.com/BEKO2210/ordo/pull/578)
-- [\#576 Assistant: what a command did can always be undone](https://github.com/BEKO2210/ordo/pull/576)
-- [\#575 Vault and backup: no lost key, no silent failures](https://github.com/BEKO2210/ordo/pull/575)
-- [\#574 Long words of other languages are shown whole](https://github.com/BEKO2210/ordo/pull/574)
-- [\#573 test: a wait that times out names the error that ended a worker](https://github.com/BEKO2210/ordo/pull/573)
-- [\#572 Assistant: questions about the whole phone open the storage analysis](https://github.com/BEKO2210/ordo/pull/572)
-- [\#571 Servers that allow uploading but not renaming get their files again](https://github.com/BEKO2210/ordo/pull/571)
-- [\#570 SMB: a share the server closed is opened again, its files do not count as gone](https://github.com/BEKO2210/ordo/pull/570)
-- [\#569 e2e: sheets\-polish scrolls to the film in landscape](https://github.com/BEKO2210/ordo/pull/569)
-- [\#568 Tests: two waits that could never end, and a reason for those that time out](https://github.com/BEKO2210/ordo/pull/568)
-- [\#567 Store listing: the film and one title picture in every language](https://github.com/BEKO2210/ordo/pull/567)
-- [\#564 Playback: music from a server waits for a lost connection](https://github.com/BEKO2210/ordo/pull/564)
-- [\#562 README: show which code is new in Ordo](https://github.com/BEKO2210/ordo/pull/562)
-- [\#566 fix\(i18n\): correct ten translations after a second reading](https://github.com/BEKO2210/ordo/pull/566)
-- [\#565 Portuguese: Ordo's own texts and plurals](https://github.com/BEKO2210/ordo/pull/565)
-- [\#563 File picker: offer Ordo's places without reading MediaStore](https://github.com/BEKO2210/ordo/pull/563)
-- [\#561 WebDAV: a refused upload is a question, not the end of the job](https://github.com/BEKO2210/ordo/pull/561)
-- [\#560 Servers: survive a lost connection and upload at full speed](https://github.com/BEKO2210/ordo/pull/560)
-- [\#559 Never delete a server folder with its content when only the folder was meant](https://github.com/BEKO2210/ordo/pull/559)
-- [\#558 Keep both when an archive holds a file and a folder of the same name](https://github.com/BEKO2210/ordo/pull/558)
-- [\#557 Plain error messages in the viewers, the text editor and the properties](https://github.com/BEKO2210/ordo/pull/557)
-- [\#556 A backup that was cut off never looks like a whole one; sort tests for the new design](https://github.com/BEKO2210/ordo/pull/556)
-- [\#554 Files that are gone, sticks that are pulled out, films on the TV](https://github.com/BEKO2210/ordo/pull/554)
-- [\#555 Large unsaved texts, app backups, shortcuts to server files, checksums](https://github.com/BEKO2210/ordo/pull/555)
-- [\#551 A copy cut off on a server no longer looks like the whole file](https://github.com/BEKO2210/ordo/pull/551)
-- [\#553 Texts that were wrong, missing or misspelt](https://github.com/BEKO2210/ordo/pull/553)
-- [\#552 Numbers that were wrong: hidden files, folders on Home, free space, remaining time, order of videos](https://github.com/BEKO2210/ordo/pull/552)
-- [\#549 Fix crashes when leaving the PDF viewer, on a damaged page, and in the assistant behind another app](https://github.com/BEKO2210/ordo/pull/549)
-- [\#550 Unusual names: umlauts from a Mac, playlists, long names, upper and lower case on servers](https://github.com/BEKO2210/ordo/pull/550)
-- [\#548 Keep large picture edits, a new playlist and two dialogs when the screen turns or the app restarts](https://github.com/BEKO2210/ordo/pull/548)
-- [\#547 Fix five ways to lose a file: skipped files, short copies, vault restore, long names, WebDAV](https://github.com/BEKO2210/ordo/pull/547)
-- [\#546 fix: songs at 352\.8 and 384 kHz play on devices that refuse these rates](https://github.com/BEKO2210/ordo/pull/546)
-- [\#545 fix: the assistant's result and its Undo appear after the screen turned](https://github.com/BEKO2210/ordo/pull/545)
-- [\#544 test: the device tests know the new home page and the new file list](https://github.com/BEKO2210/ordo/pull/544)
-- [\#543 fix: the keyboard no longer puts a space into a typed file name](https://github.com/BEKO2210/ordo/pull/543)
-- [\#541 fix: the line below the title is no longer cut off with a larger font](https://github.com/BEKO2210/ordo/pull/541)
-- [\#542 fix: taking back every edit of a picture leaves no file behind](https://github.com/BEKO2210/ordo/pull/542)
-- [\#539 fix: an FTP answer that comes too late is never taken for the next command's](https://github.com/BEKO2210/ordo/pull/539)
-- [\#540 test: ten checks look at what the app does instead of its source text](https://github.com/BEKO2210/ordo/pull/540)
-- [\#538 test: Phone Hand becomes part of the device tests](https://github.com/BEKO2210/ordo/pull/538)
-- [\#537 fix: the assistant's text field has a visible outline in the dark theme](https://github.com/BEKO2210/ordo/pull/537)
-- [\#534 feat: a question about one word offers to go on without it \(\#522\)](https://github.com/BEKO2210/ordo/pull/534)
-- [\#536 docs: quality report for Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/536)
-- [\#535 docs: what's new lists Ordo 1\.3\.8](https://github.com/BEKO2210/ordo/pull/535)
+- [\#598 Website: verification file for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/598)
+- [\#597 Website: verification for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/597)
+- [\#596 Website: key file for IndexNow](https://github.com/BEKO2210/ordo/pull/596)
+- [\#595 Website: guides on offline AI, privacy, switching and media](https://github.com/BEKO2210/ordo/pull/595)
 
 ## Testabdeckung auf dem Weg zu 2.0
 

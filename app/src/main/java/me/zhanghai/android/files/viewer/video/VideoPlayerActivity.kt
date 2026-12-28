@@ -49,6 +49,9 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
+import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
+import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
 import androidx.media3.common.AudioAttributes
@@ -83,7 +86,6 @@ import java.util.UUID
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -109,7 +111,6 @@ import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
-import me.zhanghai.android.files.viewer.deleteViewerFile
 import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -304,6 +305,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
+    private val deleteModel by viewModels<ViewerDeleteViewModel>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
@@ -451,7 +454,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         player.playWhenReady = savedInstanceState?.getBoolean(STATE_PLAY_WHEN_READY) ?: true
         // The picture decides first whether the player starts with its OpenGL pipeline (a quick probe of the file).
-        picture?.prepare(player) ?: player.prepare()
+        prepareAfterError(player)
         // After setMediaItems, so the first item is not announced twice; a recreated screen offers no pill.
         player.addListener(playerListener)
         seekPro = VideoSeekPro(
@@ -465,6 +468,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         startTracking(player.currentMediaItem)
         player.currentMediaItem?.let { offerResume(it, showPill = savedInstanceState == null || resumeUndecided) }
         updateUi(player)
+        deleteModel.results.observe(this) { results -> results.forEach(::showDeleteResult) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1112,6 +1116,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     private fun playPause() {
         val player = player ?: return
+        if (deleteModel.isDeleting(player.currentMediaItem?.mediaId)) return
         if (binding.endPanel.isVisible) {
             player.seekTo(0L)
             player.play()
@@ -1123,7 +1128,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     /** After an error the player is idle; the next button or play gives the (next) video a new try. */
     private fun prepareAfterError(player: Player) {
-        if (player.playbackState != Player.STATE_IDLE) return
+        if (player.playbackState != Player.STATE_IDLE || deleteModel.isDeleting(player.currentMediaItem?.mediaId)) return
         // Through the picture (#104), which decides the pipeline first; a play press right after takes over at once.
         val exoPlayer = this.player
         val picture = picture
@@ -1556,38 +1561,34 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     private fun deleteCurrent(mediaId: String?, path: Path, permanently: Boolean) {
-        val player = player?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
-        val index = player.currentMediaItemIndex
-        val hasNext = player.hasNextMediaItem()
-        player.stop()
-        lifecycleScope.launch {
-            try {
-                deleteViewerFile(path, permanently)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                e.printStackTrace()
-                player.prepare()
-                if (permanently) {
-                    val message = e.toUserMessage(this@VideoPlayerActivity)
-                    Toast.makeText(this@VideoPlayerActivity, message, Toast.LENGTH_LONG).show()
-                } else if (!isFinishing && !isDestroyed) {
-                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
-                    trashFailedDialog(this@VideoPlayerActivity, path, e.toUserMessage(this@VideoPlayerActivity)) {
-                        deleteCurrent(mediaId, path, true)
-                    }.show()
-                }
-                return@launch
+        if (mediaId == null) return
+        player?.takeIf { it.currentMediaItem?.mediaId == mediaId }?.stop()
+        deleteModel.delete(mediaId, path, permanently)
+    }
+
+    private fun showDeleteResult(result: ViewerDeleteResult) {
+        val player = player ?: return
+        deleteModel.consume(result)
+        val failure = result.failure
+        if (failure != null) {
+            failure.printStackTrace()
+            if (player.currentMediaItem?.mediaId == result.mediaId) prepareAfterError(player)
+            if (result.permanently) {
+                Toast.makeText(this, failure.toUserMessage(this), Toast.LENGTH_LONG).show()
+            } else if (!isFinishing && !isDestroyed) {
+                trashFailedDialog(this, result.path, failure.toUserMessage(this)) {
+                    deleteCurrent(result.mediaId, result.path, true)
+                }.show()
             }
-            // No place is remembered for a file that is gone.
-            startTracking(null)
-            if (!hasNext) {
-                finish()
-                return@launch
-            }
-            dropFromQueueRequest(mediaId)
-            removeDeletedCurrent(player, index)
-            player.prepare()
+            return
+        }
+        val wasCurrent = player.currentMediaItem?.mediaId == result.mediaId
+        if (wasCurrent) startTracking(null)
+        dropFromQueueRequest(result.mediaId)
+        if (!removeDeletedCurrent(player, result.mediaId)) {
+            finish()
+        } else if (wasCurrent && !deleteModel.isDeleting(player.currentMediaItem?.mediaId)) {
+            prepareAfterError(player)
             player.play()
         }
     }

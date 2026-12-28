@@ -307,7 +307,7 @@ internal object SftpCopyMove {
             ForeignCopyMove.movedFileState(source) { SftpFileAttributeView(source, true).readAttributes() }
         } else null
         copy(source, target, copyOptions)
-        ForeignCopyMove.requireUnchanged(source, sourceState) { SftpFileAttributeView(source, true).readAttributes() }
+        ForeignCopyMove.requireUnchanged(source, sourceState, copiedTarget = target) { SftpFileAttributeView(source, true).readAttributes() }
         try {
             Client.remove(source)
         } catch (e: ClientException) {

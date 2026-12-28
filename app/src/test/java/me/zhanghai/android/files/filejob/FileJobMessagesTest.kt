@@ -31,6 +31,14 @@ class FileJobMessagesTest : FileJobTestBase() {
     private fun reason(errno: Int) = IOException(ErrnoException("write", errno)).userMessageRes()
 
     @Test
+    fun noMessageNamesAClass() {
+        assertEquals(R.string.file_job_reason_read_only, UnsupportedOperationException("WRITE").userMessageRes())
+        assertEquals("Odd", IllegalStateException("Odd").toUserMessage(org.robolectric.RuntimeEnvironment.getApplication()))
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        assertEquals(app.getString(R.string.file_job_reason_unknown), IllegalStateException().toUserMessage(app))
+    }
+
+    @Test
     fun theUsualTroublesHaveWords() {
         assertEquals(R.string.file_job_reason_full, reason(OsConstants.ENOSPC))
         assertEquals(R.string.file_job_reason_full, IOException("write failed: ENOSPC (No space left)").userMessageRes())

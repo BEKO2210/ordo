@@ -13,7 +13,6 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
-import android.os.SystemClock
 import java.io.FileNotFoundException
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
@@ -21,7 +20,7 @@ import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 internal object VaultSession {
     private val worker = Handler(HandlerThread("VaultSession").apply { start() }.looper)
     private val main = Handler(Looper.getMainLooper())
-    private var deadline = 0L
+    private var unlocked = false
     private var generation = 0L
     private var onLocked: (() -> Unit)? = null
     // Accessed only on worker; registration belongs to the current session.
@@ -31,12 +30,11 @@ internal object VaultSession {
             if (intent.action == Intent.ACTION_SCREEN_OFF) lock()
         }
     }
-    private val timeout = Runnable { isValid() }
 
     @Synchronized
     fun unlock(onLocked: () -> Unit) {
         lock()
-        deadline = Long.MAX_VALUE
+        unlocked = true
         this.onLocked = onLocked
         val current = ++generation
         worker.post {
@@ -56,27 +54,7 @@ internal object VaultSession {
     }
 
     @Synchronized
-    fun viewerStarted() {
-        if (!isValid()) return
-        deadline = SystemClock.elapsedRealtime() + VIEWER_TIMEOUT_MILLIS
-        worker.removeCallbacks(timeout)
-        worker.postDelayed(timeout, VIEWER_TIMEOUT_MILLIS)
-    }
-
-    @Synchronized
-    fun returnedToVault() {
-        if (!isValid()) return
-        deadline = Long.MAX_VALUE
-        worker.removeCallbacks(timeout)
-    }
-
-    @Synchronized
-    fun isValid(): Boolean {
-        if (deadline == 0L) return false
-        if (SystemClock.elapsedRealtime() < deadline) return true
-        lock()
-        return false
-    }
+    fun isValid(): Boolean = unlocked
 
     fun requireAccess() {
         if (!isValid()) throw FileNotFoundException("Vault session ended")
@@ -86,9 +64,8 @@ internal object VaultSession {
 
     @Synchronized
     fun lock() {
-        deadline = 0L
+        unlocked = false
         val current = ++generation
-        worker.removeCallbacks(timeout)
         worker.post {
             receiverContext?.let { context ->
                 try {
@@ -114,5 +91,4 @@ internal object VaultSession {
         worker.post(close)
     }
 
-    private const val VIEWER_TIMEOUT_MILLIS = 2 * 60 * 1000L
 }

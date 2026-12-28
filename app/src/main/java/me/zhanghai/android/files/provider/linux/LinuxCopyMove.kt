@@ -16,7 +16,6 @@ import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.PartFileJournal
-import me.zhanghai.android.files.provider.common.PublishingLocks
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.toByteString
@@ -29,6 +28,7 @@ import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import java.io.FileDescriptor
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.ThreadLocalRandom
 
 internal object LinuxCopyMove {
@@ -265,7 +265,7 @@ internal object LinuxCopyMove {
 
     @Throws(IOException::class)
     fun move(source: ByteString, target: ByteString, copyOptions: CopyOptions) {
-        PublishingLocks.withTarget(target) { moveLocked(source, target, copyOptions) }
+        withNameLock { moveLocked(source, target, copyOptions) }
     }
 
     private fun moveLocked(source: ByteString, target: ByteString, copyOptions: CopyOptions) {
@@ -407,9 +407,12 @@ internal object LinuxCopyMove {
         val fd = try {
             Os.open(directory, OsConstants.O_RDONLY, 0)
         } catch (e: ErrnoException) {
-            // A writable folder need not be readable, including one only root can open.
-            if (!requireSync && (e.errno == OsConstants.EACCES || e.errno == OsConstants.EPERM)) return
-            throw FileSystemException(path, null, e.message).apply { initCause(e) }
+            if (requireSync || e.errno == OsConstants.EIO || e.errno == OsConstants.ENODEV ||
+                e.errno == OsConstants.ENXIO || e.errno == OsConstants.ENOTCONN ||
+                e.errno == OsConstants.ENOENT && '\uFFFD' !in directory) {
+                throw FileSystemException(path, null, e.message).apply { initCause(e) }
+            }
+            return
         }
         syncDirectory(fd, path, requireSync)
     }
@@ -561,12 +564,28 @@ internal object LinuxCopyMove {
             ?: IOException("Cannot create a temporary copy next to $target")
     }
 
+    /** Between looking whether a name is free and taking it: jobs run side by side. */
+    internal val nameLock = ReentrantLock()
+
+    internal inline fun <T> withNameLock(action: () -> T): T {
+        try {
+            nameLock.lockInterruptibly()
+        } catch (e: InterruptedException) {
+            throw InterruptedIOException().apply { initCause(e) }
+        }
+        try {
+            return action()
+        } finally {
+            nameLock.unlock()
+        }
+    }
+
     private fun renamePartOverTarget(
         temp: ByteString,
         target: ByteString,
         replaceExisting: Boolean
     ) {
-        PublishingLocks.withTarget(target) { renamePartLocked(temp, target, replaceExisting) }
+        withNameLock { renamePartLocked(temp, target, replaceExisting) }
     }
 
     private fun renamePartLocked(temp: ByteString, target: ByteString, replaceExisting: Boolean) {

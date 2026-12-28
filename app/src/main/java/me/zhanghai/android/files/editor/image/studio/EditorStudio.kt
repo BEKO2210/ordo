@@ -1542,7 +1542,9 @@ internal fun preferFloatHistory(
     }
     val floated = scale(stageW - maxOf(side, stackPad) - side, stageH - bottom)
     val topped = scale(stageW - 2 * side, stageH - topPad - bottom)
-    return floated >= topped
+    // A few percent decide nothing: the stage may still have the width of the tool before, and the buttons would stand now
+    // here, now there.
+    return floated >= topped * 0.95f
 }
 
 /**

@@ -836,6 +836,7 @@
     <string name="backup_target_other_summary">Den Ort wählst du im nächsten Schritt</string>
     <string name="backup_target_usb_missing_error">Noch kein USB-Stick erkannt. Schließe ihn an oder wähle den anderen Ort.</string>
     <string name="backup_content_title">Was sichern?</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$d Datei, nur mit Passwort</item>
         <item quantity="other">%1$d Dateien, nur mit Passwort</item>
@@ -843,6 +844,8 @@
     <string name="backup_add_folder">Ordner hinzufügen</string>
     <string name="backup_remove_folder_format">%1$s aus der Liste entfernen</string>
     <string name="backup_folder_removed">Ordner entfernt. Seine Dateien bleiben erhalten.</string>
+    <string name="backup_folder_unavailable">Nicht verfügbar</string>
+    <string name="backup_folder_unavailable_error">Ein gewählter Ordner ist nicht verfügbar. Verbinde den Speicher oder entferne das Häkchen.</string>
     <string name="backup_folder_removed_undo">Rückgängig</string>
     <string name="backup_add_folder_error">Dieser Ordner lässt sich nicht sichern. Wähle einen Ordner auf deinem Gerät.</string>
     <string name="backup_content_empty_error">Wähle mindestens einen Ordner aus.</string>
@@ -1304,6 +1307,10 @@
     <string name="file_job_reason_access">Der Zugriff ist hier nicht erlaubt. Wähle einen anderen Ort oder prüfe die Rechte der App oder des Servers.</string>
     <string name="file_job_reason_gone">Das ist nicht mehr da. Die Datei oder der Ordner wurde inzwischen verschoben oder gelöscht.</string>
     <string name="file_job_reason_connection">Die Verbindung ist abgebrochen. Prüfe WLAN und Server und versuche es dann erneut.</string>
+    <string name="file_job_reason_unknown">Das hat nicht geklappt. Versuche es erneut.</string>
+    <string name="archive_open_text">Inhalt ansehen, ohne zu entpacken</string>
+    <string name="archive_extract">Entpacken</string>
+    <string name="archive_extract_text">Dateien in einen Ordner legen</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d Datei kopiert.</item>
         <item quantity="other">%1$,d Dateien kopiert.</item>

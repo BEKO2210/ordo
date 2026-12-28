@@ -21,6 +21,13 @@ import me.zhanghai.android.files.editor.image.ImageEditorViewModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
 
+internal class AiStepSession(val mode: AiMode) {
+    var bestQuality = false
+    var copy: File? = null
+    var earlier: BrushMask? = null
+    var done = BrushMask()
+}
+
 /**
  * An AI step, one thing at a time: say on the photo what to do, then offer the one button that can do something now, then work,
  * then show the result, which a held finger compares with the photo before. The states never mix. X gives the step back, the
@@ -42,30 +49,40 @@ internal class AiStepFlow(
     /** What the user sees; see the class. */
     internal enum class State { MAKE, READY, WORKING, RESULT }
 
-    private var mode: AiMode? = null
+    private val session get() = model.aiStepSession
+    private val mode get() = session?.mode
     private var state: State? = null
     private var ramBytes = 0L
-    private var bestQuality = false
-    private var copy: File? = null
-    /** Painted for the copy that is on screen, while more is painted on it. */
-    private var earlier: BrushMask? = null
+    private var bestQuality: Boolean
+        get() = session?.bestQuality == true
+        set(value) { session?.bestQuality = value }
+    private var copy: File?
+        get() = session?.copy
+        set(value) { session?.copy = value }
+    private var earlier: BrushMask?
+        get() = session?.earlier
+        set(value) { session?.earlier = value }
 
     val isOpen: Boolean
         get() = mode != null
 
     fun open(mode: AiMode) {
-        this.mode = mode
+        val restoring = session?.mode == mode
+        if (!restoring) {
+            close()
+            model.aiStepSession = AiStepSession(mode)
+            model.eraseStrokes = BrushMask()
+            model.clearCutout()
+        }
         state = null
-        copy = null
-        earlier = null
-        model.eraseStrokes = BrushMask()
-        model.clearCutout()
         update(model.uiState.value)
+        copy?.let(::showCopy)
+        val opened = session
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             val app = fragment.requireContext().applicationContext
             val (supported, ram) = withContext(Dispatchers.IO) { ImageAiModels.is64Bit to ImageAiModels.ramBytes(app) }
             ramBytes = ram
-            if (mode == AiMode.SUBJECT && supported && this@AiStepFlow.mode == mode) find()
+            if (!restoring && mode == AiMode.SUBJECT && supported && session === opened) find()
         }
     }
 
@@ -74,10 +91,8 @@ internal class AiStepFlow(
         if (mode == null) return
         if (state == State.WORKING) model.cancelExport()
         val abandoned = copy
-        mode = null
+        model.aiStepSession = null
         state = null
-        copy = null
-        earlier = null
         studio.result.result = null
         studio.result.comparing = true
         studio.endExample()
@@ -121,14 +136,19 @@ internal class AiStepFlow(
         copy?.let(model::discardCopy)
         copy = file
         earlier = null
+        showCopy(file)
+        return true
+    }
+
+    private fun showCopy(file: File) {
+        val opened = session
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             val picture = model.loadCopy(file)
-            if (copy != file) return@launch
+            if (session !== opened || copy != file) return@launch
             studio.result.result = picture
-            studio.result.comparing = true
+            studio.result.comparing = earlier == null
             update(model.uiState.value)
         }
-        return true
     }
 
     fun update(ui: ImageEditorUiState) {
@@ -238,21 +258,29 @@ internal class AiStepFlow(
         update(model.uiState.value)
     }
 
-    private var done = BrushMask()
+    private var done: BrushMask
+        get() = session?.done ?: BrushMask()
+        set(value) { session?.done = value }
 
     private fun erase() {
         if (model.eraseStrokes.strokes.isEmpty()) return
         val eraser = if (bestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
         val painted = BrushMask(earlier?.strokes.orEmpty() + model.eraseStrokes.strokes)
+        val requested = session
         host.withModel(eraser, R.string.image_editor_ai_erase) {
-            done = painted
-            model.erase(eraser, painted)
+            if (session === requested) {
+                done = painted
+                model.erase(eraser, painted)
+            }
         }
     }
 
     private fun find() {
         val auto = ImageAiModel.autoCutout(ramBytes, true)
-        host.withModel(auto, titleOf(AiMode.SUBJECT)) { model.cutoutAuto(auto) }
+        val requested = session
+        host.withModel(auto, titleOf(AiMode.SUBJECT)) {
+            if (session === requested) model.cutoutAuto(auto)
+        }
     }
 
     /** What a step can also do, but nobody needs to know at first. */

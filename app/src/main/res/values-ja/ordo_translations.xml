@@ -893,9 +893,12 @@
     <string name="backup_target_other_summary">次のステップで保存先を選択します</string>
     <string name="backup_target_usb_missing_error">USBメモリがまだ見つかりません。接続するか、その他の場所を選択してください。</string>
     <string name="backup_content_title">何をバックアップしますか？</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">フォルダを追加</string>
     <string name="backup_remove_folder_format">%1$sをリストから除外</string>
     <string name="backup_folder_removed">フォルダを除外しました。中のファイルはそのまま残ります。</string>
+    <string name="backup_folder_unavailable">利用できません</string>
+    <string name="backup_folder_unavailable_error">選択したフォルダは利用できません。ストレージを再接続するか、チェックを外してください。</string>
     <string name="backup_folder_removed_undo">元に戻す</string>
     <string name="backup_add_folder_error">このフォルダはバックアップできません。端末内のフォルダを選択してください。</string>
     <string name="backup_content_empty_error">フォルダを1つ以上選択してください。</string>
@@ -1283,6 +1286,10 @@
     <string name="file_job_reason_access">ここへのアクセスは許可されていません。別の場所を選ぶか、アプリまたはサーバーの権限を確認してください。</string>
     <string name="file_job_reason_gone">項目が見つかりません。ファイルまたはフォルダは移動または削除されました。</string>
     <string name="file_job_reason_connection">接続が切れました。Wi-Fiとサーバーを確認してから、もう一度お試しください。</string>
+    <string name="file_job_reason_unknown">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="archive_open_text">展開せずに中身を見る</string>
+    <string name="archive_extract">展開</string>
+    <string name="archive_extract_text">ファイルをフォルダに取り出す</string>
     <string name="trash_undo_action">元に戻す</string>
     <string name="video_settings_background">バックグラウンドで再生を続ける</string>
     <string-array name="video_settings_background_entries">

@@ -1449,9 +1449,12 @@
     <string name="backup_target_other_summary">आप अगले चरण में जगह चुनेंगे</string>
     <string name="backup_target_usb_missing_error">अभी तक कोई USB ड्राइव नहीं मिली। इसे कनेक्ट करें या दूसरी जगह चुनें।</string>
     <string name="backup_content_title">क्या बैकअप करें?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">फ़ोल्डर जोड़ें</string>
     <string name="backup_remove_folder_format">%1$s को लिस्ट से हटाएं</string>
     <string name="backup_folder_removed">फ़ोल्डर हटा दिया गया। इसकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
+    <string name="backup_folder_unavailable">उपलब्ध नहीं</string>
+    <string name="backup_folder_unavailable_error">चुना गया फ़ोल्डर उपलब्ध नहीं है। उसका स्टोरेज फिर से कनेक्ट करें या उसका टिक हटाएं।</string>
     <string name="backup_folder_removed_undo">पहले जैसा करें</string>
     <string name="backup_add_folder_error">इस फ़ोल्डर का बैकअप नहीं लिया जा सकता। अपने डिवाइस पर कोई फ़ोल्डर चुनें।</string>
     <string name="backup_content_empty_error">कम से कम एक फ़ोल्डर चुनें।</string>
@@ -1839,6 +1842,10 @@
     <string name="file_job_reason_access">यहाँ एक्सेस की अनुमति नहीं है। कोई दूसरी जगह चुनें, या ऐप या सर्वर की अनुमतियाँ जाँचें।</string>
     <string name="file_job_reason_gone">यह अब वहाँ नहीं है। इस बीच फ़ाइल या फ़ोल्डर को हटा दिया गया या कहीं और ले जाया गया।</string>
     <string name="file_job_reason_connection">कनेक्शन टूट गया। Wi-Fi और सर्वर जाँचें, फिर दोबारा कोशिश करें।</string>
+    <string name="file_job_reason_unknown">यह नहीं हो पाया। फिर से कोशिश करें।</string>
+    <string name="archive_open_text">एक्सट्रैक्ट किए बिना अंदर की फ़ाइलें देखें</string>
+    <string name="archive_extract">एक्सट्रैक्ट करें</string>
+    <string name="archive_extract_text">फ़ाइलों को एक फ़ोल्डर में रखें</string>
     <string name="trash_undo_action">पहले जैसा करें</string>
     <string name="video_settings_background">बैकग्राउंड में चलाना जारी रखें</string>
     <string-array name="video_settings_background_entries">

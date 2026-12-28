@@ -24,6 +24,46 @@
 <link rel="icon" href="../icon/play-store-icon.png">
 <link rel="preload" href="../fonts/geologica-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../landing.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://beko2210.github.io/ordo/#site",
+      "name": "Ordo",
+      "url": "https://beko2210.github.io/ordo/",
+      "inLanguage": ["de", "en"]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://beko2210.github.io/ordo/#publisher",
+      "name": "Belkis Aslani",
+      "url": "https://github.com/BEKO2210",
+      "sameAs": ["https://github.com/BEKO2210"]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://beko2210.github.io/ordo/en/whats-new.html#webpage",
+      "url": "https://beko2210.github.io/ordo/en/whats-new.html",
+      "name": "What’s new in Ordo – version history",
+      "description": "Every version of Ordo, the file manager for Android: what is new, what got faster and what has been added since the first test version.",
+      "inLanguage": "en",
+      "isPartOf": {"@id": "https://beko2210.github.io/ordo/#site"},
+      "publisher": {"@id": "https://beko2210.github.io/ordo/#publisher"},
+      "breadcrumb": {"@id": "https://beko2210.github.io/ordo/en/whats-new.html#breadcrumb"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://beko2210.github.io/ordo/en/whats-new.html#breadcrumb",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://beko2210.github.io/ordo/en/"},
+        {"@type": "ListItem", "position": 2, "name": "What’s new", "item": "https://beko2210.github.io/ordo/en/whats-new.html"}
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body class="log-page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -50,7 +90,19 @@
     <h2>On Google Play</h2>
     <ol class="tl" reversed>
     <li class="now">
-      <div><h3 class="num">1.3.8</h3><p class="when"><span class="tag">New</span><span>December 2026</span></p></div>
+      <div><h3 class="num">1.3.9</h3><p class="when"><span class="tag">New</span><span>December 2026</span></p></div>
+      <div><p class="sum">Files are safer, server connections recover, and the vault keeps its secrets.</p>
+      <ul>
+        <li>Safer files: fixed rare cases where copying, deleting, backing up or restoring could lose something</li>
+        <li>Servers: Ordo reconnects after a lost connection, uploads faster and keeps your music playing</li>
+        <li>Vault: names stay private, in playlists too; restored files keep their date and edits</li>
+        <li>AI assistant: undo is more reliable</li>
+        <li>Fixed: crashes in the PDF viewer and the assistant</li>
+        <li>Back from the search leads to the home screen</li>
+      </ul></div>
+    </li>
+    <li>
+      <div><h3 class="num">1.3.8</h3><p class="when"><span>December 2026</span></p></div>
       <div><p class="sum">The AI assistant spares what it is told to spare and understands more everyday language.</p>
       <ul>
         <li>AI assistant, fixed: "Delete all PDFs but nothing from Telekom" previewed exactly the Telekom files</li>

@@ -419,7 +419,7 @@ class VaultFragment : Fragment() {
             }
         }
         // Only after a real start: a toast for "no app" must not keep the vault unlocked in the background.
-        if (startActivitySafe(intent)) viewModel.onViewerStarted()
+        if (startActivitySafe(intent)) viewModel.onViewerStarted(isForeign = intent.component == null)
     }
 
     private fun toggleSelection(entry: VaultEntry, position: Int) {
@@ -567,6 +567,7 @@ class VaultFragment : Fragment() {
                 if (!isSelecting && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
                     val videos = items.filter { MimeType.guessFromPath(it.name).isVideo }
+                    viewModel.endForeignView()
                     VaultVideos.play(requireContext(), videos, entry)
                     viewModel.onViewerStarted()
                 } else if (!isSelecting && !isUnreadable) {

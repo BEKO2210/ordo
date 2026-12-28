@@ -19,6 +19,7 @@ import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -40,14 +41,16 @@ class RenameRecipeFileJobTest : FileJobTestBase() {
             file("a.jpg${EditRecipeStore.SUFFIX}", "source edit", directory)
             file("a.jpg${EditRecipeStore.SUFFIX}.bak", "source backup", directory)
             file("b.jpg$ending", "other edit", directory)
-            val before = tree(directory)
+            val before = tree(directory).values.sorted()
             val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
 
             RenameFileJob(picture.path(), "b.jpg").runJobOk(prompts)
 
-            assertEquals(1, prompts.errors.size)
-            assertEquals(before, tree(directory))
-            assertFalse(File(directory, "b.jpg").exists())
+            assertTrue(prompts.errors.isEmpty())
+            assertEquals(before, tree(directory).values.sorted())
+            assertFalse(picture.exists())
+            assertEquals("picture", File(directory, "b.jpg").readText())
+            assertEquals("source edit", File(directory, "b.jpg${EditRecipeStore.SUFFIX}").readText())
         }
     }
 
@@ -70,4 +73,19 @@ class RenameRecipeFileJobTest : FileJobTestBase() {
             unmockkObject(LinuxCopyMove)
         }
     }
+    @Test
+    fun anUneditedFileCanBeRenamedWithoutInheritingAnOrphanRecipe() {
+        val directory = dir("unedited")
+        val picture = file("a.jpg", "picture", directory)
+        file("b.jpg${EditRecipeStore.SUFFIX}", "orphan edit", directory)
+        val prompts = ScriptedPrompts()
+
+        RenameFileJob(picture.path(), "b.jpg").runJobOk(prompts)
+
+        assertTrue(prompts.errors.isEmpty())
+        assertEquals("picture", File(directory, "b.jpg").readText())
+        assertFalse(File(directory, "b.jpg${EditRecipeStore.SUFFIX}").exists())
+        assertEquals("orphan edit", File(directory, "b.jpg${EditRecipeStore.SUFFIX}.bak").readText())
+    }
+
 }

@@ -10,8 +10,11 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** VaultProvider serves only what the unlocked vault screen granted, and nothing after a lock. */
+@RunWith(RobolectricTestRunner::class)
 class VaultGrantsTest {
     private val a = VaultEntry("1-a", "/storage/emulated/0/DCIM/a.jpg", 10, 1)
 

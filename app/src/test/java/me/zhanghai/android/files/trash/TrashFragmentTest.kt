@@ -295,6 +295,29 @@ class TrashFragmentTest {
     }
 
     @Test
+    fun emptyTrashIsOfferedForAPayloadWhoseRecordIsInvalid() {
+        val invalid = trash("corrupt.txt", 2_000)
+        invalid.infoFile.writeText("path=\\uZZZZ\ndeletedAt=2000\n")
+        launch(0)
+
+        assertTrue(menuItemVisible(R.id.action_empty))
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(invalid.file.path), viewModel.pendingDeletePaths)
+        assertEquals(
+            activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 1, 1),
+            latestAlertDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()
+        )
+        latestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(FileJobService::class.java.name, startedService()?.component?.className)
+    }
+
+    @Test
     fun emptyTrashTakesOrphansAlongWithTheEntriesButDeletingASelectionDoesNot() {
         val entry = trash("a.txt", 1_000)
         val orphan = File(entry.file.parentFile, "2000-deadbeef").apply { writeBytes(ByteArray(1024)) }

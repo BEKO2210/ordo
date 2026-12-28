@@ -163,7 +163,7 @@ internal object ForeignCopyMove {
         }
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
-        if (!targetWasFree) requireOtherFile(source, target)
+        if (copyOptions.replaceExisting && !targetWasFree) requireOtherFile(source, target)
         val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
         if (target.isLinuxPath) {
@@ -195,18 +195,33 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     private fun requireOtherFile(source: Path, target: Path) {
         if (source.fileName?.toString() != target.fileName?.toString()) return
+        if (source == target) {
+            throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
+        }
+        var lastExists: FileAlreadyExistsException? = null
         repeat(8) {
             val probe = uniquePartFile(target)
-            if (probe.exists(LinkOption.NOFOLLOW_LINKS)) return@repeat
             val journalPath = probe.toJournalString()
-            var created = false
+            // A taken name is not our probe: keep it out of the journal and never delete it.
+            if (probe.exists(LinkOption.NOFOLLOW_LINKS)) {
+                lastExists = FileAlreadyExistsException(probe.toString())
+                return@repeat
+            }
             partFileJournal?.record(journalPath)
+            var isOurs = false
+            var isGone = false
             try {
-                try {
+                val besideSource = try {
                     probe.createFile()
-                    created = true
+                    isOurs = true
+                    source.resolveSibling(probe.fileName.toString())
                 } catch (e: FileAlreadyExistsException) {
-                    return@repeat
+                    if (!isOurs) {
+                        isGone = true
+                        lastExists = e
+                        return@repeat
+                    }
+                    throw e
                 } catch (e: IOException) {
                     e.printStackTrace()
                     return
@@ -214,14 +229,15 @@ internal object ForeignCopyMove {
                     e.printStackTrace()
                     return
                 }
-                val besideSource = source.resolveSibling(probe.fileName.toString())
                 if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
-                    throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
+                    throw FileSystemException(
+                        source.toString(), target.toString(), "Source and target are the same file"
+                    )
                 }
                 return
             } finally {
-                if (created) {
-                    // Retry once; a permanent failure keeps its record for the next start.
+                if (isOurs) {
+                    // Retry once; a kill or permanent failure stays in the journal for the next start.
                     for (attempt in 0..1) {
                         try {
                             probe.deleteIfExists()
@@ -233,13 +249,11 @@ internal object ForeignCopyMove {
                             break
                         }
                     }
-                    partFileJournal?.forgetIfGone(journalPath)
-                } else {
-                    partFileJournal?.forget(journalPath)
                 }
+                if (isGone) partFileJournal?.forget(journalPath) else partFileJournal?.forgetIfGone(journalPath)
             }
         }
-        throw FileSystemException(source.toString(), target.toString(), "Cannot create a probe next to the target")
+        throw lastExists ?: IOException("Cannot create a temporary probe next to $target")
     }
 
     @Throws(IOException::class)
@@ -252,11 +266,16 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     internal fun requireUnchanged(
         source: Path, state: Pair<Long?, FileTime?>?,
+        copiedTarget: Path? = null,
         read: () -> BasicFileAttributes = { source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
     ) {
         if (state == null) return
-        val newState = fileState(read)
-        requireUnchanged(source, state, newState)
+        try {
+            requireUnchanged(source, state, fileState(read))
+        } catch (e: FileInUseException) {
+            if (copiedTarget != null) removeCopyIfSafe(source, copiedTarget, true, e)
+            throw e
+        }
     }
 
     internal fun requireUnchanged(source: Path, state: Pair<Long?, FileTime?>?, newState: Pair<Long?, FileTime?>?) {

@@ -145,6 +145,7 @@ class FtpCopyMoveTest {
 
         verify(exactly = 0) { Client.delete(source, any()) }
         verify(exactly = 0) { Client.delete(target, any()) }
+        verify(exactly = 1) { target.fileSystem.provider().delete(target) }
     }
 
     @Test(timeout = 10_000)

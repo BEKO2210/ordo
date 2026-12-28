@@ -893,9 +893,12 @@
     <string name="backup_target_other_summary">Вы выберете место на следующем шаге</string>
     <string name="backup_target_usb_missing_error">USB-накопитель пока не найден. Подключите его или выберите другое место.</string>
     <string name="backup_content_title">Что включить в резервную копию?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Добавить папку</string>
     <string name="backup_remove_folder_format">Удалить %1$s из списка</string>
     <string name="backup_folder_removed">Папка удалена из списка. Её файлы не изменены.</string>
+    <string name="backup_folder_unavailable">Недоступна</string>
+    <string name="backup_folder_unavailable_error">Выбранная папка недоступна. Подключите её носитель или снимите отметку.</string>
     <string name="backup_folder_removed_undo">Отменить</string>
     <string name="backup_add_folder_error">Эту папку нельзя добавить в резервную копию. Выберите папку на устройстве.</string>
     <string name="backup_content_empty_error">Выберите хотя бы одну папку.</string>
@@ -1283,6 +1286,10 @@
     <string name="file_job_reason_access">Доступ сюда запрещён. Выберите другое место или проверьте разрешения приложения либо сервера.</string>
     <string name="file_job_reason_gone">Этого больше нет. Файл или папка были перемещены либо удалены.</string>
     <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
+    <string name="file_job_reason_unknown">Не получилось. Попробуйте ещё раз.</string>
+    <string name="archive_open_text">Посмотреть содержимое без извлечения</string>
+    <string name="archive_extract">Извлечь</string>
+    <string name="archive_extract_text">Поместить файлы в папку</string>
     <string name="trash_undo_action">Отменить</string>
     <string name="video_settings_background">Продолжать воспроизведение в фоне</string>
     <string-array name="video_settings_background_entries">

@@ -24,7 +24,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.io.FilterInputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
@@ -304,7 +303,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
-    fun anEditReadBeforeItsPictureIsReportedUnrestoredWithoutAttachingToAnotherPicture() {
+    fun anEditReadBeforeItsPictureFollowsItsRestoredNameWithoutAttachingToAnotherPicture() {
         val existing = file("Photos/p.jpg", "existing", storage)
         val source = ordoBackupZip(
             "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
@@ -313,10 +312,60 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
 
         val done = restore(source, null, 2, 10) as BackupStatus.RestoreDone
 
-        assertEquals(listOf(1, 0, 1), listOf(done.restored, done.skipped, done.failed))
+        assertEquals(listOf(2, 0, 0), listOf(done.restored, done.skipped, done.failed))
         assertEquals("existing", existing.readText())
         assertFalse(File(storage, "Photos/p.jpg.ordo-edit.json").exists())
         assertEquals("backup", File(storage, "Photos/p (restored).jpg").readText())
+        assertEquals("edit", File(storage, "Photos/p (restored).jpg.ordo-edit.json").readText())
+        assertTrue(restorePartialFiles().isEmpty())
+    }
+
+    @Test
+    fun editsBeforeTheirPictureRestoreOnAnEmptyDeviceInAnyOrder() {
+        val source = ordoBackupZip(
+            "Photos/p.jpg.ordo-edit.json.bak" to "older".toByteArray(),
+            "Docs/note.txt" to "note".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
+            "Photos/p.jpg" to "backup".toByteArray()
+        )
+
+        val done = restore(source, null, 4, 19) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(4, 0, 0), listOf(done.restored, done.skipped, done.failed))
+        assertEquals("edit", File(storage, "Photos/p.jpg.ordo-edit.json").readText())
+        assertEquals("older", File(storage, "Photos/p.jpg.ordo-edit.json.bak").readText())
+        val again = restore(source, null, 4, 19) as BackupStatus.RestoreDone
+        assertEquals(listOf(0, 4, 0), listOf(again.restored, again.skipped, again.failed))
+        assertFalse(RuntimeEnvironment.getApplication().cacheDir.listFiles()!!.any { it.name.startsWith(".ordo-part-") })
+    }
+
+    @Test
+    fun aCorruptDeferredEditLeavesNoRecipeOrTemporaryFile() {
+        val source = ordoBackupZip(
+            "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
+            "Photos/p.jpg" to "picture".toByteArray(),
+            comments = mapOf("Photos/p.jpg.ordo-edit.json" to "size=99")
+        )
+
+        val failed = restore(source, null, 2, 106) as BackupStatus.RestoreFailed
+
+        assertEquals(string(R.string.restore_error_corrupt_archive), failed.message)
+        assertFalse(File(storage, "Photos/p.jpg.ordo-edit.json").exists())
+        assertFalse(File(storage, "Photos/p.jpg").exists())
+        assertFalse(RuntimeEnvironment.getApplication().cacheDir.listFiles()!!.any { it.name.startsWith(".ordo-part-") })
+    }
+
+    @Test
+    fun anEditWithoutItsPictureIsKeptWithoutAttachingToAnExistingPicture() {
+        val picture = file("Photos/p.jpg", "existing", storage)
+        val source = ordoBackupZip("Photos/p.jpg.ordo-edit.json" to "edit".toByteArray())
+
+        val done = restore(source, null, 1, 4) as BackupStatus.RestoreDone
+
+        assertEquals(listOf(1, 0, 0), listOf(done.restored, done.skipped, done.failed))
+        assertEquals("existing", picture.readText())
+        assertFalse(File(storage, "Photos/p.jpg.ordo-edit.json").exists())
+        assertEquals("edit", File(storage, "Photos/p.jpg.ordo-edit (restored).json").readText())
     }
 
     @Test
@@ -414,7 +463,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
-    fun aFileThatGrowsAfterTheScanIsReportedMissingInsteadOfBackedUpAsAPrefix() {
+    fun filesThatGrowAfterTheScanAreBackedUpWholeAlongsideOtherPictures() {
         val picture = file("DCIM/a.jpg", "whole picture", storage)
         val note = file("DCIM/note.txt", "short", storage)
         val target = file("growing.zip", "")
@@ -428,10 +477,10 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         job.runJobOk()
 
         val done = status() as BackupStatus.Done
-        assertEquals(1, done.fileCount)
-        assertEquals(listOf("DCIM/note.txt"), done.skipped)
+        assertEquals(2, done.fileCount)
+        assertTrue(done.skipped.isEmpty())
         ZipFile(target).use { zip ->
-            assertEquals(null, zip.getEntry("DCIM/note.txt"))
+            assertEquals("short and longer", zip.getInputStream(zip.getEntry("DCIM/note.txt")).reader().readText())
             assertEquals("whole picture", zip.getInputStream(zip.getEntry("DCIM/a.jpg")).reader().readText())
         }
         assertEquals("short and longer", note.readText())
@@ -462,17 +511,11 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     @Test
     fun aFileThatGrowsDuringReadingFailsTheBackupInsteadOfPublishingAPrefix() {
         val note = file("DCIM/note.txt", "short", storage)
-        fs.wrapInput = { input ->
-            object : FilterInputStream(input) {
-                private var changed = false
-                override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
-                    val read = super.read(bytes, offset, length)
-                    if (read > 0 && !changed) {
-                        changed = true
-                        note.appendText(" and longer")
-                    }
-                    return read
-                }
+        var changed = false
+        fs.beforeChannelRead = { path ->
+            if (path == note.path() && !changed) {
+                changed = true
+                note.appendText(" and longer")
             }
         }
         val target = file("growing-during-read.zip", "")
@@ -501,6 +544,24 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         File(root, relative).apply {
             parentFile!!.mkdirs()
             writeBytes(bytes)
+        }
+    }
+
+    /** A log or a recording: the backup knew its size from the walk through the folders and saved only that much. */
+    @Test
+    fun aFileThatGrewSinceTheScanIsSavedWhole() {
+        val note = file("DCIM/note.txt", "short", storage)
+        val target = file("growing.zip", "")
+        fs.beforeRead = { path -> if (path == note.path()) note.appendText(" and longer") }
+        every { Os.readlink(any()) } returns target.path
+        val job = BackupJob(listOf(note.parentFile!!.path()), false, Uri.fromFile(target), null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+
+        job.runJobOk()
+
+        assertEquals(1, (status() as BackupStatus.Done).fileCount)
+        ZipFile(target).use { zip ->
+            assertEquals(note.readText(), zip.getInputStream(zip.getEntry("DCIM/note.txt")).reader().readText())
         }
     }
 }

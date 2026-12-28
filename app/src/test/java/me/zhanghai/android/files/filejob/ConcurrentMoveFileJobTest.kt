@@ -10,7 +10,9 @@ import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
-import me.zhanghai.android.files.provider.common.PublishingLocks
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,7 +34,12 @@ class ConcurrentMoveFileJobTest : FileJobTestBase() {
                 assertTrue(release.await(20, TimeUnit.SECONDS))
             }
         }
-        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.SKIP) }
+        val prompts = ScriptedPrompts().apply {
+            onConflict = { _, _ ->
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                ConflictResult(FileJobConflictAction.SKIP, null, false)
+            }
+        }
         val one = FutureTask { MoveFileJob(listOf(first.path()), target.path()).runJobOk() }
         val two = FutureTask { MoveFileJob(listOf(second.path()), alias.path()).runJobOk(prompts) }
         val firstThread = Thread(one)
@@ -41,7 +48,7 @@ class ConcurrentMoveFileJobTest : FileJobTestBase() {
         try {
             assertTrue(checked.await(20, TimeUnit.SECONDS))
             secondThread.start()
-            val lock = PublishingLocks.lockFor(File(target, "photo.jpg").path())
+            val lock = LinuxCopyMove.nameLock
             val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
             while (!lock.hasQueuedThread(secondThread) && !two.isDone && System.nanoTime() < deadline) {
                 Thread.yield()
@@ -58,4 +65,47 @@ class ConcurrentMoveFileJobTest : FileJobTestBase() {
         assertEquals(listOf("photo.jpg"), prompts.conflicts)
         assertTrue(prompts.errors.isEmpty())
     }
+    @Test(timeout = 60_000)
+    fun recoveryAndPublishingCanBothFinishWhenTheirLocksOverlap() {
+        val target = File(folder.root, "recovered.jpg")
+        val backup = file(".recovered.jpg.ordo-bak", "only copy")
+        val record = PartFileJournal.replaceRecord(target.path, backup.path)
+        val journalFile = file("replaced-files", "$record\n")
+        val journal = PartFileJournal(journalFile)
+        val locked = CountDownLatch(1)
+        val recovering = CountDownLatch(1)
+        val publisher = FutureTask {
+            LinuxCopyMove.withNameLock {
+                locked.countDown()
+                assertTrue(recovering.await(20, TimeUnit.SECONDS))
+                val other = File(folder.root, ".other.ordo-bak")
+                val otherRecord = PartFileJournal.replaceRecord(File(folder.root, "other").path, other.path)
+                journal.record(otherRecord)
+                journal.forget(otherRecord)
+            }
+        }
+        val recovery = FutureTask {
+            assertTrue(locked.await(20, TimeUnit.SECONDS))
+            journal.putBack({ File(it).exists() }) { from, to ->
+                recovering.countDown()
+                assertFalse(Thread.holdsLock(journal))
+                File(from).path().moveTo(File(to).path())
+            }
+        }
+        val publisherThread = Thread(publisher)
+        val recoveryThread = Thread(recovery)
+        publisherThread.start()
+        recoveryThread.start()
+        try {
+            publisher.get(20, TimeUnit.SECONDS)
+            recovery.get(20, TimeUnit.SECONDS)
+            assertEquals("only copy", target.readText())
+            assertTrue(journalFile.readText().isEmpty())
+        } finally {
+            recovering.countDown()
+            publisherThread.interrupt()
+            recoveryThread.interrupt()
+        }
+    }
+
 }

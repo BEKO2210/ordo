@@ -893,9 +893,12 @@
     <string name="backup_target_other_summary">Eliges el lugar en el siguiente paso</string>
     <string name="backup_target_usb_missing_error">Aún no se detectó ninguna unidad USB. Conéctala o elige otro lugar.</string>
     <string name="backup_content_title">¿Qué incluir en la copia?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Añadir carpeta</string>
     <string name="backup_remove_folder_format">Quitar %1$s de la lista</string>
     <string name="backup_folder_removed">Carpeta quitada. Sus archivos siguen intactos.</string>
+    <string name="backup_folder_unavailable">No disponible</string>
+    <string name="backup_folder_unavailable_error">Una carpeta elegida no está disponible. Vuelve a conectar su almacenamiento o desmárcala.</string>
     <string name="backup_folder_removed_undo">Deshacer</string>
     <string name="backup_add_folder_error">No se puede hacer copia de seguridad de esta carpeta. Elige una carpeta de tu dispositivo.</string>
     <string name="backup_content_empty_error">Elige al menos una carpeta.</string>
@@ -1283,6 +1286,10 @@
     <string name="file_job_reason_access">No se permite el acceso aquí. Elige otra ubicación o comprueba los permisos de la app o del servidor.</string>
     <string name="file_job_reason_gone">Ya no está ahí. El archivo o la carpeta se movió o eliminó mientras tanto.</string>
     <string name="file_job_reason_connection">Se perdió la conexión. Comprueba la conexión Wi-Fi y el servidor e inténtalo de nuevo.</string>
+    <string name="file_job_reason_unknown">No ha funcionado. Inténtalo de nuevo.</string>
+    <string name="archive_open_text">Ver el contenido sin extraerlo</string>
+    <string name="archive_extract">Extraer</string>
+    <string name="archive_extract_text">Poner los archivos en una carpeta</string>
     <string name="trash_undo_action">Deshacer</string>
     <string name="video_settings_background">Seguir reproduciendo en segundo plano</string>
     <string-array name="video_settings_background_entries">

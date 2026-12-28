@@ -9,9 +9,7 @@ import at.bitfire.dav4jvm.exception.DavException
 import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.StandardCopyOption
-import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.common.CopyOptions
-import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.webdav.client.Client
@@ -194,20 +192,12 @@ internal object WebDavCopyMove {
                 copyOptions.progressListener
             )
         }
-        val sourceState = if (!sourceResponse.isDirectory && !sourceResponse.isSymbolicLink) {
-            sourceResponse.size to sourceResponse.lastModifiedTime?.let { FileTime.from(it) }
-        } else null
+        val sourceState = ForeignCopyMove.movedFileState(source) {
+            WebDavFileAttributeView(source, true).readAttributes()
+        }
         copy(source, target, copyOptions)
-        if (sourceState != null) {
-            val current = try {
-                FreshFileAttributes.read { Client.findProperties(source, true) }
-            } catch (e: DavException) {
-                throw e.toFileSystemException(source.toString())
-            }
-            val currentState = if (!current.isDirectory && !current.isSymbolicLink) {
-                current.size to current.lastModifiedTime?.let { FileTime.from(it) }
-            } else null
-            ForeignCopyMove.requireUnchanged(source, sourceState, currentState)
+        ForeignCopyMove.requireUnchanged(source, sourceState, copiedTarget = target) {
+            WebDavFileAttributeView(source, true).readAttributes()
         }
         try {
             Client.delete(source)

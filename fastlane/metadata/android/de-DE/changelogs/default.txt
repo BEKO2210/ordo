@@ -7,3 +7,4 @@ Ordo 1.4.0:
 • Video bis 3-fach
 • Schnellzugriff: gedrückt halten zum Entfernen
 • Gesicherte APKs erscheinen sofort
+• ZIP antippen: öffnen oder entpacken

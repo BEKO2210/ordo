@@ -418,7 +418,8 @@ object DocumentResolver {
             val sourceParentUri = getDocumentUri(sourcePath.requireParent())
             ForeignCopyMove.requireUnchanged(source, sourceState)
             remove(sourceUri, sourceParentUri)
-        } catch (e: ResolverException) {
+        } catch (e: Exception) {
+            if (e !is ResolverException && e !is IOException) throw e
             // The provider may have deleted the source and failed afterwards: then the copy is the only one.
             if (e.cause !is FileNotFoundException && exists(sourcePath)) {
                 try {

@@ -61,6 +61,63 @@ class EditRecipeStoreTest {
     }
 
     @Test
+    fun renamingOntoTheSameRecipeKeepsItActive() {
+        val directory = temporaryFolder.newFolder("same")
+        val original = directory.resolve("Photo.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("photo.jpg")
+        val store = EditRecipeStore(temporaryFolder.newFolder("same-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        val sidecar = store.save(original.toPath(), recipe)
+        java.nio.file.Files.move(original.toPath(), renamed.toPath())
+        val alias = directory.resolve("photo.jpg" + EditRecipeStore.SUFFIX).toPath()
+        java.nio.file.Files.createLink(alias, sidecar)
+
+        store.moveBeside(original.toPath(), renamed.toPath())
+
+        assertEquals(recipe, store.load(renamed.toPath())!!.recipe)
+        assertFalse(directory.resolve("photo.jpg" + EditRecipeStore.SUFFIX + ".bak").exists())
+    }
+
+    @Test
+    fun renamePreservesEveryExistingBackupAndBothOldRecipes() {
+        val directory = temporaryFolder.newFolder("occupied")
+        val original = directory.resolve("a.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("b.jpg")
+        val store = EditRecipeStore(temporaryFolder.newFolder("occupied-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        store.save(original.toPath(), recipe)
+        directory.resolve("a.jpg" + EditRecipeStore.SUFFIX + ".bak").writeText("source backup")
+        directory.resolve("b.jpg" + EditRecipeStore.SUFFIX).writeText("destination recipe")
+        directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak").writeText("destination backup")
+        directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.1").writeText("older backup")
+        java.nio.file.Files.move(original.toPath(), renamed.toPath())
+
+        store.moveBeside(original.toPath(), renamed.toPath())
+
+        assertEquals(recipe, store.load(renamed.toPath())!!.recipe)
+        assertEquals("destination backup", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak").readText())
+        assertEquals("older backup", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.1").readText())
+        assertEquals("destination recipe", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.2").readText())
+        assertEquals("source backup", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak.3").readText())
+    }
+
+    @Test
+    fun renameKeepsARecipeBackupEvenWhenTheActiveRecipeIsGone() {
+        val directory = temporaryFolder.newFolder("backup-only")
+        val original = directory.resolve("a.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("b.jpg")
+        val backup = directory.resolve("a.jpg" + EditRecipeStore.SUFFIX + ".bak").apply { writeText("older") }
+        val store = EditRecipeStore(temporaryFolder.newFolder("backup-only-private").toPath())
+        java.nio.file.Files.move(original.toPath(), renamed.toPath())
+
+        store.moveBeside(original.toPath(), renamed.toPath())
+
+        assertFalse(backup.exists())
+        assertEquals("older", directory.resolve("b.jpg" + EditRecipeStore.SUFFIX + ".bak").readText())
+        assertEquals(null, store.load(renamed.toPath()))
+    }
+
+    @Test
     fun aPictureWithAVeryLongNameKeepsItsEditInOrdo() {
         val directory = temporaryFolder.newFolder("pictures")
         val original = directory.resolve("ü".repeat(125) + ".jpg").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
@@ -189,4 +246,49 @@ class EditRecipeStoreTest {
         val store = EditRecipeStore(temporaryFolder.newFolder("private-big").toPath())
         assertThrows(IllegalArgumentException::class.java) { store.load(original.toPath()) }
     }
+    @Test
+    fun aStoppedRenameNeverPublishesARecipeBeforeItsPicture() {
+        val directory = temporaryFolder.newFolder("stopped-rename")
+        val original = directory.resolve("a.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("b.jpg")
+        val store = EditRecipeStore(temporaryFolder.newFolder("stopped-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        val sidecar = store.save(original.toPath(), recipe)
+
+        assertThrows(java.io.IOException::class.java) {
+            store.rename(original.toPath(), renamed.toPath()) {
+                assertFalse(directory.resolve("b.jpg" + EditRecipeStore.SUFFIX).exists())
+                throw java.io.IOException("Rename refused")
+            }
+        }
+
+        assertEquals("picture", original.readText())
+        assertEquals(recipe.toJson(), sidecar.toFile().readText())
+        assertFalse(renamed.exists())
+        assertFalse(directory.resolve("b.jpg" + EditRecipeStore.SUFFIX).exists())
+    }
+
+    @Test
+    fun failureToMoveARecipeAfterThePictureRenameDoesNotReportTheRenameAsFailed() {
+        val directory = temporaryFolder.newFolder("recipe-failure")
+        val original = directory.resolve("a.jpg").apply { writeText("picture") }
+        val renamed = directory.resolve("b.jpg")
+        val store = EditRecipeStore(temporaryFolder.newFolder("failure-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        val sidecar = store.save(original.toPath(), recipe)
+        val destination = directory.resolve("b.jpg" + EditRecipeStore.SUFFIX).toPath()
+        io.mockk.mockkStatic(java.nio.file.Files::class)
+        try {
+            io.mockk.every { java.nio.file.Files.move(sidecar, destination) } throws java.io.IOException("Read only")
+
+            store.rename(original.toPath(), renamed.toPath()) { assertTrue(original.renameTo(renamed)) }
+
+            assertEquals("picture", renamed.readText())
+            assertFalse(original.exists())
+            assertEquals(recipe.toJson(), sidecar.toFile().readText())
+        } finally {
+            io.mockk.unmockkStatic(java.nio.file.Files::class)
+        }
+    }
+
 }

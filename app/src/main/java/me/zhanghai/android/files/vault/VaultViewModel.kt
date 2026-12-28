@@ -7,6 +7,7 @@ package me.zhanghai.android.files.vault
 
 import android.net.Uri
 import android.os.Environment
+import android.os.SystemClock
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
@@ -47,24 +49,29 @@ class VaultViewModel : ViewModel() {
 
     var hasPrompted = false
 
-    private var viewerStarted = false
+    private var viewerStartedAt = 0L
+    private var isViewerForeign = false
+    private var expiryJob: Job? = null
 
     private var reloadJob: Job? = null
 
     fun unlock() {
         VaultSession.unlock(::lock)
-        viewerStarted = false
+        viewerStartedAt = 0L
         _isUnlocked.value = true
         reload()
     }
 
     fun lock() {
+        expiryJob?.cancel()
+        expiryJob = null
+        viewerStartedAt = 0L
+        isViewerForeign = false
+        _openedFile.value = null
         if (_isUnlocked.value != true) {
             return
         }
         _isUnlocked.value = false
-        viewerStarted = false
-        _openedFile.value = null
         _items.value = emptyList()
         selectedIds.clear()
         isSelecting = false
@@ -75,15 +82,31 @@ class VaultViewModel : ViewModel() {
     // A viewer on top of the vault must not lock it right away, or the file it shows would be
     // deleted under it. Coming back later than the timeout locks instead.
     fun onStop() {
-        if (!viewerStarted) {
+        if (viewerStartedAt == 0L) {
             lock()
+        }
+    }
+
+    /** The other app loses its file: when the user is back, and before anything else is opened (split screen). */
+    fun endForeignView() {
+        if (isViewerForeign) {
+            expiryJob?.cancel()
+            expiryJob = null
+            isViewerForeign = false
+            VaultProvider.revokeAll(deferClose = true)
         }
     }
 
     fun onStart() {
         if (!VaultSession.isValid()) lock()
-        VaultSession.returnedToVault()
-        viewerStarted = false
+        expiryJob?.cancel()
+        endForeignView()
+        if (viewerStartedAt != 0L) {
+            if (SystemClock.elapsedRealtime() - viewerStartedAt >= VIEWER_TIMEOUT_MILLIS) {
+                lock()
+            }
+            viewerStartedAt = 0
+        }
     }
 
     fun reload() {
@@ -122,6 +145,9 @@ class VaultViewModel : ViewModel() {
     /** Hands [entry] to a viewer: it decrypts while reading, nothing is written out. */
     fun open(entry: VaultEntry) {
         if (_isUnlocked.value == true && VaultSession.isValid()) {
+            endForeignView()
+            // Counts again once the next viewer has really started; until then leaving locks.
+            viewerStartedAt = 0
             _openedFile.value = VaultProvider.grant(entry) to entry
         }
     }
@@ -134,12 +160,24 @@ class VaultViewModel : ViewModel() {
     }
 
     /** A viewer is on top: stopping now must not lock the vault under it. */
-    fun onViewerStarted() {
-        viewerStarted = VaultSession.isValid()
-        VaultSession.viewerStarted()
+    fun onViewerStarted(isForeign: Boolean = false) {
+        expiryJob?.cancel()
+        isViewerForeign = isForeign
+        viewerStartedAt = SystemClock.elapsedRealtime()
+        if (isForeign) {
+            VaultProvider.limitForeignView()
+            expiryJob = viewModelScope.launch {
+                delay(VIEWER_TIMEOUT_MILLIS)
+                lock()
+            }
+        }
     }
 
     fun delete(entries: List<VaultEntry>) {
+        // At once: "Restore" must not be offered for a file that is on its way out.
+        val ids = entries.map { it.id }.toSet()
+        selectedIds.removeAll(ids)
+        _items.value = _items.value.orEmpty().filterNot { it.id in ids }
         viewModelScope.launch {
             val isDeleted = withContext(Dispatchers.IO) {
                 try {
@@ -158,6 +196,7 @@ class VaultViewModel : ViewModel() {
     }
 
     override fun onCleared() {
+        expiryJob?.cancel()
         VaultSession.lock()
     }
 

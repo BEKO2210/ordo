@@ -103,6 +103,24 @@ class DocumentMoveTest {
         assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "old"), state())
     }
 
+    @Test
+    fun aChangedSourceDuringAReplacingMoveRemovesTheCopyAndRestoresTheOldTarget() {
+        val source = File(root, "a/song.txt")
+        val oldTime = source.lastModified()
+        provider.afterOpenWrite = { file ->
+            if (file == File(root, "b/song.txt")) {
+                source.writeText("now")
+                assertTrue(source.setLastModified(oldTime + 10_000))
+            }
+        }
+
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        assertEquals(mapOf("a/song.txt" to "now", "b/song.txt" to "old"), state())
+    }
+
     /** Some cloud apps cannot rename: the old file is copied aside instead. */
     @Test
     fun replacingWorksWithoutRename() {
@@ -174,6 +192,7 @@ class DocumentMoveTest {
         var listError: String? = null
         var beforeDelete: () -> Unit = {}
         var afterDelete: () -> Unit = {}
+        var afterOpenWrite: (File) -> Unit = {}
 
         private fun fileOf(uri: Uri) = File(root, DocumentsContract.getDocumentId(uri))
         private fun uriOf(uri: Uri, file: File) =
@@ -217,7 +236,9 @@ class DocumentMoveTest {
                 val short = File.createTempFile("short", null).apply { writeText(file.readText().take(3)) }
                 return ParcelFileDescriptor.open(short, ParcelFileDescriptor.MODE_READ_ONLY)
             }
-            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode)).also {
+                if ('w' in mode) afterOpenWrite(file)
+            }
         }
 
         override fun call(method: String, arg: String?, extras: Bundle?): Bundle {

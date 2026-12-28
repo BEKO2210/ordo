@@ -49,6 +49,9 @@ import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
+import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
+import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -69,7 +72,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.ListenableFuture
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -95,9 +97,7 @@ import me.zhanghai.android.files.viewer.audio.lyrics.Lyrics
 import me.zhanghai.android.files.viewer.audio.lyrics.LyricsRepository
 import me.zhanghai.android.files.viewer.confirmDeleteDialog
 import me.zhanghai.android.files.viewer.deletablePath
-import me.zhanghai.android.files.viewer.deleteViewerFile
 import me.zhanghai.android.files.viewer.ownPath
-import me.zhanghai.android.files.viewer.removeDeletedCurrent
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.viewer.video.network.VideoBuffering
 import me.zhanghai.android.files.util.startActivitySafe
@@ -114,6 +114,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private lateinit var binding: AudioPlayerActivityBinding
     /** The new design's part of the screen; null in the classic one. */
     private var studio: PlayerStudio? = null
+    private val deleteModel by viewModels<ViewerDeleteViewModel>()
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var artworkJob: Job? = null
@@ -403,6 +404,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 return
             }
         }
+        deleteModel.results.observe(this) { results -> results.forEach(::showDeleteResult) }
         showPlaceholder()
         openLyricsPending = savedInstanceState?.getBoolean(STATE_LYRICS_VISIBLE) == true ||
             (savedInstanceState == null && intent.getBooleanExtra(EXTRA_LYRICS, false))
@@ -675,11 +677,6 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ?.let { runCatching { java.net.URI.create(it) }.getOrNull() }
             ?.takeIf { it.scheme == "file" }?.path
 
-    /**
-     * "Delete": the file list's question. The song leaves the queue first, so the service lets go of the file; then
-     * the next song plays, or the player closes after the last one. A failed delete shows why and puts the song back,
-     * paused where it was.
-     */
     private fun confirmDelete() {
         val mediaId = controller?.currentMediaItem?.mediaId ?: return
         val path = deletablePath(mediaId) ?: return
@@ -688,42 +685,22 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun deleteCurrent(mediaId: String, path: Path, permanently: Boolean) {
-        val player = controller?.takeIf { it.currentMediaItem?.mediaId == mediaId } ?: return
-        val index = player.currentMediaItemIndex
-        val position = player.currentPosition
-        val hasNext = player.hasNextMediaItem()
-        removeDeletedCurrent(player, index)
-        lifecycleScope.launch {
-            try {
-                deleteViewerFile(path, permanently)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                e.printStackTrace()
-                controller?.let {
-                    it.addMediaItem(index, AudioPlaybackService.mediaItem(mediaId))
-                    it.seekTo(index, position)
-                }
-                if (permanently) {
-                    val message = e.toUserMessage(this@AudioPlayerActivity)
-                    Toast.makeText(this@AudioPlayerActivity, message, Toast.LENGTH_LONG).show()
-                } else if (!isFinishing && !isDestroyed) {
-                    // Back was pressed meanwhile: a dialog on the closing screen would leak its window.
-                    trashFailedDialog(this@AudioPlayerActivity, path, e.toUserMessage(this@AudioPlayerActivity)) {
-                        deleteCurrent(mediaId, path, true)
-                    }.show()
-                }
-                return@launch
+        deleteModel.delete(mediaId, path, permanently, audio = true)
+    }
+
+    private fun showDeleteResult(result: ViewerDeleteResult) {
+        deleteModel.consume(result)
+        val failure = result.failure
+        if (failure != null) {
+            failure.printStackTrace()
+            if (result.permanently) {
+                Toast.makeText(this, failure.toUserMessage(this), Toast.LENGTH_LONG).show()
+            } else if (!isFinishing && !isDestroyed) {
+                trashFailedDialog(this, result.path, failure.toUserMessage(this)) {
+                    deleteCurrent(result.mediaId, result.path, true)
+                }.show()
             }
-            if (hasNext) {
-                controller?.play()
-            } else {
-                // With the queue empty the service ends too: an empty session left active keeps the media buttons
-                // from the next player. Titles before the deleted last one stay queued.
-                controller?.takeIf { it.mediaItemCount == 0 }?.sendCustomCommand(AudioPlayerCommands.CLOSE, Bundle.EMPTY)
-                finish()
-            }
-        }
+        } else if (result.close) finish()
     }
 
     private fun showFavorite() {

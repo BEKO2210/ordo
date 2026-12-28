@@ -895,9 +895,12 @@
     <string name="backup_target_other_summary">Anda akan memilih lokasinya di langkah berikutnya</string>
     <string name="backup_target_usb_missing_error">Belum ada drive USB yang ditemukan. Sambungkan drive USB atau pilih lokasi lain.</string>
     <string name="backup_content_title">Apa yang ingin dicadangkan?</string>
+    <string name="backup_android_media">Android/media</string>
     <string name="backup_add_folder">Tambah folder</string>
     <string name="backup_remove_folder_format">Hapus %1$s dari daftar</string>
     <string name="backup_folder_removed">Folder dihapus. Berkas di dalamnya tetap utuh.</string>
+    <string name="backup_folder_unavailable">Tidak tersedia</string>
+    <string name="backup_folder_unavailable_error">Folder yang dipilih tidak tersedia. Sambungkan kembali penyimpanannya atau hapus centangnya.</string>
     <string name="backup_folder_removed_undo">Urungkan</string>
     <string name="backup_add_folder_error">Folder ini tidak dapat dicadangkan. Pilih folder di perangkat Anda.</string>
     <string name="backup_content_empty_error">Pilih setidaknya satu folder.</string>
@@ -1285,6 +1288,10 @@
     <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
     <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
+    <string name="file_job_reason_unknown">Tidak berhasil. Coba lagi.</string>
+    <string name="archive_open_text">Lihat isinya tanpa mengekstrak</string>
+    <string name="archive_extract">Ekstrak</string>
+    <string name="archive_extract_text">Letakkan file ke dalam folder</string>
     <string name="trash_undo_action">Urungkan</string>
     <string name="video_settings_background">Tetap putar di latar belakang</string>
     <string-array name="video_settings_background_entries">

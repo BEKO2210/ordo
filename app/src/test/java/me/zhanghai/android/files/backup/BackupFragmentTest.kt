@@ -165,6 +165,77 @@ class BackupFragmentTest {
     }
 
     @Test
+    fun anUnavailableRememberedFolderStaysUntilTheUserUnchecksIt() {
+        val extra = File(storage, "removed-card/Trip")
+        Settings.BACKUP_EXTRA_FOLDERS.putValue(setOf(extra.path))
+        launch()
+        val tripRow = row("Trip")
+        assertEquals(string(R.string.backup_folder_unavailable), tripRow.findViewById<TextView>(R.id.summaryText).text)
+        assertTrue(tripRow.findViewById<CheckBox>(R.id.checkBox).isChecked)
+
+        chooseOtherTarget()
+        view<View>(R.id.startButton).performClick()
+        assertEquals(string(R.string.backup_folder_unavailable_error), text(R.id.errorText))
+        assertNull(nextStartedActivity())
+
+        tripRow.performClick()
+        assertTrue(extra.path in Settings.BACKUP_EXCLUDED.valueCompat)
+        controller.recreate()
+        idleMainUntil { itemTitles().isNotEmpty() }
+        val reloaded = row("Trip")
+        assertEquals(string(R.string.backup_folder_unavailable), reloaded.findViewById<TextView>(R.id.summaryText).text)
+        assertFalse(reloaded.findViewById<CheckBox>(R.id.checkBox).isChecked)
+
+        chooseOtherTarget()
+        view<View>(R.id.startButton).performClick()
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, nextStartedActivity()?.action)
+    }
+
+    @Test
+    fun returningSeesFoldersThatGotTheirFirstFilesAndKeepsFormState() {
+        File(storage, "Documents").mkdirs()
+        launch()
+        assertFalse("Documents" in itemTitles())
+
+        val musicRow = row("Music")
+        musicRow.performClick()
+        view<View>(R.id.encryptRow).performClick()
+        view<EditText>(R.id.passwordEdit).setText("long enough")
+        view<EditText>(R.id.passwordRepeatEdit).setText("long enough")
+        controller.pause().stop()
+        File(storage, "Documents/report.pdf").writeText("report")
+        controller.start().resume()
+        idleMainUntil { "Documents" in itemTitles() }
+
+        assertFalse(row("Music").findViewById<CheckBox>(R.id.checkBox).isChecked)
+        assertTrue(row("Documents").findViewById<CheckBox>(R.id.checkBox).isChecked)
+        assertTrue(view<View>(R.id.passwordFields).isVisible())
+        assertEquals("long enough", view<EditText>(R.id.passwordEdit).text.toString())
+        assertEquals("long enough", view<EditText>(R.id.passwordRepeatEdit).text.toString())
+    }
+
+    @Test
+    fun androidMediaIsItsOwnFolderOnlyWhenItHasFiles() {
+        val media = File(storage, "Android/media/com.messenger").apply { mkdirs() }
+        File(storage, "Android/obb/com.game").mkdirs()
+        launch()
+        assertFalse("Android/media" in itemTitles())
+        assertFalse(itemTitles().any { it == "Android" || it == "data" || it == "obb" })
+
+        File(media, "photo.jpg").writeText("photo")
+        controller.pause().stop()
+        controller.start().resume()
+        idleMainUntil { "Android/media" in itemTitles() }
+        val mediaRow = row("Android/media")
+        val checkBox = mediaRow.findViewById<CheckBox>(R.id.checkBox)
+        assertTrue(checkBox.isChecked)
+        mediaRow.performClick()
+        assertFalse(checkBox.isChecked)
+        assertEquals(setOf(File(storage, "Android/media").path), Settings.BACKUP_EXCLUDED.valueCompat)
+        assertFalse(itemTitles().any { it == "Android" || it == "data" || it == "obb" })
+    }
+
+    @Test
     fun usbTargetWithoutDriveDoesNotStart() {
         launch()
         assertTrue(view<RadioButton>(R.id.usbRadio).isChecked)
@@ -316,8 +387,10 @@ class BackupFragmentTest {
         Settings.BACKUP_EXTRA_FOLDERS.putValue(setOf(extra.path, outside, File(storage, "gone").path))
         Settings.BACKUP_EXCLUDED.putValue(setOf(extra.path))
         launch()
-        // A top-level folder is listed once, a missing one not at all.
-        assertEquals(4, itemTitles().size)
+        // A top-level folder is listed once; a missing remembered one stays marked as unavailable.
+        assertEquals(5, itemTitles().size)
+        val goneRow = row("gone")
+        assertEquals(string(R.string.backup_folder_unavailable), goneRow.findViewById<TextView>(R.id.summaryText).text)
         val tripRow = row("Trip")
         assertEquals("DCIM/Trip", tripRow.findViewById<TextView>(R.id.summaryText).text.toString())
         assertFalse(tripRow.findViewById<CheckBox>(R.id.checkBox).isChecked)

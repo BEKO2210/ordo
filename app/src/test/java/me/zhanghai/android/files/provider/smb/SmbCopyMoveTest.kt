@@ -158,6 +158,7 @@ class SmbCopyMoveTest {
 
         verify(exactly = 0) { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 1) { target.fileSystem.provider().delete(target) }
     }
 
     @Test(timeout = 10_000)

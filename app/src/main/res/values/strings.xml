@@ -969,6 +969,7 @@
     <string name="backup_target_other_summary">You choose the place in the next step</string>
     <string name="backup_target_usb_missing_error">No USB drive found yet. Plug it in or choose the other place.</string>
     <string name="backup_content_title">What to back up?</string>
+    <string name="backup_android_media">Android/media</string>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$d file, only with a password</item>
         <item quantity="other">%1$d files, only with a password</item>
@@ -976,6 +977,8 @@
     <string name="backup_add_folder">Add folder</string>
     <string name="backup_remove_folder_format">Remove %1$s from the list</string>
     <string name="backup_folder_removed">Folder removed. Its files stay as they are.</string>
+    <string name="backup_folder_unavailable">Not available</string>
+    <string name="backup_folder_unavailable_error">A chosen folder isn’t available. Reconnect its storage or uncheck it.</string>
     <string name="backup_folder_removed_undo">Undo</string>
     <string name="backup_add_folder_error">This folder can’t be backed up. Choose a folder on your device.</string>
     <string name="backup_content_empty_error">Choose at least one folder.</string>
@@ -1444,6 +1447,10 @@
     <string name="file_job_reason_access">Access isn’t allowed here. Choose another place, or check the permissions of the app or the server.</string>
     <string name="file_job_reason_gone">This is no longer there. The file or folder was moved or deleted meanwhile.</string>
     <string name="file_job_reason_connection">The connection was lost. Check the Wi-Fi and the server, then try again.</string>
+    <string name="file_job_reason_unknown">This didn’t work. Try again.</string>
+    <string name="archive_open_text">See what is inside without extracting it</string>
+    <string name="archive_extract">Extract</string>
+    <string name="archive_extract_text">Put the files into a folder</string>
     <plurals name="file_job_done_copied_format">
         <item quantity="one">%1$,d file copied.</item>
         <item quantity="other">%1$,d files copied.</item>
