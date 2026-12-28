@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
+import android.graphics.Rect
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -17,6 +19,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.BreadcrumbItemBinding
 import me.zhanghai.android.files.player.installTestFileSystem
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
+import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class BreadcrumbLayoutTest {
@@ -79,8 +83,9 @@ class BreadcrumbLayoutTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun homeStaysAtTheStartWhenThePathScrollsInEitherDesignAndDirection() {
-        val context = RuntimeEnvironment.getApplication()
+        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_MaterialFiles)
         for (design in listOf(false, true)) for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
             val layout = BreadcrumbLayout(context).apply {
                 layoutDirection = direction
@@ -98,8 +103,36 @@ class BreadcrumbLayoutTest {
             val home = layout.findViewById<View>(R.id.action_home)
             val scroll = layout.getChildAt(1) as HorizontalScrollView
             val start = home.left
-            scroll.scrollTo(500, 0)
-            assertEquals(start, home.left)
+            assertEquals(home.width + scroll.width, width)
+            if (direction == View.LAYOUT_DIRECTION_LTR) {
+                assertEquals(home.right, scroll.left)
+            } else {
+                assertEquals(scroll.right, home.left)
+            }
+            assertTrue(scroll.clipChildren)
+            assertTrue(scroll.clipToPadding)
+            val items = scroll.getChildAt(0) as LinearLayout
+            for (offset in listOf(0, 500, items.width - scroll.width)) {
+                scroll.scrollTo(offset, 0)
+                if (offset > 0) assertTrue(scroll.scrollX > 0)
+                assertEquals(start, home.left)
+                val homeBounds = Rect()
+                val clipBounds = Rect()
+                assertTrue(home.getGlobalVisibleRect(homeBounds))
+                assertTrue(scroll.getGlobalVisibleRect(clipBounds))
+                assertFalse(Rect.intersects(homeBounds, clipBounds))
+                var visibleTexts = 0
+                for (index in 0 until items.childCount) {
+                    val textBounds = Rect()
+                    if (bindingAt(items, index).text.getGlobalVisibleRect(textBounds)) {
+                        ++visibleTexts
+                        assertTrue(clipBounds.contains(textBounds))
+                        assertFalse(Rect.intersects(homeBounds, textBounds))
+                    }
+                }
+                assertTrue(visibleTexts > 0)
+                assertEquals(emptyList<String>(), layoutProblems(layout))
+            }
             assertEquals(context.getString(R.string.navigation_home), home.contentDescription)
             assertTrue(home.width >= 48 * context.resources.displayMetrics.density)
             assertTrue(home.height >= 48 * context.resources.displayMetrics.density)

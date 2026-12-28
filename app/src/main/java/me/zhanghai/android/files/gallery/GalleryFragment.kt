@@ -286,7 +286,12 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
                 return true
             }
         })
-        if (design != null) updateSelectionBar()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onPrepareOptionsMenu(menu: Menu) {
+        super.onPrepareOptionsMenu(menu)
+        updateSelectionBar()
     }
 
     @Deprecated("Deprecated in Java")
@@ -476,6 +481,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
         selectionBackCallback.isEnabled = selected || viewModel.isSelecting
+        optionsMenu?.findItem(R.id.action_home)?.isVisible = !selectionBackCallback.isEnabled
         if (design == null) bar.isVisible = selected
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)

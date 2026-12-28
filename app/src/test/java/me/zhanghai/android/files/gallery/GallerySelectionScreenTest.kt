@@ -78,6 +78,23 @@ open class GallerySelectionScreenTest {
     }
 
     @Test
+    fun homeIsHiddenUntilTheSelectionEndsEvenAfterTheMenuIsRebuilt() {
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        val home = toolbar.menu.findItem(R.id.action_home)
+        assertFalse(home.isVisible)
+
+        activity.invalidateOptionsMenu()
+        idleMainUntil { toolbar.menu.findItem(R.id.action_home)?.let { it !== home } == true }
+        assertFalse(toolbar.menu.findItem(R.id.action_home).isVisible)
+        assertEquals(selectedTitle(2), activity.title)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
+        assertFalse(activity.findViewById<View>(R.id.selectionBar).isVisible)
+        assertFalse(activity.isFinishing)
+    }
+
+    @Test
     fun aSearchKeepsOnlyThePicturesItShowsSelected() {
         val item = activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_search)
         item.expandActionView()
@@ -126,6 +143,7 @@ open class GallerySelectionScreenTest {
         controller.recreate()
         idleMainUntil { tile("alpha") != null }
         assertEquals(selectedTitle(2), activity.title)
+        assertFalse(activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home).isVisible)
         assertEquals(listOf(true, true, false), listOf("alpha", "beta", "gamma").map { tile(it)!!.isSelected })
         assertDeleteAsksFor(2)
     }

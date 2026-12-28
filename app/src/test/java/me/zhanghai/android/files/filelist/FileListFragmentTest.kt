@@ -1165,24 +1165,32 @@ class FileListFragmentTest {
 
     @Test
     fun homeHandlesSelectionAndSearchLikeBackBeforeLeavingTheFolder() {
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
         file("notes.txt")
+        file("other.txt")
         launch()
         val home = activity.findViewById<View>(R.id.action_home)
         assertTrue(home.isVisible)
         assertTrue(row("notes.txt").performLongClick())
         assertTrue(viewModel.selectedFiles.isNotEmpty())
-        home.performClick()
+        assertTrue(home.performClick())
         assertTrue(viewModel.selectedFiles.isEmpty())
+        assertEquals(nio(rootDir), viewModel.currentPath)
+        assertFalse(activity.isFinishing)
         assertEquals(null, shadowOf(activity).nextStartedActivity)
         val search = toolbar.menu.findItem(R.id.action_search)
         assertTrue(search.expandActionView())
         (search.actionView as SearchView).setQuery("notes", true)
         idleMainUntil { viewModel.searchState.isSearching && viewModel.fileListStateful is Success }
-        home.performClick()
+        assertEquals(listOf("notes.txt"), names())
+        assertTrue(home.performClick())
         assertFalse(search.isActionViewExpanded)
         assertFalse(viewModel.searchState.isSearching)
+        awaitList(nio(rootDir))
+        assertEquals(listOf("notes.txt", "other.txt"), names())
+        assertFalse(activity.isFinishing)
         assertEquals(null, shadowOf(activity).nextStartedActivity)
-        home.performClick()
+        assertTrue(home.performClick())
         idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
         assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
             startedActivity().component!!.className)
