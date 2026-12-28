@@ -79,6 +79,8 @@ selected_entry() {
     return 1
 }
 
+# The row's summary; the row may stand at the very edge, its summary below the window (the colour rows above it).
+summary_shown() { ui summary "$1" "$2" || { scroll_in up; ui summary "$1" "$2"; }; }
 choose_and_wait() {
     if ! scroll_choice "$1"; then ui has choice_root && back; return 1; fi
     ui tap "$1" choice_root >/dev/null 2>&1 || ui tap "$1" choice_label >/dev/null || { ui has choice_root && back; return 1; }
@@ -108,11 +110,11 @@ night_before=$(selected_entry "$NIGHT_SYSTEM" "$NIGHT_OFF" "$NIGHT_ON" "$NIGHT_T
     night_before=$NIGHT_SYSTEM
 }
 choose_and_wait "$NIGHT_ON"
-check "night mode summary changes to on" ui summary "$NIGHT_TITLE" "$NIGHT_ON"
+check "night mode summary changes to on" summary_shown "$NIGHT_TITLE" "$NIGHT_ON"
 open_choice "$NIGHT_TITLE"
 check "night mode reopens with on selected" ui checked "$NIGHT_ON"
 choose_and_wait "$night_before"
-check "night mode is restored" ui summary "$NIGHT_TITLE" "$night_before"
+check "night mode is restored" summary_shown "$NIGHT_TITLE" "$night_before"
 back_to_overview
 
 open_appearance
@@ -125,11 +127,11 @@ motion_before=$(selected_entry "$MOTION_FULL" "$MOTION_SUBTLE" "$MOTION_OFF") ||
     motion_before=$MOTION_FULL
 }
 choose_and_wait "$MOTION_OFF"
-check "motion summary changes to off" ui summary "$MOTION_TITLE" "$MOTION_OFF"
+check "motion summary changes to off" summary_shown "$MOTION_TITLE" "$MOTION_OFF"
 open_choice "$MOTION_TITLE"
 check "motion reopens with off selected" ui checked "$MOTION_OFF"
 choose_and_wait "$motion_before"
-check "motion is restored" ui summary "$MOTION_TITLE" "$motion_before"
+check "motion is restored" summary_shown "$MOTION_TITLE" "$motion_before"
 back_to_overview
 
 open_appearance
