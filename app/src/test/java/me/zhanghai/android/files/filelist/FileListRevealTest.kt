@@ -78,7 +78,10 @@ class FileListRevealTest {
 
     private fun offCentre(position: Int) = row(position)!!.let { abs((it.top + it.bottom) / 2 - list.height / 2) }
 
-    private fun pass(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+    /** Frame by frame, as a screen draws them. */
+    private fun pass(millis: Long) = repeat((millis / 16 + 1).toInt()) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
 
     /** The rows that carry colour now. */
     private fun coloured(): List<Int> {
