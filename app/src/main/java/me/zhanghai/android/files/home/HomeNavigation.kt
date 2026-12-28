@@ -47,7 +47,7 @@ fun goHome(context: Context) {
                 val taskId = activity.taskId
                 homes.any { !it.isFinishing && it.taskId == taskId } ||
                     activity.getSystemService(ActivityManager::class.java).appTasks.any {
-                        val info = it.taskInfo
+                        val info = it.taskInfo ?: return@any false
                         val names = listOfNotNull(info.baseActivity?.className, info.baseIntent?.component?.className)
                         val id = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.taskId else info.id
                         id == taskId && names.any { name -> name == HomeActivity::class.java.name ||

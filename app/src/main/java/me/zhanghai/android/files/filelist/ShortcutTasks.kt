@@ -38,7 +38,7 @@ internal object ShortcutTasks {
     suspend fun resume(activity: Activity, key: String): Boolean = withContext(Dispatchers.IO) {
         try {
             val existing = activity.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
-                val info = it.taskInfo
+                val info = it.taskInfo ?: return@firstOrNull false
                 info.numActivities > 0 && info.baseIntent.getStringExtra(EXTRA_KEY) == key
             } ?: return@withContext false
             // Bringing the task forward keeps editors and selections above its root intact.

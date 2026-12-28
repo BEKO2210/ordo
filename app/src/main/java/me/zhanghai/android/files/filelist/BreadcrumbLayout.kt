@@ -94,7 +94,7 @@ class BreadcrumbLayout : LinearLayout {
         addView(homeButton, LayoutParams(touchSize, touchSize))
         pathScroll = HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
-            addView(itemsLayout, HorizontalScrollView.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+            addView(itemsLayout, android.widget.FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         }
         addView(pathScroll, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
     }
