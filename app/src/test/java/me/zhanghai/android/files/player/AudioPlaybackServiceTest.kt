@@ -7,23 +7,34 @@ package me.zhanghai.android.files.player
 
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.PlayerTransferState
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.ListenableFuture
+import io.mockk.every
+import io.mockk.mockk
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import java8.nio.file.Paths
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.player.cast.CastClient
+import me.zhanghai.android.files.player.cast.CastPlayer
+import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.vault.VaultTraces
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -389,6 +400,126 @@ class AudioPlaybackServiceTest {
         player.seekTo(0, 3_000L)
         idle()
         assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3") to 0, store.read()!!.let { it.paths to it.currentIndex })
+    }
+
+    @Test(timeout = 30_000)
+    fun castingPersistsTheTvQueueAndPosition() {
+        val session = startService()
+        val first = item("smb://nas/a.mp3")
+        val second = item("smb://nas/b.mp3")
+        val original = session.player
+        original.setMediaItems(listOf(first, second), 1, 0L)
+        idle()
+
+        val loads = AtomicInteger()
+        val client = mockk<CastClient>(relaxed = true)
+        every { client.load(any(), any(), any()) } answers { loads.incrementAndGet(); 42 }
+        val cast = CastPlayer(client) {
+            CastPlayer.Prepared(
+                CastProtocol.Track("http://127.0.0.1/a.ogg", "audio/ogg", null, null, null, null),
+                MediaMetadata.EMPTY
+            )
+        }
+        val transfer = PlayerTransferState.Builder()
+            .setMediaItems(listOf(first, second))
+            .setCurrentMediaItemIndex(1)
+            .setCurrentPosition(0L)
+            .setPlayWhenReady(true)
+            .build()
+        cast.start(transfer, MediaMetadata.EMPTY, null, null, null)
+        idleMainUntil { loads.get() == 1 }
+        session.player = cast
+        val phaseListener = AudioPlaybackService::class.java.getDeclaredField("castPhaseListener")
+            .apply { isAccessible = true }.get(controller.get()) as () -> Unit
+        phaseListener()
+
+        val third = item("smb://nas/c.mp3")
+        cast.addMediaItems(listOf(third))
+        cast.onMediaStatus(CastProtocol.MediaStatus(1, "PLAYING", null, 15.0, 3_600.0, 42))
+        idleMainUntil {
+            store.read()?.let { it.paths.size == 3 && it.positionMs in 15_000L..15_999L } == true
+        }
+
+        val saved = store.read()!!
+        assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3", "smb://nas/c.mp3"), saved.paths)
+        assertEquals(1, saved.currentIndex)
+        assertTrue(saved.positionMs in 15_000L..15_999L)
+        session.player = original
+        cast.release()
+    }
+
+    @Test
+    fun aLongFormPositionStaysPendingWhileItsStoreIsNotReady() {
+        startService()
+        val service = controller.get()
+        AudioPlaybackService::class.java.getDeclaredField("longFormEntries")
+            .apply { isAccessible = true }.set(service, null)
+        val pending = AudioPlaybackService::class.java.getDeclaredField("pendingLongForm")
+            .apply { isAccessible = true }.get(service) as PendingLongFormPositions
+        val mediaId = "content://media/external/audio/1"
+
+        AudioPlaybackService::class.java.getDeclaredMethod(
+            "saveLongForm", String::class.java, Long::class.javaPrimitiveType, Long::class.javaPrimitiveType
+        ).apply { isAccessible = true }.invoke(service, mediaId, 60_000L, 3_600_000L)
+
+        assertTrue(pending.take(mediaId) != null)
+    }
+
+    @Test
+    fun manyDistinctTracksDoNotAccumulateInTheLongFormCaches() {
+        startService()
+        val service = controller.get()
+        AudioPlaybackService::class.java.getDeclaredField("longFormEntries")
+            .apply { isAccessible = true }.set(service, null)
+        val saveLongForm = AudioPlaybackService::class.java.getDeclaredMethod(
+            "saveLongForm", String::class.java, Long::class.javaPrimitiveType, Long::class.javaPrimitiveType
+        ).apply { isAccessible = true }
+
+        repeat(600) { saveLongForm.invoke(service, "smb://nas/$it.mp3", 1_000L, 60_000L) }
+
+        val marked = AudioPlaybackService::class.java.getDeclaredField("markedLongForm")
+            .apply { isAccessible = true }.get(service) as Map<*, *>
+        val lookups = AudioPlaybackService::class.java.getDeclaredField("markedLookups")
+            .apply { isAccessible = true }.get(service) as Set<*>
+        assertTrue(marked.size <= 512)
+        assertTrue(lookups.isEmpty())
+    }
+
+    @Test
+    fun aLoudnessResultQueuedAfterDestroyDoesNotTouchTheService() {
+        startService()
+        val service = controller.get()
+        val file = tempFile()
+        val player = AudioPlaybackService::class.java.getDeclaredField("player")
+            .apply { isAccessible = true }.get(service) as androidx.media3.exoplayer.ExoPlayer
+        player.setMediaItem(AudioPlaybackService.mediaItem(Uri.fromFile(file).toString(), "Song"))
+        idle()
+        val captured = AtomicReference<Runnable?>()
+        val capturedHandler = mockk<Handler>(relaxed = true)
+        every { capturedHandler.post(any()) } answers { captured.set(firstArg()); true }
+        AudioPlaybackService::class.java.getDeclaredField("handler")
+            .apply { isAccessible = true }.set(service, capturedHandler)
+        val analysis = mockk<LoudnessAnalysis>()
+        every { analysis.cachedOrMeasure(any()) } returns ReplayGainInfo(-1f, 0.5f)
+        AudioPlaybackService::class.java.getDeclaredField("loudness\$delegate")
+            .apply { isAccessible = true }.set(service, lazyOf(analysis))
+        AudioPlaybackService::class.java.getDeclaredField("soundSettings")
+            .apply { isAccessible = true }.set(service, AudioSettings(normalizationEnabled = true))
+
+        AudioPlaybackService::class.java.getDeclaredMethod("measureLoudnessIfUntagged")
+            .apply { isAccessible = true }.invoke(service)
+        idleMainUntil { captured.get() != null }
+        AudioPlaybackService::class.java.getDeclaredField("destroyed")
+            .apply { isAccessible = true }.setBoolean(service, true)
+
+        captured.get()!!.run()
+
+        val measuring = AudioPlaybackService::class.java.getDeclaredField("measuring")
+            .apply { isAccessible = true }.get(service)
+        val replayGain = AudioPlaybackService::class.java.getDeclaredField("replayGain")
+            .apply { isAccessible = true }.get(service)
+        assertTrue(measuring != null)
+        assertNull(replayGain)
     }
 
     /** Not in the queue, but the service knows its place from its start: back from the vault it begins at the beginning. */

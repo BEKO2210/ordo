@@ -21,6 +21,8 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.video.background.VideoBackgroundPrefs
+import me.zhanghai.android.files.viewer.video.background.VideoPlaybackService
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -187,6 +189,22 @@ class VideoPlayerScreenTest {
         // Without its screen a vault film does not go on.
         controllers.single().pause().stop()
         assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun aVaultFilmStopsAnEarlierSoundOnlyPlayback() {
+        val background = VideoBackgroundPrefs.BACKGROUND.valueCompat
+        VideoBackgroundPrefs.BACKGROUND.putValue(VideoBackgroundPrefs.BACKGROUND_AUDIO)
+        try {
+            launch(intent().also { VideoPlayerActivity.putVaultExtras(it, listOf(VaultVideos.uri("v1")), 0) })
+
+            assertEquals(
+                VideoPlaybackService::class.java.name,
+                shadowOf(RuntimeEnvironment.getApplication()).nextStoppedService?.component?.className
+            )
+        } finally {
+            VideoBackgroundPrefs.BACKGROUND.putValue(background)
+        }
     }
 
     @Test

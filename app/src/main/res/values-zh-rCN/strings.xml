@@ -764,6 +764,7 @@
     <string name="vault_damaged_file_name">已损坏的文件</string>
     <string name="vault_item_damaged_description_format">添加于 %1$s · %2$s\n无法恢复，只能删除此文件。</string>
     <string name="vault_restore_damaged_skipped">正在恢复其他文件。已损坏的文件仍留在保险库中。</string>
+    <string name="vault_pdf_android7_unsupported">此 Android 版本无法打开保险库中的 PDF。</string>
     <string name="vault_move_action">移至保险库</string>
     <string name="vault_move_title">移至保险库？</string>
     <string name="vault_move_confirm_action">移动</string>

@@ -3541,7 +3541,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
     /** Copies the file out of the vault, to its old name when that is free. */
     @Throws(IOException::class)
     private fun copyOut(entry: VaultEntry, kept: Map<String, String>): Path {
-        val target = Paths.get(
+        var target = Paths.get(
             Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
         )
         target.parent?.createDirectories()
@@ -3556,6 +3556,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
         Vault.store.open(entry).use { input ->
             partFileJournal?.record(journalPath)
             var created = false
+            var moved: Path? = null
             // Decrypted data that cannot be deleted now keeps its record, so the next start deletes it.
             var isLeft = false
             try {
@@ -3568,10 +3569,20 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                 // Before it gets its name, with which Android reads the date for the gallery.
                 putBackTime(kept, part)
                 part.moveTo(target)
+                moved = target
+                // A private sidecar is named from the file's date and size, so check again once it has its name.
+                val used = mutableSetOf(target.toString())
+                while (isEditPlaceTaken(kept, target.toString())) {
+                    val next = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() || it in used })
+                    target.moveTo(next)
+                    target = next
+                    moved = target
+                    used += target.toString()
+                }
             } catch (e: IOException) {
                 if (created) {
                     try {
-                        part.deleteIfExists()
+                        (moved ?: part).deleteIfExists()
                     } catch (e2: IOException) {
                         isLeft = true
                         e.addSuppressed(e2)

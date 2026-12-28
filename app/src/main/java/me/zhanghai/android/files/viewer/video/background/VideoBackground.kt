@@ -334,6 +334,7 @@ class VideoBackgroundController(
             activity.stopService(Intent(activity, VideoPlaybackService::class.java))
         }
         frameLoader.release()
+        session.release()
     }
 
     private fun setVideoDisabled(disabled: Boolean) {
@@ -469,6 +470,9 @@ class VideoBackgroundController(
             if (type == C.TRACK_TYPE_TEXT) {
                 onSubtitleTracksChosen()
                 builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    .setPreferredTextLanguage(null)
+            } else {
+                builder.setPreferredAudioLanguage(null)
             }
             player.trackSelectionParameters = builder.build()
             return true

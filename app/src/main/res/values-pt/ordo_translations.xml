@@ -1923,4 +1923,5 @@
     <string name="restore_without_vault_action">Restaurar sem os arquivos do cofre</string>
     <string name="ai_interrupted_title">O último comando foi interrompido</string>
     <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
+    <string name="vault_pdf_android7_unsupported">Os PDFs do cofre não podem ser abertos nesta versão do Android.</string>
 </resources>

@@ -18,6 +18,7 @@ import java.io.PrintStream
 import java.util.concurrent.CountDownLatch
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.player.pathUriExists
@@ -127,6 +128,85 @@ class VaultTracesJobTest : FileJobTestBase() {
             ),
             tree(folder.root)
         )
+    }
+
+    @Test
+    fun aPictureWhosePrivateEditIsTakenIsRestoredUnderAnotherName() {
+        val name = "a".repeat(240) + ".jpg"
+        val picture = file(name, "picture")
+        val privateDirectory = File(context.noBackupFilesDir, "image-edit-recipes")
+        val store = EditRecipeStore(privateDirectory.toPath())
+        val originalSidecar = store.sidecarFor(picture.toPath()).toFile()
+        val keptEdit = "{\"version\":1,\"operations\":[\"Grüße\"]}"
+        originalSidecar.parentFile!!.mkdirs()
+        originalSidecar.writeText(keptEdit)
+        var restoredSidecar: File? = null
+        try {
+            moveToVault(picture)
+            originalSidecar.writeText("another edit")
+
+            restoreAll()
+
+            val restored = File(folder.root, "a".repeat(240) + " (1).jpg")
+            assertEquals("picture", restored.readText())
+            assertEquals("another edit", originalSidecar.readText())
+            restoredSidecar = store.sidecarFor(restored.toPath()).toFile()
+            assertEquals(keptEdit, restoredSidecar.readText())
+            assertEquals(0, Vault.store.entries().size)
+        } finally {
+            originalSidecar.delete()
+            restoredSidecar?.delete()
+            File(folder.root, name).delete()
+        }
+    }
+
+    @Test
+    fun aFailedMoveToAnotherNameDoesNotLeaveACopyBehindOnRetry() {
+        val name = "a".repeat(240) + ".jpg"
+        val picture = file(name, "picture")
+        val privateDirectory = File(context.noBackupFilesDir, "image-edit-recipes")
+        val store = EditRecipeStore(privateDirectory.toPath())
+        val originalSidecar = store.sidecarFor(picture.toPath()).toFile()
+        val keptEdit = "{\"version\":1,\"operations\":[\"Grüße\"]}"
+        originalSidecar.parentFile!!.mkdirs()
+        originalSidecar.writeText(keptEdit)
+        var restoredSidecar: File? = null
+        var failed = false
+        var retried = false
+        try {
+            moveToVault(picture)
+            originalSidecar.writeText("another edit")
+            fs.beforeMove = { _, target ->
+                if (target.fileName.toString() != name) {
+                    check(File(folder.root, name).isFile) { "The copy did not reach its original name" }
+                    failed = true
+                    fs.beforeMove = { _, _ -> }
+                    throw IOException("Full disk")
+                }
+            }
+            val prompts = ScriptedPrompts().apply {
+                onError = { _, _ ->
+                    check(!retried) { "The restore failed again" }
+                    retried = true
+                    ErrorResult(FileJobErrorAction.POSITIVE, false)
+                }
+            }
+
+            restoreAll(prompts)
+
+            assertTrue(failed)
+            assertFalse(File(folder.root, name).exists())
+            val restored = File(folder.root, "a".repeat(240) + " (1).jpg")
+            assertEquals("picture", restored.readText())
+            assertEquals("another edit", originalSidecar.readText())
+            restoredSidecar = store.sidecarFor(restored.toPath()).toFile()
+            assertEquals(keptEdit, restoredSidecar.readText())
+            assertEquals(emptyList<Any>(), Vault.store.entries())
+        } finally {
+            fs.beforeMove = { _, _ -> }
+            originalSidecar.delete()
+            restoredSidecar?.delete()
+        }
     }
 
     /** The edit is the user's work: while it cannot be written, the vault keeps the only copy. */

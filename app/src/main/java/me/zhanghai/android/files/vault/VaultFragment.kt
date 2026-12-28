@@ -406,6 +406,10 @@ class VaultFragment : Fragment() {
     // The viewer reads through VaultProvider, decrypting in memory; no plaintext file is written.
     private fun view(uri: Uri, entry: VaultEntry) {
         val mimeType = MimeType.guessFromPath(entry.name)
+        if (mimeType.isPdf && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            showToast(R.string.vault_pdf_android7_unsupported)
+            return
+        }
         val intent = uri.createViewIntent(mimeType).apply {
             // Images and PDFs stay inside Ordo; other types need an app that can show them.
             if (mimeType.isImage) {

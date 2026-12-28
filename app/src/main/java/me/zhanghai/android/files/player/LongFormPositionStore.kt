@@ -184,4 +184,6 @@ internal class PendingLongFormPositions {
     fun remove(mediaId: String) {
         positions.remove(mediaId)
     }
+
+    fun drain(): Map<String, Position> = positions.toMap().also { positions.clear() }
 }

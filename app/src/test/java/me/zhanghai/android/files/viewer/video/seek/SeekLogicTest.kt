@@ -60,6 +60,17 @@ class SeekLogicTest {
     }
 
     @Test
+    fun anAbsurdChapterListIsCapped() {
+        val chapters = List(SeekLogic.MAX_CHAPTERS + 25) { Chapter(it * 1_000L, "chapter $it") }
+
+        val normalized = SeekLogic.normalizeChapters(chapters)
+
+        assertEquals(SeekLogic.MAX_CHAPTERS, normalized.size)
+        assertEquals(0L, normalized.first().startMs)
+        assertEquals((SeekLogic.MAX_CHAPTERS - 1) * 1_000L, normalized.last().startMs)
+    }
+
+    @Test
     fun chapterIndexFollowsThePosition() {
         val chapters = listOf(Chapter(1_000, null), Chapter(5_000, null), Chapter(9_000, null))
         assertEquals(-1, SeekLogic.chapterIndexAt(chapters, 999))

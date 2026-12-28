@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.ExportTooLargeException
 import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.editor.image.exportEditedPicture
@@ -32,6 +33,7 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
     sealed interface State {
         data class Rendering(val progress: Float) : State
         data class Ready(val file: File) : State
+        object TooLarge : State
         object Failed : State
     }
 
@@ -43,8 +45,9 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
         job?.cancel()
         mutableState.value = State.Rendering(0f)
         job = viewModelScope.launch(Dispatchers.IO) {
+            val currentJob = coroutineContext[Job]
             val app = getApplication<Application>()
-            mutableState.value = try {
+            val state = try {
                 val file = exportEditedPicture(
                     app, source, recipe,
                     LutStore(File(app.applicationInfo.dataDir, "no_backup/image-edit-luts")), options,
@@ -59,11 +62,14 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                 readyShareState(file, isActive)
             } catch (e: CancellationException) {
                 null
+            } catch (_: ExportTooLargeException) {
+                if (isActive) State.TooLarge else null
             } catch (e: Exception) {
-                State.Failed
+                if (isActive) State.Failed else null
             } catch (e: OutOfMemoryError) {
-                State.Failed
+                if (isActive) State.Failed else null
             }
+            if (job === currentJob) mutableState.value = state
         }
     }
 

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.player
 
+import android.media.AudioFormat
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.log10
@@ -17,9 +18,10 @@ import kotlin.math.tan
  * K-weighting stages are the standard's 48 kHz filters re-derived for any sample rate (high shelf near 1.68 kHz, +4 dB;
  * high-pass near 38 Hz). Calibration as in the standard: a 997 Hz sine at 0 dBFS in one channel reads -3.01 LKFS.
  */
-class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
+class LoudnessMeter(private val sampleRate: Int, private val channels: Int, channelMask: Int = 0) {
     private val shelf = Array(channels) { Stage(shelfCoefficients(sampleRate)) }
     private val highPass = Array(channels) { Stage(highPassCoefficients(sampleRate)) }
+    private val weights = channelWeights(channels, channelMask)
     // Sums of squares per channel for each 100 ms quarter; a block is four quarters.
     private val quarterFrames = sampleRate / 10
     private val quarter = DoubleArray(channels)
@@ -43,9 +45,9 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
         framesInQuarter = 0
         if (lastQuarters.size > 4) lastQuarters.removeFirst()
         if (lastQuarters.size == 4) {
-            // Mean square of the 400 ms block, summed over channels (weight 1 for left and right).
+            // Mean square of the 400 ms block, with the BS.1770 channel weights.
             var sum = 0.0
-            for (c in 0 until channels) sum += lastQuarters.sumOf { it[c] } / (4.0 * quarterFrames)
+            for (c in 0 until channels) sum += weights[c] * lastQuarters.sumOf { it[c] } / (4.0 * quarterFrames)
             blocks += sum
         }
     }
@@ -79,6 +81,36 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
     companion object {
         private const val ABSOLUTE_GATE = -70.0
         private const val RELATIVE_GATE = 10.0
+        private const val SURROUND_WEIGHT = 1.41
+
+        private fun channelWeights(channels: Int, channelMask: Int): DoubleArray {
+            if (channelMask != 0) {
+                val mapped = ArrayList<Double>(channels)
+                for (bit in 0 until 31) {
+                    val flag = 1 shl bit
+                    if (channelMask and flag == 0) continue
+                    mapped += when (flag) {
+                        AudioFormat.CHANNEL_OUT_LOW_FREQUENCY -> 0.0
+                        AudioFormat.CHANNEL_OUT_BACK_LEFT,
+                        AudioFormat.CHANNEL_OUT_BACK_RIGHT,
+                        AudioFormat.CHANNEL_OUT_BACK_CENTER,
+                        AudioFormat.CHANNEL_OUT_SIDE_LEFT,
+                        AudioFormat.CHANNEL_OUT_SIDE_RIGHT -> SURROUND_WEIGHT
+                        else -> 1.0
+                    }
+                }
+                if (mapped.size == channels) return mapped.toDoubleArray()
+            }
+            return when (channels) {
+                4 -> doubleArrayOf(1.0, 1.0, SURROUND_WEIGHT, SURROUND_WEIGHT)
+                5 -> doubleArrayOf(1.0, 1.0, 1.0, SURROUND_WEIGHT, SURROUND_WEIGHT)
+                6 -> doubleArrayOf(1.0, 1.0, 1.0, 0.0, SURROUND_WEIGHT, SURROUND_WEIGHT)
+                8 -> doubleArrayOf(
+                    1.0, 1.0, 1.0, 0.0, SURROUND_WEIGHT, SURROUND_WEIGHT, SURROUND_WEIGHT, SURROUND_WEIGHT
+                )
+                else -> DoubleArray(channels) { 1.0 }
+            }
+        }
 
         /** ReplayGain 2.0 reference: -18 LUFS (docs/AUDIO-PLAYER.md, loudness). */
         const val REFERENCE_LUFS = -18.0

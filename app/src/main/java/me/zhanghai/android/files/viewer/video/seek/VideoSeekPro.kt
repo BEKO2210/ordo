@@ -119,6 +119,7 @@ internal class VideoSeekPro(
     private var scrubbing = false
     private var wantedThumbMs = -1L
     private var lastFraction = 0f
+    private var frameSaveInFlight = false
 
     // Preview card: frame on top, chapter name below; neutral like the hint pill.
     internal val previewImage = ImageView(context).apply {
@@ -525,7 +526,7 @@ internal class VideoSeekPro(
      * Pictures/Ordo. HDR films come out as SDR (PixelCopy's documented limit).
      */
     private fun saveFrame() {
-        if (VaultVideos.isVault(player.currentMediaItem?.mediaId)) return
+        if (frameSaveInFlight || VaultVideos.isVault(player.currentMediaItem?.mediaId)) return
         val surface = binding.playerView.videoSurfaceView as? SurfaceView
         // With Ordo's picture enhancement on, the effects pipeline reports the size as unknown (0 × 0, Tab S9):
         // then the decoder's input format gives it.
@@ -539,63 +540,89 @@ internal class VideoSeekPro(
             context.showToast(R.string.video_seek_snapshot_failed)
             return
         }
+        frameSaveInFlight = true
         val copy = snapshotCopy(
             surface.width, surface.height, size.width, size.height, size.pixelWidthHeightRatio,
             // The size the player reports is turned already, the decoder's is not.
             if (isPipeline) format?.rotationDegrees ?: 0 else 0, binding.playerView.resizeMode, isPipeline
         )
         // With bars around the picture the whole surface is copied and cut out of (a part of it only from API 26 on).
-        val copied = if (copy.srcRect == null) {
-            Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888)
-        } else {
-            // Zoomed in, the surface is several screens large: copied no larger than a saved frame may be.
-            val longest = maxOf(surface.width, surface.height)
-            val shrink = minOf(1f, MAX_SNAPSHOT_PX.toFloat() / longest)
-            Bitmap.createBitmap(
-                (surface.width * shrink).roundToInt().coerceAtLeast(1),
-                (surface.height * shrink).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888
-            )
+        val copied = try {
+            if (copy.srcRect == null) {
+                Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888)
+            } else {
+                // Zoomed in, the surface is several screens large: copied no larger than a saved frame may be.
+                val longest = maxOf(surface.width, surface.height)
+                val shrink = minOf(1f, MAX_SNAPSHOT_PX.toFloat() / longest)
+                Bitmap.createBitmap(
+                    (surface.width * shrink).roundToInt().coerceAtLeast(1),
+                    (surface.height * shrink).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888
+                )
+            }
+        } catch (_: OutOfMemoryError) {
+            frameSaveInFlight = false
+            context.showToast(R.string.video_seek_snapshot_failed)
+            return
         }
         val surfaceWidth = surface.width
         val name = snapshotName()
-        PixelCopy.request(surface, copied, { result ->
-            if (result != PixelCopy.SUCCESS) {
-                android.util.Log.w(FRAME_TAG, "PixelCopy failed: $result")
-                copied.recycle()
-                context.showToast(R.string.video_seek_snapshot_failed)
-                return@request
-            }
-            val bitmap = if (copy.srcRect == null) copied else {
-                Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888).also {
-                    val scale = copied.width.toFloat() / surfaceWidth
-                    val picture = copy.srcRect.let { rect ->
-                        Rect(
-                            (rect.left * scale).roundToInt(), (rect.top * scale).roundToInt(),
-                            (rect.right * scale).roundToInt(), (rect.bottom * scale).roundToInt()
-                        )
-                    }
-                    Canvas(it).drawBitmap(
-                        copied, picture, Rect(0, 0, it.width, it.height), Paint(Paint.FILTER_BITMAP_FLAG)
-                    )
+        try {
+            PixelCopy.request(surface, copied, { result ->
+                if (result != PixelCopy.SUCCESS) {
+                    android.util.Log.w(FRAME_TAG, "PixelCopy failed: $result")
                     copied.recycle()
-                }
-            }
-            activity.lifecycleScope.launch {
-                val uri = withContext(Dispatchers.IO) { runCatching { writeJpeg(bitmap, name) }
-                    .onFailure { android.util.Log.w(FRAME_TAG, "writing $name failed", it) }.getOrNull() }
-                bitmap.recycle()
-                if (uri == null) {
+                    frameSaveInFlight = false
                     context.showToast(R.string.video_seek_snapshot_failed)
-                } else {
-                    Snackbar.make(binding.root, R.string.video_seek_snapshot_saved, Snackbar.LENGTH_LONG)
-                        .setAction(R.string.video_seek_snapshot_open) {
-                            context.startActivitySafe(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/jpeg")
-                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                        }
-                        .show()
+                    return@request
                 }
-            }
-        }, handler)
+                val bitmap = try {
+                    if (copy.srcRect == null) copied else {
+                        Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888).also {
+                            val scale = copied.width.toFloat() / surfaceWidth
+                            val picture = copy.srcRect.let { rect ->
+                                Rect(
+                                    (rect.left * scale).roundToInt(), (rect.top * scale).roundToInt(),
+                                    (rect.right * scale).roundToInt(), (rect.bottom * scale).roundToInt()
+                                )
+                            }
+                            Canvas(it).drawBitmap(
+                                copied, picture, Rect(0, 0, it.width, it.height), Paint(Paint.FILTER_BITMAP_FLAG)
+                            )
+                            copied.recycle()
+                        }
+                    }
+                } catch (_: OutOfMemoryError) {
+                    copied.recycle()
+                    frameSaveInFlight = false
+                    context.showToast(R.string.video_seek_snapshot_failed)
+                    return@request
+                }
+                activity.lifecycleScope.launch {
+                    val uri = try {
+                        withContext(Dispatchers.IO) { runCatching { writeJpeg(bitmap, name) }
+                            .onFailure { android.util.Log.w(FRAME_TAG, "writing $name failed", it) }.getOrNull() }
+                    } finally {
+                        bitmap.recycle()
+                        frameSaveInFlight = false
+                    }
+                    if (uri == null) {
+                        context.showToast(R.string.video_seek_snapshot_failed)
+                    } else {
+                        Snackbar.make(binding.root, R.string.video_seek_snapshot_saved, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.video_seek_snapshot_open) {
+                                context.startActivitySafe(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/jpeg")
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            }
+                            .show()
+                    }
+                }
+            }, handler)
+        } catch (e: Exception) {
+            copied.recycle()
+            frameSaveInFlight = false
+            android.util.Log.w(FRAME_TAG, "PixelCopy could not start", e)
+            context.showToast(R.string.video_seek_snapshot_failed)
+        }
     }
 
     internal fun snapshotName(): String {
@@ -629,7 +656,10 @@ internal class VideoSeekPro(
             }
             values.clear()
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
+            if (resolver.update(uri, values, null, null) <= 0) {
+                runCatching { resolver.delete(uri, null, null) }
+                return null
+            }
             return uri
         }
         @Suppress("DEPRECATION")

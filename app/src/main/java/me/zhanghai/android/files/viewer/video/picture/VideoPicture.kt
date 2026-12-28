@@ -1259,10 +1259,26 @@ class VideoPicture(
     /** The rows so far as a CSV file in the cache, handed to the share sheet. */
     private fun shareCsv() {
         val file = java.io.File(activity.cacheDir, AppPrivateStorage.SHARED_CSV_FILE)
-        file.writeText(meter.csv())
-        val intent = java8.nio.file.Paths.get(file.absolutePath).fileProviderUri
-            .createSendStreamIntent("text/csv".asMimeType())
-        activity.startActivity(android.content.Intent.createChooser(intent, null))
+        val csv = meter.csv()
+        activity.lifecycleScope.launch {
+            val failure = withContext(Dispatchers.IO) {
+                try {
+                    file.writeText(csv)
+                    null
+                } catch (e: Exception) {
+                    e
+                }
+            }
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            if (failure != null) {
+                Log.w("VideoPicture", "Could not write the meter CSV", failure)
+                android.widget.Toast.makeText(activity, R.string.save_as_error, android.widget.Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val intent = java8.nio.file.Paths.get(file.absolutePath).fileProviderUri
+                .createSendStreamIntent("text/csv".asMimeType())
+            activity.startActivity(android.content.Intent.createChooser(intent, null))
+        }
     }
 
     /** The room light and the gamma it gives; null while the setting is off. */

@@ -95,16 +95,20 @@ class ImageEditorState(
         endChange()
     }
 
-    fun updateHeal(operation: HealOperation) {
-        endChange()
+    fun updateHeal(operation: HealOperation, final: Boolean = true) {
+        geometryGestureBase = null
         val before = recipe
+        val grouped = gestureStart != null
         val withoutHeal = recipe.operations.filterNot { it is HealOperation }
         val geometry = withoutHeal.filter { it.isGeometry() }
         val remaining = withoutHeal.filterNot { it.isGeometry() }
         val operations = geometry + operation + remaining
         requireSafeLimits(operations)
         recipe = EditRecipe(operations)
-        if (recipe != before) {
+        if (!final && !grouped) gestureStart = before
+        if (final && grouped) {
+            endChange()
+        } else if (final && recipe != before) {
             undo += before
             redo.clear()
         }

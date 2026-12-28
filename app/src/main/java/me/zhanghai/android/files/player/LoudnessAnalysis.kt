@@ -53,7 +53,10 @@ class LoudnessAnalysis internal constructor(
         fun next(): Step
     }
 
-    internal data class Format(val channels: Int, val sampleRate: Int, val float: Boolean, val durationUs: Long = 0)
+    internal data class Format(
+        val channels: Int, val sampleRate: Int, val float: Boolean, val durationUs: Long = 0,
+        val channelMask: Int = 0
+    )
 
     internal sealed class Step {
         object TryAgain : Step()
@@ -82,37 +85,48 @@ class LoudnessAnalysis internal constructor(
      * With [remember] false nothing is written (Ordo Video's "Don't remember places").
      */
     fun measure(file: File, remember: Boolean = true): ReplayGainInfo? {
-        val result = try {
-            openSource(file)?.use { measure(it) }
+        val outcome = try {
+            openSource(file)?.use(::analyze) ?: Measurement.Done(null)
         } catch (_: Throwable) {
             // Out of memory, a decoder crash, an interrupt: this file is not measured, playback goes on.
-            null
+            Measurement.Done(null)
         }
         if (Thread.currentThread().isInterrupted) return null
+        val result = (outcome as? Measurement.Done)?.info
         if (remember) {
-            val payload = if (result == null) FAILED else "${result.gainDb};${result.peak ?: 0f}"
+            val payload = if (result == null) "$CACHE_VERSION$FAILED"
+            else "$CACHE_VERSION${result.gainDb};${result.peak ?: 0f}"
             cache.put(key(file), stamp(file) + "|" + payload)
         }
         return result
     }
 
     /** The bounded measuring loop. */
-    internal fun measure(source: Source): ReplayGainInfo? {
-        var format = source.format.takeIf(::plausible) ?: return null
+    internal fun measure(source: Source): ReplayGainInfo? = (analyze(source) as? Measurement.Done)?.info
+
+    private sealed interface Measurement {
+        data class Done(val info: ReplayGainInfo?) : Measurement
+        data object TimedOut : Measurement
+        data object TooLong : Measurement
+    }
+
+    private fun analyze(source: Source): Measurement {
+        var format = source.format.takeIf(::plausible) ?: return Measurement.Done(null)
         val start = now()
         val maxFrames = maxFrames(format)
-        var meter = LoudnessMeter(format.sampleRate, format.channels)
+        var meter = LoudnessMeter(format.sampleRate, format.channels, format.channelMask)
         var frame = FloatArray(format.channels)
         var frames = 0L
         var idle = 0
         while (true) {
-            if (Thread.currentThread().isInterrupted || now() - start > maxMillis) return null
+            if (Thread.currentThread().isInterrupted) return Measurement.Done(null)
+            if (now() - start > maxMillis) return Measurement.TimedOut
             when (val step = source.next()) {
                 Step.End -> break
-                Step.TryAgain -> if (++idle > MAX_IDLE) return null
+                Step.TryAgain -> if (++idle > MAX_IDLE) return Measurement.Done(null)
                 is Step.FormatChanged -> {
-                    format = step.format.takeIf(::plausible) ?: return null
-                    meter = LoudnessMeter(format.sampleRate, format.channels)
+                    format = step.format.takeIf(::plausible) ?: return Measurement.Done(null)
+                    meter = LoudnessMeter(format.sampleRate, format.channels, format.channelMask)
                     frame = FloatArray(format.channels)
                     idle = 0
                 }
@@ -128,12 +142,14 @@ class LoudnessAnalysis internal constructor(
                         frames++
                     }
                     step.release()
-                    if (frames > maxFrames) return null
+                    if (frames > maxFrames) return Measurement.TooLong
                 }
             }
         }
-        val lufs = meter.integrated() ?: return null
-        return ReplayGainInfo((LoudnessMeter.REFERENCE_LUFS - lufs).toFloat(), meter.peak.takeIf { it > 0f })
+        val lufs = meter.integrated() ?: return Measurement.Done(null)
+        return Measurement.Done(
+            ReplayGainInfo((LoudnessMeter.REFERENCE_LUFS - lufs).toFloat(), meter.peak.takeIf { it > 0f })
+        )
     }
 
     private fun key(file: File) = file.path
@@ -153,8 +169,10 @@ class LoudnessAnalysis internal constructor(
     }
 
     private fun legacyParse(value: String): Cached? {
-        if (value == FAILED) return Cached.Failed
-        val parts = value.split(';')
+        if (!value.startsWith(CACHE_VERSION)) return null
+        val payload = value.removePrefix(CACHE_VERSION)
+        if (payload == FAILED) return Cached.Failed
+        val parts = payload.split(';')
         val gain = parts.getOrNull(0)?.toFloatOrNull() ?: return null
         val peak = parts.getOrNull(1)?.toFloatOrNull()?.takeIf { it > 0f }
         return Cached.Measured(ReplayGainInfo(gain, peak))
@@ -170,6 +188,7 @@ class LoudnessAnalysis internal constructor(
 
     internal companion object {
         internal const val CACHE_NAME = "audio_loudness"
+        private const val CACHE_VERSION = "2;"
         private const val FAILED = "x"
         private const val TIMEOUT_US = 10_000L
         internal const val MAX_MILLIS = 30_000L
@@ -219,7 +238,8 @@ class LoudnessAnalysis internal constructor(
     ) : Source {
         override val format = Format(
             input.getInteger(MediaFormat.KEY_CHANNEL_COUNT), input.getInteger(MediaFormat.KEY_SAMPLE_RATE), false,
-            if (input.containsKey(MediaFormat.KEY_DURATION)) input.getLong(MediaFormat.KEY_DURATION) else 0
+            if (input.containsKey(MediaFormat.KEY_DURATION)) input.getLong(MediaFormat.KEY_DURATION) else 0,
+            if (input.containsKey(MediaFormat.KEY_CHANNEL_MASK)) input.getInteger(MediaFormat.KEY_CHANNEL_MASK) else 0
         )
         private val info = MediaCodec.BufferInfo()
         private var inputDone = false
@@ -251,7 +271,10 @@ class LoudnessAnalysis internal constructor(
                         Format(
                             if (supported) output.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 0,
                             output.getInteger(MediaFormat.KEY_SAMPLE_RATE), encoding == AudioFormat.ENCODING_PCM_FLOAT,
-                            format.durationUs
+                            format.durationUs,
+                            if (output.containsKey(MediaFormat.KEY_CHANNEL_MASK)) {
+                                output.getInteger(MediaFormat.KEY_CHANNEL_MASK)
+                            } else 0
                         )
                     )
                 }

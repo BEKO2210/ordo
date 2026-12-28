@@ -2479,4 +2479,5 @@
     <string name="restore_without_vault_action">वॉल्ट फ़ाइलों के बिना रीस्टोर करें</string>
     <string name="ai_interrupted_title">पिछला कमांड बीच में रुक गया</string>
     <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
+    <string name="vault_pdf_android7_unsupported">इस Android संस्करण में वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
 </resources>

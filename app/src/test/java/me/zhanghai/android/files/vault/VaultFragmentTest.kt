@@ -37,6 +37,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.annotation.Config
 
 /** The vault screen: what it shows locked and unlocked, and what selection, delete, restore and lock do. */
 @RunWith(RobolectricTestRunner::class)
@@ -175,6 +176,23 @@ class VaultFragmentTest {
         val intent = shadowOf(activity).nextStartedActivity!!
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals("application/pdf", intent.type)
+    }
+
+    @Test
+    @Config(sdk = [25])
+    fun aVaultPdfIsNotHandedToTheBrokenAndroid7ProxyDescriptor() {
+        add("paper.pdf", 1)
+        launch()
+        unlock(1)
+
+        row(0).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertEquals(
+            activity.getString(R.string.vault_pdf_android7_unsupported),
+            ShadowToast.getTextOfLatestToast()
+        )
     }
 
     @Test

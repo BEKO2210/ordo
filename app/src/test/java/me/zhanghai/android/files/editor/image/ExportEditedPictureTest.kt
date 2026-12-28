@@ -8,9 +8,14 @@ package me.zhanghai.android.files.editor.image
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import androidx.exifinterface.media.ExifInterface
 import coil.Coil
 import coil.ImageLoader
+import coil.decode.DecodeResult
+import coil.decode.Decoder
+import coil.fetch.SourceResult
+import coil.request.Options
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -118,6 +123,33 @@ class ExportEditedPictureTest {
 
         assertEquals(ExportTooLargeException::class.java, refused.exceptionOrNull()?.javaClass)
         assertEquals(listOf("huge.png"), folder.root.list()!!.filter { it.startsWith("huge") })
+    }
+
+    @Test
+    fun anOriginalExportOfAHugeFallbackPictureIsRefusedAndWritesNoFile() {
+        val huge = File(folder.root, "huge.jxl").apply {
+            writeBytes(byteArrayOf(0xFF.toByte(), 0x0A, 0x01))
+        }
+        val decoded = Bitmap.createBitmap(4096, 1, Bitmap.Config.ARGB_8888)
+        Coil.setImageLoader(
+            ImageLoader.Builder(application).allowHardware(false).components {
+                add(object : Decoder.Factory {
+                    override fun create(
+                        result: SourceResult,
+                        options: Options,
+                        imageLoader: ImageLoader
+                    ): Decoder = object : Decoder {
+                        override suspend fun decode(): DecodeResult =
+                            DecodeResult(BitmapDrawable(options.context.resources, decoded), true)
+                    }
+                })
+            }.build()
+        )
+
+        val refused = runCatching { export(huge, ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.ORIGINAL, true)) }
+
+        assertEquals(ExportTooLargeException::class.java, refused.exceptionOrNull()?.javaClass)
+        assertEquals(listOf("huge.jxl"), folder.root.list()!!.filter { it.startsWith("huge") })
     }
 
     /** Whatever somebody has put under the name meanwhile, an empty file too, is not the export's to delete. */

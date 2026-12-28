@@ -81,6 +81,10 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var afterDelete: (Path) -> Unit = {}
 
+    /** Called before a file is moved; throws for one that must fail. */
+    @Volatile
+    var beforeMove: (Path, Path) -> Unit = { _, _ -> }
+
     /** Called with the target after a file was moved, e.g. to put something beside it. */
     @Volatile
     var afterMove: (Path) -> Unit = {}
@@ -207,6 +211,7 @@ internal class NioTestFileSystem : FileSystem() {
         }
 
         override fun move(source: Path, target: Path, vararg options: CopyOption) {
+            beforeMove(source, target)
             if (NioFiles.exists(target.nio, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                 // Same file under another name (a case-only rename on a case-insensitive volume): rename.
                 val sameFile = NioFiles.isSameFile(source.nio, target.nio)

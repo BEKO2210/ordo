@@ -2479,4 +2479,5 @@
     <string name="restore_without_vault_action">ভল্ট ফাইল ছাড়া রিস্টোর করুন</string>
     <string name="ai_interrupted_title">শেষ কমান্ডটি মাঝপথে থেমে গেছে</string>
     <string name="ai_interrupted_text">কিছু ফাইল হয়তো আগেই সরানো বা কপি করা হয়েছে। আবার কমান্ড চালানোর আগে ফোল্ডারগুলো দেখে নিন।</string>
+    <string name="vault_pdf_android7_unsupported">এই Android সংস্করণে ভল্টের PDF খোলা যায় না।</string>
 </resources>

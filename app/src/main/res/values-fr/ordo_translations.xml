@@ -1923,4 +1923,5 @@
     <string name="restore_without_vault_action">Restaurer sans les fichiers du coffre-fort</string>
     <string name="ai_interrupted_title">La dernière commande a été interrompue</string>
     <string name="ai_interrupted_text">Certains fichiers ont peut-être déjà été déplacés ou copiés. Vérifiez les dossiers avant de relancer une commande.</string>
+    <string name="vault_pdf_android7_unsupported">Les PDF du coffre-fort ne peuvent pas être ouverts sur cette version d’Android.</string>
 </resources>

@@ -167,10 +167,16 @@ private fun File.holds(text: String): Boolean =
     isFile && length() == text.toByteArray().size.toLong() && readText() == text
 
 /** Whether an edit already lies where the one in [kept] would go with its picture at [picturePath]. */
-internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String): Boolean =
-    VAULT_EDIT_ENDINGS.any { (key, ending) ->
-        kept[key]?.let { text -> File(picturePath + ending).let { it.exists() && !it.holds(text) } } == true
+internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String): Boolean {
+    val picture = File(picturePath)
+    // Before a restored picture exists its private sidecar name cannot be computed yet.
+    val files = try {
+        editFiles(picture)
+    } catch (_: IOException) {
+        VAULT_EDIT_ENDINGS.mapValues { (_, ending) -> File(picturePath + ending) }
     }
+    return files.any { (key, file) -> kept[key]?.let { text -> file.exists() && !file.holds(text) } == true }
+}
 
 /** The file's own date, for [part] on its way out of the vault. A drive that takes no dates still gets the file. */
 internal fun putBackTime(kept: Map<String, String>, part: Path) {

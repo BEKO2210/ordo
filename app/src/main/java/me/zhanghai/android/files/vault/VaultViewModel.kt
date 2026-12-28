@@ -141,6 +141,10 @@ class VaultViewModel : ViewModel() {
     }
 
     fun delete(entries: List<VaultEntry>) {
+        val ids = entries.mapTo(mutableSetOf()) { it.id }
+        selectedIds.removeAll(ids)
+        isSelecting = false
+        _items.value = _items.value.orEmpty().filterNot { it.id in ids }
         viewModelScope.launch {
             val isDeleted = withContext(Dispatchers.IO) {
                 try {

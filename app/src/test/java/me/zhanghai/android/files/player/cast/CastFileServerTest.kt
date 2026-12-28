@@ -15,6 +15,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -27,9 +28,9 @@ class CastFileServerTest {
     }
     private val loopback = InetAddress.getByName("127.0.0.1")
     private val data = ByteArray(10_000) { (it * 7).toByte() }
-    private val source = CastFileServer.Source(data.size.toLong(), "audio/mpeg") { offset ->
+    private val source = CastFileServer.Source(data.size.toLong(), "audio/mpeg", open = { offset ->
         ByteArrayInputStream(data, offset.toInt(), data.size - offset.toInt())
-    }
+    })
     private val server = CastFileServer(loopback, loopback)
 
     @After
@@ -143,6 +144,30 @@ class CastFileServerTest {
             fail("server still accepts connections")
         } catch (_: IOException) {
         }
+    }
+
+    @Test
+    fun replacingAndClosingSourcesReleasesTheirFiles() {
+        var releases = 0
+        fun releasedSource() = CastFileServer.Source(1, "text/plain", { ByteArrayInputStream(byteArrayOf(0)) }) {
+            releases++
+        }
+        val first = releasedSource()
+        val second = releasedSource()
+
+        server.serve(first, null)
+        server.serve(second, null)
+        assertEquals(1, releases)
+
+        server.close()
+        assertEquals(2, releases)
+
+        var lateRelease = false
+        val late = CastFileServer.Source(1, "text/plain", { ByteArrayInputStream(byteArrayOf(0)) }) {
+            lateRelease = true
+        }
+        assertThrows(IOException::class.java) { server.serve(late, null) }
+        assertTrue(lateRelease)
     }
 
     @Test

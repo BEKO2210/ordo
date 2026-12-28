@@ -804,6 +804,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                     Paths.get(state.file.path).fileProviderUri.createSendImageIntent().withChooser()
                 )
             }
+            EditedShareViewModel.State.TooLarge -> {
+                editedShareModel.consume()
+                showToast(R.string.image_export_too_large)
+            }
             EditedShareViewModel.State.Failed -> {
                 editedShareModel.consume()
                 showToast(R.string.image_viewer_share_edited_error)

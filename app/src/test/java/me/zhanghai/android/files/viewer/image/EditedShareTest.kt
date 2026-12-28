@@ -5,11 +5,23 @@
 
 package me.zhanghai.android.files.viewer.image
 
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import coil.Coil
+import coil.ImageLoader
+import coil.decode.DecodeResult
+import coil.decode.Decoder
+import coil.fetch.SourceResult
+import coil.request.Options
 import java.io.File
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.ImageExportFormat
+import me.zhanghai.android.files.editor.image.ImageExportOptions
+import me.zhanghai.android.files.editor.image.ImageExportSize
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.isAppPrivateFile
+import me.zhanghai.android.files.testing.idleMainUntil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -76,5 +88,41 @@ class EditedShareTest {
         assertFalse(context.isAppPrivateFile(shared, allowShared = true))
         assertTrue(context.isAppPrivateFile(shared, allowShared = false))
         assertTrue(context.isAppPrivateFile(File(cache, "other.jpg").path, allowShared = true))
+    }
+
+    @Test
+    fun renderingAnOversizedFallbackPictureReportsItAsTooLarge() {
+        val application = RuntimeEnvironment.getApplication()
+        val source = folder.newFile("huge.jxl").apply {
+            writeBytes(byteArrayOf(0xFF.toByte(), 0x0A, 0x01))
+        }
+        val decoded = Bitmap.createBitmap(4096, 1, Bitmap.Config.ARGB_8888)
+        Coil.setImageLoader(
+            ImageLoader.Builder(application).allowHardware(false).components {
+                add(object : Decoder.Factory {
+                    override fun create(
+                        result: SourceResult,
+                        options: Options,
+                        imageLoader: ImageLoader
+                    ): Decoder = object : Decoder {
+                        override suspend fun decode(): DecodeResult =
+                            DecodeResult(BitmapDrawable(options.context.resources, decoded), true)
+                    }
+                })
+            }.build()
+        )
+        val viewModel = EditedShareViewModel(application)
+        try {
+            viewModel.render(
+                source, EditRecipe(emptyList()),
+                ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.ORIGINAL, true)
+            )
+
+            idleMainUntil { viewModel.state.value != null && viewModel.state.value !is EditedShareViewModel.State.Rendering }
+
+            assertEquals(EditedShareViewModel.State.TooLarge, viewModel.state.value)
+        } finally {
+            viewModel.cancel()
+        }
     }
 }

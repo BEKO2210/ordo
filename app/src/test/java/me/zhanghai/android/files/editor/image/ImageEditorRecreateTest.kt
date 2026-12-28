@@ -111,6 +111,45 @@ class ImageEditorRecreateTest {
     }
 
     @Test
+    fun backBeforeARestoredDraftFinishesLoadingOffersDiscard() {
+        useRobolectricApplication()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val file = picture("early-back.png")
+        val intent = ImageEditorActivity.createIntent(RuntimeEnvironment.getApplication(), Paths.get(file.path))
+        val draftDirectory = File(RuntimeEnvironment.getApplication().cacheDir, "image-editor-drafts")
+        val draftsBefore = draftDirectory.listFiles().orEmpty().map { it.name }.toSet()
+        val first = Robolectric.buildActivity(ImageEditorActivity::class.java, intent).setup()
+        val firstFragment = first.get().supportFragmentManager.fragments.single() as ImageEditorFragment
+        val firstModel = ViewModelProvider(firstFragment)[ImageEditorViewModel::class.java]
+        waitFor { !firstModel.uiState.value.loading }
+        val points = List(1_000) { MaskPoint((it % 100) / 100f, (it % 80) / 80f) }
+        firstModel.addLocal(LocalAdjustmentOperation(
+            BrushMask(List(8) { BrushStroke(points, .1f, .5f) }), listOf(ExposureOperation(.5f))
+        ))
+        assertTrue(firstModel.draftJson()!!.length > 50_000)
+        val saved = Bundle()
+        first.saveInstanceState(saved).pause().stop().destroy()
+        val draftName = draftDirectory.listFiles().orEmpty().map { it.name }.single { it !in draftsBefore }
+        val controller = Robolectric.buildActivity(ImageEditorActivity::class.java, intent)
+            .create(saved).start()
+        try {
+            controller.get().onBackPressedDispatcher.onBackPressed()
+            assertFalse(controller.get().isFinishing)
+            assertTrue(ImageEditorDrafts.read(draftName) != null)
+            assertTrue((ShadowDialog.getLatestDialog() as AlertDialog).isShowing)
+
+            controller.recreate()
+            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            assertTrue(dialog.isShowing)
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+            assertTrue(controller.get().isFinishing)
+        } finally {
+            controller.pause().stop().destroy()
+            ImageEditorDrafts.delete(draftName)
+        }
+    }
+
+    @Test
     fun aDraftThatCannotBeWrittenLeavesTheOneBefore() {
         useRobolectricApplication()
         val name = ImageEditorDrafts.write("first", null)

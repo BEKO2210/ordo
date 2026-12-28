@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.player
 
+import android.media.AudioFormat
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -68,5 +69,25 @@ class LoudnessMeterTest {
         assertEquals(-20.0, meter.integrated()!!, 0.1)
         assertNull(measure(48_000, 2.0, { 0.0 }, { 0.0 }).integrated())
         assertEquals(10.0.pow(-20.0 / 20).toFloat(), meter.peak, 0.001f)
+    }
+
+    @Test
+    fun multichannelLoudnessExcludesLfeAndWeightsSurrounds() {
+        val rate = 48_000
+        fun measured(channel: Int, channels: Int = 6, mask: Int = AudioFormat.CHANNEL_OUT_5POINT1): LoudnessMeter {
+            val meter = LoudnessMeter(rate, channels, mask)
+            val frame = FloatArray(channels)
+            for (n in 0 until rate * 3) {
+                frame.fill(0f)
+                frame[channel] = (0.1 * sin(2 * PI * 997 * n / rate)).toFloat()
+                meter.add(frame)
+            }
+            return meter
+        }
+
+        assertNull(measured(channel = 3).integrated())
+        val front = measured(channel = 0).integrated()!!
+        val surround = measured(channel = 4).integrated()!!
+        assertEquals(10 * kotlin.math.log10(1.41), surround - front, 0.02)
     }
 }

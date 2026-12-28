@@ -1923,4 +1923,5 @@
     <string name="restore_without_vault_action">保管庫のファイルなしで復元</string>
     <string name="ai_interrupted_title">前回のコマンドは中断されました</string>
     <string name="ai_interrupted_text">一部のファイルはすでに移動またはコピーされている可能性があります。もう一度コマンドを実行する前にフォルダを確認してください。</string>
+    <string name="vault_pdf_android7_unsupported">この Android バージョンでは保管庫の PDF を開けません。</string>
 </resources>

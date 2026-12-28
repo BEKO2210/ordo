@@ -764,6 +764,7 @@
     <string name="vault_damaged_file_name">已損毀的檔案</string>
     <string name="vault_item_damaged_description_format">新增於 %1$s · %2$s\n無法還原，只能刪除此檔案。</string>
     <string name="vault_restore_damaged_skipped">正在還原其他檔案。已損毀的檔案仍留在保險庫中。</string>
+    <string name="vault_pdf_android7_unsupported">此 Android 版本無法開啟保險庫中的 PDF。</string>
     <string name="vault_move_action">移至保險庫</string>
     <string name="vault_move_title">移至保險庫？</string>
     <string name="vault_move_confirm_action">移動</string>

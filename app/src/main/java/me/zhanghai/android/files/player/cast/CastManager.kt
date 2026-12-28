@@ -31,6 +31,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.URI
@@ -77,6 +79,8 @@ object CastManager {
     private var wifiLock: WifiManager.WifiLock? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var attempt = 0
+    private val spoolLock = Any()
+    private val activeSpools = mutableSetOf<File>()
 
     fun addListener(listener: () -> Unit) {
         listeners += listener
@@ -88,9 +92,14 @@ object CastManager {
 
     /** Called by the playback service once its session exists. */
     fun attach(context: Context, session: MediaSession) {
-        this.context = context.applicationContext
+        val applicationContext = context.applicationContext
+        this.context = applicationContext
         this.session = session
         localPlayer = session.player
+        Thread({ sweepSpools(applicationContext) }, "cast-cleanup").apply {
+            isDaemon = true
+            start()
+        }
     }
 
     /** Called when the playback service goes away: casting ends with it. */
@@ -281,69 +290,130 @@ object CastManager {
         val context = checkNotNull(context)
         val uri = item.localConfiguration?.uri ?: Uri.parse(item.mediaId)
         val name: String
-        val source: CastFileServer.Source
-        if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
-            val resolver = context.contentResolver
-            var displayName = uri.lastPathSegment.orEmpty()
-            var size = -1L
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use {
-                if (it.moveToFirst()) {
-                    it.getString(0)?.let { value -> displayName = value }
-                    if (!it.isNull(1)) size = it.getLong(1)
+        var source: CastFileServer.Source? = null
+        try {
+            if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
+                val resolver = context.contentResolver
+                var displayName = uri.lastPathSegment.orEmpty()
+                var size = -1L
+                resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use {
+                    if (it.moveToFirst()) {
+                        it.getString(0)?.let { value -> displayName = value }
+                        if (!it.isNull(1)) size = it.getLong(1)
+                    }
+                }
+                if (size < 0) size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+                name = displayName
+                source = if (size < 0) {
+                    // The receiver seeks with ranges, so an unknown stream is copied first and served from that file.
+                    val spooled = spoolContent(context, uri)
+                    CastFileServer.Source(spooled.length(), "", open = { offset ->
+                        FileInputStream(spooled).also { it.skipFully(offset) }
+                    }, release = { releaseSpool(spooled) })
+                } else {
+                    CastFileServer.Source(size, "", open = { offset ->
+                        val input = checkNotNull(resolver.openInputStream(uri))
+                        try {
+                            input.skipFully(offset)
+                            input
+                        } catch (e: Exception) {
+                            runCatching { input.close() }
+                            throw e
+                        }
+                    })
+                }
+            } else {
+                val path = Paths.get(URI.create(item.mediaId))
+                name = path.fileName?.toString().orEmpty()
+                source = CastFileServer.Source(path.readAttributes(BasicFileAttributes::class.java).size(), "", open = { offset ->
+                    val channel = path.newByteChannel(setOf(StandardOpenOption.READ))
+                    try {
+                        channel.position(offset)
+                        ChannelInputStream(channel)
+                    } catch (e: Exception) {
+                        runCatching { channel.close() }
+                        throw e
+                    }
+                })
+            }
+            val tags = readTags(uri, item, context)
+            val contentType = CastPlayback.contentType(name) ?: tags.mimeType ?: "audio/mpeg"
+            val activeSource = checkNotNull(source)
+            val track = CastFileServer.Source(activeSource.size, contentType, activeSource.open, activeSource.release)
+            // The TV gets a JPEG of at most 1024 px: the embedded cover, else the album's cover picture in the folder.
+            val embeddedCover = tags.picture?.takeIf { it.size <= MAX_COVER_BYTES }
+            val coverJpeg = (embeddedCover ?: if (uri.scheme == ContentResolver.SCHEME_CONTENT) null else folderCover(item))
+                ?.let(::castCover)
+            val cover = coverJpeg?.let { jpeg ->
+                CastFileServer.Source(jpeg.size.toLong(), "image/jpeg", open = { offset ->
+                    ByteArrayInputStream(jpeg, offset.toInt(), jpeg.size - offset.toInt())
+                })
+            }
+            val (url, coverUrl) = server.serve(track, cover)
+            source = null
+            val title = tags.title ?: item.mediaMetadata.displayTitle?.toString() ?: name
+            val metadata = item.mediaMetadata.buildUpon()
+                .setTitle(tags.title ?: title)
+                .setDisplayTitle(title)
+                .setArtist(tags.artist)
+                .setAlbumTitle(tags.album)
+                .apply { embeddedCover?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
+                .build()
+            return CastPlayer.Prepared(
+                CastProtocol.Track(url, contentType, title, tags.artist, tags.album, coverUrl, tags.albumArtist, tags.trackNumber),
+                metadata
+            )
+        } finally {
+            source?.release?.invoke()
+        }
+    }
+
+    private fun spoolContent(context: Context, uri: Uri): File {
+        val directory = File(context.cacheDir, "cast").apply {
+            if (!isDirectory && !mkdirs()) throw java.io.IOException("Cannot create cast cache")
+        }
+        val available = directory.usableSpace - SPOOL_FREE_SPACE_RESERVE
+        val limit = minOf(MAX_SPOOL_BYTES, available)
+        if (limit <= 0L) throw java.io.IOException("Not enough space to prepare the cast")
+        val file = synchronized(spoolLock) {
+            File.createTempFile("track-", ".spool", directory).also { activeSpools += it }
+        }
+        try {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: throw java.io.IOException("Cannot open the cast source")
+            input.use { source ->
+                file.outputStream().use { target ->
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val read = source.read(buffer)
+                        if (read < 0) break
+                        total += read
+                        if (total > limit) throw java.io.IOException("Cast source is too large to copy")
+                        target.write(buffer, 0, read)
+                    }
                 }
             }
-            if (size < 0) size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
-            // The receiver seeks with ranges, which need the size up front.
-            if (size < 0) throw java.io.IOException("Unknown file size")
-            name = displayName
-            source = CastFileServer.Source(size, "", open = { offset ->
-                val input = checkNotNull(resolver.openInputStream(uri))
-                try {
-                    input.skipFully(offset)
-                    input
-                } catch (e: Exception) {
-                    runCatching { input.close() }
-                    throw e
-                }
-            })
-        } else {
-            val path = Paths.get(URI.create(item.mediaId))
-            name = path.fileName?.toString().orEmpty()
-            source = CastFileServer.Source(path.readAttributes(BasicFileAttributes::class.java).size(), "", open = { offset ->
-                val channel = path.newByteChannel(setOf(StandardOpenOption.READ))
-                try {
-                    channel.position(offset)
-                    ChannelInputStream(channel)
-                } catch (e: Exception) {
-                    runCatching { channel.close() }
-                    throw e
-                }
-            })
+            return file
+        } catch (e: Exception) {
+            releaseSpool(file)
+            throw e
         }
-        val tags = readTags(uri, item, context)
-        val contentType = CastPlayback.contentType(name) ?: tags.mimeType ?: "audio/mpeg"
-        val track = CastFileServer.Source(source.size, contentType, source.open)
-        // The TV gets a JPEG of at most 1024 px: the embedded cover, else the album's cover picture in the folder.
-        val coverJpeg = (tags.picture ?: if (uri.scheme == ContentResolver.SCHEME_CONTENT) null else folderCover(item))
-            ?.let(::castCover)
-        val cover = coverJpeg?.let { jpeg ->
-            CastFileServer.Source(jpeg.size.toLong(), "image/jpeg") { offset ->
-                ByteArrayInputStream(jpeg, offset.toInt(), jpeg.size - offset.toInt())
+    }
+
+    private fun releaseSpool(file: File) {
+        synchronized(spoolLock) { activeSpools -= file }
+        file.delete()
+    }
+
+    private fun sweepSpools(context: Context) {
+        val directory = File(context.cacheDir, "cast")
+        val stale = synchronized(spoolLock) {
+            directory.listFiles().orEmpty().filter { file ->
+                file.name.startsWith("track-") && file.name.endsWith(".spool") && file !in activeSpools
             }
         }
-        val (url, coverUrl) = server.serve(track, cover)
-        val title = tags.title ?: item.mediaMetadata.displayTitle?.toString() ?: name
-        val metadata = item.mediaMetadata.buildUpon()
-            .setTitle(tags.title ?: title)
-            .setDisplayTitle(title)
-            .setArtist(tags.artist)
-            .setAlbumTitle(tags.album)
-            .apply { tags.picture?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
-            .build()
-        return CastPlayer.Prepared(
-            CastProtocol.Track(url, contentType, title, tags.artist, tags.album, coverUrl, tags.albumArtist, tags.trackNumber),
-            metadata
-        )
+        stale.forEach { it.delete() }
     }
 
     private class Tags(
@@ -387,9 +457,22 @@ object CastManager {
     private fun folderCover(item: MediaItem): ByteArray? = runCatching {
         val folder = Paths.get(URI.create(item.mediaId)).parent ?: return null
         CastPlayback.FOLDER_COVERS.firstNotNullOfOrNull { name ->
-            runCatching { folder.resolve(name).newInputStream().use { it.readBytes() } }.getOrNull()
+            runCatching { folder.resolve(name).newInputStream().use { it.readCoverBytes() } }.getOrNull()
         }
     }.getOrNull()
+
+    private fun InputStream.readCoverBytes(): ByteArray? {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        var total = 0
+        while (true) {
+            val read = read(buffer)
+            if (read < 0) return output.toByteArray()
+            total += read
+            if (total > MAX_COVER_BYTES) return null
+            output.write(buffer, 0, read)
+        }
+    }
 
     /** Decodes, scales to at most 1024 px and re-encodes as JPEG; null for anything that is not a picture. */
     private fun castCover(bytes: ByteArray): ByteArray? {
@@ -453,6 +536,9 @@ object CastManager {
     /** Ordo's Custom Web Receiver (docs/cast/index.html), registered in the Cast console; empty = not configured. */
     private val OWN_RECEIVER = BuildConfig.ORDO_CAST_APP_ID.takeIf { it.isNotEmpty() }
     private const val OWN_RECEIVER_TIMEOUT_MS = 12_000L
+    private const val MAX_COVER_BYTES = 8 * 1024 * 1024
+    private const val MAX_SPOOL_BYTES = 2L * 1024 * 1024 * 1024
+    private const val SPOOL_FREE_SPACE_RESERVE = 64L * 1024 * 1024
 
     private const val PINS = "cast_device_pins"
 }
