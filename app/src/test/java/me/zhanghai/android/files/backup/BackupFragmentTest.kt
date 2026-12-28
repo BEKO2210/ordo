@@ -514,6 +514,7 @@ class BackupFragmentTest {
         assertTrue(detail.contains(string(R.string.restore_conflict_rule)))
         assertTrue(detail.contains(storage.path))
         assertTrue(detail.contains("2 vault files. They go back into the vault"))
+        assertTrue(detail.contains("You can also restore only the other files"))
 
         post(BackupStatus.RestorePreview(source, null, 1, 1, 0))
         assertFalse(text(R.id.statusDetail).contains("vault"))

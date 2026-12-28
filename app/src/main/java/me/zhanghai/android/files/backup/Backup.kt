@@ -20,6 +20,7 @@ import java.nio.ByteBuffer
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.util.getQuantityString
@@ -294,9 +295,8 @@ class BackupSourceStream(
         }
         val size = try {
             inputStream.read(buffer, offset, minOf(length.toLong(), remainingSize).toInt())
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             throw BackupSourceException(fileName, e)
         }
         if (size < 0) {

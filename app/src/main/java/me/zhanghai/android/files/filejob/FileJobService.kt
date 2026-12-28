@@ -65,6 +65,9 @@ class FileJobService : Service() {
 
     private val runningJobs = mutableMapOf<FileJob, Future<*>>()
 
+    /** Jobs blocked in ask/showUserAction; the wake/Wi-Fi lock is only for work that is still moving. */
+    private var waitingJobCount = 0
+
     override fun onCreate() {
         super.onCreate()
 
@@ -153,6 +156,8 @@ class FileJobService : Service() {
         // Synchronize on runningJobs to prevent a job from removing itself before being added.
         synchronized(runningJobs) {
             val future = executorService.submit {
+                // First, so a cancel that races the start leaves finish to this runnable's finally.
+                job.entered.set(true)
                 // cancel(true) before the task starts never enters this runnable, so cancelJob
                 // runs the listener itself. Once this claims it, only the finally below may:
                 // deleting a cache file here while run() is still in the archive would break it.
@@ -209,8 +214,27 @@ class FileJobService : Service() {
     /** A task that never starts never reaches its finally, so the claim winner runs the listener. */
     private fun stopJobLocked(job: FileJob, future: Future<*>) {
         future.cancel(true)
-        PendingDeletes.finish(job)
-        if (job.onFinished != null && job.claimCleanup()) job.notifyFinished()
+        // The worker's finally finishes PendingDeletes once it has entered; finishing here too early
+        // reloads the lists while deletes may still run, and the second finish is ignored.
+        if (!job.entered.get()) {
+            PendingDeletes.finish(job)
+            if (job.onFinished != null && job.claimCleanup()) job.notifyFinished()
+        }
+    }
+
+    /** While a job waits for an answer, the CPU and Wi-Fi need not stay awake for it. */
+    internal fun beginWaiting() {
+        synchronized(runningJobs) {
+            ++waitingJobCount
+            updateWakeWifiLockLocked()
+        }
+    }
+
+    internal fun endWaiting() {
+        synchronized(runningJobs) {
+            --waitingJobCount
+            updateWakeWifiLockLocked()
+        }
     }
 
     override fun onDestroy() {
@@ -230,7 +254,7 @@ class FileJobService : Service() {
     // Synchronize on runningJobs to avoid the potential race condition that the lock is
     // acquired after all jobs are finished in a very short time.
     private fun updateWakeWifiLockLocked() {
-        wakeWifiLock.isAcquired = jobCount > 0
+        wakeWifiLock.isAcquired = jobCount - waitingJobCount > 0
     }
 
     companion object {

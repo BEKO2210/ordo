@@ -147,6 +147,7 @@
         <item quantity="other">正在还原 %1$,d 个文件的 SELinux 上下文</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">正在写入</string>
     <string name="file_job_write_notification_title_format">正在写入“%1$s”</string>
     <string name="file_job_create_error_title">创建时发生错误</string>
     <string name="file_job_create_error_message_format">在创建“%1$s”时发生错误。\n%2$s</string>
@@ -860,8 +861,10 @@
         <item quantity="other">此备份还包含 %1$d 个保险库文件。由于保险库未解锁，这些文件被跳过。请再次恢复备份并解锁保险库，即可取回它们。</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="other">此备份还包含 %1$d 个保险库文件。它们会回到保险库，并为此设备加密。Ordo 会先请你解锁保险库。如果不解锁，只会恢复其余文件。</item>
+        <item quantity="other">此备份还包含 %1$d 个保险库文件。它们会回到保险库，并为此设备加密。Ordo 会先请你解锁保险库。你也可以只恢复其余文件。</item>
     </plurals>
+    <string name="restore_without_vault_message">是否在不含保险库文件的情况下恢复其余文件？</string>
+    <string name="restore_without_vault_action">不含保险库文件地恢复</string>
     <plurals name="restore_vault_done_format">
         <item quantity="other">%1$d 个文件已回到保险库。</item>
     </plurals>

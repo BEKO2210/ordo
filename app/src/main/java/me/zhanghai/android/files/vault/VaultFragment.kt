@@ -222,8 +222,8 @@ class VaultFragment : Fragment() {
         }
         viewModel.openedFile.observe(viewLifecycleOwner) {
             if (it != null) {
-                viewModel.consumeOpenedFile()
-                view(it.first, it.second)
+                val opened = viewModel.consumeOpenedFile()
+                if (opened != null) view(opened.first, opened.second)
             }
         }
     }
@@ -418,7 +418,8 @@ class VaultFragment : Fragment() {
                 setClass(requireContext(), TextEditorInternalActivity::class.java)
             }
         }
-        startActivitySafe(intent)
+        // Only after a real start: a toast for "no app" must not keep the vault unlocked in the background.
+        if (startActivitySafe(intent)) viewModel.onViewerStarted()
     }
 
     private fun toggleSelection(entry: VaultEntry, position: Int) {

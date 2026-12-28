@@ -29,6 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -156,9 +157,10 @@ class VaultRobolectricTest {
 
         viewModel.unlock()
         viewModel.open(entry)
-        viewModel.consumeOpenedFile()
+        assertNotNull(viewModel.consumeOpenedFile())
         assertNull(viewModel.openedFile.value)
-        // The viewer covers the screen: still unlocked when the user comes back within two minutes.
+        // The viewer covers the screen only after it actually started.
+        viewModel.onViewerStarted()
         viewModel.onStop()
         assertEquals(true, viewModel.isUnlocked.value)
         ShadowSystemClock.advanceBy(Duration.ofSeconds(119))
