@@ -49,6 +49,8 @@ fun useRobolectricApplication() {
     // sandbox. Older SDK sandboxes (e.g. @Config(sdk = [32])) cannot build it at all; tests there do not reach storage
     // volumes.
     runCatching { addPrimaryStorageVolume() }
+    // The same for the settings, which the app also touches on the main thread first.
+    runCatching { me.zhanghai.android.files.settings.Settings.FILE_LIST_SHOW_HIDDEN_FILES }
     // Security is JVM-wide: a stand-in another Robolectric sandbox registered is a foreign class here, so replace it.
     if (Security.getProvider(FakeAndroidKeyStore.NAME) !is FakeAndroidKeyStore) {
         Security.removeProvider(FakeAndroidKeyStore.NAME)
