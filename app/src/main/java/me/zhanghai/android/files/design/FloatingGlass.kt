@@ -77,6 +77,9 @@ fun wordTextSize(context: Context): Float = minOf(
 
 private fun isLight(context: Context): Boolean = ColorUtils.calculateLuminance(neutralBackdrop(context)) > 0.5
 
+/** What androidx lays there by itself. */
+private val WHITE_BUTTONS_STRIP = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
 /**
  * The system lays no strip of its own behind its buttons: what is on the screen reaches its edge. Through androidx, as Android 15
  * ignores an app's own colours there and Play lists the calls that set them (SystemBarsTest).
@@ -86,7 +89,12 @@ fun Activity.drawToTheEdge() {
     val lightStatus = bars.isAppearanceLightStatusBars
     val lightNavigation = bars.isAppearanceLightNavigationBars
     // Not "auto", which is what lays the strip there.
-    val clear = if (lightNavigation) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
+    val clear = when {
+        lightNavigation -> SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        // Android 7 can only draw white buttons: on a light screen they need the strip.
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O && isLight(this) -> SystemBarStyle.dark(WHITE_BUTTONS_STRIP)
+        else -> SystemBarStyle.dark(Color.TRANSPARENT)
+    }
     (this as ComponentActivity).enableEdgeToEdge(navigationBarStyle = clear)
     // A screen may have chosen its signs already.
     bars.isAppearanceLightStatusBars = lightStatus
