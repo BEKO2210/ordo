@@ -145,6 +145,8 @@ class VaultViewModel : ViewModel() {
     fun open(entry: VaultEntry) {
         if (_isUnlocked.value == true) {
             endForeignView()
+            // Counts again once the next viewer has really started; until then leaving locks.
+            viewerStartedAt = 0
             _openedFile.value = VaultProvider.grant(entry) to entry
         }
     }

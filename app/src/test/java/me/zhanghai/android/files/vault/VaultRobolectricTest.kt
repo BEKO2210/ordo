@@ -199,6 +199,10 @@ class VaultRobolectricTest {
         viewModel.open(Vault.store.entries().single())
         assertNull(org.robolectric.RuntimeEnvironment.getApplication().contentResolver.getType(beside))
         viewModel.consumeOpenedFile()
+        // No viewer came up for it: leaving locks.
+        viewModel.onStop()
+        assertEquals(false, viewModel.isUnlocked.value)
+        viewModel.unlock()
 
         // Ordo's own player shows a film for hours.
         viewModel.onStart()
