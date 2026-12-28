@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-28**.
 
 ## Aktuelle Version
 
-[v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) – Ordo 1\.3\.9 (2026-12-28)
+[v1\.3\.10](https://github.com/BEKO2210/ordo/releases/tag/v1.3.10) – Ordo 1\.3\.10 (2026-12-28)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.10](https://github.com/BEKO2210/ordo/releases/tag/v1.3.10) (2026-12-28) – Ordo 1\.3\.10: Ordo 1\.3\.10:
 - [v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) (2026-12-28) – Ordo 1\.3\.9: Ordo 1\.3\.9:
 - [v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) (2026-12-25) – Ordo 1\.3\.8: Ordo 1\.3\.8:
 - [v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) (2026-12-24) – Ordo 1\.3\.7: Ordo 1\.3\.7:
@@ -284,14 +285,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.9
+## Änderungen seit v1\.3\.10
 
-- [\#601 README: the release link leads to the list of releases](https://github.com/BEKO2210/ordo/pull/601)
-- [\#594 Ordo 1\.4\.0: the new design, more colours, settings for Ordo Images](https://github.com/BEKO2210/ordo/pull/594)
-- [\#598 Website: verification file for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/598)
-- [\#597 Website: verification for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/597)
-- [\#596 Website: key file for IndexNow](https://github.com/BEKO2210/ordo/pull/596)
-- [\#595 Website: guides on offline AI, privacy, switching and media](https://github.com/BEKO2210/ordo/pull/595)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
