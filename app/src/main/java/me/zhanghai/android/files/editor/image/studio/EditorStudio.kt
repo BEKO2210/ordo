@@ -1124,7 +1124,8 @@ internal class EditorStudio(
             else -> binding.appBar.height
         }
         val bottom = when {
-            !onPhoto || panelGone -> 0
+            // Three buttons as navigation are a bar of their own: the photo ends above it. The thin gesture line may lie on it.
+            !onPhoto || panelGone -> underBar().let { if (it >= dp(40)) it else 0 }
             touched || binding.rulerRow.visibility == View.GONE -> panel.height - panel.paddingTop
             else -> panel.height - binding.rulerRow.top
         }.coerceAtLeast(0)
@@ -1146,6 +1147,9 @@ internal class EditorStudio(
         preview.setPaddingRelative(padStart, top, padEnd, bottom)
     }
 
+    /** How far the stage reaches under the navigation bar: beside the panel, while no tool's own bar stands below it. */
+    private fun underBar(): Int = if (!onPhoto && toolBar.visibility == View.GONE) insets.bottom else 0
+
     /** Where the picture lies now. */
     fun placePicture(bounds: RectF) {
         picture.set(bounds)
@@ -1162,7 +1166,7 @@ internal class EditorStudio(
         if (picture.isEmpty || stage.width == 0) return
         val gap = dp(12)
         val size = dp(48)
-        val floor = (if (onPhoto) panel.top + panel.paddingTop else stage.height).toFloat()
+        val floor = (if (onPhoto) panel.top + panel.paddingTop else stage.height - underBar()).toFloat()
         val left = maxOf(picture.left, 0f)
         val right = minOf(picture.right, stage.width.toFloat())
         val ceiling = maxOf(picture.top, binding.appBar.height.toFloat())
@@ -1211,7 +1215,7 @@ internal class EditorStudio(
             bottomMargin = insets.bottom
         }
         placeBar()
-        if (floatStack != null) fitStage()
+        if (inColumn) fitStage()
         rail?.post(::fitRail)
     }
 

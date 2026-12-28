@@ -120,11 +120,14 @@ class SidePanelTest {
 
     private fun px(dp: Int) = (dp * density).toInt()
 
+    /** Height of the navigation bar; 48 dp with three buttons. */
+    private var navigation = BOTTOM
+
     /** The bars of the W90: status bar, gesture bar, and a cutout at the left edge. */
     private fun showBars() {
         val insets = WindowInsetsCompat.Builder()
             .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, px(TOP), 0, 0))
-            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, px(BOTTOM)))
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, px(navigation)))
             .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(px(40), 0, 0, 0)).build()
         ViewCompat.dispatchApplyWindowInsets(view<View>(R.id.controls).rootView, insets)
     }
@@ -322,6 +325,23 @@ class SidePanelTest {
         for (tool in listOf(Tool.HEAL, Tool.CROP, Tool.LOCAL)) {
             open(tool)
             assertTrue("$tool ${stageRoom() / density}", stageRoom() / density >= 285f)
+        }
+    }
+
+    /** The W90 with three buttons (28.12.2026): "Before" lay on Back and Home, and the photo ran on under them. */
+    @Test
+    fun photoAndBeforeStayAboveTheThreeButtons() {
+        navigation = 48
+        for (size in SIZES) {
+            launch("golden", size)
+            for (tool in listOf(Tool.LIGHT, Tool.COLOR, Tool.LOOKS)) {
+                open(tool)
+                val bar = activity.window.decorView.height - px(48)
+                assertTrue("$size $tool photo ${picture()}", picture().bottom + view<View>(R.id.previewContainer).place().top <= bar + 1)
+                val before = view<View>(R.id.studioCompare)
+                val top = IntArray(2).also(before::getLocationInWindow)[1]
+                assertTrue("$size $tool before $top", top + before.height <= bar)
+            }
         }
     }
 
