@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.text
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Environment
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -26,12 +27,15 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
@@ -42,12 +46,15 @@ import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
+import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
+import me.zhanghai.android.files.util.getStateOrNull
 import me.zhanghai.android.files.util.isReady
+import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.vault.VaultProvider
@@ -58,6 +65,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener {
     private val args by args<Args>()
     private lateinit var argsFile: Path
+    private var externalFileStorageRoots: List<String>? = null
+
+    private val createFileLauncher = registerForActivityResult(
+        FileListActivity.CreateFileContract(), ::onCreateFileResult
+    )
 
     private lateinit var binding: TextEditorFragmentBinding
 
@@ -65,7 +77,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private val viewModel by viewModels {
         {
-            TextEditorViewModel(argsFile, args.externalFileStorageRoots)
+            TextEditorViewModel(argsFile, externalFileStorageRoots)
         }
     }
 
@@ -81,12 +93,19 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     // Where unsaved text is kept that is too large for the saved state.
     private var draftFileName: String? = null
     private var draftBeforeSave: String? = null
+    private var saveAsTarget: Path? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setHasOptionsMenu(true)
-        argsFile = args.file
+        val fileState = savedInstanceState?.getStateOrNull<FileState>()
+        argsFile = fileState?.file ?: args.file
+        externalFileStorageRoots = if (fileState != null) {
+            fileState.externalFileStorageRoots
+        } else {
+            args.externalFileStorageRoots
+        }
         // Before the ViewModel's first load runs: the draft stamp must win over the file's new stamp.
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_DRAFT_STAMP_MILLIS)) {
             viewModel.restoreDraftStamp(
@@ -192,11 +211,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
 
         // TODO: Request storage permission if not granted.
+        trySaveAsTarget()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
+        outState.putState(FileState(argsFile, externalFileStorageRoots))
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
         if (!mayKeepUnsavedText(argsFile)) return
@@ -286,8 +307,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun onTextStateChanged(state: DataState<String>) {
-        updateTitle()
         updateSaveMenuItem()
+        updateTitle()
         when (state) {
             is DataState.Loading -> {
                 binding.progress.fadeInUnsafe()
@@ -306,6 +327,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                         viewModel.isTextChanged.value = true
                     }
                 }
+                trySaveAsTarget()
             }
             is DataState.Error -> {
                 state.throwable.printStackTrace()
@@ -313,16 +335,19 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.errorText.fadeInUnsafe()
                 binding.errorText.text = state.throwable.toUserMessage(requireContext())
                 val restored = restoredText
-                if (restored != null) {
-                    // Show the draft even when the file cannot be read; keep restoredText so the draft file stays.
+                val changed = viewModel.isTextChanged.value
+                if (restored != null || changed) {
                     binding.textEdit.fadeInUnsafe()
-                    isSettingText = true
-                    binding.textEdit.setText(restored)
-                    isSettingText = false
+                    if (restored != null && !changed) {
+                        isSettingText = true
+                        binding.textEdit.setText(restored)
+                        isSettingText = false
+                    }
                     viewModel.isTextChanged.value = true
                 } else {
                     binding.textEdit.fadeOutUnsafe()
                 }
+                trySaveAsTarget()
             }
         }
     }
@@ -340,6 +365,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun onIsTextChangedChanged(changed: Boolean) {
+        updateSaveMenuItem()
         updateTitle()
     }
 
@@ -397,14 +423,52 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun save(lossyConfirmed: Boolean = false) {
-        if (!canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)) return
         val text = binding.textEdit.text.toString()
+        if (canSaveAs(
+                args.readOnly, viewModel.textState.value, viewModel.writeFileState.value,
+                viewModel.isTextChanged.value
+            )
+        ) {
+            if (!lossyConfirmed && viewModel.savingLosesText(text)) {
+                ConfirmLossySaveDialogFragment.show(this)
+                return
+            }
+            chooseSaveAsFile()
+            return
+        }
+        if (!canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)) return
         if (!lossyConfirmed && viewModel.savingLosesText(text)) {
             ConfirmLossySaveDialogFragment.show(this)
             return
         }
         draftBeforeSave = draftFileName
         viewModel.writeFile(argsFile, text, requireContext())
+    }
+
+    private fun chooseSaveAsFile() {
+        val fileName = viewModel.file.value.fileName?.toString()
+        val initialPath = Paths.get(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).path
+        )
+        // FileList's create-file mode confirms before it returns an existing path.
+        createFileLauncher.launch(Triple(MimeType.TEXT_PLAIN, fileName, initialPath))
+    }
+
+    private fun onCreateFileResult(path: Path?) {
+        if (path == null) return
+        saveAsTarget = path
+        trySaveAsTarget()
+    }
+
+    private fun trySaveAsTarget() {
+        val path = saveAsTarget ?: return
+        if (!this::binding.isInitialized || viewModel.textState.value is DataState.Loading ||
+            !viewModel.isTextChanged.value || !viewModel.writeFileState.value.isReady) {
+            return
+        }
+        saveAsTarget = null
+        draftBeforeSave = draftFileName
+        viewModel.writeFileAs(path, binding.textEdit.text.toString(), requireContext())
     }
 
     override fun saveAnyway() {
@@ -417,6 +481,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is ActionState.Success -> {
                 showToast(R.string.text_editor_save_success)
                 viewModel.finishWritingFile()
+                restoredText = null
+                if (state.argument.first != argsFile) {
+                    argsFile = state.argument.first
+                    externalFileStorageRoots = null
+                }
                 // Older than the file now: it must not come back if the next draft cannot be written. One written while
                 // the file was being saved holds newer text and stays.
                 if (draftFileName == draftBeforeSave) {
@@ -427,6 +496,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 if (savedTextIsCurrent(binding.textEdit.text.toString(), state.argument.second)) {
                     viewModel.isTextChanged.value = false
                 }
+                updateSaveMenuItem()
+                updateTitle()
             }
             // The service toasts write errors; an encoder failure happens before the service and needs its own.
             is ActionState.Error -> {
@@ -440,9 +511,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (!this::menuBinding.isInitialized) {
             return
         }
+        val saveAs = canSaveAs(
+            args.readOnly, viewModel.textState.value, viewModel.writeFileState.value,
+            viewModel.isTextChanged.value
+        )
+        menuBinding.saveItem.setTitle(if (saveAs) R.string.save_as_title else R.string.save)
         menuBinding.saveItem.isEnabled =
-            canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
+            saveAs || canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
     }
+
+    @Parcelize
+    private class FileState(
+        val file: @WriteWith<ParcelableParceler> Path,
+        val externalFileStorageRoots: List<String>?
+    ) : ParcelableState
 
     @Parcelize
     class Args(
@@ -497,6 +579,14 @@ internal fun canSave(
     textState: DataState<String>,
     writeFileState: ActionState<*, *>
 ): Boolean = !readOnly && textState is DataState.Success && writeFileState.isReady
+
+/** Unsaved text shown after its original file could not be read can only go to a newly chosen file. */
+internal fun canSaveAs(
+    readOnly: Boolean,
+    textState: DataState<String>,
+    writeFileState: ActionState<*, *>,
+    textChanged: Boolean
+): Boolean = !readOnly && textChanged && textState is DataState.Error && writeFileState.isReady
 
 /** False when the user typed after the snapshot that was written, so the editor stays dirty. */
 internal fun savedTextIsCurrent(current: String, saved: String): Boolean = current == saved

@@ -32,4 +32,19 @@ class TextEditorSaveTest {
         assertFalse(canSave(true, DataState.Success("a"), ready))
         assertFalse(canSave(false, DataState.Success("a"), ActionState.Running<Unit, Unit>(Unit)))
     }
+
+    @Test
+    fun recoveredTextCanBeSavedAsAfterTheFileBecameUnreadable() {
+        val ready = ActionState.Ready<Unit, Unit>()
+        val error = DataState.Error<String>(null, IOException("File is gone"))
+        assertTrue(canSaveAs(false, error, ready, textChanged = true))
+        assertFalse(canSaveAs(true, error, ready, textChanged = true))
+        assertFalse(canSaveAs(false, error, ready, textChanged = false))
+        assertFalse(canSaveAs(false, DataState.Success("a"), ready, textChanged = true))
+        assertFalse(
+            canSaveAs(
+                false, error, ActionState.Running<Unit, Unit>(Unit), textChanged = true
+            )
+        )
+    }
 }

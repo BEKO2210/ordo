@@ -314,6 +314,65 @@ class TextEditorScreenTest {
         }
     }
 
+    @Test
+    fun aDraftWhoseFileDisappearedCanBeSavedAsANewFile() {
+        val original = textFile("notes.txt", "alt".toByteArray())
+        val activity = open(original)
+        activity.textEdit()!!.setText("gerettet")
+        idle()
+        val state = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        assertTrue(original.delete())
+
+        val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(state).get()
+        waitFor("the recovered text") {
+            next.textEdit()?.isShown == true && next.textEdit()?.text?.toString() == "gerettet"
+        }
+        val saveItem = next.menu().findItem(R.id.action_save)
+        assertTrue(saveItem.isEnabled)
+        assertEquals(next.getString(R.string.save_as_title), saveItem.title)
+
+        next.action(R.id.action_save)
+        val picker = shadowOf(next).nextStartedActivityForResult
+        assertNotNull(picker)
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, picker.intent.action)
+        assertEquals("text/plain", picker.intent.type)
+        assertEquals("notes.txt", picker.intent.getStringExtra(Intent.EXTRA_TITLE))
+        assertFalse(original.exists())
+
+        val newFile = File(temp.root, "gerettet.txt")
+        shadowOf(next).receiveResult(
+            picker.intent, android.app.Activity.RESULT_OK,
+            Intent().apply { extraPath = nio(newFile) }
+        )
+        idle()
+        runStartedJobs { newFile.exists() && newFile.readText() == "gerettet" }
+        waitFor("the new file") {
+            next.title.toString() == "gerettet.txt" && next.menu().findItem(R.id.action_save).isEnabled
+        }
+        assertEquals(next.getString(R.string.save), saveItem.title)
+
+        next.textEdit()!!.setText("weiter")
+        idle()
+        next.action(R.id.action_save)
+        runStartedJobs { newFile.readText() == "weiter" }
+        assertFalse(original.exists())
+        waitFor("the saved new file") {
+            next.title.toString() == "gerettet.txt" && next.menu().findItem(R.id.action_save).isEnabled &&
+                next.textEdit()?.text?.toString() == "weiter"
+        }
+
+        val reopenedState = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(reopenedState).destroy()
+        val reopened = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(reopenedState).get()
+        waitFor("the new file after process death") {
+            reopened.title.toString() == "gerettet.txt" &&
+                reopened.textEdit()?.text?.toString() == "weiter"
+        }
+    }
+
     /** No room for a new draft: the one before is better than none, but not once the text was saved after it. */
     @Test
     fun aDraftOlderThanTheSavedTextNeverComesBack() {
