@@ -30,7 +30,9 @@ class RemoteInputStream : InputStream, Parcelable {
     @Throws(IOException::class)
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
         if (remoteInputStream != null) {
-            val remoteBuffer = ByteArray(length)
+            // Binder transactions have a size limit; a short read is fine for InputStream.
+            val chunk = RemoteSeekableByteChannel.binderTransactionLength(length)
+            val remoteBuffer = ByteArray(chunk)
             val size = remoteInputStream.call { exception -> read2(remoteBuffer, exception) }
             if (size > 0) {
                 remoteBuffer.copyInto(buffer, offset, 0, size)

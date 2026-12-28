@@ -55,11 +55,19 @@ class OpenFileActivity : AppActivity() {
 
         val intent = intent
         // Only Ordo's own screens may start the installer; a shortcut or another app only gets to see inside the APK.
-        isOwnStart = FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
+        // The nonce is one-shot: keep the result across recreation so a rotate does not become a foreign start.
+        isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
+            ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
         intent.removeExtra(FileListOrigin.EXTRA)
         val path = intent.extraPath
         if (path == null) {
             finish()
+            return
+        }
+        if (savedInstanceState?.getBoolean(STATE_APK_DIALOG) == true) {
+            // Dialog was up: show it again with the restored isOwnStart (do not re-run I/O).
+            isApkDialogVisible = true
+            openApk(path)
             return
         }
         lifecycleScope.launch {
@@ -187,8 +195,16 @@ class OpenFileActivity : AppActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_OWN_START, isOwnStart)
+        outState.putBoolean(STATE_APK_DIALOG, isApkDialogVisible)
+    }
+
     companion object {
         private const val ACTION_OPEN_FILE = "me.zhanghai.android.files.intent.action.OPEN_FILE"
+        private const val STATE_OWN_START = "ordo_open_file_own_start"
+        private const val STATE_APK_DIALOG = "ordo_open_file_apk_dialog"
 
         fun createIntent(path: Path, mimeType: MimeType): Intent =
             Intent(application, OpenFileActivity::class.java)

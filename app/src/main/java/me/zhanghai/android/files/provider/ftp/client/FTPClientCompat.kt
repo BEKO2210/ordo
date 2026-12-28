@@ -3,6 +3,7 @@ package me.zhanghai.android.files.provider.ftp.client
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPCmd
 import org.apache.commons.net.ftp.FTPFile
+import org.apache.commons.net.ftp.FTPReply
 import java.io.File
 import java.io.IOException
 import java.util.Calendar
@@ -25,7 +26,12 @@ fun FTPClient.mlistFileCompat(pathname: String): FTPFile? {
     } else {
         val path = File(pathname)
         val parent = path.parent ?: return DUMMY_ROOT_FTP_FILE
-        return listFiles(parent)?.firstOrNull { it != null && it.name == path.name }
+        // commons-net can return an empty array when LIST failed; only a positive completion means "absent".
+        val files = listFiles(parent)
+        if (!FTPReply.isPositiveCompletion(replyCode)) {
+            throwNegativeReplyCodeException()
+        }
+        return files?.firstOrNull { it != null && it.name == path.name }
     }
 }
 

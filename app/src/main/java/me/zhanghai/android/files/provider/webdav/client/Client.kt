@@ -151,7 +151,11 @@ object Client {
                         if (relation != Response.HrefRelation.MEMBER) {
                             return@propfind
                         }
-                        this += path.resolve(response.hrefName())
+                        val name = response.hrefName()
+                        if (!me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(name)) {
+                            return@propfind
+                        }
+                        this += path.resolve(name)
                             .also {
                                 if (response.isSuccess()) {
                                     collectionMemberCache[it] = response
@@ -213,7 +217,8 @@ object Client {
             val patchSupport = resource.getPatchSupport()
             val channel = FileByteChannel(resource, patchSupport, isAppend)
             // Pieces are written into the old file; without support for pieces the first write replaces it as a whole.
-            if (truncate && patchSupport != PatchSupport.NONE) {
+            // Still truncate when opening with TRUNCATE_EXISTING so an empty save does not keep the old bytes.
+            if (truncate) {
                 channel.truncate(0)
             }
             return NotifyEntryModifiedSeekableByteChannel(channel, path as Java8Path)

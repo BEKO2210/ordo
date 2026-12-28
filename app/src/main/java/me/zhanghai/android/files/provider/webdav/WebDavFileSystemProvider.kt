@@ -11,6 +11,7 @@ import java8.nio.channels.FileChannel
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessMode
 import java8.nio.file.CopyOption
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.DirectoryStream
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileStore
@@ -47,6 +48,7 @@ import me.zhanghai.android.files.provider.common.toOpenOptions
 import me.zhanghai.android.files.provider.webdav.client.Authority
 import me.zhanghai.android.files.provider.webdav.client.Client
 import me.zhanghai.android.files.provider.webdav.client.Protocol
+import me.zhanghai.android.files.provider.webdav.client.isDirectory
 import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
 import java.io.IOException
 import java.io.InputStream
@@ -309,6 +311,14 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
     override fun delete(path: Path) {
         path as? WebDavPath ?: throw ProviderMismatchException(path.toString())
         try {
+            // HTTP DELETE on a collection is recursive (Depth: infinity). Match local/SMB/SFTP: refuse if not empty.
+            val response = Client.findProperties(path, true)
+            if (response.isDirectory) {
+                val members = Client.findCollectionMembers(path)
+                if (members.isNotEmpty()) {
+                    throw DirectoryNotEmptyException(path.toString())
+                }
+            }
             Client.delete(path)
         } catch (e: DavException) {
             throw e.toFileSystemException(path.toString())

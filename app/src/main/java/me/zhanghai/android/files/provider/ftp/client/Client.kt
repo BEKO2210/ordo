@@ -22,6 +22,7 @@ import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
+import me.zhanghai.android.files.provider.common.isSafeRemoteEntryName
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPClientConfig
 import org.apache.commons.net.ftp.FTPCmd
@@ -266,25 +267,27 @@ object Client {
     }
 
     @Throws(IOException::class)
-    fun listDirectory(path: Path): List<Path> {
+    fun listDirectory(path: Path): List<Path> =
         useClient(path.authority) { client ->
             val files = client.mlistDirCompat(path.remotePath)
                 ?: client.throwNegativeReplyCodeException()
-            return files.mapNotNull { file ->
-                if (file.name == "." || file.name == "..") {
-                    return@mapNotNull null
+            files.mapNotNull { file ->
+                val name = file.name
+                if (!isSafeRemoteEntryName(name)) {
+                    null
+                } else {
+                    path.resolve(name).also { directoryFilesCache[it] = file }
                 }
-                path.resolve(file.name).also { directoryFilesCache[it] = file }
             }
         }
-    }
 
     @Throws(IOException::class)
     fun listFileOrNull(path: Path, noFollowLinks: Boolean): FTPFile? =
         try {
             listFile(path, noFollowLinks)
         } catch (e: NegativeReplyCodeException) {
-            null
+            // A failed LIST (425, 450, …) must not look like absence.
+            if (e.isAbsent) null else throw e
         }
 
     @Throws(IOException::class)
@@ -294,7 +297,8 @@ object Client {
             return file
         }
         val targetString = file.link ?: throw IOException("FTPFile.getLink() returned null: $file")
-        val target = path.resolve(targetString)
+        // Relative to the link's folder, not the link path itself (/a/link + foo → /a/foo).
+        val target = path.resolveSibling(targetString)
         return listFileNoFollowLinks(target, false)
     }
 
@@ -308,8 +312,8 @@ object Client {
                 return it
             }
         }
-        useClient(path.authority) { client ->
-            return client.mlistFileCompat(path.remotePath)
+        return useClient(path.authority) { client ->
+            client.mlistFileCompat(path.remotePath)
                 ?: client.throwNegativeReplyCodeException()
         }
     }

@@ -170,10 +170,15 @@ object Client {
         } catch (e: IOException) {
             throw ClientException(e)
         }
-        return files.map { file ->
+        return files.mapNotNull { file ->
             // The attributes here are from lstat().
             // https://github.com/openssh/openssh-portable/blob/71241fc05db4bbb11bb29340b44b92e2575373d8/sftp-server.c#L1110
-            path.resolve(file.name).also { directoryFileAttributesCache[it] = file.attributes }
+            val name = file.name
+            if (!me.zhanghai.android.files.provider.common.isSafeRemoteEntryName(name)) {
+                null
+            } else {
+                path.resolve(name).also { directoryFileAttributesCache[it] = file.attributes }
+            }
         }
     }
 
