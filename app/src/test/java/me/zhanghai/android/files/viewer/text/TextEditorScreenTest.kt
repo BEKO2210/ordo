@@ -489,6 +489,12 @@ class TextEditorScreenTest {
     }
 
     @Test
+    fun overflowOffersShowInFolderForAFileOnDisk() {
+        val activity = open(temp.newFile("note.txt").apply { writeText("hi") })
+        assertTrue(activity.menu().findItem(R.id.action_show_in_folder).isVisible)
+    }
+
+    @Test
     fun theOwnChooserLeavesOutTheExportedEditor() {
         val context = RuntimeEnvironment.getApplication()
         val intent = Intent(Intent.ACTION_CHOOSER).withoutExportedTextEditor(context)

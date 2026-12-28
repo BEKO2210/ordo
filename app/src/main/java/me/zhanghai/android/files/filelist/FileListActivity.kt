@@ -65,7 +65,7 @@ class FileListActivity : AppActivity() {
                 FileListActivity::class.createIntent()
             }).apply { extraPath = path }
 
-        /** Opens the containing folder and asks its normal file list to reveal and select [path]. */
+        /** Opens the containing folder and asks its file list to scroll to and highlight [path]. */
         fun createShowInFolderIntent(path: Path): Intent =
             createViewIntent(path.parent ?: path)
                 .putExtra(EXTRA_FOCUS_PATH, path.toUri().toString())
