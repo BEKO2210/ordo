@@ -69,10 +69,14 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
 
     private var isListenerNotified = false
 
+    private var restoredState: State? = null
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putState(State(binding.allCheck.isChecked))
+        outState.putState(
+            State(binding.allCheck.isChecked, binding.nameEdit.text.toString(), binding.nameLayout.isVisible)
+        )
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -153,7 +157,9 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
                     binding.nameEdit.setTextWithSelection(targetFileName)
                 }
                 if (savedInstanceState != null) {
-                    binding.allCheck.isChecked = savedInstanceState.getState<State>().isAllChecked
+                    val state = savedInstanceState.getState<State>()
+                    binding.allCheck.isChecked = state.isAllChecked
+                    restoredState = state
                 }
             }
             .setPositiveButton(positiveButtonRes, ::onDialogButtonClick)
@@ -167,7 +173,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
                 if (!offersMergeOrReplace) {
                     setOnShowListener { dialog ->
                         (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled =
-                            false
+                            hasNewName()
                     }
                 }
             }
@@ -303,6 +309,13 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
             val linearLayout = scrollView.getChildAt(0) as LinearLayout
             linearLayout.addView(binding.root)
         }
+        // Only now, as it also turns the button from Replace into Rename.
+        restoredState?.let {
+            restoredState = null
+            binding.nameLayout.isVisible = it.isNameShown
+            binding.showNameArrowImage.rotation = if (it.isNameShown) 90f else 0f
+            binding.nameEdit.setTextWithSelection(it.name)
+        }
     }
 
     override fun onCancel(dialog: DialogInterface) {
@@ -422,6 +435,8 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
 
     @Parcelize
     private class State(
-        val isAllChecked: Boolean
+        val isAllChecked: Boolean,
+        val name: String,
+        val isNameShown: Boolean
     ) : ParcelableState
 }

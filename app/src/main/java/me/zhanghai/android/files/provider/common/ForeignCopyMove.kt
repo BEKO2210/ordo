@@ -162,6 +162,7 @@ internal object ForeignCopyMove {
         }
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
+        if (!targetWasFree) requireOtherFile(source, target)
         val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
         if (target.isLinuxPath) {
@@ -182,6 +183,37 @@ internal object ForeignCopyMove {
         } catch (e: UnsupportedOperationException) {
             removeCopyIfSafe(source, target, targetWasFree, e)
             throw e
+        }
+    }
+
+    /**
+     * The same file can be reached in two ways (a server on this very phone, a folder of the system's file picker):
+     * deleting the source of such a move would delete its target. An empty file made beside [target] shows it, as it
+     * then lies beside [source] too.
+     */
+    @Throws(IOException::class)
+    private fun requireOtherFile(source: Path, target: Path) {
+        if (source.fileName?.toString() != target.fileName?.toString()) return
+        val probe = uniquePartFile(target)
+        val journalPath = probe.toJournalString()
+        partFileJournal?.record(journalPath)
+        try {
+            val besideSource = try {
+                probe.createFile()
+                source.resolveSibling(probe.fileName.toString())
+            } catch (e: IOException) {
+                e.printStackTrace()
+                return
+            } catch (e: UnsupportedOperationException) {
+                e.printStackTrace()
+                return
+            }
+            if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
+                throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
+            }
+        } finally {
+            deleteQuietly(probe)
+            partFileJournal?.forgetIfGone(journalPath)
         }
     }
 

@@ -131,6 +131,17 @@ class FtpServerCopyTest {
     }
 
     @Test(timeout = 60_000)
+    fun aLineBreakInAPathIsNoSecondCommand() {
+        start()
+        val victim = File(folder.root, "victim.txt").apply { writeText("still here") }
+
+        assertThrows(IOException::class.java) { Files.newInputStream(path("x\r\nDELE victim.txt")).use { it.read() } }
+        runCatching { Files.exists(path("x\r\nDELE victim.txt")) }
+
+        assertTrue(victim.exists())
+    }
+
+    @Test(timeout = 60_000)
     fun aNameChangesInCaseOnlyOnAServerThatIgnoresIt() {
         start(ignoresCase = true)
         File(folder.root, "Foto.jpg").writeText("picture")

@@ -717,7 +717,9 @@ private fun FileJob.showErrorDialog(
     notificationMessage: CharSequence? = message.takeUnless { namesVaultFiles }
 ): ErrorResult =
     prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText)
-        ?: ask(title, notificationMessage) { answer ->
+        ?: ask(
+            if (namesVaultFiles) getString(R.string.file_job_write_notification_title) else title, notificationMessage
+        ) { answer ->
             FileJobErrorDialogActivity::class.createIntent().putArgs(
                 FileJobErrorDialogFragment.Args(
                     title, message, readOnlyFileStore, showAll, positiveButtonText,
@@ -4432,8 +4434,14 @@ class BackupJob(
                     }
                 }
             }
-            markBackupFinished(target)
+            // Not after the mark: a whole backup is not taken away any more.
             throwIfInterrupted()
+            if (fileCount == 0 && skipped.isNotEmpty()) {
+                deleteTarget()
+                postIfCurrent(BackupStatus.Failed(null, false, skippedFilesText(service, skipped)))
+                return
+            }
+            markBackupFinished(target)
             if (postIfCurrent(BackupStatus.Done(fileCount, writtenSize, skipped.toList()))) {
                 showToast(R.string.backup_done_toast)
             }

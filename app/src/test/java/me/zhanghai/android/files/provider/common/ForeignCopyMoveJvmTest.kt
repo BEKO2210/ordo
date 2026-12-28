@@ -55,6 +55,17 @@ class ForeignCopyMoveJvmTest {
         }
     }
 
+    @Test fun aFileMovedOverItselfByAnotherWayIsKept() {
+        val file = folder.newFile("only.txt").apply { writeText("the only copy") }
+
+        assertThrows(java.io.IOException::class.java) {
+            source(file).moveTo(target(file), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        assertEquals("the only copy", file.readText())
+        assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
+    }
+
     @Test fun existingTargetIsRejectedWithoutChangingEitherFile() {
         val sourceFile = folder.newFile("source.txt").apply { writeText("source") }
         val targetFile = folder.newFile("target.txt").apply { writeText("target") }
