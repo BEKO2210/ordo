@@ -59,7 +59,7 @@ class ShadowOpenFolder {
             if (channel != null) {
                 io("fsync") { channel.force(true) }
             } else directly {
-                Shadow.directlyOn<Unit>(Os::class.java, "fsync", ClassParameter.from(FileDescriptor::class.java, fd))
+                Shadow.directlyOn<Any?, Os>(Os::class.java, "fsync", ClassParameter.from(FileDescriptor::class.java, fd))
             }
         }
 
@@ -70,7 +70,7 @@ class ShadowOpenFolder {
             if (channel != null) {
                 io("close") { channel.close() }
             } else directly {
-                Shadow.directlyOn<Unit>(Os::class.java, "close", ClassParameter.from(FileDescriptor::class.java, fd))
+                Shadow.directlyOn<Any?, Os>(Os::class.java, "close", ClassParameter.from(FileDescriptor::class.java, fd))
             }
         }
 
