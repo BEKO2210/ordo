@@ -370,6 +370,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         quickAccessRemovalMessage = Snackbar.make(
             binding.root, getString(R.string.home_quick_access_removed, offer.name), QUICK_ACCESS_REMOVAL_MILLIS
         ).setAction(R.string.trash_undo_action) { viewModel.undoQuickAccessRemoval(offer.undo) }
+            // That the folder stays is the important half: it must not end in dots.
+            .setTextMaxLines(5)
             .addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(snackbar: Snackbar, event: Int) {
                     // Only when the time is over or it is swiped away. Turned, the new screen shows the same offer again
