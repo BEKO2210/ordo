@@ -22,6 +22,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
@@ -167,6 +168,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private val watchedStore by lazy { VideoWatchedStore(this) }
     // Playing Tresor videos: the screen closes when left, like the Tresor locks (no grant outlives it unseen).
     private var isVault = false
+    private var stoppedAtMs = 0L
     private val handler = Handler(Looper.getMainLooper())
     private val timeBuilder = StringBuilder()
     private val timeFormatter = Formatter(timeBuilder)
@@ -463,7 +465,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         openPlayers += this
         startTracking(player.currentMediaItem)
-        player.currentMediaItem?.let { offerResume(it, showPill = savedInstanceState == null) }
+        player.currentMediaItem?.let { offerResume(it, showPill = savedInstanceState == null || resumeUndecided) }
         updateUi(player)
     }
 
@@ -493,6 +495,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     override fun onStart() {
         super.onStart()
+        // Left through the subtitle picker and back long after: as if it had been closed then.
+        if (isVault && stoppedAtMs > 0 && SystemClock.elapsedRealtime() - stoppedAtMs > VAULT_PICK_MS) return finish()
         subtitles?.setVisible(true)
         if (Settings.VIDEO_REMEMBER_BRIGHTNESS.valueCompat) {
             videoSettings.getFloat(KEY_BRIGHTNESS, -1f).takeIf { it > 0f }?.let { level ->
@@ -520,7 +524,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         // Also the guard against background playback (#100) or PiP showing a Tresor video: none outlives the screen.
         // Picking a subtitle file opens FileListActivity; that stop must not finish this vault player.
-        if (isVault && !isChangingConfigurations && subtitles?.pickingFile != true) finish()
+        if (isVault && !isChangingConfigurations) {
+            if (subtitles?.pickingFile == true) stoppedAtMs = SystemClock.elapsedRealtime() else finish()
+        }
         super.onStop()
     }
 
@@ -1229,7 +1235,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private fun offerResume(item: MediaItem, showPill: Boolean) {
         val mediaId = item.mediaId
         val path = ordoPath(mediaId) ?: return
-        lifecycleScope.launch {
+        val offer = lifecycleScope.launch {
             val key = withContext(Dispatchers.IO) {
                 runCatching {
                     val attributes = path.readAttributes(BasicFileAttributes::class.java)
@@ -1261,6 +1267,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             handler.removeCallbacks(hideResumePill)
             handler.postDelayed(hideResumePill, RESUME_PILL_MS)
         }
+        // Nothing to ask after all (kept from the screen before): the place is saved again from here on.
+        offer.invokeOnCompletion { if (it == null && !binding.resumePill.isVisible) resumeUndecided = false }
     }
 
     private fun followVideoOrientation(videoSize: VideoSize) {
@@ -1669,6 +1677,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // The place is written every 5 s while the film plays (and when it stops or changes).
         private const val SAVE_EVERY_TICKS = 5
         private const val RESUME_PILL_MS = 5_000L
+        private const val VAULT_PICK_MS = 120_000L // as long as the vault stays open behind a viewer
         private const val HINT_MS = 700L
         private const val FADE_MS = 200L
         private const val DISABLED_CONTROL_ALPHA = 0.38f

@@ -8,52 +8,43 @@ package me.zhanghai.android.files.filejob
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import me.zhanghai.android.files.util.WakeWifiLock
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A job waiting for an answer must release the wake/Wi-Fi lock until it continues. */
+/** While every job waits for an answer the phone may sleep; one that works keeps it awake. */
 class WakeWifiWaitingTest : FileJobTestBase() {
-    @Test
-    fun beginWaitingDropsTheLockWhileAJobIsStillListedAsRunning() {
-        val service = controller.get()
-        val lock = FileJobService::class.java.getDeclaredField("wakeWifiLock").run {
-            isAccessible = true
-            get(service) as WakeWifiLock
-        }
-        val waiting = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        val prompts = ScriptedPrompts().apply {
-            onError = { _, _ ->
-                waiting.countDown()
-                assertFalse(lock.isAcquired)
-                assertTrue(release.await(5, TimeUnit.SECONDS))
-                ErrorResult(FileJobErrorAction.NEGATIVE, false)
-            }
-        }
-        val source = file("src/a.txt", "a")
-        val target = dir("target")
-        fs.beforeRead = {
-            fs.beforeRead = {}
-            throw java.io.IOException("once")
-        }
-        val copy = CopyFileJob(listOf(source.path()), target.path()).also { it.prompts = prompts }
-        FileJobService::class.java.getDeclaredMethod("startJob", FileJob::class.java)
-            .apply { isAccessible = true }
-            .invoke(service, copy)
+    private class WorkingJob : FileJob() {
+        val started = CountDownLatch(1)
+        val end = CountDownLatch(1)
 
-        assertTrue(waiting.await(5, TimeUnit.SECONDS))
-        release.countDown()
-        val running = FileJobService::class.java.getDeclaredField("runningJobs").apply {
-            isAccessible = true
+        override fun run() {
+            started.countDown()
+            end.await(10, TimeUnit.SECONDS)
         }
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
-        while (System.nanoTime() < deadline) {
-            @Suppress("UNCHECKED_CAST")
-            if (copy !in (running.get(service) as Map<*, *>)) break
-            Thread.sleep(20)
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-        }
-        assertFalse(lock.isAcquired)
+    }
+
+    @Test
+    fun onlyAJobThatWorksKeepsThePhoneAwake() {
+        val service = controller.get()
+        val lock = FileJobService::class.java.getDeclaredField("wakeWifiLock").apply { isAccessible = true }
+            .get(service) as WakeWifiLock
+        val start = FileJobService::class.java.getDeclaredMethod("startJob", FileJob::class.java)
+            .apply { isAccessible = true }
+        val asking = WorkingJob()
+        val working = WorkingJob()
+        start.invoke(service, asking)
+        assertTrue(asking.started.await(5, TimeUnit.SECONDS))
+        assertEquals(true, lock.isAcquired)
+        service.beginWaiting(asking)
+        assertEquals("nothing to do until the answer", false, lock.isAcquired)
+        start.invoke(service, working)
+        assertEquals("another job works", true, lock.isAcquired)
+        service.endWaiting(asking)
+        asking.end.countDown()
+        working.end.countDown()
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (lock.isAcquired && System.nanoTime() < end) Thread.sleep(10)
+        assertEquals("all done", false, lock.isAcquired)
     }
 }

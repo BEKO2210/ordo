@@ -136,6 +136,7 @@ class BackupFragment : Fragment() {
     private var lastStatus: BackupStatus? = null
 
     private var restorePasswordDialog: AlertDialog? = null
+    private var withoutVaultDialog: AlertDialog? = null
 
     private val addFolderLauncher = registerForActivityResult(
         FileListActivity.OpenDirectoryContract()
@@ -378,6 +379,8 @@ class BackupFragment : Fragment() {
         restorePasswordDialog?.setOnDismissListener(null)
         restorePasswordDialog?.dismiss()
         restorePasswordDialog = null
+        withoutVaultDialog?.dismiss()
+        withoutVaultDialog = null
 
         super.onDestroyView()
     }
@@ -787,8 +790,8 @@ class BackupFragment : Fragment() {
 
     /** After the unlock prompt was left or failed: only an explicit yes restores without vault files. */
     private fun offerRestoreWithoutVault() {
-        if (!isAdded) return
-        MaterialAlertDialogBuilder(requireContext())
+        if (!isAdded || withoutVaultDialog?.isShowing == true) return
+        withoutVaultDialog = MaterialAlertDialogBuilder(requireContext())
             .setMessage(R.string.restore_without_vault_message)
             .setPositiveButton(R.string.restore_without_vault_action) { _, _ ->
                 val current = BackupStatusLiveData.value as? BackupStatus.RestorePreview
@@ -826,6 +829,7 @@ class BackupFragment : Fragment() {
         binding.cancelButton.isVisible = false
         binding.cancelButton.isEnabled = true
         binding.statusButton.isVisible = false
+        binding.statusButton.isEnabled = true
         binding.statusMessage.text = null
         binding.statusDetail.text = null
         val context = requireContext()
@@ -953,7 +957,6 @@ class BackupFragment : Fragment() {
                     pickBackup()
                 }
                 binding.statusButton.isVisible = true
-                binding.statusButton.isEnabled = true
                 binding.statusButton.setText(R.string.restore_confirm_action)
                 binding.statusButton.setOnClickListener {
                     // A second tap before RestoreRunning arrives must not start another job.

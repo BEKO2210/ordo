@@ -277,9 +277,9 @@
         <item quantity="other">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils ont été ignorés, car le coffre-fort n\'était pas déverrouillé. Restaurez à nouveau la sauvegarde et déverrouillez le coffre-fort pour les récupérer.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">La sauvegarde contient aussi %1$d fichier du coffre-fort. Il retourne dans le coffre-fort, chiffré pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Sinon, seuls les autres fichiers sont restaurés.</item>
-        <item quantity="many">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Sinon, seuls les autres fichiers sont restaurés.</item>
-        <item quantity="other">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Sinon, seuls les autres fichiers sont restaurés.</item>
+        <item quantity="one">La sauvegarde contient aussi %1$d fichier du coffre-fort. Il retourne dans le coffre-fort, chiffré pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Vous pouvez aussi restaurer uniquement les autres fichiers.</item>
+        <item quantity="many">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Vous pouvez aussi restaurer uniquement les autres fichiers.</item>
+        <item quantity="other">La sauvegarde contient aussi %1$d fichiers du coffre-fort. Ils retournent dans le coffre-fort, chiffrés pour cet appareil. Ordo vous demande d\'abord de déverrouiller le coffre-fort. Vous pouvez aussi restaurer uniquement les autres fichiers.</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d fichier est de retour dans le coffre-fort.</item>

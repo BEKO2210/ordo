@@ -100,7 +100,7 @@ object OrdoDocumentIds {
         if (parts.firstOrNull() == "data") return true
         // Adopted storage keeps app-private trees under /mnt/expand/<uuid>/… — not caught by "data" first.
         if (parts.size >= 4 && parts[0] == "mnt" && parts[1] == "expand") {
-            if (parts[3] == "data" || parts.getOrNull(3) == "user") return true
+            if (parts[3] != "media") return true
         }
         return parts.zipWithNext().any { (parent, child) -> parent == "android" && child in PRIVATE_IN_ANDROID }
     }

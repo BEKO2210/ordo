@@ -2474,4 +2474,9 @@
     <string name="image_editor_channel_all">সব</string>
     <string name="image_editor_turn">ঘোরান</string>
     <string name="image_editor_save_copy">কপি সেভ করুন</string>
+    <string name="file_job_write_notification_title">লেখা হচ্ছে</string>
+    <string name="restore_without_vault_message">ভল্ট ফাইল ছাড়া বাকি ফাইলগুলো রিস্টোর করবেন?</string>
+    <string name="restore_without_vault_action">ভল্ট ফাইল ছাড়া রিস্টোর করুন</string>
+    <string name="ai_interrupted_title">শেষ কমান্ডটি মাঝপথে থেমে গেছে</string>
+    <string name="ai_interrupted_text">কিছু ফাইল হয়তো আগেই সরানো বা কপি করা হয়েছে। আবার কমান্ড চালানোর আগে ফোল্ডারগুলো দেখে নিন।</string>
 </resources>

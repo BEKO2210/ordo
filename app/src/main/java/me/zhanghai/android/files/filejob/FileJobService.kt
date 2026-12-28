@@ -66,7 +66,7 @@ class FileJobService : Service() {
     private val runningJobs = mutableMapOf<FileJob, Future<*>>()
 
     /** Jobs blocked in ask/showUserAction; the wake/Wi-Fi lock is only for work that is still moving. */
-    private var waitingJobCount = 0
+    private val waitingJobs = mutableSetOf<FileJob>()
 
     override fun onCreate() {
         super.onCreate()
@@ -223,16 +223,16 @@ class FileJobService : Service() {
     }
 
     /** While a job waits for an answer, the CPU and Wi-Fi need not stay awake for it. */
-    internal fun beginWaiting() {
+    internal fun beginWaiting(job: FileJob) {
         synchronized(runningJobs) {
-            ++waitingJobCount
+            waitingJobs += job
             updateWakeWifiLockLocked()
         }
     }
 
-    internal fun endWaiting() {
+    internal fun endWaiting(job: FileJob) {
         synchronized(runningJobs) {
-            --waitingJobCount
+            waitingJobs -= job
             updateWakeWifiLockLocked()
         }
     }
@@ -254,7 +254,7 @@ class FileJobService : Service() {
     // Synchronize on runningJobs to avoid the potential race condition that the lock is
     // acquired after all jobs are finished in a very short time.
     private fun updateWakeWifiLockLocked() {
-        wakeWifiLock.isAcquired = jobCount - waitingJobCount > 0
+        wakeWifiLock.isAcquired = runningJobs.keys.any { it !in waitingJobs }
     }
 
     companion object {

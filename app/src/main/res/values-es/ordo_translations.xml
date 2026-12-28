@@ -1918,4 +1918,9 @@
     <string name="image_editor_channel_all">Todos</string>
     <string name="image_editor_turn">Girar</string>
     <string name="image_editor_save_copy">Guardar copia</string>
+    <string name="file_job_write_notification_title">Escribiendo</string>
+    <string name="restore_without_vault_message">¿Restaurar los demás archivos sin los de la bóveda?</string>
+    <string name="restore_without_vault_action">Restaurar sin los archivos de la bóveda</string>
+    <string name="ai_interrupted_title">La última orden se interrumpió</string>
+    <string name="ai_interrupted_text">Es posible que algunos archivos ya se hayan movido o copiado. Revisa las carpetas antes de volver a ejecutar una orden.</string>
 </resources>

@@ -1918,4 +1918,9 @@
     <string name="image_editor_channel_all">Todos</string>
     <string name="image_editor_turn">Girar</string>
     <string name="image_editor_save_copy">Salvar cópia</string>
+    <string name="file_job_write_notification_title">Gravando</string>
+    <string name="restore_without_vault_message">Restaurar os outros arquivos sem os do cofre?</string>
+    <string name="restore_without_vault_action">Restaurar sem os arquivos do cofre</string>
+    <string name="ai_interrupted_title">O último comando foi interrompido</string>
+    <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
 </resources>

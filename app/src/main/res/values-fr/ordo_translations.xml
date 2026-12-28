@@ -1918,4 +1918,9 @@
     <string name="image_editor_channel_all">Tous</string>
     <string name="image_editor_turn">Pivoter</string>
     <string name="image_editor_save_copy">Enregistrer une copie</string>
+    <string name="file_job_write_notification_title">Écriture</string>
+    <string name="restore_without_vault_message">Restaurer les autres fichiers sans ceux du coffre-fort ?</string>
+    <string name="restore_without_vault_action">Restaurer sans les fichiers du coffre-fort</string>
+    <string name="ai_interrupted_title">La dernière commande a été interrompue</string>
+    <string name="ai_interrupted_text">Certains fichiers ont peut-être déjà été déplacés ou copiés. Vérifiez les dossiers avant de relancer une commande.</string>
 </resources>

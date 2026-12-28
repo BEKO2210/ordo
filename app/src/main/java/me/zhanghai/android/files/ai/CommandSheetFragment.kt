@@ -239,7 +239,15 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 execute()
             }
         }
-        binding.retryButton.setOnClickListener { if (text.isNotEmpty()) submit() else showInput() }
+        // Opened with a ready plan, the sheet stays with it: the model is not asked for another one.
+        val presetPlan = (state?.getString(STATE_PLAN) ?: arguments?.getString(ARG_PLAN))?.let(CommandPlan::parse)
+        binding.retryButton.setOnClickListener {
+            when {
+                presetPlan != null -> startJob { evaluate(evaluated ?: presetPlan) }
+                text.isNotEmpty() -> submit()
+                else -> showInput()
+            }
+        }
         // Debug builds only (DebugAiActivity, e2e tests): a model answer given from outside, so the rules, checks,
         // lists and hints run without the model. BuildConfig.DEBUG is a constant, so release builds drop this.
         val injected = if (BuildConfig.DEBUG) arguments?.getString(ARG_MODEL_ANSWER) else null
@@ -261,7 +269,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
         // Opened with a ready plan (e.g. an analysis suggestion): no model needed, straight to the preview.
         // Also after a rotation: falling through would open setup or re-ask the model and lose the suggestion.
-        val presetPlan = arguments?.getString(ARG_PLAN)?.let(CommandPlan::parse)
         if (presetPlan != null) {
             text = state?.getString(STATE_TEXT) ?: arguments?.getString(ARG_TEXT).orEmpty()
             binding.commandEdit.setText(text)
@@ -298,6 +305,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             outState.putString(STATE_TEXT, it.commandEdit.text.toString())
             outState.putBoolean(STATE_PENDING, ready != null || it.loadingLayout.isVisible)
             if (executing) outState.putString(STATE_EXECUTING, PROCESS)
+            // With what was changed in the preview since (a filter taken away).
+            if (arguments?.containsKey(ARG_PLAN) == true) evaluated?.let { plan -> outState.putString(STATE_PLAN, plan.toJson()) }
         }
     }
 
@@ -829,7 +838,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         job = viewLifecycleOwner.lifecycleScope.launch { block() }
     }
 
+    private var evaluated: CommandPlan? = null
+
     private suspend fun evaluate(plan: CommandPlan) {
+        evaluated = plan
         if (plan.action == "show") {
             showResults(plan)
             return
@@ -1549,6 +1561,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         private const val STATE_TEXT = "text"
         private const val STATE_PENDING = "pending"
         private const val STATE_EXECUTING = "executing"
+        private const val STATE_PLAN = "plan"
         /** Tells a turned screen from one restored after the process, and the command with it, was gone. */
         private val PROCESS = java.util.UUID.randomUUID().toString()
         private val KINDS = CommandFiles.KINDS.keys + "other"

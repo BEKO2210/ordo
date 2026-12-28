@@ -32,7 +32,12 @@ data class EditRecipe(val operations: List<EditOperation>, val version: Int = CU
 
         fun parse(json: String): LoadedRecipe {
             require(jsonNestingDepth(json) <= MAX_JSON_NESTING) { "Edit recipe nesting too deep" }
-            val root = JSONObject(json)
+            val root = try {
+                JSONObject(json)
+            } catch (e: StackOverflowError) {
+                // Written so that the count above misses it (single quotes, comments).
+                throw IllegalArgumentException("Edit recipe nesting too deep", e)
+            }
             val version = root.getInt("version")
             require(version in 1..CURRENT_VERSION) { "Unsupported edit recipe version: $version" }
             val operations = root.getJSONArray("operations")

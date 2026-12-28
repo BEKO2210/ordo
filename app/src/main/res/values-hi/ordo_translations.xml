@@ -2474,4 +2474,9 @@
     <string name="image_editor_channel_all">सभी</string>
     <string name="image_editor_turn">घुमाएं</string>
     <string name="image_editor_save_copy">कॉपी सेव करें</string>
+    <string name="file_job_write_notification_title">लिखा जा रहा है</string>
+    <string name="restore_without_vault_message">वॉल्ट फ़ाइलों के बिना बाकी फ़ाइलें रीस्टोर करें?</string>
+    <string name="restore_without_vault_action">वॉल्ट फ़ाइलों के बिना रीस्टोर करें</string>
+    <string name="ai_interrupted_title">पिछला कमांड बीच में रुक गया</string>
+    <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
 </resources>

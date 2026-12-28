@@ -257,7 +257,7 @@ class OrdoDocumentsProviderTest {
     fun isChildDocumentFollowsTheFolderTree() {
         val album = File(music, "Album")
         val track = File(album, "t.mp3").apply { writeText("x") }
-        assertTrue(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
+        assertFalse(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
         assertTrue(provider.isChildDocument(id(music), id(track)))
         assertTrue(provider.isChildDocument(id(album), id(track)))
         assertFalse(provider.isChildDocument(id(album), id(song)))
@@ -337,8 +337,7 @@ class OrdoDocumentsProviderTest {
         val flags = cursor.getInt(cursor.getColumnIndexOrThrow(Document.COLUMN_FLAGS))
         assertTrue(flags and Document.FLAG_DIR_BLOCKS_OPEN_DOCUMENT_TREE != 0)
         cursor.close()
-        // Tree navigation under ROOT still works so a single bookmark folder can be chosen.
-        assertTrue(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
+        assertFalse(provider.isChildDocument(OrdoDocumentIds.ROOT, id(song)))
     }
 
     @Test

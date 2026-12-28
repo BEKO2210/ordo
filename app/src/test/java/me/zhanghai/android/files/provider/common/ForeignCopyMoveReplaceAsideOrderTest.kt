@@ -46,11 +46,16 @@ class ForeignCopyMoveReplaceAsideOrderTest {
     fun successfulReplaceDeletesAsideBeforeForgettingTheRecord() {
         val target = folder.newFile("target.txt").apply { writeText("old") }
         val path = fileSystem.getPath(target.absolutePath)
+        lateinit var aside: File
+        var asideAtForget: Boolean? = null
+        every { journal.forget(any()) } answers { asideAtForget = aside.exists() }
         ForeignCopyMove.replaceAside(null, path) { backup ->
+            aside = File(backup.toString())
             assertTrue(File(backup.toString()).exists())
             path.newOutputStream().use { it.write("new".toByteArray()) }
         }
         assertEquals("new", target.readText())
+        assertEquals(false, asideAtForget)
         assertTrue(folder.root.list()!!.none { it.contains(".ordo-bak") })
         verifyOrder {
             journal.record(any())

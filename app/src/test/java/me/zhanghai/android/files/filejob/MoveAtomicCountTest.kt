@@ -11,7 +11,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.shadows.ShadowToast
 
 /** An atomic move on the same volume must count as a finished file in the summary. */
 class MoveAtomicCountTest : FileJobTestBase() {
@@ -35,15 +34,14 @@ class MoveAtomicCountTest : FileJobTestBase() {
             }
         }
 
-        MoveFileJob(listOf(source.path()), target.path()).runJobOk(prompts)
+        val job = MoveFileJob(listOf(source.path()), target.path())
+        job.runJobOk(prompts)
 
         assertEquals("keep", File(target, "album/keep.txt").readText())
         assertEquals("old", File(target, "album/skip.txt").readText())
         assertEquals("new", File(source, "skip.txt").readText())
-        // A skip forces a summary; the atomic keep.txt must be counted (not "Moved 0").
-        val toast = ShadowToast.getTextOfLatestToast()
         val moved = RuntimeEnvironment.getApplication().resources
             .getQuantityString(R.plurals.file_job_done_moved_format, 1, 1)
-        assertTrue(toast, toast != null && moved in toast)
+        assertTrue(job.summary(), moved in job.summary()!!)
     }
 }

@@ -277,9 +277,9 @@
         <item quantity="other">O backup também contém %1$d arquivos do cofre. Eles foram ignorados porque o cofre não estava desbloqueado. Restaure o backup novamente e desbloqueie o cofre para recuperá-los.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">O backup também contém %1$d arquivo do cofre. Ele voltará ao cofre, criptografado para este dispositivo. O Ordo pedirá primeiro que você desbloqueie o cofre. Caso contrário, somente os outros arquivos serão restaurados.</item>
-        <item quantity="many">O backup também contém %1$d de arquivos do cofre. Eles voltarão ao cofre, criptografados para este dispositivo. O Ordo pedirá primeiro que você desbloqueie o cofre. Caso contrário, somente os outros arquivos serão restaurados.</item>
-        <item quantity="other">O backup também contém %1$d arquivos do cofre. Eles voltarão ao cofre, criptografados para este dispositivo. O Ordo pedirá primeiro que você desbloqueie o cofre. Caso contrário, somente os outros arquivos serão restaurados.</item>
+        <item quantity="one">O backup também contém %1$d arquivo do cofre. Ele voltará ao cofre, criptografado para este dispositivo. O Ordo pedirá primeiro que você desbloqueie o cofre. Você também pode restaurar somente os outros arquivos.</item>
+        <item quantity="many">O backup também contém %1$d de arquivos do cofre. Eles voltarão ao cofre, criptografados para este dispositivo. O Ordo pedirá primeiro que você desbloqueie o cofre. Você também pode restaurar somente os outros arquivos.</item>
+        <item quantity="other">O backup também contém %1$d arquivos do cofre. Eles voltarão ao cofre, criptografados para este dispositivo. O Ordo pedirá primeiro que você desbloqueie o cofre. Você também pode restaurar somente os outros arquivos.</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d arquivo voltou ao cofre.</item>

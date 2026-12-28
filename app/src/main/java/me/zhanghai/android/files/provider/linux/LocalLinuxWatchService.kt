@@ -232,7 +232,7 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                     }
                     return
                 }
-                runnables.offer {
+                val task = {
                     if (isClosed) {
                         if (ensureOpen) {
                             continuation.resumeWithException(ClosedWatchServiceException())
@@ -240,17 +240,21 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                             @Suppress("UNCHECKED_CAST")
                             (continuation as Continuation<Unit>).resume(Unit)
                         }
-                        return@offer
+                    } else {
+                        runnable()
                     }
-                    runnable()
                 }
-            }
-            try {
-                Syscall.write(socketFds[1], ONE_BYTE)
-            } catch (e: InterruptedIOException) {
-                continuation.resumeWithException(e)
-            } catch (e: SyscallException) {
-                continuation.resumeWithException(e.toFileSystemException(null))
+                runnables.offer(task)
+                // Under the lock: the poller cannot close the socket or run the task meanwhile, so it is answered once.
+                try {
+                    Syscall.write(socketFds[1], ONE_BYTE)
+                } catch (e: InterruptedIOException) {
+                    runnables.remove(task)
+                    continuation.resumeWithException(e)
+                } catch (e: SyscallException) {
+                    runnables.remove(task)
+                    continuation.resumeWithException(e.toFileSystemException(null))
+                }
             }
         }
 
@@ -333,6 +337,15 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                 e.printStackTrace()
             } finally {
                 synchronized(lock) {
+                    if (!isClosed) {
+                        for (fd in arrayOf(inotifyFd, socketFds[1], socketFds[0])) {
+                            try {
+                                Syscall.close(fd)
+                            } catch (e: SyscallException) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
                     isClosed = true
                     for (key in keys.values) {
                         key.setInvalid()

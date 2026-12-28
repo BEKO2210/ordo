@@ -175,8 +175,10 @@ object DocumentResolver {
             Resolver.openInputStream(sourceUri, "r").use { inputStream ->
                 Resolver.openOutputStream(targetUri, "wt").use { outputStream ->
                     val copiedSize = inputStream.copyTo(outputStream, intervalMillis, listener)
-                    // A short copy must not look successful: the user may delete the source next.
-                    requireWholeDocument(sourceUri, copiedSize)
+                    if (isMove) {
+                        // The source is deleted next, so the copy must be whole.
+                        requireWholeDocument(sourceUri, copiedSize)
+                    }
                     ForeignCopyMove.syncIfLocal(outputStream)
                 }
             }

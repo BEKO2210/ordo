@@ -232,11 +232,11 @@ class OrdoDocumentsProvider : DocumentsProvider() {
     }
 
     override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean {
-        // No tree grants on "Recently used" (see OrdoDocumentIds.supportsTree).
-        if (parentDocumentId == OrdoDocumentIds.RECENT) return false
+        // Only a single folder can be granted: a grant on "Recently used" or on all bookmarks would take in whatever
+        // is added there later.
+        if (parentDocumentId == OrdoDocumentIds.RECENT || parentDocumentId == OrdoDocumentIds.ROOT) return false
         val bases = bases()
         val child = OrdoDocumentIds.fileOf(documentId, bases) ?: return false
-        if (parentDocumentId == OrdoDocumentIds.ROOT) return true
         val parent = OrdoDocumentIds.fileOf(parentDocumentId, bases) ?: return false
         return OrdoDocumentIds.isInside(child, parent)
     }

@@ -82,11 +82,16 @@ class EditRecipeTest {
     fun deeplyNestedJsonIsRefusedBeforeItCanOverflow() {
         assertEquals(1, jsonNestingDepth("""{"a":1}"""))
         assertEquals(4, jsonNestingDepth("""{"a":[{"b":[]}]}"""))
-        assertEquals(2, jsonNestingDepth("""{"a":"[not{nesting"}"""))
+        assertEquals(1, jsonNestingDepth("""{"a":"[not{nesting"}"""))
         val deep = "[".repeat(MAX_JSON_NESTING + 1) + "]".repeat(MAX_JSON_NESTING + 1)
         assertTrue(jsonNestingDepth(deep) > MAX_JSON_NESTING)
         assertThrows(IllegalArgumentException::class.java) {
             EditRecipe.parse("""{"version":1,"operations":$deep}""")
+        }
+        // org.json also takes single quotes, which hide the brackets from the count.
+        val hidden = "[".repeat(200_000) + "]".repeat(200_000)
+        assertThrows(IllegalArgumentException::class.java) {
+            EditRecipe.parse("""{"version":1,"note":'"',"operations":$hidden}""")
         }
     }
 

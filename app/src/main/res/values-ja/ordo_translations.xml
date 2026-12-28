@@ -1918,4 +1918,9 @@
     <string name="image_editor_channel_all">すべて</string>
     <string name="image_editor_turn">回転</string>
     <string name="image_editor_save_copy">コピーを保存</string>
+    <string name="file_job_write_notification_title">書き込み中</string>
+    <string name="restore_without_vault_message">保管庫のファイルを除いて、ほかのファイルを復元しますか?</string>
+    <string name="restore_without_vault_action">保管庫のファイルなしで復元</string>
+    <string name="ai_interrupted_title">前回のコマンドは中断されました</string>
+    <string name="ai_interrupted_text">一部のファイルはすでに移動またはコピーされている可能性があります。もう一度コマンドを実行する前にフォルダを確認してください。</string>
 </resources>

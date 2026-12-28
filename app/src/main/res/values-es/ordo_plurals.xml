@@ -277,9 +277,9 @@
         <item quantity="other">La copia de seguridad contiene además %1$d archivos de la bóveda. Se omitieron porque la bóveda no estaba desbloqueada. Restaura la copia de nuevo y desbloquea la bóveda para recuperarlos.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">La copia de seguridad contiene además %1$d archivo de la bóveda. Vuelve a la bóveda, cifrado para este dispositivo. Ordo te pedirá antes que desbloquees la bóveda. Si no lo haces, solo se restauran los demás archivos.</item>
-        <item quantity="many">La copia de seguridad contiene además %1$d archivos de la bóveda. Vuelven a la bóveda, cifrados para este dispositivo. Ordo te pedirá antes que desbloquees la bóveda. Si no lo haces, solo se restauran los demás archivos.</item>
-        <item quantity="other">La copia de seguridad contiene además %1$d archivos de la bóveda. Vuelven a la bóveda, cifrados para este dispositivo. Ordo te pedirá antes que desbloquees la bóveda. Si no lo haces, solo se restauran los demás archivos.</item>
+        <item quantity="one">La copia de seguridad contiene además %1$d archivo de la bóveda. Vuelve a la bóveda, cifrado para este dispositivo. Ordo te pedirá antes que desbloquees la bóveda. También puedes restaurar solo los demás archivos.</item>
+        <item quantity="many">La copia de seguridad contiene además %1$d archivos de la bóveda. Vuelven a la bóveda, cifrados para este dispositivo. Ordo te pedirá antes que desbloquees la bóveda. También puedes restaurar solo los demás archivos.</item>
+        <item quantity="other">La copia de seguridad contiene además %1$d archivos de la bóveda. Vuelven a la bóveda, cifrados para este dispositivo. Ordo te pedirá antes que desbloquees la bóveda. También puedes restaurar solo los demás archivos.</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d archivo ha vuelto a la bóveda.</item>

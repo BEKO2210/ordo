@@ -886,7 +886,7 @@ class CommandSheetFragmentTest {
         val mState = saved.javaClass.getDeclaredField("mState").apply { isAccessible = true }
         val bundle = mState.get(saved) as android.os.Bundle
         // New process: the UUID written by the dead one no longer matches.
-        bundle.putString("executing", "dead-process-id")
+        (bundle.getBundle("savedInstanceState") ?: bundle).putString("executing", "dead-process-id")
         sheet.dismiss()
         waitFor("the sheet to close") { activity.supportFragmentManager.findFragmentByTag(CommandSheetFragment.TAG) == null }
 

@@ -676,7 +676,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 @Throws(InterruptedIOException::class)
 private fun FileJob.showUserAction(exception: UserActionRequiredException): Boolean {
     var question: Intent? = null
-    service.beginWaiting()
+    service.beginWaiting(this)
     return try {
         runBlocking {
             suspendCoroutine { continuation ->
@@ -700,7 +700,7 @@ private fun FileJob.showUserAction(exception: UserActionRequiredException): Bool
         question?.let { BackgroundActivityStarter.cancel(it) }
         throw InterruptedIOException().apply { initCause(e) }
     } finally {
-        service.endWaiting()
+        service.endWaiting(this)
     }
 }
 
@@ -734,7 +734,7 @@ private fun <T : Any> FileJob.ask(
     createIntent: (answer: (T) -> Unit) -> Intent
 ): T {
     var question: Intent? = null
-    service.beginWaiting()
+    service.beginWaiting(this)
     return try {
         runBlocking {
             suspendCoroutine { continuation ->
@@ -749,7 +749,7 @@ private fun <T : Any> FileJob.ask(
         question?.let { BackgroundActivityStarter.cancel(it) }
         throw InterruptedIOException().apply { initCause(e) }
     } finally {
-        service.endWaiting()
+        service.endWaiting(this)
     }
 }
 

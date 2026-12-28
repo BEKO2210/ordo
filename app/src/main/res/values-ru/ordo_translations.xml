@@ -1918,4 +1918,9 @@
     <string name="image_editor_channel_all">Все</string>
     <string name="image_editor_turn">Повернуть</string>
     <string name="image_editor_save_copy">Сохранить копию</string>
+    <string name="file_job_write_notification_title">Запись</string>
+    <string name="restore_without_vault_message">Восстановить остальные файлы без файлов сейфа?</string>
+    <string name="restore_without_vault_action">Восстановить без файлов сейфа</string>
+    <string name="ai_interrupted_title">Последняя команда была прервана</string>
+    <string name="ai_interrupted_text">Некоторые файлы, возможно, уже перемещены или скопированы. Проверьте папки, прежде чем снова запускать команду.</string>
 </resources>

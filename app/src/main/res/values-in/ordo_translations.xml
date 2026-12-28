@@ -1920,4 +1920,9 @@
     <string name="image_editor_channel_all">Semua</string>
     <string name="image_editor_turn">Putar</string>
     <string name="image_editor_save_copy">Simpan salinan</string>
+    <string name="file_job_write_notification_title">Menulis</string>
+    <string name="restore_without_vault_message">Pulihkan berkas lainnya tanpa berkas brankas?</string>
+    <string name="restore_without_vault_action">Pulihkan tanpa berkas brankas</string>
+    <string name="ai_interrupted_title">Perintah terakhir terhenti</string>
+    <string name="ai_interrupted_text">Sebagian berkas mungkin sudah dipindahkan atau disalin. Periksa folder sebelum menjalankan perintah lagi.</string>
 </resources>

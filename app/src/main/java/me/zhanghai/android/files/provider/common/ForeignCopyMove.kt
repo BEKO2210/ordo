@@ -607,14 +607,10 @@ internal object ForeignCopyMove {
             replaceJournal?.forget(journalRecord)
             throw e
         }
-        // Same order as LinuxCopyMove.renamePartOverTarget: remove the aside first, then drop the journal
-        // record only when it is gone; otherwise keep the record so putBack can still finish the cleanup.
+        // As LinuxCopyMove.renamePartOverTarget: the old file first, then its record. A record is never kept for one that
+        // could not be deleted: it would put the old file back once the new one is deleted or moved away.
         deleteQuietly(backup)
-        if (backup.notExists(LinkOption.NOFOLLOW_LINKS)) {
-            replaceJournal?.forget(journalRecord)
-        } else {
-            replaceJournal?.release(journalRecord)
-        }
+        replaceJournal?.forget(journalRecord)
         return result
     }
 
