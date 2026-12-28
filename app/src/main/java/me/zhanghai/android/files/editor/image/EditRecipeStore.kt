@@ -154,7 +154,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
         } catch (_: NoSuchFileException) {
             return null
         }
-        val sidecar = privateDirectory.resolve(privateName(original))
+        // The same key as sidecarFor: a picture reached through a link must find its edit, or its original is shared.
+        val sidecar = privateDirectory.resolve(privateName(original.toRealPath(), original))
         if (recipeExists(sidecar)) return sidecar
         if (!readLegacy || !hasLegacyRecipes()) return null
         val legacy = privateDirectory.resolve(contentHash(original) + SUFFIX)

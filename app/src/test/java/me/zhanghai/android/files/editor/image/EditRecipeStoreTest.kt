@@ -338,4 +338,17 @@ class EditRecipeStoreTest {
         assertThrows(java.io.IOException::class.java) { store.load(original.toPath()) }
     }
 
+
+    @Test
+    fun aPrivateRecipeIsFoundThroughALinkedFolder() {
+        val folder = temporaryFolder.newFolder("linked-real")
+        val original = folder.resolve("a".repeat(250) + ".jpg").apply { writeText("picture") }
+        val link = temporaryFolder.root.resolve("linked").toPath()
+        java.nio.file.Files.createSymbolicLink(link, folder.toPath())
+        val store = EditRecipeStore(temporaryFolder.newFolder("linked-private").toPath())
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        store.save(original.toPath(), recipe)
+
+        assertEquals(recipe, store.load(link.resolve(original.name))!!.recipe)
+    }
 }
