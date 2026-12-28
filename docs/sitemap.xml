@@ -1,11 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://beko2210.github.io/ordo/</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/"/></url>
-  <url><loc>https://beko2210.github.io/ordo/en/</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/"/></url>
-  <url><loc>https://beko2210.github.io/ordo/datenschutz.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/datenschutz.html"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/privacy.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/privacy.html"/></url>
-  <url><loc>https://beko2210.github.io/ordo/privacy.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/datenschutz.html"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/privacy.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/privacy.html"/></url>
-  <url><loc>https://beko2210.github.io/ordo/impressum.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/impressum.html"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/imprint.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/imprint.html"/></url>
-  <url><loc>https://beko2210.github.io/ordo/imprint.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/impressum.html"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/imprint.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/imprint.html"/></url>
-  <url><loc>https://beko2210.github.io/ordo/neu.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/neu.html"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/whats-new.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/whats-new.html"/></url>
-  <url><loc>https://beko2210.github.io/ordo/en/whats-new.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/neu.html"/><xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/whats-new.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/whats-new.html"/></url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/datenschutz.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/datenschutz.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/privacy.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/datenschutz.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/impressum.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/impressum.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/imprint.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/imprint.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/imprint.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/impressum.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/imprint.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/imprint.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/neu.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/neu.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/whats-new.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/whats-new.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/whats-new.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/neu.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/whats-new.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/whats-new.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/offline-ai-file-manager.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/offline-ai-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/offline-ai-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/offline-ai-file-manager.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/offline-ai-file-manager.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/offline-ai-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/offline-ai-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/offline-ai-file-manager.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/private-open-source-file-manager.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/private-open-source-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/private-open-source-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/private-open-source-file-manager.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/private-open-source-file-manager.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/private-open-source-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/private-open-source-file-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/private-open-source-file-manager.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/files-by-google-alternative.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/files-by-google-alternative.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/files-by-google-alternative.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/files-by-google-alternative.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/files-by-google-alternative.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/files-by-google-alternative.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/files-by-google-alternative.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/files-by-google-alternative.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/file-and-media-manager.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/file-and-media-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/file-and-media-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/file-and-media-manager.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/file-and-media-manager.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/file-and-media-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/file-and-media-manager.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/file-and-media-manager.html"/>
+  </url>
 </urlset>

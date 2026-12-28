@@ -274,7 +274,7 @@ Ordo started on 14 November 2026 as a fork of [Material Files](https://github.co
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/origin-en-dark.svg">
-  <img src="docs/media/origin-en-light.svg" width="680" alt="Share of new code by area: AI assistant, music and video 98 %, pictures 95 %, home, analysis and apps 94 %, vault, backup and trash 91 %, settings 47 %, files 33 %, shared basics 29 %, servers, archives and storage 9 %">
+  <img src="docs/media/origin-en-light.svg" width="680" alt="Share of new code by area: AI assistant, music and video 98 %, pictures 95 %, home, analysis and apps 94 %, vault, backup and trash 91 %, settings 47 %, files 33 %, shared basics 29 %, servers, archives and storage 10 %">
 </picture>
 
 <sub>App code in Kotlin and Java, measured line by line with `git blame`; moved and copied lines count as original, edited ones as new ([script](utils/readme/origin.py)).</sub>
