@@ -112,9 +112,12 @@ private sealed class SyntacticLrc {
         val timeWordMarksRegex = "<(\\d+)[.:](\\d+)([.:]\\d+)?>".toRegex()
         val metadataRegex = "\\[([a-zA-Z#]+):([^]]*)]".toRegex()
 
+        // Seventy days: far beyond any song, far below an overflow.
+        private const val MAX_MINUTES = 100_000uL
+
         private fun parseTime(match: MatchResult, second: Boolean): ULong? {
             val offset = if (second) 3 else 0
-            val minute = match.groupValues[offset + 1].toULongOrNull() ?: return null
+            val minute = match.groupValues[offset + 1].toULongOrNull()?.takeIf { it <= MAX_MINUTES } ?: return null
             val milliseconds = ((match.groupValues[offset + 2] + match.groupValues[offset + 3]
                 .replace(':', '.')).toDoubleOrNull() ?: return null) * 1000.0
             if (milliseconds < 0 || milliseconds > ULong.MAX_VALUE.toDouble()) return null

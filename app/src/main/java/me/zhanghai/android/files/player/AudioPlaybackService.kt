@@ -268,7 +268,7 @@ class AudioPlaybackService : MediaSessionService() {
                 saveLongForm(old, end, end)
             } else if (LongFormPositionStore.leftMediaItem(
                     old, newPosition.mediaItem?.mediaId, oldPosition.mediaItemIndex, newPosition.mediaItemIndex
-                )) {
+                ) && !(old == resumingMediaId && oldPosition.positionMs <= LongFormPositionStore.RESUME_MIN_MS)) {
                 saveLongForm(old, oldPosition.positionMs, duration)
             }
         }

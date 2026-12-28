@@ -55,7 +55,11 @@ class CoverSwipe(
                 if (!decided && hypot(dx, dy) > slop) {
                     decided = true
                     dragging = abs(dx) > 2 * abs(dy)
-                    if (dragging) view.parent?.requestDisallowInterceptTouchEvent(true)
+                    if (dragging) {
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                        view.animate().cancel()
+                        finishLeaving()
+                    }
                 }
                 if (dragging) {
                     val forward = dx < 0
@@ -71,7 +75,6 @@ class CoverSwipe(
                 tracker = null
                 if (!dragging) return false
                 dragging = false
-                finishLeaving()
                 val dx = event.rawX - downX
                 val forward = dx < 0
                 val flung = abs(velocity) > minFling && sign(velocity) == sign(dx)

@@ -156,7 +156,7 @@ class PlaylistsTest {
     @Test
     fun addAndRemoveLeaveAnotherAppsLinesUntouched() {
         store.dir.mkdirs()
-        val original = "#EXTM3U\n#EXTINF:9,Title\n../Rock/a.mp3\nhttp://host/stream.mp3\n"
+        val original = "#EXTM3U\n#EXTINF:5,Song\n../Rock/a.mp3\n#EXTINF:9,Title\nhttp://host/stream.mp3\n"
         File(store.dir, "Other.m3u").writeText(original)
         store.add("Other.m3u", listOf(song("b.mp3")))
         assertTrue(File(store.dir, "Other.m3u").readText().contains("#EXTINF:9,Title"))

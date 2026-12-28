@@ -19,6 +19,7 @@ import org.jaudiotagger.tag.id3.framebody.FrameBodySYLT
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -194,9 +195,8 @@ class LyricsRepositoryTest {
     @Test
     fun cancellationBeforeCacheLeavesNoLyricsEntry() {
         val file = local(taggedSong())
-        try {
+        assertThrows(CancellationException::class.java) {
             LyricsRepository.loadBlocking(file) { throw CancellationException() }
-        } catch (_: CancellationException) {
         }
         assertEquals(LyricsSource.EMBEDDED_SYNCED, LyricsRepository.loadBlocking(file)!!.source)
     }

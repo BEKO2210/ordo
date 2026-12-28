@@ -78,6 +78,22 @@ class CommandRunnerTest {
     }
 
     @Test
+    fun aFileThatAppearedMeanwhileIsNeverReplaced() {
+        val from = file(download, "from.mp3", "new")
+        val target = file(music, "from.mp3", "keep")
+        assertFalse(runner().moveTo(from, target))
+        assertEquals("keep", target.readText())
+        assertTrue(from.exists())
+        assertTrue(target.delete())
+        assertTrue(runner().moveTo(from, target))
+        assertEquals("new", target.readText())
+        assertFalse(from.exists())
+        // Nothing to move: the name is given back.
+        assertFalse(runner().moveTo(File(download, "gone.mp3"), File(music, "gone.mp3")))
+        assertFalse(File(music, "gone.mp3").exists())
+    }
+
+    @Test
     fun undoContinuesAfterOneEntryThrows() {
         val a = file(download, "a.mp3")
         val b = file(download, "b.mp3")

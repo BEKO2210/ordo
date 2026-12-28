@@ -512,6 +512,9 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                     try {
                         source.copyTo(target)
                         target
+                    } catch (e: FileAlreadyExistsException) {
+                        // Somebody else's, made since the look above.
+                        throw e
                     } catch (e: java.io.IOException) {
                         target.delete()
                         throw e

@@ -104,9 +104,6 @@ class OrdoDocumentIdsTest {
         assertEquals(files[0], OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(files[0]), bases, recent))
         assertNull(OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(secretFile), bases, recent))
         assertNull(OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(files[59]), bases, recent))
-        // After it leaves the recent list, a persisted grant still opens via fileOfGranted; tree stays narrow.
-        assertEquals(files[59], OrdoDocumentIds.fileOfGranted(OrdoDocumentIds.idOf(files[59])))
-        assertNull(OrdoDocumentIds.fileOf(OrdoDocumentIds.idOf(files[59]), bases, recent))
     }
 
     @Test

@@ -68,7 +68,9 @@ class PlaylistStore(val dir: File) {
     }
 
     fun remove(name: String, paths: Collection<String>) {
-        synchronized(READ_MODIFY_WRITE_LOCK) { paths.forEach { takeOut(name, it) } }
+        synchronized(READ_MODIFY_WRITE_LOCK) {
+            if (File(dir, name).isFile) paths.forEach { takeOut(name, it) }
+        }
     }
 
     /** The entries of [path] in the playlist [name], for [putBack]. */
@@ -100,7 +102,8 @@ class PlaylistStore(val dir: File) {
     }
 
     fun delete(name: String) {
-        if (!File(dir, name).delete()) throw IOException("Could not delete $name")
+        val file = File(dir, name)
+        if (!file.delete() && file.exists()) throw IOException("Could not delete $name")
     }
 
     fun isFavorite(path: String): Boolean = path in read(FAVORITES_FILE)
