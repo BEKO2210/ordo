@@ -124,7 +124,7 @@ class CropOverlayViewTest {
 
     @Test
     fun oneDragProducesOneFinalCallback() {
-        drag(250f, 250f, 220f, 220f)
+        drag(300f, 300f, 270f, 270f)
         assertEquals(1, finals.size)
         assertTrue(interim.isNotEmpty())
     }
@@ -133,6 +133,9 @@ class CropOverlayViewTest {
     fun hidingClearsGestureExclusion() {
         view.crop = NormalizedCrop(0f, 0.25f, 0.5f, 0.75f)
         view.imageBounds = RectF(0f, 0f, 1000f, 1000f)
+        // Only a view in a window hears that it was hidden.
+        org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(view.parent as FrameLayout)
+        view.layout(0, 0, 1000, 1000)
         assertTrue(view.gestureExclusion.isNotEmpty())
         view.visibility = android.view.View.GONE
         assertTrue(view.gestureExclusion.isEmpty())
