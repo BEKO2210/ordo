@@ -91,6 +91,11 @@ class VaultViewModel : ViewModel() {
 
     fun onStart() {
         expiryJob?.cancel()
+        // Back from the other app: whatever is opened next must not keep its access alive.
+        if (isViewerForeign) {
+            isViewerForeign = false
+            VaultProvider.revokeAll()
+        }
         if (viewerStartedAt != 0L) {
             if (SystemClock.elapsedRealtime() - viewerStartedAt > VIEWER_TIMEOUT_MILLIS) {
                 lock()

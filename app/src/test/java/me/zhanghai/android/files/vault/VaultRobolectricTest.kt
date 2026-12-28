@@ -183,8 +183,17 @@ class VaultRobolectricTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         assertEquals(false, viewModel.isUnlocked.value)
 
-        // Ordo's own player shows a film for hours.
+        // Back from it, it has lost the file at once, also when something of Ordo's own is opened next.
         viewModel.unlock()
+        val granted = VaultProvider.grant(Vault.store.entries().single())
+        fun type() = org.robolectric.RuntimeEnvironment.getApplication().contentResolver.getType(granted)
+        assertEquals("text/plain", type())
+        viewModel.onViewerStarted(isForeign = true)
+        viewModel.onStop()
+        viewModel.onStart()
+        assertNull(type())
+
+        // Ordo's own player shows a film for hours.
         viewModel.onStart()
         viewModel.onViewerStarted()
         viewModel.onStop()
