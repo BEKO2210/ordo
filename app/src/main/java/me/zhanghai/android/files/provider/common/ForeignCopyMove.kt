@@ -162,7 +162,7 @@ internal object ForeignCopyMove {
         }
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
-        if (!targetWasFree) requireOtherFile(source, target)
+        if (copyOptions.replaceExisting && !targetWasFree) requireOtherFile(source, target)
         val sourceState = movedFileState(source)
         copy(source, target, *optionsForCopy, sync = true)
         if (target.isLinuxPath) {
@@ -194,27 +194,65 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     private fun requireOtherFile(source: Path, target: Path) {
         if (source.fileName?.toString() != target.fileName?.toString()) return
-        val probe = uniquePartFile(target)
-        val journalPath = probe.toJournalString()
-        partFileJournal?.record(journalPath)
-        try {
-            val besideSource = try {
-                probe.createFile()
-                source.resolveSibling(probe.fileName.toString())
-            } catch (e: IOException) {
-                e.printStackTrace()
-                return
-            } catch (e: UnsupportedOperationException) {
-                e.printStackTrace()
-                return
-            }
-            if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
-                throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
-            }
-        } finally {
-            deleteQuietly(probe)
-            partFileJournal?.forgetIfGone(journalPath)
+        if (source == target) {
+            throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")
         }
+        var lastExists: FileAlreadyExistsException? = null
+        repeat(8) {
+            val probe = uniquePartFile(target)
+            val journalPath = probe.toJournalString()
+            // A taken name is not our probe: keep it out of the journal and never delete it.
+            if (probe.exists(LinkOption.NOFOLLOW_LINKS)) {
+                lastExists = FileAlreadyExistsException(probe.toString())
+                return@repeat
+            }
+            partFileJournal?.record(journalPath)
+            var isOurs = false
+            var isGone = false
+            try {
+                val besideSource = try {
+                    probe.createFile()
+                    isOurs = true
+                    source.resolveSibling(probe.fileName.toString())
+                } catch (e: FileAlreadyExistsException) {
+                    if (!isOurs) {
+                        isGone = true
+                        lastExists = e
+                        return@repeat
+                    }
+                    throw e
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                    return
+                } catch (e: UnsupportedOperationException) {
+                    e.printStackTrace()
+                    return
+                }
+                if (besideSource.exists(LinkOption.NOFOLLOW_LINKS)) {
+                    throw FileSystemException(
+                        source.toString(), target.toString(), "Source and target are the same file"
+                    )
+                }
+                return
+            } finally {
+                if (isOurs) {
+                    // Retry once; a kill or permanent failure stays in the journal for the next start.
+                    for (attempt in 0..1) {
+                        try {
+                            probe.deleteIfExists()
+                            break
+                        } catch (e: IOException) {
+                            if (attempt == 1) e.printStackTrace()
+                        } catch (e: UnsupportedOperationException) {
+                            e.printStackTrace()
+                            break
+                        }
+                    }
+                }
+                if (isGone) partFileJournal?.forget(journalPath) else partFileJournal?.forgetIfGone(journalPath)
+            }
+        }
+        throw lastExists ?: IOException("Cannot create a temporary probe next to $target")
     }
 
     /**

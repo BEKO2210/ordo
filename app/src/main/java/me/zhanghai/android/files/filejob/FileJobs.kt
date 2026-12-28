@@ -717,9 +717,7 @@ private fun FileJob.showErrorDialog(
     notificationMessage: CharSequence? = message.takeUnless { namesVaultFiles }
 ): ErrorResult =
     prompts?.error(title, message, positiveButtonText, negativeButtonText, neutralButtonText)
-        ?: ask(
-            if (namesVaultFiles) getString(R.string.file_job_write_notification_title) else title, notificationMessage
-        ) { answer ->
+        ?: ask(title, notificationMessage) { answer ->
             FileJobErrorDialogActivity::class.createIntent().putArgs(
                 FileJobErrorDialogFragment.Args(
                     title, message, readOnlyFileStore, showAll, positiveButtonText,

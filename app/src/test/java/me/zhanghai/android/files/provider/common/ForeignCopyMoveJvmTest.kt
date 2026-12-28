@@ -8,6 +8,7 @@ package me.zhanghai.android.files.provider.common
 import java.io.InterruptedIOException
 import java.util.Random
 import java8.nio.file.FileAlreadyExistsException
+import java8.nio.file.FileSystemException
 import java8.nio.file.LinkOption
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
@@ -62,6 +63,37 @@ class ForeignCopyMoveJvmTest {
             source(file).moveTo(target(file), StandardCopyOption.REPLACE_EXISTING)
         }
 
+        assertEquals("the only copy", file.readText())
+        assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
+    }
+
+    @Test fun aCollidingProbeDoesNotHideThatAMoveIsOntoItself() {
+        val file = folder.newFile("only.txt").apply { writeText("the only copy") }
+        var collisions = 0
+        targetFileSystem.testProvider.beforeCreate = {
+            if (collisions++ == 0) throw java.nio.file.FileAlreadyExistsException("taken")
+        }
+
+        val error = assertThrows(FileSystemException::class.java) {
+            source(file).moveTo(target(file), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        assertFalse(error is NoSuchFileException)
+        assertEquals("Source and target are the same file", error.reason)
+        assertEquals("the only copy", file.readText())
+        assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
+    }
+
+    @Test fun movingWithoutReplaceDoesNotCreateAProbe() {
+        val file = folder.newFile("only.txt").apply { writeText("the only copy") }
+        var created = false
+        targetFileSystem.testProvider.beforeCreate = { created = true }
+
+        assertThrows(FileAlreadyExistsException::class.java) {
+            source(file).moveTo(target(file))
+        }
+
+        assertFalse(created)
         assertEquals("the only copy", file.readText())
         assertEquals(listOf("only.txt"), folder.root.list()!!.toList())
     }
