@@ -172,6 +172,19 @@ class EditorStudioTest {
     }
 
     @Test
+    @Config(qualifiers = "de-w891dp-h411dp-land-xxhdpi")
+    fun cropOnALowWindowKeepsUndoBesideThePhoto() {
+        launch()
+        open(Tool.CROP)
+        val preview = view<android.widget.ImageView>(R.id.preview)
+        val history = view<View>(R.id.studioHistory)
+        val stage = view<ViewGroup>(R.id.previewContainer)
+        assertEquals("photo uses full height; undo is not over the crop frame", 0, preview.paddingTop)
+        assertTrue("undo/redo stand in a column on the stage", history.parent !== view<View>(R.id.studioBar) && stage.all().contains(history))
+        assertTrue("photo clears the undo column", preview.paddingStart > 0)
+    }
+
+    @Test
     @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
     fun nothingIsCutOnATablet() {
         launch(fontScale = 1.3f)
