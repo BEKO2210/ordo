@@ -23,6 +23,12 @@ import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
+import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.WriteWith
+import me.zhanghai.android.files.util.ParcelableParceler
+import me.zhanghai.android.files.util.ParcelableState
+import me.zhanghai.android.files.util.getStateOrNull
+import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.getParcelableExtraSafe
 import me.zhanghai.android.files.util.saveAsPath
 import me.zhanghai.android.files.util.showToast
@@ -31,13 +37,30 @@ class SaveAsActivity : AppActivity() {
     private val createFileLauncher =
         registerForActivityResult(FileListActivity.CreateFileContract(), ::onCreateFileResult)
 
+    private var isPickerOpen = false
+
+    /** Where the user wants it, until it is handed to the job. */
+    private var target: Path? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val intent = intent
-        val mimeType = intent.type?.asMimeTypeOrNull() ?: MimeType.ANY
+        val state = savedInstanceState?.getStateOrNull<State>()
+        isPickerOpen = state?.isPickerOpen == true
+        target = state?.target
         // The picker's result reaches the recreated activity (rotation); a second picker must not open.
-        if (savedInstanceState != null) return
+        if (isPickerOpen) return
+        // Turned while the other app was asked for its file: go on where that was.
+        target?.let { save(it) } ?: pick()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putState(State(isPickerOpen, target))
+    }
+
+    private fun pick() {
+        val mimeType = intent.type?.asMimeTypeOrNull() ?: MimeType.ANY
         lifecycleScope.launch {
             val path = sourcePath()
             if (path == null || sourceRejected(path)) {
@@ -50,6 +73,7 @@ class SaveAsActivity : AppActivity() {
                 Paths.get(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).path
                 )
+            isPickerOpen = true
             createFileLauncher.launch(Triple(mimeType, title, initialPath))
         }
     }
@@ -82,17 +106,29 @@ class SaveAsActivity : AppActivity() {
             finish()
             return
         }
+        isPickerOpen = false
+        target = result
+        save(result)
+    }
+
+    private fun save(target: Path) {
         // The picker was open for as long as the user took: look at the source again right before the copy.
         lifecycleScope.launch {
             val source = sourcePath()
             if (source == null || sourceRejected(source)) {
                 showToast(R.string.save_as_error)
             } else {
-                FileJobService.save(source, result, this@SaveAsActivity)
+                FileJobService.save(source, target, this@SaveAsActivity)
             }
             finish()
         }
     }
+
+    @Parcelize
+    private class State(
+        val isPickerOpen: Boolean,
+        val target: @WriteWith<ParcelableParceler> Path?
+    ) : ParcelableState
 }
 
 /**
