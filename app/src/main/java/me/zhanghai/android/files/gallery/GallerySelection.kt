@@ -5,27 +5,22 @@
 
 package me.zhanghai.android.files.gallery
 
-import android.content.Intent
 import android.net.Uri
 import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.fileProviderUri
-import me.zhanghai.android.files.util.createSendStreamIntent
-import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 
 /** Use the same local/content path choice as the image viewer, including URI-only images. */
 internal val GalleryImage.path: Path
     get() = filePath?.let { Paths.get(it) } ?: Paths.get(URI.create(uri))
 
-internal fun Collection<GalleryImage>.createGalleryShareIntent(): Intent? {
-    if (isEmpty()) return null
-    val uris = map { image ->
-        image.filePath?.let { Paths.get(it).fileProviderUri } ?: Uri.parse(image.uri)
-    }
-    // The file list's helper supplies SEND/SEND_MULTIPLE, ClipData and explicit read grants.
-    return uris.createSendStreamIntent(map { MimeType(it.mimeType) }).withChooser()
+internal fun Collection<GalleryImage>.shareGalleryImages(model: EditedShareViewModel) {
+    model.share(map { image ->
+        EditedShareViewModel.Item(image.path, MimeType(image.mimeType),
+            if (image.filePath == null) Uri.parse(image.uri) else null)
+    })
 }
 
 /** Keep the existing date/album order while removing pending deletes, including empty groups. */

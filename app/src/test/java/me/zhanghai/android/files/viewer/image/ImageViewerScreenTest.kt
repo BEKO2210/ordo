@@ -1,6 +1,9 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.image
 
+import me.zhanghai.android.files.editor.image.RotateOperation
+import me.zhanghai.android.files.editor.image.CropOperation
+import android.graphics.Bitmap
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
@@ -35,6 +38,10 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.file.fileProviderUri
+import org.robolectric.shadows.ShadowToast
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
@@ -97,6 +104,7 @@ open class ImageViewerScreenTest {
             resetSnackbarManager()
             unmockkObject(Trash)
             unmockkStatic(Paths::class)
+            unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         }
     }
 
@@ -190,8 +198,9 @@ open class ImageViewerScreenTest {
     fun shareHandsTheOriginalToAChooser() {
         val activity = launchPictures(picture("a.png"))
         activity.findViewById<View>(R.id.shareButton).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        val chooser = shadowOf(activity).nextStartedActivity
+        var started: Intent? = null
+        idleMainUntil { started = started ?: shadowOf(activity).nextStartedActivity; started != null }
+        val chooser = started!!
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         @Suppress("DEPRECATION")
         val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
@@ -202,6 +211,37 @@ open class ImageViewerScreenTest {
         assertTrue(stream.toString(), stream.toString().contains("a.png"))
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertNotNull(send.clipData)
+    }
+
+    @Test
+    fun anEditedPictureSharesTheOriginalOnlyAfterAnExplicitChoice() {
+        val file = picture("private.png")
+        File(file.path + EditRecipeStore.SUFFIX).writeText(EditRecipe(listOf(ExposureOperation(1f))).toJson())
+        val activity = launchPictures(file)
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        activity.findViewById<View>(R.id.shareButton).performClick()
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.listView?.adapter?.count == 2 }
+        assertNull(shadowOf(activity).nextStartedActivity)
+        val dialog = latestDialog()
+        assertEquals(0, dialog.listView.checkedItemPosition)
+        dialog.listView.performItemClick(null, 1, 1)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        var chooser: Intent? = null
+        idleMainUntil { chooser = chooser ?: shadowOf(activity).nextStartedActivity; chooser != null }
+        assertEquals(nio(file).fileProviderUri, chooser!!.clipData!!.getItemAt(0).uri)
+    }
+
+    @Test
+    fun anUnreadableRecipeReportsFailureWithoutSharing() {
+        val file = picture("damaged.png")
+        File(file.path + EditRecipeStore.SUFFIX).writeText("damaged recipe")
+        val activity = launchPictures(file)
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        activity.findViewById<View>(R.id.shareButton).performClick()
+        idleMainUntil { ShadowToast.getTextOfLatestToast() == activity.getString(R.string.image_viewer_share_edited_error) }
+        assertNull(shadowOf(activity).nextStartedActivity)
     }
 
     @Test
@@ -408,6 +448,36 @@ open class ImageViewerScreenTest {
         assertTrue(chip()!!.isShown)
         // The original file is untouched: the edit is only a recipe beside it.
         assertTrue(file.readBytes().contentEquals(PNG))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aCroppedOrTurnedPictureKeepsItsShape() {
+        // 400 x 300: its left half is 200 x 300, turned it is 300 x 400. Stretched to the original both were 4:3.
+        val shapes = mapOf(
+            CropOperation(0f, 0f, .5f, 1f) to 200f / 300f, RotateOperation(1) to 300f / 400f
+        )
+        for ((operation, shape) in shapes) {
+            val file = temp.newFile("shape-${operation.javaClass.simpleName}.png")
+            file.outputStream().use {
+                Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            EditRecipeStore(temp.newFolder().toPath()).save(file.toPath(), EditRecipe(listOf(operation)))
+            val activity = launchPictures(file)
+            waitFor("the edit") { activity.page(0)?.findViewById<View>(R.id.editedChip)?.isShown == true }
+            val shown = activity.page(0)!!.findViewById<ImageView>(R.id.editedImage).drawable
+            assertEquals("$operation", shape, shown.intrinsicWidth.toFloat() / shown.intrinsicHeight, .01f)
+            // The original below is larger than the crop and must not look out around it.
+            val behind = activity.page(0)!!.findViewById<ImageView>(R.id.editedImage).background
+            assertEquals(255, (behind as android.graphics.drawable.ColorDrawable).alpha)
+        }
+    }
+
+    @Test
+    fun aSmallCropIsCutFromALargerPicture() {
+        assertEquals(2048, editedDecodeEdge(EditRecipe(listOf(ExposureOperation(1f)))))
+        assertEquals(4096, editedDecodeEdge(EditRecipe(listOf(CropOperation(0f, 0f, .5f, .5f)))))
+        assertEquals(4096, editedDecodeEdge(EditRecipe(listOf(CropOperation(0f, 0f, .01f, .01f)))))
     }
 
     @Test
