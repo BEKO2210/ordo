@@ -11,8 +11,6 @@ import io.mockk.every
 import android.system.Os
 import android.system.ErrnoException
 import android.system.OsConstants
-import android.system.ErrnoException
-import android.system.Os
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
