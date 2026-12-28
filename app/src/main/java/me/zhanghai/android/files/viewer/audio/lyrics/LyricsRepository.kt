@@ -113,6 +113,8 @@ object LyricsRepository {
             ?.let { lrc -> runCatching { lrc.newInputStream().use { it.readAtMost(MAX_BYTES.toLong()) } }.getOrNull() }
             ?.let(::decodeText)
         val lyrics = pick(sidecarText) { runCatching { readEmbedded(file, ensureActive) }.getOrDefault(EmbeddedLyrics()) }
+        // A skipped song's reading was broken off, which says nothing about its lyrics: not remembered.
+        ensureActive()
         synchronized(cache) { cache[file.key] = Entry(stamp, lyrics) }
         return lyrics
     }

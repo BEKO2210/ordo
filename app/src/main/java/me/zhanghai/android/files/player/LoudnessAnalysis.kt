@@ -68,7 +68,7 @@ class LoudnessAnalysis internal constructor(
         object Failed : Cached()
     }
 
-    fun cached(file: File): Cached? = cache.get(key(file))?.let(::parse)
+    fun cached(file: File): Cached? = cache.get(key(file))?.let { parse(it, file) }
 
     /** The remembered result, else a fresh measurement; null for a failed or silent file. Slow: not on main. */
     fun cachedOrMeasure(file: File): ReplayGainInfo? = when (val cached = cached(file)) {
@@ -89,7 +89,10 @@ class LoudnessAnalysis internal constructor(
             null
         }
         if (Thread.currentThread().isInterrupted) return null
-        if (remember) cache.put(key(file), if (result == null) FAILED else "${result.gainDb};${result.peak ?: 0f}")
+        if (remember) {
+            val payload = if (result == null) FAILED else "${result.gainDb};${result.peak ?: 0f}"
+            cache.put(key(file), stamp(file) + "|" + payload)
+        }
         return result
     }
 
@@ -133,9 +136,23 @@ class LoudnessAnalysis internal constructor(
         return ReplayGainInfo((LoudnessMeter.REFERENCE_LUFS - lufs).toFloat(), meter.peak.takeIf { it > 0f })
     }
 
-    private fun key(file: File) = "${file.path}|${file.length()}|${file.lastModified()}"
+    private fun key(file: File) = file.path
 
-    private fun parse(value: String): Cached? {
+    private fun stamp(file: File) = "${file.length()}|${file.lastModified()}"
+
+    private fun parse(value: String, file: File): Cached? {
+        val bar = value.indexOf('|')
+        if (bar < 0) return legacyParse(value)
+        val rest = value.substring(bar + 1)
+        val bar2 = rest.indexOf('|')
+        if (bar2 < 0) return legacyParse(value)
+        val len = value.substring(0, bar).toLongOrNull() ?: return null
+        val mtime = rest.substring(0, bar2).toLongOrNull() ?: return null
+        if (len != file.length() || mtime != file.lastModified()) return null
+        return legacyParse(rest.substring(bar2 + 1))
+    }
+
+    private fun legacyParse(value: String): Cached? {
         if (value == FAILED) return Cached.Failed
         val parts = value.split(';')
         val gain = parts.getOrNull(0)?.toFloatOrNull() ?: return null

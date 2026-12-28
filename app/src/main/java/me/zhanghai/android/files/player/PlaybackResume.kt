@@ -46,9 +46,17 @@ internal fun pathUriExists(pathUri: String): Boolean =
             ContentResolver.SCHEME_CONTENT -> false
             // Only a local file is known to be gone. A server that cannot be reached right now (SMB, SFTP, WebDAV …)
             // keeps its songs in the queue: the player reports a missing one when it gets there.
-            "file" -> Files.exists(Paths.get(uri))
+            "file" -> filePathUriReachable(uri)
             else -> true
         }
     } catch (_: Exception) {
         false
     }
+
+/** A missing file on a volume that is not mounted yet keeps its queue entry; only a gone file under a present parent is dropped. */
+internal fun filePathUriReachable(uri: URI): Boolean {
+    val path = Paths.get(uri)
+    if (Files.exists(path)) return true
+    val parent = path.parent ?: return false
+    return !Files.exists(parent)
+}

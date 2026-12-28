@@ -651,20 +651,20 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         if (player.mediaItemCount > 0) return
         val context = applicationContext
         lifecycleScope.launch {
-            val state = withContext(Dispatchers.IO) {
-                PlaybackStateStore(context).read()?.let { restorableState(it, ::pathUriExists) }
+            val items = withContext(Dispatchers.IO) {
+                val state = PlaybackStateStore(context).read()?.let { restorableState(it, ::pathUriExists) }
+                    ?: return@withContext null
+                state to state.paths.map { AudioPlaybackService.mediaItem(it) }
             }
             if (isFinishing || isDestroyed) return@launch
-            if (state == null) {
+            if (items == null) {
                 finish()
                 return@launch
             }
+            val (state, mediaItems) = items
             if (controller !== player || player.mediaItemCount > 0) return@launch
             // At least 1 ms: the saved queue has its own position and never takes a long-form track's stored one.
-            player.setMediaItems(
-                state.paths.map { AudioPlaybackService.mediaItem(it) }, state.currentIndex,
-                state.positionMs.coerceAtLeast(1L)
-            )
+            player.setMediaItems(mediaItems, state.currentIndex, state.positionMs.coerceAtLeast(1L))
             player.prepare()
         }
     }

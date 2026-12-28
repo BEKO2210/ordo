@@ -154,6 +154,20 @@ class PlaylistsTest {
     }
 
     @Test
+    @Test
+    fun addAndRemoveLeaveAnotherAppsLinesUntouched() {
+        store.dir.mkdirs()
+        val original = "#EXTM3U\n#EXTINF:9,Title\n../Rock/a.mp3\nhttp://host/stream.mp3\n"
+        File(store.dir, "Other.m3u").writeText(original)
+        store.add("Other.m3u", listOf(song("b.mp3")))
+        assertTrue(File(store.dir, "Other.m3u").readText().contains("#EXTINF:9,Title"))
+        assertTrue(File(store.dir, "Other.m3u").readText().contains("http://host/stream.mp3"))
+        store.remove("Other.m3u", listOf(song("Rock/a.mp3")))
+        assertFalse(File(store.dir, "Other.m3u").readText().contains("../Rock/a.mp3"))
+        assertTrue(File(store.dir, "Other.m3u").readText().contains("#EXTINF:9,Title"))
+    }
+
+    @Test
     fun pathsAreNormalized() {
         assertEquals("/a/c/d", M3u.normalize("/a/b/../c/./d"))
         assertEquals("../Rock/a.mp3", M3u.relative("/m/Rock/a.mp3", "/m/Playlists"))

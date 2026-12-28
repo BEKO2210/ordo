@@ -296,11 +296,12 @@ class KlangSheet(val context: Context, @DrawableRes icon: Int, title: CharSequen
 
     fun show() {
         // The player screen owns the sheet: it goes when the screen does.
-        (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(
-            object : androidx.lifecycle.DefaultLifecycleObserver {
-                override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) = dialog.dismiss()
-            }
-        )
+        val lifecycle = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+        val observer = object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) = dialog.dismiss()
+        }
+        lifecycle?.addObserver(observer)
+        dialog.setOnDismissListener { lifecycle?.removeObserver(observer) }
         if (!Motion.any) dialog.window?.setWindowAnimations(0)
         dialog.setContentView(binding.root)
         dialog.showExpanded()

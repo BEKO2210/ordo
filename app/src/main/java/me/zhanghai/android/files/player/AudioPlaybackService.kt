@@ -166,7 +166,12 @@ class AudioPlaybackService : MediaSessionService() {
             }
             updatePlayerVolume()
             if (sleepVolume <= 0f) {
-                heard.pause()
+                // Local pause must not fade in from transportVolume 1 while sleepVolume is still 0.
+                if (CastManager.phase == CastManager.Phase.CASTING) heard.pause()
+                else {
+                    audioFocusController.onUserPause()
+                    fader.immediate { player.pause() }
+                }
                 cancelSleepTimer()
             } else if (deadline != null || sleepAtEndOfTrack) {
                 handler.postDelayed(this, SLEEP_UPDATE_INTERVAL_MS)
@@ -324,7 +329,10 @@ class AudioPlaybackService : MediaSessionService() {
             // handled in onSetMediaItems and a restored one has its own position; when the queue moves on by itself
             // (AUTO) the next file starts at 0 and nothing is seeked.
             if (mediaItem != null && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) {
+                // Until the stored place is read: this item stands at 0 now, and that must not be written over it.
+                resumingMediaId = mediaItem.mediaId
                 resumeFromStoreAfterFileCheck(mediaItem.mediaId, player.currentPosition) { position ->
+                    if (position == null && resumingMediaId == mediaItem.mediaId) resumingMediaId = null
                     if (position != null && player.currentMediaItem?.mediaId == mediaItem.mediaId) {
                         player.seekTo(position)
                     }
@@ -766,7 +774,7 @@ class AudioPlaybackService : MediaSessionService() {
     private fun localFileExists(mediaId: String): Boolean =
         try {
             val uri = URI.create(mediaId)
-            uri.scheme != "file" || java.io.File(uri).exists()
+            uri.scheme != "file" || pathUriExists(mediaId)
         } catch (_: Exception) {
             true
         }
@@ -939,7 +947,8 @@ class AudioPlaybackService : MediaSessionService() {
             session: MediaSession,
             controller: MediaSession.ControllerInfo
         ): Boolean =
-            controller.packageName == packageName && !session.isMediaNotificationController(controller)
+            controller.packageName == packageName && controller.uid == android.os.Process.myUid() &&
+                !session.isMediaNotificationController(controller)
 
         // After a song, Android can keep this session as the media button session while a video plays: its keys
         // then arrive here, not at OrdoMediaButtonReceiver, and belong to the video (Tab S9, 17.12.2026, #303). The
