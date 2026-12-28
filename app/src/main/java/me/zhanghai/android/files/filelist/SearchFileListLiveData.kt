@@ -87,7 +87,7 @@ class SearchFileListLiveData(
             try {
                 val searchContent = Settings.FILE_LIST_SEARCH_CONTENT.valueCompat
                 val useRegex = Settings.FILE_LIST_SEARCH_REGEX.valueCompat
-                val listener = { paths: List<Path> ->
+                val listener = listener@{ paths: List<Path> ->
                     if (generation != this.generation) {
                         return@listener
                     }

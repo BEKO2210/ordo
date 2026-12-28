@@ -19,10 +19,6 @@ object SftpServerAuthenticator : Authenticator {
         } ?: Settings.STORAGES.loaded().find {
             it is SftpServer && it.authority == authority
         } as SftpServer?
-        // Empty auth after a failed Keystore read is not the saved secret.
-        if (server != null && Settings.STORAGES.secretsUnavailable && server.withoutSecret() == null) {
-            return null
-        }
         return server?.authentication
     }
 

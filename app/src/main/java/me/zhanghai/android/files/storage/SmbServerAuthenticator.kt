@@ -18,9 +18,7 @@ object SmbServerAuthenticator : Authenticator {
         } ?: Settings.STORAGES.loaded().find {
             it is SmbServer && it.authority == authority
         } as SmbServer?
-        val password = server?.password ?: return null
-        if (password.isEmpty() && Settings.STORAGES.secretsUnavailable) return null
-        return password
+        return server?.password
     }
 
     fun addTransientServer(server: SmbServer) {

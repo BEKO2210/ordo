@@ -18,11 +18,8 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.storage.FtpServer
-import me.zhanghai.android.files.storage.SftpServer
-import me.zhanghai.android.files.storage.SmbServer
 import me.zhanghai.android.files.storage.Storage
-import me.zhanghai.android.files.storage.WebDavServer
+import me.zhanghai.android.files.storage.withSecretOf
 import me.zhanghai.android.files.storage.withoutSecret
 import me.zhanghai.android.files.util.asBase64
 import me.zhanghai.android.files.util.toBase64
@@ -33,11 +30,11 @@ import me.zhanghai.android.files.util.toByteArray
  * are stored once more as a whole, encrypted with a key from the Android Keystore. When that key is lost, as some
  * phones do after a system update, only the passwords are gone and every server is still in the list.
  *
+ * Passwords that cannot be decrypted are kept aside: a Keystore that failed once must not cost them with the next edit.
+ * They come back at the first start at which they can be read, for servers that have no newer one.
+ *
  * The Keystore is another process that can take long or hang, so it is only asked on a worker thread: at first the
  * value may lack the passwords, [loaded] waits for them. What is in memory is the truth; nobody else writes the keys.
- *
- * A failed decrypt must never erase [SECRETS_SUFFIX]: the next edit would otherwise store null and wipe every saved
- * password. While that failure stands, authenticators must not treat empty secrets as the real ones.
  */
 class StoragesSettingLiveData(
     private val default: List<Storage>
@@ -50,13 +47,9 @@ class StoragesSettingLiveData(
     @Volatile
     private var loading: Future<Map<Long, Storage>>? = null
 
-    /**
-     * True after decrypt threw. The encrypted blob must stay on disk, and empty passwords in memory are not the
-     * real ones until a decrypt succeeds or the user types secrets again for every network server.
-     */
+    // What was kept aside is readable again: it goes once a list that has it is stored.
     @Volatile
-    var secretsUnavailable: Boolean = false
-        private set
+    private var isUnreadRead = false
 
     init {
         init()
@@ -70,16 +63,29 @@ class StoragesSettingLiveData(
         defaultValue: List<Storage>
     ): List<Storage> {
         val encrypted = sharedPreferences.getString(key + SECRETS_SUFFIX, null)
-        if (encrypted != null) {
-            val decryption = worker.submit(Callable { decrypt(encrypted) })
+        val unread = sharedPreferences.getString(key + UNREAD_SUFFIX, null)
+        if (encrypted != null || unread != null) {
+            val decryption = worker.submit(Callable {
+                val servers = encrypted?.let(::decrypt)
+                if (encrypted != null && servers == null) {
+                    sharedPreferences.edit { putString(key + UNREAD_SUFFIX, encrypted) }
+                }
+                val older = unread?.let(::decrypt)
+                isUnreadRead = older != null && (encrypted == null || servers != null)
+                older.orEmpty() + servers.orEmpty()
+            })
             loading = decryption
             worker.execute {
                 val servers = decryption.get()
                 mainHandler.post {
                     // A list put meanwhile has them already.
                     if (loading === decryption) {
-                        value = value!!.map { servers[it.id] ?: it }
+                        value = value!!.map { it.withSecretOf(servers[it.id]) }
                         loading = null
+                        if (isUnreadRead) {
+                            val storages = value!!
+                            worker.execute { store(storages) }
+                        }
                     }
                 }
             }
@@ -89,23 +95,15 @@ class StoragesSettingLiveData(
 
     /** The storages with their passwords. May wait for the Keystore the first time. */
     fun loaded(): List<Storage> {
-        // Retry a failed decrypt so a busy Keystore after boot can recover without a restart.
-        if (secretsUnavailable) {
-            retryDecrypt()
-        }
         val servers = loading?.get()
         val storages = value!!
-        return if (servers != null) storages.map { servers[it.id] ?: it } else storages
+        return if (servers != null) storages.map { it.withSecretOf(servers[it.id]) } else storages
     }
 
     /** [value] must come from [loaded], or passwords that are still being decrypted would be lost. */
     override fun putValue(sharedPreferences: SharedPreferences, key: String, value: List<Storage>) {
         loading = null
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            this.value = value
-        } else {
-            postValue(value)
-        }
+        this.value = value
         worker.execute { store(value) }
     }
 
@@ -127,12 +125,6 @@ class StoragesSettingLiveData(
         worker.submit {}.get()
     }
 
-    @VisibleForTesting
-    internal fun forceDecryptFailureForTest() {
-        secretsUnavailable = true
-        loading = null
-    }
-
     private fun readStored(): List<Storage>? =
         try {
             sharedPreferences.getString(key, null)?.asBase64()?.toByteArray()?.toParcelValue()
@@ -143,48 +135,25 @@ class StoragesSettingLiveData(
 
     private fun store(storages: List<Storage>) {
         val encrypted = encrypt(storages)
-        val hasNetworkServers = storages.any(::isNetworkStorage)
         sharedPreferences.edit {
             // Without a working Keystore the servers must still work: then they are stored as before 1.2.3.
             putString(
                 key, (if (encrypted != null) storages.map { it.withoutSecret() ?: it } else storages)
                     .toParcelBytes().toBase64().value
             )
-            when {
-                // A transient Keystore failure left no secrets in memory: never delete the blob.
-                secretsUnavailable && encrypted == null && hasNetworkServers -> Unit
-                else -> {
-                    putString(key + SECRETS_SUFFIX, encrypted)
-                    if (encrypted != null) {
-                        secretsUnavailable = false
-                    }
-                }
-            }
+            putString(key + SECRETS_SUFFIX, encrypted)
+            if (isUnreadRead) remove(key + UNREAD_SUFFIX)
         }
     }
 
-    private fun retryDecrypt() {
-        val encrypted = sharedPreferences.getString(key + SECRETS_SUFFIX, null) ?: return
-        val servers = decrypt(encrypted)
-        if (!secretsUnavailable && servers.isNotEmpty()) {
-            val merged = value!!.map { servers[it.id] ?: it }
-            if (Looper.myLooper() == Looper.getMainLooper()) {
-                value = merged
-            } else {
-                mainHandler.post { value = merged }
-            }
-        }
-    }
-
-    private fun decrypt(encrypted: String): Map<Long, Storage> =
+    /** Null when it cannot be read now. */
+    private fun decrypt(encrypted: String): Map<Long, Storage>? =
         try {
             aead(create = false).decrypt(encrypted.asBase64().toByteArray(), ASSOCIATED_DATA)
                 .toParcelValue<List<Storage>>().associateBy { it.id }
-                .also { secretsUnavailable = false }
         } catch (e: Exception) {
             e.printStackTrace()
-            secretsUnavailable = true
-            emptyMap()
+            null
         }
 
     // Null without anything to encrypt, when it does not work, or when what comes back is not what went in: the
@@ -213,11 +182,8 @@ class StoragesSettingLiveData(
 
     companion object {
         private const val SECRETS_SUFFIX = "_secrets"
+        private const val UNREAD_SUFFIX = "_secrets_unread"
         private const val KEYSTORE_ALIAS = "ordo_storages"
         private val ASSOCIATED_DATA = "ordo_storages".toByteArray()
-
-        private fun isNetworkStorage(storage: Storage): Boolean =
-            storage is FtpServer || storage is SmbServer || storage is SftpServer ||
-                storage is WebDavServer
     }
 }

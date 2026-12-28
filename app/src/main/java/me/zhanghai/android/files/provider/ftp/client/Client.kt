@@ -298,7 +298,7 @@ object Client {
         }
         val targetString = file.link ?: throw IOException("FTPFile.getLink() returned null: $file")
         // Relative to the link's folder, not the link path itself (/a/link + foo → /a/foo).
-        val target = path.resolveSibling(targetString)
+        val target = (path as Java8Path).resolveSibling(targetString) as Path
         return listFileNoFollowLinks(target, false)
     }
 
