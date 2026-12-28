@@ -186,6 +186,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private var resumeDirectly = false
     // The video last counted for the rating hint; a pause, a seek or a retry in the same video is not a new one.
     private var countedMediaId: String? = null
+    private var missingInARow = 0
 
     private val isPhone: Boolean
         get() = resources.configuration.smallestScreenWidthDp < 600
@@ -220,6 +221,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     private var speedBeforeHold = 0f
     private var audioNoticeFor: String? = null
     private var repeatMode = VideoRepeatMode.STOP
+    private var playlistPlayback = false
+    private var playlistRepeat = Player.REPEAT_MODE_OFF
+    private lateinit var playlistUi: me.zhanghai.android.files.viewer.audio.PlaylistUi
+    private lateinit var musicPlaylistUi: me.zhanghai.android.files.viewer.audio.PlaylistUi
     private val videoSettings by lazy { applicationContext.getSharedPreferences(SETTINGS_NAME, MODE_PRIVATE) }
     private val jumpSeconds: Int
         get() = VideoPrefs.jumpSeconds(Settings.VIDEO_JUMP.valueCompat)
@@ -234,9 +239,29 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     Player.EVENT_IS_PLAYING_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
                     Player.EVENT_MEDIA_METADATA_CHANGED,
-                    Player.EVENT_AVAILABLE_COMMANDS_CHANGED
+                    Player.EVENT_AVAILABLE_COMMANDS_CHANGED,
+                    Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
+                    Player.EVENT_REPEAT_MODE_CHANGED
                 )) {
                 updateUi(player)
+            }
+        }
+
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (oldPosition.mediaItem?.mediaId != trackedMediaId) return
+            if (oldPosition.mediaItemIndex != newPosition.mediaItemIndex || reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
+                trackedPosition = oldPosition.positionMs
+                saveResume()
+            }
+        }
+
+        override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+            if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
+            val current = player ?: return
+            AudioQueueRequests.update(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) { request ->
+                AudioQueueRequests.Request(emptyList(), current.currentMediaItemIndex,
+                    (0 until current.mediaItemCount).map { current.getMediaItemAt(it).mediaId },
+                    request.playlist, current.shuffleModeEnabled)
             }
         }
 
@@ -273,6 +298,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Only real playback clears the end: play() on an ended player changes playWhenReady but plays nothing.
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) {
+                missingInARow = 0
                 showEnd(false)
                 countPlay()
             }
@@ -282,9 +308,25 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
         override fun onTracksChanged(tracks: Tracks) = checkAudioTracks(tracks)
 
+        override fun onRepeatModeChanged(repeatMode: Int) {
+            if (playlistPlayback) {
+                playlistRepeat = repeatMode
+                applyRepeatMode(VideoRepeatMode.NEXT)
+            }
+        }
+
         override fun onVideoSizeChanged(videoSize: VideoSize) = followVideoOrientation(videoSize)
 
         override fun onPlayerError(error: PlaybackException) {
+            val current = player
+            val missing = generateSequence<Throwable>(error) { it.cause }
+                .any { it is java8.nio.file.NoSuchFileException || it is java.io.FileNotFoundException }
+            if (playlistPlayback && missing && current != null && current.hasNextMediaItem() &&
+                ++missingInARow < current.mediaItemCount) {
+                current.seekToNextMediaItem()
+                current.prepare()
+                return
+            }
             // The chip claimed the format but its decoder failed: once more with FFmpeg, at the same place.
             val renderer = error as? ExoPlaybackException
             val mimeType = renderer?.rendererFormat?.sampleMimeType
@@ -314,6 +356,15 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         applyVideoAccent()
         binding = VideoPlayerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        playlistUi = me.zhanghai.android.files.viewer.audio.PlaylistUi(this, binding.root,
+            { me.zhanghai.android.files.viewer.audio.PlaylistStore.video() }, favorites = false) { _, _ -> }
+        musicPlaylistUi = me.zhanghai.android.files.viewer.audio.PlaylistUi(this, binding.root,
+            { me.zhanghai.android.files.viewer.audio.PlaylistStore.music() }) { _, _ -> }
+        playlistUi.restore(savedInstanceState?.getBundle("playlistUi"))
+        musicPlaylistUi.restore(savedInstanceState?.getBundle("musicPlaylistUi"))
+        val request = AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN))
+        playlistPlayback = savedInstanceState?.getBoolean("playlistPlayback") ?: (request?.playlist == true)
+        playlistRepeat = savedInstanceState?.getInt("playlistRepeat") ?: Player.REPEAT_MODE_OFF
         if (Settings.isNewDesign) look = VideoPlayerLook(binding)
         resumeStore = VideoResumeStore(this)
         // Opened here off the main thread: the first save opened it on the main thread (StrictMode, A15: 116 ms).
@@ -403,7 +454,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Background sound, picture-in-picture, sleep timer and the session (VideoBackgroundController).
         background = VideoBackgroundController(
             this, binding, moreMenu, player, "$SESSION_ID.${UUID.randomUUID()}", { repeatMode },
-            { mode -> Settings.VIDEO_END.putValue(mode.name); applyRepeatMode(mode) }, vault = isVault,
+            { mode ->
+                if (playlistPlayback) playlistRepeat = if (mode == VideoRepeatMode.ONE) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+                else Settings.VIDEO_END.putValue(mode.name)
+                applyRepeatMode(mode)
+            }, vault = isVault,
             onSubtitleTracksChosen = { subtitles?.dropFile() },
             sleepVolume = { videoSound?.volumeMix?.sleep = it },
             pauseTv = { castSession?.pause() }
@@ -430,7 +485,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 else -> setPreferredAudioLanguage(java.util.Locale.getDefault().language)
             }
         }.build()
-        applyRepeatMode(VideoRepeatMode.decode(Settings.VIDEO_END.valueCompat))
+        applyRepeatMode(if (playlistPlayback) VideoRepeatMode.NEXT else VideoRepeatMode.decode(Settings.VIDEO_END.valueCompat))
+        player.shuffleModeEnabled = savedInstanceState?.getBoolean("shuffle")
+            ?: (AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN))?.shuffle == true)
         // Before the items: it hears the first one start (files next to it, the remembered choice).
         subtitles = VideoSubtitles(this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore)
             .apply { holdActive = { speedBeforeHold > 0f } }
@@ -441,6 +498,13 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             }
         }
         player.setMediaItems(queue.items, queue.startIndex, queue.positionMs)
+        if (playlistPlayback) {
+            val savedOrder = AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN))?.shuffleOrder
+                ?.takeIf { me.zhanghai.android.files.player.cast.CastPlayback.isPermutation(it, queue.items.size) }
+            val order = savedOrder ?: me.zhanghai.android.files.player.cast.CastPlayback.shuffledStartingWith(
+                queue.items.size, queue.startIndex, kotlin.random.Random.Default)
+            player.setShuffleOrder(androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder(order, System.nanoTime()))
+        }
         // content:// names are a query to the app that owns them: off the main thread, the playing one first, each
         // into its item as soon as known (title bar, notification, queue); stops with the screen.
         val contentIds = queue.items.map { it.mediaId }.filter { isContentId(it) && !VaultVideos.isVault(it) }
@@ -468,15 +532,30 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         startTracking(player.currentMediaItem)
         player.currentMediaItem?.let { offerResume(it, showPill = savedInstanceState == null || resumeUndecided) }
         updateUi(player)
+        (supportFragmentManager.findFragmentByTag(me.zhanghai.android.files.viewer.audio.PlayerQueueSheet.TAG)
+            as? me.zhanghai.android.files.viewer.audio.PlayerQueueSheet)?.attachPlayer()
         deleteModel.results.observe(this) { results -> results.forEach(::showDeleteResult) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean("playlistPlayback", playlistPlayback)
+        outState.putInt("playlistRepeat", playlistRepeat)
+        if (::playlistUi.isInitialized) outState.putBundle("playlistUi", playlistUi.save())
+        if (::musicPlaylistUi.isInitialized) outState.putBundle("musicPlaylistUi", musicPlaylistUi.save())
         val player = player ?: run {
             pendingPlayerState?.let { outState.putAll(it) }
             return
         }
+        AudioQueueRequests.update(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) { request ->
+            val timeline = player.currentTimeline
+            val order = me.zhanghai.android.files.player.cast.CastPlayback.traversal(timeline.getFirstWindowIndex(true)) {
+                timeline.getNextWindowIndex(it, Player.REPEAT_MODE_OFF, true)
+            }
+            AudioQueueRequests.Request(request.paths, player.currentMediaItemIndex, request.uris,
+                request.playlist, player.shuffleModeEnabled, order)
+        }
+        outState.putBoolean("shuffle", player.shuffleModeEnabled)
         outState.putString(STATE_MEDIA_ID, player.currentMediaItem?.mediaId)
         outState.putInt(STATE_INDEX, player.currentMediaItemIndex)
         outState.putLong(STATE_POSITION, player.currentPosition)
@@ -845,6 +924,15 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.resize.setOnClickListener { cycleResizeMode() }
         binding.lock.setOnClickListener { controls.setLocked(true) }
         binding.repeat.setOnClickListener {
+            if (playlistPlayback) {
+                playlistRepeat = when (playlistRepeat) {
+                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                    else -> Player.REPEAT_MODE_OFF
+                }
+                applyRepeatMode(VideoRepeatMode.NEXT)
+                return@setOnClickListener
+            }
             val mode = repeatMode.next()
             Settings.VIDEO_END.putValue(mode.name)
             applyRepeatMode(mode)
@@ -919,6 +1007,22 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     /** The top bar's actions and the entries of the "More" sheet. */
     private fun onPlayerAction(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.actionAddToPlaylist -> currentPath()?.takeIf { !isVault && it.isLinuxPath }?.let { playlistUi.pick(listOf(it.toString())) }
+            R.id.actionAddToMusicPlaylist -> currentPath()?.takeIf { !isVault && it.isLinuxPath }?.let { musicPlaylistUi.pick(listOf(it.toString())) }
+            R.id.actionPlayAsMusic -> currentPath()?.takeUnless { isVault }?.let { path ->
+                player?.pause()
+                val intent = Intent(this, me.zhanghai.android.files.viewer.audio.AudioPlayerActivity::class.java)
+                me.zhanghai.android.files.viewer.audio.AudioPlayerActivity.putExtras(intent, listOf(path), 0)
+                startActivitySafe(intent)
+            }
+            R.id.actionQueue -> if (supportFragmentManager.findFragmentByTag(me.zhanghai.android.files.viewer.audio.PlayerQueueSheet.TAG) == null) {
+                me.zhanghai.android.files.viewer.audio.PlayerQueueSheet().show(supportFragmentManager,
+                    me.zhanghai.android.files.viewer.audio.PlayerQueueSheet.TAG)
+            }
+            R.id.actionShuffle -> player?.let {
+                it.shuffleModeEnabled = !it.shuffleModeEnabled
+                item.isChecked = it.shuffleModeEnabled
+            }
             R.id.actionMore -> VideoMoreSheet.show(this, moreMenu)
             R.id.actionOpenWith -> openWithOtherApp()
             R.id.actionFileInfo -> showFileInfo()
@@ -1161,6 +1265,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.toolbar.title = title
         binding.playerView.contentDescription = title
         moreMenu.findItem(R.id.actionShowInFolder)?.isVisible = ownPath(player.currentMediaItem?.mediaId) != null
+        moreMenu.findItem(R.id.actionAddToPlaylist)?.isVisible = !isVault && currentPath()?.isLinuxPath == true
+        moreMenu.findItem(R.id.actionAddToMusicPlaylist)?.isVisible = !isVault && currentPath()?.isLinuxPath == true
+        moreMenu.findItem(R.id.actionPlayAsMusic)?.isVisible = !isVault && currentPath() != null
+        moreMenu.findItem(R.id.actionShuffle)?.isVisible = playlistPlayback
+        moreMenu.findItem(R.id.actionShuffle)?.isChecked = player.shuffleModeEnabled
         moreMenu.findItem(R.id.actionDelete)?.isVisible = deletablePath(player.currentMediaItem?.mediaId) != null
         binding.playerView.keepScreenOn = player.isPlaying && Settings.VIDEO_KEEP_SCREEN_ON.valueCompat
         handler.removeCallbacks(progressUpdater)
@@ -1252,13 +1361,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 }.getOrNull()
             } ?: return@launch
             resumeKeys[mediaId] = key
-            if (!showPill) return@launch
+            if (!showPill || startsAtBeginning()) return@launch
             val resume = VideoPrefs.resume(Settings.VIDEO_RESUME.valueCompat)
             if (Settings.VIDEO_NO_HISTORY.valueCompat || resume == VideoPrefs.Resume.NEVER) return@launch
-            val position = resumeStore.read(key) ?: return@launch
+            val position = withContext(Dispatchers.IO) { resumeStore.read(key) } ?: return@launch
+            if (startsAtBeginning()) return@launch
             val player = player ?: return@launch
             if (player.currentMediaItem?.mediaId != mediaId || player.currentPosition >= position) return@launch
-            if (resumeDirectly || resume == VideoPrefs.Resume.ALWAYS) {
+            if (resumeDirectly || playlistPlayback || resume == VideoPrefs.Resume.ALWAYS) {
                 resumeDirectly = false
                 player.seekTo(position)
                 return@launch
@@ -1487,8 +1597,27 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         handler.postDelayed(hideNotice, NOTICE_MS)
     }
 
-    /** What happens at the end: stay on the last frame, repeat this video, or go on to the next. */
+    internal fun queuePlayer(): Player? = player
+
+    private fun startsAtBeginning(): Boolean = playlistPlayback &&
+        (player?.shuffleModeEnabled == true || player?.repeatMode != Player.REPEAT_MODE_OFF)
+
     private fun applyRepeatMode(mode: VideoRepeatMode) {
+        if (playlistPlayback) {
+            repeatMode = if (playlistRepeat == Player.REPEAT_MODE_ONE) VideoRepeatMode.ONE else VideoRepeatMode.NEXT
+            player?.repeatMode = playlistRepeat
+            player?.pauseAtEndOfMediaItems = false
+            binding.repeat.setImageResource(if (playlistRepeat == Player.REPEAT_MODE_ONE)
+                R.drawable.repeat_one_icon_24dp else R.drawable.repeat_icon_24dp)
+            val label = when (playlistRepeat) {
+                Player.REPEAT_MODE_ALL -> R.string.audio_player_repeat_all
+                Player.REPEAT_MODE_ONE -> R.string.audio_player_repeat_one
+                else -> R.string.audio_player_repeat_off
+            }
+            binding.repeat.alpha = if (playlistRepeat == Player.REPEAT_MODE_OFF) INACTIVE_CONTROL_ALPHA else 1f
+            ViewCompat.setStateDescription(binding.repeat, getString(label))
+            return
+        }
         repeatMode = mode
         player?.repeatMode = if (mode == VideoRepeatMode.ONE) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         player?.pauseAtEndOfMediaItems = mode == VideoRepeatMode.STOP
@@ -1617,7 +1746,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             AudioQueueRequests.Request(
                 request.paths.filter { it.toUri().toString() != mediaId },
                 request.startIndex,
-                request.uris.filter { it != mediaId }
+                request.uris.filter { it != mediaId }, request.playlist, request.shuffle
             )
         }
     }
@@ -1708,9 +1837,12 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         /** The folder's videos stay in this process; the intent only carries the token to take them over. */
-        fun putExtras(intent: Intent, paths: List<Path>, position: Int, resume: Boolean = false) {
+        fun putExtras(
+            intent: Intent, paths: List<Path>, position: Int, resume: Boolean = false,
+            playlist: Boolean = false, shuffle: Boolean = false
+        ) {
             intent.putExtra(
-                EXTRA_QUEUE_TOKEN, AudioQueueRequests.register(AudioQueueRequests.Request(paths, position))
+                EXTRA_QUEUE_TOKEN, AudioQueueRequests.register(AudioQueueRequests.Request(paths, position, playlist = playlist, shuffle = shuffle))
             )
             // Only seeks within the file the token names; a forged extra alone opens nothing.
             if (resume) intent.putExtra(EXTRA_RESUME, true)

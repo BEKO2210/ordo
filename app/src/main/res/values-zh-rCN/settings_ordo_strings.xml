@@ -268,4 +268,13 @@
     </string-array>
     <string name="settings_open_in_other_apps_none">全部由 Ordo 打开</string>
     <string name="settings_open_in_other_apps_some">由其他应用打开：%1$s</string>
+    <string name="playlist_reorder">调整播放列表顺序</string>
+    <string name="playlist_saved">播放列表已保存</string>
+    <string name="playlist_deleted">播放列表已删除</string>
+    <string name="playlist_removed">已从播放列表移除</string>
+    <string name="playlist_delete_confirm">删除“%1$s”？文件本身将保留。</string>
+    <string name="playlist_empty">还没有播放列表。</string>
+    <string name="video_play_as_music">作为音乐播放</string>
+    <string name="video_add_to_music_playlist">添加到音乐播放列表…</string>
+    <string name="video_no_audio">“%1$s”没有音轨。</string>
 </resources>

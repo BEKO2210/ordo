@@ -1941,4 +1941,13 @@
     <string name="ai_interrupted_text">一部のファイルはすでに移動またはコピーされている可能性があります。もう一度コマンドを実行する前にフォルダを確認してください。</string>
     <string name="file_job_write_recovery_kept_format">元のファイルは %1$s に保存されています。Ordo は復元を完了できませんでした。このフォルダを開いてコピーを取り出してください。</string>
     <string name="vault_pdf_android7_unsupported">この Android バージョンでは保管庫の PDF を開けません。</string>
+    <string name="playlist_reorder">プレイリストの順序を変更</string>
+    <string name="playlist_saved">プレイリストを保存しました</string>
+    <string name="playlist_deleted">プレイリストを削除しました</string>
+    <string name="playlist_removed">プレイリストから削除しました</string>
+    <string name="playlist_delete_confirm">「%1$s」を削除しますか？ファイル自体は残ります。</string>
+    <string name="playlist_empty">プレイリストはまだありません。</string>
+    <string name="video_play_as_music">音楽として再生</string>
+    <string name="video_add_to_music_playlist">音楽のプレイリストに追加…</string>
+    <string name="video_no_audio">「%1$s」には音声トラックがありません。</string>
 </resources>

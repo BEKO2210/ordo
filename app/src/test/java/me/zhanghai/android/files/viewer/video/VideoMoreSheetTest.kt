@@ -44,7 +44,7 @@ class VideoMoreSheetTest {
         assertEquals(
             setOf("actionSound", "actionAudioTrack", "actionSubtitles", "actionPictureAdjust", "actionPictureEnhance",
                 "actionSignalPath", "actionSpeed", "actionSleepTimer", "actionPip", "actionFileInfo", "actionShowInFolder", "actionOpenWith",
-                "actionDelete"),
+                "actionDelete", "actionQueue", "actionShuffle", "actionAddToPlaylist", "actionAddToMusicPlaylist", "actionPlayAsMusic"),
             more.map { it.getAttribute("android:id").removePrefix("@+id/") }.toSet()
         )
     }
