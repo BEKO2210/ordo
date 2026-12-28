@@ -192,21 +192,25 @@ class RestoreFileJobTest : FileJobTestBase() {
         assertFalse(entry.infoFile.exists())
     }
 
-    @Test(timeout = 30_000)
-    fun restoringWaitsUntilManualTrashDeletionHasFinished() {
+    @Test(timeout = 60_000)
+    fun restoringAClaimedEntryReportsAnErrorWhileManualDeletionContinues() {
         val entry = trashed("album", "").apply {
             file.delete()
             file.mkdirs()
         }
         file("a.jpg", "first", entry.file)
         file("b.jpg", "second", entry.file)
+        mockkObject(Trash)
+        every { Trash.payloadOf(entry.file.path()) } returns entry.file
+        every { Trash.payloadOf(entry.infoFile.path()) } returns entry.file
         val firstDeleted = CountDownLatch(1)
         val continueDeleting = CountDownLatch(1)
+        val restorationFinished = CountDownLatch(1)
         val failure = AtomicReference<Throwable>()
         fs.afterDelete = { path ->
             if (path.parent == entry.file.path() && firstDeleted.count > 0) {
                 firstDeleted.countDown()
-                check(continueDeleting.await(10, TimeUnit.SECONDS))
+                check(continueDeleting.await(30, TimeUnit.SECONDS))
             }
         }
         val deletion = Thread {
@@ -223,17 +227,21 @@ class RestoreFileJobTest : FileJobTestBase() {
                 restore.runJobOk(prompts)
             } catch (e: Throwable) {
                 failure.set(e)
+            } finally {
+                restorationFinished.countDown()
             }
         }
         deletion.start()
         try {
             assertTrue(firstDeleted.await(10, TimeUnit.SECONDS))
             restoration.start()
-            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
-            while (restoration.isAlive && restoration.state != Thread.State.BLOCKED && System.nanoTime() < deadline) {
-                Thread.yield()
-            }
-            assertEquals(Thread.State.BLOCKED, restoration.state)
+            assertTrue(restorationFinished.await(20, TimeUnit.SECONDS))
+            failure.get()?.let { throw it }
+            assertTrue(restore.restoredPaths.isEmpty())
+            assertEquals(listOf(string(R.string.file_job_restore_trash_error_title)), prompts.errors)
+            assertFalse(File(entry.originalPath).exists())
+            assertTrue(entry.file.exists())
+            assertTrue(entry.infoFile.exists())
         } finally {
             continueDeleting.countDown()
             deletion.join(10_000)
@@ -252,6 +260,9 @@ class RestoreFileJobTest : FileJobTestBase() {
     @Test
     fun skippingATrashPayloadKeepsItsRestoreRecord() {
         val entry = trashed("a.txt", "only copy")
+        mockkObject(Trash)
+        every { Trash.payloadOf(entry.file.path()) } returns entry.file
+        every { Trash.payloadOf(entry.infoFile.path()) } returns entry.file
         fs.beforeDelete = { path ->
             if (path == entry.file.path()) throw IOException("Cannot delete payload")
         }

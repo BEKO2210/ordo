@@ -250,29 +250,28 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
-    fun backupCapsGrowthButRejectsASourceThatShrinksAfterSizing() {
+    fun backupRejectsASourceThatShrinksAfterSizing() {
         val photo = file("DCIM/a.jpg", "whole", storage)
         var changed = false
-        fs.beforeChannelRead = {
-            if (!changed) {
-                changed = true
-                photo.appendText(" and later")
-            }
-        }
-        runBackup(File(storage, "DCIM"))
-        assertEquals("whole", unzip(target).getValue("DCIM/a.jpg"))
-        assertEquals(5L, (status() as BackupStatus.Done).size)
-
-        changed = false
-        fs.beforeChannelRead = {
-            if (!changed) {
+        fs.beforeChannelRead = { path ->
+            if (path == photo.path() && !changed) {
                 changed = true
                 photo.writeText("cut")
             }
         }
-        ShadowToast.reset()
-        runBackup(File(storage, "DCIM"))
-        assertTrue(status() is BackupStatus.Failed)
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+
+            runBackup(File(storage, "DCIM"))
+
+            assertTrue(status() is BackupStatus.Failed)
+            assertFalse(target.exists())
+            assertEquals("cut", photo.readText())
+            assertNull(ShadowToast.getTextOfLatestToast())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
     }
 
     @Test

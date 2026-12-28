@@ -140,6 +140,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         vaultFileCount: Int = 0
     ): BackupStatus {
         val job = RestoreBackupJob(source, password, fileCount, size, vaultFileCount)
+        ShadowToast.reset()
         BackupStatusLiveData.value = BackupStatus.RestoreRunning(job.id, 0, null)
         job.runJobOk()
         return status()

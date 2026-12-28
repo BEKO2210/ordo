@@ -8,41 +8,36 @@ package me.zhanghai.android.files.filejob
 import android.os.Looper
 import io.mockk.every
 import io.mockk.mockkObject
-import io.mockk.mockkStatic
 import io.mockk.unmockkObject
-import io.mockk.unmockkStatic
+import io.mockk.verify
 import java.io.IOException
-import java8.nio.file.Path
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
-import me.zhanghai.android.files.provider.linux.isLinuxPath
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 
-class WriteDirectorySyncTest : FileJobTestBase() {
+class WriteDirectorySyncTest : KillTestBase() {
     @Test
     fun savingDoesNotReportSuccessWhenThePublishedNameCannotBeSynced() {
         val target = file("a.txt", "old")
         var successful: Boolean? = null
-        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         mockkObject(LinuxCopyMove)
         try {
-            every { any<Path>().isLinuxPath } returns true
             every { LinuxCopyMove.syncDirectoryOf(target.path) } answers {
                 assertEquals("new", target.readText())
                 throw IOException("Directory sync failed")
             }
             val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
 
-            WriteFileJob(target.path(), "new".toByteArray(), { successful = it }).runJobOk(prompts)
+            WriteFileJob(target.linux, "new".toByteArray(), { successful = it }).runJobOk(prompts)
             shadowOf(Looper.getMainLooper()).idle()
 
             assertEquals(false, successful)
             assertEquals(1, prompts.errors.size)
             assertEquals("new", target.readText())
+            verify(exactly = 1) { LinuxCopyMove.syncDirectoryOf(target.path) }
         } finally {
             unmockkObject(LinuxCopyMove)
-            unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         }
     }
 }

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.editor.image
 
 import me.zhanghai.android.files.testing.NoJournal
+import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Before
 import org.junit.Assert.assertArrayEquals
@@ -277,18 +278,22 @@ class EditRecipeStoreTest {
         val recipe = EditRecipe(listOf(ExposureOperation(1f)))
         val sidecar = store.save(original.toPath(), recipe)
         val destination = directory.resolve("b.jpg" + EditRecipeStore.SUFFIX).toPath()
-        io.mockk.mockkStatic(java.nio.file.Files::class)
-        try {
-            io.mockk.every { java.nio.file.Files.move(sidecar, destination) } throws java.io.IOException("Read only")
-
+        var failed = false
+        DiskSteps.watch({ call ->
+            if (call.method == "fs.UnixNativeDispatcher.rename" && call.toString().contains(destination.toString())) {
+                assertEquals("picture", renamed.readText())
+                failed = true
+                call.fail(java.io.IOException("Read only"))
+            }
+        }) {
             store.rename(original.toPath(), renamed.toPath()) { assertTrue(original.renameTo(renamed)) }
-
-            assertEquals("picture", renamed.readText())
-            assertFalse(original.exists())
-            assertEquals(recipe.toJson(), sidecar.toFile().readText())
-        } finally {
-            io.mockk.unmockkStatic(java.nio.file.Files::class)
         }
+
+        assertTrue(failed)
+        assertEquals("picture", renamed.readText())
+        assertFalse(original.exists())
+        assertEquals(recipe.toJson(), sidecar.toFile().readText())
+        assertFalse(destination.toFile().exists())
     }
 
 }

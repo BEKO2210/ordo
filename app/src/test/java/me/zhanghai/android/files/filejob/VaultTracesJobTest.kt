@@ -237,15 +237,24 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertTrue(cache.contains(other.path))
         val legacyKey = "${song.path}|${song.length()}|${song.lastModified()}"
         cache.edit().putString(legacyKey, "-3.0;1.0").commit()
+        val before = cache.all.toMap()
 
         moveToVault(song)
 
         assertFalse(cache.contains(song.path))
         assertFalse(cache.contains(legacyKey))
         assertTrue(cache.contains(other.path))
+        assertEquals(before[other.path], cache.getString(other.path, null))
         val kept = Vault.store.kept(Vault.store.entries().single())
         assertTrue(kept.containsKey("preference/audio_loudness/${song.path}"))
         assertTrue(kept.containsKey("preference/audio_loudness/$legacyKey"))
+        assertFalse(kept.containsKey("preference/audio_loudness/${other.path}"))
+
+        restoreAll()
+
+        assertEquals(before, cache.all)
+        assertEquals("undecodable audio", song.readText())
+        assertEquals("other audio", other.readText())
     }
 
     /** Beside the file list a PDF can stay open while it goes into the vault: its page must not name it outside. */

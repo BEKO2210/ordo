@@ -30,7 +30,10 @@ import org.junit.After
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class SftpCopyMoveTest {
     private val source = mockk<SftpPath>(relaxed = true)
     private val target = mockk<SftpPath>(relaxed = true)
