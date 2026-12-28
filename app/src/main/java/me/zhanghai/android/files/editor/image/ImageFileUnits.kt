@@ -360,7 +360,7 @@ internal object ImageFileUnits {
         try {
             for ((from, to) in copies) {
                 copyRecipe(from, to)
-                written += to
+                written.add(to)
             }
             action()
         } catch (e: Exception) {
