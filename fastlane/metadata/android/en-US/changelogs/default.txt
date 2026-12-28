@@ -1,8 +1,9 @@
-Ordo 1.4.1:
-• Home: a tap on the house in the folder path always leads back
-• The app icon opens your start page, also after a folder shortcut
-• Video: playlists, and play videos as music
-• Copying, moving and backups: better protected against interruptions
-• Text editor: save the text of a deleted file as a new file
-• PDF needs less memory
-• Many fixes for casting, video and network
+Ordo 1.4.0:
+• New design with 12 accent colors: Settings, Appearance
+• Images: a timeline of large and small tiles, new crop frame, sharing asks which version
+• One tap leads home, larger previews of recent files
+• Video: playlists, play videos as music, up to 3x
+• “Show in folder” leads you visibly to the file
+• PDF: go to a page, remembers the last one, dark pages
+• Tap a ZIP: open it or extract it
+• Copying, moving and backups better protected against interruptions

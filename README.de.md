@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.4.1" src="https://img.shields.io/badge/Version-1.4.1-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.4.0" src="https://img.shields.io/badge/Version-1.4.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
 <!-- /AUTO:badges -->
@@ -26,14 +26,15 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/neu.html">Was ist neu</a> · <a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
 
 <!-- AUTO:new -->
-> **Neu in 1.4.1**
-> - Startseite: ein Tipp auf das Haus im Ordnerpfad führt immer zurück
-> - Das App-Symbol öffnet deine Startseite, auch nach einer Ordner-Verknüpfung
-> - Video: Wiedergabelisten, und Videos als Musik abspielen
-> - Kopieren, Verschieben und Sichern: noch besser gegen Abbrüche geschützt
-> - Texteditor: Text einer gelöschten Datei als neue Datei speichern
-> - PDF braucht weniger Speicher
-> - Viele Fehlerbehebungen beim Übertragen auf den Fernseher, bei Video und Netzwerk
+> **Neu in 1.4.0**
+> - Neues Design mit 12 Akzentfarben: Einstellungen, Aussehen
+> - Bilder: Zeitleiste mit großen und kleinen Kacheln, neuer Zuschnitt, Teilen fragt nach der Fassung
+> - Mit einem Tipp zur Startseite, größere Vorschau der letzten Dateien
+> - Video: Wiedergabelisten, Videos als Musik, bis 3-fach
+> - „Im Ordner zeigen“ führt sichtbar zur Datei
+> - PDF: Seite wählen, letzte Seite, dunkle Seiten
+> - ZIP antippen: öffnen oder entpacken
+> - Kopieren, Verschieben und Sichern besser gegen Abbrüche geschützt
 >
 > [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
 <!-- /AUTO:new -->
@@ -46,7 +47,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.4.1 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.4.0 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
