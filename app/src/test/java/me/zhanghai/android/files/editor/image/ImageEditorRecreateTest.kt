@@ -18,6 +18,7 @@ import java.time.Duration
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import java8.nio.file.Paths
@@ -133,15 +134,21 @@ class ImageEditorRecreateTest {
         val controller = Robolectric.buildActivity(ImageEditorActivity::class.java, intent)
             .create(saved).start()
         try {
+            val fragment = controller.get().supportFragmentManager.fragments.single() as ImageEditorFragment
+            assertFalse(ViewModelProvider(fragment)[ImageEditorViewModel::class.java].isLoaded)
             controller.get().onBackPressedDispatcher.onBackPressed()
             assertFalse(controller.get().isFinishing)
             assertTrue(ImageEditorDrafts.read(draftName) != null)
-            assertTrue((ShadowDialog.getLatestDialog() as AlertDialog).isShowing)
+            val before = ShadowDialog.getLatestDialog() as AlertDialog
+            assertTrue(before.isShowing)
 
             controller.recreate()
             val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            assertNotSame(before, dialog)
+            assertFalse(before.isShowing)
             assertTrue(dialog.isShowing)
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+            waitFor { controller.get().isFinishing && !dialog.isShowing }
             assertTrue(controller.get().isFinishing)
         } finally {
             controller.pause().stop().destroy()
@@ -221,7 +228,7 @@ class ImageEditorRecreateTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(5)
+            Thread.yield()
         }
     }
 }

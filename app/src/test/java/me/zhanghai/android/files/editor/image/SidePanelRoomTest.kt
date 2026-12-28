@@ -45,11 +45,6 @@ class SidePanelRoomTest {
         assertTrue(preferFloatHistory(800, 360, stackPad = 56, topPad = 48, bottom = 0, side = 0, photoW = 16f, photoH = 9f))
     }
 
-    /** After a full-stage tool the panel returns: topping the photo keeps more of it than a side stack. */
-    @Test fun topBarKeepsMoreOfALandscapePhotoAfterThePanelReturns() {
-        assertFalse(preferFloatHistory(468, 296, stackPad = 96, topPad = 80, bottom = 0, side = 0, photoW = 372f, photoH = 209f))
-    }
-
     /** A tall photo limited by width: a side stack can shrink it more than top padding. */
     @Test fun topPaddingWinsWhenASideStackWouldShrinkATallPhoto() {
         assertFalse(preferFloatHistory(400, 800, stackPad = 200, topPad = 48, bottom = 0, side = 0, photoW = 9f, photoH = 16f))

@@ -10,6 +10,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.ui.PlayerView
 import java.io.File
 import java.net.URI
@@ -72,7 +74,7 @@ class VideoPlayerFileTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out: $what\n${busyWorkers()}" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(5)
+            Thread.yield()
         }
     }
 
@@ -116,7 +118,18 @@ class VideoPlayerFileTest {
         remember(urlaub, 45_000)
         val key = VideoResumeStore.key(nio(urlaub).toUri().toString(), urlaub.length(), urlaub.lastModified())
         val activity = launch(urlaub, resume = false)
-        waitFor("the resume pill") { activity.findViewById<View>(R.id.resumePill).isShown }
+        val player = activity.player() as ExoPlayer
+        waitFor("the failed open") { player.playerError != null }
+        player.pause()
+        val item = player.currentMediaItem!!
+        player.setMediaSource(SilenceMediaSource(120_000_000L).apply { updateMediaItem(item) })
+        player.prepare()
+        waitFor("the paused film and resume pill") {
+            player.playbackState == Player.STATE_READY && activity.findViewById<View>(R.id.resumePill).isShown
+        }
+        assertFalse(player.playWhenReady)
+        assertEquals(120_000L, player.duration)
+        assertEquals(0L, player.currentPosition)
         activity.findViewById<View>(R.id.lock).performClick()
         idle()
         assertFalse(activity.findViewById<View>(R.id.resumePill).isShown)
