@@ -138,7 +138,7 @@ pick() {
 paste_offered() {
     local t label="copy here|hierher kopieren"; [ "$1" = copy ] || label="move here|hierher verschieben"
     ui wait action_paste 5 >/dev/null 2>&1; t=$(ui texts)
-    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
+    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt|items?|Elemente?)\|" <<<"$t"
 }
 # clash_name: the file the open name clash dialog asks about (empty when that dialog is not open).
 clash_name() {

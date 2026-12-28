@@ -666,7 +666,7 @@ mv_pick() {
 mv_paste_bar() {
     local t label="copy here|hierher kopieren"; [ "$1" = copy ] || label="move here|hierher verschieben"
     ui wait action_paste 5 >/dev/null 2>&1; t=$(ui texts)
-    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt)\|" <<<"$t"
+    grep -qiE "^($label)\|action_paste\|" <<<"$t" && grep -qE "^$2 (selected|ausgewählt|items?|Elemente?)\|" <<<"$t"
 }
 # mv_more LABEL: the selection bar's overflow entry (Copy to…, Move to…, Select all).
 mv_more() { ui tap selectionMoreButton >/dev/null; sleep 0.5; more_entry "$1"; ui tap "$1" >/dev/null; sleep 1.5; }
