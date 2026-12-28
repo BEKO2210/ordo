@@ -35,6 +35,7 @@ import me.zhanghai.android.files.player.SoundEffectController
 import me.zhanghai.android.files.player.TransportFader
 import me.zhanghai.android.files.player.TruePeakLimiter
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
+import me.zhanghai.android.files.viewer.video.picture.VideoPicture
 import me.zhanghai.android.files.player.headphones.HeadphoneStages
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
@@ -415,7 +416,10 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         if (value == delayMs) return
         delayMs = value
         delay.delayMs = value
-        player?.let { it.seekTo(it.currentPosition) }
+        player?.let { player ->
+            val position = if (player.isPlaying) player.currentPosition else VideoPicture.redrawSeekMs(player.currentPosition)
+            player.seekTo(position)
+        }
     }
 
     /** A new film: its own level; the delay stays the output's. */

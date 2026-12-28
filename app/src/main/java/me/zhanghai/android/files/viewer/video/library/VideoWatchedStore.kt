@@ -28,7 +28,9 @@ class VideoWatchedStore(context: Context) {
     /** From the player: [resumeKey] is its resume key; marks the video once it is finished. */
     fun onProgress(resumeKey: String, positionMs: Long, durationMs: Long) {
         if (!VideoShelves.isFinished(positionMs, durationMs)) return
-        VideoShelves.watchedKeyFromResumeKey(resumeKey)?.let { set(listOf(it), true) }
+        VideoShelves.watchedKeyFromResumeKey(resumeKey)?.let { key ->
+            if (!preferences.contains(key)) set(listOf(key), true)
+        }
     }
 
     companion object {

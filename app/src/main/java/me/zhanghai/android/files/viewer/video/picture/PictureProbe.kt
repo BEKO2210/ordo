@@ -12,8 +12,10 @@ import android.media.MediaFormat
 import android.net.Uri
 import android.util.Log
 import android.util.LruCache
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -25,17 +27,29 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal object PictureProbe {
     private const val TIMEOUT_MS = 400L
     private val cache = LruCache<String, PicturePolicy.Probe>(64)
+    // Not a child of the caller: a timeout must not keep waiting for MediaExtractor on the caller's coroutine.
+    private val probeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Tests only: when set, [probe] uses this instead of [read] (still on IO, still behind the timeout). */
+    internal var probeReaderForTest: (suspend (Context, Uri) -> PicturePolicy.Probe?)? = null
 
     suspend fun probe(context: Context, mediaId: String): PicturePolicy.Probe? {
         cache.get(mediaId)?.let { return it }
         val uri = Uri.parse(mediaId)
         if (uri.scheme != "file" && uri.scheme != ContentResolver.SCHEME_CONTENT) return null
-        // The extractor's native read can't be interrupted: after the timeout it finishes unseen.
-        val probe = withTimeoutOrNull(TIMEOUT_MS) {
-            runInterruptible(Dispatchers.IO) { read(context.applicationContext, uri) }
+        val appContext = context.applicationContext
+        val deferred = probeScope.async(Dispatchers.IO) {
+            probeReaderForTest?.invoke(appContext, uri) ?: read(appContext, uri)
+        }
+        val probe = withTimeoutOrNull(TIMEOUT_MS) { deferred.await() }
+        if (probe == null) {
+            deferred.invokeOnCompletion {
+                if (it == null) deferred.getCompleted()?.let { late -> cache.put(mediaId, late) }
+            }
+        } else {
+            cache.put(mediaId, probe)
         }
         if (Log.isLoggable(PICTURE_LOG_TAG, Log.DEBUG)) Log.d(PICTURE_LOG_TAG, "probe $mediaId: $probe")
-        probe?.let { cache.put(mediaId, it) }
         return probe
     }
 

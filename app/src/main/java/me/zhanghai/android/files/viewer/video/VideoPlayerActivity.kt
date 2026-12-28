@@ -524,11 +524,12 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         castSession?.release()
         subtitles?.release()
+        // Before the frame loader shuts down: session teardown may still ask it for a cover bitmap.
+        session?.release()
+        session = null
         background?.release()
         background = null
         seekPro?.release()
-        session?.release()
-        session = null
         videoSound?.release()
         videoSound = null
         player?.release()

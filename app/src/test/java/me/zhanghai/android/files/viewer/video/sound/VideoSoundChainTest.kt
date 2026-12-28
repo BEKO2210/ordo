@@ -13,8 +13,10 @@ import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.KlangAudioProcessor
 import me.zhanghai.android.files.player.KlangStage
 import me.zhanghai.android.files.player.TruePeakLimiter
+import me.zhanghai.android.files.viewer.video.picture.VideoPicture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
@@ -401,6 +403,12 @@ class VideoSoundChainTest {
         assertEquals(value, VideoSoundCodec.decode(VideoSoundCodec.encode(value)))
         assertEquals(VideoSoundSettings(), VideoSoundCodec.decode("{broken"))
         assertEquals(VideoSoundMath.DIALOG_STRONG, VideoSoundCodec.decode("""{"dialog":9}""").dialogLevel)
+    }
+
+    @Test
+    fun avDelayWhilePausedNeedsARealSeek() {
+        assertEquals(9_032L, VideoPicture.redrawSeekMs(9_033L))
+        assertNotEquals(9_033L, VideoPicture.redrawSeekMs(9_033L))
     }
 
     @Test
