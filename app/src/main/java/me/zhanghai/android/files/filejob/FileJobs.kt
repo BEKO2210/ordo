@@ -38,6 +38,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.OutputStream
+import java.net.SocketTimeoutException
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.nio.channels.Channels
@@ -339,9 +340,20 @@ private fun FileJob.throwIfInterrupted() {
     }
 }
 
+/** A real cancel (interrupt); [java.net.SocketTimeoutException] is also an InterruptedIOException. */
+internal fun InterruptedIOException.isJobCancel(): Boolean {
+    if (this is SocketTimeoutException) return false
+    var cause: Throwable? = cause
+    while (cause != null) {
+        if (cause is SocketTimeoutException) return false
+        cause = cause.cause
+    }
+    return true
+}
+
 private fun Exception.isInterruptedFileJob(): Boolean =
-    this is InterruptedIOException || this is ArchiveException && code == OsConstants.EINTR ||
-        Thread.interrupted()
+    this is InterruptedIOException && isJobCancel() ||
+        this is ArchiveException && code == OsConstants.EINTR || Thread.interrupted()
 
 @Throws(IOException::class)
 private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes: Int): ScanInfo {
@@ -368,7 +380,7 @@ private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes:
             @Throws(IOException::class)
             override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
                 exception.printStackTrace()
-                if (exception is InterruptedIOException) {
+                if (exception is InterruptedIOException && exception.isJobCancel()) {
                     throw exception
                 }
                 scanInfo.incrementFileCount()
@@ -663,6 +675,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 @Throws(InterruptedIOException::class)
 private fun FileJob.showUserAction(exception: UserActionRequiredException): Boolean {
     var question: Intent? = null
+    service.beginWaiting()
     return try {
         runBlocking {
             suspendCoroutine { continuation ->
@@ -685,6 +698,8 @@ private fun FileJob.showUserAction(exception: UserActionRequiredException): Bool
     } catch (e: InterruptedException) {
         question?.let { BackgroundActivityStarter.cancel(it) }
         throw InterruptedIOException().apply { initCause(e) }
+    } finally {
+        service.endWaiting()
     }
 }
 
@@ -718,6 +733,7 @@ private fun <T : Any> FileJob.ask(
     createIntent: (answer: (T) -> Unit) -> Intent
 ): T {
     var question: Intent? = null
+    service.beginWaiting()
     return try {
         runBlocking {
             suspendCoroutine { continuation ->
@@ -731,6 +747,8 @@ private fun <T : Any> FileJob.ask(
     } catch (e: InterruptedException) {
         question?.let { BackgroundActivityStarter.cancel(it) }
         throw InterruptedIOException().apply { initCause(e) }
+    } finally {
+        service.endWaiting()
     }
 }
 
@@ -795,7 +813,7 @@ private fun FileJob.handleVisitFailed(
     actionAllInfo: ActionAllInfo,
     type: CopyMoveType?
 ): FileVisitResult {
-    if (exception is InterruptedIOException) {
+    if (exception is InterruptedIOException && exception.isJobCancel()) {
         throw exception
     }
     exception.printStackTrace()
@@ -948,7 +966,7 @@ class ArchiveFileJob(
     /** Asks whether to go on without [file], which cannot be read; false to try it again. */
     @Throws(IOException::class)
     private fun skipUnreadable(file: Path, exception: IOException, transferInfo: TransferInfo): Boolean {
-        if (exception is InterruptedIOException) throw exception
+        if (exception is InterruptedIOException && exception.isJobCancel()) throw exception
         exception.printStackTrace()
         if (!skipReadErrors) {
             val result = showErrorDialog(
@@ -1027,9 +1045,8 @@ private fun FileJob.archive(
         transferInfo.incrementTransferredFileCount()
         postArchiveNotification(transferInfo, file)
         return true
-    } catch (e: InterruptedIOException) {
-        throw e
     } catch (e: IOException) {
+        if (e is InterruptedIOException && e.isJobCancel()) throw e
         if (!writer.isEntryStarted) {
             return !skipUnreadable(file, e, transferInfo)
                 && archive(file, writer, entryName, archiveFile, transferInfo, skipUnreadable)
@@ -1309,9 +1326,8 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
             } else {
                 path.createFile()
             }
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
@@ -1391,9 +1407,8 @@ class DeleteFileJob(
             val entry = Trash.moveToTrashEntry(path)
             trashed += CommandRunner.Trashed(File(entry.originalPath), entry)
             return true
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipDeleteError) {
                 return true
@@ -1496,9 +1511,8 @@ private fun FileJob.delete(
                 transferInfo.incrementTransferredFileCount()
                 postDeleteNotification(transferInfo, path)
             }
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipDeleteError) {
                 if (transferInfo != null) {
@@ -1577,9 +1591,8 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             val target = targetDirectory.resolveForeign(source.fileName)
             try {
                 moveAtomically(source, target)
-            } catch (e: InterruptedIOException) {
-                throw e
             } catch (e: IOException) {
+                if (e is InterruptedIOException && e.isJobCancel()) throw e
                 sourcesToMove.add(source)
             }
             throwIfInterrupted()
@@ -1618,9 +1631,8 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     moveAtomically(directory, directoryInTarget)
                     throwIfInterrupted()
                     return FileVisitResult.SKIP_SUBTREE
-                } catch (e: InterruptedIOException) {
-                    throw e
                 } catch (e: IOException) {
+                    if (e is InterruptedIOException && e.isJobCancel()) throw e
                     e.printStackTrace()
                 }
                 // False when the target directory already existed: the walk then merges and must not take its colour.
@@ -1641,11 +1653,12 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 val fileInTarget = directoryTargets.of(file)
                 try {
                     moveAtomically(file, fileInTarget)
+                    transferInfo.addTransferredFile(fileInTarget)
+                    ++transferInfo.finishedFileCount
                     throwIfInterrupted()
                     return FileVisitResult.CONTINUE
-                } catch (e: InterruptedIOException) {
-                    throw e
                 } catch (e: IOException) {
+                    if (e is InterruptedIOException && e.isJobCancel()) throw e
                     e.printStackTrace()
                 }
                 val moved = moveByCopy(file, fileInTarget, transferInfo, actionAllInfo)
@@ -1720,7 +1733,7 @@ private fun isEmptyDirectory(directory: Path): Boolean =
     try {
         directory.newDirectoryStream().use { !it.iterator().hasNext() }
     } catch (e: IOException) {
-        if (e is InterruptedIOException) throw e
+        if (e is InterruptedIOException && e.isJobCancel()) throw e
         e.printStackTrace()
         false
     }
@@ -1966,9 +1979,8 @@ private fun FileJob.copyOrMove(
                 }
                 FileJobConflictAction.CANCEL -> throw InterruptedIOException()
             }
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             // Android 11+ refuses such a name on shared storage as if it were a missing permission.
             if (e is InvalidFileNameException || e is AccessDeniedException) {
@@ -2228,9 +2240,8 @@ private fun FileJob.rename(path: Path, newPath: Path) {
         retry = false
         try {
             moveAtomically(path, newPath)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
@@ -2323,9 +2334,8 @@ private fun FileJob.restoreSeLinuxContext(
             path.restoreSeLinuxContext(*options)
             transferInfo.incrementTransferredFileCount()
             postRestoreSeLinuxContextNotification(transferInfo, path)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipRestoreSeLinuxContextError) {
                 transferInfo.skipFileIgnoringSize()
@@ -2473,9 +2483,8 @@ private fun FileJob.setGroup(
             path.setGroup(group, *options)
             transferInfo.incrementTransferredFileCount()
             postSetGroupNotification(transferInfo, path)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipSetGroupError) {
                 transferInfo.skipFileIgnoringSize()
@@ -2619,9 +2628,8 @@ private fun FileJob.setMode(
             path.setMode(mode)
             transferInfo.incrementTransferredFileCount()
             postSetModeNotification(transferInfo, path)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipSetModeError) {
                 transferInfo.skipFileIgnoringSize()
@@ -2739,9 +2747,8 @@ private fun FileJob.setOwner(
             path.setOwner(owner, *options)
             transferInfo.incrementTransferredFileCount()
             postSetOwnerNotification(transferInfo, path)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipSetOwnerError) {
                 transferInfo.skipFileIgnoringSize()
@@ -2867,9 +2874,8 @@ private fun FileJob.setSeLinuxContext(
             path.setSeLinuxContext(seLinuxContext.toByteString(), *options)
             transferInfo.incrementTransferredFileCount()
             postSetSeLinuxContextNotification(transferInfo, path)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (actionAllInfo.skipSetSeLinuxContextError) {
                 transferInfo.skipFileIgnoringSize()
@@ -3132,9 +3138,8 @@ private fun FileJob.write(
             } else {
                 writeForeignReplacing(file, writeTo)
             }
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
@@ -3289,7 +3294,11 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
         return
     }
     val target = transferInfo.target!!
-    val title = getString(R.string.file_job_write_notification_title_format, getFileName(target))
+    val title = if (namesVaultFiles) {
+        getString(R.string.file_job_write_notification_title)
+    } else {
+        getString(R.string.file_job_write_notification_title_format, getFileName(target))
+    }
     val size = transferInfo.size
     val sizeString = size.asFileSize().formatHumanReadable(service)
     val transferredSize = transferInfo.transferredSize
@@ -3340,9 +3349,8 @@ class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
                 restoredPaths.add(target)
                 if (target.toString() != entry.originalPath) renamed += entry.name to target.fileName.toString()
                 return
-            } catch (e: InterruptedIOException) {
-                throw e
             } catch (e: IOException) {
+                if (e is InterruptedIOException && e.isJobCancel()) throw e
                 e.printStackTrace()
                 val result = showErrorDialog(
                     getString(R.string.file_job_restore_trash_error_title),
@@ -3431,9 +3439,8 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                 // named ".ts" is recognized by its content.
                 VideoThumbnailFetcher.clearCache()
                 return
-            } catch (e: InterruptedIOException) {
-                throw e
             } catch (e: IOException) {
+                if (e is InterruptedIOException && e.isJobCancel()) throw e
                 logVaultError(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
@@ -3491,9 +3498,8 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                     throw IOException("Cannot remove ${entry.name} from the vault")
                 }
                 return
-            } catch (e: InterruptedIOException) {
-                throw e
             } catch (e: IOException) {
+                if (e is InterruptedIOException && e.isJobCancel()) throw e
                 logVaultError(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_restore_trash_error_title),
@@ -3924,7 +3930,7 @@ class RestoreBackupJob(
         } catch (e: Exception) {
             // What is wrong with the backup stops the restore; a vault that cannot take the file counts as failed.
             if (e !is IOException || e is ArchiveException || e is CorruptRestoreArchiveException ||
-                e is InterruptedIOException) {
+                (e is InterruptedIOException && e.isJobCancel())) {
                 throw e
             }
             e.printStackTrace()
@@ -3948,9 +3954,8 @@ class RestoreBackupJob(
                 }
             }
             digest.digest().contentEquals(hash)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             // A vault file that cannot be read is no reason to drop the one from the backup.
             e.printStackTrace()
             false
@@ -3976,9 +3981,8 @@ class RestoreBackupJob(
         val digest = if (twins.isEmpty()) null else MessageDigest.getInstance("SHA-256")
         var sink = try {
             RestoreEntrySink.create(storageRoot, destination)
-        } catch (e: InterruptedIOException) {
-            throw e
         } catch (e: Exception) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
             null
         }
@@ -4381,9 +4385,8 @@ class BackupJob(
                         throwIfInterrupted()
                         val inputStream = try {
                             source.open()
-                        } catch (e: InterruptedIOException) {
-                            throw e
                         } catch (e: IOException) {
+                            if (e is InterruptedIOException && e.isJobCancel()) throw e
                             e.printStackTrace()
                             skipped += source.name
                             skippedSize += source.size
@@ -4431,7 +4434,8 @@ class BackupJob(
             }
         } catch (e: Exception) {
             // A blocked write that gets cancelled fails with the interrupt flag still set.
-            val isCancelled = e is InterruptedIOException || Thread.interrupted()
+            val isCancelled =
+                (e is InterruptedIOException && e.isJobCancel()) || Thread.interrupted()
             deleteTarget()
             if (isCancelled && service.isTimedOut) {
                 postIfCurrent(
@@ -4512,7 +4516,7 @@ class BackupJob(
                 }
 
                 override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
-                    if (exception is InterruptedIOException) {
+                    if (exception is InterruptedIOException && exception.isJobCancel()) {
                         throw exception
                     }
                     exception.printStackTrace()

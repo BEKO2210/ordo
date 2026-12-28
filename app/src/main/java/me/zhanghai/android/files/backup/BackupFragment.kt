@@ -65,9 +65,11 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.createOpenDocumentTreeIntentCompat
 import me.zhanghai.android.files.compat.directoryCompat
@@ -119,6 +121,7 @@ class BackupFragment : Fragment() {
 
     private var items = emptyList<BackupItem>()
     private var isItemsLoaded = false
+    private var loadItemsJob: Job? = null
 
     /** The file the picker made, kept until the list is loaded: after a rotation the result comes first. */
     private var pendingTarget: Uri? = null
@@ -283,11 +286,12 @@ class BackupFragment : Fragment() {
                         errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
                         showToast(errString)
                     }
-                    // Without the unlock the other files still come back. A prompt the system closed (the app
-                    // went to the background) is no answer: the preview stays.
+                    // A prompt the system closed (the app went to the background) is no answer: the preview stays.
+                    // Back must not start a restore; restore without vault is an explicit second choice.
                     val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                    if (view != null) binding.statusButton.isEnabled = true
                     if (preview != null && errorCode != BiometricPrompt.ERROR_CANCELED) {
-                        startRestore(preview, false)
+                        offerRestoreWithoutVault()
                     }
                 }
             }
@@ -297,9 +301,16 @@ class BackupFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             // There is no broadcast for "a drive is plugged in but not mounted yet".
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    updateUsb()
-                    delay(USB_POLL_INTERVAL_MILLIS)
+                try {
+                    while (true) {
+                        updateUsb()
+                        delay(USB_POLL_INTERVAL_MILLIS)
+                    }
+                } finally {
+                    // Home leaves STARTED but keeps the view: stop the pulse so API 24–32 do not keep vsync.
+                    usbPulse?.cancel()
+                    usbPulse = null
+                    binding.usbIcon.alpha = 1f
                 }
             }
         }
@@ -496,7 +507,8 @@ class BackupFragment : Fragment() {
         val context = requireContext()
         val standardDirectories = StandardDirectoriesLiveData.valueCompat
         val extraFolders = Settings.BACKUP_EXTRA_FOLDERS.valueCompat
-        viewLifecycleOwner.lifecycleScope.launch {
+        loadItemsJob?.cancel()
+        loadItemsJob = viewLifecycleOwner.lifecycleScope.launch {
             items = withContext(Dispatchers.IO) {
                 loadBackupItems(context, standardDirectories, extraFolders)
             }
@@ -766,7 +778,24 @@ class BackupFragment : Fragment() {
             passwordBinding.passwordEdit.requestFocus()
         }
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        // The dialog has its own window; the activity's FLAG_SECURE does not cover it.
+        if (!BuildConfig.DEBUG) {
+            dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         dialog.show()
+    }
+
+    /** After the unlock prompt was left or failed: only an explicit yes restores without vault files. */
+    private fun offerRestoreWithoutVault() {
+        if (!isAdded) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(R.string.restore_without_vault_message)
+            .setPositiveButton(R.string.restore_without_vault_action) { _, _ ->
+                val current = BackupStatusLiveData.value as? BackupStatus.RestorePreview
+                if (current != null) startRestore(current, false)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun updateStatus(status: BackupStatus) {
@@ -924,8 +953,11 @@ class BackupFragment : Fragment() {
                     pickBackup()
                 }
                 binding.statusButton.isVisible = true
+                binding.statusButton.isEnabled = true
                 binding.statusButton.setText(R.string.restore_confirm_action)
                 binding.statusButton.setOnClickListener {
+                    // A second tap before RestoreRunning arrives must not start another job.
+                    it.isEnabled = false
                     // Vault files go back into the vault, so the vault is unlocked first, as for a backup of it.
                     if (status.vaultFileCount > 0 && isDeviceSecure) {
                         biometricPrompt.authenticate(
@@ -1063,6 +1095,8 @@ class BackupFragment : Fragment() {
     }
 
     private fun startRestore(preview: BackupStatus.RestorePreview, restoreVault: Boolean) {
+        // Still the preview: a second call after RestoreRunning was posted must not start another job.
+        if (BackupStatusLiveData.value !is BackupStatus.RestorePreview) return
         FileJobService.restoreBackup(
             preview.source, preview.password, preview.fileCount, preview.size, preview.vaultFileCount,
             restoreVault, requireContext()

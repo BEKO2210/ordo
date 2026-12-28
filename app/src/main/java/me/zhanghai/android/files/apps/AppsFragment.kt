@@ -187,8 +187,9 @@ class AppsFragment : Fragment() {
                 true
             }
             R.id.action_show_system_apps -> {
-                viewModel.setShowSystemApps(!item.isChecked)
-                requireActivity().invalidateOptionsMenu()
+                // Toggle in place: invalidateOptionsMenu collapses an open search and clears its query.
+                item.isChecked = !item.isChecked
+                viewModel.setShowSystemApps(item.isChecked)
                 true
             }
             else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)

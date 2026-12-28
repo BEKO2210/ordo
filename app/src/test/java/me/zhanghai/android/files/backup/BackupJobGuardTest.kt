@@ -26,4 +26,11 @@ class BackupJobGuardTest {
             assertTrue(name, secure.contains("window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)"))
         }
     }
+
+    @Test
+    fun restorePasswordDialogSetsSecureOnItsOwnWindow() {
+        val fragment = File("src/main/java/me/zhanghai/android/files/backup/BackupFragment.kt").readText()
+        val dialog = fragment.substringAfter("private fun showRestorePasswordDialog").substringBefore("private fun offerRestoreWithoutVault")
+        assertTrue(dialog.contains("dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)"))
+    }
 }

@@ -128,9 +128,11 @@ class VaultViewModel : ViewModel() {
         }
     }
 
-    fun consumeOpenedFile() {
+    /** Clears the one-shot open; the fragment calls [onViewerStarted] only after the viewer actually started. */
+    fun consumeOpenedFile(): Pair<Uri, VaultEntry>? {
+        val opened = _openedFile.value
         _openedFile.value = null
-        onViewerStarted()
+        return opened
     }
 
     /** A viewer is on top: stopping now must not lock the vault under it. */

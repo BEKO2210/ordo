@@ -173,6 +173,7 @@
         <item quantity="other">Stelle SELinux Kontext von %1$,d Dateien wieder her</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">Schreibe</string>
     <string name="file_job_write_notification_title_format">Schreibe \"%1$s\"</string>
     <string name="file_job_create_error_title">Fehler beim Erstellen</string>
     <string name="file_job_create_error_message_format">Es ist ein Fehler beim Erstellen der Datei \"%1$s\" aufgetreten.\n%2$s</string>
@@ -907,9 +908,11 @@
         <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie wurden ausgelassen, weil der Tresor nicht entsperrt wurde. Stelle die Sicherung erneut wieder her und entsperre den Tresor, um sie zurückzuholen.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
-        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Ohne Entsperren werden nur die übrigen Dateien wiederhergestellt.</item>
+        <item quantity="one">Die Sicherung enthält außerdem %1$d Tresordatei. Sie kommt zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Du kannst auch nur die übrigen Dateien wiederherstellen.</item>
+        <item quantity="other">Die Sicherung enthält außerdem %1$d Tresordateien. Sie kommen zurück in den Tresor, verschlüsselt für dieses Gerät. Ordo bittet dich vorher, den Tresor zu entsperren. Du kannst auch nur die übrigen Dateien wiederherstellen.</item>
     </plurals>
+    <string name="restore_without_vault_message">Die übrigen Dateien ohne Tresordateien wiederherstellen?</string>
+    <string name="restore_without_vault_action">Ohne Tresordateien wiederherstellen</string>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d Datei ist wieder im Tresor.</item>
         <item quantity="other">%1$d Dateien sind wieder im Tresor.</item>

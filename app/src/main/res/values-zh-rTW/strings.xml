@@ -147,6 +147,7 @@
         <item quantity="other">正在還原 %1$,d 個檔案的 SELinux 上下文</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title">正在寫入</string>
     <string name="file_job_write_notification_title_format">正在寫入「%1$s」</string>
     <string name="file_job_create_error_title">建立時發生錯誤</string>
     <string name="file_job_create_error_message_format">在建立「%1$s」時發生錯誤。\n%2$s</string>
@@ -860,8 +861,10 @@
         <item quantity="other">此備份還包含 %1$d 個保險庫檔案。由於保險庫未解鎖，這些檔案被略過。請再次還原備份並解鎖保險庫，即可取回它們。</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。它們會回到保險庫，並為此裝置加密。Ordo 會先請你解鎖保險庫。如果不解鎖，只會還原其餘檔案。</item>
+        <item quantity="other">此備份還包含 %1$d 個保險庫檔案。它們會回到保險庫，並為此裝置加密。Ordo 會先請你解鎖保險庫。你也可以只還原其餘檔案。</item>
     </plurals>
+    <string name="restore_without_vault_message">是否在不含保險庫檔案的情況下還原其餘檔案？</string>
+    <string name="restore_without_vault_action">不含保險庫檔案地還原</string>
     <plurals name="restore_vault_done_format">
         <item quantity="other">%1$d 個檔案已回到保險庫。</item>
     </plurals>

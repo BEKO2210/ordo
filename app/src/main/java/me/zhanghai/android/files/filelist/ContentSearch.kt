@@ -13,6 +13,7 @@ import java8.nio.file.Files
 import java8.nio.file.Path
 import java8.nio.file.SimpleFileVisitor
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.util.composed
 
@@ -74,9 +75,8 @@ class ContentSearch(query: String, useRegex: Boolean, private val searchContent:
                     attributes.isRegularFile && attributes.size() <= MAX_CONTENT_SIZE &&
                     try {
                         file.newInputStream().use { contentMatches(it) }
-                    } catch (e: InterruptedIOException) {
-                        throw e
                     } catch (e: IOException) {
+                        if (e is InterruptedIOException && e.isJobCancel()) throw e
                         false
                     }
                 if (matches) {
