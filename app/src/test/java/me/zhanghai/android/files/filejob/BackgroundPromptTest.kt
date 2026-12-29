@@ -14,8 +14,12 @@ import android.content.Intent
 import android.os.Looper
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.IOException
 import java.net.URI
+import java.time.Duration
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
@@ -162,6 +166,40 @@ class BackgroundPromptTest : FileJobTestBase() {
         } finally {
             VaultSession.lock()
         }
+    }
+
+    /** Android takes the dialog down for its memory, then Ordo is opened from the launcher: the job must not wait forever. */
+    @Test
+    fun aQuestionThatAndroidTookDownIsAskedAgain() {
+        BackgroundActivityStarter.initialize(RuntimeEnvironment.getApplication())
+        val locked = file("src/a.txt").apply {
+            setReadable(false)
+            assumeLocked(canRead())
+        }
+        val target = dir("target")
+        FileJobService.copy(listOf(locked.path()), target.path(), context)
+        val (_, intent) = question(FileJobErrorDialogActivity::class.java)
+        notificationManager.cancelAll()
+        Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, intent).setup().pause().stop().destroy()
+        assertEquals(1, FileJobService.runningJobCount)
+
+        mockkObject(BackgroundActivityStarter)
+        every { BackgroundActivityStarter.isInForeground } returns true
+        val home = Robolectric.buildActivity(Activity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        val again = generateSequence { shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity }
+            .single { it.component?.className == FileJobErrorDialogActivity::class.java.name }
+        Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, again).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        awaitIdle()
+
+        // Answered: nothing is asked a third time.
+        home.pause().resume()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+        home.pause().stop().destroy()
+        unmockkObject(BackgroundActivityStarter)
     }
 
     /** Opening a file, sharing or installing is no question: started once, never kept to be started again. */

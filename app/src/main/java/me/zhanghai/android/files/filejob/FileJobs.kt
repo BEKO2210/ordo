@@ -704,9 +704,9 @@ private fun FileJob.showUserAction(exception: UserActionRequiredException): Bool
             }
         }
     } catch (e: InterruptedException) {
-        question?.let { BackgroundActivityStarter.cancel(it) }
         throw InterruptedIOException().apply { initCause(e) }
     } finally {
+        question?.let { BackgroundActivityStarter.cancel(it) }
         service.endWaiting(this)
     }
 }
@@ -753,9 +753,9 @@ private fun <T : Any> FileJob.ask(
             }
         }
     } catch (e: InterruptedException) {
-        question?.let { BackgroundActivityStarter.cancel(it) }
         throw InterruptedIOException().apply { initCause(e) }
     } finally {
+        question?.let { BackgroundActivityStarter.cancel(it) }
         service.endWaiting(this)
     }
 }
