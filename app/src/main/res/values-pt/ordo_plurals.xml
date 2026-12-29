@@ -401,4 +401,34 @@
         <item quantity="many">%1$s ms · %2$s ms, %3$d de buffers no último segundo</item>
         <item quantity="other">%1$s ms · %2$s ms, %3$d buffers no último segundo</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Excluir %1$d cópia permanentemente?</item>
+        <item quantity="other">Excluir %1$d cópias permanentemente?</item>
+        <item quantity="many">Excluir %1$d cópias permanentemente?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Mover %1$d cópia para a lixeira?</item>
+        <item quantity="other">Mover %1$d cópias para a lixeira?</item>
+        <item quantity="many">Mover %1$d cópias para a lixeira?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Excluir %1$d cópia?</item>
+        <item quantity="other">Excluir %1$d cópias?</item>
+        <item quantity="many">Excluir %1$d cópias?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">e mais %1$d grupo</item>
+        <item quantity="other">e mais %1$d grupos</item>
+        <item quantity="many">e mais %1$d grupos</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d cópia excluída. Fica uma por grupo.</item>
+        <item quantity="other">%1$d cópias excluídas. Fica uma por grupo.</item>
+        <item quantity="many">%1$d cópias excluídas. Fica uma por grupo.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d cópia excluída, %2$d delas permanentemente. Fica uma por grupo.</item>
+        <item quantity="other">%1$d cópias excluídas, %2$d delas permanentemente. Fica uma por grupo.</item>
+        <item quantity="many">%1$d cópias excluídas, %2$d delas permanentemente. Fica uma por grupo.</item>
+    </plurals>
 </resources>

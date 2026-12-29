@@ -841,7 +841,7 @@ internal object ImageFileUnits {
             }
         }
 
-        fun complete(success: Boolean?) {
+        fun complete(success: Boolean?) = LinuxCopyMove.duringCleanup {
             try {
                 if (!target.isLinuxPath && !exists(target.parent)) throw NoSuchFileException(target.parent.toString())
                 if (exists(backup)) {

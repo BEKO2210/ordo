@@ -1015,10 +1015,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d selecionados · %2$s</string>
     <string name="analysis_delete">Excluir</string>
-    <string name="analysis_select_all_but_newest">Selecionar extras e manter a cópia pessoal mais antiga</string>
+    <string name="analysis_select_all_but_newest">Selecionar cópias extras</string>
     <string name="duplicate_rule">Uma cópia sempre fica.</string>
     <string name="analysis_interrupted_deletion">O Ordo foi fechado antes de mostrar o resultado da limpeza. Alguns arquivos podem ter sido excluídos permanentemente. Confira as pastas e a lixeira. Não é mais possível desfazer essa ação.</string>
-    <string name="duplicate_order">Primeiro suas pastas, como DCIM, depois as de apps e mensagens e, por último, os caches e as miniaturas. A cópia mais antiga aparece primeiro em cada grupo. A seleção rápida ignora a primeira cópia e Android/media. Para excluir todas as cópias, abra as pastas.</string>
     <string name="duplicate_only">Única cópia, mantida</string>
     <string name="duplicate_kept">Manter</string>
     <string name="analysis_installed_apks">APKs com a mesma versão ou uma mais recente instalada</string>
@@ -1031,7 +1030,13 @@
     <string name="duplicate_stays">Manter: %1$s</string>
     <string name="duplicate_unsafe">Grupo ignorado. Um arquivo sumiu, mudou ou não foi possível confirmar que é uma cópia independente e idêntica. Analise novamente.</string>
     <string name="duplicate_failed">Não foi possível remover alguns arquivos.</string>
-    <string name="duplicate_permanent">Excluir permanentemente %1$d sem passar pela lixeira? “Desfazer” aparece por pouco tempo. Só é possível recriar as cópias se o arquivo mantido não tiver mudado e o nome original estiver livre.</string>
+    <string name="duplicate_which">“Manter” indica qual.</string>
+    <string name="duplicate_remove">Remover</string>
+    <string name="duplicate_permanent">Excluir a cópia permanentemente?</string>
+    <string name="duplicate_trash">Mover a cópia para a lixeira?</string>
+    <string name="duplicate_undo_brief">Só é possível desfazer por pouco tempo.</string>
+    <string name="duplicate_space">O espaço só é liberado ao esvaziar a lixeira.</string>
+    <string name="duplicate_deleted">Cópia excluída. %1$s fica em %2$s.</string>
     <string name="analysis_trash_undo">“Desfazer” aparece por alguns instantes para restaurar os arquivos da lixeira.</string>
     <string name="duplicate_last_warning">Você selecionou todas as cópias encontradas, inclusive a última. %1$s</string>
     <string name="duplicate_checking">Verificando duplicatas…</string>

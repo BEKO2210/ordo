@@ -1015,10 +1015,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">Выбрано %1$d · %2$s</string>
     <string name="analysis_delete">Удалить</string>
-    <string name="analysis_select_all_but_newest">Выбрать лишние, оставить самую старую личную копию</string>
+    <string name="analysis_select_all_but_newest">Выбрать лишние копии</string>
     <string name="duplicate_rule">Одна копия всегда остаётся.</string>
     <string name="analysis_interrupted_deletion">Ordo закрылся до того, как удалось показать результат очистки. Некоторые файлы могли быть удалены навсегда. Проверьте папки и корзину. Отменить действие уже нельзя.</string>
-    <string name="duplicate_order">Сначала ваши папки, включая DCIM, затем папки приложений и мессенджеров, в конце — кеш и миниатюры. В каждой группе первой идёт самая старая копия. Быстрый выбор пропускает первую копию и Android/media. Чтобы удалить все копии, откройте папки.</string>
     <string name="duplicate_only">Единственная копия, остаётся</string>
     <string name="duplicate_kept">Останется</string>
     <string name="analysis_installed_apks">APK с установленной такой же или более новой версией</string>
@@ -1031,7 +1030,13 @@
     <string name="duplicate_stays">Оставить: %1$s</string>
     <string name="duplicate_unsafe">Группа пропущена. Файл исчез, изменился или не удалось подтвердить, что это отдельная идентичная копия. Повторите анализ.</string>
     <string name="duplicate_failed">Не удалось удалить некоторые файлы.</string>
-    <string name="duplicate_permanent">Удалить навсегда, минуя корзину (%1$d)? Кнопка «Отменить» появится ненадолго. Создать копии заново можно, только если оставленный файл не изменился и прежнее имя свободно.</string>
+    <string name="duplicate_which">Она помечена словом «Останется».</string>
+    <string name="duplicate_remove">Убрать</string>
+    <string name="duplicate_permanent">Удалить копию навсегда?</string>
+    <string name="duplicate_trash">Переместить копию в корзину?</string>
+    <string name="duplicate_undo_brief">Отмена доступна ненадолго.</string>
+    <string name="duplicate_space">Место освободится после очистки корзины.</string>
+    <string name="duplicate_deleted">Копия удалена. %1$s останется в %2$s.</string>
     <string name="analysis_trash_undo">Кнопка «Отменить» ненадолго появится на экране и позволит восстановить файлы из корзины.</string>
     <string name="duplicate_last_warning">Вы выбрали все найденные копии, включая последнюю. %1$s</string>
     <string name="duplicate_checking">Проверка дубликатов…</string>

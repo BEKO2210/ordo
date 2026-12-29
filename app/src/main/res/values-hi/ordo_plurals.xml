@@ -445,4 +445,28 @@
         <item quantity="one">%1$s ms · %2$s ms, पिछले सेकंड में %3$d बफ़र</item>
         <item quantity="other">%1$s ms · %2$s ms, पिछले सेकंड में %3$d बफ़र</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$d कॉपी हमेशा के लिए हटाएँ?</item>
+        <item quantity="other">%1$d कॉपी हमेशा के लिए हटाएँ?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$d कॉपी ट्रैश में डालें?</item>
+        <item quantity="other">%1$d कॉपी ट्रैश में डालें?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$d कॉपी हटाएँ?</item>
+        <item quantity="other">%1$d कॉपी हटाएँ?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">और %1$d समूह</item>
+        <item quantity="other">और %1$d समूह</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d कॉपी हटा दी गईं। हर समूह में एक रहेगी।</item>
+        <item quantity="other">%1$d कॉपी हटा दी गईं। हर समूह में एक रहेगी।</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d कॉपी हटा दी गईं, जिनमें से %2$d हमेशा के लिए। हर समूह में एक रहेगी।</item>
+        <item quantity="other">%1$d कॉपी हटा दी गईं, जिनमें से %2$d हमेशा के लिए। हर समूह में एक रहेगी।</item>
+    </plurals>
 </resources>

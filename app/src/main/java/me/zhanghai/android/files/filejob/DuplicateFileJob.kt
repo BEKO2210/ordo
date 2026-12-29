@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.filejob
 
 import android.os.SystemClock
+import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -44,16 +45,22 @@ internal class DuplicateFileJob(
         super.removeFiles()
     }
 
+    private fun failedUndo(reason: String): Boolean {
+        Log.w("DuplicateFileJob", "Cannot recreate copy: $reason")
+        return false
+    }
+
     // Android/media cannot go into the shared trash. Copy back without replacing a new occupant.
     fun recreateCopies(onBytes: (Long) -> Unit = {}, restored: () -> Unit = {}): Int = recreate.count { (file, keeper) ->
         try {
-            val source = selection.readKeeper(file, keeper, onBytes) ?: return@count false
+            val source = selection.readKeeper(file, keeper, onBytes)
+                ?: return@count failedUndo("keeper unavailable or destination occupied")
             val target = File(file.path)
             withPartFile(target.parentFile!!) { part ->
                 val temp = Paths.get(part.path)
                 val mayOpen = selection.publishCheck(file, source, null, onBytes)
                 ImageFileUnits.withCheckedNames {
-                    if (!mayOpen()) return@count false
+                    if (!mayOpen()) return@count failedUndo("source or destination changed before opening")
                     Paths.get(keeper.path).newInputStream(LinkOption.NOFOLLOW_LINKS)
                 }.use { input ->
                     temp.newOutputStream(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use { output ->
@@ -63,10 +70,11 @@ internal class DuplicateFileJob(
                 part.setLastModified(File(keeper.path).lastModified().coerceAtLeast(0))
                 // Hash the completed temporary file outside both locks. Neither name is
                 // trusted across the gap, even if a replacement has the expected length.
-                val copy = selection.readCopy(file, part, onBytes) ?: return@count false
+                val copy = selection.readCopy(file, part, onBytes)
+                    ?: return@count failedUndo("temporary copy failed verification")
                 val mayPublish = selection.publishCheck(file, source, copy, onBytes)
                 ImageFileUnits.withCheckedNames {
-                    if (!mayPublish()) return@count false
+                    if (!mayPublish()) return@count failedUndo("source, copy or destination changed before rename")
                     temp.moveTo(Paths.get(file.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
                 }
             }
@@ -74,9 +82,9 @@ internal class DuplicateFileJob(
             true
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
-            false
+            failedUndo("I/O failure (${e.javaClass.simpleName})")
         } catch (_: SecurityException) {
-            false
+            failedUndo("access denied")
         }
     }
 }

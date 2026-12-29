@@ -302,7 +302,7 @@ internal object ForeignCopyMove {
         val sourceIsThere = source.exists(LinkOption.NOFOLLOW_LINKS)
         if (!LinuxCopyMove.mayRemoveCopy(targetWasFree, sourceIsThere)) return
         try {
-            target.delete()
+            LinuxCopyMove.duringCleanup { target.delete() }
         } catch (e: IOException) {
             cause.addSuppressed(e)
         } catch (e: UnsupportedOperationException) {
@@ -545,19 +545,25 @@ internal object ForeignCopyMove {
     /** Gives the complete file [part] the name [target], see [replaceWithPart]; a clear "no" to that name is told apart. */
     private fun namePart(movedSource: Path?, part: Path, target: Path, replaceExisting: Boolean) {
         try {
+            var started = false
             fun publish() {
-                var started = false
-                try {
-                    CopyPublication.publish(target.toString(), part) {
-                        started = true
-                        replaceWithPart(movedSource, part, target, replaceExisting)
-                    }
-                } catch (e: Exception) {
-                    if (!started) deleteQuietly(part, e)
-                    throw e
+                CopyPublication.publish(target.toString(), part) {
+                    started = true
+                    replaceWithPart(movedSource, part, target, replaceExisting)
                 }
             }
-            if (target.isLinuxPath) LinuxCopyMove.withNameLock { publish() } else publish()
+            try {
+                if (target.isLinuxPath) LinuxCopyMove.withNameLock { publish() } else {
+                    // Remote renames have no local lock wait to notice a cancel during sync.
+                    if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+                    publish()
+                }
+            } catch (e: Exception) {
+                // Until replaceWithPart takes ownership this is still our completed part,
+                // even if we were cancelled before entering the critical section.
+                if (!started) deleteQuietly(part, e)
+                throw e
+            }
         } catch (e: FileSystemException) {
             val isRefused = e is AccessDeniedException || (e.cause as? NegativeReplyCodeException)?.isRefusal == true
             val parent = target.parent
@@ -691,7 +697,7 @@ internal object ForeignCopyMove {
             replace(backup)
         } catch (e: Exception) {
             try {
-                moveWithoutReplace(backup, target)
+                LinuxCopyMove.duringCleanup { moveWithoutReplace(backup, target) }
             } catch (e2: Exception) {
                 // The record stays, so the next start can put it back once the server answers again.
                 replaceJournal?.release(journalRecord)
@@ -704,7 +710,7 @@ internal object ForeignCopyMove {
             replaceJournal?.forget(journalRecord)
             throw e
         }
-        // As LinuxCopyMove.renamePartOverTarget: the old file first, then its record. A record is never kept for one that
+        // As LinuxCopyMove.renamePartLocked: the old file first, then its record. A record is never kept for one that
         // could not be deleted: it would put the old file back once the new one is deleted or moved away.
         deleteQuietly(backup)
         replaceJournal?.forget(journalRecord)
@@ -744,7 +750,7 @@ internal object ForeignCopyMove {
 
     private fun deleteQuietly(path: Path, cause: Exception? = null) {
         try {
-            path.deleteIfExists()
+            LinuxCopyMove.duringCleanup { path.deleteIfExists() }
         } catch (e: IOException) {
             cause?.addSuppressed(e) ?: e.printStackTrace()
         } catch (e: UnsupportedOperationException) {

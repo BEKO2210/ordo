@@ -445,4 +445,28 @@
         <item quantity="one">%1$s ms · %2$s ms, শেষ সেকেন্ডে %3$dটি বাফার</item>
         <item quantity="other">%1$s ms · %2$s ms, শেষ সেকেন্ডে %3$dটি বাফার</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$dটি কপি স্থায়ীভাবে মুছবেন?</item>
+        <item quantity="other">%1$dটি কপি স্থায়ীভাবে মুছবেন?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$dটি কপি ট্র্যাশে পাঠাবেন?</item>
+        <item quantity="other">%1$dটি কপি ট্র্যাশে পাঠাবেন?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$dটি কপি মুছবেন?</item>
+        <item quantity="other">%1$dটি কপি মুছবেন?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">আরও %1$dটি দল</item>
+        <item quantity="other">আরও %1$dটি দল</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$dটি কপি মুছে ফেলা হয়েছে। প্রতি দলে একটি থাকবে।</item>
+        <item quantity="other">%1$dটি কপি মুছে ফেলা হয়েছে। প্রতি দলে একটি থাকবে।</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$dটি কপি মুছে ফেলা হয়েছে, এর মধ্যে %2$dটি স্থায়ীভাবে। প্রতি দলে একটি থাকবে।</item>
+        <item quantity="other">%1$dটি কপি মুছে ফেলা হয়েছে, এর মধ্যে %2$dটি স্থায়ীভাবে। প্রতি দলে একটি থাকবে।</item>
+    </plurals>
 </resources>

@@ -369,6 +369,8 @@ class ImageFileUnitJobTest : KillTestBase() {
                     Thread.currentThread().interrupt()
                 }
             }) { assertEquals(application.getString(R.string.image_unit_incomplete), job.runJob()) }
+            // The four jobs share this JUnit thread, unlike executor tasks.
+            Thread.interrupted()
             ShadowToast.reset()
             assertTrue(interrupted)
             assertEquals("picture", File(target, source.name).readText())

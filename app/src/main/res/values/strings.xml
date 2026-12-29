@@ -1148,10 +1148,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d selected · %2$s</string>
     <string name="analysis_delete">Delete</string>
-    <string name="analysis_select_all_but_newest">Select extras · keep oldest personal copy</string>
+    <string name="analysis_select_all_but_newest">Select extra copies</string>
     <string name="duplicate_rule">One copy always stays.</string>
     <string name="analysis_interrupted_deletion">Ordo closed before it could show the result of the cleanup. Some files may have been permanently deleted. Check the folders and trash. Undo is no longer available.</string>
-    <string name="duplicate_order">Your folders such as DCIM come first, then app and messenger folders, then caches and thumbnails. Oldest first in each group. Quick selection skips the first copy and Android/media. To delete every copy, open the folders.</string>
     <string name="duplicate_only">Only copy, kept</string>
     <string name="duplicate_kept">Keep</string>
     <string name="analysis_installed_apks">APKs with the same or a newer version installed</string>
@@ -1164,7 +1163,13 @@
     <string name="duplicate_stays">Keep: %1$s</string>
     <string name="duplicate_unsafe">Group skipped. A file is missing, changed or cannot be verified as a separate identical copy. Scan again.</string>
     <string name="duplicate_failed">Some files could not be removed.</string>
-    <string name="duplicate_permanent">Permanently delete %1$d without using the trash? Undo is available briefly. It can recreate these copies only if the kept file is unchanged and the original name is free.</string>
+    <string name="duplicate_which">“Keep” shows you which one.</string>
+    <string name="duplicate_remove">Remove</string>
+    <string name="duplicate_permanent">Permanently delete this copy?</string>
+    <string name="duplicate_trash">Move this copy to the trash?</string>
+    <string name="duplicate_undo_brief">Undo is only available briefly.</string>
+    <string name="duplicate_space">Space is freed only when you empty the trash.</string>
+    <string name="duplicate_deleted">Copy deleted. %1$s stays in %2$s.</string>
     <string name="analysis_trash_undo">Undo is available briefly to restore files from the trash.</string>
     <string name="duplicate_last_warning">Your selection includes all known copies, even the last one. %1$s</string>
     <string name="duplicate_checking">Checking duplicates…</string>
@@ -1516,4 +1521,28 @@
     <string name="ftp_password_copied">Password copied</string>
     <string name="ftp_password_unavailable">Cannot read the FTP password. Try again later or set a new password.</string>
     <string name="server_credentials_not_saved">Could not save the server settings securely. Changes may be lost when you restart the app.</string>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Permanently delete %1$d copy?</item>
+        <item quantity="other">Permanently delete %1$d copies?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Move %1$d copy to the trash?</item>
+        <item quantity="other">Move %1$d copies to the trash?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Delete %1$d copy?</item>
+        <item quantity="other">Delete %1$d copies?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d copy deleted. One stays in each group.</item>
+        <item quantity="other">%1$d copies deleted. One stays in each group.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d copy deleted, %2$d permanently. One stays in each group.</item>
+        <item quantity="other">%1$d copies deleted, %2$d permanently. One stays in each group.</item>
+    </plurals>
 </resources>

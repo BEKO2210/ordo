@@ -379,6 +379,21 @@ class LinuxCopyMoveFilesTest {
     }
 
     @Test
+    fun cancellationAfterStagingALinkLeavesTheOldFileAndNoPart() {
+        assertTrue(source.delete())
+        Files.createSymbolicLink(source.toPath(), File("elsewhere").toPath())
+        target.writeText("old")
+        on("symlink ") { Thread.currentThread().interrupt() }
+        try {
+            assertThrows(java.io.InterruptedIOException::class.java) { copy(replace = true) }
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+        assertOnlyTheTarget("old")
+    }
+
+    @Test
     fun aLinkTakesThePlaceOfAFile() {
         source.delete()
         Files.createSymbolicLink(source.toPath(), File("elsewhere").toPath())

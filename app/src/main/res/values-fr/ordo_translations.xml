@@ -1015,10 +1015,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d sélectionné(s) · %2$s</string>
     <string name="analysis_delete">Supprimer</string>
-    <string name="analysis_select_all_but_newest">Sélectionner les doublons et garder la copie personnelle la plus ancienne</string>
+    <string name="analysis_select_all_but_newest">Sélectionner les copies en trop</string>
     <string name="duplicate_rule">Une copie est toujours conservée.</string>
     <string name="analysis_interrupted_deletion">Ordo s’est fermé avant de pouvoir afficher le résultat du nettoyage. Certains fichiers ont peut-être été supprimés définitivement. Vérifiez les dossiers et la corbeille. Vous ne pouvez plus annuler cette action.</string>
-    <string name="duplicate_order">Vos dossiers comme DCIM viennent en premier, puis ceux des applis et des messageries, enfin les caches et les miniatures. La copie la plus ancienne vient en tête de chaque groupe. La sélection rapide ignore la première copie et Android/media. Pour tout supprimer, ouvrez les dossiers.</string>
     <string name="duplicate_only">Seule copie, conservée</string>
     <string name="duplicate_kept">Conservé</string>
     <string name="analysis_installed_apks">APK dont la version installée est identique ou plus récente</string>
@@ -1031,7 +1030,13 @@
     <string name="duplicate_stays">Garder : %1$s</string>
     <string name="duplicate_unsafe">Groupe ignoré. Un fichier manque, a changé ou n’a pas pu être vérifié comme copie distincte et identique. Relancez l’analyse.</string>
     <string name="duplicate_failed">Certains fichiers n’ont pas pu être retirés.</string>
-    <string name="duplicate_permanent">Supprimer définitivement %1$d sans passer par la corbeille ? « Annuler » apparaît brièvement. Les copies ne pourront être recréées que si le fichier conservé est intact et si le nom initial est libre.</string>
+    <string name="duplicate_which">La mention « Conservé » indique laquelle.</string>
+    <string name="duplicate_remove">Retirer</string>
+    <string name="duplicate_permanent">Supprimer définitivement la copie ?</string>
+    <string name="duplicate_trash">Mettre la copie à la corbeille ?</string>
+    <string name="duplicate_undo_brief">Vous pourrez annuler brièvement.</string>
+    <string name="duplicate_space">L’espace sera libéré une fois la corbeille vidée.</string>
+    <string name="duplicate_deleted">Copie supprimée. %1$s reste dans %2$s.</string>
     <string name="analysis_trash_undo">« Annuler » apparaît brièvement pour restaurer les fichiers de la corbeille.</string>
     <string name="duplicate_last_warning">Vous avez sélectionné toutes les copies connues, y compris la dernière. %1$s</string>
     <string name="duplicate_checking">Vérification des doublons…</string>

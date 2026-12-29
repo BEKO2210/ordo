@@ -153,22 +153,10 @@ internal object LinuxCopyMove {
                 } catch (e: IOException) {
                     // Waiting for the publishing lock can be cancelled after the part was synced.
                     // Keep its record if removal fails (for example after unplugging a card).
-                    try {
-                        Syscall.remove(dest)
-                    } catch (cleanup: SyscallException) {
-                        if (cleanup.errno != OsConstants.ENOENT) e.addSuppressed(cleanup)
-                    }
+                    discardPart(dest, e)
                     throw e
                 } finally {
-                    val journal = partFileJournal
-                    val record = journalString(dest)
-                    try {
-                        Syscall.lstat(dest)
-                        journal?.release(record)
-                    } catch (e: SyscallException) {
-                        if (e.errno == OsConstants.ENOENT) journal?.forget(record)
-                        else journal?.release(record)
-                    }
+                    finishPart(dest)
                 }
             } finally {
                 try {
@@ -204,15 +192,21 @@ internal object LinuxCopyMove {
             val dest = if (targetStat != null) uniquePartFile(target) else target
             if (targetStat != null) partFileJournal?.record(journalString(dest))
             try {
-                try {
-                    Syscall.symlink(sourceTarget, dest)
-                } catch (e: SyscallException) {
-                    e.maybeThrowInvalidFileNameException(target.toString())
-                    throw e.toFileSystemException(target.toString())
-                }
-                if (targetStat != null) renamePartOverTarget(dest, target, copyOptions.replaceExisting)
-            } finally {
+                Syscall.symlink(sourceTarget, dest)
+            } catch (e: SyscallException) {
                 if (targetStat != null) partFileJournal?.forget(journalString(dest))
+                e.maybeThrowInvalidFileNameException(target.toString())
+                throw e.toFileSystemException(target.toString())
+            }
+            if (targetStat != null) {
+                try {
+                    withNameLock { renamePartLocked(dest, target, copyOptions.replaceExisting) }
+                } catch (e: InterruptedIOException) {
+                    discardPart(dest, e)
+                    throw e
+                } finally {
+                    finishPart(dest)
+                }
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {
@@ -603,12 +597,34 @@ internal object LinuxCopyMove {
     /** Between looking whether a name is free and taking it: jobs run side by side. */
     internal val nameLock = ReentrantLock()
 
-    internal inline fun <T> withNameLock(action: () -> T): T {
+    // Rollback can itself move files through a provider. Protect those nested lock
+    // acquisitions too, without holding the name lock over recovery I/O.
+    private val cleaning = ThreadLocal<Boolean>()
+
+    internal fun duringCleanup(action: () -> Unit) {
+        val previous = cleaning.get()
+        val interrupted = Thread.interrupted()
+        cleaning.set(true)
+        try {
+            action()
+        } finally {
+            if (previous == null) cleaning.remove() else cleaning.set(previous)
+            if (interrupted) Thread.currentThread().interrupt()
+        }
+    }
+
+    private fun acquireNameLock() {
+        if (cleaning.get() == true) return nameLock.lock()
         try {
             nameLock.lockInterruptibly()
         } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
             throw InterruptedIOException().apply { initCause(e) }
         }
+    }
+
+    internal inline fun <T> withNameLock(action: () -> T): T {
+        acquireNameLock()
         try {
             return action()
         } finally {
@@ -616,12 +632,23 @@ internal object LinuxCopyMove {
         }
     }
 
-    private fun renamePartOverTarget(
-        temp: ByteString,
-        target: ByteString,
-        replaceExisting: Boolean
-    ) {
-        withNameLock { renamePartLocked(temp, target, replaceExisting) }
+    private fun discardPart(dest: ByteString, failure: IOException) = duringCleanup {
+        try {
+            Syscall.remove(dest)
+        } catch (cleanup: SyscallException) {
+            if (cleanup.errno != OsConstants.ENOENT) failure.addSuppressed(cleanup)
+        }
+    }
+
+    private fun finishPart(dest: ByteString) {
+        val journal = partFileJournal ?: return
+        val record = journalString(dest)
+        try {
+            Syscall.lstat(dest)
+            journal.release(record)
+        } catch (e: SyscallException) {
+            if (e.errno == OsConstants.ENOENT) journal.forget(record) else journal.release(record)
+        }
     }
 
     private fun renamePartLocked(temp: ByteString, target: ByteString, replaceExisting: Boolean) {

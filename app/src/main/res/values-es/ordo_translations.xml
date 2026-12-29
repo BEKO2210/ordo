@@ -1015,10 +1015,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d seleccionados · %2$s</string>
     <string name="analysis_delete">Eliminar</string>
-    <string name="analysis_select_all_but_newest">Seleccionar extras y conservar la copia personal más antigua</string>
+    <string name="analysis_select_all_but_newest">Seleccionar copias sobrantes</string>
     <string name="duplicate_rule">Siempre se conserva una copia.</string>
     <string name="analysis_interrupted_deletion">Ordo se cerró antes de mostrar el resultado de la limpieza. Es posible que algunos archivos se hayan eliminado definitivamente. Revisa las carpetas y la papelera. Ya no se puede deshacer esta acción.</string>
-    <string name="duplicate_order">Primero tus carpetas, como DCIM, luego las de aplicaciones y mensajería y al final las cachés y miniaturas. En cada grupo, la copia más antigua va primero. La selección rápida omite la primera copia y Android/media. Para borrar todas las copias, abre las carpetas.</string>
     <string name="duplicate_only">Única copia, se conserva</string>
     <string name="duplicate_kept">Se conserva</string>
     <string name="analysis_installed_apks">APK con la misma versión o una más reciente instalada</string>
@@ -1031,7 +1030,13 @@
     <string name="duplicate_stays">Conservar: %1$s</string>
     <string name="duplicate_unsafe">Grupo omitido. Falta un archivo, ha cambiado o no se pudo verificar que sea una copia independiente e idéntica. Vuelve a analizar.</string>
     <string name="duplicate_failed">No se pudieron quitar algunos archivos.</string>
-    <string name="duplicate_permanent">¿Eliminar definitivamente %1$d sin pasar por la papelera? «Deshacer» solo aparece un momento. Podrá volver a crear estas copias si el archivo conservado no ha cambiado y el nombre original está libre.</string>
+    <string name="duplicate_which">La verás marcada con «Se conserva».</string>
+    <string name="duplicate_remove">Quitar</string>
+    <string name="duplicate_permanent">¿Eliminar la copia definitivamente?</string>
+    <string name="duplicate_trash">¿Mover la copia a la papelera?</string>
+    <string name="duplicate_undo_brief">Solo tendrás un momento para deshacerlo.</string>
+    <string name="duplicate_space">El espacio se libera al vaciar la papelera.</string>
+    <string name="duplicate_deleted">Copia eliminada. %1$s se conserva en %2$s.</string>
     <string name="analysis_trash_undo">«Deshacer» aparece unos instantes para restaurar los archivos de la papelera.</string>
     <string name="duplicate_last_warning">Has seleccionado todas las copias conocidas, incluida la última. %1$s</string>
     <string name="duplicate_checking">Comprobando duplicados…</string>

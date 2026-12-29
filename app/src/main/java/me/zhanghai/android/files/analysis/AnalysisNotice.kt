@@ -16,7 +16,11 @@ import me.zhanghai.android.files.util.UNDO_MILLIS
 import me.zhanghai.android.files.util.getQuantityString
 
 internal fun analysisMessage(activity: Context, job: AnalysisFileJob): String = buildList {
-    val deleted = job.removed.size - job.entries.size
+    val copies = job.removed.intersect(job.copyPaths)
+    if (job is DuplicateFileJob && copies.isNotEmpty()) {
+        add(DuplicateText.deleted(activity, job.selection, copies, copies.count { it in job.permanent }))
+    }
+    val deleted = job.removed.count { it !in copies && it in job.permanent }
     if (deleted > 0) add(activity.getString(R.string.analysis_removed, deleted))
     val skipped = job.skipped
     if (job.cancelled) {
@@ -26,12 +30,9 @@ internal fun analysisMessage(activity: Context, job: AnalysisFileJob): String = 
         if (skipped.any { it !in job.copyPaths }) add(activity.getString(R.string.analysis_skipped))
     }
     if (job.failures > 0) add(activity.getString(R.string.duplicate_failed))
-    if (job is DuplicateFileJob) {
-        val kept = job.selection.keptFor(job.removed)
-        if (kept.isNotEmpty()) add(activity.getString(R.string.duplicate_stays, DuplicateText.list(activity, job.root, kept)))
-    }
-    if (job.entries.isNotEmpty()) {
-        add(activity.getQuantityString(R.plurals.trash_undo_message, job.entries.size, job.entries.size))
+    val trashed = job.removed.size - copies.size - deleted
+    if (trashed > 0) {
+        add(activity.getQuantityString(R.plurals.trash_undo_message, trashed, trashed))
         add(activity.getString(R.string.analysis_trash_space))
     }
 }.joinToString("\n")

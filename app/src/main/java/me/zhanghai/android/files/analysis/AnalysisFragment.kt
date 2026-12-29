@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.getSystemService
@@ -32,6 +33,7 @@ import androidx.fragment.app.viewModels
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
@@ -50,6 +52,8 @@ import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.databinding.AnalysisFragmentBinding
+import me.zhanghai.android.files.databinding.PermissionListDialogBinding
+import me.zhanghai.android.files.databinding.PermissionItemBinding
 import me.zhanghai.android.files.databinding.AnalysisHeaderItemBinding
 import me.zhanghai.android.files.databinding.AnalysisFileItemBinding
 import me.zhanghai.android.files.design.CardGroups
@@ -373,7 +377,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 "folders" -> result.folders.map { Row.FolderRow(it, result.insights?.own ?: result.folders.sumOf { f -> f.size }) }
                 "duplicates" -> buildList {
                     if (result.duplicates.isEmpty()) return@buildList
-                    add(Row.Header(getString(R.string.duplicate_rule) + "\n" + getString(R.string.duplicate_order)))
+                    add(Row.Header(getString(R.string.duplicate_rule) + " " + getString(R.string.duplicate_which)))
                     for (group in result.duplicates) {
                         val header = if (group.files.size == 1) getString(R.string.duplicate_only)
                         else context.getQuantityString(
@@ -603,36 +607,39 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 .show()
             return
         }
-        val message = buildList {
-            if (warning != null) add(warning)
-            val (direct, duplicates) = deleting.partition { it.path !in copyPaths }
-            if (direct.isNotEmpty()) add(count(
-                if (folders) R.plurals.analysis_delete_folders_message_format else R.plurals.analysis_delete_message_format,
-                direct
-            ))
-            if (duplicates.isNotEmpty()) add(getString(R.string.duplicate_permanent, duplicates.size))
-            if (trash.isNotEmpty()) add(count(R.plurals.analysis_trash_message_format, trash))
-            if (copies != null) {
-                add(DuplicateText.question(context, copies, permanent, files))
-            } else if (trash.isEmpty() || deleting.isEmpty()) {
-                add(DuplicateText.list(context, scan.root, files, permanent))
-            }
-            if (trash.isNotEmpty()) {
-                add(getString(R.string.analysis_trash_undo))
-                add(getString(R.string.analysis_trash_space))
-                if (copies == null && deleting.isNotEmpty()) {
-                    add(scan.files.filter { it.path in permanent }
-                        .joinToString("\n", limit = 20, truncated = "… +${deleting.size - 20}") { it.path })
+        val builder = MaterialAlertDialogBuilder(context)
+        if (copies != null) {
+            val list = PermissionListDialogBinding.inflate(LayoutInflater.from(builder.context))
+            list.recyclerView.layoutManager = LinearLayoutManager(builder.context)
+            list.recyclerView.adapter = ConfirmationRows(scan.root, DuplicateText.rows(context, copies, permanent, others))
+            builder.setTitle(DuplicateText.title(context, files.size, deleting.size, others.isNotEmpty()))
+                .setView(list.root)
+        } else {
+            builder.setMessage(buildList {
+                if (warning != null) add(warning)
+                if (deleting.isNotEmpty()) add(count(
+                    if (folders) R.plurals.analysis_delete_folders_message_format else R.plurals.analysis_delete_message_format,
+                    deleting
+                ))
+                if (trash.isNotEmpty()) add(count(R.plurals.analysis_trash_message_format, trash))
+                if (trash.isEmpty() || deleting.isEmpty()) {
+                    add(DuplicateText.list(context, scan.root, files, permanent))
                 }
-            }
-        }.joinToString("\n\n")
+                if (trash.isNotEmpty()) {
+                    add(getString(R.string.analysis_trash_undo))
+                    add(getString(R.string.analysis_trash_space))
+                    if (deleting.isNotEmpty()) {
+                        add(scan.files.filter { it.path in permanent }.joinToString("\n") { it.path })
+                    }
+                }
+            }.joinToString("\n\n"))
+        }
         val action = when {
             permanent.isEmpty() -> R.string.trash_move_action
             trash.isEmpty() -> R.string.trash_delete_permanently_action
             else -> R.string.delete
         }
-        deleteDialog = MaterialAlertDialogBuilder(context)
-            .setMessage(message)
+        deleteDialog = builder
             .setPositiveButton(action) { _, _ ->
                 if (isAdded && page == origin && result === scan && viewModel.selectedPaths == selected) {
                     val job = if (copies != null) DuplicateFileJob(copies, permanent, others)
@@ -648,8 +655,60 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             }
             .show().apply {
                 setOnDismissListener { if (deleteDialog === this) deleteDialog = null }
+                if (copies != null) {
+                    findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.maxLines = Int.MAX_VALUE
+                    for (id in listOf(android.R.id.button1, android.R.id.button2, android.R.id.button3)) {
+                        findViewById<TextView>(id)?.setSingleLine(false)
+                    }
+                }
                 if (permanent.isNotEmpty()) markDeletion()
             }
+    }
+
+    // Use the dialog list and its wrapping three-line row. Only visible rows need views,
+    // even when every file in a large selection must be named.
+    private class ConfirmationRows(
+        private val storageRoot: String, private val rows: List<DuplicateText.Row>
+    ) : RecyclerView.Adapter<ConfirmationRows.Holder>() {
+        class Holder(val binding: PermissionItemBinding) : RecyclerView.ViewHolder(binding.root)
+
+        override fun getItemCount() = rows.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val context = parent.context
+            return Holder(PermissionItemBinding.inflate(LayoutInflater.from(context), parent, false).apply {
+                root.foreground = null
+                ViewCompat.setScreenReaderFocusable(root, true)
+                for (text in listOf(labelText, nameText, descriptionText)) {
+                    text.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                if (Settings.isNewDesign) {
+                    TextViewCompat.setTextAppearance(labelText, R.style.TextAppearance_Ordo_Page_Info)
+                    TextViewCompat.setTextAppearance(nameText, R.style.TextAppearance_Ordo_Page_Row)
+                    TextViewCompat.setTextAppearance(descriptionText, R.style.TextAppearance_Ordo_Page_Info)
+                }
+                val secondary = context.getColorByAttr(android.R.attr.textColorSecondary)
+                labelText.setTextColor(secondary)
+                descriptionText.setTextColor(secondary)
+                nameText.setTextColor(context.getColorByAttr(android.R.attr.textColorPrimary))
+            })
+        }
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val row = rows[position]
+            val context = holder.itemView.context
+            val place = row.file?.let { DuplicateText.place(context, storageRoot, it.path) }.orEmpty()
+            with(holder.binding) {
+                labelText.text = row.label
+                nameText.isVisible = row.file != null
+                nameText.text = row.file?.name
+                descriptionText.text = place
+                root.contentDescription = if (row.file == null) row.label else {
+                    val location = context.getString(R.string.duplicate_in, row.file.name, place)
+                    "${row.label}, $location"
+                }
+            }
+        }
     }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

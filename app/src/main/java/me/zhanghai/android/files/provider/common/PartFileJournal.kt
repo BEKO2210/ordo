@@ -320,7 +320,7 @@ internal fun putBackReplacedFiles() {
     } finally {
         replaceJournal?.putBack(::isThereOrNull) { backup, target ->
             // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
-            backup.toJournalPath().moveTo(target.toJournalPath())
+            LinuxCopyMove.duringCleanup { backup.toJournalPath().moveTo(target.toJournalPath()) }
         }
     }
 }

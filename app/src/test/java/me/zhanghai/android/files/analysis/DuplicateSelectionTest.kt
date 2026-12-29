@@ -26,6 +26,74 @@ class DuplicateSelectionTest {
         assertTrue(plan.run { _, _, _ -> error("Unsafe mutation") }.isEmpty())
     }
 
+    private fun chmod(file: File) {
+        val before = checkNotNull(DuplicateStamp.read(file))
+        // Cross a filesystem clock tick even on a fast tmpfs.
+        Thread.sleep(12)
+        assertTrue(file.setExecutable(!file.canExecute(), true))
+        val after = checkNotNull(DuplicateStamp.read(file))
+        assertNotEquals(before.changed, after.changed)
+        assertEquals(before.copy(changed = after.changed), after)
+    }
+
+    @Test fun ctimeAloneRetriesTargetKeeperAndTheirFinalReads() {
+        val keep = copy("Download/a")
+        val target = copy("WhatsApp/a")
+        val selection = DuplicateSelection(root.path, groups(), setOf(target.path)) { false }
+        var read = 0L
+        val done = selection.run({ delta ->
+            read += delta
+            if (read % bytes.size == 0L) when (read / bytes.size) {
+                1L, 5L -> chmod(target)
+                3L, 7L -> chmod(keep)
+            }
+        }) { _, _, check -> check() }
+        assertEquals(setOf(target.path), done)
+        assertEquals(8L * bytes.size, read)
+    }
+
+    @Test fun continuallyChangingCtimeStopsAfterFiveRetriesWithoutTouchingEitherFile() {
+        val keep = copy("Download/a")
+        val target = copy("WhatsApp/a")
+        var read = 0L
+        val done = plan(target).run({ delta ->
+            read += delta
+            assertTrue(read <= 6L * bytes.size)
+            if (read % bytes.size == 0L) chmod(target)
+        }) { _, _, _ -> error("Unstable file reached the worker") }
+        assertTrue(done.isEmpty())
+        assertEquals(6L * bytes.size, read)
+        assertArrayEquals(bytes, target.readBytes())
+        assertArrayEquals(bytes, keep.readBytes())
+    }
+
+    @Test fun differentInodeModificationTimeSizeOrDigestEndsTheFirstRead() {
+        copy("Download/a")
+        val target = copy("WhatsApp/a")
+        val selection = plan(target)
+        for (change in listOf("inode", "time", "size", "digest")) {
+            target.writeBytes(bytes)
+            if (change == "digest") target.writeBytes(bytes.clone().apply { this[0] = 0 })
+            var read = 0L
+            val done = selection.run({ delta ->
+                read += delta
+                if (read == bytes.size.toLong()) when (change) {
+                    "inode" -> {
+                        val old = File(root, "old")
+                        assertTrue(target.renameTo(old))
+                        target.writeBytes(bytes)
+                        Files.setLastModifiedTime(target.toPath(), Files.getLastModifiedTime(old.toPath()))
+                    }
+                    "time" -> assertTrue(target.setLastModified(1_000L))
+                    "size" -> target.writeText("short")
+                    "digest" -> chmod(target)
+                }
+            }) { _, _, _ -> error(change) }
+            assertTrue(done.isEmpty())
+            assertEquals(change, bytes.size.toLong(), read)
+        }
+    }
+
     @Test fun missingOrChangedKeeperBlocksTheEntireGroupEvenWithSameSizeAndTime() {
         val keep = copy("Download/base.apk")
         val a = copy("WhatsApp/base.apk")

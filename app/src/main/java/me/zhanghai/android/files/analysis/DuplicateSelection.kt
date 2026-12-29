@@ -14,7 +14,7 @@ internal class DuplicateSelection(
     private val reliable: (File) -> Boolean = { DuplicateStamp.reliable(it) }
 ) {
     private val selected = paths.toSet()
-    private val affected = groups.filter { group -> group.files.any { it.path in selected } }
+    val affected = groups.filter { group -> group.files.any { it.path in selected } }
     val outgoing = affected.flatMap { it.files }.filter { it.path in selected }
 
     val kept = affected.flatMap { it.files }.filterNot { it.path in selected }
@@ -48,11 +48,21 @@ internal class DuplicateSelection(
 
     private fun verify(file: ScannedFile, digest: String, onBytes: (Long) -> Unit): Read? {
         if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-        val before = stamp(file) ?: return null
-        val hash = StorageAnalysis.fullDigest(file, onBytes)
-        if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-        if (hash != digest || stamp(file) != before) return null
-        return Read(file, digest, before, before.changed > 0 && reliable(File(file.path)))
+        var before = stamp(file) ?: return null
+        // Shared storage can update ctime again after close. Only a whole, stable
+        // read counts. Carry the last stamp forward so replacements between reads fail too.
+        repeat(1 + MAX_CTIME_RETRIES) {
+            val hash = StorageAnalysis.fullDigest(file, onBytes)
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            if (hash != digest) return null
+            val after = stamp(file) ?: return null
+            if (before == after) {
+                return Read(file, digest, after, after.changed > 0 && reliable(File(file.path)))
+            }
+            if (before.copy(changed = after.changed) != after) return null
+            before = after
+        }
+        return null
     }
 
     /** A changed or coarse stamp requires a fresh digest before the final comparison. */
@@ -175,6 +185,7 @@ internal class DuplicateSelection(
             false
         }
 
+        private const val MAX_CTIME_RETRIES = 5
         private val lock = ReentrantLock()
         private const val EMULATED = "/storage/emulated/"
         internal fun currentVolume(root: String, primary: String) = root == primary

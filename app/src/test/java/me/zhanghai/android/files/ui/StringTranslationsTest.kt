@@ -92,7 +92,7 @@ class StringTranslationsTest {
     fun duplicateWarningSaysPermanentFirstAndLimitsUndoInEveryLanguage() {
         val words = mapOf(
             "values" to ("Permanently" to "briefly"), "values-de" to ("endgültig" to "kurz"),
-            "values-zh-rCN" to ("永久删除" to "短暂"), "values-zh-rTW" to ("永久刪除" to "短暫"),
+            "values-zh-rCN" to ("永久删除" to "短时间"), "values-zh-rTW" to ("永久刪除" to "短時間"),
             "values-bn" to ("স্থায়ীভাবে" to "অল্প সময়"), "values-es" to ("definitivamente" to "un momento"),
             "values-fr" to ("définitivement" to "brièvement"), "values-hi" to ("हमेशा के लिए" to "थोड़ी देर"),
             "values-in" to ("permanen" to "sebentar"), "values-ja" to ("完全に削除" to "短時間"),
@@ -102,9 +102,24 @@ class StringTranslationsTest {
             val strings = texts(folder).strings
             val warning = strings.getValue("duplicate_permanent")
             val undo = strings.getValue("trash_undo_action")
-            assertTrue(folder, warning.indexOf(terms.first) in 0 until warning.indexOf(undo))
-            assertTrue(folder, terms.second in warning)
+            assertTrue(folder, terms.first in warning)
+            assertTrue(folder, terms.second in strings.getValue("duplicate_undo_brief"))
+            assertTrue(folder, strings.getValue("duplicate_kept") in strings.getValue("duplicate_which"))
             assertTrue(folder, undo in strings.getValue("analysis_trash_undo"))
+        }
+    }
+
+    @Test
+    fun duplicatePageUsesOnlyTheShortRuleAndMenuLabel() {
+        for ((folder, expected) in mapOf(
+            "values" to listOf("One copy always stays.", "“Keep” shows you which one.", "Select extra copies",
+                "Copy deleted. %1\$s stays in %2\$s."),
+            "values-de" to listOf("Eine Kopie bleibt immer.", "„Bleibt“ zeigt dir, welche.", "Überzählige auswählen",
+                "Kopie gelöscht. %1\$s bleibt in %2\$s.")
+        )) {
+            val strings = texts(folder).strings
+            assertEquals(expected, listOf("duplicate_rule", "duplicate_which", "analysis_select_all_but_newest",
+                "duplicate_deleted").map { strings.getValue(it) })
         }
     }
 

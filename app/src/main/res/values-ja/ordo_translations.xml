@@ -1015,10 +1015,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d件を選択中 · %2$s</string>
     <string name="analysis_delete">削除</string>
-    <string name="analysis_select_all_but_newest">個人用の最も古いコピーを残して余分なコピーを選択</string>
+    <string name="analysis_select_all_but_newest">余分なコピーを選択</string>
     <string name="duplicate_rule">必ず1つは残ります。</string>
     <string name="analysis_interrupted_deletion">クリーンアップの結果を表示する前に Ordo が終了しました。一部のファイルは完全に削除された可能性があります。フォルダとゴミ箱を確認してください。操作はもう元に戻せません。</string>
-    <string name="duplicate_order">DCIM などの個人用フォルダ、アプリやメッセージのフォルダ、キャッシュやサムネイルの順に、それぞれ古い順で表示します。一括選択では先頭のコピーと Android/media を除きます。すべて削除するにはフォルダを開いてください。</string>
     <string name="duplicate_only">残り1つ、削除しません</string>
     <string name="duplicate_kept">残す</string>
     <string name="analysis_installed_apks">同じか新しいバージョンがインストール済みの APK</string>
@@ -1031,7 +1030,13 @@
     <string name="duplicate_stays">残す：%1$s</string>
     <string name="duplicate_unsafe">グループをスキップしました。ファイルがないか、変更されたか、同じ内容の別ファイルと確認できません。再スキャンしてください。</string>
     <string name="duplicate_failed">一部のファイルを削除できませんでした。</string>
-    <string name="duplicate_permanent">%1$d 件をゴミ箱に移さず完全に削除しますか？「元に戻す」は短時間だけ表示されます。残したファイルに変更がなく、元の名前が空いている場合のみコピーを作り直せます。</string>
+    <string name="duplicate_which">「残す」が目印です。</string>
+    <string name="duplicate_remove">削除</string>
+    <string name="duplicate_permanent">コピーを完全に削除しますか？</string>
+    <string name="duplicate_trash">コピーをゴミ箱に移しますか？</string>
+    <string name="duplicate_undo_brief">元に戻せるのは削除後の短時間だけです。</string>
+    <string name="duplicate_space">ゴミ箱を空にすると空き容量が増えます。</string>
+    <string name="duplicate_deleted">コピーを削除しました。%1$s は %2$s に残ります。</string>
     <string name="analysis_trash_undo">「元に戻す」が短時間だけ表示され、ゴミ箱からファイルを復元できます。</string>
     <string name="duplicate_last_warning">見つかったコピーを最後の 1 件まですべて選択しています。%1$s</string>
     <string name="duplicate_checking">重複ファイルを確認中…</string>

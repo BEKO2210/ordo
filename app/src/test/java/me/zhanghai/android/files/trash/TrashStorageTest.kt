@@ -36,6 +36,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowFolderSync
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
+import me.zhanghai.android.files.provider.linux.SyscallLog
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -44,11 +49,13 @@ import org.robolectric.Shadows.shadowOf
  * every other rule (protected folders, forged paths) runs unchanged.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class, ShadowFolderSync::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class TrashStorageTest {
     private lateinit var root: String
 
     @Before
     fun setUp() {
+        SyscallLog.reset()
         useRobolectricApplication()
         @Suppress("DEPRECATION")
         root = Environment.getExternalStorageDirectory().path
@@ -226,6 +233,20 @@ class TrashStorageTest {
         assertEquals("$root/report.pdf", entry.originalPath)
         assertEquals("pages", entry.file.readText())
         assertTrue(Trash.orphans().isEmpty())
+    }
+
+    @Test
+    fun failedMoveOfADanglingLinkKeepsItsRestoreRecord() {
+        val link = File(root, "link")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), File(root, "missing").toPath())
+        val result = moveToTrashWith(link) { from, to ->
+            assertTrue(from.renameTo(to))
+            throw IOException("Lost rename response")
+        }
+        assertTrue(result.exceptionOrNull() is IOException)
+        val info = Trash.infoDir(root).listFiles()!!.single()
+        assertEquals(link.path, Trash.readInfo(info)!!.getProperty("path"))
+        assertTrue(java.nio.file.Files.isSymbolicLink(Trash.filesDir(root).listFiles()!!.single().toPath()))
     }
 
     @Test

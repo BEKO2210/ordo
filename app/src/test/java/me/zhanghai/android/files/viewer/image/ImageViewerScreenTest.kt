@@ -314,7 +314,7 @@ open class ImageViewerScreenTest {
         every { Trash.isEnabled } returns true
         every { Trash.canTrash(any()) } returns true
         val entry = TrashEntry("viewer-action", temp.root.path, file.path, 1)
-        every { Trash.moveToTrashEntry(nio(file)) } answers {
+        every { Trash.moveToTrashEntry(nio(file), null) } answers {
             entry.file.parentFile!!.mkdirs()
             entry.infoFile.parentFile!!.mkdirs()
             check(file.renameTo(entry.file))

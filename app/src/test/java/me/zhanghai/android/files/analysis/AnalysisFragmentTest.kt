@@ -16,6 +16,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
+import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
@@ -43,6 +44,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowDialog
+
+internal fun android.app.Dialog.confirmationRows(): List<View> {
+    val list = findViewById<RecyclerView>(R.id.recyclerView)!!
+    list.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(6000, View.MeasureSpec.EXACTLY))
+    list.layout(0, 0, 1080, 6000)
+    return list.children.toList()
+}
 
 /**
  * Storage analysis through [AnalysisActivity]: scanning a temp tree, overview results, cleanup pages,
@@ -202,8 +211,8 @@ class AnalysisFragmentTest {
         launch(page = "duplicates")
         val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
         val rule = recycler.findViewHolderForAdapterPosition(0)!!.itemView as TextView
-        assertTrue(rule.text.contains(activity.getString(R.string.duplicate_rule)))
-        assertTrue(rule.text.contains(activity.getString(R.string.duplicate_order)))
+        assertEquals(activity.getString(R.string.duplicate_rule) + " " +
+            activity.getString(R.string.duplicate_which), rule.text.toString())
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all_but_newest))
         layOut()
         val first = duplicateRow(group.files.first().name)
@@ -306,12 +315,27 @@ class AnalysisFragmentTest {
         fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = ShadowDialog.getLatestDialog()
-        val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
-        val plan = DuplicateSelection(root.path, listOf(copies), setOf(sent.path))
-        // The temporary volume has no shared trash. Even a single permanent file is labelled.
-        assertTrue(question.startsWith(activity.getString(R.string.duplicate_permanent, 1)))
-        assertTrue(question.contains(DuplicateText.question(activity, plan, setOf(sent.path))))
-        assertTrue(question.contains("(${activity.getString(R.string.analysis_permanent)})"))
+        assertEquals(activity.getString(R.string.duplicate_permanent),
+            dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
+        val rows = dialog.confirmationRows()
+        assertEquals(listOf(R.string.duplicate_kept, R.string.duplicate_remove, R.string.duplicate_undo_brief)
+            .map { activity.getString(it) }, rows.map { it.findViewById<TextView>(R.id.labelText).text.toString() })
+        val places = listOf("Download", "WhatsApp › " + activity.getString(R.string.navigation_standard_directory_documents))
+        for ((index, place) in places.withIndex()) {
+            val row = rows[index]
+            val name = row.findViewById<TextView>(R.id.nameText)
+            val label = row.findViewById<TextView>(R.id.labelText)
+            val location = row.findViewById<TextView>(R.id.descriptionText)
+            assertEquals("base.apk", name.text.toString())
+            assertEquals(place, location.text.toString())
+            assertEquals(label.currentTextColor, location.currentTextColor)
+            assertTrue(name.currentTextColor != label.currentTextColor)
+            assertEquals("${label.text}, " + activity.getString(R.string.duplicate_in, "base.apk", place),
+                row.contentDescription.toString())
+            for (child in listOf(label, name, location)) {
+                assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, child.importantForAccessibility)
+            }
+        }
         dialog.dismiss()
         assertEquals("same", keep.readText())
         assertEquals("same", sent.readText())
@@ -398,24 +422,47 @@ class AnalysisFragmentTest {
     }
 
     @Test
-    fun mixedQuestionLabelsEachFileAndShowsPermanentFirstEvenAtTheCutoff() {
+    fun trashAndPermanentTitlesAndNotesFollowTheSelection() {
         launch()
-        val personal = (1..5).map { ScannedFile("${root.path}/Download/copy-$it", 1, 0) }
-        val chat = ScannedFile("${root.path}/Android/media/com.whatsapp/WhatsApp/sent.apk", 1, 0)
-        val keep = ScannedFile("${root.path}/Documents/original.apk", 1, 0)
-        val selection = DuplicateSelection(root.path, listOf(DuplicateGroup(listOf(keep) + personal + chat)),
-            (personal + chat).map { it.path }.toSet())
-        val question = DuplicateText.question(activity, selection, setOf(chat.path))
-        val permanent = activity.getString(R.string.analysis_permanent)
-        val trash = activity.getString(R.string.trash_title)
-        assertTrue(question.contains("WhatsApp ($permanent)"))
-        assertTrue(question.indexOf("sent.apk") < question.indexOf("copy-1"))
-        assertEquals(4, question.split("($trash)").size - 1)
-        assertFalse(question.contains("copy-5"))
-        assertTrue(question.contains("+1"))
-        assertTrue(question.endsWith(activity.getString(R.string.duplicate_stays,
-            activity.getString(R.string.duplicate_in, "original.apk",
-                activity.getString(R.string.navigation_standard_directory_documents)))))
+        val keep = ScannedFile("${root.path}/Download/OrdoFall.apk", 1, 0)
+        val away = ScannedFile("${root.path}/WhatsApp/OrdoFall.apk", 1, 0)
+        val plan = DuplicateSelection(root.path, listOf(DuplicateGroup(listOf(keep, away))), setOf(away.path))
+        assertEquals(activity.getString(R.string.duplicate_trash), DuplicateText.title(activity, 1, 0, false))
+        for ((count, id) in listOf(0 to R.plurals.duplicate_trash_many, 1 to R.plurals.duplicate_mixed,
+            2 to R.plurals.duplicate_permanent_many)) {
+            assertEquals(activity.resources.getQuantityString(id, 2, 2), DuplicateText.title(activity, 2, count, false))
+        }
+        val rows = DuplicateText.rows(activity, plan, emptySet())
+        assertEquals(listOf(keep, away, null), rows.map { it.file })
+        assertEquals(activity.getString(R.string.duplicate_space), rows.last().label)
+        for (permanent in 0..1) {
+            assertEquals(activity.getString(R.string.duplicate_deleted, keep.name, "Download"),
+                DuplicateText.deleted(activity, plan, setOf(away.path), permanent))
+        }
+    }
+
+    @Test
+    fun threeGroupsShowKeepersFirstAndEveryPermanentFileIsNamedEvenBeyondThePreview() {
+        launch()
+        val groups = (1..7).map { index ->
+            DuplicateGroup(listOf("keep", "trash", "forever", "also").map {
+                ScannedFile("${root.path}/Download/$it-$index", 1, 0)
+            })
+        }
+        val chosen = groups.flatMap { it.files.drop(1) }.mapTo(hashSetOf()) { it.path }
+        val permanent = groups.flatMap { it.files.drop(2) }.mapTo(hashSetOf()) { it.path }
+        val plan = DuplicateSelection(root.path, groups, chosen)
+        val rows = DuplicateText.rows(activity, plan, permanent)
+        assertEquals(listOf("keep-1", "forever-1", "also-1", "trash-1"), rows.take(4).map { it.file?.name })
+        assertEquals(3, rows.count { it.label == activity.getString(R.string.duplicate_kept) })
+        assertEquals(activity.resources.getQuantityString(R.plurals.duplicate_more, 4, 4), rows[12].label)
+        val named = rows.filter { it.label.endsWith(activity.getString(R.string.analysis_permanent)) }
+        assertEquals(permanent.sorted(), named.map { it.file!!.path }.sorted())
+        assertEquals(3, rows.count { it.label.endsWith(activity.getString(R.string.trash_title)) })
+        assertEquals(activity.getString(R.string.duplicate_undo_brief), rows.last().label)
+        val trashOnly = DuplicateText.rows(activity, plan, emptySet())
+        assertEquals(14, trashOnly.size)
+        assertEquals(activity.getString(R.string.duplicate_space), trashOnly.last().label)
     }
 
     @Test
@@ -452,11 +499,12 @@ class AnalysisFragmentTest {
         assertEquals(chosen, viewModel.selectedPaths)
         fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
         val dialog = ShadowDialog.getLatestDialog()
-        val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
-        assertTrue(question.contains("sent.apk"))
-        assertTrue(question.contains("app.apk"))
-        assertTrue(question.contains(activity.getString(R.string.duplicate_stays,
-            activity.getString(R.string.duplicate_in, "original.apk", "Download"))))
+        val rows = dialog.confirmationRows()
+        assertEquals(listOf("original.apk", "sent.apk", "app.apk"),
+            rows.mapNotNull { it.findViewById<TextView>(R.id.nameText).text.toString().ifEmpty { null } })
+        assertTrue(rows.first().contentDescription.contains(activity.getString(R.string.duplicate_kept)))
+        assertTrue(rows.first().contentDescription.contains("Download"))
+        assertTrue(rows.any { it.contentDescription.contains(activity.getString(R.string.analysis_permanent)) })
         dialog.dismiss()
     }
 
@@ -471,7 +519,7 @@ class AnalysisFragmentTest {
     }
 
     @Test
-    fun mixedDeletionListsTwentyPermanentPathsThenCountsTheRest() {
+    fun mixedDeletionNamesAllPermanentPathsEvenAfterTwenty() {
         openMixedFolder(24)
         layOut()
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
@@ -487,9 +535,9 @@ class AnalysisFragmentTest {
             val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
             val permanent = (viewModel.state.value as AnalysisState.Done).result.files
                 .filter { it.path in viewModel.selectedPaths && !it.path.endsWith("a.bin") }
-            assertEquals(permanent.take(20).map { it.path }, message.lines().filter { it.endsWith(".bin") })
+            assertEquals(permanent.map { it.path }, message.lines().filter { it.endsWith(".bin") })
             assertFalse(message.contains("a.bin"))
-            assertTrue(message, message.endsWith("… +5"))
+            assertEquals(25, permanent.size)
         } finally {
             unmockkObject(Trash)
         }

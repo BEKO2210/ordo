@@ -110,14 +110,11 @@ internal class InPlaceWriteJournal(private val directory: File) {
                     finish(record, backup)
                 }
             } catch (e: Exception) {
-                val interrupted = Thread.interrupted()
                 try {
-                    restore(target, record, backup, fields, content)
+                    LinuxCopyMove.duringCleanup { restore(target, record, backup, fields, content) }
                 } catch (restore: Exception) {
                     e.addSuppressed(restore)
                     keep(record, backup, fields, e)
-                } finally {
-                    if (interrupted) Thread.currentThread().interrupt()
                 }
                 throw e
             }

@@ -11,7 +11,11 @@ import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
+import me.zhanghai.android.files.provider.common.putBackReplacedFiles
+import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.testing.DiskSteps
@@ -72,6 +76,52 @@ class KilledForeignTest : KillTestBase() {
     @Test
     fun moveFromANetworkDrive() =
         stopAtEveryStep(card, storage) { MoveFileJob(listOf(File(card, "Trip").foreign), storage.linux).go() }
+
+    @Test
+    fun cancellationBeforePublicationRemovesOnlyOurPartAndRestoresTheFlag() {
+        val target = File(storage, "new.pdf")
+        val unrelated = File(storage, ".new.pdf.ordo-part").apply { writeText("mine") }
+        val failure = runCatching {
+            ForeignCopyMove.createThroughPart(target.linux) {
+                File(it.toString()).writeText("complete")
+                Thread.currentThread().interrupt()
+            }
+        }
+        assertTrue(Thread.interrupted())
+        assertTrue(failure.exceptionOrNull() is java.io.InterruptedIOException)
+        assertEquals("mine", unrelated.readText())
+        assertFalse(target.exists())
+        assertEquals(listOf(unrelated), storage.listFiles()!!.filter { ".new.pdf.ordo-part" in it.name })
+    }
+
+    @Test
+    fun cancellationDoesNotBlockRollingBackAPictureOrReturningABackup() {
+        val source = put(card, "source.jpg")
+        val target = put(storage, "new.jpg")
+        val failure = IOException("delete refused")
+        try {
+            Thread.currentThread().interrupt()
+            ForeignCopyMove.removeCopyIfSafe(source.foreign, target.linux, true, failure)
+            assertTrue(Thread.interrupted())
+            assertTrue(source.exists())
+            assertFalse(target.exists())
+            assertTrue(failure.suppressed.isEmpty())
+
+            val backup = File(ForeignCopyMove.backupFile(target.linux).toString()).apply { writeText("old") }
+            val entry = PartFileJournal.replaceRecord(target.path, backup.path)
+            checkNotNull(replaceJournal).apply {
+                record(entry)
+                release(entry)
+            }
+            Thread.currentThread().interrupt()
+            putBackReplacedFiles()
+            assertTrue(Thread.interrupted())
+            assertEquals("old", target.readText())
+            assertFalse(backup.exists())
+        } finally {
+            Thread.interrupted()
+        }
+    }
 
     @Test
     fun aMoveCleansItsProbeAfterATransientDeleteFailure() {

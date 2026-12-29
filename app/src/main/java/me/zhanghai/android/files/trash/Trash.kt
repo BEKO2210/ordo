@@ -19,6 +19,7 @@ import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.notExists
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -231,7 +232,7 @@ object Trash {
                 if (ImageFileUnits.wasRetained(path)) throw IOException("Source retained")
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
-                if (!entry.file.exists()) {
+                if (trashPath.notExists(LinkOption.NOFOLLOW_LINKS)) {
                     removeInfo(entry.infoFile)
                 }
                 throw e

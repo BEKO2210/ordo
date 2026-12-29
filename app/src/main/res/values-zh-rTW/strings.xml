@@ -952,10 +952,9 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">已選擇 %1$d 項 · %2$s</string>
     <string name="analysis_delete">刪除</string>
-    <string name="analysis_select_all_but_newest">選取多餘副本，優先保留個人資料夾中最早的一份</string>
+    <string name="analysis_select_all_but_newest">選取多餘副本</string>
     <string name="duplicate_rule">一律保留一份。</string>
     <string name="analysis_interrupted_deletion">Ordo 關閉前未能顯示清理結果。部分檔案可能已永久刪除。請檢查資料夾和垃圾桶。此操作已無法復原。</string>
-    <string name="duplicate_order">先列出 DCIM 等個人資料夾，再列出應用程式和通訊軟體的資料夾，最後是快取和縮圖。各組皆由舊到新排列。快速選取會略過第一份和 Android/media 內的檔案。若要刪除所有副本，請開啟相應的資料夾。</string>
     <string name="duplicate_only">僅剩一份，保留</string>
     <string name="duplicate_kept">保留</string>
     <string name="analysis_installed_apks">已安裝相同或更新版本的 APK</string>
@@ -968,7 +967,13 @@
     <string name="duplicate_stays">保留：%1$s</string>
     <string name="duplicate_unsafe">已略過此組。檔案遺失、已變更或無法確認是獨立且內容相同的副本。請重新掃描。</string>
     <string name="duplicate_failed">部分檔案無法移除。</string>
-    <string name="duplicate_permanent">要永久刪除 %1$d 份副本，不移至資源回收筒嗎？「復原」只會短暫顯示。只有在保留的檔案未變更且原檔名未被占用時，才能重新建立這些副本。</string>
+    <string name="duplicate_which">標示「保留」的就是這一份。</string>
+    <string name="duplicate_remove">移除</string>
+    <string name="duplicate_permanent">永久刪除此副本？</string>
+    <string name="duplicate_trash">將此副本移至資源回收筒？</string>
+    <string name="duplicate_undo_brief">只能在短時間內復原。</string>
+    <string name="duplicate_space">清空資源回收筒後才會釋出空間。</string>
+    <string name="duplicate_deleted">已刪除一份副本。%1$s 保留在 %2$s。</string>
     <string name="analysis_trash_undo">「復原」只會短暫顯示，輕觸即可從資源回收筒還原檔案。</string>
     <string name="duplicate_last_warning">已選取所有已知副本，包括最後一份。%1$s</string>
     <string name="duplicate_checking">正在核對重複檔案…</string>
@@ -1301,4 +1306,22 @@
     <string name="ftp_password_copied">密碼已複製</string>
     <string name="ftp_password_unavailable">無法讀取 FTP 密碼。請稍後再試或設定新密碼。</string>
     <string name="server_credentials_not_saved">無法安全儲存伺服器設定。重新啟動應用程式後，變更可能會遺失。</string>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="other">永久刪除 %1$d 份副本？</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="other">將 %1$d 份副本移至資源回收筒？</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="other">刪除 %1$d 份副本？</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="other">還有 %1$d 組</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="other">已刪除 %1$d 份副本。每組保留一份。</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="other">已刪除 %1$d 份副本，其中 %2$d 份已永久刪除。每組保留一份。</item>
+    </plurals>
 </resources>
