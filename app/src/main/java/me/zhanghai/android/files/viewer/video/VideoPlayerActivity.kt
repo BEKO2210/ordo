@@ -96,7 +96,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
-import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.player.AudioPlaybackService
@@ -118,7 +117,7 @@ import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.valueCompat
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.video.subtitles.SubtitleLead
 import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
@@ -1653,7 +1652,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         if (shown) controls.setShown(true)
     }
 
-    /** "Open with another app": every app but this player, with read access to the file. */
+    /** "Open with another app": every app but this player. Foreign content stays read-only. */
     private fun openWithOtherApp() {
         if (VaultVideos.isVault(player?.currentMediaItem?.mediaId)) return
         player?.pause()
@@ -1672,7 +1671,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         lifecycleScope.launch {
             val file = withContext(Dispatchers.IO) { runCatching { path.loadFileItem() }.getOrNull() } ?: return@launch
-            startChooser(path.fileProviderUri.createViewIntent(file.mimeType))
+            startChooser(path.createOpenIntent(file.mimeType))
         }
     }
 
@@ -1717,7 +1716,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
         val wasCurrent = player.currentMediaItem?.mediaId == result.mediaId
         if (wasCurrent) startTracking(null)
-        dropFromQueueRequest(result.mediaId)
+        dropFromQueueRequest(setOf(result.mediaId))
         if (!removeDeletedCurrent(player, result.mediaId)) {
             finish()
         } else if (wasCurrent && !deleteModel.isDeleting(player.currentMediaItem?.mediaId)) {
@@ -1727,30 +1726,31 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     /** The file went into the vault: its place is not saved again, and the player goes on as after a delete. */
-    private fun letGo(mediaId: String) {
-        resumeKeys.remove(mediaId)?.let { key ->
+    private fun letGo(mediaIds: Set<String>) {
+        for (id in resumeKeys.keys.filter { it in mediaIds }) {
+            val key = resumeKeys.remove(id) ?: continue
             resumeStore.forget(key)
             VideoShelves.watchedKeyFromResumeKey(key)?.let { watchedStore.set(listOf(it), false) }
         }
         val player = player ?: return
-        if (player.currentMediaItem?.mediaId == mediaId && !player.hasNextMediaItem()) {
+        if (player.currentMediaItem?.mediaId in mediaIds && !player.hasNextMediaItem()) {
             finish()
             return
         }
-        dropFromQueueRequest(mediaId)
+        dropFromQueueRequest(mediaIds)
         for (index in player.mediaItemCount - 1 downTo 0) {
-            if (player.getMediaItemAt(index).mediaId == mediaId) player.removeMediaItem(index)
+            if (player.getMediaItemAt(index).mediaId in mediaIds) player.removeMediaItem(index)
         }
+        if (player.mediaItemCount == 0) finish()
     }
 
     /** Keeps the token's queue in line with the live playlist so a recreate does not bring a deleted film back. */
-    private fun dropFromQueueRequest(mediaId: String?) {
-        if (mediaId == null) return
+    private fun dropFromQueueRequest(mediaIds: Set<String>) {
         AudioQueueRequests.update(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) { request ->
             AudioQueueRequests.Request(
-                request.paths.filter { it.toUri().toString() != mediaId },
+                request.paths.filter { it.toUri().toString() !in mediaIds },
                 request.startIndex,
-                request.uris.filter { it != mediaId }, request.playlist, request.shuffle
+                request.uris.filter { it !in mediaIds }, request.playlist, request.shuffle
             )
         }
     }
@@ -1788,8 +1788,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         private val openPlayers = mutableSetOf<VideoPlayerActivity>()
 
         /** Takes the film with this path URI, which went into the vault, out of every open player. */
-        fun forget(pathUri: String) {
-            Handler(Looper.getMainLooper()).post { openPlayers.toList().forEach { it.letGo(pathUri) } }
+        fun forget(pathUris: Set<String>) {
+            Handler(Looper.getMainLooper()).post { openPlayers.toList().forEach { it.letGo(pathUris) } }
         }
 
         private const val EXTRA_QUEUE_TOKEN = "me.zhanghai.android.files.viewer.video.extra.QUEUE_TOKEN"

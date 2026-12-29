@@ -49,14 +49,17 @@ class PlaybackStateStore(context: Context) {
     }
 
     /**
-     * Takes [path] out of the saved queue; when it was the current one, the place moves on as for a missing file. On the
+     * Takes [paths] out of the saved queue; when it was the current one, the place moves on as for a missing file. On the
      * main thread like the player's own saves, which must not come between the reading and the writing.
      */
     @MainThread
-    fun forget(path: String) {
+    fun forget(path: String) = forget(setOf(path))
+
+    @MainThread
+    internal fun forget(paths: Set<String>) {
         val state = read() ?: return
-        if (path !in state.paths) return
-        val left = restorableState(state) { it != path } ?: return clearQueue()
+        if (state.paths.none { it in paths }) return
+        val left = restorableState(state) { it !in paths } ?: return clearQueue()
         preferences.edit {
             putString(KEY_QUEUE, encodeQueue(left.paths))
             putString(KEY_POSITION, encodePosition(left.currentIndex, left.positionMs))

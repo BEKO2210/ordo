@@ -986,30 +986,30 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     /**
-     * The file is gone for this player: on with the next one, or the end when it was the only one. Returns whether it
-     * was in the queue.
+     * Continue with the remaining tracks, or stop when the last one is gone.
      */
-    private fun takeOut(mediaId: String): Boolean {
+    private fun takeOut(mediaIds: Set<String>) {
         var isRemoved = false
         // While casting, the TV has a queue of its own.
         for (queue in setOf(player, mediaSession.player)) {
             for (index in queue.mediaItemCount - 1 downTo 0) {
-                if (queue.getMediaItemAt(index).mediaId != mediaId) continue
+                if (queue.getMediaItemAt(index).mediaId !in mediaIds) continue
                 queue.removeMediaItem(index)
                 isRemoved = true
             }
         }
         // Also known from the start of the service without being in the queue; and leaving a long track saved its place.
-        pendingLongForm.remove(mediaId)
-        forgetLongForm(mediaId)
-        if (!isRemoved) return false
+        mediaIds.forEach(pendingLongForm::remove)
+        longFormEntries = longFormEntries?.filter { it.pathUri !in mediaIds }
+        if (!isRemoved) return
+        // Removing the current track may have enqueued a final position.
+        ioExecutor.execute { longForm?.forget(mediaIds) }
         lastQueue = null
         if (mediaSession.player.mediaItemCount == 0) {
             player.stop()
             cancelSleepTimer()
             stopSelf()
         }
-        return true
     }
 
     private fun whenLongFormReady(action: () -> Unit) {
@@ -1287,13 +1287,11 @@ class AudioPlaybackService : MediaSessionService() {
 
         /** Takes the file with this path URI, which went into the vault, out of the running queue and the saved one. */
         @WorkerThread
-        fun forget(context: Context, pathUri: String) {
-            val store = PlaybackStateStore(context)
-            val isSaved = store.read()?.paths.orEmpty().contains(pathUri)
-            // Most files are no songs: a thousand photos must not keep the main thread busy.
-            if (!isSaved && running == null) return
+        fun forget(context: Context, pathUris: Set<String>, fromPlayer: Boolean) {
+            // Read after any save triggered by taking the current item out, on the same thread.
             Handler(Looper.getMainLooper()).post {
-                if (running?.takeOut(pathUri) == true || isSaved) store.forget(pathUri)
+                if (!fromPlayer) running?.takeOut(pathUris)
+                PlaybackStateStore(context).forget(pathUris)
             }
         }
 

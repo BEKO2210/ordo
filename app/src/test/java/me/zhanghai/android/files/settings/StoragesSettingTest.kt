@@ -102,13 +102,66 @@ class StoragesSettingTest {
         assertNotNull(original)
         val old = FakeAndroidKeyStore.keys.put("ordo_storages", javax.crypto.spec.SecretKeySpec(ByteArray(7), "AES"))!!
         try {
-            Settings.STORAGES.putValue(listOf(ftp))
-            assertFalse("geheim" in stored())
+            val renamed = FtpServer(1, "Renamed", ftp.authority, "new-secret", "changed")
+            Settings.STORAGES.putValue(listOf(renamed, webDav))
+            val disk = stored()
+            assertFalse("geheim" in disk)
+            assertFalse("new-secret" in disk)
+            assertTrue("Renamed" in disk)
             assertEquals(original, defaultSharedPreferences.getString("key_storages_secrets", null))
         } finally {
             FakeAndroidKeyStore.keys["ordo_storages"] = old
         }
-        assertEquals(secrets(all), secrets(reload()))
+        val restored = reload()
+        assertEquals(listOf(ftp.id, webDav.id), restored.map { it.id })
+        assertEquals("changed", (restored.first() as FtpServer).relativePath)
+        assertEquals(secrets(listOf(ftp, webDav)), secrets(restored))
+    }
+
+    @Test
+    fun aFirstServerCanBeSavedWithoutExposingItsPasswordWhenEncryptionFails() {
+        Settings.STORAGES.putValue(emptyList())
+        Settings.STORAGES.awaitStored()
+        val keys = FakeAndroidKeyStore.keys
+        val old = keys.put("ordo_storages", javax.crypto.spec.SecretKeySpec(ByteArray(7), "AES"))
+        try {
+            Settings.STORAGES.putValue(listOf(ftp))
+            assertFalse("geheim" in stored())
+            val saved = reload().single() as FtpServer
+            assertEquals(ftp.authority, saved.authority)
+            assertEquals("", saved.password)
+            idleMain()
+            assertTrue(org.robolectric.shadows.ShadowToast.shownToastCount() > 0)
+        } finally {
+            if (old == null) keys.remove("ordo_storages") else keys["ordo_storages"] = old
+        }
+    }
+
+    @Test
+    fun failedBackgroundMigrationKeepsTheOnlyReadableCopyWithoutAToast() {
+        Settings.STORAGES.awaitStored()
+        defaultSharedPreferences.edit {
+            remove("key_storages_secrets")
+            remove("key_storages_secrets_unread")
+            putString("key_storages", parcel(all))
+        }
+        val storages = StoragesSettingLiveData(emptyList())
+        val keys = FakeAndroidKeyStore.keys
+        val old = keys.put("ordo_storages", javax.crypto.spec.SecretKeySpec(ByteArray(7), "AES"))
+        try {
+            val before = org.robolectric.shadows.ShadowToast.shownToastCount()
+            storages.encryptOldPasswords()
+            storages.awaitStored()
+            idleMain()
+            assertEquals(before, org.robolectric.shadows.ShadowToast.shownToastCount())
+            assertEquals(secrets(all), secrets(reload()))
+            storages.putValue(listOf(FtpServer(1, "FTP", ftp.authority, "new-secret", "a")))
+            storages.awaitStored()
+            assertFalse("new-secret" in stored())
+            assertEquals(secrets(all), secrets(reload()))
+        } finally {
+            if (old == null) keys.remove("ordo_storages") else keys["ordo_storages"] = old
+        }
     }
 
     @Test

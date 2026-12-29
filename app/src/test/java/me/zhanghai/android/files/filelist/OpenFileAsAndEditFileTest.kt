@@ -86,7 +86,7 @@ class OpenFileAsAndEditFileTest {
         assertEquals(Intent.ACTION_VIEW, inner.action)
         assertEquals("text/plain", inner.type)
         assertTrue(inner.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
-        assertEquals(0, inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        assertTrue(inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
         assertNull(inner.extraPathUri)
         val initial = started.initialIntents()
         assertEquals(Paths.get("/sdcard/Download/notes"), initial.single().extraPath)
@@ -119,7 +119,7 @@ class OpenFileAsAndEditFileTest {
             assertEquals(type, Intent.ACTION_CHOOSER, started.action)
             val inner = started.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
             assertEquals(type, type, inner.type)
-            assertEquals(0, inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            assertTrue(inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
             assertNull(inner.extraPathUri)
             assertEquals(type, 0, started.initialIntents().size)
             assertTrue(type, controller.get().isFinishing)
@@ -158,6 +158,22 @@ class OpenFileAsAndEditFileTest {
         controller.create()
         val activity = controller.get()
         return shadowOf(activity).nextStartedActivity to activity
+    }
+
+    @Test
+    fun openAsAndEditCannotGiveWriteAccessToTemporaryCopies() {
+        val cache = org.robolectric.RuntimeEnvironment.getApplication().cacheDir
+        for (name in listOf("open_cache/open-1/note.txt", "shared-edits/one/photo.png", "ordo-messwerte.csv")) {
+            val path = java.io.File(cache, name).path
+            val (controller, dialog) = openAs(path)
+            dialog.choose(0)
+            for (chooser in listOf(shadowOf(controller.get()).nextStartedActivity, edit("text/plain", path).first!!)) {
+                val target = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+                assertTrue(target.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                assertEquals(0, target.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                assertNull(target.extraPathUri)
+            }
+        }
     }
 
     @Test

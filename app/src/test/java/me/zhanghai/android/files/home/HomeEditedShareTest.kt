@@ -66,6 +66,22 @@ class HomeEditedShareTest {
         unmockkConstructor(HomeRepository::class)
     }
 
+    @Test fun recentOpenWithAllowsSavingTheOriginal() {
+        val path = Paths.get(folder.newFile("report.docx").path)
+        val file = mockk<FileItem>()
+        every { file.path } returns path
+        every { file.mimeType } returns MimeType.ANY
+        val fragment = HomeFragment()
+        val activity = controller.get()
+        activity.supportFragmentManager.beginTransaction().add(android.R.id.content, fragment).commitNow()
+        val action = HomeFragment::class.java.getDeclaredMethod("onRecentFileAction", Int::class.javaPrimitiveType, FileItem::class.java)
+            .apply { isAccessible = true }
+        assertEquals(true, action.invoke(fragment, R.id.action_open_with, file))
+        val view = shadowOf(activity).nextStartedActivity.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(path.fileProviderUri, view.data)
+        assertTrue(view.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+    }
+
     @Test fun recentFileShareCannotHandOutAnEditedOriginalWithoutTheChoice() {
         val image = folder.newFile("private.png")
         File(image.path + EditRecipeStore.SUFFIX).writeText(EditRecipe(listOf(ExposureOperation(1f))).toJson())

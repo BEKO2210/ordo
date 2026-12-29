@@ -9,6 +9,14 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Environment
 import io.mockk.every
+import io.mockk.mockkConstructor
+import io.mockk.mockkObject
+import io.mockk.unmockkConstructor
+import io.mockk.unmockkObject
+import io.mockk.verify
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
+import me.zhanghai.android.files.util.extraPathUri
+import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.io.ByteArrayOutputStream
@@ -22,6 +30,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
+import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
@@ -107,6 +116,25 @@ class VaultTracesJobTest : FileJobTestBase() {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
             manager.requestPinShortcut(shortcut, null)
         }
+        // A conflict must not send the shortcut to the replacement.
+        file.writeText("replacement")
+        restoreAll()
+        val restored = File(folder.root, "secret (1).txt")
+        assertTrue(restored.exists())
+        val active = manager.pinnedShortcuts.single { it.id == id }
+        assertTrue(active.isEnabled)
+        assertTrue(manager.requestPinShortcut(active, null))
+        assertEquals(restored.name, active.shortLabel)
+        assertEquals(restored.path().toUri().toString(), active.intent!!.extraPathUri)
+        assertEquals("replacement", file.readText())
+        moveToVault(restored)
+        assertEquals(android.content.Intent.ACTION_MAIN, manager.pinnedShortcuts.single { it.id == id }.intent!!.action)
+        restoreAll()
+        val again = manager.pinnedShortcuts.single { it.id == id }
+        assertEquals(restored.path().toUri().toString(), again.intent!!.extraPathUri)
+        assertTrue(manager.requestPinShortcut(again, null))
+        DeleteFileJob(listOf(restored.path()), permanently = true).runJobOk()
+        assertEquals(android.content.Intent.ACTION_MAIN, manager.pinnedShortcuts.single { it.id == id }.intent!!.action)
     }
 
     @Test
@@ -367,6 +395,94 @@ class VaultTracesJobTest : FileJobTestBase() {
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
+    fun deletingAThousandFilesReadsEachStoreOnceAndLeavesVideoThumbnailsAlone() {
+        val files = List(1000) { file("many/$it.txt") }
+        val list = File(playlists, "many.m3u8")
+        list.writeText(files.joinToString("\n") { it.path } + "\n/kept.mp3\n")
+        remember(files.first())
+        remember(files.last())
+        val queue = PlaybackStateStore(context)
+        queue.writeQueue(listOf(files.first().path().toUri().toString(), "file:///kept.mp3"))
+        mockkConstructor(PlaylistStore::class, PlayHistoryStore::class, LongFormPositionStore::class, PlaybackStateStore::class)
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            DeleteFileJob(listOf(files.first().parentFile!!.path()), permanently = true).runJobOk()
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertTrue(files.none { it.exists() })
+            assertEquals("/kept.mp3\n", list.readText())
+            assertTrue(remembered().values.none { "/many/" in it.toString() })
+            verify(exactly = 2) { anyConstructed<PlaylistStore>().names() }
+            verify(exactly = 1) { anyConstructed<PlayHistoryStore>().read() }
+            verify(exactly = 1) { anyConstructed<LongFormPositionStore>().read() }
+            verify(exactly = 1) { anyConstructed<PlaybackStateStore>().read() }
+            assertEquals(listOf("file:///kept.mp3"), queue.read()!!.paths)
+            verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+            unmockkConstructor(PlaylistStore::class, PlayHistoryStore::class, LongFormPositionStore::class, PlaybackStateStore::class)
+            queue.clearQueue()
+        }
+    }
+
+    @Test
+    fun onlyADeletedTransportStreamClearsVideoThumbnailsForTsFiles() {
+        val script = file("script.ts", "const value = 42")
+        val film = file("recording.ts").apply {
+            writeBytes(ByteArray(564) { if (it % 188 == 0) 0x47 else 0 })
+        }
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            DeleteFileJob(listOf(script.path(), dir("folder.mp4").path()), permanently = true).runJobOk()
+            verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
+            DeleteFileJob(listOf(film.path()), permanently = true).runJobOk()
+            assertFalse(film.exists())
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    @Test
+    fun cancelledDeletionCleansOnlyCompletedFilesAndClearsVideoThumbnailsOnce() {
+        val files = List(3) { file("$it.mp4").also(::remember) }
+        val list = File(playlists, "videos.m3u8")
+        list.writeText(files.joinToString("\n") { it.path })
+        fs.beforeDelete = { if (it == files.last().path()) throw IOException("stop") }
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEUTRAL) }
+            DeleteFileJob(files.map { it.path() }, permanently = true).runJobOk(prompts)
+            assertEquals(1, prompts.errors.size)
+            assertEquals(listOf(false, false, true), files.map { it.exists() })
+            assertEquals(files.last().path, list.readText())
+            val left = remembered()
+            assertTrue(left.values.all { "2.mp4" in it.toString() })
+            assertTrue(left.values.none { "0.mp4" in it.toString() || "1.mp4" in it.toString() })
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    @Test
+    fun deletingFromAViewerAlsoForgetsTheFile() {
+        val clip = file("clip.mp4").also(::remember)
+        kotlinx.coroutines.runBlocking {
+            me.zhanghai.android.files.viewer.deleteViewerFile(clip.path(), permanently = true)
+        }
+        assertFalse(clip.exists())
+        assertTrue(remembered().values.none { "clip.mp4" in it.toString() })
+
+        val picture = file("picture.jpg").also(::remember)
+        val model = me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel()
+        model.ensure(listOf(picture.path()))
+        model.delete(picture.path(), permanently = true)
+        me.zhanghai.android.files.testing.idleMainUntil { model.paths.value?.isEmpty() == true }
+        assertFalse(picture.exists())
+        assertTrue(remembered().values.none { "picture.jpg" in it.toString() })
+    }
+
+    @Test
     fun permanentDeleteForgetsOnlyRemovedFilesAndTheirPlaylistEntries() {
         val film = file("docs/private.mp4")
         val kept = file("private.mp4-2")
@@ -383,6 +499,51 @@ class VaultTracesJobTest : FileJobTestBase() {
         val left = remembered()
         assertEquals(8, left.values.count { "private.mp4-2" in "$it" })
         assertTrue(left.values.none { "/docs/private.mp4" in "$it" })
+    }
+
+    @Test
+    fun aVaultBatchCleansOnceAndKeepsEachFilesOwnDetails() {
+        val first = file("first.mp4").also(::remember)
+        val second = file("second.mp4").also(::remember)
+        val list = File(playlists, "both.m3u8")
+        list.writeText("${first.path}\n${second.path}\n")
+        mockkObject(VideoThumbnailFetcher.Companion)
+        mockkConstructor(PlayHistoryStore::class)
+        try {
+            moveToVault(first, second)
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+            verify(exactly = 1) { anyConstructed<PlayHistoryStore>().read() }
+            assertEquals("", list.readText())
+            val entries = Vault.store.entries()
+            assertEquals(2, entries.size)
+            for (entry in entries) {
+                val data = Vault.store.kept(entry)
+                assertTrue(data.getValue("playlist/both.m3u8").contains(entry.name))
+                assertEquals(1, data.keys.count { it.startsWith("preference/video_watched/") })
+                assertTrue(data.keys.any { it.startsWith("preference/video_watched/${entry.originalPath}|") })
+            }
+            restoreAll()
+            assertEquals(setOf(first.path, second.path), list.readLines().toSet())
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+            unmockkConstructor(PlayHistoryStore::class)
+        }
+    }
+
+    @Test
+    fun playlistPositionsCountSkippedTracksAndTracksMovedLater() {
+        val skip = file("skip.mp3")
+        val first = file("first.mp3")
+        val second = file("second.mp3")
+        val list = File(playlists, "order.m3u8")
+        val before = "#EXTM3U\n${skip.path}\n#EXTINF:3,Second\n${second.path}\n${first.path}\n/other.mp3\n"
+        list.writeText(before)
+        fs.beforeDelete = { if (it == skip.path()) throw IOException("read-only") }
+        moveToVault(skip, first, second, prompts = skipErrors())
+        assertEquals("#EXTM3U\n${skip.path}\n/other.mp3\n", list.readText())
+        val entries = Vault.store.entries().associateBy { it.name }
+        RestoreVaultJob(listOf(entries.getValue(second.name), entries.getValue(first.name))).runJobOk()
+        assertEquals(before, list.readText())
     }
 
     @Test

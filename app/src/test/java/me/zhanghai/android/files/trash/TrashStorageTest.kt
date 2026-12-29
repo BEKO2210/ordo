@@ -8,6 +8,7 @@ package me.zhanghai.android.files.trash
 import android.os.Environment
 import android.os.Looper
 import io.mockk.every
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
@@ -81,6 +82,20 @@ class TrashStorageTest {
         moveToTrashWith(folder) { from, to -> assertTrue(from.renameTo(to)) }.getOrThrow()
         assertFalse(copy.exists())
         assertEquals("photo", File(Trash.entries().single().file, "holiday.jpg").readText())
+    }
+
+    @Test
+    fun expiryCleansAllRemovedVideosTogether() {
+        val now = PLAUSIBLE + 40L * 24 * 60 * 60 * 1000
+        val entries = (1..3).map { trashFile("expired-$it.mp4", PLAUSIBLE) }
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            Trash.purgeExpired(now)
+            assertTrue(entries.none { it.file.exists() })
+            io.mockk.verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
     }
 
     @Test

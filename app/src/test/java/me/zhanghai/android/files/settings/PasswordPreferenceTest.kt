@@ -79,12 +79,68 @@ class PasswordPreferenceTest {
         assertFalse(prefs.contains(PASSWORD_KEY))
         val keys = me.zhanghai.android.files.testing.FakeAndroidKeyStore.keys
         val key = keys.remove("ordo_ftp_password")!!
+        val count = ShadowToast.shownToastCount()
+        val sameProcess = FtpPasswordSetting(prefs)
         try {
-            assertNull(FtpPasswordSetting(prefs).getOrCreate { error("unreadable is not empty") })
+            sameProcess.awaitStored()
+            idleMain()
+            assertEquals(count, ShadowToast.shownToastCount())
+            assertNull(sameProcess.getOrCreate { error("unreadable is not empty") })
         } finally {
             keys["ordo_ftp_password"] = key
         }
+        assertEquals("päss🔐", sameProcess.getOrCreate { error("unexpected generation") })
+        idleMain()
+        assertEquals("päss🔐", sameProcess.value)
         assertEquals("päss🔐", FtpPasswordSetting(prefs).getOrCreate { error("unexpected generation") })
+    }
+
+    @Test
+    fun returningToFtpRetriesReadingThePasswordWithoutStartingTheServer() {
+        useRobolectricApplication()
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("ftp_reopen", 0)
+        FtpPasswordSetting(prefs).apply { putValue("recover-me"); awaitStored() }
+        val keys = me.zhanghai.android.files.testing.FakeAndroidKeyStore.keys
+        val old = keys.remove("ordo_ftp_password")!!
+        val setting = FtpPasswordSetting(prefs)
+        try {
+            setting.awaitStored()
+            idleMain()
+            assertEquals("", setting.value)
+        } finally {
+            keys["ordo_ftp_password"] = old
+        }
+        val observer = androidx.lifecycle.Observer<String> { }
+        setting.observeForever(observer)
+        try {
+            setting.awaitStored()
+            idleMain()
+            assertEquals("recover-me", setting.value)
+        } finally {
+            setting.removeObserver(observer)
+        }
+    }
+
+    @Test
+    fun onlyAnExplicitNewPasswordReplacesABrokenFtpKey() {
+        useRobolectricApplication()
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("ftp_broken", 0)
+        prefs.edit().putString(PASSWORD_KEY, "existing").commit()
+        val keys = me.zhanghai.android.files.testing.FakeAndroidKeyStore.keys
+        val bad = javax.crypto.spec.SecretKeySpec(ByteArray(7), "AES")
+        keys["ordo_ftp_password"] = bad
+        val count = ShadowToast.shownToastCount()
+        val setting = FtpPasswordSetting(prefs)
+        setting.awaitStored()
+        idleMain()
+        assertEquals(count, ShadowToast.shownToastCount())
+        assertEquals("existing", prefs.getString(PASSWORD_KEY, null))
+        assertSame(bad, keys["ordo_ftp_password"])
+        setting.putValue("new-password")
+        setting.awaitStored()
+        assertFalse(prefs.contains(PASSWORD_KEY))
+        assertTrue(prefs.contains("${PASSWORD_KEY}_encrypted"))
+        assertEquals("new-password", FtpPasswordSetting(prefs).getOrCreate { error("lost password") })
     }
 
     @Test

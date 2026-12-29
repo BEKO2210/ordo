@@ -128,6 +128,37 @@ class BitmapRecipeRendererTest {
         BitmapFactory.decodeFile(file.path, this)
     }
 
+    @Test fun savingACutoutReadsTheCurrentMetadataSettingThroughTheViewModel() {
+        me.zhanghai.android.files.testing.useRobolectricApplication()
+        val source = jpegWithMetadata(bitmap(12, 8), "cutout.jpg")
+        val previous = ImageExportOptionsStore.read()
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        coil.Coil.setImageLoader(coil.ImageLoader.Builder(app).allowHardware(false).build())
+        val model = ImageEditorViewModel(app)
+        try {
+            model.initialize(source, 32)
+            me.zhanghai.android.files.testing.idleMainUntil { model.isLoaded }
+            ImageEditorViewModel::class.java.getDeclaredField("cutoutMask")
+                .apply { isAccessible = true }.set(model, floatArrayOf(1f))
+            ImageEditorViewModel::class.java.getDeclaredField("cutoutMaskSize")
+                .apply { isAccessible = true }.set(model, 1 to 1)
+            for (strip in listOf(false, true)) {
+                ImageExportOptionsStore.write(previous.copy(stripMetadata = strip))
+                val last = model.uiState.value.exportedFile
+                model.saveCutout()
+                me.zhanghai.android.files.testing.idleMainUntil {
+                    model.uiState.value.exportedFile?.let { it != last } == true
+                }
+                val exif = ExifInterface(model.uiState.value.exportedFile!!)
+                assertEquals(strip, exif.latLong == null)
+                assertEquals(if (strip) null else "Ordo Camera", exif.getAttribute(ExifInterface.TAG_MAKE))
+                assertEquals("2026:12:15 10:00:00", exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL))
+            }
+        } finally {
+            ImageExportOptionsStore.write(previous)
+        }
+    }
+
     @Test fun finishedPixelsRespectTheMetadataSwitch() {
         val pixels = bitmap(6, 4)
         val source = jpegWithMetadata(pixels, "source.jpg")

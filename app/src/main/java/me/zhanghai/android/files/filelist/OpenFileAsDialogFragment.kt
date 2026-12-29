@@ -17,11 +17,10 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
-import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.args
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.finish
 import me.zhanghai.android.files.util.startActivitySafe
@@ -43,7 +42,7 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
             .create()
 
     private fun openAs(mimeType: MimeType) {
-        val intent = args.path.fileProviderUri.createViewIntent(mimeType)
+        val intent = args.path.createOpenIntent(mimeType)
             .let {
                 if (mimeType.isTextEditorType()) {
                     it.withChooser(

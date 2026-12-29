@@ -190,7 +190,7 @@ import me.zhanghai.android.files.util.create
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
@@ -2531,7 +2531,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         } else {
             // A kind the user handed to other apps opens like a type Ordo has no viewer for (#497).
             val own = !withChooser && !OpenWith.handsOver(requireContext(), path, mimeType)
-            val intent = path.fileProviderUri.createViewIntent(mimeType)
+            val intent = path.createOpenIntent(mimeType)
                 .apply {
                     // Token only after the intent is explicit. The chooser and other image apps must not see it.
                     if (own && mimeType.isImage) {

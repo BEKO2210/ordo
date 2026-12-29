@@ -16,7 +16,6 @@ import java.lang.ref.WeakReference
 import java.util.UUID
 import okio.ByteString.Companion.encodeUtf8
 import me.zhanghai.android.files.filejob.OPEN_CACHE_MAX_AGE_MILLIS
-import me.zhanghai.android.files.trash.isLink
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
@@ -213,30 +212,31 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
             batches.filter { it.lastModified() < cutoff }.forEach(::deleteShareFiles)
         }
 
-        internal fun forget(cacheDir: File, source: File, payload: File? = null) {
+        internal fun forget(cacheDir: File, source: File) = forget(cacheDir, setOf(source.path))
+
+        internal fun forget(cacheDir: File, paths: Set<String>) {
             val root = File(cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY)
             if (!root.isDirectory) return
             val batches = root.listFiles() ?: throw IOException("Cannot list shared copies")
-            if (batches.isEmpty()) return
-            if (payload != null && payload.isDirectory && !payload.isLink()) {
-                // A directory is renamed into the trash in one step. Match copies by their old paths.
-                payload.walkTopDown().onEnter { !it.isLink() }.onFail { _, e -> throw e }
-                    .filter { !it.isDirectory }
-                    .forEach { forget(cacheDir, File(source, it.relativeTo(payload).path)) }
-                return
-            }
+            val legacyNames = mutableMapOf<String, Set<String>>()
             for (batch in batches) {
                 if (!batch.isDirectory) continue
-                val key = sourceKey(batch.name, source)
+                val keys = paths.mapTo(hashSetOf()) { sourceKey(batch.name, File(it)) }
                 for (target in batch.listFiles() ?: throw IOException("Cannot list shared pictures")) {
-                    if (target.name.startsWith(key)) {
+                    if (target.name.take(65) in keys) {
                         deleteShareFiles(target)
                     } else if (target.name.length <= 36) {
                         // Older shares have only random directory names and the export name.
                         val files = if (target.isDirectory) target.listFiles() ?: throw IOException("Cannot list share")
                             else arrayOf(target)
-                        files.filter { it.name == exportFiles(batch, source.nameWithoutExtension, it.extension).first().name }
-                            .forEach(::deleteShareFiles)
+                        for (file in files) {
+                            val names = legacyNames.getOrPut(file.extension) {
+                                paths.mapTo(hashSetOf()) {
+                                    exportFiles(batch, File(it).nameWithoutExtension, file.extension).first().name
+                                }
+                            }
+                            if (file.name in names) deleteShareFiles(file)
+                        }
                     }
                 }
             }

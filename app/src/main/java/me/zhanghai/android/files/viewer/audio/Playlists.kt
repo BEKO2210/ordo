@@ -44,7 +44,7 @@ class PlaylistStore(val dir: File) {
         Undo { forgotten ->
             if (File(dir, name).exists()) throw IOException("Playlist already exists")
             val restored = if (forgotten.isEmpty()) bytes else transform(bytes) { text ->
-                forgotten.fold(text) { rest, path -> M3u.take(rest, dir, path).first }
+                M3u.take(text, dir, forgotten.mapTo(hashSetOf(), M3u::normalize))
             }
             save(name, restored)
         }
@@ -148,13 +148,21 @@ class PlaylistStore(val dir: File) {
     fun entriesOf(name: String, path: String): List<M3u.Entry> =
         M3u.take(TextCharset.decode(bytesOf(name)).text, dir, path).second
 
+    internal fun entriesOf(name: String, paths: Set<String>) =
+        M3u.Positions(TextCharset.decode(bytesOf(name)).text, dir, paths)
+
     /** Unlike [remove] this leaves every other line as it is: nobody asked to change a list another app wrote. */
     fun takeOut(name: String, path: String) = edit(name) { M3u.take(it, dir, path).first }
 
-    fun removeFromAll(path: String): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+    internal fun removeFromAll(paths: Set<String>): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+        val normalized = paths.mapTo(hashSetOf(), M3u::normalize)
         buildList {
             for (name in names()) {
-                try { takeOut(name, path) } catch (e: Exception) { add(e) }
+                try {
+                    edit(name) { M3u.take(it, dir, normalized) }
+                } catch (e: Exception) {
+                    add(e)
+                }
             }
         }
     }
@@ -217,8 +225,10 @@ class PlaylistStore(val dir: File) {
         private val READ_MODIFY_WRITE_LOCK = Any()
         private val undos = java.util.WeakHashMap<Undo, Boolean>()
 
-        fun forgetUndo(path: String) = synchronized(READ_MODIFY_WRITE_LOCK) {
-            undos.keys.forEach { it.forget(path) }
+        fun forgetUndo(path: String) = forgetUndo(setOf(path))
+
+        internal fun forgetUndo(paths: Set<String>) = synchronized(READ_MODIFY_WRITE_LOCK) {
+            undos.keys.forEach { paths.forEach(it::forget) }
         }
 
         /** A file name for a new playlist: what the user typed, without characters a file name can't have. */
@@ -284,21 +294,75 @@ object M3u {
     /** The lines of one song, its "#EXTINF" above it included, and before which line of the rest they stood. */
     class Entry(val line: Int, val text: String)
 
+    /** The line numbers a sequence of single moves would have used, from one pass over the playlist.
+     * A skipped file still occupies its lines. Repeated entries of the same file come out together. */
+    internal class Positions(text: String, baseDir: File, paths: Set<String>) {
+        private class Match(val index: Int, val entry: Entry, val length: Int)
+        private val matches = mutableMapOf<String, MutableList<Match>>()
+        private val removed: IntArray
+
+        init {
+            var count = 0
+            var lines = 0
+            take(text, baseDir, paths) { path, entry, length ->
+                matches.getOrPut(path) { mutableListOf() }
+                    .add(Match(++count, Entry(entry.line + lines, entry.text), length))
+                lines += length
+            }
+            removed = IntArray(count + 1)
+        }
+
+        val files get() = matches.keys
+
+        // Prefix sums by match index keep updates and lookups logarithmic even in a long playlist.
+        fun entries(path: String): List<Entry> {
+            var own = 0
+            return matches.getValue(path).map { match ->
+                var line = match.entry.line - own
+                var i = match.index - 1
+                while (i > 0) {
+                    line -= removed[i]
+                    i -= i and -i
+                }
+                own += match.length
+                Entry(line, match.entry.text)
+            }
+        }
+
+        fun remove(path: String) {
+            for (match in matches.getValue(path)) {
+                var i = match.index
+                while (i < removed.size) {
+                    removed[i] += match.length
+                    i += i and -i
+                }
+            }
+        }
+    }
+
     /** [text] without the entries of [path], and those entries. */
     fun take(text: String, baseDir: File, path: String): Pair<String, List<Entry>> {
-        val rest = mutableListOf<String>()
         val entries = mutableListOf<Entry>()
+        val rest = take(text, baseDir, setOf(normalize(path))) { _, entry, _ -> entries.add(entry) }
+        return rest to entries
+    }
+
+    internal fun take(
+        text: String, baseDir: File, normalized: Set<String>, keep: ((String, Entry, Int) -> Unit)? = null
+    ): String {
+        val rest = mutableListOf<String>()
         for (line in lines(text)) {
-            if (parse(line, baseDir) != listOf(normalize(path))) {
+            val path = parse(line, baseDir).singleOrNull()
+            if (path == null || path !in normalized) {
                 rest += line
                 continue
             }
             val comments = rest.takeLastWhile { it.trimStart().startsWith("#") }
             val info = comments.dropWhile { !it.trimStart().startsWith("#EXTINF") }
             repeat(info.size) { rest.removeAt(rest.lastIndex) }
-            entries += Entry(rest.size, info.joinToString("") + line)
+            keep?.invoke(path, Entry(rest.size, info.joinToString("") + line), info.size + 1)
         }
-        return rest.joinToString("") to entries
+        return rest.joinToString("")
     }
 
     /** Undoes [take], also for a song that is at another [path] now. */

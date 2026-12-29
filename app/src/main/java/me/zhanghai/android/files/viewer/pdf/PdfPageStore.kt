@@ -42,7 +42,11 @@ internal class PdfPageStore(context: Context) {
         }
     }
 
-    fun forget(pathUri: String) = onStoreThread { preferences.edit { remove(pathUri) } }
+    fun forget(pathUri: String) = forget(setOf(pathUri))
+
+    fun forget(pathUris: Set<String>) = onStoreThread {
+        preferences.edit { pathUris.forEach { remove(it) } }
+    }
 
     private fun readUnlocked(pathUri: String): Int? =
         VideoResumeStore.decode(preferences.getString(pathUri, null))?.first?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt()

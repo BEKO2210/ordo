@@ -551,7 +551,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             permanent.isEmpty() -> question(trash, true)
             trash.isEmpty() -> question(permanent, false)
             else -> question(trash, true) + "\n\n" + question(permanent, false) + "\n" +
-                permanent.joinToString("\n") { it.path }
+                permanent.joinToString("\n", limit = 20, truncated = "… +${permanent.size - 20}") { it.path }
         }
         MaterialAlertDialogBuilder(context)
             .setMessage(message)

@@ -186,7 +186,10 @@ import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.vault.VaultTraces
-import me.zhanghai.android.files.vault.forgetDeleted
+import me.zhanghai.android.files.vault.VaultTraceSnapshot
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
+import me.zhanghai.android.files.vault.restoreShortcuts
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.vault.isEditPlaceTaken
 import me.zhanghai.android.files.vault.putBackTime
@@ -1377,8 +1380,12 @@ class DeleteFileJob(
     /** Read after the job finishes, including a partial success before cancellation. */
     internal fun trashJournal() = CommandRunner.Journal("delete", emptyList(), trashed.toList(), 0)
 
+    private val deletedFiles = DeletedFiles()
+
     @Throws(IOException::class)
-    override fun run() {
+    override fun run() = deletedFiles.use { deletePaths() }
+
+    private fun deletePaths() {
         val (trashPaths, permanentPaths) = if (confirmedTrash != null) {
             paths.partition { it in confirmedTrash }
         } else if (!permanently && Trash.isEnabled) {
@@ -1436,6 +1443,7 @@ class DeleteFileJob(
     private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
         try {
             val entry = Trash.moveToTrashEntry(path)
+            deletedFiles.trashed(entry)
             trashed += CommandRunner.Trashed(File(entry.originalPath), entry)
             return true
         } catch (e: IOException) {
@@ -1477,9 +1485,12 @@ class DeleteFileJob(
         actionAllInfo: ActionAllInfo,
         entry: TrashEntry? = null
     ) {
-        fun remove(item: Path): Boolean {
+        fun remove(item: Path, regularFile: Boolean): Boolean {
+            val original = if (entry == null) item else entry.originalForDeletion(File(item.toString()))
+            val video = regularFile && original != null &&
+                hasVideoThumbnail(original, if (entry == null) null else File(item.toString()))
             if (!delete(item, transferInfo, actionAllInfo)) return false
-            if (entry == null) forgetDeleted(item) else entry.forgetOriginal(File(item.toString()))
+            if (original != null) deletedFiles.deleted(original, video)
             return true
         }
 
@@ -1488,7 +1499,7 @@ class DeleteFileJob(
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                if (!remove(file) && file != path) {
+                if (!remove(file, attributes.isRegularFile) && file != path) {
                     retainDirectoryAndParents(file.parent, path, retainedDirectories)
                 }
                 throwIfInterrupted()
@@ -1520,7 +1531,7 @@ class DeleteFileJob(
                     retainDirectoryAndParents(directory, path, retainedDirectories)
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, directory)
-                } else if (!remove(directory)) {
+                } else if (!remove(directory, regularFile = false)) {
                     retainDirectoryAndParents(directory, path, retainedDirectories)
                 }
                 throwIfInterrupted()
@@ -3426,26 +3437,27 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     override val namesVaultFiles: Boolean = true
 
     @Throws(IOException::class)
-    override fun run() {
+    override fun run() = DeletedFiles().use { batch ->
+        val snapshot = VaultTraceSnapshot(paths)
         for ((index, path) in paths.withIndex()) {
             postNotification(
                 getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
             if (path !in movedAlong) {
-                moveToVault(path)
+                moveToVault(path, snapshot, batch)
             }
             throwIfInterrupted()
         }
     }
 
     @Throws(IOException::class)
-    private fun moveToVault(path: Path) {
+    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: DeletedFiles) {
         while (true) {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val state = ForeignCopyMove.movedFileState(path)
-                val traces = VaultTraces(path)
+                val traces = VaultTraces(path, snapshot)
                 var entry: VaultEntry? = null
                 try {
                     path.newInputStream().use { entry = Vault.store.add(path.toString(), it, kept = traces.kept) }
@@ -3462,7 +3474,7 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                     }
                     throw e
                 }
-                traces.remove()
+                traces.remove(batch)
                 movedAlong += traces.removedFiles
                 return
             } catch (e: IOException) {
@@ -3492,25 +3504,29 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     }
 }
 
-class RestoreVaultJob(
-    private val entries: List<VaultEntry>,
-    private val session: Long? = VaultSession.current()
-) : FileJob() {
-    private fun checkSession() {
-        if (session == null || session != VaultSession.current()) throw InterruptedIOException("Vault locked")
+class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>) : FileJob() {
+    companion object {
+        // Approval covers the entire job, including time in the queue and retries.
+        internal fun accept(entries: List<VaultEntry>, session: Long): RestoreVaultJob? =
+            if (session == VaultSession.current()) RestoreVaultJob(entries.toList()) else null
     }
 
     override val namesVaultFiles: Boolean = true
+    private val published = mutableMapOf<String, Path>()
 
     @Throws(IOException::class)
     override fun run() {
-        for ((index, entry) in entries.withIndex()) {
-            postNotification(
-                getString(R.string.file_job_vault_restore_notification_title),
-                vaultCountText(index + 1, entries.size), null, null, entries.size, index, false, true
-            )
-            restore(entry)
-            throwIfInterrupted()
+        try {
+            for ((index, entry) in entries.withIndex()) {
+                postNotification(
+                    getString(R.string.file_job_vault_restore_notification_title),
+                    vaultCountText(index + 1, entries.size), null, null, entries.size, index, false, true
+                )
+                restore(entry)
+                throwIfInterrupted()
+            }
+        } finally {
+            restoreShortcuts(published)
         }
     }
 
@@ -3519,7 +3535,6 @@ class RestoreVaultJob(
         // A retry after the copy goes on from there instead of restoring a second one, as long as the file is untouched.
         var restored: Pair<Path, Any>? = null
         while (true) {
-            checkSession()
             try {
                 val kept = Vault.store.kept(entry)
                 val target = restored?.takeIf { fileState(it.first) == it.second }?.first
@@ -3528,6 +3543,7 @@ class RestoreVaultJob(
                     }
                 putBackTraces(kept, entry.originalPath, File(target.toString()))
                 LinuxCopyMove.syncDirectoryOf(target.toString())
+                published[entry.originalPath] = target
                 if (!Vault.store.delete(entry)) {
                     throw IOException("Cannot remove ${entry.name} from the vault")
                 }
@@ -3588,7 +3604,7 @@ class RestoreVaultJob(
             try {
                 part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
                     created = true
-                    input.copyInterruptiblyTo(Channels.newOutputStream(it), ::checkSession)
+                    input.copyInterruptiblyTo(Channels.newOutputStream(it))
                     // The vault copy is deleted next, so the restored file must be on disk.
                     (it as? FileChannel)?.force(true)
                 }
@@ -3597,7 +3613,6 @@ class RestoreVaultJob(
                 target = Paths.get(Trash.restoreTarget(entry.originalPath) {
                     File(it).exists() || isEditPlaceTaken(kept, it, File(part.toString()))
                 })
-                checkSession()
                 part.moveTo(target)
             } catch (e: IOException) {
                 if (created) {

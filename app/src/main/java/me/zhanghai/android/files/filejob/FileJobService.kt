@@ -44,7 +44,6 @@ import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.provider.common.processStartedAt
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.trash.TrashEntry
-import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
@@ -383,8 +382,8 @@ class FileJobService : Service() {
         }
 
         fun restoreFromVault(entries: List<VaultEntry>, session: Long, context: Context) {
-            if (session != VaultSession.current()) return
-            startJob(RestoreVaultJob(entries, session), context)
+            val job = RestoreVaultJob.accept(entries, session) ?: return
+            startJob(job, context)
         }
 
         @MainThread

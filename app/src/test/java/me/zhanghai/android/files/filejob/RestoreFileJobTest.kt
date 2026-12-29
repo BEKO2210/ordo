@@ -82,12 +82,56 @@ class RestoreFileJobTest : FileJobTestBase() {
     }
 
     @Test
-    fun aQueuedRestoreCannotUseANewerUnlock() {
+    fun onlyTheCurrentWindowCanSubmitARestoreButAnAcceptedJobSurvivesRelocking() {
         val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
-        val queued = RestoreVaultJob(listOf(entry))
+        val session = VaultSession.current()!!
+        val queued = RestoreVaultJob.accept(listOf(entry), session)!!
         VaultSession.lock()
         VaultSession.unlock {}
+        org.junit.Assert.assertNull(RestoreVaultJob.accept(listOf(entry), session))
+        assertTrue(docs().isEmpty())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
         queued.runJobOk()
+        assertEquals(mapOf("a.txt" to "vault"), docs())
+        assertTrue(Vault.store.entries().isEmpty())
+    }
+
+    @Test
+    fun lockingMidCopyStillPublishesTheWholeRestoreBeforeRemovingTheVaultCopy() {
+        val target = File(folder.root, "docs/large.bin")
+        val bytes = Random(31).nextBytes(1024 * 1024)
+        val entry = Vault.store.add(target.path, bytes.inputStream())
+        val next = Vault.store.add(File(folder.root, "docs/next").path, "next".byteInputStream())
+        var locked = false
+        var published = false
+        fs.afterChannelWrite = { part ->
+            if (!locked) {
+                assertTrue(File(part.toString()).length() in 1L until bytes.size.toLong())
+                assertFalse(target.exists())
+                VaultSession.lock()
+                locked = true
+            }
+        }
+        fs.afterMove = { path ->
+            if (path == target.path()) {
+                assertArrayEquals(bytes, target.readBytes())
+                assertTrue(Vault.store.entries().any { it.id == entry.id })
+                published = true
+            }
+        }
+        RestoreVaultJob.accept(listOf(entry, next), VaultSession.current()!!)!!.runJobOk()
+        assertTrue(locked && published)
+        assertArrayEquals(bytes, target.readBytes())
+        assertEquals("next", File(next.originalPath).readText())
+        assertTrue(Vault.store.entries().isEmpty())
+    }
+
+    @Test
+    fun anExplicitInterruptStillCancelsAnAcceptedRestore() {
+        val target = File(folder.root, "docs/large.bin")
+        val entry = Vault.store.add(target.path, ByteArray(256 * 1024).inputStream())
+        fs.afterChannelWrite = { Thread.currentThread().interrupt() }
+        RestoreVaultJob.accept(listOf(entry), VaultSession.current()!!)!!.runJobOk()
         assertTrue(docs().isEmpty())
         assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
     }

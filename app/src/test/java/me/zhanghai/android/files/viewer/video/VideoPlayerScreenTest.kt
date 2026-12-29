@@ -3,6 +3,7 @@ package me.zhanghai.android.files.viewer.video
 
 import android.content.Context
 import android.content.Intent
+import me.zhanghai.android.files.file.loadFileItem
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.Menu
@@ -135,6 +136,29 @@ class VideoPlayerScreenTest {
     }
 
     @Test
+    fun openingTheCurrentFilmInAnotherAppAllowsSavingTheOriginal() {
+        val activity = launchFilms("a.mp4")
+        val film = io.mockk.mockk<me.zhanghai.android.files.file.FileItem>()
+        io.mockk.every { film.mimeType } returns me.zhanghai.android.files.file.MimeType("video/mp4")
+        val fileItem = "me.zhanghai.android.files.file.FileItemKt"
+        io.mockk.mockkStatic(fileItem)
+        try {
+            io.mockk.every { any<java8.nio.file.Path>().loadFileItem(any()) } returns film
+            VideoPlayerActivity::class.java.getDeclaredMethod("openWithOtherApp")
+                .apply { isAccessible = true }.invoke(activity)
+            var chooser: Intent? = null
+            waitFor("the chooser") {
+                chooser = shadowOf(activity).nextStartedActivity
+                chooser?.action == Intent.ACTION_CHOOSER
+            }
+            val view = chooser!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+            assertTrue(view.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+        } finally {
+            io.mockk.unmockkStatic(fileItem)
+        }
+    }
+
+    @Test
     fun theTokenHandsOverTheWholeFolderFromTheChosenFilm() {
         val activity = launchFilms("a.mp4", "b.mp4", "c.mp4", start = 1)
         val player = activity.player()!!
@@ -178,6 +202,15 @@ class VideoPlayerScreenTest {
         // Nothing comes after it: the player closes, as after deleting the last film.
         goIntoTheVault("c.mp4")
 
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun aBatchRemovingTheWholeQueueClosesThePlayer() {
+        val activity = launchFilms("a.mp4", "b.mp4")
+        val player = activity.player()!!
+        VideoPlayerActivity.forget((0 until player.mediaItemCount).mapTo(hashSetOf()) { player.getMediaItemAt(it).mediaId })
+        idle()
         assertTrue(activity.isFinishing)
     }
 

@@ -85,7 +85,7 @@ class StoragesSettingLiveData(
                         loading = null
                         if (isUnreadRead) {
                             val storages = value!!
-                            worker.execute { store(storages) }
+                            worker.execute { store(storages, background = true) }
                         }
                     }
                 }
@@ -116,7 +116,7 @@ class StoragesSettingLiveData(
     fun encryptOldPasswords() {
         worker.execute {
             if (readStored().orEmpty().any { it.withoutSecret() != null }) {
-                store(loaded())
+                store(loaded(), background = true)
             }
         }
     }
@@ -134,16 +134,21 @@ class StoragesSettingLiveData(
             null
         }
 
-    private fun store(storages: List<Storage>) {
+    private fun store(storages: List<Storage>, background: Boolean = false) {
+        val publicList = storages.map { it.withoutSecret() ?: it }.toParcelBytes().toBase64().value
         val encrypted = try {
             encrypt(storages)
         } catch (e: Exception) {
-            // Keep the last complete snapshot, including any secrets still awaiting migration.
-            reportCredentialError(e, R.string.server_credentials_not_saved)
+            // Never replace a legacy list that still holds the only copy of a password.
+            // Otherwise names, folders and ordering can change independently of both encrypted blobs.
+            if (!background && readStored().orEmpty().none { it.withoutSecret() != null }) {
+                sharedPreferences.edit { putString(key, publicList) }
+            }
+            reportCredentialError(e, R.string.server_credentials_not_saved, notify = !background)
             return
         }
         sharedPreferences.edit {
-            putString(key, storages.map { it.withoutSecret() ?: it }.toParcelBytes().toBase64().value)
+            putString(key, publicList)
             putString(key + SECRETS_SUFFIX, encrypted)
             if (isUnreadRead) remove(key + UNREAD_SUFFIX)
         }

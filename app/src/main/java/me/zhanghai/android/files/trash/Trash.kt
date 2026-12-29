@@ -23,8 +23,8 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.util.utf8Prefix
 import me.zhanghai.android.files.util.valueCompat
-import me.zhanghai.android.files.vault.forgetCopies
-import me.zhanghai.android.files.vault.forgetDeleted
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 
 class TrashEntry(
     val id: String,
@@ -45,10 +45,10 @@ class TrashEntry(
     val name: String
         get() = originalPath.substringAfterLast('/')
 
-    internal fun forgetOriginal(removed: File) {
+    internal fun originalForDeletion(removed: File): Path? {
         val original = File(originalPath, removed.relativeTo(file).path)
         // The old name can already belong to a different file.
-        if (!original.exists()) forgetDeleted(Paths.get(original.path))
+        return if (original.exists()) null else Paths.get(original.path)
     }
 }
 
@@ -190,7 +190,10 @@ object Trash {
 
     /** Returns where the file now lives in the trash; its file name is the entry id. */
     @Throws(IOException::class)
-    fun moveToTrash(path: Path): Path = Paths.get(moveToTrashEntry(path).file.path)
+    fun moveToTrash(path: Path): Path = Paths.get(moveToTrashAndClean(path).file.path)
+
+    internal fun moveToTrashAndClean(path: Path): TrashEntry =
+        moveToTrashEntry(path).also { entry -> DeletedFiles().use { it.trashed(entry) } }
 
     /** The exact entry created by this move, including the resolved original path. */
     @Throws(IOException::class)
@@ -215,7 +218,6 @@ object Trash {
                 e.printStackTrace()
             }
         }
-        forgetCopies(path, entry.file)
         return entry
     }
 
@@ -411,14 +413,17 @@ object Trash {
     }
 
     // Runs on app start in background; deletes entries older than the retention setting.
-    fun purgeExpired(now: Long = System.currentTimeMillis()) {
+    fun purgeExpired(now: Long = System.currentTimeMillis()) =
+        DeletedFiles().use { purgeExpired(now, it) }
+
+    private fun purgeExpired(now: Long, batch: DeletedFiles) {
         val retentionDays = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: return
         val scan = scan()
         for (entry in scan.entries) {
             if (isExpired(entry, retentionDays, now)) {
                 withClaim(entry.file) {
                     // Restored meanwhile: nothing of it is left here to delete.
-                    if (entry.file.exists() && entry.file.deleteTree(entry::forgetOriginal)) {
+                    if (entry.file.exists() && entry.file.deleteTree(entry, batch)) {
                         FolderColors.delete(Paths.get(entry.file.path))
                         entry.infoFile.delete()
                     }
@@ -468,14 +473,16 @@ internal class PrimaryAliasResolver(
  * Deletes a file or a folder with all it holds. A link goes itself, never what it points to: Kotlin's
  * deleteRecursively() walks through links to folders.
  */
-internal fun File.deleteTree(onDeleted: (File) -> Unit = {}): Boolean {
+internal fun File.deleteTree(entry: TrashEntry? = null, batch: DeletedFiles? = null): Boolean {
+    val original = entry?.originalForDeletion(this)
+    val video = original != null && isFile && hasVideoThumbnail(original, this)
     // A file, an empty folder or a link.
     if (!delete()) {
         if (isLink()) return false
-        listFiles()?.forEach { it.deleteTree(onDeleted) }
+        listFiles()?.forEach { it.deleteTree(entry, batch) }
         if (!delete()) return false
     }
-    onDeleted(this)
+    if (original != null) batch?.deleted(original, video)
     return true
 }
 

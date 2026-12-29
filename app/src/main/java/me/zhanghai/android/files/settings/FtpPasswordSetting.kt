@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.annotation.WorkerThread
 import androidx.lifecycle.LiveData
 import com.google.crypto.tink.integration.android.AndroidKeystore
+import java.security.KeyStore
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import me.zhanghai.android.files.R
@@ -27,23 +28,44 @@ class FtpPasswordSetting(private val preferences: SharedPreferences) : LiveData<
     // Worker only. Null means unreadable: never automatically replace that password.
     private var password: String? = null
 
+    private var migrationPending = false
+
     init {
         val encrypted = preferences.getString(encryptedKey, null)
         if (encrypted == null) {
             val legacy = preferences.getString(key, null)
             password = legacy.orEmpty()
             value = legacy.orEmpty()
-            if (legacy != null) worker.execute { store(legacy) }
+            if (legacy != null) worker.execute { migrationPending = !store(legacy, migration = true) }
         } else {
             worker.execute {
-                password = try {
-                    AndroidKeystore.getAead(ALIAS).decrypt(encrypted.asBase64().toByteArray(), data).decodeToString()
-                } catch (e: Exception) {
-                    reportCredentialError(e, R.string.ftp_password_unavailable)
-                    null
-                }
+                password = decrypt(encrypted)
                 publish(0, password.orEmpty())
             }
+        }
+    }
+
+    private fun decrypt(encrypted: String): String? = try {
+        AndroidKeystore.getAead(ALIAS).decrypt(encrypted.asBase64().toByteArray(), data).decodeToString()
+    } catch (e: Exception) {
+        // The service reports a failed retry when the person starts FTP.
+        Log.w("ServerSettings", e.stackTraceWithoutMessages())
+        null
+    }
+
+    // The password preference is observed while the FTP screen is open.
+    override fun onActive() {
+        super.onActive()
+        val expected = revision
+        worker.execute { retryDecryption(expected, notify = true) }
+    }
+
+    private fun retryDecryption(expected: Long, notify: Boolean = false) {
+        if (password != null) return
+        password = preferences.getString(encryptedKey, null)?.let(::decrypt)
+        password?.let { publish(expected, it) }
+        if (password == null && notify) main.post {
+            if (revision == expected && hasActiveObservers()) application.showToast(R.string.ftp_password_unavailable)
         }
     }
 
@@ -54,6 +76,7 @@ class FtpPasswordSetting(private val preferences: SharedPreferences) : LiveData<
     fun putValue(text: String) {
         ++revision
         worker.execute {
+            migrationPending = false
             password = text
             store(text)
         }
@@ -64,7 +87,12 @@ class FtpPasswordSetting(private val preferences: SharedPreferences) : LiveData<
     fun getOrCreate(generate: () -> String): String? {
         val expected = revision
         return worker.submit(Callable {
+            retryDecryption(expected)
+            if (migrationPending && !password.isNullOrEmpty()) {
+                migrationPending = !store(password!!, migration = true, notify = true)
+            }
             if (password == "") {
+                migrationPending = false
                 val generated = generate()
                 password = generated
                 store(generated)
@@ -74,20 +102,31 @@ class FtpPasswordSetting(private val preferences: SharedPreferences) : LiveData<
         }).get()
     }
 
-    private fun store(text: String) {
-        try {
-            val encrypted = if (text.isEmpty()) null else {
-                if (!AndroidKeystore.hasKey(ALIAS)) AndroidKeystore.generateNewAes256GcmKey(ALIAS)
-                val aead = AndroidKeystore.getAead(ALIAS)
-                val bytes = text.toByteArray()
-                val cipher = aead.encrypt(bytes, data)
-                check(aead.decrypt(cipher, data).contentEquals(bytes))
-                cipher.toBase64().value
+    private fun encrypt(text: String): String {
+        if (!AndroidKeystore.hasKey(ALIAS)) AndroidKeystore.generateNewAes256GcmKey(ALIAS)
+        val aead = AndroidKeystore.getAead(ALIAS)
+        val bytes = text.toByteArray()
+        val cipher = aead.encrypt(bytes, data)
+        check(aead.decrypt(cipher, data).contentEquals(bytes))
+        return cipher.toBase64().value
+    }
+
+    private fun store(text: String, migration: Boolean = false, notify: Boolean = !migration): Boolean {
+        return try {
+            val encrypted = if (text.isEmpty()) null else try {
+                encrypt(text)
+            } catch (e: Exception) {
+                if (migration) throw e
+                Log.w("ServerSettings", e.stackTraceWithoutMessages())
+                KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS)
+                encrypt(text)
             }
             // One transaction, only after verifying that the encrypted replacement can be read.
             check(preferences.edit().putString(encryptedKey, encrypted).remove(key).commit())
+            true
         } catch (e: Exception) {
-            reportCredentialError(e, R.string.server_credentials_not_saved)
+            reportCredentialError(e, R.string.server_credentials_not_saved, notify)
+            false
         }
     }
 
@@ -102,7 +141,7 @@ class FtpPasswordSetting(private val preferences: SharedPreferences) : LiveData<
     }
 }
 
-internal fun reportCredentialError(error: Exception, message: Int) {
+internal fun reportCredentialError(error: Exception, message: Int, notify: Boolean = true) {
     Log.w("ServerSettings", error.stackTraceWithoutMessages())
-    Handler(Looper.getMainLooper()).post { application.showToast(message) }
+    if (notify) Handler(Looper.getMainLooper()).post { application.showToast(message) }
 }

@@ -24,9 +24,11 @@ class PlayHistoryStore(context: Context) {
         preferences.edit { putString(KEY_HISTORY, encode(record(read(), pathUri, nowMs))) }
     }
 
-    fun forget(pathUri: String): Unit = synchronized(LOCK) {
+    fun forget(pathUri: String) = forget(setOf(pathUri))
+
+    internal fun forget(pathUris: Set<String>): Unit = synchronized(LOCK) {
         val entries = read()
-        val left = entries.filter { it.pathUri != pathUri }
+        val left = entries.filter { it.pathUri !in pathUris }
         if (left.size < entries.size) preferences.edit { putString(KEY_HISTORY, encode(left)) }
     }
 
