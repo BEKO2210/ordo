@@ -80,12 +80,13 @@ object DocumentResolver {
 
     private val directoryCursorCache = Collections.synchronizedMap(WeakHashMap<Path, Cursor>())
 
-    // A listing can rule out a sibling for a read-only copy, never for a fresh name check.
-    private val listings = ThreadLocal<MutableMap<Path, Set<String>>>()
+    // Strong keys for the job. A scan may precede the first destructive operation.
+    private class Listing(val names: Set<String>, val fresh: Boolean)
+    private val listings = ThreadLocal<MutableMap<Path, Listing>>()
 
     internal fun <T> withListings(action: () -> T): T {
         val previous = listings.get()
-        listings.set(WeakHashMap())
+        listings.set(mutableMapOf())
         try {
             return action()
         } finally {
@@ -94,9 +95,15 @@ object DocumentResolver {
     }
 
     internal fun listedSiblings(path: Path): Set<String>? {
-        if (FreshFileAttributes.required) return null
-        val name = path.displayName ?: return null
-        return listings.get()?.get(path.parent ?: return null)?.takeIf { name in it }
+        val cache = listings.get() ?: return null
+        val parent = path.parent ?: return null
+        val listed = cache[parent]
+        if (listed == null || FreshFileAttributes.required && !listed.fresh) {
+            try { queryChildren(parent, siblingsOnly = true) } catch (e: ResolverException) {
+                throw e.toFileSystemException(parent.toString())
+            }
+        }
+        return cache[parent]?.names
     }
 
     @Throws(ResolverException::class)
@@ -535,7 +542,9 @@ object DocumentResolver {
     }
 
     @Throws(ResolverException::class)
-    fun queryChildren(parentPath: Path): List<Path> {
+    fun queryChildren(parentPath: Path): List<Path> = queryChildren(parentPath, siblingsOnly = false)
+
+    private fun queryChildren(parentPath: Path, siblingsOnly: Boolean): List<Path> {
         val parentDocumentId = queryDocumentId(parentPath)
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             parentPath.treeUri, parentDocumentId
@@ -565,14 +574,18 @@ object DocumentResolver {
                         DocumentsContract.Document.COLUMN_DISPLAY_NAME
                     )
                     val childPath = parentPath.resolve(childDisplayName)
-                    pathDocumentIdCache[childPath] = childDocumentId
-                    directoryCursorCache[childPath] = cursor.toRowCursor()
-                    childrenPaths += childPath
+                    // Looking for edits must not rebind an already selected name to a different document.
+                    if (siblingsOnly) pathDocumentIdCache.putIfAbsent(childPath, childDocumentId)
+                    else {
+                        pathDocumentIdCache[childPath] = childDocumentId
+                        directoryCursorCache[childPath] = cursor.toRowCursor()
+                        childrenPaths += childPath
+                    }
                     names?.add(childDisplayName)
                 }
                 if (childrenPaths.isEmpty()) cursor.throwIfFailed()
                 if (names != null && cursor.extras.getString(DocumentsContract.EXTRA_ERROR) == null) {
-                    cache?.set(parentPath, names)
+                    cache?.set(parentPath, Listing(names, FreshFileAttributes.required))
                 }
                 return childrenPaths
             }

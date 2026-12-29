@@ -31,6 +31,7 @@ import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
+import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newDirectoryStream
@@ -158,17 +159,47 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun individuallySelectedPicturesListTheirParentOncePerJob() {
+        for (operation in listOf("copy", "move", "delete")) for (count in listOf(12, 24)) {
+            val name = "$operation-$count"
+            repeat(count) { file("$name/$it.jpg", "picture-$it") }
+            val server = NioTestFileSystem()
+            val destination = folder.newFolder(name)
+            val album = path(name)
+            val children = album.newDirectoryStream().use { it.toList() }
+            provider.listings = 0
+            ImageFileUnits.reporting({ _, error -> throw error }) {
+                for (child in children) {
+                    val target = server.path(File(destination, child.fileName.toString()))
+                    when (operation) {
+                        "move" -> child.moveTo(target)
+                        "copy" -> child.copyTo(target)
+                        else -> child.delete()
+                    }
+                }
+            }
+            assertEquals(album.toString(), 1, provider.listings)
+            assertEquals(if (operation == "copy") count else 0, File(root, name).list()!!.size)
+            if (operation != "delete") repeat(count) {
+                assertEquals("picture-$it", File(destination, "$it.jpg").readText())
+            }
+        }
+    }
+
+    @Test
     fun aRecipeAddedAfterListingStillProtectsAMove() {
         file("album/photo.jpg", "picture")
-        ImageFileUnits.reporting({ _, error -> throw error }) {
+        val errors = mutableListOf<IOException>()
+        ImageFileUnits.reporting({ _, error -> errors.add(error) }) {
             val album = path("album")
             val picture = album.newDirectoryStream().use { it.single() }
             file("album/photo.jpg.ordo-edit.json", "edit")
             provider.refuseWrite = File(root, "b/photo.jpg.ordo-edit.json")
-            val before = state()
-            assertThrows(IOException::class.java) { picture.moveTo(path("b/photo.jpg")) }
-            assertEquals(before, state())
+            picture.moveTo(path("b/photo.jpg"))
         }
+        assertEquals(1, errors.size)
+        assertEquals("picture", state()["b/photo.jpg"])
+        assertEquals("edit", state()["album/photo.jpg.ordo-edit.json"])
     }
 
     @Test
@@ -382,23 +413,33 @@ class DocumentMoveTest {
     }
 
     @Test
-    fun aFailedRecipeUploadKeepsTheWholePictureAtTheSource() {
-        file("a/photo.jpg", "picture")
+    fun aFailedRecipeUploadKeepsThatEditAtTheSource() {
         val recipe = "photo.jpg.ordo-edit.json"
-        file("a/$recipe", "edit")
-        file("a/$recipe.bak", "backup")
-        val before = state()
-        for (name in listOf(recipe, "$recipe.bak", "photo.jpg")) {
-            provider.refuseWrite = File(root, "b/$name")
-            assertThrows(IOException::class.java) { path("a/photo.jpg").moveTo(path("b/photo.jpg")) }
-            assertEquals(before, state())
+        for (name in listOf("photo.jpg", recipe, "$recipe.bak")) {
+            val from = "source-$name"
+            val to = "target-$name"
+            file("$from/photo.jpg", "picture")
+            file("$from/$recipe", "edit")
+            file("$from/$recipe.bak", "backup")
+            File(root, to).mkdir()
+            val before = state()
+            provider.refuseWrite = File(root, "$to/$name")
+            val errors = mutableListOf<IOException>()
+            ImageFileUnits.reporting({ _, error -> errors.add(error) }) {
+                if (name == "photo.jpg") {
+                    assertThrows(IOException::class.java) { path("$from/photo.jpg").moveTo(path("$to/photo.jpg")) }
+                    assertEquals(before, state())
+                } else {
+                    path("$from/photo.jpg").moveTo(path("$to/photo.jpg"))
+                    assertEquals(1, errors.size)
+                    assertEquals("picture", state()["$to/photo.jpg"])
+                    assertFalse("$from/photo.jpg" in state())
+                    assertEquals(before["$from/$name"], state()["$from/$name"])
+                    val other = if (name == recipe) "$recipe.bak" else recipe
+                    assertEquals(before["$from/$other"], state()["$to/$other"])
+                }
+            }
         }
-        provider.refuseWrite = null
-        path("a/photo.jpg").moveTo(path("b/photo.jpg"))
-        assertEquals("picture", state()["b/photo.jpg"])
-        assertEquals("edit", state()["b/$recipe"])
-        assertEquals("backup", state()["b/$recipe.bak"])
-        assertFalse(state().keys.any { it.startsWith("a/photo.jpg") })
     }
 
     @Test

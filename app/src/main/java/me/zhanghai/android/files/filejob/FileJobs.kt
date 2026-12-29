@@ -1033,12 +1033,12 @@ class ArchiveFileJob(
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 val fileInTarget = target.resolveForeign(source.relativize(file))
-                if (file != source && ImageFileUnits.accompaniesPicture(file)) return FileVisitResult.CONTINUE
+                if (file != source && ImageFileUnits.accompaniesPicture(file, attributes)) return FileVisitResult.CONTINUE
                 if (archive(file, writer, fileInTarget, archiveFile, transferInfo, ::skipUnreadable)) {
                     ++transferInfo.finishedFileCount
                     if (file != source && ImageFileUnits.isPicture(file)) {
                         try {
-                            for ((ending, recipe) in ImageFileUnits.recipes(file)) {
+                            for ((ending, recipe) in ImageFileUnits.recipes(file, known = attributes)) {
                                 archive(
                                     recipe, writer, fileInTarget.resolveSibling(fileInTarget.fileName.toString() + ending),
                                     archiveFile, transferInfo, ::skipUnreadable
@@ -1119,7 +1119,7 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
 }
 
 class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : FileJob() {
-    private val sources = ImageFileUnits.withoutCompanions(sources, targetDirectory)
+    private val sources by lazy { ImageFileUnits.withoutCompanions(sources, targetDirectory) }
     override val unfinishedTarget: Path?
         get() = targetDirectory
 
@@ -1179,9 +1179,9 @@ class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : File
                     return FileVisitResult.SKIP_SUBTREE
                 }
                 var finalTarget = directoryInTarget
-                val copied = copy(
-                    directory, directoryInTarget, isExtract, transferInfo, actionAllInfo
-                ) { finalTarget = it }
+                val copied = ImageFileUnits.visiting(directory, attributes) {
+                    copy(directory, directoryInTarget, isExtract, transferInfo, actionAllInfo) { finalTarget = it }
+                }
                 directoryTargets[directory] = finalTarget
                 throwIfInterrupted()
                 return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
@@ -1190,7 +1190,7 @@ class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : File
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 val fileInTarget = directoryTargets.of(file)
-                if (file != source && ImageFileUnits.accompaniesPicture(file, fileInTarget)) return FileVisitResult.CONTINUE
+                if (file != source && ImageFileUnits.accompaniesPicture(file, attributes, fileInTarget)) return FileVisitResult.CONTINUE
                 if (isExtract && fileInTarget.escapes(directoryTargets.root)) {
                     return FileVisitResult.CONTINUE
                 }
@@ -1198,7 +1198,10 @@ class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : File
                 if (isExtract && attributes.isSymbolicLink && !target.isLinuxPath) {
                     return FileVisitResult.CONTINUE
                 }
-                if (copy(file, fileInTarget, isExtract, transferInfo, actionAllInfo)) {
+                val copied = ImageFileUnits.visiting(file, attributes) {
+                    copy(file, fileInTarget, isExtract, transferInfo, actionAllInfo)
+                }
+                if (copied) {
                     ++transferInfo.finishedFileCount
                 }
                 throwIfInterrupted()
@@ -1411,7 +1414,7 @@ class DeleteFileJob(
     private val permanently: Boolean = false,
     private val confirmedTrash: Set<Path>? = null
 ) : FileJob() {
-    private val paths = ImageFileUnits.withoutCompanions(paths)
+    private val paths by lazy { ImageFileUnits.withoutCompanions(paths) }
     private val trashed = mutableListOf<CommandRunner.Trashed>()
     private var transferInfo: TransferInfo? = null
 
@@ -1545,10 +1548,11 @@ class DeleteFileJob(
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                if (ImageFileUnits.wasHandled(file) || file != path && ImageFileUnits.accompaniesPicture(file)) {
+                if (ImageFileUnits.wasHandled(file) || file != path && ImageFileUnits.accompaniesPicture(file, attributes)) {
                     return FileVisitResult.CONTINUE
                 }
-                if (!remove(file, attributes.isRegularFile) && file != path) {
+                val removed = ImageFileUnits.visiting(file, attributes) { remove(file, attributes.isRegularFile) }
+                if (!removed && file != path) {
                     retainDirectoryAndParents(file.parent, path, retainedDirectories)
                 }
                 throwIfInterrupted()
@@ -1679,7 +1683,7 @@ private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPa
 }
 
 class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : FileJob() {
-    private val sources = ImageFileUnits.withoutCompanions(sources, targetDirectory)
+    private val sources by lazy { ImageFileUnits.withoutCompanions(sources, targetDirectory) }
     override val unfinishedTarget: Path?
         get() = targetDirectory
 
@@ -1731,7 +1735,7 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
             ): FileVisitResult {
                 val directoryInTarget = directoryTargets.of(directory)
                 try {
-                    moveAtomically(directory, directoryInTarget)
+                    ImageFileUnits.visiting(directory, attributes) { moveAtomically(directory, directoryInTarget) }
                     throwIfInterrupted()
                     return FileVisitResult.SKIP_SUBTREE
                 } catch (e: IOException) {
@@ -1742,8 +1746,8 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
                 // False when the target directory already existed: the walk then merges and must not take its colour.
                 val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
                 var finalTarget = directoryInTarget
-                val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo) {
-                    finalTarget = it
+                val copied = ImageFileUnits.visiting(directory, attributes) {
+                    copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo) { finalTarget = it }
                 }
                 directoryTargets[directory] = finalTarget
                 if (copied && creating) createdDirectories += directory.toString()
@@ -1755,11 +1759,11 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 val fileInTarget = directoryTargets.of(file)
-                if (ImageFileUnits.wasHandled(file) || file != source && ImageFileUnits.accompaniesPicture(file, fileInTarget)) {
+                if (ImageFileUnits.wasHandled(file) || file != source && ImageFileUnits.accompaniesPicture(file, attributes, fileInTarget)) {
                     return FileVisitResult.CONTINUE
                 }
                 try {
-                    moveAtomically(file, fileInTarget)
+                    ImageFileUnits.visiting(file, attributes) { moveAtomically(file, fileInTarget) }
                     if (ImageFileUnits.wasRetained(file)) {
                         retainDirectoryAndParents(file.parent, source, retainedDirectories)
                         return FileVisitResult.CONTINUE
@@ -1772,7 +1776,7 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
                     if (e is InterruptedIOException && e.isJobCancel()) throw e
                     e.printStackTrace()
                 }
-                val moved = moveByCopy(file, fileInTarget, transferInfo, actionAllInfo)
+                val moved = ImageFileUnits.visiting(file, attributes) { moveByCopy(file, fileInTarget, transferInfo, actionAllInfo) }
                 if (moved) ++transferInfo.finishedFileCount
                 if (!moved) retainDirectoryAndParents(file.parent, source, retainedDirectories)
                 throwIfInterrupted()
@@ -3581,7 +3585,12 @@ private fun logVaultError(exception: IOException) {
 }
 
 class MoveToVaultJob(paths: List<Path>) : FileJob() {
-    private val paths = ImageFileUnits.withoutCompanions(paths)
+    private val paths by lazy {
+        // VaultTraces reads only app-accessible local edits.
+        ImageFileUnits.withoutCompanions(paths) {
+            it.isLinuxPath && java.nio.file.Files.isRegularFile(it.toFile().toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)
+        }
+    }
 
     override val namesVaultFiles: Boolean = true
 
@@ -4906,7 +4915,7 @@ class BackupJob(
                             skipped += entryName
                             return FileVisitResult.CONTINUE
                         }
-                        if (ImageFileUnits.accompaniesPicture(file)) return FileVisitResult.CONTINUE
+                        if (ImageFileUnits.accompaniesPicture(file, attributes)) return FileVisitResult.CONTINUE
                         val name = uniqueEntryName(entryName, usedNames)
                         sources += BackupSource(
                             name, attributes.size(), attributes.lastModifiedTime()

@@ -194,6 +194,24 @@ class EditRecipeStoreTest {
     }
 
     @Test
+    fun savingNeverReplacesALinkOrPairsItsNeighbour() {
+        val store = EditRecipeStore(temporaryFolder.newFolder("private").toPath())
+        val original = temporaryFolder.newFile("real.jpg").toPath()
+        val link = original.resolveSibling("link.jpg")
+        val edit = EditRecipe(listOf(ExposureOperation(1f)))
+        java.nio.file.Files.createSymbolicLink(link, original)
+        val neighbour = link.resolveSibling("link.jpg" + EditRecipeStore.SUFFIX).toFile()
+        neighbour.writeText(edit.toJson())
+        assertEquals(null, store.load(link))
+        assertThrows(java.io.IOException::class.java) { store.save(link, edit) }
+        assertEquals(edit.toJson(), neighbour.readText())
+        val sidecar = original.resolveSibling("real.jpg" + EditRecipeStore.SUFFIX)
+        java.nio.file.Files.createSymbolicLink(sidecar, neighbour.toPath())
+        assertThrows(java.io.IOException::class.java) { store.save(original, edit) }
+        assertTrue(java.nio.file.Files.isSymbolicLink(sidecar))
+    }
+
+    @Test
     fun aDirectoryOrDanglingLinkAtTheRecipePathIsAnErrorRatherThanNoEdit() {
         val original = temporaryFolder.newFile("photo.jpg")
         val sidecar = original.toPath().resolveSibling(original.name + EditRecipeStore.SUFFIX)

@@ -20,7 +20,7 @@ private val DUMMY_ROOT_FTP_FILE = FTPFile().apply {
 }
 
 @Throws(IOException::class)
-fun FTPClient.mlistFileCompat(pathname: String): FTPFile? {
+fun FTPClient.mlistFileCompat(pathname: String, listed: (Array<FTPFile>) -> Unit): FTPFile? {
     if (hasFeature(FTPCmd.MLST)) {
         return mlistFile(pathname)
     } else {
@@ -31,6 +31,7 @@ fun FTPClient.mlistFileCompat(pathname: String): FTPFile? {
         if (!FTPReply.isPositiveCompletion(replyCode)) {
             throwNegativeReplyCodeException()
         }
+        if (files != null) listed(files)
         return files?.firstOrNull { it != null && it.name == path.name }
     }
 }
