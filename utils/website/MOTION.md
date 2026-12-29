@@ -29,6 +29,8 @@ Im Hochformat bis 539 px Breite bleibt das Foto für 350 Prozent der kleinen Fen
 
 - **Kopfzeile.** Sie bleibt oben. Ihr leerer Rand schiebt sich auf den ersten Pixeln unter dem Finger hinaus, danach macht das Wort Ordo dem Pfad Platz: „Ordo › Fotos“. Der Name des Abschnitts rollt in 250 ms in Scrollrichtung weiter. Eine 2 px feine Linie zeigt, wie weit die Seite gelesen ist. Bei reduzierter Bewegung wechselt der Name ohne Rollen.
 
+- **Offenes Menü am Handy.** Die Seite dahinter wird in 250 ms weich und steht still. Ein Tipp darauf schließt nur das Menü.
+
 ## Messverfahren am 29. Dezember 2026
 
 Lokaler Linux-Rechner, Chromium Headless 158.0.8127.18, CSS-Pixel bei DPR 1, Ressourcen ausschließlich aus lokalen Dateien. Die Messung simuliert die Eingaben. Sie ist kein Lauf auf einem Galaxy. [motion.py](motion.py) verwendet denselben [Treiber](motion.js) mit dem gesicherten alten und dem neuen Stand. Die lokalen Dateien `.shots/motion-{before,after}-{390,1440}.json` enthalten die einzelnen Bilder und das auf 50 ms interpolierte Raster.
