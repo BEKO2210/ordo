@@ -287,6 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#605 Website: calm motion, every screen size, real photos for every photo tool](https://github.com/BEKO2210/ordo/pull/605)
 - [\#604 Website: scroll journeys and motion remade](https://github.com/BEKO2210/ordo/pull/604)
 - [\#603 Website: no labels on pictures](https://github.com/BEKO2210/ordo/pull/603)
 - [\#602 Website: rebuilt from the ground up](https://github.com/BEKO2210/ordo/pull/602)
