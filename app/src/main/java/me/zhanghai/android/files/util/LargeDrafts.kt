@@ -9,6 +9,7 @@ import android.os.StrictMode
 import android.util.Log
 import java.io.File
 import java.io.IOException
+import java.nio.ByteBuffer
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import me.zhanghai.android.files.app.application
@@ -28,7 +29,7 @@ internal class LargeDrafts(private val directoryName: String) {
             directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
             val file = File(directory, "${UUID.randomUUID()}.draft")
             output = file
-            file.writeText(text)
+            file.writeBytes(encode(text))
             delete(previousName)
             file.name
         } catch (e: Exception) {
@@ -49,7 +50,7 @@ internal class LargeDrafts(private val directoryName: String) {
         directory.listFiles()?.filter { it != file && it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
         me.zhanghai.android.files.provider.common.withPartFile(directory) { part ->
             part.outputStream().use { output ->
-                output.write(text.toByteArray(Charsets.UTF_8))
+                output.write(encode(text))
                 output.fd.sync()
             }
             java.nio.file.Files.move(part.toPath(), file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
@@ -57,13 +58,13 @@ internal class LargeDrafts(private val directoryName: String) {
         }
     }
 
-    fun readRequired(name: String): String = requireNotNull(file(name)).readText()
+    fun readRequired(name: String): String = decode(requireNotNull(file(name)).readBytes())
 
     fun read(name: String?): String? {
         val file = file(name) ?: return null
         return StrictMode::class.withDiskAccessAllowed {
             try {
-                file.readText()
+                decode(file.readBytes())
             } catch (e: Exception) {
                 Log.w("LargeDrafts", "Could not read unsaved input", e)
                 null
@@ -80,6 +81,18 @@ internal class LargeDrafts(private val directoryName: String) {
         if (name != null && NAME.matches(name)) File(File(application.cacheDir, directoryName), name) else null
 
     private companion object {
+        // No UTF-8 begins with it. What follows are the characters as they are: half of an emoji has no UTF-8.
+        private const val RAW: Byte = -1
+
+        private fun encode(text: String): ByteArray {
+            if (Charsets.UTF_8.newEncoder().canEncode(text)) return text.toByteArray(Charsets.UTF_8)
+            return ByteBuffer.allocate(1 + 2 * text.length).put(RAW).apply { asCharBuffer().put(text) }.array()
+        }
+
+        private fun decode(bytes: ByteArray): String =
+            if (bytes.firstOrNull() != RAW) bytes.toString(Charsets.UTF_8)
+            else ByteBuffer.wrap(bytes, 1, bytes.size - 1).asCharBuffer().toString()
+
         private val NAME = Regex("[0-9a-f-]+\\.draft")
         private val MAX_AGE_MILLIS = TimeUnit.DAYS.toMillis(7)
     }

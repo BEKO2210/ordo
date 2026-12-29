@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Ukuran teks</string>
     <string name="text_editor_indent">Tambah indentasi</string>
     <string name="text_editor_outdent">Kurangi indentasi</string>
+    <string name="text_editor_draft_lost">Beberapa perubahan yang belum disimpan tidak dapat dipulihkan. Periksa teks sebelum menyimpannya.</string>
 </resources>

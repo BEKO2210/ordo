@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">文字大小</string>
     <string name="text_editor_indent">增加縮排</string>
     <string name="text_editor_outdent">減少縮排</string>
+    <string name="text_editor_draft_lost">部分未儲存的變更無法復原。請在儲存前檢查文字。</string>
 </resources>

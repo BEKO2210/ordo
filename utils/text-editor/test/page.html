@@ -4,6 +4,25 @@
 <html>
 <head><meta charset="utf-8"><title>page</title></head>
 <body>
+<script>
+// An Android page out of sight: no frame ever comes, and typing goes through an EditContext.
+const frames = []
+if (location.search.startsWith("?android")) {
+  Object.defineProperty(navigator, "userAgent", { value:
+    "Mozilla/5.0 (Linux; Android 16; Pixel 11; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36" })
+  window.requestAnimationFrame = run => frames.push(run)
+  window.cancelAnimationFrame = id => { delete frames[id - 1] }
+  window.EditContext = location.search == "?android-context" ? class extends EventTarget {
+    constructor(options) { super(); Object.assign(this, options); EditContext.last = this }
+    updateText(from, to, text) { this.text = this.text.slice(0, from) + text + this.text.slice(to) }
+    updateSelection(start, end) { this.selectionStart = start; this.selectionEnd = end }
+    updateControlBounds() {}
+    updateSelectionBounds() {}
+    updateCharacterBounds() {}
+    attachedElements() { return [] }
+  } : undefined
+}
+</script>
 <script src="editor.js"></script>
 <script>
 const failures = [], messages = []
@@ -26,7 +45,7 @@ const next = type => new Promise(done => waiting.push({ type, done }))
 const equal = (what, actual, expected) => {
   if (JSON.stringify(actual) != JSON.stringify(expected)) failures.push(`${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`)
 }
-const look = { label: "a.txt", prose: false, readOnly: false, numbers: true, wrap: false, size: 14, padding: 13, rtl: false,
+const look = { label: "a.txt", prose: false, readOnly: false, numbers: true, wrap: false, size: 14, top: 13, edge: 13, left: 30, right: 24, rtl: false,
   colors: { text: "#000000ff" } }
 let generation = 0
 async function open(text, more = {}, at = [0, 0]) {
@@ -53,6 +72,8 @@ async function run() {
   await read("eins\r\nzwei\nzwei\r\n")
   act("redo")
   act("undo")
+
+  equal("code is not corrected by the keyboard", document.getElementById("textEdit").getAttribute("autocorrect"), "off")
 
   search({ search: "ZWEI", replace: "2" })
   let found = await next("found")
@@ -98,19 +119,75 @@ async function run() {
   act("indent")
   await read("  a\n  b\n")
 
+  await open("\ufeffa\n")
+  equal("no sign for the byte order mark", document.querySelectorAll(".cm-specialChar").length, 0)
+
+  // Left and right of the text is where the back gesture starts; the numbers lie in it.
+  const edges = () => ["--gutter", "--left", "--right"].map(name => document.documentElement.style.getPropertyValue(name))
+  await open("a", { numbers: true })
+  equal("beside numbers", edges(), ["30px", "13px", "37px"])
+  await open("a", { numbers: false })
+  equal("without numbers", edges(), ["30px", "43px", "37px"])
+  await open("a", { numbers: true, prose: true, rtl: true })
+  equal("numbers on the right", edges(), ["24px", "43px", "13px"])
+
   // The text is never HTML, and what may not be changed is not.
   const nasty = "<img src=x onerror=\"failures.push('ran')\"><script>failures.push('ran')<\/script>\r\n</pre>"
   await open(nasty, { readOnly: true, prose: true })
   equal("no element of the file's", document.querySelectorAll("img, .cm-editor script").length, 0)
+  equal("a note is corrected by the keyboard", document.getElementById("textEdit").getAttribute("autocorrect"), "on")
   equal("read only", document.getElementById("textEdit").getAttribute("contenteditable"), "false")
   search({ search: "img", replace: "x" })
   await next("found")
   act("replaceAll")
   await read(nasty)
+  // A question about a text that is gone gets no answer, least of all one from the new text.
+  await open("alt")
+  post({ type: "read", id: 77 })
+  await open("neu")
+  await read("neu")
+  equal("answers", messages.filter(m => m.type == "read" && m.id == 77).map(m => m.text + m.generation), ["alt" + (generation - 1)])
+
+  // A lossy save: the page takes over what was written, but only if nobody has typed since.
+  await open("a€\r\nb€\n")
+  post({ type: "replace", id: ++step, expected: "a€\r\nb€\n", text: "a?\r\nb?\n" })
+  equal("replaced", (await next("read")).text, "a?\r\nb?\n")
+  equal("told as a change", mirror, "a?\r\nb?\n")
+  act("undo")
+  await read("a€\r\nb€\n")
+  post({ type: "replace", id: ++step, expected: "something else", text: "x" })
+  equal("typed since", (await next("read")).text, "a€\r\nb€\n")
+
+  // A file dropped on the page is not read.
+  const drop = Object.assign(new Event("drop", { bubbles: true, cancelable: true }),
+    { dataTransfer: { files: [new Blob(["secret"])], getData: () => "" } })
+  document.getElementById("textEdit").dispatchEvent(drop)
+  equal("a dropped file is refused", drop.defaultPrevented, true)
+  await new Promise(done => setTimeout(done, 200))
+  await read("a€\r\nb€\n")
+  await open(nasty, { readOnly: true, prose: true })
   post({ type: "look", look: { ...look, wrap: true, numbers: false } })
   await read(nasty)
 }
-run().catch(e => failures.push("" + e)).then(() => { document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
+// What an Android keyboard does, with no frame to wait for (docs/TEXT-EDITOR-SECURITY.md).
+async function runAndroid() {
+  const field = () => document.getElementById("textEdit")
+  if (location.search == "?android-context") {
+    await open("abc", {}, [3, 3])
+    await open("XYZ")
+    const context = EditContext.last
+    equal("the keyboard's text", [context.text, context.selectionStart, context.selectionEnd], ["XYZ", 0, 0])
+    context.dispatchEvent(Object.assign(new Event("textupdate"),
+      { text: "!", updateRangeStart: 0, updateRangeEnd: 0, selectionStart: 1, selectionEnd: 1 }))
+    await read("!XYZ")
+    return
+  }
+  await open("ab", {}, [2, 2])
+  field().dispatchEvent(Object.assign(new Event("beforeinput", { bubbles: true, cancelable: true }), { inputType: "deleteContentBackward" }))
+  equal("the key waits for a frame", mirror, "ab")
+  await read("a")
+}
+(location.search.startsWith("?android") ? runAndroid() : run()).catch(e => failures.push("" + e)).then(() => { document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
 setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 8000)
 
 const connect = new Event("message")

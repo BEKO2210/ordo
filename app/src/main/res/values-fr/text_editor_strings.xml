@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Taille du texte</string>
     <string name="text_editor_indent">Augmenter le retrait</string>
     <string name="text_editor_outdent">Diminuer le retrait</string>
+    <string name="text_editor_draft_lost">Certaines modifications non enregistrées n’ont pas pu être restaurées. Vérifiez le texte avant de l’enregistrer.</string>
 </resources>

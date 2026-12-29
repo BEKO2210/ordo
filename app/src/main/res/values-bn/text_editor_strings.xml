@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">টেক্সটের আকার</string>
     <string name="text_editor_indent">ইনডেন্ট বাড়ান</string>
     <string name="text_editor_outdent">ইনডেন্ট কমান</string>
+    <string name="text_editor_draft_lost">কিছু অসংরক্ষিত পরিবর্তন ফিরিয়ে আনা যায়নি। সেভ করার আগে টেক্সটটি দেখে নিন।</string>
 </resources>

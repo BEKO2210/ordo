@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">文字大小</string>
     <string name="text_editor_indent">增加缩进</string>
     <string name="text_editor_outdent">减少缩进</string>
+    <string name="text_editor_draft_lost">部分未保存的更改无法恢复。请在保存前检查文本。</string>
 </resources>

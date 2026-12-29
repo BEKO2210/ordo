@@ -168,11 +168,13 @@ class TextEditorViewModel(
                             }
                             _textState.value = _textState.value.toLoading()
                             try {
-                                val (text, lossy) = withContext(Dispatchers.Default) {
-                                    decodeText(source.bytes, encoding)
+                                val (text, lossy, form) = withContext(Dispatchers.Default) {
+                                    val (text, lossy) = decodeText(source.bytes, encoding)
+                                    Triple(text, lossy, if (lossy) null else ByteForm.of(source.bytes, text, encoding))
                                 }
                                 currentCoroutineContext().ensureActive()
-                                isDecodedLossy = lossy
+                                isDecodedLossy = lossy || form == null
+                                byteForm = form
                                 _textState.value = DataState.Success(text)
                             } catch (e: CancellationException) {
                                 e.printStackTrace()
@@ -189,6 +191,9 @@ class TextEditorViewModel(
 
     private var isDecodedLossy = false
 
+    /** How the file's bytes were made of its text. */
+    private var byteForm: ByteForm? = null
+
     /** True when saving [text] would not write back what was read or typed (see [decodeText]). */
     fun savingLosesText(text: String): Boolean =
         isDecodedLossy || !encodes(encoding.value, text)
@@ -203,19 +208,23 @@ class TextEditorViewModel(
         writeFile(path, text, context, saveAs = false)
     }
 
-    fun writeFileAs(path: Path, text: String, context: Context) {
-        writeFile(path, text, context, saveAs = true)
+    /** [chosenStamp] is what stood under this name when it was chosen; anything else there since is not replaced. */
+    fun writeFileAs(path: Path, text: String, context: Context, chosenStamp: Pair<FileTime, Long>?) {
+        writeFile(path, text, context, saveAs = true, chosenStamp)
     }
 
-    private fun writeFile(path: Path, text: String, context: Context, saveAs: Boolean) {
+    private fun writeFile(
+        path: Path, text: String, context: Context, saveAs: Boolean, chosenStamp: Pair<FileTime, Long>? = null
+    ) {
         viewModelScope.launch {
             check(_writeFileState.value.isReady)
             val argument = path to text
             _writeFileState.value = ActionState.Running(argument)
             val charset = encoding.value
+            val form = byteForm?.takeIf { it.chosen == charset } ?: ByteForm(charset)
             val (source, digest) = try {
                 withContext(Dispatchers.Default) {
-                    val data = text.toByteArray(charset)
+                    val data = form.encode(text)
                     // Finish any necessary decoding while the field is still live.
                     val (saved, lossy) = if (encodes(charset, text)) text to false else decodeText(data, charset)
                     TextSource(data, saved, charset, lossy) to sha256(data)
@@ -225,6 +234,10 @@ class TextEditorViewModel(
                 return@launch
             } catch (e: CharacterCodingException) {
                 _writeFileState.value = ActionState.Error(argument, e)
+                return@launch
+            }
+            if (saveAs && withContext(Dispatchers.IO) { path.writeStamp() } != chosenStamp) {
+                _writeFileState.value = ActionState.Error(argument, TargetChangedException())
                 return@launch
             }
             val bytes = source.bytes
@@ -279,6 +292,13 @@ class TextEditorViewModel(
 
     private fun sha256(bytes: ByteArray): ByteArray =
         MessageDigest.getInstance("SHA-256").digest(bytes)
+
+    /** True while the page of the screen before this one, turned away, still tells its last letters; then they are in [lateText]. */
+    val isPageLeaving = MutableStateFlow(false)
+    var lateText: String? = null
+
+    /** The question about unsaved text came up on the way to Ordo's home screen. */
+    var isGoingHome = false
 
     /** Whether the bar for finding is open; it stays so when the phone is turned. */
     var isFinding = false
@@ -354,6 +374,40 @@ internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolea
         // A broken platform decoder is an Error and would end the app; it is just an unreadable encoding.
         throw CharacterCodingException().apply { initCause(e) }
     }
+
+/** Another file has taken the name chosen in "Save as". */
+internal class TargetChangedException : IOException()
+
+/** The bytes of a text in the encoding [chosen]: with the byte order, and the mark for it, that the file had. */
+internal class ByteForm(
+    val chosen: Charset, private val charset: Charset = chosen, private val mark: ByteArray = byteArrayOf()
+) {
+    fun encode(text: String): ByteArray = mark + text.toByteArray(charset)
+
+    companion object {
+        /** The form that makes exactly [bytes] of [text], the text read from them; null when there is none, and a save would change more. */
+        fun of(bytes: ByteArray, text: String, chosen: Charset): ByteForm? =
+            candidates(chosen).firstOrNull {
+                try {
+                    it.encode(text).contentEquals(bytes)
+                } catch (e: CoderMalfunctionError) {
+                    false
+                } catch (e: UnsupportedOperationException) {
+                    // Can only be read.
+                    false
+                }
+            }
+
+        private fun candidates(chosen: Charset) = sequence {
+            yield(ByteForm(chosen))
+            for (family in listOf("UTF-16", "UTF-32")) if (chosen.name().contains(family)) for (order in listOf("BE", "LE")) {
+                val charset = Charset.forName(family + order)
+                yield(ByteForm(chosen, charset, "\uFEFF".toByteArray(charset)))
+                yield(ByteForm(chosen, charset))
+            }
+        }
+    }
+}
 
 /** False when [charset] cannot store every character of [text]; saving would write "?" instead. */
 internal fun encodes(charset: Charset, text: String): Boolean =

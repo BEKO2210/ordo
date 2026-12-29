@@ -9,7 +9,8 @@ DIR=/storage/emulated/0/ordo-e2e-text
 EDITOR=viewer.text.TextEditorActivity
 MORE="Weitere Optionen|More options"
 FIND="Suchen und ersetzen|Find and replace"
-WORD=ordoE2Eword
+# Digits: a keyboard corrects words, "ordoE2Eword" became "OrdoE2E wird" (Samsung, 29.12.2026).
+WORD=7351946
 tmp=$(mktemp -d)
 trap 'rot_restore; a shell am force-stop "$PKG"; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
 
@@ -33,6 +34,8 @@ open_text() {
 menu() { ui tap "$MORE" >/dev/null; sleep 0.7; ui tap "$1" >/dev/null; sleep 0.7; }
 # Save is a button once there is something to save, else an entry of the menu (new design).
 save() { ime_off; ui tap action_save >/dev/null 2>&1 || menu "Speichern|Save"; sleep 3; guard; }
+# The keyboard goes with back, and only it: the question about unsaved text must not come up (Tab S9 Ultra, 29.12.2026).
+question() { ui has "Verwerfen|Discard"; }
 text_has() { ui texts | tr '\n' ' ' | grep -qF -- "$1"; }
 # same FILE EXPRESSION: what is on the device now (got) is what the expression makes of the first bytes (b).
 same() {
@@ -52,6 +55,18 @@ fi
 back; sleep 0.5; guard
 ui tap textEdit >/dev/null; sleep 1.5; guard
 type_text "$WORD"; sleep 1
+if a shell dumpsys input_method | grep -q "mInputShown=true"; then
+    a shell input keyevent KEYCODE_BACK; sleep 1.5
+    no_question() { ! question; }
+    check "back closes the keyboard and asks nothing" no_question
+    check "the keyboard is gone" ime_window_hidden
+    question && ui tap "Weiter bearbeiten|Keep editing" >/dev/null
+else
+    echo "SKIP back and the keyboard: no keyboard on the screen"
+fi
+a shell input keyevent KEYCODE_BACK; sleep 1.5
+check "the next back asks about the unsaved text" question
+ui tap "Weiter bearbeiten|Keep editing" >/dev/null; sleep 0.7
 save
 check "a word typed is saved, and nothing else has changed" same mixed.txt \
     "got.count(b'$WORD') == 1 and got.replace(b'$WORD', b'') == b"
@@ -81,29 +96,34 @@ type_text "$WORD"; a shell input keyevent KEYCODE_ENTER; sleep 1; save
 AFTER="b.replace(b'two', b'$WORD\\r\\ntwo', 1)"
 check "line 2 is written on, and the new line ends like the others" same crlf.txt "got == $AFTER"
 
-type_text XX; sleep 1; ime_off
+type_text 88888; sleep 1; ime_off
 unsaved() { ui has "Nicht gespeichert|Not saved" || ui has "*crlf.txt"; }
 check "typed text is marked as unsaved" unsaved
 rotate_other
 check "the text is there after the phone was turned" eventually 15 text_has "$WORD"
 rotate_back; ui wait textEdit 15 >/dev/null
 check "and it is still marked as unsaved" unsaved
-a shell input keyevent KEYCODE_HOME; sleep 2
+# Another app in front, Ordo ended behind it, then back to the very same task: the launcher's icon opens another one.
+TASK=$(a shell dumpsys activity activities | tr -d '\r' | grep -m1 -oE "topResumedActivity=.* t[0-9]+" | grep -oE "[0-9]+$")
+a shell am start -W -f 0x10008000 -a android.settings.SETTINGS >/dev/null; sleep 2
 a shell am kill "$PKG"; sleep 1
 if [ -n "$(a shell pidof "$PKG" | tr -d '\r')" ]; then
     echo "SKIP process death: Android kept the process"
 else
-    a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/$(a shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$PKG" | tail -1 | tr -d '\r' | cut -d/ -f2)" >/dev/null
+    # Behind the settings lies the task that was in front before them; "am task focus" where Android has it.
+    a shell am task focus "${TASK:-0}" >/dev/null 2>&1
+    wait_on $EDITOR 3 || a shell input keyevent KEYCODE_BACK
     if wait_on $EDITOR 6; then
         ui wait textEdit 15 >/dev/null
         check "unsaved text is there after the process ended" unsaved
         save
-        check "and is saved with the right line endings" same crlf.txt "got.count(b'XX') == 1 and got.replace(b'XX', b'') == $AFTER"
+        check "and is saved with the right line endings" same crlf.txt "got.count(b'88888') == 1 and got.replace(b'88888', b'') == $AFTER"
     else
-        echo "SKIP process death: the launcher did not bring the task back"
+        echo "SKIP process death: the task did not come back"
     fi
 fi
 
+a shell input keyevent KEYCODE_HOME; sleep 1
 open_text html.txt
 check "HTML in a file is text" text_has "ordoE2Emarker"
 check "with its tags" text_has "<h1>big</h1>"

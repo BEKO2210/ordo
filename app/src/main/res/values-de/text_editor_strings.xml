@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Textgröße</string>
     <string name="text_editor_indent">Einrücken</string>
     <string name="text_editor_outdent">Ausrücken</string>
+    <string name="text_editor_draft_lost">Einige nicht gespeicherte Änderungen ließen sich nicht wiederherstellen. Prüfe den Text, bevor du ihn speicherst.</string>
 </resources>

@@ -269,6 +269,8 @@ class TextEditorScreenTest {
     @Test
     fun backWithoutChangesJustCloses() {
         val activity = open(textFile("a.txt", "x".toByteArray()))
+        // Not only after the first letter: that callback would lie above the keyboard's (Android 13 and newer).
+        assertTrue(activity.onBackPressedDispatcher.hasEnabledCallbacks())
         activity.onBackPressedDispatcher.onBackPressed()
         idle()
         assertTrue(activity.isFinishing)
@@ -509,6 +511,51 @@ class TextEditorScreenTest {
         idle()
 
         assertEquals("neu\n".repeat(50_000), drafts.listFiles().orEmpty().single().readText())
+    }
+
+    /** Half of an emoji: UTF-8 has no bytes for it. */
+    @Test
+    fun aLargeDraftKeepsEveryCharacter() {
+        val typed = "a".repeat(100_000) + "\uD83D"
+        val file = textFile("a.txt", "eins".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText(typed)
+        idle()
+        val state = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(state).get()
+        waitFor("the text") { next.textEdit()?.isShown == true }
+        assertTrue(next.textEdit()!!.text.toString() == typed)
+    }
+
+    @Test
+    fun aSaveKeepsTheByteOrderAndItsMark() {
+        val marks = mapOf("UTF-16LE" to byteArrayOf(-1, -2), "UTF-16BE" to byteArrayOf(-2, -1))
+        val files = marks.flatMap { (order, mark) -> listOf(order to mark, order to byteArrayOf()) }
+        for ((index, entry) in files.withIndex()) {
+            val (order, mark) = entry
+            // Without a mark generic UTF-16 is read as big endian.
+            if (mark.isEmpty() && order == "UTF-16LE") continue
+            fun bytes(text: String) = mark + text.toByteArray(charset(order))
+            val file = textFile("$index.txt", bytes("A\r\n"))
+            val activity = open(file)
+            val utf16 = activity.menu().findItem(R.id.action_encoding).subMenu!!.let { menu ->
+                (0 until menu.size()).map(menu::getItem).first { it.titleCondensed == "UTF-16" }
+            }
+            activity.supportFragmentManager.fragments.first().onOptionsItemSelected(utf16)
+            waitFor("the decoded text") { activity.textEdit()!!.text.toString() == "A\r\n" }
+            activity.textEdit()!!.append("ä")
+            idle()
+            activity.action(R.id.action_save)
+            runStartedJobs { !activity.title.startsWith("*") }
+            assertArrayEquals("$order ${mark.size}", bytes("A\r\nä"), file.readBytes())
+            activity.textEdit()!!.append("!")
+            idle()
+            activity.action(R.id.action_save)
+            runStartedJobs { !activity.title.startsWith("*") }
+            assertArrayEquals("again: $order ${mark.size}", bytes("A\r\nä!"), file.readBytes())
+        }
     }
 
     @Test

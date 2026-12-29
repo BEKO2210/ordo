@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Tamaño del texto</string>
     <string name="text_editor_indent">Aumentar sangría</string>
     <string name="text_editor_outdent">Reducir sangría</string>
+    <string name="text_editor_draft_lost">No se pudieron recuperar algunos cambios sin guardar. Revisa el texto antes de guardarlo.</string>
 </resources>

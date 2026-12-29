@@ -55,15 +55,27 @@ and the check for a file changed elsewhere work on it as they do without a page.
   nothing is written; the plain field takes over with the last text reported.
 - Line endings: CodeMirror counts every line break as one character. `utils/text-editor/src/endings.js` remembers breaks that
   are written differently from most in the file, also through undo. New lines get the ending most of the file has. The test edits
-  1500 random texts with mixed endings and compares after every step.
+  1500 random texts with mixed endings and compares after every step, also with what is read when the file is opened again: a
+  `\r` that comes to stand right before a `\n` is written `\r\n` as long as they touch, or two breaks would become one.
+- A byte order mark is kept in front of the text and never shown, so it cannot be deleted by accident. UTF-16 and UTF-32 keep byte
+  order and mark (`ByteForm`); bytes that no way of writing brings back are asked about like lost characters.
+- Before anything that could leave text behind (back, home, reload, another encoding, the vault), the page is asked for all it
+  shows. CodeMirror handles some Android keys one frame late: the page finishes them before it answers, also out of sight.
+- When the phone is turned, the old page tells its last letters before the new one is opened. When the app goes to the background, the
+  page is asked at once; what it tells after the state was saved goes into a draft file named in that state. What remains: letters
+  that are still on their way when Android ends the process within these few milliseconds.
+- A draft that cannot be restored is said.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,
   or when its process ends. Text from the vault always uses it, so that it goes into no other process.
 
 **The page reaches nothing.** A `WebViewAssetLoader` serves `index.html` and `editor.js`, every other address gets a 403.
-Network loads are blocked, file and content access, DOM storage and location are off, navigation is refused. The content security policy
+(Android does not ask for its own `file:///android_asset/` and `blob:` addresses; the policy below blocks those.) A file dropped on the
+page is refused. Network loads are blocked, file and content access, DOM storage and location are off, navigation is refused. The content security policy
 is `default-src 'none'; script-src 'self'` and a nonce per page for styles. App and page talk over one `WebMessagePort`; there is no
 JavaScript interface. The app checks type, offsets and length of each message. The file's text reaches CodeMirror as data, never as HTML.
+
+Every opening makes a new editor, so that the buffer of Android's keyboard never belongs to the text before.
 
 `TextEditorPageTest` plays a page that lies, breaks or falls silent. `utils/text-editor/check.sh` rebuilds the page from locked
 packages (`npm ci --ignore-scripts`) and compares it with the one in the repository; building Ordo needs neither Node nor network for it.

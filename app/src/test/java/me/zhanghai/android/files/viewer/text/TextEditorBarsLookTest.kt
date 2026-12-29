@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebMessage
@@ -9,12 +10,17 @@ import android.webkit.WebView
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.net.URI
 import java8.nio.file.Paths
+import kotlin.math.abs
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.design.Look
@@ -22,9 +28,12 @@ import me.zhanghai.android.files.design.NewDesignScreens
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.saveScreenshot
+import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.util.extraPath
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -82,6 +91,60 @@ class TextEditorBarsLookTest : NewDesignScreens() {
             assertHeights(activity, look)
         }
     }
+
+    /** Portrait, landscape, a foldable, a tablet and half of its screen, with the back gesture at the sides and with buttons. */
+    @Test
+    fun theTextTakesTheWholeWidthAndKeepsOutOfTheBackGesture() {
+        val forms = mapOf("phone" to "w412dp-h915dp-port-xxhdpi", "sideways" to "w915dp-h412dp-land-xxhdpi",
+            "foldable" to "sw673dp-w673dp-h841dp-port-xhdpi", "tablet" to "sw924dp-w1480dp-h924dp-land-xhdpi",
+            "tablet-up" to "sw924dp-w924dp-h1480dp-port-xhdpi", "split" to "w740dp-h924dp-port-xhdpi")
+        for (design in listOf("golden", "classic")) for ((form, qualifiers) in forms) for (gestures in listOf(true, false)) {
+            Settings.DESIGN.putValue(design)
+            RuntimeEnvironment.setQualifiers("de-$qualifiers")
+            System.gc()
+            val name = "text-width-$design-$form-${if (gestures) "gestures" else "buttons"}"
+            val activity = open()
+            val dp = activity.resources.displayMetrics.density
+            // A half of the screen touches its edge on one side only.
+            val left = if (gestures) (30 * dp).toInt() else 0
+            val right = if (gestures && form != "split") (24 * dp).toInt() else 0
+            ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, (24 * dp).toInt(), 0, 0))
+                .setInsets(WindowInsetsCompat.Type.systemGestures(), Insets.of(left, 0, right, 0)).build())
+            settleLayout(activity)
+            saveScreenshot(activity, name)
+
+            val screen = activity.window.decorView.width
+            fun bounds(view: View) = Rect().also { view.getGlobalVisibleRect(it) }
+            val pane = bounds(activity.findViewById(R.id.pagePane))
+            assertEquals(name, 0 to screen, pane.left to pane.right)
+            val page = bounds(activity.findViewById(R.id.pageFrame))
+            assertEquals(name, 0 to screen, page.left to page.right)
+            val keys = activity.findViewById<ViewGroup>(R.id.keyRow).children.filter { it.isShown && it.getGlobalVisibleRect(Rect()) }.toList()
+            val buttons = listOf(R.id.findEdit, R.id.findPreviousButton, R.id.findCloseButton, R.id.findCaseButton, R.id.findReplaceButton,
+                R.id.replaceButton, R.id.replaceAllButton).map { activity.findViewById<View>(it) }
+            for (view in buttons + keys) bounds(view).let {
+                assertTrue("$name: $view at $it", it.left >= left && it.right <= screen - right)
+            }
+            if (screen >= 600 * dp && keys.any()) {
+                val first = bounds(keys.first()).left - left
+                val last = screen - right - bounds(keys.last()).right
+                assertTrue("$name: the keys are not in the middle, $first and $last", abs(first - last) <= 2)
+                assertEquals(name, 48 * dp, keys.minOf { bounds(it).width() }.toFloat(), 1f)
+            }
+            val look = received(activity).last { it.has("look") }.getJSONObject("look")
+            assertEquals(name, left / dp.toDouble(), look.getDouble("left"), 0.1)
+            assertEquals(name, right / dp.toDouble(), look.getDouble("right"), 0.1)
+            val field = activity.findViewById<EditText>(R.id.textEdit)
+            assertEquals(name, left + (13 * dp).toInt(), field.paddingLeft)
+            assertEquals(name, right + (13 * dp).toInt(), field.paddingRight)
+            closeAll()
+        }
+    }
+
+    private fun received(activity: TextEditorActivity): List<JSONObject> =
+        shadowOf(activity.findViewById<ViewGroup>(R.id.pageFrame).getChildAt(0) as WebView)
+            .createdPorts.single()[1].receivedMessages.map(::JSONObject)
 
     @Test
     fun theBarsFitTheClassicDesign() {

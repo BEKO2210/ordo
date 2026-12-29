@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 // The writing surface of Ordo's text editor: CodeMirror in a page without network. The app (TextEditorPage.kt) holds the
 // text and saves it; this page shows it and reports every change at once. Messages are JSON over one message port:
-//   app:  open {generation, text, selection, nonce, look}, look {look}, read {id}, find {query, jump}, do {name, argument}
+//   app:  open {generation, text, selection, nonce, look}, look {look}, read {id}, replace {id, expected, text}, find {query, jump}, do {name, argument}
 //   page: opened {text}, change {changes, length, selection, undo, redo}, text {text}, read {id, text}, found {...}, key {key}
 // Offsets and texts are the file's own, with its line endings. Every message of the page carries the generation it was
 // opened with: what was typed into a text that has been replaced since does not count.
@@ -13,11 +13,32 @@ import { bracketMatching, indentUnit } from "@codemirror/language"
 import { closeBrackets, closeBracketsKeymap, insertBracket } from "@codemirror/autocomplete"
 import { closeSearchPanel, findNext, findPrevious, getSearchQuery, openSearchPanel, replaceAll, replaceNext, search,
   searchPanelOpen, SearchQuery, setSearchQuery } from "@codemirror/search"
-import { changesOf, docOffset, endingsExtension, openDoc, realOffset, realText } from "./endings.js"
+import { changesOf, docOffset, endingsExtension, fileText, openDoc, realOffset } from "./endings.js"
 
 // Above this many places at once (replace all) the whole text is cheaper than its changes.
 const MAX_CHANGES = 100
 const MAX_COUNTED = 1000
+
+// CodeMirror handles Enter, Backspace and some typing on Android one frame late, and a page out of sight has no frames. So
+// what waits for a frame can also be run at once: before the page says what it shows (answer).
+const frame = window.requestAnimationFrame.bind(window)
+const waiting = new Map()
+let lastFrame = 0
+window.requestAnimationFrame = run => {
+  const id = ++lastFrame
+  waiting.set(id, run)
+  frame(time => runFrame(id, time))
+  return id
+}
+window.cancelAnimationFrame = id => { waiting.delete(id) }
+function runFrame(id, time) {
+  const run = waiting.get(id)
+  if (waiting.delete(id)) run(time)
+}
+function flushTyping() {
+  // What runs may ask for another frame.
+  for (let round = 0; round < 3 && waiting.size; round++) for (const id of [...waiting.keys()]) runFrame(id, performance.now())
+}
 
 let port = null
 let view = null
@@ -34,7 +55,7 @@ const historyOf = state => ({ undo: undoDepth(state) > 0, redo: redoDepth(state)
 function report(update) {
   if (update.docChanged) {
     const changes = update.transactions.flatMap(changesOf)
-    if (changes.length > MAX_CHANGES) send({ type: "text", text: realText(update.state) })
+    if (changes.length > MAX_CHANGES) send({ type: "text", text: fileText(update.state) })
     else send({ type: "change", changes, length: realOffset(update.state, update.state.doc.length) })
   }
   if (update.docChanged || update.selectionSet) {
@@ -79,11 +100,13 @@ const theme = EditorView.theme({
   ".cm-scroller": { fontFamily: "var(--font)", lineHeight: "1.5" },
   // At least the whole page: a tap below a short text starts to write.
   ".cm-content": { boxSizing: "border-box", minHeight: "100vh", caretColor: "var(--accent)",
-    padding: "var(--padding) 0 calc(var(--padding) * 2)" },
-  ".cm-line": { padding: "0 var(--padding)" },
+    padding: "var(--top) 0 calc(var(--top) * 2)" },
+  ".cm-line": { padding: "0 var(--right) 0 var(--left)" },
   // Opaque: without wrapping the text passes under it.
   ".cm-gutters": { backgroundColor: "var(--paper)", color: "var(--muted)", border: "none" },
-  ".cm-lineNumbers .cm-gutterElement": { padding: "0 0 0 8px", minWidth: "28px" },
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 0 0 8px", minWidth: "28px", boxSizing: "border-box" },
+  // The numbers may lie where the back gesture starts, the text may not.
+  ".cm-gutters .cm-lineNumbers": { minWidth: "var(--gutter)" },
   "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--mark)", color: "inherit" },
   "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "transparent", color: "var(--error)" },
   ".cm-searchMatch": { backgroundColor: "var(--mark)" },
@@ -105,12 +128,17 @@ function lookOf({ label, prose, readOnly, numbers, wrap }) {
   ]
 }
 
-function dress({ colors, size, padding, prose, rtl }) {
+function dress({ colors, size, top, edge, left, right, numbers, prose, rtl }) {
   const root = document.documentElement
   root.dir = rtl && prose ? "rtl" : "ltr"
   root.style.setProperty("--font", prose ? "sans-serif" : "monospace")
   root.style.setProperty("--size", size + "px")
-  root.style.setProperty("--padding", padding + "px")
+  root.style.setProperty("--top", top + "px")
+  // The numbers fill the edge on their side.
+  const besideNumbers = rtl && prose ? "right" : "left"
+  root.style.setProperty("--gutter", (besideNumbers == "left" ? left : right) + "px")
+  root.style.setProperty("--left", edge + (numbers && besideNumbers == "left" ? 0 : left) + "px")
+  root.style.setProperty("--right", edge + (numbers && besideNumbers == "right" ? 0 : right) + "px")
   for (const name in colors) root.style.setProperty("--" + name, colors[name])
 }
 
@@ -124,15 +152,18 @@ function open({ text, selection, nonce, look: looks }) {
       indentUnit.of(indentOf(doc)), search({ createPanel: () => ({ dom: document.createElement("div") }) }),
       keymap.of(["save", "find", "line"].map(key)),
       keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+      // CodeMirror would read a file that is dropped here.
+      EditorView.domEventHandlers({ drop: event => !!event.dataTransfer && event.dataTransfer.files.length > 0 }),
       EditorView.cspNonce.of(nonce), EditorView.updateListener.of(report)
     ]
   })
   state = state.update({ selection: { anchor: docOffset(state, selection[0]), head: docOffset(state, selection[1]) } }).state
-  if (view) view.setState(state)
-  else view = new EditorView({ state, parent: document.body })
+  // A new one each time: with setState the buffer of Android's keyboard would still hold the text before.
+  if (view) view.destroy()
+  view = new EditorView({ state, parent: document.body })
   view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: "center" }) })
   view.focus()
-  send({ type: "opened", text: realText(view.state) })
+  send({ type: "opened", text: fileText(view.state) })
 }
 
 function find({ query, jump }) {
@@ -190,12 +221,26 @@ const commands = {
   focus: view => view.focus()
 }
 
-/** On Android CodeMirror handles Enter and Backspace a frame late. A page out of sight has no frames. */
-function afterTyping(run) {
-  let done = false
-  const once = () => { if (!done) { done = true; run() } }
-  requestAnimationFrame(() => setTimeout(once))
-  setTimeout(once, 200)
+/** All that is shown, with the last key in it. */
+function answer(id) {
+  flushTyping()
+  send({ type: "read", id, text: fileText(view.state) })
+}
+
+/** The app has written [text] for [expected] ("?" for what the encoding lacks). Shown only if nothing else was typed since. */
+function replace({ id, expected, text }) {
+  flushTyping()
+  const { doc } = view.state
+  const lines = openDoc(text).doc
+  if (fileText(view.state) == expected && lines.lines == doc.lines) {
+    const changes = []
+    for (let n = 1; n <= doc.lines; n++) {
+      const line = doc.line(n), written = lines.line(n).text
+      if (line.text != written) changes.push({ from: line.from, to: line.to, insert: written })
+    }
+    view.dispatch({ changes })
+  }
+  answer(id)
 }
 
 function receive(message) {
@@ -207,7 +252,8 @@ function receive(message) {
       dress(message.look)
       view.dispatch({ effects: look.reconfigure(lookOf(message.look)) })
       break
-    case "read": afterTyping(() => send({ type: "read", id: message.id, text: realText(view.state) })); break
+    case "read": answer(message.id); break
+    case "replace": replace(message); break
     case "find": find(message); break
     case "do": commands[message.name](view, message.argument)
   }

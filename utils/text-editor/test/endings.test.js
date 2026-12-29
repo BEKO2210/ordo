@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { EditorSelection, EditorState } from "@codemirror/state"
 import { copyLineDown, history, moveLineDown, moveLineUp, redo, undo } from "@codemirror/commands"
-import { applyChanges, changesOf, endingsExtension, openDoc, realOffset, realText, docOffset } from "../src/endings.js"
+import { applyChanges, changesOf, endingsExtension, fileText, markOf, openDoc, realOffset, docOffset } from "../src/endings.js"
 
 function open(raw) {
   const { doc, fields } = openDoc(raw)
@@ -13,12 +13,16 @@ function open(raw) {
   editor.dispatch = tr => {
     editor.mirror = applyChanges(editor.mirror, changesOf(tr))
     editor.state = tr.state
-    assert.equal(editor.mirror, realText(editor.state))
+    assert.equal(editor.mirror, fileText(editor.state))
+    // What is written is read again as what was shown: the same lines.
+    const again = openDoc(editor.mirror)
+    const read = EditorState.create({ doc: again.doc, extensions: [again.fields] })
+    assert.equal(markOf(read) + again.doc, markOf(editor.state) + editor.state.doc)
   }
   editor.edit = spec => editor.dispatch(editor.state.update(spec))
   editor.undo = () => undo(editor)
   editor.redo = () => redo(editor)
-  assert.equal(realText(editor.state), raw)
+  assert.equal(fileText(editor.state), raw)
   return editor
 }
 
@@ -61,6 +65,35 @@ test("an odd ending goes with its line break and comes back with undo", () => {
   assert.equal(editor.mirror, "")
   editor.undo()
   assert.equal(editor.mirror, "a\nb\r\nc\nd\n")
+})
+
+test("two breaks that meet stay two", () => {
+  // \r and \n beside each other would be read as one break, and the empty line between them would be gone.
+  for (const [raw, from, written] of [["a\rb\nc", 2, "a\r\n\nc"], ["1\r2\r3\rb\n", 6, "1\r2\r3\r\n\n"],
+    ["1\n2\n3\rb\n", 6, "1\n2\n3\r\n\n"], ["\r\rb\n", 2, "\r\r\n\n"], ["\rb\r\n", 1, "\r\r\n"]]) {
+    const editor = open(raw)
+    editor.edit({ changes: { from, to: from + 1 } })
+    assert.equal(editor.mirror, written)
+    editor.edit({ changes: { from, insert: "x" } })
+    assert.equal(editor.mirror, raw.replace("b", "x"), "each is written as before once they are apart")
+    editor.undo()
+    editor.undo()
+    assert.equal(editor.mirror, raw)
+  }
+})
+
+test("the byte order mark is not shown and cannot be deleted", () => {
+  const editor = open("\ufeffeins\r\nzwei")
+  assert.equal(editor.state.doc.toString(), "eins\nzwei")
+  assert.equal(realOffset(editor.state, 0), 1)
+  assert.equal(docOffset(editor.state, 0), 0)
+  assert.equal(docOffset(editor.state, 1), 0)
+  editor.edit({ changes: { from: 0, insert: "x" } })
+  assert.equal(editor.mirror, "\ufeffxeins\r\nzwei")
+  editor.edit({ changes: { from: 0, to: editor.state.doc.length } })
+  assert.equal(editor.mirror, "\ufeff")
+  editor.undo()
+  assert.equal(editor.mirror, "\ufeffeins\r\nzwei")
 })
 
 test("offsets go there and back", () => {

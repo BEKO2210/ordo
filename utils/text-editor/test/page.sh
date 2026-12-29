@@ -8,6 +8,14 @@ dir=$(mktemp -d); trap 'kill $server 2>/dev/null; rm -rf "$dir"' EXIT
 cp page.html ../../../app/src/main/assets/text-editor/editor.js "$dir"
 python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$dir" > "$dir/log" 2>/dev/null & server=$!
 until port=$(sed -n 's/.*port \([0-9]*\).*/\1/p' "$dir/log") && [ -n "$port" ]; do sleep 0.1; done
-title=$(obscura --allow-private-network fetch --wait 9 --dump html "http://127.0.0.1:$port/page.html" 2>/dev/null |
-    sed -n 's/.*<title>\(PASS\|FAIL.*\)<\/title>.*/\1/p')
-echo "page test: ${title:-FAIL no title}"; [ "$title" = PASS ]
+failed=0
+run() {
+    local title
+    title=$(obscura --allow-private-network fetch --wait 9 --dump html "http://127.0.0.1:$port/page.html$2" 2>/dev/null |
+        sed -n 's/.*<title>\(PASS\|FAIL.*\)<\/title>.*/\1/p')
+    echo "page test, $1: ${title:-FAIL no title}"; [ "$title" = PASS ] || failed=1
+}
+run commands ""
+run "Android key without a frame" "?android"
+run "Android keyboard buffer" "?android-context"
+exit $failed

@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">文字サイズ</string>
     <string name="text_editor_indent">インデント</string>
     <string name="text_editor_outdent">インデント解除</string>
+    <string name="text_editor_draft_lost">保存していない変更の一部を復元できませんでした。保存する前にテキストを確認してください。</string>
 </resources>

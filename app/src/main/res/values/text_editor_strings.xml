@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Text size</string>
     <string name="text_editor_indent">Indent</string>
     <string name="text_editor_outdent">Unindent</string>
+    <string name="text_editor_draft_lost">Some unsaved changes could not be restored. Check the text before you save it.</string>
 </resources>

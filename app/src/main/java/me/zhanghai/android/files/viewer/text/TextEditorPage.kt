@@ -63,12 +63,15 @@ internal class TextEditorPage private constructor(
     private var port: WebMessagePort? = null
     private var queued: JSONObject? = null
     private var isLost = false
+    private var isLeaving = false
 
     // Counts the openings: what was typed into a text that has been replaced since does not count.
     private var generation = 0
     private var opening: String? = null
     private var lastRead = 0
     private val readers = mutableMapOf<Int, (Boolean) -> Unit>()
+    // The questions that must not wait forever.
+    private val urgent = mutableSetOf<Int>()
 
     var isOpen = false
         private set
@@ -83,8 +86,8 @@ internal class TextEditorPage private constructor(
         generation++
         isOpen = false
         opening = content
-        // Whoever waited for the old text gets the new one: it is already in the app.
-        finishReaders(true)
+        // Whoever waited for the text before must not go on with another one.
+        finishReaders(false)
         val message = JSONObject().put("type", "open").put("generation", generation).put("text", content)
             .put("selection", JSONArray(listOf(Selection.getSelectionStart(text()), Selection.getSelectionEnd(text())).map { maxOf(it, 0) }))
             .put("nonce", nonce).put("look", look)
@@ -106,19 +109,48 @@ internal class TextEditorPage private constructor(
         if (isOpen) post(JSONObject().put("type", "do").put("name", name).put("argument", argument))
     }
 
-    /** Has [then] run once [text] is exactly what the page shows; with false when that cannot be told. */
-    fun read(then: (Boolean) -> Unit) {
-        if (!isOpen) {
+    /**
+     * Has [then] run once [text] is exactly what the page shows, also while it is still being opened; with false when that
+     * cannot be told. The page is given up for being late unless this is [patient], as in the background, where Android may
+     * stop everything for hours.
+     */
+    fun read(patient: Boolean = false, then: (Boolean) -> Unit) {
+        if (isLost || !isOpen && !isOpening) {
+            // A page that was never given a text shows none.
             then(!isLost)
             return
         }
         readers[++lastRead] = then
-        post(JSONObject().put("type", "read").put("id", lastRead))
+        // While it is opened, its first answer is the one.
+        if (isOpen) ask(JSONObject().put("type", "read").put("id", lastRead), patient)
+    }
+
+    /** The file now holds [written] for what the page showed, [expected]. It shows that too unless more has been typed. */
+    fun replace(expected: String, written: String, then: (Boolean) -> Unit) {
+        readers[++lastRead] = then
+        ask(JSONObject().put("type", "replace").put("id", lastRead).put("expected", expected).put("text", written), patient = false)
+    }
+
+    private fun ask(question: JSONObject, patient: Boolean) {
+        post(question)
+        if (patient) return
+        urgent += lastRead
         handler.removeCallbacks(timeOut)
         handler.postDelayed(timeOut, READ_MILLIS)
     }
 
+    /** The screen goes, as when the phone is turned: once the last letter is in [text] the page is closed and [then] runs. */
+    fun leave(then: () -> Unit) {
+        isLeaving = true
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        read {
+            close()
+            then()
+        }
+    }
+
     fun close() {
+        if (isLost) return
         isLost = true
         isOpen = false
         handler.removeCallbacks(timeOut)
@@ -134,13 +166,14 @@ internal class TextEditorPage private constructor(
         Log.w(TAG, "The page is given up: $why")
         val wasOpen = isOpen
         close()
-        listener.onPageLost(wasOpen)
+        if (!isLeaving) listener.onPageLost(wasOpen)
     }
 
     private fun finishReaders(done: Boolean) {
         handler.removeCallbacks(timeOut)
         val waiting = readers.values.toList()
         readers.clear()
+        urgent.clear()
         waiting.forEach { it(done) }
     }
 
@@ -184,26 +217,33 @@ internal class TextEditorPage private constructor(
             handler.removeCallbacks(timeOut)
             if (!same) return { lose("it shows another text") }
             isOpen = true
-            return listener::onPageOpened
+            return {
+                listener.onPageOpened()
+                finishReaders(true)
+            }
         }
         check(isOpen) { "$type before the text was opened" }
         when (type) {
             "change" -> {
-                val changes = message.getJSONArray("changes")
-                val length = message.getInt("length")
-                for (i in 0 until changes.length()) {
-                    val change = changes.getJSONArray(i)
-                    val (from, to) = change.getInt(0) to change.getInt(1)
-                    require(from in 0..to && to <= text().length) { "change $from..$to of ${text().length}" }
-                    text().replace(from, to, change.getString(2))
+                val changes = message.getJSONArray("changes").let { list ->
+                    (0 until list.length()).map { i -> list.getJSONArray(i).run { Triple(getInt(0), getInt(1), getString(2)) } }
                 }
-                check(text().length == length) { "${text().length} characters, the page has $length" }
+                // All of it is checked before any of it is done.
+                var length = text().length
+                for ((from, to, insert) in changes) {
+                    require(from in 0..to && to <= length) { "change $from..$to of $length" }
+                    length += insert.length - (to - from)
+                }
+                check(message.getInt("length") == length) { "$length characters, the page has ${message.getInt("length")}" }
+                for ((from, to, insert) in changes) text().replace(from, to, insert)
             }
             "text" -> take(message.getString("text"))
             "read" -> {
-                take(message.getString("text"))
+                // Nobody has asked: it may be the answer to a question long given up.
                 val then = readers.remove(message.getInt("id")) ?: return null
-                if (readers.isEmpty()) handler.removeCallbacks(timeOut)
+                take(message.getString("text"))
+                urgent -= message.getInt("id")
+                if (urgent.isEmpty()) handler.removeCallbacks(timeOut)
                 return { then(true) }
             }
             "state" -> {
@@ -211,14 +251,16 @@ internal class TextEditorPage private constructor(
                 Selection.setSelection(
                     text(), selection.getInt(0).coerceIn(0, text().length), selection.getInt(1).coerceIn(0, text().length)
                 )
+                if (isLeaving) return null
                 val (canUndo, canRedo) = message.getBoolean("undo") to message.getBoolean("redo")
                 return { listener.onPageHistory(canUndo, canRedo) }
             }
             "found" -> {
+                if (isLeaving) return null
                 val found = message.run { Found(getBoolean("valid"), getInt("index"), getInt("count"), getBoolean("more")) }
                 return { listener.onPageFound(found) }
             }
-            "key" -> return { listener.onPageKey(message.getString("key")) }
+            "key" -> return if (isLeaving) null else ({ listener.onPageKey(message.getString("key")) })
         }
         return null
     }

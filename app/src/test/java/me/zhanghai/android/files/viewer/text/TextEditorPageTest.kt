@@ -124,6 +124,13 @@ class TextEditorPageTest {
                         asked++
                         if (answers) say("read") { put("id", message.getInt("id")).put("text", text) }
                     }
+                    "replace" -> if (answers) {
+                        if (text == message.getString("expected")) {
+                            val before = text.length
+                            type(0, before, message.getString("text"))
+                        }
+                        say("read") { put("id", message.getInt("id")).put("text", text) }
+                    }
                 }
             }
             idle()
@@ -248,17 +255,16 @@ class TextEditorPageTest {
     fun aLossySaveAsksAndShowsWhatWasWritten() {
         val file = textFile("latin.txt", "a".toByteArray(Charsets.ISO_8859_1))
         val page = open(file)
-        val latin = menu.findItem(R.id.action_encoding).subMenu!!.let { menu ->
-            (0 until menu.size()).map(menu::getItem).first { it.titleCondensed == "ISO-8859-1" }
-        }
-        activity.supportFragmentManager.fragments.first().onOptionsItemSelected(latin)
-        idle()
+        page.latin()
         page.type(1, 1, "€")
         save(page)
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         idle()
         page.listen()
-        runJobs { file.readText(Charsets.ISO_8859_1) == "a?" && activity.title.toString() == "latin.txt" }
+        runJobs {
+            page.listen()
+            file.readText(Charsets.ISO_8859_1) == "a?" && activity.title.toString() == "latin.txt"
+        }
         assertEquals("a?", page.listen().text)
         assertEquals("a?", field.text.toString())
     }
@@ -342,6 +348,7 @@ class TextEditorPageTest {
         file.writeText("neu")
         menu.performIdentifierAction(R.id.action_reload, 0)
         idle()
+        page.listen()
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         idleMainUntil { page.listen().text == "neu" }
         page.change(0, 0, "zu spät", 12, generation = 1)
@@ -354,12 +361,13 @@ class TextEditorPageTest {
     fun typedTextSurvivesARecreateAndTheEndOfTheProcess() {
         for ((name, typed) in listOf("small.txt" to "getippt\r\n", "large.txt" to "Zeile\r\n".repeat(50_000))) {
             val file = textFile(name, "eins".toByteArray())
-            open(file).apply {
+            val first = open(file).apply {
                 type(0, 4, typed)
                 say("state") { put("selection", JSONArray(listOf(3, 5))).put("undo", true).put("redo", false) }
             }
             idle()
             controllers.last().recreate()
+            first.listen()
             assertEquals(typed, page().listen().text)
             assertEquals(3, field.selectionStart)
             assertEquals(5, field.selectionEnd)
@@ -549,6 +557,7 @@ class TextEditorPageTest {
         choose(R.id.action_find)
         view<EditText>(R.id.findEdit).setText("ei")
         controllers.last().recreate()
+        page.listen()
         val turned = page().listen()
         assertTrue("still open after the phone was turned", view<View>(R.id.findBar).isShown)
         assertEquals("ei", turned.taken("find").last().getJSONObject("query").getString("search"))
@@ -559,6 +568,7 @@ class TextEditorPageTest {
         assertNull(ShadowDialog.getLatestDialog())
         activity.onBackPressedDispatcher.onBackPressed()
         idle()
+        turned.listen()
         assertTrue(ShadowDialog.getLatestDialog().isShowing)
         assertFalse(activity.isFinishing)
     }
@@ -592,6 +602,19 @@ class TextEditorPageTest {
             Settings.TEXT_EDITOR_LINE_NUMBERS.putValue(true)
             Settings.TEXT_EDITOR_WRAP.putValue(true)
             Settings.TEXT_EDITOR_TEXT_SIZE.putValue(0)
+        }
+    }
+
+    /** The keyboard corrects words in notes, never in code or in a file nobody knows the kind of. */
+    @Test
+    fun onlyNotesAreProse() {
+        shadowOf(android.webkit.MimeTypeMap.getSingleton()).run {
+            addExtensionMimeTypeMapping("txt", "text/plain")
+            addExtensionMimeTypeMapping("md", "text/markdown")
+        }
+        for ((name, prose) in listOf("a.txt" to true, "a.md" to true, "a.log" to true, "a.kt" to false, "a.json" to false,
+            "a.xyz" to false, "Makefile" to false)) {
+            assertEquals(name, prose, open(textFile(name, "x".toByteArray())).taken("open").single().getJSONObject("look").getBoolean("prose"))
         }
     }
 
@@ -662,6 +685,322 @@ class TextEditorPageTest {
             assertFalse(menu.findItem(id).isVisible)
         }
         assertTrue(menu.findItem(R.id.action_text_size).isVisible)
+    }
+
+    // What the page shows and has not told yet: the tests set [Page.text] and send no change.
+
+    private val dialogText: String?
+        get() = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.findViewById<TextView>(android.R.id.message)?.text?.toString()
+
+    private fun Page.latin() {
+        val latin = menu.findItem(R.id.action_encoding).subMenu!!.let { menu ->
+            (0 until menu.size()).map(menu::getItem).first { it.titleCondensed == "ISO-8859-1" }
+        }
+        activity.supportFragmentManager.fragments.first().onOptionsItemSelected(latin)
+        idleMainUntil { listen(); activity.findViewById<View>(R.id.pagePane).isShown && field.text.toString() == text }
+    }
+
+    @Test
+    fun aLetterOnItsWaySurvivesTurningThePhone() {
+        val file = textFile("a.txt", "eins".toByteArray())
+        val before = open(file)
+        before.text = "eins!"
+        controllers.last().recreate()
+        before.listen()
+        val after = page().listen()
+        assertEquals("eins!", after.text)
+        assertEquals("eins!", field.text.toString())
+        assertEquals("*a.txt", activity.title.toString())
+        assertTrue(isPageShown)
+        save(after)
+        runJobs { file.readText() == "eins!" }
+    }
+
+    @Test
+    fun aPageThatDoesNotAnswerHoldsUpNobodyWhoTurnsThePhone() {
+        val before = open(textFile("a.txt", "eins".toByteArray()))
+        before.type(4, 4, " zwei")
+        before.answers = false
+        controllers.last().recreate()
+        before.listen()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        assertEquals("eins zwei", page().listen().text)
+        assertTrue(isPageShown)
+    }
+
+    @Test
+    fun aLetterOnItsWaySurvivesTheEndOfTheProcess() {
+        for (late in listOf(false, true)) {
+            val file = textFile("$late.txt", "eins".toByteArray())
+            val before = open(file)
+            before.text = "eins!"
+            controllers.last().pause()
+            if (!late) before.listen()
+            val state = Bundle()
+            controllers.last().stop().saveInstanceState(state)
+            // Later than the state, before the process ends.
+            before.listen()
+            controllers.last().destroy()
+            launch(file, state)
+            idleMainUntil { page().listen().text == "eins!" }
+            assertEquals("late: $late", "*$late.txt", activity.title.toString())
+            assertEquals("eins", file.readText())
+        }
+    }
+
+    @Test
+    fun whatWasSavedLateIsNotTakenForNewer() {
+        val file = textFile("a.txt", "eins".toByteArray())
+        val page = open(file)
+        page.text = "eins!"
+        controllers.last().pause().stop().saveInstanceState(Bundle())
+        page.listen()
+        controllers.last().restart().start().resume()
+        page.type(0, 5, "zwei")
+        save(page)
+        runJobs { file.readText() == "zwei" && activity.title.toString() == "a.txt" }
+        val state = Bundle()
+        controllers.last().pause().stop().saveInstanceState(state)
+        page.listen()
+        controllers.last().destroy()
+        launch(file, state)
+        assertEquals("zwei", page().listen().text)
+        assertEquals("a.txt", activity.title.toString())
+    }
+
+    /** What is registered after the keyboard's own callback lies above it, and back would no longer close the keyboard. */
+    @Test
+    fun backIsInOneHandFromTheStart() {
+        val page = open(textFile("a.txt", "eins".toByteArray()))
+        assertTrue(activity.onBackPressedDispatcher.hasEnabledCallbacks())
+        page.type(0, 0, "x")
+        save(page)
+        runJobs { activity.title.toString() == "a.txt" }
+        assertTrue(activity.onBackPressedDispatcher.hasEnabledCallbacks())
+    }
+
+    @Test
+    fun backAsksThePageBeforeItLeaves() {
+        for (leave in listOf<() -> Unit>({ activity.onBackPressedDispatcher.onBackPressed() }, { activity.onSupportNavigateUp() })) {
+            val page = open(temp.newFile().apply { writeText("eins") })
+            page.text = "eins!"
+            leave()
+            idle()
+            page.listen()
+            assertFalse(activity.isFinishing)
+            assertEquals(activity.getString(R.string.text_editor_close_message), dialogText)
+            ShadowDialog.getLatestDialog().dismiss()
+        }
+        launch(temp.newFile().apply { writeText("eins") })
+        page()
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertTrue("nobody waits for a page that is not there yet", activity.isFinishing)
+        val unchanged = open(temp.newFile().apply { writeText("eins") })
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        unchanged.listen()
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun reloadingAndAnotherEncodingAskThePageFirst() {
+        val file = textFile("a.txt", "eins".toByteArray())
+        val page = open(file)
+        page.text = "eins!"
+        file.writeText("neu")
+        choose(R.id.action_reload)
+        page.listen()
+        assertEquals(activity.getString(R.string.text_editor_reload_message), dialogText)
+        ShadowDialog.getLatestDialog().dismiss()
+        assertEquals("eins!", field.text.toString())
+
+        val other = open(textFile("b.txt", "eins".toByteArray()))
+        other.text = "eins!"
+        other.latin()
+        assertEquals("eins!", field.text.toString())
+        assertEquals("eins!", other.text)
+        assertEquals("*b.txt", activity.title.toString())
+    }
+
+    @Test
+    fun typingDuringALossySaveStays() {
+        val file = textFile("latin.txt", "a".toByteArray(Charsets.ISO_8859_1))
+        val page = open(file)
+        page.latin()
+        page.type(1, 1, "€")
+        save(page)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        page.listen()
+        val generation = page.generation
+        page.text = "a€!"
+        val service = Robolectric.buildService(FileJobService::class.java).create()
+        idleMainUntil { FileJobService.runningJobCount == 0 && file.exists() && file.readText(Charsets.ISO_8859_1) == "a?" }
+        idle()
+        service.destroy()
+        page.change(2, 2, "!", 3, generation)
+        page.listen()
+        assertEquals("a€!", page.text)
+        assertEquals("a€!", field.text.toString())
+        assertEquals("*latin.txt", activity.title.toString())
+    }
+
+    @Test
+    fun homeDoesNotThrowUnsavedTextAway() {
+        val page = open(textFile("a.txt", "alt".toByteArray()))
+        page.type(0, 3, "wichtig")
+        fun home() {
+            choose(R.id.action_home)
+            page.listen()
+        }
+        home()
+        idleMainUntil { dialogText != null || shadowOf(activity).peekNextStartedActivity() != null }
+        assertNull(shadowOf(activity).peekNextStartedActivity())
+        assertEquals(activity.getString(R.string.text_editor_close_message), dialogText)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertTrue(shadowOf(activity).nextStartedActivity.component!!.className.startsWith("me.zhanghai.android.files.home."))
+    }
+
+    @Test
+    fun homeFindsALetterOnItsWayAndIsFreeWithoutOne() {
+        val page = open(textFile("a.txt", "alt".toByteArray()))
+        page.text = "alt!"
+        choose(R.id.action_home)
+        page.listen()
+        idleMainUntil { dialogText != null }
+        ShadowDialog.getLatestDialog().dismiss()
+        assertNull(shadowOf(activity).peekNextStartedActivity())
+
+        val unchanged = open(textFile("b.txt", "alt".toByteArray()))
+        choose(R.id.action_home)
+        unchanged.listen()
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+    }
+
+    @Test
+    fun aSaveWaitingForThePageIsNotSetFreeByAnotherText() {
+        val file = textFile("a.txt", "alt".toByteArray())
+        val page = open(file)
+        page.type(3, 3, "!")
+        page.answers = false
+        save(page)
+        file.writeText("neu")
+        val stamp = file.lastModified() - 60_000
+        assertTrue(file.setLastModified(stamp))
+        // Answers neither the save nor the text that replaces it.
+        (activity.supportFragmentManager.fragments.first() as TextEditorFragment).reload()
+        idleMainUntil { page.listen().text == "neu" }
+        assertNothingIsWritten(file, "neu".toByteArray())
+        assertEquals(stamp, file.lastModified())
+    }
+
+    @Test
+    fun nothingIsSavedBeforeThePageShowsTheText() {
+        val file = textFile("a.txt", "eins".toByteArray())
+        val stamp = file.lastModified() - 60_000
+        assertTrue(file.setLastModified(stamp))
+        launch(file)
+        val page = page()
+        menu.performIdentifierAction(R.id.action_save, 0)
+        idle()
+        assertNothingIsWritten(file, "eins".toByteArray())
+        assertEquals("not written again either", stamp, file.lastModified())
+        // Once it does, the save that waits goes on.
+        page.listen()
+        runJobs { file.lastModified() != stamp }
+    }
+
+    /** An unsaved text in Latin-1 whose file is gone, at the point where a new name has been chosen. */
+    private fun draftWithoutItsFile(): Pair<Page, (File) -> Unit> {
+        val file = textFile("weg.txt", "Preis".toByteArray())
+        open(file).apply {
+            latin()
+            type(5, 5, " 10")
+        }
+        val state = Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        assertTrue(file.delete())
+        launch(file, state)
+        val page = page()
+        idleMainUntil { page.listen().text == "Preis 10" }
+        save(page)
+        val picker = shadowOf(activity).nextStartedActivityForResult
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, picker.intent.action)
+        return page to { target ->
+            shadowOf(activity).receiveResult(
+                picker.intent, android.app.Activity.RESULT_OK, Intent().apply { extraPath = nio(target) }
+            )
+            idle()
+        }
+    }
+
+    @Test
+    fun saveAsAsksAgainAboutWhatWasTypedMeanwhile() {
+        val (page, choose) = draftWithoutItsFile()
+        val target = File(temp.root, "neu.txt")
+        page.text = "Preis 10 €"
+        choose(target)
+        idleMainUntil {
+            page.listen()
+            dialogText != null || target.exists()
+        }
+        assertEquals(activity.getString(R.string.text_editor_lossy_save_message), dialogText)
+        assertFalse(target.exists())
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        page.listen()
+        runJobs { target.exists() && target.readText(Charsets.ISO_8859_1) == "Preis 10 ?" }
+    }
+
+    @Test
+    fun saveAsLeavesAFileThatAppearedMeanwhile() {
+        val (page, choose) = draftWithoutItsFile()
+        val target = File(temp.root, "neu.txt")
+        choose(target)
+        // The page has not answered yet.
+        idleMainUntil { true }
+        Thread.sleep(200)
+        idle()
+        target.writeText("fremd")
+        page.listen()
+        idleMainUntil { shadowOf(activity).peekNextStartedActivityForResult() != null }
+        assertNothingIsWritten(target, "fremd".toByteArray())
+        assertEquals("the name is asked for again", Intent.ACTION_CREATE_DOCUMENT,
+            shadowOf(activity).nextStartedActivityForResult.intent.action)
+        assertEquals("Preis 10", field.text.toString())
+    }
+
+    @Test
+    fun aMessageIsCheckedBeforeItChangesAnything() {
+        val page = open(textFile("a.txt", "eins".toByteArray()))
+        page.answers = false
+        page.say("read") { put("id", 999).put("text", "falsch") }
+        page.change(0, 0, "x", 77)
+        page.say("change") {
+            put("changes", JSONArray().put(JSONArray(listOf<Any>(0, 0, "x"))).put(JSONArray(listOf<Any>(3, 99, "y")))).put("length", 6)
+        }
+        idle()
+        shadowOf(page.webView).webViewClient.onRenderProcessGone(page.webView, mockk(relaxed = true))
+        idle()
+        assertTrue(field.isShown)
+        assertEquals("eins", field.text.toString())
+        assertEquals("a.txt", activity.title.toString())
+    }
+
+    @Test
+    fun aLostDraftIsSaid() {
+        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val file = textFile("a.txt", "eins".toByteArray())
+        open(file).type(0, 4, "Zeile\n".repeat(50_000))
+        val state = Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        assertTrue(drafts.listFiles()!!.isNotEmpty())
+        drafts.listFiles()!!.forEach { assertTrue(it.delete()) }
+        launch(file, state)
+        assertEquals("eins", page().listen().text)
+        assertTrue("$dialogText", dialogText != null)
     }
 
     /** A link into nowhere: there is no file whose name could stand there. */

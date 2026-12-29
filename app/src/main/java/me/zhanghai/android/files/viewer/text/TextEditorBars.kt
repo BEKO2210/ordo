@@ -126,7 +126,7 @@ internal class TextEditorFindBar(
 }
 
 /** A row of what a phone's keyboard hides or lacks. */
-internal class TextEditorKeyBar(row: LinearLayout, private val act: (String, String?) -> Unit) {
+internal class TextEditorKeyBar(row: LinearLayout, wide: Boolean, private val act: (String, String?) -> Unit) {
     private val undo = icon(row, "undo", R.string.image_editor_undo, R.drawable.studio_undo_icon_24dp)
     private val redo = icon(row, "redo", R.string.image_editor_redo, R.drawable.studio_redo_icon_24dp)
 
@@ -140,6 +140,26 @@ internal class TextEditorKeyBar(row: LinearLayout, private val act: (String, Str
             row.addView(button, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
         setHistory(canUndo = false, canRedo = false)
+        if (wide) {
+            // In the middle, and only whole keys: the keyboard of a large screen has the others. On a phone the row scrolls.
+            val bar = row.parent as View
+            var shown = 0
+            // The room also changes with the edges of the back gesture.
+            bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                val room = bar.width - bar.paddingLeft - bar.paddingRight
+                if (room != shown) bar.post { showWholeKeys(row, room) }
+                shown = room
+            }
+        }
+    }
+
+    private fun showWholeKeys(row: LinearLayout, width: Int) {
+        var used = 0
+        for (key in row.children) {
+            key.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            used += maxOf(key.measuredWidth, row.resources.getDimensionPixelSize(R.dimen.text_editor_key))
+            key.isVisible = used <= width
+        }
     }
 
     private fun icon(row: LinearLayout, command: String, @StringRes label: Int, @DrawableRes icon: Int): View {

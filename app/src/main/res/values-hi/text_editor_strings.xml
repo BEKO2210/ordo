@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">टेक्स्ट का साइज़</string>
     <string name="text_editor_indent">इंडेंट बढ़ाएं</string>
     <string name="text_editor_outdent">इंडेंट घटाएं</string>
+    <string name="text_editor_draft_lost">सेव नहीं किए गए कुछ बदलाव वापस नहीं लाए जा सके। सेव करने से पहले टेक्स्ट जांच लें।</string>
 </resources>

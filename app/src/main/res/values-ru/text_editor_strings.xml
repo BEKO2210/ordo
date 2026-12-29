@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Размер текста</string>
     <string name="text_editor_indent">Увеличить отступ</string>
     <string name="text_editor_outdent">Уменьшить отступ</string>
+    <string name="text_editor_draft_lost">Часть несохранённых изменений не удалось восстановить. Проверьте текст перед сохранением.</string>
 </resources>

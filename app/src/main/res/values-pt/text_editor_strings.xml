@@ -20,4 +20,5 @@
     <string name="text_editor_text_size">Tamanho do texto</string>
     <string name="text_editor_indent">Aumentar recuo</string>
     <string name="text_editor_outdent">Diminuir recuo</string>
+    <string name="text_editor_draft_lost">Algumas alterações não salvas não puderam ser restauradas. Confira o texto antes de salvar.</string>
 </resources>
