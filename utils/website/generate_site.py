@@ -15,10 +15,10 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
     __package__ = "website"
 
-from . import legal, pictures
+from . import about, legal, pictures, quality
 from .areas import AREAS
 from .content import (ALT, BASE, FEATURES, FRAGMENTS, GITHUB, HOME_FAQ, LABELS,
-                      LANGS, LASTMOD, NewIn140, PLAY, READING, ROUTES, SHORT, SHOTS, VERSION)
+                      LANGS, LASTMOD, NewIn140, PLAY, PORTRAIT_ALT, READING, ROUTES, SHORT, SHOTS, VERSION)
 from .guides import GUIDES
 from .home import home
 from .commands import commands
@@ -89,7 +89,9 @@ def plain(text):
 
 
 class Page:
-    def __init__(self, key, lang, videos):
+    def __init__(self, key, lang, videos, *, test_counts=None, films=None):
+        self.test_counts = test_counts
+        self.films = films if key == "tests" and films else {}
         self.released = RELEASED
         self.preview = self.released != VERSION
         self.key = key
@@ -177,6 +179,10 @@ class Page:
                  {"@type": "BreadcrumbList", "itemListElement": [
                      {"@type": "ListItem", "position": i, "name": name, "item": url(k, self.lang)}
                      for i, (k, name) in enumerate(crumbs, 1)]}]
+        if self.key == "about":
+            graph[0].update({"@type": "AboutPage", "mainEntity": {
+                "@type": "Person", "name": "Belkis Aslani", "url": self.canonical,
+                "sameAs": "https://github.com/BEKO2210"}})
         if self.key == "home":
             graph.append({"@type": "SoftwareApplication", "name": "Ordo", "url": self.canonical,
                           "operatingSystem": "Android 7.0+", "applicationCategory": "UtilitiesApplication",
@@ -195,6 +201,12 @@ class Page:
             graph.append({"@type": "VideoObject", "name": name, "description": desc,
                           "thumbnailUrl": path + ".webp", "contentUrl": path + ".mp4",
                           "uploadDate": video.get("date", LASTMOD)})
+        for slug, steps in self.films.items():
+            path = BASE + "media/tests/" + slug
+            name = self.heading + " – " + quality.DEVICES[slug]
+            graph.append({"@type": "VideoObject", "name": name,
+                          "description": " ".join(line[self.lang] for line in steps) or self.desc,
+                          "thumbnailUrl": path + ".webp", "contentUrl": path + ".mp4", "uploadDate": LASTMOD})
         return json.dumps({"@context": "https://schema.org", "@graph": graph},
                           ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 
@@ -211,10 +223,7 @@ class Page:
         # Large layouts and phones requesting desktop mode use wider slots.
         # Eager images share the exact same candidate sizes as their preload.
         sizes = "(min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, " + sizes
-        sources = {fmt: ", ".join(f"{prefix}{w}.{fmt} {w}w" for w, _ in dims)
-                   for fmt in pictures.FORMATS}
-        w, h = dims[0]
-        return f"{prefix}{w}", sources, sizes, w, h
+        return pictures.candidates(prefix, dims, sizes)
 
     def shot(self, name, style="", eager=False, *, decorative=False):
         sizes = None
@@ -245,11 +254,18 @@ class Page:
         preview = f"{BASE}media/site/{self.lang}-{self.key}.jpg"
         # Social cards are separate artwork. Only the Home captures match v1.3.10.
         preview_alt = f"Ordo – {self.heading}"
-        if self.preview and self.key not in ("home", "alternative", "privacy", "imprint", "proof"):
-            preview_alt += f" ({self.release_note(design=True)})"
+        image = None
+        if self.key == "about":
+            preview_alt = PORTRAIT_ALT[self.i]
+            image = about.image_data(self)
+        elif self.key in SHOTS:
+            if self.preview and self.key not in ("home", "alternative"):
+                preview_alt += f" ({self.release_note(design=True)})"
+            if self.key != "ai":
+                image = self.image_data(SHOTS[self.key])
         preload = ""
-        if self.key in SHOTS and self.key != "ai":
-            src, candidates, sizes, _, _ = self.image_data(SHOTS[self.key])
+        if image:
+            src, candidates, sizes, _, _ = image
             preload = f'\n<link rel="preload" as="image" type="image/avif" href="{src}.avif" imagesrcset="{candidates["avif"]}" imagesizes="{sizes}" fetchpriority="high">'
         return f'''<!doctype html>
 <html lang="{self.lang}">
@@ -303,7 +319,7 @@ class Page:
         features = t("Funktionen", "Features")
         guides = t("Ratgeber", "Guides")
         feature_links = self.link("media", t("Dateien & Speicher", "Files & storage"), before=icon("media")) + self.topics(FEATURES)
-        guides_links = self.topics(READING)
+        guides_links = self.topics((*READING, "tests"))
         extra = self.link("news") + (self.link("proof") if self.show_proof else "")
         faq_target = "" if self.faq else self.href("home")
         faq = f'<a href="{faq_target}{t("#fragen", "#faq")}">{t("Fragen", "FAQ")}</a>'
@@ -319,7 +335,7 @@ class Page:
 {self.link(PLAY, t("Herunterladen", "Get Ordo"), "btn top-btn", after=icon("out"))}
 <details class="mobile"><summary aria-label="{t("Menü", "Menu")}">{icon("menu")}</summary>
 <nav class="tray" aria-label="{t("Navigation", "Navigation")}"><strong>{features}</strong>{feature_links}
-<strong>{guides}</strong>{guides_links}<div>{extra}{faq}</div></nav></details>
+<strong>{guides}</strong>{guides_links}<div>{extra}{faq}{self.link("about")}</div></nav></details>
 </div></header>'''
 
     def footer(self):
@@ -333,8 +349,8 @@ class Page:
 <div>{self.brand()}<p>{t("Von Belkis Aslani, auf Basis von Material Files von Hai Zhang.", "By Belkis Aslani, based on Material Files by Hai Zhang.")}</p>
 {self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}{note}</div>
 <nav aria-label="{t("Funktionen", "Features")}">{self.topics(FEATURES, False)}</nav>
-<nav aria-label="{t("Ratgeber", "Guides")}">{self.topics(READING, False)}</nav>
-<nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
+<nav aria-label="{t("Ratgeber", "Guides")}">{self.topics((*READING, "tests"), False)}</nav>
+<nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link("about")}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
 </div></footer>'''
 
     def download(self):
@@ -418,8 +434,12 @@ class Page:
     def body(self):
         if self.key == "home":
             return home(self)
+        if self.key == "about":
+            return about.page(self)
         if self.key in ("privacy", "imprint"):
             return '<article class="wrap prose legal">' + legal.content(self.lang, self.key) + '</article>'
+        if self.key == "tests":
+            return quality.testing_page(self)
         if self.key == "proof":
             return self.clips()
         if self.key == "news":
@@ -446,7 +466,7 @@ class Page:
 {self.header()}
 <main id="{self.skip}">
 {self.body()}
-{"" if self.key in ("privacy", "imprint") else self.download()}
+{"" if self.key in ("about", "privacy", "imprint") else self.download()}
 </main>
 {self.footer()}
 </body>
@@ -456,11 +476,13 @@ class Page:
 
 def outputs(docs, legal_only=False):
     videos = available_videos(docs)
+    sizes = None if legal_only else quality.counts()
+    films = {} if legal_only else quality.available_films(docs)
     keys = [k for k in ROUTES if videos or k != "proof"]
     files = {}
     for key in (("privacy", "imprint") if legal_only else keys):
         for lang in LANGS:
-            page = Page(key, lang, videos)
+            page = Page(key, lang, videos, test_counts=sizes, films=films)
             path = page.path if page.path.endswith(".html") else page.path + "index.html"
             files[path] = page.render()
     if not legal_only:

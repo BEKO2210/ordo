@@ -107,6 +107,10 @@ class CheckTest(unittest.TestCase):
         self.write("app.js", "new Worker('https://elsewhere.test/worker.js')")
         self.assert_errors("local-only prefetch", "invalid speculation rules", "elsewhere.test/worker.js")
 
+    def test_recordings_have_native_fallbacks_and_never_autoplay_in_markup(self):
+        self.replace("tests.html", "</body>", '<video autoplay src="img/a.webp"></video></body>')
+        self.assert_errors("video needs", "video must wait")
+
     def test_external_requests(self):
         self.replace("en/index.html", "../app.js", "//cdn.example.org/app.js")
         self.write("css/app.css", '@import "https://example.org/style.css";')

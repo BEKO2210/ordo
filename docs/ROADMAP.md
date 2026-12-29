@@ -287,6 +287,8 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#608 Website: the open menu has an edge in the dark](https://github.com/BEKO2210/ordo/pull/608)
+- [\#607 Website: how Ordo is tested, and who makes it](https://github.com/BEKO2210/ordo/pull/607)
 - [\#605 Website: calm motion, every screen size, real photos for every photo tool](https://github.com/BEKO2210/ordo/pull/605)
 - [\#604 Website: scroll journeys and motion remade](https://github.com/BEKO2210/ordo/pull/604)
 - [\#603 Website: no labels on pictures](https://github.com/BEKO2210/ordo/pull/603)

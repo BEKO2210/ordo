@@ -27,13 +27,14 @@ async () => {
     }
     await paint();
   }
-  const targets = 'header a, footer a, nav a, .btn, .fresh, .more, summary, button, label, .ruler';
+  const targets = 'header a, footer a, nav a, .about a, .btn, .fresh, .more, summary, button, label, .ruler';
   function check(root = document) {
     if (document.documentElement.scrollWidth > innerWidth) issues.add('horizontal overflow');
     for (const el of root.querySelectorAll(targets)) {
       if (!visible(el) || !el.offsetHeight) continue;
       const name = el.className || el.textContent.trim().slice(0, 25);
-      if (el.offsetWidth < 44 || el.offsetHeight < 44) {
+      const min = el.closest('.test-scene, .test-films, .limits, .trust, .about, header, footer') ? 48 : 44;
+      if (el.offsetWidth < min || el.offsetHeight < min) {
         issues.add(`small target ${name} ${el.offsetWidth}x${el.offsetHeight}`);
       }
       const box = rect(el);
@@ -53,7 +54,7 @@ async () => {
     const rows = new Uint8Array(innerHeight);
     for (const el of all('h1,h2,h3,p,li:not(.tl > li),figcaption,legend,small,output,strong,' +
           'table,.screen,.folio,.frame,.near .album-strip,.meter,.cmd-sheet,.room,.equalizer,.location,.lockbox > div,' +
-          '.edit-photos,.capacity,.chip,.episode,' + targets)) {
+          '.edit-photos,.capacity,.chip,.episode,.dial,.caught .art,' + targets)) {
       if (!visible(el)) continue;
       if (el.matches('.album-strip') && Number(getComputedStyle(el).opacity) <= .1) continue;
       let {top,bottom,left,right} = rect(el);
@@ -75,7 +76,7 @@ async () => {
   if (prose) {
     // The release history uses content-visibility:auto beyond the fold.
     prose.style.contentVisibility = 'visible';
-    const sample = prose.matches('li') ? prose.querySelector('ul li') : prose.querySelector('p');
+    const sample = prose.matches('li') ? prose.querySelector('ul li') : prose.querySelector('p:not(.lead)');
     if (sample) {
       const probe = document.createElement('span');
       probe.style.cssText = 'position:fixed;white-space:nowrap;visibility:hidden';
@@ -95,10 +96,10 @@ async () => {
     }
   }
   const scenes = all('.stage,.map,.commands,.photos .pair,.portrait,.equalizer,.casting,.lockbox,' +
-    '.location,.capacity,.edit-tools input[name="edit-tool"]');
+    '.dial,.test-path,.caught,.location,.capacity,.edit-tools input[name="edit-tool"]');
   window.inspectScene = async (index, progress) => {
     let el = scenes[index];
-    const scene = el.matches('input') ? el.value : el.classList[0];
+    const scene = el.matches('input') ? el.value : el.matches('.test-path') ? 'test-path' : el.classList[0];
     if (el.matches('input')) {
       el.click();
       el = all('.edit-panel').find(visible);

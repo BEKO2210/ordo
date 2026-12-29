@@ -342,6 +342,8 @@ Thanks to Hai Zhang and the [Material Files](https://github.com/zhanghai/Materia
 
 **[GPL-3.0-or-later](LICENSE)** · Copyright © 2018 Hai Zhang · Copyright © 2026 Belkis Aslani.
 
+[Who makes Ordo](https://beko2210.github.io/ordo/en/about.html)
+
 ## Star History
 
 <a href="https://star-history.com/#BEKO2210/ordo&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=BEKO2210/ordo&type=Date&theme=dark"><img alt="Star History Chart" src="https://api.star-history.com/svg?repos=BEKO2210/ordo&type=Date"></picture></a>

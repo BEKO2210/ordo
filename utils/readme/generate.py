@@ -147,7 +147,7 @@ def gallery(root, t):
     return '\n'.join(rows)
 
 
-def test_numbers(root):
+def test_numbers(root, *, by_file=None):
     run = read(root, 'e2e/run.sh')
     ro = find(r'^tests="([^"$]+)"', run, 'read-only tests in e2e/run.sh').split()
     w = find(r'tests="\$tests ([^"]+)"', run, '--write tests in e2e/run.sh').split()
@@ -157,7 +157,10 @@ def test_numbers(root):
     units = [p for p in (root / 'app/src/test').rglob('*Test.*') if p.suffix in ('.kt', '.java')]
     if not units:
         raise SourceError('no unit tests in app/src/test')
-    return ro, w, len(units), sum(len(TEST.findall(p.read_text(encoding='utf-8'))) for p in units)
+    counts = {p: len(TEST.findall(p.read_text(encoding='utf-8'))) for p in units}
+    if by_file is not None:
+        by_file.update(counts)
+    return ro, w, len(units), sum(counts.values())
 
 
 def tests(root, t):

@@ -91,6 +91,36 @@ def check(browser, lang, width, script, reduced):
         assert not after.is_visible()
         page.keyboard.up(key)
         assert after.is_visible()
+    page.goto(BASE + ('tests.html' if lang == 'de' else 'en/tests.html'))
+    page.evaluate('document.fonts.ready')
+    field = page.locator('.test-scene')
+    controls = field.locator('input')
+    groups = field.locator('svg g')
+    if not script or reduced:
+        assert not field.locator('canvas').count()
+        total = sum(int(''.join(filter(str.isdigit, n))) for n in field.locator('label b').all_text_contents())
+        assert total == int(''.join(filter(str.isdigit, field.locator('.dial strong').text_content())))
+    if script:
+        # A point halfway along each hit area must reach the right radio.
+        field.locator('.dial').scroll_into_view_if_needed()
+        for i in range(groups.count()):
+            x, y = groups.nth(i).locator('.sector').evaluate('''path => {
+              const pt = path.getPointAtLength(path.getTotalLength()/2).matrixTransform(path.getScreenCTM());
+              return [pt.x, pt.y];
+            }''')
+            if touch:
+                page.touchscreen.tap(x, y)
+            else:
+                page.mouse.move(x, y)
+                assert field.locator(f'#guard-{i}').is_visible()
+                page.mouse.click(x, y)
+            assert controls.nth(i).is_checked()
+            assert field.locator(f'#guard-{i}').is_visible()
+    controls.first.focus()
+    controls.first.press('Space')
+    controls.first.press('ArrowRight')
+    assert controls.nth(1).is_checked()
+    assert field.locator('#guard-1').is_visible()
     assert not errors, errors
     print(lang, width, 'JS', script, 'reduce', reduced, 'OK', flush=True)
     ctx.close()

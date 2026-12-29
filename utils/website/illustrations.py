@@ -8,6 +8,22 @@ FOLDER = '''<path fill="#1853df" d="M7 56V18q0-6 7-6h15q3 0 8 7h30q7 0 7 6v31Z"/
 <rect fill="#d0e6ff" x="14" y="23" width="54" height="28" rx="3"/>
 <path fill="#4a93ff" d="M7 57 4 34q-1-6 6-6h62q6 0 5 6l-4 23q-1 5-7 5H14q-6 0-7-5"/>'''
 ART = {
+    "red": FOLDER + '''<circle cx="56" cy="45" r="20" fill="#cc2852"/>
+<path d="m49 38 14 14m0-14L49 52" stroke="white" fill="none" stroke-width="5"/>''',
+    "green": FOLDER + '''<circle cx="56" cy="45" r="20" fill="#04796a"/>
+<path d="m46 45 7 7 13-15" stroke="white" fill="none" stroke-width="5"/>''',
+    "suite": '''<rect x="17" y="3" width="56" height="53" rx="8" fill="#ad9df6" transform="rotate(8 45 30)"/>
+<rect x="8" y="9" width="56" height="56" rx="8" fill="#6740d0"/>
+<path d="M33 24h21M33 38h21M33 52h21" stroke="#dedaff" stroke-width="4"/>
+<path d="m16 23 3 3 6-7m-9 21 3 3 6-7m-9 17 3 3 6-7" fill="none" stroke="white" stroke-width="3"/>''',
+    "devices": '''<rect x="10" y="4" width="60" height="45" rx="5" fill="#193478"/>
+<rect x="14" y="8" width="52" height="37" rx="3" fill="#8ebeff"/>
+<g stroke="#193478" stroke-width="3"><rect x="3" y="24" width="21" height="41" rx="4" fill="#68eaca"/>
+<rect x="55" y="24" width="22" height="41" rx="4" fill="#ffca72"/></g>
+<path d="m31 26 6 6 11-13M9 45l3 3 6-8m43 5 3 3 7-8" stroke="#193478" stroke-width="3" fill="none"/>''',
+    "delivery": '''<rect x="11" y="12" width="58" height="54" rx="14" fill="#2056dc"/>
+<path d="M28 19v-3a12 12 0 0 1 24 0v3" fill="none" stroke="#78abff" stroke-width="5"/>
+<path d="M40 28v21m-10-9 10 10 10-10M28 57h24" stroke="white" fill="none" stroke-width="4"/>''',
     "globe": '''<circle cx="40" cy="35" r="31" fill="#2259e6"/>
 <g fill="none" stroke="#c1e1ff" stroke-width="3"><ellipse cx="40" cy="35" rx="14" ry="30"/>
 <path d="M11 35h58M15 19h50M15 51h50"/></g>''',

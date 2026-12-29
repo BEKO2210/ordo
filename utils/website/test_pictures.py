@@ -59,12 +59,24 @@ class PictureTest(unittest.TestCase):
         for lang in site.LANGS:
             for name in pics.SHOTS:
                 for w, h in pics.outputs(lang, name):
-                    path = pics.TARGET / f"{lang}-{name}-{w}.avif"
-                    data = path.read_bytes()
-                    self.assertIn(b"ftypavif", data[:24], path)
-                    # ImageSpatialExtentsProperty of the single still image.
-                    self.assertEqual((w, h), struct.unpack_from(">II", data, data.index(b"ispe") + 8), path)
-                    self.assertEqual((w, h), webp_size(path.with_suffix(".webp")), path)
+                    self.assert_formats(pics.TARGET / f"{lang}-{name}-{w}.avif", w, h)
+
+    def assert_formats(self, path, w, h):
+        data = path.read_bytes()
+        self.assertIn(b"ftypavif", data[:24], path)
+        # ImageSpatialExtentsProperty of the single still image.
+        self.assertEqual((w, h), struct.unpack_from(">II", data, data.index(b"ispe") + 8), path)
+        self.assertEqual((w, h), webp_size(path.with_suffix(".webp")), path)
+
+    def test_about_portrait_has_matching_preload_and_uncropped_candidates(self):
+        for lang in site.LANGS:
+            page = site.Page("about", lang, [])
+            _, sources, sizes, _, _ = site.about.image_data(page)
+            self.assertIn(f'imagesrcset="{sources["avif"]}" imagesizes="{sizes}"', page.head())
+            for candidates in sources.values():
+                self.assertIn(f'srcset="{candidates}" sizes="{sizes}"', page.body())
+        for w, h in pics.variants(1200, 1500):
+            self.assert_formats(pics.TARGET.parent / f"belkis-{w}.avif", w, h)
 
     def test_changed_png_invalidates_check_even_with_unchanged_dimensions(self):
         with patch.object(pics, "digest", return_value="changed"), redirect_stdout(io.StringIO()):

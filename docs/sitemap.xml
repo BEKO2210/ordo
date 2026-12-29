@@ -141,6 +141,34 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/files-by-google-alternative.html"/>
   </url>
   <url>
+    <loc>https://beko2210.github.io/ordo/tests.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/tests.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/tests.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/tests.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/tests.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/tests.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/tests.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/tests.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/ueber.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/ueber.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/about.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/about.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/ueber.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/about.html"/>
+  </url>
+  <url>
     <loc>https://beko2210.github.io/ordo/neu.html</loc>
     <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/neu.html"/>

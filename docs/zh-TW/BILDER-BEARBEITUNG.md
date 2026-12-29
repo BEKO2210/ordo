@@ -124,3 +124,5 @@
 ## 介面尚未完成
 
 介面會接上 `noBackupFilesDir/image-edit-recipes` 下的應用程式私人配方資料夾，並回報未知的操作。在發布之前，仍需要在裝置上測量執行時間和尖峰記憶體，以及格式／EXIF 的裝置測試；這裡不會聲稱任何裝置上的數值。SVG 和動畫圖片在編輯器裡，還沒有被定為可編輯的單張圖片。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>
