@@ -3,7 +3,8 @@
 # --write: hide a visible folder from the list, undo, show via "Show hidden files", unhide; cleans the folder.
 . "$(dirname "$0")/lib.sh" "$@"
 export E2E_FAST=0
-DIR=/storage/emulated/0/ordo-e2e-hide
+# A new name each run: Ordo remembers what was hidden, also for a folder deleted and made again.
+DIR=/storage/emulated/0/ordo-e2e-hide-$$
 HIDDEN="Versteckte Dateien anzeigen|Show hidden files"
 HIDE="Ausblenden|Hide from list"
 UNHIDE="Wieder einblenden|Show in list again"
