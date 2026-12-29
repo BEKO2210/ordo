@@ -41,6 +41,16 @@ class TagInputLawTest {
         }
     }
 
+    @Test
+    fun aSongWithBytesAfterItsLastBoxKeepsItsTitle() {
+        val sample = javaClass.getResourceAsStream("/tags/song.m4a")!!.use { it.readBytes() }
+        val whole = folder.newFile("whole.m4a").apply { writeBytes(sample) }
+        // The header of a box that promises more than there is, as in a download that stopped in the sound.
+        val cut = folder.newFile("cut.m4a").apply { writeBytes(sample + byteArrayOf(0, 1, 0, 0) + "mdat".toByteArray() + ByteArray(9)) }
+
+        org.junit.Assert.assertEquals(SongTagIo.read(whole).fields, SongTagIo.read(cut).fields)
+    }
+
     private fun damage(extension: String, seed: Int) {
         val sample = javaClass.getResourceAsStream("/tags/song.$extension")!!.use { it.readBytes() }
         val file = folder.newFile("song.$extension")

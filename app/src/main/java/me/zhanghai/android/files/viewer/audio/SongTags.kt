@@ -115,10 +115,12 @@ object SongTagIo {
                 1L -> input.readLong()
                 else -> size
             }
+            val readWhole = type == 0x66747970 || type == 0x6d6f6f76 // ftyp, moov
             if (length < input.filePointer - offset || length > end - offset) {
-                throw IOException("Invalid MP4 box length")
+                if (readWhole) throw IOException("Invalid MP4 box length")
+                return@use // A song cut off in its sound, or bytes after the last box: the tags before it are fine.
             }
-            if (type == 0x66747970 || type == 0x6d6f6f76) { // ftyp, moov
+            if (readWhole) {
                 remaining -= length
                 if (remaining < 0) throw IOException("MP4 metadata too large")
             }
