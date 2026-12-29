@@ -27,8 +27,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.writeStamp
-import java.security.MessageDigest
-import me.zhanghai.android.files.provider.common.readAllBytes
+import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.ActionState
@@ -45,6 +44,7 @@ import java.nio.charset.Charset
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 
 class TextEditorViewModel(
     file: Path,
@@ -54,7 +54,9 @@ class TextEditorViewModel(
     val file = _file.asStateFlow()
     private var skipLoadFile: Path? = null
 
-    private val _bytesState = MutableStateFlow<DataState<ByteArray>>(DataState.Loading())
+    private class TextSource(val bytes: ByteArray, val savedText: String? = null, val charset: Charset? = null)
+
+    private val _bytesState = MutableStateFlow<DataState<TextSource>>(DataState.Loading())
 
     private var loadJob: Job? = null
     private var reloadJob: Job? = null
@@ -95,26 +97,28 @@ class TextEditorViewModel(
         _bytesState.value = _bytesState.value.toLoading()
         try {
             var stamp: Pair<FileTime, Long>? = null
-            val bytes = runInterruptible(Dispatchers.IO) {
+            val (bytes, digest) = runInterruptible(Dispatchers.IO) {
                 // Before reading: a change during the read then shows as a change, never as none.
                 stamp = file.writeStamp()
                 val roots = externalFileStorageRoots
-                if (roots != null) {
+                val data = if (roots != null) {
                     readExternalFile(file, roots)
                 } else {
                     val size = file.size()
                     if (size > MAX_FILE_SIZE) {
                         throw IOException("File size $size is too large")
                     }
-                    file.readAllBytes()
+                    file.newInputStream().use { readTextBytes(it) }
                 }
+                data to sha256(data)
             }
             currentCoroutineContext().ensureActive()
             // A restored draft must keep the stamp it was typed against, not the file's new stamp.
             loadedStamp = draftStamp ?: stamp
             draftStamp = null
-            loadedContentDigest = bytes.takeIf { it.size <= MAX_FILE_SIZE }?.let(::sha256)
-            _bytesState.value = DataState.Success(bytes)
+            loadedContentDigest = draftDigest ?: digest
+            draftDigest = null
+            _bytesState.value = DataState.Success(TextSource(bytes))
         } catch (e: CancellationException) {
             e.printStackTrace()
         } catch (e: Exception) {
@@ -130,8 +134,14 @@ class TextEditorViewModel(
     /** Stamp to keep with an unsaved draft across process death. */
     fun stampForDraft(): Pair<FileTime, Long>? = loadedStamp ?: draftStamp
 
-    fun restoreDraftStamp(millis: Long, size: Long) {
-        draftStamp = FileTime.fromMillis(millis) to size
+    private var draftDigest: ByteArray? = null
+
+    fun digestForDraft(): ByteArray? = loadedContentDigest ?: draftDigest
+
+    fun restoreDraftStamp(millis: Long?, size: Long, digest: ByteArray?) {
+        if (loadedContentDigest != null) return // Rotation keeps the live editor and its original stamp.
+        draftStamp = millis?.let { FileTime.fromMillis(it) to size }
+        draftDigest = digest
     }
 
     val encoding = MutableStateFlow(StandardCharsets.UTF_8)
@@ -146,10 +156,17 @@ class TextEditorViewModel(
                     when (bytesState) {
                         is DataState.Loading -> _textState.value = _textState.value.toLoading()
                         is DataState.Success -> {
+                            val source = bytesState.data
+                            if (source.savedText != null && source.charset == encoding) {
+                                // Already on screen. Never suspend input or reset the field during a save.
+                                isDecodedLossy = false
+                                _textState.value = DataState.Success(source.savedText)
+                                return@collectLatest
+                            }
                             _textState.value = _textState.value.toLoading()
                             try {
                                 val (text, lossy) = withContext(Dispatchers.Default) {
-                                    decodeText(bytesState.data, encoding)
+                                    decodeText(source.bytes, encoding)
                                 }
                                 currentCoroutineContext().ensureActive()
                                 isDecodedLossy = lossy
@@ -192,9 +209,11 @@ class TextEditorViewModel(
             check(_writeFileState.value.isReady)
             val argument = path to text
             _writeFileState.value = ActionState.Running(argument)
-            val bytes = try {
+            val charset = encoding.value
+            val (bytes, digest) = try {
                 withContext(Dispatchers.Default) {
-                    text.toByteArray(encoding.value)
+                    val data = text.toByteArray(charset)
+                    data to sha256(data)
                 }
             } catch (e: CoderMalfunctionError) {
                 _writeFileState.value = ActionState.Error(argument, e)
@@ -205,12 +224,14 @@ class TextEditorViewModel(
                     if (successful) {
                         // Our own save is not a change by another app; do not re-decode what is on screen.
                         loadedStamp = withContext(Dispatchers.IO) { path.writeStamp() }
-                        loadedContentDigest = sha256(bytes)
+                        loadedContentDigest = digest
                         loadJob?.cancel()?.also { loadJob = null }
                         reloadJob?.cancel()?.also { reloadJob = null }
-                        isTextChanged.value = false
+                        // Only the field knows whether the user kept typing after this snapshot.
+                        _bytesState.value = DataState.Success(TextSource(bytes, text, charset))
                         if (saveAs) {
                             draftStamp = null
+                            draftDigest = null
                             externalFileStorageRoots = null
                             if (_file.value != path) {
                                 skipLoadFile = path
@@ -230,7 +251,7 @@ class TextEditorViewModel(
             val roots = externalFileStorageRoots
             if (!saveAs && roots != null) {
                 FileJobService.writeExternalText(
-                    path, bytes, roots, context, loadedStamp, if (saveAs) null else loadedContentDigest, listener
+                    path, bytes, roots, context, loadedStamp, loadedContentDigest, listener
                 )
             } else {
                 FileJobService.write(
@@ -286,19 +307,20 @@ class TextEditorViewModel(
             if (size < 0 || size > MAX_FILE_SIZE) {
                 throw IOException("File size $size is too large")
             }
-            return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use {
-                val bytes = ByteArray((MAX_FILE_SIZE + 1).toInt())
-                var sizeRead = 0
-                while (sizeRead < bytes.size) {
-                    val count = it.read(bytes, sizeRead, bytes.size - sizeRead)
-                    if (count < 0) break
-                    sizeRead += count
-                }
-                if (sizeRead > MAX_FILE_SIZE) {
-                    throw IOException("File grew beyond $MAX_FILE_SIZE bytes while reading")
-                }
-                bytes.copyOf(sizeRead)
+            return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { readTextBytes(it) }
+        }
+    }
+
+    private fun readTextBytes(input: java.io.InputStream): ByteArray {
+        val buffer = ByteArray(8192)
+        val output = java.io.ByteArrayOutputStream()
+        while (true) {
+            val count = input.read(buffer, 0, minOf(buffer.size, MAX_FILE_SIZE.toInt() + 1 - output.size()))
+            if (count < 0) return output.toByteArray()
+            if (output.size() + count > MAX_FILE_SIZE) {
+                throw IOException("File grew beyond $MAX_FILE_SIZE bytes while reading")
             }
+            output.write(buffer, 0, count)
         }
     }
 }

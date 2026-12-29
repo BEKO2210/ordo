@@ -276,6 +276,60 @@ class FileListFragmentTest {
     }
 
     @Test
+    fun aPartialSearchDoesNotForgetTheSelectionOrOfferInvisibleFiles() {
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
+        file("match.txt")
+        file("other.txt")
+        launch()
+        option(R.id.action_select_all)
+        viewModel.search("^match")
+        // The first loading event has no results. A matching path may still arrive.
+        assertFalse(selectionBar.isVisible)
+        assertEquals(setOf("match.txt", "other.txt"), selectedNames())
+        awaitList()
+        assertEquals(setOf("match.txt"), selectedNames())
+        assertTrue(selectionBar.isVisible)
+        assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
+    }
+
+    @Test
+    fun selectionSurvivesRefreshButDropsHiddenAndVanishedFilesImmediately() {
+        file(".secret")
+        val kept = file("plain.txt")
+        launch()
+        option(R.id.action_show_hidden_files)
+        option(R.id.action_select_all)
+        viewModel.reload()
+        awaitList()
+        assertEquals(setOf(".secret", "plain.txt"), selectedNames())
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(false)
+        assertEquals(setOf("plain.txt"), selectedNames())
+        assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
+        assertTrue(kept.delete())
+        viewModel.reload()
+        awaitList()
+        assertTrue(selectedNames().isEmpty())
+        assertFalse(selectionBar.isVisible)
+        assertEquals(quantity(R.plurals.file_list_folder_hidden_count_format, 1), subtitle())
+    }
+
+    @Test
+    fun longPressStillOpensAnotherFolderAndSelectAllOnlyGetsItsContents() {
+        file("important.pdf")
+        val child = folder("child")
+        file("junk.txt", dir = child)
+        launch()
+        row("important.pdf").performLongClick()
+        layOut()
+        row("child").performLongClick()
+        awaitList(nio(child))
+        assertTrue(selectedNames().isEmpty())
+        assertFalse(selectionBar.isVisible)
+        option(R.id.action_select_all)
+        assertEquals(setOf("junk.txt"), selectedNames())
+    }
+
+    @Test
     fun listsTheFolderWithFoldersFirstAndCountsThemInTheSubtitle() = inTheNewDesign {
         file("b.txt")
         file("a.txt")
@@ -395,15 +449,21 @@ class FileListFragmentTest {
     @Test
     fun aFolderRemovedWhileOpenGoesUpInsteadOfShowingTheError() {
         val gone = folder("gone")
+        val selected = file("selected", dir = gone)
         launch(FileListActivity.createViewIntent(nio(gone)))
         assertEquals(nio(gone), viewModel.currentPath)
 
+        option(R.id.action_select_all)
+        assertEquals(setOf("selected"), selectedNames())
+        assertTrue(selected.delete())
         assertTrue(gone.delete())
         viewModel.reload()
         idleMainUntil { viewModel.currentPath == nio(rootDir) && viewModel.fileListStateful is Success }
 
         assertFalse(fragment.requireView().findViewById<View>(R.id.errorText).isVisible)
         assertEquals(string(R.string.file_list_folder_gone), ShadowToast.getTextOfLatestToast())
+        assertTrue(selectedNames().isEmpty())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
@@ -453,6 +513,10 @@ class FileListFragmentTest {
         assertEquals(emptyList<String>(), names())
         assertTrue(looksEmpty())
         assertFalse(subtitle(), subtitle() == oneFile)
+        assertEquals(quantity(R.plurals.file_list_folder_hidden_count_format, 1), subtitle())
+        val title = if (Settings.isNewDesign) R.id.goldenEmptyTitle else R.id.emptyView
+        assertEquals(string(R.string.file_list_empty_hidden_only),
+            fragment.requireView().findViewById<TextView>(title).text.toString())
 
         option(R.id.action_show_hidden_files)
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))

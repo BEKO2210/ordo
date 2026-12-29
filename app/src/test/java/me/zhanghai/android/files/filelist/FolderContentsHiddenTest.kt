@@ -30,12 +30,15 @@ class FolderContentsHiddenTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        io.mockk.mockkObject(FolderContents.Companion)
+        io.mockk.every { FolderContents.localFile(any()) } answers { File(firstArg<java8.nio.file.Path>().toUri().path) }
         oldHidden = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(false)
     }
 
     @After
     fun tearDown() {
+        io.mockk.unmockkObject(FolderContents.Companion)
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(oldHidden)
     }
 
@@ -44,9 +47,13 @@ class FolderContentsHiddenTest {
         val dir = temporary.newFolder("project")
         File(dir, ".env").writeText("x")
         val item = fs.path(dir).loadFileItem()
-        assertTrue(FolderContents.hasOnlyHiddenChildren(item))
+        assertTrue(FolderContents.isAvailable(item))
         val contents = kotlinx.coroutines.runBlocking { FolderContents.load(item) }
         assertEquals(0, contents.count)
         assertEquals(1, contents.hiddenOnlyCount)
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
+        val shown = kotlinx.coroutines.runBlocking { FolderContents.load(item) }
+        assertEquals(1, shown.count)
+        assertEquals(0, shown.hiddenOnlyCount)
     }
 }

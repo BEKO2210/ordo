@@ -358,8 +358,8 @@ fun Path.resolveForeign(other: Path): Path {
 }
 
 @Throws(IOException::class)
-fun Path.search(query: String, intervalMillis: Long, listener: (List<Path>) -> Unit) {
-    (provider as Searchable).search(this, query, intervalMillis, listener)
+fun Path.search(query: String, intervalMillis: Long, showHiddenFiles: Boolean = true, listener: (List<Path>) -> Unit) {
+    (provider as Searchable).search(this, query, intervalMillis, showHiddenFiles, listener)
 }
 
 @Throws(IOException::class)

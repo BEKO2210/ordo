@@ -211,6 +211,38 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
+    fun deletingTheOpenZipNeverReportsSuccess() {
+        file("DCIM/a.jpg", "a", storage)
+        every { Os.fsync(any()) } answers { assertTrue(target.delete()) }
+        runBackup(File(storage, "DCIM"))
+        assertEquals(string(R.string.backup_failed_target_gone), (status() as BackupStatus.Failed).message)
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun emptyingTheZipNeverReportsSuccess() {
+        file("DCIM/a.jpg", "a", storage)
+        every { Os.fsync(any()) } answers { target.writeBytes(byteArrayOf()) }
+        runBackup(File(storage, "DCIM"))
+        assertEquals(string(R.string.backup_failed_target_gone), (status() as BackupStatus.Failed).message)
+    }
+
+    @Test
+    fun onlyARegularFileCanProveTheBackupWasLost() {
+        fun stat(mode: Int, links: Long, size: Long) =
+            StructStat(0, 0, mode, links, 0, 0, 0, size, 0, 0, 0, 4096, 0)
+        val opened = stat(OsConstants.S_IFREG, 1, 0)
+        assertTrue(backupTargetLost(opened, stat(OsConstants.S_IFREG, 0, 500)))
+        assertTrue(backupTargetLost(opened, stat(OsConstants.S_IFREG, 1, 0)))
+        assertFalse(backupTargetLost(opened, stat(OsConstants.S_IFREG, 1, 500)))
+        assertFalse(backupTargetLost(opened, stat(OsConstants.S_IFIFO, 0, 0)))
+        assertFalse(backupTargetLost(opened, null))
+        val anonymous = stat(OsConstants.S_IFREG, 0, 0)
+        assertFalse(backupTargetLost(anonymous, stat(OsConstants.S_IFREG, 0, 500)))
+        assertFalse(backupTargetLost(null, anonymous))
+    }
+
+    @Test
     fun backupWritesTheMarkerThenEveryFileByItsPathInStorage() {
         file("DCIM/a.jpg", "a", storage)
         file("DCIM/Camera/b.jpg", "b", storage)

@@ -49,6 +49,7 @@ import me.zhanghai.android.files.databinding.VideoLibraryItemBinding
 import me.zhanghai.android.files.databinding.VideoLibraryRowBinding
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
+import me.zhanghai.android.files.util.ProcessMemory
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.startActivitySafe
@@ -114,6 +115,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
     private var unwatchedOnly = false
     // Selected videos by path, in the order they were picked; non-empty means selection mode.
     private val selected = LinkedHashSet<String>()
+    private var restoringSelection: List<String>? = null
     // Videos (path and size) this device gives no picture of: another one is the new design's big picture then.
     internal val withoutPicture = HashSet<String>()
     // Sent to the trash or the vault: gone from the list before MediaStore notices.
@@ -181,7 +183,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         openShelf = savedInstanceState?.getInt(STATE_SHELF)?.takeIf { it in SHELF_PAGES }
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
         unwatchedOnly = savedInstanceState?.getBoolean(STATE_UNWATCHED) == true
-        savedInstanceState?.getStringArrayList(STATE_SELECTED)?.let { selected += it }
+        restoringSelection = savedInstanceState?.getStringArrayList(STATE_SELECTED)
+            ?: savedInstanceState?.getString(STATE_SELECTED_TOKEN)?.let {
+                (ProcessMemory.get(it) as? List<*>)?.filterIsInstance<String>()
+            }
         binding.accessButton.setOnClickListener { requestAccess() }
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it.itemId) }
         binding.toolbar.setNavigationOnClickListener { goBack() }
@@ -220,7 +225,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         openShelf?.let { outState.putInt(STATE_SHELF, it) }
         outState.putString(STATE_QUERY, query)
         outState.putBoolean(STATE_UNWATCHED, unwatchedOnly)
-        outState.putStringArrayList(STATE_SELECTED, ArrayList(selected))
+        val paths = restoringSelection ?: selected.toList()
+        if (paths.sumOf { it.length.toLong() } <= 100_000) {
+            outState.putStringArrayList(STATE_SELECTED, ArrayList(paths))
+        } else {
+            outState.putString(STATE_SELECTED_TOKEN, ProcessMemory.put(paths))
+        }
     }
 
     // Again on every return: new videos, and the place just watched for "Continue watching".
@@ -293,11 +303,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
             continueCards = loaded.continueCards
             positions = loaded.positions
             watched = loaded.watched
-            selected.retainAll(loaded.library.videos.map { it.path }.toSet())
-            updateToolbar()
+            restoringSelection?.let { selected.addAll(it) }
+            restoringSelection = null
             // The view (grid or list) may have changed on the settings page.
             if (listMode != (Settings.VIDEO_VIEW.valueCompat == "list")) updateWidths()
             render()
+            updateToolbar()
         }
     }
 
@@ -306,7 +317,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         val folders = library?.folders.orEmpty()
         val hasNetwork = VideoNetworkLibrary.folders().isNotEmpty()
         if (folder == NETWORK && !hasNetwork) folder = null
-        if (folder != null && folder != NETWORK && folder != PLAYLISTS && folders.none { it.path == folder }) folder = null
+        if (library != null && folder != null && folder != NETWORK && folder != PLAYLISTS && folders.none { it.path == folder }) folder = null
         renderFolders(folders, hasNetwork)
         val rows = ArrayList<Row>()
         val shelves = shelves
@@ -396,8 +407,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
                 rows
             }
         )
-        val visibleVideoPaths = rows.filterIsInstance<Row.Video>().map { it.video.path }.toSet()
-        if (selected.retainAll(visibleVideoPaths)) updateToolbar()
+        if (selected.isNotEmpty() && selected.retainAll(adapter.videoRows().keys)) updateToolbar()
         look?.placeFolders()
         val hasAccess = library != null || hasStorageAccess()
         binding.emptyText.setText(
@@ -946,7 +956,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
     }
 
     private fun selectedVideos(): List<VideoItem> {
-        val byPath = library?.videos.orEmpty().associateBy { it.path }
+        val byPath = adapter.videoRows()
         return selected.mapNotNull { byPath[it] }
     }
 
@@ -1161,6 +1171,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private var rows = emptyList<Row>()
 
+        // Every selectable card also has a row in the current list.
+        fun videoRows(): Map<String, VideoItem> =
+            rows.asSequence().filterIsInstance<Row.Video>().associate { it.video.path to it.video }
+
         @android.annotation.SuppressLint("NotifyDataSetChanged")
         fun submit(newRows: List<Row>) {
             rows = newRows
@@ -1319,6 +1333,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         private const val STATE_QUERY = "query"
         private const val STATE_UNWATCHED = "unwatchedOnly"
         private const val STATE_SELECTED = "selected"
+        private const val STATE_SELECTED_TOKEN = "selectedToken"
         // Darkens a selected card's picture under its check.
         private val SELECTED_SCRIM =
             android.graphics.PorterDuffColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP)

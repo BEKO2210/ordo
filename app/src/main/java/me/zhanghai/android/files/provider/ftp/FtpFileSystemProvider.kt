@@ -443,10 +443,11 @@ object FtpFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: (List<Path>) -> Unit
     ) {
         directory as? FtpPath ?: throw ProviderMismatchException(directory.toString())
-        WalkFileTreeSearchable.search(directory, query, intervalMillis, listener)
+        WalkFileTreeSearchable.search(directory, query, intervalMillis, showHiddenFiles, listener)
     }
 }
 

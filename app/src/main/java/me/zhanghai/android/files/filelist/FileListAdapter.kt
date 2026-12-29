@@ -222,6 +222,9 @@ class FileListAdapter(
         rebuildFilePositionMap()
     }
 
+    fun visibleSelection(files: FileItemSet): FileItemSet =
+        files.mapNotNullTo(fileItemSetOf()) { filePositionMap[it.path]?.let(::getItem) }
+
     private fun rebuildFilePositionMap() {
         filePositionMap.clear()
         for (index in 0..<itemCount) {
@@ -561,7 +564,7 @@ class FileListAdapter(
                 ) {
                     holder.showMenu()
                 } else {
-                    selectFile(file)
+                    listener.openFile(file)
                 }
                 true
             }

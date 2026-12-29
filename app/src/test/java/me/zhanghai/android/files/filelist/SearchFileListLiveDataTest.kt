@@ -40,12 +40,15 @@ class SearchFileListLiveDataTest {
     private val fs = NioTestFileSystem()
     private var oldContent = false
     private var oldRegex = false
+    private var oldHidden = false
 
     @Before
     fun setUp() {
         useRobolectricApplication()
         oldContent = Settings.FILE_LIST_SEARCH_CONTENT.valueCompat
         oldRegex = Settings.FILE_LIST_SEARCH_REGEX.valueCompat
+        oldHidden = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(false)
         Settings.FILE_LIST_SEARCH_CONTENT.putValue(false)
         Settings.FILE_LIST_SEARCH_REGEX.putValue(false)
     }
@@ -54,6 +57,7 @@ class SearchFileListLiveDataTest {
     fun tearDown() {
         Settings.FILE_LIST_SEARCH_CONTENT.putValue(oldContent)
         Settings.FILE_LIST_SEARCH_REGEX.putValue(oldRegex)
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(oldHidden)
     }
 
     @Test
@@ -107,8 +111,8 @@ class SearchFileListLiveDataTest {
         val second = File(directory, "needle two.txt").apply { writeText("2") }
         val provider = mockk<PlainSearchProvider>()
         val root = searchRoot(provider)
-        every { provider.search(root, "needle", 500L, any()) } answers {
-            val listener = arg<(List<Path>) -> Unit>(3)
+        every { provider.search(root, "needle", 500L, false, any()) } answers {
+            val listener = arg<(List<Path>) -> Unit>(4)
             listener(listOf(fs.path(first)))
             listener(listOf(fs.path(second)))
         }
@@ -121,7 +125,7 @@ class SearchFileListLiveDataTest {
             listOf("needle one.txt", "needle two.txt"),
             liveData.value!!.value!!.map { it.path.fileName.toString() }
         )
-        verify(exactly = 1) { provider.search(root, "needle", 500L, any()) }
+        verify(exactly = 1) { provider.search(root, "needle", 500L, false, any()) }
         liveData.close()
     }
 
@@ -129,7 +133,7 @@ class SearchFileListLiveDataTest {
     fun plainSearchThatThrowsEndsInFailureWithTheCause() {
         val provider = mockk<PlainSearchProvider>()
         val root = searchRoot(provider)
-        every { provider.search(root, "x", 500L, any()) } throws IOException("server went away")
+        every { provider.search(root, "x", 500L, false, any()) } throws IOException("server went away")
         val liveData = SearchFileListLiveData(root, "x")
         liveData.observeForever {}
 

@@ -447,9 +447,10 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: (List<Path>) -> Unit
     ) {
         directory as? DocumentPath ?: throw ProviderMismatchException(directory.toString())
-        WalkFileTreeSearchable.search(directory, query, intervalMillis, listener)
+        WalkFileTreeSearchable.search(directory, query, intervalMillis, showHiddenFiles, listener)
     }
 }

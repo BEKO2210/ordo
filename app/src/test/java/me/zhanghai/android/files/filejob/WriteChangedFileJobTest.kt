@@ -59,14 +59,35 @@ class WriteChangedFileJobTest : FileJobTestBase() {
     @Test(timeout = 60_000)
     fun sameSizeEditIsCaughtByLoadedDigest() {
         val target = file("a.txt", "old")
+        assertTrue(target.setLastModified(1_700_000_000_000L))
         val digest = MessageDigest.getInstance("SHA-256").digest("old".toByteArray())
-        target.writeText("other")
+        val stamp = checkNotNull(target.path().writeStamp())
+        target.writeText("ext")
+        java.nio.file.Files.setLastModifiedTime(target.toPath(),
+            java.nio.file.attribute.FileTime.fromMillis(stamp.first.toMillis()))
+        assertEquals(stamp, target.path().writeStamp())
         val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
 
-        WriteFileJob(target.path(), "new".toByteArray(), null, null, stamp = null, digest).runJobOk(prompts)
+        WriteFileJob(target.path(), "new".toByteArray(), null, null, stamp, digest).runJobOk(prompts)
 
         assertEquals(1, prompts.errors.size)
+        assertEquals("ext", target.readText())
+    }
+
+    @Test(timeout = 60_000)
+    fun noStampStillChecksContentAndConfirmationIsAskedOnlyOnce() {
+        val target = file("a.txt", "other")
+        val digest = MessageDigest.getInstance("SHA-256").digest("old".toByteArray())
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        WriteFileJob(target.path(), "new".toByteArray(), null, null, null, digest).runJobOk(prompts)
+        assertEquals(1, prompts.errors.size)
         assertEquals("other", target.readText())
+        val stamp = checkNotNull(target.path().writeStamp())
+        target.writeText("other app")
+        val accept = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.POSITIVE) }
+        WriteFileJob(target.path(), "new".toByteArray(), null, null, stamp, digest).runJobOk(accept)
+        assertEquals(1, accept.errors.size)
+        assertEquals("new", target.readText())
     }
 
     @Test(timeout = 60_000)

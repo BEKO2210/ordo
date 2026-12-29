@@ -5,14 +5,14 @@
 
 package me.zhanghai.android.files.viewer.audio
 
-import android.system.ErrnoException
-import android.system.Os
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
+import java.security.MessageDigest
 import java.util.UUID
 import java.util.logging.Level
 import java.util.logging.Logger
-import kotlin.math.abs
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.jaudiotagger.tag.TagOptionSingleton
@@ -59,38 +59,52 @@ class TagChanges(val fields: Map<TagField, String>, val cover: CoverChange = Cov
         get() = fields.isEmpty() && cover is CoverChange.Keep
 }
 
-/** Identity of a song file when the editor opened or when it was last written. */
-class SongFileStamp private constructor(
-    private val length: Long,
-    private val modified: Long,
-    private val dev: Long,
-    private val inode: Long
-) {
+internal class SongChangedException(file: File, cause: Throwable? = null) :
+    IOException("$file changed since it was opened", cause)
+
+/** Replacement by rename changes the Unix file key (device and inode). On coarse storage even an
+ * in-place edit can keep both size and time, so include the bytes as well. */
+class SongFileStamp private constructor(internal val digest: ByteArray) {
     companion object {
-        fun capture(file: File): SongFileStamp? = try {
-            val stat = Os.lstat(file.path)
-            SongFileStamp(stat.st_size, file.lastModified(), stat.st_dev, stat.st_ino)
-        } catch (_: ErrnoException) {
-            null
+        fun capture(file: File): SongFileStamp {
+            val attributes = Files.readAttributes(file.toPath(), BasicFileAttributes::class.java)
+            val digest = MessageDigest.getInstance("SHA-256")
+            digest.update("${attributes.fileKey()}:${attributes.size()}:${attributes.lastModifiedTime()}\u0000".toByteArray())
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            return SongFileStamp(digest.digest())
         }
     }
 
-    fun matches(file: File): Boolean = try {
-        val stat = Os.lstat(file.path)
-        stat.st_size == length && abs(file.lastModified() - modified) <= 2_000 &&
-            stat.st_dev == dev && stat.st_ino == inode
-    } catch (_: ErrnoException) {
-        false
+    fun requireCurrent(file: File) {
+        val current = try {
+            capture(file)
+        } catch (e: IOException) {
+            throw SongChangedException(file, e)
+        }
+        if (!digest.contentEquals(current.digest)) throw SongChangedException(file)
     }
 }
 
 /** A song [SongTagIo.write] just changed, and its [backup] for undo. */
 class SongEdit(val file: File, val backup: File) {
-    private val stamp = SongFileStamp.capture(file)
+    private val stamp = if (file.isFile) SongFileStamp.capture(file) else null
 
-    /** Whether the file is still the one Ordo wrote. SD cards may round the time to 2 s. */
+    internal fun requireCurrent() = (stamp ?: throw SongChangedException(file)).requireCurrent(file)
+
     val isCurrent: Boolean
-        get() = stamp?.matches(file) == true
+        get() = try {
+            requireCurrent()
+            true
+        } catch (e: SongChangedException) {
+            false
+        }
 }
 
 enum class TagProblem { YEAR, NUMBER, TRACK_ABOVE_TOTAL }
@@ -133,14 +147,11 @@ object SongTagIo {
         file: File,
         changes: TagChanges,
         backupDir: File,
-        openStamp: SongFileStamp? = null,
+        openStamp: SongFileStamp = SongFileStamp.capture(file),
         beforeReplace: (File) -> Unit = {}
     ): File =
         withPartFile(file.parentFile!!, file.extension) { temp ->
-            if (openStamp != null && !openStamp.matches(file)) {
-                throw IOException("$file was changed meanwhile")
-            }
-            val before = file.length() to file.lastModified()
+            openStamp.requireCurrent(file)
             file.copyTo(temp)
             val audio = AudioFileIO.read(temp)
             val tag = audio.tagOrCreateAndSetDefault
@@ -162,12 +173,14 @@ object SongTagIo {
             audio.commit()
             verify(read(temp), changes)
             beforeReplace(temp)
-            if (file.length() to file.lastModified() != before) throw IOException("$file was changed meanwhile")
             backupDir.mkdirs()
             val backup = File(backupDir, "${UUID.randomUUID()}.${file.extension}")
             file.copyTo(backup)
             try {
-                replace(file, temp)
+                replace(file, temp) { openStamp.requireCurrent(file) }
+            } catch (e: SongChangedException) {
+                backup.delete()
+                throw e
             } catch (e: ReplaceException) {
                 // Only when the original is back in place: otherwise the backup is the safe copy and stays.
                 if (e.originalInPlace) backup.delete()
@@ -184,8 +197,7 @@ object SongTagIo {
         val file = edit.file
         withPartFile(file.parentFile!!, file.extension) { temp ->
             edit.backup.copyTo(temp)
-            if (!edit.isCurrent) throw IOException("$file was changed after the edit")
-            replace(file, temp)
+            replace(file, temp) { edit.requireCurrent() }
         }
     }
 
@@ -194,8 +206,10 @@ object SongTagIo {
      * media storage a rename over an existing song left MediaStore's row (title, date) as it was, and no later scan
      * read the new tags (Galaxy A15, Android 16, rc1d). Moved aside, the new file gets its own row and the scan fills it.
      */
-    private fun replace(file: File, temp: File) {
+    @Synchronized
+    private fun replace(file: File, temp: File, checkCurrent: () -> Unit) {
         temp.sync()
+        checkCurrent()
         // Recorded before it moves: when the process ends in between, the next start gives the song its name back.
         val old = File(file.parentFile, ForeignCopyMove.uniqueBackupName(file.name))
         val record = PartFileJournal.replaceRecord(file.path, old.path)

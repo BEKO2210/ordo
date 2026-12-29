@@ -396,7 +396,7 @@ class BackupSourceStream(
     }
 }
 
-private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+internal const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 // The paths behind the shared storage that a file descriptor can show (FUSE, its lower file system, SD cards).
 private val EMULATED_PATH = Regex("""^/(?:data/media|mnt/(?:user|pass_through|installer|androidwritable)/\d+/emulated)/(\d+)/(.*)$""")
 private val MEDIA_RW_PATH = Regex("""^/mnt/media_rw/([^/]+)/(.*)$""")

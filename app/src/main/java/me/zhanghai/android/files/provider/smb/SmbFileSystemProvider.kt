@@ -393,9 +393,10 @@ object SmbFileSystemProvider : FileSystemProvider(), PathObservableProvider, Sea
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: (List<Path>) -> Unit
     ) {
         directory as? SmbPath ?: throw ProviderMismatchException(directory.toString())
-        WalkFileTreeSearchable.search(directory, query, intervalMillis, listener)
+        WalkFileTreeSearchable.search(directory, query, intervalMillis, showHiddenFiles, listener)
     }
 }

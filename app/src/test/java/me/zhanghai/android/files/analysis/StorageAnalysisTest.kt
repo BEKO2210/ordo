@@ -53,19 +53,42 @@ class StorageAnalysisTest {
 
     @Test
     fun duplicates_ignoreHardLinksToTheSameInode() {
-        val root = java.io.File.createTempFile("ordo-inode", null).parentFile!!
-        val file = java.io.File(root, "real.bin").apply { writeBytes(ByteArray(8) { 3 }) }
-        val link = java.io.File(root, "hard.bin")
+        val root = Files.createTempDirectory("ordo-inode").toFile()
         try {
+            val file = root.resolve("real.bin").apply { writeBytes(ByteArray(8) { 3 }) }
+            val link = root.resolve("hard.bin")
             Files.createLink(link.toPath(), file.toPath())
-        } catch (e: Exception) {
-            org.junit.Assumptions.assumeNoException(e)
+            val files = listOf(f(file.absolutePath, 8), f(link.absolutePath, 8))
+            assertTrue(StorageAnalysis.duplicates(files, { "same" }, { "same" }).isEmpty())
+            file.copyTo(root.resolve("independent.bin"))
+            val scanned = StorageAnalysis.scan(root, { false }) {}
+            assertEquals(2, StorageAnalysis.duplicates(scanned).single().files.size)
+        } finally {
+            root.deleteRecursively()
         }
-        val files = listOf(f(file.absolutePath, 8), f(link.absolutePath, 8))
-        val groups = StorageAnalysis.duplicates(files, { "same" }, { "same" })
-        assertTrue(groups.isEmpty())
-        file.delete()
-        link.delete()
+    }
+
+    @Test
+    fun scanSkipsFileAndDirectoryLinksWithoutCallingTheirParentEmpty() {
+        val root = Files.createTempDirectory("ordo-links").toFile()
+        val links = root.resolve("links").apply { mkdir() }
+        val real = root.resolve("pictures").apply { mkdir() }
+        val photo = real.resolve("vacation.jpg").apply { writeText("only copy") }
+        val alias = links.resolve("a.jpg").toPath()
+        val folderAlias = links.resolve("b").toPath()
+        try {
+            Files.createSymbolicLink(alias, photo.toPath())
+            Files.createSymbolicLink(folderAlias, real.toPath())
+            val empty = mutableListOf<ScannedFile>()
+            val scanned = StorageAnalysis.scan(root, { false }, empty) {}
+            assertEquals(listOf(photo.path), scanned.map { it.path })
+            assertTrue(empty.isEmpty())
+            assertTrue(StorageAnalysis.allButNewest(StorageAnalysis.duplicates(scanned)).isEmpty())
+        } finally {
+            Files.deleteIfExists(alias)
+            Files.deleteIfExists(folderAlias)
+            root.deleteRecursively()
+        }
     }
 
     @Test

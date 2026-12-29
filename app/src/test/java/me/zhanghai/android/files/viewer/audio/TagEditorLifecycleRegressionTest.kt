@@ -66,7 +66,7 @@ class TagEditorLifecycleRegressionTest {
         activity.field(TagField.TITLE).editText!!.setText("Draft")
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
-        every { SongTagIo.write(any(), any(), any(), any()) } answers {
+        every { SongTagIo.write(any(), any(), any(), any(), any()) } answers {
             entered.countDown()
             check(release.await(15, TimeUnit.SECONDS))
             throw IOException("Full volume")

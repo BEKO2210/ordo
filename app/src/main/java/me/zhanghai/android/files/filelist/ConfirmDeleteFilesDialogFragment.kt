@@ -48,17 +48,18 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
                 val file = files.single()
                 // Among the APKs this folder looks like one app, but everything in it goes.
                 val isSavedApp = file.contentSize != null
-                val hiddenOnly = file.attributesNoFollowLinks.isDirectory &&
-                    FolderContents.hasOnlyHiddenChildren(file)
                 getString(
                     when {
                         isSavedApp -> R.string.trash_move_message_directory_format
-                        hiddenOnly -> R.string.trash_move_message_directory_hidden_format
+                        file.attributesNoFollowLinks.isDirectory -> R.string.trash_move_message_directory_hidden_format
                         else -> R.string.trash_move_message_one_format
                     }, file.name
                 )
             } else {
-                getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
+                val count = getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
+                if (files.any { it.attributesNoFollowLinks.isDirectory }) {
+                    count + "\n\n" + getString(R.string.trash_move_hidden_contents)
+                } else count
             }
             val builder = MaterialAlertDialogBuilder(requireContext(), theme)
                 .setMessage(message)
@@ -84,11 +85,7 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
         var message = if (files.size == 1) {
             val file = files.single()
             val messageRes = if (file.attributesNoFollowLinks.isDirectory) {
-                if (FolderContents.hasOnlyHiddenChildren(file)) {
-                    R.string.file_delete_message_directory_hidden_format
-                } else {
-                    R.string.file_delete_message_directory_format
-                }
+                R.string.file_delete_message_directory_format
             } else {
                 R.string.file_delete_message_file_format
             }

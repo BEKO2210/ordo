@@ -36,7 +36,7 @@ class TagEditorWriteViewModelTest {
             file.outputStream().use { input.copyTo(it) }
         }
         val model = TagEditorWriteViewModel(app)
-        model.write(listOf(file), TagChanges(mapOf(TagField.GENRE to "Jazz")))
+        model.write(listOf(file), TagChanges(mapOf(TagField.GENRE to "Jazz")), mapOf(file to SongFileStamp.capture(file)))
         model.viewModelScope.cancel()
         val end = System.currentTimeMillis() + 5_000
         while (model.state.value !is TagEditorWriteState.Success && System.currentTimeMillis() < end) {

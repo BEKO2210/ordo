@@ -20,6 +20,7 @@ import android.provider.DocumentsContract
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.system.StructStat
 import android.text.format.DateUtils
 import android.util.Log
 import android.widget.Toast
@@ -91,6 +92,7 @@ import me.zhanghai.android.files.backup.vaultFileRestorePath
 import me.zhanghai.android.files.backup.uniqueEntryName
 import me.zhanghai.android.files.backup.vaultIndexLine
 import me.zhanghai.android.files.backup.vaultIndexText
+import me.zhanghai.android.files.backup.EXTERNAL_STORAGE_AUTHORITY
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
@@ -2992,24 +2994,24 @@ class WriteFileJob(
     override fun run() {
         var successful = false
         try {
-            successful = fileUnchangedSinceLoad() && write(file, content, externalFileStorageRoots)
+            successful = write(file, content, externalFileStorageRoots, ::mayOverwrite)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
     }
 
-    private fun fileUnchangedSinceLoad(): Boolean {
-        val stamp = file.writeStamp()
-        if (loadedStamp != null && stamp != loadedStamp && !confirmOverwriteChanged(file)) {
-            return false
-        }
-        if (loadedContentDigest != null) {
-            val digest = file.writeDigest()
-            if (digest != null && !digest.contentEquals(loadedContentDigest) && !confirmOverwriteChanged(file)) {
-                return false
+    private fun mayOverwrite(): Boolean {
+        if (loadedStamp != null && file.writeStamp() != loadedStamp) return confirmOverwriteChanged(file)
+        val digest = loadedContentDigest ?: return true
+        val current = if (externalFileStorageRoots == null) {
+            file.newInputStream().use { it.writeDigest() }
+        } else {
+            openExternalTextDescriptor(file.toString(), OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0).use {
+                validateExternalTextDescriptor(it, externalFileStorageRoots, "source")
+                ParcelFileDescriptor.AutoCloseInputStream(it).use { input -> input.writeDigest() }
             }
         }
-        return true
+        return digest.contentEquals(current) || confirmOverwriteChanged(file)
     }
 }
 
@@ -3021,28 +3023,19 @@ internal fun Path.writeStamp(): Pair<FileTime, Long>? =
         null
     }
 
-private const val WRITE_DIGEST_LIMIT = 1_048_576L
-
-/** SHA-256 of the file on disk, for conflict checks when mtime is missing; null when too large. */
-internal fun Path.writeDigest(): ByteArray? =
-    try {
-        val size = size()
-        if (size > WRITE_DIGEST_LIMIT) return null
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        newInputStream().use { input ->
-            val buffer = ByteArray(8192)
-            var remaining = size
-            while (remaining > 0) {
-                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-                remaining -= read
-            }
-        }
-        digest.digest()
-    } catch (e: Exception) {
-        null
+// Do not rely on provider sizes: zero can mean unknown. Read at most one byte beyond the editor limit.
+private fun InputStream.writeDigest(): ByteArray? {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(8192)
+    var remaining = 1024 * 1024 + 1
+    while (remaining > 0) {
+        val count = read(buffer, 0, minOf(buffer.size, remaining))
+        if (count < 0) return digest.digest()
+        digest.update(buffer, 0, count)
+        remaining -= count
     }
+    return null
+}
 
 private fun FileJob.confirmOverwriteChanged(file: Path): Boolean =
     showErrorDialog(
@@ -3167,7 +3160,8 @@ internal fun writeForeignReplacing(file: Path, content: ByteArray, writeTo: (Pat
 private fun FileJob.write(
     file: Path,
     content: ByteArray,
-    externalFileStorageRoots: List<String>?
+    externalFileStorageRoots: List<String>?,
+    mayOverwrite: () -> Boolean
 ): Boolean {
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
@@ -3178,6 +3172,7 @@ private fun FileJob.write(
         retry = false
         val transferInfo = TransferInfo(scanInfo, file)
         try {
+            if (!mayOverwrite()) return false
             val writeTo = { path: Path ->
                 path.newOutputStream().use { outputStream ->
                     ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
@@ -4425,15 +4420,19 @@ internal fun addRestoreSize(size: Long, addedSize: Long): Long {
 
 private const val RESTORE_BUFFER_SIZE = 64 * 1024
 
-/** False when the backup target was removed while bytes were still being written to its inode. */
-private fun backupTargetStillOnDisk(fileDescriptor: java.io.FileDescriptor, writtenSize: Long): Boolean =
+/** A cloud provider may start with a pipe or an anonymous temporary file. */
+internal fun backupTargetLost(opened: StructStat?, written: StructStat?): Boolean =
+    opened != null && OsConstants.S_ISREG(opened.st_mode) && opened.st_nlink > 0L &&
+        written != null && OsConstants.S_ISREG(written.st_mode) &&
+        (written.st_nlink == 0L || written.st_size == 0L)
+
+private fun backupStat(fd: java.io.FileDescriptor): StructStat? =
     try {
-        val stat = Os.fstat(fileDescriptor)
-        val isRegular = stat.st_mode and OsConstants.S_IFMT.toLong() == OsConstants.S_IFREG.toLong()
-        if (isRegular && stat.st_nlink == 0L) false
-        else writtenSize <= 0 || stat.st_size > 0
+        Os.fstat(fd)
     } catch (e: ErrnoException) {
-        false
+        // Some providers cannot report attributes. A failed sync or close still fails the job.
+        e.printStackTrace()
+        null
     }
 
 /**
@@ -4480,13 +4479,8 @@ class BackupJob(
             } catch (e: Exception) {
                 null
             }
-            val existingDataSize = existingPfd?.let {
-                try {
-                    Os.fstat(it.fileDescriptor).st_size
-                } catch (e: ErrnoException) {
-                    UNKNOWN_SIZE
-                }
-            } ?: documentSize()
+            val existingStat = existingPfd?.let { backupStat(it.fileDescriptor) }
+            val existingDataSize = if (existingPfd == null) documentSize() else existingStat?.st_size ?: UNKNOWN_SIZE
             // An unknown size must not count as empty: the old backup would be cut.
             if (existingDataSize != 0L) {
                 existingPfd?.close()
@@ -4505,8 +4499,9 @@ class BackupJob(
             }
             val fileDescriptor = pfd.fileDescriptor
             val channel = FileChannel::class.open(pfd, mode)
-            channel.use {
-                val existingSize = if (isTargetCut) 0L else Os.fstat(fileDescriptor).st_size
+            val openedStat = existingStat ?: backupStat(fileDescriptor)
+            val writtenStat = channel.use {
+                val existingSize = openedStat?.st_size ?: 0L
                 // Minutes of copying should not end with a full drive. Cloud providers hand out a
                 // pipe, which reports no blocks.
                 val stat = Os.fstatvfs(fileDescriptor)
@@ -4592,15 +4587,13 @@ class BackupJob(
                         throw IOException(e)
                     }
                 }
-                if (!backupTargetStillOnDisk(fileDescriptor, writtenSize)) {
-                    deleteTarget()
-                    postIfCurrent(
-                        BackupStatus.Failed(
-                            null, false, getString(R.string.backup_failed_target_gone)
-                        )
-                    )
-                    return
-                }
+                backupStat(fileDescriptor)
+            }
+            if (backupTargetLost(openedStat, writtenStat) || targetLostAfterClose(writtenStat)) {
+                // The name might already belong to another file. Forget the cleanup record without deleting it.
+                markBackupFinished(target)
+                postIfCurrent(BackupStatus.Failed(null, false, getString(R.string.backup_failed_target_gone)))
+                return
             }
             // Not after the mark: a whole backup is not taken away any more.
             throwIfInterrupted()
@@ -4821,6 +4814,28 @@ class BackupJob(
         }
         BackupStatusLiveData.postValue(status)
         return true
+    }
+
+    private fun targetLostAfterClose(written: StructStat?): Boolean {
+        if (target.scheme == "file") return File(requireNotNull(target.path)).length() == 0L
+        if (written == null || !OsConstants.S_ISREG(written.st_mode)) return false
+        // Cloud providers may publish asynchronously or only allow writes. Android's
+        // storage provider exposes the actual file on internal storage or USB.
+        if (target.authority != EXTERNAL_STORAGE_AUTHORITY) return false
+        return try {
+            service.contentResolver.openFileDescriptor(target, "r")?.use {
+                val current = backupStat(it.fileDescriptor) ?: return@use false
+                backupTargetLost(written, current) || (OsConstants.S_ISREG(current.st_mode) &&
+                    (current.st_dev != written.st_dev || current.st_ino != written.st_ino ||
+                        current.st_size != written.st_size))
+            } ?: true
+        } catch (e: IOException) {
+            e.printStackTrace()
+            true
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+            true
+        }
     }
 
     private fun documentSize(): Long =

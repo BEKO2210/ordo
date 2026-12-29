@@ -251,19 +251,18 @@
     <string name="file_name_error_already_exists">Eine Datei mit diesem Namen existiert bereits</string>
     <string name="file_replace_message_format">\"%1$s\" ersetzen?</string>
     <string name="file_delete_message_file_format">“%1$s” löschen?</string>
-    <string name="file_delete_message_directory_format">Ordner “%1$s” und dessen Inhalt löschen?</string>
-    <string name="file_delete_message_directory_hidden_format">Ordner „%1$s“ löschen? Er wirkt leer, weil versteckte Dateien aus sind, enthält aber versteckte Einträge – die werden mitgelöscht.</string>
+    <string name="file_delete_message_directory_format">Ordner “%1$s” und dessen Inhalt löschen? Versteckte Dateien in diesem Ordner werden mitgelöscht.</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="one">%1$,d Datei löschen?</item>
         <item quantity="other">%1$,d Dateien löschen?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">%1$,d Ordner und dessen Inhalt löschen?</item>
-        <item quantity="other">%1$,d Ordner und deren Inhalte löschen?</item>
+        <item quantity="one">%1$,d Ordner und dessen Inhalt löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
+        <item quantity="other">%1$,d Ordner und deren Inhalte löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">%1$,d Eintrag löschen?</item>
-        <item quantity="other">%1$,d Einträge löschen?</item>
+        <item quantity="one">%1$,d Eintrag löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
+        <item quantity="other">%1$,d Einträge löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
     </plurals>
     <string name="file_create_archive_title">Archiv erstellen</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -292,15 +291,11 @@
         <item quantity="one">%1$,d Datei</item>
         <item quantity="other">%1$,d Dateien</item>
     </plurals>
-    <plurals name="file_list_subtitle_hidden_count_format">
-        <item quantity="one">%1$,d versteckter Eintrag</item>
-        <item quantity="other">%1$,d versteckte Einträge</item>
-    </plurals>
     <plurals name="file_list_folder_hidden_count_format">
         <item quantity="one">%1$,d versteckter Eintrag</item>
         <item quantity="other">%1$,d versteckte Einträge</item>
     </plurals>
-    <string name="file_list_empty_hidden_only">In diesem Ordner sind nur versteckte Einträge. Schalte „Versteckte Dateien anzeigen“ ein, um sie zu sehen.</string>
+    <string name="file_list_empty_hidden_only">Nur versteckte Einträge</string>
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Pfad darf nicht leer sein</string>
     <string name="file_list_path_error_invalid">Ungültiger Pfad</string>
@@ -647,6 +642,8 @@
     <string name="text_editor_save_success">Gespeichert</string>
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>
+    <string name="music_tag_discard">Ungespeicherte Änderungen an den Liedinfos verwerfen?</string>
+    <string name="music_tag_changed">Ein Lied wurde geändert. Kopiere deine Eingaben, öffne das Lied erneut und versuche es noch einmal.</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
     <string name="text_editor_lossy_save_message">Einige Zeichen dieser Datei lassen sich in der gewählten Kodierung nicht speichern. Beim Speichern werden sie ersetzt, das kann die Datei beschädigen.</string>
     <string name="text_editor_encode_failed">Mit dieser Kodierung lässt sich der Text nicht speichern. Wähle eine andere Kodierung und speichere erneut.</string>
@@ -896,7 +893,7 @@
     <string name="backup_failed_message">Prüfe, ob der USB-Stick noch angeschlossen ist und genug Platz hat. Versuche es dann noch einmal.</string>
     <string name="backup_failed_space_format">Der Platz reicht nicht. Die Sicherung braucht %1$s, frei sind nur %2$s. Wähle weniger Ordner oder einen anderen Ort.</string>
     <string name="backup_failed_read_format">„%1$s“ ließ sich nicht vollständig lesen, darum wurde die Sicherung abgebrochen. Prüfe die Datei oder lass ihren Ordner weg und versuche es noch einmal.</string>
-    <string name="backup_failed_target_gone">Die Sicherungsdatei wurde entfernt, bevor die Sicherung fertig war. Es wurde nichts gespeichert.</string>
+    <string name="backup_failed_target_gone">Die Sicherungsdatei fehlt, ist leer oder wurde geändert. Prüfe das Ziel und versuche es erneut.</string>
     <string name="backup_retry_action">Noch einmal versuchen</string>
     <string name="file_job_timeout_title">Auftrag abgebrochen</string>
     <string name="file_job_timeout_message">Android hat den Auftrag nach 6 Stunden im Hintergrund beendet. Starte ihn neu und lass Ordo dabei geöffnet.</string>
@@ -970,7 +967,8 @@
     <string name="trash_empty_action">Papierkorb leeren</string>
     <string name="trash_move_message_one_format">„%1$s“ in den Papierkorb verschieben?</string>
     <string name="trash_move_message_directory_format">Ordner „%1$s“ mit allem darin in den Papierkorb verschieben?</string>
-    <string name="trash_move_message_directory_hidden_format">Ordner „%1$s“ in den Papierkorb verschieben? Er wirkt leer, weil versteckte Dateien aus sind, enthält aber versteckte Einträge – die werden mit verschoben.</string>
+    <string name="trash_move_message_directory_hidden_format">Ordner „%1$s“ einschließlich versteckter Dateien in den Papierkorb verschieben?</string>
+    <string name="trash_move_hidden_contents">Versteckte Dateien in den Ordnern werden mit verschoben.</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">%1$d Element in den Papierkorb verschieben?</item>
         <item quantity="other">%1$d Elemente in den Papierkorb verschieben?</item>

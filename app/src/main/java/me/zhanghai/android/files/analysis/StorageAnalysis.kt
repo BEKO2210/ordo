@@ -5,11 +5,15 @@
 
 package me.zhanghai.android.files.analysis
 
-import android.system.Os
+import android.os.Build
 import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import java.io.File
-import java.nio.file.Files
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import me.zhanghai.android.files.trash.Trash
 
@@ -84,10 +88,13 @@ object StorageAnalysis {
         // Anything inside counts, hidden files and skipped folders too; a folder it cannot read is never empty.
         var last: File? = null
         var unreadable: File? = null
+        val directories = hashSetOf<Any>()
         root.walkTopDown()
             .onEnter {
                 last = it
-                it != trash && !Files.isSymbolicLink(it.toPath()) && !isCancelled()
+                if (it == trash || isCancelled()) return@onEnter false
+                val key = identity(it, directory = true) ?: return@onEnter false
+                directories.add(key)
             }
             .onFail { folder, _ -> unreadable = folder }
             .onLeave {
@@ -100,7 +107,7 @@ object StorageAnalysis {
             .takeWhile { !isCancelled() }
             .forEach {
                 last = it
-                if (Files.isSymbolicLink(it.toPath()) || !it.isFile) return@forEach
+                if (!it.isFile || identity(it, directory = false) == null) return@forEach
                 val size = it.length()
                 files += ScannedFile(it.path, size, it.lastModified())
                 bytes += size
@@ -182,7 +189,7 @@ object StorageAnalysis {
         /** Called with the share of bytes hashed, 0 to 1. */
         onProgress: (Float) -> Unit = {}
     ): List<DuplicateGroup> {
-        val candidates = withoutDuplicateInodeKeys(files.filter { !it.isHidden && it.size > 0 })
+        val candidates = files.filter { !it.isHidden && it.size > 0 }
             .groupBy { it.size }.values.filter { it.size > 1 }
         var hashedBytes = 0L
         var reporter: HashProgress? = null
@@ -203,8 +210,16 @@ object StorageAnalysis {
         // Partial hashes are short. Finish them first so the exact amount of expensive full hashing is known.
         val partialGroups = candidates.flatMap { sameSize ->
             if (isCancelled()) emptyList()
-            else sameSize.groupByNotNull { runHash(it, PARTIAL_HASH_SIZE.toLong(), partialHash) }
-                .values.filter { it.size > 1 }
+            else {
+                val seen = hashSetOf<Any>()
+                sameSize.groupByNotNull { file ->
+                    if (isCancelled()) return@groupByNotNull null
+                    // A supplied hash may describe a virtual file. Disk reads require a real, independent file.
+                    val key = identity(File(file.path), directory = false)
+                        ?: (if (partialHash != null) file.path else return@groupByNotNull null)
+                    if (seen.add(key)) runHash(file, PARTIAL_HASH_SIZE.toLong(), partialHash) else null
+                }.values.filter { it.size > 1 }
+            }
         }
         val fullCandidates = partialGroups.filter { it.first().size > PARTIAL_HASH_SIZE }.flatten()
         val totalHashBytes = hashedBytes + fullCandidates.sumOf { it.size }
@@ -264,20 +279,23 @@ object StorageAnalysis {
     fun allButNewest(groups: List<DuplicateGroup>): List<ScannedFile> =
         groups.flatMap { it.files.drop(1) }
 
-    private fun withoutDuplicateInodeKeys(files: List<ScannedFile>): List<ScannedFile> {
-        val seen = HashSet<Pair<Long, Long>>()
-        return files.filter { file ->
-            val key = inodeKey(file.path) ?: return@filter true
-            seen.add(key)
+    // Unix file keys compare device and inode. Android 7 has lstat but no platform NIO.
+    private fun identity(file: File, directory: Boolean): Any? = try {
+        if (Build.VERSION.SDK_INT in 24..25) {
+            val stat = Os.lstat(file.path)
+            val matches = if (directory) OsConstants.S_ISDIR(stat.st_mode) else OsConstants.S_ISREG(stat.st_mode)
+            if (matches) stat.st_dev to stat.st_ino else null
+        } else {
+            val attrs = Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+            val matches = if (directory) attrs.isDirectory else attrs.isRegularFile
+            if (matches) attrs.fileKey() ?: file.canonicalPath else null
         }
+    } catch (e: IOException) {
+        // Gone or unreadable, just like a failed directory listing.
+        null
+    } catch (e: ErrnoException) {
+        null
     }
-
-    private fun inodeKey(path: String): Pair<Long, Long>? =
-        try {
-            Os.lstat(path).let { it.st_dev to it.st_ino }
-        } catch (_: ErrnoException) {
-            null
-        }
 
     private fun <K> List<ScannedFile>.groupByNotNull(
         key: (ScannedFile) -> K?

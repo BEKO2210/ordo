@@ -476,7 +476,7 @@ class FileJobService : Service() {
             context: Context,
             loadedStamp: Pair<FileTime, Long>? = null,
             loadedContentDigest: ByteArray? = null,
-            listener: ((Boolean) -> Unit)?
+            listener: ((Boolean) -> Unit)? = null
         ) {
             startJob(WriteFileJob(file, content, listener, null, loadedStamp, loadedContentDigest), context)
         }
@@ -488,7 +488,7 @@ class FileJobService : Service() {
             context: Context,
             loadedStamp: Pair<FileTime, Long>? = null,
             loadedContentDigest: ByteArray? = null,
-            listener: ((Boolean) -> Unit)?
+            listener: ((Boolean) -> Unit)? = null
         ) {
             startJob(WriteFileJob(file, content, listener, storageRoots, loadedStamp, loadedContentDigest), context)
         }

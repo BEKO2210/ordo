@@ -109,10 +109,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             args.externalFileStorageRoots
         }
         // Before the ViewModel's first load runs: the draft stamp must win over the file's new stamp.
-        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_DRAFT_STAMP_MILLIS)) {
+        if (savedInstanceState != null) {
             viewModel.restoreDraftStamp(
-                savedInstanceState.getLong(STATE_DRAFT_STAMP_MILLIS),
-                savedInstanceState.getLong(STATE_DRAFT_STAMP_SIZE)
+                savedInstanceState.getLong(STATE_DRAFT_STAMP_MILLIS)
+                    .takeIf { savedInstanceState.containsKey(STATE_DRAFT_STAMP_MILLIS) },
+                savedInstanceState.getLong(STATE_DRAFT_STAMP_SIZE),
+                savedInstanceState.getByteArray(STATE_DRAFT_DIGEST)
             )
         }
 
@@ -227,6 +229,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val text = binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
             ?: restoredText
             ?: return
+        outState.putByteArray(STATE_DRAFT_DIGEST, viewModel.digestForDraft())
         viewModel.stampForDraft()?.let { stamp ->
             outState.putLong(STATE_DRAFT_STAMP_MILLIS, stamp.first.toMillis())
             outState.putLong(STATE_DRAFT_STAMP_SIZE, stamp.second)
@@ -567,6 +570,7 @@ private const val PAPER_DP = 720
 private const val STATE_ENCODING = "encoding"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"
 private const val STATE_UNSAVED_TEXT_FILE = "unsaved_text_file"
+private const val STATE_DRAFT_DIGEST = "draft_digest"
 private const val STATE_DRAFT_STAMP_MILLIS = "draft_stamp_millis"
 private const val STATE_DRAFT_STAMP_SIZE = "draft_stamp_size"
 

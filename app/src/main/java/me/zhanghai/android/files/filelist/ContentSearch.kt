@@ -16,10 +16,7 @@ import java8.nio.file.SimpleFileVisitor
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.newInputStream
-import java8.nio.file.FileVisitResult
-import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.composed
-import me.zhanghai.android.files.util.valueCompat
 
 // Name search with optional regex plus full-text search, used when the plain name search is not enough.
 class ContentSearch(query: String, private val useRegex: Boolean, private val searchContent: Boolean) {
@@ -90,10 +87,9 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
     }
 
     @Throws(IOException::class)
-    fun search(directory: Path, intervalMillis: Long, listener: (List<Path>) -> Unit) {
+    fun search(directory: Path, intervalMillis: Long, showHiddenFiles: Boolean = true, listener: (List<Path>) -> Unit) {
         val paths = mutableListOf<Path>()
         var lastNotifyMillis = System.currentTimeMillis()
-        val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         Files.walkFileTree(directory, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(
                 dir: Path,
@@ -109,6 +105,7 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
             }
 
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                if (file.skipsFileListSearch(showHiddenFiles)) return check()
                 val matches = nameMatches(file.fileName.toString()) || searchContent &&
                     attributes.isRegularFile && attributes.size() <= MAX_CONTENT_SIZE &&
                     try {

@@ -10,5 +10,5 @@ import java.io.IOException
 
 interface Searchable {
     @Throws(IOException::class)
-    fun search(directory: Path, query: String, intervalMillis: Long, listener: (List<Path>) -> Unit)
+    fun search(directory: Path, query: String, intervalMillis: Long, showHiddenFiles: Boolean = true, listener: (List<Path>) -> Unit)
 }

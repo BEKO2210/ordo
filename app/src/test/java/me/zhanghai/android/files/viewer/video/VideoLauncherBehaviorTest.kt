@@ -149,6 +149,40 @@ class VideoLauncherBehaviorTest {
         intent.extras!!.keySet().mapNotNull { key -> AudioQueueRequests.from(intent.getStringExtra(key)) }.single()
 
     @Test
+    fun rotationRestoresTheSelectionAfterTheLibraryLoads() {
+        val film = video("/storage/emulated/0/Movies/Only.mp4")
+        install(listOf(film))
+        select("Only")
+        io.mockk.mockkStatic(::queryVideos)
+        try {
+            io.mockk.every { queryVideos(any()) } returns listOf(film)
+            controller.recreate()
+            activity = controller.get()
+            waitFor("the restored library") { activity.library != null }
+            val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+            assertTrue(toolbar.menu.findItem(R.id.actionInfoSelection).isVisible)
+            assertTrue(toolbar.menu.findItem(R.id.actionShowInFolderSelection).isVisible)
+        } finally {
+            io.mockk.unmockkStatic(::queryVideos)
+        }
+    }
+
+    @Test
+    fun folderChipKeepsOnlyVideosStillShownAndUpdatesSelectionMenu() {
+        val camera = video("/storage/emulated/0/Camera/Photo.mp4")
+        val movie = video("/storage/emulated/0/Movies/Film.mp4")
+        install(listOf(camera, movie))
+        select("Photo", "Film")
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        val chips = activity.findViewById<ViewGroup>(R.id.folders)
+        chips.findViewWithTag<View>(camera.folder).performClick()
+        assertTrue(toolbar.menu.findItem(R.id.actionShowInFolderSelection).isVisible)
+        assertEquals(activity.resources.getQuantityString(R.plurals.video_library_selected_format, 1, 1), toolbar.title)
+        chips.findViewWithTag<View>(movie.folder).performClick()
+        assertNotNull(toolbar.menu.findItem(R.id.actionSearch))
+    }
+
+    @Test
     fun cardsShowProgressWatchedAndUnwatchedStatesAndStartTheChosenFilm() {
         val fresh = video("/storage/emulated/0/Movies/Fresh.mp4", duration = 120_000)
         val inProgress = video("/storage/emulated/0/Movies/Started.mp4", duration = 120_000)

@@ -147,6 +147,21 @@ class AnalysisFragmentTest {
             .findViewById<TextView>(R.id.nameText).text.toString()
 
     @Test
+    @Suppress("DEPRECATION")
+    fun upDropsSelectionAndAllButNewestUnchecksTheKeeper() {
+        launch(page = "duplicates")
+        layOut()
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertEquals(2, viewModel.selectedPaths.size)
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all_but_newest))
+        val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
+        assertEquals(setOf(group.files.last().path), viewModel.selectedPaths)
+        fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home))
+        assertTrue(viewModel.selectedPaths.isEmpty())
+        assertFalse(fragment.requireView().findViewById<View>(R.id.actionBar).isVisible)
+    }
+
+    @Test
     fun activityHostsFragmentAndShowsOverviewAfterScan() {
         launch()
         assertTrue(viewModel.state.value is AnalysisState.Done)

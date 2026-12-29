@@ -328,7 +328,9 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             dashboard!!.bind(result.insights, result.folders, result.root, fromScan)
         }
         adapter.rows = if (result == null || page == null) emptyList() else rows(result, page)
-        viewModel.pruneSelectionTo(visibleSelectionPaths())
+        if (result != null && viewModel.selectedPaths.isNotEmpty()) {
+            viewModel.pruneSelectionTo(visibleSelectionPaths())
+        }
         updateTitle(result, page)
         binding.emptyText.isVisible = result != null && page != null && adapter.rows.isEmpty()
         updateSelection()
@@ -420,9 +422,10 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         adapter.rows.filterIsInstance<Row.FileRow>().map { it.file.path }.toSet()
 
     private fun selectedFiles(): List<ScannedFile> {
-        val result = result ?: return emptyList()
-        val visible = visibleSelectionPaths()
-        return (result.files + result.emptyFolders).filter { it.path in viewModel.selectedPaths && it.path in visible }
+        if (viewModel.selectedPaths.isEmpty()) return emptyList()
+        return adapter.rows.mapNotNull { row ->
+            (row as? Row.FileRow)?.file?.takeIf { it.path in viewModel.selectedPaths }
+        }
     }
 
     private fun updateSelection() {
@@ -485,9 +488,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 true
             }
             R.id.action_select_all -> {
-                viewModel.replaceSelection(
-                    adapter.rows.filterIsInstance<Row.FileRow>().map { it.file.path }
-                )
+                viewModel.replaceSelection(visibleSelectionPaths())
                 adapter.notifyDataSetChanged()
                 updateSelection()
                 true

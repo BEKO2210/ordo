@@ -9,6 +9,11 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import me.zhanghai.android.files.util.DataState
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -124,6 +129,35 @@ class TextEditorScreenTest {
         idleMainUntil { FileJobService.runningJobCount == 0 && done() }
         service.destroy()
         idle()
+    }
+
+    @Test
+    fun typingWhileSavingStaysInTheFieldAndCanBeSavedAgain() {
+        val file = textFile("draft.txt", "old".toByteArray())
+        val activity = open(file)
+        val edit = activity.textEdit()!!
+        val fragment = activity.supportFragmentManager.fragments.filterIsInstance<TextEditorFragment>().single()
+        val model = ViewModelProvider(fragment)[TextEditorViewModel::class.java]
+        var reloading = false
+        val observer = fragment.lifecycleScope.launch(Dispatchers.Unconfined) {
+            model.textState.collect { if (it is DataState.Loading) reloading = true }
+        }
+        edit.setText("saved")
+        idle()
+        activity.action(R.id.action_save)
+        edit.append(" later")
+        runStartedJobs { file.readText() == "saved" && activity.menu().findItem(R.id.action_save).isEnabled }
+        waitFor("the saved baseline") { model.textState.value.data == "saved" }
+        observer.cancel()
+        assertFalse("Saving must never disable the text watcher", reloading)
+        assertEquals("saved later", edit.text.toString())
+        assertEquals("*draft.txt", activity.title.toString())
+        activity.action(R.id.action_save)
+        runStartedJobs { activity.title.toString() == "draft.txt" }
+        assertEquals("saved later", file.readText())
+        controllers.last().recreate()
+        val restored = controllers.last().get()
+        waitFor("saved text") { restored.textEdit()?.text?.toString() == "saved later" }
     }
 
     @Test

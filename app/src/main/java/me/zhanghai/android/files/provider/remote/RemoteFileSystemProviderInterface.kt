@@ -163,6 +163,7 @@ class RemoteFileSystemProviderInterface(
         directory: ParcelableObject,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: ParcelablePathListConsumer,
         callback: RemoteCallback
     ): RemoteCallback {
@@ -170,7 +171,7 @@ class RemoteFileSystemProviderInterface(
             val exception = ParcelableException()
             tryRun(exception) {
                 (provider as Searchable).search(
-                    directory.value(), query, intervalMillis, listener.value
+                    directory.value(), query, intervalMillis, showHiddenFiles, listener.value
                 )
             }
             callback.sendResult(RemoteFileSystemProvider.CallbackArgs(exception).toBundle())

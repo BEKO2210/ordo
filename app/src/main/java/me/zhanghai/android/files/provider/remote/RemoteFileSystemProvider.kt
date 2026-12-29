@@ -241,6 +241,7 @@ abstract class RemoteFileSystemProvider(
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: (List<Path>) -> Unit
     ) {
         var interruptible: RemoteCallback? = null
@@ -257,7 +258,7 @@ abstract class RemoteFileSystemProvider(
                     }
                     interruptible = remoteInterface.get().call {
                         search(
-                            directory.toParcelable(), query, intervalMillis,
+                            directory.toParcelable(), query, intervalMillis, showHiddenFiles,
                             listener.toParcelable(), callback
                         )
                     }
