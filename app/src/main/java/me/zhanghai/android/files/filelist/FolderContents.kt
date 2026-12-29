@@ -23,6 +23,7 @@ import me.zhanghai.android.files.file.isAudio
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
@@ -41,15 +42,17 @@ class FolderContents(val count: Int?, val peek: FolderPeek?, val hiddenOnlyCount
 
         private const val CANDIDATES = 6
 
-        private data class Key(val path: Path, val modified: Long, val hidden: Boolean)
+        private data class Key(val path: Path, val modified: Long, val hidden: Boolean, val hideRevision: Long)
 
         /** Only folders of this phone: asking a server or an archive for every row would take seconds and data. */
         fun isAvailable(file: FileItem): Boolean = file.attributes.isDirectory && localFile(file.path) != null
 
         internal fun localFile(path: Path): File? = path.takeIf { it.isLinuxPath }?.toFile()
 
-        private fun key(file: FileItem) =
-            Key(file.path, file.attributes.lastModifiedTime().toMillis(), Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat)
+        private fun key(file: FileItem) = Key(
+            file.path, file.attributes.lastModifiedTime().toMillis(),
+            Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat, HiddenFromView.changes.value ?: 0L
+        )
 
         fun cached(file: FileItem): FolderContents? = cache[key(file)]
 
@@ -61,7 +64,13 @@ class FolderContents(val count: Int?, val peek: FolderPeek?, val hiddenOnlyCount
         private fun read(key: Key): FolderContents {
             val folder = localFile(key.path)
             val names = folder?.list() ?: return FolderContents(null, null)
-            val shown = if (key.hidden) names.asList() else names.filter { !it.startsWith(".") }
+            val shown = if (key.hidden) {
+                names.asList()
+            } else {
+                names.filter { name ->
+                    !name.startsWith(".") && !HiddenFromView.contains(key.path.resolve(name))
+                }
+            }
             val hiddenOnly = if (shown.isEmpty()) names.size else 0
             // Whoever put a .nomedia into a folder does not want its pictures shown around; Ordo's own files neither.
             val quiet = ".nomedia" in names || folder.path.startsWith(application.applicationInfo.dataDir)

@@ -26,6 +26,7 @@ import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.util.withNameSuffix
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.DeletedFiles
@@ -241,6 +242,7 @@ object Trash {
             // The file is in the trash now: a folder colour that fails to follow must not cost its restore record.
             try {
                 FolderColors.move(path, trashPath)
+                HiddenFromView.move(path, trashPath)
             } catch (e: IOException) {
                 e.printStackTrace()
             }
@@ -463,7 +465,9 @@ object Trash {
                 withClaim(entry.file) {
                     // Restored meanwhile: nothing of it is left here to delete.
                     if (entry.file.exists() && entry.file.deleteTree(entry, batch)) {
-                        FolderColors.delete(Paths.get(entry.file.path))
+                        val removedPath = Paths.get(entry.file.path)
+                        FolderColors.delete(removedPath)
+                        HiddenFromView.delete(removedPath)
                         removeInfo(entry.infoFile)
                     }
                 }
@@ -478,7 +482,9 @@ object Trash {
             if (isExpired(deletedAt, retentionDays, now)) {
                 withClaim(orphan) {
                     if (orphan.deleteTree()) {
-                        FolderColors.delete(Paths.get(orphan.path))
+                        val removedPath = Paths.get(orphan.path)
+                        FolderColors.delete(removedPath)
+                        HiddenFromView.delete(removedPath)
                     }
                 }
             }

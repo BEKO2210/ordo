@@ -363,6 +363,14 @@ class FileListAdapter(
                 listener.showPropertiesDialog(file)
                 true
             }
+            R.id.action_hide_from_view -> {
+                listener.hideFromView(file)
+                true
+            }
+            R.id.action_unhide_from_view -> {
+                listener.unhideFromView(file)
+                true
+            }
             else -> false
         }
 
@@ -538,7 +546,7 @@ class FileListAdapter(
         }
         if (Settings.isNewDesign) {
             // Only the picture: the name stays easy to read.
-            val alpha = if (file.isHidden || path in cutPaths) 0.45f else 1f
+            val alpha = if (file.showsFadedInFileList() || path in cutPaths) 0.45f else 1f
             holder.iconImage.alpha = alpha
             holder.thumbnailImage.alpha = alpha
             holder.showMark(file, checked, justChecked)
@@ -795,6 +803,10 @@ class FileListAdapter(
         menu.findItem(R.id.action_open_with).isVisible = !isDirectory
         menu.findItem(R.id.action_share).isVisible = !isDirectory
         menu.findItem(R.id.action_show_in_folder).isVisible = listener.canShowInFolder(file)
+        val canHide = listener.canHideFromView(file)
+        menu.findItem(R.id.action_hide_from_view).isVisible = canHide && !file.hiddenFromViewInList()
+        menu.findItem(R.id.action_unhide_from_view).isVisible =
+            canHide && Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat && file.hiddenFromViewInList()
     }
 
     // Formatting a date is one of the slower steps of binding a row (measured: about 0.2 ms of 1.2). Its text only
@@ -958,6 +970,12 @@ class FileListAdapter(
         fun addBookmark(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
+
+        fun canHideFromView(file: FileItem): Boolean
+
+        fun hideFromView(file: FileItem)
+
+        fun unhideFromView(file: FileItem)
     }
 }
 

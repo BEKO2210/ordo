@@ -74,7 +74,7 @@ Ein Test, der einen Fehler gefunden hat, bleibt. So fällt derselbe Fehler auf, 
 
 ### Alles an seinem Platz.
 
-Letzte Dateien, Kategorien und Speicher bleiben griffbereit. Suche nach Namen oder Text in Dateien und kopiere, verschiebe, benenne um, teile oder archiviere deine Treffer. Ordo öffnet außerdem PDFs und Texte, verwaltet installierte Apps und verbindet sich mit FTP-, SFTP-, SMB- und WebDAV-Servern.
+Letzte Dateien, Kategorien und Speicher bleiben griffbereit. Suche nach Namen oder Text in Dateien und kopiere, verschiebe, benenne um, teile oder archiviere deine Treffer. In einem normalen Ordner kannst du **Dateien und Ordner aus der Liste ausblenden**, ohne sie auf der Platte zu verändern; mit **Versteckte Dateien anzeigen** siehst du sie blass und kannst sie wieder einblenden ([Details](docs/HIDE-ITEMS.md)). Ordo öffnet außerdem PDFs und Texte, verwaltet installierte Apps und verbindet sich mit FTP-, SFTP-, SMB- und WebDAV-Servern.
 
 Während Ordo ein Bild ersetzt oder eine lokale Datei speichert, können der Ordner und seine übergeordneten Ordner in Benutzung sein. Beim Verschieben oder endgültigen Löschen kannst du es erneut versuchen, den belegten Ordner überspringen oder den Vorgang abbrechen.
 
