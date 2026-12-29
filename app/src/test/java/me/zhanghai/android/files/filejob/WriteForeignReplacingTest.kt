@@ -5,11 +5,30 @@
 
 package me.zhanghai.android.files.filejob
 
+import java8.nio.file.AccessDeniedException
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.newOutputStream
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /** The text editor's save on a network or SAF path: a dropped connection mid-write must not cost the original. */
 class WriteForeignReplacingTest : FileJobTestBase() {
+    @Test
+    fun anUnreadablePartMustMatchTheReportedSize() {
+        val target = file("note.txt", "old")
+        val content = "new text".toByteArray()
+        fs.beforeRead = { throw AccessDeniedException(it.toString()) }
+        assertThrows(FileInUseException::class.java) {
+            writeForeignReplacing(target.path(), content) { part ->
+                part.newOutputStream().use { it.write(content, 0, 3) }
+            }
+        }
+        assertEquals("old", target.readText())
+        WriteFileJob(target.path(), content, null).runJobOk()
+        assertEquals("new text", target.readText())
+    }
+
     @Test(timeout = 60_000)
     fun aWriteThatFailsMidwayLeavesTheOriginalAndNoPartFile() {
         val target = file("a.txt", "original content")

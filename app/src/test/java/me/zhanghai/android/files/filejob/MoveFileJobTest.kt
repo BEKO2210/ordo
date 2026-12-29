@@ -5,15 +5,21 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.content.pm.ProviderInfo
+import android.provider.DocumentsContract
 import java.io.File
 import java8.nio.file.AccessDeniedException
 import kotlin.random.Random
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.provider.document.DocumentMoveTest
+import me.zhanghai.android.files.provider.document.createDocumentTreeRootPath
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.Robolectric
+import org.robolectric.annotation.Config
 
 /** Moving within one volume (a rename) and to another one (copy, then delete the source). */
 class MoveFileJobTest : FileJobTestBase() {
@@ -166,5 +172,39 @@ class MoveFileJobTest : FileJobTestBase() {
 
         assertEquals("a", File(target, "src/a.txt").readText())
         assertEquals("new", File(source, "new.txt").readText())
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun retryingFolderRemovalKeepsDocumentsThatArrivedDuringTheDialog() {
+        val testAuthority = "me.zhanghai.android.files.test.folders"
+        val provider = Robolectric.buildContentProvider(DocumentMoveTest.FolderProvider::class.java)
+            .create(ProviderInfo().apply {
+                authority = testAuthority
+                exported = true
+                grantUriPermissions = true
+            }).get()
+        provider.root = dir("cloud")
+        val root = DocumentsContract.buildTreeDocumentUri(testAuthority, "/").createDocumentTreeRootPath()
+        for (move in listOf(true, false)) {
+            val album = dir("album-$move", provider.root)
+            val sources = listOf(root.resolve(album.name))
+            var attempts = 0
+            provider.beforeDelete = { if (++attempts == 1) throw IllegalStateException("offline") }
+            val prompts = ScriptedPrompts().apply {
+                onError = { _, _ ->
+                    assertEquals(1, errors.size)
+                    file("new.txt", "new", album)
+                    ErrorResult(FileJobErrorAction.POSITIVE, false)
+                }
+            }
+
+            if (move) MoveFileJob(sources, dir("target").path()).runJobOk(prompts)
+            else DeleteFileJob(sources, permanently = true).runJobOk(prompts)
+
+            assertEquals(listOf(string(R.string.file_job_delete_error_title)), prompts.errors)
+            assertEquals(1, attempts)
+            assertEquals(mapOf("new.txt" to "new"), tree(album))
+        }
     }
 }

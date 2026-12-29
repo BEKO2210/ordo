@@ -153,10 +153,12 @@ import me.zhanghai.android.files.provider.common.forgetIfGone
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileSnapshot
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.provider.common.readFully
 import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.common.restoreSeLinuxContext
@@ -1525,11 +1527,11 @@ class DeleteFileJob(
         actionAllInfo: ActionAllInfo,
         entry: TrashEntry? = null
     ) {
-        fun remove(item: Path, regularFile: Boolean): Boolean {
+        fun remove(item: Path, regularFile: Boolean, checkEmpty: Boolean = false): Boolean {
             val original = if (entry == null) item else entry.originalForDeletion(File(item.toString()))
             val video = regularFile && original != null &&
                 hasVideoThumbnail(original, if (entry == null) null else File(item.toString()))
-            if (!delete(item, transferInfo, actionAllInfo)) return false
+            if (!delete(item, transferInfo, actionAllInfo, checkEmpty = checkEmpty)) return false
             if (original != null) deletedFiles.deleted(original, video)
             return true
         }
@@ -1571,14 +1573,10 @@ class DeleteFileJob(
                 exception: IOException?
             ): FileVisitResult {
                 if (exception != null) return visitFileFailed(directory, exception)
-                // Cloud apps (SAF) and WebDAV delete a folder with its content: only an empty one may go.
-                if (directory.toString() in retainedDirectories ||
-                    !directory.keepsFolderWithContent && !isEmptyDirectory(directory)
-                ) {
-                    retainDirectoryAndParents(directory, path, retainedDirectories)
+                if (directory.toString() in retainedDirectories) {
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, directory)
-                } else if (!remove(directory, regularFile = false)) {
+                } else if (!remove(directory, regularFile = false, checkEmpty = !directory.keepsFolderWithContent)) {
                     retainDirectoryAndParents(directory, path, retainedDirectories)
                 }
                 throwIfInterrupted()
@@ -1592,12 +1590,20 @@ class DeleteFileJob(
 @Throws(IOException::class)
 private fun FileJob.delete(
     path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo, movedTo: Path? = null,
-    targetCreated: Boolean = false
+    targetCreated: Boolean = false, checkEmpty: Boolean = movedTo != null
 ): Boolean {
     var retry: Boolean
     do {
         retry = false
         try {
+            // SAF and WebDAV delete a folder with its content. A retry can find new children.
+            if (checkEmpty && !isEmptyDirectory(path)) {
+                if (transferInfo != null) {
+                    transferInfo.skipFileIgnoringSize()
+                    postDeleteNotification(transferInfo, path)
+                }
+                return false
+            }
             FolderColors.duringFileOperation {
                 path.delete()
                 if (movedTo != null) FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
@@ -1792,16 +1798,11 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
             ): FileVisitResult? {
                 if (exception != null) return visitFileFailed(directory, exception)
                 if (shouldDeleteMovedDirectory(directory, retainedDirectories)) {
-                    // SAF and WebDAV delete a folder with its content: only an empty one may go.
-                    if (isEmptyDirectory(directory)) {
-                        val directoryInTarget = directoryTargets.of(directory)
-                        delete(
-                            directory, null, actionAllInfo, directoryInTarget,
-                            targetCreated = directory.toString() in createdDirectories
-                        )
-                    } else {
-                        retainDirectoryAndParents(directory, source, retainedDirectories)
-                    }
+                    val removed = delete(
+                        directory, null, actionAllInfo, directoryTargets.of(directory),
+                        targetCreated = directory.toString() in createdDirectories
+                    )
+                    if (!removed) retainDirectoryAndParents(directory, source, retainedDirectories)
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1977,7 +1978,8 @@ private fun FileJob.copyOrMove(
     }
     var target = target
     var isNameAdapted = false
-    var replaceExisting = false
+    var approved: FileSnapshot? = null
+    var replaceAll = actionAllInfo.replace
     var retry: Boolean
     do {
         retry = false
@@ -1986,21 +1988,31 @@ private fun FileJob.copyOrMove(
             if (copyAttributes) {
                 this += StandardCopyOption.COPY_ATTRIBUTES
             }
-            if (replaceExisting) {
-                this += StandardCopyOption.REPLACE_EXISTING
-            }
             this += ProgressCopyOption(PROGRESS_INTERVAL_MILLIS) {
+                // A conflict after transfer started is a newly arrived file.
+                replaceAll = false
                 transferInfo.addToTransferredSize(it)
                 postCopyMoveNotification(transferInfo, source, type)
             }
-        }.toTypedArray()
+        }
         try {
             postCopyMoveNotification(transferInfo, source, type)
+            // Consent belongs to the file shown, including across retries. Drop it if the check fails.
+            val expected = approved
+            if (expected != null) {
+                approved = null
+                val current = FileSnapshot.existing(target)
+                if (current != null) {
+                    if (!expected.matches(target, current)) throw FileAlreadyExistsException(target.toString())
+                    approved = expected
+                    options += StandardCopyOption.REPLACE_EXISTING
+                }
+            }
             if (useCopy) {
-                source.copyTo(target, *options)
+                source.copyTo(target, *options.toTypedArray())
             } else {
                 FolderColors.duringFileOperation {
-                    source.moveTo(target, *options)
+                    source.moveTo(target, *options.toTypedArray())
                     FolderColors.move(source, target)
                 }
             }
@@ -2009,7 +2021,8 @@ private fun FileJob.copyOrMove(
             postCopyMoveNotification(transferInfo, source, type)
         } catch (e: FileAlreadyExistsException) {
             val sourceFile = source.loadFileItem()
-            val targetFile = target.loadFileItem()
+            val targetFile = FreshFileAttributes.read { target.loadFileItem() }
+            val shown = FileSnapshot.from(target, targetFile.attributesNoFollowLinks)
             val sourceIsDirectory = sourceFile.attributesNoFollowLinks.isDirectory
             val targetIsDirectory = targetFile.attributesNoFollowLinks.isDirectory
             val isMerge = sourceIsDirectory && targetIsDirectory
@@ -2025,8 +2038,9 @@ private fun FileJob.copyOrMove(
                 transferInfo.addTransferredFile(target)
                 postCopyMoveNotification(transferInfo, source, type)
                 return true
-            } else if (canReplace && actionAllInfo.replace) {
-                replaceExisting = true
+            } else if (canReplace && replaceAll) {
+                replaceAll = false
+                approved = shown
                 retry = true
                 continue
             } else if ((isMerge && actionAllInfo.skipMerge)
@@ -2050,7 +2064,7 @@ private fun FileJob.copyOrMove(
                         postCopyMoveNotification(transferInfo, source, type)
                         true
                     } else if (canReplace) {
-                        replaceExisting = true
+                        approved = shown
                         retry = true
                         continue
                     } else {
@@ -2060,6 +2074,8 @@ private fun FileJob.copyOrMove(
                     }
                 }
                 FileJobConflictAction.RENAME -> {
+                    approved = null
+                    replaceAll = false
                     target = target.resolveSibling(result.name)
                     onRenamed(target)
                     retry = true
@@ -2087,10 +2103,13 @@ private fun FileJob.copyOrMove(
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
+            // Even before the first progress callback a failed transfer may have left time for a new file.
+            replaceAll = false
             // Android 11+ refuses such a name on shared storage as if it were a missing permission.
             if (e is InvalidFileNameException || e is AccessDeniedException) {
                 val name = adaptFileName(getFileName(target))
                 if (name != null) {
+                    approved = null
                     target = target.resolveSibling(name)
                     onRenamed(target)
                     isNameAdapted = true
@@ -3213,9 +3232,10 @@ internal fun writeForeignReplacing(
     inPlaceWrites.withTarget(file) {
         inPlaceWrites.recoverTarget(file)
         val before = FileSnapshot.existing(file)
-        var partCreated = false
+        var createdPart: Path? = null
         try {
             CopyPublication(file) {
+                verifyWrittenPart(checkNotNull(createdPart), content)
                 if (before == null || loadedContentDigest == null) {
                     if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
                 } else CopyPublication.confirm(before.checkWritten(file) {
@@ -3227,7 +3247,7 @@ internal fun writeForeignReplacing(
                 ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
                         part, _ ->
                     part.createFile()
-                    partCreated = true
+                    createdPart = part
                     // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
                     // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
                     try {
@@ -3239,13 +3259,32 @@ internal fun writeForeignReplacing(
                 }
             }
         } catch (e: AccessDeniedException) {
-            if (partCreated) throw e
+            if (createdPart != null) throw e
             inPlaceWrites.write(file, content, writeTo)
         } catch (e: UnsupportedOperationException) {
-            if (partCreated) throw e
+            if (createdPart != null) throw e
             inPlaceWrites.write(file, content, writeTo)
         }
     }
+
+private fun verifyWrittenPart(part: Path, content: ByteArray) {
+    try {
+        part.newInputStream().use { input ->
+            val stored = ByteArray(content.size)
+            if (input.readFully(stored, 0, stored.size) != stored.size ||
+                !stored.contentEquals(content) || input.read() != -1) {
+                throw FileInUseException(part.toString())
+            }
+        }
+        return
+    } catch (e: IOException) {
+        if (e is FileInUseException || e is InterruptedIOException && e.isJobCancel()) throw e
+    } catch (_: UnsupportedOperationException) {
+    }
+    // Some providers only allow uploads. Use their size only when the bytes were unavailable.
+    val size = FileSnapshot.read(part).state?.first ?: return
+    if (size != content.size.toLong()) throw FileInUseException(part.toString())
+}
 
 @Throws(IOException::class)
 private fun FileJob.write(
