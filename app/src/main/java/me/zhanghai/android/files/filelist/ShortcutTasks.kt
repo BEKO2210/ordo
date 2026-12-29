@@ -62,6 +62,9 @@ internal object ShortcutTasks {
         try {
             val existing = activity.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
                 val info = it.taskInfo ?: return@firstOrNull false
+                // Before Android 13 one look into the extras reads all of them, and a dialog in a window of its own carries
+                // classes only Ordo's own loader knows.
+                info.baseIntent.setExtrasClassLoader(ShortcutTasks::class.java.classLoader)
                 info.numActivities > 0 && info.baseIntent.getStringExtra(EXTRA_KEY) == key
             } ?: return@withContext false
             // Bringing the task forward keeps editors and selections above its root intact.

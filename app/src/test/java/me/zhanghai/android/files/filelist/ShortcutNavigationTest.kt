@@ -6,6 +6,10 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.ActivityManager
+import me.zhanghai.android.files.file.MimeType
+import kotlinx.coroutines.runBlocking
+import android.os.Parcel
+import android.app.Activity
 import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
@@ -145,6 +149,34 @@ class ShortcutNavigationTest {
         } finally {
             controller.destroy()
         }
+    }
+
+    /**
+     * Android 7 crashed here while a "file exists" dialog stood in a window of its own: before Android 13 the first look into
+     * the extras of a window's intent reads all of them, and the system does not know Ordo's own classes (29.12.2026).
+     */
+    @Test
+    @Config(sdk = [24, 28, 31])
+    fun aDialogWithDataOfItsOwnDoesNotStandInTheWayOfAFolder() {
+        fun window(intent: Intent): ActivityManager.AppTask {
+            val parcel = Parcel.obtain()
+            intent.writeToParcel(parcel, 0)
+            parcel.setDataPosition(0)
+            val task = mockk<ActivityManager.AppTask>(relaxed = true)
+            every { task.taskInfo } returns ActivityManager.RecentTaskInfo().apply {
+                baseIntent = Intent.CREATOR.createFromParcel(parcel)
+                    .apply { setExtrasClassLoader(object : ClassLoader(null) {}) }
+                numActivities = 1
+            }
+            return task
+        }
+        val key = "folder:file:///storage/emulated/0/Pictures"
+        val folder = window(Intent().putExtra(ShortcutTasks.EXTRA_KEY, key))
+        val dialog = window(Intent().putExtra("question", MimeType.GENERIC))
+        shadowOf(context.getSystemService(ActivityManager::class.java)).setAppTasks(listOf(dialog, folder))
+        val controller = Robolectric.buildActivity(Activity::class.java)
+        assertTrue(runBlocking { ShortcutTasks.resume(controller.get(), key) })
+        verify(exactly = 1) { folder.moveToFront() }
     }
 
     /** Folder A, folder B and A again from another app: A must be seen, not B (Galaxy S21 and Tab S9, 29.12.2026). */

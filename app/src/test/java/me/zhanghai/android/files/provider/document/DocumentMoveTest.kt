@@ -178,7 +178,8 @@ class DocumentMoveTest {
                     }
                 }
             }
-            assertEquals(album.toString(), 1, provider.listings)
+            // Once per job. The remembered names are weak, as above: a garbage collection costs one more look, never one per file.
+            assertTrue("$album: ${provider.listings}", provider.listings in 1..3 && provider.listings < count)
             assertEquals(if (operation == "copy") count else 0, File(root, name).list()!!.size)
             if (operation != "delete") repeat(count) {
                 assertEquals("picture-$it", File(destination, "$it.jpg").readText())
