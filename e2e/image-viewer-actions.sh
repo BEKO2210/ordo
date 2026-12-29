@@ -22,11 +22,13 @@ cleanup() {
 trap cleanup EXIT
 
 python3 -I - "$tmp" <<'PY' || { echo "SKIP image viewer actions (Pillow is missing on the host)"; exit 0; }
-import sys
+import os, sys
 from PIL import Image
 root = sys.argv[1]
 for name, fmt, colour in (("01-a.jpg", "JPEG", (200, 60, 60)), ("02-b.jpg", "JPEG", (60, 200, 60)), ("03-c.png", "PNG", (60, 60, 200))):
-    Image.new("RGB", (640, 480), colour).save(f"{root}/{name}", fmt)
+    # E2E_PHOTOS: a folder with 1.jpg, 2.jpg and 3.jpg for a run that is filmed; plain colours otherwise.
+    photo = os.environ.get("E2E_PHOTOS") and f"{os.environ['E2E_PHOTOS']}/{name[1]}.jpg"
+    (Image.open(photo).convert("RGB") if photo else Image.new("RGB", (640, 480), colour)).save(f"{root}/{name}", fmt)
 PY
 a shell "rm -rf $DIR; mkdir -p $DIR"
 for f in 01-a.jpg 02-b.jpg 03-c.png; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
