@@ -140,4 +140,8 @@
     <dimen name="tour_text">16sp</dimen>
     <dimen name="tour_reason">15sp</dimen>
     <dimen name="tour_button">17sp</dimen>
+
+    <!-- The free room above and below a dialog: Material's own value on a low screen, 24 dp on others (values-h480dp). -->
+    <dimen name="mtrl_alert_dialog_background_inset_top">10dp</dimen>
+    <dimen name="mtrl_alert_dialog_background_inset_bottom">10dp</dimen>
 </resources>
