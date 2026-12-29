@@ -113,6 +113,8 @@ class WebDavCopyMoveTest {
             response
         }
         every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        // The shared response now reports four bytes for the target as well. Only the source grew.
+        every { target.fileSystem.provider().newInputStream(target) } returns byteArrayOf(1, 2, 3).inputStream()
         every { Client.put(part) } answers {
             object : ByteArrayOutputStream() {
                 override fun close() { size = 4L }

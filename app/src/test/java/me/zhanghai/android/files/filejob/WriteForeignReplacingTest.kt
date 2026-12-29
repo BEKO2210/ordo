@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import java8.nio.file.AccessDeniedException
+import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.newOutputStream
 import org.junit.Assert.assertEquals
@@ -14,6 +15,30 @@ import org.junit.Test
 
 /** The text editor's save on a network or SAF path: a dropped connection mid-write must not cost the original. */
 class WriteForeignReplacingTest : FileJobTestBase() {
+    @Test
+    fun latePublishedSizeRequiresTheActualText() {
+        for (corrupt in listOf(false, true)) {
+            val target = file("save-$corrupt.txt", "old")
+            fs.wrapAttributes = { it }
+            fs.afterMove = {
+                if (it == target.path()) {
+                    if (corrupt) target.writeText("bad")
+                    fs.wrapAttributes = { attributes ->
+                        object : BasicFileAttributes by attributes {
+                            override fun size() = 0L
+                        }
+                    }
+                }
+            }
+            val content = "new".toByteArray()
+            fun save() = writeForeignReplacing(target.path(), content) { part ->
+                part.newOutputStream().use { it.write(content) }
+            }
+            if (corrupt) assertThrows(FileInUseException::class.java) { save() } else save()
+            assertEquals(if (corrupt) "bad" else "new", target.readText())
+        }
+    }
+
     @Test
     fun anUnreadablePartMustMatchTheReportedSize() {
         val target = file("note.txt", "old")

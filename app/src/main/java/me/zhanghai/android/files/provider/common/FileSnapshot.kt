@@ -12,7 +12,8 @@ import me.zhanghai.android.files.provider.smb.SmbFileKey
 
 /** A name can be reused with the same size and timestamp. Compare the key too, where available. */
 internal data class FileSnapshot private constructor(
-    val key: Any?, val state: Pair<Long?, FileTime?>?, private val link: Boolean, val directory: Boolean
+    val key: Any?, val state: Pair<Long?, FileTime?>?, private val link: Boolean, val directory: Boolean,
+    private val verifiedSize: Long? = null
 ) {
     companion object {
         fun read(path: Path): FileSnapshot = FreshFileAttributes.read {
@@ -39,6 +40,13 @@ internal data class FileSnapshot private constructor(
     fun sameIdentity(path: Path, current: FileSnapshot): Boolean =
         link == current.link && directory == current.directory && key == current.key
 
+    fun checkIdentity(path: Path, current: FileSnapshot) {
+        if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
+    }
+
+    // Keep the actual metadata for rollback, even when it lags behind the bytes.
+    fun verified(size: Long): FileSnapshot = copy(verifiedSize = size)
+
     // A recycled inode is only a reason to compare bytes, never permission to unlink.
     fun mayHaveRecycledInode(path: Path, current: FileSnapshot): Boolean =
         key is LinuxFileKey && current.key is LinuxFileKey && state != null &&
@@ -48,17 +56,28 @@ internal data class FileSnapshot private constructor(
         current != null && state == current.state && sameIdentity(path, current)
 
     // The part has a different name, and setTimes may have changed its timestamp.
-    fun checkPublished(path: Path, current: FileSnapshot) {
+    fun checkPublished(
+        path: Path, current: FileSnapshot, written: Long? = verifiedSize,
+        verify: ((Long) -> Unit)? = null
+    ) {
         val stable = when (key) {
             is SmbFileKey -> key.hasFileId
             is LinuxFileKey -> true
             null, is Path, is android.os.Parcelable -> false
             else -> true
         }
-        if (directory != current.directory || link != current.link || stable && key != current.key ||
-            state?.first != null && state.first != current.state?.first) {
+        if (directory != current.directory || link != current.link || stable && key != current.key) {
             throw FileInUseException(path.toString())
         }
+        val expected = written ?: state?.first ?: return
+        val reported = current.state?.first
+        if (reported == expected || reported == state?.first) return
+        if (path.isLinuxPath) throw FileInUseException(path.toString())
+        if (verify != null) verify(expected)
+        else if (ForeignCopyMove.countStored(path, expected) != expected) {
+            throw FileInUseException(path.toString())
+        }
+        current.checkIdentity(path, read(path))
     }
 
     // A provider can publish size or time after close. Only the bytes may confirm such a write.
@@ -88,6 +107,20 @@ internal class CopyPublication(
     private var published = false
     private var result: FileSnapshot? = null
     private var confirmed: FileSnapshot? = null
+    private var written: Long? = null
+    private var verifyContent: (() -> Unit)? = null
+
+    private fun checkPublished(before: FileSnapshot, current: FileSnapshot) {
+        before.checkPublished(target, current, written) { expected ->
+            val verify = verifyContent
+            if (verify != null) verify() else {
+                val stored = ForeignCopyMove.countStored(target, expected)
+                if (stored < expected || requireWholeFile && stored > expected) {
+                    throw FileInUseException(target.toString())
+                }
+            }
+        }
+    }
 
     fun run(copy: () -> Unit) {
         val previous = pending.get()
@@ -97,7 +130,7 @@ internal class CopyPublication(
             result?.let { before ->
                 val current = FileSnapshot.read(target)
                 if (before.key != null && !before.sameIdentity(target, current)) throw FileInUseException(target.toString())
-                before.checkPublished(target, current)
+                checkPublished(before, current)
             }
         } finally {
             pending.set(previous)
@@ -113,6 +146,12 @@ internal class CopyPublication(
         }
 
         fun confirmed(target: Path): FileSnapshot? = pending.get()?.takeIf { it.target == target }?.confirmed
+
+        fun confirmSize(target: Path, size: Long, verifyContent: (() -> Unit)? = null) {
+            val guard = pending.get()?.takeIf { it.target == target } ?: return
+            guard.written = size
+            guard.verifyContent = verifyContent
+        }
 
         // An image replacement may already have moved the previous picture and edit aside.
         fun requiresWholeFile(target: Path) =
@@ -130,7 +169,7 @@ internal class CopyPublication(
             rename()
             guard.published = true
             val result = FileSnapshot.read(guard.target)
-            staged?.checkPublished(guard.target, result)
+            if (staged != null) guard.checkPublished(staged, result)
             if (staged?.key is LinuxFileKey && !staged.matches(guard.target, result)) throw FileInUseException(name)
             guard.result = result
         }

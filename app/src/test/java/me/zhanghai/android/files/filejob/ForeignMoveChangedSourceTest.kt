@@ -6,16 +6,51 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.ReportedFileMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
 class ForeignMoveChangedSourceTest : FileJobTestBase() {
+    @Test
+    fun lateSizeTriggersOneReadAndNeverDeletesAReplacementPart() {
+        for (swap in listOf(false, true)) {
+            val source = file("source-$swap.txt", "old")
+            val destination = NioTestFileSystem()
+            val target = File(dir("archive-$swap"), source.name)
+            val part = ForeignCopyMove.partFile(destination.path(target))
+            var reads = 0
+            destination.wrapAttributes = { attributes ->
+                object : BasicFileAttributes by attributes {
+                    override fun size() = 0L
+                }
+            }
+            destination.beforeRead = {
+                assertEquals(part, it)
+                ++reads
+                if (swap) assertTrue(file("other.txt", "new").renameTo(it.toFile()))
+                destination.wrapAttributes = { attributes -> attributes }
+            }
+            if (swap) {
+                assertThrows(IOException::class.java) { ForeignCopyMove.move(source.path(), destination.path(target)) }
+                assertEquals("new", part.toFile().readText())
+                assertEquals("old", source.readText())
+            } else {
+                ForeignCopyMove.move(source.path(), destination.path(target))
+                assertEquals("old", target.readText())
+                assertFalse(source.exists())
+            }
+            assertEquals(1, reads)
+        }
+    }
+
     @Test
     fun replacingTheTargetWhileSettingTimesKeepsBothFiles() {
         for (other in listOf("x", "new")) {

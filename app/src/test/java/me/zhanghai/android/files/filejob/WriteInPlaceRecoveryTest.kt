@@ -89,6 +89,37 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
     }
 
     @Test
+    fun lateTimeDuringBackupOrBeforeWriteAcceptsOnlyMatchingBytes() {
+        for (read in 1..2) {
+            val target = file("late-$read.txt", "original")
+            var reads = 0
+            fs.beforeRead = {
+                if (++reads == read) assertTrue(target.setLastModified(target.lastModified() + 60_000))
+            }
+            inPlaceWrites.write(target.path(), "modified".toByteArray()) { target.writeText("modified") }
+            assertEquals("modified", target.readText())
+            assertTrue(backups().isEmpty())
+        }
+    }
+
+    @Test
+    fun anEditAfterBackupVerificationStillPreventsWriting() {
+        val target = file("changed.txt", "original")
+        var stats = 0
+        fs.beforeReadAttributes = {
+            if (++stats == 3) {
+                val time = target.lastModified()
+                target.writeText("external")
+                assertTrue(target.setLastModified(time + 60_000))
+            }
+        }
+        assertThrows(IOException::class.java) {
+            inPlaceWrites.write(target.path(), "modified".toByteArray()) { target.writeText("modified") }
+        }
+        assertEquals("external", target.readText())
+    }
+
+    @Test
     fun lateMetadataAfterCloseNeedsOneMoreMatchingRead() {
         val target = file("cloud.txt", "original")
         var reads = 0

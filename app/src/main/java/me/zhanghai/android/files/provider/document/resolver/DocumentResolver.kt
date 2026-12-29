@@ -125,16 +125,15 @@ object DocumentResolver {
     // A provider-side copy has no byte count. For a stream also check the actual
     // length written, since a successful close alone cannot prove it was stored.
     private class CopyResult(val uri: Uri, val written: Long? = null) {
-        fun check(path: Path, before: FileSnapshot): FileSnapshot {
+        fun check(path: Path, before: FileSnapshot, moving: Boolean = false): FileSnapshot {
             val copy = FileSnapshot.read(path as java8.nio.file.Path)
-            val expected = before.state?.first
             if (copy.key != uri || copy.key == before.key || copy.directory != before.directory) {
                 throw FileInUseException(path.toString())
             }
-            val stored = copy.state?.first ?: if (expected == null && written != null) {
-                ForeignCopyMove.countStored(path, written).also { copy.check(path) }
-            } else null
-            if (stored != null && (expected != null && stored < expected || written != null && stored < written)) {
+            val length = written ?: before.state?.first ?: return copy
+            if (copy.state?.first == length) return copy
+            val stored = ForeignCopyMove.countStored(path, length)
+            if (stored < length) {
                 // A short copy still occupies the name needed to restore the previous document.
                 val failure = FileInUseException(path.toString())
                 try {
@@ -155,9 +154,11 @@ object DocumentResolver {
                 }
                 throw failure
             }
-            if (expected != null && stored == null || written != null && stored != null && stored != written) {
+            if (moving && stored > length) {
                 throw FileInUseException(path.toString())
             }
+            copy.checkIdentity(path, FileSnapshot.read(path))
+            // A rollback may only remove the document we saw before the read.
             return copy
         }
     }
@@ -466,7 +467,7 @@ object DocumentResolver {
         val before = FileSnapshot.read(source)
         val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
         val targetUri = result.uri
-        val published = result.check(targetPath, before)
+        val published = result.check(targetPath, before, moving = true)
         val sourceParentUri = getDocumentUri(sourcePath.requireParent())
         // Until the same document is confirmed, the copy may be the only one.
         val current = FileSnapshot.read(source)
