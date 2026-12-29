@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">Penyunting berhenti merespons. Periksa teks Anda, lalu simpan lagi.</string>
+    <string name="text_editor_find">Cari dan ganti</string>
+    <string name="text_editor_find_hint">Cari</string>
+    <string name="text_editor_replace_hint">Ganti dengan</string>
+    <string name="text_editor_replace_all">Ganti semua</string>
+    <string name="text_editor_match_case">Cocokkan huruf besar/kecil</string>
+    <string name="text_editor_whole_word">Seluruh kata</string>
+    <string name="text_editor_next_match">Hasil berikutnya</string>
+    <string name="text_editor_previous_match">Hasil sebelumnya</string>
+    <string name="text_editor_no_match">Tidak ada hasil</string>
+    <string name="text_editor_bad_expression">Ekspresi ini tidak valid</string>
+    <string name="text_editor_go_to_line">Buka baris</string>
+    <string name="text_editor_line">Baris</string>
+    <string name="text_editor_line_numbers">Nomor baris</string>
+    <string name="text_editor_wrap">Bungkus baris</string>
+    <string name="text_editor_text_size">Ukuran teks</string>
+    <string name="text_editor_indent">Tambah indentasi</string>
+    <string name="text_editor_outdent">Kurangi indentasi</string>
 </resources>

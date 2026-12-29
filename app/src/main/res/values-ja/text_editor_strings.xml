@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">エディターが応答しなくなりました。テキストを確認してから、もう一度保存してください。</string>
+    <string name="text_editor_find">検索と置換</string>
+    <string name="text_editor_find_hint">検索</string>
+    <string name="text_editor_replace_hint">置換後の文字列</string>
+    <string name="text_editor_replace_all">すべて置換</string>
+    <string name="text_editor_match_case">大文字と小文字を区別</string>
+    <string name="text_editor_whole_word">単語全体</string>
+    <string name="text_editor_next_match">次の一致</string>
+    <string name="text_editor_previous_match">前の一致</string>
+    <string name="text_editor_no_match">一致なし</string>
+    <string name="text_editor_bad_expression">この正規表現は無効です</string>
+    <string name="text_editor_go_to_line">行に移動</string>
+    <string name="text_editor_line">行</string>
+    <string name="text_editor_line_numbers">行番号</string>
+    <string name="text_editor_wrap">行を折り返す</string>
+    <string name="text_editor_text_size">文字サイズ</string>
+    <string name="text_editor_indent">インデント</string>
+    <string name="text_editor_outdent">インデント解除</string>
 </resources>

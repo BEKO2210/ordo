@@ -1,0 +1,124 @@
+#!/bin/bash
+# Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# Ordo Text on its page (viewer/text/TextEditorPage.kt), WRITES: creates and removes /storage/emulated/0/ordo-e2e-text.
+# What is typed with the device's keyboard arrives in the file and nothing else changes, byte for byte: mixed line endings, a
+# byte order mark, umlauts, no last line break. Then find and replace, undo, going to a line, a new line in a file with CRLF,
+# line numbers and wrapping, the phone turned and the process ended with unsaved text, HTML in a file, and a file of nearly 1 MB.
+. "$(dirname "$0")/lib.sh" "$@"
+DIR=/storage/emulated/0/ordo-e2e-text
+EDITOR=viewer.text.TextEditorActivity
+MORE="Weitere Optionen|More options"
+FIND="Suchen und ersetzen|Find and replace"
+WORD=ordoE2Eword
+tmp=$(mktemp -d)
+trap 'rot_restore; a shell am force-stop "$PKG"; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
+
+python3 - "$tmp" <<'PY'
+import sys
+def write(name, data): open(f"{sys.argv[1]}/{name}", "wb").write(data)
+write("mixed.txt", "﻿eins\r\nzwei Grüße\ndrei\rvier foo foo\r\nEnde ohne Umbruch".encode())
+write("crlf.txt", b"one\r\ntwo\r\nthree\r\n" + b"more\r\n" * 40)
+write("html.txt", b"<h1>big</h1><img src=x onerror=alert(1)><script>document.title='owned'</script>\r\n</pre>ordoE2Emarker\r\n")
+write("large.txt", "".join(f"Zeile {i:05d} mit etwas Text äöü\r\n" for i in range(26000)).encode())
+PY
+a shell "rm -rf $DIR; mkdir -p $DIR"
+for f in mixed crlf html large; do push_checked "$tmp/$f.txt" "$DIR/$f.txt" || exit 1; done
+
+wake; grant; a logcat -b crash -c; rot_save
+open_text() {
+    open_dir "$DIR"; ui wait "$1" 10 >/dev/null; ui tap "$1" nameText >/dev/null
+    check_or_abort "$1 opens" wait_on $EDITOR 8
+    check_or_abort "$1 is shown" ui wait textEdit 15
+}
+menu() { ui tap "$MORE" >/dev/null; sleep 0.7; ui tap "$1" >/dev/null; sleep 0.7; }
+# Save is a button once there is something to save, else an entry of the menu (new design).
+save() { ime_off; ui tap action_save >/dev/null 2>&1 || menu "Speichern|Save"; sleep 3; guard; }
+text_has() { ui texts | tr '\n' ' ' | grep -qF -- "$1"; }
+# same FILE EXPRESSION: what is on the device now (got) is what the expression makes of the first bytes (b).
+same() {
+    "$ADB" -s "$SERIAL" exec-out cat "$DIR/$1" < /dev/null > "$tmp/got"
+    python3 -c 'import sys
+b = open(sys.argv[1], "rb").read(); got = open(sys.argv[2], "rb").read()
+sys.exit(not eval(sys.argv[3]))' "$tmp/$1" "$tmp/got" "$2"
+}
+
+open_text mixed.txt
+# In a plain field "Find and replace" is not offered.
+ui tap "$MORE" >/dev/null; sleep 0.7
+if ! ui has "$FIND"; then
+    back
+    echo "SKIP Ordo Text: no usable WebView (Chromium 80 or newer), the plain field is used"; finish
+fi
+back; sleep 0.5; guard
+ui tap textEdit >/dev/null; sleep 1.5; guard
+type_text "$WORD"; sleep 1
+save
+check "a word typed is saved, and nothing else has changed" same mixed.txt \
+    "got.count(b'$WORD') == 1 and got.replace(b'$WORD', b'') == b"
+# The keyboard may have typed in several steps: undo until nothing is left to undo.
+for _ in 1 2 3; do ui disabled "Rückgängig|Undo" || ui tap "Rückgängig|Undo" >/dev/null; sleep 0.5; done
+save
+check "undo and save bring back the first bytes" same mixed.txt "got == b"
+
+menu "$FIND"
+check_or_abort "the find bar opens" ui wait findEdit 5
+type_text foo; sleep 1.5
+check "the matches are counted" text_has "/2|findCountText"
+ime_off
+ui tap findReplaceButton >/dev/null; sleep 0.7
+ui tap replaceEdit >/dev/null; sleep 0.7; type_text bar; sleep 0.7; ime_off
+ui tap replaceAllButton >/dev/null; sleep 1; save
+check "replace all changes the two words and no line ending" same mixed.txt "got == b.replace(b'foo', b'bar')"
+back; sleep 0.7
+no_bar() { ! ui has findEdit; }
+check "back closes the find bar" no_bar
+check "and not the editor" on $EDITOR
+
+open_text crlf.txt
+menu "Gehe zu Zeile|Go to line"
+clear_field; type_text 2; ui tap button1 >/dev/null; sleep 1.5; guard
+type_text "$WORD"; a shell input keyevent KEYCODE_ENTER; sleep 1; save
+AFTER="b.replace(b'two', b'$WORD\\r\\ntwo', 1)"
+check "line 2 is written on, and the new line ends like the others" same crlf.txt "got == $AFTER"
+
+type_text XX; sleep 1; ime_off
+unsaved() { ui has "Nicht gespeichert|Not saved" || ui has "*crlf.txt"; }
+check "typed text is marked as unsaved" unsaved
+rotate_other
+check "the text is there after the phone was turned" eventually 15 text_has "$WORD"
+rotate_back; ui wait textEdit 15 >/dev/null
+check "and it is still marked as unsaved" unsaved
+a shell input keyevent KEYCODE_HOME; sleep 2
+a shell am kill "$PKG"; sleep 1
+if [ -n "$(a shell pidof "$PKG" | tr -d '\r')" ]; then
+    echo "SKIP process death: Android kept the process"
+else
+    a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/$(a shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$PKG" | tail -1 | tr -d '\r' | cut -d/ -f2)" >/dev/null
+    if wait_on $EDITOR 6; then
+        ui wait textEdit 15 >/dev/null
+        check "unsaved text is there after the process ended" unsaved
+        save
+        check "and is saved with the right line endings" same crlf.txt "got.count(b'XX') == 1 and got.replace(b'XX', b'') == $AFTER"
+    else
+        echo "SKIP process death: the launcher did not bring the task back"
+    fi
+fi
+
+open_text html.txt
+check "HTML in a file is text" text_has "ordoE2Emarker"
+check "with its tags" text_has "<h1>big</h1>"
+
+open_text large.txt
+menu "Gehe zu Zeile|Go to line"
+clear_field; type_text 20000; ui tap button1 >/dev/null; sleep 2; guard
+type_text "$WORD"; sleep 1; save
+AFTER="b.replace(b'Zeile 19999 ', b'${WORD}Zeile 19999 ', 1)"
+check "a file of nearly 1 MB keeps every byte but the word" eventually 10 same large.txt "got == $AFTER"
+for entry in "Zeilennummern|Line numbers" "Zeilen umbrechen|Wrap lines"; do
+    menu "$entry"
+    check "${entry#*|} changed: the text is still shown" ui wait textEdit 5
+    menu "$entry"
+done
+save
+check "neither changes the file" same large.txt "got == $AFTER"
+finish

@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">El editor dejó de responder. Revisa tu texto y vuelve a guardar.</string>
+    <string name="text_editor_find">Buscar y reemplazar</string>
+    <string name="text_editor_find_hint">Buscar</string>
+    <string name="text_editor_replace_hint">Reemplazar con</string>
+    <string name="text_editor_replace_all">Reemplazar todo</string>
+    <string name="text_editor_match_case">Distinguir mayúsculas</string>
+    <string name="text_editor_whole_word">Palabra completa</string>
+    <string name="text_editor_next_match">Coincidencia siguiente</string>
+    <string name="text_editor_previous_match">Coincidencia anterior</string>
+    <string name="text_editor_no_match">Sin coincidencias</string>
+    <string name="text_editor_bad_expression">Esta expresión no es válida</string>
+    <string name="text_editor_go_to_line">Ir a la línea</string>
+    <string name="text_editor_line">Línea</string>
+    <string name="text_editor_line_numbers">Números de línea</string>
+    <string name="text_editor_wrap">Ajustar líneas</string>
+    <string name="text_editor_text_size">Tamaño del texto</string>
+    <string name="text_editor_indent">Aumentar sangría</string>
+    <string name="text_editor_outdent">Reducir sangría</string>
 </resources>

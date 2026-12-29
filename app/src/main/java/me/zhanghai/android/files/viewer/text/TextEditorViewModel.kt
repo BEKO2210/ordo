@@ -280,6 +280,9 @@ class TextEditorViewModel(
     private fun sha256(bytes: ByteArray): ByteArray =
         MessageDigest.getInstance("SHA-256").digest(bytes)
 
+    /** Whether the bar for finding is open; it stays so when the phone is turned. */
+    var isFinding = false
+
     private var editTextSavedState: Parcelable? = null
 
     fun setEditTextSavedState(editTextSavedState: Parcelable?) {

@@ -5,14 +5,18 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.webkit.WebMessage
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import io.mockk.every
 import io.mockk.mockk
@@ -29,6 +33,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -75,6 +80,7 @@ class TextEditorPageTest {
         if (FileSystemProvider.installedProviders().none { it.scheme == SCHEME }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
         }
+        RuntimeEnvironment.setQualifiers("w412dp-h915dp")
         mockkStatic(::chromiumVersion)
         every { chromiumVersion(any()) } returns 120
     }
@@ -95,10 +101,19 @@ class TextEditorPageTest {
         var answers = true
         var asked = 0
 
+        val sent = mutableListOf<JSONObject>()
+
+        /** What the app has sent of this kind, and forgets it. */
+        fun taken(type: String): List<JSONObject> {
+            listen()
+            return sent.filter { it.getString("type") == type }.also { sent.removeAll(it) }
+        }
+
         /** Reads what the app has sent since the last time. */
         fun listen(): Page {
             while (seen < port.receivedMessages.size) {
                 val message = JSONObject(port.receivedMessages[seen++])
+                sent += message
                 when (message.getString("type")) {
                     "open" -> {
                         generation = message.getInt("generation")
@@ -456,6 +471,207 @@ class TextEditorPageTest {
         val addresses = Regex("""(?:https?|wss?)://""").findAll(script).map { script.substring(it.range.first).take(40) }.toList()
         assertTrue("$addresses", addresses.all { it.startsWith("http://www.w3.org/") })
         for (word in listOf("fetch(", "XMLHttpRequest", "WebSocket", "eval(", "new Function", "importScripts")) assertFalse(word, word in script)
+    }
+
+    private fun <T : View> view(id: Int): T = activity.findViewById(id)
+
+    private fun choose(id: Int) {
+        menu.performIdentifierAction(id, 0)
+        idle()
+    }
+
+    private fun Page.found(index: Int, count: Int, valid: Boolean = true, more: Boolean = false) {
+        say("found") { put("valid", valid).put("index", index).put("count", count).put("more", more) }
+        idle()
+    }
+
+    @Test
+    fun findingAsksThePageAndSaysWhatCameOfIt() {
+        val page = open(textFile("a.txt", "eins zwei".toByteArray()))
+        page.say("state") { put("selection", JSONArray(listOf(9, 5))).put("undo", false).put("redo", false) }
+        choose(R.id.action_find)
+        assertTrue(view<View>(R.id.findBar).isShown)
+        assertEquals("what is selected is looked for", "zwei", view<EditText>(R.id.findEdit).text.toString())
+        view<EditText>(R.id.findEdit).setText("ei")
+        view<View>(R.id.findCaseButton).performClick()
+        view<View>(R.id.findExpressionButton).performClick()
+        page.taken("find").last().run {
+            assertTrue(getBoolean("jump"))
+            assertEquals("ei true false true", getJSONObject("query").run {
+                "${getString("search")} ${get("caseSensitive")} ${get("wholeWord")} ${get("regexp")}"
+            })
+        }
+        page.found(1, 2)
+        assertEquals("1/2", view<TextView>(R.id.findCountText).text.toString())
+        page.found(0, 1000, more = true)
+        assertTrue(view<TextView>(R.id.findCountText).text.endsWith("+"))
+        page.found(0, 0)
+        assertEquals(activity.getString(R.string.text_editor_no_match), view<TextView>(R.id.findCountText).text.toString())
+        assertFalse(view<View>(R.id.findNextButton).isEnabled)
+        page.found(0, 0, valid = false)
+        assertEquals(activity.getString(R.string.text_editor_bad_expression), view<TextView>(R.id.findCountText).text.toString())
+        page.found(1, 2)
+        view<View>(R.id.findNextButton).performClick()
+        view<View>(R.id.findPreviousButton).performClick()
+        view<EditText>(R.id.findEdit).onEditorAction(EditorInfo.IME_ACTION_SEARCH)
+        assertEquals(listOf("next", "previous", "next"), page.taken("do").map { it.getString("name") })
+    }
+
+    @Test
+    fun replacingIsAChangeLikeAnyOther() {
+        val file = textFile("a.txt", "eins\r\nzwei\r\n".toByteArray())
+        val page = open(file)
+        choose(R.id.action_find)
+        assertFalse(view<View>(R.id.replaceRow).isShown)
+        view<View>(R.id.findReplaceButton).performClick()
+        view<EditText>(R.id.findEdit).setText("ei")
+        view<EditText>(R.id.replaceEdit).setText("EI")
+        page.taken("find").last().run {
+            assertFalse("only a new search moves on", getBoolean("jump"))
+            assertEquals("EI", getJSONObject("query").getString("replace"))
+        }
+        page.found(1, 2)
+        view<View>(R.id.replaceAllButton).performClick()
+        assertEquals("replaceAll", page.taken("do").last().getString("name"))
+        // More places than are told one by one: the page sends the whole text.
+        page.text = "EIns\r\nzwEI\r\n"
+        page.say("text") { put("text", page.text) }
+        idle()
+        assertEquals("*a.txt", activity.title.toString())
+        save(page)
+        runJobs { file.readText() == "EIns\r\nzwEI\r\n" }
+    }
+
+    @Test
+    fun backClosesTheFindBarBeforeItAsksAboutTheText() {
+        val page = open(textFile("a.txt", "eins".toByteArray()))
+        page.type(0, 0, "x")
+        choose(R.id.action_find)
+        view<EditText>(R.id.findEdit).setText("ei")
+        controllers.last().recreate()
+        val turned = page().listen()
+        assertTrue("still open after the phone was turned", view<View>(R.id.findBar).isShown)
+        assertEquals("ei", turned.taken("find").last().getJSONObject("query").getString("search"))
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertFalse(view<View>(R.id.findBar).isShown)
+        assertTrue("nothing is looked for any more", turned.taken("find").last().isNull("query"))
+        assertNull(ShadowDialog.getLatestDialog())
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+        assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    fun numbersWrappingAndSizeAreKept() {
+        try {
+            // The list of types on the JVM knows no .txt.
+            val page = open(textFile("a.log", "eins".toByteArray()))
+            page.taken("open").single().getJSONObject("look").run {
+                assertTrue(getBoolean("numbers") && getBoolean("wrap") && getBoolean("prose"))
+            }
+            choose(R.id.action_line_numbers)
+            choose(R.id.action_wrap)
+            val size = menu.findItem(R.id.action_text_size).subMenu!!.let { sizes ->
+                (0 until sizes.size()).map(sizes::getItem).first { it.title == "24" }
+            }
+            activity.supportFragmentManager.fragments.first().onOptionsItemSelected(size)
+            page.taken("look").last().getJSONObject("look").run {
+                assertFalse(getBoolean("numbers") || getBoolean("wrap"))
+                assertEquals(24.0, getDouble("size"), 0.01)
+            }
+            assertTrue(size.isChecked)
+            assertFalse(menu.findItem(R.id.action_wrap).isChecked)
+            assertEquals("the page still shows the same text", "eins", field.text.toString())
+            open(textFile("b.kt", "eins".toByteArray())).taken("open").single().getJSONObject("look").run {
+                assertFalse(getBoolean("numbers") || getBoolean("wrap") || getBoolean("prose"))
+                assertEquals(24.0, getDouble("size"), 0.01)
+            }
+        } finally {
+            Settings.TEXT_EDITOR_LINE_NUMBERS.putValue(true)
+            Settings.TEXT_EDITOR_WRAP.putValue(true)
+            Settings.TEXT_EDITOR_TEXT_SIZE.putValue(0)
+        }
+    }
+
+    @Test
+    fun aLineIsGoneToByItsNumber() {
+        val page = open(textFile("a.txt", "1\r\n2\r3\n4".toByteArray()))
+        page.say("key") { put("key", "line") }
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val number = dialog.findViewById<EditText>(R.id.nameEdit)!!
+        assertEquals("1", number.text.toString())
+        number.setText("99")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        page.taken("do").last { it.getString("name") == "line" }.run { assertEquals(4, getInt("argument")) }
+    }
+
+    @Test
+    fun linesAreCountedLikeThePageDoes() {
+        for ((text, count) in listOf("" to 1, "a" to 1, "a\n" to 2, "a\r\n" to 2, "\r\r\n\n" to 4, "\n\r" to 3)) {
+            assertEquals(text, count, lineCount(text))
+        }
+    }
+
+    @Test
+    fun theKeyBarWritesAndTakesBack() {
+        val page = open(textFile("a.txt", "eins".toByteArray()))
+        val keys = view<ViewGroup>(R.id.keyRow).children.toList()
+        val undo = keys.first { it.contentDescription == activity.getString(R.string.image_editor_undo) }
+        assertFalse(undo.isEnabled)
+        page.say("state") { put("selection", JSONArray(listOf(0, 0))).put("undo", true).put("redo", false) }
+        idle()
+        assertTrue(undo.isEnabled)
+        undo.performClick()
+        keys.first { (it as? TextView)?.text == "{" }.performClick()
+        assertEquals(listOf("undo null", "insert {"), page.taken("do").map { "${it.getString("name")} ${it.opt("argument")}" })
+        assertFalse("undo is in the bar", menu.findItem(R.id.action_undo).isVisible)
+    }
+
+    /** On a phone held sideways the keyboard needs the bar's place. */
+    @Test
+    fun withoutRoomForTheKeyBarTheMenuTakesBack() {
+        RuntimeEnvironment.setQualifiers("w915dp-h412dp-land")
+        val page = open(textFile("a.txt", "eins".toByteArray()))
+        assertFalse(view<View>(R.id.keyBar).isShown)
+        assertTrue(menu.findItem(R.id.action_undo).isVisible)
+        choose(R.id.action_undo)
+        assertEquals("undo", page.taken("do").last().getString("name"))
+    }
+
+    @Test
+    fun ctrlSSaves() {
+        val file = textFile("a.txt", "eins".toByteArray())
+        val page = open(file)
+        page.type(0, 0, "x")
+        page.say("key") { put("key", "save") }
+        idle()
+        page.listen()
+        runJobs { file.readText() == "xeins" }
+    }
+
+    @Test
+    fun withoutThePageNothingIsOfferedThatNeedsIt() {
+        every { chromiumVersion(any()) } returns 0
+        launch(textFile("a.txt", "eins".toByteArray()))
+        idleMainUntil { field?.isShown == true }
+        for (id in listOf(R.id.action_find, R.id.action_go_to_line, R.id.action_line_numbers, R.id.action_wrap, R.id.action_undo)) {
+            assertFalse(menu.findItem(id).isVisible)
+        }
+        assertTrue(menu.findItem(R.id.action_text_size).isVisible)
+    }
+
+    /** A link into nowhere: there is no file whose name could stand there. */
+    @Test
+    fun withoutAFileTheEditorSaysItsOwnName() {
+        controllers += Robolectric.buildActivity(
+            TextEditorActivity::class.java, Intent(RuntimeEnvironment.getApplication(), TextEditorActivity::class.java)
+        )
+        controllers.last().setup()
+        assertEquals("Ordo Text", activity.title.toString())
     }
 
     private companion object {

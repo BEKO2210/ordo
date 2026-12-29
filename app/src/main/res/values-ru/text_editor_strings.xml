@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">Редактор перестал отвечать. Проверьте текст и сохраните ещё раз.</string>
+    <string name="text_editor_find">Найти и заменить</string>
+    <string name="text_editor_find_hint">Найти</string>
+    <string name="text_editor_replace_hint">Заменить на</string>
+    <string name="text_editor_replace_all">Заменить все</string>
+    <string name="text_editor_match_case">Учитывать регистр</string>
+    <string name="text_editor_whole_word">Слово целиком</string>
+    <string name="text_editor_next_match">Следующее совпадение</string>
+    <string name="text_editor_previous_match">Предыдущее совпадение</string>
+    <string name="text_editor_no_match">Нет совпадений</string>
+    <string name="text_editor_bad_expression">Это выражение недопустимо</string>
+    <string name="text_editor_go_to_line">Перейти к строке</string>
+    <string name="text_editor_line">Строка</string>
+    <string name="text_editor_line_numbers">Номера строк</string>
+    <string name="text_editor_wrap">Переносить строки</string>
+    <string name="text_editor_text_size">Размер текста</string>
+    <string name="text_editor_indent">Увеличить отступ</string>
+    <string name="text_editor_outdent">Уменьшить отступ</string>
 </resources>

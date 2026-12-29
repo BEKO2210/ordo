@@ -49,7 +49,14 @@ internal class TextEditorPage private constructor(
 
         /** Ctrl and a letter on a keyboard: "save", "find" or "line". */
         fun onPageKey(key: String)
+
+        fun onPageFound(found: Found)
+
+        fun onPageHistory(canUndo: Boolean, canRedo: Boolean)
     }
+
+    /** What a search came to: the match selected (from 1, or 0 for none) of how many, or more than those. */
+    class Found(val valid: Boolean, val index: Int, val count: Int, val more: Boolean)
 
     private val handler = Handler(Looper.getMainLooper())
     private val nonce = UUID.randomUUID().toString()
@@ -87,6 +94,16 @@ internal class TextEditorPage private constructor(
 
     fun setLook(look: JSONObject) {
         if (isOpen) post(JSONObject().put("type", "look").put("look", look))
+    }
+
+    /** Looks for [query], or for nothing any more; with [jump] the next match is selected. */
+    fun find(query: JSONObject?, jump: Boolean) {
+        if (isOpen) post(JSONObject().put("type", "find").put("query", query ?: JSONObject.NULL).put("jump", jump))
+    }
+
+    /** One of the commands of main.js. */
+    fun act(name: String, argument: Any? = null) {
+        if (isOpen) post(JSONObject().put("type", "do").put("name", name).put("argument", argument))
     }
 
     /** Has [then] run once [text] is exactly what the page shows; with false when that cannot be told. */
@@ -194,6 +211,12 @@ internal class TextEditorPage private constructor(
                 Selection.setSelection(
                     text(), selection.getInt(0).coerceIn(0, text().length), selection.getInt(1).coerceIn(0, text().length)
                 )
+                val (canUndo, canRedo) = message.getBoolean("undo") to message.getBoolean("redo")
+                return { listener.onPageHistory(canUndo, canRedo) }
+            }
+            "found" -> {
+                val found = message.run { Found(getBoolean("valid"), getInt("index"), getInt("count"), getBoolean("more")) }
+                return { listener.onPageFound(found) }
             }
             "key" -> return { listener.onPageKey(message.getString("key")) }
         }

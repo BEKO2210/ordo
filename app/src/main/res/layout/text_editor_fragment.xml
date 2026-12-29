@@ -80,11 +80,31 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <include
+                android:id="@+id/findBar"
+                layout="@layout/text_editor_find_bar" />
+
             <FrameLayout
                 android:id="@+id/pageFrame"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
+
+            <!-- Code reads from left to right, and a bracket would turn around otherwise. -->
+            <HorizontalScrollView
+                android:id="@+id/keyBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layoutDirection="ltr"
+                android:scrollbars="none"
+                android:textDirection="ltr">
+
+                <LinearLayout
+                    android:id="@+id/keyRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/text_editor_key" />
+            </HorizontalScrollView>
         </LinearLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

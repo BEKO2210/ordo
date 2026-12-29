@@ -10,6 +10,7 @@ import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Environment
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -64,15 +65,17 @@ import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.vault.VaultProvider
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 import kotlin.coroutines.resume
+import kotlin.math.abs
 import org.json.JSONObject
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
-    ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener {
+    ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener, GoToLineDialogFragment.Listener {
     private val args by args<Args>()
     private lateinit var argsFile: Path
     private var externalFileStorageRoots: List<String>? = null
@@ -108,6 +111,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     /** The surface to write on; null where only the plain field works. That field holds the text either way. */
     private var page: TextEditorPage? = null
     private var isTextShown = false
+    private lateinit var findBar: TextEditorFindBar
+    private lateinit var keyBar: TextEditorKeyBar
+    private var findBackCallback: OnBackPressedCallback? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -201,6 +207,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
         }
 
+        Settings.TEXT_EDITOR_TEXT_SIZE.valueCompat.let { if (it > 0) binding.textEdit.textSize = it.toFloat() }
+
         // TODO: Move reload-prevent here so that we can also handle save-as, etc. Or maybe just get
         //  rid of the mPathLiveData in TextEditorViewModel.
         ThemedFastScroller.create(binding.scrollView)
@@ -222,6 +230,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 ThemedFastScroller.create(it.webView)
             }
         }
+        findBar = TextEditorFindBar(
+            binding.findBar, args.readOnly, wide = resources.configuration.screenWidthDp >= 600, { page }, ::onFindClosed
+        )
+        keyBar = TextEditorKeyBar(binding.keyRow) { command, argument -> page?.act(command, argument) }
+        binding.keyBar.isVisible = hasKeyBar
+        if (viewModel.isFinding) findBar.restore()
         if (savedInstanceState != null) {
             savedInstanceState.getString(STATE_ENCODING)
                 ?.let { viewModel.encoding.value = Charset.forName(it) }
@@ -270,6 +284,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 
+    private val hasKeyBar: Boolean
+        get() = !args.readOnly && resources.configuration.screenHeightDp >= KEY_BAR_MIN_HEIGHT_DP
+
     override fun onDestroyView() {
         page?.close()
         page = null
@@ -302,6 +319,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         updateEncodingMenuItems()
         menu.findItem(R.id.action_show_in_folder)?.isVisible =
             !VaultProvider.isVault(argsFile) && !argsFile.isArchivePath
+        updatePageMenuItems()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
@@ -316,6 +334,30 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
             R.id.action_show_in_folder -> {
                 startActivitySafe(FileListActivity.createShowInFolderIntent(argsFile))
+                true
+            }
+            R.id.action_undo, R.id.action_redo -> {
+                page?.act(if (item.itemId == R.id.action_undo) "undo" else "redo")
+                true
+            }
+            R.id.action_find -> {
+                openFind()
+                true
+            }
+            R.id.action_go_to_line -> {
+                openGoToLine()
+                true
+            }
+            R.id.action_line_numbers, R.id.action_wrap -> {
+                val setting = if (item.itemId == R.id.action_wrap) Settings.TEXT_EDITOR_WRAP else Settings.TEXT_EDITOR_LINE_NUMBERS
+                setting.putValue(!setting.valueCompat)
+                onLookChanged()
+                true
+            }
+            TEXT_SIZE_ITEM -> {
+                Settings.TEXT_EDITOR_TEXT_SIZE.putValue(item.order)
+                binding.textEdit.textSize = item.order.toFloat()
+                onLookChanged()
                 true
             }
             Menu.FIRST -> {
@@ -335,6 +377,65 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun finish() {
         requireActivity().finish()
+    }
+
+    private fun onLookChanged() {
+        page?.setLook(pageLook())
+        updatePageMenuItems()
+    }
+
+    /** What only the page can do is not offered without it. */
+    private fun updatePageMenuItems() {
+        if (!this::menuBinding.isInitialized) return
+        val menu = menuBinding.menu
+        val hasPage = page?.isOpen == true
+        for (id in intArrayOf(R.id.action_find, R.id.action_go_to_line, R.id.action_line_numbers, R.id.action_wrap)) {
+            menu.findItem(id).isVisible = hasPage
+        }
+        for (id in intArrayOf(R.id.action_undo, R.id.action_redo)) menu.findItem(id).isVisible = hasPage && !args.readOnly && !hasKeyBar
+        menu.findItem(R.id.action_line_numbers).isChecked = Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat
+        menu.findItem(R.id.action_wrap).isChecked = Settings.TEXT_EDITOR_WRAP.valueCompat
+        val size = binding.textEdit.textSize
+        menuBinding.textSizeSubMenu.children.find {
+            abs(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, it.order.toFloat(), resources.displayMetrics) - size) < 0.5f
+        }?.isChecked = true
+    }
+
+    private fun openFind() {
+        if (page?.isOpen != true) return
+        // A selection made backwards starts behind its end.
+        val (start, end) = binding.textEdit.run { listOf(selectionStart, selectionEnd) }.map { it.coerceAtLeast(0) }.sorted()
+        findBar.open(binding.textEdit.text!!.substring(start, end))
+        onFindOpened()
+    }
+
+    /** Back closes the bar first, before it asks about unsaved text. */
+    private fun onFindOpened() {
+        viewModel.isFinding = true
+        findBackCallback?.remove()
+        findBackCallback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = findBar.close()
+        }.also { requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, it) }
+    }
+
+    private fun onFindClosed() {
+        viewModel.isFinding = false
+        findBackCallback?.remove()
+        findBackCallback = null
+        page?.webView?.requestFocus()
+    }
+
+    private fun openGoToLine() {
+        if (page?.isOpen != true) return
+        val text = binding.textEdit.text.toString()
+        GoToLineDialogFragment.show(
+            lineCount(text.substring(0, binding.textEdit.selectionEnd.coerceAtLeast(0))), lineCount(text), this
+        )
+    }
+
+    override fun goToLine(line: Int) {
+        page?.act("line", line)
+        page?.webView?.requestFocus()
     }
 
     private fun onEncodingChanged(encoding: Charset) {
@@ -429,7 +530,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             if (!isTextShown) return
             binding.progress.fadeOutUnsafe()
             showText(true)
-            page?.webView?.requestFocus()
+            updatePageMenuItems()
+            keyBar.setHistory(canUndo = false, canRedo = false)
+            findBar.resume()
+            if (findBar.isOpen) onFindOpened() else page?.webView?.requestFocus()
         }
 
         override fun onPageLost(wasOpen: Boolean) {
@@ -438,14 +542,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             binding.scrollView.isVisible = true
             if (isTextShown) binding.progress.fadeOutUnsafe()
             showText(isTextShown)
+            updatePageMenuItems()
+            findBackCallback?.remove()
             if (wasOpen) showToast(R.string.text_editor_page_lost)
         }
 
         override fun onPageKey(key: String) {
             when (key) {
                 "save" -> save()
+                "find" -> openFind()
+                "line" -> openGoToLine()
             }
         }
+
+        override fun onPageFound(found: TextEditorPage.Found) = findBar.show(found)
+
+        override fun onPageHistory(canUndo: Boolean, canRedo: Boolean) = keyBar.setHistory(canUndo, canRedo)
     }
 
     /** The page looks like the plain field: its size, colours and margins. */
@@ -465,7 +577,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val fileName = argsFile.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
             .put("prose", MimeType.guessFromPath(fileName).value in PROSE_TYPES)
-            .put("readOnly", args.readOnly).put("numbers", false).put("wrap", true)
+            .put("readOnly", args.readOnly)
+            .put("numbers", Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat).put("wrap", Settings.TEXT_EDITOR_WRAP.valueCompat)
             .put("size", (field.textSize / density).toDouble()).put("padding", (field.paddingLeft / density).toDouble())
             .put("rtl", resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
             .put("colors", JSONObject(colors))
@@ -663,7 +776,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private class MenuBinding private constructor(
         val menu: Menu,
         val saveItem: MenuItem,
-        val encodingSubMenu: SubMenu
+        val encodingSubMenu: SubMenu,
+        val textSizeSubMenu: SubMenu
     ) {
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
@@ -675,7 +789,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                         .titleCondensed = charsetName
                 }
                 encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
-                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingSubMenu)
+                val textSizeSubMenu = menu.findItem(R.id.action_text_size).subMenu!!
+                for (size in TEXT_SIZES) textSizeSubMenu.add(Menu.NONE, TEXT_SIZE_ITEM, size, size.toString())
+                textSizeSubMenu.setGroupCheckable(Menu.NONE, true, true)
+                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingSubMenu, textSizeSubMenu)
             }
         }
     }
@@ -683,8 +800,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
 private const val PAPER_DP = 720
 
+/** Below, as on a phone held sideways, the keyboard would leave no line of text beside the bar. */
+private const val KEY_BAR_MIN_HEIGHT_DP = 480
+
+private const val TEXT_SIZE_ITEM = Menu.FIRST + 1
+private val TEXT_SIZES = intArrayOf(12, 14, 16, 18, 20, 24, 28)
+
 /** Written for people: letters of their own width, the keyboard's suggestions, no brackets that close by themselves. */
-private val PROSE_TYPES = setOf("text/plain", "text/markdown", MimeType.GENERIC.value)
+private val PROSE_TYPES = setOf("text/plain", "text/markdown")
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"

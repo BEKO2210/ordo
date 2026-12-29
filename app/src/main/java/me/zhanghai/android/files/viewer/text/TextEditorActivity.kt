@@ -73,6 +73,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Until there is a file to name.
+        setTitle(R.string.ordo_text_title)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
 

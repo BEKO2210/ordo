@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">The editor stopped responding. Check your text below, then save again.</string>
+    <string name="text_editor_find">Find and replace</string>
+    <string name="text_editor_find_hint">Find</string>
+    <string name="text_editor_replace_hint">Replace with</string>
+    <string name="text_editor_replace_all">Replace all</string>
+    <string name="text_editor_match_case">Match case</string>
+    <string name="text_editor_whole_word">Whole word</string>
+    <string name="text_editor_next_match">Next match</string>
+    <string name="text_editor_previous_match">Previous match</string>
+    <string name="text_editor_no_match">No match</string>
+    <string name="text_editor_bad_expression">This expression isn’t valid</string>
+    <string name="text_editor_go_to_line">Go to line</string>
+    <string name="text_editor_line">Line</string>
+    <string name="text_editor_line_numbers">Line numbers</string>
+    <string name="text_editor_wrap">Wrap lines</string>
+    <string name="text_editor_text_size">Text size</string>
+    <string name="text_editor_indent">Indent</string>
+    <string name="text_editor_outdent">Unindent</string>
 </resources>

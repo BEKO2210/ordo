@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">编辑器停止响应。请检查下方文本，然后重新保存。</string>
+    <string name="text_editor_find">查找和替换</string>
+    <string name="text_editor_find_hint">查找</string>
+    <string name="text_editor_replace_hint">替换为</string>
+    <string name="text_editor_replace_all">全部替换</string>
+    <string name="text_editor_match_case">区分大小写</string>
+    <string name="text_editor_whole_word">全字匹配</string>
+    <string name="text_editor_next_match">下一个匹配项</string>
+    <string name="text_editor_previous_match">上一个匹配项</string>
+    <string name="text_editor_no_match">无匹配项</string>
+    <string name="text_editor_bad_expression">此表达式无效</string>
+    <string name="text_editor_go_to_line">转到行</string>
+    <string name="text_editor_line">行</string>
+    <string name="text_editor_line_numbers">行号</string>
+    <string name="text_editor_wrap">自动换行</string>
+    <string name="text_editor_text_size">文字大小</string>
+    <string name="text_editor_indent">增加缩进</string>
+    <string name="text_editor_outdent">减少缩进</string>
 </resources>

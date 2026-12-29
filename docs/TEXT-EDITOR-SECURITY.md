@@ -1,6 +1,6 @@
-# Text editor: security
+# Ordo Text: security
 
-How the editor keeps a file's text intact and other people's text harmless. First which files it opens for other apps, then
+How Ordo's text editor keeps a file's text intact and other people's text harmless. First which files it opens for other apps, then
 [the page it writes on](#the-page).
 
 ## External files

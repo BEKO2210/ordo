@@ -77,7 +77,9 @@ Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schl
 - **Auswählen**: Kästchen stehen in Listen (Papierkorb, Tresor) nur beim Auswählen. „Auswählen“, langes Drücken oder im Papierkorb ein Tipp
   beginnt damit; Zurück beendet zuerst die Auswahl.
 - **Seitenmenü**: über jeder Gruppe steht klein, was sie ist (`NavigationItem.groupTitleRes`), statt einer Linie.
-- **Texteditor**: der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ steht als
+- **Ordo Text** (der Texteditor): Suchen und Ersetzen steht oben auf dem Blatt, ab 600 dp Breite in halb so vielen Zeilen; unten eine Leiste mit
+  Rückgängig, Wiederholen, Einrücken und Zeichen, die auf der Tastatur fehlen (Tasten 48 dp). Unter 480 dp Höhe entfällt sie, Rückgängig und Wiederholen
+  stehen dann unter den drei Punkten. Der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ steht als
   gefülltes Wort daneben, sobald es etwas zu speichern gibt, sonst unter den drei Punkten.
 - **Fenster** (`ThemeOverlay.Ordo.NewDesign.Windows`): Dialoge, Blätter und Menüs liegen überall auf derselben neutralen Fläche.
   Die Hauptaktion ist eine Pille, der Ausweg steht als Text daneben; Löschen für immer ist rot.

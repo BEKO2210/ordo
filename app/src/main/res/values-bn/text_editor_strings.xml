@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">এডিটর সাড়া দেওয়া বন্ধ করেছে। নিচে আপনার টেক্সট দেখে নিন, তারপর আবার সেভ করুন।</string>
+    <string name="text_editor_find">খুঁজুন ও প্রতিস্থাপন করুন</string>
+    <string name="text_editor_find_hint">খুঁজুন</string>
+    <string name="text_editor_replace_hint">যা দিয়ে প্রতিস্থাপন</string>
+    <string name="text_editor_replace_all">সব প্রতিস্থাপন করুন</string>
+    <string name="text_editor_match_case">বড়-ছোট হাতের অক্ষর মেলান</string>
+    <string name="text_editor_whole_word">সম্পূর্ণ শব্দ</string>
+    <string name="text_editor_next_match">পরের মিল</string>
+    <string name="text_editor_previous_match">আগের মিল</string>
+    <string name="text_editor_no_match">কোনো মিল নেই</string>
+    <string name="text_editor_bad_expression">এই এক্সপ্রেশনটি সঠিক নয়</string>
+    <string name="text_editor_go_to_line">লাইনে যান</string>
+    <string name="text_editor_line">লাইন</string>
+    <string name="text_editor_line_numbers">লাইন নম্বর</string>
+    <string name="text_editor_wrap">লাইন ভাঁজ করুন</string>
+    <string name="text_editor_text_size">টেক্সটের আকার</string>
+    <string name="text_editor_indent">ইনডেন্ট বাড়ান</string>
+    <string name="text_editor_outdent">ইনডেন্ট কমান</string>
 </resources>

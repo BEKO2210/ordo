@@ -3,4 +3,21 @@
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
     <string name="text_editor_page_lost">एडिटर ने जवाब देना बंद कर दिया। नीचे अपना टेक्स्ट जांचें, फिर दोबारा सेव करें।</string>
+    <string name="text_editor_find">ढूंढें और बदलें</string>
+    <string name="text_editor_find_hint">ढूंढें</string>
+    <string name="text_editor_replace_hint">इससे बदलें</string>
+    <string name="text_editor_replace_all">सभी बदलें</string>
+    <string name="text_editor_match_case">बड़े-छोटे अक्षर मिलाएं</string>
+    <string name="text_editor_whole_word">पूरा शब्द</string>
+    <string name="text_editor_next_match">अगला मिलान</string>
+    <string name="text_editor_previous_match">पिछला मिलान</string>
+    <string name="text_editor_no_match">कोई मिलान नहीं</string>
+    <string name="text_editor_bad_expression">यह एक्सप्रेशन मान्य नहीं है</string>
+    <string name="text_editor_go_to_line">लाइन पर जाएं</string>
+    <string name="text_editor_line">लाइन</string>
+    <string name="text_editor_line_numbers">लाइन नंबर</string>
+    <string name="text_editor_wrap">लाइन रैप करें</string>
+    <string name="text_editor_text_size">टेक्स्ट का साइज़</string>
+    <string name="text_editor_indent">इंडेंट बढ़ाएं</string>
+    <string name="text_editor_outdent">इंडेंट घटाएं</string>
 </resources>
