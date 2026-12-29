@@ -51,8 +51,8 @@ def check(test, why):
         sys.exit("STOP " + why)
 
 # Growth from each cold service's own baseline, in KiB. See PdfLimits.kt.
-MAX_RSS = 224 * 1024
-MAX_AS = 240 * 1024
+MAX_RSS = 280 * 1024
+MAX_AS = 344 * 1024
 summary = []
 Reading = namedtuple("Reading", "phase pid time vm vm_peak rss hwm")
 

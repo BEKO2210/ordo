@@ -39,7 +39,8 @@ class PdfLimitsTest {
 
     @Test fun bothGrowthCapsHoldEvenForTheLargestBitmap() {
         val limits = PdfLimits(start, pixelBytes(4000, 4000))
-        val atLimit = PdfMemory(start.vmKiB + 240 * 1024, start.rssKiB + 224 * 1024)
+        val atLimit = PdfMemory(limits.addressLimit / 1024, start.rssKiB + limits.rssGrowthKiB)
+        assertTrue(limits.rssGrowthKiB <= PDF_MAX_RSS_KIB && atLimit.vmKiB - start.vmKiB <= PDF_MAX_AS_BYTES / 1024)
         assertFalse(limits.exceeded(atLimit))
         assertTrue(limits.exceeded(atLimit.copy(vmKiB = atLimit.vmKiB + 1)))
         assertTrue(limits.exceeded(atLimit.copy(rssKiB = atLimit.rssKiB + 1)))
@@ -54,7 +55,7 @@ class PdfLimitsTest {
         val limits = PdfLimits(initial, 0)
         val now = initial.copy(rssKiB = 277_092)
         assertFalse(limits.exceeded(now))
-        assertTrue(limits.exceeded(now.copy(rssKiB = start.rssKiB + 224 * 1024 + 1)))
+        assertTrue(limits.exceeded(now.copy(rssKiB = start.rssKiB + 280 * 1024 + 1)))
         assertTrue(limits.exceeded(now.copy(anonAndShmemKiB = 35_000 + 96 * 1024L + 1)))
         assertTrue(limits.exceeded(now.copy(anonAndShmemKiB = null)))
         assertTrue(PdfLimits(parsePdfMemory(status), 0).exceeded(now))

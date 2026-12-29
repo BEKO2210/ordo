@@ -8,8 +8,8 @@ import java.io.File
 import me.zhanghai.android.files.BuildConfig
 
 private const val MIB = 1024L * 1024
-internal const val PDF_MAX_RSS_KIB = 224L * 1024
-internal const val PDF_MAX_AS_BYTES = 240 * MIB
+internal const val PDF_MAX_RSS_KIB = 280L * 1024
+internal const val PDF_MAX_AS_BYTES = 344 * MIB
 
 internal data class PdfMemory(val vmKiB: Long, val rssKiB: Long, val anonAndShmemKiB: Long? = null) {
     init {
@@ -47,6 +47,7 @@ internal class PdfLimits(private val start: PdfMemory, pixelBytes: Int) {
 
     // SM-X910: +121.3 MiB RSS, +189.6 MiB AS. Subtract two ~21 MiB buffers and round
     // up to 32 MiB blocks. Budget a third buffer for temporary work. See ARCHITECTURE.md.
+    // The ceilings hold the formula for the largest page (64 MB of pixels): 240 MiB of AS left it 17 MiB and failed at random.
     private val buffers = 3L * pixelBytes
     val rssGrowthKiB = minOf(PDF_MAX_RSS_KIB, (96 * MIB + buffers) / 1024)
     val addressLimit = start.vmKiB * 1024 + minOf(PDF_MAX_AS_BYTES, 160 * MIB + buffers)

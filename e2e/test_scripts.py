@@ -531,9 +531,9 @@ class PdfGuardFixtures(unittest.TestCase):
     def test_growth_ceilings_pid_and_recovery_are_mandatory(self):
         for success in (True, False):
             for args, reason in [
-                (dict(peak=152904 + 224 * 1024 + 1), "RSS growth"),
-                (dict(vm_peak=7377168 + 240 * 1024 + 1), "address growth"),
-                (dict(recovery_peak=152904 + 224 * 1024 + 1), "RSS growth"),
+                (dict(peak=152904 + 280 * 1024 + 1), "RSS growth"),
+                (dict(vm_peak=7377168 + 344 * 1024 + 1), "address growth"),
+                (dict(recovery_peak=152904 + 280 * 1024 + 1), "RSS growth"),
                 (dict(base="430"), "app restarted"),
                 (dict(app_growth=16 * 1024 + 1), "app RSS grew"),
                 (dict(recovery=False), "good file"),
