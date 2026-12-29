@@ -15,7 +15,7 @@ test('leaving the brush settles both visible and queued marks without another fr
     requestAnimationFrame(fn) { frames.set(++id, fn); return id; },
     cancelAnimationFrame(key) { frames.delete(key); }
   };
-  runInNewContext(code + '\nreduce = {matches: false};', sandbox);
+  runInNewContext(code + '\nreduce = {matches: false}; tempo = () => 250;', sandbox);
   const ctx = {
     canvas: {width: 480, height: 144},
     drawImage() {}, clearRect() {}, createPattern: () => 'photo',
@@ -36,6 +36,40 @@ test('leaving the brush settles both visible and queued marks without another fr
   brush.finish();
   assert.equal(frames.size, 0);
   assert.equal(marks.length, 3);
+});
+
+test('Auto shows the original only during a hold, including interrupted key presses', () => {
+  const sandbox = {self: {}};
+  runInNewContext(code, sandbox);
+  const held = new Set();
+  const scene = new EventTarget(), button = new EventTarget();
+  button.dataset = {};
+  button.classList = {add: name => held.add(name), remove: name => held.delete(name)};
+  sandbox.initAutoHold(button, scene);
+  assert.ok('tracked' in button.dataset);
+  const down = key => button.dispatchEvent(Object.assign(new Event('keydown', {cancelable: true}), {key}));
+  assert.equal(down('ArrowRight'), true);
+  assert.equal(held.size, 0);
+  for (const key of [' ', 'Enter']) {
+    for (const end of ['keyup', 'blur', 'scenechange']) {
+      assert.equal(down(key), false);
+      assert.ok(held.has('holding'));
+      (end === 'scenechange' ? scene : button).dispatchEvent(new Event(end));
+      assert.equal(held.size, 0);
+    }
+  }
+  let captured;
+  button.setPointerCapture = id => { captured = id; };
+  const press = isPrimary => button.dispatchEvent(Object.assign(new Event('pointerdown'), {isPrimary, pointerId: 7}));
+  press(false);
+  assert.equal(held.size, 0);
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    press(true);
+    assert.equal(captured, 7);
+    assert.ok(held.has('holding'));
+    button.dispatchEvent(new Event(end));
+    assert.equal(held.size, 0);
+  }
 });
 
 function equalizer() {

@@ -43,6 +43,15 @@ class PictureTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pics.dimensions(source)
 
+    def test_wide_screens_share_preload_sizes_and_lazy_images_use_the_actual_slot(self):
+        for lang in site.LANGS:
+            page = site.Page("home", lang, [])
+            sizes = page.image_data("home-dark")[2]
+            self.assertIn("(min-width: 1500px) 432px", sizes)
+            self.assertIn(f'imagesizes="{sizes}"', page.head())
+            self.assertEqual(2, page.shot("home-dark", eager=True).count(f'sizes="{sizes}"'))
+            self.assertEqual(2, page.shot("gallery").count('sizes="auto, '))
+
     def test_manifest_and_encoded_pixels(self):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(pics.export(check=True), 0)

@@ -5,14 +5,22 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
 
-const sandbox = {self: {}, getComputedStyle: () => ({getPropertyValue: () => 'scale(1.15)'})};
+const css = readFileSync(new URL('../../docs/site.css', import.meta.url), 'utf8');
+const sandbox = {self: {}, getComputedStyle: () => ({
+  getPropertyValue: name => css.split(name + ':')[1].split(';')[0].trim()
+})};
 runInNewContext(readFileSync(new URL('../../docs/site.js', import.meta.url), 'utf8'), sandbox);
+sandbox.document = {documentElement: {}};
 
 function scene(count) {
   const animations = new Map(), attributes = new Map();
   const element = name => ({
     animate(frames, timing) {
-      const animation = {frames, timing, reversed: false, reverse() { this.reversed = !this.reversed; }};
+      const animation = {
+        frames, timing, reversed: false,
+        reverse() { this.reversed = !this.reversed; },
+        cancel() { this.oncancel?.(); animations.delete(name); }
+      };
       animations.set(name, animation);
       return animation;
     }
@@ -23,44 +31,49 @@ function scene(count) {
       '--dock': 223 + (col-1)*(21-3*row), '--depth': 83 + 3*row};
     return {...element(i), style: {getPropertyValue: name => String(coords[name])}};
   });
+  const summary = {addEventListener(event, fn) { this[event] = fn; }};
+  const details = {open: false, querySelector: () => summary};
   const flight = {
-    closest: () => ({querySelector: () => ({
+    closest: () => ({querySelector: name => name === 'details' ? details : ({
       setAttribute: (name, value) => attributes.set(name, value),
       removeAttribute: name => attributes.delete(name)
     })}),
     querySelectorAll: () => files, querySelector: element,
     getAnimations: () => [...animations.values()]
   };
-  return {flight, animations, attributes};
+  return {flight, animations, attributes, summary};
 }
 
-test('all nine photos take off separately and land before the folder closes', () => {
+test('all nine photos follow distinct arcs together while the folder settles once', () => {
   const {flight, animations, attributes} = scene(9);
   sandbox.flyFiles(flight, true);
   const lip = animations.get('.cmd-lip');
-  let start = -1, landing = -1;
+  assert.equal(lip.timing.duration, 2500);
+  assert.deepEqual(Array.from(lip.frames, f => f.transform), ['none', 'translateY(3px)', 'none']);
+  const crests = [];
   for (let i = 0; i < 9; i++) {
     const {frames, timing} = animations.get(i);
-    assert.deepEqual(timing, lip.timing);
-    const lift = frames.findLast(frame => frame.transform === frames[0].transform);
-    const drop = frames.find(frame => frame.transform === frames.at(-1).transform);
+    assert.equal(timing.duration, lip.timing.duration);
+    assert.equal(timing.easing, sandbox.easing('film'));
     const positions = frames.map(({transform}) => {
-      const [,x,y] = transform.match(/^translate\(([\d.]+)%,([\d.]+)%\)/);
+      const [,x,y] = transform.match(/^translate\(([\d.]+)%,([\d.]+)%\) rotate/);
       return [+x * .4, +y * .3];
     });
     const row = Math.floor(i / 3), col = i % 3;
     assert.deepEqual(positions[0].map(Math.round), [22 + 48*col, 67 + 37*row]);
     assert.deepEqual(positions.at(-1).map(Math.round), [223 + (col-1)*(21-3*row), 83 + 3*row]);
-    assert.ok(positions.every(([x,y], k) => y >= 20 && x >= (positions[k-1]?.[0] ?? 0)));
-    assert.ok(Math.min(...positions.map(([,y]) => y)) <= 31);
-    assert.ok(frames.some(frame => frame.transform.endsWith('scale(1.2)')));
-    assert.ok(lift.offset > start && drop.offset > landing);
-    assert.ok(lip.frames.some(frame => frame.offset === drop.offset));
-    start = lift.offset;
-    landing = drop.offset;
+    assert.equal(frames[0].offset, 0);
+    assert.equal(frames.at(-1).offset, 1);
+    assert.ok(positions.every(([x,y], k) => y >= 20 && x > (positions[k-1]?.[0] ?? 0)));
+    const [x,y] = positions[frames.findIndex(f => f.offset === .5)];
+    assert.ok(y <= positions[0][1] - 40);
+    if (row) assert.ok(y - crests[i - 3][1] >= 26);
+    if (col) assert.ok(x - crests[i - 1][0] >= 37);
+    crests.push([x,y]);
   }
-  assert.ok(landing < animations.get('.cmd-check').frames.at(-2).offset);
-  assert.equal(animations.get('.cmd-transfer').frames.at(-1).transform, 'scale(1.15)');
+  const transfer = animations.get('.cmd-transfer');
+  assert.equal(transfer.frames.at(-1).transform, 'translate(-30.8%,-7.55%)');
+  assert.ok(transfer.frames.at(-2).offset < animations.get('.cmd-check').frames.at(-2).offset);
   assert.equal(attributes.get('aria-busy'), 'true');
   lip.onfinish();
   assert.equal(attributes.has('aria-busy'), false);
@@ -79,39 +92,35 @@ test('Undo reverses the files and folder in place and cancellation releases the 
   }
 });
 
-test('typing keeps the sentence intact and removes every line cover after the last line', () => {
-  const covers = new Set(), listeners = {};
-  const sentence = Object.freeze({textContent: 'Move nine photos', append: (...rows) => rows.forEach(row => covers.add(row))});
-  const panel = {querySelector: name => name === 'details' ? {open: false} : sentence};
+test('choice changes, leaving the scene and reduced motion settle transfers immediately', () => {
+  const {flight, animations, attributes, summary} = scene(9);
+  const listeners = {};
+  let active = true;
   Object.assign(sandbox, {
-    CSS: {supports: () => true}, Element: class {},
-    IntersectionObserver: class {
-      constructor(show) { this.show = show; }
-      observe() { this.show([{intersectionRatio: 1}]); }
-      disconnect() {}
-    },
-    document: {
-      createRange: () => ({selectNodeContents: text => assert.equal(text, sentence),
-        getClientRects: () => [{width: 90}, {width: 70}]}),
-      createElement: () => ({
-        style: {}, remove() { covers.delete(this); },
-        addEventListener(event, fn) { this[event] = fn; }
-      })
-    }
+    CSS: {supports: () => true}, Element: class { animate() {} getAnimations() {} },
+    motion: {matches: false, addEventListener(event, fn) { this[event] = fn; }}
   });
-  runInNewContext('reduce = {matches: false, addEventListener() {}}', sandbox);
+  runInNewContext('reduce = motion', sandbox);
   sandbox.initCommands({
-    classList: {contains: () => true}, querySelector: () => ({value: 0}),
-    querySelectorAll: name => name === '.cmd-case' ? [panel] : [],
+    classList: {contains: () => active}, querySelectorAll: () => [flight],
     addEventListener(event, fn) { listeners[event] = fn; }
   });
-  assert.equal(covers.size, 2);
-  const [first, last] = covers;
-  assert.match(first.style.cssText, /--letters:9;/);
-  assert.match(last.style.cssText, /--letters:7;/);
-  last.animationend();
-  assert.equal(covers.size, 0);
+  summary.click();
+  assert.ok(animations.size > 0);
   listeners.change();
-  listeners.focusin({target: {closest: () => panel}});
-  assert.equal(covers.size, 0);
+  assert.equal(animations.size, 0);
+  assert.equal(attributes.has('aria-busy'), false);
+  summary.click();
+  active = false;
+  listeners.scenechange();
+  assert.equal(animations.size, 0);
+  active = true;
+  listeners.scenechange();
+  assert.equal(animations.size, 0);
+  summary.click();
+  sandbox.motion.matches = true;
+  sandbox.motion.change();
+  summary.click();
+  assert.equal(animations.size, 0);
+  assert.equal(attributes.has('aria-busy'), false);
 });

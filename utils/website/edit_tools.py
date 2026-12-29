@@ -1,54 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """One picture-editor workbench. Only complete exports from Ordo get a comparison."""
 
+import json
+from math import atan2, degrees
 from pathlib import Path
+
+from .icons import icon
 
 MEDIA = Path(__file__).resolve().parents[2] / "docs/media/edit"
 
 # utils/website/MATERIAL.md. Tap selection needs a separate export from automatic selection.
 FILES = {
     "subject": ("subject-before.jpg", "subject-after.webp"),
-    "cutout": ("cutout-before.jpg", "cutout-after.webp"),
+    "cutout": ("tap-original.jpg", "tap-cut.png", "tap-points.json"),
     "object": ("object-before.jpg", "object-after.jpg", "object-mask.png"),
     "detail": ("detail-small.jpg", "detail-x4.jpg"),
     "auto": ("auto-before.jpg", "auto-after.jpg"),
     "spots": ("spots-before.jpg", "spots-after.jpg"),
-}
-
-# A single drawing annotated six ways. It never stands in for an edited photo.
-BIRD = '''<svg width="0" height="0" aria-hidden="true"><defs>
-<g id="edit-bird">
-<path fill="#d2ebff" d="M0 0h400v204H0z"/>
-<circle cx="308" cy="72" r="37" fill="#ffb965"/>
-<path fill="#8bcabd" d="M0 93 86 41l97 68 66-29 65 21 86-47v90H0z"/>
-<path fill="#43999a" d="M0 88q51-4 127 36l108-27 79 16 86-27v68H0z"/>
-<path fill="#9ce3d6" d="M0 126h400v78H0z"/>
-<path stroke="#e0fff8" stroke-width="4" d="M22 145h34m235-6h73m-49 14h21m-67 30h43m-192 6h50"/>
-<path fill="#193659" d="m0 178 297-35-52 12L0 201Zm64 4-55-64 71 60"/>
-<path fill="#126c64" d="M36 149Q6 146 0 124q27 3 36 25m11 10q-8-27 10-53 10 29-10 53"/>
-<path stroke="#bd481a" stroke-width="5" d="m185 141-6 19m21-20-4 18"/>
-<path fill="#17345f" d="m159 104-59 70 95-55 40-57 55 6-67 8Z"/>
-<path fill="#ff923e" d="M154 107q15 58 54 35 26-19 4-73Z"/>
-<path fill="#1153b2" d="M128 121q26-44 37-52c0-37 47-49 76-5l-33 20-40 24Z"/>
-<path fill="#15b9cc" d="M129 114q33-54 70-32l-29 24-61 43Z"/>
-<path fill="#1164c6" d="m108 149 64-33 27-34-62 40Z"/>
-<path fill="white" d="m189 68 31 16-15 13Z"/>
-<path fill="#17345f" d="m184 60 34-10 22 14-50 9Z"/>
-<circle cx="210" cy="60" r="7" fill="white"/><circle cx="211" cy="60" r="4"/>
-</g></defs></svg>'''
-
-MARKS = {
-    "subject": '<path stroke-dasharray="6 6" d="M92 180 106 151 100 149 158 66Q178 0 244 55L298 68 226 83Q245 134 206 151L202 164H170L174 146 164 138Z"/>',
-    "cutout": '<g fill="#2056dc" stroke="white"><circle cx="152" cy="111" r="11"/><circle cx="209" cy="62" r="11"/></g><circle cx="209" cy="62" r="19"/>',
-    "object": '<path stroke="#ef356e" stroke-width="35" opacity=".8" d="m120 152 77-100-14 66 40-58-18 65"/><circle cx="205" cy="125" r="18" stroke="white"/>',
-    "detail": '''<circle cx="206" cy="66" r="52" fill="#1591c3"/>
-<path fill="#17345f" stroke="none" d="M159 45h87v28h-17v13h-42V73h-28Z"/>
-<path stroke="white" stroke-width="14" stroke-linecap="butt" d="M187 52h14m14 0h14m-42 14h14m14 0h14m-28 14h14"/>
-<path stroke="#193659" stroke-width="12" d="m245 105 53 53"/><circle cx="206" cy="66" r="52" stroke="white" stroke-width="6"/>''',
-    "auto": '''<path d="M308 19v7m0 92v7m-53-53h7m92 0h7m-90-37 5 5m64 64 5 5m0-74-5 5m-64 64-5 5"/>
-<path stroke="white" stroke-width="7" d="M268 156h95m-95 20h95"/><circle fill="#fff" cx="327" cy="156" r="7"/><circle fill="#fff" cx="290" cy="176" r="7"/>''',
-    "spots": '''<g fill="#17345f"><circle cx="92" cy="27" r="3"/><circle cx="48" cy="66" r="4"/><circle cx="262" cy="35" r="3"/></g>
-<circle cx="48" cy="66" r="14" stroke="white"/><circle cx="48" cy="66" r="22"/>''',
 }
 
 
@@ -88,26 +56,77 @@ def photo(path, root, width, height, alt):
                 height = round(height * widths[0] / width)
                 width = widths[0]
     # Keep the outline in the same frame as the receding woodland photo.
-    decoding = "sync" if path.name == "subject-after.webp" else "async"
+    decoding = "sync" if path.name in ("subject-after.webp", "tap-cut.png") else "async"
     return (f'<img loading="lazy" decoding="{decoding}" width="{width}" height="{height}" '
             f'src="{src}"{attributes} alt="{alt}">')
 
 
+def read_taps(paths, w, h):
+    """Keep the original coordinates and alpha channel in the same frame."""
+    with paths[1].open("rb") as png:
+        header = png.read(26)
+    if (header[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or len(header) < 26
+            or int.from_bytes(header[16:20], "big") != w or int.from_bytes(header[20:24], "big") != h
+            or header[25] not in (4, 6)):
+        return None
+    try:
+        data = json.loads(paths[2].read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            data = data.get("points", data.get("taps"))
+        points = [(p["x"], p["y"]) if isinstance(p, dict) else tuple(p) for p in data]
+        first, second = points
+        if first == second or not all(type(v) in (float, int) and 0 <= v <= 1 for x, y in points for v in (x, y)):
+            return None
+    except (KeyError, ValueError, TypeError):
+        return None
+    return points
+
+
+def pair_size(paths, scale=1):
+    if not all(p.is_file() and p.stat().st_size for p in paths):
+        return None
+    size = jpeg_size(paths[0])
+    if not size or not all(size):
+        return None
+    w, h = size
+    if paths[1].suffix == ".jpg" and jpeg_size(paths[1]) != (scale * w, scale * h):
+        return None
+    return size
+
+
+def tap_example(t, w, h, image, result, points):
+    # Split the light between taps at their perpendicular bisector in photo
+    # pixels. The alpha in Ordo's export supplies the entire subject contour.
+    (x, y), (a, b) = points
+    dx, dy = (a - x) * w, (b - y) * h
+    angle = degrees(atan2(dx, -dy))
+    middle = 50 + 50 * ((a + x - 1) * w * dx + (b + y - 1) * h * dy) / (w * abs(dx) + h * abs(dy))
+    light = f"linear-gradient({angle:.3f}deg, black {middle - 5:.2f}%, transparent {middle + 5:.2f}%)"
+    targets = "".join(
+        f'<label class="tap-spot" for="tap-{i}" aria-hidden="true" style="left:{px:.4%};top:{py:.4%}"></label>'
+        for i, (px, py) in enumerate(points, 1))
+    steps = "".join(
+        f'<label><input type="radio" name="tap-step" id="tap-{i}"{" checked" if not i else ""}><span>{label}</span></label>'
+        for i, label in enumerate(("Original", t("1. Tipp", "First tap"), t("2. Tipp", "Second tap"))))
+    return f'''<div class="edit-pair" data-edit="cutout">
+<div class="edit-photos" style="--ratio:{w/h:.5f}">{image}{result}
+<span class="tap-light" aria-hidden="true" style="--split:{light}">{result}</span>{targets}</div>
+<div class="tap-steps" role="group" aria-label="{t("Auswahl", "Selection")}">{steps}</div>
+<small>{t("Tippe nacheinander auf die beiden Markierungen.", "Tap the two markers in turn.")}</small></div>'''
+
+
 def example(tool, en, caption, action, hint):
-    """If even the mask is missing, show only the instructions and the drawing."""
+    """Render a complete comparison or leave the instructions on their own."""
     def t(de, english):
         return english if en else de
 
-    paths = [MEDIA / name for name in FILES[tool]]
-    if not all(p.is_file() and p.stat().st_size for p in paths):
-        return ""
-    size = jpeg_size(paths[0])
-    if not size or not all(size):
+    names = FILES[tool]
+    paths = [MEDIA / name for name in names]
+    scale = 4 if tool == "detail" else 1
+    size = pair_size(paths, scale)
+    if not size:
         return ""
     w, h = size
-    scale = 4 if tool == "detail" else 1
-    if paths[1].suffix == ".jpg" and jpeg_size(paths[1]) != (scale * w, scale * h):
-        return ""
 
     root = ("../" if en else "") + "media/"
     before = t("Vorher", "Before")
@@ -118,6 +137,15 @@ def example(tool, en, caption, action, hint):
     control = ""
     options = ""
     photo_tag, target, switch = "div", "", ""
+    if tool == "cutout":
+        points = read_taps(paths, w, h)
+        if not points:
+            return ""
+        return tap_example(t, w, h, image, result, points)
+    if tool == "auto":
+        hold = t("Foto gedrückt halten, um das Original zu sehen.", "Hold the photo to see the original.")
+        control = f'<button type="button" class="edit-hold" aria-label="{hold}"></button>'
+        options = f'<small>{hold}</small>'
     if tool == "subject":
         # A tap on the photo or on its caption operates the same native control.
         photo_tag, target, switch = "label", ' for="subject-switch"', ' id="subject-switch"'
@@ -167,7 +195,8 @@ def edit_tools(en: bool, preview: bool = False) -> str:
         ("cutout", cutout,
          t("Tippe an, was du ausschneiden willst. Mit jedem weiteren Tipp erweitert dein Handy die Auswahl.",
            "Tap what you want to cut out. Your phone adds to the selection with each tap."),
-         "33 MB", t(("Vollständiges Bild", "Ausgeschnittenes Motiv"), ("Full picture", "Selected cut-out")),
+         "33 MB", t(("Hund auf einem Waldweg", "Hund nach den Tipps auf Kopf und Schwanz"),
+                    ("Dog on a woodland path", "Dog after tapping its head and tail")),
          t("Ausschneiden", "Cut out"), ""),
         ("object", t("Objekt entfernen", "Remove object"),
          t("Male mit dem Finger über das Objekt und tippe auf „Entfernen“. Dein Handy füllt die Stelle passend zur Umgebung.",
@@ -186,9 +215,9 @@ def edit_tools(en: bool, preview: bool = False) -> str:
         ("auto", auto,
          light + t(" Dein Handy misst die Helligkeit im Foto und passt Licht und Kontrast zusammen an.",
            " Your phone checks the brightness of your photo and adjusts light and contrast together."),
-         "", t(("Originalfoto", "Foto mit angepasstem Licht und Kontrast"),
-               ("Original photo", "Photo with light and contrast adjusted")),
-         t("Verbessern", "Improve"), ""),
+         "", t(("Eisvogel auf einem Ast", "Eisvogel nach der automatischen Korrektur von Licht und Kontrast"),
+               ("Kingfisher on a branch", "Kingfisher after automatic light and contrast adjustment")),
+         "Auto", ""),
         ("spots", spots,
          heal + t(" Dein Handy ersetzt ihn durch Farben und Strukturen aus der Umgebung.",
            " Your phone covers it with colours and textures from the surrounding area."),
@@ -200,18 +229,13 @@ def edit_tools(en: bool, preview: bool = False) -> str:
     intro = t("Dein Foto bleibt auf dem Handy. Die ersten vier Werkzeuge findest du im Bildeditor unter „KI“. Sie brauchen ein 64-Bit-Gerät und laufen nach dem einmaligen Download offline.",
               "Your photo stays on your phone. Find the first four tools under AI in the picture editor. They need a 64-bit device and work offline after a one-time download.")
     panels = []
-    drawings = False
     for tool, name, text, size, caption, action, hint in tools:
         visual = example(tool, en, caption, action, hint)
-        if not visual:
-            drawings = True
-            visual = f'''<svg class="edit-sketch" viewBox="0 0 400 204" aria-hidden="true"><use href="#edit-bird"/>
-<g fill="none" stroke="#17345f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{MARKS[tool]}</g></svg>'''
         download = t("Ohne Download", "No download")
         if size:
             download = t("Einmaliger Download von rund ", "One-time download of about ") + size
-        panels.append(f'''<label><input type="radio" name="edit-tool" value="{tool}" aria-describedby="about-{tool}"{" checked" if not panels else ""}><span>{name}</span></label>
+        panels.append(f'''<label><input type="radio" name="edit-tool" value="{tool}" aria-describedby="about-{tool}"{" checked" if not panels else ""}><span>{icon(tool)}{name}</span></label>
 <div class="edit-panel">{visual}<div id="about-{tool}"><p>{text}</p><small>{download}</small></div></div>''')
     return f'''<div class="edit-tools" data-tools><p>{intro}</p>
-{BIRD if drawings else ""}<fieldset><legend>{t("Werkzeug wählen", "Choose a tool")}</legend>
+<fieldset><legend>{t("Werkzeug wählen", "Choose a tool")}</legend>
 {"".join(panels)}</fieldset></div>'''
