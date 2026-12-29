@@ -60,7 +60,7 @@ Aktuelle Version 1.4.0 · [alle Releases](https://github.com/BEKO2210/ordo/relea
 
 Letzte Dateien, Kategorien und Speicher bleiben griffbereit. Suche nach Namen oder Text in Dateien und kopiere, verschiebe, benenne um, teile oder archiviere deine Treffer. Ordo öffnet außerdem PDFs und Texte, verwaltet installierte Apps und verbindet sich mit FTP-, SFTP-, SMB- und WebDAV-Servern.
 
-Während Ordo ein Bild ersetzt, eine lokale Datei speichert oder eine Teildatei schreibt, können der Ordner und seine übergeordneten Ordner in Benutzung sein. Warte, bis der Vorgang abgeschlossen ist, bevor du diese Ordner umbenennst, verschiebst oder löschst.
+Während Ordo ein Bild ersetzt oder eine lokale Datei speichert, können der Ordner und seine übergeordneten Ordner in Benutzung sein. Beim Verschieben oder endgültigen Löschen kannst du es erneut versuchen, den belegten Ordner überspringen oder den Vorgang abbrechen.
 
 Im neuen Design öffnet ein Tipp auf eine installierte App ein Aktionsblatt mit App-Symbol und Namen sowie Zeichen für Öffnen, App-Info, APK sichern und Deinstallieren. Öffnen erscheint nur bei startbaren Apps, Deinstallieren nur bei Nicht-System-Apps. Klassisch behält sein Textmenü.
 

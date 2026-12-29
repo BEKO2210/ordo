@@ -60,7 +60,7 @@ Current version 1.4.0 · [all releases](https://github.com/BEKO2210/ordo/release
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
 
-While Ordo replaces a picture, saves a local file or writes a temporary copy, its folder and parent folders may be in use. Wait for the operation to finish before renaming, moving or deleting those folders.
+While Ordo replaces a picture or saves a local file, its folder and parent folders may be in use. When moving or permanently deleting files, you can retry, skip a busy folder or cancel the operation.
 
 In the New design, tapping an installed app opens an action sheet with its icon and name, plus symbols for Open, App info, Save APK and Uninstall. Open appears only for launchable apps; Uninstall only for non-system apps. Classic keeps its text popup.
 
