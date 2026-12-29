@@ -2919,7 +2919,7 @@ class ImageEditorFragment : Fragment() {
         // The new design lets a light run over the picture while a model works.
         binding.loading.isVisible = state.loading || state.aiBusy && (studio == null || !Motion.any)
         val ready = !state.loading && state.exportProgress == null && !state.savedCopy
-        val changed = state.hasAi || state.recipe.operations.isNotEmpty() || state.dirty
+        val changed = state.hasAi || state.recipe.operations.isNotEmpty()
         binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = changed
         if (showingOriginal && !changed) setShowingOriginal(false)
         fun historyAction(id: Int, label: Int, step: Int?, enabled: Boolean) {
