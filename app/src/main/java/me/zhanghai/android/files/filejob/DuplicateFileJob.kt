@@ -15,7 +15,7 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.withPartFile
-import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 
 /** A duplicate is always a single regular file. No tree walk, retries or fallback from trash to permanent. */
 internal class DuplicateFileJob(
@@ -44,20 +44,24 @@ internal class DuplicateFileJob(
     // Android/media cannot go into the shared trash. Copy back without replacing a new occupant.
     fun recreateCopies(onBytes: (Long) -> Unit = {}, restored: () -> Unit = {}): Int = recreate.count { (file, keeper) ->
         try {
-            LinuxCopyMove.withNameLock {
-                if (!selection.canRecreate(file, keeper, onBytes)) return@count false
-                // Publish only verified bytes, never a partial or changed copy under the old name.
-                val target = File(file.path)
-                withPartFile(target.parentFile!!) { part ->
-                    val temp = Paths.get(part.path)
+            val source = selection.readKeeper(file, keeper, onBytes) ?: return@count false
+            val target = File(file.path)
+            withPartFile(target.parentFile!!) { part ->
+                val temp = Paths.get(part.path)
+                ImageFileUnits.withCheckedNames {
+                    if (!selection.canPublish(file, source, null, onBytes)) return@count false
                     Paths.get(keeper.path).copyTo(temp, LinkOption.NOFOLLOW_LINKS)
-                    if (!selection.matchesCopy(file, part, onBytes) || !DuplicateSelection.inside(root, target) ||
-                        target.exists()) return@count false
+                }
+                // Hash the completed temporary file outside both locks. Neither name is
+                // trusted across the gap, even if a replacement has the expected length.
+                val copy = selection.readCopy(file, part, onBytes) ?: return@count false
+                ImageFileUnits.withCheckedNames {
+                    if (!selection.canPublish(file, source, copy, onBytes)) return@count false
                     temp.moveTo(Paths.get(file.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
                 }
-                restored()
-                true
             }
+            restored()
+            true
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             false
@@ -80,7 +84,7 @@ internal class UndoAnalysisFileJob(private val original: AnalysisFileJob) : Rest
 }
 
 // The number of reads depends on which keeper validates. Report actual bytes, including rechecks.
-private fun FileJob.progress(title: Int): (Long) -> Unit {
+internal fun FileJob.progress(title: Int): (Long) -> Unit {
     var bytes = 0L
     var next = 0L
     fun report(delta: Long) {

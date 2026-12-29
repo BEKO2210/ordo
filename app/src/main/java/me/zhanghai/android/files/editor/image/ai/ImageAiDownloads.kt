@@ -11,7 +11,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandModel.State
+import me.zhanghai.android.files.editor.image.imageDialog
 
 /**
  * Runs [action] once [model] is on the device. Before that it asks to download it (size, Wi-Fi or mobile data), shows
@@ -51,7 +51,7 @@ private fun Fragment.askToDownload(
     // Download and the private copy both sit on disk until the copy is checked, so room for both is needed.
     if (free < spaceForDownloadAndCopy(missing)) {
         studio?.run { return downloadView(title) {}.fail(getString(R.string.ai_download_no_space)) }
-        MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_no_space)
+        imageDialog(requireContext()).setTitle(title).setMessage(R.string.ai_download_no_space)
             .setPositiveButton(android.R.string.ok, null).show()
         return
     }
@@ -67,7 +67,7 @@ private fun Fragment.askToDownload(
         append(getString(R.string.image_editor_ai_download_text, size))
     }
     studio?.run { return askToDownload(title, message, size) { mobileData -> start(model, title, mobileData, studio, action) } }
-    MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(message)
+    imageDialog(requireContext()).setTitle(title).setMessage(message)
         .setPositiveButton(getString(R.string.image_editor_ai_download, size)) { _, _ -> start(model, title, false, null, action) }
         .setNeutralButton(R.string.ai_mobile_data) { _, _ -> start(model, title, true, null, action) }
         .setNegativeButton(R.string.image_editor_cancel, null)
@@ -85,7 +85,7 @@ private fun Fragment.start(
         } else if (studio != null) {
             studio.downloadView(title) {}.fail(getString(R.string.ai_download_failed))
         } else {
-            MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(R.string.ai_download_failed)
+            imageDialog(requireContext()).setTitle(title).setMessage(R.string.ai_download_failed)
                 .setPositiveButton(android.R.string.ok, null).show()
         }
     }
@@ -171,10 +171,11 @@ interface ModelDownloadView {
 private class DownloadDialog(
     context: Context, title: Int, onHide: () -> Unit, onCancel: () -> Unit
 ) : ModelDownloadView {
-    private val bar = LinearProgressIndicator(context).apply { max = 1000 }
-    private val text = TextView(context)
-    private val dialog = MaterialAlertDialogBuilder(context).setTitle(title)
-        .setView(LinearLayout(context).apply {
+    private val builder = imageDialog(context)
+    private val bar = LinearProgressIndicator(builder.context).apply { max = 1000 }
+    private val text = TextView(builder.context)
+    private val dialog = builder.setTitle(title)
+        .setView(LinearLayout(builder.context).apply {
             val padding = (24 * resources.displayMetrics.density).toInt()
             orientation = LinearLayout.VERTICAL
             setPadding(padding, padding / 2, padding, 0)

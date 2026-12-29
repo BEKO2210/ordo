@@ -11,6 +11,7 @@ import me.zhanghai.android.files.analysis.DuplicateGroup
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.filelist.ContentSearch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -39,14 +40,17 @@ object CommandFiles {
     internal class Preview(val files: List<File>, val duplicates: DuplicateSelection? = null)
 
     internal fun preview(
-        plan: CommandPlan, source: File, root: File, now: Long = System.currentTimeMillis(), active: () -> Boolean = { true }
+        plan: CommandPlan, source: File, root: File, now: Long = System.currentTimeMillis(),
+        active: () -> Boolean = { true }, onBytes: (Long) -> Unit = {}
     ): Preview {
         val filter = Filter.of(plan, now) ?: return Preview(emptyList())
         val files = (source.listFiles() ?: return Preview(emptyList())).filter { file ->
-            active() && file.isFile && !file.name.startsWith(".") && filter.matches(file)
+            active() && file.isFile && !file.name.startsWith(".") &&
+                (!plan.duplicates || !ImageFileUnits.isEditName(file.name)) && filter.matches(file)
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
         if (!plan.duplicates) return Preview(ordered(files, plan, byName = true))
-        val groups = duplicateGroups(files, active)
+        val groups = duplicateGroups(files, active, onBytes)
+        if (!active()) return Preview(emptyList())
         val chosen = ordered(extraCopies(files, groups), plan, byName = true)
         return Preview(chosen, DuplicateSelection(root.path, groups, chosen.map { it.path }.toSet()))
     }
@@ -83,7 +87,7 @@ object CommandFiles {
                 if (child.name.startsWith(".")) continue
                 if (child.isDirectory) {
                     walk(child)
-                } else if (child.isFile &&
+                } else if (child.isFile && (!plan.duplicates || !ImageFileUnits.isEditName(child.name)) &&
                     // inside the storage first: a link to a file outside is never opened, not even to read its text
                     runCatching { child.canonicalPath.startsWith("$rootPath/") }.getOrDefault(false) &&
                     filter.matches(child)) {
@@ -264,11 +268,13 @@ object CommandFiles {
     internal const val MAX_TEXT_TOTAL = 200L * 1024 * 1024
     private const val DAY = 86_400_000L
 
-    private fun duplicateGroups(files: List<File>, active: () -> Boolean) = StorageAnalysis.duplicates(
-        files.map { ScannedFile(it.path, it.length(), it.lastModified()) }, isCancelled = { !active() }
+    private fun duplicateGroups(
+        files: List<File>, active: () -> Boolean, onBytes: (Long) -> Unit = {}
+    ) = StorageAnalysis.duplicates(
+        files.map { ScannedFile(it.path, it.length(), it.lastModified()) }, isCancelled = { !active() }, onBytes = onBytes
     )
 
-    fun extraCopies(files: List<File>): List<File> = extraCopies(files, duplicateGroups(files) { true })
+    fun extraCopies(files: List<File>): List<File> = extraCopies(files, duplicateGroups(files, { true }))
 
     private fun extraCopies(files: List<File>, groups: List<DuplicateGroup>): List<File> {
         val extra = StorageAnalysis.selectExtras(groups).mapTo(hashSetOf()) { it.path }

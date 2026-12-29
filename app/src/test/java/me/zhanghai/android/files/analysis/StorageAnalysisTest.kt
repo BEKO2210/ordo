@@ -335,4 +335,33 @@ class StorageAnalysisTest {
         dir.deleteRecursively()
         assertFalse(StorageAnalysis.isReadable(dir))
     }
+
+    @Test fun sidecarsAndOrphanBackupsNeverEnterTheScanOrAnyCleanupList() {
+        val root = Files.createTempDirectory("edits").toFile()
+        try {
+            val empty = mutableListOf<ScannedFile>()
+            val originals = (1..50).map { File(root, "image$it.jpg").apply { writeText("same") } }
+            val edits = originals.map { File(it.path + ".ordo-edit.json") } + listOf(
+                File(root, "missing.jpg.ordo-edit.json"), File(root, "missing.jpg.ordo-edit.json.bak"),
+                File(root, "lonely/missing.ordo-edit.json.bak"),
+                File(root, ".thumbnails/old.jpg.ordo-edit.json"),
+                File(root, ".trash-storage/old.jpg.ordo-edit.json.bak")
+            )
+            edits.forEach { it.parentFile!!.mkdirs(); it.writeText("same edit") }
+            val scan = StorageAnalysis.scan(root, { false }, empty) {}
+            assertEquals(originals.map { it.path }.toSet(), scan.map { it.path }.toSet())
+            assertTrue(empty.isEmpty())
+            assertTrue(StorageAnalysis.duplicates(scan).isEmpty())
+            val raw = edits.map { f(it.path, it.length()) }
+            assertTrue(StorageAnalysis.duplicates(raw).isEmpty())
+            assertTrue(StorageAnalysis.largeFiles(raw, 1).isEmpty())
+            assertTrue(StorageAnalysis.oldFiles(raw, 1000 * day).isEmpty())
+            assertTrue(StorageAnalysis.children(root.path, raw).second.isEmpty())
+            assertTrue(StorageAnalysis.systemTrashFiles(root.path, raw).isEmpty())
+            assertTrue(StorageAnalysis.thumbnailFiles(root.path, raw).isEmpty())
+            assertTrue(StorageAnalysis.quickSelection(raw).isEmpty())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
 }

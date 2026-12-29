@@ -165,9 +165,10 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
         adapter.showsBoxes = Settings.isNewDesign && isSelecting
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
-            onRestore = {
+            onRestore = restore@{
+                val session = viewModel.activeSession ?: return@restore
                 val restorable = selectedEntries().filter { it.isReadable }
-                FileJobService.restoreFromVault(restorable, requireContext())
+                FileJobService.restoreFromVault(restorable, session, requireContext())
                 // A file that cannot be read stays selected: it was not restored, and deleting it is the next step.
                 viewModel.selectedIds -= restorable.map { it.id }.toSet()
                 if (viewModel.selectedIds.isNotEmpty()) {
@@ -378,7 +379,7 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
         adapter.items.filter { it.id in viewModel.selectedIds }
 
     private fun confirmDelete(entries: List<VaultEntry>) {
-        if (viewModel.isUnlocked.value != true || entries.isEmpty()) return
+        if (viewModel.activeSession == null || entries.isEmpty()) return
         deleteDialog = MaterialAlertDialogBuilder(requireContext())
             .setMessage(
                 requireContext().getQuantityString(
@@ -575,6 +576,7 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
                 toggleSelection(entry, holder.bindingAdapterPosition)
             }
             holder.binding.root.setOnClickListener {
+                if (viewModel.activeSession == null) return@setOnClickListener
                 if (!isSelecting && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
                     val videos = items.filter { MimeType.guessFromPath(it.name).isVideo }

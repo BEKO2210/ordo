@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">画像を読み込めません</string>
     <string name="image_recipe_decode_error">画像を開けません</string>
     <string name="image_recipe_saved_unreadable">保存された編集内容を読み込めません</string>
+    <string name="image_editor_draft_unreadable">保存していない変更の一部を復元できませんでした。</string>
     <string name="image_recipe_export_failed">設定を適用しましたが、コピーをエクスポートできませんでした：%1$s</string>
     <string name="image_editor_highlights">ハイライト</string>
     <string name="image_editor_shadows">シャドウ</string>
@@ -392,12 +393,21 @@
     <string name="image_editor_ai_erase_hint">消したい部分をなぞってください。</string>
     <string name="image_editor_ai_quality">最高品質</string>
     <string name="image_editor_ai_quality_needs_ram">最高品質を利用するには、8 GBのメモリを搭載したデバイスが必要です。</string>
-    <string name="image_editor_ai_upscale_hint">4倍の大きさのコピーを保存します（最大32メガピクセル）。</string>
-    <string name="image_editor_ai_save_cutout">切り抜きを保存</string>
+    <string name="image_editor_ai_upscale_hint">画像を4倍に拡大します（最大3200万画素）。</string>
+    <string name="image_editor_ai_save_cutout">切り抜く</string>
     <string name="image_editor_ai_clear">クリア</string>
     <string name="image_editor_ai_erase_run">削除</string>
     <string name="image_editor_ai_upscale_run">拡大</string>
-    <string name="image_editor_ai_saving_cutout">切り抜きを保存中</string>
+    <string name="image_editor_ai_saving_cutout">切り抜いています</string>
+    <string name="image_editor_ai_failed">AI ツールで処理を完了できませんでした。画像は変更されていません。</string>
+    <string name="image_editor_object_removed">オブジェクトを削除しました</string>
+    <string name="image_editor_background_removed">背景を削除しました</string>
+    <string name="image_editor_cut_out">被写体を切り抜きました</string>
+    <string name="image_editor_enlarged">画像を拡大しました</string>
+    <string name="image_editor_save_new_picture">新しい画像として保存します。元の画像はそのまま残ります。</string>
+    <string name="image_editor_picture_saved">新しい画像として保存しました。元の画像はそのまま残ります。</string>
+    <string name="image_editor_selection_empty">まだ何も選択されていません</string>
+    <string name="image_editor_selection_ready">範囲を選択しました</string>
     <string name="image_editor_ai_erasing">オブジェクトを削除中</string>
     <string name="image_editor_ai_upscaling">拡大中</string>
     <string name="image_editor_ai_unsupported">画像AIを利用するには、64ビットデバイスが必要です。</string>
@@ -1007,7 +1017,8 @@
     <string name="analysis_delete">削除</string>
     <string name="analysis_select_all_but_newest">個人用の最も古いコピーを残して余分なコピーを選択</string>
     <string name="duplicate_rule">必ず1つは残ります。</string>
-    <string name="duplicate_order">DCIM などの個人用フォルダ、アプリのフォルダの順に、それぞれ古い順で表示します。一括選択では先頭のコピーと Android/media を除きます。すべて削除するにはフォルダを開いてください。</string>
+    <string name="analysis_interrupted_deletion">クリーンアップ中に Ordo が終了しました。一部のファイルは完全に削除された可能性があります。フォルダとゴミ箱を確認してください。操作はもう元に戻せません。</string>
+    <string name="duplicate_order">DCIM などの個人用フォルダ、アプリやメッセージのフォルダ、キャッシュやサムネイルの順に、それぞれ古い順で表示します。一括選択では先頭のコピーと Android/media を除きます。すべて削除するにはフォルダを開いてください。</string>
     <string name="duplicate_only">残り1つ、削除しません</string>
     <string name="duplicate_kept">残す</string>
     <string name="analysis_installed_apks">同じか新しいバージョンがインストール済みの APK</string>
@@ -1939,9 +1950,6 @@
     <string name="image_editor_hint_curves">線を動かす：上で明るく、下で暗く</string>
     <string name="image_editor_hint_area">ドラッグで移動、点でサイズ変更</string>
     <string name="image_editor_hint_area_brush">変えたい部分をなぞる</string>
-    <string name="image_editor_hint_result">長押しで元の写真と比較</string>
-    <string name="image_editor_ai_erase_more">ほかも消す</string>
-    <string name="image_editor_ai_cutout_more">選び直す</string>
     <string name="image_editor_ai_quality_slow">最高画質（時間がかかります）</string>
     <string name="image_editor_ai_finding">被写体を探しています …</string>
     <string name="image_editor_area_title">どの部分を変えますか？</string>
@@ -1962,6 +1970,8 @@
     <string name="ai_interrupted_text">一部のファイルはすでに移動またはコピーされている可能性があります。もう一度コマンドを実行する前にフォルダを確認してください。</string>
     <string name="file_job_write_recovery_kept_format">元のファイルは %1$s に保存されています。Ordo は復元を完了できませんでした。このフォルダを開いてコピーを取り出してください。</string>
     <string name="vault_pdf_android7_unsupported">この Android バージョンでは保管庫の PDF を開けません。</string>
+    <string name="image_unit_incomplete">一部の画像の編集を転送または削除できませんでした。元のファイルが残っている場合があります。削除する前に転送元と転送先を確認してください。</string>
+    <string name="image_unit_replace_failed">既存の画像と編集を安全に保持できなかったため、置き換えを中止しました。</string>
     <string name="navigation_home">ホーム</string>
     <string name="playlist_reorder">プレイリストの順序を変更</string>
     <string name="playlist_saved">プレイリストを保存しました</string>
@@ -1982,4 +1992,7 @@
     <string name="backup_failed_target_gone">バックアップファイルが見つからないか、空になっているか、変更されています。保存先を確認してもう一度お試しください。</string>
     <string name="trash_move_message_directory_hidden_format">隠しファイルも含めてフォルダ「%1$s」をゴミ箱に移動しますか？</string>
     <string name="trash_move_hidden_contents">フォルダ内の隠しファイルもゴミ箱に移動します。</string>
+    <string name="ftp_password_copied">パスワードをコピーしました</string>
+    <string name="ftp_password_unavailable">FTP パスワードを読み取れません。後でもう一度試すか、新しいパスワードを設定してください。</string>
+    <string name="server_credentials_not_saved">サーバー設定を安全に保存できませんでした。アプリを再起動すると変更が失われる可能性があります。</string>
 </resources>

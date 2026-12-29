@@ -23,10 +23,12 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
-import me.zhanghai.android.files.editor.image.ai.upscaleInputSize
+import me.zhanghai.android.files.editor.image.ai.cutoutAlpha
+import me.zhanghai.android.files.file.isAppPrivateFile
+import me.zhanghai.android.files.filejob.userMessageRes
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.LargeDrafts
-import me.zhanghai.android.files.util.utf8Prefix
+import me.zhanghai.android.files.util.withNameSuffix
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -34,6 +36,10 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +51,8 @@ import kotlinx.coroutines.withContext
 
 data class ImageEditorUiState(
     val preview: Bitmap? = null,
+    /** While showing a quick pass, lay it out at the size of the full pass. */
+    val fullPreviewSize: ImageSize? = null,
     val originalPreview: Bitmap? = null,
     val recipe: EditRecipe = EditRecipe(emptyList()),
     val dirty: Boolean = false,
@@ -61,12 +69,21 @@ data class ImageEditorUiState(
     val unknownOperations: Boolean = false,
     // The saved edit could not be read (damaged, or from a newer version): the original is shown instead.
     val savedRecipeUnreadable: Boolean = false,
+    val draftUnreadable: Boolean = false,
     val looks: List<LookPreview> = emptyList(),
     val savedLooks: List<SavedLookPreview> = emptyList(),
     val lookBasePreview: Bitmap? = null,
     val histogram: Histogram? = null,
     val clippingOverlay: ClippingOverlay? = null,
-    /** Title of the progress dialog: exporting, or one of the AI steps that also write a copy. */
+    val rendering: Boolean = false,
+    val writingDraft: Boolean = false,
+    val hasAi: Boolean = false,
+    val changedGeometry: Boolean = false,
+    val undoName: Int? = null,
+    val redoName: Int? = null,
+    val completedStep: Int? = null,
+    val savedCopy: Boolean = false,
+    val failureMessage: Int = R.string.image_editor_error,
     val exportTitle: Int = R.string.image_editor_exporting,
     /** The AI cut-out's selection over the preview, null without one. */
     val cutoutOverlay: ClippingOverlay? = null,
@@ -94,9 +111,17 @@ class ImageEditorViewModel @JvmOverloads constructor(
     private lateinit var savedLookStore: SavedLookStore
     private var savedLooks: List<SavedLookPreview> = emptyList()
     private lateinit var editor: ImageEditorState
+    private lateinit var draft: ImageSessionDraft
+    private var revision = 0L
+    private var hasSession = false
+    private var privateSource = true
+    private val draftLock = Mutex()
+    private var checkpoint: Job? = null
+    private var switching = false
+    private var aiRunning = false
+    private lateinit var openedSource: Bitmap
     private lateinit var sourcePreview: Bitmap
-    private lateinit var originalHistogram: Histogram
-    private lateinit var originalClippingOverlay: ClippingOverlay
+    private lateinit var sourceAnalysis: PreviewAnalysis
     private var previewEdge = 0
     private var renderJob: Job? = null
     @Volatile private var exportJob: Job? = null
@@ -112,6 +137,20 @@ class ImageEditorViewModel @JvmOverloads constructor(
     private var cropping = false
     private var keepUnreadableBackup = false
 
+    private inline fun <T> readEdit(onFailure: () -> Unit, read: () -> T): T? {
+        try {
+            return read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(AI_TAG, "Cannot restore edit", e)
+        } catch (e: OutOfMemoryError) {
+            Log.w(AI_TAG, "Edit too large to restore", e)
+        }
+        onFailure()
+        return null
+    }
+
     fun initialize(file: File, previewEdge: Int, draftJson: String? = null, draftFileName: String? = null) {
         if (::sourceFile.isInitialized) return
         require(previewEdge > 0)
@@ -123,14 +162,25 @@ class ImageEditorViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
-                    val draft = draftJson ?: ImageEditorDrafts.read(draftFileName)
-                    // A recipe this version cannot read must not lock the picture out of the editor.
-                    val loadedRecipe = try {
-                        store.load(file.toPath())
-                    } catch (_: Exception) {
-                        keepUnreadableBackup = true
-                        null
+                    var draftUnreadable = false
+                    val warn = { draftUnreadable = true }
+                    val text = draftJson ?: draftFileName?.let { readEdit(warn) { ImageEditorDrafts.readRequired(it) } }
+                    val token = text?.takeIf { it.startsWith("ai-") }?.substringBefore('\n')
+                    privateSource = getApplication<Application>().isAppPrivateFile(file.path)
+                    val session = if (token == null) null else readEdit(warn) {
+                        check(!privateSource)
+                        ImageSessionDraft(getApplication(), token, draftLock)
                     }
+                    draft = session ?: ImageSessionDraft(getApplication(), lock = draftLock)
+                    if (session != null) {
+                        readEdit(warn) { session.savedPicture(file) }?.let { output ->
+                            mutableUiState.update { it.copy(loading = false, savedCopy = true, exportedFile = output) }
+                            return@withContext null
+                        }
+                    }
+                    // A recipe this version cannot read must not lock the picture out of the editor.
+                    val protect = { keepUnreadableBackup = true }
+                    val loadedRecipe = readEdit(protect) { store.load(file.toPath()) }
                     // No room for the built-in looks: the picture can still be edited without them.
                     val builtIns = try {
                         lutStore.ensureBuiltInLooks()
@@ -138,7 +188,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
                         Log.w("ImageEditorViewModel", "No built-in looks", e)
                         emptyList()
                     }
-                    val recipe = loadedRecipe?.recipe ?: EditRecipe(emptyList())
+                    var recipe = loadedRecipe?.recipe ?: EditRecipe(emptyList())
                     val initialLooks = builtIns.map { LookPreview(it.lutId, it.key, it.key, null) }.toMutableList()
                     recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.let { operation ->
                         if (initialLooks.none { it.lutId == operation.lutId }) {
@@ -148,41 +198,77 @@ class ImageEditorViewModel @JvmOverloads constructor(
                             }
                         }
                     }
-                    val missingLut = recipe.operations.filterIsInstance<LutOperation>()
+                    var missingLut = recipe.operations.filterIsInstance<LutOperation>()
                         .any { !lutStore.contains(it.lutId) }
+                    val original = decodeOriented(file, previewEdge)
+                    fun render(base: Bitmap, edit: EditRecipe): Bitmap {
+                        if (edit.operations.isEmpty()) return base
+                        val size = RecipeRenderer.outputSize(ImageSize(base.width, base.height), edit)
+                        val (width, height) = fitInside(size.width, size.height, previewEdge)
+                        return BitmapRecipeRenderer.render(base, edit, ImageSize(width, height), lutResolver = lutStore,
+                            onMissingLut = { missingLut = true })
+                    }
+                    var history: ImageHistory? = null
+                    var unsaved: EditRecipe? = null
+                    var base = original
+                    val restored = if (text == null || token != null && session == null) null else readEdit(warn) {
+                        val steps = session?.readHistory(file, text.substringAfter('\n', "").ifEmpty { null }, warn)
+                        val current = steps?.let { it.steps[it.cursor] }
+                        val edit = current?.recipe ?: EditRecipe.parse(text).recipe
+                        val picture = current?.base?.let { draft.preview(it, previewEdge) } ?: original
+                        render(picture, edit).also {
+                            history = steps
+                            unsaved = edit
+                            base = picture
+                        }
+                    }
+                    if (session != null && history == null) draft = ImageSessionDraft(getApplication(), lock = draftLock)
+                    val rendered = restored ?: readEdit(protect) { render(original, recipe) } ?: run {
+                        recipe = EditRecipe(emptyList())
+                        original
+                    }
                     LoadedEditor(
-                        decodeOriented(file, previewEdge), recipe,
+                        base, original, rendered, history, recipe,
                         loadedRecipe?.unknownOperationTypes?.isNotEmpty() == true || missingLut,
-                        draft?.let { runCatching { EditRecipe.parse(it).recipe }.getOrNull() },
+                        unsaved, draftUnreadable,
                         initialLooks,
                         savedLookStore.list().map { SavedLookPreview(it, null) }
                     )
-                }
+                } ?: return@launch
+                openedSource = loaded.original
                 sourcePreview = loaded.preview
-                val sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview) }
-                originalHistogram = sourceAnalysis.histogram
-                originalClippingOverlay = sourceAnalysis.clippingOverlay
+                sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview, source = true) }
+                val analysis = if (loaded.rendered === sourcePreview) sourceAnalysis else
+                    withContext(Dispatchers.Default) { analyzePreview(loaded.rendered) }
                 looks = loaded.looks.filterNot { it.lutId in importedLooks } + importedLooks.values
                 savedLooks = loaded.savedLooks
                 // Unsaved edits that survived process death (see draftJson) replace the saved recipe but keep it as the baseline.
-                val sourceSize = ImageSize(sourcePreview.width, sourcePreview.height)
-                editor = if (loaded.draft != null) ImageEditorState(loaded.draft, loaded.recipe, sourceSize)
-                    else ImageEditorState(loaded.recipe, sourceSize = sourceSize)
+                editor = ImageEditorState(loaded.draft ?: loaded.recipe, loaded.recipe,
+                    ImageSize(openedSource.width, openedSource.height))
+                loaded.history?.let {
+                    editor.load(it)
+                    revision = it.revision
+                    hasSession = true
+                }
                 pendingLut?.let {
                     pendingLut = null
                     editor.set(it)
                     editor.endChange()
+                    revision++
                 }
-                if (editor.recipe.operations.isEmpty()) {
-                    mutableUiState.update { it.snapshot(sourcePreview, sourcePreview, loaded.unknown, sourceAnalysis) }
-                } else {
-                    mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = loaded.unknown) }
-                    requestPreview(immediate = true)
+                val changed = editor.recipe != (loaded.draft ?: loaded.recipe)
+                if (hasSession && draft.persistedRevision < revision) persistHistory()
+                mutableUiState.update {
+                    it.snapshot(loaded.rendered, openedSource, loaded.unknown, analysis)
+                        .copy(savedRecipeUnreadable = keepUnreadableBackup, draftUnreadable = loaded.draftUnreadable)
                 }
+                if (changed || cropping) requestPreview(immediate = true)
                 // Looks was opened before the picture was there.
                 if (lookPreviewsActive) prepareLookPreviews()
-                if (keepUnreadableBackup) mutableUiState.update { it.copy(savedRecipeUnreadable = true) }
-            } catch (_: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(AI_TAG, "Cannot open edit", e)
                 mutableUiState.update { it.copy(loading = false, error = true) }
             } catch (_: OutOfMemoryError) {
                 if (!::editor.isInitialized && ::sourcePreview.isInitialized) sourcePreview.recycle()
@@ -205,39 +291,39 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     // −/+ and the ruler are live before the picture has loaded (monkey seed 1213); until then there is nothing to edit.
     fun beginChange() {
-        if (::editor.isInitialized) editor.beginChange()
+        if (editable) editor.beginChange()
     }
 
     /** Closes a change left open, such as a held −/+ whose view went away before the finger lifted. */
     fun endChange() {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         editor.endChange()
         publishAndRender()
     }
 
     fun set(operation: EditOperation, final: Boolean = true) {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         editor.set(operation)
         if (final) editor.endChange()
         publishAndRender()
     }
 
     fun addLocal(operation: LocalAdjustmentOperation): Int {
-        if (!::editor.isInitialized) return -1
+        if (!editable) return -1
         val index = editor.addLocal(operation)
         publishAndRender()
         return index
     }
 
     fun updateLocal(index: Int, operation: LocalAdjustmentOperation, final: Boolean = true) {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         if (!final) editor.beginChange()
         editor.updateLocal(index, operation, final)
         publishAndRender()
     }
 
     fun updateHeal(operation: HealOperation, final: Boolean = true) {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         if (!final) editor.beginChange()
         editor.updateHeal(operation, final)
         publishAndRender()
@@ -245,34 +331,98 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     /** Moves a layer up or down the stack; returns its new index. */
     fun moveLocal(index: Int, direction: Int): Int {
-        if (!::editor.isInitialized) return index
+        if (!editable) return index
         val moved = editor.moveLocal(index, direction)
         publishAndRender()
         return moved
     }
 
     fun removeLocal(index: Int) {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         editor.removeLocal(index)
         publishAndRender()
     }
 
-    fun undo() { if (::editor.isInitialized && editor.undo()) publishAndRender() }
-    fun redo() { if (::editor.isInitialized && editor.redo()) publishAndRender() }
-    // "Reset all" is in the menu while a big picture still loads, or after loading failed.
-    fun reset() { if (!::editor.isInitialized) return; editor.reset(); publishAndRender() }
+    internal val currentStep get() = if (isLoaded) editor.current else null
+    private val editable get() = isLoaded && !switching && !aiRunning &&
+        uiState.value.exportProgress == null && !uiState.value.savedCopy
 
-    /** Takes back what a tool did since [recipe] was read, as one undoable change. */
-    fun restore(recipe: EditRecipe) { if (!::editor.isInitialized) return; editor.restore(recipe); publishAndRender() }
+    fun undo() {
+        if (!editable) return
+        editor.endChange()
+        editor.previous?.let { moveTo(it) { editor.undo() } }
+    }
+
+    fun redo() {
+        if (!editable) return
+        editor.endChange()
+        editor.next?.let { moveTo(it) { editor.redo() } }
+    }
+
+    fun reset() = restore(ImageStep(null, EditRecipe(emptyList())))
+
+    internal fun restore(step: ImageStep) {
+        if (editable) moveTo(step) { editor.restoreStep(step) }
+    }
+
+    private fun moveTo(target: ImageStep, change: () -> Unit) {
+        if (uiState.value.saving && target.base != editor.current.base) return
+        if (target.base == editor.current.base) {
+            change()
+            publishAndRender()
+            return
+        }
+        switching = true
+        renderJob?.cancel()
+        mutableUiState.update { it.copy(loading = true) }
+        viewModelScope.launch {
+            try {
+                val (preview, analysis) = withContext(ioDispatcher) {
+                    val picture = target.base?.let { draft.preview(it, previewEdge) } ?: openedSource
+                    picture to analyzePreview(picture, source = true)
+                }
+                change()
+                switchSource(preview, analysis)
+                publishAndRender()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(AI_TAG, "Cannot load step", e)
+                mutableUiState.update { it.copy(error = true, loading = false, rendering = false) }
+            } catch (_: OutOfMemoryError) {
+                mutableUiState.update { it.copy(error = true, loading = false, rendering = false) }
+            } finally {
+                switching = false
+            }
+        }
+    }
+
+    private fun switchSource(preview: Bitmap, analysis: PreviewAnalysis) {
+        sourcePreview = preview
+        sourceAnalysis = analysis
+        quickSourceFor = null
+        looksJob?.cancel()
+        lookBasePreview = null
+        lookPreviewRecipe = null
+        lookPreviewCache.clear()
+        looks = looks.map { it.copy(bitmap = null) }
+        savedLooks = savedLooks.map { it.copy(bitmap = null) }
+        eraseStrokes = BrushMask()
+    }
+
+    // The card uses the same source analysis as both buttons. A small thumbnail can lose
+    // isolated highlights or change the apparent saturation, enough to select another recipe.
+    internal val automaticHint: EditRecipe
+        get() = EditRecipe(sourceAnalysis.automatic.filterNot { it.isNeutral() || it in editor.recipe.operations })
 
     fun autoAdjust() {
-        if (!::originalHistogram.isInitialized || !::editor.isInitialized) return
-        editor.setAll(me.zhanghai.android.files.editor.image.autoAdjust(originalHistogram))
+        if (!::sourceAnalysis.isInitialized || !editable) return
+        editor.applyAuto(sourceAnalysis.automatic)
         publishAndRender()
     }
 
     fun clearLook() {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         editor.remove("lut")
         publishAndRender()
     }
@@ -405,7 +555,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
         changeSavedLooks(onComplete) { savedLookStore.delete(id) }
 
     fun applySavedLook(look: SavedLook) {
-        if (!::editor.isInitialized) return
+        if (!editable) return
         editor.setAll(look.recipe.operations)
         publishAndRender()
     }
@@ -430,13 +580,37 @@ class ImageEditorViewModel @JvmOverloads constructor(
     val isLoaded: Boolean
         get() = ::editor.isInitialized
 
-    /** The unsaved recipe for the fragment's saved state; null when nothing is unsaved. */
-    fun draftJson(): String? = if (::editor.isInitialized && editor.isDirty) editor.recipe.toJson() else null
+    fun draftJson(): String? = when {
+        uiState.value.savedCopy -> draft.token
+        !isLoaded -> null
+        hasSession || aiRunning -> {
+            if (draft.persistedRevision >= revision) draft.token
+            else draft.snapshot(sourceFile, editor.history(revision), hasSession)
+        }
+        editor.isDirty -> editor.recipe.toJson()
+        else -> null
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    internal fun discardDraft(restored: String?, previous: String? = null) {
+        val session = if (::draft.isInitialized) draft else null
+        GlobalScope.launch(ioDispatcher) {
+            draftLock.withLock {
+                if (session != null) session.discard()
+                else ImageSessionDraft.discardRestored(getApplication(), restored)
+                ImageEditorDrafts.delete(previous)
+            }
+        }
+    }
 
     fun save() {
-        if (mutableUiState.value.saving) return
+        if (mutableUiState.value.saving || switching || uiState.value.exportProgress != null || uiState.value.savedCopy) return
         if (!::editor.isInitialized) {
             mutableUiState.update { it.copy(saveResult = ImageSaveResult(IllegalStateException("Picture not loaded"))) }
+            return
+        }
+        if (editor.current.base != null) {
+            export(ImageExportOptions(stripMetadata = ImageExportOptionsStore.read().stripMetadata), save = true)
             return
         }
         mutableUiState.update { it.copy(saving = true, saveResult = null) }
@@ -476,20 +650,27 @@ class ImageEditorViewModel @JvmOverloads constructor(
         // Atomic: export progress and results are written from other threads at the same time.
         mutableUiState.update {
             if (it.exportedFile != null || it.error || it.exportTooLarge) {
-                it.copy(exportedFile = null, error = false, exportTooLarge = false)
+                it.copy(exportedFile = if (it.savedCopy) it.exportedFile else null, error = false, exportTooLarge = false, failureMessage = R.string.image_editor_error)
             } else it
         }
     }
 
-    fun export(options: ImageExportOptions) {
-        if (!::editor.isInitialized) return
+    internal fun share(model: me.zhanghai.android.files.viewer.image.EditedShareViewModel) {
+        if (editable && !uiState.value.saving) model.shareStep(sourceFile, editor.current, draft)
+    }
+
+    fun export(options: ImageExportOptions) = export(options, save = false)
+
+    private fun export(options: ImageExportOptions, save: Boolean) {
+        if (!isLoaded || switching || uiState.value.saving || uiState.value.savedCopy || aiRunning) return
+        if (editor.current.base != null && uiState.value.exportProgress != null) return
         exportJob?.cancel()
-        val recipe = editor.recipe
-        exportJob = viewModelScope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
-            val job = coroutineContext[Job]
+        val step = editor.current
+        val running = viewModelScope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            val job = coroutineContext[Job]!!
             try {
-                val output = exportEditedPicture(
-                    getApplication(), sourceFile, recipe, lutStore, options,
+                val output = exportStep(
+                    getApplication(), sourceFile, step, draft, lutStore, options, save = save,
                     // A read-only source folder (SD card, another app's folder) cannot take the copy: use Pictures instead of failing.
                     output = { extension -> exportFiles(
                         exportDirectory(sourceFile.parentFile,
@@ -499,31 +680,46 @@ class ImageEditorViewModel @JvmOverloads constructor(
                     onProgress = { progress -> updateExport(job) { it.copy(exportProgress = progress) } },
                     onMissingLut = { updateExport(job) { it.copy(unknownOperations = true) } }
                 )
-                finishExport(output, job)
+                finishExport(output, job, save)
             } catch (_: CancellationException) {
                 // A restarted export owns progress; clearing here would hide the new job's dialog.
                 updateExport(job, allowCancelled = true) { it.copy(exportProgress = null) }
             } catch (_: ExportTooLargeException) {
                 updateExport(job, allowCancelled = true) { it.copy(exportProgress = null, exportTooLarge = true) }
-            } catch (_: Exception) {
-                updateExport(job, allowCancelled = true) { it.copy(exportProgress = null, error = true) }
+            } catch (e: Exception) {
+                Log.e(AI_TAG, "Export failed", e)
+                updateExport(job, allowCancelled = true) { it.copy(exportProgress = null, error = true,
+                    failureMessage = e.userMessageRes() ?: R.string.image_editor_error) }
             } catch (_: OutOfMemoryError) {
                 // A picture too large for this device's memory says so instead of closing the app.
                 updateExport(job, allowCancelled = true) { it.copy(exportProgress = null, error = true) }
             }
         }
-        mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null) }
-        exportJob?.start()
+        exportJob = running
+        mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null, exportTitle = R.string.image_editor_exporting) }
+        running.invokeOnCompletion { error ->
+            if (error is CancellationException) updateExport(running, allowCancelled = true) { it.copy(exportProgress = null) }
+        }
+        running.start()
     }
 
-    private suspend fun finishExport(output: File, job: Job?) {
+    private suspend fun finishExport(output: File, job: Job, save: Boolean) {
         var published = false
         try {
-            if (job?.isActive != true || exportJob !== job) throw CancellationException()
+            if (!job.isActive || exportJob !== job) throw CancellationException()
             me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(output.path))
-            withContext(Dispatchers.Main.immediate) {
-                if (exportJob !== job) throw CancellationException()
-                mutableUiState.update { it.copy(exportProgress = null, exportedFile = output) }
+            if (save) {
+                draftLock.withLock {
+                    job.ensureActive()
+                    withContext(NonCancellable) {
+                        published = true
+                        draft.finish()
+                    }
+                }
+            }
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                if (!save && (!job.isActive || exportJob !== job)) throw CancellationException()
+                mutableUiState.update { it.copy(exportProgress = null, exportedFile = output, savedCopy = save, dirty = !save && it.dirty) }
                 published = true
             }
         } finally {
@@ -549,14 +745,13 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     fun cancelExport() { exportJob?.cancel() }
 
-    // The AI tools write a new file next to the original instead of a recipe step: a model's result is not a setting
-    // that renders the same on every device and app version, and running it again for every preview would take seconds.
     // One step at a time: closing a model while it runs ends the app in native code, and cancelling cannot stop a run.
     // So the three below are only touched on aiDispatcher, where a close waits for the run before it.
     private val aiDispatcher = Dispatchers.Default.limitedParallelism(1)
     private var tapCutout: ImageAi.TapCutout? = null
     private var tapCutoutFor: Bitmap? = null
     private val cutoutPoints = mutableListOf<Pair<Float, Float>>()
+    private var cutoutMode = AiMode.TAP
     private var cutoutMask: FloatArray? = null
     private var cutoutMaskSize = 0 to 0
     private var aiJob: Job? = null
@@ -566,12 +761,13 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     /** Adds a tap at [x], [y] (0..1 of the preview) to the cut-out and shows what it selects. */
     fun cutoutTap(x: Float, y: Float) {
-        val picture = uiState.value.preview ?: return
+        if (!editable) return
+        cutoutMode = AiMode.TAP
         // Record the tap before the job starts: a cancelled withContext never runs its block, and a later tap
         // would otherwise drop earlier ones that were only queued.
         cutoutPoints += x to y
         val points = cutoutPoints.toList()
-        runOnPreview(picture) {
+        runOnPreview { picture ->
             if (tapCutoutFor !== picture) {
                 tapCutout?.close()
                 tapCutout = ImageAi.TapCutout(getApplication(), picture)
@@ -583,9 +779,10 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     /** Selects the main subject with [model] (u2netp or BiRefNet). */
     fun cutoutAuto(model: ImageAiModel) {
-        val picture = uiState.value.preview ?: return
+        if (!editable) return
+        cutoutMode = AiMode.SUBJECT
         cutoutPoints.clear()
-        runOnPreview(picture) {
+        runOnPreview { picture ->
             closeTapCutoutNow()
             ImageAi.autoMask(getApplication(), model, picture)
         }
@@ -600,63 +797,48 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     val hasCutout get() = cutoutMask != null
 
-    /** Writes the edited picture with everything outside the selection transparent, as a PNG copy. */
     fun saveCutout() {
         val mask = cutoutMask ?: return
         val (width, height) = cutoutMaskSize
-        runAiExport(R.string.image_editor_ai_saving_cutout, "freigestellt", png = true) { picture, _, _ ->
+        runAiStep(cutoutMode, R.string.image_editor_ai_saving_cutout) { picture, _, _ ->
             ImageAi.applyCutout(picture, mask, width, height)
             picture
         }
     }
 
-    /** Fills the painted area with [model] (MI-GAN or LaMa) and writes the result as a copy. */
     fun erase(model: ImageAiModel, painted: BrushMask = eraseStrokes) {
         val strokes = painted.takeIf { it.strokes.isNotEmpty() } ?: return
-        closeTapCutout()
-        runAiExport(R.string.image_editor_ai_erasing, "entfernt") { picture, _, _ ->
+        runAiStep(AiMode.ERASE, R.string.image_editor_ai_erasing) { picture, _, _ ->
             ImageAi.erase(getApplication(), model, picture, strokes)
             picture
         }
     }
 
-    /** Writes the edited picture four times as large (from at most [ImageAi.UPSCALE_MAX_INPUT] pixels) as a copy. */
     fun upscale() {
-        closeTapCutout()
-        runAiExport(R.string.image_editor_ai_upscaling, "x4", renderPixels = ImageAi.UPSCALE_MAX_INPUT) { picture, cancel, progress ->
+        runAiStep(AiMode.UPSCALE, R.string.image_editor_ai_upscaling) { picture, cancel, progress ->
             ImageAi.upscale(getApplication(), picture, cancel, progress)
         }
     }
 
-    /** Deletes a copy that an AI step has just written and the user does not want. */
-    fun discardCopy(file: File) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (file.delete()) me.zhanghai.android.files.provider.linux.media.MediaScanner.scanPaths(listOf(file.path))
-        }
-    }
-
-    /** A picture of [file] at the size of the preview. */
-    suspend fun loadCopy(file: File): Bitmap? = withContext(Dispatchers.IO) {
-        runCatching { decodeOriented(file, previewEdge) }.getOrNull()
-    }
-
-    private fun runOnPreview(picture: Bitmap, step: () -> FloatArray) {
+    private fun runOnPreview(step: (Bitmap) -> FloatArray) {
         aiJob?.cancel()
         mutableUiState.update { it.copy(aiBusy = true) }
         aiJob = viewModelScope.launch {
             try {
+                renderJob?.join()
+                val picture = uiState.value.preview ?: return@launch
                 val started = SystemClock.elapsedRealtime()
                 // Cancelled meanwhile: withContext throws, and the mask of a selection that is gone is not shown.
-                val mask = withContext(aiDispatcher) { step() }
+                val mask = withContext(aiDispatcher) { step(picture) }
                 Log.i(AI_TAG, "mask in ${SystemClock.elapsedRealtime() - started} ms")
                 showCutout(mask, picture.width, picture.height)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                mutableUiState.update { it.copy(error = true) }
+                mutableUiState.update { it.copy(error = true, failureMessage = R.string.image_editor_ai_failed) }
             } catch (_: OutOfMemoryError) {
-                mutableUiState.update { it.copy(error = true) }
+                mutableUiState.update { it.copy(error = true, failureMessage = R.string.image_editor_ai_failed) }
             } finally {
                 // A cancelled step is followed by the next one or by clearCutout, which set it themselves.
                 if (isActive) mutableUiState.update { it.copy(aiBusy = false) }
@@ -668,7 +850,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
         cutoutMask = mask
         cutoutMaskSize = width to height
         // The selection stays as it is, the rest is veiled.
-        val veil = IntArray(mask.size) { if (mask[it] >= .5f) 0 else 0xa0000000.toInt() }
+        val veil = IntArray(mask.size) { ((255 - cutoutAlpha(mask[it])) * 160 / 255) shl 24 }
         mutableUiState.update { it.copy(cutoutOverlay = ClippingOverlay(width, height, veil)) }
     }
 
@@ -686,81 +868,117 @@ class ImageEditorViewModel @JvmOverloads constructor(
         tapCutoutFor = null
     }
 
-    /**
-     * Renders the edited picture at full size (or at most [renderPixels]), hands it to [step] and writes what that
-     * returns as `<name>-<suffix>` next to the original; progress, cancel and result as for [export].
-     */
-    private fun runAiExport(
-        title: Int,
-        suffix: String,
-        png: Boolean = false,
-        renderPixels: Long? = null,
-        step: (picture: Bitmap, shouldCancel: () -> Boolean, onProgress: (Float) -> Unit) -> Bitmap
+    fun consumeStep() {
+        mutableUiState.update { it.copy(completedStep = null) }
+    }
+
+    private fun runAiStep(
+        mode: AiMode, title: Int,
+        step: (Bitmap, () -> Boolean, (Float) -> Unit) -> Bitmap
     ) {
-        if (!::editor.isInitialized) return
-        exportJob?.cancel()
-        val recipe = editor.recipe
-        exportJob = viewModelScope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
-            val context = kotlin.coroutines.coroutineContext
-            val job = context[kotlinx.coroutines.Job]
-            val shouldCancel = { !context.isActive }
+        if (!editable || uiState.value.saving || uiState.value.aiBusy) return
+        if (privateSource) {
+            mutableUiState.update { it.copy(error = true, failureMessage = R.string.image_editor_ai_failed) }
+            return
+        }
+        cutoutPoints.clear()
+        editor.endChange()
+        val before = editor.history(revision)
+        val current = editor.current
+        val changedGeometry = uiState.value.changedGeometry
+        aiRunning = true
+        mutableUiState.update { it.copy(exportProgress = 0f, exportTitle = title, exportedFile = null) }
+        exportJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val job = coroutineContext[Job]!!
+            val cancel = { !job.isActive }
+            var completed: Int? = null
             try {
-                val started = SystemClock.elapsedRealtime()
-                val header = sourceFile.readHeader()
-                // A capped size needs no more source than the export cap; a 50 MP original would only cost memory.
-                val decoded = decodeOriented(sourceFile,
-                    if (renderPixels != null || probeFallbackImageFormat(header) != null) EXPORT_EDGE_CAP else null)
-                val edited = try {
-                    val size = renderPixels?.let { pixels ->
-                        RecipeRenderer.outputSize(ImageSize(decoded.width, decoded.height), recipe).let {
-                            val (width, height) = upscaleInputSize(it.width, it.height, pixels)
-                            ImageSize(width, height)
+                draftLock.withLock {
+                    withContext(ioDispatcher) {
+                        check(!getApplication<Application>().isAppPrivateFile(sourceFile.path))
+                        draft.prepare()
+                        if (draft.persistedRevision < before.revision) {
+                            draft.writeHistory(sourceFile, before, cancel)
+                        }
+                        withContext(aiDispatcher) { closeTapCutoutNow() }
+                        val edited = draft.render(getApplication(), sourceFile, current, lutStore, mode,
+                            onMissingLut = { mutableUiState.update { it.copy(unknownOperations = true) } })
+                        val base = try {
+                            ensureActive()
+                            val result = step(edited, cancel) { progress ->
+                                updateExport(job) { it.copy(exportProgress = progress) }
+                            }
+                            try {
+                                ensureActive()
+                                draft.writePixels(result, mode, cancel)
+                            } finally {
+                                if (result !== edited) result.recycle()
+                            }
+                        } finally {
+                            if (!edited.isRecycled) edited.recycle()
+                        }
+                        var committed = false
+                        try {
+                            ensureActive()
+                            val preview = draft.preview(base, previewEdge)
+                            val analysis = analyzePreview(preview, source = true)
+                            val next = ImageStep(base.copy(changedGeometry = changedGeometry), EditRecipe(emptyList()))
+                            val history = ImageHistory(before.steps.take(before.cursor + 1) + next, before.cursor + 1,
+                                before.revision + 1)
+                            draft.writeHistory(sourceFile, history, cancel)
+                            committed = true
+                            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                                hasSession = true
+                                revision = history.revision
+                                editor.load(history)
+                                switchSource(preview, analysis)
+                                publishAndRender(persist = false)
+                                completed = mode.done
+                            }
+                        } finally {
+                            if (!committed) draft.remove(base)
                         }
                     }
-                    BitmapRecipeRenderer.render(decoded, recipe, size, shouldCancel = shouldCancel, lutResolver = lutStore,
-                        onMissingLut = { updateExport(job) { it.copy(unknownOperations = true) } })
-                } finally {
-                    decoded.recycle()
                 }
-                val rendered = SystemClock.elapsedRealtime()
-                val result = try {
-                    step(edited, shouldCancel) { progress -> updateExport(job) { it.copy(exportProgress = progress) } }
-                } catch (e: Throwable) {
-                    edited.recycle()
-                    throw e
-                }
-                if (result !== edited) edited.recycle()
-                // A model run ends by itself; what was cancelled meanwhile is not written.
-                if (shouldCancel()) {
-                    result.recycle()
-                    throw CancellationException()
-                }
-                val stepped = SystemClock.elapsedRealtime()
-                val format = if (png) ImageExportFormat.PNG else imageExportFormat(header, result.hasTransparentPixel())
-                val output = try {
-                    BitmapRecipeRenderer.write(result, sourceFile, exportFiles(
-                        exportDirectory(sourceFile.parentFile,
-                            android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
-                        sourceFile.nameWithoutExtension, format.extension, suffix
-                    ), format)
-                } finally {
-                    result.recycle()
-                }
-                // The device test reads this: its own clock also counts the screen reads around the dialog.
-                Log.i(AI_TAG, "$suffix: decode+render ${rendered - started} ms, model ${stepped - rendered} ms, " +
-                    "write ${SystemClock.elapsedRealtime() - stepped} ms (${format.extension})")
-                finishExport(output, job)
-            } catch (_: CancellationException) {
-                updateExport(job, allowCancelled = true) { it.copy(exportProgress = null) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: ExportTooLargeException) {
+                mutableUiState.update { it.copy(exportTooLarge = true) }
             } catch (e: Exception) {
-                e.printStackTrace()
-                updateExport(job, allowCancelled = true) { it.copy(exportProgress = null, error = true) }
+                Log.e(AI_TAG, "Image step failed", e)
+                if (isActive) mutableUiState.update { it.copy(error = true,
+                    failureMessage = e.userMessageRes() ?: R.string.image_editor_ai_failed) }
             } catch (_: OutOfMemoryError) {
-                updateExport(job, allowCancelled = true) { it.copy(exportProgress = null, error = true) }
+                mutableUiState.update { it.copy(error = true, failureMessage = R.string.image_editor_ai_failed) }
+            } finally {
+                aiRunning = false
+                mutableUiState.update { it.copy(exportProgress = null, completedStep = completed) }
             }
         }
-        mutableUiState.update { it.copy(exportProgress = 0f, exportedFile = null, exportTitle = title) }
-        exportJob?.start()
+    }
+
+    private fun persistHistory() {
+        val history = editor.history(revision)
+        checkpoint?.cancel()
+        mutableUiState.update { it.copy(writingDraft = true) }
+        checkpoint = viewModelScope.launch {
+            try {
+                draftLock.withLock {
+                    withContext(ioDispatcher) {
+                        val context = coroutineContext
+                        draft.prepare()
+                        draft.writeHistory(sourceFile, history) { !context.isActive }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(AI_TAG, "Cannot keep image draft", e)
+                mutableUiState.update { it.copy(error = true, failureMessage = e.userMessageRes() ?: R.string.image_editor_error) }
+            } finally {
+                if (isActive) mutableUiState.update { it.copy(writingDraft = false) }
+            }
+        }
     }
 
     override fun onCleared() {
@@ -769,10 +987,12 @@ class ImageEditorViewModel @JvmOverloads constructor(
         super.onCleared()
     }
 
-    private fun publishAndRender() {
+    private fun publishAndRender(persist: Boolean = true) {
+        if (persist) revision++
+        if (hasSession && persist && !editor.changing) persistHistory()
         // A selection belongs to the picture it was made on.
         if (cutoutMask != null || aiJob?.isActive == true) clearCutout()
-        mutableUiState.update { it.snapshot(originalPreview = sourcePreview, unknown = it.unknownOperations) }
+        mutableUiState.update { it.snapshot(unknown = it.unknownOperations) }
         requestPreview(immediate = false)
         if (lookPreviewsActive) prepareLookPreviews(immediate = false)
     }
@@ -785,32 +1005,36 @@ class ImageEditorViewModel @JvmOverloads constructor(
             else editor.recipe
         if (recipe.operations.isEmpty()) {
             mutableUiState.update { it.snapshot(
-                sourcePreview, sourcePreview, it.unknownOperations,
-                PreviewAnalysis(originalHistogram, originalClippingOverlay)
+                sourcePreview, it.originalPreview, it.unknownOperations,
+                sourceAnalysis
             ) }
             return
         }
+        mutableUiState.update { it.copy(rendering = true) }
         renderJob = viewModelScope.launch {
             if (!immediate) delay(PREVIEW_DEBOUNCE_MILLIS)
             val naturalSize = RecipeRenderer.outputSize(
                 ImageSize(sourcePreview.width, sourcePreview.height), recipe
             )
+            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
             // When the full preview takes longer than a blink, a coarse pass from a small copy of the source shows
             // every step at once and the full pass follows while the finger rests.
             if (!immediate && fullPreviewMillis > QUICK_PREVIEW_THRESHOLD_MILLIS) {
                 val small = quickSource
                 val quickSize = RecipeRenderer.outputSize(ImageSize(small.width, small.height), recipe)
                 renderPreview(small, recipe, quickSize.width to quickSize.height)?.let { quick ->
-                    mutableUiState.update { it.snapshot(quick, sourcePreview, it.unknownOperations) }
+                    mutableUiState.update {
+                        it.snapshot(quick, it.originalPreview, it.unknownOperations,
+                            fullPreviewSize = ImageSize(size.first, size.second))
+                    }
                 }
             }
-            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
             val started = SystemClock.uptimeMillis()
             val bitmap = renderPreview(sourcePreview, recipe, size) ?: return@launch
             fullPreviewMillis = SystemClock.uptimeMillis() - started
             val analysis = withContext(Dispatchers.Default) { analyzePreview(bitmap) }
             mutableUiState.update { it.snapshot(
-                bitmap, sourcePreview, it.unknownOperations, analysis
+                bitmap, it.originalPreview, it.unknownOperations, analysis
             ) }
         }
     }
@@ -834,7 +1058,11 @@ class ImageEditorViewModel @JvmOverloads constructor(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        e.printStackTrace()
+        Log.e(AI_TAG, "Cannot render preview", e)
+        mutableUiState.update { it.copy(rendering = false, loading = false, error = true) }
+        null
+    } catch (_: OutOfMemoryError) {
+        mutableUiState.update { it.copy(rendering = false, loading = false, error = true) }
         null
     }
 
@@ -842,10 +1070,16 @@ class ImageEditorViewModel @JvmOverloads constructor(
         preview: Bitmap? = this.preview,
         originalPreview: Bitmap? = this.originalPreview,
         unknown: Boolean,
-        analysis: PreviewAnalysis? = null
+        analysis: PreviewAnalysis? = null,
+        fullPreviewSize: ImageSize? = if (preview === this.preview) this.fullPreviewSize else null
     ) = copy(
-        preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
-        dirty = editor.isDirty, canUndo = editor.canUndo, canRedo = editor.canRedo,
+        preview = preview, fullPreviewSize = fullPreviewSize, originalPreview = originalPreview, recipe = editor.recipe,
+        rendering = analysis == null && rendering,
+        hasAi = editor.current.base != null,
+        changedGeometry = editor.current.base?.changedGeometry == true || editor.recipe.operations.any(EditOperation::isGeometry),
+        undoName = editor.current.base?.takeIf { it != editor.previous?.base }?.mode?.done,
+        redoName = editor.next?.base?.takeIf { it != editor.current.base }?.mode?.done,
+        dirty = editor.isDirty && !savedCopy, canUndo = editor.canUndo, canRedo = editor.canRedo,
         loading = preview == null, unknownOperations = unknown,
         // Plain "looks" would be the state's own list, empty until every preview is made.
         looks = this@ImageEditorViewModel.looks, savedLooks = this@ImageEditorViewModel.savedLooks,
@@ -855,20 +1089,59 @@ class ImageEditorViewModel @JvmOverloads constructor(
     )
 }
 
+private val AiMode.done get() = when (this) {
+    AiMode.ERASE -> R.string.image_editor_object_removed
+    AiMode.TAP -> R.string.image_editor_cut_out
+    AiMode.SUBJECT -> R.string.image_editor_background_removed
+    AiMode.UPSCALE -> R.string.image_editor_enlarged
+}
+
 private data class LoadedEditor(
     val preview: Bitmap,
+    val original: Bitmap,
+    val rendered: Bitmap,
+    val history: ImageHistory?,
     val recipe: EditRecipe,
     val unknown: Boolean,
     val draft: EditRecipe?,
+    val draftUnreadable: Boolean,
     val looks: List<LookPreview>,
     val savedLooks: List<SavedLookPreview>
 )
 
+internal suspend fun exportStep(
+    application: Application, sourceFile: File, step: ImageStep, draft: ImageSessionDraft?, lutStore: LutStore,
+    options: ImageExportOptions, output: (String) -> Sequence<File>, onProgress: (Float) -> Unit,
+    onMissingLut: (String) -> Unit, save: Boolean = false
+): File {
+    if (step.base == null) return exportEditedPicture(application, sourceFile, step.recipe, lutStore,
+        options, output, onProgress, onMissingLut)
+    requireNotNull(draft)
+    return draft.lock.withLock {
+        val result = draft.render(application, sourceFile, step, lutStore, maxEdge = options.size.maxEdge,
+            progress = onProgress, onMissingLut = onMissingLut)
+        try {
+            val format = options.format.forPicture(result.hasTransparentPixel(), sourceFile.readHeader().isPngHeader())
+            val context = kotlin.coroutines.coroutineContext
+            context.ensureActive()
+            BitmapRecipeRenderer.write(result, sourceFile, output(format.extension), format,
+                stripMetadata = options.stripMetadata, beforePublish = { part, picture ->
+                    if (save) draft.recordSave(sourceFile, part, picture)
+                    context.ensureActive()
+                })
+        } finally {
+            result.recycle()
+        }
+    }
+}
+
 internal val ImageEditorDrafts = LargeDrafts("image-editor-drafts")
 
-private data class PreviewAnalysis(val histogram: Histogram, val clippingOverlay: ClippingOverlay)
+private data class PreviewAnalysis(
+    val histogram: Histogram, val clippingOverlay: ClippingOverlay, val automatic: List<EditOperation>
+)
 
-private fun analyzePreview(bitmap: Bitmap): PreviewAnalysis {
+private fun analyzePreview(bitmap: Bitmap, source: Boolean = false): PreviewAnalysis {
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     val sampled = IntArray(((bitmap.width + 1) / 2) * ((bitmap.height + 1) / 2))
@@ -876,14 +1149,18 @@ private fun analyzePreview(bitmap: Bitmap): PreviewAnalysis {
     for (y in 0 until bitmap.height step 2) for (x in 0 until bitmap.width step 2) {
         sampled[sampledIndex++] = pixels[y * bitmap.width + x]
     }
+    val histogram = histogramOf(sampled, 1)
+    // Check candidate recipes off the UI thread, once per source, never on a slider move.
     return PreviewAnalysis(
-        histogramOf(sampled, 1), clippingOverlayOf(bitmap.width, bitmap.height, pixels)
+        histogram, clippingOverlayOf(bitmap.width, bitmap.height, pixels),
+        if (source) autoAdjust(histogram) else emptyList()
     )
 }
 
 private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): ClippingOverlay {
     val overlay = IntArray(pixels.size)
     pixels.forEachIndexed { index, color ->
+        if (color ushr 24 == 0) return@forEachIndexed
         val red = color ushr 16 and 0xff
         val green = color ushr 8 and 0xff
         val blue = color and 0xff
@@ -899,13 +1176,13 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
 
 /**
  * The names an export may take, in this order: `<name>-bearbeitet.<ext>`, `-bearbeitet-2`, `-3` … It takes the first that is
- * free once the picture is whole. The AI tools name their copies by their own [suffix].
+ * free once the picture is whole. Saving after an AI step uses the same names.
  */
 internal fun exportFiles(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): Sequence<File> =
     generateSequence(1) { it + 1 }
         .map { if (it == 1) "-$suffix.$extension" else "-$suffix-$it.$extension" }
         // A file name has at most 255 bytes.
-        .map { ending -> File(directory, name.utf8Prefix(255 - ending.toByteArray().size) + ending) }
+        .map { ending -> File(directory, name.withNameSuffix(ending, name.length)) }
 
 /**
  * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the first free name
@@ -939,11 +1216,7 @@ internal suspend fun exportEditedPicture(
         if (fallbackFormat && options.size.maxEdge == null) {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(sourceFile.path, bounds)
-            val sourceEdge = maxOf(bounds.outWidth, bounds.outHeight)
-            val decodedEdge = maxOf(bitmap.width, bitmap.height)
-            if (sourceEdge > EXPORT_EDGE_CAP || (sourceEdge <= 0 && decodedEdge >= EXPORT_EDGE_CAP)) {
-                throw ExportTooLargeException()
-            }
+            requireFullFallbackSize(bounds, bitmap)
         }
         return BitmapRecipeRenderer.export(
             bitmap, recipe, sourceFile, output(format.extension), format, sourceIsOriented = true,
@@ -953,6 +1226,14 @@ internal suspend fun exportEditedPicture(
         )
     } finally {
         bitmap.recycle()
+    }
+}
+
+internal fun requireFullFallbackSize(bounds: BitmapFactory.Options, bitmap: Bitmap) {
+    val sourceEdge = maxOf(bounds.outWidth, bounds.outHeight)
+    val decodedEdge = maxOf(bitmap.width, bitmap.height)
+    if (sourceEdge > EXPORT_EDGE_CAP || (sourceEdge <= 0 && decodedEdge >= EXPORT_EDGE_CAP)) {
+        throw ExportTooLargeException()
     }
 }
 
@@ -989,13 +1270,13 @@ private fun fitInside(width: Int, height: Int, edge: Int): Pair<Int, Int> {
     return maxOf(1, (width * scale).toInt()) to maxOf(1, (height * scale).toInt())
 }
 
-private fun File.readHeader(): ByteArray = inputStream().buffered().use { input ->
+internal fun File.readHeader(): ByteArray = inputStream().buffered().use { input ->
     val header = ByteArray(64)
     val size = input.read(header)
     if (size <= 0) byteArrayOf() else header.copyOf(size)
 }
 
-private const val EXPORT_EDGE_CAP = 4096
+internal const val EXPORT_EDGE_CAP = 4096
 private const val PREVIEW_DEBOUNCE_MILLIS = 30L
 private const val QUICK_PREVIEW_DIVISOR = 3
 private const val QUICK_PREVIEW_THRESHOLD_MILLIS = 120L

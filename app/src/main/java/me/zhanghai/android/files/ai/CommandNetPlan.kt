@@ -288,7 +288,8 @@ internal object CommandNetPlan {
      */
     private fun newFolder(text: String, raw: Map<String, Any?>?, folders: List<String>): String? {
         val name = (raw?.get("destination") as? String)?.trim().orEmpty()
-        if (' ' !in name && '/' !in name || raw?.get("action") !in setOf("move", "copy", "organize")) return null
+        // "delete" with a target is a move the model misread; the net corrects the action and needs the whole name.
+        if (' ' !in name && '/' !in name || raw?.get("action") !in setOf("move", "copy", "organize", "delete")) return null
         // "sdcard/Download/X" and "/Download/X" name a folder from the top of the storage; the net resolves those.
         if (name.substringBefore('/').lowercase() in setOf("", "sdcard", "interner speicher", "internal storage")) return null
         if (folders.any { it.equals(name, true) || it.substringAfterLast('/').equals(name, true) }) return null
@@ -301,7 +302,9 @@ internal object CommandNetPlan {
      * be made, or the net would take one that only sounds alike; the name is asked for instead.
      */
     private fun unknownTarget(text: String, raw: Map<String, Any?>?, folders: List<String>): String? {
-        val name = (raw?.get("destination") as? String)?.trim().orEmpty()
+        val given = (raw?.get("destination") as? String)?.trim().orEmpty()
+        // As the user typed it: a model may write "Application Documents" for "application documents".
+        val name = if (given.isEmpty()) "" else Regex(Regex.escape(given), RegexOption.IGNORE_CASE).findAll(text).lastOrNull()?.value ?: given
         if (' ' !in name || '/' in name || raw?.get("action") !in setOf("move", "copy")) return null
         if (name.any { it.isUpperCase() || it.isDigit() }) return null
         if (folders.any { it.equals(name, true) || it.substringAfterLast('/').equals(name, true) }) return null

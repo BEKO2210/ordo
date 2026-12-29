@@ -126,6 +126,8 @@ class BackupFragment : Fragment() {
 
     /** The file the picker made, kept until the list is loaded: after a rotation the result comes first. */
     private var pendingTarget: Uri? = null
+    // One outstanding picker, from launch through the last storage probe. Null means no request.
+    private var pickerIncludesVault: Boolean? = null
     private var cancelledRestoreJobId = -1
     private var cancelledBackupJobId = -1
 
@@ -164,6 +166,8 @@ class BackupFragment : Fragment() {
         if (result.resultCode == Activity.RESULT_OK && target != null) {
             pendingTarget = target
             startPendingBackup()
+        } else {
+            pickerIncludesVault = null
         }
     }
 
@@ -192,12 +196,15 @@ class BackupFragment : Fragment() {
         @Suppress("DEPRECATION")
         setHasOptionsMenu(true)
         pendingTarget = savedInstanceState?.getParcelableSafe(STATE_PENDING_TARGET)
+        pickerIncludesVault = savedInstanceState?.takeIf { it.containsKey(STATE_PICKER_VAULT) }
+            ?.getBoolean(STATE_PICKER_VAULT)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
         outState.putParcelable(STATE_PENDING_TARGET, pendingTarget)
+        pickerIncludesVault?.let { outState.putBoolean(STATE_PICKER_VAULT, it) }
     }
 
     override fun onCreateView(
@@ -278,7 +285,7 @@ class BackupFragment : Fragment() {
                 ) {
                     // Read from the status, so the answer still finds its restore after a rotation.
                     val preview = BackupStatusLiveData.value as? BackupStatus.RestorePreview
-                    if (preview != null) startRestore(preview, true) else pickTarget()
+                    if (preview != null) startRestore(preview, true) else pickTarget(includeVault = true)
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -556,11 +563,15 @@ class BackupFragment : Fragment() {
                 return@launch
             }
             pendingTarget = null
-            // A second picker (double tap) may answer while the first backup runs: another one would take the screen from
-            // it, and its result, a failure too, would never show.
-            if (BackupStatusLiveData.value !is BackupStatus.Running && validate()) {
+            val includeVault = pickerIncludesVault
+            pickerIncludesVault = null
+            val keys = checkedKeys()
+            val changed = includeVault != (KEY_VAULT in keys) ||
+                (includeVault == true && (!isDeviceSecure || password == null))
+            if (changed) showError(R.string.backup_failed_title)
+            if (!changed && BackupStatusLiveData.value !is BackupStatus.Running && validate()) {
                 FileJobService.backup(
-                    checkedKeys().filter { it != KEY_VAULT }.map { Paths.get(it) }, isVaultChecked,
+                    keys.filter { it != KEY_VAULT }.map { Paths.get(it) }, includeVault == true,
                     target, password, requireContext()
                 )
             } else {
@@ -699,11 +710,11 @@ class BackupFragment : Fragment() {
     }
 
     private fun start() {
-        if (!validate()) {
+        if (pickerIncludesVault != null || !validate()) {
             return
         }
         if (!isVaultChecked) {
-            pickTarget()
+            pickTarget(includeVault = false)
         } else if (isDeviceSecure) {
             biometricPrompt.authenticate(
                 BiometricPrompt.PromptInfo.Builder()
@@ -717,7 +728,9 @@ class BackupFragment : Fragment() {
     }
 
     // The system file picker is the one way to write to USB drives and cloud apps alike.
-    private fun pickTarget() {
+    private fun pickTarget(includeVault: Boolean) {
+        if (pickerIncludesVault != null) return
+        pickerIncludesVault = includeVault
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("application/zip")
@@ -739,6 +752,7 @@ class BackupFragment : Fragment() {
         try {
             createDocumentLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
+            pickerIncludesVault = null
             showToast(R.string.activity_not_found)
         }
     }
@@ -1140,6 +1154,7 @@ class BackupFragment : Fragment() {
     companion object {
         private const val KEY_VAULT = "vault"
 
+        private const val STATE_PICKER_VAULT = "pickerVault"
         private const val STATE_PENDING_TARGET = "pendingTarget"
 
         private const val PASSWORD_MIN_LENGTH = 8

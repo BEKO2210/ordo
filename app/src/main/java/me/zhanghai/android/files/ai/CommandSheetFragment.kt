@@ -51,6 +51,7 @@ import com.google.android.material.transition.MaterialFadeThrough
 import java8.nio.file.Paths
 import java.util.function.Consumer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -116,6 +117,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var executing = false
     // The run itself: never stored in [job], so a new typed command cannot cancel its result and Undo.
     private var runJob: Job? = null
+    private var duplicateJobId: Int? = null
     // Process was killed mid-run: show once, do not start the command again.
     private var interruptedRun = false
 
@@ -222,6 +224,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.setupButton.setOnClickListener { startDownload(mobileData = false) }
         binding.mobileDataButton.setOnClickListener { startDownload(mobileData = true) }
         binding.cancelButton.setOnClickListener {
+            duplicateJobId?.let {
+                FileJobService.cancelJob(it)
+                binding.cancelButton.isEnabled = false
+                return@setOnClickListener
+            }
             CommandEngine.cancel()
             job?.cancel()
             showInput()
@@ -916,14 +923,40 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
     }
 
+    private fun byteProgress(active: () -> Boolean): (Long) -> Unit {
+        val scope = viewLifecycleOwner.lifecycleScope
+        var bytes = 0L
+        var next = 0L
+        return report@{ delta ->
+            bytes += delta
+            val now = SystemClock.elapsedRealtime()
+            if (now < next) return@report
+            next = now + 250
+            val value = bytes
+            scope.launch {
+                if (active() && binding.loadingLayout.isVisible) {
+                    val size = value.asFileSize().formatHumanReadable(requireContext())
+                    binding.loadingText.setText(getString(R.string.duplicate_checking) + " " + size)
+                }
+            }
+        }
+    }
+
     /**
      * Sets [files] on the main thread, right before the preview that shows them, and not at all once the job is
      * cancelled: Confirm takes this list, so it must never be another one than the user sees.
      */
     private suspend fun collect(plan: CommandPlan, source: File) {
         val running = currentCoroutineContext()[Job]
+        if (plan.duplicates) {
+            ready = null
+            show(binding.loadingLayout)
+            binding.loadingText.setText(getString(R.string.duplicate_checking))
+            binding.cancelButton.isVisible = true
+        }
+        val progress = byteProgress { running?.isActive == true && !executing }
         val (found, stamps) = withContext(Dispatchers.IO) {
-            CommandFiles.preview(plan, source, root, active = { running?.isActive != false })
+            CommandFiles.preview(plan, source, root, active = { running?.isActive != false }, onBytes = progress)
                 .let { it to CommandFiles.snapshot(it.files) }
         }
         seen = stamps
@@ -1138,10 +1171,25 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         show(binding.loadingLayout)
         // No second command while this one runs: hide the field that submit() would take.
         binding.commandLayout.isVisible = false
-        binding.cancelButton.isVisible = false
-        binding.loadingText.setText(getString(R.string.ai_running))
+        binding.cancelButton.isVisible = copies != null
+        binding.loadingText.setText(getString(if (copies == null) R.string.ai_running else R.string.duplicate_checking))
+        val completion = CompletableDeferred<CommandRunner.Journal>()
+        if (copies != null) {
+            val progress = byteProgress { !completion.isCompleted }
+            duplicateJobId = FileJobService.runDuplicateCommand(context, { notify ->
+                runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen, copies) {
+                    notify(it)
+                    progress(it)
+                }
+            }) { journal, cancelled ->
+                completion.complete(journal ?: CommandRunner.Journal(
+                    plan.action, emptyList(), emptyList(), if (cancelled) 0 else chosen.size, cancelled = cancelled
+                ))
+            }
+        }
         runJob = UNDO_SCOPE.launch {
-            val journal = runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen, copies)
+            val journal = if (copies != null) completion.await() else
+                runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen)
             scan(context, journal)
             val done = when (plan.action) {
                 "move" -> R.plurals.ai_done_move
@@ -1150,6 +1198,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 else -> R.plurals.ai_done_organize
             }
             var message = context.quantity(done, journal.done, journal.done)
+            if (journal.cancelled) message = context.getString(R.string.analysis_cancelled) + "\n" + message
             // Files changed since the preview are named on their own, not counted twice as "skipped".
             val skipped = journal.skipped - journal.changed
             if (skipped > 0) {
@@ -1160,7 +1209,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
             if (plan.action == "delete" && copies != null) {
                 val paths = journal.trashed.map { it.original.path }.toSet()
-                message += "\n" + DuplicateText.result(context, copies, paths, skipped)
+                if (journal.cancelled) {
+                    if (paths.isNotEmpty()) message += "\n" + context.getString(R.string.duplicate_stays,
+                        DuplicateText.list(context, copies.root, copies.keptFor(paths)))
+                } else message += "\n" + DuplicateText.result(context, copies, paths, skipped)
             }
             withContext(Dispatchers.Main) {
                 screen.show { showDone(it, message, journal, runner, context) }
@@ -1197,9 +1249,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private fun trashFile(file: File, stillSafe: () -> Boolean): CommandRunner.Trashed? {
         if (!Trash.isEnabled) return null
         return try {
-            val entry = Trash.moveToTrashEntry(Paths.get(file.path), stillSafe)
+            val entry = Trash.moveToTrashAndClean(Paths.get(file.path), stillSafe)
             CommandRunner.Trashed(file, Paths.get(entry.file.path))
-        } catch (_: java.io.IOException) {
+        } catch (e: java.io.IOException) {
+            if (e is java.io.InterruptedIOException) throw e
             null
         }
     }
@@ -1214,11 +1267,14 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             trashRoot != null && Trash.withClaim(trashed) {
                 Paths.get(trashed.path).moveTo(Paths.get(entry.original.path),
                     java8.nio.file.LinkOption.NOFOLLOW_LINKS, java8.nio.file.StandardCopyOption.ATOMIC_MOVE)
-                File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX).delete()
+                if (trashed.exists()) throw java.io.IOException("Cannot restore $trashed")
+                Trash.removeInfo(File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX))
             }
         },
         partFiles = partFileJournal,
-        trashEnabled = { Trash.isEnabled }
+        trashEnabled = { Trash.isEnabled },
+        transfer = me.zhanghai.android.files.editor.image.ImageFileUnits::transferLocal,
+        deleteFile = me.zhanghai.android.files.editor.image.ImageFileUnits::deleteLocal
     )
 
     /** Tells the media index about old and new places, so galleries and players stay right. */

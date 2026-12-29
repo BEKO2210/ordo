@@ -15,12 +15,14 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.trash.Trash
 
 class ScannedFile(val path: String, val size: Long, val lastModified: Long, internal val key: Any? = null) {
     val name: String
         get() = path.substringAfterLast('/')
 
+    val isEditFile get() = ImageFileUnits.isEditName(name)
     val inSharedMedia get() = path.contains("/Android/media/", ignoreCase = true)
     val chatBackup get() = inSharedMedia &&
         (name.startsWith("msgstore", true) || name.contains(".crypt", true))
@@ -126,7 +128,7 @@ object StorageAnalysis {
             .takeWhile { !isCancelled() }
             .forEach {
                 last = it
-                if (!it.isFile) return@forEach
+                if (!it.isFile || ImageFileUnits.isEditName(it.name)) return@forEach
                 val key = identity(it, directory = false) ?: return@forEach
                 val size = it.length()
                 files += ScannedFile(it.path, size, it.lastModified(), key)
@@ -165,16 +167,17 @@ object StorageAnalysis {
     /** Thumbnail caches in ".thumbnails" folders (DCIM/.thumbnails and the like): the gallery makes them again. */
     fun thumbnailFiles(root: String, files: List<ScannedFile>): List<ScannedFile> =
         files.filter {
-            it.path.contains("/.thumbnails/", true) && !it.path.removePrefix("$root/").startsWith("Android/", true)
+            !it.isEditFile && it.path.contains("/.thumbnails/", true) &&
+                !it.path.removePrefix("$root/").startsWith("Android/", true)
         }.sortedByDescending { it.size }
 
     /** What other apps deleted into Android's own trash ([Trash.SYSTEM_TRASH_DIRECTORY]); Android empties it itself. */
     fun systemTrashFiles(root: String, files: List<ScannedFile>): List<ScannedFile> =
-        files.filter { it.path.startsWith("$root/${Trash.SYSTEM_TRASH_DIRECTORY}/", true) }
+        files.filter { !it.isEditFile && it.path.startsWith("$root/${Trash.SYSTEM_TRASH_DIRECTORY}/", true) }
             .sortedByDescending { it.size }
 
     fun largeFiles(files: List<ScannedFile>, minSize: Long = LARGE_FILE_SIZE): List<ScannedFile> =
-        files.filter { !it.isHidden && !it.chatBackup && it.size >= minSize }.sortedByDescending { it.size }
+        files.filter { !it.isEditFile && !it.isHidden && !it.chatBackup && it.size >= minSize }.sortedByDescending { it.size }
 
     fun oldFiles(
         files: List<ScannedFile>,
@@ -182,7 +185,9 @@ object StorageAnalysis {
         days: Int = OLD_FILE_DAYS
     ): List<ScannedFile> {
         val limit = now - days * 24L * 60 * 60 * 1000
-        return files.filter { !it.isHidden && !it.chatBackup && it.lastModified in 1 until limit }.sortedByDescending { it.size }
+        return files.filter {
+            !it.isEditFile && !it.isHidden && !it.chatBackup && it.lastModified in 1 until limit
+        }.sortedByDescending { it.size }
     }
 
     fun apkFiles(files: List<ScannedFile>): List<ScannedFile> =
@@ -196,7 +201,7 @@ object StorageAnalysis {
 
     /** What lies directly in [folder]: its subfolders with their total size, and its own files. */
     fun children(folder: String, files: List<ScannedFile>): Pair<List<FolderSize>, List<ScannedFile>> {
-        val inside = files.filter { it.path.startsWith("$folder/") }
+        val inside = files.filter { !it.isEditFile && it.path.startsWith("$folder/") }
         return folderSizes(folder, inside) to inside.filter { '/' !in it.path.substring(folder.length + 1) }
     }
 
@@ -206,14 +211,18 @@ object StorageAnalysis {
         partialHash: ((ScannedFile) -> String?)? = null,
         fullHash: ((ScannedFile) -> String?)? = null,
         isCancelled: () -> Boolean = { false },
+        onBytes: (Long) -> Unit = {},
         /** Called with the share of bytes hashed, 0 to 1. */
         onProgress: (Float) -> Unit = {}
     ): List<DuplicateGroup> {
-        val candidates = files.filter { !it.isHidden && it.size > 0 }
+        val candidates = files.filter { !it.isHidden && it.size > 0 && !it.isEditFile }
             .groupBy { it.size }.values.filter { it.size > 1 }
+            .map { group -> group.filterNot { isCancelled() || ImageFileUnits.hasEdit(File(it.path)) } }
+            .filter { it.size > 1 }
         var hashedBytes = 0L
         var reporter: HashProgress? = null
         fun addHashed(bytes: Long) {
+            onBytes(bytes)
             hashedBytes = (hashedBytes + bytes).coerceAtLeast(hashedBytes)
             reporter?.advance(hashedBytes)
         }
@@ -260,7 +269,7 @@ object StorageAnalysis {
             .map { (digest, group) ->
                 DuplicateGroup(
                     group.sortedWith(
-                        compareBy<ScannedFile> { isAppCopy(it.path) }.thenBy { it.lastModified }
+                        compareBy<ScannedFile> { copyPriority(it.path) }.thenBy { it.lastModified }
                             .thenBy { it.name.length }.thenBy { it.name }.thenBy { it.path }
                     ), digest, group.associate { it.path to keys.getValue(it.path) }
                 )
@@ -303,10 +312,16 @@ object StorageAnalysis {
     }
 
     private val appFolders = Regex(
-        "/(android/(?:media|data|obb)|(?:whatsapp|telegram)(?: [^/]+)?|thumbnails?|caches?)/", RegexOption.IGNORE_CASE
+        "/(android/(?:media|data|obb)|(?:whatsapp|telegram)(?: [^/]+)?)/", RegexOption.IGNORE_CASE
     )
 
-    private fun isAppCopy(path: String) = appFolders.containsMatchIn(path)
+    private val cacheFolders = Regex("/[.]?(?:thumbnails?|caches?)/", RegexOption.IGNORE_CASE)
+
+    private fun copyPriority(path: String) = when {
+        cacheFolders.containsMatchIn(path) -> 2
+        appFolders.containsMatchIn(path) -> 1
+        else -> 0
+    }
 
     internal fun fullDigest(file: ScannedFile, onBytes: (Long) -> Unit = {}) =
         hash(file, Long.MAX_VALUE, { Thread.currentThread().isInterrupted }, onBytes)
@@ -314,7 +329,7 @@ object StorageAnalysis {
     // Manual review still includes messenger copies, even if none can be bulk-selected.
     fun extras(groups: List<DuplicateGroup>): List<ScannedFile> = groups.flatMap { it.files.drop(1) }
 
-    fun quickSelection(visible: List<ScannedFile>) = visible.filterNot { it.inSharedMedia }
+    fun quickSelection(visible: List<ScannedFile>) = visible.filterNot { it.inSharedMedia || it.isEditFile }
 
     fun selectExtras(groups: List<DuplicateGroup>) = quickSelection(extras(groups))
 

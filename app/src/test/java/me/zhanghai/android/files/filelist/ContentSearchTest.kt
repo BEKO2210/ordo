@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.filelist
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.mutate
 import java.io.File
 import java.io.IOException
 import me.zhanghai.android.files.filejob.NioTestFileSystem
@@ -17,6 +19,21 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class ContentSearchTest {
+
+    @Test(timeout = 9000)
+    fun damagedQueriesMatchLiterallyOrAsPatterns() {
+        val samples = listOf("Rechnung", "^Rech\\d+\\.pdf$", "büch", "[a-z]+", "a\\Eb").map { it.toByteArray() }
+        draws(12622, checkMemory = true, edges = samples, generate = { mutate(samples.random(this)) }) { input ->
+            val query = input.decodeToString()
+            val plain = ContentSearch(query, false, true)
+            check(plain.nameMatches(query))
+            val pattern = ContentSearch(query, true, true)
+            val name = "Rech2024.pdf"
+            check(pattern.nameMatches(name) == pattern.contentMatches(stream(name)))
+            check(!plain.contentMatches(stream("\u0000$query")))
+        }
+    }
+
     private fun stream(text: String) = text.toByteArray().inputStream()
 
     @Test

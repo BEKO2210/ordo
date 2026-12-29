@@ -370,16 +370,63 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
-    fun anExistingOrphanEditReservesItsPictureNameDuringRestore() {
+    fun anExistingOrphanEditIsSetAsideDuringRestore() {
         val orphan = file("Photos/p.jpg.ordo-edit.json.bak", "other edit", storage)
         val source = ordoBackupZip("Photos/p.jpg" to "picture".toByteArray())
 
         val done = restore(source, null, 1, 7) as BackupStatus.RestoreDone
 
         assertEquals(1, done.restored)
-        assertEquals("other edit", orphan.readText())
-        assertFalse(File(storage, "Photos/p.jpg").exists())
-        assertEquals("picture", File(storage, "Photos/p (restored).jpg").readText())
+        assertEquals("other edit", File(orphan.path + ".1").readText())
+        assertFalse(orphan.exists())
+        assertEquals("picture", File(storage, "Photos/p.jpg").readText())
+        assertFalse(File(storage, "Photos/p (restored).jpg").exists())
+    }
+
+    @Test
+    fun aLateRecipeInAnOlderBackupFindsTheSamePictureOnBothRestores() {
+        val picture = file("Photos/p.jpg", "picture", storage)
+        val source = ordoBackupZip(
+            "Photos/p.jpg" to picture.readBytes(), "Photos/q.txt" to "q".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json" to "edit".toByteArray(),
+            "Photos/p.jpg.ordo-edit.json.bak" to "old".toByteArray()
+        )
+        repeat(2) { pass ->
+            val done = restore(source, null, 4, 15) as BackupStatus.RestoreDone
+            assertEquals(if (pass == 0) 3 else 0, done.restored)
+            assertEquals(if (pass == 0) 1 else 4, done.skipped)
+            assertEquals(0, done.failed)
+            assertEquals("edit", File(picture.path + EditRecipeStore.SUFFIX).readText())
+            assertEquals("old", File(picture.path + EditRecipeStore.SUFFIX + ".bak").readText())
+            assertEquals(4, picture.parentFile!!.list()!!.size)
+        }
+    }
+
+    @Test
+    fun matchingPictureBytesNeedOnlyOneReadOfTheBackupEvenWithTwoDifferentEdits() {
+        val bytes = Random(417).nextBytes(512 * 1024)
+        val picture = file("Photos/twin.jpg", "", storage).apply { writeBytes(bytes) }
+        val suffix = EditRecipeStore.SUFFIX
+        val old = File(picture.path + suffix).apply { writeText("old") }
+        val source = ordoBackupZip(
+            "Photos/twin.jpg" to bytes, "Photos/twin.jpg$suffix" to "new".toByteArray(),
+            "Photos/twin.jpg$suffix.bak" to "backup".toByteArray(), "Photos/after.txt" to "end".toByteArray()
+        )
+        repeat(2) { pass ->
+            ShadowZipReadArchive.bytesRead = 0L
+            val result = restore(source, null, 4, bytes.size + 12L) as BackupStatus.RestoreDone
+            assertEquals(File(folder.root, "backup.zip").length(), ShadowZipReadArchive.bytesRead)
+            assertEquals(0, result.failed)
+            assertEquals(if (pass == 0) 4 else 0, result.restored)
+            assertEquals(if (pass == 0) 0 else 4, result.skipped)
+            assertEquals("old", old.readText())
+            val restored = File(storage, "Photos/twin (restored).jpg")
+            assertArrayEquals(bytes, restored.readBytes())
+            assertEquals("new", File(restored.path + suffix).readText())
+            assertEquals("backup", File(restored.path + suffix + ".bak").readText())
+            assertEquals("end", File(storage, "Photos/after.txt").readText())
+            assertTrue(restorePartialFiles().isEmpty())
+        }
     }
 
     @Test(timeout = 60_000)
@@ -488,7 +535,7 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
     }
 
     @Test
-    fun aBackupReportsPrivatePictureEditsThatItCannotInclude() {
+    fun aBackupIncludesPrivatePictureEditsBesideTheirPicture() {
         val picture = file("DCIM/${"a".repeat(246)}.jpg", "picture", storage)
         val context = RuntimeEnvironment.getApplication()
         val recipes = EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
@@ -501,11 +548,74 @@ class BackupRestoreSafetyTest : FileJobTestBase() {
         job.runJobOk()
 
         val done = status() as BackupStatus.Done
-        assertEquals(1, done.fileCount)
-        assertEquals(listOf("DCIM/${picture.name}${EditRecipeStore.SUFFIX}"), done.skipped)
+        assertEquals(2, done.fileCount)
+        assertTrue(done.skipped.isEmpty())
         assertTrue(java.nio.file.Files.exists(sidecar))
         ZipFile(target).use { zip ->
             assertEquals("picture", zip.getInputStream(zip.getEntry("DCIM/${picture.name}")).reader().readText())
+            assertArrayEquals(
+                sidecar.toFile().readBytes(),
+                zip.getInputStream(zip.getEntry("DCIM/${picture.name}${EditRecipeStore.SUFFIX}")).use { it.readBytes() }
+            )
+        }
+    }
+
+    @Test
+    fun backupAndRestoreKeepOpaqueAdjacentAndPrivateEditsByteForByte() {
+        for (privately in listOf(false, true)) {
+            val picture = file("Photos-$privately/p.jpg", "picture", storage)
+            val recipes = EditRecipeStore(File(RuntimeEnvironment.getApplication().noBackupFilesDir, "image-edit-recipes").toPath())
+            val sidecar = if (privately) recipes.privateSidecarFor(picture.toPath()) else recipes.sidecarFor(picture.toPath())
+            val edit = byteArrayOf(0, -1, 123, 34)
+            val older = byteArrayOf(-2, 0, 3)
+            sidecar.parent.toFile().mkdirs()
+            sidecar.toFile().writeBytes(edit)
+            File(sidecar.toString() + ".bak").writeBytes(older)
+            val target = file("round-trip-$privately.zip", "")
+            every { Os.readlink(any()) } returns target.path
+            val job = BackupJob(listOf(picture.parentFile!!.path()), false, Uri.fromFile(target), null)
+            BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+            job.runJob()
+            val done = status() as BackupStatus.Done
+            assertEquals(string(R.string.backup_done_toast), ShadowToast.getTextOfLatestToast())
+            assertEquals(3, done.fileCount)
+            assertTrue(done.skipped.isEmpty())
+            ZipFile(target).use { zip ->
+                val prefix = "Photos-$privately/p.jpg"
+                assertArrayEquals(edit, zip.getInputStream(zip.getEntry(prefix + EditRecipeStore.SUFFIX)).use { it.readBytes() })
+                assertArrayEquals(older, zip.getInputStream(zip.getEntry(prefix + EditRecipeStore.SUFFIX + ".bak")).use { it.readBytes() })
+            }
+            recipes.filesFor(picture.toPath()).values.forEach { java.nio.file.Files.delete(it) }
+            assertTrue(picture.delete())
+            val restored = restore(Uri.fromFile(target), null, 3, 14) as BackupStatus.RestoreDone
+            assertEquals(string(R.string.restore_done_title), ShadowToast.getTextOfLatestToast())
+            ShadowToast.reset()
+            assertEquals(listOf(3, 0, 0), listOf(restored.restored, restored.skipped, restored.failed))
+            assertEquals("picture", picture.readText())
+            val found = recipes.filesFor(picture.toPath())
+            assertArrayEquals(edit, found.getValue("").toFile().readBytes())
+            assertArrayEquals(older, found.getValue(".bak").toFile().readBytes())
+        }
+    }
+
+    @Test
+    fun identicalPictureBytesWithDifferentPrivateOrAdjacentEditsAreNotDeduplicatedOnRestore() {
+        for (privately in listOf(false, true)) {
+            val original = file("Edited-$privately/p.jpg", "picture", storage)
+            val recipes = EditRecipeStore(File(RuntimeEnvironment.getApplication().noBackupFilesDir, "image-edit-recipes").toPath())
+            val old = if (privately) recipes.privateSidecarFor(original.toPath()) else recipes.sidecarFor(original.toPath())
+            old.parent.toFile().mkdirs()
+            old.toFile().writeText("old edit")
+            val source = ordoBackupZip(
+                "Edited-$privately/p.jpg" to "picture".toByteArray(),
+                "Edited-$privately/p.jpg${EditRecipeStore.SUFFIX}" to "new edit".toByteArray()
+            )
+            val done = restore(source, null, 2, 15) as BackupStatus.RestoreDone
+            assertEquals(listOf(2, 0, 0), listOf(done.restored, done.skipped, done.failed))
+            assertEquals("old edit", old.toFile().readText())
+            val restored = File(original.parentFile, "p (restored).jpg")
+            assertEquals("picture", restored.readText())
+            assertEquals("new edit", recipes.filesFor(restored.toPath()).getValue("").toFile().readText())
         }
     }
 

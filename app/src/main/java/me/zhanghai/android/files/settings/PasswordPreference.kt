@@ -6,6 +6,13 @@
 package me.zhanghai.android.files.settings
 
 import android.content.Context
+import android.view.WindowManager
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Observer
+import androidx.preference.PreferenceDataStore
 import android.text.method.PasswordTransformationMethod
 import android.util.AttributeSet
 import android.view.View
@@ -33,7 +40,36 @@ class PasswordPreference : EditTextPreference {
         @StyleRes defStyleRes: Int
     ) : super(context, attrs, defStyleAttr, defStyleRes)
 
+    private val passwordObserver = Observer<String> { password ->
+        isEnabled = true
+        if (text != password) text = password
+    }
+
+    override fun onAttached() {
+        super.onAttached()
+        if (isFtpPassword) {
+            isEnabled = Settings.FTP_SERVER_PASSWORD.value != null
+            Settings.FTP_SERVER_PASSWORD.observeForever(passwordObserver)
+        }
+    }
+
+    override fun onDetached() {
+        if (isFtpPassword) Settings.FTP_SERVER_PASSWORD.removeObserver(passwordObserver)
+        super.onDetached()
+    }
+
+    private val isFtpPassword get() = key == context.getString(R.string.pref_key_ftp_server_password)
+
     init {
+        if (isFtpPassword) {
+            preferenceDataStore = object : PreferenceDataStore() {
+                override fun getString(key: String, defValue: String?) = Settings.FTP_SERVER_PASSWORD.value
+                override fun putString(key: String, value: String?) {
+                    val setting = Settings.FTP_SERVER_PASSWORD
+                    if (value.orEmpty() != setting.value.orEmpty()) setting.putValue(value.orEmpty())
+                }
+            }
+        }
         if (summaryProvider is AndroidXEditTextPreference.SimpleSummaryProvider) {
             summaryProvider = SimpleSummaryProvider
         }
@@ -77,4 +113,14 @@ class PasswordPreference : EditTextPreference {
             }
         }
     }
+}
+
+/** A preference dialog has its own window, including when restored after rotation. */
+internal fun FragmentActivity.protectCredentials() {
+    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+        override fun onFragmentStarted(fm: FragmentManager, f: Fragment) {
+            (f as? DialogFragment)?.dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }, true)
 }

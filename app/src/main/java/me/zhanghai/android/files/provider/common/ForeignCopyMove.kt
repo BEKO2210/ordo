@@ -193,7 +193,7 @@ internal object ForeignCopyMove {
      * then lies beside [source] too.
      */
     @Throws(IOException::class)
-    private fun requireOtherFile(source: Path, target: Path) {
+    internal fun requireOtherFile(source: Path, target: Path) {
         if (source.fileName?.toString() != target.fileName?.toString()) return
         if (source == target) {
             throw FileSystemException(source.toString(), target.toString(), "Source and target are the same file")

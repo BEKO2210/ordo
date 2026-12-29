@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
@@ -73,6 +76,40 @@ import org.robolectric.shadows.ShadowToast
     instrumentedPackages = [ARCHIVER_PACKAGE]
 )
 class ArchiveBackupRestoreTest : FileJobTestBase() {
+
+    @Test(timeout = 9000)
+    fun generatedBackupsRestoreTheWholeTree() {
+        // The backup format records files and their ancestors. Empty folders have no entry.
+        draws(12620, count = 16, generate = { List(128) { legalName() }.joinToString("\n").toByteArray() }) { input ->
+            val names = input.decodeToString().lines().filter { it.isValidNewFileName }
+            if (names.isEmpty()) return@draws
+            val docs = File(storage, "Docs")
+            try {
+                ShadowToast.reset()
+                val expected = names.mapIndexed { index, name ->
+                    val path = "$index/$name"
+                    val data = Random(index).nextBytes(index)
+                    File(docs, path).apply { parentFile!!.mkdirs(); writeBytes(data) }
+                    path to data.toList()
+                }.toMap()
+                runBackup(docs)
+                val saved = status() as BackupStatus.Done
+                check(saved.fileCount == expected.size && saved.skipped.isEmpty())
+                check(docs.deleteRecursively())
+                val done = restore(Uri.fromFile(target), saved.fileCount, saved.size) as BackupStatus.RestoreDone
+                check(done.failed == 0 && done.restored == expected.size)
+                val files = docs.walkTopDown().filter { it.isFile }.associate {
+                    it.relativeTo(docs).path to it.readBytes().toList()
+                }
+                check(files == expected)
+                check(docs.list()!!.toSet() == names.indices.map { it.toString() }.toSet())
+            } finally {
+                if (docs.exists()) check(docs.deleteRecursively())
+                if (target.exists()) check(target.delete())
+            }
+        }
+    }
+
     private lateinit var storage: File
 
     /** What the backup target's file system reports: size of the picked file, and free space. */

@@ -76,6 +76,9 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var beforeChannelRead: (Path) -> Unit = {}
 
+    @Volatile
+    var afterChannelWrite: (Path) -> Unit = {}
+
     /** Called before a folder is listed, e.g. to make it unreadable. */
     @Volatile
     var beforeList: (Path) -> Unit = {}
@@ -98,6 +101,9 @@ internal class NioTestFileSystem : FileSystem() {
 
     @Volatile
     var beforeCreate: (Path) -> Unit = {}
+
+    @Volatile
+    var beforeReadAttributes: (Path) -> Unit = {}
 
     @Volatile
     var wrapAttributes: (BasicFileAttributes) -> BasicFileAttributes = { it }
@@ -198,7 +204,7 @@ internal class NioTestFileSystem : FileSystem() {
                     beforeChannelRead(file)
                     return channel.read(destination)
                 }
-                override fun write(source: ByteBuffer): Int = channel.write(source)
+                override fun write(source: ByteBuffer): Int = channel.write(source).also { afterChannelWrite(file) }
                 override fun position(): Long = channel.position()
                 override fun position(newPosition: Long): SeekableByteChannel = apply { channel.position(newPosition) }
                 override fun size(): Long = channel.size()
@@ -333,6 +339,7 @@ internal class NioTestFileSystem : FileSystem() {
             vararg options: LinkOption
         ): A {
             if (type != BasicFileAttributes::class.java) throw UnsupportedOperationException(type.name)
+            beforeReadAttributes(path)
             val attributes = io {
                 NioFiles.readAttributes(
                     path.nio, java.nio.file.attribute.BasicFileAttributes::class.java, *options.nio()

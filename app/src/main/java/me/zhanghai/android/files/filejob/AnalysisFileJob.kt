@@ -10,7 +10,9 @@ import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.provider.common.delete
-import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 
@@ -28,21 +30,35 @@ internal open class AnalysisFileJob(
     open val copyPaths: Set<String> = emptySet()
     open val undoCount get() = entries.size
 
-    var cancelled = false
-        private set
+    private val deletedFiles = DeletedFiles()
+    private var recorded = false
+    private var undoStarted = false
+
+    // Each result owns its action, including while a newer snackbar is waiting to appear.
+    fun claimUndo(): Boolean {
+        if (undoStarted || undoCount == 0) return false
+        undoStarted = true
+        return true
+    }
+
+    fun resultShown() {
+        if (recorded) runningJobs.deletionReported(id)
+    }
 
     final override fun run() {
         try {
-            removeFiles()
-        } catch (e: InterruptedIOException) {
-            if (e.isJobCancel()) cancelled = true
-            throw e
+            deletedFiles.use {
+                if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+                removeFiles()
+            }
+        } finally {
+            if (removed.size == entries.size) resultShown()
         }
     }
 
     protected open fun removeFiles() {
         for (file in outgoing) {
-            if (file.path in copyPaths) continue
+            if (file.isEditFile || file.path in copyPaths) continue
             if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
             val disk = File(file.path)
             fun unchanged(): Boolean {
@@ -66,15 +82,21 @@ internal open class AnalysisFileJob(
         try {
             val path = Paths.get(file.path)
             if (file.path in permanent) {
-                LinuxCopyMove.withNameLock {
+                if (!recorded) {
+                    runningJobs.deleting(id)
+                    recorded = true
+                }
+                val video = !folders && hasVideoThumbnail(path)
+                ImageFileUnits.withCheckedNames {
                     if (!valid()) return false
                     if (folders) {
                         if (!StorageAnalysis.deleteIfStillEmpty(file.path)) throw IOException("Folder not removed")
                     } else path.delete()
                 }
+                deletedFiles.deleted(path, video)
             } else {
                 if (!Trash.isEnabled || !Trash.canTrash(path)) throw IOException("Trash unavailable")
-                entries += Trash.moveToTrashEntry(path, ::valid)
+                entries += Trash.moveToTrashEntry(path, ::valid).also { deletedFiles.trashed(it) }
             }
             removed += file.path
             return true

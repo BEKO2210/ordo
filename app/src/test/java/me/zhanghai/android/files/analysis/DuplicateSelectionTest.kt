@@ -3,6 +3,7 @@ package me.zhanghai.android.files.analysis
 
 import java.io.File
 import java.nio.file.Files
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -173,6 +174,11 @@ class DuplicateSelectionTest {
         val mine = copy("storage/emulated/0/Download/base.apk")
         untouched(DuplicateSelection(File(root, "storage/emulated/0").path, groups(), setOf(mine.path)))
         assertTrue(other.exists())
+        // Both path and canonical containment pass. Only the active profile changes.
+        val emulated = File(root, "storage/emulated").path + "/"
+        val volume = File(root, "storage/emulated/10").path
+        assertTrue(DuplicateSelection.inside(volume, other, emulated) { volume })
+        assertFalse(DuplicateSelection.inside(volume, other, emulated) { emulated + "0" })
         assertFalse(DuplicateSelection.currentVolume("/storage/emulated/10", "/storage/emulated/0"))
         assertTrue(DuplicateSelection.currentVolume("/storage/emulated/10", "/storage/emulated/10"))
     }
@@ -202,7 +208,8 @@ class DuplicateSelectionTest {
         val spare = copy("d")
         val target = copy("WhatsApp/e")
         listOf(missing, alias, keeper, spare).forEach { assertTrue(it.setLastModified(1_000_000L)) }
-        val selection = plan(target)
+        // Exercise the full recheck path even on a host with reliable timestamps.
+        val selection = DuplicateSelection(root.path, groups(), setOf(target.path)) { false }
         assertTrue(missing.delete())
         assertTrue(alias.delete())
         Files.createLink(alias.toPath(), target.toPath())
@@ -258,5 +265,108 @@ class DuplicateSelectionTest {
         assertSame(newer, group.keeper(setOf(own.path)))
         assertEquals(listOf(newer, chat), StorageAnalysis.selectExtras(listOf(group)))
         assertTrue(StorageAnalysis.selectExtras(listOf(DuplicateGroup(listOf(own, app)))).isEmpty())
+    }
+
+    @Test fun cancellingInsideTheSecondHashDoesNotEnterTheAction() {
+        copy("keep")
+        val selection = plan(copy("target"))
+        var read = 0L
+        try {
+            selection.run({
+                read += it
+                if (read > bytes.size) Thread.currentThread().interrupt()
+            }) { _, _, _ -> error("Cancelled job reached mutation") }
+            fail("Missing cancellation")
+        } catch (_: java.io.InterruptedIOException) {
+            assertTrue(read > bytes.size && read < 2L * bytes.size)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
+    @Test fun reliableFilesAreReadOnceAndOnlyTheChangedMemberIsRehashedUnderTheLock() {
+        val keeper = copy("Download/a")
+        val target = copy("Telegram/b")
+        val selection = DuplicateSelection(root.path, groups(), setOf(target.path)) { true }
+        for (changed in listOf(null, keeper, target)) {
+            var outside = 0L
+            var locked = 0L
+            val result = selection.run({
+                if (LinuxCopyMove.nameLock.isHeldByCurrentThread) locked += it else outside += it
+            }) { _, _, check ->
+                changed?.let { assertTrue(it.setLastModified(it.lastModified() - 10_000)) }
+                LinuxCopyMove.withNameLock { check() }
+            }
+            assertEquals(setOf(target.path), result)
+            assertEquals(2L * bytes.size, outside)
+            assertEquals(if (changed == null) 0L else bytes.size.toLong(), locked)
+        }
+    }
+
+    @Test fun restoringTheExactMtimeCannotHideAChangedTargetOrKeeper() {
+        val keeper = copy("Download/a")
+        val target = copy("Telegram/b")
+        for (changed in listOf(target, keeper)) {
+            assertTrue(changed.setLastModified(1_000_000L))
+            val selection = DuplicateSelection(root.path, groups(), setOf(target.path)) { true }
+            val before = checkNotNull(DuplicateStamp.read(changed))
+            val modified = Files.getLastModifiedTime(changed.toPath())
+            val result = selection.run { _, _, check ->
+                changed.writeBytes(bytes.clone().apply { this[lastIndex] = 0 })
+                // Wait for a filesystem clock tick if both writes landed in the same one.
+                val deadline = System.nanoTime() + 2_000_000_000L
+                do {
+                    Files.setLastModifiedTime(changed.toPath(), modified)
+                    val after = checkNotNull(DuplicateStamp.read(changed))
+                    assertEquals(before.copy(changed = after.changed), after)
+                } while (before == after && System.nanoTime() < deadline)
+                assertNotEquals(before, DuplicateStamp.read(changed))
+                LinuxCopyMove.withNameLock { check() }
+            }
+            assertTrue(result.isEmpty())
+            changed.writeBytes(bytes)
+        }
+    }
+
+    @Test fun unreliableAndUnknownMountsRehashBothFilesInsideTheLock() {
+        assertTrue(DuplicateStamp.reliableType("ext4"))
+        for (type in listOf("vfat", "exfat", "fuse", "unknown")) {
+            assertFalse(DuplicateStamp.reliableType(type))
+        }
+        copy("Download/a")
+        val target = copy("Telegram/b")
+        val selection = DuplicateSelection(root.path, groups(), setOf(target.path)) { false }
+        var locked = 0L
+        selection.run({ if (LinuxCopyMove.nameLock.isHeldByCurrentThread) locked += it }) { _, _, check ->
+            LinuxCopyMove.withNameLock { check() }
+        }
+        assertEquals(2L * bytes.size, locked)
+    }
+
+    @Test fun newEditOnEitherSideOrBothAfterHashingBlocksTheAction() {
+        val keeper = copy("DCIM/a.jpg")
+        val target = copy("Telegram/b.jpg")
+        val selection = plan(target)
+        for (suffix in listOf(".ordo-edit.json", ".ordo-edit.json.bak")) {
+            for (changed in listOf(listOf(keeper), listOf(target), listOf(keeper, target))) {
+                val edits = changed.map { File(it.path + suffix) }
+                val done = selection.run { _, _, check ->
+                    edits.forEach { it.writeText("new") }
+                    LinuxCopyMove.withNameLock { check() && target.delete() }
+                }
+                assertTrue(done.isEmpty())
+                assertTrue(keeper.exists() && target.exists())
+                edits.forEach { assertEquals("new", it.readText()); assertTrue(it.delete()) }
+            }
+        }
+    }
+
+    @Test fun ancientCachesAndThumbnailsComeAfterMessengerCopiesEvenWhenNested() {
+        val paths = listOf("Telegram", "WhatsApp/Media", "Android/media/app", "cache", "Thumbnails",
+            "Android/media/app/Cache", "WhatsApp/thumbnails")
+        val files = paths.mapIndexed { i, dir -> ScannedFile("/r/$dir/x", 1, if (i < 3) 20L + i else i.toLong()) }
+        val group = StorageAnalysis.duplicates(files.reversed(), { "same" }).single()
+        assertEquals(files, group.files)
+        assertEquals(files.first(), group.keeper(emptySet()))
     }
 }

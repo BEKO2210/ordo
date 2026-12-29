@@ -954,7 +954,8 @@
     <string name="analysis_delete">删除</string>
     <string name="analysis_select_all_but_newest">选择多余副本，优先保留个人文件夹中最早的一份</string>
     <string name="duplicate_rule">始终保留一份。</string>
-    <string name="duplicate_order">个人文件夹（包括 DCIM）排在应用文件夹之前，两类均按从旧到新排列。快速选择会跳过第一份和 Android/media 中的文件。如需删除所有副本，请打开相应文件夹。</string>
+    <string name="analysis_interrupted_deletion">清理时 Ordo 已关闭。部分文件可能已被永久删除。请检查文件夹和回收站。此操作已无法撤销。</string>
+    <string name="duplicate_order">先列出 DCIM 等个人文件夹，再列出应用和聊天软件的文件夹，最后是缓存和缩略图。各组均按从旧到新排列。快速选择会跳过第一份和 Android/media 中的文件。如需删除所有副本，请打开相应文件夹。</string>
     <string name="duplicate_only">仅剩一份，保留</string>
     <string name="duplicate_kept">保留</string>
     <string name="analysis_installed_apks">已安装相同或更新版本的 APK</string>
@@ -1293,6 +1294,11 @@
         <item quantity="other">已调整 %1$,d 个名称，因为该位置不允许某些字符。</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">原文件保存在 %1$s。Ordo 未能完成恢复。请打开此文件夹取回副本。</string>
+    <string name="image_unit_incomplete">部分图片编辑无法传输或移除。源文件可能已保留。删除任何内容前，请检查源位置和目标位置。</string>
+    <string name="image_unit_replace_failed">无法安全保留现有图片及其编辑。已停止替换。</string>
     <string name="navigation_home">主页</string>
     <string name="file_list_show_in_folder_hidden">此文件已隐藏。打开“显示隐藏文件”即可查看。</string>
+    <string name="ftp_password_copied">密码已复制</string>
+    <string name="ftp_password_unavailable">无法读取 FTP 密码。请稍后重试或设置新密码。</string>
+    <string name="server_credentials_not_saved">无法安全保存服务器设置。重启应用后，更改可能会丢失。</string>
 </resources>

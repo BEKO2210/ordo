@@ -14,6 +14,8 @@ import java.io.File
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.UUID
+import okio.ByteString.Companion.encodeUtf8
+import me.zhanghai.android.files.filejob.OPEN_CACHE_MAX_AGE_MILLIS
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
@@ -34,7 +36,9 @@ import me.zhanghai.android.files.editor.image.ExportTooLargeException
 import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.ImageExportOptionsStore
 import me.zhanghai.android.files.editor.image.LutStore
-import me.zhanghai.android.files.editor.image.exportEditedPicture
+import me.zhanghai.android.files.editor.image.ImageSessionDraft
+import me.zhanghai.android.files.editor.image.ImageStep
+import me.zhanghai.android.files.editor.image.exportStep
 import me.zhanghai.android.files.editor.image.exportFiles
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.MimeType
@@ -69,7 +73,12 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
     private var exportChoice = CompletableDeferred<ImageExportOptions>()
     private var delivered = CompletableDeferred<Unit>()
 
-    fun share(items: List<Item>) {
+    fun share(items: List<Item>) = share(items, null, null)
+
+    internal fun shareStep(file: File, step: ImageStep, draft: ImageSessionDraft) =
+        share(listOf(Item(Paths.get(file.path), MimeType.IMAGE_ANY)), step, draft)
+
+    private fun share(items: List<Item>, step: ImageStep?, draft: ImageSessionDraft?) {
         if (items.isEmpty()) return
         active.get()?.cancel()
         cancel()
@@ -86,7 +95,10 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                 val store = EditRecipeStore(File(app.noBackupFilesDir, "image-edit-recipes").toPath())
                 val recipes = selection.map { item ->
                     ensureActive()
-                    if (item.path.isLinuxPath && !item.path.isArchivePath &&
+                    if (step != null) {
+                        check(!app.isAppPrivatePath(item.path))
+                        step.recipe
+                    } else if (item.path.isLinuxPath && !item.path.isArchivePath &&
                         (item.mimeType.isImage || MimeType.guessFromPath(item.path.toString()).isImage) &&
                         !app.isAppPrivatePath(item.path)) {
                         store.load(item.path.toFile().toPath())?.let { loaded ->
@@ -96,8 +108,8 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                     } else null
                 }
                 val exportOptions = if (recipes.any { it != null }) {
-                    publish(State.Choice)
-                    if (version.await()) {
+                    if (step == null) publish(State.Choice)
+                    if (step != null || version.await()) {
                         withContext(Dispatchers.Main.immediate) { options = ImageExportOptionsStore.read() }
                         publish(State.Options)
                         export.await()
@@ -109,7 +121,8 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                         val cache = File(app.cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY)
                         val result = if (exportOptions != null) {
                             publish(State.Rendering(0f))
-                            folder = File(cache, UUID.randomUUID().toString()).also {
+                            val batch = UUID.randomUUID().toString()
+                            folder = File(cache, batch).also {
                                 if (!it.mkdirs()) throw IOException("Cannot create $it")
                             }
                             val count = recipes.count { it != null }
@@ -121,11 +134,11 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                                 if (recipe == null) item else {
                                     check(!app.isAppPrivatePath(item.path)) { "Private picture" }
                                     val source = item.path.toFile()
-                                    val target = File(folder, UUID.randomUUID().toString()).also {
+                                    val target = File(folder, sourceKey(batch, source) + UUID.randomUUID()).also {
                                         if (!it.mkdir()) throw IOException("Cannot create $it")
                                     }
-                                    val file = exportEditedPicture(
-                                        app, source, recipe, lutStore, exportOptions,
+                                    val file = exportStep(
+                                        app, source, step ?: ImageStep(null, recipe), draft, lutStore, exportOptions,
                                         output = { extension -> exportFiles(target, source.nameWithoutExtension, extension) },
                                         onProgress = { progress ->
                                             val current = mutableState.value
@@ -137,6 +150,7 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                                         onMissingLut = { throw IOException("Missing picture look: $it") }
                                     )
                                     ensureActive()
+                                    if (!source.exists() || !file.exists()) throw IOException("Picture removed while sharing")
                                     completed++
                                     val path = Paths.get(file.path)
                                     Item(path, MimeType.guessFromPath(path.toString()))
@@ -197,6 +211,47 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     companion object {
+        // Match a copy even after process death. Never put the original path in the shared directory.
+        private fun sourceKey(batch: String, source: File) = (batch + source.path).encodeUtf8().sha256().hex() + "-"
+
+        internal fun cleanUp(cacheDir: File) {
+            val root = File(cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY)
+            if (!root.isDirectory) return
+            val cutoff = System.currentTimeMillis() - OPEN_CACHE_MAX_AGE_MILLIS
+            val batches = root.listFiles() ?: throw IOException("Cannot list shared copies")
+            batches.filter { it.lastModified() < cutoff }.forEach(::deleteShareFiles)
+        }
+
+        internal fun forget(cacheDir: File, source: File) = forget(cacheDir, setOf(source.path))
+
+        internal fun forget(cacheDir: File, paths: Set<String>) {
+            val root = File(cacheDir, AppPrivateStorage.SHARED_EDITS_DIRECTORY)
+            if (!root.isDirectory) return
+            val batches = root.listFiles() ?: throw IOException("Cannot list shared copies")
+            val legacyNames = mutableMapOf<String, Set<String>>()
+            for (batch in batches) {
+                if (!batch.isDirectory) continue
+                val keys = paths.mapTo(hashSetOf()) { sourceKey(batch.name, File(it)) }
+                for (target in batch.listFiles() ?: throw IOException("Cannot list shared pictures")) {
+                    if (target.name.take(65) in keys) {
+                        deleteShareFiles(target)
+                    } else if (target.name.length <= 36) {
+                        // Older shares have only random directory names and the export name.
+                        val files = if (target.isDirectory) target.listFiles() ?: throw IOException("Cannot list share")
+                            else arrayOf(target)
+                        for (file in files) {
+                            val names = legacyNames.getOrPut(file.extension) {
+                                paths.mapTo(hashSetOf()) {
+                                    exportFiles(batch, File(it).nameWithoutExtension, file.extension).first().name
+                                }
+                            }
+                            if (file.name in names) deleteShareFiles(file)
+                        }
+                    }
+                }
+            }
+        }
+
         private val cacheMutex = Mutex()
         private var active = WeakReference<EditedShareViewModel>(null)
     }

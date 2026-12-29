@@ -199,6 +199,18 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         private set
     internal val deleteBusy = MutableLiveData(false)
     internal val undoFailed = MutableLiveData(false)
+    private var activeJobs = 0
+
+    private fun beginJob(title: Int) {
+        busyText = title
+        ++activeJobs
+        deleteBusy.value = true
+    }
+
+    private fun endJob() {
+        --activeJobs
+        deleteBusy.value = activeJobs > 0
+    }
 
     internal fun deleteFiles(job: AnalysisFileJob, context: Context) {
         if (deleteBusy.value == true) return
@@ -208,8 +220,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         val screen = (context as? Activity)?.let { activity ->
             ScreenInFront(activity) { if (deleteResult.value === job) deleteResult.value = null }
         }
-        busyText = if (job is DuplicateFileJob) R.string.duplicate_checking else R.string.analysis_deleting
-        deleteBusy.value = true
+        beginJob(if (job is DuplicateFileJob) R.string.duplicate_checking else R.string.analysis_deleting)
         FileJobService.deleteAnalysisFiles(job, context.applicationContext) {
             // The list refresh belongs to this view model. Delivery must outlive it.
             CoroutineScope(Dispatchers.Main.immediate).launch {
@@ -228,7 +239,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                         removeJob?.join()
                     }
                 }
-                deleteBusy.value = false
+                endJob()
                 deleteResult.value = job
                 screen?.showAnalysisResult(job) { undoDelete(job, it) }
             }
@@ -236,13 +247,16 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
     }
 
     internal fun undoDelete(job: AnalysisFileJob, context: Context) {
-        if (deleteResult.value !== job) return
-        deleteResult.value = null
-        busyText = R.string.restore_notification_title
-        deleteBusy.value = true
         val screen = (context as? Activity)?.let { ScreenInFront(it) }
+        if (!job.claimUndo()) {
+            undoFailed.value = true
+            screen?.showUndoFailure()
+            return
+        }
+        if (deleteResult.value === job) deleteResult.value = null
+        beginJob(R.string.restore_notification_title)
         FileJobService.undoAnalysisFiles(job, context.applicationContext) { restored ->
-            deleteBusy.value = false
+            endJob()
             undoFailed.value = restored != job.undoCount
             if (restored != job.undoCount) screen?.showUndoFailure() else screen?.end()
             if (restored > 0 && root.path == job.root) viewModelScope.launch {

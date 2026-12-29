@@ -7,7 +7,6 @@ package me.zhanghai.android.files.editor.image.studio
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -228,10 +227,7 @@ internal class BrushPreviewView(context: Context) : View(context) {
     }
 }
 
-/** What an AI step made, over the picture it was made from; a finger on it shows the picture before. */
-@SuppressLint("ViewConstructor")
-internal class ResultView(context: Context) : View(context) {
-    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+internal class TransparencyView(context: Context) : View(context) {
     private val square = context.dpToDimension(8)
     private val dark = Paint().apply { color = 0xFF3A3D43.toInt() }
     private val light = Paint().apply { color = 0xFF5A5E66.toInt() }
@@ -240,50 +236,26 @@ internal class ResultView(context: Context) : View(context) {
             field = RectF(value)
             invalidate()
         }
-    var result: Bitmap? = null
-        set(value) {
-            field = value
-            isVisible = value != null
-            invalidate()
-        }
-    /** False while more is painted on it: then the touch belongs to the brush. */
-    var comparing = true
-
     init {
         isVisible = false
-        contentDescription = context.getString(R.string.image_editor_hint_result)
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (!comparing) return false
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> alpha = 0f
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> alpha = 1f
-        }
-        return true
     }
 
     override fun onDraw(canvas: Canvas) {
-        val bitmap = result ?: return
         if (imageBounds.isEmpty) return
-        if (bitmap.hasAlpha()) {
-            canvas.save()
-            canvas.clipRect(imageBounds)
-            canvas.drawRect(imageBounds, dark)
-            var row = 0
-            var y = imageBounds.top
-            while (y < imageBounds.bottom) {
-                var x = imageBounds.left + if (row % 2 == 0) 0f else square
-                while (x < imageBounds.right) {
-                    canvas.drawRect(x, y, x + square, y + square, light)
-                    x += 2 * square
-                }
-                y += square
-                row++
+        canvas.save()
+        canvas.clipRect(imageBounds)
+        canvas.drawRect(imageBounds, dark)
+        var row = 0
+        var y = imageBounds.top
+        while (y < imageBounds.bottom) {
+            var x = imageBounds.left + if (row % 2 == 0) 0f else square
+            while (x < imageBounds.right) {
+                canvas.drawRect(x, y, x + square, y + square, light)
+                x += 2 * square
             }
-            canvas.restore()
+            y += square
+            row++
         }
-        canvas.drawBitmap(bitmap, null, imageBounds, paint)
+        canvas.restore()
     }
 }

@@ -954,7 +954,8 @@
     <string name="analysis_delete">刪除</string>
     <string name="analysis_select_all_but_newest">選取多餘副本，優先保留個人資料夾中最早的一份</string>
     <string name="duplicate_rule">一律保留一份。</string>
-    <string name="duplicate_order">個人資料夾（包括 DCIM）排在應用程式資料夾之前，兩類皆由舊到新排列。快速選取會略過第一份和 Android/media 內的檔案。若要刪除所有副本，請開啟相應的資料夾。</string>
+    <string name="analysis_interrupted_deletion">清理時 Ordo 已關閉。部分檔案可能已永久刪除。請檢查資料夾和垃圾桶。此操作已無法復原。</string>
+    <string name="duplicate_order">先列出 DCIM 等個人資料夾，再列出應用程式和通訊軟體的資料夾，最後是快取和縮圖。各組皆由舊到新排列。快速選取會略過第一份和 Android/media 內的檔案。若要刪除所有副本，請開啟相應的資料夾。</string>
     <string name="duplicate_only">僅剩一份，保留</string>
     <string name="duplicate_kept">保留</string>
     <string name="analysis_installed_apks">已安裝相同或更新版本的 APK</string>
@@ -1293,6 +1294,11 @@
         <item quantity="other">已調整 %1$,d 個名稱，因為該位置不允許某些字元。</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">原始檔案保存在 %1$s。Ordo 未能完成還原。請開啟此資料夾取回副本。</string>
+    <string name="image_unit_incomplete">部分圖片編輯無法傳輸或移除。來源檔案可能已保留。刪除任何內容前，請檢查來源與目的地。</string>
+    <string name="image_unit_replace_failed">無法安全保留現有圖片及其編輯。已停止取代。</string>
     <string name="navigation_home">首頁</string>
     <string name="file_list_show_in_folder_hidden">此檔案已隱藏。開啟「顯示隱藏檔案」即可查看。</string>
+    <string name="ftp_password_copied">密碼已複製</string>
+    <string name="ftp_password_unavailable">無法讀取 FTP 密碼。請稍後再試或設定新密碼。</string>
+    <string name="server_credentials_not_saved">無法安全儲存伺服器設定。重新啟動應用程式後，變更可能會遺失。</string>
 </resources>

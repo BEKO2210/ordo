@@ -5,12 +5,14 @@
 
 package me.zhanghai.android.files.viewer.image
 
+import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
 import androidx.annotation.StringRes
@@ -58,6 +60,7 @@ import me.zhanghai.android.files.util.getResourceIdByAttr
 import me.zhanghai.android.files.util.hideSoftInput
 import me.zhanghai.android.files.util.isValidNewFileName
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.vault.VaultProvider
 
 /**
  * The details of the picture on screen, opened by a swipe up or the overflow: the name, renamed in place, and what the
@@ -83,6 +86,12 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
     private val sheetLayoutListener = View.OnLayoutChangeListener { sheet, _, _, _, _, _, _, _, _ ->
         followSheet(sheet, true)
     }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+        super.onCreateDialog(savedInstanceState).also { dialog ->
+            val secure = WindowManager.LayoutParams.FLAG_SECURE
+            if (requireActivity().window.attributes.flags and secure != 0) dialog.window?.addFlags(secure)
+        }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = ImageDetailsSheetBinding.bind(
@@ -245,6 +254,7 @@ class ImageDetailsSheet : BottomSheetDialogFragment() {
                 R.string.file_properties_media_coordinates,
                 getString(R.string.file_properties_media_coordinates_format, latitude, longitude)
             )
+            if (VaultProvider.isVault(path)) return@let
             row.setBackgroundResource(context.getResourceIdByAttr(android.R.attr.selectableItemBackground))
             row.setOnClickListener {
                 startActivitySafe(

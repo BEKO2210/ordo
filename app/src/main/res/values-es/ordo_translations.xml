@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">No se puede leer la imagen</string>
     <string name="image_recipe_decode_error">No se puede abrir la imagen</string>
     <string name="image_recipe_saved_unreadable">No se puede leer la edición guardada</string>
+    <string name="image_editor_draft_unreadable">No se pudieron recuperar algunos cambios sin guardar.</string>
     <string name="image_recipe_export_failed">Ajustes aplicados, copia no exportada: %1$s</string>
     <string name="image_editor_highlights">Altas luces</string>
     <string name="image_editor_shadows">Sombras</string>
@@ -392,12 +393,21 @@
     <string name="image_editor_ai_erase_hint">Pinta sobre lo que quieras borrar.</string>
     <string name="image_editor_ai_quality">Máxima calidad</string>
     <string name="image_editor_ai_quality_needs_ram">La máxima calidad requiere un dispositivo con 8 GB de memoria.</string>
-    <string name="image_editor_ai_upscale_hint">Guarda una copia cuatro veces más grande, de hasta 32 megapíxeles.</string>
-    <string name="image_editor_ai_save_cutout">Guardar recorte</string>
+    <string name="image_editor_ai_upscale_hint">Amplía la imagen 4 veces, hasta 32 megapíxeles.</string>
+    <string name="image_editor_ai_save_cutout">Recortar silueta</string>
     <string name="image_editor_ai_clear">Limpiar</string>
     <string name="image_editor_ai_erase_run">Eliminar</string>
     <string name="image_editor_ai_upscale_run">Ampliar</string>
-    <string name="image_editor_ai_saving_cutout">Guardando el recorte</string>
+    <string name="image_editor_ai_saving_cutout">Recortando silueta</string>
+    <string name="image_editor_ai_failed">La herramienta de IA no pudo terminar. La imagen no ha cambiado.</string>
+    <string name="image_editor_object_removed">Objeto eliminado</string>
+    <string name="image_editor_background_removed">Fondo eliminado</string>
+    <string name="image_editor_cut_out">Silueta recortada</string>
+    <string name="image_editor_enlarged">Imagen ampliada</string>
+    <string name="image_editor_save_new_picture">Se guardará una imagen nueva. La original no cambiará.</string>
+    <string name="image_editor_picture_saved">Se guardó como una imagen nueva. La original no ha cambiado.</string>
+    <string name="image_editor_selection_empty">Aún no hay nada seleccionado</string>
+    <string name="image_editor_selection_ready">Área seleccionada</string>
     <string name="image_editor_ai_erasing">Eliminando el objeto</string>
     <string name="image_editor_ai_upscaling">Ampliando</string>
     <string name="image_editor_ai_unsupported">La IA de imágenes requiere un dispositivo de 64 bits.</string>
@@ -1007,7 +1017,8 @@
     <string name="analysis_delete">Eliminar</string>
     <string name="analysis_select_all_but_newest">Seleccionar extras y conservar la copia personal más antigua</string>
     <string name="duplicate_rule">Siempre se conserva una copia.</string>
-    <string name="duplicate_order">Primero tus carpetas, como DCIM, y luego las de las apps. En cada grupo, la copia más antigua va primero. La selección rápida omite la primera copia y Android/media. Para borrar todas las copias, abre las carpetas.</string>
+    <string name="analysis_interrupted_deletion">Ordo se cerró durante la limpieza. Es posible que algunos archivos se hayan eliminado definitivamente. Revisa las carpetas y la papelera. Ya no se puede deshacer esta acción.</string>
+    <string name="duplicate_order">Primero tus carpetas, como DCIM, luego las de aplicaciones y mensajería y al final las cachés y miniaturas. En cada grupo, la copia más antigua va primero. La selección rápida omite la primera copia y Android/media. Para borrar todas las copias, abre las carpetas.</string>
     <string name="duplicate_only">Única copia, se conserva</string>
     <string name="duplicate_kept">Se conserva</string>
     <string name="analysis_installed_apks">APK con la misma versión o una más reciente instalada</string>
@@ -1939,9 +1950,6 @@
     <string name="image_editor_hint_curves">Mueve la línea: arriba más claro, abajo más oscuro</string>
     <string name="image_editor_hint_area">Arrastra para mover, usa un punto para ampliar</string>
     <string name="image_editor_hint_area_brush">Pinta sobre la parte que quieres cambiar</string>
-    <string name="image_editor_hint_result">Mantén pulsado para comparar</string>
-    <string name="image_editor_ai_erase_more">Quitar algo más</string>
-    <string name="image_editor_ai_cutout_more">Elegir otra cosa</string>
     <string name="image_editor_ai_quality_slow">Mejor calidad (tarda más)</string>
     <string name="image_editor_ai_finding">Buscando el motivo …</string>
     <string name="image_editor_area_title">¿Qué parte quieres cambiar?</string>
@@ -1962,6 +1970,8 @@
     <string name="ai_interrupted_text">Es posible que algunos archivos ya se hayan movido o copiado. Revisa las carpetas antes de volver a ejecutar una orden.</string>
     <string name="file_job_write_recovery_kept_format">El archivo original se conserva en %1$s. Ordo no pudo terminar de restaurarlo. Abre esta carpeta para recuperar la copia.</string>
     <string name="vault_pdf_android7_unsupported">No se pueden abrir los PDF de la bóveda en esta versión de Android.</string>
+    <string name="image_unit_incomplete">No se pudieron transferir o eliminar algunas ediciones. Es posible que se hayan conservado los archivos de origen. Revise el origen y el destino antes de borrar nada.</string>
+    <string name="image_unit_replace_failed">No se pudieron conservar de forma segura la imagen existente y su edición. Se detuvo la sustitución.</string>
     <string name="navigation_home">Inicio</string>
     <string name="playlist_reorder">Reordenar lista</string>
     <string name="playlist_saved">Lista guardada</string>
@@ -1984,4 +1994,7 @@
     <string name="backup_failed_target_gone">El archivo de copia de seguridad no está, está vacío o ha cambiado. Comprueba el destino e inténtalo de nuevo.</string>
     <string name="trash_move_message_directory_hidden_format">¿Mover la carpeta “%1$s” a la papelera, incluidos los archivos ocultos?</string>
     <string name="trash_move_hidden_contents">También se moverán a la papelera los archivos ocultos de las carpetas.</string>
+    <string name="ftp_password_copied">Contraseña copiada</string>
+    <string name="ftp_password_unavailable">No se puede leer la contraseña de FTP. Vuelve a intentarlo más tarde o establece una contraseña nueva.</string>
+    <string name="server_credentials_not_saved">No se han podido guardar los ajustes del servidor de forma segura. Los cambios podrían perderse al reiniciar la aplicación.</string>
 </resources>

@@ -205,6 +205,8 @@ class OpenFileActivityLaunchTest {
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals(Paths.get(file.canonicalPath).fileProviderUri, intent.data)
         assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+        assertNull(intent.extraPathUri)
     }
 
     @Test

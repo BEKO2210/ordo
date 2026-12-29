@@ -52,7 +52,8 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         originalPath: String,
         input: InputStream,
         now: Long = System.currentTimeMillis(),
-        kept: Map<String, String> = emptyMap()
+        kept: Map<String, String> = emptyMap(),
+        beforeInfo: () -> Unit = {}
     ): VaultEntry {
         if (!directory.isDirectory && !directory.mkdirs()) {
             throw IOException("Cannot create vault in $directory")
@@ -64,6 +65,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         try {
             val size = encrypt(tempFile, id).use { input.copyInterruptiblyTo(it) }
             val entry = VaultEntry(id, originalPath, size, now)
+            beforeInfo()
             encrypt(infoFile, infoFile.name).use { formatInfo(entry, kept).store(it, null) }
             // The entry only counts once its content has the final name.
             if (!tempFile.renameTo(File(directory, id))) {
@@ -177,6 +179,20 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
             }
         }
     }
+
+    internal fun writeTrace(temp: File, id: String, path: String, video: Boolean) {
+        encrypt(temp, "trace/$id").use {
+            it.write(if (video) 1 else 0)
+            it.write(path.toByteArray())
+        }
+    }
+
+    internal fun readTrace(record: File): Pair<String, Boolean> =
+        decrypt(record, "trace/${record.name}").use {
+            val type = it.read()
+            if (type !in 0..1) throw IOException("Invalid vault trace")
+            it.readBytes().decodeToString() to (type == 1)
+        }
 
     // The associated data ties the ciphertext to its file name, so files cannot be swapped.
     @Throws(IOException::class)

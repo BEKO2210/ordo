@@ -181,4 +181,65 @@ class CommandDuplicatesTest {
         assertTrue(CommandCheck.needsSecondConfirm(modelPlan.copy(extensions = listOf("apk")), nested, root,
             CommandCheck.MANY_FILES + 1))
     }
+
+    @Test fun duplicateCommandIgnoresFiftyMatchingEditsAndOrphanBackups() {
+        val source = File(root, "Photos").apply { mkdir() }
+        repeat(50) {
+            File(source, "$it.jpg").writeText("same")
+            File(source, "$it.jpg.ordo-edit.json").writeText("same edit")
+            File(source, "lost$it.jpg.ordo-edit.json.bak").writeText("same backup")
+        }
+        assertTrue(CommandFiles.collect(modelPlan.copy(duplicates = true), source).isEmpty())
+    }
+
+    @Test fun lateEditDuringTrashPreparationCountsAsChangedAndPreservesBothPictures() {
+        val source = File(root, "Photos").apply { mkdir() }
+        val original = File(source, "a.jpg").apply { writeText("same"); setLastModified(1_000_000) }
+        val extra = File(source, "b.jpg").apply { writeText("same"); setLastModified(2_000_000) }
+        val plan = CommandPlan("delete", "Photos", duplicates = true)
+        val preview = CommandFiles.preview(plan, source, root)
+        assertEquals(listOf(extra), preview.files)
+        val runner = CommandRunner(root, false, trash = { error("Unchecked move") }, untrash = { false },
+            checkedTrash = { _, check ->
+                File(original.path + ".ordo-edit.json").writeText("new")
+                assertFalse(check())
+                null
+            })
+        val result = runner.run(plan, source, null, preview.files, emptyMap(),
+            CommandFiles.snapshot(preview.files) { null }, preview.duplicates)
+        assertEquals(0, result.done)
+        assertEquals(1, result.changed)
+        assertTrue(original.exists() && extra.exists())
+    }
+
+    @Test fun commandReportsReadBytesAndCancellationPreservesEarlierUndo() {
+        val plan = modelPlan.copy(duplicates = true)
+        var previewBytes = 0L
+        val preview = CommandFiles.preview(plan, download, root, onBytes = { previewBytes += it })
+        assertEquals(2L * "invoice".length + 3L * "apk".length + 2L * "photo".length, previewBytes)
+        var active = true
+        assertTrue(CommandFiles.preview(plan, download, root, active = { active },
+            onBytes = { active = false }).files.isEmpty())
+        val bin = temp.newFolder("bin")
+        val runner = CommandRunner(root, false, trash = { file ->
+            val to = File(bin, file.name)
+            if (file.renameTo(to)) CommandRunner.Trashed(file, to) else null
+        }, untrash = { (it.handle as File).renameTo(it.original) }, fileKey = { null })
+        var read = 0L
+        try {
+            val journal = runner.run(plan, download, null, preview.files, emptyMap(),
+                CommandFiles.snapshot(preview.files) { null }, preview.duplicates) {
+                read += it
+                if (bin.list()!!.isNotEmpty()) Thread.currentThread().interrupt()
+            }
+            assertTrue(journal.cancelled)
+            assertEquals(1, journal.done)
+            assertEquals(0, journal.changed)
+            assertTrue(read > 2L * "invoice".length)
+            assertEquals(1, runner.undo(journal))
+            assertTrue(preview.files.all { it.exists() })
+        } finally {
+            Thread.interrupted()
+        }
+    }
 }

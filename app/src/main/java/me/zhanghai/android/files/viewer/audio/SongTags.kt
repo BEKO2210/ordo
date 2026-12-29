@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.audio
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.io.RandomAccessFile
 import java.util.UUID
 import java.util.logging.Level
 import java.util.logging.Logger
@@ -135,8 +136,47 @@ object SongTagIo {
 
     fun isEditableFormat(file: File): Boolean = TagEditRules.isEditableFormat(file.extension)
 
+    internal fun readAudio(file: File): org.jaudiotagger.audio.AudioFile {
+        if (file.extension.lowercase() !in setOf("m4a", "m4b", "mp4")) return AudioFileIO.read(file)
+        checkMp4Boxes(file)
+        return try {
+            AudioFileIO.read(file)
+        } catch (e: RuntimeException) {
+            // The MP4 reader also reports malformed child boxes as unchecked buffer and position errors.
+            throw IOException("Invalid MP4 metadata", e)
+        }
+    }
+
+    // The reader allocates ftyp and moov from their declared lengths before checking for EOF.
+    // Skip media data by offset, including extended-size boxes in large files.
+    private fun checkMp4Boxes(file: File) = RandomAccessFile(file, "r").use { input ->
+        val end = input.length()
+        var offset = 0L
+        var remaining = 32L * 1024 * 1024 // The tag reader can hold two copies of the metadata.
+        while (end - offset >= 8) {
+            input.seek(offset)
+            val size = input.readInt().toLong() and 0xffffffffL
+            val type = input.readInt()
+            val length = when (size) {
+                0L -> end - offset
+                1L -> input.readLong()
+                else -> size
+            }
+            val readWhole = type == 0x66747970 || type == 0x6d6f6f76 // ftyp, moov
+            if (length < input.filePointer - offset || length > end - offset) {
+                if (readWhole) throw IOException("Invalid MP4 box length")
+                return@use // A song cut off in its sound, or bytes after the last box: the tags before it are fine.
+            }
+            if (readWhole) {
+                remaining -= length
+                if (remaining < 0) throw IOException("MP4 metadata too large")
+            }
+            offset += length
+        }
+    }
+
     fun read(file: File): SongTags {
-        val tag = AudioFileIO.read(file).tag
+        val tag = readAudio(file).tag
         val fields = TagField.entries.associateWith { field ->
             tag?.let { runCatching { it.getFirst(field.key) }.getOrNull() }.orEmpty().trim()
         }
@@ -162,7 +202,7 @@ object SongTagIo {
             openStamp.requireSize(file)
             file.copyTo(temp)
             val audio = try {
-                AudioFileIO.read(temp)
+                readAudio(temp)
             } catch (e: Exception) {
                 // A replacement may not even be a song anymore.
                 openStamp.requireCurrent(file)

@@ -14,6 +14,7 @@ import android.graphics.Color
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -30,6 +31,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -56,6 +58,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import coil.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
@@ -82,6 +85,7 @@ import me.zhanghai.android.files.editor.image.studio.fitItems
 import me.zhanghai.android.files.editor.image.studio.outline
 import me.zhanghai.android.files.editor.image.studio.plainName
 import me.zhanghai.android.files.editor.image.studio.showItem
+import me.zhanghai.android.files.editor.image.studio.showSelection
 import me.zhanghai.android.files.editor.image.studio.sign
 import me.zhanghai.android.files.editor.image.studio.strip
 import me.zhanghai.android.files.editor.image.studio.widerWithFont
@@ -91,6 +95,10 @@ import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.bindFileSharing
+import me.zhanghai.android.files.viewer.image.editedShareModel
+import me.zhanghai.android.files.viewer.image.shareFiles
+import me.zhanghai.android.files.file.MimeType
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -129,7 +137,7 @@ class ImageEditorFragment : Fragment() {
     private var healBrushSize = .08f
     private var aiMode = AiMode.TAP
     private var aiBestQuality = false
-    private var aiSaveButton: View? = null
+    private var aiSelectionButton: View? = null
     // What the saved state brought, or the draft last written to a file (see ImageEditorDrafts).
     private var restoredDraft: String? = null
     private var draftFileName: String? = null
@@ -160,6 +168,7 @@ class ImageEditorFragment : Fragment() {
 
     private val studioHost = object : EditorStudio.Host {
         override val preview get() = model.uiState.value.preview
+        override val automaticHint get() = model.automaticHint
         override val showingOriginal get() = this@ImageEditorFragment.showingOriginal
         override fun valueOf(adjustment: Adjustment) = currentValue(adjustment)
         override fun textOf(adjustment: Adjustment, value: Float) = formatValue(value, adjustment)
@@ -173,7 +182,7 @@ class ImageEditorFragment : Fragment() {
         override fun showOriginal(original: Boolean) = setShowingOriginal(original)
         override fun leave() = this@ImageEditorFragment.leave()
         override val comparable get() = model.uiState.value.let { state ->
-            state.originalPreview.takeIf { state.recipe.operations.none { it.isGeometry() } }
+            state.originalPreview.takeUnless { state.changedGeometry }
         }
         override fun onRemoveModels(bytes: Long) = confirmRemoveAiModels(bytes)
         override fun onAiCard(card: AiCard) = when (card) {
@@ -215,16 +224,16 @@ class ImageEditorFragment : Fragment() {
             localOverlay.isVisible = false
         }
         override fun toAiStudio() = showTool(Tool.AI)
-        override fun openCopy(file: File) = this@ImageEditorFragment.openCopy(file)
     }
     private var aiPainting = false
 
     /** The recipe a tool with its own bar was opened with, for its X, and the tool of the dock it goes back to. */
-    private var recipeBefore: EditRecipe? = null
+    private var recipeBefore: ImageStep? = null
     private var dockedTool = Tool.LIGHT
 
     /** From the AI studio to the picture with one AI step chosen. */
     private fun openAiMode(mode: AiMode) {
+        if (showingOriginal) setShowingOriginal(false)
         aiMode = mode
         studio?.showAiStudio(false)
         aiStep?.open(mode)
@@ -243,8 +252,12 @@ class ImageEditorFragment : Fragment() {
         }
         model.draftJson()?.let { draft ->
             if (draft.length <= MAX_DRAFT_CHARS) {
-                ImageEditorDrafts.delete(draftFileName)
-                draftFileName = null
+                if (!draft.startsWith("ai-")) {
+                    ImageEditorDrafts.delete(draftFileName)
+                    draftFileName = null
+                } else {
+                    outState.putString(STATE_DRAFT_FILE, draftFileName)
+                }
                 outState.putString(STATE_DRAFT, draft)
             } else {
                 draftFileName = ImageEditorDrafts.write(draft, draftFileName)
@@ -263,6 +276,7 @@ class ImageEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val source = File(requireArguments().getString(ARG_PATH)!!)
+        bindFileSharing()
         restoredDraft = state?.getString(STATE_DRAFT)
         draftFileName = state?.getString(STATE_DRAFT_FILE)
         studio = if (Settings.isNewDesign) EditorStudio(this, view as FrameLayout, binding, studioHost) else null
@@ -292,8 +306,9 @@ class ImageEditorFragment : Fragment() {
                 R.id.action_compare -> setShowingOriginal(!showingOriginal)
                 R.id.action_undo -> model.undo()
                 R.id.action_redo -> model.redo()
-                R.id.action_save -> saveAndLeave()
+                R.id.action_save -> model.save()
                 R.id.action_reset -> model.reset()
+                R.id.action_share -> model.share(editedShareModel)
                 R.id.action_export -> {
                     exportOptionsDialog = showImageExportDialog(
                         requireContext(), R.string.image_editor_export_copy, model::export
@@ -811,7 +826,7 @@ class ImageEditorFragment : Fragment() {
         }
         aiStep?.close()
         if (selected in DOCKED_TOOLS) dockedTool = selected
-        else if (selected != Tool.AI && (selected != tool || recipeBefore == null)) recipeBefore = model.uiState.value.recipe
+        else if (selected != Tool.AI && (selected != tool || recipeBefore == null)) recipeBefore = model.currentStep
         areaPlacing = false
         areaPicking = false
         studio.showTool(selected) { fillTool(selected) }
@@ -877,10 +892,6 @@ class ImageEditorFragment : Fragment() {
             !showingOriginal && model.uiState.value.preview != null
     }
 
-    /**
-     * The AI tool: cut-out by tap or of the main subject, object eraser and upscaling. Each writes a new file next to
-     * the original (see [ImageEditorViewModel.saveCutout]); models are downloaded on first use.
-     */
     private fun showAiControls() {
         clearPanel()
         val context = requireContext().applicationContext
@@ -900,7 +911,7 @@ class ImageEditorFragment : Fragment() {
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         binding.rulerRow.isVisible = false
         binding.valueText.isVisible = false
-        aiSaveButton = null
+        aiSelectionButton = null
     }
 
     private fun buildAiControls(supported: Boolean, ramBytes: Long, downloaded: Long) {
@@ -954,21 +965,22 @@ class ImageEditorFragment : Fragment() {
                         hint(R.string.image_editor_ai_subject_small)
                     }
                 }
-                aiSaveButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
-                    .apply { isEnabled = model.hasCutout }
+                aiSelectionButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
+                    .apply { showSelection(model.hasCutout) }
                 button(R.string.image_editor_ai_clear) { model.clearCutout() }
             }
             AiMode.ERASE -> {
                 hint(R.string.image_editor_ai_erase_hint)
                 showAiBrush()
-                button(R.string.image_editor_ai_erase_run, filled = true) {
+                aiSelectionButton = button(R.string.image_editor_ai_erase_run, filled = true) {
                     val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
                     if (model.eraseStrokes.strokes.isNotEmpty()) {
                         withModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
                     }
-                }
+                }.apply { showSelection(model.eraseStrokes.strokes.isNotEmpty()) }
                 button(R.string.image_editor_ai_clear) {
                     model.eraseStrokes = BrushMask()
+                    aiSelectionButton?.showSelection(false)
                     localOverlay.mask = model.eraseStrokes
                 }
                 if (ImageAiModel.LAMA.fits(ramBytes, true)) {
@@ -1006,8 +1018,15 @@ class ImageEditorFragment : Fragment() {
     }
 
     /** Runs [action] with [model] on the device; the new design shows a download in its own card. */
-    private fun withModel(model: ImageAiModel, title: Int, action: () -> Unit) =
-        withImageAiModel(model, title, studio, action)
+    private fun withModel(model: ImageAiModel, title: Int, action: () -> Unit) {
+        val document = this.model.currentStep
+        val session = this.model.aiStepSession
+        val mode = aiMode
+        withImageAiModel(model, title, studio) {
+            if (tool == Tool.AI && aiMode == mode && this.model.aiStepSession === session &&
+                this.model.currentStep === document) action()
+        }
+    }
 
     private fun findSubject(ramBytes: Long) {
         val auto = ImageAiModel.autoCutout(ramBytes, true)
@@ -1024,7 +1043,7 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.step = .01f
         binding.ruler.neutral = healBrushSize
         binding.ruler.valueLabel = { formatValue(it) }
-        binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
+        describeBrush()
         binding.ruler.isEnabled = true
         binding.valueText.alpha = 1f
         binding.ruler.value = healBrushSize
@@ -1043,12 +1062,15 @@ class ImageEditorFragment : Fragment() {
         localOverlay.onBrushStrokeLimitReached = { showToast(R.string.image_editor_heal_limit_reached) }
         localOverlay.brushPointBudget = MAX_BRUSH_POINTS_TOTAL
         localOverlay.contentDescription = getString(R.string.image_editor_ai_erase_hint)
-        localOverlay.onMaskChanged = { mask, _ -> model.eraseStrokes = mask as BrushMask }
+        localOverlay.onMaskChanged = { mask, _ ->
+            model.eraseStrokes = mask as BrushMask
+            aiSelectionButton?.showSelection(mask.strokes.isNotEmpty())
+        }
         updateValueText()
     }
 
     private fun confirmRemoveAiModels(bytes: Long) {
-        MaterialAlertDialogBuilder(requireContext())
+        imageDialog(requireContext())
             .setTitle(R.string.ai_remove_title)
             .setMessage(getString(R.string.ai_remove_text, android.text.format.Formatter.formatShortFileSize(requireContext(), bytes)))
             .setNegativeButton(R.string.image_editor_cancel, null)
@@ -1064,6 +1086,13 @@ class ImageEditorFragment : Fragment() {
             .show()
     }
 
+    private fun describeBrush() {
+        val label = getString(R.string.image_editor_brush_size)
+        binding.ruler.contentDescription = label
+        binding.minus.contentDescription = getString(R.string.image_editor_decrease, label)
+        binding.plus.contentDescription = getString(R.string.image_editor_increase, label)
+    }
+
     private fun showHealControls() {
         binding.choiceRow.removeAllViews()
         binding.specialControl.removeAllViews()
@@ -1076,7 +1105,7 @@ class ImageEditorFragment : Fragment() {
         binding.ruler.step = .01f
         binding.ruler.neutral = healBrushSize
         binding.ruler.valueLabel = { formatValue(it) }
-        binding.ruler.contentDescription = getString(R.string.image_editor_brush_size)
+        describeBrush()
         // Coming from Looks with "None", the ruler was disabled; the brush size always works.
         binding.ruler.isEnabled = true
         binding.valueText.alpha = 1f
@@ -1087,12 +1116,6 @@ class ImageEditorFragment : Fragment() {
             studio?.showBrushSize(healBrushSize)
             updateValueText()
         }
-        binding.minus.contentDescription = getString(
-            R.string.image_editor_decrease, getString(R.string.image_editor_brush_size)
-        )
-        binding.plus.contentDescription = getString(
-            R.string.image_editor_increase, getString(R.string.image_editor_brush_size)
-        )
         studio?.apply {
             brushRuler()
             hint(R.string.image_editor_hint_heal)
@@ -1278,14 +1301,14 @@ class ImageEditorFragment : Fragment() {
         configureRuler()
     }
 
-    /** An area of the new design is being put in place: its controls wait until it lies right. */
+    /** A gradient or circle is being placed before adjusting it. */
     private var areaPlacing = false
     /** Another area is wanted: the choice of its kind is open. */
     private var areaPicking = false
     /** The tint of an area stays on instead of coming with the finger. */
     private var maskPinned = false
 
-    /** The part tool of the new design in its three steps: which part, where, and what changes there. */
+    /** Choose a part, place it if needed and adjust it. */
     private fun showArea(studio: EditorStudio, areas: List<Int>) {
         studio.clearStep()
         localOverlay.studio = true
@@ -1319,7 +1342,7 @@ class ImageEditorFragment : Fragment() {
         } else studio.photoButton(null)
         syncLocalOverlay(local)
         if (areaPlacing) {
-            studio.hint(if (isBrush) R.string.image_editor_hint_area_brush else R.string.image_editor_hint_area)
+            studio.hint(R.string.image_editor_hint_area)
             studio.hideCompare()
             studio.step(studio.mainButton(R.string.onboarding_next, ::endPlacing))
             return
@@ -1488,9 +1511,10 @@ class ImageEditorFragment : Fragment() {
         }
         selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
         areaPicking = false
-        areaPlacing = studio != null && kind != MENU_WHOLE
+        areaPlacing = studio != null && (kind == MENU_LINEAR || kind == MENU_RADIAL)
         adjustment = Adjustment.EXPOSURE
         studio?.crossFade { showLocalControls() } ?: showLocalControls()
+        if (kind == MENU_BRUSH) studio?.hint(R.string.image_editor_hint_area_brush)
     }
 
     /** One labelled tonal button per mask type; the empty area state offers them directly. */
@@ -1748,8 +1772,7 @@ class ImageEditorFragment : Fragment() {
         )
         localOverlay.onMaskChanged = { mask, final ->
             currentLocal()?.let { updateCurrentLocal(it.copy(mask = mask), final) }
-            // Once it was moved or painted, the finger has understood: now it can be changed.
-            if (final) binding.root.post { if (view != null) endPlacing() }
+            if (final && areaPlacing) binding.root.post { if (view != null) endPlacing() }
         }
     }
 
@@ -1918,7 +1941,7 @@ class ImageEditorFragment : Fragment() {
                         model.renameLook(look.id, name) { if (!it && isAdded) showToast(R.string.image_editor_look_save_error) }
                     }
                 } else {
-                    MaterialAlertDialogBuilder(requireContext())
+                    imageDialog(requireContext())
                         .setMessage(getString(R.string.image_editor_look_delete_confirm, look.name))
                         .setPositiveButton(R.string.delete) { _, _ ->
                             model.deleteLook(look.id) { if (!it && isAdded) showToast(R.string.image_editor_look_save_error) }
@@ -1933,17 +1956,18 @@ class ImageEditorFragment : Fragment() {
 
     /** Asks for a Look name; OK stays off while the name is blank. */
     private fun showLookNameDialog(title: Int, initial: String, onName: (String) -> Unit) {
-        val edit = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+        val builder = imageDialog(requireContext())
+        val edit = com.google.android.material.textfield.TextInputEditText(builder.context).apply {
             setText(initial)
             setSingleLine()
             filters = arrayOf(android.text.InputFilter.LengthFilter(MAX_LOOK_NAME_LENGTH))
         }
-        val layout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+        val layout = com.google.android.material.textfield.TextInputLayout(builder.context).apply {
             hint = getString(R.string.image_editor_look_name)
             addView(edit)
             setPadding(dp(24), dp(8), dp(24), 0)
         }
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = builder
             .setTitle(title)
             .setView(layout)
             .setPositiveButton(R.string.save) { _, _ -> onName(edit.text.toString().trim()) }
@@ -2796,28 +2820,34 @@ class ImageEditorFragment : Fragment() {
         }
     }
 
-    /**
-     * A zoomed preview (Local, Heal) keeps its matrix for the old bitmap size: scale it along, or a quick pass at a
-     * third of the size, the uncropped crop preview or a rotation is drawn in a corner.
-     */
-    private fun setPreviewBitmap(bitmap: android.graphics.Bitmap?) {
+    private fun setPreviewBitmap(state: ImageEditorUiState) {
         val preview = binding.preview
         val old = preview.drawable
-        if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
-            old.intrinsicWidth > 0 && old.intrinsicHeight > 0 &&
-            kotlin.math.abs(old.intrinsicWidth.toFloat() / old.intrinsicHeight - bitmap.width.toFloat() / bitmap.height) > .02f) {
-            // Another shape (the uncropped original, an undone crop or turn): the zoom no longer fits, show it whole.
-            preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            preview.setImageBitmap(bitmap)
-        } else if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
-            old.intrinsicWidth > 0 && (old.intrinsicWidth != bitmap.width || old.intrinsicHeight != bitmap.height)) {
-            val matrix = android.graphics.Matrix(preview.imageMatrix)
-            matrix.preScale(old.intrinsicWidth / bitmap.width.toFloat(), old.intrinsicHeight / bitmap.height.toFloat())
-            preview.setImageBitmap(bitmap)
-            preview.imageMatrix = matrix
-        } else {
-            preview.setImageBitmap(bitmap)
+        val bitmap = (if (showingOriginal) state.originalPreview else state.preview)
+            ?: return preview.setImageDrawable(null)
+        if (old is BitmapDrawable && old.bitmap === bitmap) return
+        // A quick pass rounds each side independently. Fit both passes to the same pixel bounds,
+        // without a second rounding for the display density or a full-size bitmap allocation.
+        val size = if (showingOriginal) null else state.fullPreviewSize
+        val width = size?.width ?: bitmap.width
+        val height = size?.height ?: bitmap.height
+        val drawable = object : BitmapDrawable(resources, bitmap) {
+            override fun getIntrinsicWidth() = width
+            override fun getIntrinsicHeight() = height
         }
+        if (preview.scaleType == ImageView.ScaleType.MATRIX && old != null &&
+            old.intrinsicWidth > 0 && old.intrinsicHeight > 0 &&
+            (old.intrinsicWidth != width || old.intrinsicHeight != height)) {
+            if (abs(old.intrinsicWidth.toFloat() / old.intrinsicHeight - width.toFloat() / height) > .02f) {
+                // An uncropped original, an undone crop or a turn no longer fits the zoom.
+                preview.scaleType = ImageView.ScaleType.FIT_CENTER
+            } else {
+                val matrix = android.graphics.Matrix(preview.imageMatrix)
+                matrix.preScale(old.intrinsicWidth / width.toFloat(), old.intrinsicHeight / height.toFloat())
+                preview.imageMatrix = matrix
+            }
+        }
+        preview.setImageDrawable(drawable)
     }
 
     /**
@@ -2827,7 +2857,7 @@ class ImageEditorFragment : Fragment() {
     private fun setShowingOriginal(original: Boolean) {
         showingOriginal = original
         val state = model.uiState.value
-        setPreviewBitmap(if (original) state.originalPreview else state.preview)
+        setPreviewBitmap(state)
         binding.preview.contentDescription = getString(
             if (original) R.string.image_editor_original else R.string.image_editor_edited
         )
@@ -2837,13 +2867,20 @@ class ImageEditorFragment : Fragment() {
                 ColorStateList.valueOf(themedColor(androidx.appcompat.R.attr.colorPrimary, android.R.attr.colorPrimary))
             } else null)
         }
-        studio?.showCompared()
+        studio?.render(state)
         updateClippingVisibility()
         updateCutoutVisibility()
         updateCropBounds()
     }
 
     private fun render(state: ImageEditorUiState) {
+        state.completedStep?.let {
+            model.consumeStep()
+            if (showingOriginal) setShowingOriginal(false)
+            if (tool == Tool.AI) showTool(dockedTool)
+            @Suppress("DEPRECATION")
+            binding.preview.announceForAccessibility(getString(it))
+        }
         state.saveResult?.let { result ->
             model.consumeSaveResult()
             when (result.failure) {
@@ -2859,8 +2896,11 @@ class ImageEditorFragment : Fragment() {
                 else -> showToast(R.string.image_editor_error)
             }
         }
+        if (tool !in DOCKED_TOOLS && tool != Tool.AI && (recipeBefore == null || recipeBefore?.base != model.currentStep?.base)) {
+            recipeBefore = model.currentStep
+        }
         if (!showingOriginal && state.preview != null) {
-            setPreviewBitmap(state.preview)
+            setPreviewBitmap(state)
             binding.preview.post { updateCropBounds() }
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null
@@ -2869,24 +2909,41 @@ class ImageEditorFragment : Fragment() {
         if (cutoutOverlay.overlay == null && state.cutoutOverlay != null) studio?.reveal(cutoutOverlay)
         cutoutOverlay.overlay = state.cutoutOverlay
         updateCutoutVisibility()
-        aiSaveButton?.isEnabled = state.cutoutOverlay != null
+        aiSelectionButton?.showSelection(
+            if (aiMode == AiMode.ERASE) model.eraseStrokes.strokes.isNotEmpty() else state.cutoutOverlay != null
+        )
         histogramView.histogram = state.histogram
         if (studio != null && tool == Tool.CURVES) curveView?.histogram = state.histogram
         updateHistogramDescription(state.histogram)
         updateClippingVisibility()
         // The new design lets a light run over the picture while a model works.
         binding.loading.isVisible = state.loading || state.aiBusy && (studio == null || !Motion.any)
-        // Nothing to compare before the first change.
-        binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = state.recipe.operations.isNotEmpty()
-        if (showingOriginal && state.recipe.operations.isEmpty()) setShowingOriginal(false)
-        binding.toolbar.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
-        binding.toolbar.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
+        val ready = !state.loading && state.exportProgress == null && !state.savedCopy
+        val changed = state.hasAi || state.recipe.operations.isNotEmpty() || state.dirty
+        binding.toolbar.menu.findItem(R.id.action_compare)?.isEnabled = changed
+        if (showingOriginal && !changed) setShowingOriginal(false)
+        fun historyAction(id: Int, label: Int, step: Int?, enabled: Boolean) {
+            binding.toolbar.menu.findItem(id)?.apply {
+                isEnabled = ready && enabled
+                title = if (step == null) getString(label) else getString(R.string.image_editor_value, getString(label), getString(step))
+            }
+        }
+        historyAction(R.id.action_undo, R.string.image_editor_undo, state.undoName, state.canUndo)
+        historyAction(R.id.action_redo, R.string.image_editor_redo, state.redoName, state.canRedo)
+        for (id in listOf(R.id.action_save, R.id.action_share, R.id.action_reset)) {
+            binding.toolbar.menu.findItem(id)?.isEnabled = ready && !state.saving
+        }
+        binding.toolbar.menu.findItem(R.id.action_export)?.isEnabled = !state.saving && state.exportProgress == null && !state.savedCopy
         binding.toolbar.menu.findItem(R.id.action_copy_image_settings)?.isVisible =
             state.recipe.operations.isNotEmpty()
         // Each preview render reports a missing look again: say it once per editor.
         if (state.unknownOperations && !unknownShown) { showToast(R.string.image_editor_unknown); unknownShown = true }
         if (state.savedRecipeUnreadable && !unreadableShown) {
             showToast(R.string.image_recipe_saved_unreadable); unreadableShown = true
+        }
+        if (state.draftUnreadable && !draftWarningShown) {
+            showToast(R.string.image_editor_draft_unreadable)
+            draftWarningShown = true
         }
         if (tool == Tool.LOOKS && !state.loading) {
             val lutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
@@ -2913,6 +2970,9 @@ class ImageEditorFragment : Fragment() {
             }
         }
         if (tool == Tool.HEAL) syncHealOverlay()
+        if (tool == Tool.AI && aiMode == AiMode.ERASE && localOverlay.mask != model.eraseStrokes) {
+            localOverlay.mask = model.eraseStrokes
+        }
         // Undo, redo and reset change the crop under the open frame: follow it, except while a corner is dragged.
         if (tool == Tool.CROP && !cropOverlay.isDragging) {
             val crop = current<CropOperation>()?.let { NormalizedCrop(it.left, it.top, it.right, it.bottom) }
@@ -2928,7 +2988,7 @@ class ImageEditorFragment : Fragment() {
                 updateValueText()
             }
         }
-        if (state.error) { showFailure(R.string.image_editor_error); model.consumeMessages() }
+        if (state.error) { showFailure(state.failureMessage); model.consumeMessages() }
         if (state.exportTooLarge) { showFailure(R.string.image_export_too_large); model.consumeMessages() }
         studio?.render(state)
         aiStep?.update(state)
@@ -2937,26 +2997,58 @@ class ImageEditorFragment : Fragment() {
             studio?.hideWork()
         }
         // One-time results: shown once, then cleared, or every later state change would show them again.
-        state.exportedFile?.let { if (aiStep?.onExported(it) != true && exportedDialog == null) showExported(it) }
+        state.exportedFile?.let { if (exportedDialog == null) showExported(it, state.savedCopy) }
     }
 
     private fun showFailure(message: Int) { studio?.showFailed(message) ?: showToast(message) }
 
     private fun showExportProgress(progress: Float) {
         studio?.let { return it.showWork(model.uiState.value.exportTitle, progress, model::cancelExport) }
-        val bar = exportDialog?.findViewById<ProgressBar>(android.R.id.progress) ?: ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply { id = android.R.id.progress; max = 100 }
-        bar.progress = (progress * 100).toInt()
-        if (exportDialog == null) exportDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(model.uiState.value.exportTitle)
-            .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
-            .setCancelable(false).show()
+        if (exportDialog == null) {
+            val builder = imageDialog(requireContext())
+            val bar = ProgressBar(builder.context, null, android.R.attr.progressBarStyleHorizontal).apply {
+                id = android.R.id.progress
+                max = 100
+            }
+            exportDialog = builder.setTitle(model.uiState.value.exportTitle)
+                .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
+                .setCancelable(false).show()
+        }
+        exportDialog?.findViewById<ProgressBar>(android.R.id.progress)?.progress = (progress * 100).toInt()
     }
 
     // Shown until it is closed: the result is cleared then, so a rotation brings the dialog back instead of losing it.
-    private fun showExported(file: File) {
+    private fun showExported(file: File, saved: Boolean) {
+        val place = savedPicturePlace(requireContext(), file)
+        if (saved) {
+            fun finishWith(result: Intent) {
+                requireActivity().setResult(android.app.Activity.RESULT_OK, result)
+                requireActivity().finish()
+            }
+            fun done() = finishWith(Intent().putExtra(ImageEditorActivity.RETURN_TO_LIST, true))
+            val builder = imageDialog(requireContext())
+            val content = LayoutInflater.from(builder.context).inflate(R.layout.image_editor_saved, null)
+            content.findViewById<TextView>(R.id.savedName).text = file.name
+            content.findViewById<TextView>(R.id.savedPlace).text = place
+            // The preview can still show the previous step, or be absent after process recreation.
+            content.findViewById<ImageView>(R.id.savedThumbnail).load(file) { size(dp(64)) }
+            exportedDialog = builder.setView(content)
+                .setPositiveButton(R.string.view) { _, _ ->
+                    finishWith(Intent().putExtra(ImageEditorActivity.SAVED_COPY, file.path))
+                }
+                .setNegativeButton(R.string.backup_done_action) { _, _ -> done() }
+                .setNeutralButton(R.string.share, null)
+                .setOnCancelListener { done() }
+                .show().also { dialog ->
+                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                        shareFiles(listOf(Paths.get(file.path)), listOf(MimeType.IMAGE_ANY))
+                    }
+                }
+            return
+        }
         val open = { openCopy(file) }
-        studio?.let { return it.showDone(file.parent, open, model::consumeMessages) }
-        exportedDialog = MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
+        studio?.let { return it.showDone(place, open, model::consumeMessages) }
+        exportedDialog = imageDialog(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + place)
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ -> open() }
             .setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
             .show()
@@ -2975,8 +3067,16 @@ class ImageEditorFragment : Fragment() {
     // A plain dialog outlives its window on rotation (WindowLeaked); the export result and progress stay and show
     // it again, "Save changes?" comes back from the saved state.
     override fun onDestroyView() {
-        if (activity?.isFinishing == true) ImageEditorDrafts.delete(draftFileName)
+        if (activity?.isFinishing == true) {
+            if (restoredDraft?.startsWith("ai-") == true || model.uiState.value.hasAi) {
+                model.discardDraft(restoredDraft, draftFileName)
+            } else {
+                model.discardDraft(restoredDraft)
+                ImageEditorDrafts.delete(draftFileName)
+            }
+        }
         exportedDialog?.dismiss()
+        exportedDialog = null
         exportOptionsDialog?.dismiss()
         exportOptionsDialog = null
         exportDialog?.dismiss()
@@ -2990,8 +3090,7 @@ class ImageEditorFragment : Fragment() {
     }
     private var unknownShown = false
     private var unreadableShown = false
-
-    private fun saveAndLeave() = model.save()
+    private var draftWarningShown = false
 
     private fun updateCropBounds() {
         // Posted and layout callbacks can run after a configuration change detached this fragment.
@@ -3055,17 +3154,20 @@ class ImageEditorFragment : Fragment() {
 
     private fun showLeaveDialog(build: MaterialAlertDialogBuilder.() -> Unit) {
         leaveDialogOpen = true
-        leaveDialog = MaterialAlertDialogBuilder(requireContext()).apply(build).show().also { dialog ->
+        leaveDialog = imageDialog(requireContext()).apply(build).show().also { dialog ->
             dialog.setOnDismissListener {
                 leaveDialog = null
                 val host = activity
-                if (host == null || !host.isChangingConfigurations) leaveDialogOpen = false
+                if (host == null || !host.isChangingConfigurations) {
+                    leaveDialogOpen = false
+                }
             }
         }
     }
 
     private fun leave() {
         val state = model.uiState.value
+        if (state.saving || state.exportProgress != null || state.loading && model.isLoaded) return
         if (isWaitingForRestoredDraft()) {
             showLeaveDialog {
                 setTitle(R.string.image_editor_leave_title)
@@ -3078,7 +3180,8 @@ class ImageEditorFragment : Fragment() {
         if (!state.dirty && !(state.error && keepsDraft)) { requireActivity().finish(); return }
         showLeaveDialog {
             setTitle(R.string.image_editor_leave_title)
-            setPositiveButton(R.string.save) { _, _ -> saveAndLeave() }
+            if (state.hasAi) setMessage(R.string.image_editor_save_new_picture)
+            setPositiveButton(R.string.save) { _, _ -> model.save() }
             setNegativeButton(R.string.discard) { _, _ -> requireActivity().finish() }
             setNeutralButton(R.string.image_editor_cancel, null)
         }
@@ -3108,7 +3211,6 @@ class ImageEditorFragment : Fragment() {
         private const val STATE_EXPORT_SIZE = "export_size"
         private const val STATE_EXPORT_METADATA = "export_metadata"
         private const val TAG = "ImageEditorFragment"
-        private const val MAX_DRAFT_CHARS = 50_000
         private const val KEY_PANEL_BOTTOM = "image_editor_panel_bottom"
         private const val NO_LOOK_TAG = "no-look"
         private const val IMPORT_LOOK_TAG = "import-look"

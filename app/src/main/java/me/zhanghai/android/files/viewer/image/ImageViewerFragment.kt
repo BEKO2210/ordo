@@ -92,6 +92,15 @@ import kotlin.math.abs
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val editImage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK && ::adapter.isInitialized) {
+            if (result.data?.getBooleanExtra(ImageEditorActivity.RETURN_TO_LIST, false) == true) {
+                finish()
+                return@registerForActivityResult
+            }
+            val copy = result.data?.getStringExtra(ImageEditorActivity.SAVED_COPY)
+            if (copy != null) {
+                pathsModel.showCopy(currentPath, java8.nio.file.Paths.get(copy))
+                return@registerForActivityResult
+            }
             adapter.notifyItemChanged(binding.viewPager.currentItem)
             loadCurrentRecipe()
             requireActivity().invalidateOptionsMenu()

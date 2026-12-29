@@ -36,6 +36,8 @@ import java.io.File
 import java.util.Properties
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.viewer.image.EditedShareViewModel
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.extract.cleanUpExtractCopies
 import me.zhanghai.android.files.provider.ftp.client.Client as FtpClient
 import me.zhanghai.android.files.launcher.LauncherIcons
@@ -120,6 +122,7 @@ private fun initializeLiveDataObjects() {
     // Force initialization of LiveData objects so that it won't happen on a background thread.
     StorageVolumeListLiveData.value
     Settings.FILE_LIST_DEFAULT_DIRECTORY.value
+    CrashReports.observeSetting(application)
 }
 
 private fun initializeCustomTheme() {
@@ -159,6 +162,7 @@ private fun putBackCutOffFiles() {
             putBackReplacedFiles()
             // Not only before the next file job: the half of a big file would hold its space until then.
             cleanUpLeftOverPartFiles()
+            me.zhanghai.android.files.editor.image.ImageSessionDraft.cleanUp(application)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -197,6 +201,11 @@ private fun cleanUpVault() {
             Vault.cleanUp()
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+        try {
+            EditedShareViewModel.cleanUp(application.cacheDir)
+        } catch (e: Exception) {
+            android.util.Log.w("SharedEdits", e.stackTraceWithoutMessages())
         }
     }, "VaultCleanUp").start()
 }

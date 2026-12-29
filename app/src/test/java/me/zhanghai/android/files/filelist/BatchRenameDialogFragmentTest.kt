@@ -29,7 +29,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -40,6 +42,7 @@ import org.robolectric.shadows.ShadowDialog
 /** Batch rename: title, live preview, validation, and renameFiles callback. */
 @RunWith(RobolectricTestRunner::class)
 class BatchRenameDialogFragmentTest {
+    @get:Rule val folder = TemporaryFolder()
     private lateinit var controller: ActivityController<AppCompatActivity>
 
     @Before
@@ -172,6 +175,21 @@ class BatchRenameDialogFragmentTest {
             Host.renames!!.map { it.first.name to it.second }
         )
         assertFalse(dialog.isShowing)
+    }
+
+    @Test
+    fun selectedPictureAndRecipesProduceOnlyOneRenameAfterRecreation() {
+        val picture = folder.newFile("a.jpg").apply { writeText("picture") }
+        val edit = folder.newFile("a.jpg.ordo-edit.json").apply { writeText("opaque") }
+        val backup = folder.newFile("a.jpg.ordo-edit.json.bak").apply { writeText("older") }
+        show(listOf(picture, edit, backup).map { fileItem(it.path) }).patternEdit().setText("Trip_{n}")
+        controller.recreate()
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("a.jpg → Trip_01.jpg", dialog.preview())
+        dialog.clickOk()
+        assertEquals(listOf("a.jpg" to "Trip_01.jpg"), Host.renames!!.map { it.first.name to it.second })
+        assertNull(dialog.patternLayout().error)
     }
 
     @Test

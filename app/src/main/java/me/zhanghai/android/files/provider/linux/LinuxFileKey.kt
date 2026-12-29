@@ -12,4 +12,6 @@ import kotlinx.parcelize.Parcelize
 internal data class LinuxFileKey(
     private val deviceId: Long,
     private val inodeNumber: Long
-) : Parcelable
+) : Parcelable {
+    fun onSameDevice(other: LinuxFileKey) = deviceId == other.deviceId
+}

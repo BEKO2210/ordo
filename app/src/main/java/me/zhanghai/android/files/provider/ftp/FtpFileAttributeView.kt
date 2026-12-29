@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.ftp
 
 import java8.nio.file.LinkOption
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.ftp.client.Client
@@ -20,10 +21,10 @@ internal class FtpFileAttributeView(
     @Throws(IOException::class)
     override fun readAttributes(): FtpFileAttributes {
         val file = try {
-            Client.listFile(path, noFollowLinks)
+            Client.listFileOrNull(path, noFollowLinks)
         } catch (e: IOException) {
             throw e.toFileSystemExceptionForFtp(path.toString())
-        }
+        } ?: throw NoSuchFileException(path.toString())
         return FtpFileAttributes.from(file, path)
     }
 

@@ -10,6 +10,7 @@ import android.text.TextUtils
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.EnvironmentCompat2
 import me.zhanghai.android.files.filelist.FileSortOptions
@@ -20,7 +21,6 @@ import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.PrimaryStorageVolume
-import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.terminal.TerminalApp
 import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
@@ -166,10 +166,7 @@ object Settings {
             R.string.pref_key_ftp_server_username, R.string.pref_default_value_ftp_server_username
         )
 
-    val FTP_SERVER_PASSWORD: SettingLiveData<String> =
-        StringSettingLiveData(
-            R.string.pref_key_ftp_server_password, R.string.pref_default_value_empty
-        )
+    val FTP_SERVER_PASSWORD = FtpPasswordSetting(defaultSharedPreferences)
 
     val FTP_SERVER_PORT: SettingLiveData<Int> =
         IntegerSettingLiveData(

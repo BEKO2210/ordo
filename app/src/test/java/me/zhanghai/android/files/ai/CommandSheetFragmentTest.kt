@@ -24,9 +24,12 @@ import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
@@ -62,6 +65,7 @@ import java.time.Duration
  * questions and refusals, and model answers given from outside (debug builds), so no model runs.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class CommandSheetFragmentTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val root: File = Environment.getExternalStorageDirectory()
@@ -420,6 +424,7 @@ class CommandSheetFragmentTest {
         waitFor("the preview") { shown(R.id.previewCard) }
         assertEquals(setOf(moved.name, skipped.name), text(R.id.fileListText).lines().toSet())
         click(R.id.confirmButton)
+        me.zhanghai.android.files.testing.runStartedFileJobs()
         waitFor("the partial result") { snackbarText() != null }
         val done = context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1)
         val skippedText = context.resources.getQuantityString(R.plurals.ai_skipped, 1, 1)
@@ -976,5 +981,34 @@ class CommandSheetFragmentTest {
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         waitFor("the removal") { !model.exists() && snackbarText() == context.getString(R.string.ai_removed) }
         assertFalse(sheet.isAdded)
+    }
+
+    @Test
+    fun duplicateCommandShowsBytesAndCancelsWhileWaitingForTheNameLock() {
+        val keep = file("Download/original.pdf", "same").apply { setLastModified(1_000_000) }
+        val extra = file("Download/extra.pdf", "same").apply { setLastModified(2_000_000) }
+        folder("Documents")
+        open(CommandSheetFragment.withPlan("Verschiebe die Duplikate aus Download nach Documents",
+            CommandPlan("move", "Download", "Documents")))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        val service = Robolectric.buildService(me.zhanghai.android.files.filejob.FileJobService::class.java).create()
+        try {
+            me.zhanghai.android.files.provider.linux.LinuxCopyMove.withNameLock {
+                click(R.id.confirmButton)
+                waitFor("bytes checked") {
+                    val text = find<android.widget.TextSwitcher>(R.id.loadingText)?.currentView as? TextView
+                    listOf(4L, 8L).any { bytes ->
+                        text?.text?.contains(bytes.asFileSize().formatHumanReadable(context)) == true
+                    }
+                }
+                assertTrue(shown(R.id.cancelButton))
+                click(R.id.cancelButton)
+                waitFor("cancelled result") { snackbarText()?.contains(context.getString(R.string.analysis_cancelled)) == true }
+            }
+            assertTrue(keep.exists() && extra.exists())
+            assertFalse(File(root, "Documents/extra.pdf").exists())
+        } finally {
+            service.destroy()
+        }
     }
 }

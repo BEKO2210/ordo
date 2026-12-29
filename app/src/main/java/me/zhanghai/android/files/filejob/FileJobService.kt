@@ -217,8 +217,7 @@ class FileJobService : Service() {
         // The worker's finally finishes PendingDeletes once it has entered; finishing here too early
         // reloads the lists while deletes may still run, and the second finish is ignored.
         if (!job.entered.get()) {
-            PendingDeletes.finish(job)
-            if (job.onFinished != null && job.claimCleanup()) job.notifyFinished()
+            finishCancelled(job)
         }
     }
 
@@ -284,6 +283,18 @@ class FileJobService : Service() {
         @WorkerThread
         @SuppressLint("MissingPermission")
         fun notifyInterrupted(context: Context) {
+            if (runningJobs.takeInterruptedDeletion(processStartedAt)) {
+                val message = context.getString(R.string.analysis_interrupted_deletion)
+                val notice = backgroundActivityStartNotificationTemplate.createBuilder(context)
+                    .setOngoing(false)
+                    .setAutoCancel(true)
+                    .setContentTitle(context.getString(R.string.analysis_title))
+                    .setContentText(message)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    .build()
+                NotificationManagerCompat.from(context)
+                    .notify("analysis-delete", NotificationIds.FILE_JOB_INTERRUPTED, notice)
+            }
             for (target in runningJobs.takeInterrupted(processStartedAt)) {
                 val title = context.getString(
                     R.string.file_job_interrupted_title_format, target.fileName?.toString() ?: target.toString()
@@ -360,6 +371,23 @@ class FileJobService : Service() {
             PendingDeletes.start(job, paths)
         }
 
+        @MainThread
+        internal fun runDuplicateCommand(
+            context: Context, execute: ((Long) -> Unit) -> CommandRunner.Journal,
+            finished: (CommandRunner.Journal?, Boolean) -> Unit
+        ): Int {
+            val job = object : FileJob() {
+                var journal: CommandRunner.Journal? = null
+
+                override fun run() {
+                    journal = execute(progress(R.string.duplicate_checking))
+                }
+            }
+            job.onFinished = { finished(job.journal, job.cancelled) }
+            startJob(job, context)
+            return job.id
+        }
+
         internal fun deleteAnalysisFiles(job: AnalysisFileJob, context: Context, finished: () -> Unit) {
             job.onFinished = { Handler(Looper.getMainLooper()).post { finished() } }
             startJob(job, context)
@@ -370,6 +398,12 @@ class FileJobService : Service() {
             val job = UndoAnalysisFileJob(original)
             job.onFinished = { Handler(Looper.getMainLooper()).post { finished(job.restoredCount) } }
             startJob(job, context)
+        }
+
+        fun deleteAsConfirmed(paths: List<Path>, trash: Set<Path>, context: Context) {
+            val job = DeleteFileJob(paths, confirmedTrash = trash)
+            startJob(job, context)
+            PendingDeletes.start(job, paths)
         }
 
         fun restoreFromTrash(
@@ -387,8 +421,9 @@ class FileJobService : Service() {
             startJob(MoveToVaultJob(paths), context)
         }
 
-        fun restoreFromVault(entries: List<VaultEntry>, context: Context) {
-            startJob(RestoreVaultJob(entries), context)
+        fun restoreFromVault(entries: List<VaultEntry>, session: Long, context: Context) {
+            val job = RestoreVaultJob.accept(entries, session) ?: return
+            startJob(job, context)
         }
 
         @MainThread
@@ -516,9 +551,17 @@ class FileJobService : Service() {
             startJob(EditRecipeBatchJob(targets, recipe, includeCropAndRotation, exportCopies, exportOptions), context)
         }
 
+        private fun finishCancelled(job: FileJob) {
+            PendingDeletes.finish(job)
+            if (job.onFinished != null && job.claimCleanup()) {
+                job.cancelBeforeRun()
+                job.notifyFinished()
+            }
+        }
+
         @MainThread
         fun cancelJob(id: Int) {
-            pendingJobs.removeFirst { it.id == id }
+            pendingJobs.removeFirst { it.id == id }?.let { finishCancelled(it) }
             instance?.cancelJob(id)
         }
     }

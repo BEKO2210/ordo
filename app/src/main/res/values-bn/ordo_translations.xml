@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">ছবিটি পড়া যাচ্ছে না</string>
     <string name="image_recipe_decode_error">ছবিটি খোলা যাচ্ছে না</string>
     <string name="image_recipe_saved_unreadable">সেভ করা এডিটটি পড়া যাচ্ছে না</string>
+    <string name="image_editor_draft_unreadable">সেভ না করা কিছু পরিবর্তন ফিরিয়ে আনা যায়নি।</string>
     <string name="image_recipe_export_failed">সেটিংস প্রয়োগ হয়েছে, কপি এক্সপোর্ট হয়নি: %1$s</string>
     <string name="image_editor_highlights">হাইলাইটস</string>
     <string name="image_editor_shadows">শ্যাডো</string>
@@ -392,12 +393,21 @@
     <string name="image_editor_ai_erase_hint">যা সরাতে চান তার ওপর ব্রাশ করুন।</string>
     <string name="image_editor_ai_quality">সেরা মান</string>
     <string name="image_editor_ai_quality_needs_ram">সেরা মানের জন্য ৮ GB মেমোরিসহ ডিভাইস প্রয়োজন।</string>
-    <string name="image_editor_ai_upscale_hint">সর্বোচ্চ ৩২ মেগাপিক্সেল পর্যন্ত চার গুণ বড় একটি কপি সেভ করে।</string>
-    <string name="image_editor_ai_save_cutout">কাট-আউট সেভ করুন</string>
+    <string name="image_editor_ai_upscale_hint">ছবিটি চার গুণ বড় করে, সর্বোচ্চ ৩২ মেগাপিক্সেল পর্যন্ত।</string>
+    <string name="image_editor_ai_save_cutout">কেটে নিন</string>
     <string name="image_editor_ai_clear">নির্বাচন সাফ করুন</string>
     <string name="image_editor_ai_erase_run">সরান</string>
     <string name="image_editor_ai_upscale_run">আপস্কেল করুন</string>
-    <string name="image_editor_ai_saving_cutout">কাট-আউট সেভ করা হচ্ছে</string>
+    <string name="image_editor_ai_saving_cutout">কাটা হচ্ছে</string>
+    <string name="image_editor_ai_failed">এআই টুলটি কাজ শেষ করতে পারেনি। আপনার ছবি বদলায়নি।</string>
+    <string name="image_editor_object_removed">বস্তু সরানো হয়েছে</string>
+    <string name="image_editor_background_removed">পটভূমি সরানো হয়েছে</string>
+    <string name="image_editor_cut_out">বিষয়টি কেটে নেওয়া হয়েছে</string>
+    <string name="image_editor_enlarged">ছবি বড় করা হয়েছে</string>
+    <string name="image_editor_save_new_picture">নতুন ছবি সেভ হবে। আসল ছবি অপরিবর্তিত থাকবে।</string>
+    <string name="image_editor_picture_saved">নতুন ছবি হিসেবে সেভ হয়েছে। আপনার আসল ছবি অপরিবর্তিত আছে।</string>
+    <string name="image_editor_selection_empty">এখনও কিছু বাছাই করা হয়নি</string>
+    <string name="image_editor_selection_ready">অংশ বাছাই করা হয়েছে</string>
     <string name="image_editor_ai_erasing">অবজেক্ট সরানো হচ্ছে</string>
     <string name="image_editor_ai_upscaling">আপস্কেল করা হচ্ছে</string>
     <string name="image_editor_ai_unsupported">ছবির AI-এর জন্য একটি 64-bit ডিভাইস প্রয়োজন।</string>
@@ -1563,7 +1573,8 @@
     <string name="analysis_delete">মুছে ফেলুন</string>
     <string name="analysis_select_all_but_newest">বাড়তি কপি বাছুন · নিজের ফোল্ডারের সবচেয়ে পুরোনো কপি রাখুন</string>
     <string name="duplicate_rule">একটি কপি সব সময় থাকবে।</string>
-    <string name="duplicate_order">আগে DCIM-এর মতো আপনার ফোল্ডার, তারপর অ্যাপের ফোল্ডার। দুই ক্ষেত্রেই সবচেয়ে পুরোনো কপি আগে। দ্রুত বাছাইয়ে প্রথম কপি এবং Android/media বাদ থাকে। সব কপি মুছতে ফোল্ডার খুলুন।</string>
+    <string name="analysis_interrupted_deletion">পরিষ্কারের সময় Ordo বন্ধ হয়ে গেছে। কিছু ফাইল স্থায়ীভাবে মুছে গিয়ে থাকতে পারে। ফোল্ডার ও ট্র্যাশ দেখুন। এখন আর এই কাজ বাতিল করা যাবে না।</string>
+    <string name="duplicate_order">প্রথমে DCIM-এর মতো আপনার ফোল্ডার, তারপর অ্যাপ ও মেসেঞ্জারের ফোল্ডার, শেষে ক্যাশ ও থাম্বনেল। প্রতিটি দলে সবচেয়ে পুরোনো কপি আগে। দ্রুত বাছাইয়ে প্রথম কপি এবং Android/media বাদ থাকে। সব কপি মুছতে ফোল্ডার খুলুন।</string>
     <string name="duplicate_only">একমাত্র কপি, থাকবে</string>
     <string name="duplicate_kept">থাকবে</string>
     <string name="analysis_installed_apks">যেসব APK-এর একই বা নতুন সংস্করণ ইনস্টল করা আছে</string>
@@ -2495,9 +2506,6 @@
     <string name="image_editor_hint_curves">রেখা টানুন: উপরে উজ্জ্বল, নিচে গাঢ়</string>
     <string name="image_editor_hint_area">সরাতে টানুন, আকার বদলাতে বিন্দু টানুন</string>
     <string name="image_editor_hint_area_brush">যে অংশ বদলাতে চান তার উপর আঁকুন</string>
-    <string name="image_editor_hint_result">তুলনা করতে চেপে ধরুন</string>
-    <string name="image_editor_ai_erase_more">আরও কিছু মুছুন</string>
-    <string name="image_editor_ai_cutout_more">অন্য কিছু বাছুন</string>
     <string name="image_editor_ai_quality_slow">সেরা মান (বেশি সময় লাগে)</string>
     <string name="image_editor_ai_finding">বিষয় খোঁজা হচ্ছে …</string>
     <string name="image_editor_area_title">কোন অংশ বদলাতে চান?</string>
@@ -2518,6 +2526,8 @@
     <string name="ai_interrupted_text">কিছু ফাইল হয়তো আগেই সরানো বা কপি করা হয়েছে। আবার কমান্ড চালানোর আগে ফোল্ডারগুলো দেখে নিন।</string>
     <string name="file_job_write_recovery_kept_format">মূল ফাইলটি %1$s-এ রাখা আছে। Ordo সেটি পুরোপুরি ফিরিয়ে আনতে পারেনি। কপিটি উদ্ধার করতে এই ফোল্ডার খুলুন।</string>
     <string name="vault_pdf_android7_unsupported">এই Android সংস্করণে ভল্টের PDF খোলা যায় না।</string>
+    <string name="image_unit_incomplete">কিছু ছবির সম্পাদনা স্থানান্তর বা সরানো যায়নি। মূল ফাইল রাখা হয়ে থাকতে পারে। কিছু মুছে ফেলার আগে উৎস ও গন্তব্য পরীক্ষা করুন।</string>
+    <string name="image_unit_replace_failed">বিদ্যমান ছবি ও তার সম্পাদনা নিরাপদে রাখা যায়নি। প্রতিস্থাপন বন্ধ করা হয়েছে।</string>
     <string name="navigation_home">হোম</string>
     <string name="playlist_reorder">প্লেলিস্টের ক্রম পরিবর্তন করুন</string>
     <string name="playlist_saved">প্লেলিস্ট সংরক্ষিত হয়েছে</string>
@@ -2539,4 +2549,7 @@
     <string name="backup_failed_target_gone">ব্যাকআপ ফাইলটি নেই, খালি আছে বা বদলে গেছে। গন্তব্য দেখে আবার চেষ্টা করুন।</string>
     <string name="trash_move_message_directory_hidden_format">লুকানো ফাইলসহ “%1$s” ফোল্ডারটি ট্র্যাশে সরাবেন?</string>
     <string name="trash_move_hidden_contents">ফোল্ডারগুলোর লুকানো ফাইলও ট্র্যাশে সরানো হবে।</string>
+    <string name="ftp_password_copied">পাসওয়ার্ড কপি করা হয়েছে</string>
+    <string name="ftp_password_unavailable">FTP পাসওয়ার্ড পড়া যাচ্ছে না। পরে আবার চেষ্টা করুন বা নতুন পাসওয়ার্ড সেট করুন।</string>
+    <string name="server_credentials_not_saved">সার্ভারের সেটিংস নিরাপদে সেভ করা যায়নি। অ্যাপ আবার চালু করলে পরিবর্তনগুলো হারিয়ে যেতে পারে।</string>
 </resources>

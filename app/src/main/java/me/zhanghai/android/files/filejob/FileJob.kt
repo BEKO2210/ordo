@@ -11,6 +11,9 @@ import java.util.Random
 import java.util.concurrent.atomic.AtomicBoolean
 import java8.nio.file.Path
 import me.zhanghai.android.files.provider.common.inPlaceWrites
+import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
 
 abstract class FileJob {
     val id = Random().nextInt()
@@ -21,6 +24,12 @@ abstract class FileJob {
      * deleted while the job is still reading it.
      */
     internal var onFinished: (() -> Unit)? = null
+
+    // A queued job may never enter run(), or may be interrupted during preparation.
+    internal var cancelled = false
+        private set
+
+    internal fun cancelBeforeRun() { cancelled = true }
 
     private val cleanupClaimed = AtomicBoolean()
     private val finishedNotified = AtomicBoolean()
@@ -46,6 +55,7 @@ abstract class FileJob {
         // Null for jobs that leave nothing half done.
         val target = unfinishedTarget
         if (target != null) runningJobs.started(id, target)
+        var recipeWarning = false
         try {
             try {
                 inPlaceWrites.recover()
@@ -53,13 +63,18 @@ abstract class FileJob {
                 onPreparationFailed(e)
                 throw e
             }
-            run()
+            ImageFileUnits.reporting({ _, error ->
+                recipeWarning = true
+                if (namesVaultFiles) android.util.Log.w("FileJob", error.stackTraceWithoutMessages())
+                else error.printStackTrace()
+            }) { run() }
             me.zhanghai.android.files.about.RateOrdo.recordSuccess(service)
-            summary()?.let { service.showFinished(id, it, false) }
+            if (!recipeWarning) summary()?.let { service.showFinished(id, it, false) }
         } catch (e: InterruptedIOException) {
             // A cancel stays silent; a network timeout is an InterruptedIOException too and must be told.
             e.printStackTrace()
-            if (!e.isJobCancel()) {
+            cancelled = e.isJobCancel()
+            if (!cancelled) {
                 service.showFinished(id, e.toUserMessage(service), true)
             }
         } catch (e: Exception) {
@@ -68,6 +83,7 @@ abstract class FileJob {
         } finally {
             if (target != null) runningJobs.ended(id)
             service.notificationManager.cancel(id)
+            if (recipeWarning) service.showFinished(id, service.getString(R.string.image_unit_incomplete), true)
         }
     }
 

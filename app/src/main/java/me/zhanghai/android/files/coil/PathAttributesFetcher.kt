@@ -6,6 +6,14 @@
 package me.zhanghai.android.files.coil
 
 import android.content.Context
+import android.net.Uri
+import android.os.Build
+import coil.decode.ContentMetadata
+import coil.decode.ImageDecoderDecoder
+import coil.request.CachePolicy
+import coil.request.ImageRequest
+import me.zhanghai.android.files.vault.VaultProvider
+import okio.BufferedSource
 import android.content.pm.ApplicationInfo
 import android.media.MediaMetadataRetriever
 import android.os.ParcelFileDescriptor
@@ -72,9 +80,24 @@ private fun pathAttributesThumbnailKey(
     path.toUri().toString(), attributes.size(), attributes.lastModifiedInstant.toEpochMilli(), "$size:$scale"
 )
 
+internal fun ImageRequest.forVaultImage(): ImageRequest = newBuilder()
+    .memoryCachePolicy(CachePolicy.DISABLED)
+    .diskCachePolicy(CachePolicy.DISABLED)
+    .apply {
+        // On 28/29 Coil spools streams to disk. The GIF delay rewriter drops ContentMetadata.
+        if (Build.VERSION.SDK_INT in 28..29) decoderFactory(ImageDecoderDecoder.Factory(false))
+    }
+    .build()
+
+@OptIn(coil.annotation.ExperimentalCoilApi::class)
+internal fun vaultImageSource(source: BufferedSource, context: Context, uri: Uri): ImageSource =
+    ImageSource(source, context, ContentMetadata(uri))
+
 class RecipeThumbnailInterceptor : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): coil.request.ImageResult {
         val request = chain.request
+        val source = (request.data as? Pair<*, *>)?.first as? Path
+        if (source != null && VaultProvider.isVault(source)) return chain.proceed(request.forVaultImage())
         if (request.tags.tag(RecipeThumbnailRequestTag::class.java) == null) {
             return chain.proceed(request)
         }
@@ -186,9 +209,11 @@ class PathAttributesFetcher(
                 }
             }
             mimeType.isImage || mimeType == MimeType.GENERIC -> {
-                val inputStream = path.newInputStream()
+                val source = path.newInputStream().source().buffer()
                 return SourceResult(
-                    ImageSource(inputStream.source().buffer(), options.context),
+                    if (Build.VERSION.SDK_INT in 28..29 && VaultProvider.isVault(path)) {
+                        vaultImageSource(source, options.context, Uri.parse(path.toString()))
+                    } else ImageSource(source, options.context),
                     if (mimeType != MimeType.GENERIC) mimeType.value else null, path.dataSource
                 )
             }

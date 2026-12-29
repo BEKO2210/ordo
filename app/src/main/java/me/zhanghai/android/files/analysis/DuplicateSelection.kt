@@ -6,9 +6,13 @@ import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.locks.ReentrantLock
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 
 /** Frozen at preview time. A folder search at execution time could silently choose a different keeper. */
-internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>, paths: Set<String>) {
+internal class DuplicateSelection(
+    val root: String, groups: List<DuplicateGroup>, paths: Set<String>,
+    private val reliable: (File) -> Boolean = { DuplicateStamp.reliable(it) }
+) {
     private val selected = paths.toSet()
     private val affected = groups.filter { group -> group.files.any { it.path in selected } }
     val outgoing = affected.flatMap { it.files }.filter { it.path in selected }
@@ -19,26 +23,44 @@ internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>
     fun keptFor(paths: Set<String>) = affected.filter { group -> group.files.any { it.path in paths } }
         .flatMap { group -> verified[group]?.let { listOf(it) } ?: group.files.filterNot { it.path in selected } }
 
-    private data class Stamp(val key: Any, val modified: Long)
-
-    private fun stamp(file: ScannedFile): Stamp? {
+    private fun stamp(file: ScannedFile): DuplicateStamp? {
         val disk = File(file.path)
-        return try {
-            if (!inside(root, disk) || disk.length() != file.size) return null
-            Stamp(StorageAnalysis.identity(disk, false) ?: return null, disk.lastModified())
-        } catch (_: SecurityException) {
-            null
-        }
+        if (file.isEditFile || !inside(root, disk)) return null
+        return DuplicateStamp.read(disk)?.takeIf { it.size == file.size && it.key.second != 0L }
     }
 
-    // Removable volumes can assign a different inode after the scan. Compare live keys with
-    // each other and across this read. Only the digest and size must match the scan.
-    private fun verify(file: ScannedFile, digest: String, onBytes: (Long) -> Unit): Stamp? {
+    private fun edits(file: ScannedFile) =
+        if (ImageFileUnits.isPicture(file.name)) ImageFileUnits.editHashes(File(file.path)) else emptyMap()
+
+    // The scan admits only unedited pictures. Even matching new edits would change the
+    // confirmed operation (and a permanent Undo would recreate only the original bytes).
+    private fun unchangedEdits(target: ScannedFile, keeper: ScannedFile): Boolean = try {
+        val original = edits(keeper)
+        edits(target) == original && original.isEmpty()
+    } catch (e: InterruptedIOException) {
+        throw e
+    } catch (_: IOException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+
+    internal class Read(val file: ScannedFile, val digest: String, val stamp: DuplicateStamp, val reliable: Boolean)
+
+    private fun verify(file: ScannedFile, digest: String, onBytes: (Long) -> Unit): Read? {
         if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
         val before = stamp(file) ?: return null
         val hash = StorageAnalysis.fullDigest(file, onBytes)
         if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-        return before.takeIf { hash == digest && stamp(file) == it }
+        if (hash != digest || stamp(file) != before) return null
+        return Read(file, digest, before, before.changed > 0 && reliable(File(file.path)))
+    }
+
+    /** Called under the name lock, immediately before the action. */
+    private fun recheck(read: Read, onBytes: (Long) -> Unit): Read? {
+        if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+        val current = stamp(read.file) ?: return null
+        return if (read.reliable && current == read.stamp) read else verify(read.file, read.digest, onBytes)
     }
 
     /** Serialize opposite selections, even across windows. Never search outside the preview. */
@@ -57,37 +79,46 @@ internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>
             groups@ for (group in affected) {
                 val digest = group.digest ?: continue
                 val remove = group.files.filter { it.path in selected }
-                val targets = mutableMapOf<ScannedFile, Stamp>()
+                val targets = mutableMapOf<ScannedFile, Read>()
                 val keys = hashSetOf<Any>()
                 // All selected files must pass before the first change. A missing spare
                 // outside the selection cannot invalidate an independent, verified keeper.
                 for (file in remove) {
                     if (file.size != remove.first().size) continue@groups
                     val current = verify(file, digest, onBytes) ?: continue@groups
-                    if (!keys.add(current.key)) continue@groups
+                    if (!keys.add(current.stamp.key)) continue@groups
                     targets[file] = current
                 }
-                val keeper = group.files.firstOrNull { file ->
-                    if (file.path in selected || file.size != remove.first().size) return@firstOrNull false
-                    val current = verify(file, digest, onBytes) ?: return@firstOrNull false
-                    current.key !in keys
+                var other = group.files.firstNotNullOfOrNull { file ->
+                    if (file.path in selected || file.size != remove.first().size) return@firstNotNullOfOrNull null
+                    verify(file, digest, onBytes)?.takeIf {
+                        it.stamp.key !in keys && unchangedEdits(remove.first(), file)
+                    }
                 } ?: continue
-                if (targets.any { (file, before) -> stamp(file) != before }) continue
+                val keeper = other.file
                 verified[group] = keeper
                 var started = false
                 for (file in remove) {
                     if (stamp(keeper) == null || stamp(file) == null) break
-                    // Called under the name lock after preparing the trash entry. Re-read
-                    // even on coarse clocks and after a rewrite preserving the timestamp.
                     var unsafe = false
                     fun finalCheck(): Boolean {
                         unsafe = true
-                        val target = verify(file, digest, onBytes) ?: return false
-                        val other = verify(keeper, digest, onBytes) ?: return false
-                        if (!started && targets.any { (candidate, before) ->
-                                candidate !== file && stamp(candidate) != before
+                        // Before the first action, changes to a later target must stop the whole group.
+                        if (!started) {
+                            for ((candidate, read) in targets) {
+                                if (candidate == file) continue
+                                if (stamp(candidate) != read.stamp || !unchangedEdits(candidate, keeper)) return false
+                            }
+                        }
+                        val target = recheck(targets.getValue(file), onBytes) ?: return false
+                        other = recheck(other, onBytes) ?: return false
+                        if (!unchangedEdits(file, keeper)) return false
+                        if (!started && targets.any { (candidate, read) ->
+                                candidate != file && (read.stamp.key == target.stamp.key ||
+                                    read.stamp.key == other.stamp.key || stamp(candidate) != read.stamp)
                             }) return false
-                        unsafe = other.key == target.key || stamp(file) != target || stamp(keeper) != other
+                        unsafe = other.stamp.key == target.stamp.key || stamp(file) != target.stamp ||
+                            stamp(keeper) != other.stamp
                         return !unsafe
                     }
                     if (change(file, keeper, ::finalCheck)) {
@@ -104,24 +135,37 @@ internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>
     }
 
     /** Undo verifies both the source and the finished temporary copy against the original digest. */
-    fun canRecreate(
-        file: ScannedFile, keeper: ScannedFile, onBytes: (Long) -> Unit = {}
-    ): Boolean {
-        val digest = affected.firstOrNull { file in it.files && keeper in it.files }?.digest ?: return false
+    fun readKeeper(file: ScannedFile, keeper: ScannedFile, onBytes: (Long) -> Unit): Read? {
+        val digest = affected.firstOrNull { file in it.files && keeper in it.files }?.digest ?: return null
         val target = File(file.path)
-        return inside(root, target) && !target.exists() && verify(keeper, digest, onBytes) != null
+        if (!inside(root, target) || target.exists()) return null
+        return verify(keeper, digest, onBytes)
     }
 
-    fun matchesCopy(file: ScannedFile, part: File, onBytes: (Long) -> Unit): Boolean {
-        val digest = affected.firstOrNull { file in it.files }?.digest ?: return false
-        return verify(ScannedFile(part.path, file.size, 0), digest, onBytes) != null
+    fun readCopy(file: ScannedFile, part: File, onBytes: (Long) -> Unit): Read? {
+        val digest = affected.firstOrNull { file in it.files }?.digest ?: return null
+        return verify(ScannedFile(part.path, file.size, 0), digest, onBytes)
+    }
+
+    fun canPublish(file: ScannedFile, source: Read, copy: Read?, onBytes: (Long) -> Unit): Boolean {
+        val target = File(file.path)
+        val checked = recheck(source, onBytes) ?: return false
+        if (copy != null) {
+            val part = recheck(copy, onBytes) ?: return false
+            if (part.stamp.key == checked.stamp.key || stamp(part.file) != part.stamp) return false
+        }
+        return unchangedEdits(file, source.file) && stamp(source.file) == checked.stamp &&
+            inside(root, target) && !target.exists()
     }
 
     companion object {
         @Suppress("DEPRECATION")
-        fun inside(root: String, file: File): Boolean = try {
+        fun inside(
+            root: String, file: File, emulated: String = EMULATED,
+            primary: () -> String = { Environment.getExternalStorageDirectory().path }
+        ): Boolean = try {
             file.path.startsWith("$root/") && file.canonicalPath == file.path &&
-                (!file.path.startsWith(EMULATED) || currentVolume(root, Environment.getExternalStorageDirectory().path))
+                (!file.path.startsWith(emulated) || currentVolume(root, primary()))
         } catch (_: IOException) {
             false
         } catch (_: SecurityException) {

@@ -165,6 +165,24 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun aShortPictureReadNeverDeletesTheDocumentOnMoveOrReplace() {
+        provider.shortReads = true
+        for (replace in listOf(false, true)) for (edited in listOf(false, true)) {
+            val name = "$replace-$edited.jpg"
+            file("a/$name", "all of it")
+            if (edited) file("a/$name.ordo-edit.json", "opaque")
+            if (replace) {
+                file("b/$name", "old")
+                if (edited) file("b/$name.ordo-edit.json", "old edit")
+            }
+            val before = state()
+            val options = if (replace) arrayOf(StandardCopyOption.REPLACE_EXISTING) else emptyArray()
+            assertThrows(IOException::class.java) { path("a/$name").moveTo(path("b/$name"), *options) }
+            assertEquals(before, state())
+        }
+    }
+
+    @Test
     fun aShortReadKeepsTheSource() {
         file("a/other.txt", "all of it")
         provider.shortReads = true
@@ -189,6 +207,7 @@ class DocumentMoveTest {
         var canRename = true
         var failWrites = false
         var shortReads = false
+        var reportedSize: Long? = null
         var listError: String? = null
         var beforeDelete: () -> Unit = {}
         var afterDelete: () -> Unit = {}
@@ -223,7 +242,7 @@ class DocumentMoveTest {
             for (child in files) {
                 cursor.addRow(arrayOf<Any?>(
                     "/" + child.relativeTo(root).path, child.name,
-                    if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain", child.length(), child.lastModified(), 0
+                    if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain", reportedSize ?: child.length(), child.lastModified(), 0
                 ))
             }
             return cursor

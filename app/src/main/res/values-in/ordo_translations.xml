@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">Gambar tidak dapat dibaca</string>
     <string name="image_recipe_decode_error">Gambar tidak dapat dibuka</string>
     <string name="image_recipe_saved_unreadable">Editan tersimpan tidak dapat dibaca</string>
+    <string name="image_editor_draft_unreadable">Beberapa perubahan yang belum disimpan tidak dapat dipulihkan.</string>
     <string name="image_recipe_export_failed">Setelan diterapkan, salinan tidak diekspor: %1$s</string>
     <string name="image_editor_highlights">Sorotan</string>
     <string name="image_editor_shadows">Bayangan</string>
@@ -392,12 +393,21 @@
     <string name="image_editor_ai_erase_hint">Usap bagian yang ingin dihilangkan.</string>
     <string name="image_editor_ai_quality">Kualitas terbaik</string>
     <string name="image_editor_ai_quality_needs_ram">Kualitas terbaik memerlukan perangkat dengan RAM 8 GB.</string>
-    <string name="image_editor_ai_upscale_hint">Menyimpan salinan empat kali lebih besar, hingga 32 megapiksel.</string>
-    <string name="image_editor_ai_save_cutout">Simpan potongan</string>
+    <string name="image_editor_ai_upscale_hint">Memperbesar gambar 4 kali, hingga 32 megapiksel.</string>
+    <string name="image_editor_ai_save_cutout">Pisahkan objek</string>
     <string name="image_editor_ai_clear">Bersihkan</string>
     <string name="image_editor_ai_erase_run">Hapus</string>
     <string name="image_editor_ai_upscale_run">Perbesar</string>
-    <string name="image_editor_ai_saving_cutout">Menyimpan potongan</string>
+    <string name="image_editor_ai_saving_cutout">Memisahkan objek</string>
+    <string name="image_editor_ai_failed">Alat AI tidak dapat menyelesaikan langkah ini. Gambar Anda tetap sama.</string>
+    <string name="image_editor_object_removed">Objek dihapus</string>
+    <string name="image_editor_background_removed">Latar belakang dihapus</string>
+    <string name="image_editor_cut_out">Objek dipisahkan</string>
+    <string name="image_editor_enlarged">Gambar diperbesar</string>
+    <string name="image_editor_save_new_picture">Gambar baru akan disimpan. Gambar asli tetap utuh.</string>
+    <string name="image_editor_picture_saved">Disimpan sebagai gambar baru. Gambar asli tetap utuh.</string>
+    <string name="image_editor_selection_empty">Belum ada yang dipilih</string>
+    <string name="image_editor_selection_ready">Area dipilih</string>
     <string name="image_editor_ai_erasing">Menghapus objek</string>
     <string name="image_editor_ai_upscaling">Memperbesar</string>
     <string name="image_editor_ai_unsupported">AI gambar memerlukan perangkat 64-bit.</string>
@@ -1009,7 +1019,8 @@
     <string name="analysis_delete">Hapus</string>
     <string name="analysis_select_all_but_newest">Pilih salinan ekstra, simpan salinan pribadi terlama</string>
     <string name="duplicate_rule">Satu salinan selalu disimpan.</string>
-    <string name="duplicate_order">Folder Anda seperti DCIM didahulukan sebelum folder aplikasi. Salinan terlama muncul pertama di tiap kategori. Pilihan cepat melewati salinan pertama dan Android/media. Untuk menghapus semua salinan, buka foldernya.</string>
+    <string name="analysis_interrupted_deletion">Ordo ditutup saat pembersihan. Beberapa file mungkin telah dihapus secara permanen. Periksa folder dan sampah. Tindakan ini tidak dapat diurungkan lagi.</string>
+    <string name="duplicate_order">Folder Anda seperti DCIM muncul lebih dulu, lalu folder aplikasi dan pesan, terakhir cache dan gambar mini. Salinan terlama muncul pertama di tiap kategori. Pilihan cepat melewati salinan pertama dan Android/media. Untuk menghapus semua salinan, buka foldernya.</string>
     <string name="duplicate_only">Satu-satunya salinan, disimpan</string>
     <string name="duplicate_kept">Disimpan</string>
     <string name="analysis_installed_apks">APK dengan versi yang sama atau lebih baru terinstal</string>
@@ -1941,9 +1952,6 @@
     <string name="image_editor_hint_curves">Tarik garis: atas lebih terang, bawah lebih gelap</string>
     <string name="image_editor_hint_area">Seret untuk memindah, tarik titik untuk ukuran</string>
     <string name="image_editor_hint_area_brush">Sapukan pada bagian yang ingin diubah</string>
-    <string name="image_editor_hint_result">Tahan untuk membandingkan</string>
-    <string name="image_editor_ai_erase_more">Hapus yang lain</string>
-    <string name="image_editor_ai_cutout_more">Pilih yang lain</string>
     <string name="image_editor_ai_quality_slow">Kualitas terbaik (lebih lama)</string>
     <string name="image_editor_ai_finding">Mencari subjek …</string>
     <string name="image_editor_area_title">Bagian mana yang ingin diubah?</string>
@@ -1964,6 +1972,8 @@
     <string name="ai_interrupted_text">Sebagian berkas mungkin sudah dipindahkan atau disalin. Periksa folder sebelum menjalankan perintah lagi.</string>
     <string name="file_job_write_recovery_kept_format">File asli disimpan di %1$s. Ordo tidak dapat menyelesaikan pemulihannya. Buka folder ini untuk memulihkan salinannya.</string>
     <string name="vault_pdf_android7_unsupported">PDF di Brankas tidak dapat dibuka pada versi Android ini.</string>
+    <string name="image_unit_incomplete">Beberapa edit gambar tidak dapat ditransfer atau dihapus. File sumber mungkin tetap disimpan. Periksa sumber dan tujuan sebelum menghapus apa pun.</string>
+    <string name="image_unit_replace_failed">Gambar yang ada beserta editnya tidak dapat disimpan dengan aman. Penggantian dihentikan.</string>
     <string name="navigation_home">Beranda</string>
     <string name="playlist_reorder">Ubah urutan playlist</string>
     <string name="playlist_saved">Playlist disimpan</string>
@@ -1984,4 +1994,7 @@
     <string name="backup_failed_target_gone">File cadangan tidak ditemukan, kosong, atau telah berubah. Periksa tujuan dan coba lagi.</string>
     <string name="trash_move_message_directory_hidden_format">Pindahkan folder “%1$s” beserta file tersembunyi ke Sampah?</string>
     <string name="trash_move_hidden_contents">File tersembunyi dalam folder juga akan dipindahkan ke Sampah.</string>
+    <string name="ftp_password_copied">Sandi disalin</string>
+    <string name="ftp_password_unavailable">Sandi FTP tidak dapat dibaca. Coba lagi nanti atau tetapkan sandi baru.</string>
+    <string name="server_credentials_not_saved">Setelan server tidak dapat disimpan dengan aman. Perubahan mungkin hilang saat aplikasi dimulai ulang.</string>
 </resources>

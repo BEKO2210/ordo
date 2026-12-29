@@ -7,6 +7,10 @@ package me.zhanghai.android.files.analysis
 
 import android.os.Looper
 import android.view.MotionEvent
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import me.zhanghai.android.files.trash.Trash
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -454,6 +458,64 @@ class AnalysisFragmentTest {
         assertTrue(question.contains(activity.getString(R.string.duplicate_stays,
             activity.getString(R.string.duplicate_in, "original.apk", "Download"))))
         dialog.dismiss()
+    }
+
+    // Select all on Duplicates reserves one copy. Exercise the full mixed selection in a folder.
+    private fun openMixedFolder(extra: Int) {
+        val mixed = File(root, "Mixed").apply { mkdir() }
+        File(mixed, "a.bin").writeText("one")
+        File(mixed, "b.bin").writeText("two")
+        repeat(extra) { File(mixed, "c$it.bin").writeText("file$it") }
+        launch()
+        cardNamed(R.id.folderList, "Mixed").performClick()
+    }
+
+    @Test
+    fun mixedDeletionListsTwentyPermanentPathsThenCountsTheRest() {
+        openMixedFolder(24)
+        layOut()
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        layOut()
+        assertEquals(26, viewModel.selectedPaths.size)
+        mockkObject(Trash)
+        try {
+            every { Trash.isEnabled } returns true
+            every { Trash.canTrash(any()) } answers { firstArg<java8.nio.file.Path>().toString().endsWith("a.bin") }
+            fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+            idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+            val dialog = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+            val permanent = (viewModel.state.value as AnalysisState.Done).result.files
+                .filter { it.path in viewModel.selectedPaths && !it.path.endsWith("a.bin") }
+            assertEquals(permanent.take(20).map { it.path }, message.lines().filter { it.endsWith(".bin") })
+            assertFalse(message.contains("a.bin"))
+            assertTrue(message, message.endsWith("… +5"))
+        } finally {
+            unmockkObject(Trash)
+        }
+    }
+
+    @Test
+    fun mixedDeletionNamesBothOutcomesAndThePermanentFile() {
+        openMixedFolder(0)
+        layOut()
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        layOut()
+        assertEquals(2, viewModel.selectedPaths.size)
+        mockkObject(Trash)
+        try {
+            every { Trash.isEnabled } returns true
+            every { Trash.canTrash(any()) } answers { firstArg<java8.nio.file.Path>().toString().endsWith("a.bin") }
+            fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+            idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+            val dialog = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+            assertTrue(message, message.contains("b.bin"))
+            assertFalse(message, message.contains("a.bin"))
+            assertEquals(activity.getString(R.string.delete), dialog.getButton(-1).text.toString())
+        } finally {
+            unmockkObject(Trash)
+        }
     }
 
     @Test

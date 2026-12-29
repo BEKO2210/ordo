@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.backup
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import java.io.ByteArrayInputStream
 import java.io.EOFException
 import java.io.IOException
@@ -18,6 +21,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupTest {
+
+    @Test(timeout = 9000)
+    fun repeatedBackupNamesAreWritable() {
+        draws(12604, edges = listOf("a".repeat(252).toByteArray()), generate = { legalName().toByteArray() }) {
+            val name = it.decodeToString()
+            if (!name.isValidNewFileName) return@draws
+            val used = mutableSetOf("dir/$name")
+            repeat(3) { number ->
+                val candidate = uniqueEntryName("dir/$name", used)
+                check(candidate.startsWith("dir/") && candidate.removePrefix("dir/").isValidNewFileName)
+                check(candidate in used && used.size == number + 2)
+            }
+        }
+    }
+
     private val root = "/storage/emulated/0"
 
     @Test

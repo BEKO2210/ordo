@@ -11,7 +11,6 @@ import android.widget.CheckBox
 import android.widget.RadioGroup
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.R
 
 /** Format, size and metadata of a picture copy, preset to the last choice; [action] names the title and the button. */
@@ -27,7 +26,8 @@ fun showImageExportDialog(
     initial: ImageExportOptions,
     onExport: (ImageExportOptions) -> Unit
 ): AlertDialog {
-    val view = LayoutInflater.from(context).inflate(R.layout.image_export_dialog, null)
+    val builder = imageDialog(context)
+    val view = LayoutInflater.from(builder.context).inflate(R.layout.image_export_dialog, null)
     val formatGroup = view.findViewById<RadioGroup>(R.id.imageExportFormat)
     val sizeGroup = view.findViewById<RadioGroup>(R.id.imageExportSize)
     val stripMetadata = view.findViewById<CheckBox>(R.id.imageExportStripMetadata)
@@ -44,7 +44,7 @@ fun showImageExportDialog(
         ImageExportSize.EDGE_1080 -> R.id.imageExport1080
     })
     stripMetadata.isChecked = initial.stripMetadata
-    return MaterialAlertDialogBuilder(context)
+    return builder
         .setTitle(action)
         .setView(view)
         .setNegativeButton(android.R.string.cancel, null)

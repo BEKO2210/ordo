@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 Ordo contributors
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="@dimen/dialog_padding"
+        android:paddingEnd="@dimen/dialog_padding" android:paddingTop="24dp" android:paddingBottom="8dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:accessibilityHeading="true" android:text="@string/image_editor_picture_saved"
+            android:textAppearance="@style/TextAppearance.Ordo.Studio.Title" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <ImageView android:id="@+id/savedThumbnail" android:layout_width="64dp" android:layout_height="64dp"
+                android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/savedName" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Ordo.Studio.Value"
+                    android:textSize="15sp" />
+                <TextView android:id="@+id/savedPlace" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:textColor="?colorOnSurfaceVariant" android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

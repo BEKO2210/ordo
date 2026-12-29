@@ -26,6 +26,7 @@ import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.vault.vaultDirectory
 import org.junit.After
@@ -46,10 +47,12 @@ class RestoreFileJobTest : FileJobTestBase() {
         mockkStatic(Paths::class)
         every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fs.getPath(firstArg()) }
         clearVault()
+        VaultSession.unlock {}
     }
 
     @After
     fun restorePathsGet() {
+        VaultSession.lock()
         unmockkStatic(Paths::class)
         unmockkObject(Trash)
         clearVault()
@@ -64,6 +67,75 @@ class RestoreFileJobTest : FileJobTestBase() {
         }
 
     /** The notification is on the lock screen and stays in the notification history: it counts, but names nothing. */
+    @Test
+    fun disablingTrashAfterConfirmationCannotTurnAMoveIntoDeletion() {
+        mockkObject(Trash)
+        every { Trash.isEnabled } returns false
+        every { Trash.moveToTrashEntry(any()) } answers {
+            TrashEntry("test", folder.root.path, firstArg<java8.nio.file.Path>().toString(), 1)
+        }
+        val doc = file("docs/a.txt").path()
+        val other = file("docs/b.txt")
+        DeleteFileJob(listOf(doc, other.path()), confirmedTrash = setOf(doc)).runJobOk()
+        verify { Trash.moveToTrashEntry(doc) }
+        assertFalse(other.exists())
+    }
+
+    @Test
+    fun onlyTheCurrentWindowCanSubmitARestoreButAnAcceptedJobSurvivesRelocking() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val session = VaultSession.current()!!
+        val queued = RestoreVaultJob.accept(listOf(entry), session)!!
+        VaultSession.lock()
+        VaultSession.unlock {}
+        org.junit.Assert.assertNull(RestoreVaultJob.accept(listOf(entry), session))
+        assertTrue(docs().isEmpty())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+        queued.runJobOk()
+        assertEquals(mapOf("a.txt" to "vault"), docs())
+        assertTrue(Vault.store.entries().isEmpty())
+    }
+
+    @Test
+    fun lockingMidCopyStillPublishesTheWholeRestoreBeforeRemovingTheVaultCopy() {
+        val target = File(folder.root, "docs/large.bin")
+        val bytes = Random(31).nextBytes(1024 * 1024)
+        val entry = Vault.store.add(target.path, bytes.inputStream())
+        val next = Vault.store.add(File(folder.root, "docs/next").path, "next".byteInputStream())
+        var locked = false
+        var published = false
+        fs.afterChannelWrite = { part ->
+            if (!locked) {
+                assertTrue(File(part.toString()).length() in 1L until bytes.size.toLong())
+                assertFalse(target.exists())
+                VaultSession.lock()
+                locked = true
+            }
+        }
+        fs.afterMove = { path ->
+            if (path == target.path()) {
+                assertArrayEquals(bytes, target.readBytes())
+                assertTrue(Vault.store.entries().any { it.id == entry.id })
+                published = true
+            }
+        }
+        RestoreVaultJob.accept(listOf(entry, next), VaultSession.current()!!)!!.runJobOk()
+        assertTrue(locked && published)
+        assertArrayEquals(bytes, target.readBytes())
+        assertEquals("next", File(next.originalPath).readText())
+        assertTrue(Vault.store.entries().isEmpty())
+    }
+
+    @Test
+    fun anExplicitInterruptStillCancelsAnAcceptedRestore() {
+        val target = File(folder.root, "docs/large.bin")
+        val entry = Vault.store.add(target.path, ByteArray(256 * 1024).inputStream())
+        fs.afterChannelWrite = { Thread.currentThread().interrupt() }
+        RestoreVaultJob.accept(listOf(entry), VaultSession.current()!!)!!.runJobOk()
+        assertTrue(docs().isEmpty())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+    }
+
     @Test
     fun theNamesOfVaultFilesStayOutOfTheProgressNotification() {
         val files = listOf("secret-a.txt", "secret-b.txt").map { file("docs/$it") }

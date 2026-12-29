@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import io.mockk.every
 import io.mockk.spyk
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
@@ -118,6 +119,8 @@ class TrashUndoTest : FileJobTestBase() {
         val source = file("Download/base.apk", "same")
         val result = runCatching {
             Trash.moveToTrashEntry(source.path()) {
+                assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                assertTrue(Thread.holdsLock(me.zhanghai.android.files.editor.image.EditRecipeStore.operationLock))
                 assertEquals(1, Trash.infoDir(folder.root.path).list()!!.size)
                 false
             }
@@ -199,7 +202,7 @@ class TrashUndoTest : FileJobTestBase() {
     }
 
     @Test
-    fun undoWaitsBeforeReadingTheKeeperAndRunsAsANotifiedJob() {
+    fun undoRechecksTheKeeperBeforeCopyingAndRunsAsANotifiedJob() {
         val keep = file("DCIM/keep", "same")
         val target = file("Android/media/app/sent", "same")
         val job = duplicateJob(target, permanent = true)
@@ -237,7 +240,8 @@ class TrashUndoTest : FileJobTestBase() {
         }
         var hashed = 0L
         assertEquals(0, job.recreateCopies(onBytes = {
-            assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            // Both full reads leave the name lock free. The actual copy above still holds it.
+            assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
             hashed += it
         }))
         assertEquals(2 * keep.length(), hashed)
@@ -444,6 +448,22 @@ class TrashUndoTest : FileJobTestBase() {
     }
 
     @Test
+    fun trashMovesClearTheVideoCacheOnceIncludingNestedVideos() {
+        val album = dir("album")
+        file("nested/a.mp4", parent = album)
+        val clip = file("b.mp4")
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            DeleteFileJob(listOf(album.path(), clip.path())).runJobOk()
+            assertFalse(clip.exists())
+            assertFalse(album.exists())
+            io.mockk.verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    @Test
     fun partialCancellationReportsOnlyTheEntriesAlreadyInTrash() {
         val first = file("first.txt")
         val failed = file("failed.txt")
@@ -518,5 +538,80 @@ class TrashUndoTest : FileJobTestBase() {
         assertSame(second, undo.state.value!!.journal)
         undo.dismiss(second)
         assertFalse(undo.state.value!!.keepsViewerOpen)
+    }
+
+    @Test
+    fun eachAnalysisResultCanUndoItsOwnFilesAfterAnotherDeletion() {
+        val first = file("Download/a.txt", "a")
+        val second = file("Download/b.txt", "b")
+        val vm = AnalysisViewModel(SavedStateHandle(mapOf(AnalysisActivity.EXTRA_ROOT to folder.root.path)))
+        idleMainUntil { vm.state.value is AnalysisState.Done }
+        fun delete(file: java.io.File): AnalysisFileJob {
+            val scan = (vm.state.value as AnalysisState.Done).result
+            val job = AnalysisFileJob(scan.root, listOf(scan.files.single { it.path == file.path }), emptySet())
+            vm.deleteFiles(job, controller.get())
+            idleMainUntil { vm.deleteResult.value === job }
+            return job
+        }
+        val a = delete(first)
+        val b = delete(second)
+        vm.undoDelete(a, controller.get())
+        idleMainUntil { vm.deleteBusy.value == false && vm.state.value is AnalysisState.Done }
+        assertEquals("a", first.readText())
+        assertFalse(second.exists())
+        assertSame(b, vm.deleteResult.value)
+        vm.undoDelete(a, controller.get())
+        assertEquals(true, vm.undoFailed.value)
+        vm.undoDelete(b, controller.get())
+        idleMainUntil { vm.deleteBusy.value == false && vm.state.value is AnalysisState.Done }
+        assertEquals("b", second.readText())
+        assertEquals(false, vm.undoFailed.value)
+    }
+
+    @Test
+    fun permanentCountPrecedesWarningsAndKeeperNames() {
+        val keep = file("DCIM/keeper", "same")
+        val target = file("WhatsApp/target", "same")
+        val other = file("Telegram/other", "different")
+        file("DCIM/other", "different")
+        val job = duplicateJob(target, other, permanent = true)
+        other.writeText("changed")
+        job.runJobOk()
+        val message = me.zhanghai.android.files.analysis.analysisMessage(controller.get(), job)
+        assertEquals(controller.get().getString(R.string.analysis_removed, 1), message.lineSequence().first())
+        assertTrue(message.contains(controller.get().getString(R.string.duplicate_unsafe)))
+        assertTrue(message.contains(keep.name))
+        job.resultShown()
+    }
+
+    @Test
+    fun permanentRemovalLeavesAWarningUntilTheResultIsShown() {
+        file("DCIM/keep", "same")
+        val target = file("Android/media/app/extra", "same")
+        val job = duplicateJob(target, permanent = true)
+        val directory = java.io.File(controller.get().noBackupFilesDir, "running-jobs")
+        val marker = java.io.File(directory, "delete-${job.id}")
+        job.runJobOk()
+        assertFalse(target.exists())
+        assertTrue(marker.isFile)
+        assertEquals(0L, marker.length())
+        job.resultShown()
+        assertFalse(marker.exists())
+    }
+
+    @Test
+    fun undoChecksBothNamesAgainAfterHashingTheTemporaryCopy() {
+        val keep = file("DCIM/keep", "same")
+        val target = file("Android/media/app/extra", "same")
+        val job = duplicateJob(target, permanent = true)
+        job.runJobOk()
+        var bytes = 0L
+        assertEquals(0, job.recreateCopies(onBytes = {
+            bytes += it
+            if (bytes == 8L) keep.writeText("edit")
+        }))
+        assertTrue(bytes >= 8)
+        assertFalse(target.exists())
+        assertTrue(target.parentFile!!.list()!!.isEmpty())
     }
 }

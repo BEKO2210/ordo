@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.ai
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -30,6 +33,37 @@ internal fun jvmFileKey(file: File): Any? =
     Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey()
 
 class CommandRunnerTest {
+
+    @Test(timeout = 9000)
+    fun copyAndMoveUndoPreserveEachFile() {
+        val run = runner()
+        draws(12616, generate = { legalName().toByteArray() }) { input ->
+            val leaf = input.decodeToString()
+            if (!leaf.isValidNewFileName) return@draws
+            val from = File(download, leaf)
+            val to = File(music, leaf)
+            val bytes = kotlin.random.Random(input.contentHashCode()).nextBytes(input.size)
+            try {
+                from.writeBytes(bytes)
+                check(from.setLastModified(1_700_000_000_000))
+                val stamp = from.lastModified()
+                val files = listOf(from)
+                val copied = run.run(CommandPlan("copy", "Download", "Music"), download, music,
+                    files, emptyMap(), snapshot(files))
+                check(copied.done == 1 && from.lastModified() == stamp)
+                check(from.readBytes().contentEquals(bytes) && to.readBytes().contentEquals(bytes))
+                check(to.delete())
+                val moved = move(files, runner = run)
+                check(moved.done == 1 && !from.exists() && to.readBytes().contentEquals(bytes))
+                check(run.undo(moved) == 1)
+                check(!to.exists() && from.readBytes().contentEquals(bytes) && from.lastModified() == stamp)
+                check(download.list()!!.single() == leaf && music.list()!!.isEmpty())
+            } finally {
+                for (dir in listOf(download, music)) dir.listFiles()!!.forEach { check(it.delete()) }
+            }
+        }
+    }
+
     @get:Rule
     val temp = TemporaryFolder()
 

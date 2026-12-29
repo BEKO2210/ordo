@@ -100,6 +100,40 @@ class VaultSessionTest {
     }
 
     @Test
+    fun replacingASessionLocksTheOldWindowWithoutClosingTheNewOne() {
+        val entry = Vault.store.add("/storage/emulated/0/secret.txt", "secret".byteInputStream())
+        val first = VaultViewModel()
+        first.unlock()
+        idleMainUntil { first.items.value?.size == 1 }
+        first.selectedIds.add(entry.id)
+        val second = VaultViewModel()
+        second.unlock()
+        // The first window still has its old selection until the main thread handles the lock.
+        first.delete(listOf(entry))
+        assertTrue(first.selectedIds.contains(entry.id))
+        idleMainUntil { first.isUnlocked.value == false && second.items.value?.size == 1 }
+        assertTrue(first.items.value!!.isEmpty())
+        assertTrue(first.selectedIds.isEmpty())
+        assertTrue(VaultSession.isValid())
+        second.lock()
+        assertFalse(VaultSession.isValid())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+    }
+
+    @Test
+    fun aLockedViewerClosesEvenIfAnotherWindowImmediatelyUnlocks() {
+        val controller = Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        VaultSession.unlock {}
+        activity.closeOnVaultLock()
+        VaultSession.lock()
+        VaultSession.unlock {}
+        idleMainUntil { activity.isFinishing }
+        assertEquals(android.view.View.INVISIBLE, activity.window.decorView.visibility)
+        controller.pause().stop().destroy()
+    }
+
+    @Test
     fun aForeignViewerLosesReadAccessAtTheDeadlineWithoutAnOnStart() {
         assertRevokedWithoutReturningToTheVault(foreign = true) {
             ShadowSystemClock.advanceBy(Duration.ofMinutes(2))

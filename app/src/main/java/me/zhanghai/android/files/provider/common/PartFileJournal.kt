@@ -53,6 +53,37 @@ internal class PartFileJournal(
         }
     }
 
+    @Synchronized
+    internal fun recordRequired(record: String) {
+        require(record.none { it == '\n' || it == '\r' })
+        val records = try {
+            file.readLines().filterTo(linkedSetOf()) { it.isNotEmpty() }
+        } catch (e: java.io.FileNotFoundException) {
+            if (file.exists()) throw e
+            emptySet()
+        }
+        write(records + record)
+        live += record
+    }
+
+    internal fun recoverRecords(prefix: String, recover: (String) -> Unit) {
+        for (record in synchronized(this) { (read() - live).filter { it.startsWith(prefix) } }) {
+            val claimed = synchronized(this) {
+                if (record in live) false else { live += record; true }
+            }
+            if (!claimed) continue
+            try {
+                recover(record)
+            } catch (e: Exception) {
+                if (e is java.io.InterruptedIOException) throw e
+                // Keep the record until the provider is available again.
+                e.printStackTrace()
+            } finally {
+                release(record)
+            }
+        }
+    }
+
     /**
      * Call when the part file is gone: renamed over its target, or deleted. On a card that was pulled out nothing is
      * there, not even the folder: that record stays, for the part file is there again with the card.
@@ -134,6 +165,7 @@ internal class PartFileJournal(
      */
     fun putBack(isThere: (String) -> Boolean?, move: (backup: String, target: String) -> Unit) {
         for (record in synchronized(this) { read() - live }) {
+            if (record.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX)) continue
             val (target, backup) = record.split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
             val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
             // Outside the lock: this may wait for a network timeout.
@@ -283,6 +315,7 @@ private fun isThereOrNull(path: String): Boolean? =
 /** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
 internal fun putBackReplacedFiles() {
     try {
+        me.zhanghai.android.files.editor.image.ImageFileUnits.recoverReplacements()
         inPlaceWrites.recover()
     } finally {
         replaceJournal?.putBack(::isThereOrNull) { backup, target ->

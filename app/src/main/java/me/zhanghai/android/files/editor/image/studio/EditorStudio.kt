@@ -54,6 +54,7 @@ import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.Adjustment
+import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
@@ -90,6 +91,7 @@ internal class EditorStudio(
 ) : ModelDownloadStudio {
     interface Host {
         val preview: Bitmap?
+        val automaticHint: EditRecipe
         val showingOriginal: Boolean
         /** The untouched picture where it lies exactly on the edited one: nothing cropped, turned or flipped. */
         val comparable: Bitmap?
@@ -209,6 +211,7 @@ internal class EditorStudio(
                 val original = source.findItem(item.itemId)
                 item.isVisible = original.isVisible && item.itemId !in inBar
                 item.isEnabled = original.isEnabled
+                item.title = original.title
                 if (original.isCheckable) item.isChecked = original.isChecked
             }
             menu.findItem(R.id.action_export).setTitle(R.string.image_editor_save_copy)
@@ -428,7 +431,7 @@ internal class EditorStudio(
 
     private val pill = HintPill(context)
     private val brush = BrushPreviewView(context)
-    val result = ResultView(context)
+    private val transparency = TransparencyView(context)
     private val textButton = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Value)
         gravity = Gravity.CENTER
@@ -444,7 +447,8 @@ internal class EditorStudio(
     }
 
     /** Says on the photo what the finger does there; the first touch takes it away. */
-    fun hint(text: Int) {
+    fun hint(text: Int?) {
+        if (text == null) return pill.hide()
         // About the curve: beside the photo there is a place for it under the curve itself.
         if (inColumn && tool == Tool.CURVES && sidePanelHasRoom(context.resources.configuration.screenHeightDp)) return step(sentence(text))
         pill.show(text)
@@ -633,7 +637,8 @@ internal class EditorStudio(
         action.isVisible = false
         binding.choiceRow.removeAllViews()
         binding.specialControl.removeAllViews()
-        binding.specialControl.isVisible = true
+        // The AI step uses the action slot and the hint on the photo. Even an empty frame has padding.
+        binding.specialControl.isVisible = tool != Tool.AI
         binding.specialControl.layoutParams.height = WRAP_CONTENT
         binding.rulerRow.isVisible = false
         binding.valueText.isVisible = false
@@ -656,11 +661,11 @@ internal class EditorStudio(
         action.isVisible = true
     }
 
-    /** While a model works only its light and the way to stop it are there. */
-    fun working(on: Boolean) {
+    /** A search keeps the toolbar and its cancel button in place while the light scans the picture. */
+    fun working(on: Boolean, finding: Boolean = false) {
         toolBar.visibility = if (on) View.INVISIBLE else View.VISIBLE
         compare.isVisible = false
-        scan.isVisible = on
+        scan.isVisible = on || finding
     }
 
     private var progress: Pair<TextView, com.google.android.material.progressindicator.LinearProgressIndicator>? = null
@@ -701,15 +706,6 @@ internal class EditorStudio(
         exampleJob?.cancel()
         exampleJob = null
         endSplit()
-    }
-
-    // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
-    private var message: com.google.android.material.snackbar.Snackbar? = null
-
-    /** Says that something is done, with what can be done with it. */
-    fun said(text: Int, action: Int, onAction: () -> Unit) {
-        message = com.google.android.material.snackbar.Snackbar.make(frame, text, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-            .setAnchorView(if (dock.isShown) dock else null).setAction(action) { onAction() }.also { it.show() }
     }
 
     /** The adjustments of a tool as options in [group]. A second tap right after the first puts one back to its start. */
@@ -1103,7 +1099,8 @@ internal class EditorStudio(
     private val picture = RectF()
 
     private fun setUpStage() {
-        for (view in listOf(result, scan, split, brush)) stage.addView(view, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        stage.addView(transparency, 0, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        for (view in listOf(scan, split, brush)) stage.addView(view, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         stage.addView(textButton, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         // The margin keeps a long sentence off the edges; floatButtons places it.
         stage.addView(pill, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { rightMargin = dp(24) })
@@ -1128,7 +1125,8 @@ internal class EditorStudio(
         // A tall screen has the room; a phone on its side gives it to the photo.
         val hasRoom = sidePanelHasRoom(context.resources.configuration.screenHeightDp)
         // "Remove spots" hides the panel; its last height must not eat the photo before the next layout pass.
-        val panelGone = binding.controls.visibility != View.VISIBLE || floatStack != null
+        val underCard = tool == Tool.AI && !isAiStudioOpen && binding.controls.visibility == View.INVISIBLE
+        val panelGone = (!underCard && binding.controls.visibility != View.VISIBLE) || floatStack != null
         // Low window with Undo/Redo beside the photo: full height. Without a float stack, keep the bar clear of the photo.
         val top = when {
             inColumn && !hasRoom && floatStack != null -> 0
@@ -1169,7 +1167,7 @@ internal class EditorStudio(
         picture.set(bounds)
         scan.imageBounds = bounds
         split.imageBounds = bounds
-        result.imageBounds = bounds
+        transparency.imageBounds = bounds
         brush.imageBounds = RectF(bounds)
         split.labelTop = binding.appBar.height
         floatButtons()
@@ -1243,6 +1241,10 @@ internal class EditorStudio(
 
     fun render(state: ImageEditorUiState) {
         val menu = binding.toolbar.menu
+        save.isEnabled = menu.findItem(R.id.action_save).isEnabled
+        transparency.isVisible = state.hasAi && !host.showingOriginal
+        undo.contentDescription = menu.findItem(R.id.action_undo).title
+        redo.contentDescription = menu.findItem(R.id.action_redo).title
         undo.isEnabled = menu.findItem(R.id.action_undo).isEnabled
         redo.isEnabled = menu.findItem(R.id.action_redo).isEnabled
         compare.isEnabled = menu.findItem(R.id.action_compare).isEnabled
@@ -1321,7 +1323,8 @@ internal class EditorStudio(
         hintsFor = picture
         hintsJob?.cancel()
         hintsJob = fragment.viewLifecycleOwner.lifecycleScope.launch {
-            val hints = withContext(Dispatchers.Default) { AiHints.make(picture) }
+            val automatic = host.automaticHint
+            val hints = withContext(Dispatchers.Default) { AiHints.make(picture, automatic) }
             page?.showHints(hints)
         }
     }

@@ -107,4 +107,20 @@ class FileJobMessagesTest : FileJobTestBase() {
         assertEquals("1 file copied. 1 skipped.", job.summary())
         assertEquals(mapOf("a.txt" to "old", "b.txt" to "new"), tree(target))
     }
+
+    @Test
+    fun interruptedDeletionIsNotAnInterruptedCopyAndOnlyUnreportedJobsLeaveAWarning() {
+        val directory = File(folder.root, "running")
+        val now = System.currentTimeMillis()
+        val jobs = RunningJobs(directory)
+        jobs.deleting(1)
+        jobs.deleting(2)
+        jobs.deletionReported(2)
+        assertEquals(1, directory.list()!!.size)
+        val next = RunningJobs(directory)
+        assertTrue(!next.takeInterruptedDeletion(now - 60_000))
+        assertTrue(next.takeInterrupted(now + 60_000).isEmpty())
+        assertTrue(next.takeInterruptedDeletion(now + 60_000))
+        assertTrue(!next.takeInterruptedDeletion(now + 60_000))
+    }
 }

@@ -1017,7 +1017,8 @@
     <string name="analysis_delete">Löschen</string>
     <string name="analysis_select_all_but_newest">Extras wählen · älteste eigene Kopie behalten</string>
     <string name="duplicate_rule">Eine Kopie bleibt immer.</string>
-    <string name="duplicate_order">Eigene Ordner wie DCIM stehen vor App-Ordnern, jeweils die älteste Kopie zuerst. Die Schnellauswahl lässt die erste Kopie und Android/media aus. Alle Kopien kannst du im Ordner löschen.</string>
+    <string name="analysis_interrupted_deletion">Ordo wurde beim Aufräumen beendet. Manche Dateien wurden möglicherweise endgültig gelöscht. Prüfe die Ordner und den Papierkorb. Rückgängig ist nicht mehr verfügbar.</string>
+    <string name="duplicate_order">Zuerst kommen eigene Ordner wie DCIM, dann App- und Messenger-Ordner, zuletzt Caches und Vorschaubilder. In jeder Gruppe steht die älteste Kopie zuerst. Die Schnellauswahl lässt die erste Kopie und Android/media aus. Alle Kopien kannst du im Ordner löschen.</string>
     <string name="duplicate_only">Einzige Kopie, bleibt</string>
     <string name="duplicate_kept">Bleibt</string>
     <string name="analysis_installed_apks">APKs mit gleicher oder neuerer installierter Version</string>
@@ -1368,6 +1369,11 @@
         <item quantity="other">%1$,d Namen angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">Die Originaldatei liegt unter %1$s. Ordo konnte sie nicht vollständig wiederherstellen. Öffne diesen Ordner, um die Kopie zu retten.</string>
+    <string name="image_unit_incomplete">Einige Bildbearbeitungen konnten nicht übertragen oder entfernt werden. Quelldateien wurden möglicherweise beibehalten. Prüfen Sie Quelle und Ziel, bevor Sie etwas löschen.</string>
+    <string name="image_unit_replace_failed">Das vorhandene Bild und seine Bearbeitung konnten nicht sicher aufbewahrt werden. Das Ersetzen wurde angehalten.</string>
     <string name="navigation_home">Startseite</string>
     <string name="file_list_show_in_folder_hidden">Diese Datei ist versteckt. Schalte „Versteckte Dateien anzeigen“ ein, um sie zu sehen.</string>
+    <string name="ftp_password_copied">Passwort kopiert</string>
+    <string name="ftp_password_unavailable">Das FTP-Passwort lässt sich nicht lesen. Versuch es später erneut oder lege ein neues Passwort fest.</string>
+    <string name="server_credentials_not_saved">Die Servereinstellungen konnten nicht sicher gespeichert werden. Änderungen können beim Neustart der App verloren gehen.</string>
 </resources>

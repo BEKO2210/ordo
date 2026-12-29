@@ -5,6 +5,10 @@
 
 package me.zhanghai.android.files.trash
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.mutate
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,6 +16,40 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrashTest {
+
+    @Test(timeout = 9000)
+    fun corruptedRecordsNeverSupplyAnInvalidPath() {
+        val root = "/storage/emulated/0"
+        val valid = "path=$root/a\ndeletedAt=1\n".toByteArray()
+        val file = java.io.File.createTempFile("record", ".info")
+        try {
+            draws(12607, checkMemory = true, edges = listOf("path=$root/\\u0000\ndeletedAt=1".toByteArray()),
+                generate = { mutate(valid) }) { bytes ->
+                file.writeBytes(bytes)
+                val properties = Trash.readInfo(file) ?: return@draws
+                val entry = Trash.parseInfo("id", root, properties) ?: return@draws
+                check(entry.originalPath.startsWith("$root/"))
+                check('\u0000' !in entry.originalPath)
+                check(entry.originalPath.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." })
+            }
+        } finally {
+            check(file.delete())
+        }
+    }
+
+    @Test(timeout = 9000)
+    fun restoreFindsAnUnusedSibling() {
+        draws(12608, generate = { legalName().toByteArray() }) { input ->
+            val leaf = input.decodeToString()
+            if (!leaf.isValidNewFileName) return@draws
+            val used = mutableSetOf("/d/$leaf")
+            repeat(4) {
+                val next = Trash.restoreTarget("/d/$leaf", used::contains)
+                check(next.startsWith("/d/") && next.removePrefix("/d/").isValidNewFileName && used.add(next))
+            }
+        }
+    }
+
     @Test
     fun retentionDays_zeroAndInvalidMeanNever() {
         assertEquals(30, trashRetentionDays("30"))

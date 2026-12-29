@@ -612,17 +612,24 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             ))
             if (duplicates.isNotEmpty()) add(getString(R.string.duplicate_permanent, duplicates.size))
             if (trash.isNotEmpty()) add(count(R.plurals.analysis_trash_message_format, trash))
-            add(if (copies != null) DuplicateText.question(context, copies, permanent, files)
-                else DuplicateText.list(context, scan.root, files, permanent))
+            if (copies != null) {
+                add(DuplicateText.question(context, copies, permanent, files))
+            } else if (trash.isEmpty() || deleting.isEmpty()) {
+                add(DuplicateText.list(context, scan.root, files, permanent))
+            }
             if (trash.isNotEmpty()) {
                 add(getString(R.string.analysis_trash_undo))
                 add(getString(R.string.analysis_trash_space))
+                if (copies == null && deleting.isNotEmpty()) {
+                    add(scan.files.filter { it.path in permanent }
+                        .joinToString("\n", limit = 20, truncated = "… +${deleting.size - 20}") { it.path })
+                }
             }
         }.joinToString("\n\n")
         val action = when {
             permanent.isEmpty() -> R.string.trash_move_action
             trash.isEmpty() -> R.string.trash_delete_permanently_action
-            else -> R.string.analysis_delete
+            else -> R.string.delete
         }
         deleteDialog = MaterialAlertDialogBuilder(context)
             .setMessage(message)

@@ -1150,7 +1150,8 @@
     <string name="analysis_delete">Delete</string>
     <string name="analysis_select_all_but_newest">Select extras · keep oldest personal copy</string>
     <string name="duplicate_rule">One copy always stays.</string>
-    <string name="duplicate_order">Your folders, including DCIM, come before app folders. Oldest first in each. Quick selection skips the first copy and Android/media. To delete every copy, open the folders.</string>
+    <string name="analysis_interrupted_deletion">Ordo closed during cleanup. Some files may have been permanently deleted. Check the folders and trash. Undo is no longer available.</string>
+    <string name="duplicate_order">Your folders such as DCIM come first, then app and messenger folders, then caches and thumbnails. Oldest first in each group. Quick selection skips the first copy and Android/media. To delete every copy, open the folders.</string>
     <string name="duplicate_only">Only copy, kept</string>
     <string name="duplicate_kept">Keep</string>
     <string name="analysis_installed_apks">APKs with the same or a newer version installed</string>
@@ -1508,6 +1509,11 @@
         <item quantity="other">%1$,d names adapted, because some characters aren’t allowed there.</item>
     </plurals>
     <string name="file_job_write_recovery_kept_format">The original file is kept at %1$s. Ordo could not finish restoring it. Open this folder to recover the copy.</string>
+    <string name="image_unit_incomplete">Some picture edits could not be transferred or removed. Source files may have been kept. Check source and target before deleting anything.</string>
+    <string name="image_unit_replace_failed">The existing picture and its edit could not be kept safely. The replacement was stopped.</string>
     <string name="navigation_home">Home</string>
     <string name="file_list_show_in_folder_hidden">This file is hidden. Turn on “Show hidden files” to see it.</string>
+    <string name="ftp_password_copied">Password copied</string>
+    <string name="ftp_password_unavailable">Cannot read the FTP password. Try again later or set a new password.</string>
+    <string name="server_credentials_not_saved">Could not save the server settings securely. Changes may be lost when you restart the app.</string>
 </resources>

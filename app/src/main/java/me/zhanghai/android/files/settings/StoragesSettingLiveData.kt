@@ -85,7 +85,7 @@ class StoragesSettingLiveData(
                         loading = null
                         if (isUnreadRead) {
                             val storages = value!!
-                            worker.execute { store(storages) }
+                            worker.execute { store(storages, background = true) }
                         }
                     }
                 }
@@ -116,7 +116,7 @@ class StoragesSettingLiveData(
     fun encryptOldPasswords() {
         worker.execute {
             if (readStored().orEmpty().any { it.withoutSecret() != null }) {
-                store(loaded())
+                store(loaded(), background = true)
             }
         }
     }
@@ -134,14 +134,21 @@ class StoragesSettingLiveData(
             null
         }
 
-    private fun store(storages: List<Storage>) {
-        val encrypted = encrypt(storages)
+    private fun store(storages: List<Storage>, background: Boolean = false) {
+        val publicList = storages.map { it.withoutSecret() ?: it }.toParcelBytes().toBase64().value
+        val encrypted = try {
+            encrypt(storages)
+        } catch (e: Exception) {
+            // Never replace a legacy list that still holds the only copy of a password.
+            // Otherwise names, folders and ordering can change independently of both encrypted blobs.
+            if (!background && readStored().orEmpty().none { it.withoutSecret() != null }) {
+                sharedPreferences.edit { putString(key, publicList) }
+            }
+            reportCredentialError(e, R.string.server_credentials_not_saved, notify = !background)
+            return
+        }
         sharedPreferences.edit {
-            // Without a working Keystore the servers must still work: then they are stored as before 1.2.3.
-            putString(
-                key, (if (encrypted != null) storages.map { it.withoutSecret() ?: it } else storages)
-                    .toParcelBytes().toBase64().value
-            )
+            putString(key, publicList)
             putString(key + SECRETS_SUFFIX, encrypted)
             if (isUnreadRead) remove(key + UNREAD_SUFFIX)
         }
@@ -157,20 +164,15 @@ class StoragesSettingLiveData(
             null
         }
 
-    // Null without anything to encrypt, when it does not work, or when what comes back is not what went in: the
-    // readable copy is given up right after.
+    // Null only for a list without secrets. Verify the replacement before giving up the previous copy.
     private fun encrypt(storages: List<Storage>): String? {
         val servers = storages.filter { it.withoutSecret() != null }
         if (servers.isEmpty()) return null
-        return try {
-            val bytes = servers.toParcelBytes()
-            val aead = aead(create = true)
-            val encrypted = aead.encrypt(bytes, ASSOCIATED_DATA)
-            encrypted.takeIf { aead.decrypt(it, ASSOCIATED_DATA).contentEquals(bytes) }?.toBase64()?.value
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
+        val bytes = servers.toParcelBytes()
+        val aead = aead(create = true)
+        val encrypted = aead.encrypt(bytes, ASSOCIATED_DATA)
+        check(aead.decrypt(encrypted, ASSOCIATED_DATA).contentEquals(bytes))
+        return encrypted.toBase64().value
     }
 
     @Throws(GeneralSecurityException::class)

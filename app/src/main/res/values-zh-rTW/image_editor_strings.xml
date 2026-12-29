@@ -20,6 +20,7 @@
     <string name="image_recipe_batch_result_title">圖片設定已套用</string><string name="image_recipe_batch_result_summary">完成 %1$d，略過 %2$d，失敗 %3$d</string>
     <string name="image_recipe_read_error">無法讀取圖片</string><string name="image_recipe_decode_error">無法解碼圖片</string>
     <string name="image_recipe_saved_unreadable">無法讀取已儲存的編輯</string>
+    <string name="image_editor_draft_unreadable">部分尚未儲存的變更無法還原。</string>
     <string name="image_recipe_export_failed">設定已套用，但未能匯出副本：%1$s</string>
     <string name="image_editor_brush_point_budget_reached">已達到筆刷筆畫上限。</string>
     <string name="image_editor_highlights">亮部</string>
@@ -70,12 +71,21 @@
     <string name="image_editor_ai_erase_hint">塗抹要移除的內容。</string>
     <string name="image_editor_ai_quality">最佳品質</string>
     <string name="image_editor_ai_quality_needs_ram">最佳品質需要 8 GB 記憶體的裝置。</string>
-    <string name="image_editor_ai_upscale_hint">儲存一份放大四倍的副本，最高 3200 萬像素。</string>
-    <string name="image_editor_ai_save_cutout">儲存去背圖</string>
+    <string name="image_editor_ai_upscale_hint">將圖片放大 4 倍，最高 3200 萬畫素。</string>
+    <string name="image_editor_ai_save_cutout">去背</string>
     <string name="image_editor_ai_clear">清除</string>
     <string name="image_editor_ai_erase_run">移除</string>
     <string name="image_editor_ai_upscale_run">放大</string>
-    <string name="image_editor_ai_saving_cutout">正在儲存去背圖</string>
+    <string name="image_editor_ai_saving_cutout">正在去背</string>
+    <string name="image_editor_ai_failed">AI 工具無法完成此步驟。圖片未變更。</string>
+    <string name="image_editor_object_removed">已移除物件</string>
+    <string name="image_editor_background_removed">已移除背景</string>
+    <string name="image_editor_cut_out">已剪下主體</string>
+    <string name="image_editor_enlarged">已放大圖片</string>
+    <string name="image_editor_save_new_picture">將儲存為新圖片。原圖保持不變。</string>
+    <string name="image_editor_picture_saved">已儲存為新圖片，原圖保持不變。</string>
+    <string name="image_editor_selection_empty">尚未選取區域</string>
+    <string name="image_editor_selection_ready">已選取區域</string>
     <string name="image_editor_ai_erasing">正在移除物體</string>
     <string name="image_editor_ai_upscaling">正在放大</string>
     <string name="image_editor_ai_unsupported">圖片 AI 需要 64 位元裝置。</string>
@@ -134,9 +144,6 @@
     <string name="image_editor_hint_curves">拖曳線條：向上變亮，向下變暗</string>
     <string name="image_editor_hint_area">拖曳可移動，拖曳圓點可調整大小</string>
     <string name="image_editor_hint_area_brush">塗抹要修改的部分</string>
-    <string name="image_editor_hint_result">按住可比較原圖</string>
-    <string name="image_editor_ai_erase_more">再去除一處</string>
-    <string name="image_editor_ai_cutout_more">重新選擇</string>
     <string name="image_editor_ai_quality_slow">最佳品質（耗時較長）</string>
     <string name="image_editor_ai_finding">正在尋找主體 …</string>
     <string name="image_editor_area_title">你想修改哪一部分？</string>

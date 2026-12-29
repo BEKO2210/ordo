@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">Impossible de lire l\'image</string>
     <string name="image_recipe_decode_error">Impossible d\'ouvrir l\'image</string>
     <string name="image_recipe_saved_unreadable">Impossible de lire la modification enregistrée</string>
+    <string name="image_editor_draft_unreadable">Certaines modifications non enregistrées n’ont pas pu être récupérées.</string>
     <string name="image_recipe_export_failed">Paramètres appliqués, copie non exportée : %1$s</string>
     <string name="image_editor_highlights">Hautes lumières</string>
     <string name="image_editor_shadows">Ombres</string>
@@ -392,12 +393,21 @@
     <string name="image_editor_ai_erase_hint">Peignez sur ce qui doit disparaître.</string>
     <string name="image_editor_ai_quality">Meilleure qualité</string>
     <string name="image_editor_ai_quality_needs_ram">La meilleure qualité nécessite un appareil avec 8 GB de mémoire vive.</string>
-    <string name="image_editor_ai_upscale_hint">Enregistre une copie quatre fois plus grande, jusqu’à 32 mégapixels.</string>
-    <string name="image_editor_ai_save_cutout">Enregistrer le détourage</string>
+    <string name="image_editor_ai_upscale_hint">Agrandit l’image 4 fois, jusqu’à 32 mégapixels.</string>
+    <string name="image_editor_ai_save_cutout">Détourer</string>
     <string name="image_editor_ai_clear">Effacer</string>
     <string name="image_editor_ai_erase_run">Supprimer</string>
     <string name="image_editor_ai_upscale_run">Agrandir</string>
-    <string name="image_editor_ai_saving_cutout">Enregistrement du détourage</string>
+    <string name="image_editor_ai_saving_cutout">Détourage en cours</string>
+    <string name="image_editor_ai_failed">L’outil d’IA n’a pas pu terminer. Votre image reste intacte.</string>
+    <string name="image_editor_object_removed">Objet supprimé</string>
+    <string name="image_editor_background_removed">Arrière-plan supprimé</string>
+    <string name="image_editor_cut_out">Sujet détouré</string>
+    <string name="image_editor_enlarged">Image agrandie</string>
+    <string name="image_editor_save_new_picture">Une nouvelle image sera enregistrée. L’original restera intact.</string>
+    <string name="image_editor_picture_saved">Nouvelle image enregistrée. L’original reste intact.</string>
+    <string name="image_editor_selection_empty">Aucune sélection pour le moment</string>
+    <string name="image_editor_selection_ready">Zone sélectionnée</string>
     <string name="image_editor_ai_erasing">Suppression de l’objet</string>
     <string name="image_editor_ai_upscaling">Agrandissement</string>
     <string name="image_editor_ai_unsupported">L’IA photo nécessite un appareil 64 bits.</string>
@@ -1007,7 +1017,8 @@
     <string name="analysis_delete">Supprimer</string>
     <string name="analysis_select_all_but_newest">Sélectionner les doublons et garder la copie personnelle la plus ancienne</string>
     <string name="duplicate_rule">Une copie est toujours conservée.</string>
-    <string name="duplicate_order">Vos dossiers, comme DCIM, précèdent ceux des applis. Dans chaque catégorie, la copie la plus ancienne vient en premier. La sélection rapide ignore la première copie et Android/media. Pour tout supprimer, ouvrez les dossiers.</string>
+    <string name="analysis_interrupted_deletion">Ordo s’est fermé pendant le nettoyage. Certains fichiers ont peut-être été supprimés définitivement. Vérifiez les dossiers et la corbeille. Vous ne pouvez plus annuler cette action.</string>
+    <string name="duplicate_order">Vos dossiers comme DCIM viennent en premier, puis ceux des applis et des messageries, enfin les caches et les miniatures. La copie la plus ancienne vient en tête de chaque groupe. La sélection rapide ignore la première copie et Android/media. Pour tout supprimer, ouvrez les dossiers.</string>
     <string name="duplicate_only">Seule copie, conservée</string>
     <string name="duplicate_kept">Conservé</string>
     <string name="analysis_installed_apks">APK dont la version installée est identique ou plus récente</string>
@@ -1939,9 +1950,6 @@
     <string name="image_editor_hint_curves">Tirez la ligne : haut plus clair, bas plus sombre</string>
     <string name="image_editor_hint_area">Glissez pour déplacer, un point pour agrandir</string>
     <string name="image_editor_hint_area_brush">Peignez sur la partie à modifier</string>
-    <string name="image_editor_hint_result">Maintenez pour comparer</string>
-    <string name="image_editor_ai_erase_more">Effacer autre chose</string>
-    <string name="image_editor_ai_cutout_more">Choisir autre chose</string>
     <string name="image_editor_ai_quality_slow">Meilleure qualité (plus long)</string>
     <string name="image_editor_ai_finding">Recherche du sujet …</string>
     <string name="image_editor_area_title">Quelle partie voulez-vous modifier ?</string>
@@ -1962,6 +1970,8 @@
     <string name="ai_interrupted_text">Certains fichiers ont peut-être déjà été déplacés ou copiés. Vérifiez les dossiers avant de relancer une commande.</string>
     <string name="file_job_write_recovery_kept_format">Le fichier original est conservé dans %1$s. Ordo n’a pas pu terminer sa restauration. Ouvrez ce dossier pour récupérer la copie.</string>
     <string name="vault_pdf_android7_unsupported">Les PDF du coffre-fort ne peuvent pas être ouverts sur cette version d’Android.</string>
+    <string name="image_unit_incomplete">Certaines retouches n’ont pas pu être transférées ou supprimées. Les fichiers sources ont peut-être été conservés. Vérifiez la source et la destination avant toute suppression.</string>
+    <string name="image_unit_replace_failed">La photo existante et ses retouches n’ont pas pu être conservées en toute sécurité. Le remplacement a été arrêté.</string>
     <string name="navigation_home">Accueil</string>
     <string name="playlist_reorder">Réorganiser la liste</string>
     <string name="playlist_saved">Liste enregistrée</string>
@@ -1984,4 +1994,7 @@
     <string name="backup_failed_target_gone">Le fichier de sauvegarde est introuvable, vide ou modifié. Vérifiez la destination et réessayez.</string>
     <string name="trash_move_message_directory_hidden_format">Mettre le dossier « %1$s » à la corbeille, y compris les fichiers masqués ?</string>
     <string name="trash_move_hidden_contents">Les fichiers masqués des dossiers seront aussi mis à la corbeille.</string>
+    <string name="ftp_password_copied">Mot de passe copié</string>
+    <string name="ftp_password_unavailable">Impossible de lire le mot de passe FTP. Réessayez plus tard ou définissez un nouveau mot de passe.</string>
+    <string name="server_credentials_not_saved">Impossible d’enregistrer les paramètres du serveur de façon sécurisée. Les modifications risquent d’être perdues au redémarrage de l’application.</string>
 </resources>

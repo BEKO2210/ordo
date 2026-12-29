@@ -13,6 +13,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
@@ -28,9 +29,11 @@ class VideoPlaylistVaultTest : FileJobTestBase() {
         mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         every { any<Path>().isLinuxPath } returns true
         clearVault()
+        VaultSession.unlock {}
     }
 
     @After fun cleanUp() {
+        VaultSession.lock()
         PlaylistStore.music().dir.deleteRecursively()
         PlaylistStore.video().dir.deleteRecursively()
         unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")

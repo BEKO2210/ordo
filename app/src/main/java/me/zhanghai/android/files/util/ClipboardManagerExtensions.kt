@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.util
 
 import android.content.ClipData
+import android.content.ClipDescription
+import android.os.PersistableBundle
 import android.content.ClipboardManager
 import android.content.Context
 import me.zhanghai.android.files.R
@@ -16,6 +18,13 @@ var ClipboardManager.primaryText: CharSequence
     set(value) {
         setPrimaryClip(ClipData.newPlainText(null, value))
     }
+
+fun ClipboardManager.copySensitiveText(text: CharSequence, context: Context) {
+    val clip = ClipData.newPlainText(null, text)
+    clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+    setPrimaryClip(clip)
+    context.showToast(R.string.ftp_password_copied)
+}
 
 private const val TOAST_COPIED_TEXT_MAX_LENGTH = 40
 
