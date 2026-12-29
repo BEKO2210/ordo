@@ -288,7 +288,7 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
-- Keine zusammengeführten Pull Requests.
+- [\#614 Website and README: Ordo 1\.4\.0 is out](https://github.com/BEKO2210/ordo/pull/614)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
