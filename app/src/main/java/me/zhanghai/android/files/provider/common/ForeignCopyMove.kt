@@ -49,17 +49,23 @@ internal object ForeignCopyMove {
             emptyArray()
         }
         val sourceAttributes = source.readAttributes(BasicFileAttributes::class.java, *linkOptions)
-        copy(source, target, sourceAttributes, copyOptions, sync)
+        if (!copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
+            throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+        }
+        copy(source, target, sourceAttributes, copyOptions, sync,
+            if (copyOptions.replaceExisting) FileSnapshot.existing(target) else null)
     }
 
     private fun copy(source: Path, target: Path, sourceAttributes: BasicFileAttributes,
-                     copyOptions: CopyOptions, sync: Boolean, knownFree: Boolean = false) {
+                     copyOptions: CopyOptions, sync: Boolean, previous: FileSnapshot?) {
         if (!(sourceAttributes.isRegularFile || sourceAttributes.isDirectory
                 || sourceAttributes.isSymbolicLink)) {
             throw IOException("Cannot copy special file to foreign provider")
         }
-        if (!knownFree && !copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
-            throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+        if (previous != null && previous.directory != sourceAttributes.isDirectory) {
+            throw FileSystemException(
+                source.toString(), target.toString(), "Cannot replace a directory with a file"
+            )
         }
         when {
             sourceAttributes.isRegularFile -> {
@@ -68,35 +74,18 @@ internal object ForeignCopyMove {
                 } else {
                     emptyArray()
                 }
-                if (!knownFree && copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
-                    val targetAttributes = target.readAttributes(
-                        BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
-                    )
-                    if (targetAttributes.isDirectory) {
-                        throw FileSystemException(
-                            source.toString(), target.toString(),
-                            "Cannot replace a directory with a file"
-                        )
-                    }
-                }
+                val size = if (sourceAttributes is ReportedFileMetadata) {
+                    sourceAttributes.reportedSize
+                } else sourceAttributes.size()
                 copyRegularFileToPart(
-                    source, sourceAttributes.size(), target, openOptions, copyOptions, sync
+                    source, size, target, openOptions, copyOptions, sync, previous
                 )
             }
             sourceAttributes.isDirectory -> {
-                if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
-                    val targetAttributes = target.readAttributes(
-                        BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
-                    )
-                    if (!targetAttributes.isDirectory) {
-                        throw FileSystemException(
-                            source.toString(), target.toString(),
-                            "Cannot replace a directory with a file"
-                        )
-                    }
+                if (previous != null) {
                     LinuxCopyMove.withLocalNameLock(target) {
                         if (target.isLinuxPath) ImageFileUnits.requireFolderAvailable(target.toFile())
-                        target.deleteIfExists()
+                        if (previous.requireReplaceable(target)) target.deleteIfExists()
                     }
                 }
                 target.createDirectory()
@@ -104,14 +93,9 @@ internal object ForeignCopyMove {
             }
             sourceAttributes.isSymbolicLink -> {
                 val sourceTarget = source.readSymbolicLink()
-                if (copyOptions.replaceExisting && target.exists(LinkOption.NOFOLLOW_LINKS)) {
-                    if (target.isDirectory(LinkOption.NOFOLLOW_LINKS)) {
-                        throw FileSystemException(
-                            source.toString(), target.toString(), "Cannot replace a directory with a file"
-                        )
-                    }
+                if (previous != null) {
                     // Many targets know no links: the old file only goes once the new link is there.
-                    throughPart(target, true) { it.createSymbolicLink(sourceTarget) }
+                    throughPart(target, previous) { it.createSymbolicLink(sourceTarget) }
                 } else {
                     target.createSymbolicLink(sourceTarget)
                 }
@@ -157,16 +141,23 @@ internal object ForeignCopyMove {
                 "Cannot move file atomically to foreign provider"
             )
         }
+        val previous = FileSnapshot.existing(target)
+        if (previous != null && !copyOptions.replaceExisting) {
+            throw FileAlreadyExistsException(source.toString(), target.toString(), null)
+        }
+        moveByCopy(source, target, copyOptions, previous)
+    }
+
+    private fun moveByCopy(source: Path, target: Path, copyOptions: CopyOptions, previous: FileSnapshot?) {
         val optionsForCopy = CopyOptions(copyOptions.replaceExisting, true, false, true,
             copyOptions.progressIntervalMillis, copyOptions.progressListener)
-        // Only a clear "no": an error while looking counts as a file that was there.
-        val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
+        val targetWasFree = previous == null
         if (copyOptions.replaceExisting && !targetWasFree) requireOtherFile(source, target)
         val attributes = FreshFileAttributes.read {
             source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
         }
         val sourceState = FileSnapshot.from(source, attributes)
-        copy(source, target, attributes, optionsForCopy, sync = true, knownFree = targetWasFree)
+        copy(source, target, attributes, optionsForCopy, sync = true, previous = previous)
         // Keep this name reserved during a provider delete. Only local checks and unlink need the lock.
         InPlaceWriteJournal.withReservation(target) {
             val published = FileSnapshot.read(target)
@@ -177,23 +168,38 @@ internal object ForeignCopyMove {
             InPlaceWriteJournal.withReservation(source) {
                 var canRollBack = false
                 try {
-                    LinuxCopyMove.withLocalNameLock(source) {
+                    val recycled = LinuxCopyMove.withLocalNameLock(source) {
                         val current = FileSnapshot.read(source)
                         // A different file at the source may mean the copy is the last one.
-                        if (!sourceState.sameIdentity(source, current)) throw FileInUseException(source.toString())
+                        if (!sourceState.sameIdentity(source, current)) {
+                            if (!sourceState.mayHaveRecycledInode(source, current)) {
+                                throw FileInUseException(source.toString())
+                            }
+                            return@withLocalNameLock current
+                        }
                         if (source.isLinuxPath) ImageFileUnits.requireFolderAvailable(source.toFile())
                         canRollBack = true
                         requireUnchanged(source, sourceState.state, current.state)
                         source.delete()
+                        null
+                    }
+                    if (recycled != null) {
+                        val size = attributes.size()
+                        val expected = source.newInputStream(LinkOption.NOFOLLOW_LINKS).use { fingerprint(it, size) }
+                        if (!expected.startsWith("$size:") ||
+                            target.newInputStream().use { fingerprint(it, size) } != expected) {
+                            throw FileInUseException(source.toString())
+                        }
+                        published.check(target)
+                        LinuxCopyMove.withLocalNameLock(source) {
+                            if (source.isLinuxPath) ImageFileUnits.requireFolderAvailable(source.toFile())
+                            recycled.check(source)
+                            source.delete()
+                        }
                     }
                 } catch (e: Exception) {
                     if (canRollBack && targetWasFree && (e is IOException || e is UnsupportedOperationException)) {
-                        try {
-                            published.check(target)
-                            removeCopyIfSafe(source, target, true, e)
-                        } catch (cleanup: IOException) {
-                            e.addSuppressed(cleanup)
-                        }
+                        removeCopyIfSafe(source, target, published, e)
                     }
                     throw e
                 }
@@ -280,14 +286,14 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     internal fun requireUnchanged(
         source: Path, state: Pair<Long?, FileTime?>?,
-        copiedTarget: Path? = null,
+        rollback: (Exception) -> Unit,
         read: () -> BasicFileAttributes = { source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
     ) {
         if (state == null) return
         try {
             requireUnchanged(source, state, fileState(read))
         } catch (e: FileInUseException) {
-            if (copiedTarget != null) removeCopyIfSafe(source, copiedTarget, true, e)
+            rollback(e)
             throw e
         }
     }
@@ -310,14 +316,32 @@ internal object ForeignCopyMove {
             }
     }
 
-    /** After a failed delete of [source]: takes the copy back only where [LinuxCopyMove.mayRemoveCopy] allows it. */
-    internal fun removeCopyIfSafe(source: Path, target: Path, targetWasFree: Boolean, cause: Exception) {
+    /** Capture the published name before checking or attempting to delete the source. */
+    internal fun rollbackFor(
+        source: Path, target: Path, expectedSize: Long?, read: () -> BasicFileAttributes
+    ): (Exception) -> Unit {
+        fun snapshot() = FreshFileAttributes.read { FileSnapshot.from(target, read()) }
+        val published = snapshot()
+        val stored = published.state?.first
+        if (expectedSize != null && stored != null) requireWholeFile(source, expectedSize, stored)
+        return { cause -> removeCopyIfSafe(source, target, published, cause, ::snapshot) }
+    }
+
+    internal fun removeCopyIfSafe(
+        source: Path, target: Path, published: FileSnapshot, cause: Exception,
+        read: () -> FileSnapshot = { FileSnapshot.read(target) }
+    ) {
         // What was copied is gone, even if another file has taken its name since.
-        if (cause is NoSuchFileException) return
-        val sourceIsThere = source.exists(LinkOption.NOFOLLOW_LINKS)
-        if (!LinuxCopyMove.mayRemoveCopy(targetWasFree, sourceIsThere)) return
+        if (cause is NoSuchFileException || published.key == null ||
+            published.key is Path && published.state == null) return
         try {
-            LinuxCopyMove.duringCleanup { target.delete() }
+            if (!FreshFileAttributes.read { source.exists(LinkOption.NOFOLLOW_LINKS) }) return
+            LinuxCopyMove.duringCleanup {
+                LinuxCopyMove.withLocalNameLock(target) {
+                    if (!published.matches(target, read())) throw FileInUseException(target.toString())
+                    target.delete()
+                }
+            }
         } catch (e: IOException) {
             cause.addSuppressed(e)
         } catch (e: UnsupportedOperationException) {
@@ -338,16 +362,18 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     private fun copyRegularFileToPart(
         source: Path,
-        sourceSize: Long,
+        sourceSize: Long?,
         target: Path,
         openOptions: Array<LinkOption>,
         copyOptions: CopyOptions,
-        sync: Boolean
+        sync: Boolean,
+        previous: FileSnapshot?
     ) {
         // For a move, or when the old file goes away next, or the stick may be pulled out once this looks done.
         val mustSync = sync || copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())
+        val destructive = sync || previous != null
         fun copyTo(dest: Path, listener: ((Long) -> Unit)?, onCreated: () -> Unit) {
-            source.newInputStream(*openOptions).use { inputStream ->
+            val written = source.newInputStream(*openOptions).use { inputStream ->
                 val outputStream = dest.newOutputStream(
                     StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
                 )
@@ -356,13 +382,19 @@ internal object ForeignCopyMove {
                     val copiedSize = inputStream.copyTo(outputStream, copyOptions.progressIntervalMillis, listener)
                     // Not for a plain copy of a document or a local file: a cloud app may name a size it does not
                     // deliver, and so does the system for its own files (/sys).
-                    if (sync || !(source.isDocumentPath || source.isContentPath || source.isLinuxPath)) {
+                    if (sourceSize != null && (destructive ||
+                            !(source.isDocumentPath || source.isContentPath || source.isLinuxPath))) {
                         requireWholeFile(source, sourceSize, copiedSize)
                     }
                     if (mustSync) syncIfLocal(outputStream)
+                    copiedSize
                 } finally {
                     outputStream.close()
                 }
+            }
+            if (destructive && dest.isDocumentPath) {
+                val stored = FileSnapshot.read(dest).state?.first
+                if (stored != written && (stored != null || sourceSize != null)) throw FileInUseException(dest.toString())
             }
             // The stream of a local file does not tell its descriptor; any other one writes out the whole file as well.
             if (mustSync && dest is LinuxPath) LinuxCopyMove.syncFile(dest.toByteString())
@@ -401,7 +433,7 @@ internal object ForeignCopyMove {
                 // Only after both are closed: network streams report a failed transfer there.
                 copied = true
                 try {
-                    namePart(source.takeIf { sync }, dest, target, copyOptions.replaceExisting)
+                    namePart(source.takeIf { sync }, dest, target, previous)
                 } catch (e: RenameRefusedException) {
                     // Its bytes were counted already.
                     copyToTarget(null)
@@ -506,7 +538,7 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
         try {
-            throughPart(target, true) { part -> copy(part, partOptions(copyOptions)) }
+            throughPart(target, FileSnapshot.existing(target)) { part -> copy(part, partOptions(copyOptions)) }
         } catch (e: RenameRefusedException) {
             // The old file is gone by now.
             copy(target, partOptions(copyOptions))
@@ -532,7 +564,7 @@ internal object ForeignCopyMove {
         }
         if (!isRenameRefused(target)) {
             try {
-                throughPart(target, false, write)
+                throughPart(target, null, write)
                 return
             } catch (e: RenameRefusedException) {
                 // The part file is gone again, see below.
@@ -558,13 +590,13 @@ internal object ForeignCopyMove {
     }
 
     /** Gives the complete file [part] the name [target], see [replaceWithPart]; a clear "no" to that name is told apart. */
-    private fun namePart(movedSource: Path?, part: Path, target: Path, replaceExisting: Boolean) {
+    private fun namePart(movedSource: Path?, part: Path, target: Path, previous: FileSnapshot?) {
         try {
             var started = false
             fun publish() {
                 CopyPublication.publish(target.toString(), part) {
                     started = true
-                    replaceWithPart(movedSource, part, target, replaceExisting)
+                    replaceWithPart(movedSource, part, target, previous)
                 }
             }
             try {
@@ -572,7 +604,7 @@ internal object ForeignCopyMove {
                     CopyPublication.beforeLocalRename(target)
                     // replaceAside probes the source after the old target steps aside. A provider
                     // can block here, so reserve the name and let each local rename lock itself.
-                    if (replaceExisting && movedSource != null && !movedSource.isLinuxPath) {
+                    if (previous != null && movedSource != null && !movedSource.isLinuxPath) {
                         InPlaceWriteJournal.withReservation(target) { publish() }
                     } else LinuxCopyMove.withNameLock {
                         InPlaceWriteJournal.requireAvailable(target)
@@ -598,7 +630,7 @@ internal object ForeignCopyMove {
         }
     }
 
-    private fun throughPart(target: Path, replaceExisting: Boolean, write: (Path) -> Unit) {
+    private fun throughPart(target: Path, previous: FileSnapshot?, write: (Path) -> Unit) {
         val part = uniquePartFile(target)
         // A name that is taken is not this copy's part file and must never be recorded or deleted.
         if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -618,7 +650,7 @@ internal object ForeignCopyMove {
                 deleteQuietly(part, e)
                 throw e
             }
-            namePart(null, part, target, replaceExisting)
+            namePart(null, part, target, previous)
             mayBeLeft = false
         } finally {
             // Without a connection it could not be deleted: its record stays for the cleanup.
@@ -633,36 +665,31 @@ internal object ForeignCopyMove {
      */
     @Throws(IOException::class)
     fun moveReplacing(source: Path, target: Path, sourceSize: Long, copyOptions: CopyOptions) {
+        val previous = FileSnapshot.existing(target)
         try {
-            replaceWithPart(source, source, target, true, false)
+            replaceWithPart(source, source, target, previous, false)
             copyOptions.progressListener?.invoke(sourceSize)
             return
         } catch (e: IOException) {
             // A source that is gone cannot be copied either, see [replaceAside].
-            if (copyOptions.atomicMove || e is InterruptedIOException || e is NoSuchFileException) {
+            if (copyOptions.atomicMove || e is InterruptedIOException || e is NoSuchFileException ||
+                e is FileInUseException || e is OldFileKeptException) {
                 throw e
             }
         }
-        move(source, target, *copyOptions.toArray())
+        moveByCopy(source, target, copyOptions, previous)
     }
 
     private fun replaceWithPart(
         movedSource: Path?,
         temp: Path,
         target: Path,
-        replaceExisting: Boolean,
+        previous: FileSnapshot?,
         deleteTempOnFailure: Boolean = true
     ) {
-        val targetExisted = replaceExisting && try {
-            target.exists(LinkOption.NOFOLLOW_LINKS)
-        } catch (e: IOException) {
-            true
-        } catch (e: UnsupportedOperationException) {
-            true
-        }
         try {
-            if (targetExisted) {
-                replaceAside(movedSource, target) { moveWithoutReplace(temp, target) }
+            if (previous != null) {
+                replaceAside(movedSource, target, previous) { moveWithoutReplace(temp, target) }
             } else {
                 // Without a target there is nothing to set aside: a file of that name is an older version left by a
                 // replace that was cut off, or not Ordo's at all.
@@ -674,6 +701,35 @@ internal object ForeignCopyMove {
             if (deleteTempOnFailure) deleteQuietly(temp, e)
             throw e
         }
+    }
+
+    private fun FileSnapshot.requireReplaceable(target: Path): Boolean {
+        val current = FileSnapshot.existing(target) ?: return false
+        if (key == null && state == null || !matches(target, current)) throw FileInUseException(target.toString())
+        return true
+    }
+
+    // DocumentCopyMove puts the old file aside before calling DocumentResolver.copy.
+    // The free name alone can no longer tell that copy from a plain export.
+    private val replacingDocument = ThreadLocal<Pair<Path, FileSnapshot?>>()
+
+    internal fun isReplacingDocument(target: Path) =
+        replacingDocument.get()?.let { it.first == target && it.second != null } == true
+
+    internal fun <T> withDocumentTarget(target: Path, previous: FileSnapshot?, action: () -> T): T {
+        val outer = replacingDocument.get()
+        replacingDocument.set(target to previous)
+        try {
+            return action()
+        } finally {
+            replacingDocument.set(outer)
+        }
+    }
+
+    private fun replacementTarget(target: Path): FileSnapshot {
+        val initial = replacingDocument.get()
+        if (initial?.first == target) return initial.second ?: throw FileInUseException(target.toString())
+        return FileSnapshot.read(target)
     }
 
     /** The old file could not get its name back; [replaceJournal] knows where it is. */
@@ -691,7 +747,10 @@ internal object ForeignCopyMove {
      * deleted after a move, null for a copy.
      */
     @Throws(IOException::class)
-    internal fun <T> replaceAside(movedSource: Path?, target: Path, replace: (backup: Path) -> T): T {
+    internal fun <T> replaceAside(
+        movedSource: Path?, target: Path, previous: FileSnapshot? = null, replace: (backup: Path) -> T
+    ): T {
+        val expected = previous ?: replacementTarget(target)
         var backup = backupFile(target)
         var journalRecord = ""
         var lastExists: FileAlreadyExistsException? = null
@@ -699,18 +758,30 @@ internal object ForeignCopyMove {
             backup = if (attempt == 0) backupFile(target) else uniqueBackupFile(target)
             journalRecord = PartFileJournal.replaceRecord(target.toJournalString(), backup.toJournalString())
             replaceJournal?.record(journalRecord)
+            var attempted = false
             try {
-                moveWithoutReplace(target, backup)
-                lastExists = null
-                break
+                LinuxCopyMove.withLocalNameLock(target) {
+                    if (expected.requireReplaceable(target)) {
+                        attempted = true
+                        moveWithoutReplace(target, backup)
+                    }
+                }
             } catch (e: FileAlreadyExistsException) {
                 replaceJournal?.forget(journalRecord)
                 lastExists = e
+                continue
             } catch (e: Exception) {
                 // Its answer may be lost while the file did step aside: then the record brings it back.
-                replaceJournal?.release(journalRecord)
+                if (attempted) replaceJournal?.release(journalRecord) else replaceJournal?.forget(journalRecord)
                 throw e
             }
+            if (!attempted) {
+                replaceJournal?.forget(journalRecord)
+                if (previous != null || target.isDocumentPath) return replace(backup)
+                throw NoSuchFileException(target.toString())
+            }
+            lastExists = null
+            break
         }
         lastExists?.let { throw it }
         val result = try {
@@ -719,7 +790,9 @@ internal object ForeignCopyMove {
             if (movedSource?.notExists(LinkOption.NOFOLLOW_LINKS) == true) {
                 throw NoSuchFileException(movedSource.toString(), target.toString(), "The source is gone")
             }
-            replace(backup)
+            if (target.isDocumentPath) {
+                withDocumentTarget(target, expected) { replace(backup) }
+            } else replace(backup)
         } catch (e: Exception) {
             try {
                 LinuxCopyMove.duringCleanup { moveWithoutReplace(backup, target) }

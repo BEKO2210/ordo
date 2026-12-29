@@ -92,21 +92,43 @@ object DocumentResolver {
         targetPath: Path,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri = copy(sourcePath, targetPath, false, intervalMillis, listener)
+    ): Uri {
+        val replacing = ForeignCopyMove.isReplacingDocument(targetPath as java8.nio.file.Path)
+        val before = if (replacing) FileSnapshot.read(sourcePath as java8.nio.file.Path) else null
+        val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
+        if (before != null) result.check(targetPath, before)
+        return result.uri
+    }
 
     @Throws(ResolverException::class)
     private fun copy(
         sourcePath: Path,
         targetPath: Path,
-        isMove: Boolean,
+        before: FileSnapshot?,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri {
+    ): CopyResult {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
             && sourcePath.hasSameAuthority(targetPath) && !sourcePath.isCopyUnsupported) {
-            copyApi24(sourcePath, targetPath, isMove, intervalMillis, listener)
+            copyApi24(sourcePath, targetPath, before, intervalMillis, listener)
         } else {
-            copyManually(sourcePath, targetPath, isMove, intervalMillis, listener)
+            copyManually(sourcePath, targetPath, before, intervalMillis, listener)
+        }
+    }
+
+    // A provider-side copy has no byte count. For a stream also check the actual
+    // length written, since a successful close alone cannot prove it was stored.
+    private class CopyResult(val uri: Uri, val written: Long? = null) {
+        fun check(path: Path, before: FileSnapshot): FileSnapshot {
+            val copy = FileSnapshot.read(path as java8.nio.file.Path)
+            val expected = before.state?.first
+            val stored = copy.state?.first
+            if (copy.key != uri || copy.directory != before.directory ||
+                expected != null && (stored == null || stored < expected) ||
+                written != null && stored != null && written != stored) {
+                throw FileInUseException(path.toString())
+            }
+            return copy
         }
     }
 
@@ -118,10 +140,10 @@ object DocumentResolver {
     private fun copyApi24(
         sourcePath: Path,
         targetPath: Path,
-        isMove: Boolean,
+        before: FileSnapshot?,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri {
+    ): CopyResult {
         val sourceUri = getDocumentUri(sourcePath)
         val targetParentUri = getDocumentUri(targetPath.requireParent())
         val copiedTargetUri = try {
@@ -129,7 +151,7 @@ object DocumentResolver {
             DocumentsContract.copyDocument(contentResolver, sourceUri, targetParentUri)
         } catch (e: UnsupportedOperationException) {
             // Ignored.
-            return copyManually(sourcePath, targetPath, isMove, intervalMillis, listener)
+            return copyManually(sourcePath, targetPath, before, intervalMillis, listener)
         } catch (e: Exception) {
             throw ResolverException(e)
         } ?: throw ResolverException(
@@ -139,7 +161,7 @@ object DocumentResolver {
         val targetDisplayName = targetPath.displayName
         if (sourceDisplayName == targetDisplayName) {
             listener?.invokeWithSize(copiedTargetUri)
-            return copiedTargetUri
+            return CopyResult(copiedTargetUri)
         }
         val renamedTargetUri = try {
             rename(copiedTargetUri, targetDisplayName!!)
@@ -152,17 +174,17 @@ object DocumentResolver {
             throw e
         }
         listener?.invokeWithSize(renamedTargetUri)
-        return renamedTargetUri
+        return CopyResult(renamedTargetUri)
     }
 
     @Throws(ResolverException::class)
     private fun copyManually(
         sourcePath: Path,
         targetPath: Path,
-        isMove: Boolean,
+        before: FileSnapshot?,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri {
+    ): CopyResult {
         val sourceUri = getDocumentUri(sourcePath)
         val mimeType = try {
             getMimeType(sourceUri)
@@ -171,18 +193,16 @@ object DocumentResolver {
             null
         } ?: MimeType.GENERIC.value
         if (mimeType == MimeType.DIRECTORY.value) {
-            return create(targetPath, MimeType.DIRECTORY.value)
+            return CopyResult(create(targetPath, MimeType.DIRECTORY.value))
         }
         val targetUri = create(targetPath, mimeType)
-        try {
+        val written = try {
             Resolver.openInputStream(sourceUri, "r").use { inputStream ->
                 Resolver.openOutputStream(targetUri, "wt").use { outputStream ->
                     val copiedSize = inputStream.copyTo(outputStream, intervalMillis, listener)
-                    if (isMove) {
-                        // The source is deleted next, so the copy must be whole.
-                        requireWholeDocument(sourceUri, copiedSize)
-                    }
+                    if (before != null) requireWholeDocument(sourceUri, before.state?.first, copiedSize)
                     ForeignCopyMove.syncIfLocal(outputStream)
+                    copiedSize
                 }
             }
         } catch (e: Exception) {
@@ -199,12 +219,12 @@ object DocumentResolver {
             }
             throw e as? ResolverException ?: ResolverException(e)
         }
-        return targetUri
+        return CopyResult(targetUri, written)
     }
 
     @Throws(IOException::class)
-    private fun requireWholeDocument(sourceUri: Uri, copiedSize: Long) {
-        val size = try {
+    private fun requireWholeDocument(sourceUri: Uri, knownSize: Long?, copiedSize: Long) {
+        val size = knownSize ?: try {
             getSize(sourceUri)
         } catch (e: ResolverException) {
             // Without a size there is nothing to compare with.
@@ -414,7 +434,9 @@ object DocumentResolver {
         }
         val source = sourcePath as java8.nio.file.Path
         val before = FileSnapshot.read(source)
-        val targetUri = copy(sourcePath, targetPath, true, intervalMillis, listener)
+        val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
+        val targetUri = result.uri
+        val published = result.check(targetPath, before)
         val sourceParentUri = getDocumentUri(sourcePath.requireParent())
         // Until the same document is confirmed, the copy may be the only one.
         val current = FileSnapshot.read(source)
@@ -429,9 +451,12 @@ object DocumentResolver {
             try {
                 if (e.cause !is FileNotFoundException && exists(sourcePath) &&
                     getDocumentUri(sourcePath) == sourceUri) {
-                    remove(targetUri, getDocumentUri(targetPath.requireParent()))
+                    val parent = getDocumentUri(targetPath.requireParent())
+                    published.check(targetPath as java8.nio.file.Path)
+                    remove(targetUri, parent)
                 }
-            } catch (cleanup: ResolverException) {
+            } catch (cleanup: Exception) {
+                if (cleanup !is ResolverException && cleanup !is IOException) throw cleanup
                 e.addSuppressed(cleanup)
             }
             throw e

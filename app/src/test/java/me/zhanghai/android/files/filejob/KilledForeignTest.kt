@@ -11,6 +11,7 @@ import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
@@ -98,10 +99,11 @@ class KilledForeignTest : KillTestBase() {
     fun cancellationDoesNotBlockRollingBackAPictureOrReturningABackup() {
         val source = put(card, "source.jpg")
         val target = put(storage, "new.jpg")
+        val published = FileSnapshot.read(target.linux)
         val failure = IOException("delete refused")
         try {
             Thread.currentThread().interrupt()
-            ForeignCopyMove.removeCopyIfSafe(source.foreign, target.linux, true, failure)
+            ForeignCopyMove.removeCopyIfSafe(source.foreign, target.linux, published, failure)
             assertTrue(Thread.interrupted())
             assertTrue(source.exists())
             assertFalse(target.exists())

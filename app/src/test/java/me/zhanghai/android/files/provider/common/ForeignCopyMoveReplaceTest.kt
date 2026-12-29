@@ -53,6 +53,39 @@ class ForeignCopyMoveReplaceTest {
     private fun leftovers() = folder.root.list()!!.filter { it.contains(".ordo-") }
 
     @Test(timeout = 10_000)
+    fun anotherFileAtTheConfirmedNameSurvivesPublication() {
+        val source = folder.newFile("source.txt").apply { writeText("copy") }
+        val target = folder.newFile("target.txt").apply { writeText("old") }
+        val other = folder.newFile("other.txt").apply {
+            writeText("new")
+            assertTrue(setLastModified(target.lastModified()))
+        }
+        val swap = ProgressCopyOption(60_000) {
+            java.nio.file.Files.move(other.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        assertThrows(FileInUseException::class.java) {
+            ForeignCopyMove.copy(path(source), path(target), StandardCopyOption.REPLACE_EXISTING, swap)
+        }
+        assertEquals("new", target.readText())
+        assertEquals("copy", source.readText())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test(timeout = 10_000)
+    fun networkReplacementChecksTheNameAfterWritingThePart() {
+        val target = folder.newFile("target.txt").apply { writeText("old") }
+        assertThrows(FileInUseException::class.java) {
+            ForeignCopyMove.copyReplacing(path(target), options()) { part, _ ->
+                File(part.toString()).writeText("copy")
+                target.writeText("somebody else's")
+            }
+        }
+        assertEquals("somebody else's", target.readText())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test(timeout = 10_000)
     fun aNameThatOnlyChangesInCaseIsChangedThroughANameInBetween() {
         val source = folder.newFile("Foto.jpg").apply { writeText("picture") }
         assertTrue(ForeignCopyMove.renameInOtherCase(path(source), path(File(folder.root, "foto.jpg"))))

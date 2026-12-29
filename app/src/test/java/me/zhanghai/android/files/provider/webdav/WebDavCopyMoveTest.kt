@@ -60,6 +60,7 @@ class WebDavCopyMoveTest {
         every { response.lastModifiedTime } returns null
         every { response.size } returns 3
         every { Client.findProperties(source, any()) } returns response
+        every { Client.findProperties(target, true) } returns response
         every { Client.findPropertiesOrNull(any(), any()) } returns null
         every { Client.move(source, target) } throws HttpException(502, "Bad Gateway")
         every { Client.put(part) } answers { ByteArrayOutputStream() }

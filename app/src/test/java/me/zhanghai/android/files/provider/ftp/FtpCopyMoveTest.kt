@@ -43,7 +43,10 @@ class FtpCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers {
+            secondArg<(Path) -> Unit>()(part)
+            every { Client.listFileOrNull(target, true) } returns file()
+        }
         every { Client.listFile(source, any()) } returns file()
         every { Client.listFileOrNull(target, any()) } returns file()
         every { Client.listFileOrNull(part, any()) } returns null

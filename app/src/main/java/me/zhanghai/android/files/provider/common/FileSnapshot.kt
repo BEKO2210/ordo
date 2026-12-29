@@ -11,7 +11,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 
 /** A name can be reused with the same size and timestamp. Compare the key too, where available. */
 internal data class FileSnapshot private constructor(
-    val key: Any?, val state: Pair<Long?, FileTime?>?, private val link: Boolean
+    val key: Any?, val state: Pair<Long?, FileTime?>?, private val link: Boolean, val directory: Boolean
 ) {
     companion object {
         fun read(path: Path): FileSnapshot = FreshFileAttributes.read {
@@ -20,7 +20,8 @@ internal data class FileSnapshot private constructor(
         }
 
         fun from(path: Path, attributes: BasicFileAttributes) =
-            FileSnapshot(attributes.fileKey(), ForeignCopyMove.movedFileState(path) { attributes }, attributes.isSymbolicLink)
+            FileSnapshot(attributes.fileKey(), ForeignCopyMove.movedFileState(path) { attributes },
+                attributes.isSymbolicLink, attributes.isDirectory)
 
         fun unchanged(path: Path, previous: FileSnapshot?): Boolean {
             val current = existing(path)
@@ -35,9 +36,12 @@ internal data class FileSnapshot private constructor(
     }
 
     fun sameIdentity(path: Path, current: FileSnapshot): Boolean =
-        link == current.link && (key == current.key ||
-            key is LinuxFileKey && current.key is LinuxFileKey && state != null &&
-                key.matches(current.key, path.toString()))
+        link == current.link && directory == current.directory && key == current.key
+
+    // A recycled inode is only a reason to compare bytes, never permission to unlink.
+    fun mayHaveRecycledInode(path: Path, current: FileSnapshot): Boolean =
+        key is LinuxFileKey && current.key is LinuxFileKey && state != null &&
+            state == current.state && key.matches(current.key, path.toString())
 
     fun matches(path: Path, current: FileSnapshot?): Boolean =
         current != null && state == current.state && sameIdentity(path, current)

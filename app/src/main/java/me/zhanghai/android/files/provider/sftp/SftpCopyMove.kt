@@ -297,9 +297,10 @@ internal object SftpCopyMove {
             throw AssertionError()
         }
         var copyOptions = copyOptions
-        if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
+        // The rename was attempted at a free name. A later arrival is not ours to replace.
+        if (copyOptions.replaceExisting || !copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
             copyOptions = CopyOptions(
-                copyOptions.replaceExisting, true, false, true, copyOptions.progressIntervalMillis,
+                false, true, false, true, copyOptions.progressIntervalMillis,
                 copyOptions.progressListener
             )
         }
@@ -307,12 +308,17 @@ internal object SftpCopyMove {
             ForeignCopyMove.movedFileState(source) { SftpFileAttributeView(source, true).readAttributes() }
         } else null
         copy(source, target, copyOptions)
-        ForeignCopyMove.requireUnchanged(source, sourceState, copiedTarget = target) { SftpFileAttributeView(source, true).readAttributes() }
+        val rollback = ForeignCopyMove.rollbackFor(source, target, sourceState?.first) {
+            SftpFileAttributeView(target, true).readAttributes()
+        }
+        ForeignCopyMove.requireUnchanged(source, sourceState, rollback) {
+            SftpFileAttributeView(source, true).readAttributes()
+        }
         try {
             Client.remove(source)
         } catch (e: ClientException) {
             val exception = e.toFileSystemException(source.toString())
-            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            rollback(exception)
             throw exception
         }
     }

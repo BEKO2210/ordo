@@ -49,7 +49,11 @@ class SftpCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers {
+            secondArg<(Path) -> Unit>()(part)
+            every { Client.lstat(target) } returns FileAttributes.Builder()
+                .withType(FileMode.Type.REGULAR).withPermissions(0x1a4).withSize(3L).build()
+        }
         every { Client.remove(any()) } just runs
     }
 
@@ -122,7 +126,9 @@ class SftpCopyMoveTest {
         every { Client.lstat(target) } throws error(Response.StatusCode.NO_SUCH_FILE)
         every { Client.rename(source, target) } throws error(Response.StatusCode.FAILURE)
         every { Client.readlink(source) } returns "destination"
-        every { Client.symlink(target, "destination") } just runs
+        every { Client.symlink(target, "destination") } answers {
+            every { Client.lstat(target) } returns attributes(FileMode.Type.SYMLINK)
+        }
         every { Client.remove(source) } throws error(Response.StatusCode.CONNECITON_LOST)
         every {
             source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
