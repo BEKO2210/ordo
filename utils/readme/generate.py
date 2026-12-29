@@ -29,6 +29,16 @@ LANGS = {
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='en', shots_alt=('Home in the new and the classic design',
                                    'Home in dark mode, new and classic'),
+        tests_badge='tests', thousands=',',
+        quality='## Tested before it reaches you\n\n'
+                'A file manager must never lose a file. A large part of our tests checks exactly that.\n\n'
+                '| | |\n|---:|---|\n'
+                '| **{c}** | automated tests. [GitHub runs them](https://github.com/{repo}/actions) for every change to the app |\n'
+                '| **{n}** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |\n'
+                '| **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |\n'
+                '| **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |\n\n'
+                'A test that found a bug stays, so the same bug is noticed if it ever comes back. '
+                '[All tests by name](#for-developers)',
         features_note='From the Play listing, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Device tests: {n} scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: {ro} read-only '
               '({ro_list}) and {w} more with `--write` ({w_list}). Unit tests: {c} tests in {u} test '
@@ -41,6 +51,16 @@ LANGS = {
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='de', shots_alt=('Startseite im neuen und im klassischen Stil',
                                    'Startseite im Dunkelmodus, neu und klassisch'),
+        tests_badge='Tests', thousands='.',
+        quality='## Geprüft, bevor es zu dir kommt\n\n'
+                'Ein Dateimanager darf nie eine Datei verlieren. Ein großer Teil unserer Tests prüft genau das.\n\n'
+                '| | |\n|---:|---|\n'
+                '| **{c}** | automatische Tests. [GitHub führt sie aus](https://github.com/{repo}/actions), bei jeder Änderung an der App |\n'
+                '| **{n}** | Testskripte, die Ordo wie ein Mensch bedienen: tippen, wischen, kopieren, abbrechen, drehen |\n'
+                '| **3** | echte Geräte in unserer eigenen Testrunde: Galaxy A15, Galaxy S21 und Galaxy Tab S9 |\n'
+                '| **3** | Arten echter Server für die Netzwerktests: SFTP, SMB und WebDAV |\n\n'
+                'Ein Test, der einen Fehler gefunden hat, bleibt. So fällt derselbe Fehler auf, falls er je zurückkommt. '
+                '[Alle Tests beim Namen](#für-entwickler)',
         features_note='Aus dem Play-Eintrag, `fastlane/metadata/android/{loc}/full_description.txt`.',
         tests='Gerätetests: {n} Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: {ro} nur '
               'lesend ({ro_list}) und {w} weitere mit `--write` ({w_list}). Unit-Tests: {c} Tests in {u} '
@@ -127,7 +147,7 @@ def gallery(root, t):
     return '\n'.join(rows)
 
 
-def tests(root, t):
+def test_numbers(root):
     run = read(root, 'e2e/run.sh')
     ro = find(r'^tests="([^"$]+)"', run, 'read-only tests in e2e/run.sh').split()
     w = find(r'tests="\$tests ([^"]+)"', run, '--write tests in e2e/run.sh').split()
@@ -137,13 +157,19 @@ def tests(root, t):
     units = [p for p in (root / 'app/src/test').rglob('*Test.*') if p.suffix in ('.kt', '.java')]
     if not units:
         raise SourceError('no unit tests in app/src/test')
+    return ro, w, len(units), sum(len(TEST.findall(p.read_text(encoding='utf-8'))) for p in units)
+
+
+def tests(root, t):
+    ro, w, u, c = test_numbers(root)
     code = lambda names: ', '.join(f'`{n}`' for n in names)
-    return t['tests'].format(n=len(ro) + len(w), ro=len(ro), ro_list=code(ro), w=len(w), w_list=code(w),
-                             u=len(units), c=sum(len(TEST.findall(p.read_text(encoding='utf-8'))) for p in units))
+    return t['tests'].format(n=len(ro) + len(w), ro=len(ro), ro_list=code(ro), w=len(w), w_list=code(w), u=u, c=c)
 
 
 def render(root, t, g, lic):
     loc, v = t['locale'], g['v']
+    ro, w, _, count = test_numbers(root)
+    count = f'{count:,}'.replace(',', t['thousands'])
     # Not the version's own page: a version in Play's open test has none until its final build.
     url = f'https://github.com/{REPO}/releases'
     shield = lambda s: s.replace('-', '--').replace(' ', '%20')
@@ -155,13 +181,16 @@ def render(root, t, g, lic):
             f'  <img alt="Android {android(g["mins"])}+" src="https://img.shields.io/badge/Android-'
             f'{shield(android(g["mins"]))}%2B-3DDC84">',
             f'  <a href="LICENSE"><img alt="{t["license"].format(lic=lic)}" src="https://img.shields.io/badge/'
-            f'{t["badge_license"]}-{shield(lic)}-blue"></a>']),
+            f'{t["badge_license"]}-{shield(lic)}-blue"></a>',
+            f'  <a href="https://github.com/{REPO}/actions"><img alt="{count} {t["tests_badge"]}" '
+            f'src="https://img.shields.io/badge/{t["tests_badge"]}-{count}-15803D"></a>']),
         'new': '\n'.join([f'> **{t["new"].format(v=v)}**'] + [f'> - {b}' for b in bullets(read(root, log), log)]
                          + ['>', f'> {t["all_new"]}']),
         'status': t['status'].format(v=v, url=url, min=android(g['mins']), mins=g['mins'], tgts=g['tgts'],
                                      tgt=android(g['tgts']), lic=lic),
         'features': t['features_note'].format(loc=loc) + '\n\n' + features(root, loc),
         'screenshots': gallery(root, t),
+        'quality': t['quality'].format(c=count, n=len(ro) + len(w), repo=REPO),
         'tests': tests(root, t),
     }
 
