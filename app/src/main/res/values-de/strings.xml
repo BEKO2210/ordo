@@ -1030,6 +1030,7 @@
     <string name="duplicate_stays">Bleibt: %1$s</string>
     <string name="duplicate_unsafe">Gruppe übersprungen. Eine Datei fehlt, hat sich geändert oder lässt sich nicht als eigenständige, gleiche Kopie prüfen. Bitte neu analysieren.</string>
     <string name="duplicate_failed">Einige Dateien ließen sich nicht entfernen.</string>
+    <string name="duplicate_card_needs_trash">Auf dieser Speicherkarte kann Ordo nicht sicher prüfen, ob sich im letzten Moment noch etwas ändert. Schalte in den Einstellungen den Papierkorb ein: Dann kommen die Kopien dorthin und du kannst sie zurückholen.</string>
     <string name="duplicate_which">„Bleibt“ zeigt dir, welche.</string>
     <string name="duplicate_remove">Weg</string>
     <string name="duplicate_permanent">Kopie endgültig löschen?</string>

@@ -353,7 +353,7 @@ class AnalysisFragmentTest {
             fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
             idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
             val dialog = ShadowDialog.getLatestDialog()
-            assertEquals(activity.getString(R.string.backup_folder_unavailable),
+            assertEquals(activity.getString(R.string.duplicate_card_needs_trash),
                 dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
             assertFalse(dialog.findViewById<View>(android.R.id.button1)?.isVisible == true)
             assertEquals(false, viewModel.deleteBusy.value)

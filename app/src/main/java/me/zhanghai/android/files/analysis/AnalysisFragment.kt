@@ -622,7 +622,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 if (page != origin || result !== scan || viewModel.selectedPaths != selected) return
                 if (!available) {
                     deleteDialog = builder.setTitle(R.string.trash_delete_permanently_action)
-                        .setMessage(R.string.backup_folder_unavailable)
+                        .setMessage(R.string.duplicate_card_needs_trash)
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
                     return

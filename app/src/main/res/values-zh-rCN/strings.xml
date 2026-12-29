@@ -967,6 +967,7 @@
     <string name="duplicate_stays">保留：%1$s</string>
     <string name="duplicate_unsafe">已跳过此组。文件丢失、已更改或无法确认是独立且内容相同的副本。请重新扫描。</string>
     <string name="duplicate_failed">部分文件无法移除。</string>
+    <string name="duplicate_card_needs_trash">在这张存储卡上，Ordo 无法确保文件在最后一刻没有变化。请在设置中开启回收站：副本会移到那里，你可以随时恢复。</string>
     <string name="duplicate_which">标有“保留”的就是这一份。</string>
     <string name="duplicate_remove">移除</string>
     <string name="duplicate_permanent">永久删除此副本？</string>
