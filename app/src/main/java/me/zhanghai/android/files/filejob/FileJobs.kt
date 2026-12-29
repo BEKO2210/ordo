@@ -93,7 +93,6 @@ import me.zhanghai.android.files.backup.vaultIndexLine
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.backupTargetPaths
 import me.zhanghai.android.files.backup.withoutNestedFolders
-import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -183,9 +182,15 @@ import me.zhanghai.android.files.util.toEnumSet
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VAULT_EDIT_ENDINGS
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.vault.VaultTraceBatch
+import me.zhanghai.android.files.vault.VaultTraceSnapshot
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
+import me.zhanghai.android.files.vault.restoreShortcuts
 import me.zhanghai.android.files.vault.copyInterruptiblyTo
 import me.zhanghai.android.files.vault.isEditPlaceTaken
 import me.zhanghai.android.files.vault.putBackTime
@@ -1388,7 +1393,8 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
 
 class DeleteFileJob(
     paths: List<Path>,
-    private val permanently: Boolean = false
+    private val permanently: Boolean = false,
+    private val confirmedTrash: Set<Path>? = null
 ) : FileJob() {
     private val paths = ImageFileUnits.withoutCompanions(paths)
     private val trashed = mutableListOf<CommandRunner.Trashed>()
@@ -1401,9 +1407,15 @@ class DeleteFileJob(
     /** Read after the job finishes, including a partial success before cancellation. */
     internal fun trashJournal() = CommandRunner.Journal("delete", emptyList(), trashed.toList(), 0)
 
+    private val deletedFiles = DeletedFiles()
+
     @Throws(IOException::class)
-    override fun run() {
-        val (trashPaths, permanentPaths) = if (!permanently && Trash.isEnabled) {
+    override fun run() = deletedFiles.use { deletePaths() }
+
+    private fun deletePaths() {
+        val (trashPaths, permanentPaths) = if (confirmedTrash != null) {
+            paths.partition { it in confirmedTrash }
+        } else if (!permanently && Trash.isEnabled) {
             paths.partition { Trash.canTrash(it) }
         } else {
             emptyList<Path>() to paths
@@ -1431,7 +1443,7 @@ class DeleteFileJob(
                     when {
                         payload.path == path.toString() -> {
                             if (path.exists(LinkOption.NOFOLLOW_LINKS)) {
-                                deleteRecursively(path, transferInfo, actionAllInfo)
+                                deleteRecursively(path, transferInfo, actionAllInfo, Trash.entryForDeletion(payload))
                             }
                         }
                         // Gone as well when the entry was restored or purged meanwhile.
@@ -1458,6 +1470,7 @@ class DeleteFileJob(
     private fun moveToTrash(path: Path, actionAllInfo: ActionAllInfo): Boolean {
         try {
             val entry = Trash.moveToTrashEntry(path)
+            deletedFiles.trashed(entry)
             trashed += CommandRunner.Trashed(File(entry.originalPath), entry)
             return true
         } catch (e: IOException) {
@@ -1496,8 +1509,18 @@ class DeleteFileJob(
     private fun deleteRecursively(
         path: Path,
         transferInfo: TransferInfo,
-        actionAllInfo: ActionAllInfo
+        actionAllInfo: ActionAllInfo,
+        entry: TrashEntry? = null
     ) {
+        fun remove(item: Path, regularFile: Boolean): Boolean {
+            val original = if (entry == null) item else entry.originalForDeletion(File(item.toString()))
+            val video = regularFile && original != null &&
+                hasVideoThumbnail(original, if (entry == null) null else File(item.toString()))
+            if (!delete(item, transferInfo, actionAllInfo)) return false
+            if (original != null) deletedFiles.deleted(original, video)
+            return true
+        }
+
         // The folders of what was skipped stay without another question.
         val retainedDirectories = mutableSetOf<String>()
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
@@ -1506,7 +1529,7 @@ class DeleteFileJob(
                 if (ImageFileUnits.wasHandled(file) || file != path && ImageFileUnits.accompaniesPicture(file)) {
                     return FileVisitResult.CONTINUE
                 }
-                if (!delete(file, transferInfo, actionAllInfo) && file != path) {
+                if (!remove(file, attributes.isRegularFile) && file != path) {
                     retainDirectoryAndParents(file.parent, path, retainedDirectories)
                 }
                 throwIfInterrupted()
@@ -1538,7 +1561,7 @@ class DeleteFileJob(
                     retainDirectoryAndParents(directory, path, retainedDirectories)
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, directory)
-                } else if (!delete(directory, transferInfo, actionAllInfo)) {
+                } else if (!remove(directory, regularFile = false)) {
                     retainDirectoryAndParents(directory, path, retainedDirectories)
                 }
                 throwIfInterrupted()
@@ -2164,9 +2187,7 @@ class OpenFileJob(
             // "Open with other apps" says (#497); "Open with" hands it out as before.
             val own = !withChooser
             file.fileProviderUri.createViewIntent(mimeType)
-                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {
-                    extraPath = file
                     // The same viewers as for a file outside an archive (FileListFragment.openFileWithIntent), so an
                     // entry of a ZIP does not end in the system's "Open with" (#304).
                     if (own && mimeType.isImage) {
@@ -2184,6 +2205,7 @@ class OpenFileJob(
                     } else if (own && mimeType.isTextEditorType()) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
+                    if (component != null) extraPath = file
                 }
                 .let {
                     if (withChooser) {
@@ -2192,7 +2214,7 @@ class OpenFileJob(
                                 .putArgs(OpenFileAsDialogFragment.Args(file))
                         )
                         if (mimeType.isTextEditorType()) {
-                            initialIntents += Intent(it)
+                            initialIntents += Intent(it).apply { extraPath = file }
                                 .setClass(service, TextEditorInternalActivity::class.java)
                         }
                         it.withChooser(*initialIntents.toTypedArray()).withoutExportedTextEditor(service)
@@ -3447,33 +3469,36 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
     override val namesVaultFiles: Boolean = true
 
     @Throws(IOException::class)
-    override fun run() {
+    override fun run() = VaultTraceBatch().use { batch ->
+        val snapshot = VaultTraceSnapshot(paths)
         for ((index, path) in paths.withIndex()) {
             postNotification(
                 getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
-            moveToVault(path)
+            moveToVault(path, snapshot, batch)
             throwIfInterrupted()
         }
     }
 
     @Throws(IOException::class)
-    private fun moveToVault(path: Path) {
+    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch) {
         while (true) {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val state = ForeignCopyMove.movedFileState(path)
-                val traces = VaultTraces(path)
+                val traces = VaultTraces(path, snapshot)
                 var entry: VaultEntry? = null
                 try {
                     path.newInputStream().use {
                         entry = Vault.store.add(path.toString(), it, kept = traces.kept, beforeInfo = traces::collectEdit)
                     }
                     ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
-                    LinuxCopyMove.withNameLock {
-                        ForeignCopyMove.requireUnchanged(path, state)
-                        traces.deleteOriginal()
+                    batch.move(path, traces) { record ->
+                        LinuxCopyMove.withNameLock {
+                            ForeignCopyMove.requireUnchanged(path, state)
+                            traces.deleteOriginal(record)
+                        }
                     }
                 } catch (e: IOException) {
                     // The original stays, so the copy must go or the file would exist twice. But a server may have
@@ -3485,13 +3510,10 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     }
                     throw e
                 }
-                traces.remove()
-                // Else a picture of a film would stay readable outside the vault. Not only for video names: a recording
-                // named ".ts" is recognized by its content.
-                VideoThumbnailFetcher.clearCache()
                 return
             } catch (e: IOException) {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
+                batch.flush()
                 logVaultError(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
@@ -3517,18 +3539,29 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
     }
 }
 
-class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
+class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>) : FileJob() {
+    companion object {
+        // Approval covers the entire job, including time in the queue and retries.
+        internal fun accept(entries: List<VaultEntry>, session: Long): RestoreVaultJob? =
+            if (session == VaultSession.current()) RestoreVaultJob(entries.toList()) else null
+    }
+
     override val namesVaultFiles: Boolean = true
+    private val published = mutableMapOf<String, Path>()
 
     @Throws(IOException::class)
     override fun run() {
-        for ((index, entry) in entries.withIndex()) {
-            postNotification(
-                getString(R.string.file_job_vault_restore_notification_title),
-                vaultCountText(index + 1, entries.size), null, null, entries.size, index, false, true
-            )
-            restore(entry)
-            throwIfInterrupted()
+        try {
+            for ((index, entry) in entries.withIndex()) {
+                postNotification(
+                    getString(R.string.file_job_vault_restore_notification_title),
+                    vaultCountText(index + 1, entries.size), null, null, entries.size, index, false, true
+                )
+                restore(entry)
+                throwIfInterrupted()
+            }
+        } finally {
+            restoreShortcuts(published)
         }
     }
 
@@ -3545,6 +3578,7 @@ class RestoreVaultJob(private val entries: List<VaultEntry>) : FileJob() {
                     if (fileState(target) != state) throw FileInUseException(target.toString())
                     putBackTraces(kept, entry.originalPath, File(target.toString()))
                     LinuxCopyMove.syncDirectoryOf(target.toString())
+                    published[entry.originalPath] = target
                     if (!Vault.store.delete(entry)) {
                         throw IOException("Cannot remove ${entry.name} from the vault")
                     }
@@ -3862,7 +3896,7 @@ class RestoreBackupJob(
                             throw ChangedRestoreArchiveException()
                         }
                         val path = entryPath.relativePath
-                        val ending = VAULT_EDIT_ENDINGS.values.firstOrNull { path.endsWith(it) }
+                        val ending = ImageFileUnits.endings.firstOrNull { path.endsWith(it) }
                         if (ending != null && path.removeSuffix(ending) !in restoredFiles) {
                             deferEdit(archive, entry, path, ending)
                         } else {
@@ -4100,7 +4134,7 @@ class RestoreBackupJob(
         readCompanions: () -> Unit = {}
     ) {
         val storageRoot = Environment.getExternalStorageDirectory()
-        val editEnding = VAULT_EDIT_ENDINGS.values.firstOrNull { relativePath.endsWith(it) }
+        val editEnding = ImageFileUnits.endings.firstOrNull { relativePath.endsWith(it) }
         val picture = editEnding?.let { relativePath.removeSuffix(it) }
         val restoredPicture = picture?.let { restoredFiles[it] }
         if (editEnding == null) restoredFiles.remove(relativePath)

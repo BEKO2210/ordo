@@ -1481,4 +1481,7 @@
     <string name="image_unit_replace_failed">The existing picture and its edit could not be kept safely. The replacement was stopped.</string>
     <string name="navigation_home">Home</string>
     <string name="file_list_show_in_folder_hidden">This file is hidden. Turn on “Show hidden files” to see it.</string>
+    <string name="ftp_password_copied">Password copied</string>
+    <string name="ftp_password_unavailable">Cannot read the FTP password. Try again later or set a new password.</string>
+    <string name="server_credentials_not_saved">Could not save the server settings securely. Changes may be lost when you restart the app.</string>
 </resources>

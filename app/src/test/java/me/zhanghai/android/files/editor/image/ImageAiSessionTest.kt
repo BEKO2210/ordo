@@ -603,7 +603,10 @@ class ImageAiSessionTest {
         val token = requireNotNull(model.draftJson())
         mockkObject(BitmapRecipeRenderer)
         try {
-            every { BitmapRecipeRenderer.write(any(), any(), any(), any(), any(), any(), any()) } throws IOException("ENOSPC")
+            val strip = ImageExportOptionsStore.read().stripMetadata
+            every {
+                BitmapRecipeRenderer.write(any(), any(), any(), any(), stripMetadata = strip, beforePublish = any())
+            } throws IOException("ENOSPC")
             model.save()
             waitFor { model.uiState.value.error }
             assertEquals(R.string.file_job_reason_full, model.uiState.value.failureMessage)

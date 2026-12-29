@@ -128,12 +128,12 @@ object BitmapRecipeRenderer {
     }
 
     /**
-     * Writes a finished, upright [bitmap] (an AI result) as a copy of [sourceFile], with its common metadata: the same
-     * last step as [export], without rendering the pixels again.
+     * Writes a finished, upright [bitmap] (an AI result) as a copy of [sourceFile], applying [stripMetadata] as in
+     * [export], without rendering the pixels again.
      */
     fun write(
         bitmap: Bitmap, sourceFile: File, outputFiles: Sequence<File>, format: ImageExportFormat,
-        jpegQuality: Int = 95, stripMetadata: Boolean = false, beforePublish: ((File, File) -> Unit)? = null
+        stripMetadata: Boolean, jpegQuality: Int = 95, beforePublish: ((File, File) -> Unit)? = null
     ): File = write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFiles, format,
         jpegQuality, stripMetadata, beforePublish)
 
@@ -148,7 +148,7 @@ object BitmapRecipeRenderer {
         outputFiles: Sequence<File>,
         format: ImageExportFormat,
         jpegQuality: Int,
-        stripMetadata: Boolean = false,
+        stripMetadata: Boolean,
         beforePublish: ((File, File) -> Unit)? = null
     ): File = withPartFile(outputFiles.first().absoluteFile.parentFile!!, format.extension) { part ->
         writeTo(part, rendered, sourceExif, format, jpegQuality, stripMetadata)

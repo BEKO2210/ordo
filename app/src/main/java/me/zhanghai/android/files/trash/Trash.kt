@@ -23,8 +23,10 @@ import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
-import me.zhanghai.android.files.util.utf8Prefix
+import me.zhanghai.android.files.util.withNameSuffix
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 
 class TrashEntry(
     val id: String,
@@ -44,6 +46,12 @@ class TrashEntry(
 
     val name: String
         get() = originalPath.substringAfterLast('/')
+
+    internal fun originalForDeletion(removed: File): Path? {
+        val original = File(originalPath, removed.relativeTo(file).path)
+        // The old name can already belong to a different file.
+        return if (original.exists()) null else Paths.get(original.path)
+    }
 }
 
 data class TrashScan(val entries: List<TrashEntry>, val orphans: List<File>)
@@ -192,7 +200,10 @@ object Trash {
 
     /** Returns where the file now lives in the trash; its file name is the entry id. */
     @Throws(IOException::class)
-    fun moveToTrash(path: Path): Path = Paths.get(moveToTrashEntry(path).file.path)
+    fun moveToTrash(path: Path): Path = Paths.get(moveToTrashAndClean(path).file.path)
+
+    internal fun moveToTrashAndClean(path: Path): TrashEntry =
+        moveToTrashEntry(path).also { entry -> DeletedFiles().use { it.trashed(entry) } }
 
     /** The exact entry created by this move, including the resolved original path. */
     @Throws(IOException::class)
@@ -368,13 +379,9 @@ object Trash {
         val name = originalPath.substringAfterLast('/')
         // A very long "extension" is part of the name: it can be cut.
         val dotIndex = name.lastIndexOf('.').takeIf { it > 0 && name.length - it <= 32 } ?: name.length
-        val baseName = name.substring(0, dotIndex)
-        val extension = name.substring(dotIndex)
         var number = 1
         while (true) {
-            val ending = " ($number)$extension"
-            // A file name has at most 255 bytes.
-            val candidate = "$directory/${baseName.utf8Prefix(255 - ending.toByteArray().size)}$ending"
+            val candidate = "$directory/${name.withNameSuffix(" ($number)", dotIndex)}"
             if (!exists(candidate)) {
                 return candidate
             }
@@ -409,15 +416,30 @@ object Trash {
         return true
     }
 
+    internal fun entryForDeletion(payload: File): TrashEntry? {
+        val info = infoFileForPayload(payload) ?: return null
+        if (!info.isFile) return null
+        val properties = try {
+            readInfo(info)
+        } catch (e: IOException) {
+            e.printStackTrace()
+            return null
+        } ?: return null
+        return parseInfo(payload.name, payload.parentFile!!.parentFile!!.parent!!, properties)
+    }
+
     // Runs on app start in background; deletes entries older than the retention setting.
-    fun purgeExpired(now: Long = System.currentTimeMillis()) {
+    fun purgeExpired(now: Long = System.currentTimeMillis()) =
+        DeletedFiles().use { purgeExpired(now, it) }
+
+    private fun purgeExpired(now: Long, batch: DeletedFiles) {
         val retentionDays = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: return
         val scan = scan()
         for (entry in scan.entries) {
             if (isExpired(entry, retentionDays, now)) {
                 withClaim(entry.file) {
                     // Restored meanwhile: nothing of it is left here to delete.
-                    if (entry.file.exists() && entry.file.deleteTree()) {
+                    if (entry.file.exists() && entry.file.deleteTree(entry, batch)) {
                         FolderColors.delete(Paths.get(entry.file.path))
                         removeInfo(entry.infoFile)
                     }
@@ -467,20 +489,25 @@ internal class PrimaryAliasResolver(
  * Deletes a file or a folder with all it holds. A link goes itself, never what it points to: Kotlin's
  * deleteRecursively() walks through links to folders.
  */
-internal fun File.deleteTree(): Boolean {
-    if (isFile) {
-        return try {
-            ImageFileUnits.deleteLocal(this)
+internal fun File.deleteTree(entry: TrashEntry? = null, batch: DeletedFiles? = null): Boolean {
+    val original = entry?.originalForDeletion(this)
+    val regular = isFile
+    val video = regular && original != null && hasVideoThumbnail(original, this)
+    if (regular) {
+        try {
+            if (!LinuxCopyMove.withNameLock { ImageFileUnits.deleteLocal(this) }) return false
         } catch (e: IOException) {
             // Keep the payload and its record for the next purge.
             e.printStackTrace()
-            false
+            return false
         }
+    } else if (!delete()) {
+        if (isLink()) return false
+        listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree(entry, batch) }
+        if (!delete()) return false
     }
-    if (delete()) return true
-    if (isLink()) return false
-    listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree() }
-    return delete()
+    if (original != null) batch?.deleted(original, video)
+    return true
 }
 
 /** The entry itself is a link when resolving it changes more than its parent folder. */

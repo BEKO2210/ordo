@@ -35,6 +35,7 @@ import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.testing.startJournalsAgain
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultStore
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -80,10 +81,12 @@ abstract class KillTestBase : FileJobTestBase() {
         }
         startAgain()
         openVault()
+        VaultSession.unlock {}
     }
 
     @After
     fun tearDownVolumes() {
+        VaultSession.lock()
         unmockkObject(Trash)
         unmockkObject(NioUtilsCompat)
         SyscallLog.reset()

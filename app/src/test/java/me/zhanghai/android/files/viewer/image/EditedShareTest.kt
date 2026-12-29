@@ -129,6 +129,29 @@ class EditedShareTest {
         model.consume()
     }
 
+    @Test fun startupCleansOldSharesWithoutBreakingARecentGrant() {
+        cache.mkdirs()
+        val old = File(cache, "old").apply { mkdir(); File(this, "private.jpg").writeText("pixels") }
+        val fresh = File(cache, "current").apply { mkdir() }
+        assertTrue(old.setLastModified(1))
+        EditedShareViewModel.cleanUp(app.cacheDir)
+        assertFalse(old.exists())
+        assertTrue(fresh.exists())
+    }
+
+    @Test fun removingOneSourceKeepsTheOtherSharedCopyWithTheSameName() {
+        val first = picture("first/same.png")
+        val second = picture("second/same.png")
+        val model = model()
+        model.share(listOf(first, second))
+        render(model)
+        val copies = ready(model).items.map { it.path.toFile() }
+        model.consume()
+        EditedShareViewModel.forget(app.cacheDir, first.path.toFile())
+        assertFalse(copies[0].exists())
+        assertTrue(copies[1].isFile)
+    }
+
     @Test fun mixedSelectionKeepsOrderAndSameNamesHaveSeparateRenderedFiles() {
         val first = picture("first/same.png")
         val plain = picture("plain.png", false)

@@ -18,6 +18,10 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.packageManager
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.removeFlagsCompat
+import java8.nio.file.Path
+import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.isAppPrivatePath
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.intentType
 import kotlin.reflect.KClass
@@ -99,6 +103,16 @@ fun Intent.withChooser(title: CharSequence? = null, vararg initialIntents: Inten
     }
 
 fun Intent.withChooser(vararg initialIntents: Intent) = withChooser(null, *initialIntents)
+
+/** A file the person opened may be saved in place. Copies made for another app stay read-only. */
+internal fun Path.createOpenIntent(mimeType: MimeType, edit: Boolean = false): Intent {
+    val uri = fileProviderUri
+    if (isArchivePath || application.isAppPrivatePath(this)) {
+        return uri.createViewIntent(mimeType).apply { if (edit) action = Intent.ACTION_EDIT }
+    }
+    return if (edit) uri.createEditIntent(mimeType)
+    else uri.createViewIntent(mimeType).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+}
 
 fun Uri.createEditIntent(mimeType: MimeType): Intent =
     Intent(Intent.ACTION_EDIT)

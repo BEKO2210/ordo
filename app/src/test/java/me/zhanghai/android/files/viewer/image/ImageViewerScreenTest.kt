@@ -144,6 +144,34 @@ open class ImageViewerScreenTest {
     private fun latestDialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
 
     @Test
+    fun vaultDetailsProtectTheWindowAndShowCoordinatesWithoutAMapAction() {
+        val file = picture("secret.png")
+        androidx.exifinterface.media.ExifInterface(file).apply {
+            setLatLong(52.52, 13.405)
+            saveAttributes()
+        }
+        val activity = launchPictures(file)
+        val secure = android.view.WindowManager.LayoutParams.FLAG_SECURE
+        activity.window.addFlags(secure)
+        val provider = me.zhanghai.android.files.vault.VaultProvider
+        mockkObject(provider)
+        try {
+            every { provider.isVault(any()) } returns true
+            val dialog = activity.openDetails()
+            assertTrue(dialog.window!!.attributes.flags and secure != 0)
+            val rows = dialog.findViewById<ViewGroup>(R.id.rows)
+            fun coordinates() = (0 until rows.childCount).map(rows::getChildAt).firstOrNull {
+                it.findViewById<TextView>(R.id.label).text == activity.getString(R.string.file_properties_media_coordinates)
+            }
+            waitFor("coordinates") { coordinates() != null }
+            assertFalse(coordinates()!!.isClickable)
+            assertFalse(coordinates()!!.performClick())
+        } finally {
+            unmockkObject(provider)
+        }
+    }
+
+    @Test
     fun theTokenOpensTheListAtTheChosenPicture() {
         val files = arrayOf(picture("a.png"), picture("b.png"), picture("c.png"))
         val activity = launchPictures(*files, position = 1)

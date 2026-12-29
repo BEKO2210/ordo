@@ -1267,4 +1267,7 @@
     <string name="image_unit_replace_failed">无法安全保留现有图片及其编辑。已停止替换。</string>
     <string name="navigation_home">主页</string>
     <string name="file_list_show_in_folder_hidden">此文件已隐藏。打开“显示隐藏文件”即可查看。</string>
+    <string name="ftp_password_copied">密码已复制</string>
+    <string name="ftp_password_unavailable">无法读取 FTP 密码。请稍后重试或设置新密码。</string>
+    <string name="server_credentials_not_saved">无法安全保存服务器设置。重启应用后，更改可能会丢失。</string>
 </resources>

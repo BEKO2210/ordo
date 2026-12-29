@@ -48,16 +48,18 @@ class LongFormPositionStore(context: Context) {
         write(updated)
     }
 
-    fun forget(pathUri: String): Unit = synchronized(LOCK) {
+    fun forget(pathUri: String) = forget(setOf(pathUri))
+
+    internal fun forget(pathUris: Set<String>): Unit = synchronized(LOCK) {
         val entries = read()
-        if (entries.none { it.pathUri == pathUri }) return
-        write(entries.filter { it.pathUri != pathUri })
+        val left = entries.filter { it.pathUri !in pathUris }
+        if (left.size != entries.size) write(left)
     }
 
     data class Entry(val pathUri: String, val positionMs: Long, val durationMs: Long, val savedMs: Long)
 
     companion object {
-        private const val PREFERENCES_NAME = "audio_long_form_positions"
+        internal const val PREFERENCES_NAME = "audio_long_form_positions"
         private const val KEY_POSITIONS = "positions"
         // For all instances: the player and a move into the vault have one each.
         private val LOCK = Any()

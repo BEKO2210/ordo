@@ -88,7 +88,7 @@ class KilledWhileSavingTest : KillTestBase() {
     private fun export(picture: File, meanwhile: () -> Unit = {}): File {
         val outputs = exportFiles(storage, picture.nameWithoutExtension, "jpg")
         meanwhile()
-        return BitmapRecipeRenderer.write(bitmap.value, picture, outputs, ImageExportFormat.JPEG)
+        return BitmapRecipeRenderer.write(bitmap.value, picture, outputs, ImageExportFormat.JPEG, stripMetadata = true)
     }
 
     /** A kill exactly between taking the name and giving it to the picture leaves it empty: see BitmapRecipeRenderer. */

@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.trash
 
 import io.mockk.every
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
@@ -66,6 +67,22 @@ class TrashUndoTest : FileJobTestBase() {
         assertEquals(setOf("a (1).txt", "album"), restored!!.map { it.fileName.toString() }.toSet())
         assertTrue(olderEntry.file.exists())
         assertTrue(journal.trashed.all { !(it.handle as TrashEntry).infoFile.exists() })
+    }
+
+    @Test
+    fun trashMovesClearTheVideoCacheOnceIncludingNestedVideos() {
+        val album = dir("album")
+        file("nested/a.mp4", parent = album)
+        val clip = file("b.mp4")
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            DeleteFileJob(listOf(album.path(), clip.path())).runJobOk()
+            assertFalse(clip.exists())
+            assertFalse(album.exists())
+            io.mockk.verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
     }
 
     @Test

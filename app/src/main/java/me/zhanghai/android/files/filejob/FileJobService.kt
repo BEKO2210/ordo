@@ -360,6 +360,12 @@ class FileJobService : Service() {
             PendingDeletes.start(job, paths)
         }
 
+        fun deleteAsConfirmed(paths: List<Path>, trash: Set<Path>, context: Context) {
+            val job = DeleteFileJob(paths, confirmedTrash = trash)
+            startJob(job, context)
+            PendingDeletes.start(job, paths)
+        }
+
         fun restoreFromTrash(
             entries: List<TrashEntry>, context: Context, finished: ((List<Path>) -> Unit)? = null
         ) {
@@ -375,8 +381,9 @@ class FileJobService : Service() {
             startJob(MoveToVaultJob(paths), context)
         }
 
-        fun restoreFromVault(entries: List<VaultEntry>, context: Context) {
-            startJob(RestoreVaultJob(entries), context)
+        fun restoreFromVault(entries: List<VaultEntry>, session: Long, context: Context) {
+            val job = RestoreVaultJob.accept(entries, session) ?: return
+            startJob(job, context)
         }
 
         @MainThread

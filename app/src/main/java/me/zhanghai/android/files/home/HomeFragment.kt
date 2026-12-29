@@ -67,7 +67,6 @@ import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
@@ -88,7 +87,7 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
@@ -416,8 +415,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         when (action) {
             R.id.action_show_in_folder -> showInFolder(file.path)
             R.id.action_open_with -> startActivitySafe(
-                file.path.fileProviderUri.createViewIntent(file.mimeType)
-                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                file.path.createOpenIntent(file.mimeType)
                     .withChooser()
             )
             R.id.action_share -> shareFiles(listOf(file.path), listOf(file.mimeType))

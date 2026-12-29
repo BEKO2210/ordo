@@ -1341,4 +1341,7 @@
     <string name="image_unit_replace_failed">Das vorhandene Bild und seine Bearbeitung konnten nicht sicher aufbewahrt werden. Das Ersetzen wurde angehalten.</string>
     <string name="navigation_home">Startseite</string>
     <string name="file_list_show_in_folder_hidden">Diese Datei ist versteckt. Schalte „Versteckte Dateien anzeigen“ ein, um sie zu sehen.</string>
+    <string name="ftp_password_copied">Passwort kopiert</string>
+    <string name="ftp_password_unavailable">Das FTP-Passwort lässt sich nicht lesen. Versuch es später erneut oder lege ein neues Passwort fest.</string>
+    <string name="server_credentials_not_saved">Die Servereinstellungen konnten nicht sicher gespeichert werden. Änderungen können beim Neustart der App verloren gehen.</string>
 </resources>

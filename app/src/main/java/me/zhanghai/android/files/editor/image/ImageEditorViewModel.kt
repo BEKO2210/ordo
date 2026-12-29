@@ -27,7 +27,7 @@ import me.zhanghai.android.files.file.isAppPrivateFile
 import me.zhanghai.android.files.filejob.userMessageRes
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.LargeDrafts
-import me.zhanghai.android.files.util.utf8Prefix
+import me.zhanghai.android.files.util.withNameSuffix
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -1163,13 +1163,13 @@ private fun clippingOverlayOf(width: Int, height: Int, pixels: IntArray): Clippi
 
 /**
  * The names an export may take, in this order: `<name>-bearbeitet.<ext>`, `-bearbeitet-2`, `-3` … It takes the first that is
- * free once the picture is whole. The AI tools name their copies by their own [suffix].
+ * free once the picture is whole. Saving after an AI step uses the same names.
  */
 internal fun exportFiles(directory: File, name: String, extension: String, suffix: String = "bearbeitet"): Sequence<File> =
     generateSequence(1) { it + 1 }
         .map { if (it == 1) "-$suffix.$extension" else "-$suffix-$it.$extension" }
         // A file name has at most 255 bytes.
-        .map { ending -> File(directory, name.utf8Prefix(255 - ending.toByteArray().size) + ending) }
+        .map { ending -> File(directory, name.withNameSuffix(ending, name.length)) }
 
 /**
  * The edited copy of [sourceFile] in the format, size and metadata of [options], written to the first free name

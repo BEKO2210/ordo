@@ -76,7 +76,6 @@ import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
@@ -531,47 +530,60 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             return
         }
         val context = requireContext()
-        val size = files.sumOf { it.size }.asFileSize().formatHumanReadable(context)
-        val emptyPaths = files.filter { it in emptyFolders }.map { it.path }.toSet()
-        val filePaths = files.map { it.path }.filter { it !in emptyPaths }
-        val paths = filePaths.map { Paths.get(it) }
-        // Empty folders alone are removed outright (nothing to restore). Beside files that go to the trash they go
-        // there too: the question says "Move to trash", so nothing in the selection may be deleted for good.
-        val toTrash = paths.isNotEmpty() &&
-            Trash.deleteOffer(paths + emptyPaths.map { Paths.get(it) }) != DeleteOffer.PERMANENT
-        // Empty folders have no size to tell; the message names them as folders.
-        val folders = files.all { it in emptyFolders }
-        MaterialAlertDialogBuilder(context)
-            .setMessage(
-                context.getQuantityString(
-                    when {
-                        folders && toTrash -> R.plurals.analysis_trash_folders_message_format
-                        folders -> R.plurals.analysis_delete_folders_message_format
-                        toTrash -> R.plurals.analysis_trash_message_format
-                        else -> R.plurals.analysis_delete_message_format
-                    }, files.size, files.size, size
-                )
+        val emptyPaths = emptyFolders.mapTo(hashSetOf()) { it.path }
+        val hasFiles = files.any { it.path !in emptyPaths }
+        val useTrash = hasFiles && Trash.isEnabled
+        val (trash, permanent) = files.partition { useTrash && Trash.canTrash(Paths.get(it.path)) }
+        val trashPaths = trash.mapTo(hashSetOf()) { it.path }
+        val mixed = trash.isNotEmpty() && permanent.isNotEmpty()
+        fun question(group: List<ScannedFile>, toTrash: Boolean): String {
+            val folders = group.all { it.path in emptyPaths }
+            return context.getQuantityString(
+                when {
+                    folders && toTrash -> R.plurals.analysis_trash_folders_message_format
+                    folders -> R.plurals.analysis_delete_folders_message_format
+                    toTrash -> R.plurals.analysis_trash_message_format
+                    else -> R.plurals.analysis_delete_message_format
+                }, group.size, group.size, group.sumOf { it.size }.asFileSize().formatHumanReadable(context)
             )
+        }
+        val message = when {
+            permanent.isEmpty() -> question(trash, true)
+            trash.isEmpty() -> question(permanent, false)
+            else -> question(trash, true) + "\n\n" + question(permanent, false) + "\n" +
+                permanent.joinToString("\n", limit = 20, truncated = "… +${permanent.size - 20}") { it.path }
+        }
+        MaterialAlertDialogBuilder(context)
+            .setMessage(message)
             .setPositiveButton(
-                if (toTrash) R.string.trash_move_action else R.string.trash_delete_permanently_action
+                when {
+                    mixed -> R.string.delete
+                    permanent.isEmpty() -> R.string.trash_move_action
+                    else -> R.string.trash_delete_permanently_action
+                }
             ) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     // Checked again right before the move: a folder filled meanwhile must not take new files along.
                     // The folders go first, so the window between check and move stays short.
+                    val (folders, filePaths) = files.map { it.path }.partition { it in emptyPaths }
                     val deletedEmpty = withContext(Dispatchers.IO) {
-                        if (toTrash) emptyPaths.filterTo(mutableSetOf(), StorageAnalysis::isStillEmpty)
-                        else emptyPaths.filterTo(mutableSetOf(), StorageAnalysis::deleteIfStillEmpty)
+                        folders.filter {
+                            if (it in trashPaths) StorageAnalysis.isStillEmpty(it)
+                            else StorageAnalysis.deleteIfStillEmpty(it)
+                        }
                     }
-                    val jobPaths = if (toTrash) deletedEmpty.map { Paths.get(it) } + paths else paths
-                    if (jobPaths.isNotEmpty()) FileJobService.delete(jobPaths, context)
-                    viewModel.removeDeleted(deletedEmpty + filePaths)
+                    val jobPaths = (deletedEmpty.filter { it in trashPaths } + filePaths).map { Paths.get(it) }
+                    if (jobPaths.isNotEmpty()) {
+                        FileJobService.deleteAsConfirmed(jobPaths, trashPaths.mapTo(hashSetOf()) { Paths.get(it) }, context)
+                    }
+                    viewModel.removeDeleted((deletedEmpty + filePaths).toSet())
                     // The lists follow once the view model has updated them; the selection bar goes at once.
                     updateSelection()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-            .apply { if (!toTrash) markDeletion() }
+            .apply { if (permanent.isNotEmpty()) markDeletion() }
     }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

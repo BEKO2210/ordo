@@ -9,6 +9,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Intent
+import me.zhanghai.android.files.util.extraPathUri
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
@@ -1001,6 +1002,32 @@ class FileListFragmentTest {
         assertEquals(listOf(TextEditorActivity::class.java.name), excluded)
         assertEquals(Intent.ACTION_VIEW, chooser.target().action)
         assertEquals(nio(File(rootDir, "notes.txt")).fileProviderUri, chooser.target().data)
+        assertTrue(chooser.target().flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+        assertEquals(null, chooser.target().extraPathUri)
+        assertEquals(nio(File(rootDir, "notes.txt")), initial[0].extraPath)
+    }
+
+    @Test
+    fun openingAnOfficeDocumentAllowsSavingLocallyAndOnTheServer() {
+        file("report.docx")
+        launch()
+        val local = item("report.docx")
+        val remote = me.zhanghai.android.files.storage.SmbServer(
+            1, "SMB", me.zhanghai.android.files.provider.smb.client.Authority("nas", 445, "user", null),
+            "", "share"
+        ).path.resolve("report.docx")
+        for (doc in listOf(local, local.copy(path = remote))) {
+            fragment.openFile(doc)
+            val direct = startedActivity()
+            fragment.openFileWith(doc)
+            for (view in listOf(direct, startedActivity().target())) {
+                assertEquals(Intent.ACTION_VIEW, view.action)
+                assertEquals(doc.path.fileProviderUri, view.data)
+                assertEquals(null, view.extraPathUri)
+                assertTrue(view.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                assertTrue(view.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+            }
+        }
     }
 
     @Test

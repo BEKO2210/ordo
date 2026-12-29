@@ -283,7 +283,7 @@ class FileProvider : ContentProvider() {
         }
         try {
             val target = Os.readlink("/proc/self/fd/${descriptor.fd}")
-            if (!target.startsWith("/") || context!!.isAppPrivateFile(target, allowShared = true)) {
+            if (!target.startsWith("/") || context!!.isAppPrivateFile(target, allowShared = !write)) {
                 throw FileNotFoundException("Unsupported uri")
             }
             if (write && modeBits.hasBits(ParcelFileDescriptor.MODE_TRUNCATE)) {

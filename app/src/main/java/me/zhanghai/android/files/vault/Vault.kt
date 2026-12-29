@@ -102,6 +102,7 @@ object Vault {
     /** Removes what a killed process or an older version left behind: opened copies and half-written entries. */
     fun cleanUp() {
         clearOpenedFiles()
+        VaultTraceJournal.recover()
         // Without a vault there is nothing to purge, and no reason to create a key yet.
         if (File(application.noBackupFilesDir, "vault").isDirectory) {
             try {

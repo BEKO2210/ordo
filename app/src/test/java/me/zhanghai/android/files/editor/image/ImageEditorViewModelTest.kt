@@ -9,8 +9,10 @@ import android.graphics.Bitmap
 import android.net.Uri
 import io.mockk.coEvery
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.spyk
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -113,7 +115,7 @@ class ImageEditorViewModelTest {
     }
 
     @Test
-    fun cancellingAnAiExportDuringTheFinalWriteDeletesTheCopyAndReportsNoSuccess() {
+    fun cancellingAnAiStepDuringThePixelWriteRemovesDraftPixelsAndKeepsThePreviousEdit() {
         val source = File.createTempFile("image-editor-ai-cancel", ".png")
         source.outputStream().use {
             Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
@@ -167,6 +169,63 @@ class ImageEditorViewModelTest {
             releaseWrite.countDown()
             unmockkStatic("me.zhanghai.android.files.editor.image.ImageEditorViewModelKt")
             source.delete()
+        }
+    }
+
+    @Test
+    fun cancellingAnAiExportDuringTheFinalWriteDeletesTheCopyAndReportsNoSuccess() {
+        val application = RuntimeEnvironment.getApplication()
+        val source = File.createTempFile("image-editor-ai-cancel", ".png")
+        source.outputStream().use {
+            Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        val model = viewModel()
+        val output = File(application.cacheDir, "ai-cancel-${System.nanoTime()}.png").apply { delete() }
+        val writeStarted = CountDownLatch(1)
+        val releaseWrite = CountDownLatch(1)
+        mockkStatic("me.zhanghai.android.files.editor.image.ImageEditorViewModelKt")
+        mockkObject(BitmapRecipeRenderer)
+        try {
+            coEvery { decodePictureOriented(any(), any(), any()) } coAnswers {
+                Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+            }
+            val strip = ImageExportOptionsStore.read().stripMetadata
+            every {
+                BitmapRecipeRenderer.write(any(), any(), any(), any(), stripMetadata = strip, beforePublish = any())
+            } answers {
+                writeStarted.countDown()
+                check(releaseWrite.await(10, TimeUnit.SECONDS))
+                output.writeBytes(byteArrayOf(1, 2, 3))
+                output
+            }
+            model.initialize(source, 32)
+            idleMainUntil { model.isLoaded }
+            ImageEditorViewModel::class.java.getDeclaredField("cutoutMask")
+                .apply { isAccessible = true }.set(model, floatArrayOf(1f))
+            ImageEditorViewModel::class.java.getDeclaredField("cutoutMaskSize")
+                .apply { isAccessible = true }.set(model, 1 to 1)
+
+            model.saveCutout()
+            idleMainUntil { model.uiState.value.hasAi && model.uiState.value.exportProgress == null }
+            assertNull(model.uiState.value.exportedFile)
+            model.save()
+            idleMainUntil { writeStarted.count == 0L }
+            model.cancelExport()
+            releaseWrite.countDown()
+            idleMainUntil { model.uiState.value.exportProgress == null }
+
+            assertNull(model.uiState.value.exportedFile)
+            assertFalse(output.exists())
+            assertFalse(model.uiState.value.savedCopy)
+            assertFalse(model.uiState.value.error)
+            assertTrue(model.uiState.value.hasAi)
+        } finally {
+            releaseWrite.countDown()
+            unmockkObject(BitmapRecipeRenderer)
+            unmockkStatic("me.zhanghai.android.files.editor.image.ImageEditorViewModelKt")
+            model.discardDraft(null)
+            source.delete()
+            output.delete()
         }
     }
 

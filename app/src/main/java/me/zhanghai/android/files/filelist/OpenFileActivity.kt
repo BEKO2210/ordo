@@ -40,6 +40,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.createInstallPackageIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.showToast
@@ -163,8 +164,8 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
                 .setClass(this, TextEditorActivity::class.java)
         } else {
-            path.fileProviderUri.createViewIntent(mimeType).apply {
-                extraPath = path
+            val view = if (isOwnStart) path.createOpenIntent(mimeType) else path.fileProviderUri.createViewIntent(mimeType)
+            view.apply {
                 // Handed to other apps: the intent stays open and Android picks the app.
                 if (other) return@apply
                 if (mimeType.isImage) {
@@ -181,6 +182,7 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                     setClass(this@OpenFileActivity, VideoPlayerActivity::class.java)
                     VideoPlayerActivity.putExtras(this, listOf(path), 0)
                 }
+                if (component != null) extraPath = path
             }
         }
         if (intent.component == null && !isOwnStart) {

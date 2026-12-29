@@ -10,6 +10,7 @@ import android.graphics.BitmapFactory
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import me.zhanghai.android.files.testing.NoJournal
+import me.zhanghai.android.files.testing.idleMainUntil
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -126,6 +127,54 @@ class BitmapRecipeRendererTest {
     private fun bounds(file: File) = BitmapFactory.Options().apply {
         inJustDecodeBounds = true
         BitmapFactory.decodeFile(file.path, this)
+    }
+
+    @Test fun savingACutoutReadsTheCurrentMetadataSettingThroughTheViewModel() {
+        me.zhanghai.android.files.testing.useRobolectricApplication()
+        val source = jpegWithMetadata(bitmap(12, 8), "cutout.jpg")
+        val previous = ImageExportOptionsStore.read()
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        coil.Coil.setImageLoader(coil.ImageLoader.Builder(app).allowHardware(false).build())
+        try {
+            var last: File? = null
+            for (strip in listOf(false, true)) {
+                val model = ImageEditorViewModel(app)
+                model.initialize(source, 32)
+                idleMainUntil { model.isLoaded }
+                ImageEditorViewModel::class.java.getDeclaredField("cutoutMask")
+                    .apply { isAccessible = true }.set(model, floatArrayOf(1f))
+                ImageEditorViewModel::class.java.getDeclaredField("cutoutMaskSize")
+                    .apply { isAccessible = true }.set(model, 1 to 1)
+                model.saveCutout()
+                idleMainUntil { model.uiState.value.hasAi && model.uiState.value.exportProgress == null }
+                assertNull(model.uiState.value.exportedFile)
+
+                ImageExportOptionsStore.write(previous.copy(stripMetadata = strip))
+                model.save()
+                idleMainUntil { model.uiState.value.savedCopy }
+                val output = requireNotNull(model.uiState.value.exportedFile)
+                assertFalse(output == last)
+                last = output
+                val exif = ExifInterface(output)
+                assertEquals(strip, exif.latLong == null)
+                assertEquals(if (strip) null else "Ordo Camera", exif.getAttribute(ExifInterface.TAG_MAKE))
+                assertEquals("2026:12:15 10:00:00", exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL))
+            }
+        } finally {
+            ImageExportOptionsStore.write(previous)
+        }
+    }
+
+    @Test fun finishedPixelsRespectTheMetadataSwitch() {
+        val pixels = bitmap(6, 4)
+        val source = jpegWithMetadata(pixels, "source.jpg")
+        for (strip in listOf(true, false)) {
+            val file = File(folder.root, "result-$strip.png")
+            BitmapRecipeRenderer.write(pixels, source, sequenceOf(file), ImageExportFormat.PNG, stripMetadata = strip)
+            val exif = ExifInterface(file)
+            assertEquals(strip, exif.latLong == null)
+            assertEquals(if (strip) null else "Ordo Camera", exif.getAttribute(ExifInterface.TAG_MAKE))
+        }
     }
 
     @Test fun everyFormatWritesItsTypeAndStripsLocationAndCamera() {

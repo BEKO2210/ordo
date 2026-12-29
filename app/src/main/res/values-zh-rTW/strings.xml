@@ -1267,4 +1267,7 @@
     <string name="image_unit_replace_failed">無法安全保留現有圖片及其編輯。已停止取代。</string>
     <string name="navigation_home">首頁</string>
     <string name="file_list_show_in_folder_hidden">此檔案已隱藏。開啟「顯示隱藏檔案」即可查看。</string>
+    <string name="ftp_password_copied">密碼已複製</string>
+    <string name="ftp_password_unavailable">無法讀取 FTP 密碼。請稍後再試或設定新密碼。</string>
+    <string name="server_credentials_not_saved">無法安全儲存伺服器設定。重新啟動應用程式後，變更可能會遺失。</string>
 </resources>

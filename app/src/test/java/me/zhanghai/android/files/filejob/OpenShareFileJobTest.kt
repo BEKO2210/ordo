@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filejob
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import me.zhanghai.android.files.util.extraPathUri
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -78,7 +79,8 @@ class OpenShareFileJobTest : FileJobTestBase() {
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals(TextEditorInternalActivity::class.java.name, intent.component!!.className)
         assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
-        assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+        assertEquals(0, intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         // The other app gets the copy, never the original.
         assertTrue(intent.data.toString(), intent.data.toString().contains("open-"))
     }
@@ -110,7 +112,10 @@ class OpenShareFileJobTest : FileJobTestBase() {
 
         val (_, intent) = handOver()
         assertEquals(Intent.ACTION_CHOOSER, intent.action)
-        assertEquals(Intent.ACTION_VIEW, intent.getParcelableExtraSafe<Intent>(Intent.EXTRA_INTENT)!!.action)
+        val target = intent.getParcelableExtraSafe<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(Intent.ACTION_VIEW, target.action)
+        assertEquals(0, target.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        assertEquals(null, target.extraPathUri)
         @Suppress("DEPRECATION")
         val initial = intent.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)!!.map { it as Intent }
         assertEquals(2, initial.size)

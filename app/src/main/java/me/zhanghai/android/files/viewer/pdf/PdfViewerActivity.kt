@@ -15,9 +15,9 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
+import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.view.Menu
 import android.view.MenuItem
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.ViewGroup
@@ -131,6 +131,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         if (shouldSecureViewer(BuildConfig.DEBUG, vaultUris(), packageName)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+        if (isVaultDocument()) closeOnVaultLock()
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)

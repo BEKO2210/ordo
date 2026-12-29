@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.trash.Trash
@@ -99,9 +101,11 @@ class ImageViewerPathsViewModel : ViewModel() {
                 withContext(NonCancellable + Dispatchers.IO) {
                     trashMove = !permanently && Trash.isEnabled && Trash.canTrash(path)
                     if (trashMove) {
-                        trashed = Trash.moveToTrashEntry(path)
+                        trashed = Trash.moveToTrashAndClean(path)
                     } else {
+                        val video = hasVideoThumbnail(path)
                         path.delete()
+                        DeletedFiles().use { it.deleted(path, video) }
                     }
                 }
             } catch (e: CancellationException) {

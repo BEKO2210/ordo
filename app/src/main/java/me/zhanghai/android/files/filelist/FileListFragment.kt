@@ -57,6 +57,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import me.zhanghai.android.files.vault.fileShortcutId
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.IconCompat
@@ -189,7 +190,7 @@ import me.zhanghai.android.files.util.create
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
@@ -2530,10 +2531,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         } else {
             // A kind the user handed to other apps opens like a type Ordo has no viewer for (#497).
             val own = !withChooser && !OpenWith.handsOver(requireContext(), path, mimeType)
-            val intent = path.fileProviderUri.createViewIntent(mimeType)
-                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            val intent = path.createOpenIntent(mimeType)
                 .apply {
-                    extraPath = path
                     // Token only after the intent is explicit. The chooser and other image apps must not see it.
                     if (own && mimeType.isImage) {
                         setClass(requireContext(), ImageViewerActivity::class.java)
@@ -2554,6 +2553,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     } else if (own && mimeType.isVideo) {
                         setClass(requireContext(), VideoPlayerActivity::class.java)
                     }
+                    if (component != null) extraPath = path
                 }
                 .let {
                     if (withChooser) {
@@ -2567,7 +2567,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         // for a text file Ordo's editor takes Edit's place (Edit's own chooser offered the editor too).
                         if (mimeType.isTextEditorType()) {
                             initialIntents[0] =
-                                Intent(it).setClass(requireContext(), TextEditorInternalActivity::class.java)
+                                Intent(it).apply { extraPath = path }
+                                    .setClass(requireContext(), TextEditorInternalActivity::class.java)
                         }
                         it.withChooser(*initialIntents.toTypedArray())
                             .withoutExportedTextEditor(requireContext())
@@ -2728,7 +2729,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     private fun createShortcut(path: Path, mimeType: MimeType) {
         val context = requireContext()
         val isDirectory = mimeType == MimeType.DIRECTORY
-        val shortcutInfo = ShortcutInfoCompat.Builder(context, path.toString())
+        val id = fileShortcutId(path)
+        val shortcutInfo = ShortcutInfoCompat.Builder(context, id)
             .setShortLabel(path.name)
             .setIntent(
                 if (isDirectory) {
@@ -2748,6 +2750,17 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 )
             )
             .build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(android.content.pm.ShortcutManager::class.java)
+            // Android rejects pin requests for a disabled ID, even after the file was restored.
+            if (manager.pinnedShortcuts.any { it.id == id && !it.isEnabled }) {
+                if (!manager.updateShortcuts(listOf(shortcutInfo.toShortcutInfo()))) {
+                    showToast(R.string.file_open_unavailable)
+                    return
+                }
+                manager.enableShortcuts(listOf(id))
+            }
+        }
         ShortcutManagerCompat.requestPinShortcut(context, shortcutInfo, null)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             showToast(R.string.shortcut_created)
