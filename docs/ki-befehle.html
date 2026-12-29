@@ -70,14 +70,10 @@
 <div class="simulation"><div class="commands" data-commands>
 <fieldset class="choices" id="demo" tabindex="-1"><legend>Demo mit Beispieldateien</legend><label><input type="radio" name="command" value="0" checked aria-label="Fotos – Verschiebe alle Fotos aus Urlaub 2026 nach Pictures"><span>Fotos</span></label><label><input type="radio" name="command" value="1" aria-label="MP3s – Verschiebe alle MP3s aus Download nach Musik"><span>MP3s</span></label><label><input type="radio" name="command" value="2" aria-label="PDFs – Kopiere die PDFs aus Download nach Dokumente"><span>PDFs</span></label></fieldset>
 <div class="cmd-sheet"><svg width="0" height="0" aria-hidden="true"><defs>
-<linearGradient id="cmd-cover" x2=".15" y2="1"><stop stop-color="#6fbaff"/><stop offset="1" stop-color="#2360fb"/></linearGradient>
-<g id="cmd-back"><path fill="#285de1" d="M197 28q0-7 7-7h20l9 8h39q7 0 7 7v38h-82Z"/>
-<path fill="#b0daff" d="M202 36h72v34h-72Z"/>
-<path d="M130 51h34m-8-8 8 8-8 8" stroke="#afbfe1" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>
-<path id="cmd-front" fill="url(#cmd-cover)" stroke="#94c2ff" d="M192 52q-1-7 6-7h80q7 0 6 7l-6 28q-1 6-7 6h-66q-6 0-7-6Z"/>
-<g id="cmd-jpg"><rect x="-16" y="-13" width="32" height="26" rx="3" fill="white"/>
-<path fill="currentColor" d="M-14-11h28V9h-28Z"/><circle cx="7" cy="-5" r="3" fill="#ffda79"/>
-<path fill="#1d5975" d="m-14 3 8-9 10 11 5-6 5 5v5h-28Z"/></g>
+<linearGradient id="cmd-cover" x2=".15" y2="1"><stop stop-color="#8bcaff"/><stop offset=".18" stop-color="#5ca4ff"/><stop offset="1" stop-color="#235df5"/></linearGradient>
+<g id="cmd-back"><path fill="#285de1" d="M25 14q0-7 7-7h18q3 0 5 2l6 6h39q7 0 7 7v38H25Z"/>
+<rect x="29" y="21" width="74" height="43" rx="5" fill="#aedbff"/></g>
+<path id="cmd-front" fill="url(#cmd-cover)" stroke="#94c2ff" d="M20 38q-1-7 6-7h80q7 0 6 7l-6 28q-1 6-7 6H33q-6 0-7-6Z"/>
 <g id="cmd-mp3"><rect x="-18" y="-18" width="36" height="36" rx="6" fill="currentColor"/>
 <path fill="#352558" d="M-5-8 10-11V6c0 5-9 6-9 1q0-4 6-4v-8l-9 2V9c0 5-9 6-9 1q0-4 6-4Z"/></g>
 <g id="cmd-pdf"><path fill="#fff5ed" d="M-16-21H5l10 10v32h-31Z"/><path fill="#ff9681" d="M5-21v10h10Z"/>
@@ -87,35 +83,61 @@
 <div class="cmd-body" data-hint="z. B. MP3s aus Download nach Musik" data-reading="Ordo liest deinen Befehl …"><svg class="cmd-up" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="2.5" d="M12 22V3m-8 8 8-8 8 8"/></svg><div class="cmd-case cmd-jpg">
 <div class="cmd-sentence"><span>Verschiebe alle Fotos aus Urlaub 2026 nach Pictures</span></div>
 <div class="cmd-plan">
-<div class="cmd-route"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M2 4h8l2 2h10v14H2Z"/><path stroke="#3864c7" stroke-width="2" fill="none" d="M8 13h7m-3-3 3 3-3 3"/></svg>
+<div class="cmd-route"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M4 4h5l2 2h9q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2"/><path stroke="#2755be" stroke-width="2" stroke-linecap="round" fill="none" d="M9 13h6m-2.5-2.5L15 13l-2.5 2.5"/></svg>
 <div><b>Verschieben</b>Aus Urlaub 2026 nach Pictures</div></div>
+<div class="cmd-preview"><div>
 <span class="cmd-kind">Bilder</span>
 <div class="cmd-info" aria-live="polite"><span>9 Dateien · 0,94 MB</span><span>9 Dateien verschoben</span></div>
-<div class="cmd-list">Abendessen am See.jpg<br>Altstadt.jpg<br>Bergsee.jpg<br>Café am Morgen.jpg<br>Ferienhaus.jpg</div>
-<button type="button" popovertarget="cmd-jpg-list">Alle 9 Dateien anzeigen</button>
-<div class="cmd-dialog" id="cmd-jpg-list" popover>
-<b><span>Urlaub 2026</span><span>Pictures</span> · 9 Dateien · 0,94 MB</b><div>Abendessen am See.jpg<br>Altstadt.jpg<br>Bergsee.jpg<br>Café am Morgen.jpg<br>Ferienhaus.jpg<br>Herbstwald.jpg<br>Markt am Abend.jpg<br>Steg.jpg<br>Wanderweg.jpg</div>
+<div class="cmd-list">Abendessen am See.jpg<br>Altstadt.jpg<br>Bergsee.jpg<br>Café am Morgen.jpg<br>Ferienhaus.jpg</div></div>
+<div class="cmd-flight" aria-hidden="true"><div class="cmd-transfer">
+<svg class="cmd-back" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-back"/></svg>
+<div class="cmd-files"><span style="--x:22;--y:67;--apex:25;--dock:202;--depth:83"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/dinner.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/dinner.webp 96w, media/site/command/dinner-144.webp 144w" sizes="55px"></picture></span><span style="--x:70;--y:67;--apex:25;--dock:223;--depth:83"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/town.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/town.webp 96w, media/site/command/town-144.webp 144w" sizes="55px"></picture></span><span style="--x:118;--y:67;--apex:25;--dock:244;--depth:83"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/lake.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/lake.webp 96w, media/site/command/lake-144.webp 144w" sizes="55px"></picture></span><span style="--x:22;--y:104;--apex:28;--dock:205;--depth:86"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/cafe.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/cafe.webp 96w, media/site/command/cafe-144.webp 144w" sizes="55px"></picture></span><span style="--x:70;--y:104;--apex:28;--dock:223;--depth:86"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/cabin.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/cabin.webp 96w, media/site/command/cabin-144.webp 144w" sizes="55px"></picture></span><span style="--x:118;--y:104;--apex:28;--dock:241;--depth:86"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/woods.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/woods.webp 96w, media/site/command/woods-144.webp 144w" sizes="55px"></picture></span><span style="--x:22;--y:141;--apex:31;--dock:208;--depth:89"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/market.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/market.webp 96w, media/site/command/market-144.webp 144w" sizes="55px"></picture></span><span style="--x:70;--y:141;--apex:31;--dock:223;--depth:89"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/pier.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/pier.webp 96w, media/site/command/pier-144.webp 144w" sizes="55px"></picture></span><span style="--x:118;--y:141;--apex:31;--dock:238;--depth:89"><picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="media/site/command/trail.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="media/site/command/trail.webp 96w, media/site/command/trail-144.webp 144w" sizes="55px"></picture></span></div>
+<svg class="cmd-lip" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-front"/></svg>
+<svg class="cmd-check" viewBox="0 0 276 159"><path stroke="#fff" stroke-width="4" stroke-linecap="round"
+      stroke-linejoin="round" fill="none" d="M213 102l7 7 14-15"/></svg></div></div></div>
+<button type="button" popovertarget="cmd-jpg-list" aria-haspopup="dialog">Alle 9 Dateien anzeigen</button>
+<div class="cmd-dialog" id="cmd-jpg-list" popover role="dialog" aria-labelledby="cmd-jpg-heading">
+<b id="cmd-jpg-heading"><span>Urlaub 2026</span><span>Pictures</span> · 9 Dateien · 0,94 MB</b><div>Abendessen am See.jpg<br>Altstadt.jpg<br>Bergsee.jpg<br>Café am Morgen.jpg<br>Ferienhaus.jpg<br>Herbstwald.jpg<br>Markt am Abend.jpg<br>Steg.jpg<br>Wanderweg.jpg</div>
 <button type="button" popovertarget="cmd-jpg-list" popovertargetaction="hide">Schließen</button></div>
-<svg class="cmd-flight" viewBox="0 0 292 102" aria-hidden="true">
-<use href="#cmd-back"/><g transform="translate(59 51)">
-<g class="cmd-files"><g><use href="#cmd-jpg" color="#70daca" transform="translate(-35 -27) rotate(-9)"/><use href="#cmd-jpg" color="#8ad6ff" transform="translate(0 -27) rotate(-3)"/><use href="#cmd-jpg" color="#ffae91" transform="translate(35 -27) rotate(3)"/><use href="#cmd-jpg" color="#8ad6ff" transform="translate(-35 0) rotate(-6)"/><use href="#cmd-jpg" color="#ffae91" transform="translate(0 0) rotate(0)"/><use href="#cmd-jpg" color="#70daca" transform="translate(35 0) rotate(6)"/><use href="#cmd-jpg" color="#ffae91" transform="translate(-35 27) rotate(-3)"/><use href="#cmd-jpg" color="#70daca" transform="translate(0 27) rotate(3)"/><use href="#cmd-jpg" color="#8ad6ff" transform="translate(35 27) rotate(9)"/></g></g></g><use class="cmd-lip" href="#cmd-front"/></svg>
 <details><summary><span>Verschieben (9)</span><span>↶ Rückgängig</span></summary></details>
 <a href="#demo">Ändern</a>
 </div></div><div class="cmd-case cmd-mp3">
 <div class="cmd-sentence"><span>Verschiebe alle MP3s aus Download nach Musik</span></div>
 <div class="cmd-plan">
-<div class="cmd-route"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M2 4h8l2 2h10v14H2Z"/><path stroke="#3864c7" stroke-width="2" fill="none" d="M8 13h7m-3-3 3 3-3 3"/></svg>
+<div class="cmd-route"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M4 4h5l2 2h9q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2"/><path stroke="#2755be" stroke-width="2" stroke-linecap="round" fill="none" d="M9 13h6m-2.5-2.5L15 13l-2.5 2.5"/></svg>
 <div><b>Verschieben</b>Aus Download nach Music</div></div>
+<div class="cmd-preview"><div>
 <span class="cmd-kind">.mp3</span>
 <div class="cmd-info" aria-live="polite"><span>3 Dateien</span><span>3 Dateien verschoben</span></div>
-<div class="cmd-list">First Light.mp3<br>Glacier Glow.mp3<br>Silent Fjord.mp3</div>
-<button type="button" popovertarget="cmd-mp3-list">Alle 3 Dateien anzeigen</button>
-<div class="cmd-dialog" id="cmd-mp3-list" popover>
-<b><span>Download</span><span>Music</span> · 3 Dateien</b><div>First Light.mp3<br>Glacier Glow.mp3<br>Silent Fjord.mp3</div>
+<div class="cmd-list">First Light.mp3<br>Glacier Glow.mp3<br>Silent Fjord.mp3</div></div>
+<div class="cmd-flight" aria-hidden="true"><div class="cmd-transfer">
+<svg class="cmd-back" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-back"/></svg>
+<div class="cmd-files"><span style="--x:22;--y:104;--apex:25;--dock:202;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-mp3" color="#8ad6ff"/></svg></span><span style="--x:70;--y:104;--apex:25;--dock:223;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-mp3" color="#ffae91"/></svg></span><span style="--x:118;--y:104;--apex:25;--dock:244;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-mp3" color="#70daca"/></svg></span></div>
+<svg class="cmd-lip" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-front"/></svg>
+<svg class="cmd-check" viewBox="0 0 276 159"><path stroke="#fff" stroke-width="4" stroke-linecap="round"
+      stroke-linejoin="round" fill="none" d="M213 102l7 7 14-15"/></svg></div></div></div>
+<button type="button" popovertarget="cmd-mp3-list" aria-haspopup="dialog">Alle 3 Dateien anzeigen</button>
+<div class="cmd-dialog" id="cmd-mp3-list" popover role="dialog" aria-labelledby="cmd-mp3-heading">
+<b id="cmd-mp3-heading"><span>Download</span><span>Music</span> · 3 Dateien</b><div>First Light.mp3<br>Glacier Glow.mp3<br>Silent Fjord.mp3</div>
 <button type="button" popovertarget="cmd-mp3-list" popovertargetaction="hide">Schließen</button></div>
-<svg class="cmd-flight" viewBox="0 0 292 102" aria-hidden="true">
-<use href="#cmd-back"/><g transform="translate(59 51)">
-<g class="cmd-files"><g><use href="#cmd-mp3" color="#8ad6ff" transform="translate(-35 0) rotate(-6)"/><use href="#cmd-mp3" color="#ffae91" transform="translate(0 0) rotate(0)"/><use href="#cmd-mp3" color="#70daca" transform="translate(35 0) rotate(6)"/></g></g></g><use class="cmd-lip" href="#cmd-front"/></svg>
 <details><summary><span>Verschieben (3)</span><span>↶ Rückgängig</span></summary></details>
 <a href="#demo">Ändern</a>
 </div></div><div class="cmd-case cmd-pdf">
@@ -123,16 +145,20 @@
 <div class="cmd-plan">
 <div class="cmd-route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h12v14H7zM3 7v14h12" fill="none" stroke="white" stroke-width="2.5"/></svg>
 <div><b>Kopieren</b>Aus Download nach Documents</div></div>
+<div class="cmd-preview"><div>
 <span class="cmd-kind">.pdf</span>
 <div class="cmd-info" aria-live="polite"><span>3 Dateien</span><span>3 Dateien kopiert</span></div>
-<div class="cmd-list">Kochbuch.pdf<br>Rechnung Dezember.pdf<br>Reiseplan Italien.pdf</div>
-<button type="button" popovertarget="cmd-pdf-list">Alle 3 Dateien anzeigen</button>
-<div class="cmd-dialog" id="cmd-pdf-list" popover>
-<b><span>Download</span><span>Documents</span> · 3 Dateien</b><div>Kochbuch.pdf<br>Rechnung Dezember.pdf<br>Reiseplan Italien.pdf</div>
+<div class="cmd-list">Kochbuch.pdf<br>Rechnung Dezember.pdf<br>Reiseplan Italien.pdf</div></div>
+<div class="cmd-flight" aria-hidden="true"><div class="cmd-transfer">
+<svg class="cmd-back" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-back"/></svg><span style="--x:22;--y:104;--apex:25;--dock:202;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-pdf" color="#8ad6ff"/></svg></span><span style="--x:70;--y:104;--apex:25;--dock:223;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-pdf" color="#ffae91"/></svg></span><span style="--x:118;--y:104;--apex:25;--dock:244;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-pdf" color="#70daca"/></svg></span>
+<div class="cmd-files"><span style="--x:22;--y:104;--apex:25;--dock:202;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-pdf" color="#8ad6ff"/></svg></span><span style="--x:70;--y:104;--apex:25;--dock:223;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-pdf" color="#ffae91"/></svg></span><span style="--x:118;--y:104;--apex:25;--dock:244;--depth:83"><svg viewBox="-20 -15 40 30"><use href="#cmd-pdf" color="#70daca"/></svg></span></div>
+<svg class="cmd-lip" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-front"/></svg>
+<svg class="cmd-check" viewBox="0 0 276 159"><path stroke="#fff" stroke-width="4" stroke-linecap="round"
+      stroke-linejoin="round" fill="none" d="M213 102l7 7 14-15"/></svg></div></div></div>
+<button type="button" popovertarget="cmd-pdf-list" aria-haspopup="dialog">Alle 3 Dateien anzeigen</button>
+<div class="cmd-dialog" id="cmd-pdf-list" popover role="dialog" aria-labelledby="cmd-pdf-heading">
+<b id="cmd-pdf-heading"><span>Download</span><span>Documents</span> · 3 Dateien</b><div>Kochbuch.pdf<br>Rechnung Dezember.pdf<br>Reiseplan Italien.pdf</div>
 <button type="button" popovertarget="cmd-pdf-list" popovertargetaction="hide">Schließen</button></div>
-<svg class="cmd-flight" viewBox="0 0 292 102" aria-hidden="true">
-<use href="#cmd-back"/><g transform="translate(59 51)"><use href="#cmd-pdf" color="#8ad6ff" transform="translate(-35 0) rotate(-6)"/><use href="#cmd-pdf" color="#ffae91" transform="translate(0 0) rotate(0)"/><use href="#cmd-pdf" color="#70daca" transform="translate(35 0) rotate(6)"/>
-<g class="cmd-files"><g><use href="#cmd-pdf" color="#8ad6ff" transform="translate(-35 0) rotate(-6)"/><use href="#cmd-pdf" color="#ffae91" transform="translate(0 0) rotate(0)"/><use href="#cmd-pdf" color="#70daca" transform="translate(35 0) rotate(6)"/></g></g></g><use class="cmd-lip" href="#cmd-front"/></svg>
 <details><summary><span>Kopieren (3)</span><span>↶ Rückgängig</span></summary></details>
 <a href="#demo">Ändern</a>
 </div></div></div>
@@ -140,7 +166,7 @@
 
 <div class="wrap reading"><nav aria-label="Inhalt"><a href="#part-1">Den ersten Befehl eingeben</a><a href="#part-2">Erst einmal nach Dateien suchen</a><a href="#part-3">Quelle, Ziel und Dateiart nennen</a><a href="#part-4">Die Vorschau prüfen und bestätigen</a><a href="#fragen">Häufige Fragen</a></nav>
 <article class="prose"><section id="part-1"><h2>Den ersten Befehl eingeben</h2>
-<span class="screen inset inset-home-dark"><img src="media/site/de-home-dark-540.webp" srcset="media/site/de-home-dark-378.webp 378w, media/site/de-home-dark-540.webp 540w" sizes="(min-width: 1000px) 288px, (min-width: 760px) 28vw, (min-width: 430px) 256px, 60vw" width="540" height="1200" alt="Ordos Startseite im dunklen Design mit Suche, letzten Dateien und Kategorien" loading="lazy" decoding="async"></span><p>Tippe auf der Startseite auf den Zauberstab in der Suchleiste. Beim ersten Mal prüft Ordo dein Gerät und bietet dir den Download des Sprachmodells an. Die <a href="offline-ai-file-manager.html">Voraussetzungen für die Offline-KI</a> kannst du vorab nachlesen.</p>
+<span class="screen inset inset-home-dark" style="--native:540px"><picture><source type="image/avif" srcset="media/site/screens/de-home-dark-192.avif 192w, media/site/screens/de-home-dark-288.avif 288w, media/site/screens/de-home-dark-432.avif 432w, media/site/screens/de-home-dark-540.avif 540w" sizes="(min-width: 621px) 240px, (min-width: 377px) 288px, 77vw"><img src="media/site/screens/de-home-dark-192.webp" srcset="media/site/screens/de-home-dark-192.webp 192w, media/site/screens/de-home-dark-288.webp 288w, media/site/screens/de-home-dark-432.webp 432w, media/site/screens/de-home-dark-540.webp 540w" sizes="(min-width: 621px) 240px, (min-width: 377px) 288px, 77vw" width="192" height="427" alt="Ordos Startseite im dunklen Design mit Suche, letzten Dateien und Kategorien" loading="lazy" decoding="async"></picture></span><p>Tippe auf der Startseite auf den Zauberstab in der Suchleiste. Beim ersten Mal prüft Ordo dein Gerät und bietet dir den Download des Sprachmodells an. Die <a href="offline-ai-file-manager.html">Voraussetzungen für die Offline-KI</a> kannst du vorab nachlesen.</p>
 <p>Wähle ein Beispiel oder tippe deinen eigenen Satz ein. Auch über die Diktierfunktion deiner Tastatur kannst du einen Befehl eingeben.</p></section><section id="part-2"><h2>Erst einmal nach Dateien suchen</h2>
 <p>Probiere „Zeig mir die PDFs von letzter Woche“. Ordo öffnet eine Trefferliste, ohne Dateien zu verändern. Für „letzte Woche“ zählt die letzte Änderung zwischen Montag und Sonntag der Vorwoche.</p>
 <p>Wenn du eine Rechnung suchst, hilft ein Wort aus dem Dateinamen. In reinen Textdateien kann Ordo auch den Inhalt durchsuchen. Bei PDF- und Office-Dateien zählt nur der Name.</p><figure class="tree"><figcaption><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>Letzte Woche · Beispiel</figcaption><ul><li><svg class="icon text" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></svg><span>Rechnung.pdf</span></li><li><svg class="icon text" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></svg><span>Fahrkarte.pdf</span></li></ul></figure></section><section id="part-3"><h2>Quelle, Ziel und Dateiart nennen</h2>
@@ -163,7 +189,7 @@
 <aside class="onward offline" aria-label="Weiterlesen">
 <a class="wrap" href="offline-ai-file-manager.html"><div><h2>Was braucht dein Handy für die Offline-KI?</h2>
 <span class="more">KI-Anforderungen<svg class="icon arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/></svg></span></div>
-<div class="sample"><span class="screen "><img src="media/site/de-home-dark-540.webp" srcset="media/site/de-home-dark-378.webp 378w, media/site/de-home-dark-540.webp 540w" sizes="(min-width: 1000px) 288px, (min-width: 760px) 28vw, (min-width: 430px) 256px, 60vw" width="540" height="1200" alt="" loading="lazy" decoding="async"></span></div></a></aside>
+<div class="sample"><span class="screen " style="--native:540px"><picture><source type="image/avif" srcset="media/site/screens/de-home-dark-192.avif 192w, media/site/screens/de-home-dark-288.avif 288w, media/site/screens/de-home-dark-432.avif 432w, media/site/screens/de-home-dark-540.avif 540w" sizes="(min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw"><img src="media/site/screens/de-home-dark-192.webp" srcset="media/site/screens/de-home-dark-192.webp 192w, media/site/screens/de-home-dark-288.webp 288w, media/site/screens/de-home-dark-432.webp 432w, media/site/screens/de-home-dark-540.webp 540w" sizes="(min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw" width="192" height="427" alt="" loading="lazy" decoding="async"></picture></span></div></a></aside>
 <section id="fragen" class="faq wrap"><h2>Häufige Fragen</h2><div><details><summary>Welche Sprachen versteht der KI-Assistent?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Schreibe Befehle auf Deutsch oder Englisch. Das gilt für alle zwölf Sprachvarianten der App, auch wenn du die Oberfläche zum Beispiel auf Französisch eingestellt hast.</p></details>
 <details><summary>Was passiert, wenn der Zielordner schon eine Datei gleichen Namens enthält?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Ordo überspringt die Datei. Die vorhandene Datei bleibt unverändert.</p></details>
 <details><summary>Kann ich mit einem Befehl Dateien endgültig löschen?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Nein. Ein Löschbefehl verschiebt Dateien nach deiner Bestätigung in den Papierkorb. Ist er ausgeschaltet, lehnt Ordo den Auftrag ab. Bei mehr als 50 Dateien fragt Ordo ein zweites Mal nach.</p></details>

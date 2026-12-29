@@ -14,7 +14,7 @@ BASE = "https://beko2210.github.io/ordo/"
 PLAY = "https://play.google.com/store/apps/details?id=com.beko2210.ordo"
 GITHUB = "https://github.com/BEKO2210/ordo"
 VERSION = "1.4.0"  # App build. The published Play version is RELEASED in generate_site.py.
-LASTMOD = "2026-12-28"
+LASTMOD = "2026-12-29"
 LANGS = ("de", "en")
 ROUTES = {
     "home": ("", "en/"),

@@ -22,33 +22,40 @@ def choices(name, title, labels):
     return f'<fieldset class="choices"><legend>{escape(title)}</legend>{options}</fieldset>'
 
 
+def wave(gains):
+    """Same phases at every setting. Compress the octaves to fit the drawing."""
+    samples = []
+    for i in range(185):
+        phase = i * 2 * pi / 184
+        value = sum(10 ** (db / 20) * sin(freq * phase + j * j)
+                    for j, (db, freq) in enumerate(zip(gains, (2, 3, 4, 6, 8, 11, 16, 23, 31, 40))))
+        samples.append(f"{3*i} {round(50 - value * 5)}")
+    return "M" + " ".join(samples)
+
+
 def equalizer(p):
     t = p.t
     labels = ("Bass", t("Gesang", "Vocal"), t("Höhen", "Treble"))
     buttons = choices("preset", t("Klangkurven vergleichen", "Compare equalizer presets"), labels)
-    curves = []
-    waves = []
+    curves, waves = [], []
     for name, gains in zip(labels, PRESETS.values()):
         points = [(24 + 56 * i, 105 - 10 * gain) for i, gain in enumerate(gains)]
         line = " ".join(f"{x},{y}" for x, y in points)
-        dots = "".join(f'<circle cx="{x}" cy="{y}" r="6"/>' for x, y in points)
+        dots = "".join(f'<circle cx="{x}" cy="{y}" r="8"/>' for x, y in points)
         values = ", ".join(map(str, gains))
-        curves.append(f'<g class="curve"><title>{name} (dB) {values}</title><polyline points="{line}" fill="none" stroke="currentColor" stroke-width="4"/>{dots}</g>')
-        # Illustrative waveform, a sum of ten harmonics weighted by the preset in dB.
-        samples = []
-        for i in range(185):
-            phase = i * 2 * pi / 92
-            value = sum(10 ** (db / 20) * sin((j+1) * phase + j*j)
-                        for j, db in enumerate(gains))
-            samples.append(str(round(42 - value * 5)))
-        waves.append('<path d="M0 ' + samples[0] + ' ' + " ".join(
-            f"{3*i} {y}" for i, y in enumerate(samples) if i) + '"/>')
-    grid = "".join(f'<path d="M{x} 12v146"/>' for x in range(24, 529, 56))
-    return f'''<div class="equalizer experiment">{buttons}
-<svg viewBox="0 0 552 170" role="img" aria-label="{t("Zehn Frequenzbänder von tief bis hoch", "Ten frequency bands from low to high")}">
-<g stroke="currentColor" opacity=".22">{grid}<path d="M8 105h536"/></g>{"".join(curves)}</svg>
+        curves.append(f'<g class="curve" data-gains="{values}"><title>{name} (dB) {values}</title><polyline points="{line}" fill="none" stroke="currentColor" stroke-width="4"/>{dots}</g>')
+        waves.append(f'<path d="{wave(gains)}"/>')
+    grid = "".join(f'<path d="M{x} -15v240"/>' for x in range(24, 529, 56))
+    play = t("Klangprobe", "Play sample")
+    return f'''<div class="equalizer experiment" data-eq>{buttons}
+<div class="adjust" data-label="{t("Band mit Links und Rechts wählen, Pegel mit Auf und Ab ändern", "Left and right select a band, up and down adjust its level")}">
+<svg viewBox="0 -35 552 280" role="img" aria-label="{t("Zehn Frequenzbänder von tief bis hoch", "Ten frequency bands from low to high")}">
+<g stroke="currentColor" opacity=".24">{grid}<path d="M8 105h536" stroke-width="2"/></g>{"".join(curves)}</svg>
+</div>
 <div class="scale"><span>31 Hz</span><span>1 kHz</span><span>16 kHz</span></div>
-<svg class="waves" viewBox="0 0 552 85" aria-label="{t("Schematische Schallwelle", "Illustrative sound wave")}" role="img">{"".join(waves)}</svg></div>'''
+<svg class="waves" viewBox="0 0 552 100" aria-label="{t("Schematische Schallwelle", "Illustrative sound wave")}" role="img">{"".join(waves)}</svg>
+<div class="audition"><output></output><button type="button" data-play="{play}" data-stop="{t('Stopp', 'Stop')}">{play}</button></div>
+<small>{t("Zieh an einem Punkt oder nutze die Pfeiltasten.", "Drag a point or use the arrow keys.")}</small></div>'''
 
 
 def privacy(p):
@@ -159,11 +166,11 @@ def circled_face(p):
     """The tool on the picture the text speaks of: Ordo's circle on a face, as in the backlight scene."""
     base = f"{p.root}media/site/face-after-"
     alt = p.t("Der Kreis liegt auf dem Gesicht und hellt es auf", "The circle lies on the face and brightens it")
-    return (f'<span class="screen inset circled"><img src="{base}360.webp" srcset="{base}360.webp 360w, {base}720.webp 720w" '
+    return (f'<span class="screen inset circled"><img src="{base}360.webp" srcset="{base}360.webp 360w, {base}720.webp 720w, {base}1086.webp 1086w" '
             f'sizes="(min-width: 760px) 300px, 64vw" width="360" height="480" alt="{alt}" loading="lazy" decoding="async">'
-            '<svg viewBox="0 0 1086 1448" aria-hidden="true"><g transform="translate(592 434) rotate(-4)" fill="none" stroke="white" stroke-width="6">'
-            '<ellipse rx="255" ry="413"/><ellipse rx="102" ry="165" stroke-dasharray="14 14"/><path d="M0 413V0H255"/>'
-            '<g fill="white"><circle r="15"/><circle cx="255" r="19"/><circle cy="413" r="19"/></g></g></svg></span>')
+            '<svg viewBox="0 0 1086 1448" aria-hidden="true"><g transform="translate(592 434) rotate(-4)" fill="none" stroke="white" stroke-width="4">'
+            '<ellipse rx="255" ry="413"/><ellipse rx="102" ry="165" stroke-dasharray="8 12" opacity=".42"/>'
+            '</g></svg></span>')
 
 
 def section_visual(p, index, body):
