@@ -15,7 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
     __package__ = "website"
 
-from . import legal
+from . import legal, pictures
 from .areas import AREAS
 from .content import (ALT, BASE, FEATURES, FRAGMENTS, GITHUB, HOME_FAQ, LABELS,
                       LANGS, LASTMOD, NewIn140, PLAY, READING, ROUTES, SHORT, SHOTS, VERSION)
@@ -198,33 +198,39 @@ class Page:
         return json.dumps({"@context": "https://schema.org", "@graph": graph},
                           ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 
-    def image_data(self, shot, miniature=False):
-        if miniature:
-            small, w, h = 144, 216, 480
-        elif (self.key == "home" and shot != "home-dark") or shot == "analysis":
-            small, w, h = 252, 324, 720
-        else:
-            small, w, h = 378, 540, 1200
-        prefix = f"{self.root}media/site/{self.lang}-{shot}-"
-        candidates = f"{prefix}{small}.webp {small}w, {prefix}{w}.webp {w}w"
-        if miniature:
-            sizes = "(min-width: 1200px) 140px, (min-width: 760px) 11vw, 23vw"
-        elif self.key != "home":
-            sizes = "(min-width: 1000px) 288px, (min-width: 760px) 28vw, (min-width: 430px) 256px, 60vw"
-        elif shot == "home-dark":
-            sizes = "(min-width: 1260px) 272px, (min-width: 760px) 22vw, 52vw"
-        else:
-            sizes = "(min-width: 1250px) 250px, (min-width: 760px) 19vw, 42vw"
-        return f"{prefix}{w}.webp", candidates, sizes, w, h
+    def image_data(self, shot, sizes=None):
+        dims = pictures.outputs(self.lang, shot)
+        prefix = f"{self.root}media/site/screens/{self.lang}-{shot}-"
+        if sizes is None:
+            if self.key != "home":
+                sizes = "(min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw"
+            elif shot == "home-dark":
+                sizes = "(min-width: 1380px) 253px, (min-width: 760px) 18.4vw, (min-width: 470px) 191px, 40.5vw"
+            else:
+                sizes = "(min-width: 1380px) 280px, (min-width: 760px) 20.3vw, 41vw"
+        sources = {fmt: ", ".join(f"{prefix}{w}.{fmt} {w}w" for w, _ in dims)
+                   for fmt in pictures.FORMATS}
+        w, h = dims[0]
+        return f"{prefix}{w}", sources, sizes, w, h
 
-    def shot(self, name, style="", eager=False, *, miniature=False, decorative=False):
-        src, candidates, sizes, w, h = self.image_data(name, miniature)
+    def shot(self, name, style="", eager=False, *, decorative=False):
+        sizes = "80px" if decorative and self.key == "home" else None
+        if "inset" in style.split():
+            sizes = "(min-width: 621px) 240px, (min-width: 377px) 288px, 77vw"
+        src, candidates, sizes, w, h = self.image_data(name, sizes)
         alt = "" if decorative else escape(ALT[name][self.i])
-        if decorative and self.key == "home":
-            sizes = "80px"
         loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
         label = self.design_label(name) if "inset" in style.split() else ""
-        return f'''<span class="screen {style}"><img src="{src}" srcset="{candidates}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" {loading}>{label}</span>'''
+        # Chromium may fetch lazy images thousands of pixels ahead on a tablet.
+        postpone = self.key == "home" and not eager and not decorative
+        placeholder = ('<source media="(scripting: enabled)" data-defer '
+                       'srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">') if postpone else ""
+        ratio = f' style="aspect-ratio:{w}/{h}"' if postpone else ""
+        native = pictures.outputs(self.lang, name)[-1][0]
+        return (f'<span class="screen {style}" style="--native:{native}px"><picture>{placeholder}'
+                f'<source type="image/avif" srcset="{candidates["avif"]}" sizes="{sizes}">'
+                f'<img src="{src}.webp" srcset="{candidates["webp"]}" sizes="{sizes}" '
+                f'width="{w}" height="{h}" alt="{alt}" {loading}{ratio}></picture>{label}</span>')
 
     def head(self):
         title = escape(self.title)
@@ -239,7 +245,7 @@ class Page:
         preload = ""
         if self.key in SHOTS and self.key != "ai":
             src, candidates, sizes, _, _ = self.image_data(SHOTS[self.key])
-            preload = f'\n<link rel="preload" as="image" href="{src}" imagesrcset="{candidates}" imagesizes="{sizes}" fetchpriority="high">'
+            preload = f'\n<link rel="preload" as="image" type="image/avif" href="{src}.avif" imagesrcset="{candidates["avif"]}" imagesizes="{sizes}" fetchpriority="high">'
         return f'''<!doctype html>
 <html lang="{self.lang}">
 <head>
@@ -488,4 +494,7 @@ def write_site(check=False, legal_only=False, docs=DOCS):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail without writing if generated files differ")
-    sys.exit(write_site(check=parser.parse_args().check))
+    args = parser.parse_args()
+    if args.check and pictures.export(check=True):
+        sys.exit(1)
+    sys.exit(write_site(check=args.check))

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <path id="fir" d="M0 0l-6 30 3-2-8 19 5-3-13 30 8-3-15 29 9-4-18 37 10-4-20 36 14-4-17 37 45-9v28h6v-28l40 7-15-36 11 6-17-37 11 4-20-36 12 6-16-32 8 6-12-34 7 6-9-20 4 1Z"/>
+</defs>
+<g fill="#171438">
+ <use href="#fir" transform="translate(106 125) scale(3.2)"/><use href="#fir" transform="translate(204 390) scale(1.75)"/>
+ <use href="#fir" transform="translate(326 473) scale(1.28)"/><use href="#fir" transform="translate(283 550) scale(.8)"/>
+ <use href="#fir" transform="translate(388 585) scale(.78)"/><use href="#fir" transform="translate(1453 447) scale(1.42)"/>
+ <use href="#fir" transform="translate(1548 231) scale(2.8)"/><use href="#fir" transform="translate(1348 604) scale(.85)"/>
+ <path d="M0 639l329 69 76 19 31 31 120 25-246 34 148 17-70 66H0zm1600 27-208 54-22 26-115 29-33 32-297 93h675z"/>
+</g>
+<path fill="#0c0c25" d="M0 725l203 42 133 81 191-3 282 55H0zm1600 21-138 43-126 63-235 48h499z"/>
+<g fill="none" stroke="#351636" stroke-width="6" stroke-linecap="round">
+ <path d="M827 247q21 2 31 15 7-17 31-23m64-41q15 1 20 10 5-13 22-17m-257 1q14 1 22 10 4-13 21-16"/>
+</g>
+</svg>

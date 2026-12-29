@@ -77,7 +77,8 @@ class EditorTest(unittest.TestCase):
                     self.assertIn(("../" if en else "") + "media/edit/" + name, html)
         self.assertIn('style="mask-image:url(../media/edit/object-mask.png)"', html)
         self.assertNotIn("edit-sketch", html)
-        self.assertEqual(3, html.count("<canvas"))
+        self.assertEqual(2, html.count("<canvas"))
+        self.assertEqual(1, html.count('class="loupe"'))
         self.assertIn('width="80" height="60" src="../media/edit/detail-x4.jpg"', html)
 
     def test_partial_or_mismatched_comparison_is_omitted(self):
@@ -86,6 +87,37 @@ class EditorTest(unittest.TestCase):
         for data in (b"partial", frame(80, 59), frame(19, 15), frame(80, 60)[:-1]):
             result.write_bytes(data)
             self.assertNotIn("detail-x4.jpg", editor.edit_tools(True))
+
+    def test_only_the_complete_dog_export_gets_native_background_controls(self):
+        source, cutout = editor.FILES["subject"]
+        (self.media / source).write_bytes(frame(1086, 1448))
+        self.assertNotIn('name="ground"', editor.edit_tools(False))
+        (self.media / cutout).write_bytes(b"export")
+        for en in (False, True):
+            html = editor.edit_tools(en)
+            self.assertIn("Preview background" if en else "Hintergrund der Vorschau", html)
+            controls = re.findall(r'<input type="radio" name="ground" value="(\w+)"( checked)?><span>(.*?)</span>', html)
+            self.assertEqual(controls, [("sand", " checked", "Sand"), ("sea", "", "Teal" if en else "Petrol"),
+                                        ("clear", "", "Transparent")])
+            self.assertRegex(html, r'name="edit-tool" value="subject"[^>]+ checked>')
+            self.assertEqual(1, html.count('type="checkbox"'))
+            self.assertIn('<label class="edit-photos" for="subject-switch"', html)
+            self.assertIn('<input type="checkbox" id="subject-switch">', html)
+            self.assertNotIn("<canvas", html)
+
+    def test_paint_and_glass_keep_separate_keyboard_and_static_controls(self):
+        for key in ("object", "detail"):
+            for name in editor.FILES[key]:
+                (self.media / name).write_bytes(frame(80, 60) if name == "detail-x4.jpg" else frame(20, 15))
+        for en in (False, True):
+            html = editor.edit_tools(en)
+            self.assertEqual(2, html.count('<button hidden type="button" aria-label="'))
+            self.assertEqual(2, html.count('type="checkbox"'))
+            self.assertIn("Space to apply" if en else "Leertaste zum Anwenden", html)
+            self.assertIn("Space to centre" if en else "Leertaste zum Zentrieren", html)
+            self.assertIn('<span class="loupe" aria-hidden="true"></span>', html)
+            self.assertEqual(1, html.count("mask-image:"))
+            self.assertNotIn('name="ground"', html)
 
     def test_responsive_images_are_optional_and_keep_canvas_dimensions(self):
         for key, w, h, widths in (("subject", 1086, 1448, (360, 720, 1086)),

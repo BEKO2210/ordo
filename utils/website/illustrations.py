@@ -48,15 +48,39 @@ def art(key):
 
 
 def film(p, decorative=False):
-    alt = "" if decorative else p.t("Szene aus Tears of Steel auf dem Fernseher", "A scene from Tears of Steel on TV")
-    path = p.root + "media/site/film-"
-    sizes = "96px" if decorative else "(min-width: 760px) 540px, 85vw"
-    return f'<img src="{path}380.webp" srcset="{path}252.webp 252w, {path}380.webp 380w" sizes="{sizes}" width="380" height="174" loading="lazy" decoding="async" alt="{alt}">'
+    """Three original planes. All share the same 16:9 aperture on both devices."""
+    path = p.root + "media/site/"
+    return (f'<img class="lake" src="{path}alpenglow.svg" width="1600" height="900" loading="lazy" alt="">'
+            + ("" if decorative else
+               f'<img class="sail" src="{path}sail.svg" width="330" height="420" loading="lazy" alt="">'
+               f'<img class="pines" src="{path}pines.svg" width="1600" height="900" loading="lazy" alt="">'))
 
 
 def television(p):
-    return f'''<div class="casting"><div class="tv">{film(p)}</div>
-<div class="handset">{film(p, decorative=True)}</div></div>'''
+    t = p.t
+    play = t("Abspielen", "Play")
+    pause = t("Pause", "Pause")
+    cast = t("Übertragung wiederholen", "Replay casting")
+    return f'''<figure class="casting" data-cast>
+<div class="room">
+<div class="floor"></div><div class="spill"><i></i></div>
+<div class="furniture">
+<div class="console"><div></div><img src="{p.root}media/site/branches.svg" alt="" width="360" height="650" loading="lazy"></div>
+<div class="tv"><div class="feature" role="img" aria-label="{t("Ein Segelboot auf einem Bergsee im Abendlicht", "A sailboat on an alpine lake at sunset")}">{film(p)}<i></i><span class="glow"></span></div>
+<div class="osd" aria-hidden="true"></div></div></div>
+<div class="beam"></div>
+<div class="handset">
+<div class="remote">
+<button type="button" class="recast" aria-label="{cast}" title="{cast}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9V5h20v14h-8M2 12a9 9 0 0 1 9 9m-9-5a5 5 0 0 1 5 5m-5-1 1 1"/></svg>TV</button>
+<input type="range" min="0" max="12" step=".1" value="0" aria-label="{t('Filmposition in Sekunden','Film position in seconds')}">
+<button type="button" class="play" aria-label="{play}" data-play="{play}" data-pause="{pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l14-9Z"/><path d="M4 3h6v18H4zM14 3h6v18h-6z"/></svg></button>
+<label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2zm14-3q7 6 0 12l-1-2q5-4 0-8z"/></svg><input type="range" value="60" aria-label="{t('TV-Lautstärke','TV volume')}"></label>
+</div>
+<div class="mobile-film" aria-hidden="true">{film(p)}</div></div>
+</div>
+<figcaption><span class="still">{t("Derselbe Film auf deinem Handy und auf dem Fernseher.", "The same film on your phone and TV.")}</span>
+<span class="interactive">{t("Stumme Demo. Steuere den Film mit dem Handy im Bild.", "Silent demo. Use the phone in the scene to control the film.")}</span></figcaption>
+</figure>'''
 
 
 def thumbnail(p, key):

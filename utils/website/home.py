@@ -22,7 +22,7 @@ def stage(p):
 <path fill="url(#cover)" stroke="#ffffff" stroke-opacity=".3" stroke-width="2" d="M9 158Q6 110 56 110H548Q598 110 589 158L556 408Q550 448 510 448H78Q35 448 31 406Z"/>
 </svg>
 <div class="phone-window">{p.shot("home-dark", "device", True)}</div>
-<div class="snap" aria-hidden="true"><img src="{p.root}media/site/hills.webp" width="354" height="294" alt="" srcset="{p.root}media/site/hills-small.webp 177w, {p.root}media/site/hills.webp 354w" sizes="(min-width: 760px) 156px, 25vw"></div>
+<div class="snap" aria-hidden="true"><img src="{p.root}media/site/hills-small.webp" width="177" height="147" alt="" srcset="{p.root}media/site/hills-small.webp 177w, {p.root}media/site/hills.webp 354w" sizes="(min-width: 475px) 118px, 25vw"></div>
 <svg class="note" viewBox="0 0 120 120" aria-hidden="true">
 <defs>
 <linearGradient id="tone" x1="0.15" y1="0" x2=".8" y2="1"><stop stop-color="#ffdc68"/><stop offset=".62" stop-color="#ffae15"/><stop offset="1" stop-color="#ff8307"/></linearGradient>
@@ -48,7 +48,6 @@ def home(p):
 </div>
 {stage(p)}
 </div></section>
-{portrait(p)}
 {directory(p)}
 <section id="{t("analyse","analysis")}" class="wrap duo space storage">
 {storage(p)}
@@ -76,6 +75,7 @@ def home(p):
 </div>
 <div class="pair">{p.shot("gallery")}{p.shot("editor-curves")}{p.design_label()}</div>
 </section>
+{portrait(p)}
 <div class="theatre"><div class="wrap space">
 <section class="sound" id="{t("musik","music")}">
 {equalizer(p)}

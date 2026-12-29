@@ -268,8 +268,8 @@ class SiteTest(unittest.TestCase):
             page = RenderedPage(html)
             assets = {"site.css", "site.js", "fonts/geologica-latin.woff2"}
             for image in page.images:
-                # The default src is the largest export. Include all chapters,
-                # and count the header/footer icon only once.
+                # Count the fallback src across all chapters, deduplicating
+                # the header/footer icon. The browser also tests srcset choices.
                 src = image["src"]
                 self.assertIn("alt", image)
                 assets.add(urljoin(check.BASE + route, src).removeprefix(check.BASE))

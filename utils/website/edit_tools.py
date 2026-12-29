@@ -83,11 +83,13 @@ def photo(path, root, width, height, alt):
             src = root + "site/" + variants[0].name
             if len(widths) > 1:
                 options = ", ".join(f"{root}site/{v.name} {w}w" for v, w in zip(variants, widths))
-                sizes = "264px" if width < height else "(max-width: 533px) 88vw, 470px"
+                sizes = "336px" if width < height else "(max-width: 678px) 88vw, 597px"
                 attributes = f' srcset="{options}" sizes="auto, {sizes}" data-width="{width}"'
                 height = round(height * widths[0] / width)
                 width = widths[0]
-    return (f'<img loading="lazy" decoding="async" width="{width}" height="{height}" '
+    # Keep the outline in the same frame as the receding woodland photo.
+    decoding = "sync" if path.name == "subject-after.webp" else "async"
+    return (f'<img loading="lazy" decoding="{decoding}" width="{width}" height="{height}" '
             f'src="{src}"{attributes} alt="{alt}">')
 
 
@@ -114,16 +116,28 @@ def example(tool, en, caption, action, hint):
     image = photo(paths[0], root, w, h, f"{original} ({before})")
     result = photo(paths[1], root, w * scale, h * scale, f"{edited} ({after})")
     control = ""
+    options = ""
+    photo_tag, target, switch = "div", "", ""
+    if tool == "subject":
+        # A tap on the photo or on its caption operates the same native control.
+        photo_tag, target, switch = "label", ' for="subject-switch"', ' id="subject-switch"'
+        grounds = (("sand", "Sand"), ("sea", t("Petrol", "Teal")), ("clear", "Transparent"))
+        choices = "".join(
+            f'<label><input type="radio" name="ground" value="{value}"{" checked" if value == "sand" else ""}>'
+            f'<span>{label}</span></label>' for value, label in grounds)
+        options = f'''<small>{t("Probiere drei Hintergründe aus.", "Try three backgrounds.")}</small>
+<div class="grounds" role="group" aria-label="{t("Hintergrund der Vorschau", "Preview background")}">{choices}</div>'''
     if hint:
         mask = f' style="mask-image:url({root}edit/{paths[2].name})"' if tool == "object" else ""
         keys = t("Pfeiltasten zum Bewegen, Leertaste zum Anwenden.", "Use arrow keys to move and Space to apply.")
+        surface = f'<canvas aria-hidden="true"{mask}></canvas><span></span>'
         if tool == "detail":
             keys = t("Pfeiltasten zum Bewegen, Leertaste zum Zentrieren.", "Use arrow keys to move and Space to centre.")
-        control = f'''<button hidden type="button" aria-label="{hint} {keys}">
-<canvas aria-hidden="true"{mask}></canvas><span></span></button>'''
+            surface = '<span class="loupe" aria-hidden="true"></span>'
+        control = f'<button hidden type="button" aria-label="{hint} {keys}">{surface}</button>'
     return f'''<div class="edit-pair" data-edit="{tool}">
-<div class="edit-photos" style="--ratio:{w/h:.5f}">{image}{result}{control}</div>
-<label><input type="checkbox"><span>{action}</span><span>{t("Original zeigen", "Show original")}</span></label>
+<{photo_tag} class="edit-photos"{target} style="--ratio:{w/h:.5f}">{image}{result}{control}</{photo_tag}>
+<label><input type="checkbox"{switch}><span>{action}</span><span>{t("Original zeigen", "Show original")}</span></label>{options}
 {f'<small hidden>{hint}</small>' if hint else ""}</div>'''
 
 

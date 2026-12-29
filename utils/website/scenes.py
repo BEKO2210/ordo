@@ -25,52 +25,51 @@ def portrait(p, media=MEDIA):
         return ('<picture><source media="(scripting: enabled)" '
                 'srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'
                 f'<img class="{side}" src="{path}360.webp" srcset="{candidates}" '
-                f'sizes="(min-width: 1440px) 750px, (min-width: 760px) 52vw, 100vw" '
+                f'sizes="(min-width: 760px) 1086px, 94vw" '
                 f'width="360" height="480" loading="lazy" decoding="async" draggable="false" alt="{alt}"></picture>')
 
-    heading = t("Mehr Licht fürs Gesicht.", "Sun behind her. Light on her face.")
+    heading = t("Mehr Licht fürs Gesicht.", "Light up her face.")
     steps = [
-        t("Wähle „Nur ein Teil“ und dann „Kreis“.",
-          "Open Only a part and choose Circle."),
-        t("Lege den Kreis über das Gesicht und tippe auf „Weiter“.",
-          "Fit the circle around the face and tap Next."),
-        t("Stelle die Belichtung auf +1,6 und gib etwas Wärme dazu.",
-          "Set exposure to +1.6 and add a little warmth."),
-        t("Füge über „Weiteren Bereich“ einen zweiten Kreis mit +0,75 hinzu.",
-          "Choose Another area and add a second circle at +0.75."),
+        t("Wähle „Bereich“ und dann „Radialer Verlauf“.", "Under Local, choose Radial gradient.") if p.preview else
+        t("Wähle „Nur ein Teil“ und dann „Kreis“.", "Open Only a part and choose Circle."),
+        t("Lege den Kreis über das Gesicht.", "Fit the circle around her face.") if p.preview else
+        t("Lege den Kreis über das Gesicht und tippe auf „Weiter“.", "Fit the circle around her face and tap Next."),
+        t("Stelle die Belichtung auf +1,6 und gib etwas Wärme dazu.", "Set exposure to +1.6 and add a little warmth."),
+        t("Lege einen zweiten Kreis mit +0,75 darüber.", "Add another circle over the first at +0.75."),
         t("Helle mit dem Pinsel Hals und Hemd um +0,95 auf, dann die Haare um +0,55.",
           "Brush over the neck and shirt at +0.95, then the hair at +0.55."),
     ]
-    label, more = p.design_label(), ""
+    more = ""
     if p.key == "home":
-        # What one does, in words of both designs; the photo page has every value.
         steps = [
-            t("Leg einen Kreis über das Gesicht.", "Put a circle on her face."),
-            t("Dreh das Licht hoch. Himmel und Meer bleiben, wie sie sind.", "Turn up the light. Sky and sea stay as they are."),
+            t("Leg einen Kreis über das Gesicht.", "Draw a circle around her face."),
+            t("Dreh das Licht auf. Himmel und Meer bleiben, wie sie sind.", "Raise the exposure without changing the sunset."),
             t("Geh mit dem Pinsel über Hals und Haare.", "Brush a little light over her neck and hair."),
         ]
-        label = ""
         more = (f'<a class="more" href="{p.href("gallery")}#{t("gegenlicht", "backlight")}">'
                 f'{t("Alle Schritte ansehen", "See every step")}{icon("arrow")}</a>')
-    return f'''<section class="portrait" id="{t('gegenlicht','backlight')}"><div class="exposure">
-<div class="lightbox" data-portrait>
-<div class="frame" data-label="{t("Anteil des bearbeiteten Fotos", "Amount of edited photo visible")}">
+    exposure = t("Belichtung", "Exposure")
+    return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="exposure">
+<div class="lightbox">
+<div class="album-strip" aria-hidden="true"></div>
+<div class="frame" data-label="{t("Gedrückt halten für das Original", "Hold to see the original")}">
 {image("before", t("Porträt am Meer mit dem Gesicht im Schatten", "A seaside portrait with the face in shadow"))}
 {image("after", t("Dasselbe Porträt mit aufgehelltem Gesicht", "The same portrait with the face brightened"))}
 <svg class="selection" viewBox="0 0 1086 1448" aria-hidden="true">
-<g transform="translate(592 434) rotate(-4)" fill="none" stroke="white" stroke-width="3">
-<ellipse rx="255" ry="413" pathLength="1"/>
-<ellipse rx="102" ry="165" stroke-dasharray="7 7"/>
-<path d="M0 413V0H255"/>
-<g fill="white"><circle r="8"/><circle cx="255" r="10"/><circle cy="413" r="10"/></g>
+<g transform="translate(592 434) rotate(-4)" fill="none" stroke="#fff9ed" stroke-width="3">
+<ellipse rx="255" ry="413"/><ellipse rx="102" ry="165" stroke-dasharray="6 10" opacity=".42"/>
 </g></svg>
-<span class="divider" aria-hidden="true">{icon("alternative")}</span>
 </div>
-<div class="contrast"><button type="button" class="hold" title="{t("Gedrückt halten", "Press and hold")}">{t("Vorher gedrückt halten","Hold for before")}</button>
-<button type="button" class="split" hidden>{t("Vergleichen","Compare")}</button></div>
+<div class="meter">
+<div class="ruler" role="slider" aria-label="{exposure}" aria-valuemin="0" aria-valuemax="1.6" aria-valuenow="1.6" tabindex="0">
+<span>{exposure}</span><b>{t("+1,6","+1.6")}</b>
+<div aria-hidden="true"><i></i></div></div>
+<p class="compare-hint">{t("Zieh an der Skala oder halte das Foto fürs Original gedrückt.", "Drag the scale or hold the photo to see the original.")}</p>
+<p class="cue" aria-hidden="true"></p>
+</div>
+<i class="touchpoint" aria-hidden="true"></i>
 </div>
 <div class="recipe">
-{label}
 <h2>{heading}</h2>
 <ol>{''.join(f"<li>{s}</li>" for s in steps)}</ol>
 <p>{t("Fiktives Porträt. In Ordo von Hand bearbeitet, ohne KI.", "Fictional portrait. Edited by hand in Ordo, without AI.")}</p>
@@ -79,46 +78,72 @@ def portrait(p, media=MEDIA):
 
 
 def storage(p):
-    """A fixed example, with four stacks that sort by size. No estimate of savings."""
+    """Illustrative totals and the three largest files of each kind, in MB."""
     t = p.t
-    groups = (("video", "Videos", 8), ("gallery", t("Bilder", "Photos"), 5),
-              ("music", t("Musik", "Music"), 3), ("text", t("Texte", "Text"), 1))
+    groups = (
+        ("video", "Videos", 8, [
+            (760, t("Feuerwerk.mp4", "Fireworks.mp4")), (3200, t("Hochzeit.mp4", "Wedding.mp4")),
+            (1500, t("Radtour.mp4", "Bike ride.mp4"))]),
+        ("gallery", t("Bilder", "Photos"), 5, [
+            (82, "Panorama.dng"), (41, t("Alpen.dng", "Alps.dng")), (16, t("Gipfel.jpg", "Summit.jpg"))]),
+        ("music", t("Musik", "Music"), 3, [
+            (124, t("Konzert.flac", "Concert.flac")), (68, t("Zugabe.flac", "Encore.flac")),
+            (32, t("Probe.mp3", "Rehearsal.mp3"))]),
+        ("text", t("Texte", "Text"), 1, [
+            (61, "Atlas.pdf"), (45, t("Reiseführer.pdf", "Travel guide.pdf")),
+            (24, t("Fahrplan.pdf", "Timetable.pdf"))]),
+    )
+
+    def amount(mb):
+        if mb < 1000:
+            return f"{mb} MB"
+        return f"{mb / 1000:g} GB".replace(".", t(",", "."))
+
     stacks = []
-    count = 0
-    for i, (kind, label, size) in enumerate(groups):
-        # Start interleaved, then group 1 GB slabs by file type.
+    for i, (kind, label, size, files) in enumerate(groups):
+        # Deal one layer at a time, left to right. Higher layers travel less.
         slabs = []
         for j in range(size):
-            x = (count % 4 - i) * 120
-            y = (j - count // 4) * 22
-            slabs.append(f'<use href="#slab" y="{-22*j}" style="--x:{x}px;--y:{y}px"/>')
-            count += 1
-        stacks.append(f'''<div class="tower {kind}">
-<svg viewBox="0 0 120 242" aria-hidden="true">{"".join(slabs)}</svg>
-<b>{size} GB</b><span>{label}</span></div>''')
+            dx = (36, -18, 18, -36)[i]
+            slabs.append(f'<use href="#slab" y="{-21*j}" style="--x:{dx}px;--fall:{19*j-168}px;--step:{len(groups)*j+i}%"/>')
+        items = "".join(f'<li>{name} <span>{amount(mb)}</span></li>' for mb, name in sorted(files, reverse=True))
+        stacks.append(f'''<input type="radio" name="stack" id="stack-{kind}" aria-describedby="top-{kind}"{" checked" if not i else ""}>
+<label class="tower {kind}" for="stack-{kind}">
+<svg viewBox="0 0 120 242" aria-hidden="true">
+<path d="M3 199 58 176 117 199 61 227Z" style="--step:{i}%" fill="#060d2d" opacity=".48" filter="url(#ground)"/>
+{"".join(slabs)}</svg>
+<b>{size} GB</b><span>{label}</span></label>
+<ol id="top-{kind}" aria-label="{label}">{items}</ol>''')
     return f'''<figure class="map">
-<svg width="0" height="0" aria-hidden="true"><defs><g id="slab">
-<path fill="currentColor" d="M5 178 59 155 115 178V197L59 220 5 197Z"/>
-<path fill="#fff" opacity=".27" d="M5 178 59 155 115 178 59 201Z"/>
-<path fill="#081133" opacity=".2" d="M59 201 115 178V197L59 220Z"/>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<filter id="ground" y="-50%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<linearGradient id="glaze" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#fff" stop-opacity=".37"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/>
+<stop offset=".5" stop-color="#fff" stop-opacity=".25"/><stop offset=".56" stop-color="#130c34" stop-opacity=".12"/><stop offset="1" stop-color="#100a30" stop-opacity=".45"/></linearGradient>
+<g id="slab" fill="currentColor">
+<path id="block" d="M5 178Q5 175 10 173L53 155Q60 152 67 155L110 173Q115 175 115 178V193Q115 197 110 199L67 217Q60 220 53 217L10 199Q5 197 5 193Z"/>
+<use href="#block" fill="url(#edge)"/>
+<path fill="url(#glaze)" stroke="#fff" stroke-opacity=".54" d="M10 173 53 155Q60 152 67 155L110 173Q120 177 110 181L67 199Q60 202 53 199L10 181Q0 177 10 173Z"/>
+<path fill="#060d2d" opacity=".2" d="M10 196 53 214Q60 217 67 214L110 196V199L67 217Q60 220 53 217L10 199Z"/>
 </g></defs></svg>
 <div>{"".join(stacks)}</div>
-<figcaption>{t("Beispiel für die Speicherbelegung nach Dateityp", "Example of space used by file type")}</figcaption></figure>'''
+<figcaption>{t("Wähle einen Stapel für die drei größten Beispieldateien.", "Select a stack to see its three largest sample files.")}</figcaption></figure>'''
 
 
 def vault(p):
     t = p.t
     names = (t("Reisepass.pdf", "Passport.pdf"), t("Familie.jpg", "Family.jpg"), t("Notizen.txt", "Notes.txt"))
-    rows = ''.join(f'<span><b>{name}</b><s aria-hidden="true">{encoded}</s></span>'
-                   for name, encoded in zip(names, ("gB9#rKy4mU6z", "r8nJ2v!XqeS", "wK7iX3%aUQ")))
-    return f'''<figure class="lockbox">
-<div><div class="documents">{rows}</div>
-<svg viewBox="0 0 120 142" aria-hidden="true">
-<path d="M27 81V42a33 33 0 0 1 66 0v39" stroke="#88f1d8" stroke-width="13" fill="none"/>
-<rect x="4" y="56" width="112" height="82" rx="18" fill="#24c69f"/>
-<path d="M4 74q0-18 18-18h76q18 0 18 18v4H4" fill="#65e5c7"/>
-<circle cx="60" cy="94" r="10" fill="#073b42"/>
-<path d="M60 92v20" stroke="#073b42" stroke-width="9" stroke-linecap="round"/>
-</svg></div>
-<figcaption>{t("Im gesperrten Tresor sind Namen und Inhalte verschlüsselt.", "When the vault is locked, file names and contents are encrypted.")}</figcaption>
+    # Equal-width stand-ins for the illustration, never a biometric request.
+    rows = ''.join(f'<span style="--chars:{len(name)}"><b>{name}</b><s aria-hidden="true">{code[:len(name)]}</s></span>'
+                   for name, code in zip(names, ("gB9#rKy4mU6zA", "r8nJ2v!XqeS", "wK7iX3%aUQ3")))
+    return f'''<figure class="lockbox" data-vault>
+<div><div class="documents" id="documents" aria-hidden="true">{rows}</div>
+<button type="button" class="fingerprint" disabled aria-expanded="false" aria-controls="documents" aria-labelledby="vault-action">
+<span class="door" aria-hidden="true">
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<circle cx="32" cy="32" r="30" pathLength="1"/>
+<path d="M18 22a17 17 0 0 1 28-1M15 34a17 17 0 0 1 .7-7M49 27q1 7-2 14M19 41q2-4 2-10a11 11 0 1 1 22 0q0 10-5 17M23 45q4-6 4-14a5 5 0 0 1 10 0M37 36q-1 8-6 14M32 31q0 10-5 17"/>
+</svg></span></button></div>
+<figcaption><strong id="vault-action"><span>{t("Zum Öffnen Fingerabdruck gedrückt halten", "Hold the fingerprint to open")}</span><span>{t("Tresor schließen", "Close the vault")}</span></strong>
+{t("Ordo verschlüsselt auch die Dateinamen. Die Demo erfasst keine Fingerabdrücke.", "Ordo encrypts file names too. This demo collects no fingerprints.")}</figcaption>
 </figure>'''
