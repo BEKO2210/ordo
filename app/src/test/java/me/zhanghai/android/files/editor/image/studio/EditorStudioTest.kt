@@ -14,16 +14,22 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.ai.ImageAi
+import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
 import me.zhanghai.android.files.editor.image.LinearGradientMask
@@ -52,6 +58,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -99,7 +106,7 @@ class EditorStudioTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(10)
+            Thread.yield()
         }
     }
 
@@ -344,6 +351,9 @@ class EditorStudioTest {
             .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.ERASE)
         settle()
         fun words() = view<View>(R.id.studioRoot).all().filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }.toSet()
+        val brush = activity.getString(R.string.image_editor_brush_size)
+        assertEquals(activity.getString(R.string.image_editor_decrease, brush), view<View>(R.id.minus).contentDescription)
+        assertEquals(activity.getString(R.string.image_editor_increase, brush), view<View>(R.id.plus).contentDescription)
         assertTrue("paint first", "Male über das, was weg soll" in words())
         assertFalse("nothing to remove yet", "Entfernen" in words())
         model.eraseStrokes = me.zhanghai.android.files.editor.image.BrushMask(listOf(
@@ -357,6 +367,51 @@ class EditorStudioTest {
         settle()
         assertFalse("working, there is only the way to stop", "Entfernen" in words())
         assertTrue("Abbrechen" in words())
+    }
+
+    @Test
+    fun aCutoutReturnsToTheDockAndSaveExplainsTheCopyBeforeWriting() {
+        launch()
+        open(Tool.AI)
+        val fragment = activity.supportFragmentManager.fragments.single()
+        fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
+            .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.TAP)
+        mockkObject(ImageAi)
+        try {
+            every { ImageAi.autoMask(any(), any(), any()) } returns FloatArray(64 * 48) { if (it % 64 < 32) 0f else 1f }
+            model.cutoutAuto(ImageAiModel.U2NETP)
+            waitFor { model.hasCutout }
+            model.saveCutout()
+            waitFor { model.uiState.value.hasAi && view<View>(R.id.studioSave).isShown }
+            settle()
+            assertTrue(view<View>(R.id.studioUndo).contentDescription.toString().contains("Hintergrund entfernt"))
+            assertTrue(view<View>(R.id.studioCompare).isEnabled)
+            view<View>(R.id.studioSave).performClick()
+            controller!!.recreate()
+            activity = controller!!.get()
+            settle()
+            val confirm = ShadowDialog.getLatestDialog() as AlertDialog
+            assertTrue(confirm.isShowing)
+            assertEquals(activity.getString(R.string.image_editor_save_new_picture),
+                confirm.findViewById<TextView>(android.R.id.message)!!.text)
+            assertEquals(1, temp.root.list()!!.size)
+            confirm.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            waitFor { model.uiState.value.savedCopy }
+            controller!!.recreate()
+            activity = controller!!.get()
+            settle()
+            val result = ShadowDialog.getLatestDialog() as AlertDialog
+            assertEquals(activity.getString(R.string.share), result.getButton(AlertDialog.BUTTON_NEUTRAL).text)
+            assertEquals(activity.getString(R.string.view), result.getButton(AlertDialog.BUTTON_POSITIVE).text)
+            val file = model.uiState.value.exportedFile!!
+            assertEquals(file.path, result.findViewById<TextView>(android.R.id.message)!!.text)
+            assertEquals(2, temp.root.list()!!.size)
+            result.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            settle()
+            assertEquals(file.path, shadowOf(activity).resultIntent!!.getStringExtra(ImageEditorActivity.SAVED_COPY))
+        } finally {
+            unmockkObject(ImageAi)
+        }
     }
 
     @Test

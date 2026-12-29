@@ -1177,6 +1177,18 @@ private class ColorNode(
 private fun sampleBilinear(node: Node, x: Double, y: Double, destination: FloatArray, samples: Array<FloatArray>) {
     val x0 = floor(x); val y0 = floor(y); val fx = (x - x0).toFloat(); val fy = (y - y0).toFloat()
     node.read(x0, y0, samples[0]); node.read(x0 + 1, y0, samples[1]); node.read(x0, y0 + 1, samples[2]); node.read(x0 + 1, y0 + 1, samples[3])
+    if (samples[0][3] != 1f || samples[1][3] != 1f || samples[2][3] != 1f || samples[3][3] != 1f) {
+        val a = samples[0][3] * (1 - fx) * (1 - fy)
+        val b = samples[1][3] * fx * (1 - fy)
+        val c = samples[2][3] * (1 - fx) * fy
+        val d = samples[3][3] * fx * fy
+        val alpha = a + b + c + d
+        destination[3] = alpha
+        for (channel in 0..2) destination[channel] = if (alpha == 0f) 0f else
+            (samples[0][channel] * a + samples[1][channel] * b +
+                samples[2][channel] * c + samples[3][channel] * d) / alpha
+        return
+    }
     for (channel in 0..3) destination[channel] = samples[0][channel] * (1-fx)*(1-fy) + samples[1][channel]*fx*(1-fy) + samples[2][channel]*(1-fx)*fy + samples[3][channel]*fx*fy
 }
 

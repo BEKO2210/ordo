@@ -15,28 +15,64 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+internal data class AiBase(val id: String, val size: ImageSize, val mode: AiMode, val changedGeometry: Boolean = false)
+
+internal data class ImageStep(val base: AiBase?, val recipe: EditRecipe)
+
+internal data class ImageHistory(val steps: List<ImageStep>, val cursor: Int, val revision: Long)
+
 /** Pure state holder for the image editor. UI gestures bracket changes with [beginChange]/[endChange]. */
 class ImageEditorState(
     initial: EditRecipe = EditRecipe(emptyList()),
     // Differs from [initial] when unsaved edits are restored after process death: they must stay "dirty".
     private var savedRecipe: EditRecipe = initial,
     // Heal spots and masks follow the picture content through geometry changes; a free turn depends on its shape.
-    private val sourceSize: ImageSize = ImageSize(1, 1)
+    sourceSize: ImageSize = ImageSize(1, 1)
 ) {
-    private val undo = ArrayDeque<EditRecipe>()
-    private val redo = ArrayDeque<EditRecipe>()
+    private val originalSize = sourceSize
+    private val sourceSize get() = current.base?.size ?: originalSize
+    private val undo = ArrayDeque<ImageStep>()
+    private val redo = ArrayDeque<ImageStep>()
     private var gestureStart: EditRecipe? = null
     private var geometryGestureBase: EditRecipe? = null
     // While the crop tool is open, every drag maps heal spots and masks from the recipe the tool opened with, so
     // narrowing then widening keeps them; each drag is still its own undo step.
     private var geometrySession = false
 
-    var recipe: EditRecipe = initial
+    internal var current = ImageStep(null, initial)
         private set
+    var recipe: EditRecipe
+        get() = current.recipe
+        private set(value) { current = current.copy(recipe = value) }
+
+    private fun remember(before: EditRecipe) {
+        undo += current.copy(recipe = before)
+        redo.clear()
+    }
+
+    internal val previous get() = undo.lastOrNull()
+    internal val next get() = redo.lastOrNull()
+    internal val changing get() = gestureStart != null
+    internal fun history(revision: Long): ImageHistory {
+        val start = gestureStart
+        return if (start != null && start != recipe) {
+            ImageHistory(undo + current.copy(recipe = start) + current, undo.size + 1, revision)
+        } else ImageHistory(undo + current + redo.asReversed(), undo.size, revision)
+    }
+
+    internal fun load(history: ImageHistory) {
+        undo.clear()
+        redo.clear()
+        current = history.steps[history.cursor]
+        undo.addAll(history.steps.take(history.cursor))
+        redo.addAll(history.steps.drop(history.cursor + 1).asReversed())
+        geometryGestureBase = null
+        gestureStart = null
+    }
 
     val canUndo: Boolean get() = undo.isNotEmpty()
     val canRedo: Boolean get() = redo.isNotEmpty()
-    val isDirty: Boolean get() = recipe != savedRecipe
+    val isDirty: Boolean get() = current.base != null || recipe != savedRecipe
 
     fun markSaved(recipe: EditRecipe) {
         savedRecipe = recipe
@@ -86,8 +122,7 @@ class ImageEditorState(
         }
         recipe = EditRecipe(result.filterNot(EditOperation::isNeutral))
         if (gestureStart == null && recipe != before) {
-            undo += before
-            redo.clear()
+            remember(before)
         }
     }
 
@@ -113,8 +148,7 @@ class ImageEditorState(
         if (final && grouped) {
             endChange()
         } else if (final && recipe != before) {
-            undo += before
-            redo.clear()
+            remember(before)
         }
     }
 
@@ -125,8 +159,7 @@ class ImageEditorState(
         val operations = recipe.operations + operation
         requireSafeLimits(operations)
         recipe = EditRecipe(operations)
-        undo += before
-        redo.clear()
+        remember(before)
         return recipe.operations.lastIndex
     }
 
@@ -142,8 +175,7 @@ class ImageEditorState(
         if (final && grouped) {
             endChange()
         } else if (final && recipe != before) {
-            undo += before
-            redo.clear()
+            remember(before)
         }
     }
 
@@ -152,8 +184,7 @@ class ImageEditorState(
         require(recipe.operations.getOrNull(index) is LocalAdjustmentOperation)
         val before = recipe
         recipe = EditRecipe(recipe.operations.filterIndexed { operationIndex, _ -> operationIndex != index })
-        undo += before
-        redo.clear()
+        remember(before)
     }
 
     /**
@@ -169,8 +200,7 @@ class ImageEditorState(
         val operations = recipe.operations.toMutableList()
         operations[index] = operations[other].also { operations[other] = operations[index] }
         recipe = EditRecipe(operations)
-        undo += before
-        redo.clear()
+        remember(before)
         return other
     }
 
@@ -180,8 +210,7 @@ class ImageEditorState(
         val before = recipe
         recipe = EditRecipe(recipe.operations.filterNot { it.type == type })
         if (recipe != before) {
-            undo += before
-            redo.clear()
+            remember(before)
         }
     }
 
@@ -190,8 +219,7 @@ class ImageEditorState(
         val before = gestureStart ?: return
         gestureStart = null
         if (before != recipe) {
-            undo += before
-            redo.clear()
+            remember(before)
         }
     }
 
@@ -199,8 +227,8 @@ class ImageEditorState(
         endChange()
         geometryGestureBase = null
         val previous = undo.removeLastOrNull() ?: return false
-        redo += recipe
-        recipe = previous
+        redo += current
+        current = previous
         return true
     }
 
@@ -208,27 +236,24 @@ class ImageEditorState(
         endChange()
         geometryGestureBase = null
         val next = redo.removeLastOrNull() ?: return false
-        undo += recipe
-        recipe = next
+        undo += current
+        current = next
         return true
     }
 
     /** Goes back to [target], such as the recipe a tool was opened with, as one change that Undo takes back. */
-    fun restore(target: EditRecipe) {
+    fun restore(target: EditRecipe) = restoreStep(current.copy(recipe = target))
+
+    internal fun restoreStep(target: ImageStep) {
         endChange()
-        if (recipe == target) return
-        undo += recipe
+        if (current == target) return
+        geometryGestureBase = null
+        undo += current
         redo.clear()
-        recipe = target
+        current = target
     }
 
-    fun reset() {
-        endChange()
-        if (recipe == EditRecipe(emptyList())) return
-        undo += recipe
-        redo.clear()
-        recipe = EditRecipe(emptyList())
-    }
+    fun reset() = restoreStep(ImageStep(null, EditRecipe(emptyList())))
 }
 
 private fun EditOperation.mergeKey(): String = type

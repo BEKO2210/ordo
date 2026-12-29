@@ -159,6 +159,7 @@ private fun putBackCutOffFiles() {
             putBackReplacedFiles()
             // Not only before the next file job: the half of a big file would hold its space until then.
             cleanUpLeftOverPartFiles()
+            me.zhanghai.android.files.editor.image.ImageSessionDraft.cleanUp(application)
         } catch (e: Exception) {
             e.printStackTrace()
         }

@@ -51,16 +51,31 @@ object BitmapRecipeRenderer {
         val baked = if (requestedSize == null) bakeLeadingOrientation(bitmap, recipe.operations) else null
         val sourceBitmap = baked?.first ?: bitmap
         val renderRecipe = baked?.let { EditRecipe(it.second) } ?: recipe
+        try {
+            return renderPixels(BitmapSource(sourceBitmap, cacheAllPixels = requestedSize != null), renderRecipe,
+                requestedSize, tileHeight, shouldCancel, onProgress, lutResolver, onMissingLut)
+        } finally {
+            if (sourceBitmap !== bitmap) sourceBitmap.recycle()
+        }
+    }
+
+    internal fun renderPixels(
+        source: LinearPixelSource,
+        recipe: EditRecipe,
+        requestedSize: ImageSize? = null,
+        tileHeight: Int = 64,
+        shouldCancel: () -> Boolean = { false },
+        onProgress: (Float) -> Unit = {},
+        lutResolver: LutResolver? = null,
+        onMissingLut: (String) -> Unit = {}
+    ): Bitmap {
+        val outputSize = RecipeRenderer.outputSize(source.size, recipe, requestedSize)
         var output: Bitmap? = null
         var success = false
         try {
-            // Preview geometry can traverse source rows out of order, so retain its screen-sized pixel block.
-            // Full export keeps only a few source rows to avoid another 4096 x 4096 allocation.
-            val source = BitmapSource(sourceBitmap, cacheAllPixels = requestedSize != null)
-            val outputSize = RecipeRenderer.outputSize(source.size, renderRecipe, requestedSize)
             val result = Bitmap.createBitmap(outputSize.width, outputSize.height, Bitmap.Config.ARGB_8888)
             output = result
-            RecipeRenderer.renderTo(source, renderRecipe, requestedSize, tileHeight, shouldCancel, onProgress,
+            RecipeRenderer.renderTo(source, recipe, requestedSize, tileHeight, shouldCancel, onProgress,
                 lutResolver, onMissingLut) { y, height, linear ->
                 val colors = IntArray(outputSize.width * height)
                 for (index in colors.indices) {
@@ -76,7 +91,6 @@ object BitmapRecipeRenderer {
             return result
         } finally {
             if (!success) output?.recycle()
-            if (sourceBitmap !== bitmap) sourceBitmap.recycle()
         }
     }
 
@@ -118,8 +132,10 @@ object BitmapRecipeRenderer {
      * last step as [export], without rendering the pixels again.
      */
     fun write(
-        bitmap: Bitmap, sourceFile: File, outputFiles: Sequence<File>, format: ImageExportFormat, jpegQuality: Int = 95
-    ): File = write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFiles, format, jpegQuality)
+        bitmap: Bitmap, sourceFile: File, outputFiles: Sequence<File>, format: ImageExportFormat,
+        jpegQuality: Int = 95, stripMetadata: Boolean = false, beforePublish: ((File, File) -> Unit)? = null
+    ): File = write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFiles, format,
+        jpegQuality, stripMetadata, beforePublish)
 
     /**
      * Until the picture is whole it has a name of its own. Returns the file it is in then: the first of [outputFiles] (see
@@ -132,13 +148,20 @@ object BitmapRecipeRenderer {
         outputFiles: Sequence<File>,
         format: ImageExportFormat,
         jpegQuality: Int,
-        stripMetadata: Boolean = false
+        stripMetadata: Boolean = false,
+        beforePublish: ((File, File) -> Unit)? = null
     ): File = withPartFile(outputFiles.first().absoluteFile.parentFile!!, format.extension) { part ->
         writeTo(part, rendered, sourceExif, format, jpegQuality, stripMetadata)
         part.sync()
         // Takes the name in one step, which only one can do, then gives it to the picture. A kill exactly in between leaves
         // an empty file: a smaller harm than a picture of another app that has the name since the last look.
         val file = outputFiles.first { it.createNewFile() }
+        try {
+            beforePublish?.invoke(part, file)
+        } catch (e: Throwable) {
+            if (file.isFile && file.length() == 0L && !file.delete()) e.addSuppressed(IOException("Cannot release $file"))
+            throw e
+        }
         if (!part.renameTo(file)) {
             // Some drivers for cards refuse to rename over a file, an empty one too: then the name is free for a moment.
             if (!file.isFile || file.length() != 0L || !file.delete() || !part.renameTo(file)) {
@@ -190,7 +213,7 @@ object BitmapRecipeRenderer {
  * [bitmap] (recycled when replaced) with its long edge brought down to [maxEdge]. Halving with filtering first
  * averages every source pixel; one bilinear step from 8000 to 1080 px would skip most of them and alias.
  */
-private fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
+internal fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
     val target = exportSizeFor(ImageSize(bitmap.width, bitmap.height), maxEdge) ?: return bitmap
     var current = bitmap
     while (current.width / 2 >= target.width && current.height / 2 >= target.height) {
@@ -200,9 +223,12 @@ private fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
 }
 
 private fun replaceScaled(bitmap: Bitmap, width: Int, height: Int): Bitmap {
-    val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
-    if (scaled !== bitmap) bitmap.recycle()
-    return scaled
+    if (bitmap.width == width && bitmap.height == height) return bitmap
+    return try {
+        Bitmap.createScaledBitmap(bitmap, width, height, true)
+    } finally {
+        bitmap.recycle()
+    }
 }
 
 private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) : LinearPixelSource {
@@ -226,11 +252,15 @@ private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) 
             }
             rows[slot][x]
         }
-        destination[0] = srgbByteToLinear((color ushr 16) and 0xff)
-        destination[1] = srgbByteToLinear((color ushr 8) and 0xff)
-        destination[2] = srgbByteToLinear(color and 0xff)
-        destination[3] = ((color ushr 24) and 0xff) / 255f
+        readColor(color, destination)
     }
+}
+
+internal fun readColor(color: Int, destination: FloatArray) {
+    destination[0] = srgbByteToLinear((color ushr 16) and 0xff)
+    destination[1] = srgbByteToLinear((color ushr 8) and 0xff)
+    destination[2] = srgbByteToLinear(color and 0xff)
+    destination[3] = ((color ushr 24) and 0xff) / 255f
 }
 
 private const val CACHED_ROWS = 4
@@ -270,7 +300,7 @@ private fun bakeLeadingOrientation(
     return baked to (listOfNotNull(straighten) + operations.drop(count))
 }
 
-private fun exifOrientationOperations(rotationDegrees: Int, flipped: Boolean): List<EditOperation> = buildList {
+internal fun exifOrientationOperations(rotationDegrees: Int, flipped: Boolean): List<EditOperation> = buildList {
     if (flipped) add(FlipOperation(horizontal = true))
     val quarterTurns = ((rotationDegrees / 90) % 4 + 4) % 4
     if (quarterTurns != 0) add(RotateOperation(quarterTurns = quarterTurns))
