@@ -31,23 +31,21 @@ def portrait(p, media=MEDIA):
     heading = t("Mehr Licht fürs Gesicht.", "Light up her face.")
     steps = [
         t("Wähle „Bereich“ und dann „Radialer Verlauf“.", "Under Local, choose Radial gradient.") if p.preview else
-        t("Wähle „Nur ein Teil“ und dann „Kreis“.", "Open Only a part and choose Circle."),
-        t("Lege den Kreis über das Gesicht.", "Fit the circle around her face.") if p.preview else
-        t("Lege den Kreis über das Gesicht und tippe auf „Weiter“.", "Fit the circle around her face and tap Next."),
-        t("Stelle die Belichtung auf +1,6 und gib etwas Wärme dazu.", "Set exposure to +1.6 and add a little warmth."),
-        t("Lege einen zweiten Kreis mit +0,75 darüber.", "Add another circle over the first at +0.75."),
-        t("Helle mit dem Pinsel Hals und Hemd um +0,95 auf, dann die Haare um +0,55.",
-          "Brush over the neck and shirt at +0.95, then the hair at +0.55."),
+        t("Öffne „Nur ein Teil“ und wähle „Kreis“.", "Open “Only a part” and choose Circle."),
+        t("Zieh den Kreis um das Gesicht.", "Draw a circle around her face.") if p.preview else
+        t("Zieh den Kreis um das Gesicht und tippe auf „Weiter“.", "Fit the circle around her face and tap Next."),
+        t("Erhöhe die Belichtung auf +1,6 und gib etwas Wärme dazu.", "Raise the exposure to +1.6 and add a touch of warmth."),
     ]
-    more = ""
-    if p.key == "home":
-        steps = [
-            t("Leg einen Kreis über das Gesicht.", "Draw a circle around her face."),
-            t("Dreh das Licht auf. Himmel und Meer bleiben, wie sie sind.", "Raise the exposure without changing the sunset."),
-            t("Geh mit dem Pinsel über Hals und Haare.", "Brush a little light over her neck and hair."),
-        ]
-        more = (f'<a class="more" href="{p.href("gallery")}#{t("gegenlicht", "backlight")}">'
-                f'{t("Alle Schritte ansehen", "See every step")}{icon("arrow")}</a>')
+    brush = t("Mit dem Pinsel bekommen auch Hals, Hemd und Haare etwas Licht.",
+              "A few brush strokes brighten her neck, shirt and hair too.")
+    settings = t("Ein zweiter Kreis hellt das Gesicht um weitere +0,75 auf. Der Pinsel steht für Hals und Hemd auf +0,95, für die Haare auf +0,55.",
+                 "A second circle adds another +0.75 to the face. The brush adds +0.95 to the neck and shirt and +0.55 to the hair.")
+    preview = ""
+    if p.preview:
+        tool = t(
+            "Im neuen Design findest du den Kreis unter „Nur ein Teil“.",
+            "In the new design, look for Circle under “Only a part”.")
+        preview = f"<p>{p.release_label()}{tool}</p>"
     exposure = t("Belichtung", "Exposure")
     return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="exposure">
 <div class="lightbox">
@@ -64,16 +62,17 @@ def portrait(p, media=MEDIA):
 <div class="ruler" role="slider" aria-label="{exposure}" aria-valuemin="0" aria-valuemax="1.6" aria-valuenow="1.6" tabindex="0">
 <span>{exposure}</span><b>{t("+1,6","+1.6")}</b>
 <div aria-hidden="true"><i></i></div></div>
-<p class="compare-hint">{t("Zieh an der Skala oder halte das Foto fürs Original gedrückt.", "Drag the scale or hold the photo to see the original.")}</p>
-<p class="cue" aria-hidden="true"></p>
+<p class="compare-hint">{t("Skala ziehen · Foto zum Vergleich halten", "Drag the scale · Hold the photo to compare")}</p>
 </div>
 <i class="touchpoint" aria-hidden="true"></i>
 </div>
 <div class="recipe">
 <h2>{heading}</h2>
 <ol>{''.join(f"<li>{s}</li>" for s in steps)}</ol>
-<p>{t("Fiktives Porträt. In Ordo von Hand bearbeitet, ohne KI.", "Fictional portrait. Edited by hand in Ordo, without AI.")}</p>
-{more}
+<p>{brush}</p>
+<details><summary>{t("Alle Einstellungen", "Edit details")}{icon("down")}</summary>
+<p>{settings}</p>{preview}
+<p>{t("Fiktives Porträt. In Ordo von Hand bearbeitet, ohne KI.", "Fictional portrait. Edited by hand in Ordo, without AI.")}</p></details>
 </div></div></section>'''
 
 
@@ -101,17 +100,22 @@ def storage(p):
 
     stacks = []
     for i, (kind, label, size, files) in enumerate(groups):
-        # Deal one layer at a time, left to right. Higher layers travel less.
+        # Move small SVGs independently so a falling slab never repaints the
+        # whole tower. Vertical margins are relative to the 120-unit width,
+        # translations to each slab's own 70-unit height.
+        dx = (30, -15, 15, -30)[i]
         slabs = []
         for j in range(size):
-            dx = (36, -18, 18, -36)[i]
-            slabs.append(f'<use href="#slab" y="{-21*j}" style="--x:{dx}px;--fall:{19*j-168}px;--step:{len(groups)*j+i}%"/>')
+            top = (150 - 21*j) * 100 / 120
+            fall = (19*j - 168) * 100 / 70
+            slabs.append(f'<svg viewBox="0 150 120 70" aria-hidden="true" '
+                         f'style="margin-top:{top:g}%;--fall:{fall:.2f}%;--step:{len(groups)*j+i}%"><use href="#slab"/></svg>')
         items = "".join(f'<li>{name} <span>{amount(mb)}</span></li>' for mb, name in sorted(files, reverse=True))
         stacks.append(f'''<input type="radio" name="stack" id="stack-{kind}" aria-describedby="top-{kind}"{" checked" if not i else ""}>
-<label class="tower {kind}" for="stack-{kind}">
-<svg viewBox="0 0 120 242" aria-hidden="true">
-<path d="M3 199 58 176 117 199 61 227Z" style="--step:{i}%" fill="#060d2d" opacity=".48" filter="url(#ground)"/>
-{"".join(slabs)}</svg>
+<label class="tower {kind}" for="stack-{kind}" style="--x:{dx}%">
+<svg viewBox="0 0 120 242" aria-hidden="true" style="--step:{i}%">
+<path d="M3 199 58 176 117 199 61 227Z" fill="#060d2d" filter="url(#ground)"/></svg>
+{"".join(slabs)}
 <b>{size} GB</b><span>{label}</span></label>
 <ol id="top-{kind}" aria-label="{label}">{items}</ol>''')
     return f'''<figure class="map">

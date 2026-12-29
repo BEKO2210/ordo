@@ -5,12 +5,12 @@ if (typeof document === 'undefined') {
     try {
       // Decoding an HTMLImageElement to a transferable bitmap can block
       // scrolling. Decode the same cached WebPs directly in the worker.
-      const images = await Promise.all(data.map(async url => {
+      const images = await Promise.all(data.sources.map(async url => {
         const response = await fetch(url, {mode: 'same-origin', cache: 'only-if-cached'});
         if (!response.ok) throw new Error('Photo not cached');
         return createImageBitmap(await response.blob());
       }));
-      await lightLayers(images);
+      await lightLayers(images, data.width);
     } catch {
       // Two real photos still blend when the cache or the GPU is unavailable.
     } finally { self.close(); }
@@ -99,8 +99,14 @@ function setup() {
         activate(target);
       }
     });
-    const nearby = new IntersectionObserver(entries => {
+    function prepareScenes(entries, nearby) {
       for (const {target, isIntersecting} of entries) {
+        // Release the many scroll timelines of the stacks and folder when
+        // they are far away. CSS alone still drives both without scripting.
+        if (target.matches('.map, .stage')) {
+          target.classList.toggle('distant', !isIntersecting);
+          continue;
+        }
         if (!isIntersecting) continue;
         nearby.unobserve(target);
         target.querySelectorAll('source[data-defer]').forEach(el => el.remove());
@@ -112,8 +118,12 @@ function setup() {
         if (target.hasAttribute('data-eq')) initEqualizer(target);
         observer.observe(target);
       }
-    }, {rootMargin: '900px 0px'});
-    document.querySelectorAll('.photos .pair, [data-vault], [data-portrait], [data-commands], [data-tools], [data-cast], [data-eq]').forEach(scene => nearby.observe(scene));
+    }
+    const nearby = new IntersectionObserver(prepareScenes, {rootMargin: '320px 0px'});
+    document.querySelectorAll('.map, .stage, .photos .pair, [data-vault], [data-commands], [data-tools], [data-cast], [data-eq]').forEach(scene => nearby.observe(scene));
+    // Give the worker time to decode both photos before the print opens.
+    const portrait = document.querySelector('[data-portrait]');
+    if (portrait) new IntersectionObserver(prepareScenes, {rootMargin: '900px 0px'}).observe(portrait);
   }
 }
 
@@ -194,8 +204,11 @@ function initVault(scene) {
 
 // Two intermediate exposures and a feathered depth plane. Only the time of
 // arrival varies per pixel. The colour always lies between the two exports.
-async function lightLayers(images) {
-  const {width, height} = images[0];
+async function lightLayers(images, limit) {
+  // Only the moving depth plane needs display resolution. The photographs
+  // remain full resolution at either endpoint and throughout the reveal.
+  const width = Math.min(images[0].width, limit);
+  const height = Math.round(width * images[0].height / images[0].width);
   const canvas = new OffscreenCanvas(width, height);
   const gl = canvas.getContext('webgl2', {antialias: false, depth: false});
   if (!gl) return;
@@ -292,16 +305,19 @@ function initPortrait(scene) {
   const get = selector => scene.querySelector(selector);
   const frame = get('.frame'), after = get('.after'), ruler = get('.ruler');
   const circle = get('.selection'), touch = get('.touchpoint'), roll = get('.album-strip');
-  const label = get('.ruler b'), ticks = get('.ruler i'), cue = get('.cue');
+  const label = get('.ruler b'), ticks = get('.ruler i');
   const steps = [...scene.querySelectorAll('.recipe li')];
   const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)');
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = (n, a, b) => { const x = clamp((n-a)/(b-a)); return x*x*(3-2*x); };
   const decimal = document.documentElement.lang === 'de' ? ',' : '.';
   let layers = [], depth, pending, width, height, travel, start, active;
-  let p, v = 0, target, last, raf, idle, idleSince, manual, drag, held = false;
-  let value, amount = 0, step, breath = 0, previousY, restingAt = 0, press;
-  const marks = steps.length === 5 ? [0,.37,.53,.73,.83] : [0,.53,.81];
+  let p, v = 0, target, last, raf, idle, settling, manual, drag, held = false;
+  let value, amount = 0, step, breath = 0, previousY, press, lastOpen;
+  let forward = true, reverseScale = 1, lastGesture;
+  // The pin begins at .47/1.47. Reserve most of it for the light, with a
+  // minimum time even between the first and last rounded values on the dial.
+  const openEnd = .20, lightStart = .40, lightEnd = .94, seconds = 1.84;
 
   async function prepare() {
     if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap || !CSS.supports('mask-size','cover') ||
@@ -316,7 +332,8 @@ function initPortrait(scene) {
         request();
       }).catch(() => data.depth.close());
     };
-    worker.postMessage(images.map(img => img.currentSrc));
+    worker.postMessage({sources: images.map(img => img.currentSrc),
+      width: Math.round(frame.offsetWidth * Math.min(window.devicePixelRatio || 1, 2))});
   }
 
   function installLayers() {
@@ -340,6 +357,7 @@ function initPortrait(scene) {
   function measure() {
     height = frame.offsetHeight;
     width = frame.offsetWidth;
+    lastGesture = undefined;
     // The spacer and the sticky inset use the same small viewport units.
     travel = parseFloat(getComputedStyle(scene, '::after').height) || innerHeight * .84;
     const top = parseFloat(getComputedStyle(get('.exposure')).top) || 0;
@@ -355,23 +373,41 @@ function initPortrait(scene) {
   function scroll() {
     if (!active || previousY === scrollY) return;
     const raw = clamp((scrollY - start) / travel);
+    const down = previousY == null ? forward : scrollY > previousY;
+    if (down !== forward) {
+      forward = down;
+      // When the animation has run ahead during a pause, map the return
+      // journey from the displayed frame, not the old scroll position.
+      if (!down) reverseScale = (p ?? raw) / (clamp((previousY - start) / travel) || 1);
+      settling = false;
+      v = 0;
+    }
     previousY = scrollY;
-    if (manual != null && raw <= .01 && !drag && !held) manual = undefined;
-    if (manual != null || held) return;
+    if (manual != null && raw <= .01 && !drag && !held) {
+      // Rejoin the return journey at the exposure the visitor actually sees.
+      manual = undefined;
+      p = lightStart + amount * (lightEnd - lightStart);
+      v = 0;
+    }
+    if (manual != null) return;
     clearTimeout(idle);
-    // Forward travel keeps a completed exposure. Reverse from the actual
-    // stopping point, fading the offset out by the time the print returns.
-    if (raw < .02 || raw >= .9) restingAt = 0;
-    target = restingAt ? Math.min(1, raw / restingAt) : raw;
-    if (p == null) p = target;
-    idleSince = 0;
+    // At rest the print may be ahead of the scroll. Don't pay that distance
+    // back when the next swipe continues in the same direction.
+    if (p == null) p = raw >= lightEnd ? 1 : Math.min(raw, openEnd);
+    if (raw === p && (p === 0 || p === 1)) {
+      target = p;
+      return;
+    }
+    if (forward) target = Math.max(p, raw, settling ? target : 0);
+    else target = Math.min(p, raw * reverseScale);
+    settling = settling && forward && target === 1;
     idle = setTimeout(() => {
-      if (!active || manual != null || held) return;
-      if (raw >= .20) {
-        restingAt = raw < .9 ? raw : 0;
-        target = 1;
-      } else target = 0;
-      idleSince = performance.now();
+      if (!active || manual != null) return;
+      if (raw >= openEnd && (forward || p >= openEnd)) target = 1;
+      else target = forward && raw > .01 ? openEnd : 0;
+      if (!forward && raw) reverseScale = target / raw;
+      if ((target-p)*v < 0) v = 0;
+      settling = true;
       request();
     }, 140);
     request();
@@ -384,37 +420,54 @@ function initPortrait(scene) {
     last = now;
     const interactive = manual != null || held;
     if (!interactive) {
-      const rate = idleSince ? 6.5 : Math.abs(target-p) > .18 ? 17 : 35;
-      [p,v] = spring(p, v, target, rate, dt);
-      if (Math.abs(p-target) < .00025 && Math.abs(v) < .01) { p = target; v = 0; }
-      else request();
+      const rate = settling ? 12 : Math.abs(target-p) > .18 ? 17 : 35;
+      const [next, speed] = spring(p, v, target, rate, dt);
+      const pace = p < lightStart ? Math.min(lightStart, p + dt) :
+        p < lightEnd ? p + dt * (lightEnd-lightStart)/seconds : 1;
+      p = p <= target ? Math.min(next, pace, target) : Math.max(next, target);
+      v = p === next ? speed : (lightEnd-lightStart)/seconds;
+      if ((p >= lightEnd && target === 1) || (Math.abs(p-target) < .00025 && Math.abs(v) < .01)) {
+        p = target;
+        v = 0;
+      } else request();
     }
     const progress = interactive ? 1 : clamp(p);
-    const open = ease(progress, .01, .31);
-    const select = ease(progress, .345, .475);
-    const toScale = ease(progress, .46, .59);
-    const light = ease(progress, .555, .855);
+    const open = ease(progress, .01, openEnd);
+    const light = clamp((progress-lightStart)/(lightEnd-lightStart));
     const to = held ? 0 : (manual ?? light);
     const was = amount;
     amount = interactive && !drag ? to + (amount-to)*Math.exp(-dt*24) : to;
     if (Math.abs(to-amount) < .001) amount = to;
     else request();
-    const approach = 'translateY(' + (-19*(1-open)) + '%) ';
-    frame.style.transform = approach + 'scale(' + (.39 + .61*open) + ')';
-    roll.style.transform = approach + 'scale(' + (.39 - .11*open) + ')';
-    roll.style.opacity = 1 - ease(open, .12, .9);
-    circle.style.opacity = select * (1-ease(progress,.58,.735));
-    circle.style.transform = 'scale(' + (.075 + .925*select) + ')';
-    const finger = ease(progress,.29,.35) * (1-ease(progress,.73,.81));
-    touch.style.opacity = finger;
-    const x = width*.545 + toScale*(-width*.045 + 74 - 160*light) - 48*Math.sin(Math.PI*toScale);
-    const y = height*(.30+.7*toScale) + 61*toScale;
-    touch.style.transform = `translate3d(${x}px,${y}px,0) scale(${.64 + .36*finger})`;
+    if (lastOpen !== open) {
+      lastOpen = open;
+      const approach = 'translateY(' + (-19*(1-open)) + '%) ';
+      frame.style.transform = approach + 'scale(' + (.39 + .61*open) + ')';
+      roll.style.transform = approach + 'scale(' + (.39 - .11*open) + ')';
+      roll.style.opacity = 1 - ease(open, .12, .9);
+    }
+    const gesture = Math.max(.205, Math.min(.90, progress));
+    if (lastGesture !== gesture) {
+      lastGesture = gesture;
+      const select = ease(gesture, .235, .315);
+      circle.style.opacity = select * (1-ease(gesture,.41,.56));
+      circle.style.transform = 'scale(' + (.075 + .925*select) + ')';
+      const finger = ease(gesture,.205,.245) * (1-ease(gesture,.78,.90));
+      touch.style.opacity = finger;
+      const toScale = ease(gesture, .31, lightStart);
+      const x = width*.545 + toScale*(-width*.045 + 74 - 160*light) - 48*Math.sin(Math.PI*toScale);
+      const y = height*(.30+.7*toScale) + 68*toScale;
+      touch.style.transform = `translate3d(${x}px,${y}px,0) scale(${.64 + .36*finger})`;
+    }
     // A worker that finishes late joins at the next exact endpoint.
-    if (pending && (amount === 0 || amount === 1)) installLayers();
-    const n = layers.length + 1;
-    layers.forEach((layer,i) => { layer.style.opacity = amount === 1 ? 0 : clamp(amount*n-i); });
-    after.style.opacity = clamp(amount*n-n+1);
+    const install = pending && (amount === 0 || amount === 1);
+    if (install) installLayers();
+    if (install || value == null || amount !== was) {
+      const n = layers.length + 1;
+      layers.forEach((layer,i) => { layer.style.opacity = amount === 1 ? 0 : clamp(amount*n-i); });
+      after.style.opacity = clamp(amount*n-n+1);
+      ticks.style.transform = 'translateX(' + (-160*amount) + 'px)';
+    }
     if (was < 1 && amount === 1 && !interactive) breath = now;
     if (depth && breath) {
       const phase = clamp((now-breath)/1350);
@@ -424,21 +477,19 @@ function initPortrait(scene) {
       if (phase < 1 && !interactive && amount === 1) request();
       else breath = 0;
     }
-    ticks.style.transform = 'translateX(' + (-160*amount) + 'px)';
     const display = (amount*1.6).toFixed(1);
     if (display !== value) {
       value = display;
       label.textContent = (Number(value) ? '+' : '') + value.replace('.', decimal);
       ruler.setAttribute('aria-valuenow', value);
     }
-    let current = marks.length - 1;
-    while (current && progress < marks[current]) current--;
+    const current = progress < .235 ? 0 : progress < lightStart ? 1 : 2;
     if (step !== current) {
       step = current;
       steps.forEach((el,i) => el.classList.toggle('lit', step === i));
-      cue.textContent = steps[step].textContent;
     }
-    scene.classList.toggle('explaining', !interactive && progress < .93);
+    // Time spent looking at a still frame does not advance the next gesture.
+    if (!raf) last = 0;
   }
 
   function refresh() {
@@ -459,7 +510,13 @@ function initPortrait(scene) {
       clearTimeout(idle);
       raf = last = breath = 0;
       held = false;
-      p = drag = undefined;
+      drag = undefined;
+      if (!document.hidden) {
+        p = undefined;
+        forward = true;
+        settling = false;
+        reverseScale = 1;
+      }
       v = 0;
       return;
     }
@@ -477,15 +534,16 @@ function initPortrait(scene) {
   ruler.addEventListener('pointerdown', e => {
     if (e.button || !e.isPrimary) return;
     ruler.setPointerCapture(e.pointerId);
-    drag = {x:e.clientX, amount};
+    drag = {x:e.clientX, amount, moved:false};
   });
   ruler.addEventListener('pointermove', e => {
-    if (drag && e.isPrimary && Math.abs(e.clientX - drag.x) > 3) {
+    if (drag && e.isPrimary && (drag.moved || Math.abs(e.clientX - drag.x) > 3)) {
+      drag.moved = true;
       take(drag.amount + (drag.x - e.clientX)/160);
     }
   });
   ruler.addEventListener('pointerup', e => {
-    if (drag && Math.abs(e.clientX - drag.x) <= 3) {
+    if (drag && !drag.moved && Math.abs(e.clientX - drag.x) <= 3) {
       const rect = ruler.getBoundingClientRect();
       take(drag.amount + (e.clientX-rect.left-rect.width/2)/160);
     }
@@ -501,11 +559,11 @@ function initPortrait(scene) {
   function hold() {
     if (!active || held) return;
     held = true;
-    take(manual ?? 1);
+    request();
   }
   function release() { clearTimeout(press); held = false; request(); }
   frame.addEventListener('pointerdown', e => {
-    if (e.isPrimary && !e.button && active) {
+    if (e.isPrimary && !e.button && active && lastOpen === 1) {
       frame.setPointerCapture(e.pointerId);
       // A vertical swipe belongs to the page, including on the pinned photo.
       if (e.pointerType === 'touch') press = setTimeout(hold, 125);
@@ -534,55 +592,70 @@ function flyFiles(flight, forward) {
     running.forEach(animation => animation.reverse());
     return;
   }
-  const layer = flight.querySelector('.cmd-files');
-  const files = layer.querySelectorAll('g');
-  // SVG paints in document order. Cover the lip on the way up, then let
-  // each original drop behind it as it reaches the top of its curve.
-  const rise = layer.cloneNode(true);
-  rise.setAttribute('class', 'cmd-rise');
-  flight.append(rise);
-  const step = 132, travel = 700;
-  const duration = travel + (files.length - 1) * step + 180;
+  const files = flight.querySelectorAll('.cmd-files > span');
+  const info = flight.closest('.cmd-plan').querySelector('.cmd-info');
+  const transfer = flight.querySelector('.cmd-transfer');
+  const settled = getComputedStyle(transfer).getPropertyValue('--settled');
+  info.setAttribute('aria-busy', 'true');
+  // Give the leading photo time to clear its row. The next row can launch
+  // sooner as it starts on the opposite side of the grid.
+  const startTime = i => Math.floor(i / 3) * 880 + i % 3 * 360;
+  const travel = 790, last = startTime(files.length - 1) + travel;
+  const duration = last + 340;
   const timing = {duration, direction: forward ? 'normal' : 'reverse'};
   const back = [{offset: 0, transform: 'none'}];
-  const lip = [{offset: 0, transform: 'none'}, {offset: 320 / duration, transform: 'none'},
-    {offset: 600 / duration, transform: 'scale(1.05,.72)'}];
+  const lip = [{offset: 0, transform: 'none'}, {offset: 310 / duration, transform: 'none', easing: 'ease-in-out'},
+    {offset: 670 / duration, transform: 'scale(1.05,.74)'}];
   files.forEach((file, i) => {
-    const start = step * i;
-    const frame = (t, percent, transform) => ({
-      offset: (start + t * travel) / duration, offsetDistance: percent + '%', transform
+    const start = startTime(i);
+    const coord = name => Number(file.style.getPropertyValue('--' + name));
+    const x = coord('x'), y = coord('y'), apex = coord('apex');
+    const dock = coord('dock'), depth = coord('depth');
+    const bank = i % 3 - 1;
+    // The local coordinates are those of a 40 × 30 print. Percentages
+    // preserve its arc when the sheet resizes, without measuring layout.
+    const pose = (t, across, height, angle, scale = 1.2) => ({
+      offset: (start + t * travel) / duration,
+      transform: `translate(${(x+(dock-x)*across)*100/40}%,${height*100/30}%) rotate(${angle}deg) scale(${scale})`
     });
-    const tilt = i % 2 ? 10 : -10;
-    const rest = 'rotate(var(--angle, 0deg))';
-    const lift = [
-      {offset: 0, offsetDistance: '0%', transform: 'none'},
-      frame(0, 0, 'none'),
-      frame(.18, 8, `rotate(${tilt}deg) scale(1.13)`),
-      frame(.69, 78, `rotate(${-tilt}deg) scale(1.2)`)
-    ];
-    const peak = lift.at(-1);
-    rise.children[i].animate([
-      {offset: 0, opacity: 1}, ...lift, {offset: peak.offset, opacity: 1}, {offset: peak.offset, opacity: 0}
-    ], timing);
-    file.animate([...lift,
-      frame(1, 100, rest),
-      {offset: 1, offsetDistance: '100%', transform: rest}
+    const up = y - apex, down = depth - apex;
+    const takeoff = pose(0, 0, y, 0, 1);
+    const landing = pose(1, 1, depth, bank * 12, 1);
+    file.animate([
+      {...takeoff, offset: 0}, takeoff,
+      pose(.12, .005, y-up*.22, -5, 1.1),
+      pose(.23, .01, y-up*.76, -8, 1.15),
+      pose(.31, .095, apex+up*.04, -9),
+      pose(.4, .26, apex, -5),
+      pose(.63, .73, apex, 7),
+      pose(.72, .87, apex+down*.05, 10),
+      pose(.8, .96, apex+down*.24, 10, 1.15),
+      pose(.9, .995, apex+down*.72, 6+bank*6, 1.07),
+      landing, {...landing, offset: 1}
     ], timing);
     const hit = start + travel;
-    const bank = i % 3 - 1;
-    back.push({offset: (hit - 80) / duration, transform: 'none'},
-      {offset: hit / duration, transform: `rotate(${bank * 2}deg) scale(1.015,.95)`});
-    lip.push({offset: (hit - 80) / duration, transform: 'scale(1.05,.72)'},
-      {offset: hit / duration, transform: `rotate(${bank * 2}deg) scale(1.07,.63)`});
+    back.push({offset: (hit - 100) / duration, transform: 'none', easing: 'ease-in'},
+      {offset: hit / duration, transform: `rotate(${bank * 2}deg) scale(1.02,.94)`, easing: 'ease-out'});
+    lip.push({offset: (hit - 100) / duration, transform: 'scale(1.05,.74)', easing: 'ease-in'},
+      {offset: hit / duration, transform: `rotate(${bank * 2}deg) scale(1.07,.6)`, easing: 'ease-out'});
   });
   back.push({offset: 1, transform: 'none'});
-  lip.push({offset: 1, transform: 'none'});
+  lip.push({offset: (last + 200) / duration, transform: 'none'}, {offset: 1, transform: 'none'});
   flight.querySelector('.cmd-back').animate(back, timing);
   const cover = flight.querySelector('.cmd-lip').animate(lip, timing);
-  cover.oncancel = cover.onfinish = () => rise.remove();
+  transfer.animate([
+    {offset: 0, transform: 'none'},
+    {offset: (last - 40) / duration, transform: 'none', easing: 'ease-in-out'},
+    {offset: 1, transform: settled}
+  ], timing);
+  flight.querySelector('.cmd-check').animate([
+    {offset: 0, opacity: 0}, {offset: (last + 150) / duration, opacity: 0}, {offset: 1, opacity: 1}
+  ], timing);
+  cover.oncancel = cover.onfinish = () => info.removeAttribute('aria-busy');
 }
 
-// Start once the sentence is in view. Untyped letters keep their space to avoid reflow.
+// Measure the wrapped lines once. Reveal the original text without reflowing
+// the sheet or changing the accessible sentence for every keystroke.
 function initCommands(scene) {
   if (!CSS.supports('selector(:has(*))')) return;
   const active = () => !reduce.matches && scene.classList.contains('is-active');
@@ -592,11 +665,13 @@ function initCommands(scene) {
       flight.getAnimations?.({subtree: true}).forEach(animation => animation.cancel());
     }
   }
-  if (Element.prototype.getAnimations && CSS.supports('offset-path', 'path("M0 0L1 1")')) {
+  if (Element.prototype.getAnimations && Element.prototype.animate) {
     for (const flight of flights) {
       const details = flight.closest('.cmd-plan').querySelector('details');
-      details.addEventListener('toggle', () => {
-        if (active()) flyFiles(flight, details.open);
+      details.querySelector('summary').addEventListener('click', () => {
+        if (!active()) return;
+        if (flight.getBoundingClientRect().top < 0) flight.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        flyFiles(flight, !details.open);
       });
     }
   }
@@ -612,25 +687,28 @@ function initCommands(scene) {
     const selected = scene.querySelector('input:checked').value;
     const panel = scene.querySelectorAll('.cmd-case')[selected];
     if (panel.querySelector('details').open) return;
-    const line = panel.querySelector('.cmd-sentence span');
-    const text = line.textContent;
-    const tail = document.createElement('span');
-    tail.className = 'cmd-tail';
-    line.append(tail);
-    let cursor = 0, timer, next = performance.now();
+    const text = panel.querySelector('.cmd-sentence span');
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const lines = [...range.getClientRects()];
+    const width = lines.reduce((sum, line) => sum + line.width, 0);
+    if (!width) return;
+    let delay = 0;
+    const covers = lines.map((line, i) => {
+      const count = Math.max(1, Math.round(text.textContent.length * line.width / width));
+      const cover = document.createElement('span');
+      cover.className = 'cmd-tail';
+      cover.style.cssText = `top:${100 * i / lines.length}%;height:${100 / lines.length}%;width:${line.width + 1}px;
+        --letters:${count};--duration:${count * 21}ms;--delay:${delay}ms`;
+      delay += count * 21;
+      return cover;
+    });
     stop = () => {
-      clearTimeout(timer);
-      line.textContent = text;
+      covers.forEach(cover => cover.remove());
       stop = () => {};
     };
-    function tick() {
-      if (++cursor >= text.length) return stop();
-      line.firstChild.data = text.slice(0, cursor);
-      tail.textContent = text.slice(cursor);
-      next += text[cursor] === ' ' ? 42 : 18;
-      timer = setTimeout(tick, next - performance.now());
-    }
-    tick();
+    covers.at(-1).addEventListener('animationend', stop, {once: true});
+    text.append(...covers);
   }
   function watch() {
     if (active()) {
@@ -663,13 +741,13 @@ function paintBrush(ctx, after, diameter, imageHeight, paint) {
   const duration = 260;
   let strokes = [], path, frame;
 
-  function draw(now) {
+  function draw(now, finish = false) {
     if (path) {
       strokes.push({path, start: now});
       path = null;
     }
     for (const stroke of strokes) {
-      const t = !paint || reduce.matches ? 1 : Math.min(1, (now - stroke.start) / duration);
+      const t = finish || !paint || reduce.matches ? 1 : Math.min(1, (now - stroke.start) / duration);
       // The tip draws every frame. Repaint older marks only as the sand spreads.
       const step = Math.floor(t * 6);
       if (step === stroke.step) continue;
@@ -689,6 +767,11 @@ function paintBrush(ctx, after, diameter, imageHeight, paint) {
       // Some engines discard zero-length paths on taps and Space.
       path.lineTo(x === a && y === b ? a + .01 : a, b - top);
       if (!frame) frame = requestAnimationFrame(draw);
+    },
+    finish() {
+      if (!frame) return;
+      cancelAnimationFrame(frame);
+      draw(0, true);
     },
     reset() {
       cancelAnimationFrame(frame);
@@ -744,15 +827,19 @@ function initTools(scene) {
       after.dataset.width || after.getAttribute('width'));
     const h = Math.round(w * before.getAttribute('height') / before.getAttribute('width'));
     const d = lens ? 2 * Math.round(w * .2) : Math.round(w * .14);
-    let x = w * (lens ? .56 : paint ? .315 : .5), y = h * (lens ? .25 : .5);
-    let frame, brush, glass;
+    const startX = w * (lens ? .56 : paint ? .315 : .22);
+    const startY = h * (lens ? .25 : paint ? .54 : .145);
+    let x = startX, y = startY;
+    let frame, brush, glass, reflection;
 
     function position() {
       frame = 0;
       const offset = (v, max) => (lens ? Math.max(.57, Math.min(max/d - .57, v/d)) : v/d) * 100 - 50;
       ring.style.transform = `translate(${offset(x,w)}%, ${offset(y,h)}%)`;
       if (lens) {
-        ring.style.setProperty('--light', reduce.matches ? '-18deg' : 10 - 58 * x / w + 23 * y / h + 'deg');
+        // Rotate just the highlight. An inherited variable invalidated
+        // every clipped image under the glass on each pointer sample.
+        reflection.style.transform = `rotate(${reduce.matches ? -18 : 10 - 58 * x / w + 23 * y / h}deg)`;
         glass(x, y);
       }
     }
@@ -790,14 +877,28 @@ function initTools(scene) {
     });
     pair.querySelector('input').addEventListener('change', () => {
       brush?.reset();
-      if (paint) move(w * .315, h * .5);
+      if (paint) move(startX, startY);
+    });
+    // Keep completed edits when the user leaves this tool or the tab.
+    function finish() {
+      if (frame) { cancelAnimationFrame(frame); position(); }
+      brush?.finish();
+    }
+    scene.addEventListener('scenechange', () => {
+      if (!scene.classList.contains('is-active')) finish();
+    });
+    scene.addEventListener('change', e => {
+      if (e.target.name === 'edit-tool') finish();
     });
     function ready() {
       // The JPEG header alone can report a width before drawImage works.
       if (!button.hidden || ![before, after].every(img => img.complete && img.naturalWidth)) return;
       ring.style.setProperty('--diameter', d / w * 100 + '%');
-      if (lens) glass = makeGlass(ring, before, after, d, w, h);
-      else {
+      if (lens) {
+        glass = makeGlass(ring, before, after, d, w, h);
+        reflection = document.createElement('b');
+        ring.append(reflection);
+      } else {
         canvas.width = w;
         // Only the centre 40% of the beach contains painted pixels.
         canvas.height = paint ? Math.round(h * .4) : h;
@@ -816,7 +917,7 @@ function initTools(scene) {
 // Only the transport position needs JS updates, at tenths of a second.
 function initCast(scene) {
   const find = sel => scene.querySelector(sel);
-  const play = find('.play'), osd = find('.osd');
+  const play = find('.play'), osd = find('.osd'), remote = find('.remote');
   const [seek, volume] = scene.querySelectorAll('input');
   if (!play.animate) return;
   const film = [];
@@ -859,6 +960,7 @@ function initCast(scene) {
       layer.cancel();
     }
     intro = [];
+    remote.style.pointerEvents = '';
   }
   function cast(timeline) {
     endIntro();
@@ -876,7 +978,8 @@ function initCast(scene) {
       intro.push(find(selector).animate(frames, {...timing, fill: 'both'}));
     }
     light('.mobile-film', {opacity: [1, 1, .9, 0, 0]});
-    light('.remote', {opacity: [0, 0, 0, .25, 1], pointerEvents: ['none', 'none', 'none', 'auto']});
+    remote.style.pointerEvents = 'none';
+    light('.remote', {opacity: [0, 0, 0, .25, 1]});
     light('.beam', {
       opacity: [0, .5, 1, .18, 0],
       transform: ['scale(.05)', 'scale(.36)', 'scale(1)', 'scale(1)', 'scale(1)']
@@ -895,11 +998,15 @@ function initCast(scene) {
     };
   }
   scene.addEventListener('scenechange', () => {
-    if (!scene.classList.contains('is-active') && intro[0]?.timeline === document.timeline) endIntro();
+    if (!scene.classList.contains('is-active')) {
+      if (intro[0]?.timeline === document.timeline) endIntro();
+      clearTimeout(timer);
+      osd.textContent = '';
+    }
     update();
   });
   reduce.addEventListener?.('change', () => { endIntro(); playing = false; update(); });
-  find('.remote').addEventListener('focusin', endIntro);
+  remote.addEventListener('focusin', endIntro);
   find('.recast').onclick = () => { cast(); if (reduce.matches) show('0:00'); };
   play.onclick = () => {
     endIntro();
@@ -931,25 +1038,36 @@ function initEqualizer(scene) {
   const button = scene.querySelector('button');
   const output = scene.querySelector('output');
   const context = window.AudioContext || window.webkitAudioContext;
-  let index, gains, band = 0, filters = [], audio, timer;
-  function draw() {
-    const curve = curves[index];
-    const points = curve.querySelector('polyline').points;
-    curve.querySelectorAll('circle').forEach((dot, i) => {
-      points[i].y = 105 - gains[i] * 10;
-      dot.setAttribute('cy', points[i].y);
-      dot.classList.toggle('selected', band === i);
-    });
+  let index, gains, band = 0, filters = [], audio, timer, phases;
+  function drawWave() {
+    // The static presets already include their exact waves. Sample the ten
+    // components once on the first edit and reuse them throughout each drag.
+    phases ||= Array.from({length: 185}, (_,i) =>
+      cycles.map((n,j) => Math.sin(n * i * Math.PI / 92 + j*j)));
     const amps = gains.map(g => 5 * Math.pow(10, g / 20));
-    const samples = [];
-    for (let i = 0; i <= 184; i++) {
+    const samples = phases.map(row => {
       let y = 0;
-      for (let j = 0; j < 10; j++) y += amps[j] * Math.sin(cycles[j] * i * Math.PI / 92 + j*j);
-      samples.push(y);
-    }
+      for (let j = 0; j < 10; j++) y += amps[j] * row[j];
+      return y;
+    });
     // Boosting several bands at once can otherwise draw over the controls.
     const scale = 47 / Math.max(47, ...samples.map(Math.abs));
     paths[index].setAttribute('d', 'M' + samples.map((y,i) => 3*i + ' ' + Math.round(50 - scale*y)).join(' '));
+  }
+  function draw() {
+    const curve = curves[index];
+    const points = curve.querySelector('polyline').points;
+    let changed = false;
+    curve.querySelectorAll('circle').forEach((dot, i) => {
+      const y = 105 - gains[i] * 10;
+      if (points[i].y !== y) {
+        points[i].y = y;
+        dot.setAttribute('cy', y);
+        changed = true;
+      }
+      dot.classList.toggle('selected', band === i);
+    });
+    if (changed) drawWave();
     const db = gains[band];
     output.textContent = hz[band] + ' Hz · ' + (db > 0 ? '+' : '') + db + ' dB';
     surface.setAttribute('aria-valuenow', db);
@@ -980,20 +1098,41 @@ function initEqualizer(scene) {
     e.preventDefault();
     draw();
   };
-  function drag(e) {
-    if (!surface.hasPointerCapture(e.pointerId)) return;
-    const rect = surface.getBoundingClientRect();
-    gains[band] = clamp(Math.round(14 - 28 * (e.clientY - rect.top) / rect.height));
-    draw();
-  }
+  let press;
   surface.onpointerdown = e => {
     if (e.button || !e.isPrimary) return;
-    const r = surface.getBoundingClientRect();
-    band = Math.max(0, Math.min(9, Math.round(((e.clientX-r.left)*552/r.width - 24)/56)));
     surface.setPointerCapture(e.pointerId);
-    drag(e);
+    press = {id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false};
   };
-  surface.onpointermove = drag;
+  function adjust(e, released) {
+    if (!press || press.id !== e.pointerId) return;
+    if (!press.dragging) {
+      const dx = Math.abs(e.clientX - press.x), dy = Math.abs(e.clientY - press.y);
+      if (Math.max(dx, dy) <= 5) {
+        if (!released) return;
+      } else {
+        // A finger moving along the gain axis can still start a page scroll.
+        if (e.pointerType === 'touch' || dx >= dy) {
+          press = null;
+          return;
+        }
+        press.dragging = true;
+      }
+    }
+    const r = surface.getBoundingClientRect();
+    const next = Math.max(0, Math.min(9, Math.round(((press.x-r.left)*552/r.width - 24)/56)));
+    const db = clamp(Math.round(14 - 28 * (e.clientY - r.top) / r.height));
+    if (released) press = null;
+    if (band === next && gains[band] === db) return;
+    band = next;
+    gains[band] = db;
+    draw();
+  }
+  surface.onpointermove = e => adjust(e, false);
+  surface.onpointerup = e => adjust(e, true);
+  surface.onpointercancel = surface.onlostpointercapture = e => {
+    if (press?.id === e.pointerId) press = null;
+  };
   preset();
   scene.classList.add('ready');
 
@@ -1045,5 +1184,5 @@ function initEqualizer(scene) {
     button.setAttribute('aria-pressed', true);
     timer = setTimeout(stop, 4300);
   };
-  scene.addEventListener('scenechange', () => { if (!scene.classList.contains('is-active')) stop(); });
+  scene.addEventListener('scenechange', () => { if (audio && !scene.classList.contains('is-active')) stop(); });
 }

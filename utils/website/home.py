@@ -36,6 +36,7 @@ def stage(p):
 
 def home(p):
     t = p.t
+    features, guides = directory(p)
     first, second = p.heading.split(". ", 1)
     lead = t("Ordo ist dein kostenloser Dateimanager für Android mit Fotoeditor, Musik- und Videoplayer. Open Source, ohne Werbung und Tracking.",
              "Ordo is a free file manager for Android. Organize files, edit photos and play music and videos in one open-source app. No ads or tracking.")
@@ -48,7 +49,7 @@ def home(p):
 </div>
 {stage(p)}
 </div></section>
-{directory(p)}
+{features}
 <section id="{t("analyse","analysis")}" class="wrap duo space storage">
 {storage(p)}
 <div class="copy">
@@ -108,4 +109,5 @@ def home(p):
 {p.more(GITHUB, t("Quellcode auf GitHub", "Read the code on GitHub"))}
 {p.more("alternative")}</div>
 </div></section>
+{guides}
 {p.questions()}'''

@@ -49,17 +49,22 @@ class WebsiteExamplesTest(unittest.TestCase):
                             actual = webp_size(page.parent / path)[0]
                             self.assertEqual(f"{actual}w", width, path)
 
-    def test_index_links_every_guide_and_feature_before_first_chapter(self):
+    def test_home_features_precede_scenes_and_guides_follow_them(self):
+        self.assertCountEqual(site.ARTICLES, site.FEATURES + site.READING)
         for lang in site.LANGS:
             p = site.Page("home", lang, [])
-            directory = illustrations.directory(p)
             html = p.body()
-            self.assertLess(html.index(directory), html.index("space storage"))
-            links = re.findall(r'<a href="([^"]+)">(.*?)</a>', directory, flags=re.S)
-            self.assertCountEqual([p.href(k) for k in site.ARTICLES], [url for url, _ in links])
-            for url, label in links:
-                self.assertRegex(label, r'<img |<svg class="art"', url)
-                self.assertRegex(re.sub("<[^>]+>", "", label), r"\w{3}", url)
+            features, guides = re.findall(r'<nav class="wrap directory .*?</nav>', html, re.S)
+            self.assertLess(html.index('class="hero"'), html.index(features))
+            self.assertLess(html.index(features), html.index("space storage"))
+            self.assertLess(html.index("space safe"), html.index(guides))
+            self.assertLess(html.index(guides), html.index(p.questions()))
+            for directory, keys in ((features, site.FEATURES), (guides, site.READING)):
+                links = re.findall(r'<a href="([^"]+)">(.*?)</a>', directory, flags=re.S)
+                self.assertEqual([p.href(k) for k in keys], [url for url, _ in links])
+                for url, label in links:
+                    self.assertRegex(label, r'<img |<svg class="art"', url)
+                    self.assertRegex(re.sub("<[^>]+>", "", label), r"\w{3}", url)
 
     def test_every_chapter_has_a_visual_and_an_illustrated_next_step(self):
         for key, article in site.ARTICLES.items():

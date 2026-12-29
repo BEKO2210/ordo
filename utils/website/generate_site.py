@@ -214,7 +214,7 @@ class Page:
         return f"{prefix}{w}", sources, sizes, w, h
 
     def shot(self, name, style="", eager=False, *, decorative=False):
-        sizes = "80px" if decorative and self.key == "home" else None
+        sizes = None
         if "inset" in style.split():
             sizes = "(min-width: 621px) 240px, (min-width: 377px) 288px, 77vw"
         src, candidates, sizes, w, h = self.image_data(name, sizes)

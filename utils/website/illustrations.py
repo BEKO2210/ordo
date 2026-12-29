@@ -47,13 +47,12 @@ def art(key):
     return f'<svg class="art" viewBox="0 0 80 70" width="80" height="70" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ART[key]}</svg>'
 
 
-def film(p, decorative=False):
+def film(p):
     """Three original planes. All share the same 16:9 aperture on both devices."""
     path = p.root + "media/site/"
     return (f'<img class="lake" src="{path}alpenglow.svg" width="1600" height="900" loading="lazy" alt="">'
-            + ("" if decorative else
-               f'<img class="sail" src="{path}sail.svg" width="330" height="420" loading="lazy" alt="">'
-               f'<img class="pines" src="{path}pines.svg" width="1600" height="900" loading="lazy" alt="">'))
+            f'<img class="sail" src="{path}sail.svg" width="330" height="420" loading="lazy" alt="">'
+            f'<img class="pines" src="{path}pines.svg" width="1600" height="900" loading="lazy" alt="">')
 
 
 def television(p):
@@ -83,28 +82,18 @@ def television(p):
 </figure>'''
 
 
-def thumbnail(p, key):
-    if key not in ("gallery", "music", "video"):
-        return art(key)
-    if key == "video":
-        picture = film(p, decorative=True)
-    else:
-        picture = p.shot(SHOTS[key], decorative=True)
-    return f'<span class="print {key}" aria-hidden="true">{picture}</span>'
-
-
 def directory(p):
     t = p.t
     titles = {
+        "gallery": t("Fotos bearbeiten", "Edit photos"),
+        "music": t("Musik hören", "Play music"),
+        "video": t("Videos abspielen", "Watch videos"),
+        "ai": t("Mit KI sortieren", "Sort files with AI"),
+        "vault": t("Tresor einrichten", "Set up a vault"),
         "media": t("Dateien und Medien verwalten", "Manage files and media"),
         "offline": t("Läuft Offline-KI auf meinem Handy?", "Can my phone run offline AI?"),
         "private": t("Datenschutz und Open Source", "Privacy and open source"),
         "alternative": t("Ordo oder Files by Google?", "Ordo or Files by Google?"),
-        "gallery": t("Fotos finden und bearbeiten", "Find and edit photos"),
-        "music": t("Musik und Hörbücher hören", "Listen to music and audiobooks"),
-        "video": t("Videos auf Handy und TV abspielen", "Watch videos on your phone or TV"),
-        "ai": t("Dateien mit KI-Befehlen sortieren", "Sort files with AI commands"),
-        "vault": t("Tresor und Sicherung einrichten", "Set up the vault and backups"),
     }
     details = {
         "media": t("Vom USB-Stick bis zum Heimserver", "From USB drives to home servers"),
@@ -113,16 +102,16 @@ def directory(p):
         "alternative": t("Funktionen vergleichen und wechseln", "Compare features and switch safely"),
     }
 
-    def column(keys, heading):
+    def links(keys, heading, name):
         rows = []
         for k in keys:
             caption = f'<small>{details[k]}</small>' if k in details else ""
-            rows.append(f'<a href="{p.href(k)}">{thumbnail(p, k)}<span>{titles[k]}{caption}</span>{icon("arrow")}</a>')
-        return f'<section><h2>{heading}</h2>{"".join(rows)}</section>'
+            rows.append(f'<li><a href="{p.href(k)}">{art(k)}<span>{titles[k]}{caption}</span>{icon("arrow")}</a></li>')
+        return f'''<nav class="wrap directory {name}" aria-labelledby="{name}">
+<h2 id="{name}">{heading}</h2><ul>{"".join(rows)}</ul></nav>'''
 
-    return f'''<nav class="wrap directory" aria-label="{t("Ordo entdecken","Explore Ordo")}">
-{column(READING, t("Ratgeber", "Guides"))}
-{column(FEATURES, t("Funktionen", "Features"))}</nav>'''
+    return (links(FEATURES, t("Funktionen", "Features"), "features"),
+            links(READING, t("Ratgeber", "Guides"), "guides"))
 
 
 # The headline describes why the particular destination follows from this page.

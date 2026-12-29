@@ -12,8 +12,8 @@ Ziehst du die Höhen auf, zeichnen sich feine Spitzen auf den unveränderten lan
 
 ## Gesicht
 
-Aus der Galerie löst sich das Gegenlichtfoto. Ein Fingertipp zeichnet den weichen Kreis, dann zieht der Finger die Belichtungsskala unter der Mittelmarke entlang.
-Die Abendsonne erreicht erst die linke Wange, dann Nase und Stirn, zuletzt die Augen. Der Kreis verschwindet und das fertig bearbeitete Porträt bleibt stehen.
+Das Gegenlichtfoto wächst aus der Galerie und öffnet sich auch dann ganz, wenn der Finger ruht. Ein Kreis grenzt das Gesicht ein, die Skala darunter zeigt die Belichtung.
+Das Licht wandert über Wange, Nase und Stirn bis in die Augen. Auch nach einem schnellen Wisch nimmt es sich dafür mindestens 1,6 Sekunden Zeit.
 
 ## Dateien
 **Speicher** Die Höhe der Stapel zeigt, welche Dateitypen am meisten Platz brauchen. Ein Tipp zeigt die größten Dateien zuerst.

@@ -6,7 +6,7 @@ Die statischen Seiten in [docs](../../docs) funktionieren direkt auf GitHub Page
 
 Ein blauer Ordner rahmt die echte Android-Startseite ein und greift das Ordo-Logo auf.
 Neben dem Bild steht, dass Ordo deine Dateien kostenlos und ohne Werbung verwaltet, und ein Tipp führt zu Google Play.
-Neun bebilderte Einstiege führen direkt zu den Funktionen und Ratgebern.
+Fünf bebilderte Links führen zu den Funktionen, die vier Ratgeber folgen weiter unten.
 Am Meer wächst ein Foto aus der Galerie, die Sonne erreicht die Wange und zuletzt leuchten die Augen auf.
 Jede weitere Bewegung folgt einer Handlung in Ordo, während die Anleitung an ihrem Platz bleibt.
 
@@ -16,9 +16,9 @@ Jede weitere Bewegung folgt einer Handlung in Ordo, während die Anleitung an ih
 
 ### Änderungen an den bestehenden Seiten
 
-- **Startseite** behält den schnellen Download, die fünf Bereiche und die vier Ratgeber direkt nach dem Einstieg. Die Speicheranalyse sortiert Beispieldateien nach Typ. Jeder Stapel zeigt auf Wunsch die drei größten Dateien. Neue Abschnitte zeigen den Weg vom Satz zum Dateiplan und die Bearbeitung eines Gegenlichtporträts. Links führen direkt zu den Werkzeugen und den Systemanforderungen.
-- **Galerie und Bildeditor** zeigen dasselbe Porträt in voller Abschnittsbreite mit fünf Arbeitsschritten. Unter dem Foto lassen sich sechs Werkzeuge auf einer gemeinsamen Fläche ausprobieren oder nachlesen. Jedes nennt den Download und erklärt, was auf dem Handy passiert. Beim Teilen eines oder mehrerer bearbeiteter Bilder gilt die Wahl zwischen bearbeiteter Fassung und Original für die ganze Auswahl. Das gilt seit 1.3.10 für Galerie, Dateiliste, zuletzt verwendete Dateien und Bildbetrachter.
-- **KI-Befehle** ersetzen die frühere Abbildung und den Testclip durch eine ausdrücklich gekennzeichnete Demo. Auf der Startseite und in der Anleitung kannst du Fotos oder MP3-Dateien verschieben und PDFs kopieren. Der Plan zeigt die Dateinamen vor der Bestätigung. Neun echte Vorschaubilder landen nacheinander im Ordner. Beim Kopieren bleiben die Originale liegen. Rückgängig führt die Bewegung zurück. Die Vorschaubilder für geteilte Links zur Demo und zum Offline-Ratgeber sind ebenfalls aktualisiert.
+- **Startseite** bietet direkt nach dem Download eine kurze Liste der fünf Bereiche. Die vier Ratgeber stehen zwischen Datenschutz und häufigen Fragen. Die Speicheranalyse sortiert Beispieldateien nach Typ. Jeder Stapel zeigt auf Wunsch die drei größten Dateien. Neue Abschnitte zeigen den Weg vom Satz zum Dateiplan und die Bearbeitung eines Gegenlichtporträts. Links führen direkt zu den Werkzeugen und den Systemanforderungen.
+- **Galerie und Bildeditor** zeigen dasselbe Porträt in voller Abschnittsbreite mit drei kurzen Schritten ohne Nummern. Ein Satz erklärt die Pinselstriche. Die genauen Werte und der abweichende Name des Werkzeugs stehen unter „Alle Einstellungen“. Unter dem Foto lassen sich sechs Werkzeuge auf einer gemeinsamen Fläche ausprobieren oder nachlesen. Jedes nennt den Download und erklärt, was auf dem Handy passiert. Beim Teilen eines oder mehrerer bearbeiteter Bilder gilt die Wahl zwischen bearbeiteter Fassung und Original für die ganze Auswahl. Das gilt seit 1.3.10 für Galerie, Dateiliste, zuletzt verwendete Dateien und Bildbetrachter.
+- **KI-Befehle** ersetzen die frühere Abbildung und den Testclip durch eine ausdrücklich gekennzeichnete Demo. Auf der Startseite und in der Anleitung kannst du Fotos oder MP3-Dateien verschieben und PDFs kopieren. Der Plan zeigt die Dateinamen vor der Bestätigung. Neun Fotos stehen in drei Reihen neben dem Ordner. Jedes Bild hebt für 790 ms ab und fliegt auf einer eigenen Kurve hinter die Ordnerklappe. Der ganze Ablauf dauert 3,61 Sekunden. Beim Kopieren bleiben die Originale liegen. Rückgängig führt die Bewegung zurück. Die Vorschaubilder für geteilte Links zur Demo und zum Offline-Ratgeber sind ebenfalls aktualisiert.
 - **Musik** verbindet drei echte Equalizer-Kurven aus `AudioSettings.kt` mit einem veränderbaren Zehn-Band-Equalizer. Die Welle betont tiefe oder hohe Anteile desselben Signals. Die Hörprobe entsteht mit Web Audio erst auf Wunsch.
 - **Video** führt das Licht vom Handy auf den Fernseher im Abendzimmer. Ein selbst gezeichneter, stummer Film läuft auf mehreren Ebenen. Das Handy wird zur Fernbedienung. Wiedergabe und Position ändern den Film, die Lautstärke erscheint auf dem Bildschirm. Die Video-Playlists und „Als Musik abspielen“ sind für 1.4.0 gekennzeichnet.
 - **Tresor und Sicherung** zeigen beim Schließen der Tür, wie die Namen Buchstabe für Buchstabe unlesbar werden. Zum Öffnen hältst du das Fingerabdruckfeld kurz gedrückt. Die Demo misst nur die Dauer. Die Anleitung führt von der Sicherung mit Passwort auf USB bis zur Wiederherstellung.
@@ -82,7 +82,7 @@ python3 utils/website/check.py
 python3 -m unittest discover -s utils/website
 python3 -m unittest discover -s utils/readme
 node --check docs/site.js
-node utils/website/test_motion.mjs
+node --test --test-isolation=none utils/website/test_*.mjs
 ```
 
 [content.py](content.py) enthält Pfade, Beschriftungen, Alternativtexte, Zielversion und Änderungsdatum. Bei Inhaltsänderungen `LASTMOD` auf das tatsächliche Änderungsdatum setzen. Neue Versionshinweise stehen in [releases-de.html](releases-de.html) und [releases-en.html](releases-en.html). Dazu [llms.md](llms.md) abgleichen. [home.py](home.py), [areas.py](areas.py) und [guides.py](guides.py) verwenden Querverweise wie `[Wortlaut](gallery)`. [examples.py](examples.py) ordnet Abschnitten über Seitenschlüssel und Position eine Abbildung zu. Nach Umstellungen beide Sprachen kontrollieren.
@@ -95,7 +95,7 @@ Die App-Aufnahmen liegen in [de/new](../../docs/screenshots/de/new) und [en/new]
 
 Die Ausgangsbilder der Fotowerkzeuge sind generiert, alle abgebildeten Personen erfunden. Die Ergebnisse stammen aus Ordo 1.4.0 auf einem Handy. [MATERIAL.md](MATERIAL.md) dokumentiert die Schritte und Abmessungen. Die Website zeigt nur die gelieferten Aufnahmen und daraus erzeugte WebP-Dateien. Kein CSS-Filter erzeugt ein Bearbeitungsergebnis. [Bildnachweise](../../docs/screenshots/CREDITS.md)
 
-- [scenes.py](scenes.py) prüft das Porträtpaar und die WebP-Größen 360, 720 und 1086 Pixel. Für den Vergleich das Bild gedrückt halten, auf der Tastatur die Leertaste oder Eingabetaste. Die Skala unter dem Foto unterstützt Ziehen, Tippen, Pfeiltasten, Bild auf und ab, Pos1 und Ende. Der Wert zeigt die Belichtung des ersten Kreises. Das fertige Bild enthält alle fünf Arbeitsschritte. Die Skala vergleicht die gelieferten Fassungen und rechnet keine neuen Belichtungen aus. Ohne JavaScript, mit reduzierter Bewegung oder bei weniger als 540 Pixeln Fensterhöhe stehen beide Fassungen nebeneinander mit Kreis auf dem Ergebnis.
+- [scenes.py](scenes.py) prüft das Porträtpaar und die WebP-Größen 360, 720 und 1086 Pixel. Für den Vergleich das Bild gedrückt halten, auf der Tastatur die Leertaste oder Eingabetaste. Die Skala unter dem Foto unterstützt Ziehen, Tippen, Pfeiltasten, Bild auf und ab, Pos1 und Ende. Der Wert zeigt die Belichtung des ersten Kreises. Im fertigen Bild stecken beide Kreise (+1,6 mit etwas Wärme und +0,75) und der Pinsel für Hals und Hemd (+0,95) sowie Haare (+0,55). In 1.3.10 heißen die Werkzeuge „Bereich“ und „Radialer Verlauf“. Mit 1.4.0 wechseln die Anweisungen zu „Nur ein Teil“ und „Kreis“. Die Skala vergleicht die gelieferten Fassungen und rechnet keine neuen Belichtungen aus. Ohne JavaScript, mit reduzierter Bewegung oder bei weniger als 540 Pixeln Fensterhöhe stehen beide Fassungen nebeneinander mit Kreis auf dem Ergebnis.
 - [edit_tools.py](edit_tools.py) erkennt vollständige Paare unter `docs/media/edit/`. Beim Hund kannst du zwischen Sand, Petrol und Transparenz wechseln. Am Strand gibt der Pinsel innerhalb von `object-mask.png` das echte Ergebnis frei. Die Lupe zeigt links das glatt vergrößerte kleine Foto und rechts Ordos vierfach vergrößerten Eisvogel. Im Himmel lassen sich sechs gesetzte Flecken antippen. Die Pfeiltasten bewegen Pinsel und Lupe. Die Leertaste wendet den Pinsel an oder zentriert die Lupe. Ohne Bildpaar bleiben Anleitung und Zeichnung.
 - [commands.py](commands.py) folgt den Referenzen `docs/media/edit/ai-sheet-de.png` und `ai-sheet-en.png`. Für die Demo kommen die Dateivorschau und der Zielordner hinzu. Die Systemschrift kann vom Android-Original abweichen. Ohne JavaScript funktionieren in aktuellen Browsern die Wahl des Beispiels, der Plan, die Bestätigung, Rückgängig, die Speicherstapel, Klangkurven und Fotoumschaltung. Fernseher und Tresor bleiben als beschriftete Illustrationen sichtbar.
 
@@ -104,8 +104,8 @@ Die Ausgangsbilder der Fotowerkzeuge sind generiert, alle abgebildeten Personen 
 Die [Entwürfe pro Szene](MOTION.md) halten Zweck und entscheidenden Moment fest. Aus der [Scroll-Recherche](research/scroll.md) stammen der natürliche Seitenlauf, `touch-action: pan-y` auf dem Porträt, die zusätzliche Möglichkeit zum Gedrückthalten und die Konzentration auf ein bewegtes Motiv. Die Recherche bleibt außerhalb der Website.
 
 - [site.css](../../docs/site.css) koppelt Ordner, Speicher, Werkzeugvorschau, KI-Dialog und Tresor über `view()` und benannte Zeitachsen an die Sichtbarkeit. Bei Cast steuert eine `ViewTimeline` den Lichtwechsel. Ohne diese API lässt er sich über die Wiederholung starten. Dokumentübergreifende View Transitions verbinden die sichtbare Kopfzeile und das Handy. Bei verdecktem Titelbild kann die Vorschau des nächsten Themas den Übergang übernehmen.
-- Das mittlere Foto im Galeriestreifen wächst selbst zum großen Porträt. Der Ausschnitt der Galerie ist aus den gelieferten Bildern zusammengestellt. Das Festhalten per `sticky` dauert 84 Prozent einer kleinen Fensterhöhe, mit der Einfahrt rund 1,24 Fensterhöhen. Ein- und Auslauf fügen sich in den Abendhimmel ein. Die Höhe orientiert sich an `svh`, damit die mobile Adressleiste den Weg nicht neu einteilt. Eine kritisch gedämpfte Feder folgt der Scrollposition in beide Richtungen. Bei einer Pause kehrt die frühe Einfahrt zur Galerie zurück. Ab einem Fünftel des Weges läuft die Szene sanft bis zum hellen Bild. Wer die Skala selbst einstellt, behält die gewählte Belichtung.
-- [site.js](../../docs/site.js) aktiviert die Szenen kurz vor dem sichtbaren Bereich. Dieselbe Datei berechnet in einem Worker per WebGL2 zwei weiche Masken für die Belichtung und eine Tiefenebene. Die Reihenfolge folgt Helligkeit, Abstand zur Sonne, Bilddifferenz und der Form von Wange, Nase, Stirn und Augen. Die Masken steuern nur den Anteil der echten Nachher-Aufnahme am jeweiligen Bildpunkt. Nur vorhandene Reflexe in Haaren und Wasser bewegen sich kurz mit der Tiefenebene. Der Anfang und das ruhende Ergebnis sind die echten WebP-Dateien. Fehlen WebGL2, Worker oder Cache, überblenden die beiden Fotos direkt.
+- Das mittlere Foto im Galeriestreifen wächst selbst zum großen Porträt. Der Ausschnitt der Galerie ist aus den gelieferten Bildern zusammengestellt. Das Festhalten per `sticky` dauert 84 Prozent einer kleinen Fensterhöhe, mit der Einfahrt rund 1,24 Fensterhöhen. Ein- und Auslauf fügen sich in den Abendhimmel ein. Die Höhe orientiert sich an `svh`, damit die mobile Adressleiste den Weg nicht neu einteilt. Eine kritisch gedämpfte Feder folgt der Scrollposition in beide Richtungen. Nach 140 ms Pause öffnet sich ein wachsendes Foto vollständig. Bei der nächsten Bewegung nach unten bleibt es groß. Erst beim Hochscrollen kann es wieder kleiner werden. Ab einem Fünftel des Weges führt eine Pause beim Herunterscrollen zum hellen Bild. Das Licht steigt von 40 bis 94 Prozent des Gesamtwegs, also über rund 79 Prozent des fixierten Abschnitts. Eine Geschwindigkeitsgrenze von 1,84 Sekunden für die volle Belichtung sichert auch zwischen den gerundeten Skalenwerten +0,1 und +1,6 mindestens 1,6 Sekunden. Wer die Skala selbst einstellt, behält die gewählte Belichtung bis zur Rückkehr in die Galerie.
+- [site.js](../../docs/site.js) bereitet die Szenen ab 320 Pixeln Entfernung vor, das Porträt ab 900 Pixeln. Die Zeitachsen für Ordner und Stapel ruhen außerhalb dieses Bereichs. Dieselbe Datei berechnet in einem Worker per WebGL2 zwei weiche Masken für die Belichtung und eine Tiefenebene. Die WebGL-Fläche ist auf zwei Bildpunkte pro CSS-Pixel begrenzt. Die Reihenfolge folgt Helligkeit, Abstand zur Sonne, Bilddifferenz und der Form von Wange, Nase, Stirn und Augen. Die Masken steuern nur den Anteil der echten Nachher-Aufnahme am jeweiligen Bildpunkt. Nur vorhandene Reflexe in Haaren und Wasser bewegen sich kurz mit der Tiefenebene. Der Anfang und das ruhende Ergebnis sind die echten WebP-Dateien. Fehlen WebGL2, Worker oder Cache, überblenden die beiden Fotos direkt.
 - Die Szenen laufen nur bei Sichtkontakt. Der Tabwechsel unterbricht die Wiedergabe. Die Fernbedienung steuert einen stummen, zwölf Sekunden langen Vektorfilm. Die Vorschau aus dem bisherigen Video mit 380 Pixeln Breite wurde im großen Fernseher unscharf. Zeichnungen von See, Boot, Wald und Zweigen lassen sich ohne diese Grenze vergrößern.
 - Auf erzwungenes Einrasten und Abfangen vertikaler Wischgesten verzichtet die Seite zugunsten der normalen Bedienung. Lange Bildfolgen, WebGPU und eine 3D-Bibliothek würden für diese Szenen zusätzliche Daten oder Geräteanforderungen mitbringen. Moderate Speculation Rules laden nur interne Ziele unter `/ordo/` bei erkennbarer Navigationsabsicht vor. Ganzseitiges Vorrendern würde Daten für unbesuchte Seiten verbrauchen. `content-visibility: auto` mit reserviertem Platz bleibt auf die lange Versionsgeschichte beschränkt, damit sich die Zeitachsen der Szenen nicht verschieben.
 
@@ -141,7 +141,7 @@ Die 28 eingebundenen App-Aufnahmen liegen jeweils mit 540 × 1200 Pixeln vor. F�
 | `gallery.png`, `gallery-selection.png`, `backup.png`, `files.png`, `home.png`, `editor-local.png`, `home-dark.png`, `player-dark.png`, `album.png`, `video-library.png`, `appearance.png`, `editor-ai.png`, `vault.png` | 288 × 640 | 576 × 1280 | 864 × 1920 |
 | `editor-curves.png` | 279 × 621 | 558 × 1242 | 837 × 1863 |
 
-Bis neue Dateien vorliegen, begrenzt CSS diese Aufnahmen bei DPR 2 auf 270 × 600, bei DPR 3 auf 180 × 400 CSS-Pixel. Die Begrenzung folgt der tatsächlichen Auflösung. Der Konverter kann die Farbstufen der alten PNGs nicht zurückholen. Beim Porträt sind maximal 540 beziehungsweise 362 CSS-Pixel Breite vorgesehen. Die kleinen Fotos der KI-Demo bleiben auch beim Abheben innerhalb der gelieferten 96 × 72 Pixel.
+Bis neue Dateien vorliegen, begrenzt CSS diese Aufnahmen bei DPR 2 auf 270 × 600, bei DPR 3 auf 180 × 400 CSS-Pixel. Die Begrenzung folgt der tatsächlichen Auflösung. Der Konverter kann die Farbstufen der alten PNGs nicht zurückholen. Beim Porträt sind maximal 540 beziehungsweise 362 CSS-Pixel Breite vorgesehen. Für die Fotos der KI-Demo gibt es zusätzlich zu 96 × 72 größere Ausschnitte mit 144 × 108 Pixeln. Beim Abheben brauchen sie maximal 54,3 × 40,7 CSS-Pixel bei DPR 2 und 48 × 36 bei DPR 3.
 
 Die bewusste Ausnahme ist die Vergrößerungsdemo mit `detail-small.jpg` (362 × 272). Dort zeigt schon die Fläche außerhalb der Lupe das hochskalierte Original. Für eine scharfe Darstellung in dieser Größe wären bei DPR 2 bis zu 1193 × 896 und bei DPR 3 bis zu 1446 × 1087 Pixel nötig. In der Lupe werden die Ausschnitte beider Bilder ausdrücklich vierfach vergrößert. Die rechte Seite nutzt den vollständigen Ordo-Export mit 1448 × 1088 Pixeln.
 
@@ -169,15 +169,15 @@ Internal links, fragments, reachability, assets and shared CSS/JS OK.
 No external resource requests found in static checks.
 Website checks passed.
 $ python3 -m unittest discover -s utils/website
-Ran 48 tests in 12.201s
+Ran 49 tests in 15.287s
 OK
 $ python3 -m unittest discover -s utils/readme
-Ran 15 tests in 2.326s
+Ran 15 tests in 2.532s
 OK
 $ node --check docs/site.js
-$ node utils/website/test_motion.mjs
-tests 5
-pass 5
+$ node --test --test-isolation=none utils/website/test_*.mjs
+tests 13
+pass 13
 fail 0
 $ git diff --check
 ```
@@ -188,13 +188,15 @@ In einer temporären Kopie mit den lokalen Medien wurden 1.3.10, 1.4.0 und nochm
 
 Die Messungen stammen vom 29. Dezember 2026 aus Chromium Headless 158.0.8127.18 mit Software-WebGL auf einem HP ZBook 15 G3 unter Linux x86_64. Die Seite lief über lokales HTTP unter `/ordo/`. Für die Browserprüfung kam Playwright getrennt von den Prüfskripten mit reiner Standardbibliothek zum Einsatz.
 
-- **Erste Runde.** Der Mittelstrich, die Aufschrift und die beiden Tasten verdeckten das Porträt. Sie entfielen. Der erste Fingertipp sah wie eine graue Taste aus. Ein kleiner, durchscheinender Ring deutet die Berührung jetzt nur kurz an. Beim Fernseher blitzte vor dem Übertragen das fertige Bild auf. Beide Geräte zeigen jetzt für den Wechsel denselben Ausgangszeitpunkt. Die Speicherblöcke überlappten sich beim Fallen. Sie landen jetzt Schicht für Schicht.
-- **Zweite Runde.** Beim Zurückscrollen sprang die Belichtung nach einer Pause. Die Rückfahrt beginnt jetzt am tatsächlichen Haltepunkt. Eine feste Fläche für den nächsten Satz verhindert, dass die Skala springt. Der harte Rand des Lichtkegels am TV verschwand. Der Hund schien beim Freistellen doppelt vorhanden zu sein. Die Aufnahmen liegen jetzt deckungsgleich, bis der Wald zurücktritt. Auf dem Tablet brachen Dateinamen im KI-Dialog zu früh um. Die Vorschauspalte wurde schmaler.
-- **Dritte Runde und Nachprüfung.** Das Dekodieren der beiden großen Bilder auf dem Hauptthread blockierte einzelne Bilder. Der Worker liest sie jetzt selbst aus dem lokalen Browsercache. Die Lupe zeigte bei später Dekodierung eine leere Hälfte. Jetzt wartet sie auf beide Fotos und bewegt dieselben Bilder unter einem festen Glasrand. Eine teilweise sichtbare Handyspitze konnte bei einem Seitenwechsel über den Text fliegen. Nur ausreichend sichtbare Titelbilder nehmen jetzt am gemeinsamen Übergang teil.
+1. **Einfahrt.** Bei 390 Pixeln Breite fiel der Galerieabzug in einer frühen Pause von rund 223 auf 141 Pixel zurück. Die alte Regel wählte das nächstgelegene Ende. Die neue Regel berücksichtigt die Richtung. Der Rückweg beginnt bei der tatsächlich sichtbaren Größe. Die ersten fünf Links der Startseite brauchen zusammen mit ihrer Überschrift jetzt 371 statt 965 Pixel für die beiden bisherigen Listen. Die Ratgeber folgen weiter unten.
+2. **Licht und Lesbarkeit.** Das erste Bild zeigte den angeschnittenen Anfang der Anleitung am unteren Rand. Ein größerer Abstand lässt das Foto jetzt für sich stehen. Die Fingerkuppe wandert bis zu den Strichen der Skala. Der wechselnde Hinweis und die fünf nummerierten Zeilen entfielen. Der einzige Bedienhinweis bleibt unverändert. Drei Sätze erklären Auswahl, Kreis und Licht. Die Pinselstriche stehen getrennt darunter.
+3. **Bedienung und Bildrate.** Beim Hochscrollen nach einer manuellen Einstellung konnte das angebrochene Bild in die dunkle Fassung springen. Die Rückfahrt übernimmt nun den eingestellten Lichtwert. Die alte Reihe winziger KI-Vorschaubilder und ein Versuch mit mehr Grafikebenen wurden verworfen. Bei der SVG-Fassung errechnete Chromium fast in jedem Bild das Layout neu. Die Fotos liegen nun in einem eigenen Raster. Auf 390 Pixeln Breite misst ein Foto rund 39 × 29 CSS-Pixel, im Flug 47 × 35. Die Bahn steigt zuerst steiler an, damit die Bilder an den Nachbarn vorbeikommen. Die Ordnerklappe gibt bei jeder Landung nach. Eine Bestätigung erscheint erst am Ende.
 
-Die Bildfolgen umfassen 390, 820 und 1440 Pixel Breite. Beim Porträt wurden zusätzlich bei 390 × 844 mit DPR 3 und bei 1440 × 900 mit DPR 1 beide Richtungen mit 4,8 s, 2,4 s und 0,5 s für den Weg kontrolliert. Der Abstand auf der Animationsuhr betrug 100 ms. Die Stopps in Schritten von 5 Prozent wurden nach je zwei Sekunden betrachtet. Übrig blieben der dunkle Galerieabzug am Anfang oder die vollständig helle Aufnahme, jeweils ohne Zeiger und Kreis. In den geprüften Bildern war keine senkrechte Trennung oder harte Aufhellungskante zu sehen. Weitere Folgen für das Porträt und die übrigen Szenen verwendeten Schritte von 80 ms. Dafür wurden unter anderem die Browseruhr und die Positionswerte der Animationen gesteuert. Das Speichern der Bilder dauerte teils erheblich länger. Die Aufnahmen liegen außerhalb der Website unter `/tmp/ordo-face/`, `/tmp/ordo-cast-review/`, `/tmp/ordo-files-review/` und `/tmp/ordo-tools/`.
+Die drei Durchgänge umfassten 390, 820 und 1440 Pixel Breite. Für das Porträt wurden bei 390 × 844 mit DPR 3 und bei 1440 × 900 mit DPR 1 beide Richtungen mit 4,8 s, 2,4 s und 0,5 s für den Weg kontrolliert. Auf der Browseruhr lagen 100 ms zwischen zwei Bildern. Von der ersten Anzeige +0,1 bis +1,6 vergingen beim langsamen Scrollen 2,4 Sekunden, beim normalen und schnellen Scrollen jeweils 1,7 Sekunden. Auf dem Tablet waren es beim normalen Scrollen ebenfalls 1,7 Sekunden. Die Tests spielen zusätzlich Bildintervalle von 8, 16 und 33 ms durch.
 
-Der letzte Pixelvergleich zeigte bei ruhendem Anfang und Ende innerhalb der abgerundeten Ecken exakt dieselben Bildpunkte wie die direkt dargestellten WebP-Dateien. Die erste WebGL-Fassung hatte in Zwischenbildern feine Haare anders gerastert als der Browser. Deshalb bleiben die Bilddateien in voller Auflösung im Browser. WebGL berechnet die Reihenfolge der Aufhellung. Beim Abgleich der Zwischenstufen mit den Farbgrenzen der beiden Bildschirmaufnahmen gab es an einzelnen Kanten weiterhin Abweichungen durch die Darstellung. Beim Vergleich von 25, 50 und 75 Prozent lag die mittlere Abweichung außerhalb dieses Bereichs pro Farbkanal unter 0,27 von 255 Stufen, die größte einzelne Abweichung bei 51 Stufen. Nach dieser Korrektur wurden die normalen Bewegungsfolgen bei allen drei Breiten in beide Richtungen erneut angesehen.
+Bei den 84 Pausen in 5-Prozent-Schritten in beiden Richtungen war nach vier Sekunden nur noch die helle oder die dunkle Fassung ohne Zeiger und Kreis zu sehen. Keine sichtbare Trennlinie oder harte Maskenkante im Gesicht. Der Pixelvergleich im Bildinneren zeigte in beiden Ruhezuständen dieselben Bildpunkte wie die direkt gerenderten WebP-Dateien. Die Zwischenschritte bei 25, 50 und 75 Prozent wurden kanalweise gegen die Grenzen dieser zwei Bildschirmaufnahmen verglichen. An feinen Kanten gab es dabei geringe Abweichungen durch die Rasterung. Der Mittelwert je Kanal lag unter 0,26 von 255 Stufen, der größte Einzelwert bei 9.
+
+Für KI-Befehle, Speicher, TV, Klang, Tresor und Fotowerkzeuge wurden bei 390 und 1440 Pixeln Bildfolgen mit 80-ms-Schritten geprüft. Die Animationen wurden dafür auf Zeitpunkte gesetzt, Scroll- und Zeigergesten in Schritten abgetastet. Diese Bildfolgen zeigen die Bewegung. Die tatsächliche Bildrate wurde getrennt gemessen. Bildschirmfotos und Messprotokolle liegen nur lokal unter `/tmp/ordo-five/`, `/tmp/ordo-navigation-5/`, `/tmp/ordo-flight.4XI1/` und `/tmp/ordo5-scenes/`.
 
 Die Layoutprüfung umfasste alle 26 Seiten in Hell und Dunkel bei 320, 360, 390, 620, 759, 760, 820, 999, 1000, 1131, 1440 und 2560 Pixeln Breite. Geprüft wurden horizontaler Überlauf und 44 × 44 Pixel für eigenständige Bedienelemente wie Menüs, Tasten und Auswahlfelder. Links im Fließtext folgen der Zeilenhöhe. Bei der Stichprobe der Textfarben auf einfarbigen Flächen der deutschen Seiten lag der kleinste errechnete Kontrast bei 5,24 zu 1 in Hell und 5,55 zu 1 in Dunkel. Das ist keine vollständige Prüfung aller Bildhintergründe und Interaktionszustände.
 
@@ -207,39 +209,51 @@ Die Bedienprüfungen umfassten beide Sprachen, Maus, Tastatur, simulierte Berüh
 
 ### Erste Ansicht der Startseite
 
-Übertragene Bytes laut Resource Timing inklusive HTML und lokaler Ressourcen bei leerem Cache und ohne HTTP-Kompression. Keine der 16 Ansichten lud die Porträtdateien. Die JavaScript-Datei hat 43 037 Bytes und lokal mit gzip 13 846 Bytes.
+Übertragene Bytes laut Resource Timing inklusive HTML und lokaler Ressourcen bei leerem Cache und ohne HTTP-Kompression. Keine der 16 Ansichten lud die Porträtdateien. Die JavaScript-Datei hat 48 804 Bytes und lokal mit gzip 15 676 Bytes.
 
 | Fenster | DPR | Deutsch | Englisch |
 | --- | ---: | ---: | ---: |
-| 320 × 640 | 2 | 269 493 | 267 778 |
-| 390 × 844 | 1 | 274 539 | 272 789 |
-| 390 × 844 | 3 | 320 830 | 322 881 |
-| 820 × 1050 | 1 | 279 957 | 277 687 |
-| 820 × 1050 | 3 | 326 248 | 322 881 |
-| 1440 × 900 | 1 | 285 919 | 283 262 |
-| 1440 × 900 | 3 | 326 248 | 322 881 |
-| 2560 × 1440 | 3 | 326 248 | 322 881 |
+| 320 × 640 | 2 | 257 702 | 256 435 |
+| 390 × 844 | 1 | 251 740 | 250 860 |
+| 390 × 844 | 3 | 283 715 | 282 231 |
+| 820 × 1050 | 1 | 268 166 | 266 344 |
+| 820 × 1050 | 3 | 322 915 | 318 909 |
+| 1440 × 900 | 1 | 257 702 | 256 435 |
+| 1440 × 900 | 3 | 283 715 | 282 231 |
+| 2560 × 1440 | 3 | 283 715 | 282 231 |
 
-Der Layout Shift betrug in diesen 16 Läufen und in den letzten Bewegungsmessungen null. Bei einem separaten Sprung zum Porträt auf der englischen Startseite mit 820 Pixeln und reduzierter Bewegung wurde einmal 0,00144 gemessen.
+Die 16 Aufrufe ergaben einen kumulierten Layout Shift von null. Auch in der letzten Porträtserie war der Wert null. In einer früheren Tablet-Aufnahme gab es einmal eine geringe Verschiebung unter 0,0001.
 
 ### Bewegung und Reaktionszeit
 
-Bei 390 × 844 Pixeln und vierfacher CPU-Drosselung wurde pro Szene über 1450 Pixel in 2,1 Sekunden gescrollt, beim Porträt über 1750 Pixel. Pinsel und Lupe erhielten während derselben Dauer eine bewegte Zeigerposition. Die Werte stammen aus dem letzten Durchlauf ohne Bildschirmaufnahmen. Fehlende Intervalle sind eine Schätzung aus den Abständen zwischen `requestAnimationFrame`-Zeitstempeln bei 60 Hz. Die Spalten nennen Bilder pro Sekunde, fehlende Intervalle und Anzahl der Aufgaben ab 50 ms.
+Bei 390 × 844 Pixeln mit vierfacher CPU-Drosselung wurde der sichtbare Bereich auf der Startseite in 2,1 Sekunden um 1450 CSS-Pixel verschoben, beim Porträt um 1750. Die Werte beruhen auf den Zeitstempeln von `requestAnimationFrame`. Die zweite Zahl je Spalte schätzt die ausgelassenen Intervalle gegenüber 60 Hz. Die erste und zweite Durchfahrt stehen getrennt. Das Verschieben und Zurückholen der Fotos wurde jeweils über 3,57 Sekunden gemessen.
 
-| Szene | DPR 2 | DPR 3 |
+| Szene | DPR 2, Bilder/s und Ausfälle | DPR 3, Bilder/s und Ausfälle |
 | --- | ---: | ---: |
-| Speicher | 45,9 / 30 / 4 | 58,1 / 4 / 0 |
-| KI-Befehle | 37,1 / 50 / 7 | 52,9 / 15 / 0 |
-| Porträt erstmals | 50,1 / 21 / 2 | 55,3 / 10 / 0 |
-| Porträt wiederholt | 49,1 / 23 / 1 | 60,0 / 0 / 0 |
-| Klang | 58,1 / 4 / 1 | 57,2 / 6 / 0 |
-| Übertragung zum TV | 50,6 / 20 / 1 | 51,0 / 19 / 0 |
-| Tresor | 55,2 / 10 / 1 | 58,6 / 3 / 0 |
-| Pinsel | 60,0 / 0 / 0 | nicht gemessen |
-| Lupe | 60,0 / 0 / 0 | nicht gemessen |
+| Speicher | 58,6 / 3 | 50,8 / 20 |
+| Speicher erneut | 59,5 / 1 | 51,1 / 19 |
+| KI-Befehl beim Scrollen | 54,8 / 11 | 54,8 / 11 |
+| Neun Fotos verschieben | 47,4 / 45 | 53,9 / 22 |
+| Neun Fotos zurückholen | 56,9 / 11 | 54,1 / 21 |
+| Porträt | 59,1 / 2 | 60,0 / 0 |
+| Porträt erneut | 59,5 / 1 | 59,5 / 1 |
+| Equalizer | 58,1 / 4 | 60,0 / 0 |
+| Fernseher | 51,0 / 19 | 58,6 / 3 |
+| Tresor | 53,3 / 14 | 59,5 / 1 |
+| Pinsel auf dem Strandfoto | 50,1 / 21 | nicht gemessen |
+| Lupe über dem Eisvogel | 59,1 / 2 | nicht gemessen |
 
-**Durchgehende 60 Bilder pro Sekunde und Reaktionen unter 200 ms wurden nicht in allen Läufen erreicht.** Die Ergebnisse schwankten unter wechselnder Rechnerlast. Im letzten Lauf betrug die längste Aufgabe beim Kaltstart 130 ms, beim Scrollen 104 ms und bei der Bedienung 116 ms. Der größte Abstand zwischen zwei Bildern lag bei 116,7 ms in der Speicheranalyse. Der höchste Event-Timing-Wert bei Eingaben an Skala, Porträt, KI-Plan und Equalizer betrug 280 ms bei DPR 2 und 224 ms bei DPR 3. Im vorigen Durchlauf vor dem Wechsel zu zwei Masken waren es 128 und 208 ms. Diese Labormessung erlaubt keine Aussage zum INP echter Besuche oder zur Bildrate auf einem Mittelklasse-Handy.
+**Das Ziel von durchgehend mindestens 55 Bildern pro Sekunde ist im Labor nicht für alle Szenen erreicht.** Die Rechnerlast schwankte stark. Bei vierfacher Drosselung kam selbst eine leere Vergleichsseite in einer Kontrollmessung auf 55,7 Bilder pro Sekunde. Eine frühere Durchfahrt mit hoher Last ergab für das Porträt beim ersten Aufruf 38,4 und beim zweiten 57,2 Bilder pro Sekunde bei DPR 2. Die Tabelle zeigt den abschließenden Scrolltest. Damit lässt sich keine Mindestbildrate auf einem Galaxy S21 garantieren.
+
+Beim Kaltstart dauerte die längste Aufgabe im abschließenden Scrolltest 97 ms, beim Scrollen 81 ms und bei der Bedienung 111 ms. Im Porträtabschnitt gab es bei keinem der vier Durchläufe Aufgaben ab 50 ms. Die längsten Reaktionszeiten laut Event Timing für das Halten des Fotos, die Skala, die KI-Demo und den Klang lagen bei 152 ms bei DPR 2 und 128 ms bei DPR 3. Der INP echter Besuche wurde nicht gemessen.
+
+Für Pinsel und Lupe wurden Zeigerbewegungen über je 2,1 Sekunden simuliert. Die längste Aufgabe im letzten Versuch dauerte beim Pinsel 86 ms und beim Verschieben der Fotos 93 ms. In einem weiteren Lauf mit hoher Rechnerlast fielen Pinsel und Lupe auf 37,8 und 28,1 Bilder pro Sekunde. Die Messwerte schließen die Konkurrenz mit anderen Prozessen auf dem Rechner ein.
+
+- **Porträt.** Bei 390 × 844 und DPR 3 wurde die WebGL-Fläche für den Tiefeneffekt von 1086 × 1448 auf 724 × 965 Pixel reduziert. Die eigentlichen Fotos bleiben bei 1086 × 1448 Pixeln. Die Masken werden einmalig berechnet. Während der Belichtung bleiben Größe, Position und die bereits fertige Galerie unverändert. Die Zahl wird nur bei einer anderen Zehntelstufe geschrieben.
+- **Speicher und Ordner.** Bewegungen innerhalb einer großen SVG erforderten wiederholte Layoutberechnungen. Jeder Speicherblock erhält eine eigene kleine SVG. Die Zeitachsen ruhen, wenn die Szene weit außerhalb des Fensters liegt. Beim KI-Befehl werden die Zeilen einmal vermessen und anschließend aufgedeckt. Die Fotos und beide Ordnerseiten bewegen sich unabhängig. Bei DPR 3 sank die Zahl der Layoutberechnungen pro Bild während des Hinflugs von 0,99 auf 0,01.
+- **Klang, TV und Tresor.** Die Klangkurve nutzt vorberechnete Wellen und reagiert nur bei einer echten Änderung. Die Anzeige hat ihren eigenen festen Platz. Am Fernseher sind Licht und Bild getrennt, der Platz für die Bildunterschrift ist reserviert. Beim Tresor enden die zeitversetzten Zeichenwechsel mit der Türbewegung. Die Messung beim Scrollen umfasst den Eintritt in diese Szenen.
+- **Fotowerkzeuge.** Der Pinsel zeichnet nur im betroffenen Ausschnitt und beendet ausstehende Striche beim Verlassen. Das Glanzlicht auf der Lupe hat eine eigene Ebene, damit eine Drehung die Bildhälften nicht zur Neuberechnung zwingt.
 
 ### Grenzen der Prüfung
 
-Firefox konnte mit der vorhandenen Snap-Laufzeit nicht starten. Safari, Screenreader, echte Touchgeräte, ein- und ausfahrende Browserleisten sowie fertige MP4-Aufnahmen wurden nicht geprüft. Die neuen Echtfarben-Aufnahmen und das Bildpaar für „Antippen“ lagen bei der letzten Kontrolle noch nicht vor. Keine Veröffentlichung oder Prüfung der Live-Auslieferung, der Google-Indexierung oder der aktuellen Play-Freigabe. Der getrennte Cast-Empfänger blieb unverändert. Keine Android-Geräte, kein ADB, kein mDNS, kein Gradle, kein Commit.
+Firefox, Safari, Screenreader, echte Touchgeräte, ein- und ausfahrende Browserleisten sowie fertige MP4-Aufnahmen wurden nicht geprüft. Die neuen Echtfarben-Aufnahmen und das Bildpaar für „Antippen“ lagen bei der letzten Kontrolle noch nicht vor. Keine Veröffentlichung oder Prüfung der Live-Auslieferung, der Google-Indexierung oder der aktuellen Play-Freigabe. Der getrennte Cast-Empfänger blieb unverändert. Keine Android-Geräte, kein ADB, kein mDNS, kein Gradle, kein Commit.

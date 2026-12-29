@@ -50,34 +50,36 @@ SYMBOLS = '''<svg width="0" height="0" aria-hidden="true"><defs>
 </defs></svg>'''
 
 
+def photo(en, key):
+    """Reserve enough pixels for the largest point in each arc, including at 3×."""
+    src = ("../" if en else "") + "media/site/command/" + key
+    return f'''<picture><source media="(scripting: enabled)" data-defer srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+<img src="{src}.webp" alt="" loading="lazy" width="96" height="72"
+     srcset="{src}.webp 96w, {src}-144.webp 144w" sizes="55px"></picture>'''
+
+
 def transfer(en, ext, names):
-    """Lift each file out of its own row, bank above the lip, then drop inside."""
+    """Launch from the left, clear the folder and curve down behind its lip."""
     colors = ("#8ad6ff", "#ffae91", "#70daca")
     tiles = []
     for i, name in enumerate(names):
         row, col = divmod(i, 3)
-        x = 22 + 44 * col
-        y = 100 + 34 * row if ext == "jpg" else 138
-        if ext == "jpg":
-            src = ("../" if en else "") + f"media/site/command/{PHOTOS[name]}.webp"
-            # HTML images support native lazy loading even inside the SVG.
-            tile = ('<foreignObject x="-19" y="-14" width="38" height="28">'
-                    f'<img src="{src}" alt="" loading="lazy" width="96" height="72"></foreignObject>')
-        else:
-            tile = f'<use href="#cmd-{ext}" color="{colors[col]}"/>'
-        # The middle column banks alternately left and right.
-        bank = col - 1 or (-1 if row % 2 else 1)
-        # Leave a narrow edge of each previous row visible behind the next.
-        dock = 66 + (col - 1) * (21 - 3 * row)
-        depth = 32 + 3 * row
-        path = (f"M{x} {y} C{x} {y - 30} {dock + bank * (45 + row * 5)} {-9 - row * 8} "
-                f"{dock} 12 Q{dock - bank * 4} 17 {dock} {depth}")
-        tiles.append(f'<g transform="translate({x} {y})" style="--curve:path(\'{path}\')">{tile}</g>')
+        x = 22 + 48 * col
+        y = 67 + 37 * row if ext == "jpg" else 104
+        tile = photo(en, PHOTOS[name]) if ext == "jpg" else (
+            f'<svg viewBox="-20 -15 40 30"><use href="#cmd-{ext}" color="{colors[col]}"/></svg>')
+        dock = 223 + (col - 1) * (21 - 3 * row)
+        depth = 83 + 3 * row
+        top = 25 + row * 3
+        tiles.append(f'<span style="--x:{x};--y:{y};--apex:{top};--dock:{dock};--depth:{depth}">{tile}</span>')
     cards = "".join(tiles)
     originals = cards if ext == "pdf" else ""
-    return f'''<svg class="cmd-flight" viewBox="0 0 132 184" aria-hidden="true">
-<use class="cmd-back" href="#cmd-back"/>{originals}
-<g class="cmd-files">{cards}</g><use class="cmd-lip" href="#cmd-front"/></svg>'''
+    return f'''<div class="cmd-flight" aria-hidden="true"><div class="cmd-transfer">
+<svg class="cmd-back" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-back"/></svg>{originals}
+<div class="cmd-files">{cards}</div>
+<svg class="cmd-lip" viewBox="0 0 276 159"><use x="157" y="51" href="#cmd-front"/></svg>
+<svg class="cmd-check" viewBox="0 0 276 159"><path stroke="#fff" stroke-width="4" stroke-linecap="round"
+      stroke-linejoin="round" fill="none" d="M213 102l7 7 14-15"/></svg></div></div>'''
 
 
 def preview(en, ext, names, source, target, sentence):
