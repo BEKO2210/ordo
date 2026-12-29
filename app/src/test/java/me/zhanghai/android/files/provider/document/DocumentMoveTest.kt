@@ -24,6 +24,7 @@ import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.compat.NioUtilsCompat
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.filejob.writeForeignReplacing
 import me.zhanghai.android.files.provider.common.FileInUseException
@@ -131,6 +132,43 @@ class DocumentMoveTest {
         }
         assertEquals("new", File(root, "a/song.txt").readText())
         assertEquals("new", target.readText())
+    }
+
+    @Test
+    fun copyingListedPicturesDoesNotRelistForMissingRecipes() {
+        val server = NioTestFileSystem()
+        for (count in listOf(12, 24)) {
+            val name = "album-$count"
+            repeat(count) { file("$name/$it.jpg", "picture-$it") }
+            file("$name/0.jpg.ordo-edit.json", "edit")
+            val destination = folder.newFolder(name)
+            ImageFileUnits.reporting({ _, error -> throw error }) {
+                val album = path(name)
+                val children = album.newDirectoryStream().use { it.toList() }
+                provider.listings = 0
+                for (picture in children) {
+                    val fileName = picture.fileName.toString()
+                    if (fileName.endsWith(".jpg")) picture.copyTo(server.path(File(destination, fileName)))
+                }
+                assertEquals(album.toString(), 0, provider.listings)
+            }
+            repeat(count) { assertEquals("picture-$it", File(destination, "$it.jpg").readText()) }
+            assertEquals("edit", File(destination, "0.jpg.ordo-edit.json").readText())
+        }
+    }
+
+    @Test
+    fun aRecipeAddedAfterListingStillProtectsAMove() {
+        file("album/photo.jpg", "picture")
+        ImageFileUnits.reporting({ _, error -> throw error }) {
+            val album = path("album")
+            val picture = album.newDirectoryStream().use { it.single() }
+            file("album/photo.jpg.ordo-edit.json", "edit")
+            provider.refuseWrite = File(root, "b/photo.jpg.ordo-edit.json")
+            val before = state()
+            assertThrows(IOException::class.java) { picture.moveTo(path("b/photo.jpg")) }
+            assertEquals(before, state())
+        }
     }
 
     @Test

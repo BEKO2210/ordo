@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.editor.image
 
+import android.content.Context
 import java.io.IOException
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.charset.StandardCharsets
@@ -15,9 +16,11 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
+import okio.ByteString.Companion.encodeUtf8
 
 /** Stores a sidecar beside writable local files, otherwise in an explicitly supplied app-private directory. */
 class EditRecipeStore(private val privateDirectory: Path) {
@@ -31,14 +34,52 @@ class EditRecipeStore(private val privateDirectory: Path) {
         if (parent != null && Files.isWritable(parent) && fitsBeside(original.fileName.toString())) return sibling
         val named = if (original == content || Files.isSymbolicLink(content)) content.toRealPath()
             else original.parent.toRealPath().resolve(original.fileName)
-        return privateDirectory.resolve(privateName(named, content))
+        return privateDestination(named, content)
     }
 
     private fun futureName(path: Path) = path.toAbsolutePath().parent.toFile().canonicalFile.toPath().resolve(path.fileName)
 
     internal fun privateSidecarFor(original: Path, content: Path = original): Path {
         val named = if (original == content) original.toRealPath() else futureName(original)
-        return privateDirectory.resolve(privateName(named, content))
+        return privateDestination(named, content)
+    }
+
+    // Keep only hashes, so moving a picture into the vault leaves no readable path here.
+    // The recipe key already includes the canonical path. A missing index entry costs a walk.
+    private val folders get() = try {
+        application.getSharedPreferences("image-recipe-folders", Context.MODE_PRIVATE)
+    } catch (_: UninitializedPropertyAccessException) {
+        null
+    }
+
+    private fun folderKey(path: Path) = path.toString().encodeUtf8().sha256().hex()
+
+    private fun privateDestination(named: Path, content: Path): Path {
+        val name = privateName(named, content)
+        rememberFolders(name, named)
+        return privateDirectory.resolve(name)
+    }
+
+    private fun rememberFolders(name: String, named: Path) {
+        val index = folders
+        if (index != null && !index.contains(name)) {
+            val parents = generateSequence(named.parent) { it.parent }.map(::folderKey).toSet()
+            index.edit().putStringSet(name, parents).apply()
+        }
+    }
+
+    internal fun mayHavePrivateFiles(source: Path, target: Path): Boolean {
+        val names = cachedNames() ?: privateDirectory.toFile().list()?.toSet() ?: return false
+        if (names.isEmpty()) return false
+        val from = folderKey(source.toFile().canonicalFile.toPath())
+        val to = folderKey(futureName(target))
+        val index = folders ?: return true
+        return names.any { name ->
+            val base = name.removeSuffix(".bak")
+            if (!base.startsWith(KEY_PREFIX) || !base.endsWith(SUFFIX)) return@any false
+            val parents = index.getStringSet(base, null)
+            parents == null || from in parents || to in parents
+        }
     }
 
     internal fun filesFor(original: Path, includeShadowed: Boolean = false): Map<String, Path> {
@@ -82,7 +123,10 @@ class EditRecipeStore(private val privateDirectory: Path) {
     }
 
     internal fun privateFilesFor(original: Path, content: Path): Map<String, Path> = try {
-        privateFilesFor { privateSidecarFor(original, content) }
+        privateFilesFor {
+            val named = if (original == content) original.toRealPath() else futureName(original)
+            privateDirectory.resolve(privateName(named, content))
+        }
     } catch (_: java.nio.file.AccessDeniedException) {
         emptyMap()
     } catch (_: NoSuchFileException) {
@@ -209,7 +253,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
             return null
         }
         // The same key as sidecarFor: a picture reached through a link must find its edit, or its original is shared.
-        val sidecar = privateDirectory.resolve(privateName(original.toRealPath(), original))
+        val named = original.toRealPath()
+        val sidecar = privateDirectory.resolve(privateName(named, original))
         if (recipeExists(sidecar)) return sidecar
         pendingFiles(original)[""]?.let { return it }
         if (!readLegacy || !hasLegacyRecipes()) return null
@@ -217,6 +262,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
         if (!recipeExists(legacy)) return null
         return try {
             invalidateLookup()
+            rememberFolders(sidecar.fileName.toString(), named)
             Files.move(legacy, sidecar, StandardCopyOption.ATOMIC_MOVE)
             sidecar
         } catch (_: java.io.IOException) {

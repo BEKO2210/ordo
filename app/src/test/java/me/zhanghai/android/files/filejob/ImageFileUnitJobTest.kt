@@ -121,6 +121,46 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun deletingAPictureNamedFolderLeavesBothNeighboursAlone() {
+        for (local in listOf(true, false)) {
+            val parent = dir("neighbours-$local", storage)
+            val album = dir("trip.jpg", parent)
+            val neighbours = ImageFileUnits.endings.map { file(album.name + it, "keep$it", parent) }
+            val files = listOf(album) + neighbours
+            val paths = files.map { if (local) it.linux else fs.path(it) }
+            assertEquals(files, ImageFileUnits.withoutCompanionFiles(files))
+            assertEquals(paths, ImageFileUnits.withoutCompanions(paths))
+            DeleteFileJob(listOf(paths.first()), permanently = true).runJobOk()
+            assertFalse(album.exists())
+            neighbours.zip(ImageFileUnits.endings).forEach { (file, ending) ->
+                assertEquals("keep$ending", file.readText())
+            }
+        }
+    }
+
+    @Test
+    fun anArchiveIncludesTheIndependentFileBesideAPictureNamedFolder() {
+        val parent = dir("album", storage)
+        val album = dir("trip.jpg", parent)
+        val neighbour = file(album.name + EditRecipeStore.SUFFIX, "keep", parent)
+        val zip = File(card, "album.zip")
+        ArchiveFileJob(listOf(parent.linux), zip.linux, Archive.FORMAT_ZIP, Archive.FILTER_NONE, null).runJobOk()
+        assertEquals("keep", unzip(zip)["${parent.name}/${neighbour.name}"])
+    }
+
+    @Test
+    fun deletingAPictureRefusesALinkInPlaceOfItsRecipe() {
+        val picture = file("trip.jpg", "picture", storage)
+        val other = file("other", "keep", storage)
+        val link = File(picture.path + EditRecipeStore.SUFFIX)
+        java.nio.file.Files.createSymbolicLink(link.toPath(), other.toPath())
+        org.junit.Assert.assertThrows(IOException::class.java) { picture.linux.delete() }
+        assertEquals("picture", picture.readText())
+        assertTrue(java.nio.file.Files.isSymbolicLink(link.toPath()))
+        assertEquals("keep", other.readText())
+    }
+
+    @Test
     fun aForeignFolderNamedLikeAPictureIsMovedWithItsChildren() {
         val album = dir("trip.jpg", card)
         picture(album)
@@ -225,6 +265,62 @@ class ImageFileUnitJobTest : KillTestBase() {
         source.writeText("other")
         DeleteFileJob(listOf(path), permanently = true).runJobOk()
         assertFalse(source.exists())
+    }
+
+    @Test
+    fun anUnrelatedPrivateEditDoesNotWalkARenamedOrTrashedFolder() {
+        val other = dir("album2", storage)
+        val image = file("x".repeat(242) + ".jpg", "photo", other)
+        val latest = EditRecipe(listOf(ExposureOperation(1f)))
+        recipes.save(image.toPath(), latest)
+        val album = dir("album", storage)
+        file("keep.txt", "keep", dir("nested", album))
+        val renamed = File(storage, "renamed")
+        val visits = mutableListOf<String>()
+        SyscallLog.before = { call ->
+            if (call == "opendir $album" || call == "opendir $renamed") visits.add(call)
+        }
+        val entry = try {
+            RenameFileJob(album.linux, renamed.name).runJobOk()
+            Trash.moveToTrashEntry(renamed.linux)
+        } finally {
+            SyscallLog.before = {}
+        }
+        assertTrue(visits.toString(), visits.isEmpty())
+        assertEquals("keep", File(entry.file, "nested/keep.txt").readText())
+        assertEquals(latest, recipes.load(image.toPath())!!.recipe)
+    }
+
+    @Test
+    fun aFolderRenameSetsAsideAPrivateEditAtTheFutureName() {
+        val album = dir("album", storage)
+        val source = file("photo.jpg", "picture", album)
+        val target = File(storage, "renamed")
+        val moved = File(target, source.name)
+        val stranded = recipes.privateSidecarFor(moved.toPath(), source.toPath()).toFile()
+        stranded.parentFile!!.mkdirs()
+        stranded.writeText("other edit")
+        album.linux.moveTo(target.linux)
+        assertEquals("picture", moved.readText())
+        assertTrue(recipes.filesFor(moved.toPath()).isEmpty())
+        assertEquals("other edit", File(stranded.path + ".bak.1").readText())
+    }
+
+    @Test
+    fun anUnindexedPrivateBackupStillFollowsItsFolder() {
+        val album = dir("album", storage)
+        val image = file("photo.jpg", "picture", dir("nested", album))
+        val key = "${image.toPath().toRealPath()}\u0000${image.length()}\u0000${image.lastModified()}"
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val legacy = File(application.noBackupFilesDir, "image-edit-recipes/k$hash${EditRecipeStore.SUFFIX}.bak")
+        legacy.parentFile!!.mkdirs()
+        legacy.writeText("old backup")
+        val target = File(storage, "renamed")
+        album.linux.moveTo(target.linux)
+        assertFalse(legacy.exists())
+        val moved = File(target, "nested/photo.jpg")
+        assertEquals("old backup", recipes.filesFor(moved.toPath()).getValue(".bak").toFile().readText())
     }
 
     @Test
