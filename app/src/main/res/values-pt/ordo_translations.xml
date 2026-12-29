@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">Não é possível ler a imagem</string>
     <string name="image_recipe_decode_error">Não é possível abrir a imagem</string>
     <string name="image_recipe_saved_unreadable">Não é possível ler a edição salva</string>
+    <string name="image_editor_draft_unreadable">Não foi possível recuperar algumas alterações não salvas.</string>
     <string name="image_recipe_export_failed">Configurações aplicadas, cópia não exportada: %1$s</string>
     <string name="image_editor_highlights">Realces</string>
     <string name="image_editor_shadows">Sombras</string>

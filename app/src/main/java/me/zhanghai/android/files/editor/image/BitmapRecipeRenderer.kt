@@ -213,7 +213,7 @@ object BitmapRecipeRenderer {
  * [bitmap] (recycled when replaced) with its long edge brought down to [maxEdge]. Halving with filtering first
  * averages every source pixel; one bilinear step from 8000 to 1080 px would skip most of them and alias.
  */
-private fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
+internal fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
     val target = exportSizeFor(ImageSize(bitmap.width, bitmap.height), maxEdge) ?: return bitmap
     var current = bitmap
     while (current.width / 2 >= target.width && current.height / 2 >= target.height) {
@@ -223,9 +223,12 @@ private fun scaleToLongEdge(bitmap: Bitmap, maxEdge: Int?): Bitmap {
 }
 
 private fun replaceScaled(bitmap: Bitmap, width: Int, height: Int): Bitmap {
-    val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
-    if (scaled !== bitmap) bitmap.recycle()
-    return scaled
+    if (bitmap.width == width && bitmap.height == height) return bitmap
+    return try {
+        Bitmap.createScaledBitmap(bitmap, width, height, true)
+    } finally {
+        bitmap.recycle()
+    }
 }
 
 private class BitmapSource(private val bitmap: Bitmap, cacheAllPixels: Boolean) : LinearPixelSource {

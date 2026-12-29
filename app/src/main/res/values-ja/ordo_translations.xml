@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">画像を読み込めません</string>
     <string name="image_recipe_decode_error">画像を開けません</string>
     <string name="image_recipe_saved_unreadable">保存された編集内容を読み込めません</string>
+    <string name="image_editor_draft_unreadable">保存していない変更の一部を復元できませんでした。</string>
     <string name="image_recipe_export_failed">設定を適用しましたが、コピーをエクスポートできませんでした：%1$s</string>
     <string name="image_editor_highlights">ハイライト</string>
     <string name="image_editor_shadows">シャドウ</string>

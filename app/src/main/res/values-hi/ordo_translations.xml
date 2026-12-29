@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">तस्वीर पढ़ी नहीं जा सकती</string>
     <string name="image_recipe_decode_error">तस्वीर खोली नहीं जा सकती</string>
     <string name="image_recipe_saved_unreadable">सेव किया गया बदलाव पढ़ा नहीं जा सकता</string>
+    <string name="image_editor_draft_unreadable">सेव नहीं किए गए कुछ बदलाव वापस नहीं लाए जा सके।</string>
     <string name="image_recipe_export_failed">सेटिंग लागू हो गई, कॉपी एक्सपोर्ट नहीं हुई: %1$s</string>
     <string name="image_editor_highlights">हाइलाइट्स</string>
     <string name="image_editor_shadows">शैडो</string>

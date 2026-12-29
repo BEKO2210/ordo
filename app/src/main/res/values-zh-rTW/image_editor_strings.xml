@@ -20,6 +20,7 @@
     <string name="image_recipe_batch_result_title">圖片設定已套用</string><string name="image_recipe_batch_result_summary">完成 %1$d，略過 %2$d，失敗 %3$d</string>
     <string name="image_recipe_read_error">無法讀取圖片</string><string name="image_recipe_decode_error">無法解碼圖片</string>
     <string name="image_recipe_saved_unreadable">無法讀取已儲存的編輯</string>
+    <string name="image_editor_draft_unreadable">部分尚未儲存的變更無法還原。</string>
     <string name="image_recipe_export_failed">設定已套用，但未能匯出副本：%1$s</string>
     <string name="image_editor_brush_point_budget_reached">已達到筆刷筆畫上限。</string>
     <string name="image_editor_highlights">亮部</string>

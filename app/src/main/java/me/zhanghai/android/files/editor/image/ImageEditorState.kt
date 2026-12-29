@@ -19,7 +19,7 @@ internal data class AiBase(val id: String, val size: ImageSize, val mode: AiMode
 
 internal data class ImageStep(val base: AiBase?, val recipe: EditRecipe)
 
-internal data class ImageHistory(val steps: List<ImageStep>, val cursor: Int)
+internal data class ImageHistory(val steps: List<ImageStep>, val cursor: Int, val revision: Long)
 
 /** Pure state holder for the image editor. UI gestures bracket changes with [beginChange]/[endChange]. */
 class ImageEditorState(
@@ -53,11 +53,11 @@ class ImageEditorState(
     internal val previous get() = undo.lastOrNull()
     internal val next get() = redo.lastOrNull()
     internal val changing get() = gestureStart != null
-    internal fun history(): ImageHistory {
+    internal fun history(revision: Long): ImageHistory {
         val start = gestureStart
         return if (start != null && start != recipe) {
-            ImageHistory(undo + current.copy(recipe = start) + current, undo.size + 1)
-        } else ImageHistory(undo + current + redo.asReversed(), undo.size)
+            ImageHistory(undo + current.copy(recipe = start) + current, undo.size + 1, revision)
+        } else ImageHistory(undo + current + redo.asReversed(), undo.size, revision)
     }
 
     internal fun load(history: ImageHistory) {

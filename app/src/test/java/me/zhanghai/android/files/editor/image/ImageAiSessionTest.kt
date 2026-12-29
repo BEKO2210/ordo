@@ -8,19 +8,26 @@ package me.zhanghai.android.files.editor.image
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import androidx.exifinterface.media.ExifInterface
 import coil.Coil
 import coil.ImageLoader
+import io.mockk.coEvery
 import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
 import io.mockk.spyk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
+import me.zhanghai.android.files.editor.image.ai.OnnxModel
 import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
 import me.zhanghai.android.files.testing.NoJournal
@@ -93,7 +100,8 @@ class ImageAiSessionTest {
         val recipe = EditRecipe(listOf(ExposureOperation(.5f)))
         val sidecar = store.save(source.toPath(), recipe).toFile()
         val saved = sidecar.readBytes()
-        val start = BitmapRecipeRenderer.render(BitmapFactory.decodeFile(source.path), recipe)
+        val untouched = BitmapFactory.decodeFile(source.path)
+        val start = BitmapRecipeRenderer.render(untouched, recipe)
         val erased = start.copy(Bitmap.Config.ARGB_8888, true).apply { setPixel(8, 6, Color.RED) }
         val exposure = ExposureOperation(-.5f)
         val light = BitmapRecipeRenderer.render(erased, EditRecipe(listOf(exposure)))
@@ -106,7 +114,7 @@ class ImageAiSessionTest {
             model.checkPicture(pictures[index])
             model = open(requireNotNull(model.draftJson()))
             model.checkPicture(pictures[index])
-            assertTrue(start.sameAs(model.uiState.value.originalPreview!!))
+            assertTrue(untouched.sameAs(model.uiState.value.originalPreview!!))
             assertEquals(2, folder.root.list()!!.size)
         }
         model.erase(ImageAiModel.MI_GAN, strokes)
@@ -168,6 +176,353 @@ class ImageAiSessionTest {
 
     private fun directory(token: String) = File(app.noBackupFilesDir, "image-editor-drafts/$token")
 
+    @Test fun saveRespectsLocationAndCameraPrivacyButKeepsAutomaticFormatAndFullSize() {
+        source.outputStream().use {
+            Bitmap.createBitmap(1200, 12, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 95, it)
+        }
+        ExifInterface(source).apply {
+            setAttribute(ExifInterface.TAG_MAKE, "Camera")
+            setLatLong(52.52, 13.405)
+            saveAttributes()
+        }
+        val previous = ImageExportOptionsStore.read()
+        try {
+            for (strip in listOf(true, false)) {
+                ImageExportOptionsStore.write(ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.EDGE_1080, strip))
+                val model = open()
+                model.erase(ImageAiModel.MI_GAN, strokes)
+                model.waitForStep()
+                model.save()
+                model.waitForStep()
+                val file = requireNotNull(model.uiState.value.exportedFile)
+                assertEquals("jpg", file.extension)
+                val exif = ExifInterface(file)
+                assertEquals(1200, exif.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0))
+                assertEquals(strip, exif.latLong == null)
+                assertEquals(if (strip) null else "Camera", exif.getAttribute(ExifInterface.TAG_MAKE))
+                assertNotNull(ExifInterface(source).latLong)
+            }
+        } finally {
+            ImageExportOptionsStore.write(previous)
+        }
+    }
+
+    @Test fun autoAndClippingOnlySeeTheSubjectOfACutout() {
+        val model = open()
+        model.set(ExposureOperation(2f))
+        model.waitForStep()
+        val subject = autoAdjust(model.uiState.value.histogram!!).filterNot(EditOperation::isNeutral)
+        every { ImageAi.autoMask(any(), any(), any()) } returns FloatArray(192) { if (it % 16 < 12) 0f else 1f }
+        model.cutoutAuto(ImageAiModel.U2NETP)
+        waitFor { model.hasCutout }
+        model.saveCutout()
+        model.waitForStep()
+        val state = model.uiState.value
+        assertEquals(12, state.histogram!!.pixelCount)
+        assertEquals(0f, state.histogram!!.clippedShadows, 0f)
+        assertTrue(state.clippingOverlay!!.pixels.all { it == 0 })
+        model.autoAdjust()
+        model.waitForStep()
+        assertEquals(subject, model.uiState.value.recipe.operations)
+    }
+
+    @Test fun reopenedCropComparesAgainstTheWholeOriginalEvenAfterAnAiStep() {
+        val original = BitmapFactory.decodeFile(source.path)
+        val recipe = EditRecipe(listOf(CropOperation(0f, 0f, .75f, 1f)))
+        store.save(source.toPath(), recipe)
+        val model = open()
+        model.checkPicture(BitmapRecipeRenderer.render(original, recipe))
+        assertTrue(original.sameAs(model.uiState.value.originalPreview!!))
+        assertTrue(model.uiState.value.changedGeometry)
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        assertTrue(model.uiState.value.changedGeometry)
+        model.reset()
+        model.checkPicture(original)
+        assertFalse(model.uiState.value.changedGeometry)
+    }
+
+    @Test fun aPngWithAnExifTurnKeepsTheStageOrientationThroughAnAiStep() {
+        source = folder.newFile("turned.png")
+        val photo = Bitmap.createBitmap(16, 12, Bitmap.Config.ARGB_8888).apply { setPixel(1, 2, Color.GREEN) }
+        source.outputStream().use { photo.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        ExifInterface(source).apply {
+            setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString())
+            saveAttributes()
+        }
+        val model = open()
+        model.checkPicture(photo)
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.checkPicture(photo.apply { setPixel(8, 6, Color.RED) })
+    }
+
+    @Test fun aMissingLookIsReportedAndTheRemainingEditsReachTheModelAndExport() {
+        val look = LutOperation("a".repeat(64), 1f)
+        val model = open()
+        val exposure = ExposureOperation(.7f)
+        model.set(exposure)
+        model.set(look)
+        model.waitForStep()
+        assertTrue(model.uiState.value.unknownOperations)
+        val expected = BitmapRecipeRenderer.render(BitmapFactory.decodeFile(source.path), EditRecipe(listOf(exposure)))
+        expected.setPixel(8, 6, Color.RED)
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.checkPicture(expected)
+        model.set(look)
+        model.waitForStep()
+        model.export(ImageExportOptions(ImageExportFormat.PNG))
+        model.waitForStep()
+        assertTrue(expected.sameAs(BitmapFactory.decodeFile(model.uiState.value.exportedFile!!.path)))
+    }
+
+    @Test fun previewAveragesTheWholeBlockWithoutDarkeningTransparentEdges() {
+        every { ImageAi.erase(any(), any(), any(), any()) } answers {
+            val bitmap = arg<Bitmap>(2)
+            bitmap.setHasAlpha(true)
+            bitmap.eraseColor(Color.TRANSPARENT)
+            for (y in 0 until 12) for (x in 0 until 16 step 4) bitmap.setPixel(x, y, Color.RED)
+        }
+        val model = open(edge = 4)
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        val preview = model.uiState.value.preview!!
+        assertEquals(4 to 3, preview.width to preview.height)
+        for (y in 0 until 3) for (x in 0 until 4) {
+            assertEquals(Color.argb(64, 255, 0, 0), preview.getPixel(x, y))
+        }
+    }
+
+    @Test fun reducedCopyFiltersFineStripesJustLikeAnOrdinaryExport() {
+        val stripes = Bitmap.createBitmap(IntArray(4320 * 64) { if (it % 4 == 0) Color.WHITE else Color.BLACK },
+            4320, 64, Bitmap.Config.ARGB_8888)
+        source = folder.newFile("lines.png")
+        source.outputStream().use { stripes.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val recipe = EditRecipe(listOf(ExposureOperation(-.5f)))
+        val reference = BitmapRecipeRenderer.export(stripes, recipe, source, sequenceOf(folder.root.resolve("ref.png")),
+            ImageExportFormat.PNG, maxEdge = 1080)
+        every { ImageAi.erase(any(), any(), any(), any()) } returns Unit
+        val model = open()
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        model.set(recipe.operations.single())
+        model.waitForStep()
+        model.export(ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.EDGE_1080))
+        model.waitForStep()
+        val copy = BitmapFactory.decodeFile(model.uiState.value.exportedFile!!.path)
+        assertEquals(1080, copy.width)
+        assertTrue(BitmapFactory.decodeFile(reference.path).sameAs(copy))
+    }
+
+    @Test fun toolsUseTheCappedDecodeForLargeFallbackPicturesAndForEnlargingNativePictures() {
+        val native = open()
+        val header = folder.newFile("large.jxl").apply { writeBytes(byteArrayOf(0xff.toByte(), 0x0a, 1)) }
+        val loader = "me.zhanghai.android.files.editor.image.ImageEditorViewModelKt"
+        mockkStatic(loader)
+        try {
+            coEvery { decodePictureOriented(any(), header, 128) } returns Bitmap.createBitmap(128, 1, Bitmap.Config.ARGB_8888)
+            coEvery { decodePictureOriented(any(), header, EXPORT_EDGE_CAP) } returns
+                Bitmap.createBitmap(EXPORT_EDGE_CAP, 8, Bitmap.Config.ARGB_8888)
+            coEvery { decodePictureOriented(any(), source, EXPORT_EDGE_CAP) } returns
+                Bitmap.createBitmap(8, 6, Bitmap.Config.ARGB_8888)
+            every { ImageAi.upscale(any(), any(), any(), any()) } answers {
+                val input = arg<Bitmap>(1)
+                Bitmap.createScaledBitmap(input, input.width * 4, input.height * 4, false)
+            }
+            native.upscale()
+            native.waitForStep()
+            assertEquals(ImageSize(32, 24), native.currentStep!!.base!!.size)
+            source = header
+            val model = open()
+            model.erase(ImageAiModel.MI_GAN, strokes)
+            model.waitForStep()
+            assertEquals(ImageSize(EXPORT_EDGE_CAP, 8), model.currentStep!!.base!!.size)
+        } finally {
+            unmockkStatic(loader)
+        }
+    }
+
+    @Test fun missingOrBrokenDraftLeavesTheSavedEditAvailableAndWarns() {
+        val recipe = EditRecipe(listOf(ExposureOperation(.5f)))
+        store.save(source.toPath(), recipe)
+        val expected = BitmapRecipeRenderer.render(BitmapFactory.decodeFile(source.path), recipe)
+        val model = open()
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        val token = model.draftJson()!!
+        directory(token).listFiles()!!.single { it.extension == "argb" }.writeText("broken")
+        for (text in listOf(token, "{", null)) {
+            val restored = ImageEditorViewModel(app)
+            restored.initialize(source, 128, text, if (text == null) ImageEditorDrafts.newName() else null)
+            waitFor { !restored.uiState.value.loading }
+            restored.checkPicture(expected)
+            assertTrue(restored.uiState.value.draftUnreadable)
+            assertFalse(restored.uiState.value.dirty)
+            assertEquals(recipe, restored.uiState.value.recipe)
+        }
+    }
+
+    @Test fun failingToRenderASavedEditStillOpensTheOriginalAndProtectsTheSidecar() {
+        val original = BitmapFactory.decodeFile(source.path)
+        val recipe = EditRecipe(listOf(ExposureOperation(.5f)))
+        val file = store.save(source.toPath(), recipe).toFile()
+        val saved = file.readBytes()
+        mockkObject(BitmapRecipeRenderer)
+        try {
+            every { BitmapRecipeRenderer.render(any(), recipe, any(), any(), any(), any(), any(), any()) } throws
+                IllegalArgumentException("Invalid edit")
+            val model = open()
+            model.checkPicture(original)
+            assertTrue(model.uiState.value.savedRecipeUnreadable)
+            assertArrayEquals(saved, file.readBytes())
+            model.set(ExposureOperation(.25f))
+            model.waitForStep()
+            model.save()
+            waitFor { model.uiState.value.saveResult != null }
+            assertNull(model.uiState.value.saveResult!!.failure)
+            assertArrayEquals(saved, File(file.path + ".bak").readBytes())
+        } finally {
+            unmockkObject(BitmapRecipeRenderer)
+        }
+    }
+
+    @Test fun aGestureSnapshotBeatsOldHistoryButNeverRollsBackANewerFinishedStep() {
+        val model = open()
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        val token = model.draftJson()!!
+        model.beginChange()
+        model.set(ExposureOperation(.5f), final = false)
+        model.waitForStep()
+        val snapshot = model.draftJson()!!
+        assertTrue(snapshot.startsWith("$token\n"))
+        val resumed = open(snapshot)
+        resumed.checkPicture(model.uiState.value.preview!!)
+        resumed.cutoutAuto(ImageAiModel.U2NETP)
+        waitFor { resumed.hasCutout }
+        resumed.saveCutout()
+        resumed.waitForStep()
+        val latest = resumed.uiState.value.preview!!
+        val restored = open(snapshot)
+        restored.checkPicture(latest)
+        assertEquals(AiMode.SUBJECT, restored.currentStep!!.base!!.mode)
+        open(token).checkPicture(latest)
+        restored.undo()
+        restored.checkPicture(model.uiState.value.preview!!)
+    }
+
+    @Test fun snapshotTakenBeforeTheFirstCheckpointFindsTheFinishedStep() {
+        val model = open()
+        val draft = spyOnDraft(model)
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        every { draft.prepare() } answers {
+            started.countDown()
+            check(release.await(20, TimeUnit.SECONDS))
+            callOriginal()
+        }
+        val snapshot = try {
+            model.erase(ImageAiModel.MI_GAN, strokes)
+            waitFor { started.count == 0L }
+            requireNotNull(model.draftJson())
+        } finally {
+            release.countDown()
+        }
+        model.waitForStep()
+        open(snapshot).checkPicture(model.uiState.value.preview!!)
+    }
+
+    @Test fun brokenNewerSnapshotFallsBackToTheLastCompleteAiPicture() {
+        val model = open()
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        val committed = model.uiState.value.preview!!
+        model.beginChange()
+        model.set(ExposureOperation(.3f), final = false)
+        model.waitForStep()
+        val truncated = model.draftJson()!!.substringBeforeLast('\n')
+        val restored = open(truncated)
+        restored.checkPicture(committed)
+        assertTrue(restored.uiState.value.draftUnreadable)
+        assertTrue(restored.uiState.value.canUndo)
+    }
+
+    @Test fun oversizedGestureWarnsOnlyWhenTheNewRevisionDidNotReachDisk() {
+        val model = open()
+        model.erase(ImageAiModel.MI_GAN, strokes)
+        model.waitForStep()
+        val points = List(1000) { MaskPoint((it % 100) / 100f, (it % 80) / 80f) }
+        val local = LocalAdjustmentOperation(BrushMask(List(8) { BrushStroke(points, .1f, .5f) }),
+            listOf(ExposureOperation(.5f)))
+        val index = model.addLocal(local)
+        model.waitForStep()
+        model.updateLocal(index, local.copy(opacity = .5f), final = false)
+        model.waitForStep()
+        val snapshot = model.draftJson()!!
+        assertTrue(snapshot.length <= MAX_DRAFT_CHARS)
+        val before = open(snapshot)
+        assertTrue(before.uiState.value.draftUnreadable)
+        assertTrue(before.uiState.value.hasAi)
+        assertEquals(local, before.uiState.value.recipe.operations.single())
+        model.endChange()
+        model.waitForStep()
+        val after = open(snapshot)
+        assertFalse(after.uiState.value.draftUnreadable)
+        assertEquals(model.uiState.value.recipe, after.uiState.value.recipe)
+    }
+
+    @Test fun killDuringInferenceRestoresOnlyTheCommittedHistory() {
+        val model = open()
+        model.set(ExposureOperation(.5f))
+        model.waitForStep()
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        every { ImageAi.erase(any(), any(), any(), any()) } answers {
+            arg<Bitmap>(2).eraseColor(Color.RED)
+            started.countDown()
+            check(release.await(20, TimeUnit.SECONDS))
+        }
+        try {
+            model.erase(ImageAiModel.MI_GAN, strokes)
+            waitFor { started.count == 0L }
+            val restored = open(model.draftJson()!!)
+            restored.checkPicture(model.uiState.value.preview!!)
+            assertFalse(restored.uiState.value.hasAi)
+            assertFalse(restored.uiState.value.canRedo)
+            assertTrue(restored.uiState.value.canUndo)
+        } finally {
+            model.cancelExport()
+            release.countDown()
+            model.waitForStep()
+        }
+    }
+
+    @Test fun eraseChangesOnlyPaintedPixelsAndKeepsTheirAlpha() {
+        unmockkObject(ImageAi)
+        val model = ImageAiModel.MI_GAN
+        val inference = mockk<OnnxModel>(relaxUnitFun = true)
+        mockkObject(model)
+        try {
+            every { model.load(any(), any()) } returns inference
+            every { inference.run(any()) } answers {
+                val inputs = firstArg<Map<String, Pair<FloatArray, LongArray>>>()
+                val hole = inputs.getValue("mask").first
+                assertEquals(1f, hole[256 * 512 + 256], 0f)
+                assertEquals(0f, hole.first(), 0f)
+                mapOf("output" to FloatArray(hole.size * 3) { if (it < hole.size) 1f else 0f })
+            }
+            val blue = Color.argb(128, 0, 0, 255)
+            val picture = Bitmap.createBitmap(9, 9, Bitmap.Config.ARGB_8888).apply { eraseColor(blue) }
+            val brush = BrushMask(listOf(BrushStroke(listOf(MaskPoint(.5f, .5f)), .4f, 0f)))
+            ImageAi.erase(app, model, picture, brush)
+            for (y in 0..8) for (x in 0..8) {
+                val painted = x in 3..5 && y in 3..5
+                assertEquals(if (painted) Color.argb(128, 255, 0, 0) else blue, picture.getPixel(x, y))
+            }
+        } finally {
+            unmockkObject(model)
+        }
+    }
+
     @Test fun enlargementBecomesTheSourceForCropAndCopy() {
         val calls = AtomicInteger()
         every { ImageAi.upscale(any(), any(), any(), any()) } answers {
@@ -210,7 +565,7 @@ class ImageAiSessionTest {
     }
 
     @Test fun noSpaceAtEitherPixelWriteOrTheHistoryWriteLeavesAnUndoableEdit() {
-        for (failure in 1..3) {
+        for (failure in 0..3) {
             val model = open()
             val draft = spyOnDraft(model)
             val exposure = ExposureOperation(.3f)
@@ -223,6 +578,7 @@ class ImageAiSessionTest {
                 callOriginal()
             }
             every { draft.writeHistory(any(), any(), any()) } answers {
+                if (failure == 0) throw IOException("ENOSPC")
                 if (arg<ImageHistory>(1).steps.last().base != null && ++writes == failure) throw IOException("ENOSPC")
                 callOriginal()
             }
@@ -295,9 +651,13 @@ class ImageAiSessionTest {
         val model = open(edge = 4)
         val draft = spyOnDraft(model)
         val full = mutableListOf<Bitmap>()
+        val sizes = mutableListOf<ImageSize>()
         var peak = 0
         fun observe(bitmap: Bitmap) {
-            if (bitmap.width == 16 && bitmap.height == 12 && full.none { it === bitmap }) full += bitmap
+            if (bitmap.width >= 16 && bitmap.height >= 12 && full.none { it === bitmap }) {
+                full += bitmap
+                sizes += ImageSize(bitmap.width, bitmap.height)
+            }
             peak = maxOf(peak, full.count { !it.isRecycled })
         }
         every { draft.writePixels(any(), any(), any()) } answers {
@@ -305,8 +665,14 @@ class ImageAiSessionTest {
             callOriginal()
         }
         every { ImageAi.erase(any(), any(), any(), any()) } answers { observe(arg(2)) }
-        mockkObject(BitmapRecipeRenderer)
+        val inference = mockk<OnnxModel>(relaxUnitFun = true)
+        mockkObject(BitmapRecipeRenderer, ImageAiModel.REAL_ESRGAN)
         try {
+            every { ImageAiModel.REAL_ESRGAN.load(any(), any()) } returns inference
+            every { inference.run(any()) } answers {
+                assertTrue(full.all { it.isRecycled })
+                mapOf("output" to FloatArray(64 * 48 * 3))
+            }
             every { BitmapRecipeRenderer.renderPixels(any(), any(), any(), any(), any(), any(), any(), any()) } answers {
                 assertTrue(full.all { it.isRecycled })
                 callOriginal().also(::observe)
@@ -317,13 +683,16 @@ class ImageAiSessionTest {
                 model.erase(ImageAiModel.MI_GAN, strokes)
                 model.waitForStep()
             }
+            model.upscale()
+            model.waitForStep()
+            assertEquals(ImageSize(64, 48), model.currentStep!!.base!!.size)
             model.save()
             model.waitForStep()
-            assertEquals(4, full.size)
+            assertEquals(List(4) { ImageSize(16, 12) } + List(2) { ImageSize(64, 48) }, sizes)
             assertEquals(1, peak)
             assertTrue(full.all { it.isRecycled })
         } finally {
-            unmockkObject(BitmapRecipeRenderer)
+            unmockkObject(BitmapRecipeRenderer, ImageAiModel.REAL_ESRGAN)
         }
     }
 

@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">Gambar tidak dapat dibaca</string>
     <string name="image_recipe_decode_error">Gambar tidak dapat dibuka</string>
     <string name="image_recipe_saved_unreadable">Editan tersimpan tidak dapat dibaca</string>
+    <string name="image_editor_draft_unreadable">Beberapa perubahan yang belum disimpan tidak dapat dipulihkan.</string>
     <string name="image_recipe_export_failed">Setelan diterapkan, salinan tidak diekspor: %1$s</string>
     <string name="image_editor_highlights">Sorotan</string>
     <string name="image_editor_shadows">Bayangan</string>

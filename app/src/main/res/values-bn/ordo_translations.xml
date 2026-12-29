@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">ছবিটি পড়া যাচ্ছে না</string>
     <string name="image_recipe_decode_error">ছবিটি খোলা যাচ্ছে না</string>
     <string name="image_recipe_saved_unreadable">সেভ করা এডিটটি পড়া যাচ্ছে না</string>
+    <string name="image_editor_draft_unreadable">সেভ না করা কিছু পরিবর্তন ফিরিয়ে আনা যায়নি।</string>
     <string name="image_recipe_export_failed">সেটিংস প্রয়োগ হয়েছে, কপি এক্সপোর্ট হয়নি: %1$s</string>
     <string name="image_editor_highlights">হাইলাইটস</string>
     <string name="image_editor_shadows">শ্যাডো</string>

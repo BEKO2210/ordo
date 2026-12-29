@@ -31,6 +31,7 @@ fun histogramOf(pixels: IntArray, step: Int): Histogram {
     var count = 0
     for (index in pixels.indices step step) {
         val color = pixels[index]
+        if (color ushr 24 == 0) continue
         val r = color ushr 16 and 0xff
         val g = color ushr 8 and 0xff
         val b = color and 0xff

@@ -34,6 +34,8 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
     private val directory = File(root(context), this.token.also { require(NAME.matches(it)) })
     private val state = File(directory, "history")
     private val finished = File(directory, "saved")
+    @Volatile var persistedRevision = -1L
+        private set
 
     fun savedPicture(original: File): File? {
         if (!finished.isFile) return null
@@ -112,12 +114,14 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
     fun remove(base: AiBase) = pixels(base.id).removeDraft()
 
     // File-backed pages let the renderer sample even a rotated source without a second full bitmap.
+    private fun mappedPixels(base: AiBase) = pixels(base.id).inputStream().use { input ->
+        val length = base.size.width.toLong() * base.size.height * 4
+        require(length in 1..Int.MAX_VALUE.toLong() && input.channel.size() == length)
+        input.channel.map(FileChannel.MapMode.READ_ONLY, 0, length).asIntBuffer()
+    }
+
     private fun source(base: AiBase): LinearPixelSource {
-        val buffer = pixels(base.id).inputStream().use { input ->
-            val length = base.size.width.toLong() * base.size.height * 4
-            require(length in 1..Int.MAX_VALUE.toLong() && input.channel.size() == length)
-            input.channel.map(FileChannel.MapMode.READ_ONLY, 0, length).asIntBuffer()
-        }
+        val buffer = mappedPixels(base)
         return object : LinearPixelSource {
             override val size = base.size
             override fun read(x: Int, y: Int, destination: FloatArray) =
@@ -125,13 +129,55 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
         }
     }
 
-    fun preview(base: AiBase, edge: Int): Bitmap = BitmapRecipeRenderer.renderPixels(
-        source(base), EditRecipe(emptyList()), exportSizeFor(base.size, edge)
-    )
+    suspend fun preview(base: AiBase, edge: Int): Bitmap {
+        val input = mappedPixels(base)
+        val (width, height) = exportSizeFor(base.size, edge) ?: base.size
+        val row = IntArray(width)
+        val sums = LongArray(4 * width)
+        val columns = IntArray(width + 1) { (it.toLong() * base.size.width / width).toInt() }
+        val preview = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        try {
+            var top = 0
+            for (y in 0 until height) {
+                coroutineContext.ensureActive()
+                val bottom = ((y + 1L) * base.size.height / height).toInt()
+                if (width == base.size.width && height == base.size.height) {
+                    input.get(row)
+                } else {
+                    sums.fill(0)
+                    for (line in top until bottom) for (x in row.indices) {
+                        val i = x * 4
+                        for (column in columns[x] until columns[x + 1]) {
+                            val color = input.get()
+                            val alpha = (color ushr 24).toLong()
+                            sums[i] += alpha
+                            sums[i + 1] += alpha * (color ushr 16 and 255)
+                            sums[i + 2] += alpha * (color ushr 8 and 255)
+                            sums[i + 3] += alpha * (color and 255)
+                        }
+                    }
+                    for (x in row.indices) {
+                        val i = x * 4
+                        val alpha = sums[i]
+                        val count = (columns[x + 1] - columns[x]) * (bottom - top)
+                        fun channel(offset: Int) = ((sums[i + offset] + alpha / 2) / alpha).toInt()
+                        row[x] = if (alpha == 0L) 0 else android.graphics.Color.argb(
+                            ((alpha + count / 2) / count).toInt(), channel(1), channel(2), channel(3))
+                    }
+                }
+                preview.setPixels(row, 0, width, 0, y, width, 1)
+                top = bottom
+            }
+            return preview
+        } catch (e: Throwable) {
+            preview.recycle()
+            throw e
+        }
+    }
 
     suspend fun render(
         context: Context, original: File, step: ImageStep, lutStore: LutStore,
-        mode: AiMode? = null, maxEdge: Int? = null, progress: (Float) -> Unit = {}
+        mode: AiMode? = null, maxEdge: Int? = null, progress: (Float) -> Unit = {}, onMissingLut: (String) -> Unit
     ): Bitmap {
         val job = coroutineContext
         val cancel = { !job.isActive }
@@ -142,17 +188,19 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
             check(mode != null)
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(original.path, bounds)
-            val native = bounds.outWidth > 0 && bounds.outHeight > 0 && probeFallbackImageFormat(original.readHeader()) == null
+            val header = original.readHeader()
+            val native = !upscale && bounds.outWidth > 0 && bounds.outHeight > 0 && probeFallbackImageFormat(header) == null
             val bitmap = if (native) {
                 val size = ImageSize(bounds.outWidth, bounds.outHeight)
                 checkSpace(size, false)
-                val exif = ExifInterface(original)
-                recipe = EditRecipe(exifOrientationOperations(exif.rotationDegrees, exif.isFlipped) + recipe.operations)
+                if (!header.isPngHeader()) {
+                    val exif = ExifInterface(original)
+                    recipe = EditRecipe(exifOrientationOperations(exif.rotationDegrees, exif.isFlipped) + recipe.operations)
+                }
                 requireNotNull(BitmapFactory.decodeFile(original.path, BitmapFactory.Options().apply { inMutable = true }))
             } else decodePictureOriented(context, original, EXPORT_EDGE_CAP)
-            if (native && bitmap.isMutable && recipe.operations.isEmpty() && !upscale) return bitmap
+            if (native && bitmap.isMutable && recipe.operations.isEmpty()) return bitmap
             try {
-                if (!native) requireFullFallbackSize(bounds, bitmap)
                 writePixels(bitmap, mode, cancel).also { temporary = it }
             } finally {
                 bitmap.recycle()
@@ -164,18 +212,19 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
             val size = if (upscale) {
                 val (width, height) = upscaleInputSize(natural.width, natural.height, ImageAi.UPSCALE_MAX_INPUT)
                 ImageSize(width, height)
-            } else exportSizeFor(natural, maxEdge)
+            } else null
             job.ensureActive()
-            return BitmapRecipeRenderer.renderPixels(source(base), recipe, size,
-                shouldCancel = cancel, onProgress = progress, lutResolver = lutStore,
-                onMissingLut = { throw IOException("Missing look") })
+            val rendered = BitmapRecipeRenderer.renderPixels(source(base), recipe, size,
+                shouldCancel = cancel, onProgress = progress, lutResolver = lutStore, onMissingLut = onMissingLut)
+            return scaleToLongEdge(rendered, maxEdge)
         } finally {
             temporary?.let(::remove)
         }
     }
 
     private fun historyLines(original: File, history: ImageHistory) = sequence {
-        yield(JSONObject().put("source", original.path).put("cursor", history.cursor).toString())
+        yield(JSONObject().put("source", original.path).put("cursor", history.cursor)
+            .put("revision", history.revision).put("count", history.steps.size).toString())
         for (step in history.steps) {
             val data = JSONObject().put("recipe", step.recipe.toJson())
             step.base?.let { base ->
@@ -187,10 +236,20 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
     }
 
     // Android can stop the process while the last gesture is still being written.
-    fun snapshot(original: File, history: ImageHistory): String? = buildString {
+    fun snapshot(original: File, history: ImageHistory, hasSession: Boolean): String = buildString {
         append(token)
-        for (line in historyLines(original, history)) {
-            if (length + line.length + 1 > MAX_DRAFT_CHARS) return null
+        val lines = historyLines(original, history).iterator()
+        append('\n').append(lines.next())
+        val headerLength = length
+        for (line in lines) {
+            if (length + line.length + 1 > MAX_DRAFT_CHARS) {
+                if (!hasSession) {
+                    val current = ImageHistory(listOf(history.steps[history.cursor]), 0, history.revision)
+                    return historyLines(original, current).joinToString("\n", prefix = "$token\n")
+                }
+                // Keep the expected revision so a missed write is visible on return.
+                return substring(0, headerLength)
+            }
             append('\n').append(line)
         }
     }
@@ -209,6 +268,7 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
             LinuxCopyMove.syncDirectoryOf(state.path)
             if (cancelled()) throw kotlinx.coroutines.CancellationException()
             if (!part.renameTo(state)) throw IOException("Cannot save image draft")
+            persistedRevision = history.revision
         }
         try {
             LinuxCopyMove.syncDirectoryOf(state.path)
@@ -220,7 +280,40 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
         prune(history.steps.mapNotNull { it.base?.id }.toSet())
     }
 
-    fun readHistory(original: File, snapshot: String?): ImageHistory =
+    fun readHistory(original: File, snapshot: String?, onDamaged: () -> Unit): ImageHistory {
+        if (snapshot == null) return readSteps(original, null)
+        val savedRevision = try {
+            JSONObject(snapshot.substringBefore('\n')).optLong("revision")
+        } catch (e: Exception) {
+            Log.w("ImageSessionDraft", "Cannot read snapshot", e)
+            onDamaged()
+            return readSteps(original, null)
+        }
+        if ('\n' !in snapshot) {
+            val history = readSteps(original, null)
+            if (history.revision < savedRevision) onDamaged()
+            return history
+        }
+        val diskFirst = try {
+            state.isFile && state.bufferedReader().use {
+                val header = JSONObject(requireNotNull(it.readLine()))
+                header.has("revision") && header.getLong("revision") >= savedRevision
+            }
+        } catch (e: Exception) {
+            Log.w("ImageSessionDraft", "Cannot read history", e)
+            onDamaged()
+            false
+        }
+        return try {
+            readSteps(original, if (diskFirst) null else snapshot)
+        } catch (e: Exception) {
+            Log.w("ImageSessionDraft", "Cannot read latest edit", e)
+            onDamaged()
+            readSteps(original, if (diskFirst) snapshot else null)
+        }
+    }
+
+    private fun readSteps(original: File, snapshot: String?): ImageHistory =
         (snapshot?.reader()?.buffered() ?: state.bufferedReader()).use { input ->
             val header = JSONObject(requireNotNull(input.readLine()))
             require(header.getString("source") == original.path)
@@ -229,14 +322,20 @@ internal class ImageSessionDraft(context: Context, token: String? = null, val lo
                 val base = if (data.has("id")) {
                     val size = ImageSize(data.getInt("width"), data.getInt("height"))
                     val id = data.getString("id")
-                    require(size.width > 0 && size.height > 0 && pixels(id).length() == 4L * size.width * size.height)
+                    require(size.width > 0 && size.height > 0 && size.width.toLong() * size.height <= EXPORT_FULL_SIZE_MAX_PIXELS &&
+                        pixels(id).length() == 4L * size.width * size.height)
                     AiBase(id, size, AiMode.valueOf(data.getString("mode")), data.getBoolean("geometry"))
                 } else null
                 ImageStep(base, EditRecipe.parse(data.getString("recipe")).recipe)
             }.toList()
-            ImageHistory(steps, header.getInt("cursor")).also {
+            require(header.optInt("count", steps.size) == steps.size)
+            ImageHistory(steps, header.getInt("cursor"), header.optLong("revision")).also {
                 require(it.cursor in steps.indices)
-                if (snapshot == null) prune(steps.mapNotNull { it.base?.id }.toSet())
+                require(it.revision in 0L until Long.MAX_VALUE)
+                if (snapshot == null) {
+                    persistedRevision = it.revision
+                    prune(steps.mapNotNull { step -> step.base?.id }.toSet())
+                }
             }
         }
 

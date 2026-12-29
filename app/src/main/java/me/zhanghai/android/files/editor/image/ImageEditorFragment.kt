@@ -2929,6 +2929,10 @@ class ImageEditorFragment : Fragment() {
         if (state.savedRecipeUnreadable && !unreadableShown) {
             showToast(R.string.image_recipe_saved_unreadable); unreadableShown = true
         }
+        if (state.draftUnreadable && !draftWarningShown) {
+            showToast(R.string.image_editor_draft_unreadable)
+            draftWarningShown = true
+        }
         if (tool == Tool.LOOKS && !state.loading) {
             val lutId = state.recipe.operations.filterIsInstance<LutOperation>().lastOrNull()?.lutId
             // Undo, Redo or Reset took the Look away or brought one back: the strength row follows, as after a tile.
@@ -3061,6 +3065,7 @@ class ImageEditorFragment : Fragment() {
     }
     private var unknownShown = false
     private var unreadableShown = false
+    private var draftWarningShown = false
 
     private fun saveAndLeave() {
         if (!model.uiState.value.hasAi) return model.save()

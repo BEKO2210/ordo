@@ -343,6 +343,7 @@
     <string name="image_recipe_read_error">Impossible de lire l\'image</string>
     <string name="image_recipe_decode_error">Impossible d\'ouvrir l\'image</string>
     <string name="image_recipe_saved_unreadable">Impossible de lire la modification enregistrée</string>
+    <string name="image_editor_draft_unreadable">Certaines modifications non enregistrées n’ont pas pu être récupérées.</string>
     <string name="image_recipe_export_failed">Paramètres appliqués, copie non exportée : %1$s</string>
     <string name="image_editor_highlights">Hautes lumières</string>
     <string name="image_editor_shadows">Ombres</string>

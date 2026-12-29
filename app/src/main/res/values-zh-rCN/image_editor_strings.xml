@@ -20,6 +20,7 @@
     <string name="image_recipe_batch_result_title">图片设置已应用</string><string name="image_recipe_batch_result_summary">完成 %1$d，跳过 %2$d，失败 %3$d</string>
     <string name="image_recipe_read_error">无法读取图片</string><string name="image_recipe_decode_error">无法解码图片</string>
     <string name="image_recipe_saved_unreadable">无法读取已保存的编辑</string>
+    <string name="image_editor_draft_unreadable">部分未保存的更改无法恢复。</string>
     <string name="image_recipe_export_failed">设置已应用，但未能导出副本：%1$s</string>
     <string name="image_editor_brush_point_budget_reached">已达到画笔笔画上限。</string>
     <string name="image_editor_highlights">高光</string>

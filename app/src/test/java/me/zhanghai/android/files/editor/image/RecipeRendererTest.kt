@@ -20,6 +20,36 @@ class RecipeRendererTest {
     ))
 
     @Test
+    fun resizingWeightsColoursByCoverageAndKeepsOpaqueSamplesExact() {
+        fun resize(vararg pixels: Float) = RecipeRenderer.render(
+            PixelBuffer(2, 2, pixels), EditRecipe(emptyList()), ImageSize(1, 1)
+        ).pixels
+        assertArrayEquals(floatArrayOf(.8f, .2f, 0f, .3125f), resize(
+            1f, 0f, 0f, 1f, 0f, 1f, 0f, .25f,
+            0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f
+        ), 1e-6f)
+        assertArrayEquals(FloatArray(4), resize(*FloatArray(16) { if (it % 4 == 3) 0f else 1f }), 0f)
+        assertArrayEquals(floatArrayOf(.5f, .5f, .5f, 1f), resize(
+            1f, 0f, 0f, 1f, 0f, 1f, 0f, 1f,
+            0f, 0f, 1f, 1f, 1f, 1f, 1f, 1f
+        ), 0f)
+    }
+
+    @Test
+    fun straighteningDoesNotDarkenACutoutEdge() {
+        val cutout = PixelBuffer(12, 12, FloatArray(12 * 12 * 4) {
+            if (it / 4 % 12 >= 6) 0f else when (it % 4) { 1 -> .5f; 2 -> 0f; else -> 1f }
+        })
+        val result = RecipeRenderer.render(cutout, EditRecipe(listOf(RotateOperation(angleDegrees = 12f))))
+        val edge = result.pixels.indices.step(4).filter { result.pixels[it + 3] in .01f.. .99f }
+        assertTrue(edge.isNotEmpty())
+        for (i in edge) {
+            assertEquals(1f, result.pixels[i], 1e-6f)
+            assertEquals(.5f, result.pixels[i + 1], 1e-6f)
+        }
+    }
+
+    @Test
     fun tiledEqualsSingleTile() {
         val single = RecipeRenderer.render(input, recipe, ImageSize(8, 6), tileHeight = 100)
         val tiled = RecipeRenderer.render(input, recipe, ImageSize(8, 6), tileHeight = 2)
