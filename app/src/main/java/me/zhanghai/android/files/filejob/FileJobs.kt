@@ -3497,7 +3497,11 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     batch.move(path, traces) { record ->
                         LinuxCopyMove.withNameLock {
                             ForeignCopyMove.requireUnchanged(path, state)
-                            traces.deleteOriginal(record)
+                            traces.deleteOriginal {
+                                record()
+                                // Writing the record takes a moment, in which an app can write on.
+                                ForeignCopyMove.requireUnchanged(path, state)
+                            }
                         }
                     }
                 } catch (e: IOException) {

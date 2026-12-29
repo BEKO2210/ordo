@@ -183,6 +183,22 @@ internal object ImageFileUnits {
         return name
     }
 
+    /** Null when there is none. Some servers count characters and can have a recipe whose name is over 255 bytes, others
+     * refuse to look for such a name: then there is none, and the picture itself is no worse for it. */
+    private fun recipeBeside(picture: Path, ending: String): Path? {
+        val name = picture.fileName.toString() + ending
+        val recipe = picture.resolveSibling(name)
+        if (name.toByteArray().size <= 255) return recipe.takeIf(::exists)
+        if (picture.isLinuxPath) return null
+        return try {
+            recipe.takeIf(::exists)
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     fun recipes(path: Path, includeShadowed: Boolean = false): Map<String, Path> {
         if (hasRawName(path) || !isPicture(pictureName(path)) || path.parent == null) return emptyMap()
         if (path.isLinuxPath && appOrNull() != null) {
@@ -192,8 +208,7 @@ internal object ImageFileUnits {
                 else found
         }
         return endings.mapNotNull { ending ->
-            val recipe = path.resolveSibling(path.fileName.toString() + ending)
-            if (!exists(recipe)) null else {
+            recipeBeside(path, ending)?.let { recipe ->
                 if (!recipe.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).isRegularFile) {
                     throw IOException("Not a regular recipe: $recipe")
                 }
@@ -289,10 +304,7 @@ internal object ImageFileUnits {
 
     private fun clearOrphans(target: Path, content: Path) {
         for (ending in endings) {
-            val name = target.fileName.toString() + ending
-            if (target.isLinuxPath && name.toByteArray().size > 255) continue
-            val recipe = target.resolveSibling(name)
-            if (exists(recipe)) setAside(recipe)
+            recipeBeside(target, ending)?.let { setAside(it) }
         }
         if (!target.isLinuxPath || appOrNull() == null || !store.hasPrivateFiles()) return
         val path = target.toFile().toPath()
