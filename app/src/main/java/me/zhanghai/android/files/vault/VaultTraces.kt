@@ -6,6 +6,15 @@
 package me.zhanghai.android.files.vault
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.os.Build
+import coil.Coil
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
+import me.zhanghai.android.files.home.HomeActivity
+import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.core.content.edit
@@ -38,6 +47,7 @@ import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
 import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
 import org.json.JSONArray
+import okio.ByteString.Companion.encodeUtf8
 
 /**
  * What still names the file at [path] once it is in the vault. Collected before the move, so that [kept] goes into the
@@ -60,10 +70,14 @@ internal class VaultTraces(private val path: Path) {
             attempt { collectPlaylists(PlaylistStore.music(), KEPT_PLAYLIST) }
             attempt { collectPlaylists(PlaylistStore.video(), KEPT_VIDEO_PLAYLIST) }
         }
-        attempt(::collectPreferences)
+        attempt { collectPreferences(path, kept, removals) }
     }
 
-    fun remove() = removals.forEach { attempt(it) }
+    fun remove() {
+        removals.forEach { attempt(it) }
+        forgetCopies(path)
+        disableShortcut(path)
+    }
 
     private fun collectEdit() {
         val picture = File(path.toString())
@@ -100,32 +114,86 @@ internal class VaultTraces(private val path: Path) {
             }
         }
     }
+}
 
-    @OptIn(UnstableApi::class)
-    private fun collectPreferences() {
-        val uri = path.toUri().toString()
-        for ((name, fields) in FILE_PREFERENCES) {
-            val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
-            for ((key, value) in preferences.all) {
-                // The loudness of a song is kept under its path alone; before 1.4.0 its size and time followed.
-                val file = if (name == LoudnessAnalysis.CACHE_NAME && value is String && '|' in value) {
-                    key
-                } else {
-                    fileOfKey(key, fields)
-                }
-                if (file != uri && file != path.toString()) continue
-                kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
-                removals += { preferences.edit { remove(key) } }
-            }
+/** Only after a successful permanent deletion. A trash move can still be undone. */
+internal fun forgetDeleted(path: Path) {
+    forgetCopies(path)
+    disableShortcut(path)
+    if (path.isLinuxPath) {
+        attempt { PlaylistStore.forgetUndo(path.toString()) }
+        fun removeFrom(store: PlaylistStore) {
+            store.removeFromAll(path.toString()).forEach { error -> attempt { throw error } }
         }
-        // Not kept: only what was played when, and a place in an audiobook, which goes with a missing file anyway.
-        removals += { PlayHistoryStore(application).forget(uri) }
-        removals += { LongFormPositionStore(application).forget(uri) }
-        removals += { AudioPlaybackService.forget(application, uri) }
-        removals += { VideoPlayerActivity.forget(uri) }
-        // Above only if it was there before the move: a PDF open beside the file list saves its page when it is left.
-        removals += { PdfPageStore(application).forget(uri) }
+        attempt { removeFrom(PlaylistStore.music()) }
+        attempt { removeFrom(PlaylistStore.video()) }
     }
+    val removals = mutableListOf<() -> Unit>()
+    attempt { collectPreferences(path, null, removals) }
+    removals.forEach { attempt(it) }
+}
+
+internal fun clearDecodedImages() {
+    attempt { Coil.imageLoader(application).memoryCache?.clear() }
+}
+
+internal fun forgetCopies(path: Path, payload: File? = null) {
+    if (path.isLinuxPath) attempt { EditedShareViewModel.forget(application.cacheDir, File(path.toString()), payload) }
+    clearDecodedImages()
+    // A video's type can be known only from its contents.
+    attempt { VideoThumbnailFetcher.clearCache() }
+}
+
+internal fun fileShortcutId(path: Path) = "file-" + path.toString().encodeUtf8().sha256().hex()
+
+private fun disableShortcut(path: Path) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    attempt {
+        val manager = application.getSystemService(ShortcutManager::class.java)
+        val pinned = manager.pinnedShortcuts
+        if (pinned.isEmpty()) return@attempt
+        // Older shortcuts use the path itself. The launcher owns the immutable ID.
+        val ids = listOf(path.toString(), fileShortcutId(path)).filter { id -> pinned.any { it.id == id && it.isEnabled } }
+        if (ids.isEmpty()) return@attempt
+        attempt {
+            val neutral = ids.map { id ->
+                ShortcutInfo.Builder(application, id)
+                    .setShortLabel(application.getString(R.string.app_name))
+                    .setIntent(Intent(application, HomeActivity::class.java).setAction(Intent.ACTION_MAIN))
+                    .build()
+            }
+            if (!manager.updateShortcuts(neutral)) throw IOException("Shortcut update throttled")
+        }
+        manager.disableShortcuts(ids, application.getString(R.string.file_open_unavailable))
+    }
+}
+
+@OptIn(UnstableApi::class)
+private fun collectPreferences(
+    path: Path, kept: MutableMap<String, String>?, removals: MutableList<() -> Unit>
+) {
+    val uri = path.toUri().toString()
+    for ((name, fields) in FILE_PREFERENCES) {
+        val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
+        for ((key, value) in preferences.all) {
+            // The loudness of a song is kept under its path alone; before 1.4.0 its size and time followed.
+            val file = if (name == LoudnessAnalysis.CACHE_NAME && value is String && '|' in value) {
+                key
+            } else {
+                fileOfKey(key, fields)
+            }
+            if (file != uri && file != path.toString()) continue
+            if (kept != null) kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
+            removals += { preferences.edit { remove(key) } }
+        }
+    }
+    // Not kept: only what was played when, and a place in an audiobook, which goes with a missing file anyway.
+    removals += { PlayHistoryStore(application).forget(uri) }
+    removals += { LongFormPositionStore(application).forget(uri) }
+    removals += { AudioPlaybackService.forget(application, uri) }
+    removals += { VideoPlayerActivity.forget(uri) }
+    // Above only if it was there before the move: a PDF open beside the file list saves its page when it is left.
+    removals += { PdfPageStore(application).forget(uri) }
 }
 
 private fun attempt(action: () -> Unit) {

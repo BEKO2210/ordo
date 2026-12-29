@@ -41,6 +41,7 @@ class CrashReportDialogFragment : AppCompatDialogFragment() {
             .setMessage(R.string.crash_report_message)
             .setView(binding.root)
             .setPositiveButton(R.string.crash_report_send) { _, _ ->
+                if (Settings.OFFER_CRASH_REPORTS.value != true) return@setPositiveButton
                 val intent = Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_EMAIL, arrayOf(CrashReports.EMAIL))

@@ -128,6 +128,18 @@ class BitmapRecipeRendererTest {
         BitmapFactory.decodeFile(file.path, this)
     }
 
+    @Test fun finishedPixelsRespectTheMetadataSwitch() {
+        val pixels = bitmap(6, 4)
+        val source = jpegWithMetadata(pixels, "source.jpg")
+        for (strip in listOf(true, false)) {
+            val file = File(folder.root, "result-$strip.png")
+            BitmapRecipeRenderer.write(pixels, source, sequenceOf(file), ImageExportFormat.PNG, stripMetadata = strip)
+            val exif = ExifInterface(file)
+            assertEquals(strip, exif.latLong == null)
+            assertEquals(if (strip) null else "Ordo Camera", exif.getAttribute(ExifInterface.TAG_MAKE))
+        }
+    }
+
     @Test fun everyFormatWritesItsTypeAndStripsLocationAndCamera() {
         val source = bitmap(6, 4)
         val sourceFile = jpegWithMetadata(source, "formats.jpg")

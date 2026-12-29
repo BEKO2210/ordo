@@ -118,8 +118,9 @@ object BitmapRecipeRenderer {
      * last step as [export], without rendering the pixels again.
      */
     fun write(
-        bitmap: Bitmap, sourceFile: File, outputFiles: Sequence<File>, format: ImageExportFormat, jpegQuality: Int = 95
-    ): File = write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFiles, format, jpegQuality)
+        bitmap: Bitmap, sourceFile: File, outputFiles: Sequence<File>, format: ImageExportFormat,
+        stripMetadata: Boolean, jpegQuality: Int = 95
+    ): File = write(bitmap, runCatching { ExifInterface(sourceFile) }.getOrNull(), outputFiles, format, jpegQuality, stripMetadata)
 
     /**
      * Until the picture is whole it has a name of its own. Returns the file it is in then: the first of [outputFiles] (see
@@ -132,7 +133,7 @@ object BitmapRecipeRenderer {
         outputFiles: Sequence<File>,
         format: ImageExportFormat,
         jpegQuality: Int,
-        stripMetadata: Boolean = false
+        stripMetadata: Boolean
     ): File = withPartFile(outputFiles.first().absoluteFile.parentFile!!, format.extension) { part ->
         writeTo(part, rendered, sourceExif, format, jpegQuality, stripMetadata)
         part.sync()

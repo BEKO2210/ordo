@@ -742,7 +742,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
                         exportDirectory(sourceFile.parentFile,
                             android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)),
                         sourceFile.nameWithoutExtension, format.extension, suffix
-                    ), format)
+                    ), format, stripMetadata = ImageExportOptionsStore.read().stripMetadata)
                 } finally {
                     result.recycle()
                 }

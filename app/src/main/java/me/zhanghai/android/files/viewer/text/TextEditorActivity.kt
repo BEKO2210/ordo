@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.os.Environment
 import android.os.SystemClock
 import android.os.storage.StorageManager
@@ -45,6 +46,12 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
+import me.zhanghai.android.files.viewer.image.isVaultContentUri
+import me.zhanghai.android.files.viewer.image.vaultLeaveOnStop
+import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
+import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
+import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
+import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 
 class TextEditorActivity : AppActivity(), PageActivity {
     private lateinit var fragment: TextEditorFragment
@@ -52,6 +59,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
     private var validationAccepted = false
     private var validatedArgs: TextEditorFragment.Args? = null
     private var refusedDialog: Dialog? = null
+    private val isVaultText get() = intent.extraPathUriStrings.any { isVaultContentUri(it, packageName) }
+    private var vaultStoppedAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +70,10 @@ class TextEditorActivity : AppActivity(), PageActivity {
         // Same as VaultActivity: screenshots and the recent-apps preview stay empty outside debug builds.
         if (shouldSecureViewer(BuildConfig.DEBUG, intent.extraPathUriStrings, packageName)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        if (isVaultText) {
+            vaultStoppedAt = savedInstanceState?.getLong(STATE_VAULT_STOPPED_AT) ?: 0L
+            closeOnVaultLock()
         }
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
@@ -79,7 +92,31 @@ class TextEditorActivity : AppActivity(), PageActivity {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (isVaultText && vaultViewerTimedOut(
+                vaultStoppedAt, SystemClock.elapsedRealtime(),
+                vaultViewerTimeoutMillis(BuildConfig.DEBUG, debugVaultTimeoutOverride())
+            )) {
+            window.decorView.visibility = View.INVISIBLE
+            finish()
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) vaultStoppedAt = 0L
+    }
+
+    override fun onStop() {
+        vaultStoppedAt = vaultLeaveOnStop(
+            isVaultText, isFinishing, isChangingConfigurations, false, vaultStoppedAt, SystemClock.elapsedRealtime()
+        )
+        super.onStop()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_INTERNAL_LAUNCH, internalLaunch)
         super.onSaveInstanceState(outState)
     }

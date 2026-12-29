@@ -17,7 +17,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
+import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.R
+import android.util.Log
+import java.util.concurrent.Executors
 import java.io.File
 import java.io.InputStream
 import java.text.SimpleDateFormat
@@ -44,17 +48,35 @@ object CrashReports {
     private const val KEY_HANDLED = "handled"
 
     private var offered = false
+    private val cleanup = Executors.newSingleThreadExecutor()
+    private const val SAFE_SUFFIX = ".frames.txt"
+
+    // Installed before Settings is initialized. Never initialize LiveData from the crashing thread.
+    private fun enabled(context: Context) = defaultSharedPreferences.getBoolean(
+        context.getString(R.string.pref_key_offer_crash_reports),
+        context.resources.getBoolean(R.bool.pref_default_value_offer_crash_reports)
+    )
+
+    fun observeSetting(context: Context) {
+        var previous = enabled(context)
+        Settings.OFFER_CRASH_REPORTS.observeForever { allowed ->
+            if (!allowed || !previous) markHandled(context)
+            previous = allowed
+        }
+        cleanup.execute { discard(context, prefs(context).getLong(KEY_HANDLED, 0)) }
+    }
 
     /** Writes a report for an uncaught exception, then lets the previous handler end the app as before. */
     fun install(context: Context) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                write(context, "Crash in thread \"${thread.name}\"", throwable.stackTraceToString())
+                if (enabled(context)) write(context, "Crash", throwable.stackTraceWithoutMessages())
             } catch (t: Throwable) {
-                // The report is a courtesy; the crash itself must go on unchanged.
+                Log.w("CrashReports", "Cannot save report: " + t.javaClass.name)
+            } finally {
+                previous?.uncaughtException(thread, throwable)
             }
-            previous?.uncaughtException(thread, throwable)
         }
     }
 
@@ -63,7 +85,7 @@ object CrashReports {
         if (offered) return
         offered = true
         val context = fragment.requireContext().applicationContext
-        val enabled = Settings.OFFER_CRASH_REPORTS.valueCompat
+        if (!enabled(context)) return
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             val report = withContext(Dispatchers.IO) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -73,28 +95,49 @@ object CrashReports {
                         e.printStackTrace()
                     }
                 }
-                // Switched off: what is there now is not offered later either, once switched back on.
-                if (enabled) pendingReport(context) else null.also { markHandled(context) }
+                pendingReport(context)
             } ?: return@launch
             // Left meanwhile: a dialog cannot come up any more, so it is offered the next time.
+            if (!enabled(context)) return@launch
             if (fragment.childFragmentManager.isStateSaved) offered = false
             else CrashReportDialogFragment.show(report, fragment)
         }
     }
 
     /** Unsent reports, newest first; null when there is none. */
-    private fun pendingReport(context: Context): String? {
+    internal fun pendingReport(context: Context): String? {
+        if (!enabled(context)) return null
         val handled = prefs(context).getLong(KEY_HANDLED, 0)
-        val files = reportFiles(context).filter { timeOf(it.name) > handled }.sortedByDescending { timeOf(it.name) }
+        val files = reportFiles(context).filter { it.name.endsWith(SAFE_SUFFIX) && timeOf(it.name) > handled }
+            .sortedByDescending { timeOf(it.name) }
         if (files.isEmpty()) return null
-        return files.joinToString("\n\n----\n\n") { it.readText() }.take(MAX_TEXT)
+        return try {
+            files.joinToString("\n\n----\n\n") { it.readText() }.take(MAX_TEXT)
+        } catch (e: java.io.IOException) {
+            // The setting can change while the first screen is reading.
+            Log.w("CrashReports", e.stackTraceWithoutMessages())
+            null
+        }
     }
 
-    fun markHandled(context: Context) =
-        prefs(context).edit().putLong(KEY_HANDLED, System.currentTimeMillis()).apply()
+    fun markHandled(context: Context) {
+        val now = System.currentTimeMillis()
+        prefs(context).edit().putLong(KEY_HANDLED, now).putLong(KEY_EXIT_SEEN, now).apply()
+        cleanup.execute { discard(context, now) }
+    }
+
+    // Older reports could contain file names. Never display them, even if deletion fails.
+    private fun discard(context: Context, through: Long) {
+        for (file in reportFiles(context)) {
+            if ((!file.name.endsWith(SAFE_SUFFIX) || timeOf(file.name) <= through) && !file.delete() && file.exists()) {
+                Log.w("CrashReports", "Cannot remove report")
+            }
+        }
+    }
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun collectExits(context: Context) {
+        if (!enabled(context)) return
         val prefs = prefs(context)
         val exits = context.getSystemService(ActivityManager::class.java)
             .getHistoricalProcessExitReasons(context.packageName, 0, 5)
@@ -103,7 +146,7 @@ object CrashReports {
             exits.map { ExitInfo(it.timestamp, it.reason, it.description) }, prefs.getLong(KEY_EXIT_SEEN, 0),
             reportFiles(context).map { timeOf(it.name) }
         )
-        prefs.edit().putLong(KEY_EXIT_SEEN, exits.maxOf { it.timestamp }).apply()
+        prefs.edit().putLong(KEY_EXIT_SEEN, maxOf(prefs.getLong(KEY_EXIT_SEEN, 0), exits.maxOf { it.timestamp })).apply()
         if (new.isEmpty()) return
         val details = new.joinToString("\n\n") { exit ->
             val trace = if (exit.reason == ApplicationExitInfo.REASON_ANR) {
@@ -122,23 +165,32 @@ object CrashReports {
             if (read < 0) break
             count += read
         }
-        return String(bytes, 0, count)
+        return safeFrames(String(bytes, 0, count))
     }
 
+    private val frame = Regex("""at [\w.$<>-]+\((?:[\w$-]+\.(?:java|kt):\d+|Native Method|Unknown Source)\)""")
+    internal fun safeFrames(trace: String): String =
+        trace.lineSequence().map { it.trim() }.filter { frame.matches(it) }.joinToString("\n")
+
     private fun write(context: Context, type: String, details: String) {
+        if (!enabled(context)) return
         val directory = File(context.filesDir, DIRECTORY).apply { mkdirs() }
         val now = System.currentTimeMillis()
-        File(directory, "$now.txt").writeText(
+        File(directory, "$now$SAFE_SUFFIX").writeText(
             format(
                 now, type, details, "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                 "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", "${Build.MANUFACTURER} ${Build.MODEL}"
             )
         )
-        stale(directory.list().orEmpty().toList()).forEach { File(directory, it).delete() }
+        stale(reportFiles(context).map { it.name }).forEach {
+            val file = File(directory, it)
+            if (!file.delete() && file.exists()) Log.w("CrashReports", "Cannot remove stale report")
+        }
+        if (!enabled(context)) discard(context, now)
     }
 
     private fun reportFiles(context: Context): List<File> =
-        File(context.filesDir, DIRECTORY).listFiles().orEmpty().toList()
+        File(context.filesDir, DIRECTORY).listFiles().orEmpty().filter { it.name.endsWith(".txt") }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -175,7 +227,9 @@ object CrashReports {
 
     @RequiresApi(Build.VERSION_CODES.R)
     internal fun exitLine(exit: ExitInfo): String =
-        "${utc(exit.timestamp)} ${exitName(exit)}" + exit.description?.let { ": $it" }.orEmpty()
+        "${utc(exit.timestamp)} ${exitName(exit)}" + exit.description?.takeIf {
+            it == "Input dispatching timed out" || it.matches(Regex("""MemoryLimiter:AnonSwap \d+MB"""))
+        }?.let { ": $it" }.orEmpty()
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun exitName(exit: ExitInfo): String? = when (exit.reason) {

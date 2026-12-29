@@ -11,6 +11,8 @@ import android.view.WindowManager
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.FragmentActivity
 import androidx.media3.common.Player
+import androidx.media3.common.MediaMetadata
+import me.zhanghai.android.files.vault.VaultSession
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import io.mockk.mockkObject
@@ -61,6 +63,7 @@ class VideoPlayerScreenTest {
 
     @org.junit.After
     fun tearDown() {
+        VaultSession.lock()
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
     }
 
@@ -109,6 +112,26 @@ class VideoPlayerScreenTest {
         dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
         dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
         idle()
+    }
+
+    @Test
+    fun vaultSessionFiltersMetadataChangesAndArtwork() {
+        VaultSession.unlock {}
+        val activity = launch(intent().also { VideoPlayerActivity.putVaultExtras(it, listOf(VaultVideos.uri("v1")), 0) })
+        val player = activity.player()!!
+        val exposed = activity.background!!.session.player
+        val privateTags = MediaMetadata.Builder().setArtist("private").setAlbumTitle("album")
+            .setArtworkData(byteArrayOf(1, 2, 3), MediaMetadata.PICTURE_TYPE_FRONT_COVER).build()
+        player.playlistMetadata = privateTags
+        player.replaceMediaItem(0, player.currentMediaItem!!.buildUpon().setMediaMetadata(privateTags).build())
+        idle()
+        assertEquals("private", player.playlistMetadata.artist)
+        for (tags in listOf(exposed.mediaMetadata, exposed.playlistMetadata, exposed.currentMediaItem!!.mediaMetadata)) {
+            assertEquals(activity.getString(R.string.video_library_vault_title), tags.title)
+            assertEquals(null, tags.artist)
+            assertEquals(null, tags.albumTitle)
+            assertEquals(null, tags.artworkData)
+        }
     }
 
     @Test
@@ -181,6 +204,7 @@ class VideoPlayerScreenTest {
 
     @Test
     fun aVaultFilmStaysOutOfScreenshotsAndNeverLeavesOrdo() {
+        VaultSession.unlock {}
         val activity = launch(intent().also { VideoPlayerActivity.putVaultExtras(it, listOf(VaultVideos.uri("v1")), 0) })
         assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
         assertFalse(activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionCast).isVisible)
@@ -197,6 +221,7 @@ class VideoPlayerScreenTest {
 
     @Test
     fun aVaultFilmStopsAnEarlierSoundOnlyPlayback() {
+        VaultSession.unlock {}
         val background = VideoBackgroundPrefs.BACKGROUND.valueCompat
         VideoBackgroundPrefs.BACKGROUND.putValue(VideoBackgroundPrefs.BACKGROUND_AUDIO)
         try {

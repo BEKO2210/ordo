@@ -126,7 +126,8 @@ class ImageEditorViewModelTest {
             coEvery { decodePictureOriented(any(), any(), any()) } coAnswers {
                 Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
             }
-            every { BitmapRecipeRenderer.write(any(), any(), any(), any(), any()) } answers {
+            val strip = ImageExportOptionsStore.read().stripMetadata
+            every { BitmapRecipeRenderer.write(any(), any(), any(), any(), stripMetadata = strip) } answers {
                 writeStarted.countDown()
                 releaseWrite.await()
                 output.writeBytes(byteArrayOf(1, 2, 3))

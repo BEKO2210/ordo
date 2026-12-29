@@ -3,6 +3,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.ComponentName
 import android.content.Intent
+import me.zhanghai.android.files.util.extraPathUri
 import android.os.Looper
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -85,9 +86,10 @@ class OpenFileAsAndEditFileTest {
         assertEquals(Intent.ACTION_VIEW, inner.action)
         assertEquals("text/plain", inner.type)
         assertTrue(inner.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
-        assertTrue(inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
-        assertEquals(Paths.get("/sdcard/Download/notes"), inner.extraPath)
+        assertEquals(0, inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        assertNull(inner.extraPathUri)
         val initial = started.initialIntents()
+        assertEquals(Paths.get("/sdcard/Download/notes"), initial.single().extraPath)
         assertEquals(1, initial.size)
         assertEquals(TextEditorInternalActivity::class.java.name, initial[0].component!!.className)
         assertEquals("text/plain", initial[0].type)
@@ -117,6 +119,8 @@ class OpenFileAsAndEditFileTest {
             assertEquals(type, Intent.ACTION_CHOOSER, started.action)
             val inner = started.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
             assertEquals(type, type, inner.type)
+            assertEquals(0, inner.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            assertNull(inner.extraPathUri)
             assertEquals(type, 0, started.initialIntents().size)
             assertTrue(type, controller.get().isFinishing)
         }
@@ -142,7 +146,7 @@ class OpenFileAsAndEditFileTest {
         assertTrue(dialog.isShowing)
         dialog.choose(0)
         val started = shadowOf(controller.get()).nextStartedActivity
-        assertEquals(Paths.get("/sdcard/$name"), started.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!.extraPath)
+        assertEquals(Paths.get("/sdcard/$name"), started.initialIntents().single().extraPath)
     }
 
     // ---- EditFileActivity

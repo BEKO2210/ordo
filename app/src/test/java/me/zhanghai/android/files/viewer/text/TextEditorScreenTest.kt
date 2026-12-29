@@ -127,6 +127,29 @@ class TextEditorScreenTest {
     }
 
     @Test
+    fun vaultTextExpiresWhileTheEditorIsInTheBackground() {
+        val session = me.zhanghai.android.files.vault.VaultSession
+        session.unlock {}
+        try {
+            val context = RuntimeEnvironment.getApplication()
+            val intent = Intent(context, TextEditorActivity::class.java)
+                .setData(Uri.parse("content://${context.packageName}.vault/token"))
+            // A readable fixture stands in for Android's proxy descriptor.
+            intent.extraPath = nio(textFile("notes.txt", "private".toByteArray()))
+            TextEditorActivity.markInternal(intent)
+            val controller = launch(intent)
+            waitFor("the text") { controller.get().textEdit()?.text.toString() == "private" }
+            assertFalse(controller.get().isFinishing)
+            controller.pause().stop()
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3))
+            controller.restart().start().resume()
+            assertTrue(controller.get().isFinishing)
+        } finally {
+            session.lock()
+        }
+    }
+
+    @Test
     fun theFileIsReadAndTitled() {
         val activity = open(textFile("notes.txt", "Einkauf\nMilch".toByteArray()))
         assertEquals("Einkauf\nMilch", activity.textEdit()!!.text.toString())
@@ -137,6 +160,7 @@ class TextEditorScreenTest {
     /** Like the picture and PDF viewers: no screenshots and an empty recent-apps preview for text from the vault. */
     @Test
     fun aVaultTextIsHiddenFromScreenshotsAndOthersAreNot() {
+        me.zhanghai.android.files.vault.VaultSession.unlock {}
         mockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
         try {
             // As in a release build: debug builds never set the flag.
@@ -151,6 +175,7 @@ class TextEditorScreenTest {
             TextEditorActivity.markInternal(intent)
             assertTrue(isSecure(launch(intent).get()))
         } finally {
+            me.zhanghai.android.files.vault.VaultSession.lock()
             unmockkStatic("me.zhanghai.android.files.viewer.image.ImageViewerActivityKt")
         }
     }

@@ -417,7 +417,6 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             R.id.action_show_in_folder -> showInFolder(file.path)
             R.id.action_open_with -> startActivitySafe(
                 file.path.fileProviderUri.createViewIntent(file.mimeType)
-                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                     .withChooser()
             )
             R.id.action_share -> shareFiles(listOf(file.path), listOf(file.mimeType))

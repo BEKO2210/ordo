@@ -44,6 +44,7 @@ import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.provider.common.processStartedAt
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
@@ -360,6 +361,12 @@ class FileJobService : Service() {
             PendingDeletes.start(job, paths)
         }
 
+        fun deleteAsConfirmed(paths: List<Path>, trash: Set<Path>, context: Context) {
+            val job = DeleteFileJob(paths, confirmedTrash = trash)
+            startJob(job, context)
+            PendingDeletes.start(job, paths)
+        }
+
         fun restoreFromTrash(
             entries: List<TrashEntry>, context: Context, finished: ((List<Path>) -> Unit)? = null
         ) {
@@ -375,8 +382,9 @@ class FileJobService : Service() {
             startJob(MoveToVaultJob(paths), context)
         }
 
-        fun restoreFromVault(entries: List<VaultEntry>, context: Context) {
-            startJob(RestoreVaultJob(entries), context)
+        fun restoreFromVault(entries: List<VaultEntry>, session: Long, context: Context) {
+            if (session != VaultSession.current()) return
+            startJob(RestoreVaultJob(entries, session), context)
         }
 
         @MainThread

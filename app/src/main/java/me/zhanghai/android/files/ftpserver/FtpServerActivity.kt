@@ -11,10 +11,12 @@ import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.design.PageActivity
+import me.zhanghai.android.files.settings.protectCredentials
 
 class FtpServerActivity : AppActivity(), PageActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        protectCredentials()
 
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)

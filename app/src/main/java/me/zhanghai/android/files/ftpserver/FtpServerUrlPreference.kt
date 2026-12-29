@@ -21,6 +21,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.copyText
+import me.zhanghai.android.files.util.copySensitiveText
 import me.zhanghai.android.files.util.valueCompat
 
 class FtpServerUrlPreference : Preference {
@@ -90,13 +91,13 @@ class FtpServerUrlPreference : Preference {
                             true
                         }
                     if (!Settings.FTP_SERVER_ANONYMOUS_LOGIN.valueCompat) {
-                        val password = Settings.FTP_SERVER_PASSWORD.valueCompat
+                        val password = Settings.FTP_SERVER_PASSWORD.value.orEmpty()
                         if (password.isNotEmpty()) {
                             add(
                                 Menu.NONE, Menu.NONE, Menu.NONE,
                                 R.string.ftp_server_url_menu_copy_password
                             ).setOnMenuItemClickListener {
-                                clipboardManager.copyText(password, context)
+                                clipboardManager.copySensitiveText(password, context)
                                 true
                             }
                         }

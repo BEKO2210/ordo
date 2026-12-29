@@ -13,6 +13,10 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import java.io.FileNotFoundException
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
@@ -22,7 +26,7 @@ internal object VaultSession {
     private val main = Handler(Looper.getMainLooper())
     private var unlocked = false
     private var generation = 0L
-    private var onLocked: (() -> Unit)? = null
+    private val listeners = mutableSetOf<() -> Unit>()
     // Accessed only on worker; registration belongs to the current session.
     private var receiverContext: Context? = null
     private val receiver = object : BroadcastReceiver() {
@@ -32,10 +36,10 @@ internal object VaultSession {
     }
 
     @Synchronized
-    fun unlock(onLocked: () -> Unit) {
+    fun unlock(onLocked: () -> Unit): Long {
         lock()
         unlocked = true
-        this.onLocked = onLocked
+        listeners.add(onLocked)
         val current = ++generation
         worker.post {
             synchronized(this) {
@@ -51,6 +55,23 @@ internal object VaultSession {
                 if (current == generation && locked) lock()
             }
         }
+        return current
+    }
+
+    @Synchronized
+    fun current(): Long? = generation.takeIf { unlocked }
+
+    @Synchronized
+    fun watch(close: () -> Unit): Long? = current()?.also { listeners.add(close) }
+
+    @Synchronized
+    fun unwatch(close: () -> Unit) {
+        listeners.remove(close)
+    }
+
+    @Synchronized
+    fun lockIfCurrent(session: Long?) {
+        if (session == generation) lock()
     }
 
     @Synchronized
@@ -64,8 +85,9 @@ internal object VaultSession {
 
     @Synchronized
     fun lock() {
+        val wasUnlocked = unlocked
         unlocked = false
-        val current = ++generation
+        ++generation
         worker.post {
             receiverContext?.let { context ->
                 try {
@@ -78,17 +100,35 @@ internal object VaultSession {
         }
         VaultProvider.revokeAll(deferClose = true)
         VaultVideos.revokeAll(deferClose = true)
-        val callback = onLocked
-        onLocked = null
-        if (callback != null) main.post {
-            synchronized(this) {
-                if (generation == current) callback()
-            }
-        }
+        // A later unlock cannot cancel the notification for the windows of this session.
+        val expired = listeners.toList()
+        listeners.clear()
+        if (expired.isNotEmpty()) main.post { expired.forEach { it() } }
+        if (wasUnlocked) clearDecodedImages()
     }
 
     fun closeLater(close: () -> Unit) {
         worker.post(close)
     }
 
+}
+
+/** A decoded page can still be on screen after the provider has revoked its descriptor. */
+internal fun ComponentActivity.closeOnVaultLock() {
+    val close = {
+        if (!isDestroyed) {
+            window.decorView.visibility = View.INVISIBLE
+            finish()
+        }
+    }
+    val session = VaultSession.watch(close)
+    lifecycle.addObserver(object : DefaultLifecycleObserver {
+        override fun onStart(owner: LifecycleOwner) {
+            if (session == null || session != VaultSession.current()) close()
+        }
+
+        override fun onDestroy(owner: LifecycleOwner) {
+            VaultSession.unwatch(close)
+        }
+    })
 }

@@ -249,13 +249,14 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
 
 /** Like copyTo(), but a cancelled file job stops in the middle of a large file. */
 @Throws(IOException::class)
-fun InputStream.copyInterruptiblyTo(output: OutputStream): Long {
+fun InputStream.copyInterruptiblyTo(output: OutputStream, checkAccess: () -> Unit = {}): Long {
     val buffer = ByteArray(64 * 1024)
     var size = 0L
     while (true) {
         if (Thread.interrupted()) {
             throw InterruptedIOException()
         }
+        checkAccess()
         val length = read(buffer)
         if (length < 0) {
             return size

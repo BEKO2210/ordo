@@ -95,6 +95,23 @@ class StoragesSettingTest {
     }
 
     @Test
+    fun encryptionFailureCannotReplaceSavedSecretsWithAReadableParcel() {
+        Settings.STORAGES.putValue(all)
+        Settings.STORAGES.awaitStored()
+        val original = defaultSharedPreferences.getString("key_storages_secrets", null)
+        assertNotNull(original)
+        val old = FakeAndroidKeyStore.keys.put("ordo_storages", javax.crypto.spec.SecretKeySpec(ByteArray(7), "AES"))!!
+        try {
+            Settings.STORAGES.putValue(listOf(ftp))
+            assertFalse("geheim" in stored())
+            assertEquals(original, defaultSharedPreferences.getString("key_storages_secrets", null))
+        } finally {
+            FakeAndroidKeyStore.keys["ordo_storages"] = old
+        }
+        assertEquals(secrets(all), secrets(reload()))
+    }
+
+    @Test
     fun everySecretComesBackAndNoneIsReadableOnDisk() {
         Settings.STORAGES.putValue(all)
         assertEquals(secrets(all), secrets(reload()))

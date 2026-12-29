@@ -6,6 +6,10 @@
 package me.zhanghai.android.files.analysis
 
 import android.os.Looper
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import me.zhanghai.android.files.trash.Trash
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -145,6 +149,29 @@ class AnalysisFragmentTest {
     private fun rowName(position: Int): String =
         recycler.findViewHolderForAdapterPosition(position)!!.itemView
             .findViewById<TextView>(R.id.nameText).text.toString()
+
+    @Test
+    fun mixedDeletionNamesBothOutcomesAndThePermanentFile() {
+        launch(page = "duplicates")
+        layOut()
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        layOut()
+        assertEquals(2, viewModel.selectedPaths.size)
+        mockkObject(Trash)
+        try {
+            every { Trash.isEnabled } returns true
+            every { Trash.canTrash(any()) } answers { firstArg<java8.nio.file.Path>().toString().endsWith("a.bin") }
+            fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+            idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+            val dialog = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+            assertTrue(message, message.contains("b.bin"))
+            assertFalse(message, message.contains("a.bin"))
+            assertEquals(activity.getString(R.string.delete), dialog.getButton(-1).text.toString())
+        } finally {
+            unmockkObject(Trash)
+        }
+    }
 
     @Test
     fun activityHostsFragmentAndShowsOverviewAfterScan() {

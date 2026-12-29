@@ -71,6 +71,33 @@ class TrashStorageTest {
         }
 
     @Test
+    fun trashingAFolderRemovesRenderedCopiesOfItsChildren() {
+        val folder = File(root, "pictures").apply { mkdirs() }
+        File(folder, "holiday.jpg").writeText("photo")
+        val cache = me.zhanghai.android.files.app.application.cacheDir
+        val copy = File(cache, "shared-edits/old/holiday-bearbeitet.jpg")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("pixels")
+        moveToTrashWith(folder) { from, to -> assertTrue(from.renameTo(to)) }.getOrThrow()
+        assertFalse(copy.exists())
+        assertEquals("photo", File(Trash.entries().single().file, "holiday.jpg").readText())
+    }
+
+    @Test
+    fun expiryForgetsTheOriginalButNeverAReplacementAtTheSamePath() {
+        val now = PLAUSIBLE + 40L * 24 * 60 * 60 * 1000
+        val gone = trashFile("gone.mp4", PLAUSIBLE)
+        val back = trashFile("back.mp4", PLAUSIBLE)
+        File(back.originalPath).writeText("replacement")
+        val prefs = me.zhanghai.android.files.app.application.getSharedPreferences("video_watched", 0)
+        prefs.edit().putLong(gone.originalPath + "|5", 1).putLong(back.originalPath + "|5", 2).commit()
+        Trash.purgeExpired(now)
+        assertFalse(prefs.contains(gone.originalPath + "|5"))
+        assertTrue(prefs.contains(back.originalPath + "|5"))
+        assertEquals("replacement", File(back.originalPath).readText())
+    }
+
+    @Test
     fun aRecordlessPayloadIsAnOrphanAndARecordedOneIsNot() {
         val kept = trashFile("kept.txt", 1_000)
         val orphan = File(kept.file.parentFile, "2000-deadbeef").apply { writeText("lost") }

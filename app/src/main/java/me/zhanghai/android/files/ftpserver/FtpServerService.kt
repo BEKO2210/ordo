@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.showToast
@@ -62,10 +63,6 @@ class FtpServerService : Service() {
         if (state == State.STARTING || state == State.RUNNING) {
             return
         }
-        if (!Settings.FTP_SERVER_ANONYMOUS_LOGIN.valueCompat
-            && Settings.FTP_SERVER_PASSWORD.valueCompat.isEmpty()) {
-            Settings.FTP_SERVER_PASSWORD.putValue(randomPassword())
-        }
         wakeWifiLock.isAcquired = true
         notification.startForeground()
         state = State.STARTING
@@ -107,7 +104,13 @@ class FtpServerService : Service() {
             password = null
         } else {
             username = Settings.FTP_SERVER_USERNAME.valueCompat
-            password = Settings.FTP_SERVER_PASSWORD.valueCompat
+            password = try {
+                Settings.FTP_SERVER_PASSWORD.getOrCreate(::randomPassword)
+                    ?: throw IllegalStateException(getString(R.string.ftp_password_unavailable))
+            } catch (e: Exception) {
+                mainExecutorCompat.execute { onStartError(e) }
+                return
+            }
         }
         val port = Settings.FTP_SERVER_PORT.valueCompat
         val homeDirectory = Settings.FTP_SERVER_HOME_DIRECTORY.valueCompat

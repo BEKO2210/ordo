@@ -6,6 +6,11 @@
 package me.zhanghai.android.files.settings
 
 import android.text.InputType
+import android.content.ClipDescription
+import me.zhanghai.android.files.app.clipboardManager
+import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.util.copySensitiveText
+import org.robolectric.shadows.ShadowToast
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import me.zhanghai.android.files.R
@@ -39,9 +44,57 @@ class PasswordPreferenceTest {
     private fun launch(): PasswordPreference {
         controller?.pause()?.stop()?.destroy()
         useRobolectricApplication()
-        RuntimeEnvironment.getApplication().defaultPrefs().edit().remove(PASSWORD_KEY).commit()
+        Settings.FTP_SERVER_PASSWORD.putValue("")
+        Settings.FTP_SERVER_PASSWORD.awaitStored()
         controller = launchPreferenceScreen(R.xml.ftp_server)
         return hostOf(controller!!).findPreference(PASSWORD_KEY)!!
+    }
+
+    private fun assertEncrypted(password: String) {
+        Settings.FTP_SERVER_PASSWORD.awaitStored()
+        assertNull(defaultSharedPreferences.getString(PASSWORD_KEY, null))
+        assertNull(activity.defaultPrefs().getString(PASSWORD_KEY, null))
+        val reloaded = FtpPasswordSetting(defaultSharedPreferences)
+        assertEquals(password, reloaded.getOrCreate { error("must not replace password") })
+    }
+
+    @Test
+    fun credentialWindowsAndTheirDialogsAreSecure() {
+        launch()
+        activity.protectCredentials()
+        val preference = hostOf(controller!!).findPreference<PasswordPreference>(PASSWORD_KEY)!!
+        val dialog = clickForDialog(preference)
+        val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+        assertTrue(activity.window.attributes.flags and flag != 0)
+        assertTrue(dialog.window!!.attributes.flags and flag != 0)
+    }
+
+    @Test
+    fun migrationPreservesAnExistingPasswordEvenWhenTheKeyIsTemporarilyUnavailable() {
+        useRobolectricApplication()
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("old_ftp", 0)
+        prefs.edit().putString(PASSWORD_KEY, "päss🔐").commit()
+        val migrated = FtpPasswordSetting(prefs)
+        assertEquals("päss🔐", migrated.getOrCreate { error("unexpected generation") })
+        assertFalse(prefs.contains(PASSWORD_KEY))
+        val keys = me.zhanghai.android.files.testing.FakeAndroidKeyStore.keys
+        val key = keys.remove("ordo_ftp_password")!!
+        try {
+            assertNull(FtpPasswordSetting(prefs).getOrCreate { error("unreadable is not empty") })
+        } finally {
+            keys["ordo_ftp_password"] = key
+        }
+        assertEquals("päss🔐", FtpPasswordSetting(prefs).getOrCreate { error("unexpected generation") })
+    }
+
+    @Test
+    fun passwordCopyMarksTheClipboardAndNeverEchoesIt() {
+        launch()
+        clipboardManager.copySensitiveText("secret", activity)
+        val clip = clipboardManager.primaryClip!!
+        assertEquals("secret", clip.getItemAt(0).text)
+        assertTrue(clip.description.extras!!.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE))
+        assertFalse(ShadowToast.getTextOfLatestToast().toString().contains("secret"))
     }
 
     @Test
@@ -54,7 +107,7 @@ class PasswordPreferenceTest {
         idleMain()
         assertEquals(bullets("secret"), preference.summary.toString())
         assertEquals("secret", preference.text)
-        assertEquals("secret", activity.defaultPrefs().getString(PASSWORD_KEY, null))
+        assertEncrypted("secret")
     }
 
     @Test
@@ -70,14 +123,14 @@ class PasswordPreferenceTest {
         val longPassword = "p".repeat(300)
         preference.setText(longPassword)
         assertEquals(bullets(longPassword), preference.summary.toString())
-        assertEquals(longPassword, activity.defaultPrefs().getString(PASSWORD_KEY, null))
+        assertEncrypted(longPassword)
 
         val unicode = "pässwörd🔐"
         preference.setText(unicode)
         idleMain()
         assertEquals(bullets(unicode), preference.summary.toString())
         assertEquals(unicode, preference.text)
-        assertEquals(unicode, activity.defaultPrefs().getString(PASSWORD_KEY, null))
+        assertEncrypted(unicode)
     }
 
     @Test
@@ -167,7 +220,7 @@ class PasswordPreferenceTest {
         controller = relaunchFromSavedState(controller!!)
         val restored = hostOf(controller!!).findPreference<PasswordPreference>(PASSWORD_KEY)!!
         assertEquals("secret", restored.text)
-        assertEquals("secret", activity.defaultPrefs().getString(PASSWORD_KEY, null))
+        assertEncrypted("secret")
     }
 
     @Test

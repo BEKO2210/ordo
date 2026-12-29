@@ -9,6 +9,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Intent
+import me.zhanghai.android.files.util.extraPathUri
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
@@ -1001,6 +1002,9 @@ class FileListFragmentTest {
         assertEquals(listOf(TextEditorActivity::class.java.name), excluded)
         assertEquals(Intent.ACTION_VIEW, chooser.target().action)
         assertEquals(nio(File(rootDir, "notes.txt")).fileProviderUri, chooser.target().data)
+        assertEquals(0, chooser.target().flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        assertEquals(null, chooser.target().extraPathUri)
+        assertEquals(nio(File(rootDir, "notes.txt")), initial[0].extraPath)
     }
 
     @Test

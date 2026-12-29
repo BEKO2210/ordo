@@ -28,6 +28,7 @@ import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
 import org.junit.After
@@ -56,10 +57,12 @@ class VaultTracesJobTest : FileJobTestBase() {
         mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         every { any<Path>().isLinuxPath } returns true
         clearVault()
+        VaultSession.unlock {}
     }
 
     @After
     fun cleanUp() {
+        VaultSession.lock()
         playlists.setWritable(true)
         playlists.deleteRecursively()
         unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
@@ -82,6 +85,28 @@ class VaultTracesJobTest : FileJobTestBase() {
         file("$name.ordo-edit.json", "{\"version\":1,\"operations\":[\"Grüße\"]}")
         file("$name.ordo-edit.json.bak", "{\"version\":99}")
         return file(name, "picture")
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(sdk = [33])
+    fun aPinnedFileLosesItsPrivateLabelAndTargetWhenVaulted() {
+        val file = file("secret.txt")
+        val manager = context.getSystemService(android.content.pm.ShortcutManager::class.java)
+        org.robolectric.Shadows.shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        val id = me.zhanghai.android.files.vault.fileShortcutId(file.path())
+        assertFalse(id.contains(file.name))
+        val shortcut = android.content.pm.ShortcutInfo.Builder(context, id)
+            .setShortLabel(file.name)
+            .setIntent(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.fromFile(file)))
+            .build()
+        assertTrue(manager.requestPinShortcut(shortcut, null))
+        moveToVault(file)
+        val pinned = manager.pinnedShortcuts.single { it.id == id }
+        assertEquals(context.getString(me.zhanghai.android.files.R.string.app_name), pinned.shortLabel)
+        assertEquals(android.content.Intent.ACTION_MAIN, pinned.intent!!.action)
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            manager.requestPinShortcut(shortcut, null)
+        }
     }
 
     @Test
@@ -340,6 +365,35 @@ class VaultTracesJobTest : FileJobTestBase() {
         "video_resume", "video_watched", "video_subtitles", "video_picture_adjust", "audio_loudness",
         "music_play_history", "audio_long_form_positions", "pdf_pages"
     ).associateWith { preferences(it).all.toMap() }
+
+    @Test
+    fun permanentDeleteForgetsOnlyRemovedFilesAndTheirPlaylistEntries() {
+        val film = file("docs/private.mp4")
+        val kept = file("private.mp4-2")
+        remember(film)
+        remember(kept)
+        val list = File(playlists, "mix.m3u8").apply { writeText(film.path + "\n" + kept.path + "\n") }
+        val copy = File(context.cacheDir, "shared-edits/old/private-bearbeitet.jpg")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("pixels")
+        DeleteFileJob(listOf(film.parentFile!!.path()), permanently = true).runJobOk()
+        assertFalse(film.exists())
+        assertFalse(copy.exists())
+        assertEquals(kept.path + "\n", list.readText())
+        val left = remembered()
+        assertEquals(8, left.values.count { "private.mp4-2" in "$it" })
+        assertTrue(left.values.none { "/docs/private.mp4" in "$it" })
+    }
+
+    @Test
+    fun movingIntoVaultRemovesAnEarlierRenderedShare() {
+        val photo = file("private.jpg")
+        val copy = File(context.cacheDir, "shared-edits/old/private-bearbeitet.jpg")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("pixels")
+        moveToVault(photo)
+        assertFalse(copy.exists())
+    }
 
     @Test
     fun whatOrdoRemembersOfAFileIsForgottenOnceItIsInTheVault() {

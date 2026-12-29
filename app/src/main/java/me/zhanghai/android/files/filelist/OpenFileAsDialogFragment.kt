@@ -44,12 +44,10 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
 
     private fun openAs(mimeType: MimeType) {
         val intent = args.path.fileProviderUri.createViewIntent(mimeType)
-            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            .apply { extraPath = args.path }
             .let {
                 if (mimeType.isTextEditorType()) {
                     it.withChooser(
-                        Intent(it).setClass(
+                        Intent(it).apply { extraPath = args.path }.setClass(
                             requireContext(), TextEditorInternalActivity::class.java
                         )
                     )

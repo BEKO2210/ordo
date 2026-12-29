@@ -130,6 +130,30 @@ class BackupFragmentTest {
     }
 
     @Test
+    fun addingVaultAfterOpeningPickerCannotStartABackup() {
+        val entry = Vault.store.add("/storage/emulated/0/a.jpg", "secret".byteInputStream())
+        try {
+            File(application.noBackupFilesDir, "vault").mkdirs()
+            launch()
+            chooseOtherTarget()
+            itemRows().first().performClick()
+            view<EditText>(R.id.passwordEdit).setText("long enough!")
+            view<EditText>(R.id.passwordRepeatEdit).setText("long enough!")
+            view<View>(R.id.startButton).performClick()
+            val request = shadowOf(activity).nextStartedActivityForResult!!
+            itemRows().first().performClick()
+            shadowOf(activity).receiveResult(
+                request.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/1"))
+            )
+            idleMainUntil { text(R.id.errorText).isNotEmpty() || BackupStatusLiveData.value is BackupStatus.Running }
+            assertTrue(BackupStatusLiveData.value is BackupStatus.Idle)
+            assertNull(shadowOf(activity.application).nextStartedService)
+        } finally {
+            Vault.store.delete(entry)
+        }
+    }
+
+    @Test
     fun listsOnlyVisibleNonEmptyFoldersAndAnAddRow() {
         launch()
         // Sorted by title; hidden, empty and Android/ folders are left out.

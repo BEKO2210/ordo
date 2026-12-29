@@ -20,6 +20,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -389,7 +390,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         setUpWindow()
         // A Tresor video stays out of screenshots and the recent-apps preview.
         isVault = queue.items.any { VaultVideos.isVault(it.mediaId) }
-        if (isVault) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (isVault) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            closeOnVaultLock()
+        }
         setUpControls()
         // Tresor videos never leave Ordo: no "Open with another app".
         if (isVault) {

@@ -135,13 +135,15 @@ class StoragesSettingLiveData(
         }
 
     private fun store(storages: List<Storage>) {
-        val encrypted = encrypt(storages)
+        val encrypted = try {
+            encrypt(storages)
+        } catch (e: Exception) {
+            // Keep the last complete snapshot, including any secrets still awaiting migration.
+            reportCredentialError(e, R.string.server_credentials_not_saved)
+            return
+        }
         sharedPreferences.edit {
-            // Without a working Keystore the servers must still work: then they are stored as before 1.2.3.
-            putString(
-                key, (if (encrypted != null) storages.map { it.withoutSecret() ?: it } else storages)
-                    .toParcelBytes().toBase64().value
-            )
+            putString(key, storages.map { it.withoutSecret() ?: it }.toParcelBytes().toBase64().value)
             putString(key + SECRETS_SUFFIX, encrypted)
             if (isUnreadRead) remove(key + UNREAD_SUFFIX)
         }
@@ -157,20 +159,15 @@ class StoragesSettingLiveData(
             null
         }
 
-    // Null without anything to encrypt, when it does not work, or when what comes back is not what went in: the
-    // readable copy is given up right after.
+    // Null only for a list without secrets. Verify the replacement before giving up the previous copy.
     private fun encrypt(storages: List<Storage>): String? {
         val servers = storages.filter { it.withoutSecret() != null }
         if (servers.isEmpty()) return null
-        return try {
-            val bytes = servers.toParcelBytes()
-            val aead = aead(create = true)
-            val encrypted = aead.encrypt(bytes, ASSOCIATED_DATA)
-            encrypted.takeIf { aead.decrypt(it, ASSOCIATED_DATA).contentEquals(bytes) }?.toBase64()?.value
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
+        val bytes = servers.toParcelBytes()
+        val aead = aead(create = true)
+        val encrypted = aead.encrypt(bytes, ASSOCIATED_DATA)
+        check(aead.decrypt(encrypted, ASSOCIATED_DATA).contentEquals(bytes))
+        return encrypted.toBase64().value
     }
 
     @Throws(GeneralSecurityException::class)

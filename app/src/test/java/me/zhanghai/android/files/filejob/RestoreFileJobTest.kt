@@ -26,6 +26,7 @@ import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.vault.vaultDirectory
 import org.junit.After
@@ -46,10 +47,12 @@ class RestoreFileJobTest : FileJobTestBase() {
         mockkStatic(Paths::class)
         every { Paths.get(any<String>(), *anyVararg<String>()) } answers { fs.getPath(firstArg()) }
         clearVault()
+        VaultSession.unlock {}
     }
 
     @After
     fun restorePathsGet() {
+        VaultSession.lock()
         unmockkStatic(Paths::class)
         unmockkObject(Trash)
         clearVault()
@@ -64,6 +67,31 @@ class RestoreFileJobTest : FileJobTestBase() {
         }
 
     /** The notification is on the lock screen and stays in the notification history: it counts, but names nothing. */
+    @Test
+    fun disablingTrashAfterConfirmationCannotTurnAMoveIntoDeletion() {
+        mockkObject(Trash)
+        every { Trash.isEnabled } returns false
+        every { Trash.moveToTrashEntry(any()) } answers {
+            TrashEntry("test", folder.root.path, firstArg<java8.nio.file.Path>().toString(), 1)
+        }
+        val doc = file("docs/a.txt").path()
+        val other = file("docs/b.txt")
+        DeleteFileJob(listOf(doc, other.path()), confirmedTrash = setOf(doc)).runJobOk()
+        verify { Trash.moveToTrashEntry(doc) }
+        assertFalse(other.exists())
+    }
+
+    @Test
+    fun aQueuedRestoreCannotUseANewerUnlock() {
+        val entry = Vault.store.add(File(folder.root, "docs/a.txt").path, "vault".byteInputStream())
+        val queued = RestoreVaultJob(listOf(entry))
+        VaultSession.lock()
+        VaultSession.unlock {}
+        queued.runJobOk()
+        assertTrue(docs().isEmpty())
+        assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+    }
+
     @Test
     fun theNamesOfVaultFilesStayOutOfTheProgressNotification() {
         val files = listOf("secret-a.txt", "secret-b.txt").map { file("docs/$it") }
