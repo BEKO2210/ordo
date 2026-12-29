@@ -29,6 +29,14 @@ from .examples import section_visual
 from .icons import icon
 
 ARTICLES = {**AREAS, **GUIDES}
+# One short word for each page, as a folder's name in a path. A phone has room for about twelve letters.
+PATH_NAMES = {
+    "gallery": ("Fotos", "Photos"), "music": ("Musik", "Music"), "video": ("Video", "Video"),
+    "ai": ("KI-Befehle", "AI commands"), "vault": ("Tresor", "Vault"), "media": ("Dateien", "Files"),
+    "offline": ("Offline-KI", "Offline AI"), "private": ("Datenschutz", "Privacy"), "alternative": ("Vergleich", "Compare"),
+    "privacy": ("Datenschutz", "Privacy"), "imprint": ("Impressum", "Legal"), "tests": ("Tests", "Tests"),
+    "about": ("Über mich", "About me"), "news": ("Was ist neu?", "What’s new"), "proof": ("In Aktion", "In action"),
+}
 # Set to "1.4.0" when the update reaches Google Play.
 RELEASED = "1.3.10"
 # Both files must also exist for an entry to appear.
@@ -300,6 +308,25 @@ class Page:
 <script defer src="{self.root}site.js"></script>
 </head>'''
 
+    def path_names(self):
+        """What the slim header names behind Ordo: the part of the home page in view, or the page itself."""
+        t = self.t
+        if self.key != "home":
+            return {"": t(*PATH_NAMES[self.key])}
+        return {
+            t("analyse", "analysis"): t("Speicher", "Storage"),
+            t("ki", "ai"): t("KI-Befehle", "AI commands"),
+            t("bilder", "photos"): t("Fotos", "Photos"),
+            t("musik", "music"): t("Musik", "Music"),
+            "video": "Video",
+            t("schutz", "protect"): t("Tresor", "Vault"),
+            "tests": "Tests",
+            t("datenschutz", "privacy"): t("Datenschutz", "Privacy"),
+            "guides": t("Ratgeber", "Guides"),
+            t("fragen", "faq"): t("Fragen", "FAQ"),
+            t("laden", "get"): "",
+        }
+
     def brand(self):
         return self.link("home", "Ordo", "brand", f'<img src="{self.root}icon/play-store-icon.png" alt="" width="44" height="44">')
 
@@ -324,7 +351,7 @@ class Page:
         faq_target = "" if self.faq else self.href("home")
         faq = f'<a href="{faq_target}{t("#fragen", "#faq")}">{t("Fragen", "FAQ")}</a>'
         return f'''<a href="#{self.skip}" class="skip">{t("Zum Inhalt", "Skip to content")}</a>
-<header><div class="wrap bar">
+<header data-here="{escape(json.dumps(self.path_names(), ensure_ascii=False))}"><div class="wrap bar">
 {self.brand()}
 <nav class="desktop" aria-label="{t("Hauptmenü", "Main menu")}">
 <details name="menu"><summary>{features}{icon("down")}</summary><div class="tray">{feature_links}</div></details>

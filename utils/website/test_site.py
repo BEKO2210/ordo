@@ -340,6 +340,12 @@ class SiteTest(unittest.TestCase):
                 for text in parts:
                     self.assertIn(" ".join(text.replace("• ", "").split()), visible)
 
+    def test_every_page_has_a_short_name_for_the_path_in_the_header(self):
+        for key in site.LABELS:
+            if key != "home":
+                for name in site.PATH_NAMES[key]:
+                    self.assertLessEqual(len(name), 12, key)
+
 
 if __name__ == "__main__":
     unittest.main()
