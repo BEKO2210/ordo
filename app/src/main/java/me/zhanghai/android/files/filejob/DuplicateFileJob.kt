@@ -7,19 +7,29 @@ import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
 import java8.nio.file.LinkOption
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.StandardOpenOption
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
+import me.zhanghai.android.files.provider.common.notExists
+import me.zhanghai.android.files.provider.common.replaceJournal
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.withPartFile
-import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 
 /** A duplicate is always a single regular file. No tree walk, retries or fallback from trash to permanent. */
 internal class DuplicateFileJob(
@@ -36,13 +46,93 @@ internal class DuplicateFileJob(
     override val undoCount get() = entries.size + recreate.size
 
     override fun removeFiles() {
-        selection.run(progress(R.string.duplicate_checking), permanent) { file, keeper, stillSafe ->
-            val done = remove(file, stillSafe)
-            if (done && file.path in permanent) recreate[file] = keeper
-            done
+        val report = progress(R.string.duplicate_checking)
+        var recorded = false
+        try {
+            DeletedFiles().use { deleted ->
+                fun stage(
+                    file: ScannedFile, keeper: ScannedFile, check: DuplicateSelection.Check, digest: String
+                ): Boolean {
+                    if (!recorded) {
+                        runningJobs.deleting(id)
+                        recorded = true
+                    }
+                    try {
+                        val path = Paths.get(file.path)
+                        val video = hasVideoThumbnail(path)
+                        if (!removeAside(path, file, keeper, check, digest, report)) return false
+                        deleted.deleted(path, video)
+                        removed += file.path
+                        recreate[file] = keeper
+                        return true
+                    } catch (e: IOException) {
+                        if (e is InterruptedIOException && e.isJobCancel()) throw e
+                        failed[file.path] = e.userMessageRes() ?: R.string.file_job_delete_error_title
+                    } catch (_: SecurityException) {
+                        failed[file.path] = R.string.file_job_reason_access
+                    }
+                    return false
+                }
+                selection.run(report, permanent, ::stage) { file, keeper, stillSafe ->
+                    val done = remove(file, stillSafe)
+                    if (done && file.path in permanent) recreate[file] = keeper
+                    done
+                }
+            }
+        } finally {
+            if (recorded && recreate.isEmpty()) runningJobs.deletionReported(id)
         }
         // An APK or file type page can include unrelated items beside the protected groups.
         super.removeFiles()
+    }
+
+    private fun removeAside(
+        path: Path, file: ScannedFile, keeper: ScannedFile, check: DuplicateSelection.Check,
+        digest: String, onBytes: (Long) -> Unit
+    ): Boolean {
+        // The check rejects edits. Never move a recipe that arrived since, even on rollback.
+        fun rename(from: Path, to: Path) = ImageFileUnits.withoutRecipes {
+            from.moveTo(to, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+        }
+        val journal = replaceJournal ?: return false
+        val aside = ForeignCopyMove.uniqueBackupFile(path)
+        if (!aside.notExists(LinkOption.NOFOLLOW_LINKS)) return false
+        val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
+        journal.recordRequired(record)
+        var moved = false
+        try {
+            ImageFileUnits.withCheckedNames {
+                ImageFileUnits.requireFolderAvailable(path.toFile())
+                if (!check()) return false
+                try {
+                    rename(path, aside)
+                    moved = true
+                } catch (e: IOException) {
+                    // A provider can report failure after the rename has already happened.
+                    moved = path.notExists(LinkOption.NOFOLLOW_LINKS) && !aside.notExists(LinkOption.NOFOLLOW_LINKS)
+                    throw e
+                }
+            }
+            val safe = selection.checkAside(file, aside.toFile(), keeper, digest, onBytes)
+            ImageFileUnits.withCheckedNames {
+                if (!path.notExists(LinkOption.NOFOLLOW_LINKS) || !safe()) return false
+                aside.delete()
+                moved = false
+            }
+            return true
+        } finally {
+            try {
+                if (moved) LinuxCopyMove.duringCleanup {
+                    ImageFileUnits.withCheckedNames {
+                        rename(aside, path)
+                        moved = false
+                    }
+                }
+            } finally {
+                if (moved || !aside.notExists(LinkOption.NOFOLLOW_LINKS)) journal.release(record)
+                else journal.forget(record)
+            }
+        }
     }
 
     private fun failedUndo(reason: String): Boolean {

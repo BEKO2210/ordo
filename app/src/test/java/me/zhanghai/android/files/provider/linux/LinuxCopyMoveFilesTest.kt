@@ -17,6 +17,7 @@ import io.mockk.unmockkStatic
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java8.nio.file.AtomicMoveNotSupportedException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.filejob.NioTestFileSystem
@@ -110,6 +111,49 @@ class LinuxCopyMoveFilesTest {
             }
         } finally {
             unmockkObject(DuplicateStamp.Companion)
+        }
+    }
+
+    private fun evictTarget(type: String, duringCopy: () -> Unit = {}, action: () -> Unit) {
+        target.writeText("old")
+        assertTrue(target.setLastModified(10_000))
+        val stamp = checkNotNull(DuplicateStamp.read(target))
+        var inode = stamp.key.second
+        mockkObject(DuplicateStamp.Companion)
+        try {
+            every { DuplicateStamp.fileSystemType(target) } returns type
+            every { DuplicateStamp.read(target) } answers { stamp.copy(key = stamp.key.first to inode) }
+            SyscallLog.inode = { if (it == stamp.key.second) inode else it }
+            on("sendfile") {
+                inode += 1
+                duringCopy()
+            }
+            action()
+        } finally {
+            SyscallLog.inode = { it }
+            unmockkObject(DuplicateStamp.Companion)
+        }
+    }
+
+    @Test
+    fun approvedFatTargetCanChangeInodeInBothStatAndStamp() {
+        for (type in listOf("vfat", "exfat")) {
+            evictTarget(type) { copy(replace = true) }
+            assertOnlyTheTarget()
+        }
+    }
+
+    @Test
+    fun evictionCannotExcuseChangedSizeTimeOrAnExt4Replacement() {
+        for (change in listOf("size", "time", "ext4")) {
+            evictTarget(if (change == "ext4") "ext4" else "exfat", {
+                if (change == "size") target.writeText("longer")
+                assertTrue(target.setLastModified(if (change == "time") 20_000L else 10_000L))
+            }) {
+                assertThrows(FileInUseException::class.java) { copy(replace = true) }
+            }
+            assertOnlyTheTarget(if (change == "size") "longer" else "old")
+            assertEquals("content", source.readText())
         }
     }
 
@@ -279,6 +323,83 @@ class LinuxCopyMoveFilesTest {
         assertOnlyTheTarget()
         assertFalse(source.exists())
         assertTrue(SyscallLog.calls.any { it.startsWith("rename ${source.path}") })
+    }
+
+    private fun rename(atomic: Boolean) = LinuxCopyMove.move(
+        source.path.toByteString(), target.path.toByteString(), CopyOptions(false, false, atomic, true, 0, null)
+    )
+
+    @Test
+    @Config(sdk = [24, 29])
+    fun refusedLinksStillAllowFileAndDirectoryRenames() {
+        for (atomic in listOf(true, false)) {
+            for (errno in listOf(OsConstants.EACCES, OsConstants.EPERM, OsConstants.EMLINK,
+                OsConstants.EXDEV, OsConstants.ENOTSUP, OsConstants.EINVAL, OsConstants.ENOSYS)) {
+                SyscallLog.reset()
+                on("link ${source.path}") { fail(errno) }
+                rename(atomic)
+                assertOnlyTheTarget()
+                assertFalse(source.exists())
+                assertTrue("rename $source -> $target" in SyscallLog.calls)
+                assertFalse(SyscallLog.calls.any { it.startsWith("sendfile") })
+                assertTrue(target.renameTo(source))
+            }
+            SyscallLog.reset()
+            assertTrue(source.delete())
+            assertTrue(source.mkdir())
+            File(source, "child").writeText("inside")
+            rename(atomic)
+            assertEquals("inside", File(target, "child").readText())
+            assertFalse(source.exists())
+            assertFalse(SyscallLog.calls.any { it.startsWith("link ") })
+            assertTrue(File(target, "child").delete())
+            assertTrue(target.delete())
+            source.writeText("content")
+        }
+    }
+
+    @Test
+    @Config(sdk = [24])
+    fun failedLinkCannotOverwriteANewOccupant() {
+        for (atomic in listOf(true, false)) {
+            for (errno in listOf(OsConstants.EACCES, OsConstants.EPERM, OsConstants.EEXIST)) {
+                SyscallLog.reset()
+                on("link ${source.path}") {
+                    target.writeText("other")
+                    fail(errno)
+                }
+                assertThrows(FileAlreadyExistsException::class.java) { rename(atomic) }
+                assertEquals("content", source.readText())
+                assertOnlyTheTarget("other")
+                assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+                assertTrue(target.delete())
+            }
+        }
+    }
+
+    @Test
+    @Config(sdk = [24])
+    fun aDirectoryThatAppearsDuringTheSourceCheckSurvives() {
+        assertTrue(source.delete())
+        assertTrue(source.mkdir())
+        File(source, "child").writeText("inside")
+        on("lstat $target") { on("lstat $source") { assertTrue(target.mkdir()) } }
+        assertThrows(FileAlreadyExistsException::class.java) { rename(true) }
+        assertTrue(target.isDirectory)
+        assertTrue(target.list()!!.isEmpty())
+        assertEquals("inside", File(source, "child").readText())
+    }
+
+    @Test
+    @Config(sdk = [24])
+    fun realMountBoundaryStillRequiresANonAtomicMove() {
+        SyscallLog.volumes = listOf(folder.path)
+        assertThrows(AtomicMoveNotSupportedException::class.java) { rename(true) }
+        assertEquals("content", source.readText())
+        assertFalse(target.exists())
+        rename(false)
+        assertOnlyTheTarget()
+        assertFalse(source.exists())
     }
 
     @Test

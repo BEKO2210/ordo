@@ -17,8 +17,8 @@ internal data class LinuxFileKey(
 ) : Parcelable {
     fun onSameDevice(other: LinuxFileKey) = deviceId == other.deviceId
 
-    // FAT can allocate a new inode after eviction. A match with unequal keys
-    // permits a content comparison, never deletion or replacement on its own.
+    // FAT can allocate a new inode after eviction. Replacement still requires consent
+    // and matching metadata. Removing a move source still requires comparing bytes.
     fun matches(other: LinuxFileKey, path: String): Boolean =
         onSameDevice(other) && (this == other || DuplicateStamp.mayRecycleInode(File(path)))
 }
