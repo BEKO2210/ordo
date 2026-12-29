@@ -42,7 +42,12 @@ class FileListActivity : AppActivity() {
                 routingShortcut = true
                 lifecycleScope.launch {
                     ShortcutTasks.open(this@FileListActivity, "folder:${path.toUri()}") {
-                        admitted
+                        // Another app's intent is never started again as it came: only the folder goes on, and the
+                        // right to read it, which ends with this activity.
+                        FileListActivity::class.createIntent().setAction(Intent.ACTION_VIEW)
+                            .setDataAndType(admitted.data, admitted.type)
+                            .addFlags(admitted.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            .apply { extraPath = path }
                     }
                     finish()
                 }

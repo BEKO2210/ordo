@@ -6,8 +6,10 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.ActivityManager
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.ActivityInfo
 import io.mockk.every
 import io.mockk.mockk
@@ -118,6 +120,30 @@ class ShortcutNavigationTest {
         assertTrue(FileListOrigin.admit(opened).second)
         assertFalse(FileListOrigin.admit(opened).second)
         verify(exactly = 0) { task.moveToFront() }
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun anotherAppsIntentIsNotStartedAgainAsItCame() {
+        val foreign = Intent(context, FileListActivity::class.java).setAction(Intent.ACTION_VIEW)
+            .setDataAndType(Uri.parse("file:///storage/emulated/0/Pictures"), "inode/directory")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            .putExtra("anything", Intent("evil"))
+            .apply { clipData = ClipData.newRawUri(null, Uri.parse("content://other/1")) }
+        val controller = Robolectric.buildActivity(FileListActivity::class.java, foreign).create()
+        try {
+            idleMainUntil { controller.get().isFinishing }
+            val started = checkNotNull(shadowOf(controller.get()).nextStartedActivity)
+            assertEquals(Paths.get("/storage/emulated/0/Pictures"), started.extraPath)
+            assertFalse(started.hasExtra("anything"))
+            assertNull(started.clipData)
+            assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, started.flags and
+                (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+            assertFalse(FileListOrigin.admit(started).second)
+        } finally {
+            controller.destroy()
+        }
     }
 
     @Test
