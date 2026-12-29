@@ -741,13 +741,13 @@ class BackupFragmentTest {
 
     /** A double tap opens the picker twice: the second backup would take the screen from the first and hide its end. */
     @Test
-    fun aTargetPickedWhileABackupRunsStartsNoSecondOne() {
+    fun aDoubleTapOpensOnePickerAndStartsOneBackup() {
         launch()
         chooseOtherTarget()
         view<View>(R.id.startButton).performClick()
         val first = shadowOf(activity).nextStartedActivityForResult!!
         view<View>(R.id.startButton).performClick()
-        val second = shadowOf(activity).nextStartedActivityForResult!!
+        assertNull(shadowOf(activity).nextStartedActivityForResult)
         shadowOf(activity).receiveResult(
             first.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/1"))
         )
@@ -755,12 +755,11 @@ class BackupFragmentTest {
         val running = BackupStatusLiveData.value as BackupStatus.Running
         assertNotNull(shadowOf(activity.application).nextStartedService)
 
-        shadowOf(activity).receiveResult(
-            second.intent, Activity.RESULT_OK, Intent().setData(Uri.parse("content://x/document/2"))
-        )
-        val pending = BackupFragment::class.java.getDeclaredField("pendingTarget").apply { isAccessible = true }
-        idleMainUntil { pending.get(activity.supportFragmentManager.fragments.single { it is BackupFragment }) == null }
+        // The screen shows the running backup: the button starts nothing new.
+        view<View>(R.id.startButton).performClick()
+        idleMainUntil { true }
 
+        assertNull(shadowOf(activity).nextStartedActivityForResult)
         assertEquals(running.jobId, (BackupStatusLiveData.value as BackupStatus.Running).jobId)
         assertNull(shadowOf(activity.application).nextStartedService)
     }
