@@ -196,6 +196,17 @@ class CommandNetPlanTest {
         assertTrue(read("move the loose PDFs from Download to Documents", "move", count = without("loose")) is NetOutcome.Ask)
     }
 
+    /** A model that reads "Pack … nach …" as deleting still names the target; the whole name counts, not its first word. */
+    @Test
+    fun aMisreadMoveKeepsTheWholeNameOfItsNewFolder() {
+        val outcome = CommandNetPlan.guarded("Pack alle Dateien älter als 6 Monate aus Documents nach Old Stuff",
+            """{"action":"delete","source":"Documents","destination":"Old Stuff","name_contains":"","content_contains":"","group_by":""}""",
+            folders + "Old", now) { 3 }
+        val plan = (outcome as NetOutcome.Plan).plan
+        assertEquals("move", plan.action)
+        assertEquals("Old Stuff", plan.destination)
+    }
+
     /** "to the application documents" describes a folder that should be there; none is called that, so it is asked for. */
     @Test
     fun aDescribedTargetIsAskedFor() {
@@ -204,6 +215,9 @@ class CommandNetPlanTest {
             folders, now) { 3 }
         assertEquals(NetOutcome.Ask("unknown_folder", listOf("application documents")),
             read("move my Excel files from Download to the application documents", "application documents"))
+        // the user's spelling decides, not the model's
+        assertEquals(NetOutcome.Ask("unknown_folder", listOf("application documents")),
+            read("move my Excel files from Download to the application documents", "Application Documents"))
         // a name of its own is a new folder, and so is one said to be a folder's
         for ((text, target) in listOf(
             "move my Excel files from Download to the summer photos folder" to "summer photos",
