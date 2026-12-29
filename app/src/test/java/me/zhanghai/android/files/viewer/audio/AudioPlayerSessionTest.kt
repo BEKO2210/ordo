@@ -10,17 +10,23 @@ import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.OptIn
 import androidx.appcompat.widget.Toolbar
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.core.view.isVisible
+import androidx.core.os.bundleOf
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import java.io.File
 import java.lang.reflect.Proxy
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
 import me.zhanghai.android.files.testing.busyWorkers
@@ -40,6 +46,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * The music player screen connected to the real playback service: a song another app shares plays, the controls drive
@@ -145,6 +152,20 @@ class AudioPlayerSessionTest {
         )
         list.layout(0, 0, 1080, 4000)
         return list
+    }
+
+    private fun clickInSheet(text: String) {
+        val root = ShadowDialog.getLatestDialog()!!.window!!.decorView
+        fun find(view: View): View? = when {
+            view is TextView && view.text.toString() == text -> view
+            view is android.view.ViewGroup -> (0 until view.childCount)
+                .firstNotNullOfOrNull { find(view.getChildAt(it)) }
+            else -> null
+        }
+        var view = checkNotNull(find(root)) { "no \"$text\" in the sheet" }
+        while (!view.isClickable) view = view.parent as View
+        view.performClick()
+        idle()
     }
 
     private fun RecyclerView.row(position: Int): View {
@@ -325,6 +346,104 @@ class AudioPlayerSessionTest {
             activity.querySoundStatus { status = it }
             status?.sleepActive == false
         }
+    }
+
+    @Test
+    fun theSpeedChoiceSetsThreeTimesAndKeepsItForTheNextSong() {
+        val saved = me.zhanghai.android.files.player.AudioSettingsStore.read()
+        try {
+            me.zhanghai.android.files.player.AudioSettingsStore.write(saved.copy(speed = 1f))
+            val activity = launchShared()
+            val player = activity.player()
+            player.pause()
+            waitFor("paused") { !player.isPlaying }
+            val button = activity.findViewById<MaterialButton>(R.id.speed)
+            assertEquals("1×", button.text.toString())
+
+            button.performClick()
+            idle()
+            assertTrue(ShadowDialog.getLatestDialog()?.isShowing == true)
+            clickInSheet("3×")
+            idleMainUntil { player.playbackParameters.speed == 3f && button.text.toString() == "3×" }
+            assertTrue(button.isActivated)
+            assertEquals(
+                activity.getString(
+                    R.string.audio_sound_picture,
+                    activity.getString(R.string.audio_sound_speed),
+                    "3×"
+                ),
+                button.contentDescription.toString()
+            )
+            assertEquals(3f, me.zhanghai.android.files.player.AudioSettingsStore.read().speed, 0f)
+
+            activity.addSongs("Danach")
+            player.seekToNextMediaItem()
+            idleMainUntil { player.currentMediaItem?.mediaMetadata?.displayTitle?.toString() == "Danach.wav" }
+            assertEquals(3f, player.playbackParameters.speed, 0f)
+        } finally {
+            me.zhanghai.android.files.player.AudioSettingsStore.write(saved)
+        }
+    }
+
+    @Test
+    fun speedChangesFromTheSoundSheetAndControllerKeepButtonAndRemainingTimeRight() {
+        val saved = me.zhanghai.android.files.player.AudioSettingsStore.read()
+        try {
+            me.zhanghai.android.files.player.AudioSettingsStore.write(saved.copy(speed = 1f))
+            val activity = launchShared()
+            val player = activity.player()
+            player.pause()
+            waitFor("paused") { !player.isPlaying }
+            player.seekTo(10_000L)
+            val button = activity.findViewById<MaterialButton>(R.id.speed)
+            val remaining = activity.findViewById<TextView>(R.id.remaining)
+            idleMainUntil { remaining.text.toString() == "−0:20" }
+            assertEquals("1×", button.text.toString())
+            assertFalse(button.isActivated)
+
+            player.setPlaybackSpeed(3f)
+            idleMainUntil { button.text.toString() == "3×" && remaining.text.toString() == "−0:06" }
+            assertTrue(button.isActivated)
+            assertEquals(3f, me.zhanghai.android.files.player.AudioSettingsStore.read().speed, 0f)
+
+            activity.findViewById<Toolbar>(R.id.toolbar).menu
+                .performIdentifierAction(R.id.actionSound, 0)
+            idle()
+            val sheet = activity.supportFragmentManager
+                .findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
+            player.setPlaybackSpeed(2.5f)
+            val option6 = sheet.requireView().findViewById<MaterialButton>(R.id.speedOption6)
+            idleMainUntil { option6.isChecked && button.text.toString() == "2.5×" &&
+                remaining.text.toString() == "−0:08" }
+            sheet.requireView().findViewById<View>(R.id.speedOption4).performClick()
+            idleMainUntil { player.playbackParameters.speed == 1.5f && button.text.toString() == "1.5×" &&
+                remaining.text.toString() == "−0:13" }
+            sheet.dismissNow()
+
+            player.setPlaybackSpeed(1f)
+            idleMainUntil { button.text.toString() == "1×" && !button.isActivated &&
+                remaining.text.toString() == "−0:20" }
+        } finally {
+            me.zhanghai.android.files.player.AudioSettingsStore.write(saved)
+        }
+    }
+
+    @OptIn(UnstableApi::class)
+    @Test
+    fun bitPerfectSaysWhyTheSpeedButtonCannotChangePlayback() {
+        val activity = launchShared()
+        val session = AudioPlaybackService::class.java.getDeclaredField("mediaSession")
+            .apply { isAccessible = true }.get(service.get()) as MediaSession
+        session.setSessionExtras(
+            bundleOf(AudioPlayerCommands.EXTRA_SONG_BIT_PERFECT to true)
+        )
+        val button = activity.findViewById<MaterialButton>(R.id.speed)
+        idleMainUntil { button.text.toString() == activity.getString(R.string.audio_player_speed_bit_perfect) }
+        assertEquals(activity.getString(R.string.audio_sound_bypassed), button.contentDescription.toString())
+
+        button.performClick()
+        idle()
+        assertTrue(activity.textView(R.string.audio_sound_bypassed) != null)
     }
 
     @Test

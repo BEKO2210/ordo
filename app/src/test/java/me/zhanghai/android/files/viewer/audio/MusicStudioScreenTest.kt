@@ -16,6 +16,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.view.PixelCopy
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
@@ -46,6 +47,7 @@ import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -382,8 +384,10 @@ class MusicStudioScreenTest {
         assertTrue(activity.findViewById<View>(R.id.seekBar) is WaveformSeekSlider)
         activity.assertReachable(
             R.id.actionCast, R.id.actionSound, R.id.queueChip, R.id.shuffle, R.id.previous, R.id.playPause,
-            R.id.next, R.id.repeat, R.id.seekBar, R.id.artworkCard, R.id.actionFavorite
+            R.id.next, R.id.repeat, R.id.seekBar, R.id.artworkCard, R.id.actionFavorite, R.id.speed
         )
+        val timeRow = activity.findViewById<View>(R.id.speed).parent as ViewGroup
+        assertEquals("$name time row", "", layoutProblems(timeRow).joinToString("\n"))
         // The album is named once: above the title, or on a phone on its side beside the artist.
         val above = activity.findViewById<TextView>(R.id.playingFrom)
         if (name == "side") {
@@ -523,6 +527,10 @@ class MusicStudioScreenTest {
     @Config(qualifiers = "de-w412dp-h915dp-port-notnight-xhdpi")
     fun theClassicScreensInTheLight() = classicScreens("classic-light")
 
+    @Test
+    @Config(qualifiers = "de-w800dp-h360dp-land-night-xhdpi")
+    fun theClassicScreensOnTheirSide() = classicScreens("classic-side")
+
     private fun classicScreens(name: String) {
         Settings.DESIGN.putValue("classic")
         play()
@@ -536,6 +544,9 @@ class MusicStudioScreenTest {
         assertNull(player.findViewById<View>(R.id.studioScroll))
         val menu = player.findViewById<Toolbar>(R.id.toolbar).menu
         for (id in listOf(R.id.actionCast, R.id.actionOutput, R.id.actionSound)) assertTrue(menu.findItem(id).isVisible)
+        player.assertReachable(R.id.speed)
+        val timeRow = player.findViewById<View>(R.id.speed).parent as ViewGroup
+        assertEquals("$name time row", "", layoutProblems(timeRow).joinToString("\n"))
         shot("$name-player", player)
         player.findViewById<View>(R.id.queueChip).performClick()
         settle(player)

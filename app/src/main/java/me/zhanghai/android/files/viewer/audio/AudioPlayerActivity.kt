@@ -38,6 +38,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -70,12 +71,14 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.slider.Slider
 import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.ListenableFuture
+import java.text.NumberFormat
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -84,6 +87,8 @@ import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioQueueRequests
+import me.zhanghai.android.files.player.AudioSettings
+import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.player.restorableState
@@ -132,6 +137,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
     private var lyricsKey: String? = null
     private var lyricsJob: Job? = null
     private var lyricsShowPlay = true
+    private var songBitPerfect = false
     // Opened from a song's lyrics pictogram in the library: the lyrics show as soon as they are loaded.
     private var openLyricsPending = false
     private val lyricsBack = object : androidx.activity.OnBackPressedCallback(false) {
@@ -169,7 +175,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     private fun nextProgressDelay(): Long {
         val position = controller?.currentPosition ?: 0L
-        val speed = controller?.playbackParameters?.speed?.takeIf { it > 0f } ?: 1f
+        val speed = currentSpeed()
         return ((PROGRESS_UPDATE_INTERVAL_MS - position % PROGRESS_UPDATE_INTERVAL_MS) / speed).toLong().coerceIn(50L, 1_000L) + 20L
     }
 
@@ -223,15 +229,23 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             if (events.containsAny(
                     Player.EVENT_MEDIA_METADATA_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
+                    Player.EVENT_POSITION_DISCONTINUITY,
                     Player.EVENT_PLAYBACK_STATE_CHANGED,
                     Player.EVENT_PLAY_WHEN_READY_CHANGED,
                     Player.EVENT_IS_PLAYING_CHANGED,
                     Player.EVENT_PLAYBACK_SUPPRESSION_REASON_CHANGED,
+                    Player.EVENT_PLAYBACK_PARAMETERS_CHANGED,
                     Player.EVENT_REPEAT_MODE_CHANGED,
                     Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
                     Player.EVENT_AVAILABLE_COMMANDS_CHANGED
                 )) {
                 updateUi(player)
+            }
+            if (events.contains(Player.EVENT_PLAYBACK_PARAMETERS_CHANGED)) {
+                binding.root.post {
+                    (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG)
+                        as? AudioSoundSettingsSheet)?.refreshSettings()
+                }
             }
         }
 
@@ -348,6 +362,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
         }
         binding.repeat.setOnClickListener { cycleRepeatMode() }
+        binding.speed.setOnClickListener { showSpeedSheet() }
         // The slider keeps room for its thumb beside the track; pulled out by that much, the track lines up with the
         // times below it.
         (binding.seekBar.layoutParams as ViewGroup.MarginLayoutParams).apply {
@@ -567,6 +582,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         val label = extras.getString(AudioPlayerCommands.EXTRA_OUTPUT)
         binding.outputBadge.text = label
         binding.outputBadge.isVisible = label != null
+        songBitPerfect = extras.getBoolean(AudioPlayerCommands.EXTRA_SONG_BIT_PERFECT)
+        updateSpeedButton()
         // The label changes when a song goes bit-perfect or back: the open sound sheet follows.
         (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as? AudioSoundSettingsSheet)
             ?.refreshStatus()
@@ -805,6 +822,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 else -> R.string.audio_player_repeat_off
             }
         )
+        updateSpeedButton()
         handler.removeCallbacks(progressUpdater)
         updateProgress()
         if (player.isPlaying) handler.postDelayed(progressUpdater, nextProgressDelay())
@@ -1116,6 +1134,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             it.setTextColor(onAccent)
         }
         studio?.applyColors(accent)
+        updateSpeedButton()
     }
 
     private fun currentDuration(): Long =
@@ -1301,6 +1320,68 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
     }
 
+    private fun currentSpeed(): Float =
+        AudioSettings.clampSpeed(controller?.playbackParameters?.speed ?: 1f)
+
+    private fun formatSpeed(speed: Float): String =
+        getString(R.string.video_player_speed_format, NumberFormat.getInstance().format(speed.toDouble()))
+
+    private fun updateSpeedButton() {
+        val button = binding.speed
+        val speed = currentSpeed()
+        val bypassed = songBitPerfect
+        val active = !bypassed && speed != 1f
+        if (bypassed) {
+            button.text = getString(R.string.audio_player_speed_bit_perfect)
+            button.setIconResource(0)
+            button.contentDescription = getString(R.string.audio_sound_bypassed)
+        } else {
+            val value = formatSpeed(speed)
+            button.text = value
+            button.setIconResource(R.drawable.audio_speed_icon_24dp)
+            button.contentDescription = getString(
+                R.string.audio_sound_picture, getString(R.string.audio_sound_speed), value
+            )
+        }
+        button.isActivated = active
+        button.alpha = if (active || bypassed) 1f else INACTIVE_CONTROL_ALPHA
+        val color = if (active) colors[0] else secondaryText.takeIf { it != 0 }
+            ?: themeColor(android.R.attr.textColorSecondary)
+        button.setTextColor(color)
+        button.iconTint = ColorStateList.valueOf(color)
+    }
+
+    private fun showSpeedSheet() {
+        val player = controller ?: return
+        if (songBitPerfect) {
+            Snackbar.make(binding.root, R.string.audio_sound_bypassed, Snackbar.LENGTH_LONG).show()
+            return
+        }
+        val speeds = KlangMath.SPEED_OPTIONS
+        val sheet = KlangSheet(this, R.drawable.audio_speed_icon_24dp, R.string.audio_sound_speed)
+        val card = sheet.card(R.drawable.audio_speed_icon_24dp, null)
+        val picture = KlangPictureView(this).apply { kind = KlangPictureView.Kind.SPEED }
+        card.addView(picture, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.klang_picture_height_tall)
+        ))
+        fun showSpeed(speed: Float) {
+            picture.tempo = speed
+            picture.setState(true, (speed - speeds.first()) / (speeds.last() - speeds.first()))
+            picture.contentDescription = formatSpeed(speed)
+        }
+        val current = AudioSettings.clampSpeed(player.playbackParameters.speed)
+        showSpeed(current)
+        val selected = speeds.indexOfFirst { abs(it - current) < 0.005f }
+        sheet.segments(card, speeds.map(::formatSpeed), selected, 3) { index ->
+            val speed = speeds[index]
+            AudioSettingsStore.write(AudioSettingsStore.read().copy(speed = speed))
+            applySoundSettings(::updateSpeedButton)
+            showSpeed(speed)
+            sheet.dialog.dismiss()
+        }
+        sheet.show()
+    }
+
     /** The colour the controls show now, for the sheets over the new design's player. */
     internal val accent: Int
         get() = colors[0]
@@ -1382,7 +1463,8 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         else "%d:%02d".format(minutes, seconds)
     }
 
-    private fun formatRemaining(milliseconds: Long): String = "−${formatTime(milliseconds)}"
+    private fun formatRemaining(milliseconds: Long): String =
+        "−${formatTime(KlangMath.remainingPlaybackMs(milliseconds, currentSpeed()))}"
 
     companion object {
         private const val EXTRA_QUEUE_TOKEN =

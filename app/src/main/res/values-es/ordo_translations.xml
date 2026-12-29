@@ -1131,6 +1131,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s de %2$s</string>
+    <string name="audio_player_speed_bit_perfect">Bit-perfect</string>
     <string name="audio_player_external_refused">Ordo solo reproduce audio compartido desde otras apps.</string>
     <string name="audio_player_error">No se pudo reproducir esta canción.</string>
     <string name="audio_player_connection_error">No se pudo abrir el reproductor.</string>
