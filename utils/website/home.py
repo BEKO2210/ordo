@@ -1,7 +1,8 @@
 """Ordo home, German and English. All copy remains readable without JavaScript."""
 
-from .content import GITHUB
+from .content import ABOUT_INTRO, GITHUB
 from .icons import icon
+from .quality import test_field
 from .commands import commands
 from .scenes import portrait, storage, vault
 from .examples import equalizer
@@ -100,6 +101,7 @@ def home(p):
 <p>{t("Sichere deine Dateien, bevor du Ordo deinstallierst oder die App-Daten löschst. Sonst gehen die Dateien im Tresor verloren.", "Uninstalling Ordo or clearing its app data deletes the files in the vault. Back them up first.")}</p>
 {p.more("vault")}
 </div>{vault(p)}</section>
+{test_field(p)}
 <section class="trust"><div class="wrap space">
 <div><h2 id="{t("datenschutz","privacy")}">{t("Deine Dateien bleiben bei dir.", "Your files stay with you.")}</h2>
 <p>{t("Für lokale Dateien brauchst du kein Konto. Ordo sammelt keine Nutzungsdaten. Verbindungen entstehen, wenn du zum Beispiel deinen Server öffnest, einen Film überträgst oder ein KI-Modell lädst.", "You don’t need an account to work with local files. Ordo collects no usage data. You choose when to connect, for example to access a server, cast a film or download an AI model.")}</p>
@@ -108,6 +110,11 @@ def home(p):
 <p>{t("Ordo baut auf Material Files von Hai Zhang auf. Unter der freien Lizenz GPL-3.0 oder neuer kannst du den Code lesen, ändern und weitergeben.", "Ordo builds on Material Files by Hai Zhang. The GPL licence, version 3 or later, lets you read, change and share the code.")}</p>
 {p.more(GITHUB, t("Quellcode auf GitHub", "Read the code on GitHub"))}
 {p.more("alternative")}</div>
+<div class="maker">
+<div><h2>{t("Ein Mensch, eine App.", "One person, one app.")}</h2>
+<p>{ABOUT_INTRO[p.i]}</p></div>
+{p.more("about", t("Mehr über mich", "More about me"))}
+</div>
 </div></section>
 {guides}
 {p.questions()}'''

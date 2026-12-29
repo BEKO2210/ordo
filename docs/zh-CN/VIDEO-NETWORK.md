@@ -29,3 +29,5 @@ codex：审阅一轮（7 条发现，落实 6 条；未改：`CastFileServer.clo
 ## 待办 / 需人工
 
 `../../e2e/video-network.sh`（`--write`）检查按钮与面板；配合 `CAST_TV=<Name>` 与 `E2E_ALLOW_VOLUME=1`（电视会大声播放）还可测遥控器、暂停、音量与回传；仅 `CAST_TV` 时显示「SKIP casting」。需人工（测试环境无 SMB/SFTP 服务器）：经 SMB/SFTP 播放大片（胶囊条、回跳不重新加载、关开 WLAN）、**网络**标签、电视字幕、HEVC MKV 投到带 Google TV 的 Chromecast。未实现：投屏时切换字幕、电视上播放队列中的下一部、网络视频的缩略图。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

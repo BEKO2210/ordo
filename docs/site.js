@@ -152,6 +152,11 @@ function setup() {
     const nearby = new IntersectionObserver(prepareScenes, {rootMargin: '320px 0px'});
     // Set the resting poses before a flick can bring them into view.
     document.querySelectorAll('.map').forEach(initStorage);
+    document.querySelectorAll('.test-scene').forEach(initTestField);
+    for (const film of document.querySelectorAll('.test-films video')) {
+      initTestFilm(film);
+      observer.observe(film);
+    }
     for (const tv of document.querySelectorAll('[data-cast]')) {
       initCast(tv);
       observer.observe(tv);
@@ -1225,4 +1230,124 @@ function initEqualizer(scene) {
     timer = setTimeout(stop, 4300);
   };
   scene.addEventListener('scenechange', () => { if (audio && !scene.classList.contains('is-active')) stop(); });
+}
+
+// The angle of every dash centre, in turns clockwise from twelve o'clock.
+// Compute once on arrival. The count follows the middle of the soft edge.
+function dotAngles(groups) {
+  const turns = [];
+  for (const group of groups) {
+    const start = group.transform.baseVal.getItem(0).angle / 360;
+    const dots = group.firstElementChild;
+    const pitch = dots.getAttribute('stroke-dasharray').split(' ').reduce((a,b) => a + Number(b), 0);
+    const radii = dots.getAttribute('d').matchAll(/M0-(\d+)/g);
+    for (const count of group.dataset.rows.split(' ').map(Number)) {
+      if (!count) continue;
+      const radius = Number(radii.next().value[1]);
+      for (let i = 0; i < count; i++) turns.push(start + (i*pitch + .005)/(2*Math.PI*radius));
+    }
+  }
+  return turns.sort((a,b) => a-b);
+}
+
+function initTestField(scene) {
+  const svg = scene.querySelector('.dial svg');
+  const groups = [...svg.children], inputs = [...scene.querySelectorAll('input')];
+  const number = scene.querySelector('.dial strong');
+  const total = number.textContent;
+  function select(index) {
+    groups.forEach((g,i) => g.classList.toggle('chosen', i === index));
+    inputs.forEach((input,i) => input.parentElement.classList.toggle('peek', i === index));
+  }
+  const restore = () => select(inputs.findIndex(input => input.checked));
+  inputs.forEach((input,i) => {
+    input.addEventListener('change', restore);
+    input.addEventListener('focus', restore);
+    groups[i].addEventListener('click', () => input.click());
+    for (const target of [groups[i], input.parentElement]) {
+      target.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') select(i); });
+      target.addEventListener('pointerleave', restore);
+    }
+  });
+  restore();
+  if (reduce.matches) return;
+  const format = new Intl.NumberFormat(document.documentElement.lang);
+  const duration = tempo('tests');
+  let frame;
+  // Shade the stationary SVG through a small, soft layer. Masking the
+  // paths themselves rasterised thousands of dashes again on every frame.
+  const shade = document.createElement('canvas');
+  shade.width = shade.height = 128;
+  const ctx = shade.getContext('2d');
+  if (!ctx?.createConicGradient) return;
+  shade.setAttribute('aria-hidden', 'true');
+  number.setAttribute('aria-hidden', 'true');
+  const fixed = document.createElement('span');
+  fixed.className = 'total';
+  fixed.textContent = total + ' ';
+  number.before(fixed);
+  function light(front) {
+    const gradient = ctx.createConicGradient(-Math.PI/2, 64, 64);
+    const stop = x => Math.max(0, Math.min(1, x));
+    for (const x of [stop(front-.06), stop(front+.06)]) {
+      const alpha = .75 * stop(.5 + (x-front)/.12);
+      gradient.addColorStop(x, 'rgba(16,25,51,' + alpha + ')');
+    }
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  svg.style.opacity = '.25';
+  number.textContent = '0';
+  onArrival(svg, duration, () => {
+    svg.after(shade);
+    svg.style.opacity = '';
+    const turns = dotAngles(groups);
+    let count = 0;
+    const start = performance.now();
+    function draw(now) {
+      const t = Math.max(0, Math.min(1, (now-start)/duration));
+      const front = 1.12*t*t*(3-2*t) - .06;
+      while (count < turns.length && turns[count] <= front) count++;
+      number.textContent = format.format(count);
+      light(front);
+      if (t < 1) frame = requestAnimationFrame(draw);
+    }
+    draw(start);
+  }, () => {
+    cancelAnimationFrame(frame);
+    svg.style.opacity = '';
+    shade.remove();
+    number.textContent = total;
+  });
+}
+
+// Observe the film itself. Scrolling past one phone cannot start the next
+// recording early or undo a deliberate pause.
+function initTestFilm(video) {
+  const clip = video.closest('article');
+  const button = clip.querySelector('button');
+  const steps = clip.querySelectorAll('li');
+  let wanted = !reduce.matches;
+  function label() {
+    button.textContent = button.dataset[video.paused ? 'play' : 'pause'];
+  }
+  function update() {
+    const visible = video.classList.contains('is-active');
+    if (!visible && reduce.matches) wanted = false;
+    if (wanted && visible) video.play().catch(label);
+    else video.pause();
+    label();
+  }
+  function tick() {
+    steps.forEach(line => line.classList.toggle('done', video.currentTime >= Number(line.dataset.start)));
+  }
+  video.controls = button.hidden = false;
+  button.onclick = () => { wanted = video.paused; update(); };
+  video.addEventListener('scenechange', update);
+  video.addEventListener('ended', () => { wanted = false; label(); });
+  for (const event of ['play','pause']) video.addEventListener(event, label);
+  for (const event of ['timeupdate','seeked']) video.addEventListener(event, tick);
+  reduce.addEventListener('change', () => { wanted = false; update(); });
+  label();
 }

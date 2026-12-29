@@ -6,7 +6,7 @@ from .icons import icon
 
 
 MEDIA = Path(__file__).resolve().parents[2] / "docs" / "media"
-WIDTHS = (360, 720, 1086)
+WIDTHS = (180, 360, 720, 1086)
 
 
 def portrait(p, media=MEDIA):
@@ -24,9 +24,9 @@ def portrait(p, media=MEDIA):
         # the source in script-capable browsers, preserving a native fallback.
         return ('<picture><source media="(scripting: enabled)" '
                 'srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'
-                f'<img class="{side}" src="{path}360.webp" srcset="{candidates}" '
-                f'sizes="(min-width: 760px) 1086px, 94vw" '
-                f'width="360" height="480" loading="lazy" decoding="async" draggable="false" alt="{alt}"></picture>')
+                f'<img class="{side}" src="{path}180.webp" srcset="{candidates}" '
+                f'sizes="(scripting: none) or (prefers-reduced-motion: reduce) or (max-height: 539px) 47vw, (min-width: 760px) 1086px, 94vw" '
+                f'width="180" height="240" loading="lazy" decoding="async" draggable="false" alt="{alt}"></picture>')
 
     heading = t("Mehr Licht fürs Gesicht.", "Light up her face.")
     steps = [

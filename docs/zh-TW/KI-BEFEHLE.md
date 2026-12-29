@@ -133,3 +133,5 @@ Tab S9 Ultra（Snapdragon 8 Gen 2、12 GB），含 KleidiAI 的應用程式組�
 - 較舊的裝置（S21/Exynos 2100）未測量：裝置目前不在手邊。
 - 測量縮短後的系統提示詞（命中 + 時間）。
 - 把資料夾名稱解析到真正的資料夾（Download/Downloads、Musik/Music）。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

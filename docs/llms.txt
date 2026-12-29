@@ -69,6 +69,10 @@ Ordo has 12 interface options including English, German, Bengali, French, Hindi,
 - Privacy and open source (en): https://beko2210.github.io/ordo/en/private-open-source-file-manager.html
 - Alternative zu Files by Google (de): https://beko2210.github.io/ordo/files-by-google-alternative.html
 - Alternative to Files by Google (en): https://beko2210.github.io/ordo/en/files-by-google-alternative.html
+- So prüfen wir Ordo (de): https://beko2210.github.io/ordo/tests.html
+- How we test Ordo (en): https://beko2210.github.io/ordo/en/tests.html
+- Über mich (de): https://beko2210.github.io/ordo/ueber.html
+- About me (en): https://beko2210.github.io/ordo/en/about.html
 - Was ist neu? (de): https://beko2210.github.io/ordo/neu.html
 - What’s new (en): https://beko2210.github.io/ordo/en/whats-new.html
 - Datenschutz (de): https://beko2210.github.io/ordo/datenschutz.html

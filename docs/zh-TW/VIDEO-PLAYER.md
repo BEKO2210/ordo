@@ -826,3 +826,5 @@ MPEG-2 576i、Xvid；每小時電量；同一張 Surface 上從裝置切到 FFmp
 
 實機測試：`e2e/video-seek.sh`（`--write`）；預覽圖和縮放要手動檢查（沒有無障礙
 節點，`adb input` 不能做兩指）。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

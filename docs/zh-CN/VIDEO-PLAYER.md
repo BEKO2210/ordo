@@ -274,3 +274,5 @@ Ordo Musik 与 Ordo Video 的所有界面（播放器、媒体库、标签编辑
 - **按键**（平板键盘、Chromebook、电视遥控）：空格/K 播放，←/→ 与 J/L ± 跳转，↑/↓ 音量，F 显隐控件，M 静音，`,`/`.` 逐帧。焦点在按钮上（遥控导航）时方向与空格仍导航；Ctrl/Alt/Meta 全禁。锁定无键。
 
 设备测试：`../../e2e/video-seek.sh`（`--write`）；预览图与缩放需手测（无无障碍节点，`adb input` 不能双指）。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

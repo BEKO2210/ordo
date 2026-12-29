@@ -15,6 +15,7 @@
   <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.4.0" src="https://img.shields.io/badge/release-1.4.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="4,222 tests" src="https://img.shields.io/badge/tests-4,222-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
@@ -54,6 +55,21 @@ Current version 1.4.0 · [all releases](https://github.com/BEKO2210/ordo/release
 <p align="center">
   <a href="https://www.youtube.com/watch?v=eiEcN2aeTPs"><img src="docs/media/film-en.webp" width="98%" alt="Watch the Ordo film (67 seconds, YouTube)"></a>
 </p>
+
+<!-- AUTO:quality -->
+## Tested before it reaches you
+
+A file manager must never lose a file. A large part of our tests checks exactly that.
+
+| | |
+|---:|---|
+| **4,222** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
+| **109** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
+| **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |
+| **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |
+
+A test that found a bug stays, so the same bug is noticed if it ever comes back. [All tests by name](#for-developers)
+<!-- /AUTO:quality -->
 
 ## What Ordo can do
 
@@ -312,6 +328,8 @@ Photographs and films in the pictures of this page: [credits](docs/screenshots/C
 Thanks to Hai Zhang and the [Material Files](https://github.com/zhanghai/MaterialFiles) contributors for the file-system, archive and server foundation. Ordo also uses [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen3.5](https://huggingface.co/Qwen), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [Tink](https://github.com/tink-crypto/tink-java), [BlurView](https://github.com/Dimezis/BlurView) and Google's [Material Symbols](https://github.com/google/material-design-icons).
 
 **[GPL-3.0-or-later](LICENSE)** · Copyright © 2018 Hai Zhang · Copyright © 2026 Belkis Aslani.
+
+[Who makes Ordo](https://beko2210.github.io/ordo/en/about.html)
 
 ## Star History
 

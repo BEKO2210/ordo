@@ -13,6 +13,9 @@ class NewIn140:
 BASE = "https://beko2210.github.io/ordo/"
 PLAY = "https://play.google.com/store/apps/details?id=com.beko2210.ordo"
 GITHUB = "https://github.com/BEKO2210/ordo"
+PORTRAIT_ALT = ("Gezeichnetes Porträt von Belkis Aslani", "Drawn portrait of Belkis Aslani")
+ABOUT_INTRO = ("Ich bin Belkis, Vater von drei Kindern, und baue Ordo in meiner freien Zeit.",
+               "I’m Belkis, a father of three, and I build Ordo in my free time.")
 VERSION = "1.4.0"  # App build. The published Play version is RELEASED in generate_site.py.
 LASTMOD = "2026-12-29"
 LANGS = ("de", "en")
@@ -27,6 +30,8 @@ ROUTES = {
     "offline": ("offline-ai-file-manager.html", "en/offline-ai-file-manager.html"),
     "private": ("private-open-source-file-manager.html", "en/private-open-source-file-manager.html"),
     "alternative": ("files-by-google-alternative.html", "en/files-by-google-alternative.html"),
+    "tests": ("tests.html", "en/tests.html"),
+    "about": ("ueber.html", "en/about.html"),
     "news": ("neu.html", "en/whats-new.html"),
     "privacy": ("datenschutz.html", "privacy.html"),
     "imprint": ("impressum.html", "imprint.html"),
@@ -45,6 +50,8 @@ LABELS = {
     "alternative": ("Alternative zu Files by Google", "Alternative to Files by Google"),
     "privacy": ("Datenschutz", "Privacy policy"),
     "imprint": ("Impressum", "Legal notice"),
+    "tests": ("So prüfen wir Ordo", "How we test Ordo"),
+    "about": ("Über mich", "About me"),
     "news": ("Was ist neu?", "What’s new"),
     "proof": ("Ordo in Aktion", "Ordo in action"),
 }
@@ -83,6 +90,16 @@ ALT = {
 }
 # Title, description and heading. Longer articles live in areas.py and guides.py.
 SHORT = {
+    "about": (
+        ("Wer hinter Ordo steht – Belkis Aslani", ABOUT_INTRO[0], "Ich bin Belkis."),
+        ("The person behind Ordo – Belkis Aslani", ABOUT_INTRO[1], "I’m Belkis.")),
+    "tests": (
+        ("So prüfen wir Ordo – Vom Fehler bis zu Google Play",
+         "Jeder Punkt steht für einen Test. Sieh, was wir vor einem Update prüfen und welche Fehler auf den Handys und dem Tablet aufgefallen sind.",
+         LABELS["tests"][0]),
+        ("How we test Ordo – From a bug fix to Google Play",
+         "Each dot stands for one test. See what we check before an update and which bugs we caught on real phones and a tablet.",
+         LABELS["tests"][1])),
     "home": (
         ("Ordo – Kostenloser Dateimanager für Android ohne Werbung",
          "Ordo ordnet Dateien, bearbeitet Fotos und spielt Musik und Videos ab. Mit optionaler Offline-KI, Tresor und Sicherung. Open Source, ohne Tracking.",

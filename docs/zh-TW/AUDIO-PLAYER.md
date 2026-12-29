@@ -252,3 +252,5 @@ Opus 檔案 Ordo 讀、但不寫：jaudiotagger 3.0.1 沒有 Opus 寫入器（JA
 - **測試：** `CastMessageTest`（Protobuf 位元組、框架、未知欄位、過大的訊息）、`CastShuffleTest`（隨機順序從手機到電視再回來）、`CastProtocolTest`（LOAD 的 JSON、Receiver 與媒體狀態、狀態對應、位置、音量、Content-Type、TXT 項目）、`CastFileServerTest`（整個檔案、範圍、416、HEAD、錯誤權杖 404、別人的 IP、停止）、`CastDeviceAuthTest`（測試憑證鏈到根、對另一個 TLS 憑證的簽章、別人的金鑰、別人的 Nonce、未知的根、缺少中繼憑證、過期的裝置憑證與中繼憑證、沒有 CA 位元的中繼憑證、沒有簽署權的裝置憑證、1024 位元金鑰、內建根的指紋、已知名稱配上另一個裝置、TrustManager）。`CastRealDeviceCheck` 在真正的 Chromecast 上播放一個檔案，只有帶 `CAST_HOST` 與 `CAST_TEST_FILE` 才跑。
 
 - **媒體庫以外的迷你播放器（#258）：** 首頁與檔案清單在播放工作階段有曲目時，顯示同一條列（封面、標題、演出者、播放／暫停、關閉）。它只在服務已經在跑時詢問，絕不會去啟動服務。關閉（X，48 dp）停止播放，清空工作階段與通知，並把列淡出；輕觸打開播放器。這一列蓋在系統列、選擇列與快速選單按鈕之上；清單在下方為它留位置。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

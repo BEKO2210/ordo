@@ -10,3 +10,5 @@
 - 已关闭的标准文件夹可随时在 设置 → 存储 → **标准文件夹** 中再次开启。
 
 回归测试：`QuickAccessRemovalTest`、`HomeQuickAccessMenuTest`。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>
