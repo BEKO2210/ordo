@@ -32,8 +32,9 @@ open_text() {
     check_or_abort "$1 is shown" ui wait textEdit 15
 }
 menu() { ui tap "$MORE" >/dev/null; sleep 0.7; ui tap "$1" >/dev/null; sleep 0.7; }
-# Save is a button once there is something to save, else an entry of the menu (new design).
-save() { ime_off; ui tap action_save >/dev/null 2>&1 || menu "Speichern|Save"; sleep 3; guard; }
+# Save is a button once there is something to save, else an entry of the menu (new design); a keyboard covers neither, and a
+# Back for one that is not there brings up the question about unsaved text (S21, 29.12.2026).
+save() { ui tap action_save >/dev/null 2>&1 || menu "Speichern|Save"; sleep 3; guard; }
 # The keyboard goes with back, and only it: the question about unsaved text must not come up (Tab S9 Ultra, 29.12.2026).
 question() { ui has "Verwerfen|Discard"; }
 text_has() { ui texts | tr '\n' ' ' | grep -qF -- "$1"; }
@@ -55,7 +56,9 @@ fi
 back; sleep 0.5; guard
 ui tap textEdit >/dev/null; sleep 1.5; guard
 type_text "$WORD"; sleep 1
+KEYBOARD=
 if a shell dumpsys input_method | grep -q "mInputShown=true"; then
+    KEYBOARD=yes
     a shell input keyevent KEYCODE_BACK; sleep 1.5
     no_question() { ! question; }
     check "back closes the keyboard and asks nothing" no_question
@@ -92,11 +95,15 @@ check "and not the editor" on $EDITOR
 open_text crlf.txt
 menu "Gehe zu Zeile|Go to line"
 clear_field; type_text 2; ui tap button1 >/dev/null; sleep 1.5; guard
+if [ -n "$KEYBOARD" ]; then
+    on_screen() { ! ime_window_hidden; }
+    check "after going to a line the keyboard is there to write on" on_screen
+fi
 type_text "$WORD"; a shell input keyevent KEYCODE_ENTER; sleep 1; save
 AFTER="b.replace(b'two', b'$WORD\\r\\ntwo', 1)"
 check "line 2 is written on, and the new line ends like the others" same crlf.txt "got == $AFTER"
 
-type_text 88888; sleep 1; ime_off
+type_text 88888; sleep 1
 unsaved() { ui has "Nicht gespeichert|Not saved" || ui has "*crlf.txt"; }
 check "typed text is marked as unsaved" unsaved
 rotate_other

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.content.DialogInterface
 import android.text.InputType
 import android.view.LayoutInflater
 import androidx.annotation.StringRes
@@ -44,6 +45,12 @@ class GoToLineDialogFragment : NameDialogFragment() {
         listener.goToLine((name.toIntOrNull() ?: args.count).coerceIn(1, args.count))
     }
 
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+
+        listener.onGoToLineClosed()
+    }
+
     companion object {
         fun show(line: Int, count: Int, fragment: Fragment) {
             GoToLineDialogFragment().putArgs(Args(line, count)).show(fragment)
@@ -55,6 +62,8 @@ class GoToLineDialogFragment : NameDialogFragment() {
 
     interface Listener : NameDialogFragment.Listener {
         fun goToLine(line: Int)
+
+        fun onGoToLineClosed()
     }
 }
 

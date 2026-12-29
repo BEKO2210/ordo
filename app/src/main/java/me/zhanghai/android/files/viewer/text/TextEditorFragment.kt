@@ -70,8 +70,11 @@ import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
 import me.zhanghai.android.files.util.getStateOrNull
+import me.zhanghai.android.files.util.hideSoftInput
 import me.zhanghai.android.files.util.isReady
+import me.zhanghai.android.files.util.onWindowFocus
 import me.zhanghai.android.files.util.putState
+import me.zhanghai.android.files.util.showSoftInput
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
@@ -138,6 +141,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var findBar: TextEditorFindBar
     private lateinit var keyBar: TextEditorKeyBar
     private var findBackCallback: OnBackPressedCallback? = null
+    // Whether the keyboard belongs on the screen after "Go to line": a line was chosen, or it was there before.
+    private var writesOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -569,6 +574,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun openGoToLine() {
         if (page?.isOpen != true) return
         val text = binding.textEdit.text.toString()
+        writesOn = ViewCompat.getRootWindowInsets(binding.root)?.isVisible(WindowInsetsCompat.Type.ime()) == true
         GoToLineDialogFragment.show(
             lineCount(text.substring(0, binding.textEdit.selectionEnd.coerceAtLeast(0))), lineCount(text), this
         )
@@ -576,7 +582,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun goToLine(line: Int) {
         page?.act("line", line)
-        page?.webView?.requestFocus()
+        writesOn = !args.readOnly
+    }
+
+    /** The dialog took its keyboard along, and Samsung's leaves half of itself behind when nobody says what comes next. */
+    override fun onGoToLineClosed() {
+        page?.webView?.run {
+            requestFocus()
+            onWindowFocus { if (writesOn) showSoftInput() else hideSoftInput() }
+        }
     }
 
     private fun onEncodingChanged(encoding: Charset) {

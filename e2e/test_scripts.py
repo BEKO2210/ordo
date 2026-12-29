@@ -229,6 +229,48 @@ class UiFind(unittest.TestCase):
         self.assertFalse(self.has("com.example"))
 
 
+    def screen(self, xml, *command):
+        """ui.py on a device whose screen is [xml]."""
+        with tempfile.TemporaryDirectory() as home:
+            with open(os.path.join(home, "screen.xml"), "w") as f:
+                f.write(xml)
+            adb = os.path.join(home, "adb")
+            with open(adb, "w") as f:
+                f.write('#!/bin/sh\ncat "$(dirname "$0")/screen.xml"\n')
+            os.chmod(adb, 0o755)
+            return subprocess.run([sys.executable, os.path.join(HERE, "ui.py"), "SER", *command],
+                                  env=dict(os.environ, HOME=home, ADB=adb, E2E_HAND=""), capture_output=True, text=True)
+
+    def test_a_text_with_an_angle_bracket_does_not_end_its_node(self):
+        # As uiautomator writes a WebView: "<" and quotes escaped, ">" not (Ordo Text, Tab S9 Ultra, 29.12.2026).
+        def one(text, desc="", **state):
+            flags = {"checkable": "false", "checked": "false", "enabled": "true", **state}
+            return (f'<node index="0" text="{text}" resource-id="" class="v" package="p" content-desc="{desc}" ' +
+                    " ".join(f'{k}="{v}"' for k, v in flags.items()) + ' bounds="[0,0][100,100]"/>')
+        body = (one("&lt;h1>big&lt;/h1>\n&quot;x&quot; > 1") + one("", "Undo", enabled="false") + one("a > b", "Redo") +
+                one("Wrap > lines") + one("", checkable="true", checked="true"))
+        for name, xml in (("well-formed", f"<hierarchy>{body}</hierarchy>"), ("broken", f"<hierarchy>{body}<b></hierarchy>")):
+            with self.subTest(name):
+                for command, code in ((("disabled", "Undo"), 0), (("disabled", "Redo"), 1), (("disabled", "a > b"), 1),
+                                      (("checked", "Wrap > lines"), 0)):
+                    result = self.screen(xml, *command)
+                    self.assertEqual((code, ""), (result.returncode, result.stderr), command)
+
+
+class KeyboardWindow(unittest.TestCase):
+    def test_a_surface_left_over_is_no_keyboard(self):
+        def hidden(*flags):
+            script = ('eval "$(sed -n "/^ime_window_hidden()/,/^}/p" "$1/lib.sh")"; a() { printf "%s\\n" "  Window #1 Window{1 u0 InputMethod}:" "$FLAGS" '
+                      '"  Window #2 Window{2 u0 app}:" "isVisible=true mHasSurface=true"; }; ime_window_hidden')
+            return subprocess.run(["bash", "-c", script, "bash", HERE], capture_output=True,
+                                  env=dict(os.environ, ADB="true", FLAGS="\n".join(flags))).returncode == 0
+        self.assertTrue(hidden("mHasSurface=true", "isOnScreen=true", "isVisible=false"))
+        self.assertFalse(hidden("mHasSurface=true", "isVisible=true"))
+        self.assertTrue(hidden("mHasSurface=false"))
+        self.assertFalse(hidden("mHasSurface=true"))
+        self.assertFalse(hidden("nothing"))
+
+
 class CrashFilter(unittest.TestCase):
     def test_only_ordo_crash_is_reported(self):
         lib = os.path.join(HERE, "lib.sh")

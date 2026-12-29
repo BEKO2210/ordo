@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.webkit.WebMessage
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -38,6 +39,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.showSoftInput
 import me.zhanghai.android.files.vault.VaultProvider
 import org.json.JSONArray
 import org.json.JSONObject
@@ -627,10 +629,34 @@ class TextEditorPageTest {
         val number = dialog.findViewById<EditText>(R.id.nameEdit)!!
         assertEquals("1", number.text.toString())
         number.setText("99")
+        controllers.last().windowFocusChanged(false)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         idle()
+        assertFalse("no keyboard for a window that has no focus yet", isKeyboardShown)
+        controllers.last().windowFocusChanged(true)
+        idle()
         page.taken("do").last { it.getString("name") == "line" }.run { assertEquals(4, getInt("argument")) }
+        assertTrue("one writes on at once", isKeyboardShown)
     }
+
+    /** Where the keyboard was not there before, it does not stay behind (S21, 29.12.2026: half of it did). */
+    @Test
+    fun aLineNotGoneToLeavesNoKeyboard() {
+        val page = open(textFile("a.txt", "1\n2".toByteArray()))
+        page.say("key") { put("key", "line") }
+        idle()
+        page.webView.showSoftInput()
+        controllers.last().windowFocusChanged(false)
+        assertTrue(isKeyboardShown)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        controllers.last().windowFocusChanged(true)
+        idle()
+        assertFalse(isKeyboardShown)
+        assertTrue(page.taken("do").none { it.getString("name") == "line" })
+    }
+
+    private val isKeyboardShown
+        get() = shadowOf(activity.getSystemService(InputMethodManager::class.java)).isSoftInputVisible
 
     @Test
     fun linesAreCountedLikeThePageDoes() {

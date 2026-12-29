@@ -64,6 +64,16 @@ def parse_nodes(xml):
     return found
 
 
+def attributes(xml):
+    """The attributes of each node in the order of the screen. Not by a pattern up to the next ">": uiautomator writes that
+    character as it is, and a text that holds one (HTML in Ordo Text) ended the node there."""
+    try:
+        return [node.attrib for node in ET.fromstring(BAD_XML.sub("", xml)).iter("node")]
+    except ET.ParseError:
+        return [{name: html.unescape(value) for name, value in re.findall(r'([\w-]+)="([^"]*)"', tag)}
+                for tag in re.findall(r'<node (?:[^>"]|"[^"]*")*>', xml)]
+
+
 def sh(*args):
     return subprocess.run(ADB + ["shell", *args], capture_output=True, text=True).stdout
 
@@ -184,8 +194,8 @@ FOUND_BY_TEXT = False
 def in_scroller(point):
     """True when the point lies inside a scrollable view of the last screen read: such a spot moves with scrolling."""
     with open(DUMP) as f:
-        boxes = re.findall(r'<node [^>]*scrollable="true"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', f.read())
-    return any(int(x1) <= point[0] <= int(x2) and int(y1) <= point[1] <= int(y2) for x1, y1, x2, y2 in boxes)
+        boxes = [BOUNDS.fullmatch(node.get("bounds", "")) for node in attributes(f.read()) if node.get("scrollable") == "true"]
+    return any(int(box[1]) <= point[0] <= int(box[3]) and int(box[2]) <= point[1] <= int(box[4]) for box in boxes if box)
 
 
 def poll(target, inside=None, seconds=3.0):
@@ -300,34 +310,23 @@ elif command == "checked":
     # followed by a separate checkable node, so accept both accessibility shapes.
     nodes(fresh=True)
     with open(DUMP) as f:
-        tags = re.findall(r"<node [^>]*>", f.read())
+        found = attributes(f.read())
     wanted = sys.argv[3].split("|")
-    def label(tag):
-        text = html.unescape(re.search(r'text="([^"]*)"', tag).group(1))
-        desc = html.unescape(re.search(r'content-desc="([^"]*)"', tag).group(1))
-        return text, desc
-    matches = [i for i, tag in enumerate(tags) if any(value in wanted for value in label(tag))]
+    matches = [i for i, node in enumerate(found) if node.get("text") in wanted or node.get("content-desc") in wanted]
     if not matches:
         sys.exit(f"not found: {sys.argv[3]}")
     # A node that is itself checkable wins: a summary showing the same word (the accent row names the chosen
     # colour) must not send the search to the next checkable node of another option.
-    start = next((i for i in matches if 'checkable="true"' in tags[i]), matches[0])
-    box = tags[start] if 'checkable="true"' in tags[start] else next(
-        (tag for tag in tags[start + 1:] if 'checkable="true"' in tag), ""
-    )
-    sys.exit(0 if 'checked="true"' in box else 1)
+    start = next((i for i in matches if found[i].get("checkable") == "true"), matches[0])
+    box = next((node for node in found[start:] if node.get("checkable") == "true"), {})
+    sys.exit(0 if box.get("checked") == "true" else 1)
 elif command == "disabled":
     nodes(fresh=True)
     with open(DUMP) as f:
-        tags = re.findall(r"<node [^>]*>", f.read())
+        found = attributes(f.read())
     wanted = sys.argv[3].split("|")
-    matches = [tag for tag in tags if any(
-        value in wanted for value in (
-            html.unescape(re.search(r'text="([^"]*)"', tag).group(1)),
-            html.unescape(re.search(r'content-desc="([^"]*)"', tag).group(1))
-        )
-    )]
-    sys.exit(0 if matches and all('enabled="false"' in tag for tag in matches) else 1)
+    matches = [node for node in found if node.get("text") in wanted or node.get("content-desc") in wanted]
+    sys.exit(0 if matches and all(node.get("enabled") == "false" for node in matches) else 1)
 elif command == "summary":
     # Preference title and summary are separate accessibility nodes. Keep the assertion tied to its row instead of
     # accepting an identical value (notably "Off") from another preference elsewhere on the screen.
