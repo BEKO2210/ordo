@@ -38,13 +38,17 @@ set_hidden_files off
 folder_menu junk
 check "hide is offered" ui wait "$HIDE" 6
 ui tap "$HIDE" >/dev/null
-check "snackbar offers undo" ui wait "$UNDO" 8
 check "junk disappears from the list" eventually 8 not ui has junk nameText
 check "visible folder stays" ui has visible nameText
 check "nothing changed on the storage" test "$(a shell "ls -A '$DIR'" | tr -d '\r' | tr '\n' ' ')" = "junk visible "
 
-ui tap "$UNDO" >/dev/null
-check "undo brings junk back" ui see junk nameText
+# Looking at the screen takes seconds on a slow device: hide again and press Undo at once.
+a shell "am force-stop $PKG"; a shell "mkdir -p '$DIR/soon'"; open_list; folder_menu soon
+ui tap "$HIDE" >/dev/null
+check "undo is offered beside the round button" ui tap "$UNDO"
+check "undo brings the folder back" ui see soon nameText
+set_hidden_files on; folder_menu junk; ui tap "$UNHIDE" >/dev/null; sleep 1; set_hidden_files off
+check "junk is back" ui see junk nameText
 
 folder_menu junk
 ui tap "$HIDE" >/dev/null

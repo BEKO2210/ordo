@@ -2203,6 +2203,9 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 UNDO_DURATION_MILLIS
             ).setAction(R.string.trash_undo_action) {
                 HiddenFromView.remove(newlyHidden)
+            }.apply {
+                // Like the trash's Undo: clear of the floating button.
+                if (binding.speedDialView.isShown) anchorView = binding.speedDialView
             }.also { it.show() }
         }
     }

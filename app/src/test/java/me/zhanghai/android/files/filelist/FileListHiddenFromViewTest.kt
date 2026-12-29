@@ -10,6 +10,8 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.fileActionIcon
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -68,5 +70,12 @@ class FileListHiddenFromViewTest {
     fun trashArchiveAndVirtualListRejectHideActions() {
         assertFalse(fs.path(java.io.File("/storage/emulated/0/.OrdoTrash/files/x")).supportsHideFromView(false))
         assertFalse(fs.path(java.io.File("/storage/emulated/0")).supportsHideFromView(true))
+    }
+
+    @Test
+    fun hidingHasItsOwnIcons() {
+        fun icon(id: Int) = fileActionIcon(mockk { every { itemId } returns id })
+        val icons = listOf(R.id.action_hide_from_view, R.id.action_unhide_from_view, R.id.action_properties).map(::icon)
+        assertEquals(3, icons.toSet().size)
     }
 }
