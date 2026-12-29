@@ -30,3 +30,5 @@ codex：審閱一輪（7 項發現，6 項已實作；未完成：`CastFileServe
 ## 未完成／手動
 
 `e2e/video-network.sh`（`--write`）檢查按鈕和 Sheet；加上 `CAST_TV=<Name>` 和 `E2E_ALLOW_VOLUME=1`（電視會大聲播放聲音）時，也檢查遙控、暫停、音量和交回；只有 `CAST_TV` 時會顯示「SKIP casting」。需手動，因為測試環境沒有 SMB/SFTP 伺服器：透過 SMB/SFTP 播放大型影片（膠囊、往回跳而不重新載入、Wi-Fi 關／開）、「網路」標籤、電視上的字幕、在搭載 Google TV 的 Chromecast 上播放使用 HEVC 的 MKV。尚未實作：投放時切換字幕、在電視上播放佇列中的下一部、網路影片的預覽圖。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

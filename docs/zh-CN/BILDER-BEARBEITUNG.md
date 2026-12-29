@@ -114,3 +114,5 @@ Galaxy Tab S9 Ultra 实测（`../../e2e/image-ai.sh`，15.12.2026，竖屏）：
 ## 界面仍待完成
 
 界面将绑定 `noBackupFilesDir/image-edit-recipes` 的应用私有配方目录并报告未知操作。发布前仍需要设备上的耗时与峰值内存以及格式/EXIF 设备测试；本文不声称设备数值。SVG 与动图在编辑器中尚未定为可编辑单帧。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

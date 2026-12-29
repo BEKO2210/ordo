@@ -52,6 +52,14 @@ def outputs(lang, shot):
     return variants(*dimensions(source(lang, shot)), shot in {"gallery", "player-dark", "home-dark", "editor-curves"})
 
 
+def candidates(prefix, dims, sizes):
+    """Keep the preload, both srcsets and the smallest fallback in sync."""
+    sources = {fmt: ", ".join(f"{prefix}{w}.{fmt} {w}w" for w, _ in dims)
+               for fmt in FORMATS}
+    w, h = dims[0]
+    return f"{prefix}{w}", sources, sizes, w, h
+
+
 def encode(original, out, width, height):
     # 4:4:4 keeps coloured antialiased glyphs intact. WebP is the fallback.
     avif = out.suffix == ".avif"

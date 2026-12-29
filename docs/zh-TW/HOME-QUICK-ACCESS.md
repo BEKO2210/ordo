@@ -10,3 +10,5 @@
 - 已關閉的標準資料夾可隨時在 設定 → 儲存空間 → **標準資料夾** 中再次開啟。
 
 迴歸測試：`QuickAccessRemovalTest`、`HomeQuickAccessMenuTest`。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

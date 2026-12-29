@@ -1,5 +1,6 @@
 """Small line drawings shared by the navigation and page links."""
 PATHS = {
+    "tests": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 12l3 3 7-7",
     "text": "M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4",
     "arrow": "M4 12h16m-7-7 7 7-7 7",
     "down": "m6 9 6 6 6-6",

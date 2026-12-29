@@ -91,6 +91,12 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(site.LANGS[i], page.lang, route)
                 self.assertEqual([url], page.canonicals)
                 self.assertEqual(check.BASE + paths[1 - i], dict(page.alternates)[site.LANGS[1 - i]])
+                html = path.read_text(encoding="utf-8")
+                footer = html.split("<footer>", 1)[1]
+                label = ("Über mich", "About me")[i]
+                href, = re.findall(r'<a href="([^"]+)"[^>]*>' + label + '</a>', footer)
+                self.assertEqual(check.BASE + ("ueber.html", "en/about.html")[i], urljoin(url, href))
+                self.assertEqual(int(key == "about"), html.count("https://github.com/sponsors/BEKO2210"))
                 proof = check.BASE + site.ROUTES["proof"][i]
                 self.assertEqual(bool(videos), proof in {urljoin(url, link) for link in page.links}, route)
                 expected = [v for v in videos if key in ("proof", v["area"])]
@@ -211,7 +217,7 @@ class SiteTest(unittest.TestCase):
             html = page.read_text(encoding="utf-8")
             heads[key], bodies[key] = html.split("</head>", 1)
             self.assertNotIn("NewIn140(", html)
-            if preview and key in ("home", "alternative", "privacy", "imprint"):
+            if preview and key in ("home", "alternative", "privacy", "imprint", "tests", "about"):
                 self.assertNotIn("1.4.0", heads[key])
             elif preview:
                 self.assertRegex(heads[key], rf'<meta property="og:image:alt" content="[^"]*\(Design · {re.escape(label)}\)">')
@@ -278,6 +284,25 @@ class SiteTest(unittest.TestCase):
             size = html.stat().st_size + sum((site.DOCS / a).stat().st_size for a in assets)
             self.assertLess(size, 350_000, route)
 
+    def test_about_links_and_portrait(self):
+        self.generate()
+        for i, lang in enumerate(site.LANGS):
+            route = ("ueber.html", "en/about.html")[i]
+            home = site.Page("home", lang, [])
+            trust = home.body().split('id="open-source"')[1].split('</section>')[0]
+            self.assertIn(("<h2>Ein Mensch, eine App.</h2>", "<h2>One person, one app.</h2>")[i], trust)
+            self.assertIn(home.more("about", ("Mehr über mich", "More about me")[i]), trust)
+            page = RenderedPage(self.docs / route)
+            image, = [img for img in page.images if img["alt"]]
+            self.assertEqual(("Gezeichnetes Porträt von Belkis Aslani", "Drawn portrait of Belkis Aslani")[i],
+                             image["alt"])
+            self.assertEqual("high", image["fetchpriority"])
+            article = (self.docs / route).read_text().split("<article ")[1].split("</article>")[0]
+            self.assertEqual(["https://github.com/sponsors/BEKO2210", site.PLAY, site.GITHUB + "/issues"],
+                             re.findall(r'href="([^"]+)"', article))
+            self.assertIn('class="btn outline"', article)
+            self.assertEqual(3, article.count("<li>"))
+
     def test_structured_data_matches_page_content(self):
         self.generate()
         for key in site.ROUTES:
@@ -288,6 +313,11 @@ class SiteTest(unittest.TestCase):
                 graph = json.loads(source.json_ld())["@graph"]
                 schemas = {node["@type"]: node for node in graph}
                 self.assertIn("BreadcrumbList", schemas)
+                self.assertEqual(key == "about", "AboutPage" in schemas)
+                if key == "about":
+                    self.assertEqual({"@type": "Person", "name": "Belkis Aslani", "url": source.canonical,
+                                      "sameAs": "https://github.com/BEKO2210"},
+                                     schemas["AboutPage"]["mainEntity"])
                 self.assertEqual(key == "home", "SoftwareApplication" in schemas)
                 self.assertEqual(bool(source.faq), "FAQPage" in schemas)
                 if source.faq:

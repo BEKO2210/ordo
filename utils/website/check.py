@@ -33,6 +33,8 @@ PUBLISHED = (
     ("video.html", "en/video.html"),
     ("ki-befehle.html", "en/ai-commands.html"),
     ("tresor.html", "en/vault.html"),
+    ("tests.html", "en/tests.html"),
+    ("ueber.html", "en/about.html"),
 )
 
 
@@ -167,6 +169,11 @@ class Page(HTMLParser):
                 self.inline = script_urls
         elif tag == "style":
             self.inline = css_urls
+        elif tag == "video":
+            if not {"muted", "playsinline", "controls", "poster", "src"} <= a.keys():
+                self.errors.append("video needs a local source, poster, inline muted playback and controls")
+            if "autoplay" in a or a.get("preload") != "none":
+                self.errors.append("video must wait for playback before loading")
         elif tag == "img":
             if not all(re.fullmatch(r"[1-9][0-9]*", a.get(k, "")) for k in ("width", "height")):
                 self.errors.append(f"img needs width and height ({a.get('src')})")

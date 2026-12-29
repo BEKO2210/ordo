@@ -133,3 +133,5 @@ Tab S9 Ultra（Snapdragon 8 Gen 2，12 GB），带 KleidiAI 的应用构建，4 
 - 较旧设备（S21/Exynos 2100）未测：设备暂不可用。
 - 缩短的系统提示待测（命中率 + 时间）。
 - 文件夹名对照真机文件夹解析（Download/Downloads、Musik/Music）。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>

@@ -8,7 +8,7 @@ import unittest
 import generate
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-BLOCKS = ['badges', 'new', 'status', 'screenshots', 'features', 'tests']
+BLOCKS = ['badges', 'new', 'status', 'screenshots', 'quality', 'features', 'tests']
 
 
 def readme(extra=''):
@@ -67,6 +67,8 @@ class GenerateTest(RepoFixture):
         self.assertNotIn('phoneScreenshots', out)
         self.assertIn('GPL--3.0--or--later', out)
         self.assertIn('2 scripts', out)
+        self.assertIn('| **2** | automated tests.', out)
+        self.assertIn('badge/tests-2-15803D', out)
 
     def test_german_readme_uses_german_sources(self):
         out = generate.generate(self.root)[self.root / 'README.de.md']

@@ -252,3 +252,5 @@ Ordo 可读 Opus 但不写：jaudiotagger 3.0.1 无 Opus writer（JAR 无 `audio
 - **测试：** `CastMessageTest`（Protobuf 字节、帧、未知字段、过大消息）、`CastShuffleTest`（手机与电视随机顺序往返）、`CastProtocolTest`（LOAD JSON、接收器与媒体状态、状态映射、位置、音量、Content-Type、TXT 项）、`CastFileServerTest`（整文件、区间、416、HEAD、错 token 404、异 IP、停）、`CastDeviceAuthTest`（测试证书链至根、异 TLS 证书签名、异密钥、异 nonce、未知根、缺中间证书、过期设备与中间证书、中间无 CA 位、设备无签名权、1024 位密钥、内置根指纹、已知名异设备、TrustManager）。`CastRealDeviceCheck` 在真 Chromecast 播文件，仅当设 `CAST_HOST` 与 `CAST_TEST_FILE`。
 
 - **媒体库外迷你播放器（#258）：** 主页与文件列表在音乐会话有曲目时显示同一条栏（封面、标题、艺术家、播放/暂停、关闭）。仅当服务已运行才查询，从不启动服务。关闭（X，48 dp）停播、清空会话与通知并隐藏栏；点按开播放器。栏在系统栏、选择栏与快捷菜单键之上；列表底部留出空间。
+
+<sub>[About me](https://beko2210.github.io/ordo/en/about.html)</sub>
