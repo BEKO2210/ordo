@@ -22,7 +22,7 @@ import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import me.zhanghai.android.files.provider.root.rootContext
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.FileName
-import me.zhanghai.android.files.util.utf8Prefix
+import me.zhanghai.android.files.util.withNameSuffix
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
 import java.io.IOException
@@ -41,6 +41,7 @@ object ArchiveReader {
         val folders = mutableSetOf<Path>()
         val rawEntries = readEntries(file, passwords)
         for (entry in rawEntries) {
+            if ('\u0000' in entry.name) throw IOException("NUL in archive path")
             var path = rootPath.resolve(entry.name)
             // Normalize an absolute path to prevent path traversal attack.
             if (!path.isAbsolute) {
@@ -49,6 +50,10 @@ object ArchiveReader {
             }
             if (path.nameCount > 0) {
                 path = path.normalize()
+                // Each implicit folder stores the entire prefix, both as segments and as a name.
+                if (path.nameCount.toLong() * entry.name.length > 8L * 1024 * 1024) {
+                    throw IOException("Archive path too deep")
+                }
                 if (path.nameCount == 0) {
                     // Don't allow a path to become the root path only after normalization.
                     continue
@@ -79,9 +84,7 @@ object ArchiveReader {
                 val name = path.fileName.toString()
                 // ".profile" has no extension, only a name.
                 val baseName = FileName(name).baseName.ifEmpty { name }
-                val ending = " (${number++})${name.substring(baseName.length)}"
-                // No file system takes more than 255 bytes.
-                freePath = path.resolveSibling(baseName.utf8Prefix(255 - ending.toByteArray().size) + ending)
+                freePath = path.resolveSibling(name.withNameSuffix(" (${number++})", baseName.length))
             }
             entries[freePath] = entry
         }

@@ -116,7 +116,6 @@ import me.zhanghai.android.files.provider.archive.archiver.ReadArchive
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
-import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
@@ -1223,7 +1222,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             sourceFileName.asFileName().baseName.length.takeIf { it > 0 } ?: sourceFileName.length
         }
         val countInfo = getDuplicateCountInfo(sourceFileName, countEndIndex)
-        var i = countInfo.count + 1
+        var i = countInfo.count.toLong() + 1
         while (i > 0) {
             val targetFileName = setDuplicateCount(sourceFileName, countInfo, i)
             val target = source.resolveSibling(targetFileName)
@@ -1284,12 +1283,17 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
     private fun setDuplicateCount(
         fileName: ByteString,
         countInfo: DuplicateCountInfo,
-        count: Int
+        count: Long
     ): ByteString {
-        return ByteStringBuilder(fileName.substring(0, countInfo.countStart))
-            .append(" ($count)".toByteString())
-            .append(fileName.substring(countInfo.countEnd))
-            .toByteString()
+        val suffix = " ($count)".toByteString()
+        val extension = fileName.substring(countInfo.countEnd)
+        val room = 255 - suffix.length
+        // Keep raw byte names intact. Never split a UTF-8 character at the cut.
+        val keepExtension = extension.length < room
+        val base = if (keepExtension) fileName.substring(0, countInfo.countStart) else fileName
+        var cut = minOf(base.length, if (keepExtension) room - extension.length else room)
+        while (cut > 0 && cut < base.length && base[cut].toInt() and 0xC0 == 0x80) --cut
+        return base.substring(0, cut) + suffix + if (keepExtension) extension else ByteString.EMPTY
     }
 
     private class DuplicateCountInfo(val countStart: Int, val countEnd: Int, val count: Int)

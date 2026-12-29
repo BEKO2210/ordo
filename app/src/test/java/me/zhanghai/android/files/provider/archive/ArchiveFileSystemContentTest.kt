@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.provider.archive
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.mutate
 import io.mockk.every
 import io.mockk.mockk
 import java.io.ByteArrayInputStream
@@ -66,6 +68,43 @@ import org.robolectric.annotation.Config
     instrumentedPackages = ["me.zhanghai.android.libarchive"]
 )
 class ArchiveFileSystemContentTest {
+
+    @Test
+    fun pathologicalEntryNamesFailBeforeBuildingParents() {
+        for (name in listOf("a\u0000b", "x/".repeat(10_000) + "f")) {
+            val root = open(fakeEntry(name))
+            assertThrows(IOException::class.java) { list(root) }
+        }
+    }
+
+    @Test
+    fun fileBesideFolderWithHugeExtensionHasAWritableName() {
+        val name = "a." + "x".repeat(253)
+        val root = open(fakeEntry(name), fakeEntry("$name/child"))
+        val other = list(root).single { it != "/$name" }
+        assertTrue(other.removePrefix("/").toByteArray().size <= 255)
+    }
+
+    @Test(timeout = 9000)
+    fun archivePathsStayInsideTheVirtualRoot() {
+        val sample = "a/b.txt".toByteArray()
+        val file = temporary.newFile()
+        val root = openFile(file)
+        draws(12606, checkMemory = true, edges = listOf("../x", "/x", "..\\x", "A", "A/../a").map { it.toByteArray() },
+            generate = { mutate(sample) }) { bytes ->
+            val name = bytes.decodeToString()
+            file.writeBytes(fakeArchive(fakeEntry(name), fakeEntry("x"), fakeEntry("X")))
+            root.fileSystem.refresh()
+            if ('\u0000' in name) {
+                assertThrows(IOException::class.java) { list(root) }
+                return@draws
+            }
+            val names = list(root)
+            check("/x" in names && "/X" in names)
+            check(names.all { it.startsWith("/") && it.removePrefix("/") !in listOf("", ".", "..") })
+        }
+    }
+
     @get:Rule
     val temporary = TemporaryFolder()
 

@@ -25,7 +25,6 @@ import me.zhanghai.android.files.util.TextCharset
 import me.zhanghai.android.files.viewer.audio.MusicSong
 import me.zhanghai.android.files.viewer.audio.SongTagIo
 import me.zhanghai.android.files.viewer.audio.lyrics.SemanticLyrics.SyncedLyrics
-import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.jaudiotagger.tag.flac.FlacTag
 import org.jaudiotagger.tag.id3.AbstractID3v2Frame
@@ -201,7 +200,7 @@ object LyricsRepository {
     }.getOrDefault(false)
 
     private fun readEmbedded(file: File): EmbeddedLyrics {
-        val audio = AudioFileIO.read(file)
+        val audio = SongTagIo.readAudio(file)
         val tag = audio.tag ?: return EmbeddedLyrics()
         val sylt = (tag as? AbstractID3v2Tag)?.let { id3 ->
             listOf("SYLT", "SLT").flatMap { id ->

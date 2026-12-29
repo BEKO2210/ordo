@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.mutate
 import java.io.File
 import java.nio.file.Files
 import java8.nio.file.Path
@@ -18,6 +20,33 @@ import org.junit.rules.TemporaryFolder
 
 /** Zip slip: an extracted entry may only land inside the folder it is extracted to. */
 class ExtractEscapeTest {
+
+    @Test(timeout = 9000)
+    fun hostileEntriesNeverResolveOutside() {
+        val root = folder.newFolder("out")
+        val outside = folder.newFolder("other")
+        Files.createSymbolicLink(File(root, "link").toPath(), outside.toPath())
+        val samples = listOf("a/b", "../other/x", "/outside", "link/x", "a/../../other", "..\\x", "C:/x")
+            .map { it.toByteArray() }
+        val foreign = JvmTestFileSystem.path(root)
+        draws(12623, checkMemory = true, edges = samples, generate = { mutate(samples.random(this)) }) { bytes ->
+            val name = bytes.decodeToString()
+            if ('\u0000' in name) return@draws // rejected by the archive reader before extraction
+            val relative = root.toPath().resolve(name).normalize()
+            val remote = foreign.resolve(name)
+            if (!relative.startsWith(root.toPath()) || root.toPath().relativize(relative).any {
+                    val part = it.toString()
+                    '\\' in part || part.startsWith("C:")
+                }) {
+                check(with(job) { remote.escapes(foreign) })
+            }
+            if (relative.startsWith(root.toPath().resolve("link")) && relative.parent != root.toPath()) {
+                check(escapes(name, root))
+            }
+        }
+        check(outside.list()!!.isEmpty())
+    }
+
     init {
         installTestFileSystem()
     }
