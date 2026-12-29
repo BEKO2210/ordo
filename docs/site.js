@@ -100,6 +100,8 @@ function setup() {
     });
   }
 
+  initHeader(document.querySelector('header'));
+
   // Highlight the current section without changing the address or scroll position.
   const contents = document.querySelector('.reading nav');
   if (contents && 'IntersectionObserver' in window) {
@@ -1350,4 +1352,73 @@ function initTestFilm(video) {
   for (const event of ['timeupdate','seeked']) video.addEventListener(event, tick);
   reduce.addEventListener('change', () => { wanted = false; update(); });
   label();
+}
+
+// The header stays and says where you are: "Ordo › Photos", the way Ordo shows a folder's path.
+function initHeader(header) {
+  const bar = header.querySelector('.bar'), brand = bar.querySelector('.brand');
+  const word = document.createElement('span');
+  word.className = 'word';
+  word.textContent = brand.lastChild.textContent;
+  brand.lastChild.replaceWith(word);
+  const here = document.createElement('div');
+  here.className = 'here';
+  here.setAttribute('aria-hidden', 'true');
+  here.innerHTML = '<svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg><span></span>';
+  const line = document.createElement('div');
+  line.className = 'read';
+  bar.append(here);
+  header.append(line);
+  const names = JSON.parse(header.dataset.here);
+  const parts = Object.keys(names).filter(Boolean).map(id => [document.getElementById(id), names[id]]).filter(part => part[0]);
+  const roll = here.lastElementChild;
+  let shown = '', frame = 0, last = 0;
+  function place() {
+    const phone = matchMedia('(max-width: 999px)').matches;
+    const left = brand.offsetLeft + (phone ? brand.querySelector('img').offsetWidth * .88 : brand.offsetWidth);
+    const next = bar.querySelector(phone ? '.top-btn' : '.desktop');
+    here.style.left = left + (phone ? 10 : 14) + 'px';
+    // Beside a full menu there may be no room for a path.
+    here.hidden = !phone && next.offsetLeft - left < 150;
+    roll.style.maxWidth = Math.max(0, next.offsetLeft - left - 36) + 'px';
+    roll.style.minWidth = '0';
+    roll.style.width = '11em';
+  }
+  function say(name, down) {
+    if (name === shown) return;
+    shown = name;
+    for (const old of roll.querySelectorAll('i:not(.gone)')) {
+      old.classList.add('gone', down ? 'above' : 'below');
+      if (reduce.matches) old.remove();
+      else setTimeout(() => old.remove(), tempo('breath') + 50);
+    }
+    here.firstElementChild.style.visibility = name ? '' : 'hidden';
+    if (!name) return;
+    const text = document.createElement('i');
+    text.textContent = name;
+    if (!reduce.matches) text.className = down ? 'below' : 'above';
+    roll.append(text);
+    text.offsetWidth;
+    text.className = '';
+  }
+  function draw() {
+    frame = 0;
+    const y = Math.max(0, scrollY), style = header.style;
+    const slack = bar.offsetHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--slim'));
+    const name = Math.min(1, Math.max(0, (y - slack) / 90));
+    style.setProperty('--slide', Math.min(1, y / slack));
+    style.setProperty('--name', reduce.matches ? Math.round(name) : name);
+    style.setProperty('--read', Math.min(1, y / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+    header.classList.toggle('slim', name === 1);
+    let current = names[''] || '';
+    for (const [part, label] of parts) if (part.getBoundingClientRect().top < innerHeight * .45) current = label;
+    say(current, y >= last);
+    last = y;
+  }
+  const request = () => { frame ||= requestAnimationFrame(draw); };
+  addEventListener('scroll', request, {passive: true});
+  addEventListener('resize', () => { place(); request(); });
+  document.fonts?.ready.then(() => { place(); request(); });
+  place();
+  draw();
 }
