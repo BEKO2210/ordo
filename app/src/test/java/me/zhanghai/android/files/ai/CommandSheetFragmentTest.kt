@@ -995,10 +995,14 @@ class CommandSheetFragmentTest {
             me.zhanghai.android.files.provider.linux.LinuxCopyMove.withNameLock {
                 click(R.id.confirmButton)
                 waitFor("bytes checked") {
-                    val text = find<android.widget.TextSwitcher>(R.id.loadingText)?.currentView as? TextView
-                    // Which number is shown depends on how far the worker gets between two looks: on GitHub it was past 8.
+                    // Which number is shown depends on how far the worker gets between two looks. Both faces of the switcher count:
+                    // on a slow machine Robolectric leaves the old one in front (seen on one core, 29.12.2026).
+                    val faces = find<android.widget.TextSwitcher>(R.id.loadingText)!!
                     val checking = context.getString(R.string.duplicate_checking)
-                    text?.text?.removePrefix(checking)?.any { it in '1'..'9' } == true
+                    (0 until faces.childCount).any { face ->
+                        val text = (faces.getChildAt(face) as TextView).text
+                        text.startsWith(checking) && text.removePrefix(checking).any { it in '1'..'9' }
+                    }
                 }
                 assertTrue(shown(R.id.cancelButton))
                 click(R.id.cancelButton)
