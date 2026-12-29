@@ -52,13 +52,13 @@ Issues:
 
 ## [1\.1\.5 – Ordo Bilder Pro](https://github.com/BEKO2210/ordo/milestone/15)
 
-Fortschritt: `▓▓▓▓░ 8/9`
+Fortschritt: `▓▓▓▓▓ 9/9`
 
 Editor depth after the 1.1.0 release: effect fine controls, export choices, noise reduction, colour grading, own Looks, clarity/texture/dehaze, layers, on-device AI.
 
 Issues:
 - [\#338 Bilder phase 3: masks, healing, layers, LUTs, batch](https://github.com/BEKO2210/ordo/issues/338) · geschlossen · `enhancement`
-- [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · offen · `enhancement`
+- [\#339 Bilder phase 4: on\-device AI \(cut\-out, object eraser, upscaling\)](https://github.com/BEKO2210/ordo/issues/339) · geschlossen · `enhancement`
 - [\#356 Bilder editor: layers with opacity](https://github.com/BEKO2210/ordo/issues/356) · geschlossen · `enhancement`
 - [\#368 Bilder editor: clarity, texture and dehaze](https://github.com/BEKO2210/ordo/issues/368) · geschlossen
 - [\#371 Bilder editor: save own Looks from the current edit](https://github.com/BEKO2210/ordo/issues/371) · geschlossen
@@ -69,21 +69,21 @@ Issues:
 
 ## [1\.1\.9 – Stabilität](https://github.com/BEKO2210/ordo/milestone/16)
 
-Fortschritt: `▓▓▓░░ 7/10`
+Fortschritt: `▓▓▓▓▓ 10/10`
 
 Only bug fixes and stability: every logic package tested (≥ 80 %), nothing hangs, device tests for interrupted writes, vault and backup. No new features (exception: gallery delete/share).
 
 Issues:
 - [\#298 Hardening: logic packages to at least 80 % line coverage](https://github.com/BEKO2210/ordo/issues/298) · geschlossen
-- [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · offen · `enhancement`
+- [\#340 Bilder phase 5: hardening](https://github.com/BEKO2210/ordo/issues/340) · geschlossen · `enhancement`
 - [\#411 1\.1\.0 review: findings for 1\.1\.1](https://github.com/BEKO2210/ordo/issues/411) · geschlossen
 - [\#441 Trash: payload files without an info record stay in \.OrdoTrash/files](https://github.com/BEKO2210/ordo/issues/441) · geschlossen
 - [\#445 AI commands: dangerous plans as a release gate, full file list before confirming](https://github.com/BEKO2210/ordo/issues/445) · geschlossen
 - [\#446 Device tests for interrupted writes: full storage, lost NAS, removed SD card, killed process](https://github.com/BEKO2210/ordo/issues/446) · geschlossen
 - [\#447 Vault \+ backup: restore on a second device, wrong password, damaged archive, cancel](https://github.com/BEKO2210/ordo/issues/447) · geschlossen
 - [\#449 Per\-release quality report: commit, jobs run/skipped, test counts, devices, Android versions](https://github.com/BEKO2210/ordo/issues/449) · geschlossen
-- [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · offen
-- [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · offen
+- [\#451 Android 17/18 readiness: implicit URI grants, local network permission, background starts, 16 KB RELRO](https://github.com/BEKO2210/ordo/issues/451) · geschlossen
+- [\#453 Backup: vault files are less protected in a backup than on the device](https://github.com/BEKO2210/ordo/issues/453) · geschlossen
 
 ## [1\.4\.0 – New design](https://github.com/BEKO2210/ordo/milestone/17)
 
@@ -317,7 +317,4 @@ Issues:
 
 ## Noch nicht geplant
 
-- [\#299 Launch: F\-Droid submission and awesome lists](https://github.com/BEKO2210/ordo/issues/299) · offen
-- [\#480 External review 22\.12\.2026: data safety, server trust and AI findings](https://github.com/BEKO2210/ordo/issues/480) · offen
-- [\#485 Audit 22\.12\.2026: large selections, main\-thread diff, services, cast, image AI](https://github.com/BEKO2210/ordo/issues/485) · offen
-- [\#522 AI: only one in three commands written by others is understood \(23 of 67\)](https://github.com/BEKO2210/ordo/issues/522) · offen
+- Keine.
