@@ -122,6 +122,42 @@ async function run() {
   await open("\ufeffa\n")
   equal("no sign for the byte order mark", document.querySelectorAll(".cm-specialChar").length, 0)
 
+  // What a file is written in has its colours, and nothing is written into it that was not typed.
+  const color = word => {
+    const span = [...document.querySelectorAll(".cm-line span")].find(span => span.textContent == word)
+    return span && getComputedStyle(span).color
+  }
+  const inks = { keyword: "rgb(1, 2, 3)", string: "rgb(4, 5, 6)", comment: "rgb(7, 8, 9)" }
+  await open("val a = \"x\" // y\n", { label: "a.kt", colors: inks })
+  equal("Kotlin", ["val", "\"x\"", "// y"].map(color), Object.values(inks))
+  await open("<b", { label: "a.html" }, [2, 2])
+  act("insert", ">")
+  await read("<b>")
+  // Android takes settings and notes for the same plain text; the page knows better by the name.
+  const notes = () => document.getElementById("textEdit").getAttribute("autocorrect")
+  await open("a=b", { label: "a.properties", prose: true })
+  equal("settings are not corrected", notes(), "off")
+  await open("# a", { label: "a.md", prose: true })
+  equal("Markdown is", notes(), "on")
+
+  // Typing into the middle of the largest files the app opens.
+  const large = { "a.kt": "fun f(a: Int) = \"x$a\" // y\n", "a.json": "{\"a\": [1, true, \"b\"]},\n", "a.md": "# a\n\nText **b** `c`\n\n",
+    "a.css": "a { color: red }\n", "a.txt": "Zeile mit Text\n", "b.json": "{\"a\":[1,true,\"b\"]}," }
+  for (const [label, line] of Object.entries(large)) {
+    await open(line.repeat(1e6 / line.length), { label, prose: label == "a.txt" }, [5e5, 5e5])
+    const times = []
+    for (let i = 0; i < 9; i++) {
+      const start = performance.now()
+      act("insert", "x")
+      await next("change")
+      times.push(performance.now() - start)
+      await new Promise(done => setTimeout(done, 20))
+    }
+    const middle = times.sort((a, b) => a - b)[4]
+    messages.push({ type: "time", label, middle: Math.round(middle), most: Math.round(times[8]) })
+    if (middle > 100) failures.push(`a key in ${label} takes ${middle} ms`)
+  }
+
   // Left and right of the text is where the back gesture starts; the numbers lie in it.
   const edges = () => ["--gutter", "--left", "--right"].map(name => document.documentElement.style.getPropertyValue(name))
   await open("a", { numbers: true })
@@ -187,8 +223,8 @@ async function runAndroid() {
   equal("the key waits for a frame", mirror, "ab")
   await read("a")
 }
-(location.search.startsWith("?android") ? runAndroid() : run()).catch(e => failures.push("" + e)).then(() => { document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
-setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 8000)
+(location.search.startsWith("?android") ? runAndroid() : run()).catch(e => failures.push("" + e)).then(() => { document.body.dataset.times = JSON.stringify(messages.filter(m => m.type == "time")); document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
+setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 20000)
 
 const connect = new Event("message")
 Object.defineProperty(connect, "ports", { value: [channel.port2] })

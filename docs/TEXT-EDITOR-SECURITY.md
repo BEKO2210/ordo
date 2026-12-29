@@ -75,6 +75,12 @@ page is refused. Network loads are blocked, file and content access, DOM storage
 is `default-src 'none'; script-src 'self'` and a nonce per page for styles. App and page talk over one `WebMessagePort`; there is no
 JavaScript interface. The app checks type, offsets and length of each message. The file's text reaches CodeMirror as data, never as HTML.
 
+**Colours.** The name of the file tells the language (`src/languages.js`). Only the grammars of CodeMirror's language packages are used, each set up on
+its first use: they colour, indent and match brackets, and write nothing by themselves but the closing bracket. Reading a text for its colours is cut
+into slices, so that a key in a file of 1 MB waits no longer than that; `test/page.html` measures it. The colours come from the app (`CodeColors.kt`),
+at least 4.5:1 on the paper and on a match; `CodeColorsTest` and `TextEditorBarsLookTest` check that. The keyboard corrects words only in notes and
+Markdown, never in a file with a language of its own.
+
 Every opening makes a new editor, so that the buffer of Android's keyboard never belongs to the text before.
 
 `TextEditorPageTest` plays a page that lies, breaks or falls silent. `utils/text-editor/check.sh` rebuilds the page from locked

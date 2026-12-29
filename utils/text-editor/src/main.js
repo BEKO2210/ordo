@@ -14,6 +14,7 @@ import { closeBrackets, closeBracketsKeymap, insertBracket } from "@codemirror/a
 import { closeSearchPanel, findNext, findPrevious, getSearchQuery, openSearchPanel, replaceAll, replaceNext, search,
   searchPanelOpen, SearchQuery, setSearchQuery } from "@codemirror/search"
 import { changesOf, docOffset, endingsExtension, fileText, openDoc, realOffset } from "./endings.js"
+import { codeColors, isMarkdown, languageOf } from "./languages.js"
 
 // Above this many places at once (replace all) the whole text is cheaper than its changes.
 const MAX_CHANGES = 100
@@ -116,8 +117,16 @@ const theme = EditorView.theme({
   ".cm-panels, .cm-announced": { display: "none" }
 })
 
-function lookOf({ label, prose, readOnly, numbers, wrap }) {
+/** Notes are written for people. Settings, which Android takes for plain text as well, are not. */
+const isProse = ({ label, prose }) => {
+  const language = languageOf(label)
+  return prose && (!language || isMarkdown(language))
+}
+
+function lookOf(looks) {
+  const { label, readOnly, numbers, wrap } = looks, prose = isProse(looks)
   return [
+    languageOf(label) ?? [],
     EditorState.readOnly.of(readOnly),
     EditorView.editable.of(!readOnly),
     // The id lets the device tests find the field like the app's own one.
@@ -128,7 +137,8 @@ function lookOf({ label, prose, readOnly, numbers, wrap }) {
   ]
 }
 
-function dress({ colors, size, top, edge, left, right, numbers, prose, rtl }) {
+function dress(looks) {
+  const { colors, size, top, edge, left, right, numbers, rtl } = looks, prose = isProse(looks)
   const root = document.documentElement
   root.dir = rtl && prose ? "rtl" : "ltr"
   root.style.setProperty("--font", prose ? "sans-serif" : "monospace")
@@ -148,7 +158,7 @@ function open({ text, selection, nonce, look: looks }) {
   let state = EditorState.create({
     doc,
     extensions: [
-      fields, endingsExtension, history(), highlightSpecialChars(), theme, look.of(lookOf(looks)),
+      fields, endingsExtension, history(), highlightSpecialChars(), theme, codeColors, look.of(lookOf(looks)),
       indentUnit.of(indentOf(doc)), search({ createPanel: () => ({ dom: document.createElement("div") }) }),
       keymap.of(["save", "find", "line"].map(key)),
       keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),

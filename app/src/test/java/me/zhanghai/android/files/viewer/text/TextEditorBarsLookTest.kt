@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +11,7 @@ import android.webkit.WebView
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -167,6 +169,12 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         }
         val count = activity.findViewById<TextView>(R.id.findCountText)
         assertTrue("$look: ${count.lineCount} lines", count.lineCount == 1)
+        val colors = received(activity).last { it.has("look") }.getJSONObject("look").getJSONObject("colors")
+        fun color(name: String) = Color.parseColor(colors.getString(name).replace(Regex("#(.{6})(..)"), "#$2$1"))
+        for (name in listOf("text", "muted", "error", "keyword", "string", "number", "comment", "type", "name")) {
+            val contrast = ColorUtils.calculateContrast(ColorUtils.compositeColors(color(name), color("paper")), color("paper"))
+            assertTrue("$look: $name on the paper has $contrast", contrast >= 4.5)
+        }
         val page = activity.findViewById<View>(R.id.pageFrame)
         assertTrue("$look: ${page.height / dp} dp for the text", page.height >= 100 * dp)
     }

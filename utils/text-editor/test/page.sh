@@ -11,11 +11,11 @@ until port=$(sed -n 's/.*port \([0-9]*\).*/\1/p' "$dir/log") && [ -n "$port" ]; 
 failed=0
 run() {
     local title
-    title=$(obscura --allow-private-network fetch --wait 9 --dump html "http://127.0.0.1:$port/page.html$2" 2>/dev/null |
+    title=$(obscura --allow-private-network fetch --wait "$3" --dump html "http://127.0.0.1:$port/page.html$2" 2>/dev/null |
         sed -n 's/.*<title>\(PASS\|FAIL.*\)<\/title>.*/\1/p')
     echo "page test, $1: ${title:-FAIL no title}"; [ "$title" = PASS ] || failed=1
 }
-run commands ""
-run "Android key without a frame" "?android"
-run "Android keyboard buffer" "?android-context"
+run commands "" 21
+run "Android key without a frame" "?android" 9
+run "Android keyboard buffer" "?android-context" 9
 exit $failed

@@ -188,7 +188,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Search by name or text inside files
 - Copy, move, rename and share with speed and time remaining; rename many at once
 - Create and extract ZIP, TAR and 7z archives; built-in viewer for PDF
-- Ordo Text for text and code: line numbers, find and replace (also regular expressions), undo, go to line, wrapping and text size; the file keeps its encoding and line endings
+- Ordo Text for text and code: line numbers, find and replace (also regular expressions), undo, go to line, wrapping and text size; colours for 27 languages, readable in every look; the file keeps its encoding and line endings
 - Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
 - Trash: deleted files can be restored for 30 days
 - App manager: save an APK, uninstall

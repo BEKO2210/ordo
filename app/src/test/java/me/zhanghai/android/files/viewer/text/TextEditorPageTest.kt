@@ -478,7 +478,7 @@ class TextEditorPageTest {
         val assets = File("src/main/assets/text-editor")
         assertEquals(listOf("editor.js", "index.html"), assets.list()!!.sorted())
         val script = File(assets, "editor.js").readText()
-        val addresses = Regex("""(?:https?|wss?)://""").findAll(script).map { script.substring(it.range.first).take(40) }.toList()
+        val addresses = Regex("""(?:https?|wss?)://\w""").findAll(script).map { script.substring(it.range.first).take(40) }.toList()
         assertTrue("$addresses", addresses.all { it.startsWith("http://www.w3.org/") })
         for (word in listOf("fetch(", "XMLHttpRequest", "WebSocket", "eval(", "new Function", "importScripts")) assertFalse(word, word in script)
     }

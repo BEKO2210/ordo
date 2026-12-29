@@ -189,7 +189,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Ordner in eigenen Farben
 - Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
 - ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF
-- Ordo Text für Text und Code: Zeilennummern, Suchen und Ersetzen (auch mit regulären Ausdrücken), Rückgängig, Gehe zu Zeile, Umbruch und Textgröße; Kodierung und Zeilenenden der Datei bleiben
+- Ordo Text für Text und Code: Zeilennummern, Suchen und Ersetzen (auch mit regulären Ausdrücken), Rückgängig, Gehe zu Zeile, Umbruch und Textgröße; Farben für 27 Sprachen, in jedem Aussehen gut lesbar; Kodierung und Zeilenenden der Datei bleiben
 - Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
 - Papierkorb: 30 Tage wiederherstellbar
 - App-Verwaltung: APK sichern, deinstallieren

@@ -732,14 +732,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val field = binding.textEdit
         val density = resources.displayMetrics.density
         val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        val colors = mapOf(
+        val paper = context.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground)
+        val mark = ColorUtils.setAlphaComponent(accent, 0x40)
+        val colors = (mapOf(
             "text" to field.currentTextColor,
-            "paper" to context.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground),
+            "paper" to paper,
             "muted" to context.getColorByAttr(android.R.attr.textColorSecondary),
             "accent" to accent,
-            "mark" to ColorUtils.setAlphaComponent(accent, 0x40),
-            "error" to context.getColorByAttr(androidx.appcompat.R.attr.colorError)
-        ).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
+            "mark" to mark,
+            "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper)
+        ) + codeColors(paper, accent, mark)).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
         val fileName = argsFile.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
             .put("prose", isProse)
