@@ -101,9 +101,11 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
 
 Die Speicheranalyse macht große Ordner und Dateitypen sichtbar. Prüfe große Dateien, Duplikate, APKs und seit sechs Monaten nicht geänderte Dateien, bevor du entscheidest, was weg kann.
 
-Unter „Duplikate“ bleibt eine Kopie erhalten. Ordo bevorzugt eigene Ordner wie DCIM vor App-Ordnern und dann die älteste Kopie. Die Schnellauswahl lässt `Android/media` aus. Vor dem Bestätigen siehst du, was endgültig gelöscht wird, was in den Papierkorb kommt und was wo bleibt. Ordo prüft die Dateien erneut. Die letzte Kopie bleibt bis zur nächsten Analyse sichtbar. Antippen zeigt sie im Ordner.
+Unter „Duplikate“ bleibt eine Kopie erhalten. Zuerst kommen eigene Ordner wie DCIM, dann App- und Messenger-Ordner, zuletzt Caches und Vorschaubilder. Innerhalb jeder Gruppe bevorzugt Ordo die älteste Kopie. Die Analyse blendet Bildbearbeitungsdateien und ihre Sicherungen aus. Die Duplikatsuche überspringt bearbeitete Bilder und prüft vor dem Entfernen erneut auf Bearbeitungen. Die Schnellauswahl lässt `Android/media` aus. Vor dem Bestätigen siehst du, was endgültig gelöscht wird, was in den Papierkorb kommt und was wo bleibt. Die Benachrichtigung zeigt die geprüfte Datenmenge. Dort kannst du die Prüfung abbrechen. Die letzte Kopie bleibt bis zur nächsten Analyse sichtbar. Antippen zeigt sie im Ordner. Wählst du dort alle bekannten Kopien aus, nennt die Löschfrage sie zuerst.
 
-Nur APKs mit gleicher oder neuerer installierter Version zählen zum sicheren Aufräumen. Sicherungen in `Download/Ordo APKs` sind ausgenommen. „Rückgängig“ holt verschobene Dateien zurück. Platz wird erst frei, wenn du den Papierkorb leerst.
+„Rückgängig“ erscheint kurz auf dem gerade geöffneten Ordo-Bildschirm und holt Dateien aus dem Papierkorb zurück. Bei endgültig gelöschten Duplikaten kann Ordo den Inhalt aus der unveränderten Kopie neu anlegen, wenn der alte Name frei ist. Die Wiederherstellung läuft auch dann weiter, wenn du die Analyse verlässt. „Rückgängig“ gilt für das jeweilige Ergebnis. Wird Ordo beim endgültigen Löschen beendet, prüfe die Ordner und den Papierkorb. Nach einem Prozessneustart ist „Rückgängig“ nicht mehr verfügbar.
+
+Nur APKs mit gleicher oder neuerer installierter Version zählen zum sicheren Aufräumen. Sicherungen in `Download/Ordo APKs` sind ausgenommen. Dateien im Papierkorb belegen bis zum Leeren weiter Platz.
 
 <p align="center">
   <img src="docs/screenshots/de/pairs/analysis.webp" width="49%" alt="Speicherbelegung nach Typ, neu und klassisch">
@@ -177,6 +179,9 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 - Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
 - Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
+- Im neuen Design sind die Pinselregler unter „Nur ein Teil“ sofort verfügbar. Beim Malen bleibt das Bild an seinem Platz.
+- „Auto“ stellt Licht und Farbe in einem Schritt ein. Die Regler bleiben verstellbar, einmal Rückgängig nimmt die Änderung zurück.
+- Beim Ausschneiden bleiben die angetippten Motive erhalten, beim Entfernen des Hintergrunds das Hauptmotiv. Beide Werkzeuge entfernen einzelne Flecken und schließen kleine Löcher.
 - Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
 
 **Ordo Musik**
@@ -232,6 +237,12 @@ Netzwerkzugriffe gehören zu den Funktionen, die du auswählst: eigene Server, F
 
 Tresorschlüssel bleiben im Android Keystore. App-Daten sind von Androids Cloud-Sicherung und Geräteübertragung ausgeschlossen. Der eingebaute FTP-Server startet mit Passwortschutz und rein lesendem Zugriff; FTP überträgt unverschlüsselt, nutze deshalb ein vertrauenswürdiges Netz.
 
+Öffnest du eine Datei vom Gerät oder einem Server in einer anderen App, kann diese Änderungen am Original speichern, sofern der Speicher das zulässt. Temporäre Kopien, auch aus Archiven, kann die andere App nur lesen. Freistellen, Entfernen von Objekten und Vergrößern sind Schritte derselben Bearbeitung. Beim Speichern einer Kopie verwendet Ordo deine aktuelle Einstellung für Standort und Kameradaten. Sperrst du den Tresor, schließen sich seine Betrachter. Eine bereits gestartete Wiederherstellung läuft weiter. Wo Android es unterstützt, aktualisiert Ordo angeheftete Verknüpfungen auf die wiederhergestellten Dateien. Für eine Sicherung mit Tresor musst du dich vor der Zielauswahl ausweisen.
+
+Wird Ordo beim Verschieben in den Tresor beendet, entfernt es beim nächsten Start noch ausstehende Einträge aus dem Wiedergabeverlauf, aus Wiedergabelisten und aus dem Speicher für Vorschaubilder.
+
+Ordo verschlüsselt gespeicherte FTP-Passwörter mit dem Android Keystore und kennzeichnet kopierte Passwörter als vertraulich. Wenn du Absturzberichte abschaltest, verwirft Ordo ausstehende Berichte und speichert keine neuen.
+
 [Datenschutzerklärung](https://beko2210.github.io/ordo/datenschutz.html) · [Impressum](https://beko2210.github.io/ordo/impressum.html) · [Berechtigungen](docs/PLAY-BERECHTIGUNGEN.md) · [Sicherheitsproblem melden](SECURITY.md)
 
 ## KI auf dem Gerät
@@ -258,7 +269,7 @@ Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.
 
 KI-Befehle sind optional und funktionieren nach der Einrichtung offline. Du kannst das Modell im KI-Blatt wieder entfernen. [Befehle, Voraussetzungen und Tests im Detail](docs/KI-BEFEHLE.md).
 
-Auch der Bildeditor bietet lokale KI: Motiv freistellen, Objekte entfernen und ×4 hochskalieren auf 64-Bit-Geräten. Diese Werkzeuge laden beim ersten Einsatz eigene Modelle und speichern Ergebnisse als neue Kopien. [Details zur Bild-KI](docs/BILDER-BEARBEITUNG.md).
+Auch der Bildeditor bietet lokale KI: Motiv freistellen, Objekte entfernen und ×4 hochskalieren auf 64-Bit-Geräten. Diese Werkzeuge laden beim ersten Einsatz eigene Modelle. Nach einem KI-Schritt erstellt „Speichern“ sofort eine Kopie und zeigt Vorschau, Name und Ordner. Du kannst die Kopie teilen, zur bisherigen Stelle in der Liste zurückkehren oder die Kopie ansehen. [Details zur Bild-KI](docs/BILDER-BEARBEITUNG.md).
 
 ## Installation
 

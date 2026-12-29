@@ -61,4 +61,5 @@ internal class RunningJobs(private val directory: File) {
         }.distinct()
 }
 
-internal val runningJobs: RunningJobs by lazy { RunningJobs(File(application.noBackupFilesDir, "running-jobs")) }
+internal val runningJobs: RunningJobs
+    get() = RunningJobs(File(application.noBackupFilesDir, "running-jobs"))

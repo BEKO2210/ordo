@@ -100,6 +100,8 @@ An alias that leads to the primary volume is looked up on disk once and then cac
 
 Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTrash` is true there. Those files are not moved into `.OrdoTrash`. `canTrash` is false, so delete offers permanent deletion.
 
+For a mixed selection, storage analysis separates files going to the trash from permanent deletions. It lists the first 20 paths for permanent deletion and counts the rest. The job keeps the confirmed trash destinations even if the setting changes. Permanent deletion and trash purge use the original path to remove playback and PDF history, playlist entries and rendered shares, and to disable matching pinned shortcuts where Android supports it. Purge skips cleanup for a replacement at that path. Each job batches cleanup for completed operations, including on cancellation. A move to trash clears cached copies and keeps history for undo. Ordo clears the video thumbnail cache once for a batch containing a local video. The check uses the file name and inspects the sync bytes for `.ts` files.
+
 ## Lists and refresh
 
 `FileListLiveData` lists one directory with `newDirectoryStream`. An error while reading the stream fails the load. A partial directory is not posted as the full list. `PathObserver` watches the directory (`path.observe`, one second throttle) and reloads quietly while the list is active. A change while inactive is applied in `onActive`.
@@ -117,6 +119,8 @@ Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTra
 All four apply `PendingDeletes.withoutPendingDeletes`. A confirmed delete leaves the list immediately. When the job finishes they reload or re-check, and a file whose delete failed comes back.
 
 ## Viewers and external intents
+
+Opening a local or server file in another app grants read and write access to the selected file. The storage provider can still refuse writes. Archive entries and temporary copies made by Ordo are read-only for other apps. The same restriction applies when a temporary copy goes through the Edit chooser. The picture editor keeps AI steps in the same session draft. Saving a copy after a step reads the current metadata setting and passes it explicitly to `BitmapRecipeRenderer.write`.
 
 The image, text, PDF, audio and video activities are `exported`. Path extras (`util/IntentPathExtensions.kt`: `extra.PATH_URI`, `extra.PATH_URI_LIST`, plus the OpenIntents absolute path and the documents initial URI) name any path Ordo can read. An external start must not keep them.
 
@@ -157,6 +161,16 @@ Backup is a ZIP written by `BackupJob` to a document URI the user picked (`Archi
 
 `RestoreBackupJob` restores only an archive that `RestorePreviewJob` already checked. `restoreEntryPath` rejects absolute paths, backslashes, `.` and `..`, control characters and protected Android folders. `resolveRestoreFile` checks the canonical path stays under the storage root. `RestoreEntrySink` writes `.ordo-restore-*.part`, syncs, checks the path again, and moves onto the final name only when that name is absent. Existing files are not overwritten (`freeRestorePath`); a file is left out only when one with the same bytes is already there. The restore password stays in `BackupStatus.RestorePreview` until the user confirms or leaves.
 
+Locking or replacing a vault session closes its viewers. Only the current session can submit a restore. Once accepted, the job continues through a lock or window change, including while queued. Ordo publishes the whole file before removing the vault copy and updates disabled pinned shortcuts to the actual restore path, including a new name chosen to avoid a conflict. Vault images bypass Coil caches. The secure details window shows coordinates locally without a Maps action. The video session publishes a generic title and filters artwork and embedded tags. The backup picker records whether vault access was authenticated and rejects a changed vault selection on return.
+
+For a local picture, `VaultStore.add` collects the edit and its backup after copying the original bytes and before encrypting the entry details. Once the entry is synced, the job checks the source and its recipes again. It holds the name and edit locks while recording the move and deleting the picture and its recipes. Before deletion, the encrypted journal in the private no-backup directory records the source path and video flag. For edited pictures it also records the paths and hashes of the recipes, including private versions hidden by adjacent files. If the process stops between deletions, startup removes matching recipes only when the picture is still absent. Cleanup runs after 20 completed moves or two seconds from the first pending move, whichever comes first. It also runs before an error dialog and when the job ends. At startup Ordo retries unfinished batches, skips active moves and preserves entries for files that still exist at their original path. Ordinary permanent deletion keeps one batch per job.
+
+## Credentials and crash reports
+
+The FTP server migrates its password after verifying the encrypted copy with Android Keystore. Opening FTP settings or starting the server retries an unreadable password. Only a new password can trigger replacement of the FTP key. Background migration leaves the old password in place on failure and shows no message. If encryption of remote server credentials fails during an edit, Ordo warns and saves the list without secrets alongside the previous encrypted credentials. A legacy list holding the only copy of a password stays intact until migration succeeds. Credential screens and their dialogs use secure windows. Password copies carry Android’s sensitive clipboard flag.
+
+Crash reports omit exception messages and retain only stack frames from ANR traces. Handling a report schedules its deletion. Disabling reports clears pending reports and stops collection in Ordo.
+
 ## On-device commands
 
 ```
@@ -183,16 +197,22 @@ CommandSheetFragment.submit
 The Duplicates page and duplicate commands use the scan digest and size. `DuplicateSelection` serializes
 competing duplicate operations. The worker checks every target and the first valid unselected keeper.
 It compares current device and inode pairs because removable volumes may reassign inodes between reads.
-The final hash check and mutation share `LinuxCopyMove.withNameLock`, after syncing any trash record. Filesystem changes by other
-processes between the last check and the system call cannot be ruled out. `DuplicateFileJob` acts on individual
+Full reads run before `LinuxCopyMove.withNameLock`. After syncing any trash record the worker
+compares device, inode, size, mtime and ctime under the lock. A changed stamp or unreliable mount
+such as vfat or exFAT requires another full read there. The edit store lock covers the final edit
+check and the action. Analysis omits edit files and their backups even without the picture.
+Only unedited pictures can serve as duplicates. Other processes can still change a file between
+the last check and the system call. `DuplicateFileJob` acts on individual
 files and reports completed paths. The last row stays visible with zero duplicate savings until the next scan.
-Both entry points prefer personal folders, then older copies. Quick selection excludes `Android/media`.
+Both entry points rank personal folders ahead of app and messenger folders and put caches and thumbnails last. The oldest copy leads each tier. Quick selection excludes `Android/media`.
 Small duplicate candidates are read to EOF. A length mismatch invalidates the scan digest.
 
 `AnalysisFileJob` records each completed removal, failed path and actual trash entry. The view model updates
 all lists on completion. `ScreenInFront` delivers Undo across activity changes. `UndoAnalysisFileJob`
-restores the recorded trash entries and recreates permanent duplicates under the name lock, hashing
-each temporary copy before publishing it. Empty folders must still be empty. Trash occupies
+restores the recorded trash entries for that result and checks the keeper and temporary copy
+before publishing under the name lock. A pending permanent deletion leaves a marker in
+`RunningJobs` until the result is shown. It allows a warning on restart without claiming a count
+or offering the lost in-memory Undo. Empty folders must still be empty. Trash occupies
 space until emptied. The large and last-modified lists omit shared chat backups. `InstalledApks` queries
 PackageManager on the scan worker. Only APKs with an equal or newer installed version outside shared app
 media and the APK backup folder contribute to safe cleanup, including when a file occurs in multiple lists.

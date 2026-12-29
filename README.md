@@ -101,9 +101,11 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 
 Storage analysis makes large folders and file types visible. Review large files, duplicates, APKs and files unchanged for six months before deciding what to remove.
 
-In Duplicates, one copy stays. Ordo prefers your folders such as DCIM over app folders, then the oldest copy. Quick selection skips `Android/media`. Before confirming, you can see which files will be deleted permanently, which will go to the trash and where the remaining copies are. Ordo checks the files again. The last copy stays visible until the next scan. Tap it to open its folder.
+In Duplicates, one copy stays. Your folders such as DCIM come first, followed by app and messenger folders, then caches and thumbnails. Within each group Ordo prefers the oldest copy. Analysis hides picture edit files and their backups. Duplicate checks skip edited pictures and check for new edits again before removal. Quick selection skips `Android/media`. Before confirming, you can see which files will be deleted permanently, which will go to the trash and where the remaining copies are. The notification shows how much data Ordo has checked and lets you cancel. The last copy stays visible until the next scan. Tap it to open its folder. If you select every known copy in a folder, the confirmation names them first.
 
-Only APKs with the same or a newer version installed count towards safe cleanup. Backups in `Download/Ordo APKs` are excluded. Undo restores files moved to the trash. Empty the trash to free the space.
+Undo appears briefly on the current Ordo screen. It restores files from the trash. For a permanently deleted duplicate, it can recreate the contents from the unchanged kept copy if the old name is free. The restore job continues if you leave the analysis. Each Undo applies to its own result. If Ordo stops during permanent cleanup, check the folders and trash. Undo does not survive a process restart.
+
+Only APKs with the same or a newer version installed count towards safe cleanup. Backups in `Download/Ordo APKs` are excluded. Empty the trash to free the space.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/analysis.webp" width="49%" alt="Storage usage by type, new and classic">
@@ -176,6 +178,9 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 - Gallery with a timeline and albums, search by name or date
 - Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
+- In the new design, the brush controls in “Only a part” are available immediately. The picture stays in place as you paint.
+- Auto adjusts light and colour in one undoable step. You can fine-tune the sliders afterwards.
+- Cut-outs keep the subjects you tap. Background removal selects the main subject. Both clean up stray patches and tiny holes.
 - Your original stays untouched; paste settings onto many pictures or export a copy
 
 **Ordo Music**
@@ -237,6 +242,12 @@ Network use follows the features you choose: your own servers, the FTP server, s
 
 Vault keys stay in Android Keystore. App data is excluded from Android cloud backup and device transfer. The built-in FTP server starts with password protection and read-only access; FTP transfers are unencrypted, so use a trusted network.
 
+When you open a local or server file in another app, that app can save changes to the original if the storage allows it. Temporary copies, including files opened from an archive, are read-only. Cut-outs, object removal and upscaling are steps in the same edit. When you save a copy, Ordo uses your current setting for location and camera details. Locking the vault closes its viewers. A restore you already started continues. Ordo updates pinned shortcuts to point to the restored files where Android supports it. Including the vault in a backup requires authentication before choosing a destination.
+
+If Ordo stops while moving files into the vault, it resumes removing those files from playback history, playlists and cached previews the next time it starts.
+
+Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwords as sensitive. Turning off crash reports stops Ordo from saving new reports and discards pending ones.
+
 [Privacy policy](https://beko2210.github.io/ordo/privacy.html) · [Legal notice](https://beko2210.github.io/ordo/imprint.html) · [Permission inventory](docs/en/PLAY-BERECHTIGUNGEN.md) · [Report a security issue](SECURITY.md)
 
 ## On-device AI
@@ -263,7 +274,7 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
 
-The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use and save results as new copies. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
+The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use. After an AI edit, Save immediately creates a copy and shows its thumbnail, name and folder. You can share it, return to your place in the list or view the copy. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
 
 ## Installation
 

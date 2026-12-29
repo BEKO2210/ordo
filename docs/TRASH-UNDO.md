@@ -24,8 +24,9 @@ Ohne Undo schließt er anschließend. Nach Prozessende ist die Snackbar nicht wi
 
 ## Duplikate in der Speicheranalyse
 
-Eine Kopie bleibt immer. Die Liste zeigt zuerst Dateien in eigenen Ordnern und danach App-Kopien, etwa aus
-`Android/media`, WhatsApp, Telegram und Cache-Ordnern. Innerhalb beider Bereiche steht die älteste Datei zuerst.
+Eine Kopie bleibt immer. Die Liste zeigt zuerst Dateien in eigenen Ordnern, danach App-Kopien etwa aus
+`Android/media`, WhatsApp und Telegram. Caches und Vorschaubilder stehen ganz hinten.
+Innerhalb jeder Gruppe steht die älteste Datei zuerst.
 Bei gleicher Zeit hat der kürzere Name Vorrang. „Bleibt“ markiert die erste nicht ausgewählte Datei.
 Die Schnellauswahl lässt die erste Datei jeder Gruppe und alle Dateien in `Android/media` stehen.
 Für eine andere Wahl zuerst einen Haken entfernen.
@@ -33,6 +34,11 @@ Auch unter APKs, großen Dateien, alten Dateien und Dateitypen gilt der Schutz d
 Zum Löschen aller Kopien den jeweiligen Ordner öffnen. Wenn die Auswahl alle bekannten Kopien oder die
 letzte bekannte Kopie enthält, nennt die Löschfrage diese Dateien zuerst. Außerhalb der Ordnerseite
 kannst du eine solche Auswahl nur abbrechen. Beim Verlassen der Analyse schließt Ordo die offene Frage.
+
+Die Analyse blendet `.ordo-edit.json` und `.ordo-edit.json.bak` auf allen Seiten aus, auch wenn
+das zugehörige Bild fehlt. Bearbeitete Bilder zählen nicht als Duplikate. Kommt nach der Analyse
+eine Bearbeitung hinzu, kann Ordo das Bild weder entfernen noch als Beleg für eine identische Kopie verwenden.
+Bei einer normalen Löschung über eine andere Seite gehören die Bearbeitungen zum Bild.
 
 Die Bestätigung nennt je bis zu fünf Namen mit Ort und die Anzahl weiterer Dateien. Endgültige Löschungen
 stehen zuerst. Bei jeder ausgewählten Datei steht, ob sie in den Papierkorb kommt. Vor dem Entfernen prüft
@@ -47,8 +53,15 @@ Die letzte Kopie bleibt bis zur nächsten Analyse sichtbar. Antippen zeigt sie i
 „Rückgängig“ stellt die tatsächlich verschobenen Papierkorbeinträge wieder her. Ohne Papierkorb, etwa unter
 `Android/media`, kann Ordo den Inhalt aus der verbleibenden Kopie neu anlegen, solange diese unverändert und der
 alte Name frei ist. Die Meldung mit „Rückgängig“ erscheint kurz auf dem aktuellen Ordo-Bildschirm.
+Jede Meldung stellt nur die Dateien des zugehörigen Auftrags wieder her.
 Der Wiederherstellungsauftrag läuft beim Verlassen der Analyse weiter. Ordo prüft den vollständigen
 Inhalt der neuen Kopie vor der Umbenennung. Die neu angelegte Datei kann andere Metadaten haben.
+
+Vor einer endgültigen Löschung merkt sich Ordo, dass ein Ergebnis aussteht. Wird der Prozess beendet,
+kann beim nächsten Start eine Benachrichtigung zum Prüfen der Ordner und des Papierkorbs erscheinen.
+Der Eintrag enthält keine Dateinamen. Er verrät weder, welche Dateien entfernt wurden, noch wie viele.
+„Rückgängig“ ist nach dem Neustart nicht mehr verfügbar. Vorhandene Papierkorbeinträge lassen sich
+weiterhin im Papierkorb wiederherstellen.
 
 ## Weitere Listen der Speicheranalyse
 
