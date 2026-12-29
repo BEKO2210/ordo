@@ -1074,6 +1074,8 @@
     <string name="batch_rename_default_pattern">ファイル_{n}</string>
     <string name="pdf_viewer_title">PDFビューア</string>
     <string name="pdf_viewer_page_format">%1$d / %2$dページ</string>
+    <string name="pdf_viewer_unavailable">この端末では Ordo で PDF を安全に開けないため、ファイルを開きませんでした。</string>
+    <string name="pdf_viewer_stopped">Ordo はこの PDF を開く処理を中止しました。メモリや時間がかかりすぎる可能性があります。</string>
     <string name="pdf_viewer_error">このPDFを開けません。破損しているか、パスワードで保護されている可能性があります。</string>
     <string name="pdf_viewer_page_error_format">%1$d ページ目を表示できません。破損しているか、大きすぎる可能性があります。</string>
     <string name="pdf_viewer_go_to_page">ページに移動</string>

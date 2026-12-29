@@ -26,7 +26,7 @@ One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
 - `app` — process startup, notification ids and upgrade steps.
 - `apps` — installed-apps list.
 - `backup` — backup and restore status, ZIP entry names and restore path rules.
-- `coil` — thumbnails, covers, PDF page previews and fallback image decoders.
+- `coil` — thumbnails, covers and fallback image decoders. Automatic PDF previews are disabled, including provider thumbnails.
 - `colorpicker` — colour preference UI.
 - `compat` — shims for Android APIs.
 - `documents` — `OrdoDocumentsProvider`, Ordo as a read-only documents source.
@@ -146,6 +146,12 @@ exported ACTION_VIEW
 `AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
 
 `PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It never opens a path extra. The page line in the bar ("Page 3 of 120") opens `GoToPageDialogFragment`: a number field, no slider, for PDFs of more than one page.
+
+Only the non-exported isolated `:pdf` service runs Android’s PDF renderer. The client serializes requests, passes a read-only descriptor and checks the requested pixel count before allocating shared memory. The service keeps one document and opens each page once for sizing and drawing. Pixel data travels through `SharedMemory` on API 27+ and a `MemoryFile` descriptor on API 24–26. The older transport requires the non-public descriptor accessor. The client releases the binding after the last viewer closes and the idle delay expires.
+
+Before opening a document, the service measures its own virtual address space. A small JNI helper sets and checks a hard `RLIMIT_AS`, unavailable through the public SDK. This limits new address space. Existing reservations can still become resident. Separate timers check resident memory and elapsed time. The service kills itself on overrun. The client also bounds its wait, requests abort and unbinds. No fallback invokes the renderer in the app. The limits are provisional pending the [manual device check](../e2e/README.md#pdf-memory-check).
+
+For paths eligible for page history, Ordo also reads file attributes. A separate `pdf_failures` preference uses a digest of the URI, size and modification time. A marker is committed before the operation and removed on success unless a past failure already marked the file. A process death may therefore suppress a future preview even for a good file. An explicit open still gets one attempt.
 
 `PdfPageStore` (preferences `pdf_pages`, at most 300, the oldest go first) keeps the page a PDF was left at. The key is the URI of the path extra, taken only from an own start (`FileListOrigin`); so nothing is kept for `content://` items of other apps, whose URI may change, for the copy of an archive's entry, or for the vault. A PDF that goes into the vault takes its page along (`VaultTraces`), and a page saved during or after the move is dropped, because the file is looked for again after the write. The first page is no entry, a file that is gone loses its entry when it is opened or left, and a PDF that became shorter than the kept page opens at page 1. On opening, a snackbar says "Continues on page 57" for six seconds, with "From the beginning".
 

@@ -1,0 +1,9 @@
+# Reading PDFs in Ordo
+
+The file list shows a PDF icon. Automatic previews are off for now because drawing even a small file can use a lot of memory. Tap the file to read it.
+
+Ordo draws pages in a separate process. If Ordo cannot set up the safeguards on your device, the document stays closed. An interruption may mean the file needed too much memory or time. If only one page fails, you can still turn to another page. Damaged or password-protected PDFs show the usual message. There is no password entry field.
+
+For its own files, Ordo remembers failures separately from your reading position to prevent another automatic preview. A change in size or modification time counts as a new file. Tapping the file tries again. Vault files, temporary archive copies and files from other apps leave no such marker.
+
+As before, reading PDFs in the vault requires Android 8 or later. The limits still need [testing on devices](../../e2e/README.md#pdf-memory-check).

@@ -436,6 +436,69 @@ def suites_of(directory):
     } - {"lib", "preflight", "selftest", "run", "farm"}
 
 
+class PdfGuardFixtures(unittest.TestCase):
+    def test_exact_stream_sizes_without_a_device(self):
+        from pathlib import Path
+        import zlib
+        source = (Path(HERE) / "pdf-guard.sh").read_text()
+        # Extract only the generator. Never run the device part of this script.
+        generator = source[source.index("def fixture"):source.index("if len(sys.argv)")]
+        env = {"zlib": zlib}
+        exec(generator, env)
+        for stage in (0, 64, 256):
+            pdf = env["fixture"](stage)
+            start = int(pdf.split(b"startxref\n")[1].splitlines()[0])
+            self.assertTrue(pdf[start:].startswith(b"xref"))
+            stream = pdf.split(b"\nstream\n")[1].split(b"\nendstream")[0]
+            decoder = zlib.decompressobj()
+            size = 0
+            while stream:
+                size += len(decoder.decompress(stream, 65536))
+                stream = decoder.unconsumed_tail
+                self.assertLessEqual(size, 256 << 20)
+            self.assertTrue(decoder.eof)
+            if stage:
+                self.assertEqual(stage << 20, size)
+            else:
+                self.assertLess(size, 1024)
+
+    def test_missing_probe_data_cannot_be_replaced_by_a_successful_recovery(self):
+        import contextlib
+        import io
+        from pathlib import Path
+        from unittest.mock import Mock
+        source = (Path(HERE) / "pdf-guard.sh").read_text()
+        # Feed only synthetic status rows to the parser, including the second open.
+        def shell(query):
+            if "wc -c" in query:
+                return "1"
+            if "pidof" in query:
+                return "431"
+            if "ps -A" in query:
+                return "USER PID OTHER\nmain 431 xx"
+            if "uptime" in query:
+                return "20.00 30.00"
+            return ""
+
+        env = dict(shell=shell, fixture=lambda stage: b"x", time=Mock(), pkg="test", run=1, files=[],
+                   re=re, sys=sys)
+        env["time"].monotonic.return_value = 0
+        exec(source[source.index("def check("):source.index('check("DEBUGGABLE"')], env)
+        rows = [("appStart-1-0", 431), ("openBegin", 432), ("start", 432), ("appAfter", 431),
+                ("openBegin", 433), ("start", 433), ("appEnd", 431)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            for omit in (False, True):
+                log = "".join(f"{phase} pid={pid} t=50 VmSize=80 VmPeak=90 VmRSS=30 VmHWM=40\n"
+                              for phase, pid in rows if not omit or pid != 432)
+                log += "done-1-0 first=true recovered=true preview=true t=9400"
+                env["device"] = lambda command, *args, **kwargs: log if command == "logcat" else "device"
+                if omit:
+                    with self.assertRaisesRegex(SystemExit, "first input"):
+                        env["probe"](0)
+                else:
+                    self.assertEqual(("431", 40, 0), env["probe"](0))
+
+
 class RunnerLists(unittest.TestCase):
     def test_every_suite_is_in_one_list_of_run_sh(self):
         lists = run_sh_lists(open(os.path.join(HERE, "run.sh")).read())

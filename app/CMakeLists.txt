@@ -19,3 +19,7 @@ target_compile_options(syscall
 target_link_libraries(syscall
         PRIVATE
         ${LOG_LIBRARY})
+
+# Only libc and JNI. The isolated renderer does not need Ordo's file system libraries.
+add_library(pdfguard SHARED src/main/jni/pdfguard.c)
+target_compile_options(pdfguard PRIVATE -Wall -Werror)

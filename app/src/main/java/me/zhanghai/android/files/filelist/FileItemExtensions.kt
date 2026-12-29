@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.os.Build
+import me.zhanghai.android.files.viewer.pdf.PDF_PREVIEWS
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
@@ -58,6 +59,7 @@ val FileItem.listablePath: Path
 // @see PathAttributesFetcher.fetch
 val FileItem.supportsThumbnail: Boolean
     get() {
+        if (mimeType.isPdf && !PDF_PREVIEWS) return false
         if (path.isDocumentPath && attributes.documentSupportsThumbnail) {
             return true
         }
