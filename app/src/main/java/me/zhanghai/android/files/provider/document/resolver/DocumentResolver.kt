@@ -130,9 +130,8 @@ object DocumentResolver {
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): CopyResult {
-        // copyDocument cannot report a byte count. When the source has no size, count
-        // the stream so an equally opaque destination can still be checked after close.
-        val needsCount = before != null && !before.directory && before.state?.first == null
+        // copyDocument has no byte count. A cloud document may initially report zero.
+        val needsCount = before != null && !before.directory && (before.state?.first ?: 0L) == 0L
         return if (!needsCount && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
             && sourcePath.hasSameAuthority(targetPath) && !sourcePath.isCopyUnsupported) {
             copyApi24(sourcePath, targetPath, before, intervalMillis, listener)
@@ -489,11 +488,11 @@ object DocumentResolver {
         val published = result.check(targetPath, before, moving = true)
         val sourceParentUri = getDocumentUri(sourcePath.requireParent())
         // Until the same document is confirmed, the copy may be the only one.
-        val current = FileSnapshot.read(source)
-        if (!before.sameIdentity(source, current)) throw FileInUseException(source.toString())
-        val sourceUri = current.key as Uri
+        val unchanged = ForeignCopyMove.matchesMoveSource(source, before, FileSnapshot.read(source),
+            targetPath as java8.nio.file.Path, published, result.written ?: before.state?.first)
+        val sourceUri = before.key as Uri
         try {
-            ForeignCopyMove.requireUnchanged(source, before.state, current.state)
+            if (!unchanged) throw FileInUseException(source.toString())
             remove(sourceUri, sourceParentUri)
         } catch (e: Exception) {
             if (e !is ResolverException && e !is IOException) throw e
@@ -502,7 +501,7 @@ object DocumentResolver {
                 if (e.cause !is FileNotFoundException && exists(sourcePath) &&
                     getDocumentUri(sourcePath) == sourceUri) {
                     val parent = getDocumentUri(targetPath.requireParent())
-                    published.check(targetPath as java8.nio.file.Path)
+                    published.check(targetPath)
                     remove(targetUri, parent)
                 }
             } catch (cleanup: Exception) {

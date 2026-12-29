@@ -238,18 +238,41 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun stableDocumentUriWithLateTimeMovesToAnotherProvider() {
+        val source = File(root, "a/song.txt")
+        assertTrue(source.setLastModified(0))
+        val server = NioTestFileSystem()
+        val target = folder.newFolder("server").resolve("song.txt")
+        server.afterMove = { assertTrue(source.setLastModified(1_600_000_000_000)) }
+        var reads = 0
+        server.beforeRead = { ++reads }
+        path("a/song.txt").moveTo(server.path(target))
+        assertEquals(1, reads)
+        assertFalse(source.exists())
+        assertEquals("new", target.readText())
+    }
+
+    @Test
+    fun aDocumentCanSupplyItsTimeAndLengthAfterTransfer() {
+        val source = File(root, "a/song.txt")
+        assertTrue(source.setLastModified(0))
+        provider.sizeOf = { if (it == source && it.lastModified() == 0L) 0L else it.length() }
+        val update = ProgressCopyOption(60_000) { assertTrue(source.setLastModified(1_600_000_000_000)) }
+        path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING, update)
+        assertEquals(mapOf("b/song.txt" to "new"), state())
+    }
+
+    @Test
     fun aChangedSourceDuringAReplacingMoveRemovesTheCopyAndRestoresTheOldTarget() {
         val source = File(root, "a/song.txt")
         val oldTime = source.lastModified()
-        provider.afterOpenWrite = { file ->
-            if (file == File(root, "b/song.txt")) {
-                source.writeText("now")
-                assertTrue(source.setLastModified(oldTime + 10_000))
-            }
+        // Rewrite after the transfer. Rewriting before the first read would copy the new bytes.
+        val update = ProgressCopyOption(60_000) {
+            source.writeText("now")
+            assertTrue(source.setLastModified(oldTime + 10_000))
         }
-
         assertThrows(IOException::class.java) {
-            path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+            path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING, update)
         }
 
         assertEquals(mapOf("a/song.txt" to "now", "b/song.txt" to "old"), state())

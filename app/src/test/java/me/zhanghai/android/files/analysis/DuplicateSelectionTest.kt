@@ -399,6 +399,27 @@ class DuplicateSelectionTest {
         }
     }
 
+    @Test fun oneCoarsePairIsReadOncePerFileAndRecheckedBeforeUnlink() {
+        val keep = copy("Download/a")
+        val target = copy("Telegram/b")
+        val paths = setOf(target.path)
+        val selection = DuplicateSelection(root.path, groups(), paths) { false }
+        for (change in listOf(keep, target, null)) {
+            var bytesRead = 0L
+            val count: (Long) -> Unit = { bytesRead += it }
+            val done = selection.run(count, paths, { file, keeper, check, digest ->
+                assertTrue(check())
+                val ready = selection.checkAside(file, target, keeper, digest, count)
+                change?.let { assertTrue(it.setLastModified(it.lastModified() - 10_000)) }
+                ready() && target.delete()
+            }) { _, _, _ -> error("Expected staging") }
+            assertEquals(2L * bytes.size, bytesRead)
+            assertEquals(if (change == null) paths else emptySet<String>(), done)
+            assertEquals(change != null, target.exists())
+            assertArrayEquals(bytes, keep.readBytes())
+        }
+    }
+
     @Test fun permanentOnlyOnCoarseStorageSkipsEveryContentRead() {
         val keeper = copy("Download/a")
         val paths = setOf(copy("Telegram/b").path, copy("WhatsApp/c").path)

@@ -302,27 +302,13 @@ class LinuxCopyMoveFilesTest {
     }
 
     @Test
-    @Config(sdk = [24])
-    fun android7UsesAnExclusiveLinkBeforeRemovingTheSource() {
-        on("link ${source.path}") { target.writeText("other") }
-
-        assertThrows(FileAlreadyExistsException::class.java) { move() }
-
+    @Config(sdk = [24, 29])
+    fun deniedSourceRemovalLeavesOnlyTheOriginalName() {
+        on("rename $source") { fail(OsConstants.EACCES) }
+        on("remove $source") { fail(OsConstants.EACCES) }
+        assertThrows(IOException::class.java) { move() }
         assertEquals("content", source.readText())
-        assertEquals("other", target.readText())
-        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
-    }
-
-    @Test
-    @Config(sdk = [24])
-    fun aFileSystemWithoutHardLinksStillMovesUnderTheFolderLock() {
-        on("link ${source.path}") { fail(OsConstants.EPERM) }
-
-        move()
-
-        assertOnlyTheTarget()
-        assertFalse(source.exists())
-        assertTrue(SyscallLog.calls.any { it.startsWith("rename ${source.path}") })
+        assertFalse(target.exists())
     }
 
     private fun rename(atomic: Boolean) = LinuxCopyMove.move(
@@ -331,19 +317,16 @@ class LinuxCopyMoveFilesTest {
 
     @Test
     @Config(sdk = [24, 29])
-    fun refusedLinksStillAllowFileAndDirectoryRenames() {
+    fun olderAndroidRenamesFilesAndDirectoriesInOneStep() {
         for (atomic in listOf(true, false)) {
-            for (errno in listOf(OsConstants.EACCES, OsConstants.EPERM, OsConstants.EMLINK,
-                OsConstants.EXDEV, OsConstants.ENOTSUP, OsConstants.EINVAL, OsConstants.ENOSYS)) {
-                SyscallLog.reset()
-                on("link ${source.path}") { fail(errno) }
-                rename(atomic)
-                assertOnlyTheTarget()
-                assertFalse(source.exists())
-                assertTrue("rename $source -> $target" in SyscallLog.calls)
-                assertFalse(SyscallLog.calls.any { it.startsWith("sendfile") })
-                assertTrue(target.renameTo(source))
-            }
+            SyscallLog.reset()
+            on("rename $source") { assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread) }
+            rename(atomic)
+            assertOnlyTheTarget()
+            assertFalse(source.exists())
+            assertEquals(1, SyscallLog.calls.count { it == "rename $source -> $target" })
+            assertFalse(SyscallLog.calls.any { it.startsWith("link ") || it == "remove $source" })
+            assertTrue(target.renameTo(source))
             SyscallLog.reset()
             assertTrue(source.delete())
             assertTrue(source.mkdir())
@@ -360,30 +343,25 @@ class LinuxCopyMoveFilesTest {
 
     @Test
     @Config(sdk = [24])
-    fun failedLinkCannotOverwriteANewOccupant() {
+    fun finalNameCheckCannotOverwriteANewOccupant() {
         for (atomic in listOf(true, false)) {
-            for (errno in listOf(OsConstants.EACCES, OsConstants.EPERM, OsConstants.EEXIST)) {
-                SyscallLog.reset()
-                on("link ${source.path}") {
-                    target.writeText("other")
-                    fail(errno)
-                }
-                assertThrows(FileAlreadyExistsException::class.java) { rename(atomic) }
-                assertEquals("content", source.readText())
-                assertOnlyTheTarget("other")
-                assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
-                assertTrue(target.delete())
-            }
+            SyscallLog.reset()
+            on("lstat $target") { on("lstat $target") { target.writeText("other") } }
+            assertThrows(FileAlreadyExistsException::class.java) { rename(atomic) }
+            assertEquals("content", source.readText())
+            assertOnlyTheTarget("other")
+            assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+            assertTrue(target.delete())
         }
     }
 
     @Test
     @Config(sdk = [24])
-    fun aDirectoryThatAppearsDuringTheSourceCheckSurvives() {
+    fun aDirectoryThatAppearsBeforeTheFinalNameCheckSurvives() {
         assertTrue(source.delete())
         assertTrue(source.mkdir())
         File(source, "child").writeText("inside")
-        on("lstat $target") { on("lstat $source") { assertTrue(target.mkdir()) } }
+        on("lstat $target") { on("lstat $target") { assertTrue(target.mkdir()) } }
         assertThrows(FileAlreadyExistsException::class.java) { rename(true) }
         assertTrue(target.isDirectory)
         assertTrue(target.list()!!.isEmpty())

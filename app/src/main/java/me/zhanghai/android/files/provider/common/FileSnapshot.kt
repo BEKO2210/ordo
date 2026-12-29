@@ -13,7 +13,7 @@ import me.zhanghai.android.files.provider.smb.SmbFileKey
 /** A name can be reused with the same size and timestamp. Compare the key too, where available. */
 internal data class FileSnapshot private constructor(
     val key: Any?, val state: Pair<Long?, FileTime?>?, private val link: Boolean, val directory: Boolean,
-    private val verifiedSize: Long? = null
+    val verifiedSize: Long? = null
 ) {
     companion object {
         fun read(path: Path): FileSnapshot = FreshFileAttributes.read {
@@ -22,7 +22,7 @@ internal data class FileSnapshot private constructor(
         }
 
         fun from(path: Path, attributes: BasicFileAttributes) =
-            FileSnapshot(attributes.fileKey(), ForeignCopyMove.movedFileState(path) { attributes },
+            FileSnapshot(attributes.fileKey(), ForeignCopyMove.fileState(attributes),
                 attributes.isSymbolicLink, attributes.isDirectory)
 
         /** For a target the user agreed to replace: a card may number the same file anew, see [mayHaveRecycledInode]. */
@@ -86,7 +86,7 @@ internal data class FileSnapshot private constructor(
     // Returns the state the bytes were confirmed for: read before them, so a later write still differs from it.
     fun checkWritten(path: Path, verifyContent: () -> Unit): FileSnapshot {
         val current = read(path)
-        if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
+        checkIdentity(path, current)
         if (!path.isLinuxPath && state != current.state) verifyContent()
         else ForeignCopyMove.requireUnchanged(path, state, current.state)
         return current
@@ -94,7 +94,7 @@ internal data class FileSnapshot private constructor(
 
     fun check(path: Path) {
         val current = read(path)
-        if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
+        checkIdentity(path, current)
         ForeignCopyMove.requireUnchanged(path, state, current.state)
     }
 }

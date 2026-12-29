@@ -17,6 +17,7 @@ import io.mockk.verify
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
+import java8.nio.file.LinkOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
@@ -175,6 +176,9 @@ class SftpCopyMoveTest {
         every { Client.openByteChannel(source, any(), any()) } returns input
         every { Client.openByteChannel(part, any(), any()) } returns output
 
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            byteArrayOf(1, 2, 3, 4).inputStream()
+        }
         assertThrows(FileInUseException::class.java) { SftpCopyMove.move(source, target, replace) }
 
         verify(exactly = 0) { Client.remove(source) }

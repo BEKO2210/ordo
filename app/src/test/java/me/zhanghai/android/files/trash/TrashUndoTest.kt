@@ -27,6 +27,7 @@ import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.analysis.AnalysisFragment
 import me.zhanghai.android.files.analysis.confirmationRows
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -385,7 +386,7 @@ class TrashUndoTest : FileJobTestBase() {
         fs.beforeMove = { from, to ->
             if (from.toString() == permanent) {
                 assertEquals(from.parent, to.parent)
-                assertTrue(to.fileName.toString().contains(".ordo-bak-"))
+                assertTrue(ForeignCopyMove.isBackupFileName(to.toJournalString()))
                 assertTrue(PartFileJournal.replaceRecord(from.toJournalString(), to.toJournalString()) in journal.readLines())
                 staged = to
             }
@@ -418,11 +419,14 @@ class TrashUndoTest : FileJobTestBase() {
     }
 
     @Test
-    fun trashOffUnlinksOnlyTheVerifiedTemporaryNameOnCoarseStorage() {
+    fun fullFatDirectoryAllowsOnlyAShortVerifiedTemporaryName() {
         val keep = file("Download/a", "same")
         val target = file("Telegram/b", "same")
         val job = coarseJob(target)
         val unlinked = mutableListOf<Path>()
+        fs.beforeMove = { _, to ->
+            if (!Regex("""[A-Z0-9]{1,8}[.][A-Z0-9]{1,3}""").matches(to.fileName.toString())) throw IOException("ENOSPC")
+        }
         fs.beforeDelete = {
             assertFalse(target.exists())
             assertEquals(target.parentFile, it.toFile().parentFile)
@@ -430,12 +434,54 @@ class TrashUndoTest : FileJobTestBase() {
             unlinked.add(it)
         }
         job.runJobOk()
-        assertTrue(unlinked.single().fileName.toString().contains(".ordo-bak-"))
+        assertTrue(ForeignCopyMove.isBackupFileName(unlinked.single().toJournalString()))
         assertTrue(target.parentFile!!.list()!!.isEmpty())
         assertEquals("same", keep.readText())
         assertEquals(setOf(target.path), job.removed)
         assertTrue(job.entries.isEmpty())
         assertEquals(1, job.undoCount)
+    }
+
+    @Test
+    fun fullCardOrUnwritableJournalStillAllowsProvenDeletion() {
+        val keep = file("Download/a", "same")
+        val target = file("Telegram/b", "same")
+        val temp = File(controller.get().noBackupFilesDir, "replaced-files.new")
+        for (fullJournal in listOf(false, true)) {
+            target.writeText("same")
+            val job = coarseJob(target)
+            if (fullJournal) assertTrue(temp.mkdir())
+            fs.beforeMove = { _, _ ->
+                assertFalse(fullJournal)
+                throw IOException("ENOSPC")
+            }
+            fs.beforeDelete = { assertEquals(target.path(), it) }
+            try {
+                job.runJobOk()
+                assertFalse(target.exists())
+                assertEquals("same", keep.readText())
+                assertEquals(setOf(target.path), job.removed)
+                assertEquals(1, job.undoCount)
+            } finally {
+                if (fullJournal) assertTrue(temp.delete())
+            }
+        }
+    }
+
+    @Test
+    fun fullCardNeverAllowsDeletionWithoutMatchingBytes() {
+        val keep = file("Download/a", "same")
+        val target = file("Telegram/b", "same")
+        val job = coarseJob(target)
+        fs.beforeMove = { _, _ ->
+            keep.writeText("edit")
+            throw IOException("ENOSPC")
+        }
+        fs.beforeDelete = { fail("Unexpected unlink of $it") }
+        job.runJobOk()
+        assertEquals(setOf(target.path), job.skipped)
+        assertEquals("same", target.readText())
+        assertEquals("edit", keep.readText())
     }
 
     @Test

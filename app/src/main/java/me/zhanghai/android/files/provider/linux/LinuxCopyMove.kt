@@ -348,20 +348,8 @@ internal object LinuxCopyMove {
     }
 
     private fun tryRename(source: ByteString, target: ByteString, copyOptions: CopyOptions): Pair<StructStat, StructStat?>? {
-        val sourceStat = try {
-            Syscall.lstat(source)
-        } catch (e: SyscallException) {
-            throw e.toFileSystemException(source.toString())
-        }
-        val targetStat = try {
-            Syscall.lstat(target)
-        } catch (e: SyscallException) {
-            if (e.errno != OsConstants.ENOENT) {
-                throw e.toFileSystemException(target.toString())
-            }
-            // Ignored.
-            null
-        }
+        val sourceStat = statOf(source)
+        val targetStat = try { statOf(target) } catch (_: java8.nio.file.NoSuchFileException) { null }
         InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(source))
         InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(target))
         if (OsConstants.S_ISDIR(sourceStat.st_mode)) {
@@ -394,10 +382,8 @@ internal object LinuxCopyMove {
                 }
             }
         }
-        var renameSuccessful = false
         try {
             rename(source, target, targetStat != null && !OsConstants.S_ISDIR(targetStat.st_mode))
-            renameSuccessful = true
         } catch (e: SyscallException) {
             if (e.errno == OsConstants.EEXIST) {
                 throw e.toFileSystemException(source.toString(), target.toString())
@@ -407,16 +393,10 @@ internal object LinuxCopyMove {
                 e.maybeThrowInvalidFileNameException(target.toString())
                 throw e.toFileSystemException(source.toString(), target.toString())
             }
-            // Ignored.
+            return sourceStat to targetStat
         }
-        if (renameSuccessful) {
-            copyOptions.progressListener?.invoke(sourceStat.st_size)
-            return null
-        }
-        if (copyOptions.atomicMove) {
-            throw AssertionError()
-        }
-        return sourceStat to targetStat
+        copyOptions.progressListener?.invoke(sourceStat.st_size)
+        return null
     }
 
     /** False requests one unlocked comparison, followed by another check of both names. */
@@ -822,25 +802,6 @@ internal object LinuxCopyMove {
                 } catch (e: SyscallException) {
                     if (e.errno != OsConstants.ENOSYS && e.errno != OsConstants.EINVAL &&
                         e.errno != OsConstants.ENOTSUP) throw e
-                }
-            }
-            if (!OsConstants.S_ISDIR(Syscall.lstat(source).st_mode)) {
-                val linked = try {
-                    Syscall.link(source, target)
-                    true
-                } catch (e: SyscallException) {
-                    // Shared storage and FAT can allow rename but refuse hard links.
-                    // Linux ENOTSUP is EOPNOTSUPP. Let rename decide a real mount boundary.
-                    if (e.errno != OsConstants.EPERM && e.errno != OsConstants.EACCES &&
-                        e.errno != OsConstants.EMLINK && e.errno != OsConstants.EXDEV &&
-                        e.errno != OsConstants.ENOSYS && e.errno != OsConstants.ENOTSUP &&
-                        e.errno != OsConstants.EINVAL) throw e
-                    false
-                }
-                if (linked) {
-                    syncDirectoryOf(target)
-                    Syscall.remove(source)
-                    return
                 }
             }
             // Only plain rename can overwrite. Check again immediately before it, under nameLock.

@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filejob
 import java.io.File
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.ReportedFileMetadata
@@ -19,6 +20,67 @@ import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
 class ForeignMoveChangedSourceTest : FileJobTestBase() {
+    @Test
+    fun lateSourceTimeOrSizeNeedsOnlyOneComparisonAndTransientTimeNone() {
+        for (field in listOf("time", "size", "transient")) {
+            val source = file("$field.txt", "all bytes")
+            assertTrue(source.setLastModified(1_600_000_000_000))
+            val target = File(dir("to"), source.name)
+            val destination = NioTestFileSystem()
+            var published = false
+            var checks = 0
+            var reads = 0
+            var comparisons = 0
+            destination.afterMove = { published = true }
+            fs.beforeRead = { ++reads }
+            destination.beforeRead = { ++comparisons }
+            fs.wrapAttributes = { attributes ->
+                val late = published
+                if (late) ++checks
+                object : BasicFileAttributes by attributes {
+                    override fun size() = if (!late && field == "size") 0L else attributes.size()
+                    override fun lastModifiedTime() = when {
+                        field == "time" && !late || field == "transient" && checks == 1 -> FileTime.fromMillis(0)
+                        else -> attributes.lastModifiedTime()
+                    }
+                }
+            }
+
+            ForeignCopyMove.move(source.path(), destination.path(target))
+
+            assertFalse(source.exists())
+            assertEquals("all bytes", target.readText())
+            assertEquals(if (field == "transient") 1 else 2, reads)
+            assertEquals(reads - 1, comparisons)
+        }
+    }
+
+    @Test
+    fun unreadableSourceDuringComparisonKeepsBothFiles() {
+        val source = file("source.txt", "old")
+        val target = File(dir("to"), source.name)
+        val destination = NioTestFileSystem()
+        destination.afterMove = {
+            assertTrue(source.setLastModified(10_000))
+            fs.beforeRead = { throw IOException("offline") }
+        }
+        assertThrows(IOException::class.java) { ForeignCopyMove.move(source.path(), destination.path(target)) }
+        assertEquals("old", source.readText())
+        assertEquals("old", target.readText())
+    }
+
+    @Test
+    fun changedSourceIdentityDuringComparisonKeepsBothNames() {
+        val source = file("source.txt", "old")
+        val target = File(dir("to"), source.name)
+        val destination = NioTestFileSystem()
+        destination.afterMove = { assertTrue(source.setLastModified(10_000)) }
+        destination.beforeRead = { assertTrue(file("twin.txt", "new").renameTo(source)) }
+        assertThrows(IOException::class.java) { ForeignCopyMove.move(source.path(), destination.path(target)) }
+        assertEquals("new", source.readText())
+        assertEquals("old", target.readText())
+    }
+
     @Test
     fun lateSizeTriggersOneReadAndNeverDeletesAReplacementPart() {
         for (swap in listOf(false, true)) {
