@@ -52,7 +52,8 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         originalPath: String,
         input: InputStream,
         now: Long = System.currentTimeMillis(),
-        kept: Map<String, String> = emptyMap()
+        kept: Map<String, String> = emptyMap(),
+        beforeInfo: () -> Unit = {}
     ): VaultEntry {
         if (!directory.isDirectory && !directory.mkdirs()) {
             throw IOException("Cannot create vault in $directory")
@@ -64,6 +65,7 @@ class VaultStore(private val directory: File, private val aead: StreamingAead) {
         try {
             val size = encrypt(tempFile, id).use { input.copyInterruptiblyTo(it) }
             val entry = VaultEntry(id, originalPath, size, now)
+            beforeInfo()
             encrypt(infoFile, infoFile.name).use { formatInfo(entry, kept).store(it, null) }
             // The entry only counts once its content has the final name.
             if (!tempFile.renameTo(File(directory, id))) {

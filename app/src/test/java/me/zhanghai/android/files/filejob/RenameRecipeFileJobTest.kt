@@ -85,7 +85,8 @@ class RenameRecipeFileJobTest : FileJobTestBase() {
         assertTrue(prompts.errors.isEmpty())
         assertEquals("picture", File(directory, "b.jpg").readText())
         assertFalse(File(directory, "b.jpg${EditRecipeStore.SUFFIX}").exists())
-        assertEquals("orphan edit", File(directory, "b.jpg${EditRecipeStore.SUFFIX}.bak").readText())
+        assertFalse(File(directory, "b.jpg${EditRecipeStore.SUFFIX}.bak").exists())
+        assertEquals("orphan edit", File(directory, "b.jpg${EditRecipeStore.SUFFIX}.bak.1").readText())
     }
 
 }

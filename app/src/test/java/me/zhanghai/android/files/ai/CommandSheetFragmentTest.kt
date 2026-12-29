@@ -27,6 +27,8 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
@@ -62,6 +64,7 @@ import java.time.Duration
  * questions and refusals, and model answers given from outside (debug builds), so no model runs.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class CommandSheetFragmentTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val root: File = Environment.getExternalStorageDirectory()

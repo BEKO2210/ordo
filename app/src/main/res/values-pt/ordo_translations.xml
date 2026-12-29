@@ -1941,6 +1941,8 @@
     <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
     <string name="file_job_write_recovery_kept_format">O arquivo original está guardado em %1$s. O Ordo não conseguiu concluir a restauração. Abra esta pasta para recuperar a cópia.</string>
     <string name="vault_pdf_android7_unsupported">Os PDFs do cofre não podem ser abertos nesta versão do Android.</string>
+    <string name="image_unit_incomplete">Não foi possível transferir ou remover algumas edições. Os ficheiros de origem podem ter sido mantidos. Verifique a origem e o destino antes de eliminar qualquer coisa.</string>
+    <string name="image_unit_replace_failed">Não foi possível preservar com segurança a imagem existente e a edição. A substituição foi interrompida.</string>
     <string name="navigation_home">Início</string>
     <string name="playlist_reorder">Reordenar lista</string>
     <string name="playlist_saved">Lista salva</string>

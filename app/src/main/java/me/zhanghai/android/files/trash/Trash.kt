@@ -17,7 +17,9 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
@@ -172,12 +174,20 @@ object Trash {
         }
         File(root, "$DIRECTORY_NAME/.nomedia").let { if (!it.exists()) it.createNewFile() }
         val id = "$now-${UUID.randomUUID().toString().take(8)}"
-        FileOutputStream(File(infoDir, id + INFO_SUFFIX)).use {
-            formatInfo(pathString, now).store(it, null)
-            // On disk before the rename: after a power cut the file must not sit in the trash without its origin.
-            it.fd.sync()
+        val entry = TrashEntry(id, root, pathString, now)
+        val info = entry.infoFile
+        if (!info.createNewFile()) throw IOException("Trash record already exists")
+        try {
+            FileOutputStream(info).use {
+                formatInfo(pathString, now).store(it, null)
+                it.fd.sync()
+            }
+            LinuxCopyMove.syncDirectoryOf(info.path)
+        } catch (e: IOException) {
+            if (!info.delete() && info.exists()) e.addSuppressed(IOException("Cannot remove $info"))
+            throw e
         }
-        return TrashEntry(id, root, pathString, now)
+        return entry
     }
 
     /** Returns where the file now lives in the trash; its file name is the entry id. */
@@ -196,7 +206,7 @@ object Trash {
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
                 if (!entry.file.exists()) {
-                    entry.infoFile.delete()
+                    removeInfo(entry.infoFile)
                 }
                 throw e
             }
@@ -227,7 +237,12 @@ object Trash {
                 if (root in unreadableRoots) {
                     emptyList<File>()
                 } else {
-                    files.filter { it.path !in knownFiles && it.exists() }
+                    val names = files.mapTo(hashSetOf()) { it.name }
+                    files.filter { file ->
+                        file.path !in knownFiles && file.exists() && ImageFileUnits.endings.none {
+                            file.name.endsWith(it) && file.name.removeSuffix(it) in names
+                        }
+                    }
                 }
             }
         )
@@ -270,6 +285,10 @@ object Trash {
             null
         }
 
+    internal fun removeInfo(info: File) {
+        if (!info.delete() && info.exists()) ImageFileUnits.report(Paths.get(info.path), IOException("Cannot remove $info"))
+    }
+
     fun entries(): List<TrashEntry> = roots().flatMap { entriesIn(it) }.sortedByDescending { it.deletedAt }
 
     private fun entriesIn(
@@ -299,6 +318,7 @@ object Trash {
             } ?: return@mapNotNull null
             val entry = parseInfo(id, root, properties) ?: return@mapNotNull null
             knownFiles?.add(entry.file.path)
+            ImageFileUnits.endings.forEach { knownFiles?.add(entry.file.path + it) }
             entry.takeIf { it.file.exists() }
         }
     }
@@ -399,7 +419,7 @@ object Trash {
                     // Restored meanwhile: nothing of it is left here to delete.
                     if (entry.file.exists() && entry.file.deleteTree()) {
                         FolderColors.delete(Paths.get(entry.file.path))
-                        entry.infoFile.delete()
+                        removeInfo(entry.infoFile)
                     }
                 }
             }
@@ -448,10 +468,18 @@ internal class PrimaryAliasResolver(
  * deleteRecursively() walks through links to folders.
  */
 internal fun File.deleteTree(): Boolean {
-    // A file, an empty folder or a link.
+    if (isFile) {
+        return try {
+            ImageFileUnits.deleteLocal(this)
+        } catch (e: IOException) {
+            // Keep the payload and its record for the next purge.
+            e.printStackTrace()
+            false
+        }
+    }
     if (delete()) return true
     if (isLink()) return false
-    listFiles()?.forEach { it.deleteTree() }
+    listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree() }
     return delete()
 }
 

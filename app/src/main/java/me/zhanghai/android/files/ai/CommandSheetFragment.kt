@@ -1244,15 +1244,22 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         untrash = { entry ->
             val trashed = File(entry.handle.toString())
             val trashRoot = Trash.rootOf(entry.original.path)
-            if (trashRoot != null && trashed.renameTo(entry.original)) {
-                File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX).delete()
+            if (trashRoot != null && run {
+                me.zhanghai.android.files.editor.image.ImageFileUnits.transferLocal(trashed, entry.original, true) {
+                    if (!trashed.renameTo(entry.original)) throw java.io.IOException("Cannot restore $trashed")
+                }
+                !trashed.exists()
+            }) {
+                Trash.removeInfo(File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX))
                 true
             } else {
                 false
             }
         },
         partFiles = partFileJournal,
-        trashEnabled = { Trash.isEnabled }
+        trashEnabled = { Trash.isEnabled },
+        transfer = me.zhanghai.android.files.editor.image.ImageFileUnits::transferLocal,
+        deleteFile = me.zhanghai.android.files.editor.image.ImageFileUnits::deleteLocal
     )
 
     /** Tells the media index about old and new places, so galleries and players stay right. */

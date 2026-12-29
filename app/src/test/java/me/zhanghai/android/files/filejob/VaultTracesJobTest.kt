@@ -18,7 +18,9 @@ import java.io.PrintStream
 import java.util.concurrent.CountDownLatch
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
@@ -26,6 +28,7 @@ import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.clearVault
@@ -82,6 +85,38 @@ class VaultTracesJobTest : FileJobTestBase() {
         file("$name.ordo-edit.json", "{\"version\":1,\"operations\":[\"Grüße\"]}")
         file("$name.ordo-edit.json.bak", "{\"version\":99}")
         return file(name, "picture")
+    }
+
+    @Test
+    fun vaultTransfersLeaveTheEditorFreeAndKeepAnEditSavedDuringEncryption() {
+        val store = EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
+        for (name in listOf("short.jpg", "a".repeat(242) + ".jpg")) {
+            val picture = file(name, "picture")
+            val latest = EditRecipe(listOf(ExposureOperation(1f)))
+            var read = false
+            var written = false
+            fs.beforeRead = { path ->
+                if (path == picture.path()) {
+                    assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                    assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                    store.save(picture.toPath(), latest)
+                    read = true
+                }
+            }
+            moveToVault(picture)
+            assertTrue(read)
+            assertFalse(picture.exists())
+            fs.beforeCreate = {
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                written = true
+            }
+            restoreAll()
+            assertTrue(written)
+            assertEquals("picture", picture.readText())
+            assertEquals(latest, store.load(picture.toPath())!!.recipe)
+            assertTrue(Vault.store.entries().isEmpty())
+        }
     }
 
     @Test

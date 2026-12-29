@@ -12,7 +12,9 @@ import java.io.File
 import java.io.IOException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.Files
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
+import java8.nio.file.attribute.BasicFileAttributes
 import kotlin.random.Random
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
@@ -139,6 +141,16 @@ class FtpServerCopyTest {
         runCatching { Files.exists(path("x\r\nDELE victim.txt")) }
 
         assertTrue(victim.exists())
+    }
+
+    // Ordo's own server answers 501 for a name that is not there.
+    @Test(timeout = 60_000)
+    fun aFileThatIsNotOnTheServerIsMissingNotAnError() {
+        start()
+
+        assertThrows(NoSuchFileException::class.java) {
+            Files.readAttributes(path("nothing.jpg"), BasicFileAttributes::class.java)
+        }
     }
 
     @Test(timeout = 60_000)

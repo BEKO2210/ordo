@@ -1941,6 +1941,8 @@
     <string name="ai_interrupted_text">Certains fichiers ont peut-être déjà été déplacés ou copiés. Vérifiez les dossiers avant de relancer une commande.</string>
     <string name="file_job_write_recovery_kept_format">Le fichier original est conservé dans %1$s. Ordo n’a pas pu terminer sa restauration. Ouvrez ce dossier pour récupérer la copie.</string>
     <string name="vault_pdf_android7_unsupported">Les PDF du coffre-fort ne peuvent pas être ouverts sur cette version d’Android.</string>
+    <string name="image_unit_incomplete">Certaines retouches n’ont pas pu être transférées ou supprimées. Les fichiers sources ont peut-être été conservés. Vérifiez la source et la destination avant toute suppression.</string>
+    <string name="image_unit_replace_failed">La photo existante et ses retouches n’ont pas pu être conservées en toute sécurité. Le remplacement a été arrêté.</string>
     <string name="navigation_home">Accueil</string>
     <string name="playlist_reorder">Réorganiser la liste</string>
     <string name="playlist_saved">Liste enregistrée</string>

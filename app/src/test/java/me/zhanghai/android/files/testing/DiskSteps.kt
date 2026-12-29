@@ -31,7 +31,7 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
     /** [before]: the change that did not happen any more. */
     class State(val before: String, private val trees: Map<File, Map<String, Any>>, private val times: Map<File, Long>) {
         /** All files get times two days earlier than they had: what the killed process left is older than the next one. */
-        fun putBack() {
+        fun putBack(ageMillis: Long = TWO_DAYS) {
             for ((folder, tree) in trees) {
                 folder.listFiles()?.forEach { it.deleteRecursively() }
                 folder.mkdirs()
@@ -45,12 +45,12 @@ class DiskSteps(private val folders: List<File>, private val powerCut: Boolean =
                 }
                 for (path in tree.keys) {
                     val file = File(folder, path)
-                    if (!Files.isSymbolicLink(file.toPath())) file.setLastModified(times.getValue(file) - TWO_DAYS)
+                    if (!Files.isSymbolicLink(file.toPath())) file.setLastModified(times.getValue(file) - ageMillis)
                 }
             }
         }
 
-        internal fun hasSameDiskAs(other: State?): Boolean = trees == other?.trees
+        internal fun hasSameDiskAs(other: State?): Boolean = other != null && trees == other.trees && times == other.times
     }
 
     // By the file itself, whatever it is called: its content at the last sync.

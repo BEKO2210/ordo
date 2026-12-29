@@ -10,6 +10,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.trash.isLink
 
 /**
@@ -28,7 +29,9 @@ class CommandRunner internal constructor(
     private val partFiles: PartFileJournal? = null,
     /** With the trash off, undoing a copy deletes it. */
     private val trashEnabled: () -> Boolean = { true },
-    private val fileKey: (File) -> Any? = CommandFiles::fileKey
+    private val fileKey: (File) -> Any? = CommandFiles::fileKey,
+    private val transfer: ((File, File, Boolean, () -> Unit) -> Unit)? = null,
+    private val deleteFile: (File) -> Boolean = File::delete
 ) {
     /** A file this command placed somewhere, as it was right after, to recognise it on undo. */
     data class Placed(val from: File, val to: File, val seen: CommandFiles.Seen)
@@ -59,7 +62,7 @@ class CommandRunner internal constructor(
         var changed = 0
         val created = mutableListOf<File>()
         val sourceOk = isSafeDir(source)
-        for (file in files) {
+        for (file in ImageFileUnits.withoutCompanionFiles(files)) {
             if (!sourceOk || !isSafeFile(file, source)) {
                 skipped++
                 continue
@@ -105,7 +108,12 @@ class CommandRunner internal constructor(
                 if (!to.isFile || !entry.seen.matches(to, fileKey)) false
                 else if (journal.action == "copy") {
                     // For good only while the original holds the same: otherwise the copy may be the last one.
-                    if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
+                    when {
+                        trashEnabled() -> trash(to) != null
+                        !hasSameContent(entry.from, to) -> false
+                        transfer == null -> deleteFile(to)
+                        else -> ImageFileUnits.deleteUnchangedCopy(entry.from, to, deleteFile)
+                    }
                 } else {
                     putBack(entry.from) { moveTo(to, entry.from) }
                 }
@@ -171,24 +179,23 @@ class CommandRunner internal constructor(
         if (target.exists()) return null
         val length = file.length()
         if (copy) {
-            // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
-            val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
-            partFiles?.record(part.path)
-            try {
-                file.copyTo(part)
-                // A time before 1970 is negative, which setLastModified() refuses with an exception.
-                part.setLastModified(file.lastModified().coerceAtLeast(0))
-                // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
-                if (part.length() != length || !moveTo(part, target)) return null
-            } catch (e: IOException) {
-                return null
-            } finally {
-                part.delete()
-                partFiles?.forget(part.path)
+            fun copyFile() {
+                // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
+                val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
+                partFiles?.record(part.path)
+                try {
+                    file.copyTo(part)
+                    // A time before 1970 is negative, which setLastModified() refuses with an exception.
+                    part.setLastModified(file.lastModified().coerceAtLeast(0))
+                    // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
+                    if (part.length() != length || !moveFile(part, target)) throw IOException("Cannot place $file")
+                } finally {
+                    part.delete()
+                    partFiles?.forget(part.path)
+                }
             }
-        } else if (!moveTo(file, target)) {
-            return null
-        }
+            if (transfer == null) copyFile() else transfer.invoke(file, target, false, ::copyFile)
+        } else if (!moveTo(file, target)) return null
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
     }
@@ -197,7 +204,7 @@ class CommandRunner internal constructor(
      * Renames [from] to [target], never over a file that appeared there meanwhile: rename() replaces one, so the name is
      * taken first (O_EXCL). Shared storage has no hard links, which would do it in one step.
      */
-    internal fun moveTo(from: File, target: File): Boolean = try {
+    private fun moveFile(from: File, target: File): Boolean =
         when {
             !target.createNewFile() -> false
             from.renameTo(target) -> true
@@ -205,6 +212,12 @@ class CommandRunner internal constructor(
                 target.delete()
                 false
             }
+        }
+
+    internal fun moveTo(from: File, target: File): Boolean = try {
+        if (transfer == null) moveFile(from, target) else {
+            transfer.invoke(from, target, true) { if (!moveFile(from, target)) throw IOException("Cannot move $from") }
+            !from.exists()
         }
     } catch (e: IOException) {
         e.printStackTrace()
