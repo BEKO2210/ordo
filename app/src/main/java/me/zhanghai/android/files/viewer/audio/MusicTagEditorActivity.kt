@@ -41,9 +41,13 @@ import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import java.util.UUID
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -66,6 +70,7 @@ internal sealed interface TagEditorWriteState {
     data object Idle : TagEditorWriteState
     data object Saving : TagEditorWriteState
     data object Changed : TagEditorWriteState
+    data object RestoreFailed : TagEditorWriteState
     class Failed(val message: String) : TagEditorWriteState
     class Success(val done: List<SongEdit>) : TagEditorWriteState
 }
@@ -172,26 +177,77 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
     }
 
     // A recreated activity must keep the original preview and revision with the draft.
-    class Opened(val fields: Map<TagField, String?>, val cover: Cover?, val stamps: Map<File, SongFileStamp>) {
-        val revision: ByteArray = java.security.MessageDigest.getInstance("SHA-256").apply {
-            stamps.values.forEach { update(it.digest) }
-        }.digest()
+    class Opened(tags: List<SongTags>, val stamps: Deferred<MutableMap<File, SongFileStamp>>) {
+        val fields = SongTagIo.merge(tags)
+        val cover = tags.map { it.cover }.distinctBy { it?.data?.contentHashCode() }.singleOrNull()
     }
 
     var opened: Opened? = null
+    @Volatile
+    var revision: ByteArray? = null
+        private set
 
-    fun write(files: List<File>, changes: TagChanges, openStamps: Map<File, SongFileStamp>) {
+    fun read(files: List<File>): Opened {
+        val tags = files.map {
+            if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
+            SongTagIo.read(it)
+        }
+        // Start after the fields are shown. Rotation keeps this work, closing the editor cancels it.
+        return Opened(tags, viewModelScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            runInterruptible {
+                val stamps = linkedMapOf<File, SongFileStamp>()
+                for ((index, file) in files.withIndex()) {
+                    val stamp = try {
+                        SongFileStamp.capture(file)
+                    } catch (e: java.io.FileNotFoundException) {
+                        throw SongChangedException(file, e)
+                    }
+                    // The user may already be typing. Do not adopt tags changed since the preview.
+                    val before = tags[index]
+                    val after = SongTagIo.read(file)
+                    if (before.fields != after.fields || before.cover?.mimeType != after.cover?.mimeType ||
+                        !before.cover?.data.contentEquals(after.cover?.data)) throw SongChangedException(file)
+                    stamps[file] = stamp
+                }
+                revision = java.security.MessageDigest.getInstance("SHA-256").apply {
+                    stamps.values.forEach { update(it.digest) }
+                }.digest()
+                stamps
+            }
+        })
+    }
+
+    fun write(
+        files: List<File>, changes: TagChanges, stamps: Deferred<MutableMap<File, SongFileStamp>>,
+        draftRevision: ByteArray? = null
+    ) {
         if (mutableState.value == TagEditorWriteState.Saving) return
         mutableState.value = TagEditorWriteState.Saving
         // Leaving the screen neither undoes nor cuts what the user has confirmed.
         viewModelScope.launch(Dispatchers.IO + NonCancellable) {
             val done = mutableListOf<SongEdit>()
+            val openStamps = try {
+                stamps.await()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                val failure = if (e is SongChangedException) TagEditorWriteState.Changed else {
+                    TagEditorWriteState.Failed(getApplication<Application>().getString(R.string.music_tag_read_failed))
+                }
+                mutableState.postValue(failure)
+                return@launch
+            }
             val result = runCatching {
-                // Check the whole album before touching the first track.
-                if (files.size > 1) files.forEach { openStamps.getValue(it).requireCurrent(it) }
+                if (draftRevision != null && !draftRevision.contentEquals(revision)) {
+                    throw SongChangedException(files.first())
+                }
                 val backupDir = TagEditUndo.backupDir(getApplication())
                 for (file in files) {
-                    done += SongEdit(file, SongTagIo.write(file, changes, backupDir, openStamps.getValue(file)))
+                    // Fingerprint our finished copy before publishing it. A later edit must never become the undo baseline.
+                    lateinit var saved: SongFileStamp
+                    val backup = SongTagIo.write(file, changes, backupDir, openStamps.getValue(file)) {
+                        saved = SongFileStamp.capture(it)
+                    }
+                    done += SongEdit(file, backup, saved)
                 }
                 MusicTagEditorActivity.scan(getApplication(), files)
                 done.toList()
@@ -199,10 +255,18 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
             if (result.isFailure) {
                 result.exceptionOrNull()?.printStackTrace()
                 // Keep a backup when restoring it failed: deleting it would make recovery impossible.
-                done.forEach { edit ->
-                    runCatching { SongTagIo.restore(edit) }
-                        .onSuccess { edit.backup.delete() }
+                val failed = done.count { edit ->
+                    runCatching {
+                        SongTagIo.restore(edit)
+                        // Verify the restored bytes before using them as the baseline for a retry.
+                        openStamps[edit.file] = openStamps.getValue(edit.file).requireCurrent(edit.file)
+                    }.onSuccess { edit.backup.delete() }
                         .onFailure { it.printStackTrace() }
+                        .isFailure
+                }
+                if (failed > 0) {
+                    mutableState.postValue(TagEditorWriteState.RestoreFailed)
+                    return@launch
                 }
             }
             mutableState.postValue(result.fold(
@@ -294,6 +358,10 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         createFields()
         setEditable(false)
         draftRevision = savedInstanceState?.getByteArray(STATE_REVISION)
+        // After process death an unfinished read cannot certify the restored draft.
+        if (savedInstanceState?.getBoolean(STATE_REVISION_PENDING) == true && writeModel.opened == null) {
+            draftRevision = byteArrayOf()
+        }
         writeModel.restoreDraftName(savedInstanceState?.getString(STATE_DRAFT))
         restoredInputs = savedInstanceState?.getBundle(STATE_INPUTS)?.let { state ->
             TagField.entries.associateWith { state.getString(it.name).orEmpty() }
@@ -346,7 +414,9 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         super.onSaveInstanceState(outState)
         val savedInputs = if (fieldsLoaded) edited() else restoredInputs ?: writeModel.draftInputs
         if (savedInputs != null) writeModel.saveDraft(savedInputs)
-        outState.putByteArray(STATE_REVISION, draftRevision)
+        val revision = draftRevision ?: writeModel.revision
+        outState.putByteArray(STATE_REVISION, revision)
+        outState.putBoolean(STATE_REVISION_PENDING, revision == null && writeModel.opened != null)
         outState.putString(STATE_DRAFT, writeModel.draftName)
         outState.putParcelable(STATE_COVER_URI, writeModel.pendingCoverUri)
         outState.putBoolean(STATE_COVER_PICKING, writeModel.pickingCover)
@@ -455,20 +525,9 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                 showCover()
                 return@launch
             }
-            val result = withContext(Dispatchers.IO) {
+            val result = runInterruptible(Dispatchers.IO) {
                 TagEditUndo.cleanUp(this@MusicTagEditorActivity)
-                runCatching {
-                    writeModel.opened ?: run {
-                        val stamps = if (block == EditBlock.NONE) files.associateWith { SongFileStamp.capture(it) }
-                            else emptyMap()
-                        val tags = files.map { SongTagIo.read(it) }
-                        TagEditorWriteViewModel.Opened(
-                            SongTagIo.merge(tags),
-                            tags.map { it.cover }.distinctBy { it?.data?.contentHashCode() }.singleOrNull(),
-                            stamps
-                        )
-                    }
-                }
+                runCatching { writeModel.opened ?: writeModel.read(files) }
             }
             val opened = result.getOrNull()
             if (opened == null) {
@@ -478,10 +537,6 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                 setEditable(false)
                 showCover()
                 return@launch
-            }
-            if (block == EditBlock.NONE) {
-                writeModel.opened = opened
-                if (draftRevision == null) draftRevision = opened.revision
             }
             original = opened.fields
             originalCover = opened.cover
@@ -535,10 +590,15 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             writeModel.keepDraft(edited())
             showCover()
             showBlock(block)
+            if (block == EditBlock.NONE) {
+                writeModel.opened = opened
+                opened.stamps.start()
+            } else if (writeModel.opened == null) opened.stamps.cancel()
         }
     }
 
     private fun tryClose() {
+        if (writeModel.state.value == TagEditorWriteState.Saving) return
         val dirty = if (fieldsLoaded) {
             !SongTagIo.changes(original, edited(), coverChange).isEmpty
         } else {
@@ -675,11 +735,7 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
     private fun write(changes: TagChanges) {
         if (!editingAllowed) return
         val opened = checkNotNull(writeModel.opened)
-        if (!opened.revision.contentEquals(draftRevision)) {
-            showChangedNotice()
-            return
-        }
-        writeModel.write(files, changes, opened.stamps)
+        writeModel.write(files, changes, opened.stamps, draftRevision)
         updateEditing()
     }
 
@@ -698,6 +754,10 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
                 binding.root, R.string.music_tag_saving, Snackbar.LENGTH_INDEFINITE
             ).also { it.show() }
             TagEditorWriteState.Changed -> showChangedNotice()
+            TagEditorWriteState.RestoreFailed -> {
+                showNotice(getString(R.string.music_tag_restore_error), copy = false)
+                binding.scrollView.scrollTo(0, 0)
+            }
             is TagEditorWriteState.Failed -> {
                 Snackbar.make(binding.root, getString(R.string.music_tag_failed, state.message), Snackbar.LENGTH_LONG).show()
             }
@@ -761,6 +821,7 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
         internal const val MAX_COVER_BYTES = 10L * 1024 * 1024
         private const val STATE_INPUTS = "inputs"
         private const val STATE_REVISION = "revision"
+        private const val STATE_REVISION_PENDING = "revisionPending"
         private const val STATE_DRAFT = "draft"
         private const val STATE_COVER_URI = "coverUri"
         private const val STATE_COVER_PICKING = "coverPicking"

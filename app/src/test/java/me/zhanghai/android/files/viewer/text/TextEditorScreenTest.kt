@@ -291,6 +291,32 @@ class TextEditorScreenTest {
     }
 
     @Test
+    fun confirmedLossySaveShowsTheBytesActuallyWritten() {
+        val file = textFile("latin.txt", "Grüße".toByteArray(Charsets.ISO_8859_1))
+        val activity = open(file)
+        val latin = activity.menu().findItem(R.id.action_encoding).subMenu!!.let { menu ->
+            (0 until menu.size()).map(menu::getItem).first { it.titleCondensed == "ISO-8859-1" }
+        }
+        activity.supportFragmentManager.fragments.first().onOptionsItemSelected(latin)
+        waitFor("Latin-1") { activity.textEdit()!!.text.toString() == "Grüße" }
+        activity.textEdit()!!.append(" €")
+        activity.action(R.id.action_save)
+        assertEquals(activity.getString(R.string.text_editor_lossy_save_message), dialogMessage())
+        latestDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        runStartedJobs { activity.title.toString() == "latin.txt" && file.readText(Charsets.ISO_8859_1) == "Grüße ?" }
+        waitFor("the actual saved text") { activity.textEdit()!!.text.toString() == "Grüße ?" }
+        // The next lossy save produces the same bytes. StateFlow need not emit a new text state.
+        activity.textEdit()!!.setText("Grüße €")
+        idle()
+        activity.action(R.id.action_save)
+        latestDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        runStartedJobs { activity.title.toString() == "latin.txt" }
+        assertEquals("Grüße ?", activity.textEdit()!!.text.toString())
+    }
+
+    @Test
     fun choosingTheRightEncodingShowsTheTextAndSavesWithoutAsking() {
         val bytes = "Grüße".toByteArray(Charsets.ISO_8859_1)
         val file = textFile("latin.txt", bytes)

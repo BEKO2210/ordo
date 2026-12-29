@@ -54,7 +54,10 @@ class TextEditorViewModel(
     val file = _file.asStateFlow()
     private var skipLoadFile: Path? = null
 
-    private class TextSource(val bytes: ByteArray, val savedText: String? = null, val charset: Charset? = null)
+    private class TextSource(
+        val bytes: ByteArray, val savedText: String? = null, val charset: Charset? = null,
+        val decodedLossy: Boolean = false
+    )
 
     private val _bytesState = MutableStateFlow<DataState<TextSource>>(DataState.Loading())
 
@@ -158,8 +161,8 @@ class TextEditorViewModel(
                         is DataState.Success -> {
                             val source = bytesState.data
                             if (source.savedText != null && source.charset == encoding) {
-                                // Already on screen. Never suspend input or reset the field during a save.
-                                isDecodedLossy = false
+                                // The save already computed what these bytes represent.
+                                isDecodedLossy = source.decodedLossy
                                 _textState.value = DataState.Success(source.savedText)
                                 return@collectLatest
                             }
@@ -193,7 +196,7 @@ class TextEditorViewModel(
     val isTextChanged = MutableStateFlow(false)
 
     private val _writeFileState =
-        MutableStateFlow<ActionState<Pair<Path, String>, Unit>>(ActionState.Ready())
+        MutableStateFlow<ActionState<Pair<Path, String>, String>>(ActionState.Ready())
     val writeFileState = _writeFileState.asStateFlow()
 
     fun writeFile(path: Path, text: String, context: Context) {
@@ -210,25 +213,30 @@ class TextEditorViewModel(
             val argument = path to text
             _writeFileState.value = ActionState.Running(argument)
             val charset = encoding.value
-            val (bytes, digest) = try {
+            val (source, digest) = try {
                 withContext(Dispatchers.Default) {
                     val data = text.toByteArray(charset)
-                    data to sha256(data)
+                    // Finish any necessary decoding while the field is still live.
+                    val (saved, lossy) = if (encodes(charset, text)) text to false else decodeText(data, charset)
+                    TextSource(data, saved, charset, lossy) to sha256(data)
                 }
             } catch (e: CoderMalfunctionError) {
                 _writeFileState.value = ActionState.Error(argument, e)
                 return@launch
+            } catch (e: CharacterCodingException) {
+                _writeFileState.value = ActionState.Error(argument, e)
+                return@launch
             }
+            val bytes = source.bytes
             val listener: (Boolean) -> Unit = { successful ->
                 viewModelScope.launch {
                     if (successful) {
-                        // Our own save is not a change by another app; do not re-decode what is on screen.
                         loadedStamp = withContext(Dispatchers.IO) { path.writeStamp() }
                         loadedContentDigest = digest
                         loadJob?.cancel()?.also { loadJob = null }
                         reloadJob?.cancel()?.also { reloadJob = null }
                         // Only the field knows whether the user kept typing after this snapshot.
-                        _bytesState.value = DataState.Success(TextSource(bytes, text, charset))
+                        _bytesState.value = DataState.Success(source)
                         if (saveAs) {
                             draftStamp = null
                             draftDigest = null
@@ -240,7 +248,7 @@ class TextEditorViewModel(
                         }
                     }
                     _writeFileState.value = if (successful) {
-                        ActionState.Success(argument, Unit)
+                        ActionState.Success(argument, checkNotNull(source.savedText))
                     } else {
                         // The error will be toasted by service so we should never show it in UI, but we
                         // need a non-null value here.

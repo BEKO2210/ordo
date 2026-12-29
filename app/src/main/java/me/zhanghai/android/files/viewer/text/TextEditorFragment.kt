@@ -486,7 +486,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         save(true)
     }
 
-    private fun onWriteFileStateChanged(state: ActionState<Pair<Path, String>, Unit>) {
+    private fun onWriteFileStateChanged(state: ActionState<Pair<Path, String>, String>) {
         when (state) {
             is ActionState.Ready, is ActionState.Running -> updateSaveMenuItem()
             is ActionState.Success -> {
@@ -505,14 +505,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 }
                 // Keystrokes after the snapshot must stay dirty, or the saved bytes replace them.
                 if (savedTextIsCurrent(binding.textEdit.text.toString(), state.argument.second)) {
-                    viewModel.isTextChanged.value = false
+                    setText(state.result)
                 }
                 updateSaveMenuItem()
                 updateTitle()
             }
             // The service toasts write errors; an encoder failure happens before the service and needs its own.
             is ActionState.Error -> {
-                if (state.throwable is CoderMalfunctionError) showToast(R.string.text_editor_encode_failed)
+                if (state.throwable is CoderMalfunctionError || state.throwable is java.nio.charset.CharacterCodingException) {
+                    showToast(R.string.text_editor_encode_failed)
+                }
                 viewModel.finishWritingFile()
             }
         }

@@ -59,6 +59,92 @@ class TagEditorLifecycleRegressionTest {
         unmockkObject(SongTagIo)
     }
 
+    @Test fun fieldsAreEditableWhileHashingAndSaveWaitsForTheOriginal() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val original = SongFileStamp.capture(file)
+        mockkObject(SongFileStamp.Companion)
+        try {
+            every { SongFileStamp.capture(file) } answers {
+                entered.countDown()
+                check(release.await(15, TimeUnit.SECONDS))
+                original
+            }
+            val controller = launch()
+            await { entered.count == 0L }
+            val activity = controller.get()
+            assertTrue(activity.field(TagField.TITLE).isEnabled)
+            activity.field(TagField.TITLE).editText!!.setText("Draft")
+            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionSave, 0)
+            (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertLocked(activity)
+            io.mockk.verify(exactly = 0) { SongTagIo.write(any(), any(), any(), any(), any()) }
+            every { SongTagIo.read(file) } returns SongTags(tags.fields + (TagField.TITLE to "Outside"), tags.cover)
+            release.countDown()
+            await { activity.findViewById<View>(R.id.notice).isShown }
+            assertEquals("Draft", activity.field(TagField.TITLE).editText!!.text.toString())
+            io.mockk.verify(exactly = 0) { SongTagIo.write(any(), any(), any(), any(), any()) }
+        } finally {
+            release.countDown()
+            unmockkObject(SongFileStamp.Companion)
+        }
+    }
+
+    @Test fun closingTheEditorInterruptsTheBackgroundRead() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val stopped = CountDownLatch(1)
+        mockkObject(SongFileStamp.Companion)
+        try {
+            every { SongFileStamp.capture(file) } answers {
+                entered.countDown()
+                try {
+                    check(release.await(15, TimeUnit.SECONDS))
+                    callOriginal()
+                } finally {
+                    stopped.countDown()
+                }
+            }
+            val controller = launch()
+            await { entered.count == 0L }
+            controller.get().finish()
+            destroy(controller)
+            assertTrue(stopped.await(5, TimeUnit.SECONDS))
+        } finally {
+            release.countDown()
+            unmockkObject(SongFileStamp.Companion)
+        }
+    }
+
+    @Test fun rotationWhileHashingKeepsTheDraftAndTheSameRead() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val original = SongFileStamp.capture(file)
+        mockkObject(SongFileStamp.Companion)
+        try {
+            every { SongFileStamp.capture(file) } answers {
+                entered.countDown()
+                check(release.await(15, TimeUnit.SECONDS))
+                original
+            }
+            val controller = launch()
+            await { entered.count == 0L }
+            controller.get().field(TagField.TITLE).editText!!.setText("Draft")
+            controller.recreate()
+            val restored = controller.get()
+            await { restored.field(TagField.TITLE).isEnabled }
+            assertEquals("Draft", restored.field(TagField.TITLE).editText!!.text.toString())
+            release.countDown()
+            val model = ViewModelProvider(restored)[TagEditorWriteViewModel::class.java]
+            await { model.revision != null }
+            io.mockk.verify(exactly = 1) { SongFileStamp.capture(file) }
+        } finally {
+            release.countDown()
+            unmockkObject(SongFileStamp.Companion)
+        }
+    }
+
     @Test fun savingLocksEveryEditorAcrossRotationAndFailureUnlocksIt() {
         val controller = launch()
         val activity = controller.get()
@@ -78,6 +164,14 @@ class TagEditorLifecycleRegressionTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue(entered.await(10, TimeUnit.SECONDS))
             assertLocked(activity)
+            val preview = ShadowDialog.getLatestDialog()
+            activity.onBackPressedDispatcher.onBackPressed()
+            assertSame("Back must not offer to discard a confirmed save", preview, ShadowDialog.getLatestDialog())
+            val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+            (0 until toolbar.childCount).map(toolbar::getChildAt)
+                .single { it.contentDescription == activity.getString(R.string.close) }.performClick()
+            assertSame("The toolbar must also wait for the save", preview, ShadowDialog.getLatestDialog())
+            assertFalse(activity.isFinishing)
             controller.recreate()
             val restored = controller.get()
             await { restored.field(TagField.TITLE).editText!!.text.toString() == "Draft" }

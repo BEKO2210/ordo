@@ -4421,10 +4421,10 @@ internal fun addRestoreSize(size: Long, addedSize: Long): Long {
 private const val RESTORE_BUFFER_SIZE = 64 * 1024
 
 /** A cloud provider may start with a pipe or an anonymous temporary file. */
-internal fun backupTargetLost(opened: StructStat?, written: StructStat?): Boolean =
+internal fun backupTargetLost(opened: StructStat?, written: StructStat?, local: Boolean): Boolean =
     opened != null && OsConstants.S_ISREG(opened.st_mode) && opened.st_nlink > 0L &&
         written != null && OsConstants.S_ISREG(written.st_mode) &&
-        (written.st_nlink == 0L || written.st_size == 0L)
+        (written.st_nlink == 0L || (local && written.st_size == 0L))
 
 private fun backupStat(fd: java.io.FileDescriptor): StructStat? =
     try {
@@ -4589,7 +4589,8 @@ class BackupJob(
                 }
                 backupStat(fileDescriptor)
             }
-            if (backupTargetLost(openedStat, writtenStat) || targetLostAfterClose(writtenStat)) {
+            val local = target.scheme == "file" || target.authority == EXTERNAL_STORAGE_AUTHORITY
+            if (backupTargetLost(openedStat, writtenStat, local) || targetLostAfterClose(writtenStat)) {
                 // The name might already belong to another file. Forget the cleanup record without deleting it.
                 markBackupFinished(target)
                 postIfCurrent(BackupStatus.Failed(null, false, getString(R.string.backup_failed_target_gone)))
@@ -4817,17 +4818,17 @@ class BackupJob(
     }
 
     private fun targetLostAfterClose(written: StructStat?): Boolean {
-        if (target.scheme == "file") return File(requireNotNull(target.path)).length() == 0L
-        if (written == null || !OsConstants.S_ISREG(written.st_mode)) return false
+        val writtenSize = written?.takeIf { OsConstants.S_ISREG(it.st_mode) }?.st_size
+        fun lost(size: Long) = size == 0L || (writtenSize != null && size != writtenSize)
+        if (target.scheme == "file") return lost(File(requireNotNull(target.path)).length())
         // Cloud providers may publish asynchronously or only allow writes. Android's
         // storage provider exposes the actual file on internal storage or USB.
-        if (target.authority != EXTERNAL_STORAGE_AUTHORITY) return false
+        if (target.authority != EXTERNAL_STORAGE_AUTHORITY || (written != null && writtenSize == null)) return false
         return try {
             service.contentResolver.openFileDescriptor(target, "r")?.use {
                 val current = backupStat(it.fileDescriptor) ?: return@use false
-                backupTargetLost(written, current) || (OsConstants.S_ISREG(current.st_mode) &&
-                    (current.st_dev != written.st_dev || current.st_ino != written.st_ino ||
-                        current.st_size != written.st_size))
+                // A read through FUSE can have a different device and inode from the writer.
+                OsConstants.S_ISREG(current.st_mode) && lost(current.st_size)
             } ?: true
         } catch (e: IOException) {
             e.printStackTrace()

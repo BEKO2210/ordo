@@ -26,6 +26,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.mockk.every
@@ -55,6 +56,8 @@ import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.Failure
+import me.zhanghai.android.files.util.Loading
+import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
@@ -272,6 +275,27 @@ class FileListFragmentTest {
             test()
         } finally {
             Settings.DESIGN.putValue("classic")
+        }
+    }
+
+    @Test
+    fun startingANewSelectionDuringPartialResultsDoesNotBringBackOldChecks() {
+        file("important.pdf")
+        file("junk.txt")
+        launch()
+        val old = item("important.pdf")
+        val current = item("junk.txt")
+        val rows = viewModel.fileListLiveData as MutableLiveData<Stateful<List<FileItem>>>
+        for (selectAll in listOf(false, true)) {
+            fragment.clearSelectedFiles()
+            fragment.selectFile(old, true)
+            rows.value = Loading(listOf(current))
+            assertFalse(selectionBar.isVisible)
+            assertEquals(setOf(old.name), selectedNames())
+            if (selectAll) adapter.selectAllFiles() else fragment.selectFile(current, true)
+            rows.value = Success(listOf(old, current))
+            assertEquals(setOf(current.name), selectedNames())
+            assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
         }
     }
 

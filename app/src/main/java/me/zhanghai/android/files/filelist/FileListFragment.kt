@@ -2466,11 +2466,16 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     }
 
     override fun selectFile(file: FileItem, selected: Boolean) {
-        viewModel.selectFile(file, selected)
+        selectFiles(fileItemSetOf(file), selected)
     }
 
     override fun selectFiles(files: FileItemSet, selected: Boolean) {
-        viewModel.selectFiles(files, selected)
+        // A first check starts a new selection even if a partial listing still has pending paths.
+        if (selected && files.isNotEmpty() && visibleSelection.isEmpty()) {
+            viewModel.replaceSelectedFiles(files)
+        } else {
+            viewModel.selectFiles(files, selected)
+        }
     }
 
     override fun openFile(file: FileItem) {

@@ -7,8 +7,6 @@ package me.zhanghai.android.files.viewer.audio
 
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.logging.Level
@@ -62,39 +60,48 @@ class TagChanges(val fields: Map<TagField, String>, val cover: CoverChange = Cov
 internal class SongChangedException(file: File, cause: Throwable? = null) :
     IOException("$file changed since it was opened", cause)
 
-/** Replacement by rename changes the Unix file key (device and inode). On coarse storage even an
- * in-place edit can keep both size and time, so include the bytes as well. */
-class SongFileStamp private constructor(internal val digest: ByteArray) {
+/** Remounting a volume may change file keys and timestamps without changing a song. */
+class SongFileStamp private constructor(private val size: Long, internal val digest: ByteArray) {
     companion object {
         fun capture(file: File): SongFileStamp {
-            val attributes = Files.readAttributes(file.toPath(), BasicFileAttributes::class.java)
             val digest = MessageDigest.getInstance("SHA-256")
-            digest.update("${attributes.fileKey()}:${attributes.size()}:${attributes.lastModifiedTime()}\u0000".toByteArray())
-            file.inputStream().buffered().use { input ->
+            var size = 0L
+            file.inputStream().use { input ->
                 val buffer = ByteArray(64 * 1024)
                 while (true) {
+                    if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
                     val count = input.read(buffer)
                     if (count < 0) break
+                    size += count
                     digest.update(buffer, 0, count)
                 }
             }
-            return SongFileStamp(digest.digest())
+            return SongFileStamp(size, digest.digest())
         }
     }
 
-    fun requireCurrent(file: File) {
+    internal fun requireSize(file: File) {
+        if (!file.isFile || file.length() != size) throw SongChangedException(file)
+    }
+
+    fun requireCurrent(file: File): SongFileStamp {
+        requireSize(file)
         val current = try {
             capture(file)
         } catch (e: IOException) {
             throw SongChangedException(file, e)
         }
-        if (!digest.contentEquals(current.digest)) throw SongChangedException(file)
+        if (current.size != size || !digest.contentEquals(current.digest)) throw SongChangedException(file)
+        return current
     }
 }
 
 /** A song [SongTagIo.write] just changed, and its [backup] for undo. */
-class SongEdit(val file: File, val backup: File) {
-    private val stamp = if (file.isFile) SongFileStamp.capture(file) else null
+class SongEdit(
+    val file: File,
+    val backup: File,
+    private val stamp: SongFileStamp? = if (file.isFile) SongFileStamp.capture(file) else null
+) {
 
     internal fun requireCurrent() = (stamp ?: throw SongChangedException(file)).requireCurrent(file)
 
@@ -141,7 +148,7 @@ object SongTagIo {
 
     /**
      * Writes [changes] into [file]. Returns the backup of the original (in [backupDir]) for undo. On any failure the
-     * original is untouched and the exception is thrown. [beforeReplace] is for tests that simulate a failure.
+     * original is untouched and the exception is thrown. [beforeReplace] sees the verified copy before publication.
      */
     fun write(
         file: File,
@@ -151,9 +158,16 @@ object SongTagIo {
         beforeReplace: (File) -> Unit = {}
     ): File =
         withPartFile(file.parentFile!!, file.extension) { temp ->
-            openStamp.requireCurrent(file)
+            // Check the bytes once, at the last possible moment inside replace().
+            openStamp.requireSize(file)
             file.copyTo(temp)
-            val audio = AudioFileIO.read(temp)
+            val audio = try {
+                AudioFileIO.read(temp)
+            } catch (e: Exception) {
+                // A replacement may not even be a song anymore.
+                openStamp.requireCurrent(file)
+                throw e
+            }
             val tag = audio.tagOrCreateAndSetDefault
             for ((field, value) in changes.fields) {
                 if (value.isBlank()) tag.deleteField(field.key) else tag.setField(field.key, value.trim())
