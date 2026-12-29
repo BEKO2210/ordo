@@ -105,6 +105,7 @@ class WebDavCopyMoveTest {
 
     @Test(timeout = 10_000)
     fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        val server = target.fileSystem.provider()
         val response = Client.findProperties(source, true)
         var size = 3L
         every { response.size } answers { size }
@@ -114,7 +115,7 @@ class WebDavCopyMoveTest {
         }
         every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
         // The shared response now reports four bytes for the target as well. Only the source grew.
-        every { target.fileSystem.provider().newInputStream(target) } returns byteArrayOf(1, 2, 3).inputStream()
+        every { server.newInputStream(target) } returns byteArrayOf(1, 2, 3).inputStream()
         every { Client.put(part) } answers {
             object : ByteArrayOutputStream() {
                 override fun close() { size = 4L }
@@ -125,7 +126,7 @@ class WebDavCopyMoveTest {
 
         verify(exactly = 0) { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
-        verify(exactly = 1) { target.fileSystem.provider().delete(target) }
+        verify(exactly = 1) { server.delete(target) }
     }
     @Test(timeout = 10_000)
     fun aStaleListingDoesNotRefuseAnUnchangedMove() {
