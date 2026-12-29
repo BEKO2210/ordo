@@ -60,6 +60,8 @@ Current version 1.4.0 · [all releases](https://github.com/BEKO2210/ordo/release
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
 
+While Ordo replaces a picture, saves a local file or writes a temporary copy, its folder and parent folders may be in use. Wait for the operation to finish before renaming, moving or deleting those folders.
+
 In the New design, tapping an installed app opens an action sheet with its icon and name, plus symbols for Open, App info, Save APK and Uninstall. Open appears only for launchable apps; Uninstall only for non-system apps. Classic keeps its text popup.
 
 From a folder’s menu, **Open in terminal** can start Termux or a TermHere-compatible app; Ordo asks each time unless you choose a default terminal in Settings or in the chooser. If Termux blocks the command or lacks storage access, Ordo shows the matching setup command and can copy it before opening Termux.

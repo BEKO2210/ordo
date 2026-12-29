@@ -57,6 +57,8 @@ Für eine beschreibbare lokale Datei `bild.jpg` liegt das Rezept als `bild.jpg.o
 
 **Tresor:** Kommt ein Bild in den Tresor, geht sein Rezept verschlüsselt mit und die Datei daneben verschwindet, sofern sie sich löschen lässt; aus dem Tresor zurückgelegt, liegt es wieder beim Bild. Im Tresor zeigt der Betrachter das Original ohne Bearbeitung. Eine Tresorsicherung enthält das Rezept als eigene Datei; beim Einspielen kommt es wieder zu seinem Bild. Jede Datei behält auf dem Weg durch den Tresor ihr Änderungsdatum, wo das Laufwerk es annimmt.
 
+Während Ordo ein Bild ersetzt, kannst du den lokalen Zielordner und seine übergeordneten Ordner weder umbenennen noch verschieben oder löschen. Das gilt auch für den Papierkorb. Scheitert die Übertragung, kann Ordo das bisherige Rezept wieder dem alten Bild zuordnen. Nach erfolgreichem Ersetzen durch Verschieben räumt Ordo die alten Begleitdateien auch bei Abbruch auf.
+
 ## Pixel- und Operationsmodell
 
 Der plattformunabhängige Kern verwendet zeilenweise, nicht vormultiplizierte RGBA-Werte in `FloatArray`. RGB liegt in linearem Licht, Alpha linear im Bereich 0 bis 1. Werte außerhalb 0 bis 1 bleiben während der Rechnung erhalten und werden erst bei der Bitmap-Ausgabe begrenzt. Bitmap-Ein- und Ausgabe wandeln mit der sRGB-Transferfunktion.

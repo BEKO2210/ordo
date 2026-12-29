@@ -57,6 +57,8 @@ For a writable local file `bild.jpg`, the recipe is stored as `bild.jpg.ordo-edi
 
 **Vault:** When a picture goes into the vault, its recipe goes along encrypted and the file beside it disappears, provided it can be deleted; restored from the vault, it lies beside the picture again. In the vault, the viewer shows the original without the edit. A vault backup contains the recipe as a file of its own; restoring the backup puts it back with its picture. Every file keeps its modification date on the way through the vault, where the drive accepts it.
 
+While replacing a picture, Ordo blocks renaming, moving, trashing or deleting the local destination folder and its parents. If the transfer fails, Ordo can restore the original picture’s recipe. Once a move has replaced the picture, Ordo cleans up the old sidecars even if the operation is cancelled.
+
 ## Pixel and operation model
 
 The platform-independent core uses row-wise, non-premultiplied RGBA values in `FloatArray`. RGB is in linear light, with linear alpha in the range from 0 to 1. Values outside 0 to 1 are retained during calculation and clamped only when outputting the bitmap. Bitmap input and output convert using the sRGB transfer function.
