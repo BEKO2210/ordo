@@ -517,10 +517,20 @@ internal fun File.deleteTree(entry: TrashEntry? = null, batch: DeletedFiles? = n
             e.printStackTrace()
             return false
         }
-    } else if (!delete()) {
-        if (isLink()) return false
-        listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree(entry, batch) }
-        if (!delete()) return false
+    } else {
+        fun removeIfFree() = LinuxCopyMove.withNameLock {
+            ImageFileUnits.requireFolderAvailable(this)
+            delete()
+        }
+        try {
+            if (!removeIfFree()) {
+                if (isLink()) return false
+                listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree(entry, batch) }
+                if (!removeIfFree()) return false
+            }
+        } catch (_: IOException) {
+            return false
+        }
     }
     if (original != null) batch?.deleted(original, video)
     return true

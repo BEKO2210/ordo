@@ -1528,6 +1528,11 @@ class DeleteFileJob(
         // The folders of what was skipped stay without another question.
         val retainedDirectories = mutableSetOf<String>()
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(directory: Path, attributes: BasicFileAttributes): FileVisitResult {
+                ImageFileUnits.checkFolder(directory)
+                return FileVisitResult.CONTINUE
+            }
+
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 if (ImageFileUnits.wasHandled(file) || file != path && ImageFileUnits.accompaniesPicture(file)) {
@@ -1719,6 +1724,7 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
                     if (e is InterruptedIOException && e.isJobCancel()) throw e
                     e.printStackTrace()
                 }
+                ImageFileUnits.checkFolder(directory)
                 // False when the target directory already existed: the walk then merges and must not take its colour.
                 val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
                 var finalTarget = directoryInTarget
@@ -3174,10 +3180,10 @@ private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: 
         },
         {
             val options = arrayOf(StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            if (FileSnapshot.existing(target) != before) throw FileInUseException(target.toString())
+            if (!FileSnapshot.unchanged(target, before)) throw FileInUseException(target.toString())
             ImageFileUnits.transfer(temp, target, true, options) {
                 LinuxCopyMove.withNameLock {
-                    if (FileSnapshot.existing(target) != before) throw FileInUseException(target.toString())
+                    if (!FileSnapshot.unchanged(target, before)) throw FileInUseException(target.toString())
                     temp.moveTo(target, *options)
                 }
             }
@@ -3200,7 +3206,7 @@ internal fun writeForeignReplacing(file: Path, content: ByteArray, writeTo: (Pat
         var partCreated = false
         try {
             CopyPublication(file) {
-                if (FileSnapshot.existing(file) != before) throw FileInUseException(file.toString())
+                if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
             }.run {
                 ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
                         part, _ ->

@@ -20,6 +20,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newDirectoryStream
@@ -81,6 +82,51 @@ class DocumentMoveTest {
     /** Every file with its content. */
     private fun state() = root.walkTopDown().filter { it.isFile }
         .associate { it.relativeTo(root).path to it.readText() }
+
+    @Test
+    fun aCachedDocumentIdCannotAuthorizeDeletingARenamedSource() {
+        val server = NioTestFileSystem()
+        val target = folder.newFolder("server").resolve("song.txt")
+        server.afterMove = { provider.reportedName = "renamed.txt" }
+        assertThrows(me.zhanghai.android.files.provider.common.FileInUseException::class.java) {
+            path("a/song.txt").moveTo(server.path(target))
+        }
+        assertEquals("new", File(root, "a/song.txt").readText())
+        assertEquals("new", target.readText())
+    }
+
+    @Test
+    fun manyMovesUseFreshRowsWithoutRelistingTheFolderOrItsParents() {
+        val count = 48
+        repeat(count) { file("a/deep/album/$it.txt", "content-$it") }
+        val destination = folder.newFolder("server")
+        val server = NioTestFileSystem()
+        var targetStats = 0
+        var targetWrites = 0
+        server.beforeReadAttributes = { ++targetStats }
+        server.beforeCreate = { ++targetWrites }
+        server.beforeMove = { _, _ -> ++targetWrites }
+        server.beforeSetTimes = { ++targetWrites }
+        server.beforeList = { error("Unexpected target listing") }
+        server.beforeRead = { error("Unexpected download") }
+        val album = path("a/deep/album")
+        val children = album.newDirectoryStream().use { it.toList() }
+        provider.listings = 0
+        provider.rows = 0
+        for (child in children) {
+            val name = child.fileName.toString()
+            val target = File(destination, name)
+            child.moveTo(server.path(target))
+            assertEquals("content-" + name.removeSuffix(".txt"), target.readText())
+        }
+        assertEquals(count, children.size)
+        assertEquals(0, provider.listings)
+        assertEquals(2 * count, provider.rows)
+        // Target and part existence, then at most one extra query for the published file.
+        assertTrue("target stats: $targetStats", targetStats <= 3 * count)
+        assertEquals(3 * count, targetWrites)
+        assertTrue(album.newDirectoryStream().use { it.none() })
+    }
 
     @Test
     fun replacingWorksForCopyAndMove() {
@@ -208,7 +254,10 @@ class DocumentMoveTest {
         var failWrites = false
         var shortReads = false
         var reportedSize: Long? = null
+        var reportedName: String? = null
         var listError: String? = null
+        var listings = 0
+        var rows = 0
         var beforeDelete: () -> Unit = {}
         var afterDelete: () -> Unit = {}
         var afterOpenWrite: (File) -> Unit = {}
@@ -228,6 +277,7 @@ class DocumentMoveTest {
         ): Cursor {
             val file = fileOf(uri)
             val isChildren = uri.lastPathSegment == "children"
+            if (isChildren) ++listings else ++rows
             if (!file.exists()) throw FileNotFoundException(uri.toString())
             val cursor = object : MatrixCursor(
                 arrayOf(
@@ -241,7 +291,7 @@ class DocumentMoveTest {
             val files = if (!isChildren) listOf(file) else if (listError == null) file.listFiles()!!.toList() else emptyList()
             for (child in files) {
                 cursor.addRow(arrayOf<Any?>(
-                    "/" + child.relativeTo(root).path, child.name,
+                    "/" + child.relativeTo(root).path, if (isChildren) child.name else reportedName ?: child.name,
                     if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain", reportedSize ?: child.length(), child.lastModified(), 0
                 ))
             }

@@ -10,6 +10,7 @@ import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -48,12 +49,13 @@ class ConcurrentMoveFileJobTest : FileJobTestBase() {
         try {
             assertTrue(checked.await(20, TimeUnit.SECONDS))
             secondThread.start()
-            val lock = LinuxCopyMove.nameLock
+            val name = File(alias, second.name).path()
             val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
-            while (!lock.hasQueuedThread(secondThread) && !two.isDone && System.nanoTime() < deadline) {
+            while (!ImageFileUnits.queuedForRename(name, secondThread) && !two.isDone && System.nanoTime() < deadline) {
                 Thread.yield()
             }
-            assertTrue(lock.hasQueuedThread(secondThread) || two.isDone)
+            assertTrue(ImageFileUnits.queuedForRename(name, secondThread))
+            assertFalse(LinuxCopyMove.nameLock.isLocked)
         } finally {
             release.countDown()
         }

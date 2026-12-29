@@ -54,6 +54,7 @@ object SyscallLog {
     val xattrs = mutableMapOf<String, MutableMap<String, ByteArray>>()
     /** Folders that are volumes of their own: a rename from one to another, or to the rest of the disk, is refused. */
     var volumes = listOf<String>()
+    var inode: (Long) -> Long = { it }
     /** Folders by a path only the provider can open, as root can: java.io.File finds nothing there. */
     var onlyForTheProvider = mapOf<String, String>()
 
@@ -61,6 +62,7 @@ object SyscallLog {
 
     fun reset() {
         volumes = listOf()
+        inode = { it }
         onlyForTheProvider = mapOf()
         calls.clear()
         before = {}
@@ -143,7 +145,8 @@ class ShadowSyscall {
         fun time(name: String) = (a.getValue(name) as FileTime).toInstant().let { StructTimespec(it.epochSecond, it.nano.toLong()) }
         val size = a.getValue("size") as Long
         return StructStat(
-            (a.getValue("dev") as Long) + SyscallLog.volumeOf(path.toString()) + 1, a.getValue("ino") as Long, a.getValue("mode") as Int, (a.getValue("nlink") as Int).toLong(),
+            (a.getValue("dev") as Long) + SyscallLog.volumeOf(path.toString()) + 1,
+            SyscallLog.inode(a.getValue("ino") as Long), a.getValue("mode") as Int, (a.getValue("nlink") as Int).toLong(),
             a.getValue("uid") as Int, a.getValue("gid") as Int, a.getValue("rdev") as Long, size, 4096, (size + 511) / 512,
             time("lastAccessTime"), time("lastModifiedTime"), time("ctime")
         )

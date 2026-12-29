@@ -7,6 +7,7 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.linux.LinuxFileKey
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 
 /** A name can be reused with the same size and timestamp. Compare the key too, where available. */
 internal data class FileSnapshot private constructor(
@@ -15,7 +16,15 @@ internal data class FileSnapshot private constructor(
     companion object {
         fun read(path: Path): FileSnapshot = FreshFileAttributes.read {
             val attributes = path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+            from(path, attributes)
+        }
+
+        fun from(path: Path, attributes: BasicFileAttributes) =
             FileSnapshot(attributes.fileKey(), ForeignCopyMove.movedFileState(path) { attributes }, attributes.isSymbolicLink)
+
+        fun unchanged(path: Path, previous: FileSnapshot?): Boolean {
+            val current = existing(path)
+            return previous?.matches(path, current) ?: (current == null)
         }
 
         fun existing(path: Path): FileSnapshot? = try {
@@ -25,25 +34,47 @@ internal data class FileSnapshot private constructor(
         }
     }
 
+    fun sameIdentity(path: Path, current: FileSnapshot): Boolean =
+        link == current.link && (key == current.key ||
+            key is LinuxFileKey && current.key is LinuxFileKey && state != null &&
+                key.matches(current.key, path.toString()))
+
+    fun matches(path: Path, current: FileSnapshot?): Boolean =
+        current != null && state == current.state && sameIdentity(path, current)
+
+    // A provider can publish size or time after close. Only the bytes may confirm such a write.
+    fun checkWritten(path: Path, verifyContent: () -> Unit) {
+        val current = read(path)
+        if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
+        if (!path.isLinuxPath && state != current.state) verifyContent()
+        else ForeignCopyMove.requireUnchanged(path, state, current.state)
+    }
+
     fun check(path: Path) {
         val current = read(path)
-        if (key != current.key || link != current.link) throw FileInUseException(path.toString())
+        if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
         ForeignCopyMove.requireUnchanged(path, state, current.state)
     }
 }
 
 /** Run the caller's last checks at the provider's actual part rename, before an old name can be lost. */
-internal class CopyPublication(private val target: Path, private val check: () -> Unit) {
+internal class CopyPublication(
+    private val target: Path,
+    private val beforeLock: () -> Unit = {},
+    private val check: () -> Unit
+) {
     private var published = false
-    private var key: Any? = null
+    private var result: FileSnapshot? = null
 
     fun run(copy: () -> Unit) {
         val previous = pending.get()
         pending.set(this)
         try {
             copy()
-            if (published && key != null && FileSnapshot.read(target).key != key) {
-                throw FileInUseException(target.toString())
+            result?.let { before ->
+                if (before.key != null && !before.sameIdentity(target, FileSnapshot.read(target))) {
+                    throw FileInUseException(target.toString())
+                }
             }
         } finally {
             pending.set(previous)
@@ -52,6 +83,10 @@ internal class CopyPublication(private val target: Path, private val check: () -
 
     companion object {
         private val pending = ThreadLocal<CopyPublication>()
+
+        fun beforeLocalRename(target: Path) {
+            pending.get()?.takeIf { !it.published && it.target == target }?.beforeLock?.invoke()
+        }
 
         fun publish(name: String, part: Path? = null, rename: () -> Unit) {
             val guard = pending.get()
@@ -62,11 +97,16 @@ internal class CopyPublication(private val target: Path, private val check: () -
             guard.published = true
             val result = FileSnapshot.read(guard.target)
             // Remote keys can be the document URI or the path itself, which changes at rename.
-            val id = staged?.key
-            if (id != null && (id is LinuxFileKey || id !is android.os.Parcelable) && result.key != id) {
-                throw FileInUseException(name)
+            if (staged != null) {
+                val id = staged.key
+                val changed = when (id) {
+                    is LinuxFileKey -> !staged.matches(guard.target, result)
+                    null, is android.os.Parcelable -> false
+                    else -> id != result.key
+                }
+                if (changed) throw FileInUseException(name)
             }
-            guard.key = result.key
+            guard.result = result
         }
     }
 }

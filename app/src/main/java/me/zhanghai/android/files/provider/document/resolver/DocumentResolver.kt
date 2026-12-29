@@ -22,6 +22,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.copyTo
@@ -502,7 +503,21 @@ object DocumentResolver {
         // A null projection means all supported columns should be included according to
         // [DocumentsProvider.queryDocument]. This is fine for functionality and performance as
         // DocumentsProviderHelper in DocumentsUI is doing the same thing.
-        return query(uri, null, null)
+        val cursor = query(uri, null, null)
+        if (FreshFileAttributes.required && path.displayName != null) {
+            try {
+                cursor.moveToFirstOrThrow()
+                val name = cursor.getString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                if (name != null && name != path.displayName) {
+                    pathDocumentIdCache -= path
+                    throw FileInUseException(path.toString())
+                }
+            } catch (e: Exception) {
+                cursor.close()
+                throw e
+            }
+        }
+        return cursor
     }
 
     @Throws(ResolverException::class)
@@ -593,7 +608,9 @@ object DocumentResolver {
 
     @Throws(ResolverException::class)
     private fun queryDocumentId(path: Path): String {
-        pathDocumentIdCache[path]?.takeUnless { FreshFileAttributes.required }?.let { return it }
+        // Fresh attributes need a new document row, not a new listing of every ancestor.
+        // Query by ID so an unrelated file now occupying this name is never deleted instead.
+        pathDocumentIdCache[path]?.let { return it }
         val parentPath = path.parent
         val treeUri = path.treeUri
         val documentId = if (parentPath != null) {

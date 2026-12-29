@@ -9,7 +9,10 @@ import android.system.Os
 import android.system.ErrnoException
 import android.system.OsConstants
 import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.mockkStatic
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import io.mockk.unmockkStatic
 import java.io.File
 import java.io.IOException
@@ -78,6 +81,57 @@ class LinuxCopyMoveFilesTest {
 
     /** Source and target on two drives: a rename cannot do it. */
     private fun twoDrives() = on("rename ${source.path}") { fail(OsConstants.EXDEV) }
+
+    private fun withRecycledInodes(action: () -> Unit) {
+        var inode = 0L
+        mockkObject(DuplicateStamp.Companion)
+        try {
+            every { DuplicateStamp.fileSystemType(any()) } returns "exfat"
+            SyscallLog.inode = { ++inode }
+            action()
+        } finally {
+            SyscallLog.inode = { it }
+            unmockkObject(DuplicateStamp.Companion)
+        }
+    }
+
+    @Test
+    fun onlyAFileSystemKnownToRecycleInodesMayIgnoreTheDifference() {
+        val original = LinuxFileKey(3, 10)
+        mockkObject(DuplicateStamp.Companion)
+        try {
+            for (type in listOf("vfat", "exfat", "ext4", "unknown")) {
+                every { DuplicateStamp.fileSystemType(any()) } returns type
+                assertEquals(type in setOf("vfat", "exfat"), original.matches(LinuxFileKey(3, 11), target.path))
+                assertFalse(original.matches(LinuxFileKey(4, 10), target.path))
+            }
+        } finally {
+            unmockkObject(DuplicateStamp.Companion)
+        }
+    }
+
+    @Test
+    fun recycledCardInodesDoNotPreventReplacementOrTheFinalMoveChecks() {
+        target.writeText("previous")
+        twoDrives()
+        withRecycledInodes { move(replace = true) }
+        assertFalse(source.exists())
+        assertOnlyTheTarget()
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun aSameSizeChangeDuringDirectorySyncKeepsTheSourceEvenWithAStableInode() {
+        twoDrives()
+        on("fsync $folder") {
+            val time = target.lastModified()
+            target.writeText("changed")
+            assertTrue(target.setLastModified(time + 60_000))
+        }
+        assertThrows(FileInUseException::class.java) { move() }
+        assertEquals("content", source.readText())
+        assertOnlyTheTarget("changed")
+    }
 
     private fun assertOnlyTheTarget(text: String = "content") {
         assertEquals(listOf("photo.jpg"), folder.list()!!.toList())

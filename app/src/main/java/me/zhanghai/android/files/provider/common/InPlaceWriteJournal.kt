@@ -31,6 +31,7 @@ import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.LinuxPath
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.showToast
 
 internal class InPlaceWriteJournal(private val directory: File) {
@@ -38,16 +39,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
     private val notified = ConcurrentHashMap.newKeySet<String>()
 
     // Recovery and a new save must exclude each other for this name, even during long reads.
-    fun <T> withTarget(target: Path, action: () -> T): T {
-        val owner = LinuxCopyMove.withNameLock { writing.putIfAbsent(target, Thread.currentThread()) }
-        if (owner == Thread.currentThread()) return action()
-        if (owner != null) throw FileInUseException(target.toString())
-        try {
-            return action()
-        } finally {
-            writing.remove(target)
-        }
-    }
+    fun <T> withTarget(target: Path, action: () -> T): T = withReservation(target, action)
 
     fun write(target: Path, content: ByteArray, writeTo: (Path) -> Unit) = withTarget(target) {
         recoverTarget(target)
@@ -97,18 +89,14 @@ internal class InPlaceWriteJournal(private val directory: File) {
             }
             writeRecord(record, fields)
             prepared = true
-            LinuxCopyMove.withNameLock {
+            LinuxCopyMove.withLocalNameLock(target) {
                 val current = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
                 if (before.fileKey() != current.fileKey() || before.size() != current.size() ||
                     before.lastModifiedTime() != current.lastModifiedTime()) throw FileInUseException(target.toString())
             }
             try {
                 writeTo(target)
-                val written = verify(target, fields.getProperty("new"))
-                LinuxCopyMove.withNameLock {
-                    written.check(target)
-                    finish(record, backup)
-                }
+                verify(target, fields.getProperty("new")) { finish(record, backup) }
             } catch (e: Exception) {
                 try {
                     LinuxCopyMove.duringCleanup { restore(target, record, backup, fields, content) }
@@ -224,7 +212,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
                 throw IOException("Cannot read the complete recovery copy: $backup")
             }
             FileInputStream(backup).use { input ->
-                LinuxCopyMove.withNameLock {
+                LinuxCopyMove.withLocalNameLock(target) {
                     if (seen == null) throw FileInUseException(target.toString())
                     seen.check(target)
                     target.newOutputStream()
@@ -233,9 +221,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
                     ForeignCopyMove.syncIfLocal(output)
                 }
             }
-            val restored = verify(target, fields.getProperty("old"))
-            LinuxCopyMove.withNameLock {
-                restored.check(target)
+            verify(target, fields.getProperty("old")) {
                 try {
                     target.setLastModifiedTime(FileTime.fromMillis(fields.getProperty("time").toLong()))
                 } catch (_: UnsupportedOperationException) {
@@ -244,20 +230,24 @@ internal class InPlaceWriteJournal(private val directory: File) {
                 finish(record, backup)
             }
         } else {
-            val verified = verify(target, checkNotNull(current))
-            LinuxCopyMove.withNameLock {
-                verified.check(target)
-                finish(record, backup)
-            }
+            verify(target, checkNotNull(current)) { finish(record, backup) }
         }
     }
 
-    private fun verify(target: Path, expected: String): FileSnapshot {
+    private fun verify(target: Path, expected: String, finish: () -> Unit) {
         val before = FileSnapshot.read(target)
         val size = expected.substringBefore(':').toLong()
-        if (target.newInputStream().use { fingerprint(it, size) } != expected) throw IOException("Incomplete write: $target")
+        fun checkContent() {
+            if (target.newInputStream().use { fingerprint(it, size) } != expected) {
+                throw IOException("Incomplete write: $target")
+            }
+        }
+        checkContent()
         if (target is LinuxPath) LinuxCopyMove.syncFile(target.toByteString())
-        return before
+        LinuxCopyMove.withLocalNameLock(target) {
+            before.checkWritten(target, ::checkContent)
+            finish()
+        }
     }
 
     private fun keep(record: File, backup: File, fields: Properties, cause: Exception) {
@@ -297,21 +287,6 @@ internal class InPlaceWriteJournal(private val directory: File) {
         LinuxCopyMove.syncDirectoryOf(record.path, requireSync = true)
     }
 
-    private fun fingerprint(input: InputStream, limit: Long = Long.MAX_VALUE): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val buffer = ByteArray(64 * 1024)
-        var size = 0L
-        while (true) {
-            if (Thread.interrupted()) throw InterruptedIOException()
-            val read = input.read(buffer)
-            if (read < 0) break
-            size += read
-            if (size > limit) throw IOException("File exceeds the recorded size")
-            digest.update(buffer, 0, read)
-        }
-        return "$size:" + digest.digest().joinToString("") { "%02x".format(it) }
-    }
-
     private fun notifyKept(backup: File) {
         if (!notified.add(backup.path)) return
         try {
@@ -341,6 +316,23 @@ internal class InPlaceWriteJournal(private val directory: File) {
     companion object {
         private val writing = ConcurrentHashMap<Path, Thread>()
 
+        fun <T> withReservation(target: Path, action: () -> T): T {
+            val owner = LinuxCopyMove.withNameLock { writing.putIfAbsent(target, Thread.currentThread()) }
+            if (owner == Thread.currentThread()) return action()
+            if (owner != null) throw FileInUseException(target.toString())
+            try {
+                return action()
+            } finally {
+                writing.remove(target)
+            }
+        }
+
+        fun hasWriterUnder(folder: java.nio.file.Path) = writing.keys.any {
+            it.isLinuxPath && it.toFile().toPath().normalize().let { file ->
+                file.startsWith(folder) && (file != folder || writing[it] != Thread.currentThread())
+            }
+        }
+
         fun requireAvailable(path: Path) {
             val owner = writing[path]
             if (owner != null && owner != Thread.currentThread()) throw FileInUseException(path.toString())
@@ -352,4 +344,19 @@ internal class InPlaceWriteJournal(private val directory: File) {
 
 internal val inPlaceWrites: InPlaceWriteJournal by lazy {
     InPlaceWriteJournal(File(application.noBackupFilesDir, "in-place-writes"))
+}
+
+internal fun fingerprint(input: InputStream, limit: Long = Long.MAX_VALUE): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    var size = 0L
+    while (true) {
+        if (Thread.interrupted()) throw InterruptedIOException()
+        val read = input.read(buffer)
+        if (read < 0) break
+        size += read
+        if (size > limit) throw IOException("File exceeds the recorded size")
+        digest.update(buffer, 0, read)
+    }
+    return "$size:" + digest.digest().joinToString("") { "%02x".format(it) }
 }

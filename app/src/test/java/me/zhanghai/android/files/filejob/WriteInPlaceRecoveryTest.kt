@@ -81,6 +81,37 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
         assertTrue(backups().isEmpty())
     }
 
+    @Test
+    fun lateMetadataAfterCloseNeedsOneMoreMatchingRead() {
+        val target = file("cloud.txt", "original")
+        var reads = 0
+        fs.beforeRead = {
+            if (target.readText() == "modified") {
+                ++reads
+                assertTrue(target.setLastModified(target.lastModified() + 60_000))
+            }
+        }
+        inPlaceWrites.write(target.path(), "modified".toByteArray()) { target.writeText("modified") }
+        assertEquals(2, reads)
+        assertTrue(backups().isEmpty())
+    }
+
+    @Test
+    fun providerStatsDuringSaveAndRollbackNeverHoldTheNameLock() {
+        val target = file("cloud.txt", "original")
+        fs.beforeReadAttributes = {
+            assertFalse(me.zhanghai.android.files.provider.linux.LinuxCopyMove.nameLock.isHeldByCurrentThread)
+        }
+        assertThrows(IOException::class.java) {
+            inPlaceWrites.write(target.path(), "modified".toByteArray()) {
+                target.writeText("mod")
+                throw IOException("short write")
+            }
+        }
+        assertEquals("original", target.readText())
+        assertTrue(backups().isEmpty())
+    }
+
     private fun restart() = InPlaceWriteJournal(recovery).recover { fs.path(File(URI(it).path)) }
 
     private fun backups() = recovery.listFiles()!!.filter { it.name.endsWith(".old") }

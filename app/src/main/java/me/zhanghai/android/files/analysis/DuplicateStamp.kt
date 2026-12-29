@@ -51,9 +51,25 @@ internal data class DuplicateStamp(
         // LocalLinuxFileStore resolves the longest matching mount from the kernel mount table.
         // vfat/exfat do not supply a trustworthy Unix ctime. A removable card may also appear
         // as fuse, hiding its real type. Never infer the type from a volume name or a timestamp.
+        internal fun fileSystemType(file: File): String =
+            if (android) Paths.get(file.path).getFileStore().type() else Files.getFileStore(file.toPath()).type()
+
+        private fun emulatedType(type: String) = type == "fuse" || type == "sdcardfs"
+
+        // A coarse ctime or a failed mount lookup alone does not justify ignoring a different inode.
+        fun mayRecycleInode(file: File): Boolean = try {
+            val type = fileSystemType(file)
+            type == "vfat" || type == "exfat" || type == "msdos" ||
+                android && emulatedType(type) && Environment.isExternalStorageRemovable(file)
+        } catch (_: IOException) {
+            false
+        } catch (_: RuntimeException) {
+            false
+        }
+
         fun reliable(file: File): Boolean = try {
-            val type = if (android) Paths.get(file.path).getFileStore().type() else Files.getFileStore(file.toPath()).type()
-            reliableType(type) || android && (type == "fuse" || type == "sdcardfs") &&
+            val type = fileSystemType(file)
+            reliableType(type) || android && emulatedType(type) &&
                 Environment.isExternalStorageEmulated(file) && !Environment.isExternalStorageRemovable(file) &&
                 // Some FUSE implementations expose only whole seconds, even on internal flash.
                 read(file)?.changed?.let { it % 1_000_000_000L != 0L } == true

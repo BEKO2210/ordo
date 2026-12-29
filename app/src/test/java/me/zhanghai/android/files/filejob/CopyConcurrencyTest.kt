@@ -16,7 +16,12 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.provider.common.inPlaceWrites
+import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.SyscallLog
@@ -72,6 +77,103 @@ class CopyConcurrencyTest : KillTestBase() {
     @Test fun plainCopy() = fromServer("movie.mp4", false)
     @Test fun pictureCopy() = fromServer("photo.jpg", false)
     @Test fun editedPictureCopy() = fromServer("photo.jpg", true)
+
+    @Test fun aFailedReplacementStillHasItsEditAfterAnAttemptToMoveItsAlbum() {
+        val album = dir("album", storage)
+        val parent = dir("nested", album)
+        val picture = file("old.jpg", "old", parent)
+        val incoming = file("new.jpg", "new", card)
+        val sidecar = ImageFileUnits.store.save(picture.toPath(), edit).toFile()
+        var attempted = false
+        fs.beforeRead = {
+            if (it == fs.path(incoming)) {
+                assertFalse(sidecar.exists())
+                val attempt = FutureTask {
+                    assertThrows(FileInUseException::class.java) { Trash.moveToTrashEntry(album.linux) }
+                    assertThrows(FileInUseException::class.java) { parent.linux.moveTo(File(storage, "new").linux) }
+                    assertThrows(FileInUseException::class.java) { album.linux.delete() }
+                    dir("album2", storage).linux.moveTo(File(storage, "sibling").linux)
+                }
+                Thread(attempt).start()
+                attempt.get(10, TimeUnit.SECONDS)
+                attempted = true
+                throw java.io.IOException("offline")
+            }
+        }
+        assertThrows(java.io.IOException::class.java) {
+            fs.path(incoming).copyTo(picture.linux, StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertTrue(attempted)
+        assertEquals("old", picture.readText())
+        assertTrue(sidecar.exists())
+        assertEquals(edit, ImageFileUnits.store.load(picture.toPath())!!.recipe)
+    }
+
+    @Test fun reservationsProtectAnEmptyParentBeforeCreationAndReleaseItAfterwards() {
+        val album = dir("album", storage)
+        val renamed = File(storage, "renamed")
+        val picture = File(album, "nested/new.jpg")
+        fun blocked() {
+            assertThrows(FileInUseException::class.java) { album.linux.moveTo(renamed.linux) }
+            assertThrows(FileInUseException::class.java) { album.linux.delete() }
+        }
+        EditRecipeStore.replacing.add(picture.toPath())
+        try { blocked() } finally { EditRecipeStore.replacing.remove(picture.toPath()) }
+        inPlaceWrites.withTarget(picture.linux) { blocked() }
+        val record = File(album, ".video.ordo-part").path
+        val journal = checkNotNull(partFileJournal)
+        journal.record(record)
+        try { blocked() } finally { journal.forget(record) }
+        album.linux.moveTo(renamed.linux)
+        assertTrue(renamed.isDirectory)
+    }
+
+    @Test fun noProviderCallDuringMoveHoldsEitherLocalLock() {
+        fun unlocked() {
+            assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+        }
+        fs.beforeDelete = { unlocked() }
+        fs.beforeReadAttributes = { unlocked() }
+        fs.beforeMove = { _, _ -> unlocked() }
+        fs.beforeRead = { unlocked() }
+        for (name in listOf("plain.txt", "edited.jpg")) {
+            val source = file(name, "new", card)
+            val target = file(name, "old", storage)
+            if (name.endsWith("jpg")) ImageFileUnits.store.save(source.toPath(), edit)
+            fs.path(source).moveTo(target.linux, StandardCopyOption.REPLACE_EXISTING)
+            assertFalse(source.exists())
+            assertEquals("new", target.readText())
+            target.linux.moveTo(fs.path(source))
+            assertFalse(target.exists())
+            assertEquals("new", source.readText())
+            if (name.endsWith("jpg")) assertEquals(edit, ImageFileUnits.store.load(source.toPath())!!.recipe)
+        }
+    }
+
+    @Test fun lateCloudMetadataRequiresMatchingPictureAndEditBytes() {
+        for (corrupt in listOf(false, true)) {
+            val source = file("photo-$corrupt.jpg", "photo", storage)
+            ImageFileUnits.store.save(source.toPath(), edit)
+            val target = File(card, source.name)
+            val sidecar = File(target.path + EditRecipeStore.SUFFIX)
+            var rechecked = false
+            fs.beforeRead = { if (it == fs.path(target)) rechecked = true }
+            fs.afterMove = {
+                if (it == fs.path(sidecar)) {
+                    val time = target.lastModified()
+                    if (corrupt) target.writeText("other")
+                    assertTrue(target.setLastModified(time + 60_000))
+                }
+            }
+            val failures = mutableListOf<java.io.IOException>()
+            ImageFileUnits.reporting({ _, error -> failures.add(error) }) { source.linux.moveTo(fs.path(target)) }
+            assertTrue(rechecked)
+            assertEquals(corrupt, failures.isNotEmpty())
+            assertEquals(corrupt, source.exists())
+            assertEquals(edit, ImageFileUnits.store.load((if (corrupt) source else target).toPath())!!.recipe)
+        }
+    }
 
     @Test fun stagingAnEditAndItsBackupDoesNotLockOtherPictures() {
         val picture = file("original.jpg", "picture", storage)

@@ -240,6 +240,32 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun aReservationMadeWhileStagingPrivateRecipesStopsTheFinalFolderRename() {
+        val album = dir("album", storage)
+        val picture = picture(album, privately = true)
+        val reserved = File(album, "nested/new.jpg").toPath()
+        val target = File(storage, "renamed")
+        var staged = false
+        SyscallLog.before = { call ->
+            if (call.startsWith("sendfile") && !staged) {
+                staged = true
+                EditRecipeStore.replacing.add(reserved)
+            }
+        }
+        try {
+            org.junit.Assert.assertThrows(me.zhanghai.android.files.provider.common.FileInUseException::class.java) {
+                album.linux.moveTo(target.linux)
+            }
+        } finally {
+            SyscallLog.before = {}
+            EditRecipeStore.replacing.remove(reserved)
+        }
+        assertTrue(staged)
+        assertFalse(target.exists())
+        assertUnit(picture)
+    }
+
+    @Test
     fun aFolderRenameFinishesWhileAnotherJobKeepsSavingEdits() {
         val album = dir("album", storage)
         picture(album, privately = true)
@@ -596,6 +622,29 @@ class ImageFileUnitJobTest : KillTestBase() {
 
     private fun assertNoStagingFiles(before: String) {
         assertFalse(before, application.noBackupFilesDir.walk().any { ".ordo-bak-" in it.name })
+    }
+
+    @Test
+    fun cancellationAfterReplacingThePictureStillRemovesBothOldSidecars() {
+        val source = picture(dir("before", storage), text = "incoming")
+        val target = picture(dir("after", storage), text = "previous")
+        var interrupted = false
+        SyscallLog.before = { call ->
+            if (!interrupted && call == "fsync ${target.parent}" && !source.exists()) {
+                interrupted = true
+                Thread.currentThread().interrupt()
+            }
+        }
+        try {
+            source.linux.moveTo(target.linux, StandardCopyOption.REPLACE_EXISTING)
+            assertTrue(interrupted)
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+            SyscallLog.before = {}
+        }
+        assertTrue(source.parentFile!!.list()!!.isEmpty())
+        assertUnit(target, "incoming")
     }
 
     @Test

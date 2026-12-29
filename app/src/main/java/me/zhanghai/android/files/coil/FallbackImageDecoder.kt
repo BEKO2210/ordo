@@ -18,6 +18,9 @@ import coil.request.Options
 import coil.size.Scale
 import com.awxkee.jxlcoder.JxlCoder
 import com.radzivon.bartoshyk.avif.coder.Coder
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -37,18 +40,26 @@ class HeifAvifFallbackDecoder private constructor(
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
         source.source.source().decodePlatformFirst(probeKey, { platformDecode(it, options) }) { bytes ->
-        FALLBACK_DECODES.withPermit { runInterruptible {
-            val coder = Coder()
-            val transform = readAvifTransform(bytes)
-            // The size and the decode are in coded orientation, the box Coil asks for is upright.
-            val sideways = transform != null && transform.quarterTurns % 2 == 1
-            val coded = runCatching { coder.getSize(bytes) }.getOrNull()
-            val (width, height) = options.fallbackBox(coded?.let { if (sideways) Size(it.height, it.width) else it })
-                .let { if (sideways) it.second to it.first else it }
-            var bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
-            if (transform != null) bitmap = bitmap.withAvifTransform(transform)
-            DecodeResult(bitmap.toDrawable(options.context.resources), true)
-        } } }
+            val context = currentCoroutineContext()
+            FALLBACK_DECODES.withPermit {
+                runInterruptible {
+                    context.ensureActive()
+                    val coder = Coder()
+                    val transform = readAvifTransform(bytes)
+                    // The size and the decode are in coded orientation, the box Coil asks for is upright.
+                    val sideways = transform != null && transform.quarterTurns % 2 == 1
+                    context.ensureActive()
+                    val coded = runCatching { coder.getSize(bytes) }.getOrNull()
+                    val (width, height) = options.fallbackBox(coded?.let { if (sideways) Size(it.height, it.width) else it })
+                        .let { if (sideways) it.second to it.first else it }
+                    context.ensureActive()
+                    var bitmap = coder.decodeSampled(bytes, width, height, scaleMode = options.scale.toAvifScaleMode())
+                    context.ensureActive()
+                    if (transform != null) bitmap = bitmap.withAvifTransform(transform)
+                    DecodeResult(bitmap.toDrawable(options.context.resources), true)
+                }
+            }
+        }
     }
 
     class Factory : Decoder.Factory {
@@ -77,11 +88,18 @@ class JxlFallbackDecoder private constructor(
     // A probe permit is held through the decode, so at most four whole files are in memory at once.
     override suspend fun decode(): DecodeResult? = FALLBACK_PROBES.withPermit {
         source.source.source().decodePlatformFirst(probeKey, { platformDecode(it, options) }) { bytes ->
-        FALLBACK_DECODES.withPermit { runInterruptible {
-            val (width, height) = options.fallbackBox(runCatching { JxlCoder.getSize(bytes) }.getOrNull())
-            val bitmap = JxlCoder.decodeSampled(bytes, width, height, scaleMode = options.scale.toJxlScaleMode())
-            DecodeResult(bitmap.toDrawable(options.context.resources), true)
-        } } }
+            val context = currentCoroutineContext()
+            FALLBACK_DECODES.withPermit {
+                runInterruptible {
+                    context.ensureActive()
+                    val (width, height) = options.fallbackBox(runCatching { JxlCoder.getSize(bytes) }.getOrNull())
+                    context.ensureActive()
+                    val bitmap = JxlCoder.decodeSampled(bytes, width, height, scaleMode = options.scale.toJxlScaleMode())
+                    context.ensureActive()
+                    DecodeResult(bitmap.toDrawable(options.context.resources), true)
+                }
+            }
+        }
     }
 
     class Factory : Decoder.Factory {
@@ -99,10 +117,11 @@ class JxlFallbackDecoder private constructor(
 }
 
 /** A bounded real decode catches devices that recognize a container but cannot decode its codec. */
-private fun platformCanDecode(bytes: ByteArray): Boolean {
+private fun platformCanDecode(bytes: ByteArray, checkActive: () -> Unit): Boolean {
     return try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        checkActive()
         var sampleSize = 1
         val longEdge = max(bounds.outWidth, bounds.outHeight)
         while (longEdge > 0 && longEdge / sampleSize > PLATFORM_PROBE_EDGE_PX) sampleSize *= 2
@@ -117,6 +136,8 @@ private fun platformCanDecode(bytes: ByteArray): Boolean {
         ) ?: return false
         bitmap.recycle()
         true
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: Exception) {
         false
     }
@@ -163,10 +184,15 @@ private fun BufferedSource.readFormatHeader(): ByteArray {
 }
 
 /** The whole file, when the platform cannot decode it; null leaves the source untouched for Coil's own decoder. */
-internal fun BufferedSource.readForNativeDecode(probeKey: String, platformFailed: Boolean = false): ByteArray? {
-    val bytes = readBoundedBytes()
+internal fun BufferedSource.readForNativeDecode(
+    probeKey: String, platformFailed: Boolean = false, checkActive: () -> Unit = {}
+): ByteArray? {
+    bufferBounded(checkActive)
+    val bytes = readByteArray(buffer.size)
+    checkActive()
     // A "no" is not kept: it may be one broken file, and the bytes are needed for the native decode anyway.
-    if (platformFailed || !platformCanDecode(bytes)) return bytes
+    if (platformFailed || !platformCanDecode(bytes, checkActive)) return bytes
+    checkActive()
     PLATFORM_DECODES += probeKey
     // Coil's own decoder reads this source next, so the file goes back into its (now empty) buffer.
     buffer.write(bytes)
@@ -174,10 +200,16 @@ internal fun BufferedSource.readForNativeDecode(probeKey: String, platformFailed
 }
 
 /** The whole file goes to the native decoder, so a huge or endless source is refused instead of filling the heap. */
-private fun BufferedSource.readBoundedBytes(): ByteArray {
-    if (request(MAX_FALLBACK_INPUT_BYTES + 1)) throw IOException("Picture file too large to decode")
-    // Consuming (not peeking) moves the buffered file into the array segment by segment: it is held once, not twice.
-    return readByteArray()
+private fun BufferedSource.bufferBounded(checkActive: () -> Unit) {
+    // One more byte lets Okio fill one segment. A provider may ignore the thread interrupt.
+    while (buffer.size <= MAX_FALLBACK_INPUT_BYTES) {
+        checkActive()
+        if (!request(buffer.size + 1)) {
+            checkActive()
+            return
+        }
+    }
+    throw IOException("Picture file too large to decode")
 }
 
 /**
@@ -190,12 +222,12 @@ internal suspend fun <T : Any> BufferedSource.decodePlatformFirst(
     platform: suspend (BufferedSource) -> T,
     native: suspend (ByteArray) -> T
 ): T? {
+    val context = currentCoroutineContext()
+    val checkActive = { context.ensureActive() }
     var platformFailed = false
     if (probeKey in PLATFORM_DECODES) {
         // The same cap as the probe path: the peek below buffers what it reads, so an endless source must stop here.
-        if (runInterruptible { request(MAX_FALLBACK_INPUT_BYTES + 1) }) {
-            throw IOException("Picture file too large to decode")
-        }
+        runInterruptible { bufferBounded(checkActive) }
         try {
             // A peek keeps what the decode reads in this source's buffer.
             return platform(peek())
@@ -205,7 +237,8 @@ internal suspend fun <T : Any> BufferedSource.decodePlatformFirst(
             platformFailed = true
         }
     }
-    val bytes = runInterruptible { readForNativeDecode(probeKey, platformFailed) } ?: return null
+    val bytes = runInterruptible { readForNativeDecode(probeKey, platformFailed, checkActive) } ?: return null
+    checkActive()
     return native(bytes)
 }
 
