@@ -38,7 +38,7 @@ PATH_NAMES = {
     "about": ("Über mich", "About me"), "news": ("Was ist neu?", "What’s new"), "proof": ("In Aktion", "In action"),
 }
 # Set to "1.4.0" when the update reaches Google Play.
-RELEASED = "1.3.10"
+RELEASED = "1.4.0"
 # Both files must also exist for an entry to appear.
 SHOW_PROOF_VIDEOS = True
 NEW_CLIPS = {"crop", "show-in-folder", "home-from-anywhere", "gallery-bento", "video-playlist", "pdf"}
