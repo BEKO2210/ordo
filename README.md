@@ -172,6 +172,8 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 - Gallery with a timeline and albums, search by name or date
 - Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
+- Auto adjusts light and colour in one undoable step. You can fine-tune the sliders afterwards.
+- Cut-outs keep the subjects you tap. Background removal selects the main subject. Both clean up stray patches and tiny holes.
 - Your original stays untouched; paste settings onto many pictures or export a copy
 
 **Ordo Music**

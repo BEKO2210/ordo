@@ -173,6 +173,8 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 - Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
 - Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
+- „Auto“ stellt Licht und Farbe in einem Schritt ein. Die Regler bleiben verstellbar, einmal Rückgängig nimmt die Änderung zurück.
+- Beim Ausschneiden bleiben die angetippten Motive erhalten, beim Entfernen des Hintergrunds das Hauptmotiv. Beide Werkzeuge entfernen einzelne Flecken und schließen kleine Löcher.
 - Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
 
 **Ordo Musik**
