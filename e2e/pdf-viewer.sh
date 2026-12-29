@@ -117,7 +117,10 @@ ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-pages.pdf >/dev/null
 check_or_abort "left on page 3 it opens there" ui wait "Seite 3 von 3|Page 3 of 3" 6
 check_or_abort "and says so" ui wait "Weiter auf Seite 3|Continues on page 3" 4
-check_or_abort "the notice offers its button" ui tap "Von vorn|From the beginning"
+# Opened once more for the button: the notice stays 6 s, and on a slow device the checks above used them up (S21, Tab S9).
+ui tap "Schließen|Close" >/dev/null; ui wait e2e-broken.pdf 5 >/dev/null
+ui tap e2e-pages.pdf >/dev/null
+check_or_abort "the notice offers its button" eval 'ui wait "Von vorn|From the beginning" 6 && ui tap "Von vorn|From the beginning"'
 check "its button goes to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
 ui tap darkButton >/dev/null
 check "the switch in the bar turns the paper dark" eventually 6 dark_share
