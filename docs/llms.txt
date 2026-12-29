@@ -2,7 +2,7 @@
 
 > Ordo is a free, open-source Android file manager with optional on-device AI, a picture editor, music and video players, storage analysis, a vault and backup. It has no ads, no tracking and no analytics.
 
-## Ordo 1.3.10 on Google Play
+## Ordo 1.4.0 on Google Play
 
 - Developer: Belkis Aslani. Ordo is based on Material Files by Hai Zhang.
 - Licence: GPL-3.0-or-later.
@@ -10,7 +10,7 @@
 - Android: Android 7.0 and later. AI commands need a 64-bit Arm phone with Armv8.2 dot-product support and at least 10 GB RAM.
 - Platform: Android app, distributed through Google Play; source code on GitHub.
 
-## Available in 1.3.10
+## Available in 1.4.0
 
 - **Navigation.** Home shows recent files, categories and storage. Show in folder opens the folder containing a file.
 - **Files.** Search by name or text inside files. Copy, move, rename, share and batch rename. Create and extract ZIP, TAR and 7z archives. Ordo has a PDF viewer, a text editor, an app manager and storage analysis for large files, duplicates, old APKs and long-unused files. The trash keeps files for 30 days by default.
@@ -23,7 +23,7 @@
 - **Optional AI:** commands by typing or dictation in English or German; move, copy, tidy into subfolders, move to trash, find and show files; review the file list and confirm; undo afterwards. The model is Qwen3.5-4B, 4-bit Q4_0, about 2.6 GB with about 5.7 GB of free space needed for setup, downloaded once through Android's download service, with a pinned revision and SHA-256 check. After setup it works offline. Picture-editor AI (subject cut-out, object removal, ×4 upscaling) and video Dialogue isolation plus download their own optional models on first use.
 - **Appearance:** new and classic styles, light, dark and true black, accent and folder colours, motion settings, optional separate launcher icons for Music, Video and Images.
 
-## Coming with 1.4.0
+## New in 1.4.0
 
 - **Navigation.** One tap on Home returns from any folder or library. The New design has larger previews of recent files. Show in folder scrolls gently to the file and highlights it twice, or shows a steady highlight if motion is off.
 - **Ordo Images.** The New design mixes large and small tiles in the timeline. You can hide albums. Drag a corner or edge to resize the crop frame, or drag inside it to move it.

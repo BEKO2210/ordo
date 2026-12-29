@@ -292,6 +292,10 @@ Ordo gibt es bei **[Google Play](https://play.google.com/store/apps/details?id=c
 
 Die App unterstützt **Android 7.0 und neuer**. Die höheren Hardwareanforderungen oben gelten für KI-Befehle. Erlaube bei der Einrichtung den Dateizugriff, damit Ordo den gemeinsamen Speicher verwalten kann; weitere Speicherorte wählst du bei Bedarf aus.
 
+## Fragen, Wünsche, Ideen
+
+Frag, schlag etwas vor oder zeig, wie du Ordo benutzt: in den [Diskussionen](https://github.com/BEKO2210/ordo/discussions). Technikwissen brauchst du nicht, und du kannst gern auf Deutsch schreiben. Was noch offen ist, steht [in einer Liste](https://github.com/BEKO2210/ordo/discussions/612). Fehler gehören in die [Issues](https://github.com/BEKO2210/ordo/issues).
+
 ## Was in Ordo neu ist
 
 Ordo begann am 14. November 2026 als Fork von [Material Files](https://github.com/zhanghai/MaterialFiles) von Hai Zhang. Dessen Server-, Archiv- und Speicherzugriff trägt die App bis heute. Musik, Video, Bild-Editor, KI-Assistent, Speicheranalyse, Tresor und Sicherung entstanden für Ordo.
