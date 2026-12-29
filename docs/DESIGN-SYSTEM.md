@@ -81,6 +81,9 @@ Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schl
   Rückgängig, Wiederholen, Einrücken und Zeichen, die auf der Tastatur fehlen (Tasten 48 dp). Unter 480 dp Höhe entfällt sie, Rückgängig und Wiederholen
   stehen dann unter den drei Punkten. Auf breiten Schirmen steht die Leiste mittig und zeigt nur ganze Tasten. Das Blatt nimmt die ganze Breite ein;
   Text und Knöpfe beginnen erst hinter dem Bereich der Zurück-Geste (`systemGestures`, Text plus 13 dp), nur die Zeilennummern liegen darin.
+  Bei Markdown steht ein Auge für die Vorschau in der Kopfleiste (dort ein Stift zurück zum Text; unter 360 dp Breite unter den drei Punkten); ab 600 dp Breite gibt es unter den drei Punkten
+  beides nebeneinander. Fett, Überschrift, Liste, Aufgabe, Link und Tabelle stehen dann vorn in der Leiste. In der Vorschau hakt ein Tipp auf die Zeile
+  eine Aufgabe ab (48 dp hoch).
   Code hat sechs Farben (Schlüsselwort, Zeichenkette, Zahl, Kommentar, Art, Name), zur Akzentfarbe hin gezogen und so weit aufgehellt oder
   abgedunkelt, dass sie auf dem Papier mindestens 4,5:1 erreichen (`CodeColors.kt`).
   Der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ steht als

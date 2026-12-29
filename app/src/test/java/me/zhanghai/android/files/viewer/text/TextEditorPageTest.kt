@@ -472,6 +472,107 @@ class TextEditorPageTest {
         }
     }
 
+    /** Only pictures, only from the folder of the file or below it, also behind a link out of it. */
+    @Test
+    fun thePreviewShowsOnlyPicturesBesideTheFile() {
+        val folder = temp.newFolder("notes")
+        val file = File(folder, "a.md").apply { writeText("x") }
+        File(folder, "bild 1.PNG").writeText("eins")
+        File(folder, "unter").mkdir()
+        File(folder, "unter/b.jpg").writeText("zwei")
+        File(folder, "c.svg").writeText("svg")
+        File(folder, "large.png").let { java.io.RandomAccessFile(it, "rw").use { large -> large.setLength(33L shl 20) } }
+        temp.newFile("geheim.png").writeText("geheim")
+        java.nio.file.Files.createSymbolicLink(File(folder, "link.png").toPath(), File(temp.root, "geheim.png").toPath())
+        val webView = open(file).webView
+        fun answer(address: String): WebResourceResponse {
+            val request = mockk<WebResourceRequest>()
+            every { request.url } returns Uri.parse(address)
+            return shadowOf(webView).webViewClient.shouldInterceptRequest(webView, request)!!
+        }
+        val pictures = "https://appassets.androidplatform.net/picture/"
+        for ((name, text) in listOf("bild%201.PNG" to "eins", "unter%2Fb.jpg" to "zwei")) answer(pictures + name).let {
+            assertEquals(name, 200, it.statusCode)
+            assertTrue(it.mimeType, it.mimeType.startsWith("image/"))
+            assertEquals(text, it.data.reader().readText())
+        }
+        for (name in listOf("..%2Fgeheim.png", "unter%2F..%2F..%2Fgeheim.png", "%2Fetc%2Fhosts", Uri.encode(File(temp.root, "geheim.png").path),
+            "link.png", "a.md", "c.svg", "large.png", "unter", "fehlt.png", "", "bild%201.PNG/x")) {
+            assertEquals(name, 403, answer(pictures + name).statusCode)
+        }
+        assertEquals(403, answer("http://appassets.androidplatform.net/picture/bild%201.PNG").statusCode)
+        assertEquals(403, answer("https://example.org/picture/bild%201.PNG").statusCode)
+    }
+
+    /** Nothing opens by itself, and the address asked about is the one opened. */
+    @Test
+    fun aLinkOfTheFileIsShownBeforeItIsOpened() {
+        val page = open(textFile("a.md", "x".toByteArray()))
+        fun link(address: String) {
+            page.say("link") { put("address", address) }
+            idle()
+        }
+        for (address in listOf("javascript:alert(1)", "file:///sdcard/a", "content://x/y", "intent://x#Intent;end", "a.md", "")) {
+            link(address)
+            assertNull(address, dialogText)
+        }
+        link("HTTPS://example.org/x?y=1")
+        assertEquals("HTTPS://example.org/x?y=1", dialogText)
+        val first = ShadowDialog.getLatestDialog()
+        link("https://example.org/other")
+        assertTrue("one question at a time", first === ShadowDialog.getLatestDialog())
+        assertNull(shadowOf(activity).nextStartedActivity)
+        (first as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        shadowOf(activity).nextStartedActivity.run {
+            assertEquals(Intent.ACTION_VIEW to "https://example.org/x?y=1", action to dataString)
+            assertTrue(hasCategory(Intent.CATEGORY_BROWSABLE))
+            assertNull(component)
+        }
+    }
+
+    @Test
+    fun markdownIsWrittenReadAndSeenBesideItsPreview() {
+        val file = textFile("a.md", "eins".toByteArray())
+        val page = open(file)
+        fun shown() = page.taken("look").last().getJSONObject("look").getString("view")
+        fun formats() = view<ViewGroup>(R.id.keyRow).children.filter { it.isShown }.mapNotNull { it.contentDescription?.toString() }.toList()
+        assertEquals("write", page.taken("open").single().getJSONObject("look").getString("view"))
+        val bold = activity.getString(R.string.text_editor_bold)
+        assertTrue("${formats()}", bold in formats())
+        view<ViewGroup>(R.id.keyRow).children.first { it.contentDescription == bold }.performClick()
+        assertEquals("bold", page.taken("do").single().getString("name"))
+        assertFalse("a phone has no room for both", menu.findItem(R.id.action_beside).isVisible)
+
+        choose(R.id.action_find)
+        choose(R.id.action_preview)
+        assertEquals("read", shown())
+        assertFalse(view<View>(R.id.keyBar).isShown || view<View>(R.id.findBar).isShown)
+        for (id in listOf(R.id.action_find, R.id.action_go_to_line, R.id.action_wrap)) assertFalse(menu.findItem(id).isVisible)
+        // A task ticked in the preview is a change like any other.
+        page.type(0, 0, "x")
+        assertEquals("*a.md", activity.title.toString())
+
+        RuntimeEnvironment.setQualifiers("w915dp-h700dp-land")
+        controllers.last().recreate()
+        page.listen()
+        val turned = page()
+        assertEquals("read", turned.listen().taken("open").last().getJSONObject("look").getString("view"))
+        assertEquals("xeins", turned.text)
+        choose(R.id.action_beside)
+        assertEquals("both", turned.taken("look").last().getJSONObject("look").getString("view"))
+        assertTrue(menu.findItem(R.id.action_beside).isChecked && view<View>(R.id.keyBar).isShown)
+        choose(R.id.action_beside)
+        assertEquals("write", turned.taken("look").last().getJSONObject("look").getString("view"))
+    }
+
+    @Test
+    fun onlyMarkdownHasAPreview() {
+        open(textFile("a.txt", "eins".toByteArray()))
+        assertFalse(menu.findItem(R.id.action_preview).isVisible)
+        assertTrue(view<ViewGroup>(R.id.keyRow).children.none { it.isShown && it.contentDescription == activity.getString(R.string.text_editor_bold) })
+    }
+
     /** What the page may load and what is in it: nothing with an address of its own. */
     @Test
     fun theBuiltPageNamesNoAddress() {
@@ -479,7 +580,8 @@ class TextEditorPageTest {
         assertEquals(listOf("editor.js", "index.html"), assets.list()!!.sorted())
         val script = File(assets, "editor.js").readText()
         val addresses = Regex("""(?:https?|wss?)://\w""").findAll(script).map { script.substring(it.range.first).take(40) }.toList()
-        assertTrue("$addresses", addresses.all { it.startsWith("http://www.w3.org/") })
+        // The second is where marked asks for its errors to be reported, in the text of an error.
+        assertTrue("$addresses", addresses.all { it.startsWith("http://www.w3.org/") || it.startsWith("https://github.com/markedjs/marked.") })
         for (word in listOf("fetch(", "XMLHttpRequest", "WebSocket", "eval(", "new Function", "importScripts")) assertFalse(word, word in script)
     }
 

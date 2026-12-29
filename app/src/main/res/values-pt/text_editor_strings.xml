@@ -21,4 +21,14 @@
     <string name="text_editor_indent">Aumentar recuo</string>
     <string name="text_editor_outdent">Diminuir recuo</string>
     <string name="text_editor_draft_lost">Algumas alterações não salvas não puderam ser restauradas. Confira o texto antes de salvar.</string>
+    <string name="text_editor_preview">Prévia</string>
+    <string name="text_editor_write">Editar texto</string>
+    <string name="text_editor_beside">Texto e prévia lado a lado</string>
+    <string name="text_editor_bold">Negrito</string>
+    <string name="text_editor_heading">Título</string>
+    <string name="text_editor_list">Lista</string>
+    <string name="text_editor_task">Tarefa</string>
+    <string name="text_editor_link">Link</string>
+    <string name="text_editor_table">Tabela</string>
+    <string name="text_editor_open_link">Abrir este link?</string>
 </resources>

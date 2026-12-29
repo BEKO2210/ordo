@@ -21,4 +21,14 @@
     <string name="text_editor_indent">Увеличить отступ</string>
     <string name="text_editor_outdent">Уменьшить отступ</string>
     <string name="text_editor_draft_lost">Часть несохранённых изменений не удалось восстановить. Проверьте текст перед сохранением.</string>
+    <string name="text_editor_preview">Предпросмотр</string>
+    <string name="text_editor_write">Изменить текст</string>
+    <string name="text_editor_beside">Текст и предпросмотр рядом</string>
+    <string name="text_editor_bold">Жирный</string>
+    <string name="text_editor_heading">Заголовок</string>
+    <string name="text_editor_list">Список</string>
+    <string name="text_editor_task">Задача</string>
+    <string name="text_editor_link">Ссылка</string>
+    <string name="text_editor_table">Таблица</string>
+    <string name="text_editor_open_link">Открыть эту ссылку?</string>
 </resources>

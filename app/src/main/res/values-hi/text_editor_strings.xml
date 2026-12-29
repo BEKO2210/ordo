@@ -21,4 +21,14 @@
     <string name="text_editor_indent">इंडेंट बढ़ाएं</string>
     <string name="text_editor_outdent">इंडेंट घटाएं</string>
     <string name="text_editor_draft_lost">सेव नहीं किए गए कुछ बदलाव वापस नहीं लाए जा सके। सेव करने से पहले टेक्स्ट जांच लें।</string>
+    <string name="text_editor_preview">पूर्वावलोकन</string>
+    <string name="text_editor_write">टेक्स्ट बदलें</string>
+    <string name="text_editor_beside">टेक्स्ट और पूर्वावलोकन साथ-साथ</string>
+    <string name="text_editor_bold">बोल्ड</string>
+    <string name="text_editor_heading">शीर्षक</string>
+    <string name="text_editor_list">सूची</string>
+    <string name="text_editor_task">कार्य</string>
+    <string name="text_editor_link">लिंक</string>
+    <string name="text_editor_table">टेबल</string>
+    <string name="text_editor_open_link">यह लिंक खोलें?</string>
 </resources>

@@ -21,4 +21,14 @@
     <string name="text_editor_indent">Einrücken</string>
     <string name="text_editor_outdent">Ausrücken</string>
     <string name="text_editor_draft_lost">Einige nicht gespeicherte Änderungen ließen sich nicht wiederherstellen. Prüfe den Text, bevor du ihn speicherst.</string>
+    <string name="text_editor_preview">Vorschau</string>
+    <string name="text_editor_write">Text bearbeiten</string>
+    <string name="text_editor_beside">Text und Vorschau nebeneinander</string>
+    <string name="text_editor_bold">Fett</string>
+    <string name="text_editor_heading">Überschrift</string>
+    <string name="text_editor_list">Liste</string>
+    <string name="text_editor_task">Aufgabe</string>
+    <string name="text_editor_link">Link</string>
+    <string name="text_editor_table">Tabelle</string>
+    <string name="text_editor_open_link">Diesen Link öffnen?</string>
 </resources>

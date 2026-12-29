@@ -21,4 +21,14 @@
     <string name="text_editor_indent">增加缩进</string>
     <string name="text_editor_outdent">减少缩进</string>
     <string name="text_editor_draft_lost">部分未保存的更改无法恢复。请在保存前检查文本。</string>
+    <string name="text_editor_preview">预览</string>
+    <string name="text_editor_write">编辑文本</string>
+    <string name="text_editor_beside">文本与预览并排显示</string>
+    <string name="text_editor_bold">粗体</string>
+    <string name="text_editor_heading">标题</string>
+    <string name="text_editor_list">列表</string>
+    <string name="text_editor_task">任务</string>
+    <string name="text_editor_link">链接</string>
+    <string name="text_editor_table">表格</string>
+    <string name="text_editor_open_link">打开此链接？</string>
 </resources>

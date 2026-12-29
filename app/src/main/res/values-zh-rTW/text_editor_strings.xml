@@ -21,4 +21,14 @@
     <string name="text_editor_indent">增加縮排</string>
     <string name="text_editor_outdent">減少縮排</string>
     <string name="text_editor_draft_lost">部分未儲存的變更無法復原。請在儲存前檢查文字。</string>
+    <string name="text_editor_preview">預覽</string>
+    <string name="text_editor_write">編輯文字</string>
+    <string name="text_editor_beside">文字與預覽並排顯示</string>
+    <string name="text_editor_bold">粗體</string>
+    <string name="text_editor_heading">標題</string>
+    <string name="text_editor_list">清單</string>
+    <string name="text_editor_task">工作</string>
+    <string name="text_editor_link">連結</string>
+    <string name="text_editor_table">表格</string>
+    <string name="text_editor_open_link">要開啟此連結嗎？</string>
 </resources>

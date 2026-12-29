@@ -26,6 +26,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import java.io.InputStream
 import java.util.UUID
 import me.zhanghai.android.fastscroll.FastScrollWebView
 import me.zhanghai.android.files.util.withDiskAccessAllowed
@@ -38,7 +39,7 @@ import org.json.JSONObject
  * change at once, and nothing is shown or saved before the page has sent back exactly this text.
  */
 internal class TextEditorPage private constructor(
-    val webView: WebView, private val text: () -> Editable, private val listener: Listener
+    val webView: WebView, private val text: () -> Editable, private val listener: Listener, private val picture: (String) -> InputStream?
 ) {
     interface Listener {
         /** The page shows the text it was opened with. */
@@ -53,6 +54,9 @@ internal class TextEditorPage private constructor(
         fun onPageFound(found: Found)
 
         fun onPageHistory(canUndo: Boolean, canRedo: Boolean)
+
+        /** A link in the preview was tapped. The [address] is the file's: it may be anything. */
+        fun onPageLink(address: String)
     }
 
     /** What a search came to: the match selected (from 1, or 0 for none) of how many, or more than those. */
@@ -260,6 +264,11 @@ internal class TextEditorPage private constructor(
                 val found = message.run { Found(getBoolean("valid"), getInt("index"), getInt("count"), getBoolean("more")) }
                 return { listener.onPageFound(found) }
             }
+            "link" -> {
+                if (isLeaving) return null
+                val address = message.getString("address")
+                return { listener.onPageLink(address) }
+            }
             "key" -> return if (isLeaving) null else ({ listener.onPageKey(message.getString("key")) })
         }
         return null
@@ -279,8 +288,18 @@ internal class TextEditorPage private constructor(
         }.build()
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
-            loader.shouldInterceptRequest(request.url)
+            loader.shouldInterceptRequest(request.url) ?: pictureOf(request.url)
                 ?: WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), "".byteInputStream())
+
+        /** What the preview shows of the pictures beside the file, by the name it stands there with. */
+        private fun pictureOf(url: Uri): WebResourceResponse? {
+            if (url.scheme != "https" || url.authority != HOST) return null
+            val name = url.pathSegments.takeIf { it.size == 2 && it[0] == "picture" }?.get(1) ?: return null
+            val type = PICTURE_TYPES[name.substringAfterLast('.', "").lowercase()] ?: return null
+            return picture(name)?.let {
+                WebResourceResponse(type, null, 200, "OK", mapOf("X-Content-Type-Options" to "nosniff"), it)
+            }
+        }
 
         // The page never leaves; its first load does not come by here.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
@@ -304,13 +323,17 @@ internal class TextEditorPage private constructor(
         private const val PAGE = "$ORIGIN/index.html"
         private val FILES = mapOf("index.html" to "text/html", "editor.js" to "text/javascript")
 
+        // No SVG: it is a document, not only a picture.
+        private val PICTURE_TYPES = mapOf("png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "gif" to "image/gif",
+            "webp" to "image/webp", "bmp" to "image/bmp", "avif" to "image/avif")
+
         // A slow phone starts its first WebView in a few seconds.
         private const val OPEN_MILLIS = 10_000L
         private const val READ_MILLIS = 5_000L
 
         /** Null where there is no WebView or one too old for the page: the plain field is used then. */
         @SuppressLint("SetJavaScriptEnabled")
-        fun create(context: Context, text: () -> Editable, listener: Listener): TextEditorPage? {
+        fun create(context: Context, text: () -> Editable, listener: Listener, picture: (String) -> InputStream?): TextEditorPage? {
             val webView = try {
                 StrictMode::class.withDiskAccessAllowed { FastScrollWebView(context) }
             } catch (e: Exception) {
@@ -333,7 +356,7 @@ internal class TextEditorPage private constructor(
                 textZoom = 100
             }
             webView.setBackgroundColor(Color.TRANSPARENT)
-            return TextEditorPage(webView, text, listener).also {
+            return TextEditorPage(webView, text, listener, picture).also {
                 webView.webViewClient = it.Client(context)
                 webView.loadUrl(PAGE)
             }
@@ -347,6 +370,6 @@ internal const val MIN_CHROMIUM = 80
 internal fun chromiumVersion(userAgent: String?): Int =
     userAgent?.let { Regex("""Chrome/(\d+)""").find(it) }?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
-/** Only the page's own script, only styles with the page's own [nonce], and no address at all. */
+/** Only the page's own script, only styles with the page's own [nonce], only pictures that [TextEditorPage] hands out, and no other address. */
 internal fun policy(nonce: String): String =
-    "default-src 'none'; script-src 'self'; style-src 'nonce-$nonce'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "default-src 'none'; script-src 'self'; style-src 'nonce-$nonce'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

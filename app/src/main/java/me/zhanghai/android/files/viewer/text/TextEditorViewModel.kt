@@ -303,6 +303,9 @@ class TextEditorViewModel(
     /** Whether the bar for finding is open; it stays so when the phone is turned. */
     var isFinding = false
 
+    /** Of a Markdown file: "write", "read" (its preview) or "both". */
+    var view = "write"
+
     private var editTextSavedState: Parcelable? = null
 
     fun setEditTextSavedState(editTextSavedState: Parcelable?) {

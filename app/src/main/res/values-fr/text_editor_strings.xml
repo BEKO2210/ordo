@@ -21,4 +21,14 @@
     <string name="text_editor_indent">Augmenter le retrait</string>
     <string name="text_editor_outdent">Diminuer le retrait</string>
     <string name="text_editor_draft_lost">Certaines modifications non enregistrées n’ont pas pu être restaurées. Vérifiez le texte avant de l’enregistrer.</string>
+    <string name="text_editor_preview">Aperçu</string>
+    <string name="text_editor_write">Modifier le texte</string>
+    <string name="text_editor_beside">Texte et aperçu côte à côte</string>
+    <string name="text_editor_bold">Gras</string>
+    <string name="text_editor_heading">Titre</string>
+    <string name="text_editor_list">Liste</string>
+    <string name="text_editor_task">Tâche</string>
+    <string name="text_editor_link">Lien</string>
+    <string name="text_editor_table">Tableau</string>
+    <string name="text_editor_open_link">Ouvrir ce lien ?</string>
 </resources>

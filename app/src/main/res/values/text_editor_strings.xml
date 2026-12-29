@@ -21,4 +21,14 @@
     <string name="text_editor_indent">Indent</string>
     <string name="text_editor_outdent">Unindent</string>
     <string name="text_editor_draft_lost">Some unsaved changes could not be restored. Check the text before you save it.</string>
+    <string name="text_editor_preview">Preview</string>
+    <string name="text_editor_write">Edit text</string>
+    <string name="text_editor_beside">Text and preview side by side</string>
+    <string name="text_editor_bold">Bold</string>
+    <string name="text_editor_heading">Heading</string>
+    <string name="text_editor_list">List</string>
+    <string name="text_editor_task">Task</string>
+    <string name="text_editor_link">Link</string>
+    <string name="text_editor_table">Table</string>
+    <string name="text_editor_open_link">Open this link?</string>
 </resources>

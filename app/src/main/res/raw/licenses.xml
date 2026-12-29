@@ -521,6 +521,12 @@
         <license>MIT License</license>
     </notice>
     <notice>
+        <name>marked (Markdown preview of the text editor)</name>
+        <url>https://marked.js.org</url>
+        <copyright>Copyright (c) 2018+, MarkedJS; Copyright (c) 2011-2018, Christopher Jeffrey; Copyright (c) 2004, John Gruber</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
         <name>AndroidX WebKit</name>
         <url>https://developer.android.com/jetpack/androidx/releases/webkit</url>
         <copyright>Copyright The Android Open Source Project</copyright>

@@ -1,19 +1,20 @@
 // Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 // The writing surface of Ordo's text editor: CodeMirror in a page without network. The app (TextEditorPage.kt) holds the
 // text and saves it; this page shows it and reports every change at once. Messages are JSON over one message port:
-//   app:  open {generation, text, selection, nonce, look}, look {look}, read {id}, replace {id, expected, text}, find {query, jump}, do {name, argument}
-//   page: opened {text}, change {changes, length, selection, undo, redo}, text {text}, read {id, text}, found {...}, key {key}
+//   app:  open {generation, text, selection, nonce, look: {view, ...}}, look {look}, read {id}, replace {id, expected, text}, find {query, jump}, do {name, argument}
+//   page: opened {text}, change {changes, length, selection, undo, redo}, text {text}, read {id, text}, found {...}, key {key}, link {address}
 // Offsets and texts are the file's own, with its line endings. Every message of the page carries the generation it was
 // opened with: what was typed into a text that has been replaced since does not count.
 import { Compartment, EditorState } from "@codemirror/state"
 import { Decoration, EditorView, highlightSpecialChars, keymap, lineNumbers, ViewPlugin } from "@codemirror/view"
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, indentWithTab, redo, redoDepth, undo, undoDepth }
   from "@codemirror/commands"
-import { bracketMatching, indentUnit } from "@codemirror/language"
+import { bracketMatching, ensureSyntaxTree, indentUnit } from "@codemirror/language"
 import { closeBrackets, closeBracketsKeymap, insertBracket } from "@codemirror/autocomplete"
 import { closeSearchPanel, findNext, findPrevious, getSearchQuery, openSearchPanel, replaceAll, replaceNext, search,
   searchPanelOpen, SearchQuery, setSearchQuery } from "@codemirror/search"
 import { changesOf, docOffset, endingsExtension, fileText, openDoc, realOffset } from "./endings.js"
+import * as formats from "./formats.js"
 import { codeColors, isMarkdown, languageOf } from "./languages.js"
 
 // Above this many places at once (replace all) the whole text is cheaper than its changes.
@@ -63,6 +64,11 @@ function report(update) {
     send({ type: "state", selection: selectionOf(update.state), ...historyOf(update.state) })
     if (searchPanelOpen(update.state)) countSoon()
   }
+  if (update.docChanged && shown != "write") {
+    clearTimeout(rendering)
+    // A long text takes long: writing goes first.
+    rendering = setTimeout(() => render(), Math.max(300, 3 * renderMillis))
+  }
 }
 
 /** Each line of a text runs the way its own letters do. */
@@ -98,7 +104,7 @@ const key = name => ({ key: { save: "Mod-s", find: "Mod-f", line: "Mod-g" }[name
 const theme = EditorView.theme({
   "&": { color: "var(--text)", fontSize: "var(--size)" },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { fontFamily: "var(--font)", lineHeight: "1.5" },
+  ".cm-scroller": { fontFamily: "var(--font)", lineHeight: "1.5", overflow: "auto" },
   // At least the whole page: a tap below a short text starts to write.
   ".cm-content": { boxSizing: "border-box", minHeight: "100vh", caretColor: "var(--accent)",
     padding: "var(--top) 0 calc(var(--top) * 2)" },
@@ -117,16 +123,18 @@ const theme = EditorView.theme({
   ".cm-panels, .cm-announced": { display: "none" }
 })
 
-/** Notes are written for people. Settings, which Android takes for plain text as well, are not. */
+/** Notes are written for people. Settings, which Android takes for plain text as well, are not; Markdown is, which not every Android knows. */
 const isProse = ({ label, prose }) => {
   const language = languageOf(label)
-  return prose && (!language || isMarkdown(language))
+  return language ? isMarkdown(language) : prose
 }
 
 function lookOf(looks) {
   const { label, readOnly, numbers, wrap } = looks, prose = isProse(looks)
   return [
     languageOf(label) ?? [],
+    // Enter goes on with a list, Backspace takes its sign away.
+    isMarkdown(languageOf(label)) ? keymap.of(require("@codemirror/lang-markdown").markdownKeymap) : [],
     EditorState.readOnly.of(readOnly),
     EditorView.editable.of(!readOnly),
     // The id lets the device tests find the field like the app's own one.
@@ -138,10 +146,11 @@ function lookOf(looks) {
 }
 
 function dress(looks) {
-  const { colors, size, top, edge, left, right, numbers, rtl } = looks, prose = isProse(looks)
+  const { colors, dark, size, top, edge, left, right, numbers, rtl } = looks, prose = isProse(looks)
   const root = document.documentElement
   root.dir = rtl && prose ? "rtl" : "ltr"
   root.style.setProperty("--font", prose ? "sans-serif" : "monospace")
+  root.style.setProperty("color-scheme", dark ? "dark" : "light")
   root.style.setProperty("--size", size + "px")
   root.style.setProperty("--top", top + "px")
   // The numbers fill the edge on their side.
@@ -152,7 +161,66 @@ function dress(looks) {
   for (const name in colors) root.style.setProperty("--" + name, colors[name])
 }
 
-function open({ text, selection, nonce, look: looks }) {
+// Markdown as it reads, made on its first use. [shown] is what is on the screen: "write", "read" or "both".
+let looks = null, nonce = "", preview = null, shown = "write", rendering = 0, renderMillis = 0
+const pane = document.createElement("div")
+// How far down one was, from 0 to 1, and where the preview came to stand for that.
+let place = 0, placeRead = 0
+
+function render(then = () => {}) {
+  clearTimeout(rendering)
+  const start = performance.now()
+  preview.show(view.state.doc.toString(), looks, () => {
+    renderMillis = performance.now() - start
+    then()
+  })
+}
+
+/** Shows the text, its preview or both. Behind the preview the text stays as it is, with its cursor and what can be undone. */
+function arrange() {
+  const before = shown, root = document.documentElement
+  shown = isMarkdown(languageOf(looks.label)) && looks.view || "write"
+  if (shown != "write") {
+    preview = preview ?? require("./preview.js").createPreview({ parent: document.body, nonce, toggle: toggleTask,
+      follow: address => send({ type: "link", address }) })
+    const { edge, left, right } = looks, isBeside = side => shown == "both" && side == (root.dir == "rtl" ? "right" : "left")
+    preview.dress([...Array.from(root.style).map(name => [name, root.style.getPropertyValue(name)]),
+      // No numbers fill the edge here, but the text can lie beside it.
+      ["--left", edge + (isBeside("left") ? 0 : left) + "px"], ["--right", edge + (isBeside("right") ? 0 : right) + "px"]])
+  }
+  if (before != "read") place = view.posAtCoords({ x: innerWidth / 2, y: 1 }, false) / Math.max(1, view.state.doc.length)
+  else if (preview.place != placeRead) place = preview.place
+  document.body.style.display = shown == "both" ? "flex" : "block"
+  Object.assign(pane.style, { display: shown == "read" ? "none" : "block", flex: "1 1 0", minWidth: "0", height: shown == "both" ? "100vh" : "" })
+  view.dom.style.height = shown == "both" ? "100%" : ""
+  if (preview) Object.assign(preview.frame.style, { display: shown == "write" ? "none" : "block", flex: "1 1 0", minWidth: "0", order: "1" })
+  if (shown != "write") {
+    render(() => {
+      if (before != shown) preview.place = place
+      placeRead = preview.place
+    })
+  }
+  if (before == "read" && shown != "read") {
+    view.dispatch({ effects: EditorView.scrollIntoView(Math.floor(place * view.state.doc.length), { y: "start" }) })
+    view.focus()
+  }
+}
+
+/** Ticks a task, the [index]th of [count] in the preview. Nothing is written unless the text has the same tasks there. */
+function toggleTask(index, checked, count) {
+  const { state } = view, tree = ensureSyntaxTree(state, state.doc.length, 1000), tasks = []
+  if (state.readOnly || !tree) return
+  tree.iterate({ enter: node => { if (node.name == "TaskMarker") tasks.push(node.from + 1) } })
+  const from = tasks[index]
+  if (tasks.length != count || (state.sliceDoc(from, from + 1) != " ") != checked) return
+  view.dispatch({ changes: { from, to: from + 1, insert: checked ? " " : "x" }, userEvent: "input" })
+  render()
+}
+
+function open(message) {
+  const { text, selection } = message
+  looks = message.look
+  nonce = message.nonce
   dress(looks)
   const { doc, fields } = openDoc(text)
   let state = EditorState.create({
@@ -170,7 +238,9 @@ function open({ text, selection, nonce, look: looks }) {
   state = state.update({ selection: { anchor: docOffset(state, selection[0]), head: docOffset(state, selection[1]) } }).state
   // A new one each time: with setState the buffer of Android's keyboard would still hold the text before.
   if (view) view.destroy()
-  view = new EditorView({ state, parent: document.body })
+  view = new EditorView({ state, parent: pane })
+  shown = "write"
+  arrange()
   view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: "center" }) })
   view.focus()
   send({ type: "opened", text: fileText(view.state) })
@@ -211,7 +281,7 @@ function countSoon() {
 }
 
 const commands = {
-  undo, redo,
+  undo, redo, ...formats,
   next: findNext, previous: findPrevious, replace: replaceNext,
   replaceAll(view) {
     // CodeMirror would turn a selection inside a replaced match around (from > to).
@@ -259,8 +329,10 @@ function receive(message) {
     open(message)
   } else if (view) switch (message.type) {
     case "look":
-      dress(message.look)
-      view.dispatch({ effects: look.reconfigure(lookOf(message.look)) })
+      looks = message.look
+      dress(looks)
+      view.dispatch({ effects: look.reconfigure(lookOf(looks)) })
+      arrange()
       break
     case "read": answer(message.id); break
     case "replace": replace(message); break
@@ -270,6 +342,7 @@ function receive(message) {
 }
 
 document.body.style.margin = "0"
+document.body.append(pane)
 
 // The keyboard came up: the line that is written stays in sight.
 let height = innerHeight

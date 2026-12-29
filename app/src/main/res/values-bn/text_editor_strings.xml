@@ -21,4 +21,14 @@
     <string name="text_editor_indent">ইনডেন্ট বাড়ান</string>
     <string name="text_editor_outdent">ইনডেন্ট কমান</string>
     <string name="text_editor_draft_lost">কিছু অসংরক্ষিত পরিবর্তন ফিরিয়ে আনা যায়নি। সেভ করার আগে টেক্সটটি দেখে নিন।</string>
+    <string name="text_editor_preview">প্রিভিউ</string>
+    <string name="text_editor_write">টেক্সট সম্পাদনা করুন</string>
+    <string name="text_editor_beside">টেক্সট ও প্রিভিউ পাশাপাশি</string>
+    <string name="text_editor_bold">বোল্ড</string>
+    <string name="text_editor_heading">শিরোনাম</string>
+    <string name="text_editor_list">তালিকা</string>
+    <string name="text_editor_task">কাজ</string>
+    <string name="text_editor_link">লিংক</string>
+    <string name="text_editor_table">টেবিল</string>
+    <string name="text_editor_open_link">এই লিংকটি খুলবেন?</string>
 </resources>

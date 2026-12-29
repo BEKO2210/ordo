@@ -5,12 +5,16 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.app.Dialog
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.StrictMode
+import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
@@ -53,10 +57,15 @@ import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
+import me.zhanghai.android.files.provider.common.isRegularFile
+import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
+import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.LargeDrafts
@@ -83,6 +92,7 @@ import me.zhanghai.android.files.util.withDiskAccessAllowed
 import me.zhanghai.android.files.vault.VaultProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.IOException
+import java.io.InputStream
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 import kotlin.coroutines.resume
@@ -260,7 +270,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
         // The vault's text goes into no other process.
         if (mayKeepUnsavedText(argsFile)) {
-            page = TextEditorPage.create(activity, { binding.textEdit.text!! }, pageListener)?.also {
+            savedInstanceState?.getString(STATE_VIEW)?.let { viewModel.view = it }
+            page = TextEditorPage.create(activity, { binding.textEdit.text!! }, pageListener, ::openPicture)?.also {
                 binding.scrollView.isVisible = false
                 binding.pageFrame.addView(it.webView)
                 ThemedFastScroller.create(it.webView)
@@ -272,7 +283,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         keyBar = TextEditorKeyBar(binding.keyRow, wide = resources.configuration.screenWidthDp >= 600) { command, argument ->
             page?.act(command, argument)
         }
-        binding.keyBar.isVisible = hasKeyBar
+        showView()
         if (viewModel.isFinding) findBar.restore()
         if (savedInstanceState != null) {
             savedInstanceState.getString(STATE_ENCODING)
@@ -313,6 +324,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         outState.putState(FileState(argsFile, externalFileStorageRoots))
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
+        outState.putString(STATE_VIEW, viewModel.view)
         if (!mayKeepUnsavedText(argsFile)) return
         // When the phone is turned the page stays until it has told everything.
         val hasLateDraft = isPageWritable && !requireActivity().isChangingConfigurations
@@ -389,10 +401,40 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private val isProse: Boolean
         get() = MimeType.guessFromPath(argsFile.fileName?.toString().orEmpty()).value in PROSE_TYPES
 
+    private val isMarkdown: Boolean
+        get() = argsFile.fileName?.toString().orEmpty().substringAfterLast('.', "").lowercase() in MARKDOWN_ENDINGS
+
+    private val isWide: Boolean
+        get() = resources.configuration.screenWidthDp >= 600
+
+    /** What is shown of the file: two panes only where both have room, and a preview only of Markdown. */
+    private val shownView: String
+        get() = if (!isMarkdown || !isWide && viewModel.view == "both") "write" else viewModel.view
+
+    private fun switchTo(view: String) {
+        viewModel.view = view
+        if (view == "read") {
+            if (findBar.isOpen) findBar.close()
+            page?.webView?.hideSoftInput()
+        }
+        showView()
+        onLookChanged()
+    }
+
+    private fun showView() {
+        binding.keyBar.isVisible = hasKeyBar && shownView != "read"
+        keyBar.showFormats(isMarkdown)
+    }
+
+    /** A picture that the text names, only from the folder of the file. Not for a file of another app: it was given that file alone. */
+    private fun openPicture(name: String): InputStream? =
+        if (externalFileStorageRoots != null) null else pictureBeside(argsFile, name)
+
     private val hasKeyBar: Boolean
         get() = !args.readOnly && resources.configuration.screenHeightDp >= KEY_BAR_MIN_HEIGHT_DP
 
     override fun onDestroyView() {
+        linkDialog?.dismiss()
         val page = page
         this.page = null
         if (page != null && page.isOpen && !args.readOnly && requireActivity().isChangingConfigurations) {
@@ -421,6 +463,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         menuBinding = MenuBinding.inflate(menu, inflater)
         menuBinding.saveItem.isVisible = !args.readOnly
+        // Beside "Save" the narrowest phones have no room for the name of the file.
+        if (resources.configuration.screenWidthDp < 360) {
+            menu.findItem(R.id.action_preview).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        }
         // A disk is a riddle to who never had one.
         if (Settings.isNewDesign) {
             menuBinding.saveItem.icon = null
@@ -463,6 +509,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
             R.id.action_go_to_line -> {
                 openGoToLine()
+                true
+            }
+            R.id.action_preview, R.id.action_beside -> {
+                val view = if (item.itemId == R.id.action_beside) "both" else "read"
+                switchTo(if (shownView == view) "write" else view)
                 true
             }
             R.id.action_line_numbers, R.id.action_wrap -> {
@@ -535,10 +586,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (!this::menuBinding.isInitialized) return
         val menu = menuBinding.menu
         val hasPage = page?.isOpen == true
-        for (id in intArrayOf(R.id.action_find, R.id.action_go_to_line, R.id.action_line_numbers, R.id.action_wrap)) {
-            menu.findItem(id).isVisible = hasPage
+        val isReading = shownView == "read"
+        menu.findItem(R.id.action_preview).run {
+            isVisible = hasPage && isMarkdown
+            setTitle(if (isReading) R.string.text_editor_write else R.string.text_editor_preview)
+            setIcon(if (isReading) R.drawable.action_rename_icon_24dp else R.drawable.image_editor_visibility_icon_24dp)
         }
-        for (id in intArrayOf(R.id.action_undo, R.id.action_redo)) menu.findItem(id).isVisible = hasPage && !args.readOnly && !hasKeyBar
+        menu.findItem(R.id.action_beside).run {
+            isVisible = hasPage && isMarkdown && isWide
+            isChecked = shownView == "both"
+        }
+        for (id in intArrayOf(R.id.action_find, R.id.action_go_to_line, R.id.action_line_numbers, R.id.action_wrap)) {
+            menu.findItem(id).isVisible = hasPage && !isReading
+        }
+        for (id in intArrayOf(R.id.action_undo, R.id.action_redo)) menu.findItem(id).isVisible = hasPage && !args.readOnly && !binding.keyBar.isVisible
         menu.findItem(R.id.action_line_numbers).isChecked = Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat
         menu.findItem(R.id.action_wrap).isChecked = Settings.TEXT_EDITOR_WRAP.valueCompat
         val size = binding.textEdit.textSize
@@ -548,7 +609,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun openFind() {
-        if (page?.isOpen != true) return
+        if (page?.isOpen != true || shownView == "read") return
         // A selection made backwards starts behind its end.
         val (start, end) = binding.textEdit.run { listOf(selectionStart, selectionEnd) }.map { it.coerceAtLeast(0) }.sorted()
         findBar.open(binding.textEdit.text!!.substring(start, end))
@@ -723,7 +784,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         override fun onPageFound(found: TextEditorPage.Found) = findBar.show(found)
 
+        override fun onPageLink(address: String) = askToOpen(address)
+
         override fun onPageHistory(canUndo: Boolean, canRedo: Boolean) = keyBar.setHistory(canUndo, canRedo)
+    }
+
+    private var linkDialog: Dialog? = null
+
+    /** A link can say one address and lead to another: the true one is shown before anything is opened. */
+    private fun askToOpen(address: String) {
+        val uri = Uri.parse(address)
+        if (uri.scheme?.lowercase() !in LINK_SCHEMES || linkDialog?.isShowing == true || isStateSaved) return
+        linkDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.text_editor_open_link).setMessage(address)
+            .setPositiveButton(R.string.apps_open) { _, _ ->
+                startActivitySafe(uri.normalizeScheme().createViewIntent().addCategory(Intent.CATEGORY_BROWSABLE))
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
     }
 
     /** The page looks like the plain field: its size, colours and margins. */
@@ -740,12 +816,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             "muted" to context.getColorByAttr(android.R.attr.textColorSecondary),
             "accent" to accent,
             "mark" to mark,
+            "shade" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x14),
+            "line" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x40),
             "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper)
         ) + codeColors(paper, accent, mark)).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
         val fileName = argsFile.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
             .put("prose", isProse)
-            .put("readOnly", args.readOnly)
+            .put("readOnly", args.readOnly).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
             .put("numbers", Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat).put("wrap", Settings.TEXT_EDITOR_WRAP.valueCompat)
             .put("size", (field.textSize / density).toDouble()).put("top", (field.paddingTop / density).toDouble())
             .put("edge", TEXT_EDGE_DP).put("left", (gestureLeft / density).toDouble()).put("right", (gestureRight / density).toDouble())
@@ -914,7 +992,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 if (state.argument.first != argsFile) {
                     argsFile = state.argument.first
                     externalFileStorageRoots = null
-                    page?.setLook(pageLook())
+                    showView()
+                    onLookChanged()
                 }
                 // Older than the file now: it must not come back if the next draft cannot be written. One written while
                 // the file was being saved holds newer text and stays.
@@ -1019,7 +1098,12 @@ private val TEXT_SIZES = intArrayOf(12, 14, 16, 18, 20, 24, 28)
 /** Written for people: letters of their own width, the keyboard's suggestions, no brackets that close by themselves. */
 private val PROSE_TYPES = setOf("text/plain", "text/markdown")
 
+/** Same as in utils/text-editor/src/languages.js. */
+private val MARKDOWN_ENDINGS = setOf("md", "markdown", "mkd", "mdown")
+private val LINK_SCHEMES = setOf("http", "https", "mailto")
+
 private const val STATE_ENCODING = "encoding"
+private const val STATE_VIEW = "view"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"
 private const val STATE_UNSAVED_TEXT_FILE = "unsaved_text_file"
 private const val STATE_UNSAVED_TEXT_LOST = "unsaved_text_lost"
@@ -1035,6 +1119,19 @@ internal val TextEditorDrafts = LargeDrafts("text-editor-drafts")
 
 /** Text from the vault leaves it neither into the cache nor into the saved state. */
 internal fun mayKeepUnsavedText(file: Path): Boolean = !VaultProvider.isVault(file)
+
+/** The picture [name] in the folder of [file] or below it, also behind links; null for any other and for one too large to show. */
+internal fun pictureBeside(file: Path, name: String): InputStream? = try {
+    val folder = file.parent?.takeIf { !file.isContentPath && !VaultProvider.isVault(file) }?.toRealPath()
+    val picture = folder?.resolve(name)?.toRealPath()
+    if (picture == null || !picture.startsWith(folder) || !picture.isRegularFile() || picture.size() > MAX_PICTURE_SIZE) null
+    else picture.newInputStream()
+} catch (e: Exception) {
+    Log.w("TextEditorFragment", "No picture beside the text", e)
+    null
+}
+
+private const val MAX_PICTURE_SIZE = 32L * 1024 * 1024
 
 /**
  * Save writes only text that was read: while loading or after a failed read the field holds no file

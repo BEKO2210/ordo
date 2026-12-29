@@ -28,7 +28,8 @@
     "@codemirror/legacy-modes": "6.5.5",
     "@codemirror/search": "6.7.3",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.3"
+    "@codemirror/view": "6.44.3",
+    "marked": "18.4.1"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

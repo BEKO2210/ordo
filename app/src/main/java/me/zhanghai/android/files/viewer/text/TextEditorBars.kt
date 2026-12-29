@@ -127,8 +127,12 @@ internal class TextEditorFindBar(
 
 /** A row of what a phone's keyboard hides or lacks. */
 internal class TextEditorKeyBar(row: LinearLayout, wide: Boolean, private val act: (String, String?) -> Unit) {
+    // The width of a large screen's bar, once it has one.
+    private var room = 0
+    private var hasFormats: Boolean? = null
     private val undo = icon(row, "undo", R.string.image_editor_undo, R.drawable.studio_undo_icon_24dp)
     private val redo = icon(row, "redo", R.string.image_editor_redo, R.drawable.studio_redo_icon_24dp)
+    private val formats = FORMATS.map { (command, label, icon) -> icon(row, command, label, icon) }
 
     init {
         icon(row, "outdent", R.string.text_editor_outdent, R.drawable.text_editor_outdent_icon_24dp)
@@ -146,19 +150,29 @@ internal class TextEditorKeyBar(row: LinearLayout, wide: Boolean, private val ac
             var shown = 0
             // The room also changes with the edges of the back gesture.
             bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                val room = bar.width - bar.paddingLeft - bar.paddingRight
-                if (room != shown) bar.post { showWholeKeys(row, room) }
+                room = bar.width - bar.paddingLeft - bar.paddingRight
+                if (room != shown) bar.post { showWholeKeys(row) }
                 shown = room
             }
         }
+        showFormats(false)
     }
 
-    private fun showWholeKeys(row: LinearLayout, width: Int) {
+    /** What Markdown is written with, before the other keys. */
+    fun showFormats(shown: Boolean) {
+        if (hasFormats == shown) return
+        hasFormats = shown
+        formats.forEach { it.isVisible = shown }
+        if (room > 0) showWholeKeys(formats.first().parent as LinearLayout)
+    }
+
+    private fun showWholeKeys(row: LinearLayout) {
         var used = 0
         for (key in row.children) {
+            if (hasFormats == false && key in formats) continue
             key.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
             used += maxOf(key.measuredWidth, row.resources.getDimensionPixelSize(R.dimen.text_editor_key))
-            key.isVisible = used <= width
+            key.isVisible = used <= room
         }
     }
 
@@ -185,4 +199,12 @@ private fun View.setUsable(usable: Boolean) {
 }
 
 private const val MAX_PREFILLED = 100
+private val FORMATS = listOf(
+    Triple("bold", R.string.text_editor_bold, R.drawable.text_editor_bold_icon_24dp),
+    Triple("heading", R.string.text_editor_heading, R.drawable.text_editor_heading_icon_24dp),
+    Triple("bullets", R.string.text_editor_list, R.drawable.settings_list_motion_icon_white_24dp),
+    Triple("tasks", R.string.text_editor_task, R.drawable.text_editor_task_icon_24dp),
+    Triple("link", R.string.text_editor_link, R.drawable.link_line_icon_24dp),
+    Triple("table", R.string.text_editor_table, R.drawable.text_editor_table_icon_24dp)
+)
 private const val KEYS = "{}()[]<>\"'`;:=/\\|&#*_-+$@!?%~^"

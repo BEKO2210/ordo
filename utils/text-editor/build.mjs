@@ -14,7 +14,7 @@ const result = await build({
   target: "chrome80",
   // Also for the languages, which are required late: their other form would bring a second CodeMirror along.
   conditions: ["import"], legalComments: "none", metafile: true,
-  banner: { js: "// Built from utils/text-editor by its check.sh, do not edit. CodeMirror and Lezer: MIT License, Marijn Haverbeke and others." }
+  banner: { js: "// Built from utils/text-editor by its check.sh, do not edit. CodeMirror and Lezer: MIT License, Marijn Haverbeke and others. marked: MIT License, MarkedJS, Christopher Jeffrey." }
 })
 const twice = Object.keys(result.metafile.inputs).filter(path => path.endsWith(".cjs"))
 if (twice.length) throw new Error("bundled in two forms: " + twice)

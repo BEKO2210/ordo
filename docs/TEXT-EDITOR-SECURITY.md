@@ -69,10 +69,10 @@ and the check for a file changed elsewhere work on it as they do without a page.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,
   or when its process ends. Text from the vault always uses it, so that it goes into no other process.
 
-**The page reaches nothing.** A `WebViewAssetLoader` serves `index.html` and `editor.js`, every other address gets a 403.
+**The page reaches nothing.** A `WebViewAssetLoader` serves `index.html` and `editor.js`, the preview below gets pictures, every other address gets a 403.
 (Android does not ask for its own `file:///android_asset/` and `blob:` addresses; the policy below blocks those.) A file dropped on the
 page is refused. Network loads are blocked, file and content access, DOM storage and location are off, navigation is refused. The content security policy
-is `default-src 'none'; script-src 'self'` and a nonce per page for styles. App and page talk over one `WebMessagePort`; there is no
+is `default-src 'none'; script-src 'self'; img-src 'self'` and a nonce per page for styles. App and page talk over one `WebMessagePort`; there is no
 JavaScript interface. The app checks type, offsets and length of each message. The file's text reaches CodeMirror as data, never as HTML.
 
 **Colours.** The name of the file tells the language (`src/languages.js`). Only the grammars of CodeMirror's language packages are used, each set up on
@@ -80,6 +80,22 @@ its first use: they colour, indent and match brackets, and write nothing by them
 into slices, so that a key in a file of 1 MB waits no longer than that; `test/page.html` measures it. The colours come from the app (`CodeColors.kt`),
 at least 4.5:1 on the paper and on a match; `CodeColorsTest` and `TextEditorBarsLookTest` check that. The keyboard corrects words only in notes and
 Markdown, never in a file with a language of its own.
+
+**Markdown preview** (`src/preview.js`). A Markdown file may come from anyone, HTML in it included.
+
+- marked makes HTML of it, which is parsed in a document without a window: nothing in it runs or loads. From there only a fixed list of elements and
+  attributes is made anew, node by node and never again as HTML. Scripts, styles, frames, forms, SVG and MathML go with all that is in them; no event
+  handler, style, id or class of the file stays.
+- The result stands in a frame of its own with `sandbox="allow-same-origin"` and without `allow-scripts`, under the same policy.
+- Pictures: only a relative name without `..`; the app opens it only as a PNG, JPEG, GIF, WebP, BMP or AVIF of at most 32 MB whose real path lies in the
+  folder of the file or below it, never for a file of another app. Any other picture is shown as its description, and nothing is asked of the network.
+- Links: only `http`, `https`, `mailto` and places in the same text. A tap tells the app the address, the app shows it and asks, and only then the
+  address goes to the browser. Nothing is followed by itself.
+- A tap on a task changes one character of the text, and only if the text has as many tasks as the preview and this one is as it was shown. It is a
+  change like one that was typed: it is reported, can be undone and has to be saved.
+- The text stays open behind the preview, with its cursor and what can be undone.
+
+`test/page.html` opens a hostile file; `TextEditorPageTest` asks for pictures outside of the folder and for links of other kinds.
 
 Every opening makes a new editor, so that the buffer of Android's keyboard never belongs to the text before.
 

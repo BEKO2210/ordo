@@ -20,6 +20,7 @@ import androidx.core.view.isVisible
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
 import kotlin.math.abs
@@ -61,8 +62,8 @@ class TextEditorBarsLookTest : NewDesignScreens() {
     @After
     fun tearDown() = unmockkStatic(::chromiumVersion)
 
-    private fun open(): TextEditorActivity {
-        val file = temp.newFile().apply { writeText("Einkauf\n") }
+    private fun open(file: File = temp.newFile(), find: Boolean = true): TextEditorActivity {
+        file.writeText("Einkauf\n")
         val intent = Intent(RuntimeEnvironment.getApplication(), TextEditorActivity::class.java)
         intent.extraPath = Paths.get(URI.create("nio-test://${file.absolutePath}"))
         TextEditorActivity.markInternal(intent)
@@ -76,6 +77,7 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         val opened = JSONObject(port.receivedMessages.first()).put("type", "opened")
         port.postMessage(WebMessage(opened.toString()))
         idleMainUntil { activity.findViewById<View>(R.id.pagePane).isVisible }
+        if (!find) return activity
         activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_find, 0)
         activity.findViewById<EditText>(R.id.findEdit).setText("Milch")
         activity.findViewById<View>(R.id.findCaseButton).performClick()
@@ -91,6 +93,33 @@ class TextEditorBarsLookTest : NewDesignScreens() {
             val activity = open()
             shoot(activity, "text-find", look)
             assertHeights(activity, look)
+        }
+    }
+
+    @Test
+    fun theMarkdownBarFitsEveryDevice() {
+        for (design in listOf("golden", "classic")) {
+            Settings.DESIGN.putValue(design)
+            onEach { look ->
+                val activity = open(File(temp.newFolder(), "Einkaufszettel-Sommerfest.md"), find = false)
+                // With something to save, the bar on top is at its fullest.
+                activity.findViewById<EditText>(R.id.textEdit).append("x")
+                settleLayout(activity)
+                shoot(activity, "text-markdown-$design", look, sound = false)
+                val dp = activity.resources.displayMetrics.density
+                val toolbar = activity.findViewById<View>(R.id.toolbar)
+                val preview = activity.findViewById<View>(R.id.action_preview)
+                if (look == Look.PHONE_320) assertTrue("the name has the room", preview == null)
+                else assertTrue("$look: ${preview.width / dp} x ${preview.height / dp}", preview.isShown && preview.width >= 40 * dp && preview.height >= 40 * dp)
+                assertTrue("$look", toolbar.isShown)
+                val keys = activity.findViewById<ViewGroup>(R.id.keyRow).children.filter { it.isShown }.toList()
+                if (activity.resources.configuration.screenHeightDp >= 480) {
+                    val bold = activity.getString(R.string.text_editor_bold)
+                    val place = keys.indexOfFirst { it.contentDescription == bold }
+                    assertEquals("$look: right after undo and redo", 2, place)
+                    for (key in keys) assertTrue("$look: ${key.width / dp}", key.width >= 47.5 * dp && key.height >= 47.5 * dp)
+                } else assertTrue(keys.isEmpty())
+            }
         }
     }
 

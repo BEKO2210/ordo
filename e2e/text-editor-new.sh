@@ -3,7 +3,8 @@
 # Ordo Text on its page (viewer/text/TextEditorPage.kt), WRITES: creates and removes /storage/emulated/0/ordo-e2e-text.
 # What is typed with the device's keyboard arrives in the file and nothing else changes, byte for byte: mixed line endings, a
 # byte order mark, umlauts, no last line break. Then find and replace, undo, going to a line, a new line in a file with CRLF,
-# line numbers and wrapping, the phone turned and the process ended with unsaved text, HTML in a file, and a file of nearly 1 MB.
+# line numbers and wrapping, the phone turned and the process ended with unsaved text, HTML in a file, a file of nearly 1 MB, and
+# the preview of a Markdown file.
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/ordo-e2e-text
 EDITOR=viewer.text.TextEditorActivity
@@ -20,10 +21,12 @@ def write(name, data): open(f"{sys.argv[1]}/{name}", "wb").write(data)
 write("mixed.txt", "﻿eins\r\nzwei Grüße\ndrei\rvier foo foo\r\nEnde ohne Umbruch".encode())
 write("crlf.txt", b"one\r\ntwo\r\nthree\r\n" + b"more\r\n" * 40)
 write("html.txt", b"<h1>big</h1><img src=x onerror=alert(1)><script>document.title='owned'</script>\r\n</pre>ordoE2Emarker\r\n")
+write("notes.md", b"# ordoE2E Titel\r\n\r\n![ordoE2Efern](https://example.org/a.png)\r\n\r\n[ordoE2Elink](https://example.org/ordo-e2e)\r\n\r\n"
+    b"- [ ] ordoE2Eaufgabe\r\n- [x] fertig\r\n")
 write("large.txt", "".join(f"Zeile {i:05d} mit etwas Text äöü\r\n" for i in range(26000)).encode())
 PY
 a shell "rm -rf $DIR; mkdir -p $DIR"
-for f in mixed crlf html large; do push_checked "$tmp/$f.txt" "$DIR/$f.txt" || exit 1; done
+for f in mixed.txt crlf.txt html.txt large.txt notes.md; do push_checked "$tmp/$f" "$DIR/$f" || exit 1; done
 
 wake; grant; a logcat -b crash -c; rot_save
 open_text() {
@@ -148,4 +151,20 @@ for entry in "Zeilennummern|Line numbers" "Zeilen umbrechen|Wrap lines"; do
 done
 save
 check "neither changes the file" same large.txt "got == $AFTER"
+
+# Markdown: the preview reads, a tap on a task changes one character, and what a stranger's file asks for is not done.
+a shell input keyevent KEYCODE_HOME; sleep 1
+open_text notes.md
+ui tap "Vorschau|Preview" >/dev/null; sleep 2; guard
+check "the preview shows the heading without its sign" ui has "ordoE2E Titel"
+check "a picture of the web is only its description" text_has "ordoE2Efern"
+ui tap "ordoE2Eaufgabe" >/dev/null; sleep 1.5; guard
+check "a task ticked in the preview is a change" ui has "Nicht gespeichert|Not saved|*notes.md"
+ui tap "ordoE2Elink" >/dev/null; sleep 1.5; guard
+check "a link shows its true address before anything opens" ui has "https://example.org/ordo-e2e"
+ui tap button2 >/dev/null; sleep 1
+ui tap "Text bearbeiten|Edit text" >/dev/null; sleep 1.5; guard
+check "back at the text" ui has textEdit
+save
+check "ticking a task changed one character" same notes.md "got == b.replace(b'[ ] ordoE2Eaufgabe', b'[x] ordoE2Eaufgabe')"
 finish

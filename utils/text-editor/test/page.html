@@ -54,6 +54,9 @@ async function open(text, more = {}, at = [0, 0]) {
   const opened = await next("opened")
   equal("opened", [opened.text, opened.generation], [text, generation])
 }
+// The preview is a frame without scripts; what is tapped in it is told to the page around it.
+const inside = selector => [...document.querySelector("iframe").contentDocument.querySelectorAll(selector)]
+const tap = element => element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
 const act = (name, argument) => post({ type: "do", name, argument })
 async function read(expected) {
   post({ type: "read", id: ++step })
@@ -62,6 +65,23 @@ async function read(expected) {
   equal("read", text, expected)
   equal("mirror", mirror, expected)
 }
+const evil = `# Zum Start!
+<script>top.failures.push("script")<\/script><img src=x onerror="top.failures.push('onerror')">
+<svg onload="top.failures.push('svg')"><style>*{display:none}</style></svg><math><mtext><table><mglyph><style><img src onerror=top.failures.push('mxss')>
+</style></mglyph></table></mtext></math>
+
+<iframe src="https://example.org"></iframe><object data="x"></object><embed src="x"><base href="https://example.org/"><meta http-equiv="refresh" content="0;url=https://example.org">
+<form action="https://example.org"><input name="password"><input type=image src="https://example.org/i"><button>x</button></form><link rel=stylesheet href="https://example.org/s">
+<p style="background:url(https://example.org/p)" id="body" background="https://example.org/b">p</p><video src="https://example.org/v" autoplay></video>
+
+![fern](https://example.org/a.png) ![daten](data:image/png;base64,AAAA) ![hoch](../../geheim.png) ![wurzel](/etc/a.png) ![datei](file:///sdcard/a.png)
+![kodiert](%2e%2e/geheim.png) ![rueck](..%5cgeheim.png) ![gut](bild%201.png) ![auch gut](./unter/b.png "Titel") ![prot](//example.org/a.png)
+
+[js](javascript:top.failures.push%28'js'%29) [vb](vbscript:x) [daten](data:text/html,x) [datei](file:///sdcard/x) [app](intent://x#Intent;end) [tief](JaVaScRiPt:alert%281%29)
+<https://example.org/x> [hoch](#zum-start) <a href="jav&#x09;ascript:top.failures.push('tab')">tab</a>
+
+- [ ] echt
+`
 const search = (query, jump = true) => post({ type: "find", query: { search: "", replace: "", ...query }, jump })
 
 async function run() {
@@ -137,8 +157,71 @@ async function run() {
   const notes = () => document.getElementById("textEdit").getAttribute("autocorrect")
   await open("a=b", { label: "a.properties", prose: true })
   equal("settings are not corrected", notes(), "off")
-  await open("# a", { label: "a.md", prose: true })
+  await open("# a", { label: "a.md", prose: false })
   equal("Markdown is", notes(), "on")
+
+  // Markdown: the bar, the preview and back. The text, the cursor and what can be undone stay.
+  const md = { label: "a.md", prose: true }
+  await open("Milch\r\nBrot\r\n", md, [7, 7])
+  act("tasks")
+  act("bold")
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  const at = selection
+  equal("no preview yet", document.querySelector("iframe"), null)
+  post({ type: "look", look: { ...look, ...md, view: "read" } })
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  const frame = document.querySelector("iframe")
+  equal("no script runs in the preview", frame.getAttribute("sandbox"), "allow-same-origin")
+  const sides = () => ["--left", "--right"].map(name => frame.contentDocument.documentElement.style.getPropertyValue(name))
+  equal("the preview keeps out of the back gesture", sides(), ["43px", "37px"])
+  equal("the text is away", document.querySelector(".cm-editor").parentNode.style.display, "none")
+  equal("the preview", inside("li.task strong").map(e => e.textContent), ["Brot"])
+  tap(inside("li.task strong")[0])
+  await read("Milch\r\n- [x] **Brot**\r\n")
+  equal("ticked", inside("input").map(e => e.checked), [true])
+  tap(inside("input")[0])
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  post({ type: "look", look: { ...look, ...md, view: "write" } })
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  equal("the cursor", selection, at)
+  equal("the preview is away", frame.style.display, "none")
+  for (let i = 0; i < 4; i++) act("undo")
+  await read("Milch\r\nBrot\r\n")
+  post({ type: "look", look: { ...look, ...md, view: "both" } })
+  act("line", 1)
+  act("heading")
+  await read("# Milch\r\nBrot\r\n")
+  await new Promise(done => setTimeout(done, 700))
+  equal("beside the text", sides(), ["13px", "37px"])
+  equal("the preview beside follows", inside("h1").map(e => e.textContent), ["Milch"])
+  // Another name: no Markdown any more.
+  post({ type: "look", look: { ...look, label: "a.txt", prose: true, view: "both" } })
+  await read("# Milch\r\nBrot\r\n")
+  equal("only Markdown has a preview", frame.style.display, "none")
+  await open("- [ ] a\n- [x] b\n", { ...md, view: "read", readOnly: true })
+  tap(inside("li.task")[0])
+  await read("- [ ] a\n- [x] b\n")
+
+  // A file from a stranger. Nothing of it runs, loads or leaves; what is not tapped is not followed.
+  await open(evil, { ...md, view: "read" })
+  equal("elements", inside("script, style:not([nonce]), iframe, object, embed, form, link, meta, base, svg, math, video, audio, source, button, textarea")
+    .map(e => e.outerHTML), [])
+  const kept = inside("body *")
+  equal("attributes", kept.flatMap(e => [...e.attributes].map(a => a.name))
+    .filter(name => /^on|^style$|^id$|^name$|^srcset|^formaction|^xlink|^background$/i.test(name)), [])
+  equal("pictures", inside("img").map(e => e.getAttribute("src")),
+    ["x", "bild%201.png", "unter%2Fb.png"].map(name => location.origin + "/picture/" + name))
+  equal("links", inside("a[href]").map(e => e.getAttribute("href")), ["https://example.org/x", "#zum-start"])
+  equal("tasks of the file only", inside("input").length, 1)
+  equal("before a tap", messages.filter(m => m.type == "link"), [])
+  tap(inside("a[href]")[1])
+  tap(inside("a:not([href])")[0])
+  tap(inside("a[href]")[0])
+  equal("a link that is tapped", (await next("link")).address, "https://example.org/x")
+  equal("one tap, one link", messages.filter(m => m.type == "link").length, 1)
+  await read(evil)
+  await open(">".repeat(2e5) + "a", { ...md, view: "read" })
+  equal("too deep to be made", inside("body")[0].textContent.endsWith("a"), true)
 
   // Typing into the middle of the largest files the app opens.
   const large = { "a.kt": "fun f(a: Int) = \"x$a\" // y\n", "a.json": "{\"a\": [1, true, \"b\"]},\n", "a.md": "# a\n\nText **b** `c`\n\n",
@@ -224,7 +307,7 @@ async function runAndroid() {
   await read("a")
 }
 (location.search.startsWith("?android") ? runAndroid() : run()).catch(e => failures.push("" + e)).then(() => { document.body.dataset.times = JSON.stringify(messages.filter(m => m.type == "time")); document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
-setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 20000)
+setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 30000)
 
 const connect = new Event("message")
 Object.defineProperty(connect, "ports", { value: [channel.port2] })
