@@ -65,7 +65,10 @@ def run(browser, size, args):
         for language, path in zip(('de', 'en'), pair):
             name = path or 'index.html'
             title = language + ' ' + (pair[0] or 'home').removesuffix('.html').split('-')[0]
-            page.goto(offline.BASE + name)
+            response = page.goto(offline.BASE + name)
+            if not response or not response.ok:
+                errors.append('missing page ' + name)
+                continue
             record = page.evaluate(INSPECT)
             scenes = record.pop('scenes')
             results[name] = record

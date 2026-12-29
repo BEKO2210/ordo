@@ -53,8 +53,9 @@ test('Auto shows the original only during a hold, including interrupted key pres
   for (const key of [' ', 'Enter']) {
     for (const end of ['keyup', 'blur', 'scenechange']) {
       assert.equal(down(key), false);
+      button.dispatchEvent(Object.assign(new Event('keyup'), {key: 'Shift'}));
       assert.ok(held.has('holding'));
-      (end === 'scenechange' ? scene : button).dispatchEvent(new Event(end));
+      (end === 'scenechange' ? scene : button).dispatchEvent(Object.assign(new Event(end), {key}));
       assert.equal(held.size, 0);
     }
   }

@@ -599,7 +599,8 @@ function initPortrait(scene) {
     }
     finishing = false;
     measure();
-    previousY = undefined;
+    // Scrolling while out of view decides the direction as well.
+    if (Math.abs(previousY - scrollY) < .1) previousY = undefined;
     scroll();
     request();
   }
@@ -819,7 +820,11 @@ function makeGlass(ring, before, after, d, w, h) {
 function initAutoHold(button, scene) {
   // Some touch browsers keep :active for a while after touchend.
   button.dataset.tracked = '';
-  const release = () => button.classList.remove('holding');
+  let heldKey;
+  const release = () => {
+    heldKey = undefined;
+    button.classList.remove('holding');
+  };
   button.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button) return;
     button.setPointerCapture(event.pointerId);
@@ -829,9 +834,11 @@ function initAutoHold(button, scene) {
   button.addEventListener('keydown', event => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
+    heldKey = event.key;
     button.classList.add('holding');
   });
-  for (const end of ['keyup', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+  button.addEventListener('keyup', event => { if (event.key === heldKey) release(); });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
     button.addEventListener(end, release);
   }
   scene.addEventListener('scenechange', release);

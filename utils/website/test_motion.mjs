@@ -198,6 +198,22 @@ test('passing the portrait keeps the same slow take running to completion', () =
   assert.equal(element('.after').style.opacity,1);
 });
 
+test('coming back from above lights the portrait without another scroll', () => {
+  const {moveTo, element, scene, advance} = portrait();
+  moveTo(0, 160);
+  moveTo(1, 6000);
+  moveTo(.05, 6000);
+  assert.equal(element('.after').style.opacity, 0);
+  moveTo(0, 16);
+  scene.classList.toggle('is-active',false);
+  scene.events.scenechange();
+  moveTo(.5, 16);
+  scene.classList.toggle('is-active',true);
+  scene.events.scenechange();
+  advance(6000);
+  assert.equal(element('.after').style.opacity, 1);
+});
+
 test('slow continuous scrolling guides the light in both directions', () => {
   const {element, moveTo} = portrait();
   moveTo(0,160);
