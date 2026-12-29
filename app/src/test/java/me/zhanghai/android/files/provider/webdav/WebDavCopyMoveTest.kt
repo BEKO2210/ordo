@@ -21,6 +21,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
+import java8.nio.file.LinkOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.FileInUseException
@@ -122,6 +123,9 @@ class WebDavCopyMoveTest {
             }
         }
 
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            byteArrayOf(1, 2, 3, 4).inputStream()
+        }
         assertThrows(FileInUseException::class.java) { WebDavCopyMove.move(source, target, options) }
 
         verify(exactly = 0) { Client.delete(source) }

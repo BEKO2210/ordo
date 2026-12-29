@@ -26,6 +26,7 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.io.SyncFailedException
+import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ThreadLocalRandom
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -175,26 +176,20 @@ internal object ForeignCopyMove {
                 try {
                     val recycled = LinuxCopyMove.withLocalNameLock(source) {
                         val current = FileSnapshot.read(source)
-                        // A different file at the source may mean the copy is the last one.
                         if (!sourceState.sameIdentity(source, current)) {
-                            if (!sourceState.mayHaveRecycledInode(source, current)) {
-                                throw FileInUseException(source.toString())
-                            }
-                            return@withLocalNameLock current
+                            if (sourceState.mayHaveRecycledInode(source, current)) return@withLocalNameLock current
+                            throw FileInUseException(source.toString())
                         }
                         if (source.isLinuxPath) ImageFileUnits.requireFolderAvailable(source.toFile())
+                        val unchanged = if (source.isLinuxPath || staged == null) sourceState.state == current.state
+                            else matchesMoveSource(source, sourceState, current, target, published, staged.verifiedSize)
                         canRollBack = true
-                        requireUnchanged(source, sourceState.state, current.state)
+                        if (!unchanged) throw FileInUseException(source.toString())
                         source.delete()
                         null
                     }
                     if (recycled != null) {
-                        val size = attributes.size()
-                        val expected = source.newInputStream(LinkOption.NOFOLLOW_LINKS).use { fingerprint(it, size) }
-                        if (!expected.startsWith("$size:") ||
-                            target.newInputStream().use { fingerprint(it, size) } != expected) {
-                            throw FileInUseException(source.toString())
-                        }
+                        if (!sameBytes(source, target, attributes.size())) throw FileInUseException(source.toString())
                         published.check(target)
                         LinuxCopyMove.withLocalNameLock(source) {
                             if (source.isLinuxPath) ImageFileUnits.requireFolderAvailable(source.toFile())
@@ -205,8 +200,7 @@ internal object ForeignCopyMove {
                 } catch (e: Exception) {
                     if (canRollBack && targetWasFree && (e is IOException || e is UnsupportedOperationException)) {
                         removeCopyIfSafe(source, target, published, e, sourceUnchanged = {
-                            (sourceState.key as? SmbFileKey)?.hasFileId != true ||
-                                sourceState.sameIdentity(source, FileSnapshot.read(source))
+                            sourceState.sameIdentity(source, FileSnapshot.read(source))
                         })
                     }
                     throw e
@@ -284,25 +278,50 @@ internal object ForeignCopyMove {
         throw lastExists ?: IOException("Cannot create a temporary probe next to $target")
     }
 
-    @Throws(IOException::class)
-    internal fun movedFileState(
-        source: Path,
-        read: () -> BasicFileAttributes = { source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
-    ): Pair<Long?, FileTime?>? = fileState(read)
+    // The stream providers report their byte count in requireWholeFile. Keep it only
+    // for this move, without retaining its path if the transfer fails.
+    internal class MoveSource(var first: FileSnapshot)
+    private val transfer = ThreadLocal<WeakReference<MoveSource>>()
 
-    /** Whoever deletes [source] after copying it must not delete what somebody put or wrote there meanwhile. */
-    @Throws(IOException::class)
+    internal fun movedFileState(source: Path, read: () -> BasicFileAttributes): MoveSource? =
+        FreshFileAttributes.read {
+            val attributes = read()
+            if (!attributes.isRegularFile) null else MoveSource(FileSnapshot.from(source, attributes))
+                .also { transfer.set(WeakReference(it)) }
+        }
+
+    private fun sameBytes(source: Path, target: Path, written: Long?): Boolean {
+        val expected = source.newInputStream(LinkOption.NOFOLLOW_LINKS).use { fingerprint(it) }
+        return (written == null || expected.startsWith("$written:")) &&
+            target.newInputStream().use { fingerprint(it) } == expected
+    }
+
+    // Only a persistent discrepancy warrants a second download. A change of identity
+    // or a failed read leaves both files. Only a proven content mismatch returns false.
+    internal fun matchesMoveSource(
+        source: Path, before: FileSnapshot, current: FileSnapshot, target: Path, published: FileSnapshot,
+        written: Long?, readSource: () -> FileSnapshot = { FileSnapshot.read(source) },
+        readTarget: () -> FileSnapshot = { FileSnapshot.read(target) }
+    ): Boolean {
+        before.checkIdentity(source, current)
+        if (before.state == current.state) return true
+        val again = readSource()
+        before.checkIdentity(source, again)
+        if (before.state == again.state) return true
+        val same = sameBytes(source, target, written)
+        if (!published.matches(target, readTarget())) throw FileInUseException(target.toString())
+        before.checkIdentity(source, readSource())
+        return same
+    }
+
     internal fun requireUnchanged(
-        source: Path, state: Pair<Long?, FileTime?>?,
-        rollback: (Exception) -> Unit,
-        read: () -> BasicFileAttributes = { source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
+        source: Path, state: MoveSource?, rollback: Rollback, read: () -> BasicFileAttributes
     ) {
         if (state == null) return
-        try {
-            requireUnchanged(source, state, fileState(read))
-        } catch (e: FileInUseException) {
-            rollback(e)
-            throw e
+        fun current() = FreshFileAttributes.read { FileSnapshot.from(source, read()) }
+        if (!matchesMoveSource(source, state.first, current(), rollback.target, rollback.published,
+                state.first.verifiedSize, ::current, rollback.read)) {
+            throw FileInUseException(source.toString()).also { rollback(it) }
         }
     }
 
@@ -315,27 +334,36 @@ internal object ForeignCopyMove {
     }
 
     /** Size and time of a file, null for anything else: both change while a recording or a download writes to it. */
-    private fun fileState(read: () -> BasicFileAttributes): Pair<Long?, FileTime?>? = FreshFileAttributes.read {
-        read()
-            .takeIf { it.isRegularFile }?.let {
-                val size = if (it is ReportedFileMetadata) it.reportedSize else it.size()
-                val time = it.lastModifiedTime().takeIf { _ -> it !is ReportedFileMetadata || it.hasLastModifiedTime }
-                (size to time).takeIf { size != null || time != null }
-            }
+    internal fun fileState(attributes: BasicFileAttributes): Pair<Long?, FileTime?>? {
+        if (!attributes.isRegularFile) return null
+        if (attributes !is ReportedFileMetadata) return attributes.size() to attributes.lastModifiedTime()
+        val time = attributes.lastModifiedTime().takeIf { attributes.hasLastModifiedTime }
+        return (attributes.reportedSize to time).takeIf { it.first != null || time != null }
+    }
+
+    internal class Rollback(
+        val target: Path, val published: FileSnapshot, val read: () -> FileSnapshot,
+        private val remove: (Exception) -> Unit
+    ) {
+        operator fun invoke(cause: Exception) = remove(cause)
     }
 
     /** Capture the published name before checking or attempting to delete the source. */
     internal fun rollbackFor(
-        source: Path, target: Path, expectedSize: Long?, sourceUnchanged: () -> Boolean = { true },
+        source: Path, target: Path, first: FileSnapshot?, sourceUnchanged: () -> Boolean = { true },
         read: () -> BasicFileAttributes
-    ): (Exception) -> Unit {
+    ): Rollback {
+        transfer.remove()
+        val written = first?.let { it.verifiedSize ?: throw FileInUseException(source.toString()) }
         fun snapshot() = FreshFileAttributes.read { FileSnapshot.from(target, read()) }
         val published = snapshot()
-        if (expectedSize != null && published.state?.first != expectedSize) {
-            if (countStored(target, expectedSize) != expectedSize) throw FileInUseException(target.toString())
+        if (written != null && published.state?.first != written) {
+            if (countStored(target, written) != written) throw FileInUseException(target.toString())
             published.checkIdentity(target, snapshot())
         }
-        return { cause -> removeCopyIfSafe(source, target, published, cause, sourceUnchanged, ::snapshot) }
+        return Rollback(target, published, ::snapshot) { cause ->
+            removeCopyIfSafe(source, target, published, cause, sourceUnchanged, ::snapshot)
+        }
     }
 
     internal fun removeCopyIfSafe(
@@ -368,6 +396,7 @@ internal object ForeignCopyMove {
                 source.toString(), null, "Only $copiedSize of $sourceSize bytes were transferred"
             )
         }
+        transfer.get()?.get()?.let { if (it.first.key === source) it.first = it.first.verified(copiedSize) }
     }
 
     @Throws(IOException::class)
@@ -403,20 +432,18 @@ internal object ForeignCopyMove {
                     outputStream.close()
                 }
             }
-            var staged = if (sync || destructive && dest.isDocumentPath) FileSnapshot.read(dest) else null
+            val staged = if (sync || destructive && dest.isDocumentPath) FileSnapshot.read(dest).verified(written) else null
             if (staged != null && staged.state?.first != written) {
                 if (dest.isLinuxPath) throw FileInUseException(dest.toString())
-                val before = staged
                 val stored = try {
                     countStored(dest, written)
                 } finally {
                     // The read can span a rename. Never clean up a different file at this name.
                     setOwned(false)
-                    before.checkIdentity(dest, FileSnapshot.read(dest))
+                    staged.checkIdentity(dest, FileSnapshot.read(dest))
                     setOwned(true)
                 }
                 if (stored < written || sync && stored > written) throw FileInUseException(dest.toString())
-                if (sync) staged = before.verified(written)
             }
             CopyPublication.confirmSize(target, written)
             // The stream of a local file does not tell its descriptor; any other one writes out the whole file as well.
@@ -543,9 +570,15 @@ internal object ForeignCopyMove {
 
     internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
 
+    // A single FAT directory entry, even when the original has a long name.
+    internal fun duplicateBackup(target: Path): Path =
+        target.resolveSibling("D" + uniqueSidecarId().padStart(8, '0').takeLast(7).uppercase() + ".ORD")
+
+    private val DUPLICATE_BACKUP = Regex("""D[0-9A-F]{7}\.ORD""")
+
     /** [path] may be a plain path or a URI; the mark is the same in both. */
     internal fun isBackupFileName(path: String): Boolean =
-        path.substringAfterLast('/').let { it.startsWith(".") && ".ordo-bak" in it }
+        path.substringAfterLast('/').let { it.startsWith(".") && ".ordo-bak" in it || DUPLICATE_BACKUP.matches(it) }
 
     internal fun uniqueBackupFile(target: Path): Path =
         sidecarFile(target, "bak", uniqueSidecarId())

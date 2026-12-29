@@ -20,7 +20,7 @@ internal class DuplicateSelection(
     val kept = affected.flatMap { it.files }.filterNot { it.path in selected }
     private val verified = mutableMapOf<DuplicateGroup, ScannedFile>()
 
-    // A caller without a journal may never unlink directly on coarse storage.
+    // Only the staging callback can prove both files immediately before a permanent deletion on FAT.
     private fun unavailableIn(group: DuplicateGroup, permanent: Set<String>): List<ScannedFile> {
         val targets = group.files.filter { it.path in selected && it.path in permanent }
         if (targets.isEmpty()) return targets
@@ -102,19 +102,24 @@ internal class DuplicateSelection(
                 val unavailable = if (stage == null && permanent.isNotEmpty()) unavailableIn(group, permanent)
                     else emptyList()
                 if (remove.all { it in unavailable }) continue
+                // For a single pair the job can do its only full reads after staging (or
+                // during trash preparation). Larger groups need proof before the first change.
+                val defer = stage != null && group.files.size == 2 && group.files.any { !reliable(File(it.path)) }
+                fun initialRead(file: ScannedFile) = if (defer) stamp(file)?.let { Read(file, digest, it, false) }
+                    else verify(file, digest, onBytes)
                 val targets = mutableMapOf<ScannedFile, Read>()
                 val keys = hashSetOf<Any>()
                 // All selected files must pass before the first change. A missing spare
                 // outside the selection cannot invalidate an independent, verified keeper.
                 for (file in remove) {
                     if (file.size != remove.first().size) continue@groups
-                    val current = verify(file, digest, onBytes) ?: continue@groups
+                    val current = initialRead(file) ?: continue@groups
                     if (!keys.add(current.stamp.key)) continue@groups
                     targets[file] = current
                 }
                 var other = group.files.firstNotNullOfOrNull { file ->
                     if (file.path in selected || file.size != remove.first().size) return@firstNotNullOfOrNull null
-                    verify(file, digest, onBytes)?.takeIf {
+                    initialRead(file)?.takeIf {
                         it.stamp.key !in keys && unchangedEdits(remove.first(), file)
                     }
                 } ?: continue
@@ -129,19 +134,13 @@ internal class DuplicateSelection(
                     var unsafe = false
                     fun prepare(): () -> Boolean {
                         unsafe = true
-                        // For a recoverable rename the second pair of reads belongs AFTER the rename.
                         val target = if (setAside) initial else recheck(initial, onBytes) ?: return { false }
                         if (!setAside) other = recheck(other, onBytes) ?: return { false }
                         return fun(): Boolean {
                             if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-                            // Before the first action, changes to a later target must stop the whole group.
-                            if (!started) {
-                                for ((candidate, read) in targets) {
-                                    if (candidate == file) continue
-                                    if (stamp(candidate) != read.stamp || !unchangedEdits(candidate, keeper)) return false
-                                }
-                            }
                             if (!unchangedEdits(file, keeper)) return false
+                            // Check edits before the final stamps, including later targets.
+                            if (!started && targets.keys.any { it != file && ImageFileUnits.hasEdit(File(it.path)) }) return false
                             if (!started && targets.any { (candidate, read) ->
                                     candidate != file && (read.stamp.key == target.stamp.key ||
                                         read.stamp.key == other.stamp.key || stamp(candidate) != read.stamp)

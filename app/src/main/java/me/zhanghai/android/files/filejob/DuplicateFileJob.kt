@@ -94,29 +94,37 @@ internal class DuplicateFileJob(
         fun rename(from: Path, to: Path) = ImageFileUnits.withoutRecipes {
             from.moveTo(to, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
         }
-        val journal = replaceJournal ?: return false
-        val aside = ForeignCopyMove.uniqueBackupFile(path)
+        val aside = ForeignCopyMove.duplicateBackup(path)
         if (!aside.notExists(LinkOption.NOFOLLOW_LINKS)) return false
         val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
-        journal.recordRequired(record)
+        val journal = try {
+            replaceJournal?.also { it.recordRequired(record) }
+        } catch (e: IOException) {
+            if (e is InterruptedIOException) throw e
+            null
+        }
         var moved = false
         try {
             ImageFileUnits.withCheckedNames {
                 ImageFileUnits.requireFolderAvailable(path.toFile())
                 if (!check()) return false
-                try {
+                if (journal != null) try {
                     rename(path, aside)
                     moved = true
                 } catch (e: IOException) {
-                    // A provider can report failure after the rename has already happened.
-                    moved = path.notExists(LinkOption.NOFOLLOW_LINKS) && !aside.notExists(LinkOption.NOFOLLOW_LINKS)
-                    throw e
+                    // A lost reply can mean the rename happened. Only a full card
+                    // with the original still in place permits a direct deletion.
+                    val free = aside.notExists(LinkOption.NOFOLLOW_LINKS)
+                    moved = !free && path.notExists(LinkOption.NOFOLLOW_LINKS)
+                    if (!free || e is InterruptedIOException || e.userMessageRes() != R.string.file_job_reason_full) throw e
                 }
             }
-            val safe = selection.checkAside(file, aside.toFile(), keeper, digest, onBytes)
+            val candidate = if (moved) aside else path
+            val safe = selection.checkAside(file, candidate.toFile(), keeper, digest, onBytes)
             ImageFileUnits.withCheckedNames {
-                if (!path.notExists(LinkOption.NOFOLLOW_LINKS) || !safe()) return false
-                aside.delete()
+                ImageFileUnits.requireFolderAvailable(path.toFile())
+                if (moved && !path.notExists(LinkOption.NOFOLLOW_LINKS) || !safe()) return false
+                ImageFileUnits.withoutRecipes { candidate.delete() }
                 moved = false
             }
             return true
@@ -129,8 +137,8 @@ internal class DuplicateFileJob(
                     }
                 }
             } finally {
-                if (moved || !aside.notExists(LinkOption.NOFOLLOW_LINKS)) journal.release(record)
-                else journal.forget(record)
+                if (moved || !aside.notExists(LinkOption.NOFOLLOW_LINKS)) journal?.release(record)
+                else journal?.forget(record)
             }
         }
     }

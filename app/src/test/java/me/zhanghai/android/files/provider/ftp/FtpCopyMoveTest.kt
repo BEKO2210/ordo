@@ -19,6 +19,7 @@ import java.io.IOException
 import java.io.OutputStream
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
+import java8.nio.file.LinkOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.FileInUseException
@@ -125,6 +126,26 @@ class FtpCopyMoveTest {
     }
 
     @Test(timeout = 10_000)
+    fun lateSourceSizeUsesTheStreamCountForRollback() {
+        val metadata = file().apply { size = 0 }
+        every { Client.listFile(source, any()) } returns metadata
+        every { Client.listFileOrNull(target, any()) } returns null
+        every { Client.renameFile(source, target) } throws IOException("553 Cross-device link")
+        every { Client.retrieveFile(source) } returns "abc".byteInputStream()
+        every { Client.storeFile(part) } returns object : ByteArrayOutputStream() {
+            override fun close() { metadata.size = 3 }
+        }
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } returns
+            "abc".byteInputStream()
+        every { target.fileSystem.provider().newInputStream(target) } returns "abc".byteInputStream()
+
+        FtpCopyMove.move(source, target, replace)
+
+        verify(exactly = 1) { Client.delete(source, false) }
+        verify(exactly = 1) { target.fileSystem.provider().newInputStream(target) }
+    }
+
+    @Test(timeout = 10_000)
     fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
         val metadata = file()
         var copied = false
@@ -144,6 +165,9 @@ class FtpCopyMoveTest {
             }
         }
 
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            byteArrayOf(1, 2, 3, 4).inputStream()
+        }
         assertThrows(FileInUseException::class.java) { FtpCopyMove.move(source, target, replace) }
 
         verify(exactly = 0) { Client.delete(source, any()) }
