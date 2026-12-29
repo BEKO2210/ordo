@@ -228,6 +228,12 @@ Netzwerkzugriffe gehören zu den Funktionen, die du auswählst: eigene Server, F
 
 Tresorschlüssel bleiben im Android Keystore. App-Daten sind von Androids Cloud-Sicherung und Geräteübertragung ausgeschlossen. Der eingebaute FTP-Server startet mit Passwortschutz und rein lesendem Zugriff; FTP überträgt unverschlüsselt, nutze deshalb ein vertrauenswürdiges Netz.
 
+Öffnest du eine Datei vom Gerät oder einem Server in einer anderen App, kann diese Änderungen am Original speichern, sofern der Speicher das zulässt. Temporäre Kopien, auch aus Archiven, kann die andere App nur lesen. Die Einstellung für Standort und Kameradaten gilt auch beim Freistellen, Entfernen von Objekten und Vergrößern. Sperrst du den Tresor, schließen sich seine Betrachter. Eine bereits gestartete Wiederherstellung läuft weiter. Wo Android es unterstützt, aktualisiert Ordo angeheftete Verknüpfungen auf die wiederhergestellten Dateien. Für eine Sicherung mit Tresor musst du dich vor der Zielauswahl ausweisen.
+
+Wird Ordo beim Verschieben in den Tresor beendet, entfernt es beim nächsten Start noch ausstehende Einträge aus dem Wiedergabeverlauf, aus Wiedergabelisten und aus dem Speicher für Vorschaubilder.
+
+Ordo verschlüsselt gespeicherte FTP-Passwörter mit dem Android Keystore und kennzeichnet kopierte Passwörter als vertraulich. Wenn du Absturzberichte abschaltest, verwirft Ordo ausstehende Berichte und speichert keine neuen.
+
 [Datenschutzerklärung](https://beko2210.github.io/ordo/datenschutz.html) · [Impressum](https://beko2210.github.io/ordo/impressum.html) · [Berechtigungen](docs/PLAY-BERECHTIGUNGEN.md) · [Sicherheitsproblem melden](SECURITY.md)
 
 ## KI auf dem Gerät

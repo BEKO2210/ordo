@@ -233,6 +233,12 @@ Network use follows the features you choose: your own servers, the FTP server, s
 
 Vault keys stay in Android Keystore. App data is excluded from Android cloud backup and device transfer. The built-in FTP server starts with password protection and read-only access; FTP transfers are unencrypted, so use a trusted network.
 
+When you open a local or server file in another app, that app can save changes to the original if the storage allows it. Temporary copies, including files opened from an archive, are read-only. The picture editor’s location and camera setting also applies to cut-outs, object removal and upscaling. Locking the vault closes its viewers. A restore you already started continues. Ordo updates pinned shortcuts to point to the restored files where Android supports it. Including the vault in a backup requires authentication before choosing a destination.
+
+If Ordo stops while moving files into the vault, it resumes removing those files from playback history, playlists and cached previews the next time it starts.
+
+Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwords as sensitive. Turning off crash reports stops Ordo from saving new reports and discards pending ones.
+
 [Privacy policy](https://beko2210.github.io/ordo/privacy.html) · [Legal notice](https://beko2210.github.io/ordo/imprint.html) · [Permission inventory](docs/en/PLAY-BERECHTIGUNGEN.md) · [Report a security issue](SECURITY.md)
 
 ## On-device AI
