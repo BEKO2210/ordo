@@ -1,6 +1,8 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.video.subtitles
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.mutate
 import android.content.Context
 import android.os.Looper
 import android.text.Spanned
@@ -56,6 +58,45 @@ import org.robolectric.shadows.ShadowToast
  */
 @RunWith(RobolectricTestRunner::class)
 class VideoSubtitlesTest {
+
+    @Test(timeout = 9000)
+    fun damagedSubtitleFiles() {
+        val samples = listOf(
+            "srt" to "1\n00:00:00,000 --> 00:00:01,000\nHi\n\n",
+            "vtt" to "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHi\n\n",
+            "ass" to "[Script Info]\nScriptType: v4.00+\n[Events]\nFormat: Start, End, Text\nDialogue: 0:00:00.00,0:00:01.00,Hi\n"
+        )
+        // Exercise the same synchronous parser as loadFile without launching thousands of player coroutines.
+        val companion = VideoSubtitles.Companion
+        val parse = companion::class.java.declaredMethods.single { it.name == "parse" }.apply { isAccessible = true }
+        val options = parse.parameterTypes.last().declaredConstructors.single().apply { isAccessible = true }
+            .newInstance(17, true, true, true)
+        val storeEntry = SubtitleStore.Entry(null)
+        val files = samples.map { file("sample.${it.first}", it.second) }
+        val descriptors = files.map { VideoSubtitles.FileSubtitle(uri(it), it.name, null, false) }
+        val inputs = samples.mapIndexed { i, sample -> byteArrayOf(i.toByte()) + sample.second.toByteArray() }
+        draws(12624, checkMemory = true, edges = inputs, generate = {
+            val sample = inputs.random(this)
+            byteArrayOf(sample[0]) + mutate(sample.copyOfRange(1, sample.size))
+        }) { input ->
+            val i = input.firstOrNull()?.toInt()?.takeIf { it in files.indices } ?: return@draws
+            val bytes = input.copyOfRange(1, input.size)
+            files[i].writeBytes(bytes)
+            try {
+                val parsed = parse.invoke(companion, descriptors[i], storeEntry, options)
+                val timeline = parsed.javaClass.getDeclaredField("timeline").apply { isAccessible = true }
+                    .get(parsed) as SubtitleTimeline<*>
+                if (input.contentEquals(inputs[i])) check(!timeline.isEmpty)
+                check(timeline.cuesAt(0, 0).size <= SubtitleTimeline.MAX_CUES)
+            } catch (e: java.lang.reflect.InvocationTargetException) {
+                val cause = e.targetException
+                // Media3 throws on invalid cue syntax. loadFile reports it to the viewer.
+                if (input.contentEquals(inputs[i]) || cause !is Exception ||
+                    cause.stackTrace.none { it.className.startsWith("androidx.media3.") }) throw cause
+            }
+        }
+    }
+
     @get:Rule
     val temp = TemporaryFolder()
 

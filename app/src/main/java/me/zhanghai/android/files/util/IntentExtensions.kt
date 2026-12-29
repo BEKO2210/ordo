@@ -78,9 +78,9 @@ fun KClass<Intent>.createViewAppInMarket(packageName: String): Intent =
 fun KClass<Intent>.createViewLocation(latitude: Float, longitude: Float, label: String): Intent =
     Uri.parse("geo:0,0?q=$latitude,$longitude(${Uri.encode(label)})").createViewIntent()
 
-fun <T : Parcelable> Intent.getParcelableExtraSafe(key: String?): T? {
+inline fun <reified T : Parcelable> Intent.getParcelableExtraSafe(key: String?): T? {
     setExtrasClassLoader(appClassLoader)
-    return getParcelableExtra(key)
+    return getParcelableExtra<Parcelable>(key) as? T
 }
 
 fun Intent.getParcelableArrayExtraSafe(key: String?): Array<Parcelable>? {

@@ -97,5 +97,13 @@ fun String.utf8Prefix(limit: Int): String {
     return substring(0, end)
 }
 
+/** Insert a conflict suffix into a leaf. If even the extension won't fit, shorten the whole leaf. */
+internal fun String.withNameSuffix(suffix: String, cut: Int = lastIndexOf('.').takeIf { it > 0 } ?: length): String {
+    val room = 255 - suffix.toByteArray().size
+    val extension = substring(cut)
+    val left = room - extension.toByteArray().size
+    return if (left <= 0) utf8Prefix(room) + suffix else substring(0, cut).utf8Prefix(left) + suffix + extension
+}
+
 /** With "ü" as one character, as keyboards type it: names from a Mac have a "u" and a combining mark instead. */
 fun String.composed(): String = Normalizer.normalize(this, Normalizer.Form.NFC)

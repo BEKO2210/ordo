@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.vault
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.RegistryConfiguration
 import com.google.crypto.tink.StreamingAead
@@ -28,6 +31,26 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class VaultStoreTest {
+
+    @Test(timeout = 9000)
+    fun encryptedRoundTripsKeepExactNamesAndBytes() {
+        val store = newStore()
+        draws(12621, generate = { legalName().toByteArray() }) { input ->
+            val name = input.decodeToString()
+            if (!name.isValidNewFileName) return@draws
+            val bytes = Random(input.contentHashCode()).nextBytes(input.size * 17)
+            val path = "/storage/emulated/0/Docs/$name"
+            val added = store.add(path, bytes.inputStream())
+            try {
+                val entry = store.entries().single()
+                check(entry.name == name && entry.originalPath == path)
+                check(store.open(entry).use { it.readBytes() }.contentEquals(bytes))
+            } finally {
+                check(store.delete(added))
+            }
+        }
+    }
+
     @get:Rule
     val folder = TemporaryFolder()
 

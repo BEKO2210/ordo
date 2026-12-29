@@ -119,7 +119,7 @@ object Trash {
 
     // Info files live on shared storage, so other apps could forge them; restore only to safe paths.
     fun isValidOriginalPath(path: String, root: String): Boolean =
-        path.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." } &&
+        '\u0000' !in path && path.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." } &&
             rootOf(path) == root
 
     /** "/sdcard/a" as "<primaryRoot>/a". Only these fixed names are resolved, never a symlink inside a volume. */
