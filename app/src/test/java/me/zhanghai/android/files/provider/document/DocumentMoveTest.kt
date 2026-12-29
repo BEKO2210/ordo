@@ -23,9 +23,11 @@ import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
+import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.testing.startJournalsAgain
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -282,6 +284,56 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun aShortCopyCannotReplaceAPictureWhoseEditWasSetAside() {
+        file("a/photo.jpg", "all of it")
+        file("b/photo.jpg", "original")
+        file("b/photo.jpg.ordo-edit.json", "old recipe")
+        val before = state()
+        provider.shortReads = true
+        assertThrows(IOException::class.java) {
+            path("a/photo.jpg").copyTo(path("b/photo.jpg"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(before, state())
+    }
+
+    @Test
+    fun aShortForeignPartCannotReplaceAPictureWhoseEditWasSetAside() {
+        val server = NioTestFileSystem()
+        val source = folder.newFile("photo.jpg").apply { writeText("all of it") }
+        file("b/photo.jpg", "original")
+        file("b/photo.jpg.ordo-edit.json", "old recipe")
+        val before = state()
+        provider.beforeDocumentQuery = {
+            if (".ordo-part" in it.name && it.exists()) it.writeText("all")
+        }
+        assertThrows(IOException::class.java) {
+            server.path(source).copyTo(path("b/photo.jpg"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(before, state())
+        assertEquals("all of it", source.readText())
+    }
+
+    @Test
+    fun aFailedRecipeUploadKeepsTheWholePictureAtTheSource() {
+        file("a/photo.jpg", "picture")
+        val recipe = "photo.jpg.ordo-edit.json"
+        file("a/$recipe", "edit")
+        file("a/$recipe.bak", "backup")
+        val before = state()
+        for (name in listOf(recipe, "$recipe.bak", "photo.jpg")) {
+            provider.refuseWrite = File(root, "b/$name")
+            assertThrows(IOException::class.java) { path("a/photo.jpg").moveTo(path("b/photo.jpg")) }
+            assertEquals(before, state())
+        }
+        provider.refuseWrite = null
+        path("a/photo.jpg").moveTo(path("b/photo.jpg"))
+        assertEquals("picture", state()["b/photo.jpg"])
+        assertEquals("edit", state()["b/$recipe"])
+        assertEquals("backup", state()["b/$recipe.bak"])
+        assertFalse(state().keys.any { it.startsWith("a/photo.jpg") })
+    }
+
+    @Test
     fun aMissingSizeQueryCannotEraseTheKnownLengthOnMove() {
         provider.shortReads = true
         provider.failNextSizeQuery = true
@@ -302,6 +354,106 @@ class DocumentMoveTest {
         }
         assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
         assertEquals("all of it", state()["a/other.txt"])
+    }
+
+    @Test
+    fun aShortStoredReplacementRestoresTheOriginalBeforeAndAfterRestart() {
+        file("a/song.txt", "all of it")
+        val before = state()
+        provider.afterOpenWrite = { target ->
+            provider.beforeDocumentQuery = {
+                if (it == target && it.exists()) {
+                    provider.beforeDocumentQuery = {}
+                    it.writeText("all")
+                }
+            }
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(before, state())
+        putBackReplacedFiles()
+        assertEquals(before, state())
+    }
+
+    @Test
+    fun restartRemovesOnlyTheRecordedShortDocumentBeforeRestoring() {
+        runCatching { java8.nio.file.spi.FileSystemProvider.installProvider(DocumentFileSystemProvider) }
+        startJournalsAgain()
+        for (changed in listOf(false, true)) {
+            val name = "restart-$changed.txt"
+            val source = file("a/$name", "all of it")
+            val target = file("b/$name", "original")
+            val before = state()
+            provider.afterOpenWrite = {
+                provider.beforeDocumentQuery = { file ->
+                    if (file == target) {
+                        provider.beforeDocumentQuery = {}
+                        file.writeText("all")
+                    }
+                }
+            }
+            provider.beforeDelete = { throw IllegalStateException("Disconnected") }
+            assertThrows(IOException::class.java) {
+                path("a/$name").copyTo(path("b/$name"), StandardCopyOption.REPLACE_EXISTING)
+            }
+            assertEquals("all", target.readText())
+            if (changed) {
+                val time = target.lastModified()
+                target.writeText("new")
+                assertTrue(target.setLastModified(time))
+            }
+            provider.beforeDelete = {}
+            startJournalsAgain()
+            putBackReplacedFiles()
+            assertEquals("all of it", source.readText())
+            if (changed) {
+                assertEquals("new", target.readText())
+                assertEquals("original", state()["b/.$name.ordo-bak"])
+            } else assertEquals(before, state())
+        }
+    }
+
+    @Test
+    fun aShortOrUnreadableTargetWithoutSizesKeepsTheSource() {
+        provider.unknownSize = true
+        val removed = mutableListOf<File>()
+        provider.onDelete = { removed += it }
+        for (unreadable in listOf(false, true)) {
+            val name = "unknown-$unreadable.txt"
+            val source = file("a/$name", "all of it")
+            val target = File(root, "b/$name")
+            provider.beforeDocumentQuery = {
+                if (it == target && it.exists() && !unreadable) it.writeText("all")
+            }
+            provider.refuseRead = target.takeIf { unreadable }
+            assertThrows(IOException::class.java) { path("a/$name").moveTo(path("b/$name")) }
+            assertFalse(source in removed)
+            assertEquals("all of it", source.readText())
+        }
+    }
+
+    @Test
+    fun aShortForeignPartWithoutSizesKeepsTheSource() {
+        val server = NioTestFileSystem()
+        val source = folder.newFile("unknown.txt").apply { writeText("all of it") }
+        server.wrapAttributes = { attributes ->
+            object : java8.nio.file.attribute.BasicFileAttributes by attributes,
+                me.zhanghai.android.files.provider.common.ReportedFileMetadata {
+                override val reportedSize: Long? = null
+                override val hasLastModifiedTime = true
+            }
+        }
+        provider.unknownSize = true
+        provider.beforeDocumentQuery = {
+            if (".ordo-part" in it.name && it.exists()) {
+                provider.beforeDocumentQuery = {}
+                it.writeText("all")
+            }
+        }
+        assertThrows(IOException::class.java) { server.path(source).moveTo(path("b/unknown.txt")) }
+        assertEquals("all of it", source.readText())
+        assertFalse("b/unknown.txt" in state())
     }
 
     @Test
@@ -372,6 +524,8 @@ class DocumentMoveTest {
         lateinit var root: File
         var canRename = true
         var failWrites = false
+        var refuseWrite: File? = null
+        var refuseRead: File? = null
         var shortReads = false
         var failNextSizeQuery = false
         var beforeDocumentQuery: (File) -> Unit = {}
@@ -439,6 +593,8 @@ class DocumentMoveTest {
         override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
             if ('w' in mode && failWrites) throw FileNotFoundException("No space")
             val file = fileOf(uri)
+            if ('w' in mode && file == refuseWrite) throw FileNotFoundException("No space")
+            if ('w' !in mode && file == refuseRead) throw FileNotFoundException("Unreadable")
             if ('w' !in mode && shortReads) {
                 val short = File.createTempFile("short", null).apply { writeText(file.readText().take(3)) }
                 return ParcelFileDescriptor.open(short, ParcelFileDescriptor.MODE_READ_ONLY)

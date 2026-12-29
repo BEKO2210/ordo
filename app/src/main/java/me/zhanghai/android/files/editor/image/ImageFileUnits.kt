@@ -381,7 +381,7 @@ internal object ImageFileUnits {
                            state: FileSnapshot = FileSnapshot.read(source)) {
         target.parent.createDirectories()
         val providerSource = target.isLinuxPath && !source.isLinuxPath
-        CopyPublication(target, beforeLock = { if (providerSource) state.check(source) }) {
+        CopyPublication(target, beforeLock = { if (providerSource) state.check(source) }, requireWholeFile = true) {
             if (!providerSource) state.check(source)
             validate()
         }.run {
@@ -603,7 +603,8 @@ internal object ImageFileUnits {
         )
         val initial = original ?: FileSnapshot.read(source)
         val editStates = edits.values.associateWith { FileSnapshot.read(it) }
-        var replacement = if (old.isNotEmpty() || occupied && attemptRename && edits.isNotEmpty()) {
+        if (serverMove && failed) throw FileInUseException(source.toString())
+        var replacement = if (old.isNotEmpty() || occupied && (attemptRename || serverMove) && edits.isNotEmpty()) {
             Replacement.prepare(target, old, source.takeIf { attemptRename }, edits)
         } else null
         try {
@@ -654,15 +655,23 @@ internal object ImageFileUnits {
                 }
             }
             if (atomic && !serverMove) throw FileInUseException(source.toString())
+            // The prepared name must still be free. Replacement consent belonged to the saved picture.
+            val freeOptions = options.filterNot { it == StandardCopyOption.REPLACE_EXISTING }.toTypedArray()
             if (serverMove) {
-                if (atomic) serverRename(target, action) else action()
-            } else CopyPublication(target) {
+                serverRename(target) {
+                    moveServerPicture(source, target, initial, edits, editStates, atomic) {
+                        if (replace) source.moveTo(target, *freeOptions) else action()
+                    }
+                }
+            } else CopyPublication(target, requireWholeFile = move || replacement != null) {
                 if (local) initial.check(source)
                 if (target.isLinuxPath || replacement == null) checkTarget()
                 else if (exists(target)) throw FileAlreadyExistsException(target.toString())
                 if (target.isLinuxPath && targetImage) clearAdjacentOrphans(target)
             }.run {
-                if (!move) action() else {
+                if (!move && replacement != null && !target.isLinuxPath) {
+                    source.copyTo(target, *freeOptions)
+                } else if (!move) action() else {
                     val copyOptions = (options.filter { it != StandardCopyOption.ATOMIC_MOVE } +
                         StandardCopyOption.COPY_ATTRIBUTES + LinkOption.NOFOLLOW_LINKS).distinct().toTypedArray()
                     if (source.provider != target.provider) ForeignCopyMove.copy(source, target, *copyOptions, sync = true)
@@ -681,11 +690,7 @@ internal object ImageFileUnits {
                 published.check(target)
             }
             synced = true
-            if (serverMove) {
-                handled.get().addAll(edits.values)
-                for ((ending, recipe) in edits) recipe.moveTo(destination(target, ending))
-                return
-            }
+            if (serverMove) return
             initial.check(source)
             val keys = if (local && version != EditRecipeStore.version) withCheckedNames {
                 requireAvailable(source)
@@ -737,6 +742,66 @@ internal object ImageFileUnits {
             if (!synced) replacement?.release()
             else try { replacement?.complete(true) } catch (e: IOException) { report(target, e) }
         }
+    }
+
+    // Keep server-side renames cheap. If a rename would require copying, keep the original
+    // recipe until the picture has arrived, so even a failed upload leaves the pair together.
+    private fun moveServerPicture(
+        source: Path, target: Path, initial: FileSnapshot, edits: Map<String, Path>,
+        states: Map<Path, FileSnapshot>, atomic: Boolean, movePicture: () -> Unit
+    ) {
+        val staged = linkedMapOf<Path, Pair<Path, FileSnapshot>>()
+        val copied = mutableSetOf<Path>()
+        try {
+            for ((ending, recipe) in edits) {
+                val to = destination(target, ending)
+                val before = states.getValue(recipe)
+                before.check(recipe)
+                try {
+                    recipe.moveTo(to, StandardCopyOption.ATOMIC_MOVE)
+                    staged[recipe] = to to before
+                } catch (e: java8.nio.file.AtomicMoveNotSupportedException) {
+                    if (atomic) throw e
+                    copyRecipe(recipe, to, state = before)
+                    copied.add(recipe)
+                    staged[recipe] = to to FileSnapshot.read(to)
+                }
+            }
+            for ((recipe, pair) in staged) {
+                val (to, snapshot) = pair
+                if (recipe in copied) {
+                    states.getValue(recipe).check(recipe)
+                    snapshot.check(to)
+                } else snapshot.checkPublished(to, FileSnapshot.read(to))
+            }
+            initial.check(source)
+            movePicture()
+        } catch (e: Exception) {
+            LinuxCopyMove.duringCleanup {
+                for ((recipe, pair) in staged) try {
+                    val (to, snapshot) = pair
+                    initial.check(source)
+                    if (snapshot.key == null) continue
+                    if (recipe in copied) {
+                        if (exists(target)) continue
+                        states.getValue(recipe).check(recipe)
+                        snapshot.check(to)
+                        to.delete()
+                    } else {
+                        snapshot.checkPublished(to, FileSnapshot.read(to))
+                        to.moveTo(recipe, StandardCopyOption.ATOMIC_MOVE)
+                    }
+                } catch (cleanup: IOException) { e.addSuppressed(cleanup) }
+            }
+            throw e
+        }
+        handled.get().addAll(edits.values)
+        for (recipe in copied) try {
+            val (to, snapshot) = staged.getValue(recipe)
+            snapshot.check(to)
+            states.getValue(recipe).check(recipe)
+            recipe.delete()
+        } catch (e: IOException) { report(source, e) }
     }
 
     private fun checkCopy(snapshot: FileSnapshot, target: Path, source: Path) {
@@ -989,7 +1054,8 @@ internal object ImageFileUnits {
                         }
                         backup.delete()
                         EditRecipeStore.invalidateLookup()
-                    } else if (!exists(target)) {
+                    } else if (!exists(target) || success == null &&
+                        replaceJournal?.removeShortDocument(journalRecord, target.toJournalString()) == true) {
                         for ((original, saved) in pairs) if (exists(saved)) {
                             if (!exists(original)) saved.provider.move(saved, original)
                             else throw FileInUseException(original.toString())

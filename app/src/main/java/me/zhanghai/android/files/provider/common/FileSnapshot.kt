@@ -8,6 +8,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.linux.LinuxFileKey
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.smb.SmbFileKey
 
 /** A name can be reused with the same size and timestamp. Compare the key too, where available. */
 internal data class FileSnapshot private constructor(
@@ -46,6 +47,20 @@ internal data class FileSnapshot private constructor(
     fun matches(path: Path, current: FileSnapshot?): Boolean =
         current != null && state == current.state && sameIdentity(path, current)
 
+    // The part has a different name, and setTimes may have changed its timestamp.
+    fun checkPublished(path: Path, current: FileSnapshot) {
+        val stable = when (key) {
+            is SmbFileKey -> key.hasFileId
+            is LinuxFileKey -> true
+            null, is Path, is android.os.Parcelable -> false
+            else -> true
+        }
+        if (directory != current.directory || link != current.link || stable && key != current.key ||
+            state?.first != null && state.first != current.state?.first) {
+            throw FileInUseException(path.toString())
+        }
+    }
+
     // A provider can publish size or time after close. Only the bytes may confirm such a write.
     // Returns the state the bytes were confirmed for: read before them, so a later write still differs from it.
     fun checkWritten(path: Path, verifyContent: () -> Unit): FileSnapshot {
@@ -67,6 +82,7 @@ internal data class FileSnapshot private constructor(
 internal class CopyPublication(
     private val target: Path,
     private val beforeLock: () -> Unit = {},
+    private val requireWholeFile: Boolean = false,
     private val check: () -> Unit
 ) {
     private var published = false
@@ -79,9 +95,9 @@ internal class CopyPublication(
         try {
             copy()
             result?.let { before ->
-                if (before.key != null && !before.sameIdentity(target, FileSnapshot.read(target))) {
-                    throw FileInUseException(target.toString())
-                }
+                val current = FileSnapshot.read(target)
+                if (before.key != null && !before.sameIdentity(target, current)) throw FileInUseException(target.toString())
+                before.checkPublished(target, current)
             }
         } finally {
             pending.set(previous)
@@ -98,6 +114,10 @@ internal class CopyPublication(
 
         fun confirmed(target: Path): FileSnapshot? = pending.get()?.takeIf { it.target == target }?.confirmed
 
+        // An image replacement may already have moved the previous picture and edit aside.
+        fun requiresWholeFile(target: Path) =
+            pending.get()?.let { it.target == target && it.requireWholeFile } == true
+
         fun beforeLocalRename(target: Path) {
             pending.get()?.takeIf { !it.published && it.target == target }?.beforeLock?.invoke()
         }
@@ -110,16 +130,8 @@ internal class CopyPublication(
             rename()
             guard.published = true
             val result = FileSnapshot.read(guard.target)
-            // Remote keys can be the document URI or the path itself, which changes at rename.
-            if (staged != null) {
-                val id = staged.key
-                val changed = when (id) {
-                    is LinuxFileKey -> !staged.matches(guard.target, result)
-                    null, is android.os.Parcelable -> false
-                    else -> id != result.key
-                }
-                if (changed) throw FileInUseException(name)
-            }
+            staged?.checkPublished(guard.target, result)
+            if (staged?.key is LinuxFileKey && !staged.matches(guard.target, result)) throw FileInUseException(name)
             guard.result = result
         }
     }

@@ -22,11 +22,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.content.resolver.getInt
@@ -93,7 +95,8 @@ object DocumentResolver {
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): Uri {
-        val replacing = ForeignCopyMove.isReplacingDocument(targetPath as java8.nio.file.Path)
+        val replacing = ForeignCopyMove.isReplacingDocument(targetPath as java8.nio.file.Path) ||
+            CopyPublication.requiresWholeFile(targetPath)
         val before = if (replacing) FileSnapshot.read(sourcePath as java8.nio.file.Path) else null
         val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
         if (before != null) result.check(targetPath, before)
@@ -108,7 +111,10 @@ object DocumentResolver {
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): CopyResult {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+        // copyDocument cannot report a byte count. When the source has no size, count
+        // the stream so an equally opaque destination can still be checked after close.
+        val needsCount = before != null && !before.directory && before.state?.first == null
+        return if (!needsCount && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
             && sourcePath.hasSameAuthority(targetPath) && !sourcePath.isCopyUnsupported) {
             copyApi24(sourcePath, targetPath, before, intervalMillis, listener)
         } else {
@@ -122,10 +128,34 @@ object DocumentResolver {
         fun check(path: Path, before: FileSnapshot): FileSnapshot {
             val copy = FileSnapshot.read(path as java8.nio.file.Path)
             val expected = before.state?.first
-            val stored = copy.state?.first
-            if (copy.key != uri || copy.directory != before.directory ||
-                expected != null && (stored == null || stored < expected) ||
-                written != null && stored != null && written != stored) {
+            if (copy.key != uri || copy.key == before.key || copy.directory != before.directory) {
+                throw FileInUseException(path.toString())
+            }
+            val stored = copy.state?.first ?: if (expected == null && written != null) {
+                ForeignCopyMove.countStored(path, written).also { copy.check(path) }
+            } else null
+            if (stored != null && (expected != null && stored < expected || written != null && stored < written)) {
+                // A short copy still occupies the name needed to restore the previous document.
+                val failure = FileInUseException(path.toString())
+                try {
+                    replaceJournal?.rememberShortDocument(path, copy)
+                } catch (journal: IOException) {
+                    failure.addSuppressed(journal)
+                }
+                try {
+                    val parent = getDocumentUri(path.requireParent())
+                    copy.check(path)
+                    remove(uri, parent)
+                } catch (cleanup: Exception) {
+                    if (cleanup !is ResolverException && cleanup !is IOException) throw cleanup
+                    failure.addSuppressed(cleanup)
+                } finally {
+                    pathDocumentIdCache -= path
+                    directoryCursorCache -= path
+                }
+                throw failure
+            }
+            if (expected != null && stored == null || written != null && stored != null && stored != written) {
                 throw FileInUseException(path.toString())
             }
             return copy
