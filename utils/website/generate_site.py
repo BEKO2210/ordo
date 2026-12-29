@@ -377,7 +377,7 @@ class Page:
 {self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}{note}</div>
 <nav aria-label="{t("Funktionen", "Features")}">{self.topics(FEATURES, False)}</nav>
 <nav aria-label="{t("Ratgeber", "Guides")}">{self.topics((*READING, "tests"), False)}</nav>
-<nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link("about")}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
+<nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link("about")}{self.link(GITHUB + "/discussions", t("Fragen und Wünsche", "Questions and wishes"))}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
 </div></footer>'''
 
     def download(self):

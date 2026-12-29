@@ -297,6 +297,10 @@ Get Ordo from **[Google Play](https://play.google.com/store/apps/details?id=com.
 
 The app supports **Android 7.0 and later**. The higher hardware requirements above apply to AI commands. Grant file access when prompted so Ordo can manage shared storage; choose additional storage locations as needed.
 
+## Questions, wishes, ideas
+
+Ask, suggest or show how you use Ordo in the [discussions](https://github.com/BEKO2210/ordo/discussions). You don't need to know anything about programming. What is still open is [in one list](https://github.com/BEKO2210/ordo/discussions/612); bugs go to the [issues](https://github.com/BEKO2210/ordo/issues).
+
 ## What is new in Ordo
 
 Ordo started on 14 November 2026 as a fork of [Material Files](https://github.com/zhanghai/MaterialFiles) by Hai Zhang. Its servers, archives and storage access still carry the app. Music, video, the picture editor, the AI assistant, storage analysis, the vault and backups were written for Ordo.
