@@ -14,6 +14,7 @@ import android.graphics.Color
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -1299,14 +1300,14 @@ class ImageEditorFragment : Fragment() {
         configureRuler()
     }
 
-    /** An area of the new design is being put in place: its controls wait until it lies right. */
+    /** A gradient or circle is being placed before adjusting it. */
     private var areaPlacing = false
     /** Another area is wanted: the choice of its kind is open. */
     private var areaPicking = false
     /** The tint of an area stays on instead of coming with the finger. */
     private var maskPinned = false
 
-    /** The part tool of the new design in its three steps: which part, where, and what changes there. */
+    /** Choose a part, place it if needed and adjust it. */
     private fun showArea(studio: EditorStudio, areas: List<Int>) {
         studio.clearStep()
         localOverlay.studio = true
@@ -1340,7 +1341,7 @@ class ImageEditorFragment : Fragment() {
         } else studio.photoButton(null)
         syncLocalOverlay(local)
         if (areaPlacing) {
-            studio.hint(if (isBrush) R.string.image_editor_hint_area_brush else R.string.image_editor_hint_area)
+            studio.hint(R.string.image_editor_hint_area)
             studio.hideCompare()
             studio.step(studio.mainButton(R.string.onboarding_next, ::endPlacing))
             return
@@ -1509,9 +1510,10 @@ class ImageEditorFragment : Fragment() {
         }
         selectedLocalIndex = model.addLocal(LocalAdjustmentOperation(mask, listOf(ExposureOperation(0f))))
         areaPicking = false
-        areaPlacing = studio != null && kind != MENU_WHOLE
+        areaPlacing = studio != null && (kind == MENU_LINEAR || kind == MENU_RADIAL)
         adjustment = Adjustment.EXPOSURE
         studio?.crossFade { showLocalControls() } ?: showLocalControls()
+        if (kind == MENU_BRUSH) studio?.hint(R.string.image_editor_hint_area_brush)
     }
 
     /** One labelled tonal button per mask type; the empty area state offers them directly. */
@@ -1769,8 +1771,7 @@ class ImageEditorFragment : Fragment() {
         )
         localOverlay.onMaskChanged = { mask, final ->
             currentLocal()?.let { updateCurrentLocal(it.copy(mask = mask), final) }
-            // A brush can take several strokes. Only Next should move its picture to make room for the dials.
-            if (final && mask !is BrushMask) binding.root.post { if (view != null) endPlacing() }
+            if (final && areaPlacing) binding.root.post { if (view != null) endPlacing() }
         }
     }
 
@@ -2818,28 +2819,34 @@ class ImageEditorFragment : Fragment() {
         }
     }
 
-    /**
-     * A zoomed preview (Local, Heal) keeps its matrix for the old bitmap size: scale it along, or a quick pass at a
-     * third of the size, the uncropped crop preview or a rotation is drawn in a corner.
-     */
-    private fun setPreviewBitmap(bitmap: android.graphics.Bitmap?) {
+    private fun setPreviewBitmap(state: ImageEditorUiState) {
         val preview = binding.preview
         val old = preview.drawable
-        if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
-            old.intrinsicWidth > 0 && old.intrinsicHeight > 0 &&
-            kotlin.math.abs(old.intrinsicWidth.toFloat() / old.intrinsicHeight - bitmap.width.toFloat() / bitmap.height) > .02f) {
-            // Another shape (the uncropped original, an undone crop or turn): the zoom no longer fits, show it whole.
-            preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            preview.setImageBitmap(bitmap)
-        } else if (preview.scaleType == android.widget.ImageView.ScaleType.MATRIX && bitmap != null && old != null &&
-            old.intrinsicWidth > 0 && (old.intrinsicWidth != bitmap.width || old.intrinsicHeight != bitmap.height)) {
-            val matrix = android.graphics.Matrix(preview.imageMatrix)
-            matrix.preScale(old.intrinsicWidth / bitmap.width.toFloat(), old.intrinsicHeight / bitmap.height.toFloat())
-            preview.setImageBitmap(bitmap)
-            preview.imageMatrix = matrix
-        } else {
-            preview.setImageBitmap(bitmap)
+        val bitmap = (if (showingOriginal) state.originalPreview else state.preview)
+            ?: return preview.setImageDrawable(null)
+        if (old is BitmapDrawable && old.bitmap === bitmap) return
+        // A quick pass rounds each side independently. Fit both passes to the same pixel bounds,
+        // without a second rounding for the display density or a full-size bitmap allocation.
+        val size = if (showingOriginal) null else state.fullPreviewSize
+        val width = size?.width ?: bitmap.width
+        val height = size?.height ?: bitmap.height
+        val drawable = object : BitmapDrawable(resources, bitmap) {
+            override fun getIntrinsicWidth() = width
+            override fun getIntrinsicHeight() = height
         }
+        if (preview.scaleType == ImageView.ScaleType.MATRIX && old != null &&
+            old.intrinsicWidth > 0 && old.intrinsicHeight > 0 &&
+            (old.intrinsicWidth != width || old.intrinsicHeight != height)) {
+            if (abs(old.intrinsicWidth.toFloat() / old.intrinsicHeight - width.toFloat() / height) > .02f) {
+                // An uncropped original, an undone crop or a turn no longer fits the zoom.
+                preview.scaleType = ImageView.ScaleType.FIT_CENTER
+            } else {
+                val matrix = android.graphics.Matrix(preview.imageMatrix)
+                matrix.preScale(old.intrinsicWidth / width.toFloat(), old.intrinsicHeight / height.toFloat())
+                preview.imageMatrix = matrix
+            }
+        }
+        preview.setImageDrawable(drawable)
     }
 
     /**
@@ -2849,7 +2856,7 @@ class ImageEditorFragment : Fragment() {
     private fun setShowingOriginal(original: Boolean) {
         showingOriginal = original
         val state = model.uiState.value
-        setPreviewBitmap(if (original) state.originalPreview else state.preview)
+        setPreviewBitmap(state)
         binding.preview.contentDescription = getString(
             if (original) R.string.image_editor_original else R.string.image_editor_edited
         )
@@ -2892,7 +2899,7 @@ class ImageEditorFragment : Fragment() {
             recipeBefore = model.currentStep
         }
         if (!showingOriginal && state.preview != null) {
-            setPreviewBitmap(state.preview)
+            setPreviewBitmap(state)
             binding.preview.post { updateCropBounds() }
         }
         cropOverlay.isVisible = tool == Tool.CROP && state.preview != null

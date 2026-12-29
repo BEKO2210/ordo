@@ -40,7 +40,9 @@ import me.zhanghai.android.files.editor.image.savedPicturePlace
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
+import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.LinearGradientMask
 import me.zhanghai.android.files.editor.image.LocalAdjustmentOperation
 import me.zhanghai.android.files.editor.image.LookTile
@@ -447,20 +449,44 @@ class EditorStudioTest {
             if (tool == Tool.LOCAL) {
                 view<View>(R.id.controls).all().filterIsInstance<AreaCardView>().last().performClick()
                 settle()
+                assertTrue("adjustments before painting", view<View>(R.id.rulerRow).isShown)
+                assertFalse("no extra step", view<View>(R.id.studioAction).isShown)
             }
+            val panelHeight = view<View>(R.id.controls).height
             val blank = stage()
             stroke()
+            assertEquals("$tool panel after painting", panelHeight, view<View>(R.id.controls).height)
             assertEquals("$tool painted", blank, stage())
             // These brushes use Undo to clear the last stroke.
             model.undo()
             settle()
             val overlay = view<ViewGroup>(R.id.previewContainer).children.filterIsInstance<LocalMaskOverlayView>().single()
             assertTrue((overlay.mask as BrushMask).strokes.isEmpty())
+            assertEquals("$tool panel after undo", panelHeight, view<View>(R.id.controls).height)
             assertEquals("$tool cleared", blank, stage())
         }
-        action(R.string.onboarding_next).performClick()
-        settle()
-        assertTrue(view<View>(R.id.rulerRow).isShown)
+    }
+
+    // The full pass can finish before the test sees the quick one. Exercise both frames explicitly.
+    @Test @Config(qualifiers = ZOOMED_PHONE)
+    fun quickPreviewKeepsTheSameBoundsAsTheFullPass() {
+        launch(fontScale = 1.5f)
+        open(Tool.HEAL)
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val show = fragment.javaClass.getDeclaredMethod("setPreviewBitmap", ImageEditorUiState::class.java)
+            .apply { isAccessible = true }
+        val state = model.uiState.value
+        val full = requireNotNull(state.preview)
+        val before = stage()
+        val quick = Bitmap.createScaledBitmap(full, full.width / 3, full.height / 3, true)
+        show.invoke(fragment, state.copy(preview = quick, fullPreviewSize = ImageSize(full.width, full.height)))
+        assertEquals("quick", before, stage())
+        // The decoded source and the rendered bitmap may carry different densities.
+        val rendered = Bitmap.createBitmap(full.width, full.height, Bitmap.Config.ARGB_8888).apply {
+            density = activity.resources.displayMetrics.densityDpi * 3 / 2
+        }
+        show.invoke(fragment, state.copy(preview = rendered))
+        assertEquals("full", before, stage())
     }
 
     @Test fun thePhotoStaysPutWhilePainting() = paintingKeepsStage()

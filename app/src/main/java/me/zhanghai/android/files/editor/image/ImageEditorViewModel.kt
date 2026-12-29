@@ -50,6 +50,8 @@ import kotlinx.coroutines.withContext
 
 data class ImageEditorUiState(
     val preview: Bitmap? = null,
+    /** While showing a quick pass, lay it out at the size of the full pass. */
+    val fullPreviewSize: ImageSize? = null,
     val originalPreview: Bitmap? = null,
     val recipe: EditRecipe = EditRecipe(emptyList()),
     val dirty: Boolean = false,
@@ -1012,16 +1014,19 @@ class ImageEditorViewModel @JvmOverloads constructor(
             val naturalSize = RecipeRenderer.outputSize(
                 ImageSize(sourcePreview.width, sourcePreview.height), recipe
             )
+            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
             // When the full preview takes longer than a blink, a coarse pass from a small copy of the source shows
             // every step at once and the full pass follows while the finger rests.
             if (!immediate && fullPreviewMillis > QUICK_PREVIEW_THRESHOLD_MILLIS) {
                 val small = quickSource
                 val quickSize = RecipeRenderer.outputSize(ImageSize(small.width, small.height), recipe)
                 renderPreview(small, recipe, quickSize.width to quickSize.height)?.let { quick ->
-                    mutableUiState.update { it.snapshot(quick, it.originalPreview, it.unknownOperations) }
+                    mutableUiState.update {
+                        it.snapshot(quick, it.originalPreview, it.unknownOperations,
+                            fullPreviewSize = ImageSize(size.first, size.second))
+                    }
                 }
             }
-            val size = fitInside(naturalSize.width, naturalSize.height, previewEdge)
             val started = SystemClock.uptimeMillis()
             val bitmap = renderPreview(sourcePreview, recipe, size) ?: return@launch
             fullPreviewMillis = SystemClock.uptimeMillis() - started
@@ -1063,9 +1068,10 @@ class ImageEditorViewModel @JvmOverloads constructor(
         preview: Bitmap? = this.preview,
         originalPreview: Bitmap? = this.originalPreview,
         unknown: Boolean,
-        analysis: PreviewAnalysis? = null
+        analysis: PreviewAnalysis? = null,
+        fullPreviewSize: ImageSize? = if (preview === this.preview) this.fullPreviewSize else null
     ) = copy(
-        preview = preview, originalPreview = originalPreview, recipe = editor.recipe,
+        preview = preview, fullPreviewSize = fullPreviewSize, originalPreview = originalPreview, recipe = editor.recipe,
         rendering = analysis == null && rendering,
         hasAi = editor.current.base != null,
         changedGeometry = editor.current.base?.changedGeometry == true || editor.recipe.operations.any(EditOperation::isGeometry),
