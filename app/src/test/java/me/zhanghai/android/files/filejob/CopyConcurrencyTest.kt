@@ -191,27 +191,38 @@ class CopyConcurrencyTest : KillTestBase() {
         }
     }
 
-    @Test fun lateCloudMetadataRequiresMatchingPictureAndEditBytes() {
-        for (corrupt in listOf(false, true)) {
-            val source = file("photo-$corrupt.jpg", "photo", storage)
+    @Test fun lateCloudSizeIsCheckedBeforeTheEditFollows() {
+        for (short in listOf(false, true)) {
+            val source = file("photo-$short.jpg", "photo", storage)
             ImageFileUnits.store.save(source.toPath(), edit)
             val target = File(card, source.name)
             val sidecar = File(target.path + EditRecipeStore.SUFFIX)
             var rechecked = false
-            fs.beforeRead = { if (it == fs.path(target)) rechecked = true }
-            fs.afterMove = {
-                if (it == fs.path(sidecar)) {
-                    val time = target.lastModified()
-                    if (corrupt) target.writeText("other")
-                    assertTrue(target.setLastModified(time + 60_000))
+            var late = false
+            fs.beforeRead = {
+                if (it == fs.path(target)) {
+                    assertFalse(sidecar.exists())
+                    rechecked = true
                 }
             }
-            val failures = mutableListOf<java.io.IOException>()
-            ImageFileUnits.reporting({ _, error -> failures.add(error) }) { source.linux.moveTo(fs.path(target)) }
+            fs.afterMove = {
+                if (it == fs.path(target)) {
+                    late = true
+                    if (short) target.writeText("ph")
+                }
+            }
+            fs.wrapAttributes = { attributes ->
+                if (late) {
+                    late = false
+                    object : java8.nio.file.attribute.BasicFileAttributes by attributes { override fun size() = 0L }
+                } else attributes
+            }
+            if (short) assertThrows(java.io.IOException::class.java) { source.linux.moveTo(fs.path(target)) }
+            else source.linux.moveTo(fs.path(target))
             assertTrue(rechecked)
-            assertEquals(corrupt, failures.isNotEmpty())
-            assertEquals(corrupt, source.exists())
-            assertEquals(edit, ImageFileUnits.store.load((if (corrupt) source else target).toPath())!!.recipe)
+            assertEquals(short, source.exists())
+            assertEquals(!short, sidecar.exists())
+            assertEquals(edit, ImageFileUnits.store.load((if (short) source else target).toPath())!!.recipe)
         }
     }
 

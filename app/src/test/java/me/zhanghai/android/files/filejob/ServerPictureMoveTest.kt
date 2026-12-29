@@ -7,6 +7,8 @@ package me.zhanghai.android.files.filejob
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.io.IOException
 import java8.nio.file.AtomicMoveNotSupportedException
@@ -15,9 +17,13 @@ import java8.nio.file.FileSystem
 import java8.nio.file.Files
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
+import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.editor.image.EditRecipeStore
-import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.ftp.FtpFileSystem
 import me.zhanghai.android.files.provider.ftp.FtpFileSystemProvider
@@ -33,6 +39,15 @@ import me.zhanghai.android.files.provider.webdav.WebDavFileSystem
 import me.zhanghai.android.files.provider.webdav.WebDavFileSystemProvider
 import me.zhanghai.android.files.provider.webdav.client.Authority as DavAuthority
 import me.zhanghai.android.files.provider.webdav.client.Protocol as DavProtocol
+import me.zhanghai.android.files.provider.sftp.SftpPath
+import me.zhanghai.android.files.provider.sftp.client.Client
+import me.zhanghai.android.files.provider.sftp.client.ClientException
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import net.schmizz.sshj.sftp.FileAttributes
+import net.schmizz.sshj.sftp.FileMode
+import net.schmizz.sshj.sftp.OpenMode
+import net.schmizz.sshj.sftp.Response
+import net.schmizz.sshj.sftp.SFTPException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertSame
@@ -47,7 +62,7 @@ import org.robolectric.RobolectricTestRunner
 class ServerPictureMoveTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private enum class Upload { NORMAL, FAILED_PICTURE, SHORT_RECIPE, LATE_SIZE }
+    private enum class Upload { NORMAL, FAILED_PICTURE }
 
     @Test
     fun aMoveCopiesTheRecipeAcrossServersAndShares() = checkMove(Upload.NORMAL)
@@ -56,10 +71,89 @@ class ServerPictureMoveTest {
     fun aFailedPictureUploadLeavesBothOriginalsTogether() = checkMove(Upload.FAILED_PICTURE)
 
     @Test
-    fun aShortRecipeKeepsBothOriginals() = checkMove(Upload.SHORT_RECIPE)
+    fun aLatePartSizeDoesNotFailAnEditedSftpMove() = sftpMove(acrossServers = true)
 
     @Test
-    fun aLateRecipeSizeIsCheckedByContent() = checkMove(Upload.LATE_SIZE)
+    fun aFailedRenameAcrossMountsFallsBackForBothFiles() = sftpMove(acrossServers = false)
+
+    @Test
+    fun aShortSftpEditStaysAtSourceAfterThePictureArrives() = sftpMove(acrossServers = true, short = true)
+
+    private fun sftpMove(acrossServers: Boolean, short: Boolean = false) {
+        useRobolectricApplication()
+        val from = folder.newFolder("from")
+        val to = folder.newFolder("to")
+        val disk = NioTestFileSystem()
+        fun server(host: String) = SftpFileSystem(SftpFileSystemProvider, SftpAuthority(host, 22, "user"))
+        val source = server("one").getPath("/from/p.jpg")
+        val target = server(if (acrossServers) "two" else "one").getPath("/to/p.jpg")
+        val recipe = "p.jpg" + EditRecipeStore.SUFFIX
+        File(from, "p.jpg").writeText("photo")
+        File(from, recipe).writeText("edit")
+        fun local(path: Client.Path) = File(folder.root, path.remotePath.removePrefix("/"))
+        fun failure(code: Response.StatusCode) = ClientException(SFTPException(code, code.name))
+        var late = false
+        fun stat(path: Client.Path): FileAttributes {
+            val file = local(path)
+            if (!file.exists()) throw failure(Response.StatusCode.NO_SUCH_FILE)
+            val staged = acrossServers && recipe in file.name && ForeignCopyMove.isPartFileName(file.name)
+            if (staged) late = true
+            val size = when {
+                staged -> 0L
+                short && file == File(from, recipe) -> 8L
+                else -> file.length()
+            }
+            return FileAttributes.Builder().withType(if (file.isDirectory) FileMode.Type.DIRECTORY else FileMode.Type.REGULAR)
+                .withPermissions(0x1a4).withSize(size).build()
+        }
+        mockkObject(Client)
+        try {
+            every { Client.scandir(any()) } answers {
+                val dir = firstArg<SftpPath>()
+                local(dir).list()!!.map { dir.resolve(it) }
+            }
+            every { Client.lstat(any()) } answers { stat(firstArg()) }
+            every { Client.stat(any()) } answers { stat(firstArg()) }
+            every { Client.access(any(), any()) } answers { stat(firstArg()); Unit }
+            every { Client.setstat(any(), any()) } answers { Unit }
+            every { Client.openByteChannel(any(), any(), any()) } answers {
+                val path = disk.path(local(firstArg()))
+                if (OpenMode.READ in secondArg<Set<OpenMode>>()) path.newByteChannel(StandardOpenOption.READ)
+                else path.newByteChannel(StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW)
+            }
+            every { Client.rename(any(), any()) } answers {
+                val old = local(firstArg())
+                val new = local(secondArg())
+                if (old.parentFile != new.parentFile) throw failure(Response.StatusCode.FAILURE)
+                check(!new.exists() && old.renameTo(new))
+            }
+            every { Client.remove(any()) } answers {
+                if (!local(firstArg()).delete()) throw failure(Response.StatusCode.NO_SUCH_FILE)
+            }
+            val errors = mutableListOf<IOException>()
+            ImageFileUnits.reporting({ _, error -> errors.add(error) }) {
+                assertThrows(IOException::class.java) { source.moveTo(target, StandardCopyOption.ATOMIC_MOVE) }
+                assertEquals("photo", File(from, "p.jpg").readText())
+                assertEquals("edit", File(from, recipe).readText())
+                if (acrossServers && !short) {
+                    source.copyTo(target)
+                    assertTrue(late)
+                    assertEquals("edit", File(to, recipe).readText())
+                    assertEquals("photo", File(to, "p.jpg").readText())
+                    assertTrue(File(to, recipe).delete())
+                    assertTrue(File(to, "p.jpg").delete())
+                    late = false
+                }
+                source.moveTo(target)
+            }
+            assertEquals(short, errors.isNotEmpty())
+            assertEquals(acrossServers && !short, late)
+            assertEquals("photo", File(to, "p.jpg").readText())
+            assertEquals("edit", File(if (short) from else to, recipe).readText())
+            assertEquals(if (short) listOf(recipe) else emptyList<String>(), from.list()!!.toList())
+            assertEquals(if (short) setOf("p.jpg") else setOf("p.jpg", recipe), to.list()!!.toSet())
+        } finally { unmockkObject(Client) }
+    }
 
     private fun checkMove(upload: Upload) {
         val sftp = mockk<SftpFileSystemProvider>()
@@ -90,47 +184,32 @@ class ServerPictureMoveTest {
             val recipe = "p.jpg" + EditRecipeStore.SUFFIX
             File(from, "p.jpg").writeText("photo")
             File(from, recipe).writeText("edit")
-            var reads = 0
-            var late = upload == Upload.LATE_SIZE
             every { provider.readAttributes(any(), BasicFileAttributes::class.java, *anyVararg()) } answers {
-                val file = local(firstArg())
-                val attributes = Files.readAttributes(disk.path(file), BasicFileAttributes::class.java)
-                if (late && file == File(to, recipe)) {
-                    late = false
-                    object : BasicFileAttributes by attributes { override fun size() = 0L }
-                } else attributes
+                Files.readAttributes(disk.path(local(firstArg())), BasicFileAttributes::class.java)
             }
-            every { provider.newInputStream(any(), *anyVararg()) } answers {
-                ++reads
-                local(firstArg()).inputStream()
-            }
-            every { provider.copy(any(), any(), *anyVararg()) } answers {
-                val copy = local(firstArg()).copyTo(local(secondArg()))
-                if (upload == Upload.SHORT_RECIPE) copy.writeText("ed")
-                Unit
-            }
-            every { provider.delete(any()) } answers { check(local(firstArg()).delete()) }
             every { provider.move(any(), any(), *anyVararg()) } answers {
-                if (firstArg<Path>() != source || StandardCopyOption.ATOMIC_MOVE in thirdArg<Array<out CopyOption>>()) {
-                    throw IOException("Cross-server rename")
+                val file = firstArg<Path>()
+                if (StandardCopyOption.ATOMIC_MOVE in thirdArg<Array<out CopyOption>>()) {
+                    throw AtomicMoveNotSupportedException(file.toString(), target.toString(), null)
                 }
-                assertEquals("edit", File(from, recipe).readText())
-                assertEquals("edit", File(to, recipe).readText())
-                if (upload == Upload.FAILED_PICTURE) throw IOException("Upload failed")
-                local(source).copyTo(local(target))
-                check(local(source).delete())
+                if (file == source) {
+                    assertEquals("edit", File(from, recipe).readText())
+                    assertTrue(to.list()!!.isEmpty())
+                    if (upload == Upload.FAILED_PICTURE) throw IOException("Upload failed")
+                } else {
+                    assertEquals("photo", File(to, "p.jpg").readText())
+                    assertTrue(!File(from, "p.jpg").exists())
+                }
+                local(file).copyTo(local(secondArg()))
+                check(local(file).delete())
             }
             assertThrows(AtomicMoveNotSupportedException::class.java) {
                 source.moveTo(target, StandardCopyOption.ATOMIC_MOVE)
             }
-            when (upload) {
-                Upload.FAILED_PICTURE -> assertEquals("Upload failed",
-                    assertThrows(IOException::class.java) { source.moveTo(target) }.message)
-                Upload.SHORT_RECIPE -> assertThrows(FileInUseException::class.java) { source.moveTo(target) }
-                else -> source.moveTo(target)
-            }
-            val fail = upload == Upload.FAILED_PICTURE || upload == Upload.SHORT_RECIPE
-            assertEquals(if (upload == Upload.LATE_SIZE || upload == Upload.SHORT_RECIPE) 2 else 0, reads)
+            val fail = upload == Upload.FAILED_PICTURE
+            if (fail) assertEquals("Upload failed",
+                assertThrows(IOException::class.java) { source.moveTo(target) }.message)
+            else source.moveTo(target)
             val kept = if (fail) from else to
             assertEquals("photo", File(kept, "p.jpg").readText())
             assertEquals("edit", File(kept, recipe).readText())

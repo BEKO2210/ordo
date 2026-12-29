@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.editor.image
 
-import android.os.Looper
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -40,8 +39,6 @@ import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.createDirectories
 import me.zhanghai.android.files.provider.common.delete
-import me.zhanghai.android.files.provider.common.fingerprint
-import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.provider
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -50,11 +47,11 @@ import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.resolveForeign
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import me.zhanghai.android.files.provider.ftp.FtpPath
+import me.zhanghai.android.files.provider.ftp.client.Client as FtpClient
 import me.zhanghai.android.files.provider.sftp.SftpPath
 import me.zhanghai.android.files.provider.smb.SmbPath
 import me.zhanghai.android.files.provider.webdav.WebDavPath
 import me.zhanghai.android.files.provider.linux.LinuxPath
-import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toJournalPath
 import me.zhanghai.android.files.provider.common.toJournalString
@@ -70,13 +67,23 @@ import org.json.JSONObject
 internal object ImageFileUnits {
     const val JOURNAL_PREFIX = "image-unit:"
     val endings = listOf(EditRecipeStore.SUFFIX, EditRecipeStore.SUFFIX + ".bak")
+    private class Job(val report: (Path, IOException) -> Unit) {
+        val listings = mutableMapOf<Path, Set<String>>()
+        val handled = mutableSetOf<Path>()
+        val selected = mutableSetOf<Path>()
+        var visiting: Pair<Path, BasicFileAttributes>? = null
+    }
+
+    private val job = ThreadLocal<Job>()
     private val raw = ThreadLocal<Boolean>()
-    private val reporter = ThreadLocal<((Path, IOException) -> Unit)?>()
     private val retained = object : ThreadLocal<MutableSet<Path>>() {
         override fun initialValue() = mutableSetOf<Path>()
     }
-    private val handled = object : ThreadLocal<MutableSet<Path>>() {
-        override fun initialValue() = mutableSetOf<Path>()
+
+    fun <T> visiting(file: Path, attributes: BasicFileAttributes, action: () -> T): T {
+        val current = job.get() ?: return action()
+        current.visiting = file to attributes
+        try { return action() } finally { current.visiting = null }
     }
 
     val store: EditRecipeStore
@@ -101,21 +108,18 @@ internal object ImageFileUnits {
     }
 
     fun <T> reporting(report: (Path, IOException) -> Unit, action: () -> T): T {
-        val previous = reporter.get()
-        reporter.set(report)
-        retained.get().clear()
-        handled.get().clear()
+        val previous = job.get()
+        job.set(Job(report))
         try {
-            return DocumentResolver.withListings { EditRecipeStore.cachingFiles(action) }
+            return FtpClient.withListings { DocumentResolver.withListings { EditRecipeStore.cachingFiles(action) } }
         } finally {
-            reporter.set(previous)
+            job.set(previous)
             retained.remove()
-            handled.remove()
         }
     }
 
     fun wasRetained(path: Path): Boolean = path in retained.get()
-    fun wasHandled(path: Path): Boolean = path in handled.get()
+    fun wasHandled(path: Path): Boolean = job.get()?.handled?.contains(path) == true
 
     fun transferLocal(source: File, target: File, move: Boolean, action: () -> Unit) {
         if (!isPicture(pictureName(source)) && !isPicture(pictureName(target)) &&
@@ -138,12 +142,11 @@ internal object ImageFileUnits {
 
     fun deleteLocal(file: File): Boolean {
         requireFolderAvailable(file)
-        if (!isPicture(pictureName(file)) ||
-            !java.nio.file.Files.isRegularFile(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) return file.delete()
+        if (!isPicture(pictureName(file)) || !regularFile(file)) return file.delete()
         return synchronized(EditRecipeStore.operationLock) {
             if (file.toPath() in EditRecipeStore.replacing) throw FileInUseException(file.path)
             val edits = appOrNull()?.let { store.filesFor(file.toPath(), true).values.map { it.toFile() } }
-                ?: endings.map { File(file.path + it) }.filter { it.isFile }
+                ?: endings.map { File(file.path + it) }.filter(::regularFile)
             if (!file.delete()) return@synchronized false
             if (edits.isNotEmpty()) EditRecipeStore.invalidateLookup()
             var complete = true
@@ -199,7 +202,7 @@ internal object ImageFileUnits {
     }
 
     fun report(path: Path, error: IOException) {
-        val report = reporter.get()
+        val report = job.get()?.report
         if (report != null) report(path, error)
         else {
             error.printStackTrace()
@@ -238,51 +241,54 @@ internal object ImageFileUnits {
         return name
     }
 
-    /** Null when there is none. Some servers count characters and can have a recipe whose name is over 255 bytes, others
-     * refuse to look for such a name: then there is none, and the picture itself is no worse for it. */
-    private fun recipeBeside(picture: Path, ending: String): Path? {
-        val name = picture.fileName.toString() + ending
-        val recipe = picture.resolveSibling(name)
-        val longName = name.toByteArray().size > 255
-        if (longName && picture.isLinuxPath) return null
-        val attributes = try {
-            recipe.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-        } catch (_: NoSuchFileException) {
-            return null
-        } catch (e: IOException) {
-            if (!longName || e is InterruptedIOException) throw e
-            return null
-        }
-        if (!attributes.isRegularFile) throw IOException("Not a regular recipe: $recipe")
-        return recipe
-    }
+    private fun attributes(path: Path) = job.get()?.visiting?.takeIf { it.first == path }?.second
+        ?: path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
 
-    fun recipes(path: Path, includeShadowed: Boolean = false): Map<String, Path> {
-        if (hasRawName(path) || !isPicture(pictureName(path)) || path.parent == null) return emptyMap()
-        if (path.isLinuxPath && appOrNull() != null) {
-            val found = store.filesFor(path.toFile().toPath(), includeShadowed).mapKeys { EditRecipeStore.SUFFIX + it.key }
-                .mapValues { path.fileSystem.getPath(it.value.toString()) }
-            if (found.isEmpty()) return found
-            val attributes = path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-            return when {
-                attributes.isSymbolicLink -> found.filterValues { it.parent == path.parent }
-                attributes.isRegularFile -> found
-                else -> emptyMap()
-            }
-        }
-        val siblings = if (!includeShadowed && path is DocumentResolver.Path) DocumentResolver.listedSiblings(path) else null
-        val found = endings.mapNotNull { ending ->
-            if (siblings != null && path.fileName.toString() + ending !in siblings) return@mapNotNull null
-            recipeBeside(path, ending)?.let { ending to it }
-        }.toMap()
-        return if (found.isEmpty() || canHaveRecipe(path)) found else emptyMap()
-    }
-
-    private fun canHaveRecipe(path: Path): Boolean = try {
-        val attributes = path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-        attributes.isRegularFile || attributes.isSymbolicLink
+    private fun regular(path: Path) = try {
+        attributes(path).isRegularFile
     } catch (_: NoSuchFileException) {
         false
+    }
+
+    private fun recipeBeside(picture: Path, ending: String): Path? {
+        val name = picture.fileName.toString() + ending
+        val longName = name.toByteArray().size > 255
+        if (longName && picture.isLinuxPath) return null
+        return try {
+            picture.resolveSibling(name).takeIf(::regular)
+        } catch (e: IOException) {
+            if (!longName || e is InterruptedIOException) throw e
+            null
+        }
+    }
+
+    private fun siblings(path: Path): Set<String>? {
+        if (path is DocumentResolver.Path) return DocumentResolver.listedSiblings(path)
+        if (path is FtpPath) return FtpClient.listedSiblings(path.getParent() ?: return null)
+        if (path !is SftpPath && path !is WebDavPath && path !is SmbPath) return null
+        val parent = path.parent ?: return null
+        return job.get()?.listings?.getOrPut(parent) {
+            Files.newDirectoryStream(parent).use { files -> files.mapTo(hashSetOf()) { it.fileName.toString() } }
+        }
+    }
+
+    fun recipes(path: Path, includeShadowed: Boolean = false, known: BasicFileAttributes? = null): Map<String, Path> {
+        if (hasRawName(path) || path.parent == null || !isPicture(pictureName(path)) ||
+            !(known?.isRegularFile ?: regular(path))) return emptyMap()
+        if (path.isLinuxPath && appOrNull() != null) {
+            // Adjacent files can be readable only through Ordo's root-capable provider.
+            return store.filesFor(path.toFile().toPath(), includeShadowed) {
+                regular(path.resolveSibling(it.fileName.toString()))
+            }.mapKeys { EditRecipeStore.SUFFIX + it.key }.mapValues { path.fileSystem.getPath(it.value.toString()) }
+        }
+        val siblings = siblings(path)
+        return endings.mapNotNull { ending ->
+            val name = path.fileName.toString() + ending
+            if (siblings != null && name !in siblings && job.get()?.selected?.contains(path.resolveSibling(name)) != true) {
+                return@mapNotNull null
+            }
+            recipeBeside(path, ending)?.let { ending to it }
+        }.toMap()
     }
 
     fun companionOf(path: Path): Path? {
@@ -296,12 +302,17 @@ internal object ImageFileUnits {
         return picture.takeIf(::isPicture)
     }
 
+    private fun regularFile(file: File) = java.nio.file.Files.isRegularFile(
+        file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS
+    )
+
+    private inline fun <T> pair(edit: T, picture: T?, regular: (T) -> Boolean) =
+        picture != null && regular(picture) && regular(edit)
+
     fun withoutCompanionFiles(files: List<File>): List<File> {
-        val selected = files.toHashSet()
-        return files.distinct().filterNot { file ->
-            companionName(file.name)?.let { File(file.parentFile, it) }?.let {
-                it in selected && !java.nio.file.Files.isDirectory(it.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)
-            } == true
+        val selected = files.toCollection(linkedSetOf())
+        return selected.filterNot { file ->
+            pair(file, companionName(file.name)?.let { File(file.parentFile, it) }?.takeIf { it in selected }, ::regularFile)
         }
     }
 
@@ -314,40 +325,31 @@ internal object ImageFileUnits {
     fun isEditName(name: String) = endings.any { name.endsWith(it, ignoreCase = true) } ||
         setAsideName.containsMatchIn(name)
 
-    fun isCompanionFile(file: File): Boolean = companionName(file.name)?.let { File(file.parentFile, it).isFile } == true
+    fun isCompanionFile(file: File) =
+        pair(file, companionName(file.name)?.let { File(file.parentFile, it) }, ::regularFile)
 
-    fun withoutCompanions(paths: List<Path>, target: Path? = null): List<Path> {
+    fun withoutCompanions(paths: List<Path>, target: Path? = null, regular: (Path) -> Boolean = {
+        Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS)
+    }): List<Path> {
         if (target != null && hasRawName(target)) return paths
         val selected = paths.toCollection(linkedSetOf())
-        val pairs = selected.mapNotNull { path -> companionOf(path)?.takeIf { it in selected }?.let { path to it } }
-        if (pairs.isEmpty()) return selected.toList()
-        // Jobs are constructed on the UI thread. Resolve selected pairs only when the worker consumes the list.
-        return object : AbstractList<Path>() {
-            private val filtered by lazy {
-                for ((recipe, picture) in pairs) {
-                    // The batch rename preview runs on the UI thread and only has names here.
-                    val network = picture is SftpPath || picture is FtpPath || picture is WebDavPath || picture is SmbPath
-                    if (network && Looper.myLooper() == Looper.getMainLooper() ||
-                        !Files.isDirectory(picture, LinkOption.NOFOLLOW_LINKS)) selected.remove(recipe)
-                }
-                selected.toList()
-            }
-            override val size get() = filtered.size
-            override fun get(index: Int) = filtered[index]
+        return selected.filterNot { edit ->
+            val paired = pair(edit, companionOf(edit)?.takeIf(selected::contains), regular)
+            if (paired) job.get()?.selected?.add(edit)
+            paired
         }
     }
 
-    fun accompaniesPicture(path: Path, target: Path? = null): Boolean =
-        companionOf(path)?.let { (target == null || !hasRawName(target)) && canHaveRecipe(it) } == true
+    fun accompaniesPicture(path: Path, attributes: BasicFileAttributes, target: Path? = null) =
+        (target == null || !hasRawName(target)) && pair(path, companionOf(path)) {
+            if (it == path) attributes.isRegularFile else Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS)
+        }
 
     private fun sync(path: Path) {
-        if (path.isLinuxPath) {
-            if (path is LinuxPath) LinuxCopyMove.syncFile(path.toByteString()) else path.toFile().sync()
-            LinuxCopyMove.syncDirectoryOf(path.toString())
-            if (path.parent?.fileName?.toString() == "image-edit-recipes") {
-                LinuxCopyMove.syncDirectoryOf(path.parent.toString())
-            }
-        }
+        if (path !is LinuxPath) return
+        LinuxCopyMove.syncFile(path.toByteString())
+        LinuxCopyMove.syncDirectoryOf(path.toString())
+        if (path.parent?.fileName?.toString() == "image-edit-recipes") LinuxCopyMove.syncDirectoryOf(path.parent.toString())
     }
 
     private fun privateDestination(picture: Path, content: Path, ending: String): Path =
@@ -415,20 +417,17 @@ internal object ImageFileUnits {
         for (file in files.values) setAside(target.fileSystem.getPath(file.toString()))
     }
 
-    private fun key(file: Path) = file.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).fileKey()
-
     private fun copyRecipe(source: Path, target: Path, validate: () -> Unit = {}, invalidate: Boolean = true,
                            state: FileSnapshot = FileSnapshot.read(source)) {
         target.parent.createDirectories()
-        val providerSource = target.isLinuxPath && !source.isLinuxPath
-        CopyPublication(target, beforeLock = { if (providerSource) state.check(source) }, requireWholeFile = true) {
-            if (!providerSource) state.check(source)
+        CopyPublication(target, requireWholeFile = true) {
+            state.check(source)
             validate()
         }.run {
-            if (source is LinuxPath && target is LinuxPath) {
-                LinuxCopyMove.copy(source.toByteString(), target.toByteString(), arrayOf(LinkOption.NOFOLLOW_LINKS).toCopyOptions(), sync = true)
-            } else if (source.provider == target.provider) source.copyTo(target, LinkOption.NOFOLLOW_LINKS)
-            else ForeignCopyMove.copy(source, target, LinkOption.NOFOLLOW_LINKS, sync = true)
+            if (source is LinuxPath && target is LinuxPath && source.toFile().canRead()) {
+                LinuxCopyMove.copy(source.toByteString(), target.toByteString(),
+                    arrayOf(LinkOption.NOFOLLOW_LINKS).toCopyOptions(), sync = true)
+            } else source.copyTo(target, LinkOption.NOFOLLOW_LINKS)
         }
         if (invalidate) EditRecipeStore.invalidateLookup()
         sync(target)
@@ -455,8 +454,7 @@ internal object ImageFileUnits {
         if (local) synchronized(EditRecipeStore.operationLock, action) else action()
 
     private fun sameDevice(source: Path, target: Path): Boolean {
-        if (!source.isLinuxPath || !target.isLinuxPath) return false
-        val from = key(source)
+        val from = attributes(source).fileKey()
         val to = target.parent.readAttributes(BasicFileAttributes::class.java).fileKey()
         return from !is LinuxFileKey || to !is LinuxFileKey || from.onSameDevice(to)
     }
@@ -469,12 +467,14 @@ internal object ImageFileUnits {
             if ((atomic && source.provider != target.provider) || hasRawName(source) || hasRawName(target)) {
                 return@withoutRecipes action()
             }
-            if (move && source.isLinuxPath && target.isLinuxPath && Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
-                return@withoutRecipes moveFolder(source, target, action)
-            }
+            val local = if (move && source.isLinuxPath && target.isLinuxPath) attributes(source) else null
+            if (local?.isDirectory == true) return@withoutRecipes moveFolder(source, target, action)
             val image = isPicture(pictureName(source))
             val targetImage = isPicture(pictureName(target))
             if (!image && !targetImage) return@withoutRecipes action()
+
+            val attributes = local ?: attributes(source)
+            if (!attributes.isRegularFile) return@withoutRecipes action()
 
             // A second transfer must not clear the first one's guard when it finishes.
             val destination = target.takeIf { targetImage && it.isLinuxPath }?.toFile()?.toPath()
@@ -485,7 +485,9 @@ internal object ImageFileUnits {
                 }
             }
             try {
-                transferFile(source, target, move, options, atomic, image, targetImage, action)
+                fun transfer() = transferFile(source, target, move, options, atomic, image, targetImage, attributes, action)
+                if (move && !source.isLinuxPath && source.provider == target.provider) serverRename(target, ::transfer)
+                else transfer()
             } finally {
                 if (destination != null) EditRecipeStore.replacing.remove(destination)
             }
@@ -515,57 +517,50 @@ internal object ImageFileUnits {
         val name = target.fileName ?: return action()
         val rename = synchronized(renames) { renames.getOrPut(name) { Rename() }.also { ++it.users } }
         try {
-            try {
-                rename.lock.lockInterruptibly()
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                throw InterruptedIOException().apply { initCause(e) }
-            }
-            try {
-                action()
-            } finally {
-                rename.lock.unlock()
-            }
+            rename.lock.lockInterruptibly()
+            try { action() } finally { rename.lock.unlock() }
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException().apply { initCause(e) }
         } finally {
             synchronized(renames) { if (--rename.users == 0) renames.remove(name) }
         }
     }
 
     private fun transferFile(source: Path, target: Path, move: Boolean, options: Array<out CopyOption>,
-                             atomic: Boolean, image: Boolean, targetImage: Boolean, action: () -> Unit) {
+                             atomic: Boolean, image: Boolean, targetImage: Boolean,
+                             attributes: BasicFileAttributes, action: () -> Unit) {
         val replace = StandardCopyOption.REPLACE_EXISTING in options
-        val local = source.isLinuxPath
-        val serverMove = move && !local && source.provider == target.provider
+        val local = source.isLinuxPath && target.isLinuxPath
+        val initial = FileSnapshot.from(source, attributes)
         var failed = false
-        fun readEdits() = try {
-            when {
-                !image -> emptyMap()
-                move || replace -> FreshFileAttributes.read { recipes(source) }
-                else -> recipes(source)
-            }
-        } catch (e: IOException) {
-            report(source, e)
+        fun editFailed(file: Path, error: IOException) {
             failed = true
+            if (move && !local) retained.get().add(source)
+            report(file, error)
+        }
+        fun readEdits() = try {
+            if (move || replace) FreshFileAttributes.read { recipes(source, known = attributes) }
+            else recipes(source, known = attributes)
+        } catch (e: IOException) {
+            editFailed(source, e)
             emptyMap()
         }
         val version = EditRecipeStore.version
-        var edits = if (local && image) withCheckedNames { readEdits() } else readEdits()
-        val previous = if (target.isLinuxPath || replace || edits.isNotEmpty()) FileSnapshot.existing(target) else null
-        val occupied = previous != null
-        val original = if (local || edits.isNotEmpty()) FileSnapshot.read(source) else null
-        if (original?.directory == true) return action()
+        var edits = if (source.isLinuxPath) withCheckedNames { readEdits() } else readEdits()
+        val previous = if (target.isLinuxPath || replace) FileSnapshot.existing(target) else null
         fun checkTarget() {
             if (!FileSnapshot.unchanged(target, previous)) {
                 if (!replace && previous == null) throw FileAlreadyExistsException(target.toString())
                 throw FileInUseException(target.toString())
             }
         }
-        if (occupied && local && target.isLinuxPath && Files.isSameFile(source, target)) {
+        if (previous != null && local && Files.isSameFile(source, target)) {
             if (move && source.parent == target.parent && source.fileName.toString().equals(target.fileName.toString(), true)) {
                 val privateEdits = edits.filterValues { it.parent != source.parent }
                 fun changeCase() {
                     withCheckedNames {
-                        original?.check(source)
+                        initial.check(source)
                         if (recipes(source) != edits) throw FileInUseException(source.toString())
                         action()
                         val adjacent = edits.filterValues { it.parent == source.parent }
@@ -582,88 +577,85 @@ internal object ImageFileUnits {
             }
             return action()
         }
-        if (occupied && (!replace || Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS))) return action()
-        val old = if (occupied && targetImage) FreshFileAttributes.read { recipes(target, true) } else emptyMap()
-        if (old.isEmpty() && edits.isEmpty() && !failed) {
-            val remote = if (!local && target.isLinuxPath && targetImage && appOrNull() != null &&
-                store.hasPrivateFiles()) FileSnapshot.read(source) else null
-            fun prepareTarget() {
-                if (target.isLinuxPath && targetImage) {
+        if (previous != null && (!replace || previous.directory)) return action()
+        val old = if (previous != null && targetImage) FreshFileAttributes.read { recipes(target, true) } else emptyMap()
+        if (!local || old.isEmpty() && edits.isEmpty() && !failed) {
+            if (move && old.isNotEmpty() && source.provider != target.provider) ForeignCopyMove.requireOtherFile(source, target)
+            val states = edits.values.associateWith { file ->
+                try { FileSnapshot.read(file) } catch (e: IOException) { editFailed(file, e); null }
+            }
+            val saved = if (old.isEmpty()) null else Replacement.prepare(target, old, null, emptyMap())
+            try {
+                if (target.isLinuxPath && targetImage) withCheckedNames {
                     checkTarget()
-                    clearOrphans(target, source, remote)
+                    clearOrphans(target, source, initial)
                 }
-            }
-            if (serverMove && atomic) {
-                serverRename(target, action)
-            } else if (move && atomic) {
-                withCheckedNames {
-                    original?.check(source)
-                    prepareTarget()
+                if (local && atomic) withCheckedNames {
+                    initial.check(source)
+                    checkTarget()
                     action()
-                }
-            } else {
-                if (target.isLinuxPath) withCheckedNames { prepareTarget() }
-                if (!serverMove && (target.isLinuxPath || replace)) {
-                    CopyPublication(target) {
-                        checkTarget()
-                        if (local) original?.check(source)
+                } else if (target.isLinuxPath || replace || edits.isNotEmpty()) {
+                    CopyPublication(target, requireWholeFile = saved != null || move) {
+                        if (target.isLinuxPath || replace && saved == null) checkTarget()
+                        if (local) initial.check(source)
                         if (target.isLinuxPath && targetImage) clearAdjacentOrphans(target)
-                    }.run(action)
+                    }.run {
+                        // Only the old picture was approved for replacement. Its name is now free.
+                        if (saved != null && !target.isLinuxPath) {
+                            val free = options.filterNot { it == StandardCopyOption.REPLACE_EXISTING }.toTypedArray()
+                            if (move) source.moveTo(target, *free) else source.copyTo(target, *free)
+                        } else action()
+                    }
                 } else action()
+            } catch (e: Exception) {
+                try { saved?.complete(null) } catch (recovery: IOException) { e.addSuppressed(recovery) }
+                throw e
             }
-            if (local && image && withCheckedNames { version != EditRecipeStore.version }) {
-                try {
-                    val published = FileSnapshot.read(target)
-                    val latest = withCheckedNames {
-                        if (move) movedRecipes(source, published) else {
-                            original?.check(source)
+            // The provider has finished the picture. Each edit now gets the ordinary
+            // non-atomic transfer, including the provider's copy-and-delete fallback.
+            try {
+                val changed = source.isLinuxPath && image && version != EditRecipeStore.version
+                if (changed) try {
+                    edits = withCheckedNames {
+                        if (move) movedRecipes(source, initial) else {
+                            initial.check(source)
                             readEdits()
                         }
                     }
-                    for ((ending, recipe) in latest) {
-                        val before = FileSnapshot.read(recipe)
-                        attach(target, ending, recipe, state = before) {
-                            if (move) published.check(target) else checkCopy(published, target, source)
-                        }
-                        if (move) {
-                            if (!target.isLinuxPath) published.check(target)
-                            withCheckedNames {
-                                if (target.isLinuxPath) published.check(target)
-                                if (exists(source) || before.key == null) throw FileInUseException(recipe.toString())
-                                before.check(recipe)
-                                recipe.delete()
-                                EditRecipeStore.invalidateLookup()
-                            }
-                        }
+                } catch (e: IOException) { editFailed(source, e); return }
+                job.get()?.handled?.addAll(edits.values)
+                for ((ending, file) in edits) try {
+                    if (!changed) (states[file] ?: continue).check(file)
+                    val to = destination(target, ending)
+                    if (to.isLinuxPath && to.parent != target.parent) to.parent.createDirectories()
+                    if (move) file.moveTo(to, LinkOption.NOFOLLOW_LINKS)
+                    else CopyPublication(to, requireWholeFile = true) {}.run {
+                        file.copyTo(to, LinkOption.NOFOLLOW_LINKS)
                     }
-                } catch (e: IOException) { report(target, e) }
+                    EditRecipeStore.invalidateLookup()
+                } catch (e: Exception) {
+                    if (e !is IOException && e !is UnsupportedOperationException) throw e
+                    editFailed(file, e as? IOException ?: IOException(e))
+                }
+            } finally {
+                try { saved?.complete(true) } catch (e: IOException) { report(target, e) }
             }
             return
         }
-        if (original == null && Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) return action()
-        if (move && occupied && source.provider != target.provider) ForeignCopyMove.requireOtherFile(source, target)
+
         val attemptRename = move && sameDevice(source, target)
-        // These file systems compare by authority. SMB also limits renames to one share.
-        val acrossServers = serverMove && when (source) {
-            is SftpPath, is FtpPath, is WebDavPath -> source.fileSystem != target.fileSystem
-            is SmbPath -> target is SmbPath &&
-                (source.authority != target.authority || source.sharePath?.name != target.sharePath?.name)
-            else -> false
-        }
-        if (atomic && !attemptRename && (!serverMove || acrossServers)) throw java8.nio.file.AtomicMoveNotSupportedException(
+        if (atomic && !attemptRename) throw java8.nio.file.AtomicMoveNotSupportedException(
             source.toString(), target.toString(), null
         )
-        val initial = original ?: FileSnapshot.read(source)
         val editStates = edits.values.associateWith { FileSnapshot.read(it) }
-        if (serverMove && failed) throw FileInUseException(source.toString())
-        var replacement = if (old.isNotEmpty() || occupied && (attemptRename || serverMove) && edits.isNotEmpty()) {
+        var replacement = if (old.isNotEmpty() || previous != null && attemptRename && edits.isNotEmpty()) {
             Replacement.prepare(target, old, source.takeIf { attemptRename }, edits)
         } else null
         try {
-            if (target.isLinuxPath) withCheckedNames {
+            withCheckedNames {
                 checkTarget()
-                clearOrphans(target, source, initial)
-            } else if (replacement == null) clearOrphans(target, source)
+                clearOrphans(target, source)
+            }
             if (attemptRename && !failed) {
                 try {
                     val prepared = replacement
@@ -706,29 +698,14 @@ internal object ImageFileUnits {
                     replacement = if (old.isNotEmpty()) Replacement.prepare(target, old, null, edits) else null
                 }
             }
-            if (atomic && !serverMove) throw FileInUseException(source.toString())
-            // The prepared name must still be free. Replacement consent belonged to the saved picture.
-            val freeOptions = options.filterNot { it == StandardCopyOption.REPLACE_EXISTING }.toTypedArray()
-            if (serverMove) {
-                serverRename(target) {
-                    moveServerPicture(source, target, initial, edits, editStates, atomic, acrossServers) {
-                        if (replace) source.moveTo(target, *freeOptions) else action()
-                    }
-                }
-            } else CopyPublication(target, requireWholeFile = move || replacement != null) {
-                if (local) initial.check(source)
-                if (target.isLinuxPath || replacement == null) checkTarget()
-                else if (exists(target)) throw FileAlreadyExistsException(target.toString())
-                if (target.isLinuxPath && targetImage) clearAdjacentOrphans(target)
+            if (atomic) throw FileInUseException(source.toString())
+            CopyPublication(target, requireWholeFile = move || replacement != null) {
+                initial.check(source)
+                checkTarget()
+                if (targetImage) clearAdjacentOrphans(target)
             }.run {
-                if (!move && replacement != null && !target.isLinuxPath) {
-                    source.copyTo(target, *freeOptions)
-                } else if (!move) action() else {
-                    val copyOptions = (options.filter { it != StandardCopyOption.ATOMIC_MOVE } +
-                        StandardCopyOption.COPY_ATTRIBUTES + LinkOption.NOFOLLOW_LINKS).distinct().toTypedArray()
-                    if (source.provider != target.provider) ForeignCopyMove.copy(source, target, *copyOptions, sync = true)
-                    else source.copyTo(target, *copyOptions)
-                }
+                if (move) source.copyTo(target, *options, StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS)
+                else action()
             }
         } catch (e: Exception) {
             try { replacement?.complete(null) } catch (recovery: IOException) { e.addSuppressed(recovery) }
@@ -737,14 +714,13 @@ internal object ImageFileUnits {
         var synced = false
         try {
             val published = FileSnapshot.read(target)
-            if (target.isLinuxPath && (move || replacement != null)) {
+            if (move || replacement != null) {
                 sync(target)
                 published.check(target)
             }
             synced = true
-            if (serverMove) return
             initial.check(source)
-            val keys = if (local && version != EditRecipeStore.version) withCheckedNames {
+            val keys = if (version != EditRecipeStore.version) withCheckedNames {
                 requireAvailable(source)
                 edits = readEdits()
                 edits.values.associateWith { FileSnapshot.read(it) }
@@ -756,22 +732,16 @@ internal object ImageFileUnits {
                 if (move) retained.get().add(source)
                 return
             }
-            handled.get().addAll(edits.values)
-            val attached = mutableMapOf<Path, Pair<Path, FileSnapshot>>()
-            for ((ending, recipe) in edits) {
-                val to = attach(target, ending, recipe, state = keys.getValue(recipe)) {
-                    checkCopy(published, target, source)
-                }
-                attached[to] = recipe to FileSnapshot.read(to)
+            job.get()?.handled?.addAll(edits.values)
+            val attached = edits.map { (ending, recipe) ->
+                val to = attach(target, ending, recipe, state = keys.getValue(recipe)) { published.check(target) }
+                to to FileSnapshot.read(to)
             }
-            fun checkCopies() {
-                checkCopy(published, target, source)
-                for ((file, pair) in attached) checkCopy(pair.second, file, pair.first)
-            }
-            fun finishSource() {
+            withCheckedNames {
+                published.check(target)
+                for ((file, before) in attached) before.check(file)
                 requireAvailable(source)
-                val current = if (move) FreshFileAttributes.read { recipes(source) } else recipes(source)
-                if (current != edits) throw FileInUseException(source.toString())
+                if (recipes(source) != edits) throw FileInUseException(source.toString())
                 for ((file, before) in keys) before.check(file)
                 initial.check(source)
                 if (move) {
@@ -779,14 +749,6 @@ internal object ImageFileUnits {
                     for (file in edits.values) file.delete()
                     EditRecipeStore.invalidateLookup()
                 }
-            }
-            if (!target.isLinuxPath) checkCopies()
-            if (local) withCheckedNames {
-                if (target.isLinuxPath) checkCopies()
-                finishSource()
-            } else InPlaceWriteJournal.withReservation(source) {
-                if (target.isLinuxPath) withCheckedNames { checkCopies() }
-                finishSource()
             }
         } catch (e: IOException) {
             if (move) retained.get().add(source)
@@ -797,96 +759,12 @@ internal object ImageFileUnits {
         }
     }
 
-    // Keep server-side renames cheap. If a rename would require copying, keep the original
-    // recipe until the picture has arrived, so even a failed upload leaves the pair together.
-    private fun moveServerPicture(
-        source: Path, target: Path, initial: FileSnapshot, edits: Map<String, Path>,
-        states: Map<Path, FileSnapshot>, atomic: Boolean, acrossServers: Boolean, movePicture: () -> Unit
-    ) {
-        val staged = linkedMapOf<Path, Pair<Path, FileSnapshot>>()
-        val copied = mutableSetOf<Path>()
-        try {
-            for ((ending, recipe) in edits) {
-                val to = destination(target, ending)
-                val before = states.getValue(recipe)
-                before.check(recipe)
-                if (!acrossServers) {
-                    try {
-                        recipe.moveTo(to, StandardCopyOption.ATOMIC_MOVE)
-                        staged[recipe] = to to before
-                        continue
-                    } catch (e: java8.nio.file.AtomicMoveNotSupportedException) {
-                        if (atomic) throw e
-                    }
-                }
-                copyRecipe(recipe, to, state = before)
-                copied.add(recipe)
-                staged[recipe] = to to FileSnapshot.read(to)
-            }
-            for ((recipe, pair) in staged) {
-                val (to, snapshot) = pair
-                if (recipe in copied) {
-                    val original = states.getValue(recipe)
-                    original.check(recipe)
-                    if (acrossServers) {
-                        val current = FileSnapshot.read(to)
-                        if (!snapshot.sameIdentity(to, current)) throw FileInUseException(to.toString())
-                        val expected = original.state?.first
-                        if (expected == null || current.state?.first != expected || current.state != snapshot.state) {
-                            verifyCopyBytes(to, recipe)
-                        }
-                        staged[recipe] = to to current
-                    } else snapshot.check(to)
-                } else snapshot.checkPublished(to, FileSnapshot.read(to))
-            }
-            initial.check(source)
-            movePicture()
-        } catch (e: Exception) {
-            LinuxCopyMove.duringCleanup {
-                for ((recipe, pair) in staged) try {
-                    val (to, snapshot) = pair
-                    initial.check(source)
-                    if (snapshot.key == null) continue
-                    if (recipe in copied) {
-                        if (exists(target)) continue
-                        states.getValue(recipe).check(recipe)
-                        snapshot.check(to)
-                        to.delete()
-                    } else {
-                        snapshot.checkPublished(to, FileSnapshot.read(to))
-                        to.moveTo(recipe, StandardCopyOption.ATOMIC_MOVE)
-                    }
-                } catch (cleanup: IOException) { e.addSuppressed(cleanup) }
-            }
-            throw e
-        }
-        handled.get().addAll(edits.values)
-        for (recipe in copied) try {
-            val (to, snapshot) = staged.getValue(recipe)
-            checkCopy(snapshot, to, recipe)
-            states.getValue(recipe).check(recipe)
-            recipe.delete()
-        } catch (e: IOException) { report(source, e) }
-    }
-
-    private fun checkCopy(snapshot: FileSnapshot, target: Path, source: Path) {
-        snapshot.checkWritten(target) { verifyCopyBytes(target, source) }
-    }
-
-    private fun verifyCopyBytes(target: Path, source: Path) {
-        val expected = source.newInputStream().use { fingerprint(it) }
-        val size = expected.substringBefore(':').toLong()
-        if (target.newInputStream().use { fingerprint(it, size) } != expected) {
-            throw FileInUseException(target.toString())
-        }
-    }
-
     private fun movedRecipes(source: Path, published: FileSnapshot): Map<String, Path> {
         if (exists(source)) throw FileInUseException(source.toString())
         // The picture has already moved. Its old name can still have adjacent recipes.
-        val found = store.filesFor(source.toFile().toPath()).entries.associateTo(mutableMapOf()) {
-            EditRecipeStore.SUFFIX + it.key to source.fileSystem.getPath(it.value.toString())
-        }
+        val found = endings.mapNotNull { ending ->
+            recipeBeside(source, ending)?.let { ending to it }
+        }.toMap(mutableMapOf())
         val state = published.state
         if (state?.first != null && state.second != null) {
             for ((ending, file) in store.privateFilesFor(source.toFile().toPath(), state.first!!, state.second!!.toMillis())) {
@@ -900,7 +778,7 @@ internal object ImageFileUnits {
         try {
             LinuxCopyMove.syncDirectoryOf(target.toString())
             if (source.parent != target.parent) LinuxCopyMove.syncDirectoryOf(source.toString())
-            handled.get().addAll(old)
+            job.get()?.handled?.addAll(old)
             EditRecipeStore.invalidateLookup()
             for (file in old) file.delete()
         } catch (e: IOException) { report(target, e) }
@@ -1048,10 +926,15 @@ internal object ImageFileUnits {
             if (hasRawName(path) || !isPicture(pictureName(path))) return action()
             locked(path.isLinuxPath) {
                 requireAvailable(path)
-                val edits = FreshFileAttributes.read { recipes(path, true) }
+                val edits = try { FreshFileAttributes.read { recipes(path, true) } }
+                catch (e: IOException) {
+                    if (e is FileInUseException) throw e
+                    report(path, e)
+                    emptyMap()
+                }
                 action()
                 if (edits.isNotEmpty()) EditRecipeStore.invalidateLookup()
-                handled.get().addAll(edits.values)
+                job.get()?.handled?.addAll(edits.values)
                 for (recipe in edits.values) {
                     try { Files.delete(recipe) } catch (e: IOException) { report(path, e) }
                 }

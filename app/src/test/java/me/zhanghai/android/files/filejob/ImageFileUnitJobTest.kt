@@ -149,13 +149,81 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
-    fun deletingAPictureRefusesALinkInPlaceOfItsRecipe() {
+    fun deletingADirectoryLinkOrBrokenLinkKeepsBothNeighbours() {
+        for (broken in listOf(false, true)) {
+            val parent = dir("links-$broken", storage)
+            val target = File(parent, "folder")
+            if (!broken) target.mkdir()
+            val link = File(parent, "trip.jpg")
+            java.nio.file.Files.createSymbolicLink(link.toPath(), target.toPath())
+            val neighbours = ImageFileUnits.endings.map { file(link.name + it, "keep$it", parent) }
+            DeleteFileJob(listOf(link.linux), permanently = true).runJobOk()
+            assertFalse(java.nio.file.Files.isSymbolicLink(link.toPath()))
+            neighbours.zip(ImageFileUnits.endings).forEach { (file, ending) ->
+                assertEquals("keep$ending", file.readText())
+            }
+            assertEquals(!broken, target.isDirectory)
+        }
+    }
+
+    @Test
+    fun aSelectedRecipeNamedFolderCopiesInEitherOrder() {
+        val image = file("a.jpg", "picture", storage)
+        val album = dir(image.name + EditRecipeStore.SUFFIX, storage)
+        file("nested/proof", "keep", album)
+        val files = listOf(image, album)
+        for (order in listOf(files, files.reversed())) {
+            val target = dir("copy-${order.first().name}", card)
+            CopyFileJob(order.map { it.linux }, target.linux).runJobOk()
+            assertEquals("picture", File(target, image.name).readText())
+            assertEquals("keep", File(target, "${album.name}/nested/proof").readText())
+            assertEquals(order, ImageFileUnits.withoutCompanionFiles(order))
+        }
+    }
+
+    @Test
+    fun providerOnlyRecipesCopyWithSelectionAndFolder() {
+        val album = dir("album", storage)
+        val image = picture(album)
+        val alias = "/data/provider-only"
+        SyscallLog.onlyForTheProvider = mapOf(alias to album.path)
+        val parent = Paths.get(alias)
+        val selected = album.list()!!.map { parent.resolve(it) }
+        val destination = dir("selected", card)
+        CopyFileJob(selected, destination.linux).runJobOk()
+        assertUnit(File(destination, image.name))
+        CopyFileJob(listOf(parent), card.linux).runJobOk()
+        assertUnit(File(card, "provider-only/${image.name}"))
+        assertUnit(image)
+    }
+
+    @Test
+    fun copyingAForeignPictureNamedFolderNeverSetsAsideANeighbour() {
+        val album = dir("trip.jpg", card)
+        for (denied in listOf(false, true)) {
+            val parent = dir("destination-$denied", storage)
+            val target = File(parent, album.name)
+            val neighbour = file(album.name + EditRecipeStore.SUFFIX, "independent", parent)
+            val source = fs.path(album)
+            if (denied) {
+                org.junit.Assert.assertThrows(IOException::class.java) {
+                    ImageFileUnits.transfer(source, target.linux, false, emptyArray()) { throw IOException("Denied") }
+                }
+            } else CopyFileJob(listOf(source), parent.linux).runJobOk()
+            assertEquals(!denied, target.isDirectory)
+            assertEquals("independent", neighbour.readText())
+            assertFalse(File(neighbour.path + ".bak.1").exists())
+        }
+    }
+
+    @Test
+    fun deletingAPictureLeavesALinkInPlaceOfItsRecipe() {
         val picture = file("trip.jpg", "picture", storage)
         val other = file("other", "keep", storage)
         val link = File(picture.path + EditRecipeStore.SUFFIX)
         java.nio.file.Files.createSymbolicLink(link.toPath(), other.toPath())
-        org.junit.Assert.assertThrows(IOException::class.java) { picture.linux.delete() }
-        assertEquals("picture", picture.readText())
+        picture.linux.delete()
+        assertFalse(picture.exists())
         assertTrue(java.nio.file.Files.isSymbolicLink(link.toPath()))
         assertEquals("keep", other.readText())
     }
@@ -188,16 +256,50 @@ class ImageFileUnitJobTest : KillTestBase() {
         val source = picture(dir("server", card))
         val target = picture(dir("other", card), text = "old")
         fs.beforeRead = { throw AssertionError("Downloaded $it") }
-        for (name in listOf(source.name + EditRecipeStore.SUFFIX + ".bak", source.name)) {
-            fs.beforeMove = { from, _ ->
-                if (from == fs.path(File(source.parentFile, name))) throw IOException("Disconnected")
-            }
-            org.junit.Assert.assertThrows(IOException::class.java) {
-                fs.path(source).moveTo(fs.path(target), StandardCopyOption.REPLACE_EXISTING)
-            }
-            assertUnit(source)
-            assertUnit(target, "old")
+        fs.beforeMove = { from, _ -> if (from == fs.path(source)) throw IOException("Disconnected") }
+        org.junit.Assert.assertThrows(IOException::class.java) {
+            fs.path(source).moveTo(fs.path(target), StandardCopyOption.REPLACE_EXISTING)
         }
+        assertUnit(source)
+        assertUnit(target, "old")
+    }
+
+    @Test
+    fun anUnreadableEditRetainsItsSourceFolderAfterThePictureMoves() {
+        val source = file("p.jpg", "picture", dir("server", card))
+        val edit = file(source.name + EditRecipeStore.SUFFIX, "edit", source.parentFile!!)
+        val target = File(dir("other", card), source.name)
+        val path = fs.path(source)
+        val errors = mutableListOf<IOException>()
+        fs.beforeReadAttributes = { if (it == fs.path(edit)) throw IOException("Denied") }
+        ImageFileUnits.reporting({ _, error -> errors.add(error) }) {
+            path.moveTo(fs.path(target))
+            assertTrue(ImageFileUnits.wasRetained(path))
+        }
+        assertEquals("Denied", errors.single().message)
+        assertFalse(source.exists())
+        assertEquals("picture", target.readText())
+        assertEquals("edit", edit.readText())
+    }
+
+    @Test
+    fun aFailedServerEditLeavesThePublishedPictureAloneAndContinues() {
+        val source = picture(dir("server", card))
+        val next = file("next.jpg", "next", source.parentFile!!)
+        val destination = dir("other", card)
+        val sidecar = File(source.path + EditRecipeStore.SUFFIX)
+        fs.beforeMove = { from, _ ->
+            if (from == fs.path(sidecar)) {
+                assertFalse(source.exists())
+                assertEquals("picture", File(destination, source.name).readText())
+                throw IOException("Denied")
+            }
+        }
+        assertEquals(application.getString(R.string.image_unit_incomplete),
+            MoveFileJob(listOf(fs.path(source), fs.path(next)), fs.path(destination)).runJob())
+        assertArrayEquals(edit + "picture".toByteArray(), sidecar.readBytes())
+        assertEquals("next", File(destination, next.name).readText())
+        assertArrayEquals(backup + "picture".toByteArray(), File(destination, sidecar.name + ".bak").readBytes())
     }
 
     @Test
@@ -304,6 +406,48 @@ class ImageFileUnitJobTest : KillTestBase() {
         assertEquals("picture", moved.readText())
         assertTrue(recipes.filesFor(moved.toPath()).isEmpty())
         assertEquals("other edit", File(stranded.path + ".bak.1").readText())
+    }
+
+    @Test
+    fun loadingAnOldPrivateEditIndexesItAndItsBackup() {
+        val image = file("x".repeat(242) + ".jpg", "photo", dir("old", storage))
+        val edit = EditRecipe(listOf(ExposureOperation(1f)))
+        val saved = recipes.save(image.toPath(), edit).toFile()
+        val index = application.getSharedPreferences("image-recipe-folders", 0)
+        for (backupOnly in listOf(false, true)) {
+            index.edit().clear().commit()
+            if (backupOnly) assertTrue(saved.renameTo(File(saved.path + ".bak")))
+            assertEquals(if (backupOnly) null else edit, recipes.load(image.toPath())?.recipe)
+            assertTrue(index.contains(saved.name))
+            checkUnrelatedRenames("loaded-$backupOnly", 0)
+        }
+    }
+
+    @Test
+    fun unknownPrivateKeysAreSearchedOnlyOncePerVolume() {
+        val image = file("x".repeat(242) + ".jpg", "photo", dir("old", storage))
+        val edit = EditRecipe(listOf(ExposureOperation(1f)))
+        val saved = recipes.save(image.toPath(), edit).toFile()
+        File(saved.parent, "k" + "0".repeat(64) + EditRecipeStore.SUFFIX).writeText("unplaced")
+        application.getSharedPreferences("image-recipe-folders", 0).edit().clear().commit()
+        checkUnrelatedRenames("unknown", 1)
+        assertTrue(application.getSharedPreferences("image-recipe-folders", 0).contains(saved.name))
+        image.parentFile!!.linux.moveTo(File(storage, "new").linux)
+        assertEquals(edit, recipes.load(File(storage, "new/${image.name}").toPath())!!.recipe)
+    }
+
+    private fun checkUnrelatedRenames(name: String, expectedVisits: Int) {
+        val album = dir(name, storage)
+        file("nested/proof", "keep", album)
+        val renamed = File(storage, "$name-again")
+        var visits = 0
+        SyscallLog.before = { if (it == "opendir $album" || it == "opendir $renamed") ++visits }
+        try {
+            RenameFileJob(album.linux, renamed.name).runJobOk()
+            RenameFileJob(renamed.linux, album.name).runJobOk()
+        } finally { SyscallLog.before = {} }
+        assertEquals(expectedVisits, visits)
+        assertEquals("keep", File(album, "nested/proof").readText())
     }
 
     @Test
@@ -516,7 +660,11 @@ class ImageFileUnitJobTest : KillTestBase() {
             if (late) {
                 assertEquals(!move, source.exists())
                 assertEquals(latest.toJson(), File(source.path + EditRecipeStore.SUFFIX).readText())
-            } else assertUnit(source)
+            } else {
+                assertEquals(!move, source.exists())
+                assertArrayEquals(edit + "picture".toByteArray(), File(source.path + EditRecipeStore.SUFFIX).readBytes())
+                assertArrayEquals(backup + "picture".toByteArray(), File(source.path + EditRecipeStore.SUFFIX + ".bak").readBytes())
+            }
             assertTrue(next.exists())
             assertFalse(File(target, next.name).exists())
         }
@@ -587,7 +735,9 @@ class ImageFileUnitJobTest : KillTestBase() {
                     return calls
                 }
                 val old = execute(true)
-                assertEquals("$direction move=$move replace=$replace", old, execute(false))
+                // Outside a tree walk there is no known source type.
+                val typeCheck = if (direction == "fromServer") listOf("picture attributes") else emptyList()
+                assertEquals("$direction move=$move replace=$replace", typeCheck + old, execute(false))
             }
         }
     }
@@ -1381,7 +1531,7 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
-    fun aForeignTargetThatRejectsARecipeKeepsTheMoveSourceAndReportsTheCopy() {
+    fun aForeignTargetThatRejectsAnEditKeepsBothSourceEditsAndReportsIt() {
         for (privately in listOf(false, true)) {
             val source = picture(dir("refused-$privately", storage), privately = privately)
             val target = dir("refused-$privately", card)
@@ -1389,16 +1539,18 @@ class ImageFileUnitJobTest : KillTestBase() {
             foreign.beforeCreate = { path ->
                 if ("ordo-edit" in path.fileName.toString()) throw IOException("No room for a second file")
             }
+            val originals = recipes.filesFor(source.toPath()).values.associate { it.toFile() to it.toFile().readBytes() }
             val result = MoveFileJob(listOf(source.linux), foreign.path(target)).runJob()
             assertNotNull(result)
-            assertUnit(source)
+            assertFalse(source.exists())
+            for ((file, bytes) in originals) assertArrayEquals(bytes, file.readBytes())
             assertEquals("picture", File(target, source.name).readText())
             ShadowToast.reset()
         }
     }
 
     @Test
-    fun aFailureOnOnlyTheBackupRecipeStillKeepsTheWholeMoveSource() {
+    fun aFailureOnOnlyTheBackupKeepsTheBackupAtSource() {
         for (privately in listOf(false, true)) {
             val source = picture(dir("backup-failure-$privately", storage), privately = privately)
             val destination = dir("backup-failure-$privately", card)
@@ -1406,8 +1558,11 @@ class ImageFileUnitJobTest : KillTestBase() {
             foreign.beforeCreate = { path ->
                 if (EditRecipeStore.SUFFIX + ".bak" in path.fileName.toString()) throw IOException("Full")
             }
+            val originals = recipes.filesFor(source.toPath())
             assertNotNull(MoveFileJob(listOf(source.linux), foreign.path(destination)).runJob())
-            assertUnit(source)
+            assertFalse(source.exists())
+            assertFalse(originals.getValue("").toFile().exists())
+            assertArrayEquals(backup + "picture".toByteArray(), originals.getValue(".bak").toFile().readBytes())
             assertEquals("picture", File(destination, source.name).readText())
             assertArrayEquals(edit + "picture".toByteArray(),
                 File(destination, source.name + EditRecipeStore.SUFFIX).readBytes())
