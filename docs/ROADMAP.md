@@ -287,6 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#606 Ordo 1\.4\.0: edits travel with the picture, a safer cleanup, hardened copying](https://github.com/BEKO2210/ordo/pull/606)
 - [\#611 Website: the page blurs and stands still behind the open phone menu](https://github.com/BEKO2210/ordo/pull/611)
 - [\#610 Website: the header stays and says where you are](https://github.com/BEKO2210/ordo/pull/610)
 - [\#608 Website: the open menu has an edge in the dark](https://github.com/BEKO2210/ordo/pull/608)
