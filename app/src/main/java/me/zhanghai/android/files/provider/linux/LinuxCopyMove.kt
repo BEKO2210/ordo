@@ -12,6 +12,7 @@ import android.system.OsConstants
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
@@ -19,6 +20,7 @@ import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.fingerprint
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.toByteString
@@ -50,8 +52,7 @@ internal object LinuxCopyMove {
     private val SLASH = '/'.code.toByte()
 
     @Throws(IOException::class)
-    fun copy(source: ByteString, target: ByteString, copyOptions: CopyOptions, sync: Boolean = false,
-             published: ((StructStat) -> Unit)? = null) {
+    fun copy(source: ByteString, target: ByteString, copyOptions: CopyOptions, sync: Boolean = false) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -69,6 +70,13 @@ internal object LinuxCopyMove {
             // Ignored.
             null
         }
+        copy(source, target, copyOptions, sync, sourceStat, targetStat)
+    }
+
+    private fun copy(
+        source: ByteString, target: ByteString, copyOptions: CopyOptions, sync: Boolean,
+        sourceStat: StructStat, targetStat: StructStat?, published: ((StructStat) -> Unit)? = null
+    ) {
         if (targetStat != null) {
             if (sourceStat.st_dev == targetStat.st_dev && sourceStat.st_ino == targetStat.st_ino) {
                 copyOptions.progressListener?.invoke(sourceStat.st_size)
@@ -86,6 +94,7 @@ internal object LinuxCopyMove {
             // Symbolic links may not be supported so we cannot simply remove the target here.
         }
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
+            val oldTarget = targetStat?.takeIf { OsConstants.S_ISREG(it.st_mode) }?.let { stamp(target) }
             val sourceFd = try {
                 Syscall.open(source, OsConstants.O_RDONLY, 0)
             } catch (e: SyscallException) {
@@ -100,6 +109,7 @@ internal object LinuxCopyMove {
                     val progressListener = copyOptions.progressListener
                     var lastProgressMillis = System.currentTimeMillis()
                     var copiedSize = 0L
+                    var totalSize = 0L
                     while (true) {
                         val sentSize = try {
                             Syscall.sendfile(destFd, sourceFd, null, SEND_FILE_COUNT.toLong())
@@ -110,6 +120,7 @@ internal object LinuxCopyMove {
                             break
                         }
                         copiedSize += sentSize
+                        totalSize += sentSize
                         throwIfInterrupted()
                         val currentTimeMillis = System.currentTimeMillis()
                         if (progressListener != null
@@ -120,6 +131,9 @@ internal object LinuxCopyMove {
                         }
                     }
                     progressListener?.invoke(copiedSize)
+                    if ((sync || targetStat != null) && totalSize < sourceStat.st_size) {
+                        throw FileInUseException(source.toString())
+                    }
                     // A move removes the source next, a replace the old file, and a stick may be pulled out once the
                     // copy looks done: the content must be on disk first.
                     if (sync || targetStat != null || isRemovable(target.toString())) {
@@ -148,10 +162,9 @@ internal object LinuxCopyMove {
                 try {
                     withNameLock {
                         InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(target))
-                        if (copyOptions.replaceExisting) requireSameName(target, targetStat)
                         val part = if (published != null) statOf(dest) else null
                         CopyPublication.publish(target.toString()) {
-                            renamePartLocked(dest, target, copyOptions.replaceExisting)
+                            renamePartLocked(dest, target, targetStat, oldTarget)
                         }
                         if (part != null) published?.invoke(part)
                     }
@@ -175,7 +188,7 @@ internal object LinuxCopyMove {
                 try {
                     withNameLock {
                         ImageFileUnits.requireFolderAvailable(File(target.toString()))
-                        Syscall.remove(target)
+                        if (requireSameName(target, targetStat)) Syscall.remove(target)
                     }
                 } catch (e: SyscallException) {
                     if (e.errno != OsConstants.ENOENT) {
@@ -208,8 +221,8 @@ internal object LinuxCopyMove {
             }
             if (targetStat != null) {
                 try {
-                    withNameLock { renamePartLocked(dest, target, copyOptions.replaceExisting) }
-                } catch (e: InterruptedIOException) {
+                    withNameLock { renamePartLocked(dest, target, targetStat) }
+                } catch (e: IOException) {
                     discardPart(dest, e)
                     throw e
                 } finally {
@@ -280,7 +293,7 @@ internal object LinuxCopyMove {
         val options = CopyOptions(copyOptions.replaceExisting, true, false, true,
             copyOptions.progressIntervalMillis, copyOptions.progressListener)
         var published: StructStat? = null
-        copy(source, target, options, sync = true) { published = it }
+        copy(source, target, options, true, original, previous) { published = it }
         // copy sets the target mtime after publishing the part. Use the actual rounded time on disk.
         val written = published?.let {
             val current = statOf(target)
@@ -290,14 +303,31 @@ internal object LinuxCopyMove {
             current
         }
         syncDirectoryOf(target)
+        val renamedInode = published?.st_ino != written?.st_ino
         withNameLock {
-            written?.let {
-                if (hasChanged(target, it, statOf(target))) {
-                    throw FileInUseException(target.toString())
-                }
-            }
-            finishMove(source, target, original, previous)
+            if (finishMove(source, target, original, previous, written, renamedInode)) return
         }
+        // Only on a possible FAT eviction. Never hold the name lock over the reads.
+        val compared = compareCopy(source, target, original.st_size)
+        withNameLock {
+            finishMove(source, target, original, previous, written, renamedInode, compared)
+        }
+    }
+
+    private fun stamp(path: ByteString): DuplicateStamp? {
+        val name = path.toString()
+        return if (name.toByteString() == path) DuplicateStamp.read(File(name)) else null
+    }
+
+    private fun compareCopy(source: ByteString, target: ByteString, size: Long): Pair<DuplicateStamp, DuplicateStamp> {
+        val before = stamp(source) ?: throw FileInUseException(source.toString())
+        val copy = stamp(target) ?: throw FileInUseException(target.toString())
+        val expected = File(source.toString()).inputStream().use { fingerprint(it, size) }
+        if (!expected.startsWith("$size:") ||
+            File(target.toString()).inputStream().use { fingerprint(it, size) } != expected) {
+            throw FileInUseException(source.toString())
+        }
+        return before to copy
     }
 
     private fun statOf(path: ByteString): StructStat = try {
@@ -306,12 +336,13 @@ internal object LinuxCopyMove {
         throw e.toFileSystemException(path.toString())
     }
 
-    private fun requireSameName(path: ByteString, expected: StructStat?) {
-        val current = try { statOf(path) } catch (_: java8.nio.file.NoSuchFileException) { null }
-        val changed = if (current == null || expected == null) current != expected else hasChanged(path, expected, current)
-        if (changed) {
+    private fun requireSameName(path: ByteString, expected: StructStat, old: DuplicateStamp? = null): Boolean {
+        val current = try { statOf(path) } catch (_: java8.nio.file.NoSuchFileException) { return false }
+        if (hasChanged(path, expected, current) ||
+            expected.st_ino != current.st_ino && (old == null || old != stamp(path))) {
             throw FileInUseException(path.toString())
         }
+        return true
     }
 
     private fun tryRename(source: ByteString, target: ByteString, copyOptions: CopyOptions): Pair<StructStat, StructStat?>? {
@@ -363,7 +394,7 @@ internal object LinuxCopyMove {
         }
         var renameSuccessful = false
         try {
-            rename(source, target, copyOptions.replaceExisting)
+            rename(source, target, targetStat != null && !OsConstants.S_ISDIR(targetStat.st_mode))
             renameSuccessful = true
         } catch (e: SyscallException) {
             if (e.errno == OsConstants.EEXIST) {
@@ -386,18 +417,30 @@ internal object LinuxCopyMove {
         return sourceStat to targetStat
     }
 
-    private fun finishMove(source: ByteString, target: ByteString, sourceStat: StructStat, targetStat: StructStat?) {
+    /** False requests one unlocked comparison, followed by another check of both names. */
+    private fun finishMove(
+        source: ByteString, target: ByteString, sourceStat: StructStat, targetStat: StructStat?,
+        written: StructStat?, renamedInode: Boolean, compared: Pair<DuplicateStamp, DuplicateStamp>? = null
+    ): Boolean {
         InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(source))
         if (OsConstants.S_ISDIR(sourceStat.st_mode)) ImageFileUnits.requireFolderAvailable(File(source.toString()))
         // Last, right before the delete: the sync can take a while on a card.
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
+            val current = statOf(target)
+            if (written == null || hasChanged(target, written, current)) throw FileInUseException(target.toString())
             val newSourceStat = statOf(source)
-            if (!sameFile(source, sourceStat, newSourceStat)) {
-                throw FileInUseException(source.toString())
+            if (!sameFile(source, sourceStat, newSourceStat)) throw FileInUseException(source.toString())
+            if (compared != null) {
+                if (stamp(target) != compared.second || stamp(source) != compared.first) {
+                    throw FileInUseException(source.toString())
+                }
+            } else if (renamedInode || written.st_ino != current.st_ino || sourceStat.st_ino != newSourceStat.st_ino) {
+                if (metadataChanged(sourceStat, newSourceStat)) throw FileInUseException(source.toString())
+                return false
             }
             if (metadataChanged(sourceStat, newSourceStat)) {
                 val exception = FileInUseException(source.toString())
-                if (mayRemoveCopy(targetStat == null, true)) {
+                if (mayRemoveCopy(targetStat == null, true) && stillPublished(target, written)) {
                     try {
                         Syscall.remove(target)
                     } catch (e: SyscallException) {
@@ -409,10 +452,12 @@ internal object LinuxCopyMove {
         }
         try {
             Syscall.remove(source)
+            return true
         } catch (e: SyscallException) {
             val sourceIsThere = runCatching { Syscall.lstat(source) }.isSuccess
             // ENOENT: what was copied is gone, even if another file has taken its name since.
-            if (e.errno != OsConstants.ENOENT && mayRemoveCopy(targetStat == null, sourceIsThere)) {
+            if (e.errno != OsConstants.ENOENT && mayRemoveCopy(targetStat == null, sourceIsThere) &&
+                stillPublished(target, written)) {
                 try {
                     Syscall.remove(target)
                 } catch (e2: SyscallException) {
@@ -421,6 +466,12 @@ internal object LinuxCopyMove {
             }
             throw e.toFileSystemException(source.toString())
         }
+    }
+
+    private fun stillPublished(target: ByteString, written: StructStat?): Boolean {
+        if (written == null) return false
+        val current = try { statOf(target) } catch (_: IOException) { return false }
+        return current.st_ino == written.st_ino && !hasChanged(target, written, current)
     }
 
     /** A recording or a download still writes to it: what comes after the copy would be lost with the source. */
@@ -686,7 +737,10 @@ internal object LinuxCopyMove {
         }
     }
 
-    private fun renamePartLocked(temp: ByteString, target: ByteString, replaceExisting: Boolean) {
+    private fun renamePartLocked(
+        temp: ByteString, target: ByteString, previous: StructStat?, old: DuplicateStamp? = null
+    ) {
+        val replaceExisting = previous != null && requireSameName(target, previous, old)
         try {
             rename(temp, target, replaceExisting)
             return
@@ -710,22 +764,25 @@ internal object LinuxCopyMove {
         val aside = asideFile(target)
         val journalRecord = PartFileJournal.replaceRecord(journalString(target), journalString(aside))
         replaceJournal?.record(journalRecord)
-        try {
-            rename(target, aside, false)
-        } catch (e: SyscallException) {
+        val movedAside = try {
+            val present = requireSameName(target, checkNotNull(previous), old)
+            if (present) rename(target, aside, false)
+            present
+        } catch (e: IOException) {
             replaceJournal?.forget(journalRecord)
+            throw e
+        } catch (e: SyscallException) {
             if (e.errno != OsConstants.ENOENT) {
-                try {
-                    Syscall.remove(temp)
-                } catch (e2: SyscallException) {
-                    e.addSuppressed(e2.toFileSystemException(temp.toString()))
-                }
+                replaceJournal?.forget(journalRecord)
                 throw e.toFileSystemException(target.toString())
             }
+            false
         }
+        if (!movedAside) replaceJournal?.forget(journalRecord)
         try {
             rename(temp, target, false)
         } catch (e: SyscallException) {
+            if (!movedAside) throw e.toFileSystemException(temp.toString(), target.toString())
             try {
                 rename(aside, target, false)
                 replaceJournal?.forget(journalRecord)
@@ -742,6 +799,7 @@ internal object LinuxCopyMove {
             e.maybeThrowInvalidFileNameException(target.toString())
             throw e.toFileSystemException(temp.toString(), target.toString())
         }
+        if (!movedAside) return
         try {
             Syscall.remove(aside)
         } catch (e: SyscallException) {

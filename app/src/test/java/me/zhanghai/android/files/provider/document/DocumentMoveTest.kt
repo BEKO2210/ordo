@@ -159,6 +159,17 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun replacingADocumentDuringTheTypeCheckKeepsTheNewTarget() {
+        provider.beforeDocumentQuery = {
+            if (it == File(root, "a/song.txt")) file("b/song.txt", "a different document")
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "a different document"), state())
+    }
+
+    @Test
     fun replacingWorksForCopyAndMove() {
         path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
         assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new"), state())
@@ -271,6 +282,73 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun aMissingSizeQueryCannotEraseTheKnownLengthOnMove() {
+        provider.shortReads = true
+        provider.failNextSizeQuery = true
+        file("a/other.txt", "all of it")
+        val removed = mutableListOf<File>()
+        provider.onDelete = { removed += it }
+        assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
+        assertFalse(File(root, "a/other.txt") in removed)
+        assertEquals("all of it", state()["a/other.txt"])
+        assertFalse("b/other.txt" in state())
+    }
+
+    @Test
+    fun aShortStoredDocumentKeepsTheSourceEvenAfterAFullTransfer() {
+        file("a/other.txt", "all of it")
+        provider.beforeDocumentQuery = {
+            if (it == File(root, "b/other.txt")) it.writeText("all")
+        }
+        assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
+        assertEquals("all of it", state()["a/other.txt"])
+    }
+
+    @Test
+    fun aShortStoredPartCannotReplaceADocument() {
+        val server = NioTestFileSystem()
+        val source = folder.newFile("source.txt").apply { writeText("all of it") }
+        provider.beforeDocumentQuery = {
+            if (".ordo-part" in it.name) it.writeText("all")
+        }
+        assertThrows(IOException::class.java) {
+            server.path(source).copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals("old", state()["b/song.txt"])
+        assertEquals("all of it", source.readText())
+    }
+
+    @Test
+    fun documentsWithoutReportedSizesCanStillMove() {
+        provider.unknownSize = true
+        path("a/song.txt").moveTo(path("b/moved.txt"))
+        assertEquals(mapOf("b/moved.txt" to "new", "b/song.txt" to "old"), state())
+    }
+
+    @Test
+    fun aConvertedDocumentCanOnlyBeCopiedShortToANewName() {
+        val server = NioTestFileSystem()
+        val target = folder.newFolder("server").resolve("song.txt")
+        file("a/song.txt", "all of it")
+        provider.shortReads = true
+        val source = path("a/song.txt")
+        source.copyTo(server.path(target))
+        assertEquals("all", target.readText())
+        target.writeText("old")
+        assertThrows(IOException::class.java) {
+            source.copyTo(server.path(target), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals("old", target.readText())
+        source.copyTo(path("b/export.txt"))
+        assertEquals("all", state()["b/export.txt"])
+        assertThrows(IOException::class.java) {
+            source.copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals("old", state()["b/song.txt"])
+        assertEquals("all of it", state()["a/song.txt"])
+    }
+
+    @Test
     fun aShortReadKeepsTheSource() {
         file("a/other.txt", "all of it")
         provider.shortReads = true
@@ -295,6 +373,10 @@ class DocumentMoveTest {
         var canRename = true
         var failWrites = false
         var shortReads = false
+        var failNextSizeQuery = false
+        var beforeDocumentQuery: (File) -> Unit = {}
+        var onDelete: (File) -> Unit = {}
+        var unknownSize = false
         var reportedSize: Long? = null
         var reportedName: String? = null
         var listError: String? = null
@@ -327,6 +409,11 @@ class DocumentMoveTest {
             val file = fileOf(uri)
             val isChildren = uri.lastPathSegment == "children"
             if (isChildren) ++listings else ++rows
+            if (!isChildren) beforeDocumentQuery(file)
+            if (failNextSizeQuery && projection?.singleOrNull() == Document.COLUMN_SIZE) {
+                failNextSizeQuery = false
+                throw FileNotFoundException("Size temporarily unavailable")
+            }
             if (!file.exists()) throw FileNotFoundException(uri.toString())
             val cursor = object : MatrixCursor(
                 arrayOf(
@@ -342,7 +429,8 @@ class DocumentMoveTest {
                 cursor.addRow(arrayOf<Any?>(
                     (if (child == replaced) "new:/" else "/") + child.relativeTo(root).path,
                     if (isChildren) child.name else reportedName ?: child.name,
-                    if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain", reportedSize ?: child.length(), child.lastModified(), 0
+                    if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain",
+                    if (unknownSize) null else reportedSize ?: child.length(), child.lastModified(), 0
                 ))
             }
             return cursor
@@ -375,6 +463,7 @@ class DocumentMoveTest {
                     check(!it.exists() && file.renameTo(it))
                 }
                 "android:deleteDocument" -> null.also {
+                    onDelete(file)
                     beforeDelete()
                     check(file.deleteRecursively())
                     afterDelete()

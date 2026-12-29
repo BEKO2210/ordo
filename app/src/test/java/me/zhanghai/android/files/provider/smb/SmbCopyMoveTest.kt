@@ -50,7 +50,10 @@ class SmbCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers {
+            secondArg<(Path) -> Unit>()(part)
+            every { Client.getPathInformation(target, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 2)
+        }
         every { Client.delete(any()) } just runs
         every { Client.setFileInformation(any(), any(), any()) } just runs
     }
@@ -137,6 +140,39 @@ class SmbCopyMoveTest {
         verify { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
         verify(exactly = 0) { target.fileSystem }
+    }
+
+    @Test(timeout = 10_000)
+    fun aShortPublishedServerCopyKeepsTheSource() {
+        every { Client.getPathInformation(source, true) } returns
+            FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
+
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = 0) { Client.delete(source) }
+    }
+
+    @Test(timeout = 10_000)
+    fun rollbackDoesNotDeleteAnotherFileWithTheSameSizeAndTime() {
+        sameShare("smb://server/share/a", "smb://server/share/b")
+        every { Client.getPathInformation(source, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
+        every { Client.delete(source) } answers {
+            every { Client.getPathInformation(target, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 3)
+            throw error(NtStatus.STATUS_ACCESS_DENIED)
+        }
+
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = 1) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
     }
 
     @Test(timeout = 10_000)

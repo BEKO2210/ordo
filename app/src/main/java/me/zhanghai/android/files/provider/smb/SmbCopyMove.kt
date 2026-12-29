@@ -252,9 +252,10 @@ internal object SmbCopyMove {
             throw AssertionError()
         }
         var copyOptions = copyOptions
-        if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
+        // The rename was attempted at a free name. A later arrival is not ours to replace.
+        if (copyOptions.replaceExisting || !copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
             copyOptions = CopyOptions(
-                copyOptions.replaceExisting, true, false, true, copyOptions.progressIntervalMillis,
+                false, true, false, true, copyOptions.progressIntervalMillis,
                 copyOptions.progressListener
             )
         }
@@ -263,12 +264,17 @@ internal object SmbCopyMove {
             ForeignCopyMove.movedFileState(source) { SmbFileAttributeView(source, true).readAttributes() }
         } else null
         copy(source, target, copyOptions)
-        ForeignCopyMove.requireUnchanged(source, sourceState, copiedTarget = target) { SmbFileAttributeView(source, true).readAttributes() }
+        val rollback = ForeignCopyMove.rollbackFor(source, target, sourceState?.first) {
+            SmbFileAttributeView(target, true).readAttributes()
+        }
+        ForeignCopyMove.requireUnchanged(source, sourceState, rollback) {
+            SmbFileAttributeView(source, true).readAttributes()
+        }
         try {
             Client.delete(source)
         } catch (e: ClientException) {
             val exception = e.toFileSystemException(source.toString())
-            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            rollback(exception)
             throw exception
         }
     }

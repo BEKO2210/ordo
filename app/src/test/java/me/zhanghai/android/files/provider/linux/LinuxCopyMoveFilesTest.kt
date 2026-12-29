@@ -18,8 +18,11 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java8.nio.file.FileAlreadyExistsException
+import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -117,6 +120,107 @@ class LinuxCopyMoveFilesTest {
         withRecycledInodes { move(replace = true) }
         assertFalse(source.exists())
         assertOnlyTheTarget()
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun aDifferentCardFileWithTheSameSizeAndTimeSurvivesTheMove() {
+        val time = Files.getLastModifiedTime(source.toPath())
+        val other = File(source.parentFile, "other").apply { writeText("changed") }
+        Files.setLastModifiedTime(other.toPath(), time)
+        twoDrives()
+        on("fsync $folder") {
+            Files.move(other.toPath(), source.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        withRecycledInodes {
+            assertThrows(FileInUseException::class.java) { move() }
+        }
+        assertEquals("changed", source.readText())
+        assertOnlyTheTarget()
+    }
+
+    @Test
+    fun aForeignMoveChecksTheBytesOnceWhenTheCardKeyChanges() {
+        val card = NioTestFileSystem()
+        val remote = NioTestFileSystem()
+        var inode = 1L
+        card.wrapAttributes = { attributes ->
+            val key = LinuxFileKey(3, inode)
+            object : BasicFileAttributes by attributes {
+                override fun fileKey() = key
+            }
+        }
+        var reads = 0
+        remote.beforeRead = {
+            assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            ++reads
+        }
+        withRecycledInodes {
+            for (changed in listOf(true, false)) {
+                source.writeText("content")
+                val time = source.lastModified()
+                val copy = File(folder, "$changed.txt")
+                remote.afterMove = {
+                    ++inode
+                    if (changed) {
+                        source.writeText("changed")
+                        assertTrue(source.setLastModified(time))
+                    }
+                }
+                fun moveFile() = ForeignCopyMove.move(card.path(source), remote.path(copy))
+                if (changed) {
+                    assertThrows(FileInUseException::class.java) { moveFile() }
+                    assertEquals("changed", source.readText())
+                } else {
+                    moveFile()
+                    assertFalse(source.exists())
+                }
+                assertEquals("content", copy.readText())
+                assertEquals(1, reads)
+                reads = 0
+            }
+        }
+    }
+
+    @Test
+    fun aVanishedReplacementTargetLeavesAFreeName() {
+        target.writeText("old")
+        on("sendfile") { assertTrue(target.delete()) }
+        copy(replace = true)
+        assertOnlyTheTarget()
+    }
+
+    @Test
+    fun aShortSendfileDoesNotReplaceTheOldFile() {
+        target.writeText("old")
+        on("sendfile") { source.writeText("cut") }
+        assertThrows(IOException::class.java) { copy(replace = true) }
+        assertOnlyTheTarget("old")
+        assertEquals("cut", source.readText())
+    }
+
+    @Test
+    fun aSecondRenameAttemptCannotSetAsideANewTarget() {
+        target.writeText("old")
+        on("rename ${folder.path}/.photo.jpg.ordo-part") {
+            target.writeText("another file")
+            fail(OsConstants.EEXIST)
+        }
+        assertThrows(FileInUseException::class.java) { copy(replace = true) }
+        assertOnlyTheTarget("another file")
+    }
+
+    @Test
+    fun aFailedUnlinkCannotRollBackSomeoneElsesFile() {
+        twoDrives()
+        on("remove ${source.path}") {
+            target.writeText("another file")
+            fail(OsConstants.EACCES)
+        }
+        assertThrows(IOException::class.java) { move() }
+        assertEquals("content", source.readText())
+        assertOnlyTheTarget("another file")
     }
 
     @Test
