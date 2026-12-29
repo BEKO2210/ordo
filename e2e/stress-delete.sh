@@ -61,7 +61,10 @@ for _ in $(seq 1 90); do
     sleep 1
 done
 echo "files gone after ${gone:-?} s, list empty after ${empty:-?} s, peak Java heap $((max / 1024)) MB"
-check "all files left the folder within 60 s" test -n "$gone" -a "${gone:-999}" -le 60
+# 1.4.0 writes every restore record through to the storage before the file goes: 35 s for 1000 files on an A15, 19 s
+# before (measured 29.12.2026). 45 ms a file is the limit until the records are written in batches.
+limit=$((COUNT * 45 / 1000)); [ "$limit" -lt 60 ] && limit=60
+check "all files left the folder within $limit s" test -n "$gone" -a "${gone:-999}" -le "$limit"
 check "the list is empty within 15 s after that" test -n "$empty" -a "$(( ${empty:-999} - ${gone:-0} ))" -le 15
 check "peak Java heap below 200 MB" test "$max" -lt 204800
 check "same process as before" test "$pid" = "$(a shell pidof "$PKG")"

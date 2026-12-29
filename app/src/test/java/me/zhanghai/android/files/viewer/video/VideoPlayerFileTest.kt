@@ -305,7 +305,7 @@ class VideoPlayerFileTest {
                 val fs = path.fileSystem as NioTestFileSystem
                 val entered = java.util.concurrent.CountDownLatch(1)
                 val release = java.util.concurrent.CountDownLatch(1)
-                idleMainUntil { activity.player()!!.playerError != null }
+                waitFor("the failed open") { activity.player()!!.playerError != null }
                 fs.beforeDelete = {
                     if (it == path) {
                         entered.countDown()
@@ -319,7 +319,7 @@ class VideoPlayerFileTest {
 
                     controller.recreate()
                     val restored = controller.get()
-                    idleMainUntil { restored.player() != null }
+                    waitFor("the player after the turn") { restored.player() != null }
                     val player = restored.player()!!
 
                     assertEquals(path.toUri().toString(), player.currentMediaItem!!.mediaId)
@@ -330,9 +330,9 @@ class VideoPlayerFileTest {
                     ShadowToast.reset()
                     release.countDown()
                     val model = ViewModelProvider(restored)[ViewerDeleteViewModel::class.java]
-                    idleMainUntil { !model.isDeleting(path.toUri().toString()) }
+                    waitFor("the end of the delete") { !model.isDeleting(path.toUri().toString()) }
                     if (fail) {
-                        idleMainUntil { ShadowToast.shownToastCount() == 1 }
+                        waitFor("the message") { ShadowToast.shownToastCount() == 1 }
                         assertTrue(first.exists())
                         assertEquals(2, player.mediaItemCount)
                         assertEquals(path.toUri().toString(), player.currentMediaItem!!.mediaId)

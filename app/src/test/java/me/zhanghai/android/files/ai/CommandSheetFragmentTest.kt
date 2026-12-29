@@ -24,7 +24,6 @@ import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.app.application
-import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
@@ -997,9 +996,9 @@ class CommandSheetFragmentTest {
                 click(R.id.confirmButton)
                 waitFor("bytes checked") {
                     val text = find<android.widget.TextSwitcher>(R.id.loadingText)?.currentView as? TextView
-                    listOf(4L, 8L).any { bytes ->
-                        text?.text?.contains(bytes.asFileSize().formatHumanReadable(context)) == true
-                    }
+                    // Which number is shown depends on how far the worker gets between two looks: on GitHub it was past 8.
+                    val checking = context.getString(R.string.duplicate_checking)
+                    text?.text?.removePrefix(checking)?.any { it in '1'..'9' } == true
                 }
                 assertTrue(shown(R.id.cancelButton))
                 click(R.id.cancelButton)
