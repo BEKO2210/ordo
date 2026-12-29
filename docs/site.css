@@ -146,10 +146,15 @@ header a[aria-current]:not(.brand), footer a:hover, .reading nav a:is(:hover,[ar
   border-radius: 1.1rem;
   box-shadow: var(--shadow);
 }
+/* On a dark page a shadow does not show: the open menu lies one step lighter, with an edge. */
+@media (prefers-color-scheme: dark) {
+  .tray { background: #1a2540; box-shadow: 0 0 0 1px #46587d, var(--shadow) }
+  .tray a:hover { background: #2a3857 }
+}
 .tray a { padding: .45rem .85rem; gap: .9rem; border-radius: .6rem; line-height: 1.35 }
-.tray a:hover { background: var(--tint) }
+@media (prefers-color-scheme: light) { .tray a:hover { background: var(--tint) } }
 .tray strong { display: block; padding: 1rem .85rem .3rem; color: var(--quiet) }
-.tray > div { margin-block-start: .8rem; padding-top: .6rem; border-top: 1px solid var(--rule) }
+.tray > div { margin-block-start: .8rem; padding-top: .6rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between }
 .mobile { display: none }
 .icon.media, .icon.alternative { color: var(--blue) }
 .icon.gallery { color: var(--green) }
