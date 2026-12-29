@@ -91,6 +91,7 @@ import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.fileActionIcon
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.trash.bind
+import me.zhanghai.android.files.trash.UNDO_DURATION_MILLIS
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
 import java.io.IOException
@@ -2199,7 +2200,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 getQuantityString(
                     R.plurals.file_list_hide_from_view_message_format, newlyHidden.size, newlyHidden.size
                 ),
-                Snackbar.LENGTH_LONG
+                UNDO_DURATION_MILLIS
             ).setAction(R.string.trash_undo_action) {
                 HiddenFromView.remove(newlyHidden)
             }.also { it.show() }
