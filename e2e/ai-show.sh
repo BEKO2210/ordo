@@ -103,8 +103,12 @@ back
 # --- storage questions and duplicates go to the existing analysis pages, without the model
 ask "Was kann ich löschen, damit ich wieder Platz habe?" '{"action":"delete","source":"Download"}'
 check "a storage question opens the analysis" wait_on analysis.AnalysisActivity 8
-check "on its largest files" ui wait "Große Dateien|Large files" 120
+check "on its overview: what fills the phone and what can go" ui wait "Speicher analysieren|Analyse storage" 120
 shot ai-show-storage
+back
+ask "zeig mir die größten dateien" '{"action":"none"}'
+check "the largest files open the analysis" wait_on analysis.AnalysisActivity 8
+check "on its largest files" ui wait "Große Dateien|Large files" 120
 back
 check "back leads to the analysis overview" on analysis.AnalysisActivity
 back
