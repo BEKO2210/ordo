@@ -387,6 +387,49 @@ class CommandSheetFragmentTest {
     }
 
     @Test
+    fun duplicateCopyListsOnlyTheExtraWithoutDeletionWording() {
+        duplicatePreview("Kopiere die Duplikate aus Download nach Documents",
+            CommandPlan("copy", "Download", "Documents"))
+    }
+
+    @Test
+    fun duplicateOrganizationListsOnlyTheExtraWithoutDeletionWording() {
+        duplicatePreview("Sortiere die Duplikate in Download nach Typ",
+            CommandPlan("organize", "Download", groupBy = "type"))
+    }
+
+    private fun duplicatePreview(command: String, plan: CommandPlan) {
+        file("Download/original.pdf", "same").setLastModified(1_000_000)
+        file("Download/extra.pdf", "same").setLastModified(2_000_000)
+        file("Download/unrelated.pdf", "unique")
+        folder("Documents")
+        open(CommandSheetFragment.withPlan(command, plan))
+        waitFor("the extras only") { shown(R.id.previewCard) }
+        assertEquals("extra.pdf", text(R.id.fileListText))
+        assertEquals(context.getString(R.string.analysis_cleanup_duplicates), chips(R.id.filterChips).single().text.toString())
+    }
+
+    @Test
+    fun partialDuplicateMoveDescribesTheMoveAndSkipWithoutDeleteOrKeeperLabels() {
+        file("Download/original.pdf", "same").setLastModified(1_000_000)
+        val moved = file("Download/extra.pdf", "same").apply { setLastModified(2_000_000) }
+        val skipped = file("Download/busy.pdf", "same").apply { setLastModified(3_000_000) }
+        file("Documents/busy.pdf", "other")
+        open(CommandSheetFragment.withPlan("Verschiebe die Duplikate aus Download nach Documents",
+            CommandPlan("move", "Download", "Documents")))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals(setOf(moved.name, skipped.name), text(R.id.fileListText).lines().toSet())
+        click(R.id.confirmButton)
+        waitFor("the partial result") { snackbarText() != null }
+        val done = context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1)
+        val skippedText = context.resources.getQuantityString(R.plurals.ai_skipped, 1, 1)
+        assertEquals("$done · $skippedText", snackbarText())
+        assertFalse(moved.exists())
+        assertTrue(skipped.exists())
+        assertEquals("other", File(root, "Documents/busy.pdf").readText())
+    }
+
+    @Test
     fun aWholeFolderDeleteAsksASecondTime() {
         Settings.TRASH_ENABLED.putValue(true)
         val files = listOf(file("Download/a.pdf"), file("Download/b.txt"))

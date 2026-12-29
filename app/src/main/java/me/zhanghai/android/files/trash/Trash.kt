@@ -18,6 +18,7 @@ import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.FolderColors
@@ -196,8 +197,10 @@ object Trash {
         FolderColors.duringFileOperation {
             try {
                 // Syncing the record can be slow on removable storage. Recheck before the actual rename.
-                if (!stillSafe()) throw IOException("Duplicate changed before trash move")
-                path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                LinuxCopyMove.withNameLock {
+                    if (!stillSafe()) throw IOException("Duplicate changed before trash move")
+                    path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                }
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
                 if (!entry.file.exists()) {

@@ -1,17 +1,33 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.trash
 
+import android.app.Notification
+import android.view.View
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.RecyclerView
 import io.mockk.every
+import io.mockk.spyk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import androidx.lifecycle.SavedStateHandle
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.analysis.AnalysisFragment
+import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.settings.Settings
+import org.robolectric.Robolectric
+import org.robolectric.shadows.ShadowDialog
 import me.zhanghai.android.files.analysis.AnalysisState
 import me.zhanghai.android.files.analysis.AnalysisViewModel
 import me.zhanghai.android.files.analysis.DuplicateSelection
@@ -109,6 +125,190 @@ class TrashUndoTest : FileJobTestBase() {
         assertTrue(result.exceptionOrNull() is IOException)
         assertEquals("same", source.readText())
         assertTrue(Trash.infoDir(folder.root.path).list()!!.isEmpty())
+    }
+
+    @Test
+    fun keeperChangedWhileWaitingForNameLockCannotBeUsedForTrashOrPermanentDeletion() {
+        val keep = file("Download/base.apk", "same")
+        val target = file("WhatsApp/base.apk", "same")
+        for (permanent in listOf(false, true)) {
+            keep.writeText("same")
+            val job = duplicateJob(target, permanent = permanent)
+            val started = CountDownLatch(1)
+            val worker = LinuxCopyMove.withNameLock {
+                val worker = thread {
+                    started.countDown()
+                    job.runOn(controller.get())
+                }
+                assertTrue(started.await(5, TimeUnit.SECONDS))
+                idleMainUntil { LinuxCopyMove.nameLock.hasQueuedThread(worker) || !worker.isAlive }
+                assertTrue(LinuxCopyMove.nameLock.hasQueuedThread(worker))
+                if (!permanent) assertEquals(1, Trash.infoDir(folder.root.path).list()!!.size)
+                val time = keep.lastModified()
+                keep.writeText("edit")
+                assertTrue(keep.setLastModified(time))
+                worker
+            }
+            worker.join(10_000)
+            assertFalse(worker.isAlive)
+            assertEquals(setOf(target.path), job.skipped)
+            assertEquals("same", target.readText())
+            assertTrue(Trash.infoDir(folder.root.path).list().orEmpty().isEmpty())
+        }
+    }
+
+    @Test
+    fun cancelWhileQueuedEndsTheJobWithoutAnErrorOrASecondMove() {
+        file("Download/base.apk", "same")
+        val a = file("Telegram/base.apk", "same")
+        val b = file("WhatsApp/base.apk", "same")
+        val job = duplicateJob(a, b)
+        var finished = false
+        LinuxCopyMove.withNameLock {
+            FileJobService.deleteAnalysisFiles(job, controller.get()) { finished = true }
+            idleMainUntil { LinuxCopyMove.nameLock.hasQueuedThreads() && Trash.infoDir(folder.root.path).exists() }
+            FileJobService.cancelJob(job.id)
+            idleMainUntil { finished }
+        }
+        assertTrue(job.cancelled)
+        assertTrue(job.failed.isEmpty())
+        assertTrue(job.removed.isEmpty())
+        assertTrue(Trash.infoDir(folder.root.path).list()!!.isEmpty())
+        assertTrue(a.exists() && b.exists())
+    }
+
+    @Test
+    fun verificationNotificationOffersCancelAndReportsBytesRead() {
+        file("Download/original", "same")
+        val target = file("WhatsApp/extra", "same")
+        val service = controller.get()
+        val manager = spyk(service.notificationManager)
+        val notifications = mutableListOf<Notification>()
+        every { manager.notify(any(), any()) } answers {
+            notifications += secondArg<Notification>()
+            callOriginal()
+        }
+        FileJobService::class.java.getDeclaredField("notificationManager").apply { isAccessible = true }
+            .set(service, manager)
+        duplicateJob(target).runJobOk()
+        assertTrue(notifications.any { note ->
+            service.getString(R.string.duplicate_checking) in note.texts() &&
+                4L.asFileSize().formatHumanReadable(service) in note.texts() &&
+                note.actions.orEmpty().any { it.title == service.getString(android.R.string.cancel) }
+        })
+    }
+
+    @Test
+    fun undoWaitsBeforeReadingTheKeeperAndRunsAsANotifiedJob() {
+        val keep = file("DCIM/keep", "same")
+        val target = file("Android/media/app/sent", "same")
+        val job = duplicateJob(target, permanent = true)
+        job.runJobOk()
+        val notices = recordNotificationTexts()
+        val service = controller.get()
+        var restored: Int? = null
+        var opened = false
+        fs.beforeRead = { opened = true }
+        LinuxCopyMove.withNameLock {
+            FileJobService.undoAnalysisFiles(job, service) { restored = it }
+            idleMainUntil { LinuxCopyMove.nameLock.hasQueuedThreads() }
+            assertTrue(service.getString(R.string.restore_notification_title) in notices)
+            assertTrue(FileJobService.runningJobCount > 0)
+            keep.writeText("edit")
+        }
+        idleMainUntil { restored != null }
+        assertEquals(0, restored)
+        assertFalse(opened)
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun undoHoldsTheNameLockAndDoesNotPublishACorruptCopy() {
+        val keep = file("DCIM/keep", "same")
+        val target = file("Android/media/app/sent", "same")
+        val job = duplicateJob(target, permanent = true)
+        job.runJobOk()
+        var checked = false
+        fs.beforeRead = {
+            assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            // Change the source between its verification and copying. Length stays the same.
+            keep.writeText("edit")
+            checked = true
+        }
+        var hashed = 0L
+        assertEquals(0, job.recreateCopies(onBytes = {
+            assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            hashed += it
+        }))
+        assertEquals(2 * keep.length(), hashed)
+        assertTrue(checked)
+        assertFalse(target.exists())
+        assertTrue(target.parentFile!!.list()!!.isEmpty())
+    }
+
+    @Test
+    fun mixedConfirmationRunsTheJobAndOffersUndoOnTheNextScreenAfterLeavingAnalysis() {
+        Settings.MOTION.putValue("off")
+        val keep = file("DCIM/original.bin", "same")
+        val download = file("Download/extra.bin", "same")
+        val chat = file("Android/media/app/sent.bin", "same")
+        every { Trash.canTrash(chat.path()) } returns false
+        val intent = AnalysisActivity.createIntent(controller.get(), folder.root.path, "duplicates")
+        val origin = Robolectric.buildActivity(AnalysisActivity::class.java, intent).setup()
+        val activity = origin.get()
+        val fragment = activity.supportFragmentManager.fragments.filterIsInstance<AnalysisFragment>().single()
+        val vm = ViewModelProvider(fragment)[AnalysisViewModel::class.java]
+        idleMainUntil { vm.state.value is AnalysisState.Done }
+        val recycler = fragment.requireView().findViewById<RecyclerView>(R.id.recyclerView)
+        fun select(name: String) {
+            recycler.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY))
+            recycler.layout(0, 0, 1080, 4000)
+            val row = (0 until recycler.childCount).map { recycler.getChildAt(it) }
+                .single { it.findViewById<TextView?>(R.id.nameText)?.text?.toString() == name }
+            assertTrue(row.performLongClick())
+        }
+        select(download.name)
+        select(chat.name)
+        assertEquals(setOf(chat.path, download.path), vm.selectedPaths)
+        fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        val dialog = ShadowDialog.getLatestDialog()
+        val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(message.startsWith(activity.getString(R.string.duplicate_permanent, 1)))
+        assertTrue(message.contains(activity.getString(R.string.analysis_trash_undo)))
+        assertTrue(message.contains("app (${activity.getString(R.string.analysis_permanent)})"))
+        assertTrue(message.contains("Download (${activity.getString(R.string.trash_title)})"))
+        assertTrue(message.indexOf(chat.name) < message.indexOf(download.name))
+        assertTrue(message.contains(keep.name))
+        val next = Robolectric.buildActivity(AppCompatActivity::class.java)
+        next.get().setTheme(R.style.Theme_MaterialFiles)
+        LinuxCopyMove.withNameLock {
+            dialog.findViewById<View>(android.R.id.button1)!!.performClick()
+            idleMainUntil { vm.deleteBusy.value == true }
+            val line = fragment.requireView().findViewById<TextView>(R.id.selectionText)
+            assertEquals(activity.getString(R.string.duplicate_checking), line.text.toString())
+            assertEquals(View.VISIBLE, fragment.requireView().findViewById<View>(R.id.actionBar).visibility)
+            origin.pause().stop().destroy()
+            next.setup()
+        }
+        try {
+            val screen = next.get()
+            fun result(): TextView? = screen.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+            idleMainUntil { result() != null }
+            assertTrue(checkNotNull(result()).text.contains(keep.name))
+            assertEquals("same", keep.readText())
+            assertFalse(chat.exists() || download.exists())
+            assertEquals(download.path, vm.deleteResult.value!!.entries.single().originalPath)
+            val undo = screen.findViewById<TextView>(com.google.android.material.R.id.snackbar_action)
+            assertEquals(screen.getString(R.string.trash_undo_action), undo.text.toString())
+            undo.performClick()
+            idleMainUntil { vm.deleteBusy.value == false && vm.deleteResult.value == null }
+            assertEquals(false, vm.undoFailed.value)
+            for (file in listOf(keep, download, chat)) assertEquals("same", file.readText())
+            assertTrue(Trash.infoDir(folder.root.path).list()!!.isEmpty())
+        } finally {
+            next.pause().stop().destroy()
+        }
     }
 
     @Test

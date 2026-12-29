@@ -1,12 +1,21 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.filejob
 
+import android.os.SystemClock
+import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java8.nio.file.LinkOption
 import java8.nio.file.Paths
+import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.withPartFile
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 
 /** A duplicate is always a single regular file. No tree walk, retries or fallback from trash to permanent. */
 internal class DuplicateFileJob(
@@ -22,26 +31,66 @@ internal class DuplicateFileJob(
     private val recreate = mutableMapOf<ScannedFile, ScannedFile>()
     override val undoCount get() = entries.size + recreate.size
 
-    override fun run() {
-        selection.run { file, keeper, stillSafe ->
+    override fun removeFiles() {
+        selection.run(progress(R.string.duplicate_checking)) { file, keeper, stillSafe ->
             val done = remove(file, stillSafe)
             if (done && file.path in permanent) recreate[file] = keeper
             done
         }
         // An APK or file type page can include unrelated items beside the protected groups.
-        super.run()
+        super.removeFiles()
     }
 
     // Android/media cannot go into the shared trash. Copy back without replacing a new occupant.
-    fun recreateCopies(): Int = recreate.count { (file, keeper) ->
+    fun recreateCopies(onBytes: (Long) -> Unit = {}, restored: () -> Unit = {}): Int = recreate.count { (file, keeper) ->
         try {
-            if (!selection.canRecreate(file, keeper)) return@count false
-            Paths.get(keeper.path).copyTo(Paths.get(file.path), LinkOption.NOFOLLOW_LINKS)
-            true
-        } catch (_: IOException) {
+            LinuxCopyMove.withNameLock {
+                if (!selection.canRecreate(file, keeper, onBytes)) return@count false
+                // Publish only verified bytes, never a partial or changed copy under the old name.
+                val target = File(file.path)
+                withPartFile(target.parentFile!!) { part ->
+                    val temp = Paths.get(part.path)
+                    Paths.get(keeper.path).copyTo(temp, LinkOption.NOFOLLOW_LINKS)
+                    if (!selection.matchesCopy(file, part, onBytes) || !DuplicateSelection.inside(root, target) ||
+                        target.exists()) return@count false
+                    temp.moveTo(Paths.get(file.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                }
+                restored()
+                true
+            }
+        } catch (e: IOException) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
             false
         } catch (_: SecurityException) {
             false
         }
     }
+}
+
+/** One cancellable job owns both parts of Undo, even if the initiating screen goes away. */
+internal class UndoAnalysisFileJob(private val original: AnalysisFileJob) : RestoreTrashJob(original.entries) {
+    private var recreated = 0
+    val restoredCount get() = restoredPaths.size + recreated
+
+    override fun run() {
+        val report = progress(R.string.restore_notification_title)
+        super.run()
+        if (original is DuplicateFileJob) original.recreateCopies(report) { recreated++ }
+    }
+}
+
+// The number of reads depends on which keeper validates. Report actual bytes, including rechecks.
+private fun FileJob.progress(title: Int): (Long) -> Unit {
+    var bytes = 0L
+    var next = 0L
+    fun report(delta: Long) {
+        bytes += delta
+        val now = SystemClock.elapsedRealtime()
+        if (now < next && bytes != delta) return
+        next = now + 500
+        postNotification(getString(title), bytes.asFileSize().formatHumanReadable(service),
+            null, null, 0, 0, indeterminate = true, showCancel = true)
+    }
+    report(0)
+    return ::report
 }

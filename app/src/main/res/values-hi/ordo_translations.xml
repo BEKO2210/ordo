@@ -1576,7 +1576,12 @@
     <string name="duplicate_stays">रखें: %1$s</string>
     <string name="duplicate_unsafe">समूह छोड़ दिया गया। कोई फ़ाइल गायब है, बदल गई है या उसके अलग और एक जैसी प्रति होने की पुष्टि नहीं हुई। फिर से स्कैन करें।</string>
     <string name="duplicate_failed">कुछ फ़ाइलें नहीं हटाई जा सकीं।</string>
-    <string name="duplicate_permanent">%1$d को ट्रैश में भेजे बिना हटाएँ? कार्रवाई पहले जैसी करने पर बची हुई फ़ाइल में बदलाव न होने पर ही प्रतियाँ वापस बनेंगी।</string>
+    <string name="duplicate_permanent">ट्रैश में भेजे बिना %1$d कॉपियाँ हमेशा के लिए हटाएँ? “पहले जैसा करें” थोड़ी देर के लिए ही दिखेगा। कॉपियाँ तभी दोबारा बनेंगी जब बचाई गई फ़ाइल बदली न हो और पुराना नाम खाली हो।</string>
+    <string name="analysis_trash_undo">ट्रैश से फ़ाइलें वापस लाने के लिए “पहले जैसा करें” थोड़ी देर के लिए दिखेगा।</string>
+    <string name="duplicate_last_warning">आपने आखिरी कॉपी समेत मिली हुई सभी कॉपियाँ चुनी हैं। %1$s</string>
+    <string name="duplicate_checking">डुप्लिकेट फ़ाइलों की जाँच हो रही है…</string>
+    <string name="analysis_cancelled">कार्रवाई रद्द कर दी गई।</string>
+    <string name="analysis_deleting">फ़ाइलें हटाई जा रही हैं…</string>
     <string name="duplicate_undo_failed">कुछ प्रतियाँ वापस नहीं लाई जा सकीं। फ़ोल्डर देखें।</string>
     <string name="analysis_scan_failed">विश्लेषण रुक गया: स्टोरेज अब पढ़ा नहीं जा सकता।</string>
     <string name="analysis_choose_storage">स्टोरेज चुनें</string>

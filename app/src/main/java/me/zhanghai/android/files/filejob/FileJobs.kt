@@ -3364,7 +3364,7 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
     postNotification(title, text, null, null, max, progress, false, true)
 }
 
-class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
+open class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
     private val renamed = mutableListOf<Pair<String, String>>()
     internal val restoredPaths = mutableListOf<Path>()
 

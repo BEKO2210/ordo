@@ -167,9 +167,30 @@ class AnalysisFragmentTest {
         assertFalse(fragment.requireView().findViewById<View>(R.id.actionBar).isVisible)
     }
 
-    private fun duplicateRow(name: String): View =
-        (0 until recycler.adapter!!.itemCount).mapNotNull { recycler.findViewHolderForAdapterPosition(it)?.itemView }
-            .single { it.findViewById<TextView?>(R.id.nameText)?.text?.toString() == name }
+    private fun duplicateRow(name: String): View {
+        // After the action bar appears the window can lay out a smaller viewport again.
+        // Look up positions in the adapter, scrolling off-screen rows into the real RecyclerView.
+        val positions = (0 until recycler.adapter!!.itemCount).filter { position ->
+            val row = recycler.findViewHolderForAdapterPosition(position)?.itemView
+                ?: scrollToRow(position)
+            row.findViewById<TextView?>(R.id.nameText)?.text?.toString() == name
+        }
+        val position = positions.single()
+        return recycler.findViewHolderForAdapterPosition(position)?.itemView ?: scrollToRow(position)
+    }
+
+    private fun scrollToRow(position: Int): View {
+        (recycler.layoutManager as androidx.recyclerview.widget.LinearLayoutManager)
+            .scrollToPositionWithOffset(position, 0)
+        recycler.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY)
+        )
+        recycler.layout(0, 0, 1080, 4000)
+        return checkNotNull(recycler.findViewHolderForAdapterPosition(position)) {
+            "No row at $position after scrolling"
+        }.itemView
+    }
 
     @Test
     @Suppress("DEPRECATION")
@@ -284,11 +305,70 @@ class AnalysisFragmentTest {
         val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
         val plan = DuplicateSelection(root.path, listOf(copies), setOf(sent.path))
         // The temporary volume has no shared trash. Even a single permanent file is labelled.
+        assertTrue(question.startsWith(activity.getString(R.string.duplicate_permanent, 1)))
         assertTrue(question.contains(DuplicateText.question(activity, plan, setOf(sent.path))))
         assertTrue(question.contains("(${activity.getString(R.string.analysis_permanent)})"))
         dialog.dismiss()
         assertEquals("same", keep.readText())
         assertEquals("same", sent.readText())
+    }
+
+    @Test
+    fun leavingWithAnOpenQuestionClosesItBeforeTheSelectionIsCleared() {
+        launch(page = "duplicates")
+        duplicateRow("a.bin").performLongClick()
+        fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        val dialog = ShadowDialog.getLatestDialog()
+        assertTrue(dialog.isShowing)
+        controller.pause().stop()
+        assertFalse(dialog.isShowing)
+        controller.restart().start().resume().visible()
+        assertTrue(viewModel.selectedPaths.isEmpty())
+        assertTrue(File(root, "Download/a.bin").exists())
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun folderSelectAllWarnsFirstByNameForAnEntireGroupAndForItsLastCopy() {
+        launch()
+        cardNamed(R.id.folderList, "Download").performClick()
+        layOut()
+        fun confirm() {
+            fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+            val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
+            assertTrue(group.files.all { it.path in viewModel.selectedPaths })
+            fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+            val dialog = ShadowDialog.getLatestDialog()
+            val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+            val last = DuplicateText.list(activity, root.path, group.files, viewModel.selectedPaths)
+            assertTrue(question.startsWith(activity.getString(R.string.duplicate_last_warning, last)))
+            dialog.dismiss()
+        }
+        confirm()
+        val removed = File(root, "Download/b.bin")
+        assertTrue(removed.delete())
+        viewModel.removeDeleted(setOf(removed.path))
+        idleMainUntil { (viewModel.state.value as AnalysisState.Done).result.duplicates.single().files.size == 1 }
+        layOut()
+        confirm()
+        assertTrue(File(root, "Download/a.bin").exists())
+    }
+
+    @Test
+    fun staleWholeGroupSelectionOnATypePageAlsoWarnsBeforeTheQuestion() {
+        val other = File(root, "DCIM/copy.jpg").apply { writeBytes(ByteArray(64)) }
+        launch()
+        cardNamed(R.id.filesList, activity.getString(R.string.analysis_kind_image)).performClick()
+        layOut()
+        duplicateRow(other.name).performLongClick()
+        viewModel.selectedPaths += File(root, "DCIM/photo.jpg").path
+        fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        val dialog = ShadowDialog.getLatestDialog()
+        val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(question.startsWith(activity.getString(R.string.duplicate_last_warning, "")))
+        assertTrue(question.substringBefore("
+").contains(other.name))
+        dialog.dismiss()
     }
 
     @Test

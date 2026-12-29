@@ -1163,7 +1163,12 @@
     <string name="duplicate_stays">Keep: %1$s</string>
     <string name="duplicate_unsafe">Group skipped. A file is missing, changed or cannot be verified as a separate identical copy. Scan again.</string>
     <string name="duplicate_failed">Some files could not be removed.</string>
-    <string name="duplicate_permanent">%1$d outside the trash. Undo can only copy them back if the kept file is unchanged. Continue?</string>
+    <string name="duplicate_permanent">Permanently delete %1$d without using the trash? Undo is available briefly. It can recreate these copies only if the kept file is unchanged and the original name is free.</string>
+    <string name="analysis_trash_undo">Undo is available briefly to restore files from the trash.</string>
+    <string name="duplicate_last_warning">Your selection includes all known copies, even the last one. %1$s</string>
+    <string name="duplicate_checking">Checking duplicates…</string>
+    <string name="analysis_cancelled">Operation cancelled.</string>
+    <string name="analysis_deleting">Removing files…</string>
     <string name="duplicate_undo_failed">Some copies could not be restored. Check the folders.</string>
     <string name="analysis_scan_failed">Analysis stopped: the storage is no longer readable.</string>
     <string name="analysis_choose_storage">Choose storage</string>

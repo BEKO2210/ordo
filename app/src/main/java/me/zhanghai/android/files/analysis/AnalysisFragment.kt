@@ -39,7 +39,6 @@ import coil.request.ImageRequest
 import coil.size.Scale
 import coil.size.ViewSizeResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 import dev.chrisbanes.insetter.applySystemWindowInsetsToPadding
 import kotlinx.coroutines.launch
 import java8.nio.file.Paths
@@ -104,10 +103,10 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
 
     private var boundResult: AnalysisResult? = null
 
-    /** The open page, or null for the overview. */
-    private var notice: Snackbar? = null
+    private var deleteDialog: androidx.appcompat.app.AlertDialog? = null
     private val duplicatesPage get() = page == AnalysisPage.Cleanup("duplicates")
 
+    /** The open page, or null for the overview. */
     private val page: AnalysisPage?
         get() = viewModel.pages.lastOrNull()
 
@@ -194,15 +193,6 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             binding.deleteButton.isEnabled = !busy
             adapter.notifyDataSetChanged()
             updateSelection()
-        }
-        viewModel.deleteResult.observe(viewLifecycleOwner) { job ->
-            if (job != null) showDeleteResult(job)
-        }
-        viewModel.undoFailed.observe(viewLifecycleOwner) {
-            if (it) {
-                Snackbar.make(binding.root, R.string.duplicate_undo_failed, Snackbar.LENGTH_LONG).show()
-                viewModel.undoFailed.value = false
-            }
         }
     }
 
@@ -469,8 +459,10 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private fun updateSelection() {
         val files = selectedFiles()
         back.isEnabled = page != null || files.isNotEmpty() || (result != null && viewModel.chart.isSet)
-        binding.actionBar.isVisible = files.isNotEmpty()
-        binding.selectionText.text = getString(
+        val busy = viewModel.deleteBusy.value == true
+        binding.actionBar.isVisible = busy || files.isNotEmpty()
+        binding.deleteButton.isVisible = !busy
+        binding.selectionText.text = if (busy) getString(viewModel.busyText) else getString(
             R.string.analysis_selection_format, files.size,
             files.sumOf { it.size }.asFileSize().formatHumanReadable(requireContext())
         )
@@ -484,6 +476,8 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     }
 
     override fun onStop() {
+        deleteDialog?.dismiss()
+        deleteDialog = null
         // Coming back from another task is a fresh visit. A rotation keeps the visible selection.
         if (!requireActivity().isChangingConfigurations && viewModel.selectedPaths.isNotEmpty()) {
             viewModel.selectedPaths.clear()
@@ -594,7 +588,23 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         fun count(id: Int, items: List<ScannedFile>) = context.getQuantityString(
             id, items.size, items.size, items.sumOf { it.size }.asFileSize().formatHumanReadable(context)
         )
+        // A folder deliberately allows every copy. A stale selection on a protected
+        // page must not promise a keeper or offer deletion when there is none.
+        val last = scan.duplicates.filter { group -> group.files.all { it.path in selected } }
+            .flatMap { it.files }
+        val warning = last.takeIf { it.isNotEmpty() }?.let {
+            getString(R.string.duplicate_last_warning, DuplicateText.list(context, scan.root, it, permanent))
+        }
+        deleteDialog?.dismiss()
+        if (warning != null && origin !is AnalysisPage.Folder) {
+            deleteDialog = MaterialAlertDialogBuilder(context)
+                .setMessage(warning + "\n\n" + getString(R.string.duplicate_rule))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
         val message = buildList {
+            if (warning != null) add(warning)
             val (direct, duplicates) = deleting.partition { it.path !in copyPaths }
             if (direct.isNotEmpty()) add(count(
                 if (folders) R.plurals.analysis_delete_folders_message_format else R.plurals.analysis_delete_message_format,
@@ -604,20 +614,23 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             if (trash.isNotEmpty()) add(count(R.plurals.analysis_trash_message_format, trash))
             add(if (copies != null) DuplicateText.question(context, copies, permanent, files)
                 else DuplicateText.list(context, scan.root, files, permanent))
-            if (trash.isNotEmpty()) add(getString(R.string.analysis_trash_space))
+            if (trash.isNotEmpty()) {
+                add(getString(R.string.analysis_trash_undo))
+                add(getString(R.string.analysis_trash_space))
+            }
         }.joinToString("\n\n")
         val action = when {
             permanent.isEmpty() -> R.string.trash_move_action
             trash.isEmpty() -> R.string.trash_delete_permanently_action
             else -> R.string.analysis_delete
         }
-        MaterialAlertDialogBuilder(context)
+        deleteDialog = MaterialAlertDialogBuilder(context)
             .setMessage(message)
             .setPositiveButton(action) { _, _ ->
                 if (isAdded && page == origin && result === scan && viewModel.selectedPaths == selected) {
                     val job = if (copies != null) DuplicateFileJob(copies, permanent, others)
                         else AnalysisFileJob(scan.root, files, permanent, folders)
-                    viewModel.deleteFiles(job, context)
+                    viewModel.deleteFiles(job, requireActivity())
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -626,45 +639,10 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                     startActivity(android.content.Intent(context, TrashActivity::class.java))
                 }
             }
-            .show().apply { if (permanent.isNotEmpty()) markDeletion() }
-    }
-
-    private fun showDeleteResult(job: AnalysisFileJob) {
-        val context = requireContext()
-        val message = buildList {
-            val skipped = job.skipped
-            if (skipped.any { it in job.copyPaths }) add(getString(R.string.duplicate_unsafe))
-            if (skipped.any { it !in job.copyPaths }) add(getString(R.string.analysis_skipped))
-            if (job.failures > 0) add(getString(R.string.duplicate_failed))
-            if (job is DuplicateFileJob) {
-                val kept = job.selection.keptFor(job.removed)
-                if (kept.isNotEmpty()) add(getString(R.string.duplicate_stays, DuplicateText.list(context, job.root, kept)))
+            .show().apply {
+                setOnDismissListener { if (deleteDialog === this) deleteDialog = null }
+                if (permanent.isNotEmpty()) markDeletion()
             }
-            val deleted = job.removed.size - job.entries.size
-            if (deleted > 0) add(getString(R.string.analysis_removed, deleted))
-            if (job.entries.isNotEmpty()) {
-                add(context.getQuantityString(R.plurals.trash_undo_message, job.entries.size, job.entries.size))
-                add(getString(R.string.analysis_trash_space))
-            }
-        }.joinToString("\n")
-        notice = Snackbar.make(binding.root, message, 8000).setTextMaxLines(8).apply {
-            if (job.undoCount > 0) setAction(R.string.trash_undo_action) { viewModel.undoDelete(job, context) }
-            addCallback(object : Snackbar.Callback() {
-                override fun onDismissed(bar: Snackbar?, event: Int) {
-                    if (notice !== bar) return
-                    notice = null
-                    if (viewModel.deleteResult.value === job) viewModel.deleteResult.value = null
-                }
-            })
-            show()
-        }
-    }
-
-    override fun onDestroyView() {
-        val bar = notice
-        notice = null
-        bar?.dismiss()
-        super.onDestroyView()
     }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

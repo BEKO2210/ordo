@@ -1030,7 +1030,12 @@
     <string name="duplicate_stays">Bleibt: %1$s</string>
     <string name="duplicate_unsafe">Gruppe übersprungen. Eine Datei fehlt, hat sich geändert oder lässt sich nicht als eigenständige, gleiche Kopie prüfen. Bitte neu analysieren.</string>
     <string name="duplicate_failed">Einige Dateien ließen sich nicht entfernen.</string>
-    <string name="duplicate_permanent">%1$d ohne Papierkorb löschen? Rückgängig kopiert sie nur zurück, wenn die verbleibende Datei unverändert ist.</string>
+    <string name="duplicate_permanent">%1$d endgültig löschen, ohne Papierkorb? „Rückgängig“ ist nur kurz verfügbar. Es kann diese Kopien nur neu anlegen, wenn die verbleibende Datei unverändert und der alte Name frei ist.</string>
+    <string name="analysis_trash_undo">„Rückgängig“ erscheint nur kurz und holt die Dateien aus dem Papierkorb zurück.</string>
+    <string name="duplicate_last_warning">Du hast alle bekannten Kopien ausgewählt, auch die letzte. %1$s</string>
+    <string name="duplicate_checking">Duplikate werden geprüft…</string>
+    <string name="analysis_cancelled">Vorgang abgebrochen.</string>
+    <string name="analysis_deleting">Dateien werden entfernt…</string>
     <string name="duplicate_undo_failed">Einige Kopien ließen sich nicht wiederherstellen. Prüfe die Ordner.</string>
     <string name="analysis_scan_failed">Analyse abgebrochen: Der Speicher ist nicht mehr lesbar.</string>
     <string name="analysis_choose_storage">Speicher wählen</string>

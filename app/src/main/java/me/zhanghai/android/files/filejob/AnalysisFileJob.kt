@@ -3,12 +3,14 @@ package me.zhanghai.android.files.filejob
 
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 
@@ -26,10 +28,22 @@ internal open class AnalysisFileJob(
     open val copyPaths: Set<String> = emptySet()
     open val undoCount get() = entries.size
 
-    override fun run() {
+    var cancelled = false
+        private set
+
+    final override fun run() {
+        try {
+            removeFiles()
+        } catch (e: InterruptedIOException) {
+            if (e.isJobCancel()) cancelled = true
+            throw e
+        }
+    }
+
+    protected open fun removeFiles() {
         for (file in outgoing) {
             if (file.path in copyPaths) continue
-            if (Thread.currentThread().isInterrupted) break
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
             val disk = File(file.path)
             fun unchanged(): Boolean {
                 if (file.key == null || !DuplicateSelection.inside(root, disk) ||
@@ -42,14 +56,22 @@ internal open class AnalysisFileJob(
     }
 
     protected fun remove(file: ScannedFile, check: () -> Boolean): Boolean {
-        fun valid() = !Thread.currentThread().isInterrupted && check()
+        var unsafe = false
+        fun valid(): Boolean {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            unsafe = !check()
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            return !unsafe
+        }
         try {
             val path = Paths.get(file.path)
             if (file.path in permanent) {
-                if (!valid()) return false
-                if (folders) {
-                    if (!StorageAnalysis.deleteIfStillEmpty(file.path)) throw IOException("Folder not removed")
-                } else path.delete()
+                LinuxCopyMove.withNameLock {
+                    if (!valid()) return false
+                    if (folders) {
+                        if (!StorageAnalysis.deleteIfStillEmpty(file.path)) throw IOException("Folder not removed")
+                    } else path.delete()
+                }
             } else {
                 if (!Trash.isEnabled || !Trash.canTrash(path)) throw IOException("Trash unavailable")
                 entries += Trash.moveToTrashEntry(path, ::valid)
@@ -57,7 +79,8 @@ internal open class AnalysisFileJob(
             removed += file.path
             return true
         } catch (e: IOException) {
-            if (valid()) failed[file.path] = e.userMessageRes() ?: if (file.path in permanent) {
+            if (e is InterruptedIOException && e.isJobCancel()) throw e
+            if (!unsafe) failed[file.path] = e.userMessageRes() ?: if (file.path in permanent) {
                 R.string.file_job_delete_error_title
             } else R.string.file_job_trash_error_title
         } catch (_: SecurityException) {

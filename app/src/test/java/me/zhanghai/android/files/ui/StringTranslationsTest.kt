@@ -8,6 +8,7 @@ package me.zhanghai.android.files.ui
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 
@@ -85,6 +86,26 @@ class StringTranslationsTest {
             "values-pt" to "Sem alterações há 6 meses", "values-ru" to "Не изменялись 6 месяцев"
         )
         for ((folder, label) in labels) assertEquals(folder, label, texts(folder).strings["analysis_cleanup_old"])
+    }
+
+    @Test
+    fun duplicateWarningSaysPermanentFirstAndLimitsUndoInEveryLanguage() {
+        val words = mapOf(
+            "values" to ("Permanently" to "briefly"), "values-de" to ("endgültig" to "kurz"),
+            "values-zh-rCN" to ("永久删除" to "短暂"), "values-zh-rTW" to ("永久刪除" to "短暫"),
+            "values-bn" to ("স্থায়ীভাবে" to "অল্প সময়"), "values-es" to ("definitivamente" to "un momento"),
+            "values-fr" to ("définitivement" to "brièvement"), "values-hi" to ("हमेशा के लिए" to "थोड़ी देर"),
+            "values-in" to ("permanen" to "sebentar"), "values-ja" to ("完全に削除" to "短時間"),
+            "values-pt" to ("permanentemente" to "pouco tempo"), "values-ru" to ("навсегда" to "ненадолго")
+        )
+        for ((folder, terms) in words) {
+            val strings = texts(folder).strings
+            val warning = strings.getValue("duplicate_permanent")
+            val undo = strings.getValue("trash_undo_action")
+            assertTrue(folder, warning.indexOf(terms.first) in 0 until warning.indexOf(undo))
+            assertTrue(folder, terms.second in warning)
+            assertTrue(folder, undo in strings.getValue("analysis_trash_undo"))
+        }
     }
 
     @Test

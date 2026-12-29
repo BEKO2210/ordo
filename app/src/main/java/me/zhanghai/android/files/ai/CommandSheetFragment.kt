@@ -13,8 +13,6 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
-import android.os.Looper
-import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
 import android.os.Environment
@@ -64,11 +62,11 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
-import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.design.dressTexts
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.ui.glideSheetHeight
-import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
+import me.zhanghai.android.files.util.ScreenInFront
+import me.zhanghai.android.files.util.UNDO_MILLIS
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.ai.CommandCheck.Outcome
@@ -982,8 +980,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             R.plurals.ai_summary, files.size, files.size,
             files.sumOf { seen.getValue(it.path).length }.asFileSize().formatHumanReadable(context)
         )
-        binding.fileListText.text = duplicates?.let {
-            DuplicateText.question(context, it, if (plan.action == "delete") emptySet() else null)
+        binding.fileListText.text = duplicates?.takeIf { plan.action == "delete" }?.let {
+            DuplicateText.question(context, it, emptySet())
         }
             ?: files.take(FILES_SHOWN).joinToString("\n") { it.name }
         binding.showAllFilesButton.text = context.quantity(R.plurals.ai_show_all_files, files.size, files.size)
@@ -1064,7 +1062,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         }
         if (plan.duplicates) {
             // Removing this restriction would turn a duplicate cleanup into a whole-folder operation.
-            binding.filterChips.addView(glassChip(getString(R.string.duplicate_rule)).apply { isCloseIconVisible = false })
+            val label = if (plan.action == "delete") R.string.duplicate_rule else R.string.analysis_cleanup_duplicates
+            binding.filterChips.addView(glassChip(getString(label)).apply { isCloseIconVisible = false })
         }
         if (plan.olderThan > 0) {
             val plurals = when (plan.ageUnit) {
@@ -1159,8 +1158,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             if (journal.changed > 0) {
                 message += " · " + context.quantity(R.plurals.ai_changed, journal.changed, journal.changed)
             }
-            if (copies != null) {
-                val paths = (journal.placed.map { it.from.path } + journal.trashed.map { it.original.path }).toSet()
+            if (plan.action == "delete" && copies != null) {
+                val paths = journal.trashed.map { it.original.path }.toSet()
                 message += "\n" + DuplicateText.result(context, copies, paths, skipped)
             }
             withContext(Dispatchers.Main) {
@@ -1169,59 +1168,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 // The operation runs on past the fragment's lifecycle: it may end after onSaveInstanceState.
                 if (parentFragmentManager.isStateSaved) dismissAllowingStateLoss() else dismiss()
             }
-        }
-    }
-
-    /**
-     * Ordo's screens in front from now on, for a result that is ready when [origin] has turned or was left. For as long
-     * as Undo is offered, a screen that takes over (turned again, another one opened) shows it too.
-     */
-    private class ScreenInFront(private val origin: Activity) : SimpleActivityLifecycleCallbacks {
-        // Two in split screen.
-        private val inFront = mutableListOf(origin)
-        private var result: ((Activity) -> Snackbar)? = null
-        private var shownOn: Activity? = null
-        // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
-        private var snackbar: Snackbar? = null
-
-        init {
-            application.registerActivityLifecycleCallbacks(this)
-        }
-
-        /** Shows it there at once, or on the next screen when Ordo is in the background. */
-        fun show(result: (Activity) -> Snackbar) {
-            this.result = result
-            (inFront.find { it === origin } ?: inFront.lastOrNull())?.let(::deliver)
-        }
-
-        override fun onActivityResumed(activity: Activity) {
-            if (activity !in inFront) inFront += activity
-            deliver(activity)
-        }
-
-        override fun onActivityPaused(activity: Activity) {
-            inFront -= activity
-        }
-
-        private fun deliver(activity: Activity) {
-            val result = result ?: return
-            if (activity === shownOn) return
-            if (shownOn == null) Handler(Looper.getMainLooper()).postDelayed(::end, UNDO_MILLIS.toLong())
-            shownOn = activity
-            snackbar = result(activity).addCallback(object : Snackbar.Callback() {
-                override fun onDismissed(snackbar: Snackbar, event: Int) {
-                    // Manual is also what the end of its screen counts as.
-                    if (event != DISMISS_EVENT_MANUAL && activity === shownOn) end()
-                }
-            })
-        }
-
-        private fun end() {
-            result = null
-            shownOn = null
-            snackbar = null
-            inFront.clear()
-            application.unregisterActivityLifecycleCallbacks(this)
         }
     }
 
@@ -1583,7 +1529,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
         }
         private const val FILES_SHOWN = 5
-        private const val UNDO_MILLIS = 8_000
         private const val STATE_TEXT = "text"
         private const val STATE_PENDING = "pending"
         private const val STATE_EXECUTING = "executing"

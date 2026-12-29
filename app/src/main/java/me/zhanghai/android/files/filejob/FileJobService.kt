@@ -366,6 +366,12 @@ class FileJobService : Service() {
             PendingDeletes.start(job, job.outgoing.map { java8.nio.file.Paths.get(it.path) })
         }
 
+        internal fun undoAnalysisFiles(original: AnalysisFileJob, context: Context, finished: (Int) -> Unit) {
+            val job = UndoAnalysisFileJob(original)
+            job.onFinished = { Handler(Looper.getMainLooper()).post { finished(job.restoredCount) } }
+            startJob(job, context)
+        }
+
         fun restoreFromTrash(
             entries: List<TrashEntry>, context: Context, finished: ((List<Path>) -> Unit)? = null
         ) {

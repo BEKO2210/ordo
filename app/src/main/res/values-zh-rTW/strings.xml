@@ -967,7 +967,12 @@
     <string name="duplicate_stays">保留：%1$s</string>
     <string name="duplicate_unsafe">已略過此組。檔案遺失、已變更或無法確認是獨立且內容相同的副本。請重新掃描。</string>
     <string name="duplicate_failed">部分檔案無法移除。</string>
-    <string name="duplicate_permanent">有 %1$d 份將直接刪除，不移至垃圾桶。只有保留的檔案未變更時，復原才能將其複製回來。繼續嗎？</string>
+    <string name="duplicate_permanent">要永久刪除 %1$d 份副本，不移至資源回收筒嗎？「復原」只會短暫顯示。只有在保留的檔案未變更且原檔名未被占用時，才能重新建立這些副本。</string>
+    <string name="analysis_trash_undo">「復原」只會短暫顯示，輕觸即可從資源回收筒還原檔案。</string>
+    <string name="duplicate_last_warning">已選取所有已知副本，包括最後一份。%1$s</string>
+    <string name="duplicate_checking">正在核對重複檔案…</string>
+    <string name="analysis_cancelled">操作已取消。</string>
+    <string name="analysis_deleting">正在移除檔案…</string>
     <string name="duplicate_undo_failed">部分副本無法復原。請檢查資料夾。</string>
     <string name="analysis_scan_failed">分析已停止：儲存空間無法再讀取。</string>
     <string name="analysis_choose_storage">選擇儲存空間</string>

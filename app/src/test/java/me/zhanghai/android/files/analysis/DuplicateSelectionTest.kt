@@ -105,6 +105,22 @@ class DuplicateSelectionTest {
         assertArrayEquals(bytes, remove.readBytes())
     }
 
+    @Test fun aLaterTargetLostDuringPreparationBlocksTheFirstMoveToo() {
+        copy("keep")
+        val a = copy("a")
+        val b = copy("b")
+        val selection = plan(a, b)
+        val first = File(selection.outgoing.first().path)
+        val last = File(selection.outgoing.last().path)
+        val removed = selection.run { file, _, check ->
+            assertEquals(first.path, file.path)
+            assertTrue(last.delete())
+            check() && first.delete()
+        }
+        assertTrue(removed.isEmpty())
+        assertArrayEquals(bytes, first.readBytes())
+    }
+
     @Test fun keeperIsCheckedAgainBetweenTwoMoves() {
         val keep = copy("keep")
         val a = copy("a")
@@ -159,6 +175,65 @@ class DuplicateSelectionTest {
         assertTrue(other.exists())
         assertFalse(DuplicateSelection.currentVolume("/storage/emulated/10", "/storage/emulated/0"))
         assertTrue(DuplicateSelection.currentVolume("/storage/emulated/10", "/storage/emulated/10"))
+    }
+
+    @Test fun liveKeysCanBothChangeSinceScanButMustStillBeIndependent() {
+        val keeper = copy("Download/a")
+        val target = copy("WhatsApp/b")
+        val selection = plan(target)
+        // Keep both old inodes allocated so neither new file can get its scan key.
+        for (file in listOf(keeper, target)) {
+            val oldKey = StorageAnalysis.identity(file, false)
+            assertTrue(file.renameTo(File(file.parentFile, "old")))
+            file.writeBytes(bytes)
+            assertNotEquals(oldKey, StorageAnalysis.identity(file, false))
+        }
+        assertEquals(setOf(target.path), selection.run { _, _, check -> check() })
+        assertTrue(target.delete())
+        Files.createLink(target.toPath(), keeper.toPath())
+        untouched(selection)
+        assertArrayEquals(bytes, keeper.readBytes())
+    }
+
+    @Test fun firstValidIndependentKeeperWinsAndUnrelatedSparesAreNotRead() {
+        val missing = copy("a")
+        val alias = copy("b")
+        val keeper = copy("c")
+        val spare = copy("d")
+        val target = copy("WhatsApp/e")
+        listOf(missing, alias, keeper, spare).forEach { assertTrue(it.setLastModified(1_000_000L)) }
+        val selection = plan(target)
+        assertTrue(missing.delete())
+        assertTrue(alias.delete())
+        Files.createLink(alias.toPath(), target.toPath())
+        var read = 0L
+        val removed = selection.run({ read += it }) { _, other, check ->
+            assertEquals(keeper.path, other.path)
+            check() && target.delete()
+        }
+        assertEquals(setOf(target.path), removed)
+        assertEquals(listOf(keeper.path), selection.keptFor(removed).map { it.path })
+        // Target, alias at most once, keeper and the last checks of the pair.
+        assertTrue(read in (4L * bytes.size)..(5L * bytes.size))
+        assertArrayEquals(bytes, keeper.readBytes())
+        assertArrayEquals(bytes, spare.readBytes())
+    }
+
+    @Test fun interruptDuringTheFirstHashStopsBeforeAnyMutation() {
+        copy("keep")
+        val selection = plan(copy("target"))
+        var read = 0L
+        try {
+            selection.run({
+                read += it
+                Thread.currentThread().interrupt()
+            }) { _, _, _ -> error("Cancelled job reached mutation") }
+            fail("Missing cancellation")
+        } catch (_: java.io.InterruptedIOException) {
+            assertTrue(read in 1L until bytes.size.toLong())
+        } finally {
+            Thread.interrupted()
+        }
     }
 
     @Test fun personalFoldersBeforeAppCopiesThenOldestWithinEachTier() {

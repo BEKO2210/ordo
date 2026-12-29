@@ -1020,7 +1020,12 @@
     <string name="duplicate_stays">Conservar: %1$s</string>
     <string name="duplicate_unsafe">Grupo omitido. Falta un archivo, ha cambiado o no se pudo verificar que sea una copia independiente e idéntica. Vuelve a analizar.</string>
     <string name="duplicate_failed">No se pudieron quitar algunos archivos.</string>
-    <string name="duplicate_permanent">¿Eliminar %1$d sin papelera? Deshacer solo puede volver a copiarlos si el archivo conservado no ha cambiado.</string>
+    <string name="duplicate_permanent">¿Eliminar definitivamente %1$d sin pasar por la papelera? «Deshacer» solo aparece un momento. Podrá volver a crear estas copias si el archivo conservado no ha cambiado y el nombre original está libre.</string>
+    <string name="analysis_trash_undo">«Deshacer» aparece unos instantes para restaurar los archivos de la papelera.</string>
+    <string name="duplicate_last_warning">Has seleccionado todas las copias conocidas, incluida la última. %1$s</string>
+    <string name="duplicate_checking">Comprobando duplicados…</string>
+    <string name="analysis_cancelled">Operación cancelada.</string>
+    <string name="analysis_deleting">Quitando archivos…</string>
     <string name="duplicate_undo_failed">No se pudieron restaurar algunas copias. Revisa las carpetas.</string>
     <string name="analysis_scan_failed">Análisis detenido: ya no se puede leer el almacenamiento.</string>
     <string name="analysis_choose_storage">Elegir almacenamiento</string>

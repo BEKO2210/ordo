@@ -103,6 +103,22 @@ class CommandDuplicatesTest {
     }
 
     @Test
+    fun duplicateCommandUsesTheVerifiedBytesEvenWhenPreviewKeysExpired() {
+        val plan = modelPlan.copy(duplicates = true)
+        val preview = CommandFiles.preview(plan, download, root)
+        val stamps = CommandFiles.snapshot(preview.files) { "old" }
+        val bin = temp.newFolder("bin")
+        val runner = CommandRunner(root, false, trash = { file ->
+            val to = File(bin, file.name)
+            if (file.renameTo(to)) CommandRunner.Trashed(file, to) else null
+        }, untrash = { false }, fileKey = { "current" })
+        val result = runner.run(plan, download, null, preview.files, emptyMap(), stamps, preview.duplicates)
+        assertEquals(3, result.done)
+        assertTrue(File(download, "setup.apk").exists())
+        assertTrue(File(download, "Rechnung.pdf").exists())
+    }
+
+    @Test
     fun duplicateCommandUsesTheSameFolderPriorityAndNeverPicksAndroidMedia() {
         val own = File(download, "original").apply { writeText("same"); setLastModified(30_000) }
         val app = File(root, "Telegram/forward").apply { parentFile!!.mkdirs(); writeText("same"); setLastModified(10_000) }

@@ -1020,7 +1020,12 @@
     <string name="duplicate_stays">残す：%1$s</string>
     <string name="duplicate_unsafe">グループをスキップしました。ファイルがないか、変更されたか、同じ内容の別ファイルと確認できません。再スキャンしてください。</string>
     <string name="duplicate_failed">一部のファイルを削除できませんでした。</string>
-    <string name="duplicate_permanent">%1$d 件をごみ箱に移さず削除しますか？残したファイルに変更がない場合のみ、元に戻す操作でコピーし直せます。</string>
+    <string name="duplicate_permanent">%1$d 件をゴミ箱に移さず完全に削除しますか？「元に戻す」は短時間だけ表示されます。残したファイルに変更がなく、元の名前が空いている場合のみコピーを作り直せます。</string>
+    <string name="analysis_trash_undo">「元に戻す」が短時間だけ表示され、ゴミ箱からファイルを復元できます。</string>
+    <string name="duplicate_last_warning">見つかったコピーを最後の 1 件まですべて選択しています。%1$s</string>
+    <string name="duplicate_checking">重複ファイルを確認中…</string>
+    <string name="analysis_cancelled">操作をキャンセルしました。</string>
+    <string name="analysis_deleting">ファイルを削除中…</string>
     <string name="duplicate_undo_failed">一部のコピーを復元できませんでした。フォルダを確認してください。</string>
     <string name="analysis_scan_failed">分析が停止しました：ストレージを読み取れなくなりました。</string>
     <string name="analysis_choose_storage">ストレージを選択</string>

@@ -11,6 +11,7 @@ import java.io.IOException
 import java.util.UUID
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.trash.isLink
 
 /**
@@ -61,20 +62,22 @@ class CommandRunner internal constructor(
         var changed = 0
         val created = mutableListOf<File>()
         val sourceOk = isSafeDir(source)
-        fun perform(file: File, stillSafe: () -> Boolean = { true }): Boolean {
+        fun perform(file: File, stillSafe: (() -> Boolean)? = null): Boolean {
             if (!sourceOk || !isSafeFile(file, source)) {
                 skipped++
                 return false
             }
             // Still there is not enough: a file replaced since the preview has the same name but is another file.
-            if (seen[file.path]?.matches(file, fileKey) != true) {
+            // DuplicateSelection already checks live identities and the full preview digest.
+            val snapshot = seen[file.path]
+            if (snapshot == null || stillSafe == null && !snapshot.matches(file, fileKey)) {
                 skipped++
                 changed++
                 return false
             }
             val ok = try {
                 when (plan.action) {
-                    "delete" -> checkedTrash(file, stillSafe)?.also { trashed += it } != null
+                    "delete" -> checkedTrash(file, stillSafe ?: { true })?.also { trashed += it } != null
                     "move", "copy", "organize" -> {
                         val target = when (plan.action) {
                             "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
@@ -180,13 +183,14 @@ class CommandRunner internal constructor(
         false
     }
 
-    private fun place(file: File, dir: File, copy: Boolean, stillSafe: () -> Boolean): Placed? {
+    private fun place(file: File, dir: File, copy: Boolean, stillSafe: (() -> Boolean)?): Placed? {
         if (!dir.isDirectory && !dir.mkdirs() || !isSafeDir(dir)) return null
         val target = File(dir, file.name)
         // Never overwrite: an existing file of the same name is skipped and stays untouched.
         if (target.exists()) return null
         val length = file.length()
         if (copy) {
+            if (stillSafe?.invoke() == false) return null
             // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
             val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
             partFiles?.record(part.path)
@@ -202,9 +206,11 @@ class CommandRunner internal constructor(
                 part.delete()
                 partFiles?.forget(part.path)
             }
-        } else if (!stillSafe() || !moveTo(file, target)) {
-            return null
-        }
+        } else if (stillSafe != null) {
+            LinuxCopyMove.withNameLock {
+                if (!stillSafe() || !moveTo(file, target)) return null
+            }
+        } else if (!moveTo(file, target)) return null
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
     }

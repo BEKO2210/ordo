@@ -308,8 +308,8 @@ object StorageAnalysis {
 
     private fun isAppCopy(path: String) = appFolders.containsMatchIn(path)
 
-    internal fun fullDigest(file: ScannedFile) =
-        hash(file, Long.MAX_VALUE, { Thread.currentThread().isInterrupted }, {})
+    internal fun fullDigest(file: ScannedFile, onBytes: (Long) -> Unit = {}) =
+        hash(file, Long.MAX_VALUE, { Thread.currentThread().isInterrupted }, onBytes)
 
     // Manual review still includes messenger copies, even if none can be bulk-selected.
     fun extras(groups: List<DuplicateGroup>): List<ScannedFile> = groups.flatMap { it.files.drop(1) }

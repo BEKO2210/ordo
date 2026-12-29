@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.app.Activity
 import android.content.Context
 import android.os.Environment
 import androidx.lifecycle.LiveData
@@ -17,6 +18,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.AnalysisFileJob
 import me.zhanghai.android.files.filejob.DuplicateFileJob
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.util.ScreenInFront
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -192,6 +195,8 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
 
     private var removeJob: Job? = null
     internal val deleteResult = MutableLiveData<AnalysisFileJob?>()
+    internal var busyText = R.string.analysis_delete
+        private set
     internal val deleteBusy = MutableLiveData(false)
     internal val undoFailed = MutableLiveData(false)
 
@@ -200,14 +205,23 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         if (job.root != root.path) return
         deleteResult.value = null
         selectedPaths.clear()
+        val screen = (context as? Activity)?.let { activity ->
+            ScreenInFront(activity) { if (deleteResult.value === job) deleteResult.value = null }
+        }
+        busyText = if (job is DuplicateFileJob) R.string.duplicate_checking else R.string.analysis_deleting
         deleteBusy.value = true
         FileJobService.deleteAnalysisFiles(job, context.applicationContext) {
-            viewModelScope.launch {
+            // The list refresh belongs to this view model. Delivery must outlive it.
+            CoroutineScope(Dispatchers.Main.immediate).launch {
                 if (root.path == job.root) {
                     job.removed.forEach { problems.remove(it) }
                     problems.putAll(job.failed)
                     job.skipped.forEach {
-                        problems[it] = if (it in job.copyPaths) R.string.duplicate_unsafe else R.string.analysis_skipped
+                        problems[it] = when {
+                            job.cancelled -> R.string.analysis_cancelled
+                            it in job.copyPaths -> R.string.duplicate_unsafe
+                            else -> R.string.analysis_skipped
+                        }
                     }
                     if (job.removed.isNotEmpty()) {
                         removeDeleted(job.removed)
@@ -216,6 +230,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                 }
                 deleteBusy.value = false
                 deleteResult.value = job
+                screen?.showAnalysisResult(job) { undoDelete(job, it) }
             }
         }
     }
@@ -223,23 +238,21 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
     internal fun undoDelete(job: AnalysisFileJob, context: Context) {
         if (deleteResult.value !== job) return
         deleteResult.value = null
+        busyText = R.string.restore_notification_title
         deleteBusy.value = true
-        fun finish(restored: Int) {
-            viewModelScope.launch {
-                val recreated = if (job is DuplicateFileJob) withContext(Dispatchers.IO) { job.recreateCopies() } else 0
-                deleteBusy.value = false
-                undoFailed.value = restored + recreated != job.undoCount
-                if (restored + recreated > 0 && root.path == job.root) {
-                    val stay = pages.toList()
-                    val scroll = scrollStates.toList()
-                    scan(root)
-                    pages.addAll(stay)
-                    scrollStates.addAll(scroll)
-                }
+        val screen = (context as? Activity)?.let { ScreenInFront(it) }
+        FileJobService.undoAnalysisFiles(job, context.applicationContext) { restored ->
+            deleteBusy.value = false
+            undoFailed.value = restored != job.undoCount
+            if (restored != job.undoCount) screen?.showUndoFailure() else screen?.end()
+            if (restored > 0 && root.path == job.root) viewModelScope.launch {
+                val stay = pages.toList()
+                val scroll = scrollStates.toList()
+                scan(root)
+                pages.addAll(stay)
+                scrollStates.addAll(scroll)
             }
         }
-        if (job.entries.isEmpty()) finish(0)
-        else FileJobService.restoreFromTrash(job.entries, context.applicationContext) { finish(it.size) }
     }
 
     fun pruneSelectionTo(visiblePaths: Set<String>) {

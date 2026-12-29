@@ -1020,7 +1020,12 @@
     <string name="duplicate_stays">Manter: %1$s</string>
     <string name="duplicate_unsafe">Grupo ignorado. Um arquivo sumiu, mudou ou não foi possível confirmar que é uma cópia independente e idêntica. Analise novamente.</string>
     <string name="duplicate_failed">Não foi possível remover alguns arquivos.</string>
-    <string name="duplicate_permanent">Excluir %1$d sem usar a lixeira? Desfazer só pode copiar de volta se o arquivo mantido não mudou.</string>
+    <string name="duplicate_permanent">Excluir permanentemente %1$d sem passar pela lixeira? “Desfazer” aparece por pouco tempo. Só é possível recriar as cópias se o arquivo mantido não tiver mudado e o nome original estiver livre.</string>
+    <string name="analysis_trash_undo">“Desfazer” aparece por alguns instantes para restaurar os arquivos da lixeira.</string>
+    <string name="duplicate_last_warning">Você selecionou todas as cópias encontradas, inclusive a última. %1$s</string>
+    <string name="duplicate_checking">Verificando duplicatas…</string>
+    <string name="analysis_cancelled">Operação cancelada.</string>
+    <string name="analysis_deleting">Removendo arquivos…</string>
     <string name="duplicate_undo_failed">Não foi possível restaurar algumas cópias. Verifique as pastas.</string>
     <string name="analysis_scan_failed">Análise interrompida: o armazenamento não pode mais ser lido.</string>
     <string name="analysis_choose_storage">Escolher armazenamento</string>
