@@ -5,14 +5,29 @@
 
 package me.zhanghai.android.files.provider.linux
 
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java8.nio.file.AccessDeniedException
+import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.root.RootStrategy
+import me.zhanghai.android.files.provider.root.usesRoot
+import me.zhanghai.android.files.testing.useRobolectricApplication
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The root check judges where a path leads, never its spelling, and takes root only when nothing else gets there:
@@ -214,5 +229,35 @@ class RootCheckPathTest {
             rootCheck(file, true, { !it.startsWith(volume) }, counting)
         }
         assertEquals(4 * once, reads)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class RootNameBytesTest {
+    @Before fun setUp() = useRobolectricApplication()
+
+    private val fs get() = LinuxFileSystemProvider.fileSystem
+    private val valid get() = fs.getPath("/private/Bericht\uFFFD.txt".toByteString())
+
+    @Test fun literalReplacementCharacterAllowsAutomaticAndForcedRoot() {
+        mockkStatic(Os::class)
+        try {
+            every { Os.lstat("/private") } throws ErrnoException("lstat", OsConstants.EACCES)
+            val target = fs.getPath("/private/new".toByteString())
+            assertTrue(usesRoot(RootStrategy.AUTOMATIC, valid, false, true))
+            assertTrue(usesRoot(RootStrategy.ALWAYS, valid, target, false, true, true))
+        } finally {
+            unmockkStatic(Os::class)
+        }
+    }
+
+    @Test fun lossyBytesCannotBorrowRootFromTheOtherPath() {
+        val raw = fs.getPath("/private/Bericht".toByteString() + byteArrayOf(-1).toByteString() +
+            ".txt".toByteString())
+        assertEquals(valid.toString(), raw.toString())
+        assertFalse(usesRoot(RootStrategy.AUTOMATIC, raw, false, true))
+        assertThrows(AccessDeniedException::class.java) {
+            usesRoot(RootStrategy.ALWAYS, raw, valid, false, true, true)
+        }
     }
 }

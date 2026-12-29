@@ -18,6 +18,27 @@ class StorageAnalysisTest {
     private fun f(path: String, size: Long, modified: Long = 1) = ScannedFile(path, size, modified)
 
     @Test
+    fun numberedOrphanEditsNeverEnterCleanupLists() {
+        val root = Files.createTempDirectory("ordo-orphans").toFile()
+        try {
+            val names = listOf("a.jpg.ordo-edit.json.bak.1", "b.jpg.ORDO-EDIT.JSON.BAK.28",
+                ".ordo-edit-12345678-1234-1234-1234-123456789abc.bak.1")
+            val files = names.map { name ->
+                val file = File(root, name).apply { writeText("same") }
+                f(file.path, file.length())
+            }
+            assertTrue(StorageAnalysis.duplicates(files).isEmpty())
+            assertTrue(StorageAnalysis.oldFiles(files, 1000 * day).isEmpty())
+            assertTrue(StorageAnalysis.largeFiles(files, 1).isEmpty())
+            assertTrue(files.all { it.isEditFile })
+            val ordinary = File(root, "notes.bak.1").apply { writeText("same") }
+            assertEquals(listOf(ordinary.path), StorageAnalysis.scan(root, { false }) {}.map { it.path })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun largeFiles_thresholdAndOrder() {
         val files = listOf(f("/r/a", 10), f("/r/b", 100), f("/r/c", 50))
         assertEquals(listOf("/r/b", "/r/c"), StorageAnalysis.largeFiles(files, 50).map { it.path })
@@ -52,6 +73,46 @@ class StorageAnalysisTest {
     }
 
     @Test
+    fun duplicates_ignoreHardLinksToTheSameInode() {
+        val root = Files.createTempDirectory("ordo-inode").toFile()
+        try {
+            val file = root.resolve("real.bin").apply { writeBytes(ByteArray(8) { 3 }) }
+            val link = root.resolve("hard.bin")
+            Files.createLink(link.toPath(), file.toPath())
+            val files = listOf(f(file.absolutePath, 8), f(link.absolutePath, 8))
+            assertTrue(StorageAnalysis.duplicates(files, { "same" }, { "same" }).isEmpty())
+            file.copyTo(root.resolve("independent.bin"))
+            val scanned = StorageAnalysis.scan(root, { false }) {}
+            assertEquals(2, StorageAnalysis.duplicates(scanned).single().files.size)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun scanSkipsFileAndDirectoryLinksWithoutCallingTheirParentEmpty() {
+        val root = Files.createTempDirectory("ordo-links").toFile()
+        val links = root.resolve("links").apply { mkdir() }
+        val real = root.resolve("pictures").apply { mkdir() }
+        val photo = real.resolve("vacation.jpg").apply { writeText("only copy") }
+        val alias = links.resolve("a.jpg").toPath()
+        val folderAlias = links.resolve("b").toPath()
+        try {
+            Files.createSymbolicLink(alias, photo.toPath())
+            Files.createSymbolicLink(folderAlias, real.toPath())
+            val empty = mutableListOf<ScannedFile>()
+            val scanned = StorageAnalysis.scan(root, { false }, empty) {}
+            assertEquals(listOf(photo.path), scanned.map { it.path })
+            assertTrue(empty.isEmpty())
+            assertTrue(StorageAnalysis.selectExtras(StorageAnalysis.duplicates(scanned)).isEmpty())
+        } finally {
+            Files.deleteIfExists(alias)
+            Files.deleteIfExists(folderAlias)
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun duplicates_usesSizeThenHashes() {
         val hashed = mutableListOf<String>()
         val files = listOf(
@@ -63,9 +124,9 @@ class StorageAnalysisTest {
             files, { hashed += it.path; content[it.path] }, { content[it.path] }
         )
         assertEquals(1, groups.size)
-        assertEquals(listOf("/r/b", "/r/a"), groups[0].files.map { it.path })
+        assertEquals(listOf("/r/a", "/r/b"), groups[0].files.map { it.path })
         assertEquals(100L, groups[0].wastedSize)
-        assertEquals(listOf("/r/a"), StorageAnalysis.allButNewest(groups).map { it.path })
+        assertEquals(listOf("/r/b"), StorageAnalysis.selectExtras(groups).map { it.path })
         assertTrue("unique sizes and empty files are never read", hashed.none { it in listOf("/r/d", "/r/e", "/r/f") })
     }
 
@@ -75,6 +136,33 @@ class StorageAnalysisTest {
         val files = names.map { ScannedFile("/$it", 5, 7) }
         val group = StorageAnalysis.duplicates(files, { "x" }, { "x" }).single()
         assertEquals(listOf("foto.jpg", "foto (1).jpg", "foto (2).jpg"), group.files.map { it.name })
+    }
+
+    @Test
+    fun growthBeyondTheScannedPrefixCannotCreateAFalseDuplicate() {
+        val root = Files.createTempDirectory("growing").toFile()
+        try {
+            val files = listOf("a", "b").map { File(root, it).apply { writeBytes(ByteArray(64 * 1024)) } }
+            val scanned = StorageAnalysis.scan(root, { false }) {}
+            files[0].appendText("a")
+            files[1].appendText("b")
+            assertTrue(StorageAnalysis.duplicates(scanned).isEmpty())
+            assertTrue(StorageAnalysis.duplicates(StorageAnalysis.scan(root, { false }) {}).isEmpty())
+            files[1].writeBytes(files[0].readBytes())
+            assertEquals(2, StorageAnalysis.duplicates(StorageAnalysis.scan(root, { false }) {}).single().files.size)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun chatBackupsAreNeverOfferedAsLargeOrOldButOrdinaryMediaCanBeReviewed() {
+        val media = "/r/AnDroid/MEDIA/com.whatsapp/WhatsApp"
+        val files = listOf("$media/Databases/msgstore.db", "$media/MSGSTORE-2026", "$media/db.CRYPT14",
+            "$media/file.crypt", "$media/photo.jpg", "/r/Documents/msgstore.db").map { f(it, 100) }
+        assertEquals(files.takeLast(2), StorageAnalysis.largeFiles(files, 100))
+        assertEquals(files.takeLast(2), StorageAnalysis.oldFiles(files, 1000 * day))
+        assertEquals(listOf(files.last()), StorageAnalysis.quickSelection(files))
     }
 
     @Test
@@ -267,5 +355,34 @@ class StorageAnalysisTest {
         assertTrue(StorageAnalysis.isReadable(dir))
         dir.deleteRecursively()
         assertFalse(StorageAnalysis.isReadable(dir))
+    }
+
+    @Test fun sidecarsAndOrphanBackupsNeverEnterTheScanOrAnyCleanupList() {
+        val root = Files.createTempDirectory("edits").toFile()
+        try {
+            val empty = mutableListOf<ScannedFile>()
+            val originals = (1..50).map { File(root, "image$it.jpg").apply { writeText("same") } }
+            val edits = originals.map { File(it.path + ".ordo-edit.json") } + listOf(
+                File(root, "missing.jpg.ordo-edit.json"), File(root, "missing.jpg.ordo-edit.json.bak"),
+                File(root, "lonely/missing.ordo-edit.json.bak"),
+                File(root, ".thumbnails/old.jpg.ordo-edit.json"),
+                File(root, ".trash-storage/old.jpg.ordo-edit.json.bak")
+            )
+            edits.forEach { it.parentFile!!.mkdirs(); it.writeText("same edit") }
+            val scan = StorageAnalysis.scan(root, { false }, empty) {}
+            assertEquals(originals.map { it.path }.toSet(), scan.map { it.path }.toSet())
+            assertTrue(empty.isEmpty())
+            assertTrue(StorageAnalysis.duplicates(scan).isEmpty())
+            val raw = edits.map { f(it.path, it.length()) }
+            assertTrue(StorageAnalysis.duplicates(raw).isEmpty())
+            assertTrue(StorageAnalysis.largeFiles(raw, 1).isEmpty())
+            assertTrue(StorageAnalysis.oldFiles(raw, 1000 * day).isEmpty())
+            assertTrue(StorageAnalysis.children(root.path, raw).second.isEmpty())
+            assertTrue(StorageAnalysis.systemTrashFiles(root.path, raw).isEmpty())
+            assertTrue(StorageAnalysis.thumbnailFiles(root.path, raw).isEmpty())
+            assertTrue(StorageAnalysis.quickSelection(raw).isEmpty())
+        } finally {
+            root.deleteRecursively()
+        }
     }
 }

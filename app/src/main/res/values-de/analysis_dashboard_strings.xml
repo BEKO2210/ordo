@@ -21,7 +21,7 @@
     <string name="analysis_cleanup_none">Nichts aufzuräumen – sehr ordentlich.</string>
     <string name="analysis_cleanup_duplicates">Duplikate</string>
     <string name="analysis_cleanup_large">Große Dateien</string>
-    <string name="analysis_cleanup_old">Seit 6 Monaten ungenutzt</string>
+    <string name="analysis_cleanup_old">Seit 6 Monaten nicht geändert</string>
     <string name="analysis_cleanup_apks">APK-Dateien</string>
     <string name="analysis_cleanup_trash">Papierkorb</string>
     <string name="analysis_cleanup_thumbnails">Vorschau-Cache</string>
@@ -49,7 +49,7 @@
         <item quantity="other">%d weitere Ordner</item>
     </plurals>
     <string name="analysis_kind_mine">Deine Dateien</string>
-    <string name="analysis_cleanup_safe_none">Keine Kopien, Installer, Vorschaubilder oder Papierkorb-Reste</string>
+    <string name="analysis_cleanup_safe_none">Prüfe diese Dateien vor dem Löschen.</string>
     <string name="analysis_cleanup_review">Lohnt einen Blick</string>
     <string name="analysis_folder_apps">App-Dateien (%s)</string>
     <string name="analysis_folder_hidden">%s (versteckt)</string>

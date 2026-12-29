@@ -85,6 +85,7 @@ class SearchFileListLiveData(
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
             val fileList = mutableListOf<FileItem>()
             try {
+                val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
                 val searchContent = Settings.FILE_LIST_SEARCH_CONTENT.valueCompat
                 val useRegex = Settings.FILE_LIST_SEARCH_REGEX.valueCompat
                 val listener = listener@{ paths: List<Path> ->
@@ -107,9 +108,9 @@ class SearchFileListLiveData(
                 }
                 if (searchContent || useRegex) {
                     ContentSearch(query, useRegex, searchContent)
-                        .search(path, INTERVAL_MILLIS, listener)
+                        .search(path, INTERVAL_MILLIS, showHiddenFiles, listener)
                 } else {
-                    path.search(query, INTERVAL_MILLIS, listener)
+                    path.search(query, INTERVAL_MILLIS, showHiddenFiles, listener)
                 }
                 if (generation == this.generation) {
                     postValue(Success(fileList))

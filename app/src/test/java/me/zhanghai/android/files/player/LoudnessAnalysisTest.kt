@@ -99,6 +99,51 @@ class LoudnessAnalysisTest {
     }
 
     @Test
+    fun aMeasurementStoppedByTheTimeLimitIsRememberedAsAFailure() {
+        var clock = 0L
+        var opened = 0
+        val analysis = LoudnessAnalysis(cache, {
+            opened++
+            FakeSource(stereo, null)
+        }, now = { clock.also { clock += 1_000 } })
+        val file = File("/music/slow.flac")
+
+        assertNull(analysis.measure(file))
+        assertEquals(LoudnessAnalysis.Cached.Failed, analysis.cached(file))
+        assertNull(analysis.cachedOrMeasure(file))
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun aMeasurementStoppedAsTooLongIsRememberedAsAFailure() {
+        var opened = 0
+        val analysis = LoudnessAnalysis(cache, {
+            opened++
+            FakeSource(stereo.copy(durationUs = 1_000), null)
+        })
+        val file = File("/music/long.flac")
+
+        assertNull(analysis.measure(file))
+        assertEquals(LoudnessAnalysis.Cached.Failed, analysis.cached(file))
+        assertNull(analysis.cachedOrMeasure(file))
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun measurementsFromBeforeTheBs1770VersionAreMeasuredAgain() {
+        val file = File("/music/old.flac")
+        cache.values[file.path] = "0|0|2.0;0.1"
+        var opened = 0
+        val analysis = LoudnessAnalysis(cache, {
+            opened++
+            FakeSource(stereo, 5.0)
+        })
+
+        assertNotNull(analysis.cachedOrMeasure(file))
+        assertEquals(1, opened)
+    }
+
+    @Test
     fun aBadFileIsRememberedAndNeverDecodedAgain() {
         var opened = 0
         val file = File("/nonexistent/song.mp3")

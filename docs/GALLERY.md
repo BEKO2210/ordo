@@ -107,6 +107,8 @@ Dateiinhalt statt nur Endung oder MIME-Typ. Androids Plattformdecoder bleibt der
 Probe nicht dekodiert werden kann, greift der native Fallback. Der Bildbetrachter schickt diese Formate nicht an
 den Kacheldecoder, der sie nicht unterstützt, und begrenzt die Fallback-Dekodierung auf 4096 Pixel je Kante.
 
+Beim Laden dieser Formate prüft der Ersatzdecoder zwischen Lesevorgängen und vor der nativen Dekodierung, ob die Anfrage abgebrochen wurde. Ein bereits laufender nativer Aufruf kann noch zu Ende laufen.
+
 ## Aktualisierung und Zugriff
 
 Solange die Galerie sichtbar ist, beobachtet sie MediaStore Images. Viele Meldungen beim Kopieren oder Löschen

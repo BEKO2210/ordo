@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import androidx.lifecycle.SavedStateHandle
 import java.io.File
 import java.io.RandomAccessFile
@@ -21,6 +23,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** Scan lifecycle of [AnalysisViewModel]: progress, results, cancel, failure, and removing deleted paths. */
 @RunWith(RobolectricTestRunner::class)
@@ -66,6 +70,16 @@ class AnalysisViewModelTest {
     }
 
     @Test
+    fun selectionReplacesAndPrunesToVisiblePaths() {
+        val vm = viewModel(folder.newFolder("selection"))
+        vm.selectedPaths += setOf("/gone/a", "/gone/b")
+        vm.replaceSelection(listOf("/page/one", "/page/two"))
+        assertEquals(setOf("/page/one", "/page/two"), vm.selectedPaths)
+        vm.pruneSelectionTo(setOf("/page/two"))
+        assertEquals(setOf("/page/two"), vm.selectedPaths)
+    }
+
+    @Test
     fun emptyStorageFinishesWithEmptyLists() {
         val root = folder.newFolder("empty")
         val result = awaitDone(viewModel(root))
@@ -105,6 +119,39 @@ class AnalysisViewModelTest {
         assertTrue(cleanup.getValue("apks") > 0)
         assertTrue(cleanup.getValue("large") > 0)
         assertTrue(cleanup.getValue("old") > 0)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun onlySupersededInstallersOutsideTheBackupFolderCountAsSafe() {
+        val root = folder.newFolder("installers")
+        val pm = shadowOf(RuntimeEnvironment.getApplication().packageManager)
+        fun info(id: String, code: Int) = PackageInfo().apply {
+            packageName = id
+            versionCode = code
+            applicationInfo = ApplicationInfo().apply { packageName = id }
+        }
+        pm.installPackage(info("org.example.installed", 10))
+        fun apk(name: String, code: Int, id: String = "org.example.installed"): String {
+            val file = File(root, name)
+            file.parentFile!!.mkdirs()
+            file.writeText(name)
+            pm.setPackageArchiveInfo(file.path, info(id, code))
+            return file.path
+        }
+        val same = apk("Download/same.apk", 10)
+        val older = apk("Documents/older.APK", 9)
+        apk("Download/update.apk", 11)
+        apk("Download/missing.apk", 8, "org.example.missing")
+        apk("Download/Ordo APKs/app/base.apk", 9)
+        apk("download/ordo apks/saved.apk", 10)
+        File(root, "broken.apk").writeText("broken")
+        val result = awaitDone(viewModel(root))
+        assertEquals(7, result.apks.size)
+        assertEquals(setOf(same, older), result.installedApks)
+        assertEquals(File(same).length() + File(older).length(), result.insights!!.cleanupTotal)
+        assertEquals(result.apks.filterNot { it.path in result.installedApks }.sumOf { it.size },
+            result.insights!!.cleanup.toMap()["apks"])
     }
 
     @Test
@@ -150,6 +197,27 @@ class AnalysisViewModelTest {
         )
         idleMainUntil { vm.state.value is AnalysisState.Failed || vm.state.value is AnalysisState.Done }
         assertTrue(vm.state.value is AnalysisState.Failed)
+    }
+
+    @Test
+    fun removedDuplicateLeavesTheOtherRowUntilRescanWithoutCountingSavings() {
+        val root = folder.newFolder("copies")
+        seed(root)
+        val vm = viewModel(root)
+        val group = awaitDone(vm).duplicates.single()
+        val keep = group.files.first()
+        val remove = group.files.last()
+        assertTrue(File(remove.path).delete())
+        vm.removeDeleted(setOf(remove.path))
+        idleMainUntil { (vm.state.value as AnalysisState.Done).result.files.none { it.path == remove.path } }
+        val result = (vm.state.value as AnalysisState.Done).result
+        assertEquals(listOf(keep), result.duplicates.single().files)
+        assertEquals(0L, result.insights!!.cleanup.toMap().getValue("duplicates"))
+        assertTrue(File(keep.path).exists())
+        vm.selectedPaths += keep.path
+        vm.scan(root)
+        assertTrue(vm.selectedPaths.isEmpty())
+        assertTrue(awaitDone(vm).duplicates.isEmpty())
     }
 
     @Test

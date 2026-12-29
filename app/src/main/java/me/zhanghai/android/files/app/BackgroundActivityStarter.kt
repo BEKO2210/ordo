@@ -49,6 +49,9 @@ object BackgroundActivityStarter {
     // screen. Main thread only.
     private val openQuestions = linkedMapOf<Int, Intent>()
 
+    // Every question a job still waits for, seen or not. Main thread only.
+    private val waiting = mutableSetOf<Int>()
+
     // Long enough for a dialog that was just started to appear.
     private const val ASK_AGAIN_DELAY_MILLIS = 1500L
 
@@ -56,12 +59,8 @@ object BackgroundActivityStarter {
 
     private val askAgain = Runnable {
         if (!isInForeground) return@Runnable
-        val questions = openQuestions.toMap()
-        openQuestions.clear()
-        for ((id, intent) in questions) {
-            notificationManager.cancel(id)
-            application.startActivitySafe(intent)
-        }
+        // Android can drop this start too. Only creation confirms that the question reached a window.
+        for (intent in openQuestions.values.toList()) application.startActivitySafe(intent)
     }
 
     @MainThread
@@ -69,7 +68,11 @@ object BackgroundActivityStarter {
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             // Opened from its notification: that is the answer to come, it must not be asked twice.
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-                openQuestions -= activity.intent?.getIntExtra(EXTRA_QUESTION_ID, 0) ?: 0
+                val id = activity.intent?.getIntExtra(EXTRA_QUESTION_ID, 0) ?: return
+                val question = openQuestions[id] ?: return
+                if (question.component != activity.componentName) return
+                openQuestions -= id
+                notificationManager.cancel(id)
             }
 
             override fun onActivityStarted(activity: Activity) {}
@@ -81,15 +84,26 @@ object BackgroundActivityStarter {
             override fun onActivityPaused(activity: Activity) {}
             override fun onActivityStopped(activity: Activity) {}
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
-            override fun onActivityDestroyed(activity: Activity) {}
+
+            // Taken down for its memory, not answered. Whoever then opens Ordo from the launcher clears the task without
+            // this activity hearing of it, and the job would wait forever (Galaxy A15, 29.12.2026).
+            override fun onActivityDestroyed(activity: Activity) {
+                if (activity.isFinishing || activity.isChangingConfigurations) return
+                val intent = activity.intent ?: return
+                val id = intent.getIntExtra(EXTRA_QUESTION_ID, 0)
+                if (id in waiting) openQuestions[id] = Intent(intent)
+            }
         })
     }
 
-    /** The job that asked with [intent] no longer waits for an answer. */
+    /** The job that asked with [intent] has its answer or no longer waits for one. */
     fun cancel(intent: Intent) {
         val id = intent.getIntExtra(EXTRA_QUESTION_ID, 0)
         if (id == 0) return
-        mainHandler.post { openQuestions -= id }
+        mainHandler.post {
+            waiting -= id
+            openQuestions -= id
+        }
         notificationManager.cancel(id)
     }
 
@@ -109,7 +123,10 @@ object BackgroundActivityStarter {
         val id = intent.hashCode()
         if (isQuestion && intent.component?.packageName == context.packageName) {
             intent.putExtra(EXTRA_QUESTION_ID, id)
-            mainHandler.post { openQuestions[id] = intent }
+            mainHandler.post {
+                waiting += id
+                openQuestions[id] = intent
+            }
         }
         if (isInForeground) {
             context.startActivitySafe(intent)

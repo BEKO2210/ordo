@@ -481,4 +481,40 @@
         <item quantity="many">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</item>
         <item quantity="other">%1$s мс · %2$s мс, буфера за последнюю секунду: %3$d</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Удалить %1$d копию навсегда?</item>
+        <item quantity="few">Удалить %1$d копии навсегда?</item>
+        <item quantity="many">Удалить %1$d копий навсегда?</item>
+        <item quantity="other">Удалить %1$d копий навсегда?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Переместить %1$d копию в корзину?</item>
+        <item quantity="few">Переместить %1$d копии в корзину?</item>
+        <item quantity="many">Переместить %1$d копий в корзину?</item>
+        <item quantity="other">Переместить %1$d копий в корзину?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Удалить %1$d копию?</item>
+        <item quantity="few">Удалить %1$d копии?</item>
+        <item quantity="many">Удалить %1$d копий?</item>
+        <item quantity="other">Удалить %1$d копий?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">и ещё %1$d группа</item>
+        <item quantity="few">и ещё %1$d группы</item>
+        <item quantity="many">и ещё %1$d групп</item>
+        <item quantity="other">и ещё %1$d групп</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">Удалена %1$d копия. В каждой группе останется одна.</item>
+        <item quantity="few">Удалены %1$d копии. В каждой группе останется одна.</item>
+        <item quantity="many">Удалено %1$d копий. В каждой группе останется одна.</item>
+        <item quantity="other">Удалено %1$d копий. В каждой группе останется одна.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">Удалена %1$d копия, из них %2$d навсегда. В каждой группе останется одна.</item>
+        <item quantity="few">Удалены %1$d копии, из них %2$d навсегда. В каждой группе останется одна.</item>
+        <item quantity="many">Удалено %1$d копий, из них %2$d навсегда. В каждой группе останется одна.</item>
+        <item quantity="other">Удалено %1$d копий, из них %2$d навсегда. В каждой группе останется одна.</item>
+    </plurals>
 </resources>

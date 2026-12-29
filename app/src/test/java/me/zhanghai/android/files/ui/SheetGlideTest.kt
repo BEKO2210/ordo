@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ui
 
+import android.animation.ValueAnimator
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
@@ -30,6 +31,9 @@ class SheetGlideTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        // Another test of the same process may have left either switch off.
+        setDurationScale(1f)
+        Settings.MOTION.putValue("full")
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java)
         activity.get().setTheme(R.style.Theme_MaterialFiles)
         activity.setup()
@@ -41,7 +45,11 @@ class SheetGlideTest {
     }
 
     @After
-    fun tearDown() = Settings.MOTION.putValue("full")
+    fun tearDown() = setDurationScale(1f)
+
+    private fun setDurationScale(scale: Float) {
+        ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, scale)
+    }
 
     private fun rest() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
 
@@ -66,7 +74,7 @@ class SheetGlideTest {
     fun turningTheScreenOrSwitchingMotionOffMovesNothing() {
         sheet.layout(0, 300, 900, 1000)
         assertEquals(0f, sheet.translationY)
-        Settings.MOTION.putValue("off")
+        setDurationScale(0f)
         sheet.layout(0, 600, 900, 1000)
         assertEquals(0f, sheet.translationY)
     }

@@ -16,11 +16,11 @@ class StorageInsightsTest {
     private fun file(path: String, size: Long, ageDays: Int = 1) = ScannedFile(path, size, now - ageDays * day)
 
     private fun insights(files: List<ScannedFile>, total: Long = 10_000, free: Long = 4_000, trash: Long = 0,
-                         emptyFolders: List<ScannedFile> = emptyList()): StorageInsights {
+                         emptyFolders: List<ScannedFile> = emptyList(), installed: Set<String> = emptySet()): StorageInsights {
         val result = AnalysisResult(
             "/r", StorageAnalysis.largeFiles(files, 500), StorageAnalysis.duplicates(files) { false },
             StorageAnalysis.oldFiles(files, now), StorageAnalysis.apkFiles(files), emptyList(), files,
-            emptyFolders = emptyFolders
+            emptyFolders = emptyFolders, installedApks = installed
         )
         return StorageInsights.compute("/r", files, result, total, free, trash, now)
     }
@@ -40,13 +40,30 @@ class StorageInsightsTest {
         // big.mp4 is large AND old: worth a look, but not counted as safe to free.
         // The old APK is in the APK list and the old list; it counts once, as an installer.
         val i = insights(listOf(file("/r/big.mp4", 2_000, ageDays = 400), file("/r/small.txt", 10),
-            file("/r/a.apk", 300, ageDays = 400)), trash = 50)
+            file("/r/a.apk", 300, ageDays = 400)), trash = 50, installed = setOf("/r/a.apk"))
         assertEquals(
-            listOf("duplicates", "apks", "thumbnails", "trash", "system_trash", "large", "old", "empty_folders"),
+            listOf("duplicates", "installed_apks", "thumbnails", "trash", "system_trash", "apks", "large", "old",
+                "empty_folders"),
             i.cleanup.map { it.first })
         assertEquals(2_000L, i.cleanup.toMap()["large"])
         assertEquals(2_300L, i.cleanup.toMap()["old"])
         assertEquals(300L + 50L, i.cleanupTotal)
+    }
+
+    @Test
+    fun unverifiedApksStayUnderReviewEvenAsDuplicates() {
+        val saved = file("/r/Download/Ordo APKs/a.apk", 200)
+        val unknown = file("/r/Download/b.apk", 200)
+        val installed = file("/r/Download/c.apk", 300)
+        val apks = listOf(saved, unknown, installed)
+        val result = AnalysisResult("/r", emptyList(), listOf(DuplicateGroup(listOf(saved, unknown))),
+            emptyList(), apks, emptyList(), apks, installedApks = setOf(installed.path))
+        val i = StorageInsights.compute("/r", apks, result, 10_000, 4_000, 0, now)
+        assertEquals(400L, i.cleanup.toMap()["apks"])
+        assertEquals(300L, i.cleanup.toMap()[StorageInsights.INSTALLED_APKS])
+        assertEquals(listOf(StorageInsights.INSTALLED_APKS to 300L), i.safeParts)
+        assertEquals(300L, i.cleanupTotal)
+        assertEquals(0L, insights(apks).cleanupTotal)
     }
 
     @Test

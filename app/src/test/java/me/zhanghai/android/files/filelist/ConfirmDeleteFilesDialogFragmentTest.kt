@@ -91,6 +91,18 @@ class ConfirmDeleteFilesDialogFragmentTest {
     }
 
     @Test
+    fun trashWarnsAboutHiddenContentsForSingleAndMixedFolders() {
+        Settings.TRASH_ENABLED.putValue(true)
+        val dir = fileItem("/storage/emulated/0/Download/Project", directory = true)
+        val single = show(dir)
+        assertEquals(single.context.getString(R.string.trash_move_message_directory_hidden_format, "Project"),
+            single.message())
+        single.click(DialogInterface.BUTTON_NEGATIVE)
+        val mixed = show(dir, fileItem("/storage/emulated/0/Download/file.txt"))
+        assertTrue(mixed.message().contains(mixed.context.getString(R.string.trash_move_hidden_contents)))
+    }
+
+    @Test
     fun permanentDeleteShowsFileAndDirectoryMessages() {
         val fileDialog = show(fileItem("/tmp/note.txt"))
         assertEquals(

@@ -53,6 +53,7 @@ import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
+            add(HomeItem())
             // In the new design every group has its heading, the first one too.
             if (Settings.isNewDesign) add(null)
             // No divider on top when every built-in app is turned off for the menu.
@@ -79,6 +80,17 @@ val navigationItems: List<NavigationItem?>
             add(null)
             addAll(menuItems)
         }
+
+class HomeItem : NavigationItem() {
+    override val id: Long = R.string.navigation_home.toLong()
+    override val iconRes: Int = R.drawable.settings_home_icon_white_24dp
+    override fun getTitle(context: Context): String = context.getString(R.string.navigation_home)
+    override fun isChecked(listener: Listener): Boolean = listener.isHome
+    override fun onClick(listener: Listener) {
+        listener.closeNavigationDrawer()
+        listener.navigateHome()
+    }
+}
 
 // Ordo's own apps come first, whether or not their launcher icon is switched on; Settings > Built-in apps >
 // "In the side menu" chooses which of them are listed.

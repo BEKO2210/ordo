@@ -8,6 +8,7 @@ package me.zhanghai.android.files.provider.ftp
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.ftp.client.Client
@@ -15,7 +16,7 @@ import java.io.IOException
 
 internal object FtpCopyMove {
     @Throws(IOException::class)
-    fun copy(source: FtpPath, target: FtpPath, copyOptions: CopyOptions, isPart: Boolean = false) {
+    fun copy(source: FtpPath, target: FtpPath, copyOptions: CopyOptions, publishAs: FtpPath? = null) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -41,7 +42,7 @@ internal object FtpCopyMove {
             if (!sourceFile.isDirectory) {
                 // Keeps the target until the new copy is complete.
                 ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
-                    copy(source, part as FtpPath, options, true)
+                    copy(source, part as FtpPath, options, target)
                 }
                 return
             }
@@ -52,9 +53,9 @@ internal object FtpCopyMove {
             }
         }
         // A lost connection leaves half a file that cannot be removed: it must not have the final name.
-        if (!sourceFile.isDirectory && !sourceFile.isSymbolicLink && !isPart) {
+        if (!sourceFile.isDirectory && !sourceFile.isSymbolicLink && publishAs == null) {
             ForeignCopyMove.createThroughPart(target) { part ->
-                copy(source, part as FtpPath, ForeignCopyMove.partOptions(copyOptions), true)
+                copy(source, part as FtpPath, ForeignCopyMove.partOptions(copyOptions), target)
             }
             return
         }
@@ -89,6 +90,7 @@ internal object FtpCopyMove {
                                 copyOptions.progressListener
                             )
                             ForeignCopyMove.requireWholeFile(source, sourceSize, copiedSize)
+                            CopyPublication.confirmSize(publishAs ?: target, copiedSize)
                         } finally {
                             try {
                                 targetOutputStream.close()
@@ -185,18 +187,28 @@ internal object FtpCopyMove {
             throw AssertionError()
         }
         var copyOptions = copyOptions
-        if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
+        // The rename was attempted at a free name. A later arrival is not ours to replace.
+        if (copyOptions.replaceExisting || !copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
             copyOptions = CopyOptions(
-                copyOptions.replaceExisting, true, false, true, copyOptions.progressIntervalMillis,
+                false, true, false, true, copyOptions.progressIntervalMillis,
                 copyOptions.progressListener
             )
         }
+        val sourceState = if (sourceFile.isFile) {
+            ForeignCopyMove.movedFileState(source) { FtpFileAttributeView(source, true).readAttributes() }
+        } else null
         copy(source, target, copyOptions)
+        val rollback = ForeignCopyMove.rollbackFor(source, target, sourceState?.first) {
+            FtpFileAttributeView(target, true).readAttributes()
+        }
+        ForeignCopyMove.requireUnchanged(source, sourceState, rollback) {
+            FtpFileAttributeView(source, true).readAttributes()
+        }
         try {
             Client.delete(source, sourceFile.isDirectory)
         } catch (e: IOException) {
             val exception = e.toFileSystemExceptionForFtp(source.toString())
-            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            rollback(exception)
             throw exception
         }
     }

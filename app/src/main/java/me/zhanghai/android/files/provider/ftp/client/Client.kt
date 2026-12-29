@@ -17,6 +17,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.WeakHashMap
 import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
@@ -42,6 +43,36 @@ object Client {
     private val clientPool = mutableMapOf<Authority, MutableList<FTPClient>>()
 
     private val directoryFilesCache = Collections.synchronizedMap(WeakHashMap<Path, FTPFile>())
+
+    // LIST is also the only stat on older servers. Share positive rows within a
+    // job, but never let a cached absence authorize creating or replacing a file.
+    private class Listing(files: Array<FTPFile>, val fresh: Boolean, val mlst: Boolean = false) {
+        val rows = files.associateByTo(mutableMapOf()) { it.name }
+    }
+    private val listings = ThreadLocal<MutableMap<Path, Listing>>()
+
+    internal fun <T> withListings(action: () -> T): T {
+        val previous = listings.get()
+        listings.set(mutableMapOf())
+        try { return action() } finally { listings.set(previous) }
+    }
+
+    private fun listing(parent: Path) = listings.get()?.get(parent)?.takeIf {
+        !FreshFileAttributes.required || it.fresh
+    }
+
+    internal fun listedSiblings(parent: Path): Set<String>? {
+        if (listings.get() == null) return null
+        if (listing(parent) == null) listDirectory(parent)
+        return listing(parent)?.rows?.keys
+    }
+
+    private fun forget(path: Path) {
+        directoryFilesCache -= path
+        val file = path as? Java8Path ?: return
+        val parent = file.parent as? Path ?: return
+        listings.get()?.get(parent)?.rows?.remove(file.fileName.toString())
+    }
 
     @Throws(IOException::class)
     private fun acquireClient(authority: Authority): FTPClient {
@@ -211,7 +242,7 @@ object Client {
     @Throws(IOException::class)
     fun deleteFile(path: Path) {
         // Also when it fails: its answer may be lost, and a listed entry would claim the file is still there.
-        directoryFilesCache -= path
+        forget(path)
         useClient(path.authority) { client ->
             if (!client.deleteFile(path.remotePath)) {
                 client.throwNegativeReplyCodeException()
@@ -223,7 +254,7 @@ object Client {
 
     @Throws(IOException::class)
     fun deleteDirectory(path: Path) {
-        directoryFilesCache -= path
+        forget(path)
         useClient(path.authority) { client ->
             if (!client.removeDirectory(path.remotePath)) {
                 client.throwNegativeReplyCodeException()
@@ -243,8 +274,8 @@ object Client {
                 client.throwNegativeReplyCodeException()
             }
         }
-        directoryFilesCache -= source
-        directoryFilesCache -= target
+        forget(source)
+        forget(target)
         LocalWatchService.onEntryDeleted(source as Java8Path)
         LocalWatchService.onEntryCreated(target as Java8Path)
     }
@@ -271,6 +302,7 @@ object Client {
         useClient(path.authority) { client ->
             val files = client.mlistDirCompat(path.remotePath)
                 ?: client.throwNegativeReplyCodeException()
+            listings.get()?.set(path, Listing(files, FreshFileAttributes.required, client.hasFeature(FTPCmd.MLST)))
             files.mapNotNull { file ->
                 val name = file.name
                 if (!isSafeRemoteEntryName(name)) {
@@ -304,8 +336,12 @@ object Client {
 
     @Throws(IOException::class)
     private fun listFileNoFollowLinks(path: Path, preserveCacheForSymbolicLink: Boolean): FTPFile {
+        val file = path as? Java8Path
+        val parent = file?.parent as? Path
+        if (file != null && parent != null) listing(parent)?.takeUnless { it.mlst && FreshFileAttributes.required }
+            ?.rows?.get(file.fileName.toString())?.let { return it }
         synchronized(directoryFilesCache) {
-            directoryFilesCache[path]?.let {
+            directoryFilesCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                 if (!(it.isSymbolicLink && preserveCacheForSymbolicLink)) {
                     directoryFilesCache -= path
                 }
@@ -313,8 +349,9 @@ object Client {
             }
         }
         return useClient(path.authority) { client ->
-            client.mlistFileCompat(path.remotePath)
-                ?: client.throwNegativeReplyCodeException()
+            client.mlistFileCompat(path.remotePath) { files ->
+                if (parent != null) listings.get()?.set(parent, Listing(files, FreshFileAttributes.required))
+            } ?: client.throwNegativeReplyCodeException()
         }
     }
 
@@ -341,16 +378,25 @@ object Client {
     @Throws(IOException::class)
     fun setLastModifiedTime(path: Path, lastModifiedTime: Instant) {
         val lastModifiedTimeString = TIMESTAMP_FORMATTER.format(lastModifiedTime)
-        useClient(path.authority) { client ->
-            if (!client.setModificationTimeCompat(path.remotePath, lastModifiedTimeString)) {
-                client.throwNegativeReplyCodeException()
+        val isSupported = useClient(path.authority) { client ->
+            if (!client.hasFeature(FTPCmd.MFMT)) {
+                false
+            } else {
+                if (!client.setModificationTimeCompat(path.remotePath, lastModifiedTimeString)) {
+                    client.throwNegativeReplyCodeException()
+                }
+                true
             }
+        }
+        if (!isSupported) {
+            throw IOException("Missing feature ${FTPCmd.MFMT.command}")
         }
         LocalWatchService.onEntryModified(path as Java8Path)
     }
 
     @Throws(IOException::class)
     fun storeFile(path: Path): OutputStream {
+        forget(path)
         val authority = path.authority
         val client = acquireClient(authority)
         val outputStream = try {

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.provider.webdav
 
+import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import at.bitfire.dav4jvm.Response
 import at.bitfire.dav4jvm.exception.HttpException
 import io.mockk.every
@@ -20,9 +21,13 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
+import java8.nio.file.LinkOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.webdav.client.Client
+import me.zhanghai.android.files.provider.webdav.client.creationTime
 import me.zhanghai.android.files.provider.webdav.client.isDirectory
 import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
 import me.zhanghai.android.files.provider.webdav.client.lastModifiedTime
@@ -46,11 +51,17 @@ class WebDavCopyMoveTest {
         every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
         mockkStatic("me.zhanghai.android.files.provider.webdav.client.ResponseExtensionsKt")
         val response = mockk<Response>()
+        every { response.isSuccess() } returns true
+        every { response.creationTime } returns null
+        val length = mockk<GetContentLength>()
+        every { length.contentLength } answers { response.size }
+        every { response[GetContentLength::class.java] } returns length
         every { response.isDirectory } returns false
         every { response.isSymbolicLink } returns false
         every { response.lastModifiedTime } returns null
         every { response.size } returns 3
         every { Client.findProperties(source, any()) } returns response
+        every { Client.findProperties(target, true) } returns response
         every { Client.findPropertiesOrNull(any(), any()) } returns null
         every { Client.move(source, target) } throws HttpException(502, "Bad Gateway")
         every { Client.put(part) } answers { ByteArrayOutputStream() }
@@ -92,4 +103,45 @@ class WebDavCopyMoveTest {
         verify(exactly = 0) { Client.delete(source) }
         verify { Client.delete(part) }
     }
+
+    @Test(timeout = 10_000)
+    fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        val server = target.fileSystem.provider()
+        val response = Client.findProperties(source, true)
+        var size = 3L
+        every { response.size } answers { size }
+        every { Client.findProperties(source, any()) } answers {
+            if (size != 3L) org.junit.Assert.assertTrue(FreshFileAttributes.required)
+            response
+        }
+        every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        // The shared response now reports four bytes for the target as well. Only the source grew.
+        every { server.newInputStream(target) } returns byteArrayOf(1, 2, 3).inputStream()
+        every { Client.put(part) } answers {
+            object : ByteArrayOutputStream() {
+                override fun close() { size = 4L }
+            }
+        }
+
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            byteArrayOf(1, 2, 3, 4).inputStream()
+        }
+        assertThrows(FileInUseException::class.java) { WebDavCopyMove.move(source, target, options) }
+
+        verify(exactly = 0) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 1) { server.delete(target) }
+    }
+    @Test(timeout = 10_000)
+    fun aStaleListingDoesNotRefuseAnUnchangedMove() {
+        val response = Client.findProperties(source, true)
+        every { response.size } answers { if (FreshFileAttributes.required) 3L else 2L }
+        every { Client.get(source) } answers { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+
+        WebDavCopyMove.move(source, target, options)
+
+        verify(exactly = 1) { Client.delete(source) }
+        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
+    }
+
 }

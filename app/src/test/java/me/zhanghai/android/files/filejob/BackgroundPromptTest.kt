@@ -14,8 +14,12 @@ import android.content.Intent
 import android.os.Looper
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.IOException
 import java.net.URI
+import java.time.Duration
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
@@ -25,6 +29,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.util.getArgs
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultProvider
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -141,20 +146,67 @@ class BackgroundPromptTest : FileJobTestBase() {
         clearVault()
         runCatching { FileSystemProvider.installProvider(ContentFileSystemProvider) }
         val entry = Vault.store.add("/storage/emulated/0/secret.txt", "old".byteInputStream())
-        val file = Paths.get(URI(VaultProvider.grant(entry).toString()))
-        assertEquals("secret.txt", file.fileName.toString())
+        // The editor receives its grant from an unlocked vault, before attempting the refused save.
+        VaultSession.unlock {}
+        try {
+            val file = Paths.get(URI(VaultProvider.grant(entry).toString()))
+            assertEquals("secret.txt", file.fileName.toString())
 
-        FileJobService.write(file, "new".toByteArray(), context, null, null)
-        val (notification, intent) = question(FileJobErrorDialogActivity::class.java)
+            FileJobService.write(file, "new".toByteArray(), context, null, null)
+            val (notification, intent) = question(FileJobErrorDialogActivity::class.java)
 
-        assertTrue(string(R.string.file_job_write_error_title) in notification.texts())
-        assertEquals(emptyList<String>(), notification.texts().filter { "secret" in it })
-        assertTrue(intent.extras!!.getArgs<FileJobErrorDialogFragment.Args>().namesVaultFiles)
-        val message = answer(FileJobErrorDialogActivity::class.java, DialogInterface.BUTTON_NEGATIVE)
-        assertTrue(message, "“secret.txt”" in message)
+            assertTrue(string(R.string.file_job_write_error_title) in notification.texts())
+            assertEquals(emptyList<String>(), notification.texts().filter { "secret" in it })
+            assertTrue(intent.extras!!.getArgs<FileJobErrorDialogFragment.Args>().namesVaultFiles)
+            val message = answer(FileJobErrorDialogActivity::class.java, DialogInterface.BUTTON_NEGATIVE)
+            assertTrue(message, "“secret.txt”" in message)
+            awaitIdle()
+            assertEquals("old", Vault.store.open(entry).use { it.readBytes().decodeToString() })
+            clearVault()
+        } finally {
+            VaultSession.lock()
+        }
+    }
+
+    /** Android takes the dialog down for its memory, then Ordo is opened from the launcher: the job must not wait forever. */
+    @Test
+    fun aQuestionThatAndroidTookDownIsAskedAgain() {
+        BackgroundActivityStarter.initialize(RuntimeEnvironment.getApplication())
+        val locked = file("src/a.txt")
+        fs.beforeRead = { if (it == locked.path()) throw java8.nio.file.AccessDeniedException(it.toString()) }
+        val target = dir("target")
+        FileJobService.copy(listOf(locked.path()), target.path(), context)
+        val (_, intent) = question(FileJobErrorDialogActivity::class.java)
+        notificationManager.cancelAll()
+        Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, intent).setup().pause().stop().destroy()
+        assertEquals(1, FileJobService.runningJobCount)
+
+        mockkObject(BackgroundActivityStarter)
+        every { BackgroundActivityStarter.isInForeground } returns true
+        val home = Robolectric.buildActivity(Activity::class.java).setup()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        fun nextQuestion() = generateSequence { shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity }
+            .single { it.component?.className == FileJobErrorDialogActivity::class.java.name }
+        val dropped = nextQuestion() // No Activity created, hence no destruction callback either.
+        home.pause().resume()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        val again = nextQuestion()
+        val key = "me.zhanghai.android.files.extra.QUESTION_ID"
+        assertEquals(intent.getIntExtra(key, 0), dropped.getIntExtra(key, -1))
+        assertEquals(intent.getIntExtra(key, 0), again.getIntExtra(key, -1))
+        Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, again).setup()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
         awaitIdle()
-        assertEquals("old", Vault.store.open(entry).use { it.readBytes().decodeToString() })
-        clearVault()
+
+        // Answered: nothing is asked again.
+        home.pause().resume()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+        home.pause().stop().destroy()
+        unmockkObject(BackgroundActivityStarter)
     }
 
     /** Opening a file, sharing or installing is no question: started once, never kept to be started again. */

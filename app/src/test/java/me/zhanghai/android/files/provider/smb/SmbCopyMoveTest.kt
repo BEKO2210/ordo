@@ -20,8 +20,11 @@ import io.mockk.verify
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
+import java8.nio.file.LinkOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.smb.client.Authority
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
@@ -48,7 +51,10 @@ class SmbCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers {
+            secondArg<(Path) -> Unit>()(part)
+            every { Client.getPathInformation(target, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 2)
+        }
         every { Client.delete(any()) } just runs
         every { Client.setFileInformation(any(), any(), any()) } just runs
     }
@@ -126,7 +132,7 @@ class SmbCopyMoveTest {
             error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
-        every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers { lastArg<(Long) -> Unit>()(3) }
         every { Client.delete(source) } throws error(NtStatus.STATUS_IO_TIMEOUT)
         every {
             source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
@@ -135,6 +141,152 @@ class SmbCopyMoveTest {
         verify { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
         verify(exactly = 0) { target.fileSystem }
+    }
+
+    @Test(timeout = 10_000)
+    fun initiallyZeroSourceSizeUsesTheTransferredBytesAndRechecksTheId() {
+        val server = target.fileSystem.provider()
+        sameShare("smb://server/share/a", "smb://server/share/b")
+        var length = 0L
+        var id = 1L
+        every { Client.getPathInformation(source, true) } answers {
+            FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                length, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, id)
+        }
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers {
+            lastArg<(Long) -> Unit>()(1)
+            lastArg<(Long) -> Unit>()(2)
+            length = 3
+        }
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            "abc".byteInputStream()
+        }
+        for (swap in listOf(false, true)) {
+            length = 0
+            every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+            every { server.newInputStream(target) } answers {
+                if (swap) id = 9
+                "abc".byteInputStream()
+            }
+            if (swap) assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+            else SmbCopyMove.move(source, target, replace)
+        }
+        verify(exactly = 1) { Client.delete(source) }
+        verify(exactly = 0) { server.delete(target) }
+    }
+
+    @Test(timeout = 10_000)
+    fun lateServerSizeAllowsMovingAfterOneCompleteRead() {
+        val server = target.fileSystem.provider()
+        every { Client.getPathInformation(source, true) } returns
+            FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers { lastArg<(Long) -> Unit>()(4) }
+        every { server.newInputStream(target) } returns ByteArray(4).inputStream()
+
+        SmbCopyMove.move(source, target, replace)
+
+        verify(exactly = 1) { server.newInputStream(target) }
+        verify(exactly = 1) { Client.delete(source) }
+    }
+
+    @Test(timeout = 10_000)
+    fun aShortPublishedServerCopyKeepsTheSource() {
+        val server = target.fileSystem.provider()
+        every { Client.getPathInformation(source, true) } returns
+            FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers { lastArg<(Long) -> Unit>()(4) }
+        every { server.newInputStream(target) } returns ByteArray(3).inputStream()
+
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = 1) { server.newInputStream(target) }
+        verify(exactly = 0) { Client.delete(source) }
+    }
+
+    @Test(timeout = 10_000)
+    fun rollbackDoesNotDeleteAnotherFileWithTheSameSizeAndTime() {
+        val server = target.fileSystem.provider()
+        sameShare("smb://server/share/a", "smb://server/share/b")
+        every { Client.getPathInformation(source, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers { lastArg<(Long) -> Unit>()(3) }
+        every { Client.delete(source) } answers {
+            every { Client.getPathInformation(target, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 3)
+            throw error(NtStatus.STATUS_ACCESS_DENIED)
+        }
+
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = 1) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 0) { server.delete(target) }
+    }
+
+    @Test(timeout = 10_000)
+    fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        val server = target.fileSystem.provider()
+        var metadata = information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
+        every { Client.getPathInformation(source, true) } answers {
+            if (metadata.endOfFile != 3L) org.junit.Assert.assertTrue(FreshFileAttributes.required)
+            metadata
+        }
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers {
+            lastArg<(Long) -> Unit>()(3)
+            metadata = FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
+        }
+
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            byteArrayOf(1, 2, 3, 4).inputStream()
+        }
+        assertThrows(FileInUseException::class.java) { SmbCopyMove.move(source, target, replace) }
+
+        verify(exactly = 0) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 1) { server.delete(target) }
+    }
+
+    @Test(timeout = 10_000)
+    fun aNewSourceIdWithTheSameSizeAndTimePreventsDelete() = checkSourceSwap(false)
+
+    @Test(timeout = 10_000)
+    fun aNewSourceIdAfterALostDeleteReplyPreventsRollback() = checkSourceSwap(true)
+
+    private fun checkSourceSwap(afterDelete: Boolean) {
+        sameShare("smb://server/share/a", "smb://server/share/b")
+        var id = 1L
+        every { Client.getPathInformation(source, true) } answers {
+            information(FileAttributes.FILE_ATTRIBUTE_NORMAL, id)
+        }
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers {
+            lastArg<(Long) -> Unit>()(3)
+            if (!afterDelete) id = 3L
+        }
+        every { Client.delete(source) } answers {
+            id = 3L
+            throw error(NtStatus.STATUS_IO_TIMEOUT)
+        }
+
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = if (afterDelete) 1 else 0) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
     }
 
     @Test(timeout = 10_000)

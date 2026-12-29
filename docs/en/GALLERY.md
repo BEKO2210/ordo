@@ -56,6 +56,8 @@ The manual regression test is in [e2e/gallery-selection-review.md](../../e2e/gal
 
 The gallery and file list use the same Coil loader. For HEIC/HEIF, AVIF, and JPEG XL, it inspects file contents rather than only the extension or MIME type. Android's platform decoder remains the first path; the native fallback is used only if a small sample cannot be decoded. The image viewer does not send these formats to the tile decoder, which does not support them, and limits fallback decoding to 4,096 pixels per edge.
 
+For these formats the fallback decoder checks for cancellation between reads and before native decoding. A native call already in progress may still run to completion.
+
 ## Refresh and access
 
 While the gallery is visible, it observes MediaStore Images. Many notifications during copying or deletion are combined using the same throttled refresh as on the home screen. Without storage access, the familiar permission action appears instead of the gallery. The overflow-menu item **View as list** continues to open the existing image file list.

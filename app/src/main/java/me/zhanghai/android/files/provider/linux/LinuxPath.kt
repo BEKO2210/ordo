@@ -31,6 +31,7 @@ import me.zhanghai.android.files.compat.opPackageNameCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringListPath
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.root.RootablePath
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.readParcelable
@@ -89,16 +90,18 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
 
     // Ordo: judged by where the path leads (see rootCheck), so /sdcard (a symlink to the primary volume) needs no root,
     // and no "..", or symlink a user can write into a volume, makes root reach for something else.
+    // A literal U+FFFD round-trips. Only a lossy decoding could hide a symlink from lstat.
+    private fun losesPathBytes(): Boolean =
+        '\uFFFD' in toString() && toString().toByteString() != toByteString()
+
     override fun isRootRequired(isAttributeAccess: Boolean, noFollowLinks: Boolean): Boolean {
-        // toFile()/toString() replaces invalid path bytes with U+FFFD, so lstat would miss a real symlink and root
-        // could follow it: refuse root whenever the string path is lossy.
-        if ('\uFFFD' in toString()) return false
+        if (losesPathBytes()) return false
         return rootCheckMemoized(toFile(), noFollowLinks, isAttributeAccess, { isRootRequired(it, isAttributeAccess) }) ==
             RootCheck.ROOT
     }
 
     override fun followsSharedSymlink(noFollowLinks: Boolean): Boolean {
-        if ('\uFFFD' in toString()) return true
+        if (losesPathBytes()) return true
         return rootCheck(toFile(), noFollowLinks, { isRootRequired(it, false) }) == RootCheck.SHARED_SYMLINK
     }
 

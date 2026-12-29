@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filejob
 
 import java.io.File
 import java.io.IOException
+import java.io.FileOutputStream
 import java8.nio.file.Path
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.provider.common.toJournalPath
@@ -26,17 +27,44 @@ internal class RunningJobs(private val directory: File) {
         }
     }
 
+    // No names and no success count. A kill between unlink and recording its result
+    // cannot be distinguished from a kill just before unlink.
+    fun deleting(id: Int) {
+        try {
+            directory.mkdirs()
+            FileOutputStream(File(directory, "delete-$id")).use { it.fd.sync() }
+        } catch (e: IOException) {
+            // The cleanup itself may be what makes space for a marker again.
+            e.printStackTrace()
+        }
+    }
+
+    fun deletionReported(id: Int) {
+        File(directory, "delete-$id").delete()
+    }
+
+    fun takeInterruptedDeletion(startedAt: Long): Boolean {
+        val records = directory.listFiles { file ->
+            file.name.startsWith("delete-") && file.lastModified() < startedAt
+        }.orEmpty()
+        records.forEach { it.delete() }
+        return records.isNotEmpty()
+    }
+
     fun ended(id: Int) {
         File(directory, id.toString()).delete()
     }
 
     /** The target folders of the jobs that were cut off before [startedAt], when this process began. Told only once. */
     fun takeInterrupted(startedAt: Long): List<Path> =
-        directory.listFiles { file -> file.lastModified() < startedAt }.orEmpty().mapNotNull { file ->
+        directory.listFiles { file ->
+            !file.name.startsWith("delete-") && file.lastModified() < startedAt
+        }.orEmpty().mapNotNull { file ->
             val target = runCatching { file.readText().toJournalPath() }.getOrNull()
             file.delete()
             target
         }.distinct()
 }
 
-internal val runningJobs: RunningJobs by lazy { RunningJobs(File(application.noBackupFilesDir, "running-jobs")) }
+internal val runningJobs: RunningJobs
+    get() = RunningJobs(File(application.noBackupFilesDir, "running-jobs"))

@@ -241,4 +241,22 @@
     <plurals name="video_meter_audio_format">
         <item quantity="other">%1$s ms・%2$s ms、直近1秒で%3$dバッファ</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="other">%1$d 件のコピーを完全に削除しますか？</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="other">%1$d 件のコピーをゴミ箱に移しますか？</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="other">%1$d 件のコピーを削除しますか？</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="other">ほか %1$d グループ</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="other">%1$d 件のコピーを削除しました。各グループに 1 件ずつ残ります。</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="other">%1$d 件のコピーのうち %2$d 件を完全に削除し、残りをゴミ箱に移しました。各グループに 1 件ずつ残ります。</item>
+    </plurals>
 </resources>

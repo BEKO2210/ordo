@@ -581,7 +581,7 @@ class AnalysisDashboard(
     /** What may go without a look has the colour of its part of the bar; the rest is only worth a look and stays quiet. */
     private fun cleanupTone(type: String): KindTone? = when (type) {
         "duplicates" -> Kind.TOOLS
-        "apks" -> Kind.APP
+        "apks", StorageInsights.INSTALLED_APKS -> Kind.APP
         "thumbnails" -> Kind.IMAGE
         "trash", StorageInsights.SYSTEM_TRASH -> Kind.OTHER
         else -> null
@@ -590,7 +590,7 @@ class AnalysisDashboard(
     private fun cleanupSign(type: String): ImageView {
         val drawable = when (type) {
             "duplicates" -> R.drawable.copy_icon_control_normal_24dp
-            "apks" -> R.drawable.android_icon_white_24dp
+            "apks", StorageInsights.INSTALLED_APKS -> R.drawable.android_icon_white_24dp
             "thumbnails" -> R.drawable.image_icon_white_24dp
             "trash", StorageInsights.SYSTEM_TRASH -> R.drawable.delete_icon_white_24dp
             "old" -> R.drawable.history_icon_white_24dp
@@ -606,6 +606,7 @@ class AnalysisDashboard(
 
     private fun bindCleanup(insights: StorageInsights) {
         val colors = mapOf("duplicates" to R.color.chart_cleanup_duplicates, "apks" to R.color.chart_cleanup_apks,
+            StorageInsights.INSTALLED_APKS to R.color.chart_cleanup_apks,
             "thumbnails" to R.color.chart_cleanup_thumbnails, "trash" to R.color.chart_cleanup_trash,
             StorageInsights.SYSTEM_TRASH to R.color.chart_cleanup_trash)
         // Empty folders free no space: their row counts them instead.
@@ -615,14 +616,13 @@ class AnalysisDashboard(
         binding.cleanupHeadline.text = context.getString(
             when {
                 items.isEmpty() -> R.string.analysis_cleanup_none
-                safe.isEmpty() -> R.string.analysis_cleanup_safe_none
+                insights.safeParts.isEmpty() -> R.string.analysis_cleanup_safe_none
                 else -> R.string.analysis_cleanup_headline
             }, size(insights.cleanupTotal)
         )
-        // Only the safe parts make up the bar; a duplicate APK counts in two rows, so it is a guide, not a sum.
-        binding.cleanupBar.isVisible(safe.isNotEmpty() && !isNewDesign)
+        binding.cleanupBar.isVisible(insights.safeParts.isNotEmpty() && !isNewDesign)
         binding.cleanupBar.setParts(
-            safe.map { (if (isNewDesign) cleanupTone(it.first)!!.at(0.2f) else color(colors.getValue(it.first))) to it.second },
+            insights.safeParts.map { (if (isNewDesign) cleanupTone(it.first)!!.at(0.2f) else color(colors.getValue(it.first))) to it.second },
             insights.cleanupTotal
         )
         binding.cleanupList.removeAllViews()
@@ -632,6 +632,7 @@ class AnalysisDashboard(
             val value = if (type == empty) context.resources.getQuantityString(R.plurals.analysis_folder_count,
                 insights.emptyFolders, insights.emptyFolders) else size(bytes)
             val hint = when (type) {
+                "trash" -> context.getString(R.string.analysis_trash_space)
                 "thumbnails" -> context.getString(R.string.analysis_cleanup_thumbnails_hint)
                 StorageInsights.SYSTEM_TRASH -> context.getString(R.string.analysis_cleanup_system_trash_hint)
                 else -> null
@@ -644,6 +645,8 @@ class AnalysisDashboard(
             delay += 50L
         }
         safe.forEach { (type, bytes) -> addRow(type, bytes) }
+        // Keep the way back to the remaining copies without counting them as savings.
+        if (insights.hasKeptCopies && safe.none { it.first == "duplicates" }) addRow("duplicates", 0L)
         if (review.isNotEmpty()) {
             binding.cleanupList.addView(label(context.getString(R.string.analysis_cleanup_review), primary = false).apply {
                 TextViewCompat.setTextAppearance(
@@ -975,6 +978,7 @@ class AnalysisDashboard(
             "large" -> R.string.analysis_cleanup_large
             "old" -> R.string.analysis_cleanup_old
             "apks" -> R.string.analysis_cleanup_apks
+            StorageInsights.INSTALLED_APKS -> R.string.analysis_installed_apks
             "trash" -> R.string.analysis_cleanup_trash
             "thumbnails" -> R.string.analysis_cleanup_thumbnails
             StorageInsights.SYSTEM_TRASH -> R.string.analysis_cleanup_system_trash

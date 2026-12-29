@@ -14,7 +14,10 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.ForeignCopyMove.MoveSource
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.provider.smb.client.FileInformation
@@ -25,7 +28,9 @@ import java.io.InterruptedIOException
 
 internal object SmbCopyMove {
     @Throws(IOException::class)
-    fun copy(source: SmbPath, target: SmbPath, copyOptions: CopyOptions, isPart: Boolean = false) {
+    fun copy(
+        source: SmbPath, target: SmbPath, copyOptions: CopyOptions, isPart: Boolean = false, move: MoveSource? = null
+    ) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -74,7 +79,7 @@ internal object SmbCopyMove {
         // A lost connection leaves half a file that cannot be removed: it must not have the final name.
         if (sourceIsRegularFile && !isPart) {
             ForeignCopyMove.createThroughPart(target) { part ->
-                copy(source, part as SmbPath, ForeignCopyMove.partOptions(copyOptions), true)
+                copy(source, part as SmbPath, ForeignCopyMove.partOptions(copyOptions), true, move)
             }
             return
         }
@@ -86,21 +91,17 @@ internal object SmbCopyMove {
             enumSetOf(FileAttributes.FILE_ATTRIBUTE_NORMAL)
         }
         if (sourceIsRegularFile) {
-            if (targetInformation != null) {
-                try {
-                    Client.delete(target)
-                } catch (e: ClientException) {
-                    val exception = e.toFileSystemException(target.toString())
-                    if (exception !is NoSuchFileException) {
-                        throw exception
-                    }
-                }
+            // The client reports byte deltas. Count each attempt separately if publishing
+            // the part is refused and the provider retries at the final name.
+            var written = 0L
+            fun count(bytes: Long) {
+                written += bytes
+                copyOptions.progressListener?.invoke(bytes)
             }
             try {
-                Client.copyFile(
-                    source, target, copyOptions.copyAttributes, copyOptions.noFollowLinks,
-                    copyOptions.progressIntervalMillis, copyOptions.progressListener
-                )
+                Client.copyFile(source, target, copyOptions.copyAttributes, copyOptions.noFollowLinks,
+                    copyOptions.progressIntervalMillis, if (move == null) copyOptions.progressListener else ::count)
+                if (move != null) move.first = move.first.verified(written)
             } catch (e: ClientException) {
                 (e.cause as? InterruptedIOException)?.let { throw it }
                 e.maybeThrowInvalidFileNameException(target.toString())
@@ -232,38 +233,31 @@ internal object SmbCopyMove {
                 throw e.toFileSystemException(target.toString())
             }
         }
-        var renameSuccessful = false
         try {
             Client.rename(source, target)
-            renameSuccessful = true
+            copyOptions.progressListener?.invoke(sourceInformation.endOfFile)
+            return
         } catch (e: ClientException) {
             if (copyOptions.atomicMove) {
                 e.maybeThrowAtomicMoveNotSupportedException(source.toString(), target.toString())
                 e.maybeThrowInvalidFileNameException(target.toString())
                 throw e.toFileSystemException(source.toString(), target.toString())
             }
-            // Ignored.
         }
-        if (renameSuccessful) {
-            copyOptions.progressListener?.invoke(sourceInformation.endOfFile)
-            return
-        }
-        if (copyOptions.atomicMove) {
-            throw AssertionError()
-        }
-        var copyOptions = copyOptions
-        if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
-            copyOptions = CopyOptions(
-                copyOptions.replaceExisting, true, false, true, copyOptions.progressIntervalMillis,
-                copyOptions.progressListener
-            )
-        }
-        copy(source, target, copyOptions)
+        fun attributes() = SmbFileAttributeView(source, true).readAttributes()
+        val before = FreshFileAttributes.read { FileSnapshot.from(source, attributes()) }
+        val state = before.state?.let { MoveSource(before) }
+        copy(source, target, CopyOptions(false, true, false, true, copyOptions.progressIntervalMillis,
+            copyOptions.progressListener), move = state)
+        val rollback = ForeignCopyMove.rollbackFor(source, target, state?.first, {
+            before.key == attributes().fileKey()
+        }) { SmbFileAttributeView(target, true).readAttributes() }
+        ForeignCopyMove.requireUnchanged(source, state, rollback, ::attributes)
         try {
             Client.delete(source)
         } catch (e: ClientException) {
             val exception = e.toFileSystemException(source.toString())
-            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            rollback(exception)
             throw exception
         }
     }

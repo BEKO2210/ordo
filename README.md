@@ -15,7 +15,7 @@
   <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.4.0" src="https://img.shields.io/badge/release-1.4.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="4,222 tests" src="https://img.shields.io/badge/tests-4,222-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="4,944 tests" src="https://img.shields.io/badge/tests-4,944-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
@@ -28,15 +28,14 @@
 
 <!-- AUTO:new -->
 > **New in 1.4.0**
-> - New design to switch on: Settings, Appearance, Design. Also in Images, Music, Video and the picture editor
-> - 12 accent colors and 10 folder colors with a preview
-> - Ordo Images: its own settings, hide albums
-> - Picture editor: slimmer panel, more room for the photo
-> - PDF: go to a page, remembers the last page, dark pages
-> - Video up to 3x
-> - Quick access: hold an entry to remove it
-> - Saved APKs show up at once
+> - New design with 12 accent colors: Settings, Appearance
+> - Images: a timeline of large and small tiles, new crop frame, sharing asks which version
+> - One tap leads home, larger previews of recent files
+> - Video: playlists, play videos as music, up to 3x
+> - “Show in folder” leads you visibly to the file
+> - PDF: go to a page, remembers the last one, dark pages
 > - Tap a ZIP: open it or extract it
+> - Copying, moving and backups better protected against interruptions
 >
 > [All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)
 <!-- /AUTO:new -->
@@ -63,8 +62,8 @@ A file manager must never lose a file. A large part of our tests checks exactly 
 
 | | |
 |---:|---|
-| **4,222** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
-| **109** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
+| **4,944** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
+| **110** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
 | **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |
 | **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |
 
@@ -76,6 +75,8 @@ A test that found a bug stays, so the same bug is noticed if it ever comes back.
 ### Everything has its place.
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
+
+While Ordo replaces a picture or saves a local file, its folder and parent folders may be in use. When moving or permanently deleting files, you can retry, skip a busy folder or cancel the operation.
 
 In the New design, tapping an installed app opens an action sheet with its icon and name, plus symbols for Open, App info, Save APK and Uninstall. Open appears only for launchable apps; Uninstall only for non-system apps. Classic keeps its text popup.
 
@@ -116,7 +117,13 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 
 ### See where the space went.
 
-Storage analysis makes large folders and file types visible. Review large files, duplicates, old APKs and long-unused files before deciding what to remove.
+Storage analysis makes large folders and file types visible. Review large files, duplicates, APKs and files unchanged for six months before deciding what to remove.
+
+In Duplicates, one copy stays. Your folders such as DCIM come first, followed by app and messenger folders, then caches and thumbnails. Within each group Ordo prefers the oldest copy. Analysis hides picture edit files and their backups, including numbered backups. Duplicate checks skip edited pictures and check for new edits again before removal. “Select extra copies” skips the first copy in each group and files in `Android/media`. The confirmation shows which copy stays and where before listing the copies to remove. Even when you select more than three groups, you can scroll through every file marked for permanent deletion. The notification shows how much data Ordo has checked and lets you cancel. The last copy stays visible until the next scan. Tap it to open its folder. If you select every known copy in a folder, the confirmation names them first.
+
+Undo appears briefly on the current Ordo screen. It restores files from the trash. For a permanently deleted duplicate, it can recreate the contents from the unchanged kept copy if the old name is free. This recreates the file contents only. Entries removed from playlists and other lists stay removed. The restore job continues if you leave the analysis. Each Undo applies to its own result. If Ordo closes before showing the cleanup result, check the folders and trash. Cleanup can continue even if there is no space to save a reminder. Undo does not survive a process restart.
+
+Only APKs with the same or a newer version installed count towards safe cleanup. Backups in `Download/Ordo APKs` are excluded. Empty the trash to free the space.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/analysis.webp" width="49%" alt="Storage usage by type, new and classic">
@@ -250,6 +257,12 @@ Network use follows the features you choose: your own servers, the FTP server, s
 
 Vault keys stay in Android Keystore. App data is excluded from Android cloud backup and device transfer. The built-in FTP server starts with password protection and read-only access; FTP transfers are unencrypted, so use a trusted network.
 
+When you open a local or server file in another app, that app can save changes to the original if the storage allows it. Temporary copies, including files opened from an archive, are read-only. Cut-outs, object removal and upscaling are steps in the same edit. When you save a copy, Ordo uses your current setting for location and camera details. Locking the vault closes its viewers. A restore you already started continues. Ordo updates pinned shortcuts to point to the restored files where Android supports it. Including the vault in a backup requires authentication before choosing a destination.
+
+If Ordo stops while moving files into the vault, it resumes removing those files from playback history, playlists and cached previews the next time it starts.
+
+Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwords as sensitive. Turning off crash reports stops Ordo from saving new reports and discards pending ones.
+
 [Privacy policy](https://beko2210.github.io/ordo/privacy.html) · [Legal notice](https://beko2210.github.io/ordo/imprint.html) · [Permission inventory](docs/en/PLAY-BERECHTIGUNGEN.md) · [Report a security issue](SECURITY.md)
 
 ## On-device AI
@@ -276,7 +289,7 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
 
-The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use and save results as new copies. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
+The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use. After an AI edit, Save immediately creates a copy and shows its thumbnail, name and folder. You can share it, return to your place in the list or view the copy. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
 
 ## Installation
 
@@ -316,7 +329,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 109 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 91 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 4222 tests in 672 test classes in `app/src/test`.
+Device tests: 110 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 92 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 4944 tests in 721 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

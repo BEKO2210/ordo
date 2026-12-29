@@ -52,6 +52,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.viewer.image.bindFileSharing
+import me.zhanghai.android.files.viewer.image.shareFiles
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
@@ -65,7 +67,6 @@ import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
@@ -86,8 +87,7 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.createSendStreamIntent
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
@@ -158,6 +158,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        bindFileSharing()
         recentAdapter = RecentFileAdapter(
             onClick = { file ->
                 startActivitySafe(
@@ -172,6 +173,11 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             // No centring snap: it kept the first and last file half outside the row. The row scrolls freely under
             // its padding, so the first file starts at the padding and the last ends there.
             clipToPadding = false
+            if (Settings.isNewDesign) addOnLayoutChangeListener { view, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) view.post {
+                    if (_binding?.recentList === view) recentAdapter.notifyDataSetChanged()
+                }
+            }
         }
         tileAdapter = TileAdapter()
         binding.categoryList.apply {
@@ -255,7 +261,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         Settings.HOME_RECENT_VIEW.observe(viewLifecycleOwner) { view ->
             val isRow = view == RECENT_VIEW_ROW
             if (recentAdapter.isRow != isRow || binding.recentList.layoutManager == null) {
-                val recentColumns = homeRecentColumns(homeWidthDp())
+                val recentColumns = homeRecentColumns(homeWidthDp(), Settings.isNewDesign)
                 recentAdapter.columns = recentColumns
                 binding.recentList.layoutManager = if (isRow) {
                     LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -409,13 +415,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         when (action) {
             R.id.action_show_in_folder -> showInFolder(file.path)
             R.id.action_open_with -> startActivitySafe(
-                file.path.fileProviderUri.createViewIntent(file.mimeType)
-                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                file.path.createOpenIntent(file.mimeType)
                     .withChooser()
             )
-            R.id.action_share -> startActivitySafe(
-                listOf(file.path.fileProviderUri).createSendStreamIntent(listOf(file.mimeType)).withChooser()
-            )
+            R.id.action_share -> shareFiles(listOf(file.path), listOf(file.mimeType))
             R.id.action_copy_to, R.id.action_move_to -> {
                 pendingTransfer = (action == R.id.action_copy_to) to file.path
                 transferTargetLauncher.launch(file.path.parent)
@@ -654,8 +657,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             tileAdapter.columns = categoryColumns
             binding.categoryList.layoutManager = tileAdapter.createLayoutManager(requireContext())
         }
-        val recentColumns = homeRecentColumns(widthDp)
-        recentAdapter.nameLines = homeRecentNameLines(widthDp)
+        val recentColumns = homeRecentColumns(widthDp, Settings.isNewDesign)
+        recentAdapter.nameLines = homeRecentNameLines(widthDp, Settings.isNewDesign)
         if (recentAdapter.columns != recentColumns) {
             recentAdapter.columns = recentColumns
             if (!recentAdapter.isRow) {
@@ -699,7 +702,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         recentAdapter.items = if (recentAdapter.isRow) {
             files
         } else {
-            files.take(homeRecentGridRows(homeHeightDp()) * recentAdapter.columns)
+            files.take(homeRecentGridRows(homeHeightDp(), Settings.isNewDesign, resources.configuration.fontScale) * recentAdapter.columns)
         }
     }
 

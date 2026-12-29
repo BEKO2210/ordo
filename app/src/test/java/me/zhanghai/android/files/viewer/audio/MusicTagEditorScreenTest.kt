@@ -110,6 +110,31 @@ class MusicTagEditorScreenTest {
         window.decorView.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.text?.toString()
 
     @Test
+    fun backAsksBeforeDiscardAndRotationDoesNotAcceptAnExternalChange() {
+        val file = song("rotation")
+        val controller = launch(file)
+        waitFor("the fields") { controller.get().field(TagField.TITLE).isEnabled }
+        controller.get().type(TagField.TITLE, "Draft")
+        controller.get().onBackPressedDispatcher.onBackPressed()
+        idle()
+        latestDialog()!!.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        assertFalse(controller.get().isFinishing)
+        SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Outside")), File(folder.root, "backups"))
+        controller.recreate()
+        val editor = controller.get()
+        waitFor("the draft") { editor.value(TagField.TITLE) == "Draft" && editor.saveItem().isEnabled }
+        editor.save()
+        latestDialog()!!.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        waitFor("the conflict") { editor.notice().isShown }
+        assertEquals(editor.getString(R.string.music_tag_changed),
+            editor.findViewById<TextView>(R.id.noticeText).text.toString())
+        assertEquals("Outside", SongTagIo.read(file)[TagField.TITLE])
+        assertEquals("Draft", editor.value(TagField.TITLE))
+        assertFalse(editor.isFinishing)
+    }
+
+    @Test
     fun theFieldsShowTheSongsTags() {
         val file = song("a", tags = mapOf(TagField.TITLE to "Nachtfahrt", TagField.ARTIST to "Zoë", TagField.YEAR to "2026"))
         val activity = open(file)

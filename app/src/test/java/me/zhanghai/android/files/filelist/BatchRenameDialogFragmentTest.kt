@@ -22,6 +22,11 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.provider.document.DocumentFileSystem
+import me.zhanghai.android.files.provider.document.DocumentFileSystemProvider
+import me.zhanghai.android.files.provider.sftp.SftpFileSystem
+import me.zhanghai.android.files.provider.sftp.SftpFileSystemProvider
+import me.zhanghai.android.files.provider.sftp.client.Authority
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +34,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -40,6 +47,7 @@ import org.robolectric.shadows.ShadowDialog
 /** Batch rename: title, live preview, validation, and renameFiles callback. */
 @RunWith(RobolectricTestRunner::class)
 class BatchRenameDialogFragmentTest {
+    @get:Rule val folder = TemporaryFolder()
     private lateinit var controller: ActivityController<AppCompatActivity>
 
     @Before
@@ -172,6 +180,45 @@ class BatchRenameDialogFragmentTest {
             Host.renames!!.map { it.first.name to it.second }
         )
         assertFalse(dialog.isShowing)
+    }
+
+    @Test
+    fun networkFolderAndNeighbourBothReachPreviewAndJob() {
+        val remote = SftpFileSystem(io.mockk.mockk<SftpFileSystemProvider>(), Authority("host", 22, "user"))
+        val files = listOf(fileItem("/trip.jpg", true), fileItem("/trip.jpg.ordo-edit.json"))
+            .map { it.copy(path = remote.getPath(it.path.toString())) }
+        val dialog = show(files)
+        assertEquals(2, dialog.preview().lines().size)
+        dialog.clickOk()
+        assertEquals(files, Host.renames!!.map { it.first })
+    }
+
+    @Test
+    fun previewUsesOnlyLoadedAttributes() {
+        val provider = io.mockk.mockk<DocumentFileSystemProvider>()
+        val disk = DocumentFileSystem(provider, android.net.Uri.parse("content://test/tree/album"))
+        val files = listOf(fileItem("/trip.jpg"), fileItem("/trip.jpg.ordo-edit.json", true))
+            .map { it.copy(path = disk.getPath(it.path.toString())) }
+        val dialog = show(files)
+        assertEquals(2, dialog.preview().lines().size)
+        dialog.clickOk()
+        assertEquals(files, Host.renames!!.map { it.first })
+        io.mockk.verify(exactly = 0) { provider.readAttributes(any(), BasicFileAttributes::class.java, *anyVararg()) }
+    }
+
+    @Test
+    fun selectedPictureAndRecipesProduceOnlyOneRenameAfterRecreation() {
+        val picture = folder.newFile("a.jpg").apply { writeText("picture") }
+        val edit = folder.newFile("a.jpg.ordo-edit.json").apply { writeText("opaque") }
+        val backup = folder.newFile("a.jpg.ordo-edit.json.bak").apply { writeText("older") }
+        show(listOf(picture, edit, backup).map { fileItem(it.path) }).patternEdit().setText("Trip_{n}")
+        controller.recreate()
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals("a.jpg → Trip_01.jpg", dialog.preview())
+        dialog.clickOk()
+        assertEquals(listOf("a.jpg" to "Trip_01.jpg"), Host.renames!!.map { it.first.name to it.second })
+        assertNull(dialog.patternLayout().error)
     }
 
     @Test

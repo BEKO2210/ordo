@@ -5,9 +5,13 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.system.Os
 import android.system.OsConstants
@@ -43,6 +47,7 @@ import me.zhanghai.android.files.backup.parseVaultIndex
 import me.zhanghai.android.files.backup.vaultIndexText
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.backup.EXTERNAL_STORAGE_AUTHORITY
 import me.zhanghai.android.files.backup.deleteUnfinishedBackup
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.vault.Vault
@@ -57,6 +62,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
@@ -70,6 +76,40 @@ import org.robolectric.shadows.ShadowToast
     instrumentedPackages = [ARCHIVER_PACKAGE]
 )
 class ArchiveBackupRestoreTest : FileJobTestBase() {
+
+    @Test(timeout = 9000)
+    fun generatedBackupsRestoreTheWholeTree() {
+        // The backup format records files and their ancestors. Empty folders have no entry.
+        draws(12620, count = 16, generate = { List(128) { legalName() }.joinToString("\n").toByteArray() }) { input ->
+            val names = input.decodeToString().lines().filter { it.isValidNewFileName }
+            if (names.isEmpty()) return@draws
+            val docs = File(storage, "Docs")
+            try {
+                ShadowToast.reset()
+                val expected = names.mapIndexed { index, name ->
+                    val path = "$index/$name"
+                    val data = Random(index).nextBytes(index)
+                    File(docs, path).apply { parentFile!!.mkdirs(); writeBytes(data) }
+                    path to data.toList()
+                }.toMap()
+                runBackup(docs)
+                val saved = status() as BackupStatus.Done
+                check(saved.fileCount == expected.size && saved.skipped.isEmpty())
+                check(docs.deleteRecursively())
+                val done = restore(Uri.fromFile(target), saved.fileCount, saved.size) as BackupStatus.RestoreDone
+                check(done.failed == 0 && done.restored == expected.size)
+                val files = docs.walkTopDown().filter { it.isFile }.associate {
+                    it.relativeTo(docs).path to it.readBytes().toList()
+                }
+                check(files == expected)
+                check(docs.list()!!.toSet() == names.indices.map { it.toString() }.toSet())
+            } finally {
+                if (docs.exists()) check(docs.deleteRecursively())
+                if (target.exists()) check(target.delete())
+            }
+        }
+    }
+
     private lateinit var storage: File
 
     /** What the backup target's file system reports: size of the picked file, and free space. */
@@ -210,6 +250,134 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
         return job
     }
 
+    class BackupProvider : android.content.ContentProvider() {
+        lateinit var archive: File
+        var writeOnly = false
+        var synced = false
+        var reopened = false
+        var onReopen: (File) -> Unit = {}
+
+        override fun onCreate() = true
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+            if (mode == "r") {
+                if (writeOnly) throw java.io.FileNotFoundException("Upload only")
+                if (synced) {
+                    reopened = true
+                    onReopen(archive)
+                }
+                if (!archive.isFile) throw java.io.FileNotFoundException(archive.path)
+            }
+            return ParcelFileDescriptor.open(archive, ParcelFileDescriptor.parseMode(mode))
+        }
+        override fun getType(uri: Uri) = "application/zip"
+        override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
+        override fun insert(uri: Uri, values: android.content.ContentValues?) = null
+        override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
+        override fun update(uri: Uri, values: android.content.ContentValues?, s: String?, a: Array<String>?) = 0
+    }
+
+    private fun documentBackup(
+        authority: String = EXTERNAL_STORAGE_AUTHORITY,
+        reportZero: Boolean = false,
+        missingWriterStat: Boolean = false,
+        onReopen: (File) -> Unit = {}
+    ): BackupStatus {
+        val provider = Robolectric.buildContentProvider(BackupProvider::class.java).create(authority).get()
+        provider.archive = target.apply { writeBytes(byteArrayOf()) }
+        provider.writeOnly = authority != EXTERNAL_STORAGE_AUTHORITY
+        provider.onReopen = onReopen
+        every { Os.fsync(any()) } answers { provider.synced = true }
+        every { Os.fstat(any()) } answers {
+            if (missingWriterStat && provider.synced && !provider.reopened) {
+                throw android.system.ErrnoException("fstat", OsConstants.ENOSYS)
+            }
+            // ExternalStorageProvider can write directly and return a FUSE descriptor for reads.
+            val dev = if (provider.reopened) 2L else 1L
+            StructStat(dev, 1, OsConstants.S_IFREG, 1, 0, 0, 0,
+                if (reportZero) 0L else target.length(), 0, 0, 0, 4096, 0)
+        }
+        val uri = DocumentsContract.buildDocumentUri(authority, "primary:backup.zip")
+        file("DCIM/a.jpg", "a", storage)
+        val job = BackupJob(listOf(File(storage, "DCIM").path()), false, uri, null)
+        BackupStatusLiveData.value = BackupStatus.Running(job.id, -1, null)
+        job.runJobOk()
+        assertTrue(provider.synced)
+        return status()
+    }
+
+    @Test
+    fun externalDocumentReadThroughAnotherDeviceKeepsTheCompletedBackup() {
+        var reopened = false
+        val done = documentBackup { reopened = true } as BackupStatus.Done
+        assertTrue(reopened)
+        assertEquals(1, done.fileCount)
+        assertTrue(target.length() > 0)
+    }
+
+    @Test
+    fun missingExternalDocumentFailsAfterClose() {
+        val failed = documentBackup { assertTrue(it.delete()) } as BackupStatus.Failed
+        assertEquals(string(R.string.backup_failed_target_gone), failed.message)
+    }
+
+    @Test
+    fun missingExternalDocumentFailsEvenWhenTheFinalWriterStatIsUnavailable() {
+        val failed = documentBackup(missingWriterStat = true) { assertTrue(it.delete()) } as BackupStatus.Failed
+        assertEquals(string(R.string.backup_failed_target_gone), failed.message)
+    }
+
+    @Test
+    fun emptyExternalDocumentFailsAfterClose() {
+        val failed = documentBackup { it.writeBytes(byteArrayOf()) } as BackupStatus.Failed
+        assertEquals(string(R.string.backup_failed_target_gone), failed.message)
+    }
+
+    @Test
+    fun shorterExternalDocumentFailsWithoutDeletingItsReplacement() {
+        val failed = documentBackup { it.writeText("other") } as BackupStatus.Failed
+        assertEquals(string(R.string.backup_failed_target_gone), failed.message)
+        assertEquals("other", target.readText())
+    }
+
+    @Test
+    fun uploadOnlyProviderMayReportZeroUntilPublication() {
+        assertTrue(documentBackup("test.upload", reportZero = true) is BackupStatus.Done)
+        assertTrue(target.length() > 0)
+    }
+
+    @Test
+    fun deletingTheOpenZipNeverReportsSuccess() {
+        file("DCIM/a.jpg", "a", storage)
+        every { Os.fsync(any()) } answers { assertTrue(target.delete()) }
+        runBackup(File(storage, "DCIM"))
+        assertEquals(string(R.string.backup_failed_target_gone), (status() as BackupStatus.Failed).message)
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun emptyingTheZipNeverReportsSuccess() {
+        file("DCIM/a.jpg", "a", storage)
+        every { Os.fsync(any()) } answers { target.writeBytes(byteArrayOf()) }
+        runBackup(File(storage, "DCIM"))
+        assertEquals(string(R.string.backup_failed_target_gone), (status() as BackupStatus.Failed).message)
+    }
+
+    @Test
+    fun onlyARegularFileCanProveTheBackupWasLost() {
+        fun stat(mode: Int, links: Long, size: Long) =
+            StructStat(0, 0, mode, links, 0, 0, 0, size, 0, 0, 0, 4096, 0)
+        val opened = stat(OsConstants.S_IFREG, 1, 0)
+        assertTrue(backupTargetLost(opened, stat(OsConstants.S_IFREG, 0, 500), local = true))
+        assertTrue(backupTargetLost(opened, stat(OsConstants.S_IFREG, 1, 0), local = true))
+        assertFalse(backupTargetLost(opened, stat(OsConstants.S_IFREG, 1, 0), local = false))
+        assertFalse(backupTargetLost(opened, stat(OsConstants.S_IFREG, 1, 500), local = true))
+        assertFalse(backupTargetLost(opened, stat(OsConstants.S_IFIFO, 0, 0), local = true))
+        assertFalse(backupTargetLost(opened, null, local = true))
+        val anonymous = stat(OsConstants.S_IFREG, 0, 0)
+        assertFalse(backupTargetLost(anonymous, stat(OsConstants.S_IFREG, 0, 500), local = false))
+        assertFalse(backupTargetLost(null, anonymous, local = false))
+    }
+
     @Test
     fun backupWritesTheMarkerThenEveryFileByItsPathInStorage() {
         file("DCIM/a.jpg", "a", storage)
@@ -250,29 +418,28 @@ class ArchiveBackupRestoreTest : FileJobTestBase() {
     }
 
     @Test
-    fun backupCapsGrowthButRejectsASourceThatShrinksAfterSizing() {
+    fun backupRejectsASourceThatShrinksAfterSizing() {
         val photo = file("DCIM/a.jpg", "whole", storage)
         var changed = false
-        fs.beforeChannelRead = {
-            if (!changed) {
-                changed = true
-                photo.appendText(" and later")
-            }
-        }
-        runBackup(File(storage, "DCIM"))
-        assertEquals("whole", unzip(target).getValue("DCIM/a.jpg"))
-        assertEquals(5L, (status() as BackupStatus.Done).size)
-
-        changed = false
-        fs.beforeChannelRead = {
-            if (!changed) {
+        fs.beforeChannelRead = { path ->
+            if (path == photo.path() && !changed) {
                 changed = true
                 photo.writeText("cut")
             }
         }
-        ShadowToast.reset()
-        runBackup(File(storage, "DCIM"))
-        assertTrue(status() is BackupStatus.Failed)
+        mockkStatic(DocumentsContract::class)
+        try {
+            every { DocumentsContract.deleteDocument(any(), any()) } answers { File(secondArg<Uri>().path!!).delete() }
+
+            runBackup(File(storage, "DCIM"))
+
+            assertTrue(status() is BackupStatus.Failed)
+            assertFalse(target.exists())
+            assertEquals("cut", photo.readText())
+            assertNull(ShadowToast.getTextOfLatestToast())
+        } finally {
+            unmockkStatic(DocumentsContract::class)
+        }
     }
 
     @Test

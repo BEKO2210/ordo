@@ -6,14 +6,19 @@
 package me.zhanghai.android.files.design
 
 import android.view.View
+import android.view.ViewGroup
+import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.util.getColorByAttr
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -30,6 +35,23 @@ class SettingsLookTest : NewDesignScreens() {
         shoot(activity, "settings", look)
         activity.list().scrollBy(0, 5000)
         shoot(activity, "settings-end", look, sound = false)
+    }
+
+    /** The kit's "more" button is 40 dp wide (a11y-scan on the A15, 29.12.2026). */
+    @Test
+    fun theButtonsOfTheTitleBarAreLargeEnoughToHit() = onEach(Look.DARK, Look.TABLET) {
+        for (activity in listOf(launch<SettingsActivity>(), launch<TrashActivity>())) {
+            settle(activity)
+            val density = activity.resources.displayMetrics.density
+            val bar = activity.findViewById<ViewGroup>(R.id.toolbar)
+            val buttons = bar.children.flatMap { (it as? ActionMenuView)?.children ?: sequenceOf(it) }
+                .filter { it.isClickable && it.isVisible }.toList()
+            assertTrue("${buttons.size} buttons", buttons.size >= 2)
+            for (button in buttons) assertTrue(
+                "$button ${button.width / density} x ${button.height / density}",
+                button.width >= 48 * density - 1 && button.height >= 48 * density - 1
+            )
+        }
     }
 
     /** On a tablet the three sections stand beside each other, each with its card, and their headings on one line. */

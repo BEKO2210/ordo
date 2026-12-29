@@ -368,10 +368,11 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: (List<Path>) -> Unit
     ) {
         directory as? LinuxPath ?: throw ProviderMismatchException(directory.toString())
-        WalkFileTreeSearchable.search(directory, query, intervalMillis, listener)
+        WalkFileTreeSearchable.search(directory, query, intervalMillis, showHiddenFiles, listener)
     }
 
     companion object {

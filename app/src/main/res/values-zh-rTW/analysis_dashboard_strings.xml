@@ -16,7 +16,7 @@
     <string name="analysis_cleanup_none">沒有需要清理的內容，非常整潔。</string>
     <string name="analysis_cleanup_duplicates">重複檔案</string>
     <string name="analysis_cleanup_large">大檔案</string>
-    <string name="analysis_cleanup_old">6 個月未使用</string>
+    <string name="analysis_cleanup_old">6 個月未修改</string>
     <string name="analysis_cleanup_apks">安裝檔（APK）</string>
     <string name="analysis_cleanup_trash">資源回收筒</string>
     <string name="analysis_cleanup_thumbnails">縮圖快取</string>
@@ -42,7 +42,7 @@
         <item quantity="other">另有 %d 個資料夾</item>
     </plurals>
     <string name="analysis_kind_mine">你的檔案</string>
-    <string name="analysis_cleanup_safe_none">沒有可清理的副本、安裝檔、縮圖或資源回收筒內容</string>
+    <string name="analysis_cleanup_safe_none">刪除前請先檢查這些檔案。</string>
     <string name="analysis_cleanup_review">值得看看</string>
     <string name="analysis_folder_apps">應用程式檔案（%s）</string>
     <string name="analysis_folder_hidden">%s（隱藏）</string>

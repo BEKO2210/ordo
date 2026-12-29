@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Intent
 import android.app.Activity
+import android.app.ActivityManager
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
@@ -15,6 +16,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
@@ -126,6 +128,28 @@ class OpenFileActivityLaunchTest {
         ShadowToast.getTextOfLatestToast() == activity.getString(R.string.file_open_unavailable)
 
     @Test
+    fun aFileShortcutReusesItsEditorWindowEvenWhenTheFileHasGoneAway() {
+        val file = shared("Download/draft.txt")
+        openAndWait(file)
+        val editor = started()!!
+        assertTrue(editor.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+        assertEquals(0, editor.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+        assertEquals(0, editor.flags and Intent.FLAG_ACTIVITY_RETAIN_IN_RECENTS)
+        assertEquals(0, editor.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val task = mockk<ActivityManager.AppTask>(relaxed = true)
+        every { task.taskInfo } returns ActivityManager.RecentTaskInfo().apply {
+            baseIntent = editor
+            numActivities = 1
+        }
+        shadowOf(RuntimeEnvironment.getApplication().getSystemService(ActivityManager::class.java))
+            .setAppTasks(listOf(task))
+        assertTrue(file.delete())
+        openAndWait(file)
+        verify(exactly = 1) { task.moveToFront() }
+        assertNull(started())
+    }
+
+    @Test
     fun anIntentWithoutAPathClosesAtOnce() {
         open(Intent(RuntimeEnvironment.getApplication(), OpenFileActivity::class.java))
 
@@ -181,6 +205,8 @@ class OpenFileActivityLaunchTest {
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals(Paths.get(file.canonicalPath).fileProviderUri, intent.data)
         assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+        assertNull(intent.extraPathUri)
     }
 
     @Test

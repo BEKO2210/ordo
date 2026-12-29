@@ -15,6 +15,7 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java.io.IOException
 import java.io.InterruptedIOException
+import me.zhanghai.android.files.filelist.skipsFileListSearch
 import me.zhanghai.android.files.util.composed
 
 object WalkFileTreeSearchable {
@@ -23,12 +24,14 @@ object WalkFileTreeSearchable {
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean = true,
         listener: (List<Path>) -> Unit
     ) {
+        val startDirectory = directory
         val composedQuery = query.composed()
         val paths = mutableListOf<Path>()
         // We cannot use Files.find() or Files.walk() because it cannot ignore exceptions.
-        walkFileTreeForSearch(directory, object : FileVisitor<Path> {
+        walkFileTreeForSearch(directory, showHiddenFiles, object : FileVisitor<Path> {
             private var lastProgressMillis = System.currentTimeMillis()
 
             @Throws(InterruptedIOException::class)
@@ -36,6 +39,9 @@ object WalkFileTreeSearchable {
                 directory: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
+                if (directory != startDirectory && directory.skipsFileListSearch(showHiddenFiles)) {
+                    return FileVisitResult.SKIP_SUBTREE
+                }
                 visit(directory)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -74,7 +80,7 @@ object WalkFileTreeSearchable {
 
             private fun visit(path: Path) {
                 // Exclude the directory being searched.
-                if (path == directory) {
+                if (path == directory || path.skipsFileListSearch(showHiddenFiles)) {
                     return
                 }
                 val fileName = path.fileName
@@ -99,7 +105,7 @@ object WalkFileTreeSearchable {
     // This method traverses the first level first, before diving into child directories.
     // FileVisitResult returned from visitor may be ignored and always considered CONTINUE.
     @Throws(IOException::class)
-    private fun walkFileTreeForSearch(start: Path, visitor: FileVisitor<in Path>): Path {
+    private fun walkFileTreeForSearch(start: Path, showHiddenFiles: Boolean, visitor: FileVisitor<in Path>): Path {
         val attributes = try {
             start.readAttributes(BasicFileAttributes::class.java)
         } catch (ignored: IOException) {
@@ -125,6 +131,8 @@ object WalkFileTreeSearchable {
             visitor.preVisitDirectory(start, attributes)
             try {
                 for (path in directoryStream) {
+                    throwIfInterrupted()
+                    if (path.skipsFileListSearch(showHiddenFiles)) continue
                     val attributes = try {
                         path.readAttributes(BasicFileAttributes::class.java)
                     } catch (ignored: IOException) {

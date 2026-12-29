@@ -86,7 +86,8 @@ fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 3
     window.setBackgroundDrawable(ColorDrawable(ground))
     drawToTheEdge()
 
-    val appBar = toolbar.parent as AppBarLayout
+    // A frame with a progress line can lie between the two.
+    val appBar = generateSequence(toolbar.parent) { it.parent }.first { it is AppBarLayout } as AppBarLayout
     val page = appBar.parent as CoordinatorLayout
     page.statusBarBackground = null
     appBar.stateListAnimator = null

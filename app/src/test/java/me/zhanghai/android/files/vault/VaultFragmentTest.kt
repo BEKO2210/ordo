@@ -37,6 +37,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.annotation.Config
 
 /** The vault screen: what it shows locked and unlocked, and what selection, delete, restore and lock do. */
 @RunWith(RobolectricTestRunner::class)
@@ -160,6 +161,19 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun homeLocksTheVaultEvenIfItsWindowRemainsVisible() {
+        launch()
+        unlock(0)
+        assertTrue(menuItemVisible(R.id.action_home))
+        assertTrue(activity.onOptionsItemSelected(RoboMenuItem(R.id.action_home)))
+        assertEquals(false, viewModel.isUnlocked.value)
+        assertFalse(VaultSession.isValid())
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity.component!!.className)
+    }
+
+    @Test
     fun aFileThatLostItsInfoIsListedFirstAndStillOpens() {
         add("whole.txt", 2)
         val damaged = Vault.store.add("/storage/emulated/0/DCIM/a.pdf", "%PDF-1.7 text".toByteArray().inputStream(), 1)
@@ -175,6 +189,23 @@ class VaultFragmentTest {
         val intent = shadowOf(activity).nextStartedActivity!!
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals("application/pdf", intent.type)
+    }
+
+    @Test
+    @Config(sdk = [25])
+    fun aVaultPdfIsNotHandedToTheBrokenAndroid7ProxyDescriptor() {
+        add("paper.pdf", 1)
+        launch()
+        unlock(1)
+
+        row(0).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertEquals(
+            activity.getString(R.string.vault_pdf_android7_unsupported),
+            ShadowToast.getTextOfLatestToast()
+        )
     }
 
     @Test

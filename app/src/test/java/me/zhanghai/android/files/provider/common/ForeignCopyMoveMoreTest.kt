@@ -14,6 +14,9 @@ import java8.nio.file.LinkOption
 import java8.nio.file.StandardCopyOption
 import io.mockk.every
 import io.mockk.mockkStatic
+import io.mockk.mockkObject
+import io.mockk.mockk
+import io.mockk.verify
 import io.mockk.unmockkAll
 import org.junit.After
 import org.junit.Assert.*
@@ -168,5 +171,29 @@ class ForeignCopyMoveMoreTest {
         } finally {
             lockedDirectory.setWritable(true)
         }
+    }
+
+    @Test fun aMoveProbeCollisionNeverDeletesOrJournalsTheOtherFile() {
+        val sourceFile = folder.newFolder("from").resolve("photo.jpg").apply { writeText("new") }
+        val targetFile = folder.newFolder("to").resolve("photo.jpg").apply { writeText("old") }
+        val occupied = targetFile.resolveSibling(".photo.jpg.ordo-part-1234abcd").apply { writeText("unrelated") }
+        val free = targetFile.resolveSibling(".photo.jpg.ordo-part-5678abcd")
+        val journal = mockk<PartFileJournal>(relaxed = true)
+        every { partFileJournal } returns journal
+        // Compute arguments outside verify: this extension is statically mocked by the fixture,
+        // so calling it inside verify would verify the conversion too and return a placeholder.
+        val occupiedRecord = target(occupied).toJournalString()
+        val freeRecord = target(free).toJournalString()
+        mockkObject(ForeignCopyMove)
+        every { ForeignCopyMove.uniquePartFile(target(targetFile)) } returnsMany listOf(target(occupied), target(free))
+
+        source(sourceFile).moveTo(target(targetFile), StandardCopyOption.REPLACE_EXISTING)
+
+        assertEquals("unrelated", occupied.readText())
+        assertEquals("new", targetFile.readText())
+        assertFalse(sourceFile.exists())
+        assertFalse(free.exists())
+        verify(exactly = 0) { journal.record(occupiedRecord) }
+        verify(exactly = 1) { journal.record(freeRecord) }
     }
 }

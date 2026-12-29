@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.backup
 
 import java.io.File
+import me.zhanghai.android.files.util.withNameSuffix
 
 private const val RESTORE_NAME_MAX_LENGTH = 4096
 private const val RESTORE_CONFLICT_MAX_ATTEMPTS = 10_000
@@ -136,10 +137,8 @@ fun freeRestorePath(relativePath: String, isTaken: (String) -> Boolean): String 
 
 private fun restoredName(relativePath: String, number: Int): String {
     val fileName = relativePath.substringAfterLast('/')
-    val dotIndex = fileName.lastIndexOf('.').takeIf { it > 0 } ?: fileName.length
-    val cut = relativePath.length - fileName.length + dotIndex
     val suffix = if (number == 1) " (restored)" else " (restored $number)"
-    return "${relativePath.substring(0, cut)}$suffix${relativePath.substring(cut)}"
+    return relativePath.removeSuffix(fileName) + fileName.withNameSuffix(suffix)
 }
 
 private val WINDOWS_ABSOLUTE_PATH = Regex("^[A-Za-z]:/")

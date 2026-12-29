@@ -25,6 +25,7 @@ import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.util.getQuantityString
+import me.zhanghai.android.files.util.withNameSuffix
 import org.json.JSONArray
 import org.json.JSONException
 
@@ -341,9 +342,7 @@ fun uniqueEntryName(name: String, usedNames: MutableSet<String>): String {
     var number = 2
     while (!usedNames.add(uniqueName)) {
         val fileName = name.substringAfterLast('/')
-        val dotIndex = fileName.lastIndexOf('.')
-        val cut = if (dotIndex > 0) name.length - fileName.length + dotIndex else name.length
-        uniqueName = "${name.substring(0, cut)} ($number)${name.substring(cut)}"
+        uniqueName = name.removeSuffix(fileName) + fileName.withNameSuffix(" ($number)")
         ++number
     }
     return uniqueName
@@ -396,7 +395,7 @@ class BackupSourceStream(
     }
 }
 
-private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+internal const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 // The paths behind the shared storage that a file descriptor can show (FUSE, its lower file system, SD cards).
 private val EMULATED_PATH = Regex("""^/(?:data/media|mnt/(?:user|pass_through|installer|androidwritable)/\d+/emulated)/(\d+)/(.*)$""")
 private val MEDIA_RW_PATH = Regex("""^/mnt/media_rw/([^/]+)/(.*)$""")

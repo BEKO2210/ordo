@@ -7,10 +7,11 @@ package me.zhanghai.android.files.viewer.audio
 
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
+import java.io.RandomAccessFile
 import java.util.UUID
 import java.util.logging.Level
 import java.util.logging.Logger
-import kotlin.math.abs
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.jaudiotagger.tag.TagOptionSingleton
@@ -57,14 +58,61 @@ class TagChanges(val fields: Map<TagField, String>, val cover: CoverChange = Cov
         get() = fields.isEmpty() && cover is CoverChange.Keep
 }
 
-/** A song [SongTagIo.write] just changed, and its [backup] for undo. */
-class SongEdit(val file: File, val backup: File) {
-    private val length = file.length()
-    private val modified = file.lastModified()
+internal class SongChangedException(file: File, cause: Throwable? = null) :
+    IOException("$file changed since it was opened", cause)
 
-    /** Whether the file is still the one Ordo wrote. SD cards may round the time to 2 s. */
+/** Remounting a volume may change file keys and timestamps without changing a song. */
+class SongFileStamp private constructor(private val size: Long, internal val digest: ByteArray) {
+    companion object {
+        fun capture(file: File): SongFileStamp {
+            val digest = MessageDigest.getInstance("SHA-256")
+            var size = 0L
+            file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    size += count
+                    digest.update(buffer, 0, count)
+                }
+            }
+            return SongFileStamp(size, digest.digest())
+        }
+    }
+
+    internal fun requireSize(file: File) {
+        if (!file.isFile || file.length() != size) throw SongChangedException(file)
+    }
+
+    fun requireCurrent(file: File): SongFileStamp {
+        requireSize(file)
+        val current = try {
+            capture(file)
+        } catch (e: IOException) {
+            throw SongChangedException(file, e)
+        }
+        if (current.size != size || !digest.contentEquals(current.digest)) throw SongChangedException(file)
+        return current
+    }
+}
+
+/** A song [SongTagIo.write] just changed, and its [backup] for undo. */
+class SongEdit(
+    val file: File,
+    val backup: File,
+    private val stamp: SongFileStamp? = if (file.isFile) SongFileStamp.capture(file) else null
+) {
+
+    internal fun requireCurrent() = (stamp ?: throw SongChangedException(file)).requireCurrent(file)
+
     val isCurrent: Boolean
-        get() = file.length() == length && abs(file.lastModified() - modified) <= 2_000
+        get() = try {
+            requireCurrent()
+            true
+        } catch (e: SongChangedException) {
+            false
+        }
 }
 
 enum class TagProblem { YEAR, NUMBER, TRACK_ABOVE_TOTAL }
@@ -88,8 +136,47 @@ object SongTagIo {
 
     fun isEditableFormat(file: File): Boolean = TagEditRules.isEditableFormat(file.extension)
 
+    internal fun readAudio(file: File): org.jaudiotagger.audio.AudioFile {
+        if (file.extension.lowercase() !in setOf("m4a", "m4b", "mp4")) return AudioFileIO.read(file)
+        checkMp4Boxes(file)
+        return try {
+            AudioFileIO.read(file)
+        } catch (e: RuntimeException) {
+            // The MP4 reader also reports malformed child boxes as unchecked buffer and position errors.
+            throw IOException("Invalid MP4 metadata", e)
+        }
+    }
+
+    // The reader allocates ftyp and moov from their declared lengths before checking for EOF.
+    // Skip media data by offset, including extended-size boxes in large files.
+    private fun checkMp4Boxes(file: File) = RandomAccessFile(file, "r").use { input ->
+        val end = input.length()
+        var offset = 0L
+        var remaining = 32L * 1024 * 1024 // The tag reader can hold two copies of the metadata.
+        while (end - offset >= 8) {
+            input.seek(offset)
+            val size = input.readInt().toLong() and 0xffffffffL
+            val type = input.readInt()
+            val length = when (size) {
+                0L -> end - offset
+                1L -> input.readLong()
+                else -> size
+            }
+            val readWhole = type == 0x66747970 || type == 0x6d6f6f76 // ftyp, moov
+            if (length < input.filePointer - offset || length > end - offset) {
+                if (readWhole) throw IOException("Invalid MP4 box length")
+                return@use // A song cut off in its sound, or bytes after the last box: the tags before it are fine.
+            }
+            if (readWhole) {
+                remaining -= length
+                if (remaining < 0) throw IOException("MP4 metadata too large")
+            }
+            offset += length
+        }
+    }
+
     fun read(file: File): SongTags {
-        val tag = AudioFileIO.read(file).tag
+        val tag = readAudio(file).tag
         val fields = TagField.entries.associateWith { field ->
             tag?.let { runCatching { it.getFirst(field.key) }.getOrNull() }.orEmpty().trim()
         }
@@ -101,13 +188,26 @@ object SongTagIo {
 
     /**
      * Writes [changes] into [file]. Returns the backup of the original (in [backupDir]) for undo. On any failure the
-     * original is untouched and the exception is thrown. [beforeReplace] is for tests that simulate a failure.
+     * original is untouched and the exception is thrown. [beforeReplace] sees the verified copy before publication.
      */
-    fun write(file: File, changes: TagChanges, backupDir: File, beforeReplace: (File) -> Unit = {}): File =
+    fun write(
+        file: File,
+        changes: TagChanges,
+        backupDir: File,
+        openStamp: SongFileStamp = SongFileStamp.capture(file),
+        beforeReplace: (File) -> Unit = {}
+    ): File =
         withPartFile(file.parentFile!!, file.extension) { temp ->
-            val before = file.length() to file.lastModified()
+            // Check the bytes once, at the last possible moment inside replace().
+            openStamp.requireSize(file)
             file.copyTo(temp)
-            val audio = AudioFileIO.read(temp)
+            val audio = try {
+                readAudio(temp)
+            } catch (e: Exception) {
+                // A replacement may not even be a song anymore.
+                openStamp.requireCurrent(file)
+                throw e
+            }
             val tag = audio.tagOrCreateAndSetDefault
             for ((field, value) in changes.fields) {
                 if (value.isBlank()) tag.deleteField(field.key) else tag.setField(field.key, value.trim())
@@ -127,12 +227,14 @@ object SongTagIo {
             audio.commit()
             verify(read(temp), changes)
             beforeReplace(temp)
-            if (file.length() to file.lastModified() != before) throw IOException("$file was changed meanwhile")
             backupDir.mkdirs()
             val backup = File(backupDir, "${UUID.randomUUID()}.${file.extension}")
             file.copyTo(backup)
             try {
-                replace(file, temp)
+                replace(file, temp) { openStamp.requireCurrent(file) }
+            } catch (e: SongChangedException) {
+                backup.delete()
+                throw e
             } catch (e: ReplaceException) {
                 // Only when the original is back in place: otherwise the backup is the safe copy and stays.
                 if (e.originalInPlace) backup.delete()
@@ -149,8 +251,7 @@ object SongTagIo {
         val file = edit.file
         withPartFile(file.parentFile!!, file.extension) { temp ->
             edit.backup.copyTo(temp)
-            if (!edit.isCurrent) throw IOException("$file was changed after the edit")
-            replace(file, temp)
+            replace(file, temp) { edit.requireCurrent() }
         }
     }
 
@@ -159,8 +260,10 @@ object SongTagIo {
      * media storage a rename over an existing song left MediaStore's row (title, date) as it was, and no later scan
      * read the new tags (Galaxy A15, Android 16, rc1d). Moved aside, the new file gets its own row and the scan fills it.
      */
-    private fun replace(file: File, temp: File) {
+    @Synchronized
+    private fun replace(file: File, temp: File, checkCurrent: () -> Unit) {
         temp.sync()
+        checkCurrent()
         // Recorded before it moves: when the process ends in between, the next start gives the song its name back.
         val old = File(file.parentFile, ForeignCopyMove.uniqueBackupName(file.name))
         val record = PartFileJournal.replaceRecord(file.path, old.path)

@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.provider.common
 
+import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.document.isDocumentPath
+
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessMode
 import java8.nio.file.CopyOption
@@ -16,6 +19,7 @@ import java8.nio.file.LinkOption
 import java8.nio.file.OpenOption
 import java8.nio.file.Path
 import java8.nio.file.ProviderMismatchException
+import java8.nio.file.StandardCopyOption
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
@@ -44,14 +48,22 @@ fun Path.checkAccess(vararg modes: AccessMode) {
     provider.checkAccess(this, *modes)
 }
 
+// DocumentCopyMove checks the file types before it sets the old target aside.
+private inline fun withDocumentTarget(target: Path, options: Array<out CopyOption>, crossinline action: () -> Unit) {
+    if (target.isDocumentPath && StandardCopyOption.REPLACE_EXISTING in options) {
+        ForeignCopyMove.withDocumentTarget(target, FileSnapshot.existing(target)) { action() }
+    } else action()
+}
+
 // Can handle ProgressCopyOption.
 @Throws(IOException::class)
 fun Path.copyTo(target: Path, vararg options: CopyOption) {
-    val provider = provider
-    if (provider == target.provider) {
-        provider.copy(this, target, *options)
-    } else {
-        ForeignCopyMove.copy(this, target, *options)
+    InPlaceWriteJournal.requireAvailable(this)
+    InPlaceWriteJournal.requireAvailable(target)
+    ImageFileUnits.transfer(this, target, false, options) {
+        if (provider == target.provider) withDocumentTarget(target, options) {
+            provider.copy(this, target, *options)
+        } else ForeignCopyMove.copy(this, target, *options)
     }
 }
 
@@ -96,7 +108,8 @@ fun Path.createSymbolicLink(target: ByteString, vararg attributes: FileAttribute
 
 @Throws(IOException::class)
 fun Path.delete() {
-    Files.delete(this)
+    InPlaceWriteJournal.requireAvailable(this)
+    ImageFileUnits.delete(this) { Files.delete(this) }
 }
 
 @Throws(IOException::class)
@@ -130,11 +143,12 @@ fun Path.getOwner(vararg options: LinkOption): UserPrincipal = Files.getOwner(th
 
 @Throws(IOException::class)
 fun Path.moveTo(target: Path, vararg options: CopyOption) {
-    val provider = provider
-    if (provider == target.provider) {
-        provider.move(this, target, *options)
-    } else {
-        ForeignCopyMove.move(this, target, *options)
+    InPlaceWriteJournal.requireAvailable(this)
+    InPlaceWriteJournal.requireAvailable(target)
+    ImageFileUnits.transfer(this, target, true, options) {
+        if (provider == target.provider) withDocumentTarget(target, options) {
+            provider.move(this, target, *options)
+        } else ForeignCopyMove.move(this, target, *options)
     }
 }
 
@@ -356,8 +370,8 @@ fun Path.resolveForeign(other: Path): Path {
 }
 
 @Throws(IOException::class)
-fun Path.search(query: String, intervalMillis: Long, listener: (List<Path>) -> Unit) {
-    (provider as Searchable).search(this, query, intervalMillis, listener)
+fun Path.search(query: String, intervalMillis: Long, showHiddenFiles: Boolean = true, listener: (List<Path>) -> Unit) {
+    (provider as Searchable).search(this, query, intervalMillis, showHiddenFiles, listener)
 }
 
 @Throws(IOException::class)

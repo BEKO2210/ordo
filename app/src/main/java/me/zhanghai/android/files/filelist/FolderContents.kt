@@ -30,7 +30,7 @@ import me.zhanghai.android.files.util.valueCompat
  * What a row says about a local folder without opening it: how many entries the list would show, and the pictures that peek out
  * of it ([peek], null without any). [count] is null where the folder cannot be read.
  */
-class FolderContents(val count: Int?, val peek: FolderPeek?) {
+class FolderContents(val count: Int?, val peek: FolderPeek?, val hiddenOnlyCount: Int = 0) {
     companion object {
         // One name listing per folder and change; the folder's own date is part of the key.
         private val cache = LruCache<Key, FolderContents>(500)
@@ -62,9 +62,10 @@ class FolderContents(val count: Int?, val peek: FolderPeek?) {
             val folder = localFile(key.path)
             val names = folder?.list() ?: return FolderContents(null, null)
             val shown = if (key.hidden) names.asList() else names.filter { !it.startsWith(".") }
+            val hiddenOnly = if (shown.isEmpty()) names.size else 0
             // Whoever put a .nomedia into a folder does not want its pictures shown around; Ordo's own files neither.
             val quiet = ".nomedia" in names || folder.path.startsWith(application.applicationInfo.dataDir)
-            return FolderContents(shown.size, if (quiet) null else peek(key, shown))
+            return FolderContents(shown.size, if (quiet) null else peek(key, shown), hiddenOnly)
         }
 
         private fun peek(key: Key, names: List<String>): FolderPeek? {

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import java.io.IOException
 import java.io.InputStream
+import java.io.InputStreamReader
 import java.io.InterruptedIOException
 import java8.nio.file.FileVisitResult
 import java8.nio.file.Files
@@ -19,19 +20,21 @@ import me.zhanghai.android.files.util.composed
 
 // Name search with optional regex plus full-text search, used when the plain name search is not enough.
 class ContentSearch(query: String, private val useRegex: Boolean, private val searchContent: Boolean) {
+    private val normalizedQuery = query.composed()
     private val pattern: Regex = if (useRegex) {
         try {
-            Regex(query.composed(), RegexOption.IGNORE_CASE)
+            Regex(normalizedQuery, RegexOption.IGNORE_CASE)
         } catch (e: IllegalArgumentException) {
-            Regex(Regex.escape(query.composed()), RegexOption.IGNORE_CASE)
+            Regex(Regex.escape(normalizedQuery), RegexOption.IGNORE_CASE)
         }
     } else {
-        Regex(Regex.escape(query.composed()), RegexOption.IGNORE_CASE)
+        Regex(Regex.escape(normalizedQuery), RegexOption.IGNORE_CASE)
     }
+    private val overlapSize = maxOf(normalizedQuery.length * 4, 1)
 
     fun nameMatches(name: String): Boolean = pattern.containsMatchIn(name.composed())
 
-    // Binary files (a NUL byte in the first 4 KiB) are skipped; lines are matched one by one.
+    // Binary files (a NUL byte in the first 4 KiB) are skipped. Regexes match whole lines.
     @Throws(IOException::class)
     fun contentMatches(input: InputStream): Boolean {
         val buffered = input.buffered()
@@ -42,12 +45,15 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
             return false
         }
         buffered.reset()
+        if (!useRegex) {
+            return contentMatchesLiteral(buffered)
+        }
         buffered.bufferedReader().useLines { lines ->
             for (line in lines) {
                 if (Thread.interrupted()) {
                     throw InterruptedIOException()
                 }
-                if (lineMatches(line)) {
+                if (pattern.containsMatchIn(line.composed())) {
                     return true
                 }
             }
@@ -55,28 +61,33 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
         return false
     }
 
-    private fun lineMatches(line: String): Boolean {
-        // Only words are looked for in pieces: "^", "\b" or ".*" would mean something else there.
-        if (useRegex || line.length <= MAX_LINE_LENGTH) {
-            return pattern.containsMatchIn(line.composed())
-        }
-        // A huge single line (minified JS/JSON) must not allocate multiple full copies and ignore cancel.
-        var start = 0
-        while (start < line.length) {
-            if (Thread.interrupted()) {
-                throw InterruptedIOException()
+    private fun contentMatchesLiteral(input: InputStream): Boolean {
+        val buffer = CharArray(CONTENT_CHUNK_SIZE)
+        var overlap = ""
+        return InputStreamReader(input, Charsets.UTF_8).use { reader ->
+            while (true) {
+                if (Thread.interrupted()) {
+                    throw InterruptedIOException()
+                }
+                val read = reader.read(buffer)
+                if (read < 0) {
+                    break
+                }
+                if (Thread.interrupted()) {
+                    throw InterruptedIOException()
+                }
+                val candidate = overlap + String(buffer, 0, read)
+                if (pattern.containsMatchIn(candidate.composed())) {
+                    return@use true
+                }
+                overlap = candidate.substring(maxOf(candidate.length - overlapSize, 0))
             }
-            val end = minOf(start + MAX_LINE_LENGTH, line.length)
-            if (pattern.containsMatchIn(line.substring(start, end).composed())) {
-                return true
-            }
-            start += MAX_LINE_LENGTH / 2
+            false
         }
-        return false
     }
 
     @Throws(IOException::class)
-    fun search(directory: Path, intervalMillis: Long, listener: (List<Path>) -> Unit) {
+    fun search(directory: Path, intervalMillis: Long, showHiddenFiles: Boolean = true, listener: (List<Path>) -> Unit) {
         val paths = mutableListOf<Path>()
         var lastNotifyMillis = System.currentTimeMillis()
         Files.walkFileTree(directory, object : SimpleFileVisitor<Path>() {
@@ -84,6 +95,9 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
                 dir: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
+                if (dir != directory && dir.skipsFileListSearch(showHiddenFiles)) {
+                    return FileVisitResult.SKIP_SUBTREE
+                }
                 if (dir != directory && nameMatches(dir.fileName.toString())) {
                     paths.add(dir)
                 }
@@ -91,6 +105,7 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
             }
 
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                if (file.skipsFileListSearch(showHiddenFiles)) return check()
                 val matches = nameMatches(file.fileName.toString()) || searchContent &&
                     attributes.isRegularFile && attributes.size() <= MAX_CONTENT_SIZE &&
                     try {
@@ -147,6 +162,6 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
     companion object {
         private const val BINARY_CHECK_SIZE = 4096
         private const val MAX_CONTENT_SIZE = 20L * 1024 * 1024
-        private const val MAX_LINE_LENGTH = 64 * 1024
+        private const val CONTENT_CHUNK_SIZE = 8 * 1024
     }
 }

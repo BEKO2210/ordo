@@ -8,6 +8,7 @@ package me.zhanghai.android.files.coil
 import android.graphics.Bitmap
 import java.io.ByteArrayOutputStream
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 import okio.Buffer
 import okio.buffer
 import org.junit.Assert.assertArrayEquals
@@ -60,6 +61,36 @@ class FallbackReadTest {
         assertEquals("native", result)
         // The whole file, also the part the failed decode had read.
         assertArrayEquals(file, nativeInput)
+    }
+
+    @Test
+    fun aCancelledProviderReadNeverRequestsTheNextSegment() = kotlinx.coroutines.runBlocking {
+        for (known in listOf(false, true)) {
+            if (known) PLATFORM_DECODES += "AVIF"
+            var reads = 0
+            val request = launch {
+                val job = checkNotNull(coroutineContext[kotlinx.coroutines.Job])
+                val source = object : okio.Source {
+                    override fun read(sink: Buffer, byteCount: Long): Long {
+                        if (++reads == 1) {
+                            job.cancel()
+                            Thread.interrupted() // A blocking provider consumed the interrupt.
+                        }
+                        if (reads > 3) return -1
+                        sink.writeByte(0)
+                        return 1
+                    }
+                    override fun timeout() = okio.Timeout.NONE
+                    override fun close() {}
+                }
+                source.buffer().use {
+                    it.decodePlatformFirst<String>("AVIF", { error("platform") }, { error("native") })
+                }
+            }
+            request.join()
+            assertTrue(request.isCancelled)
+            assertEquals(1, reads)
+        }
     }
 
     @Test

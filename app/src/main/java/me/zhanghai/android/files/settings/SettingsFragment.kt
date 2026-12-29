@@ -22,6 +22,7 @@ import androidx.fragment.app.commit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.databinding.SettingsFragmentBinding
 import me.zhanghai.android.files.databinding.SettingsSearchItemBinding
 import me.zhanghai.android.files.design.asOneCard
@@ -31,7 +32,7 @@ import me.zhanghai.android.files.ui.MaxWidthFrameLayout
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.startActivitySafe
 
-class SettingsFragment : Fragment() {
+class SettingsFragment : Fragment(), HomeNavigationGuard {
     private lateinit var binding: SettingsFragmentBinding
 
     private val section: String?
@@ -52,6 +53,11 @@ class SettingsFragment : Fragment() {
         override fun handleOnBackPressed() {
             searchItem?.collapseActionView()
         }
+    }
+
+    override fun onHomeNavigation(): Boolean {
+        if (closeSearchOnBack.isEnabled) closeSearchOnBack.handleOnBackPressed()
+        return false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

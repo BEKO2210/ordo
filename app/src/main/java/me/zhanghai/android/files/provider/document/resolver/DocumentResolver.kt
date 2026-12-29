@@ -22,8 +22,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.provider.common.CopyPublication
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.content.resolver.getInt
@@ -75,6 +80,32 @@ object DocumentResolver {
 
     private val directoryCursorCache = Collections.synchronizedMap(WeakHashMap<Path, Cursor>())
 
+    // Strong keys for the job. A scan may precede the first destructive operation.
+    private class Listing(val names: Set<String>, val fresh: Boolean)
+    private val listings = ThreadLocal<MutableMap<Path, Listing>>()
+
+    internal fun <T> withListings(action: () -> T): T {
+        val previous = listings.get()
+        listings.set(mutableMapOf())
+        try {
+            return action()
+        } finally {
+            if (previous == null) listings.remove() else listings.set(previous)
+        }
+    }
+
+    internal fun listedSiblings(path: Path): Set<String>? {
+        val cache = listings.get() ?: return null
+        val parent = path.parent ?: return null
+        val listed = cache[parent]
+        if (listed == null || FreshFileAttributes.required && !listed.fresh) {
+            try { queryChildren(parent, siblingsOnly = true) } catch (e: ResolverException) {
+                throw e.toFileSystemException(parent.toString())
+            }
+        }
+        return cache[parent]?.names
+    }
+
     @Throws(ResolverException::class)
     fun checkExistence(path: Path) {
         // Prevent cache from interfering with our check. Cache will be added again if
@@ -89,21 +120,71 @@ object DocumentResolver {
         targetPath: Path,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri = copy(sourcePath, targetPath, false, intervalMillis, listener)
+    ): Uri {
+        val replacing = ForeignCopyMove.isReplacingDocument(targetPath as java8.nio.file.Path) ||
+            CopyPublication.requiresWholeFile(targetPath)
+        val before = if (replacing) FileSnapshot.read(sourcePath as java8.nio.file.Path) else null
+        val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
+        if (before != null) result.check(targetPath, before)
+        return result.uri
+    }
 
     @Throws(ResolverException::class)
     private fun copy(
         sourcePath: Path,
         targetPath: Path,
-        isMove: Boolean,
+        before: FileSnapshot?,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+    ): CopyResult {
+        // copyDocument has no byte count. A cloud document may initially report zero.
+        val needsCount = before != null && !before.directory && (before.state?.first ?: 0L) == 0L
+        return if (!needsCount && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
             && sourcePath.hasSameAuthority(targetPath) && !sourcePath.isCopyUnsupported) {
-            copyApi24(sourcePath, targetPath, isMove, intervalMillis, listener)
+            copyApi24(sourcePath, targetPath, before, intervalMillis, listener)
         } else {
-            copyManually(sourcePath, targetPath, isMove, intervalMillis, listener)
+            copyManually(sourcePath, targetPath, before, intervalMillis, listener)
+        }
+    }
+
+    // A provider-side copy has no byte count. For a stream also check the actual
+    // length written, since a successful close alone cannot prove it was stored.
+    private class CopyResult(val uri: Uri, val written: Long? = null) {
+        fun check(path: Path, before: FileSnapshot, moving: Boolean = false): FileSnapshot {
+            val copy = FileSnapshot.read(path as java8.nio.file.Path)
+            if (copy.key != uri || copy.key == before.key || copy.directory != before.directory) {
+                throw FileInUseException(path.toString())
+            }
+            val length = written ?: before.state?.first ?: return copy
+            if (copy.state?.first == length) return copy
+            val stored = ForeignCopyMove.countStored(path, length)
+            if (stored < length) {
+                // A short copy still occupies the name needed to restore the previous document.
+                val failure = FileInUseException(path.toString())
+                try {
+                    replaceJournal?.rememberShortDocument(path, copy)
+                } catch (journal: IOException) {
+                    failure.addSuppressed(journal)
+                }
+                try {
+                    val parent = getDocumentUri(path.requireParent())
+                    copy.check(path)
+                    remove(uri, parent)
+                } catch (cleanup: Exception) {
+                    if (cleanup !is ResolverException && cleanup !is IOException) throw cleanup
+                    failure.addSuppressed(cleanup)
+                } finally {
+                    pathDocumentIdCache -= path
+                    directoryCursorCache -= path
+                }
+                throw failure
+            }
+            if (moving && stored > length) {
+                throw FileInUseException(path.toString())
+            }
+            copy.checkIdentity(path, FileSnapshot.read(path))
+            // A rollback may only remove the document we saw before the read.
+            return copy
         }
     }
 
@@ -115,10 +196,10 @@ object DocumentResolver {
     private fun copyApi24(
         sourcePath: Path,
         targetPath: Path,
-        isMove: Boolean,
+        before: FileSnapshot?,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri {
+    ): CopyResult {
         val sourceUri = getDocumentUri(sourcePath)
         val targetParentUri = getDocumentUri(targetPath.requireParent())
         val copiedTargetUri = try {
@@ -126,7 +207,7 @@ object DocumentResolver {
             DocumentsContract.copyDocument(contentResolver, sourceUri, targetParentUri)
         } catch (e: UnsupportedOperationException) {
             // Ignored.
-            return copyManually(sourcePath, targetPath, isMove, intervalMillis, listener)
+            return copyManually(sourcePath, targetPath, before, intervalMillis, listener)
         } catch (e: Exception) {
             throw ResolverException(e)
         } ?: throw ResolverException(
@@ -136,7 +217,7 @@ object DocumentResolver {
         val targetDisplayName = targetPath.displayName
         if (sourceDisplayName == targetDisplayName) {
             listener?.invokeWithSize(copiedTargetUri)
-            return copiedTargetUri
+            return CopyResult(copiedTargetUri)
         }
         val renamedTargetUri = try {
             rename(copiedTargetUri, targetDisplayName!!)
@@ -149,17 +230,17 @@ object DocumentResolver {
             throw e
         }
         listener?.invokeWithSize(renamedTargetUri)
-        return renamedTargetUri
+        return CopyResult(renamedTargetUri)
     }
 
     @Throws(ResolverException::class)
     private fun copyManually(
         sourcePath: Path,
         targetPath: Path,
-        isMove: Boolean,
+        before: FileSnapshot?,
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
-    ): Uri {
+    ): CopyResult {
         val sourceUri = getDocumentUri(sourcePath)
         val mimeType = try {
             getMimeType(sourceUri)
@@ -168,18 +249,16 @@ object DocumentResolver {
             null
         } ?: MimeType.GENERIC.value
         if (mimeType == MimeType.DIRECTORY.value) {
-            return create(targetPath, MimeType.DIRECTORY.value)
+            return CopyResult(create(targetPath, MimeType.DIRECTORY.value))
         }
         val targetUri = create(targetPath, mimeType)
-        try {
+        val written = try {
             Resolver.openInputStream(sourceUri, "r").use { inputStream ->
                 Resolver.openOutputStream(targetUri, "wt").use { outputStream ->
                     val copiedSize = inputStream.copyTo(outputStream, intervalMillis, listener)
-                    if (isMove) {
-                        // The source is deleted next, so the copy must be whole.
-                        requireWholeDocument(sourceUri, copiedSize)
-                    }
+                    if (before != null) requireWholeDocument(sourceUri, before.state?.first, copiedSize)
                     ForeignCopyMove.syncIfLocal(outputStream)
+                    copiedSize
                 }
             }
         } catch (e: Exception) {
@@ -196,12 +275,12 @@ object DocumentResolver {
             }
             throw e as? ResolverException ?: ResolverException(e)
         }
-        return targetUri
+        return CopyResult(targetUri, written)
     }
 
     @Throws(IOException::class)
-    private fun requireWholeDocument(sourceUri: Uri, copiedSize: Long) {
-        val size = try {
+    private fun requireWholeDocument(sourceUri: Uri, knownSize: Long?, copiedSize: Long) {
+        val size = knownSize ?: try {
             getSize(sourceUri)
         } catch (e: ResolverException) {
             // Without a size there is nothing to compare with.
@@ -409,20 +488,32 @@ object DocumentResolver {
         if (getMimeType(sourcePath) == MimeType.DIRECTORY.value && queryChildren(sourcePath).isNotEmpty()) {
             throw ResolverException(DirectoryNotEmptyException(sourcePath.toString()))
         }
-        val targetUri = copy(sourcePath, targetPath, true, intervalMillis, listener)
+        val source = sourcePath as java8.nio.file.Path
+        val before = FileSnapshot.read(source)
+        val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
+        val targetUri = result.uri
+        val published = result.check(targetPath, before, moving = true)
+        val sourceParentUri = getDocumentUri(sourcePath.requireParent())
+        // Until the same document is confirmed, the copy may be the only one.
+        val unchanged = ForeignCopyMove.matchesMoveSource(source, before, FileSnapshot.read(source),
+            targetPath as java8.nio.file.Path, published, result.written ?: before.state?.first)
+        val sourceUri = before.key as Uri
         try {
-            val sourceUri = getDocumentUri(sourcePath)
-            val sourceParentUri = getDocumentUri(sourcePath.requireParent())
+            if (!unchanged) throw FileInUseException(source.toString())
             remove(sourceUri, sourceParentUri)
-        } catch (e: ResolverException) {
-            // The provider may have deleted the source and failed afterwards: then the copy is the only one.
-            if (e.cause !is FileNotFoundException && exists(sourcePath)) {
-                try {
-                    val targetParentUri = getDocumentUri(targetPath.requireParent())
-                    remove(targetUri, targetParentUri)
-                } catch (e2: ResolverException) {
-                    e.addSuppressed(e2)
+        } catch (e: Exception) {
+            if (e !is ResolverException && e !is IOException) throw e
+            // A failed delete may already have freed the name for a new document.
+            try {
+                if (e.cause !is FileNotFoundException && exists(sourcePath) &&
+                    getDocumentUri(sourcePath) == sourceUri) {
+                    val parent = getDocumentUri(targetPath.requireParent())
+                    published.check(targetPath)
+                    remove(targetUri, parent)
                 }
+            } catch (cleanup: Exception) {
+                if (cleanup !is ResolverException && cleanup !is IOException) throw cleanup
+                e.addSuppressed(cleanup)
             }
             throw e
         }
@@ -451,12 +542,16 @@ object DocumentResolver {
     }
 
     @Throws(ResolverException::class)
-    fun queryChildren(parentPath: Path): List<Path> {
+    fun queryChildren(parentPath: Path): List<Path> = queryChildren(parentPath, siblingsOnly = false)
+
+    private fun queryChildren(parentPath: Path, siblingsOnly: Boolean): List<Path> {
         val parentDocumentId = queryDocumentId(parentPath)
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             parentPath.treeUri, parentDocumentId
         )
         val deadline = SystemClock.elapsedRealtime() + LOADING_TIMEOUT_MILLIS
+        val cache = listings.get()
+        cache?.remove(parentPath)
         while (true) {
             // A null projection means all supported columns should be included according to
             // [DocumentsProvider.queryChildDocuments]. This is fine for functionality and
@@ -470,6 +565,7 @@ object DocumentResolver {
                     return@use
                 }
                 val childrenPaths = mutableListOf<Path>()
+                val names = cache?.let { hashSetOf<String>() }
                 while (cursor.moveToNext()) {
                     val childDocumentId = cursor.requireString(
                         DocumentsContract.Document.COLUMN_DOCUMENT_ID
@@ -478,11 +574,19 @@ object DocumentResolver {
                         DocumentsContract.Document.COLUMN_DISPLAY_NAME
                     )
                     val childPath = parentPath.resolve(childDisplayName)
-                    pathDocumentIdCache[childPath] = childDocumentId
-                    directoryCursorCache[childPath] = cursor.toRowCursor()
-                    childrenPaths += childPath
+                    // Looking for edits must not rebind an already selected name to a different document.
+                    if (siblingsOnly) pathDocumentIdCache.putIfAbsent(childPath, childDocumentId)
+                    else {
+                        pathDocumentIdCache[childPath] = childDocumentId
+                        directoryCursorCache[childPath] = cursor.toRowCursor()
+                        childrenPaths += childPath
+                    }
+                    names?.add(childDisplayName)
                 }
                 if (childrenPaths.isEmpty()) cursor.throwIfFailed()
+                if (names != null && cursor.extras.getString(DocumentsContract.EXTRA_ERROR) == null) {
+                    cache?.set(parentPath, Listing(names, FreshFileAttributes.required))
+                }
                 return childrenPaths
             }
         }
@@ -490,11 +594,27 @@ object DocumentResolver {
 
     @Throws(ResolverException::class)
     fun queryDocument(path: Path, uri: Uri): Cursor {
-        directoryCursorCache.remove(path)?.let { return it }
+        directoryCursorCache.remove(path)?.let {
+            if (!FreshFileAttributes.required) return it
+            it.close()
+        }
         // A null projection means all supported columns should be included according to
         // [DocumentsProvider.queryDocument]. This is fine for functionality and performance as
         // DocumentsProviderHelper in DocumentsUI is doing the same thing.
-        return query(uri, null, null)
+        var cursor: Cursor? = null
+        try {
+            cursor = query(uri, null, null)
+            cursor.moveToFirstOrThrow()
+            if (FreshFileAttributes.required && path.displayName != null) {
+                val name = cursor.getString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                if (name != null && name != path.displayName) throw FileInUseException(path.toString())
+            }
+            return cursor
+        } catch (e: Exception) {
+            pathDocumentIdCache -= path
+            cursor?.close()
+            throw e
+        }
     }
 
     @Throws(ResolverException::class)
@@ -585,6 +705,8 @@ object DocumentResolver {
 
     @Throws(ResolverException::class)
     private fun queryDocumentId(path: Path): String {
+        // Fresh attributes need a new document row, not a new listing of every ancestor.
+        // Query by ID so an unrelated file now occupying this name is never deleted instead.
         pathDocumentIdCache[path]?.let { return it }
         val parentPath = path.parent
         val treeUri = path.treeUri

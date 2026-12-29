@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.filejob
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.legalName
+import me.zhanghai.android.files.util.isValidNewFileName
 import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
@@ -15,6 +18,26 @@ import org.junit.rules.TemporaryFolder
 
 /** Copying into the source's own folder must pick a free name and never one that is taken. */
 class DuplicateNameTest {
+
+    @Test(timeout = 9000)
+    fun duplicateCanBeCreatedEvenAtTheLimits() {
+        draws(12603, edges = listOf("a (2147483647)", "a".repeat(252), "a." + "z".repeat(253))
+            .map { it.toByteArray() }, generate = { legalName().toByteArray() }) { input ->
+            val leaf = input.decodeToString()
+            if (!leaf.isValidNewFileName) return@draws
+            val source = folder.newFile(leaf)
+            try {
+                repeat(2) {
+                    val next = duplicateOf(source)
+                    check(next.isValidNewFileName)
+                    check(File(folder.root, next).createNewFile())
+                }
+            } finally {
+                folder.root.listFiles()!!.forEach { check(it.delete()) }
+            }
+        }
+    }
+
     @get:Rule
     val folder = TemporaryFolder()
 

@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filejob
 import android.app.Activity
 import android.app.Dialog
 import android.content.DialogInterface
+import android.graphics.Rect
 import android.os.Looper
 import android.view.View
 import android.view.Window
@@ -41,6 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 /** The answer a job gets is the button the user pressed, with "apply to all" only where it was offered. */
@@ -300,6 +302,19 @@ class FileJobDialogTest {
         controller.pause().stop().destroy()
         idle()
         assertEquals(listOf(listOf(FileJobConflictAction.CANCELED, null, false)), answers)
+    }
+
+    /**
+     * On a small phone "Cancel" was below the edge of the dialog, with 80 dp left free above and below it (29.12.2026). As much
+     * room as at the sides is enough, and none is taken where the screen is low.
+     */
+    @Test
+    @Config(sdk = [24, 36], qualifiers = "w411dp-h731dp-420dpi")
+    fun aDialogUsesTheHeightOfASmallPhone() {
+        val dialog = conflictDialog(item("a/x.txt", false), item("b/x.txt", false))
+        val free = Rect()
+        dialog.window!!.decorView.background.getPadding(free)
+        assertTrue("$free", free.top > 0 && free.top <= free.left && free.bottom <= free.left)
     }
 
     @Test

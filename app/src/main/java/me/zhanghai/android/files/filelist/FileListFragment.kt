@@ -57,6 +57,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import me.zhanghai.android.files.vault.fileShortcutId
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.IconCompat
@@ -108,6 +109,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.viewer.image.bindFileSharing
+import me.zhanghai.android.files.viewer.image.shareFiles
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
@@ -136,6 +139,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.home.HomeCategory
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
@@ -186,8 +190,8 @@ import me.zhanghai.android.files.util.create
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.createSendStreamIntent
-import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.createOpenIntent
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
@@ -220,8 +224,9 @@ import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
+import me.zhanghai.android.files.vault.VaultProvider
 
-class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
+class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
     OpenArchiveDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
@@ -387,6 +392,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+        bindFileSharing()
 
         if (shouldFinishLostShow(
                 savedInstanceState != null,
@@ -468,6 +474,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.layoutManager = layoutManager
         adapter = FileListAdapter(this)
         binding.recyclerView.adapter = adapter
+        fileListReveal = FileListReveal(binding.recyclerView) {
+            requireContext().dpToDimension(if (adapter.viewType.isGrid) 12f else 17f)
+        }
         binding.recyclerView.addItemDecoration(
             object : RecyclerView.ItemDecoration() {
                 override fun getItemOffsets(
@@ -694,6 +703,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         miniBinding = null
         miniFastScroller = null
         goldenHeader = null
+        fileListReveal?.stop()
+        fileListReveal = null
         emptyHidesSpeedDial = false
     }
 
@@ -869,6 +880,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.findItem(R.id.action_copy_path)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_add_bookmark)?.isVisible = !isVirtualList
         menu.findItem(R.id.action_new_task)?.isVisible = !isVirtualList
+        // Categories and the like have no path with a house in it.
+        menu.findItem(R.id.action_home)?.isVisible = isVirtualList && viewModel.pickOptions == null
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -1046,6 +1059,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private var goldenHeader: GoldenHeader? = null
     private var folderMotion: FolderMotion? = null
+    private var fileListReveal: FileListReveal? = null
     private var updateFade: () -> Unit = {}
 
     /** What "More" of the selection bar offers in the new design. */
@@ -1207,7 +1221,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
      * What to do next, where something can be created; a search or a category without a result only says so. With an [error]
      * the same place says what went wrong and offers to try again.
      */
-    private fun updateGoldenEmpty(visible: Boolean, error: String?) {
+    private fun updateGoldenEmpty(visible: Boolean, error: String?, hiddenOnly: Boolean = false) {
         val view = view ?: return
         val canCreate = canCreateHere && !viewModel.searchState.isSearching && error == null
         // Nothing to sort and no other way to look at it.
@@ -1229,6 +1243,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         view.findViewById<TextView>(R.id.goldenEmptyTitle).setText(
             when {
                 error != null -> R.string.file_list_error_title
+                hiddenOnly -> R.string.file_list_empty_hidden_only
                 canCreate -> R.string.file_list_empty_title
                 else -> R.string.file_list_empty
             }
@@ -1245,21 +1260,21 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
+        if (expanded) fileListReveal?.stop()
         updateViewSortMenuItems()
     }
-
-    private var loadedPath: Path? = null
 
     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
         // Android removes an emptied folder in its own trash (and other apps remove folders too): a folder that
         // was open goes up instead of showing the raw exception. A path that never existed keeps the error.
         val currentPath = viewModel.currentPath
         if (stateful is Success) {
-            loadedPath = currentPath
-        } else if (loadedPath == currentPath && !isVirtualList && !viewModel.searchState.isSearching &&
+            viewModel.loadedPath = currentPath
+        } else if (viewModel.loadedPath == currentPath && !isVirtualList && !viewModel.searchState.isSearching &&
             isVanishedFolder(
                 (stateful as? Failure)?.throwable, currentPath.toString(), currentPath.isLinuxPath
             )) {
+            viewModel.clearSelectedFiles()
             // Opened on this folder from elsewhere: the parent becomes the place where back leaves.
             val backStop = backStopPath
             if (backStop == currentPath) backStopPath = currentPath.parent
@@ -1272,6 +1287,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val files = stateful.value
         val visibleFiles = files?.let(::visibleFiles)
         val isSearching = viewModel.searchState.isSearching
+        val hiddenCount = if (stateful is Success && !isSearching && !isVirtualList && visibleFiles.isNullOrEmpty()) {
+            files.orEmpty().size
+        } else 0
         // A directory pick opened for one archive keeps that name. The count, and the
         // loading and error lines, must not replace it.
         val label = viewModel.pickOptions?.label
@@ -1281,6 +1299,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             // A search inside a category starts loading without a list yet (files == null).
             stateful is Loading && (!isSearching || files == null) ->
                 binding.toolbar.setSubtitle(R.string.loading)
+            hiddenCount > 0 -> binding.toolbar.subtitle = getQuantityString(
+                R.plurals.file_list_folder_hidden_count_format, hiddenCount, hiddenCount
+            )
             // An AI list: the count, then what was understood ("1 Datei · über 500 MB").
             else -> binding.toolbar.subtitle = getSubtitle(visibleFiles!!) +
                 (showRequest?.detail?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
@@ -1302,27 +1323,38 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (Settings.isNewDesign) {
             updateGoldenEmpty(
                 stateful !is Loading && !hasFiles,
-                (stateful as? Failure)?.throwable?.toUserMessage(requireContext())
+                (stateful as? Failure)?.throwable?.toUserMessage(requireContext()),
+                hiddenCount > 0
             )
         } else {
             binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
+            binding.emptyView.setText(
+                if (hiddenCount > 0) R.string.file_list_empty_hidden_only else R.string.file_list_empty
+            )
         }
-        if (files != null) {
-            updateAdapterFileList()
+        if (visibleFiles != null) {
+            updateAdapterFileList(visibleFiles)
         } else {
             // This resets animation as well.
+            fileListReveal?.stop()
             adapter.clear()
         }
+        // A search reports partial lists. Only a finished list can tell which paths are gone.
+        val selected = viewModel.selectedFiles
+        if (stateful is Success && selected.isNotEmpty()) {
+            viewModel.pruneSelectedFiles(adapter.visibleSelection(selected).mapTo(hashSetOf()) { it.path })
+        }
+        onSelectedFilesChanged(selected)
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
             folderMotion?.onListShown(currentPath)
             focusPath?.takeUnless { focusHandled }?.let { path ->
+                focusHandled = true
                 val index = focusedFileIndex(adapter.list, path)
-                if (index >= 0) {
-                    val file = adapter.getItem(index)
-                    focusHandled = true
-                    layoutManager.scrollToPositionWithOffset(index, 0)
-                    viewModel.selectFile(file, true)
+                when {
+                    index >= 0 -> fileListReveal?.reveal(index)
+                    focusedFileIndex(files.orEmpty(), path) >= 0 -> showToast(R.string.file_list_show_in_folder_hidden)
+                    else -> showToast(R.string.file_job_reason_gone)
                 }
             }
         }
@@ -1459,17 +1491,24 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onShowHiddenFilesChanged(showHiddenFiles: Boolean) {
-        onFileListChanged(viewModel.fileListStateful)
+        val changed = viewModel.searchShowsHidden?.let { it != showHiddenFiles } == true
+        viewModel.searchShowsHidden = showHiddenFiles
+        if (changed && viewModel.searchState.isSearching) {
+            viewModel.refreshSearch()
+        } else {
+            onFileListChanged(viewModel.fileListStateful)
+            if (changed) adapter.notifyItemRangeChanged(0, adapter.itemCount)
+        }
         updateShowHiddenFilesMenuItem()
     }
 
     private fun visibleFiles(files: List<FileItem>): List<FileItem> =
         if (Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) files else files.filterNot { it.isHidden }
 
-    private fun updateAdapterFileList() {
-        val files = viewModel.fileListStateful.value?.let(::visibleFiles) ?: return
+    private fun updateAdapterFileList(files: List<FileItem>) {
         // An AI list keeps its own order (largest or newest first), like search results.
         adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching || showRequest != null)
+        focusPath?.let { fileListReveal?.onListChanged(focusedFileIndex(adapter.list, it)) }
     }
 
     private fun updateShowHiddenFilesMenuItem() {
@@ -1732,6 +1771,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onPickOptionsChanged(pickOptions: PickOptions?) {
+        binding.breadcrumbLayout.setPickerMode(pickOptions != null)
+        navigationFragment.setHomeVisible(pickOptions == null)
         val title = if (pickOptions == null) {
             showRequest?.title ?: getString(homeCategory?.titleRes ?: R.string.file_list_title)
         } else {
@@ -1833,13 +1874,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    // Loading and failed reads may have no rows yet. Keep the selection for the
+    // next complete list, but never offer actions on paths missing from this one.
+    private var visibleSelection = fileItemSetOf()
+
     private fun onSelectedFilesChanged(files: FileItemSet) {
+        visibleSelection = adapter.visibleSelection(files)
         updateOverlayToolbar()
-        adapter.replaceSelectedFiles(files)
+        adapter.replaceSelectedFiles(visibleSelection)
     }
 
     private fun updateOverlayToolbar() {
-        val files = viewModel.selectedFiles
+        val files = visibleSelection
         if (files.isEmpty()) {
             updateSelectionBar(null)
             if (overlayActionMode.isActive) {
@@ -2020,30 +2066,32 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         SelectionMorePopup.show(snapshot, selectionBar, anchor)
     }
 
-    private fun onOverlayActionModeMenuItemClicked(item: MenuItem): Boolean =
-        when (item.itemId) {
+    private fun onOverlayActionModeMenuItemClicked(item: MenuItem): Boolean {
+        // A popup can outlive the last selected row during a refresh.
+        if (visibleSelection.isEmpty()) return false
+        return when (item.itemId) {
             R.id.action_open -> {
-                pickFiles(viewModel.selectedFiles)
+                pickFiles(visibleSelection)
                 true
             }
             R.id.action_create -> {
-                confirmReplaceFile(viewModel.selectedFiles.single())
+                confirmReplaceFile(visibleSelection.single())
                 true
             }
             R.id.action_cut -> {
-                cutFiles(viewModel.selectedFiles)
+                cutFiles(visibleSelection)
                 true
             }
             R.id.action_copy -> {
-                copyFiles(viewModel.selectedFiles)
+                copyFiles(visibleSelection)
                 true
             }
             R.id.action_folder_color -> {
-                showFolderColorDialog(viewModel.selectedFiles)
+                showFolderColorDialog(visibleSelection)
                 true
             }
             R.id.action_rename -> {
-                val files = viewModel.selectedFiles
+                val files = visibleSelection
                 if (files.size == 1) {
                     showRenameFileDialog(files.single())
                 } else {
@@ -2054,37 +2102,37 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 true
             }
             R.id.action_copy_to -> {
-                transferFilesTo(viewModel.selectedFiles, true)
+                transferFilesTo(visibleSelection, true)
                 true
             }
             R.id.action_move_to -> {
-                transferFilesTo(viewModel.selectedFiles, false)
+                transferFilesTo(visibleSelection, false)
                 true
             }
             R.id.action_move_to_vault -> {
-                confirmMoveToVault(viewModel.selectedFiles)
+                confirmMoveToVault(visibleSelection)
                 true
             }
             R.id.action_delete -> {
-                confirmDeleteFiles(viewModel.selectedFiles)
+                confirmDeleteFiles(visibleSelection)
                 true
             }
             R.id.action_extract -> {
-                extractFiles(viewModel.selectedFiles)
+                extractFiles(visibleSelection)
                 true
             }
             R.id.action_archive -> {
-                showCreateArchiveDialog(viewModel.selectedFiles)
+                showCreateArchiveDialog(visibleSelection)
                 true
             }
             R.id.action_share -> {
-                shareFiles(viewModel.selectedFiles)
+                shareFiles(visibleSelection)
                 true
             }
             R.id.action_paste_image_settings -> {
                 val recipe = EditRecipeClipboard.load()
                 if (recipe != null) {
-                    val files = viewModel.selectedFiles
+                    val files = visibleSelection
                     val targets = files.map { file ->
                         val path = file.path
                         RecipeBatchTarget(
@@ -2104,10 +2152,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             else -> false
         }
+    }
 
     private fun onOverlayActionModeFinished() {
         pinToolbar(false)
-        viewModel.clearSelectedFiles()
+        if (visibleSelection.isNotEmpty()) viewModel.clearSelectedFiles()
     }
 
     // A landscape phone scrolls the toolbar away (values-land); during a selection it holds the count and Close, so
@@ -2418,11 +2467,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun selectFile(file: FileItem, selected: Boolean) {
-        viewModel.selectFile(file, selected)
+        selectFiles(fileItemSetOf(file), selected)
     }
 
     override fun selectFiles(files: FileItemSet, selected: Boolean) {
-        viewModel.selectFiles(files, selected)
+        // A first check starts a new selection even if a partial listing still has pending paths.
+        if (selected && files.isNotEmpty() && visibleSelection.isEmpty()) {
+            viewModel.replaceSelectedFiles(files)
+        } else {
+            viewModel.selectFiles(files, selected)
+        }
     }
 
     override fun openFile(file: FileItem) {
@@ -2512,10 +2566,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         } else {
             // A kind the user handed to other apps opens like a type Ordo has no viewer for (#497).
             val own = !withChooser && !OpenWith.handsOver(requireContext(), path, mimeType)
-            val intent = path.fileProviderUri.createViewIntent(mimeType)
-                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            val intent = path.createOpenIntent(mimeType)
                 .apply {
-                    extraPath = path
                     // Token only after the intent is explicit. The chooser and other image apps must not see it.
                     if (own && mimeType.isImage) {
                         setClass(requireContext(), ImageViewerActivity::class.java)
@@ -2536,6 +2588,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     } else if (own && mimeType.isVideo) {
                         setClass(requireContext(), VideoPlayerActivity::class.java)
                     }
+                    if (component != null) extraPath = path
                 }
                 .let {
                     if (withChooser) {
@@ -2549,7 +2602,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         // for a text file Ordo's editor takes Edit's place (Edit's own chooser offered the editor too).
                         if (mimeType.isTextEditorType()) {
                             initialIntents[0] =
-                                Intent(it).setClass(requireContext(), TextEditorInternalActivity::class.java)
+                                Intent(it).apply { extraPath = path }
+                                    .setClass(requireContext(), TextEditorInternalActivity::class.java)
                         }
                         it.withChooser(*initialIntents.toTypedArray())
                             .withoutExportedTextEditor(requireContext())
@@ -2666,24 +2720,20 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         showCreateArchiveDialog(fileItemSetOf(file))
     }
 
+    override fun canShowInFolder(file: FileItem): Boolean =
+        (isVirtualList || viewModel.searchState.isSearching) && !file.attributes.isDirectory &&
+            !file.path.isArchivePath && !VaultProvider.isVault(file.path)
+
+    override fun showInFolder(file: FileItem) {
+        startActivitySafe(FileListActivity.createShowInFolderIntent(file.path))
+    }
+
     override fun shareFile(file: FileItem) {
         shareFile(file.path, file.mimeType)
     }
 
     private fun shareFile(path: Path, mimeType: MimeType) {
         shareFiles(listOf(path), listOf(mimeType))
-    }
-
-    private fun shareFiles(paths: List<Path>, mimeTypes: List<MimeType>) {
-        // The provider refuses archive entries: a job copies them to the open cache and shares the copy.
-        if (paths.any { it.isArchivePath }) {
-            FileJobService.share(paths, mimeTypes, requireContext())
-            return
-        }
-        val uris = paths.map { it.fileProviderUri }
-        val intent = uris.createSendStreamIntent(mimeTypes)
-            .withChooser()
-        startActivitySafe(intent)
     }
 
     override fun copyPath(file: FileItem) {
@@ -2714,14 +2764,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun createShortcut(path: Path, mimeType: MimeType) {
         val context = requireContext()
         val isDirectory = mimeType == MimeType.DIRECTORY
-        val shortcutInfo = ShortcutInfoCompat.Builder(context, path.toString())
+        val id = fileShortcutId(path)
+        val shortcutInfo = ShortcutInfoCompat.Builder(context, id)
             .setShortLabel(path.name)
             .setIntent(
                 if (isDirectory) {
                     // The shortcut leaves the process: it must not carry a stamp, see FileListOrigin and createLaunchIntent.
                     FileListActivity.createLaunchIntent(path)
-                        .setAction(Intent.ACTION_VIEW)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 } else {
                     OpenFileActivity.createIntent(path, mimeType)
                 }
@@ -2736,6 +2785,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 )
             )
             .build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(android.content.pm.ShortcutManager::class.java)
+            // Android rejects pin requests for a disabled ID, even after the file was restored.
+            if (manager.pinnedShortcuts.any { it.id == id && !it.isEnabled }) {
+                if (!manager.updateShortcuts(listOf(shortcutInfo.toShortcutInfo()))) {
+                    showToast(R.string.file_open_unavailable)
+                    return
+                }
+                manager.enableShortcuts(listOf(id))
+            }
+        }
         ShortcutManagerCompat.requestPinShortcut(context, shortcutInfo, null)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             showToast(R.string.shortcut_created)
@@ -2787,6 +2847,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun closeNavigationDrawer() {
         binding.drawerLayout?.closeDrawer(GravityCompat.START)
+    }
+
+    override fun onHomeNavigation(): Boolean {
+        if (viewModel.pickOptions != null) return true
+        if (overlayActionMode.isActive) overlayActionMode.onBackPressedCallback.handleOnBackPressed()
+        if (searchBackCallback.isEnabled) searchBackCallback.handleOnBackPressed()
+        return false
     }
 
     private fun ensureStorageAccess() {
@@ -3022,7 +3089,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val contentLayout: ViewGroup,
         val progress: View,
         val errorText: TextView,
-        val emptyView: View,
+        val emptyView: TextView,
         val swipeRefreshLayout: SwipeRefreshLayout,
         val recyclerView: RecyclerView,
         val bottomBarLayout: ViewGroup,

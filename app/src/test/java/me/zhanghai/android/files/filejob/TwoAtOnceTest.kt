@@ -18,8 +18,8 @@ class TwoAtOnceTest : KillTestBase() {
     private val trip: File
         get() = File(storage, "Trip")
 
-    private fun folder(leftovers: Boolean = false): Rules =
-        Rules(listOf("Trip/a.jpg", "Trip/deep/b.jpg").map { put(storage, it, 60_000).readBytes() }, leftovers = leftovers)
+    private fun folder(): Rules =
+        Rules(listOf("Trip/a.jpg", "Trip/deep/b.jpg").map { put(storage, it, 60_000).readBytes() })
 
     private fun FileJob.go() {
         runJob(ScriptedPrompts().apply {
@@ -71,9 +71,9 @@ class TwoAtOnceTest : KillTestBase() {
         RenameFileJob(File(trip, "a.jpg").linux, "c.jpg").go()
     }
 
-    /** The second one takes the first one's part file along, under a name no record knows: hidden, and no loss. */
+    /** A second move must not strand the first move's part file under an unrecorded name. */
     @Test
-    fun moveThereAndBack() = both(folder(leftovers = true), { MoveFileJob(listOf(trip.linux), card.linux).go() }) {
+    fun moveThereAndBack() = both(folder(), { MoveFileJob(listOf(trip.linux), card.linux).go() }) {
         MoveFileJob(listOf(File(card, "Trip").linux), storage.linux).go()
     }
 

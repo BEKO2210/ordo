@@ -7,6 +7,7 @@ package me.zhanghai.android.files.provider.webdav
 
 import android.os.Parcelable
 import at.bitfire.dav4jvm.Response
+import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import java.time.Instant
 import java8.nio.file.attribute.FileTime
 import kotlinx.parcelize.Parcelize
@@ -15,6 +16,7 @@ import me.zhanghai.android.files.provider.common.AbstractBasicFileAttributes
 import me.zhanghai.android.files.provider.common.BasicFileType
 import me.zhanghai.android.files.provider.common.EPOCH
 import me.zhanghai.android.files.provider.common.FileTimeParceler
+import me.zhanghai.android.files.provider.common.ReportedFileMetadata
 import me.zhanghai.android.files.provider.webdav.client.creationTime
 import me.zhanghai.android.files.provider.webdav.client.isDirectory
 import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
@@ -28,8 +30,10 @@ internal data class WebDavFileAttributes(
     override val creationTime: @WriteWith<FileTimeParceler> FileTime,
     override val type: BasicFileType,
     override val size: Long,
-    override val fileKey: Parcelable
-) : AbstractBasicFileAttributes() {
+    override val fileKey: Parcelable,
+    override val reportedSize: Long? = size,
+    override val hasLastModifiedTime: Boolean = true
+) : AbstractBasicFileAttributes(), ReportedFileMetadata {
     companion object {
         fun from(response: Response, path: WebDavPath): WebDavFileAttributes =
             when {
@@ -46,7 +50,8 @@ internal data class WebDavFileAttributes(
                     val size = response.size
                     val fileKey = path
                     WebDavFileAttributes(
-                        lastModifiedTime, lastAccessTime, creationTime, type, size, fileKey
+                        lastModifiedTime, lastAccessTime, creationTime, type, size, fileKey,
+                        response[GetContentLength::class.java]?.contentLength, response.lastModifiedTime != null
                     )
                 }
                 response.isSymbolicLink -> {

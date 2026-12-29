@@ -13,6 +13,26 @@ import org.junit.Test
 
 class LinuxCopyMoveTest {
     @Test
+    fun onlyCleanupCanAcquireTheLockWhenCancelledAndItPreservesTheInterrupt() {
+        val thread = Thread.currentThread()
+        try {
+            thread.interrupt()
+            LinuxCopyMove.duringCleanup {
+                assertFalse(thread.isInterrupted)
+                thread.interrupt()
+                LinuxCopyMove.withNameLock { assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread) }
+            }
+            assertTrue(thread.isInterrupted)
+            assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            val failure = runCatching { LinuxCopyMove.withNameLock { error("Cancelled job resumed") } }
+            assertTrue(failure.exceptionOrNull() is java.io.InterruptedIOException)
+            assertTrue(thread.isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
+    @Test
     fun partFileSitsNextToTheTarget() {
         assertEquals(
             "/storage/emulated/0/.photo.jpg.ordo-part".toByteString(),

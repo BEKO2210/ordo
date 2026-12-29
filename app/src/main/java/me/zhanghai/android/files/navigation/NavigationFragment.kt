@@ -24,6 +24,8 @@ import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
+import me.zhanghai.android.files.home.HomeActivity
+import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.startActivitySafe
@@ -34,6 +36,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
     private lateinit var adapter: NavigationListAdapter
 
     lateinit var listener: Listener
+    private var homeVisible = true
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,8 +75,17 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
     }
 
     private fun onNavigationItemsChanged(navigationItems: List<NavigationItem?>) {
-        adapter.replace(navigationItems)
+        adapter.replace(navigationItems.filter { homeVisible || it !is HomeItem })
     }
+
+    fun setHomeVisible(visible: Boolean) {
+        homeVisible = visible
+        if (::adapter.isInitialized) onNavigationItemsChanged(NavigationItemListLiveData.value.orEmpty())
+    }
+
+    override val isHome: Boolean get() = activity is HomeActivity
+
+    override fun navigateHome() = goHome(requireContext())
 
     private fun onCurrentPathChanged(path: Path) {
         adapter.notifyCheckedChanged()

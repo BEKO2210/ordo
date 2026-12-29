@@ -8,8 +8,13 @@ package me.zhanghai.android.files.ai
 import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.UUID
+import me.zhanghai.android.files.analysis.DuplicateSelection
+import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.trash.isLink
 
 /**
@@ -28,7 +33,13 @@ class CommandRunner internal constructor(
     private val partFiles: PartFileJournal? = null,
     /** With the trash off, undoing a copy deletes it. */
     private val trashEnabled: () -> Boolean = { true },
-    private val fileKey: (File) -> Any? = CommandFiles::fileKey
+    private val checkedTrash: (File, () -> Boolean) -> Trashed? = { file, check ->
+        val finalCheck = (check as? DuplicateSelection.Check)?.prepare() ?: check
+        ImageFileUnits.withCheckedNames { if (finalCheck()) trash(file) else null }
+    },
+    private val fileKey: (File) -> Any? = CommandFiles::fileKey,
+    private val transfer: ((File, File, Boolean, () -> Unit) -> Unit)? = null,
+    private val deleteFile: (File) -> Boolean = File::delete
 ) {
     /** A file this command placed somewhere, as it was right after, to recognise it on undo. */
     data class Placed(val from: File, val to: File, val seen: CommandFiles.Seen)
@@ -43,15 +54,17 @@ class CommandRunner internal constructor(
         /** Part of [skipped]: files that are no longer what the preview showed, so maybe not the same file. */
         val changed: Int = 0,
         /** Folders this command made (an organize group, a new destination); undo removes them when empty. */
-        val created: List<File> = emptyList()
+        val created: List<File> = emptyList(),
+        val cancelled: Boolean = false
     ) {
         val done: Int get() = placed.size + trashed.size
     }
 
     /** [seen] holds each file as it was at preview time ([CommandFiles.snapshot]); a file not in it is skipped. */
-    fun run(
+    internal fun run(
         plan: CommandPlan, source: File, destination: File?, files: List<File>, kindNames: Map<String, String>,
-        seen: Map<String, CommandFiles.Seen>
+        seen: Map<String, CommandFiles.Seen>, duplicates: DuplicateSelection? = null,
+        onBytes: (Long) -> Unit = {}
     ): Journal {
         val placed = mutableListOf<Placed>()
         val trashed = mutableListOf<Trashed>()
@@ -59,20 +72,25 @@ class CommandRunner internal constructor(
         var changed = 0
         val created = mutableListOf<File>()
         val sourceOk = isSafeDir(source)
-        for (file in files) {
+        fun perform(file: File, stillSafe: DuplicateSelection.Check? = null): Boolean {
             if (!sourceOk || !isSafeFile(file, source)) {
                 skipped++
-                continue
+                return false
             }
             // Still there is not enough: a file replaced since the preview has the same name but is another file.
-            if (seen[file.path]?.matches(file, fileKey) != true) {
+            // DuplicateSelection already checks live identities and the full preview digest.
+            val snapshot = seen[file.path]
+            if (snapshot == null || stillSafe == null && !snapshot.matches(file, fileKey)) {
                 skipped++
                 changed++
-                continue
+                return false
             }
+            var changedSinceHash = false
+            val check = stillSafe?.observing { changedSinceHash = !it }
             val ok = try {
                 when (plan.action) {
-                    "delete" -> trash(file)?.also { trashed += it } != null
+                    "delete" -> (if (check == null) trash(file) else checkedTrash(file, check))
+                        ?.also { trashed += it } != null
                     "move", "copy", "organize" -> {
                         val target = when (plan.action) {
                             "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
@@ -80,18 +98,41 @@ class CommandRunner internal constructor(
                         }
                         // every level that is new, the outer one first: "Backup/Neu/2026" may make two folders
                         val fresh = generateSequence(target) { it.parentFile }.takeWhile { !it.exists() }.toList().asReversed()
-                        val ok = target != null && place(file, target, plan.action == "copy")?.also { placed += it } != null
+                        val ok = target != null &&
+                            place(file, target, plan.action == "copy", check)?.also { placed += it } != null
                         created += fresh.filter { it.isDirectory }
                         ok
                     }
                     else -> false
                 }
             } catch (e: Exception) {
+                if (stillSafe != null && e is InterruptedIOException && e.isJobCancel()) throw e
                 // Whatever is wrong with this file, the journal of those before it must reach Undo.
                 e.printStackTrace()
                 false
             }
-            if (!ok) skipped++
+            if (!ok) {
+                skipped++
+                if (changedSinceHash) changed++
+            }
+            return ok
+        }
+        if (plan.duplicates) {
+            val chosen = files.associateBy { it.path }
+            if (duplicates != null && duplicates.root == root.path &&
+                duplicates.outgoing.map { it.path }.toSet() == chosen.keys) {
+                try {
+                    duplicates.run(onBytes) { file, _, check -> perform(chosen.getValue(file.path), check) }
+                } catch (_: InterruptedIOException) {
+                    // Preserve Undo for completed changes. Unstarted files have not failed validation.
+                    return Journal(plan.action, placed, trashed, skipped, changed, created, cancelled = true)
+                }
+            }
+            val blocked = files.size - placed.size - trashed.size - skipped
+            skipped += blocked
+            changed += blocked
+        } else {
+            for (file in ImageFileUnits.withoutCompanionFiles(files)) perform(file)
         }
         return Journal(plan.action, placed, trashed, skipped, changed, created)
     }
@@ -105,7 +146,10 @@ class CommandRunner internal constructor(
                 if (!to.isFile || !entry.seen.matches(to, fileKey)) false
                 else if (journal.action == "copy") {
                     // For good only while the original holds the same: otherwise the copy may be the last one.
-                    if (trashEnabled()) trash(to) != null else hasSameContent(entry.from, to) && to.delete()
+                    if (trashEnabled()) trash(to) != null
+                    else ImageFileUnits.deleteUnchangedCopy(entry.from, to, deleteFile) {
+                        entry.seen.matches(to, fileKey) && hasSameContent(entry.from, to)
+                    }
                 } else {
                     putBack(entry.from) { moveTo(to, entry.from) }
                 }
@@ -157,37 +201,45 @@ class CommandRunner internal constructor(
                 generateSequence { first.read(one).takeIf { it > 0 } }.all { count ->
                     second.readFully(two, 0, count)
                     (0 until count).all { one[it] == two[it] }
-                }
+                } && second.read() == -1
             }
         }
     } catch (e: IOException) {
         false
     }
 
-    private fun place(file: File, dir: File, copy: Boolean): Placed? {
+    private fun place(file: File, dir: File, copy: Boolean, stillSafe: DuplicateSelection.Check?): Placed? {
         if (!dir.isDirectory && !dir.mkdirs() || !isSafeDir(dir)) return null
         val target = File(dir, file.name)
         // Never overwrite: an existing file of the same name is skipped and stays untouched.
         if (target.exists()) return null
         val length = file.length()
-        if (copy) {
-            // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
-            val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
-            partFiles?.record(part.path)
-            try {
-                file.copyTo(part)
-                // A time before 1970 is negative, which setLastModified() refuses with an exception.
-                part.setLastModified(file.lastModified().coerceAtLeast(0))
-                // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
-                if (part.length() != length || !moveTo(part, target)) return null
-            } catch (e: IOException) {
-                return null
-            } finally {
-                part.delete()
-                partFiles?.forget(part.path)
+        val before = stillSafe?.prepare()
+        if (!copy) {
+            val moved = if (before == null) moveTo(file, target)
+                else ImageFileUnits.withCheckedNames { before() && moveTo(file, target) }
+            if (!moved) return null
+        } else {
+            if (before != null && !ImageFileUnits.withCheckedNames(before)) return null
+            val original = CommandFiles.Seen(length, file.lastModified(), fileKey(file))
+            fun copyFile() {
+                val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
+                partFiles?.record(part.path)
+                try {
+                    file.copyTo(part)
+                    part.setLastModified(original.modified.coerceAtLeast(0))
+                    val publish = stillSafe?.prepare()
+                    ImageFileUnits.withCheckedNames {
+                        if (publish?.invoke() == false || !original.matches(file, fileKey) ||
+                            !isSafeDir(dir) || part.length() != length || !moveFile(part, target)) {
+                            throw IOException("Cannot place $file")
+                        }
+                    }
+                } finally {
+                    if (part.delete() || !part.exists()) partFiles?.forget(part.path) else partFiles?.release(part.path)
+                }
             }
-        } else if (!moveTo(file, target)) {
-            return null
+            if (transfer == null) copyFile() else transfer.invoke(file, target, false, ::copyFile)
         }
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
@@ -197,7 +249,7 @@ class CommandRunner internal constructor(
      * Renames [from] to [target], never over a file that appeared there meanwhile: rename() replaces one, so the name is
      * taken first (O_EXCL). Shared storage has no hard links, which would do it in one step.
      */
-    internal fun moveTo(from: File, target: File): Boolean = try {
+    private fun moveFile(from: File, target: File): Boolean = LinuxCopyMove.withNameLock {
         when {
             !target.createNewFile() -> false
             from.renameTo(target) -> true
@@ -206,7 +258,15 @@ class CommandRunner internal constructor(
                 false
             }
         }
+    }
+
+    internal fun moveTo(from: File, target: File): Boolean = try {
+        if (transfer == null) moveFile(from, target) else {
+            transfer.invoke(from, target, true) { if (!moveFile(from, target)) throw IOException("Cannot move $from") }
+            !from.exists()
+        }
     } catch (e: IOException) {
+        if (e is InterruptedIOException && e.isJobCancel()) throw e
         e.printStackTrace()
         false
     }

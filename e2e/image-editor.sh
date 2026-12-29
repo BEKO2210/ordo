@@ -54,7 +54,7 @@ cleanup() {
 trap cleanup EXIT
 
 python3 -I - "$tmp" <<'PY' || { echo "SKIP image editor (Pillow is missing on the host)"; exit 0; }
-import sys
+import os, sys
 from PIL import Image
 root = sys.argv[1]
 # Mid-tones with a colour ramp: brightness, saturation and hue edits all move the mean.
@@ -64,6 +64,8 @@ for name, fmt in (("a.jpg", "JPEG"), ("b.png", "PNG")):
     for x in range(800):
         for y in range(600):
             px[x, y] = (40 + x // 8, 50 + y // 6, 90 + (x + y) // 20)
+    if os.environ.get("E2E_PHOTOS"): # a filmed run, see image-viewer-actions.sh
+        img = Image.open(f"{os.environ['E2E_PHOTOS']}/{1 if name[0] == 'a' else 2}.jpg").convert("RGB")
     img.save(f"{root}/{name}", fmt)
 # A camera photo for the export choices: large enough for every long edge, with location, camera and date.
 exif = Image.Exif()

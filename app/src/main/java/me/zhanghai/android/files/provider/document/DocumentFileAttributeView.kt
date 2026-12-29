@@ -31,18 +31,18 @@ internal class DocumentFileAttributeView(
         } catch (e: ResolverException) {
             throw e.toFileSystemException(path.toString())
         }
-        var lastModifiedTimeMillis: Long
+        var lastModifiedTimeMillis: Long?
         var mimeType: String?
-        var size: Long
+        var size: Long?
         var flags: Int
         try {
             DocumentResolver.queryDocument(path, uri).use { cursor ->
                 cursor.moveToFirstOrThrow()
                 lastModifiedTimeMillis = cursor.getLong(
                     DocumentsContract.Document.COLUMN_LAST_MODIFIED
-                ) ?: 0
+                )
                 mimeType = cursor.getString(DocumentsContract.Document.COLUMN_MIME_TYPE)
-                size = cursor.getLong(DocumentsContract.Document.COLUMN_SIZE) ?: 0
+                size = cursor.getLong(DocumentsContract.Document.COLUMN_SIZE)
                 flags = cursor.getInt(DocumentsContract.Document.COLUMN_FLAGS) ?: 0
             }
         } catch (e: ResolverException) {

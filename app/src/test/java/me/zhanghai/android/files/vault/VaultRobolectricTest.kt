@@ -67,10 +67,12 @@ class VaultRobolectricTest {
         useRobolectricApplication()
         clearVault()
         VaultProvider.revokeAll()
+        VaultSession.unlock {}
     }
 
     @After
     fun tearDown() {
+        VaultSession.lock()
         VaultProvider.revokeAll()
         clearVault()
     }
@@ -314,6 +316,35 @@ class VaultRobolectricTest {
         idleMainUntil { Vault.store.entries().size == 1 }
         assertEquals(listOf("kept.bin"), Vault.store.entries().map { it.name })
         assertTrue(viewModel.selectedIds.isEmpty())
+    }
+
+    @Test
+    fun deleteClearsTheSelectionBeforeASlowDeleteFinishes() {
+        val gone = add("gone.bin", 1)
+        val kept = add("kept.bin", 2)
+        val viewModel = unlockedViewModel(2)
+        viewModel.isSelecting = true
+        viewModel.selectedIds += gone.id
+        val store = Vault.store
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        mockkObject(store)
+        every { store.delete(any()) } answers {
+            started.countDown()
+            release.await()
+            true
+        }
+        try {
+            viewModel.delete(listOf(gone))
+            assertTrue(started.await(10, TimeUnit.SECONDS))
+            assertTrue(viewModel.selectedIds.isEmpty())
+            assertTrue(viewModel.isSelecting)
+            assertEquals(listOf(kept.id), viewModel.items.value!!.map { it.id })
+        } finally {
+            release.countDown()
+            unmockkObject(store)
+        }
+        idleMainUntil { viewModel.isLoading.value == false && viewModel.items.value?.size == 2 }
     }
 
     @Test(timeout = 30_000)

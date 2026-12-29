@@ -22,10 +22,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.moveTo
-import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.TrashUndo
@@ -83,6 +83,14 @@ class ImageViewerPathsViewModel : ViewModel() {
         if (_paths.value == null) _paths.value = initial
     }
 
+    internal fun showCopy(original: Path, copy: Path) {
+        val list = _paths.value.orEmpty().toMutableList()
+        val index = (list.indexOf(original) + 1).coerceIn(0, list.size)
+        list.add(index, copy)
+        focusPageAfterPathsUpdate = index
+        _paths.value = list
+    }
+
     fun delete(path: Path, permanently: Boolean) {
         viewModelScope.launch {
             var trashMove = false
@@ -93,9 +101,11 @@ class ImageViewerPathsViewModel : ViewModel() {
                 withContext(NonCancellable + Dispatchers.IO) {
                     trashMove = !permanently && Trash.isEnabled && Trash.canTrash(path)
                     if (trashMove) {
-                        trashed = Trash.moveToTrashEntry(path)
+                        trashed = Trash.moveToTrashAndClean(path)
                     } else {
+                        val video = hasVideoThumbnail(path)
                         path.delete()
+                        DeletedFiles().use { it.deleted(path, video) }
                     }
                 }
             } catch (e: CancellationException) {
@@ -128,17 +138,14 @@ class ImageViewerPathsViewModel : ViewModel() {
                 withContext(NonCancellable + Dispatchers.IO) {
                     path.resolveSibling(newName).also {
                         path.moveTo(it, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
-                        if (path.isLinuxPath && it.isLinuxPath) {
-                            EditRecipeStore(File(application.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath())
-                                .moveBeside(path.toFile().toPath(), it.toFile().toPath())
-                        }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                _renameError.tryEmit(RenameError(path, e.toUserMessage(languageContext), e is FileAlreadyExistsException))
+                _renameError.tryEmit(RenameError(path, e.toUserMessage(languageContext),
+                    e is FileAlreadyExistsException || e is java.nio.file.FileAlreadyExistsException))
                 return@launch
             }
             withContext(NonCancellable) {

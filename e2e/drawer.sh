@@ -77,7 +77,10 @@ for _ in $(seq 1 60); do
 done
 entries=()
 mapfile -t entries < <(printf '%s\n' "$collected" | awk 'NF')
+# "Home" leads back to the home screen, which is where this test already stands (#600).
+home=0; case "${entries[0]:-}" in Startseite|Home) home=1; entries=("${entries[@]:1}") ;; esac
 back
+check "the menu begins with Home" test "$home" = 1
 check "back closes the side menu" menu_closed
 check "back stays on the home screen" on home.HomeActivity
 

@@ -32,7 +32,9 @@ class StorageInsights(
     /** The folders that hold the space, for the map (see [AnalysisChart.tiles]). */
     val tiles: List<AnalysisChart.Tile> = emptyList(),
     /** How many empty folders the scan found; they free no space, so the card counts them instead. */
-    val emptyFolders: Int = 0
+    val emptyFolders: Int = 0,
+    val hasKeptCopies: Boolean = false,
+    val safeParts: List<Pair<String, Long>> = cleanup.filter { it.first in SAFE && it.second > 0 }
 ) {
     val used: Long get() = total - free
 
@@ -52,9 +54,10 @@ class StorageInsights(
          * old files and empty folders need a look first.
          */
         const val SYSTEM_TRASH = "system_trash"
-        val SAFE = listOf("duplicates", "apks", "thumbnails", "trash", SYSTEM_TRASH)
+        const val INSTALLED_APKS = "installed_apks"
+        val SAFE = listOf("duplicates", INSTALLED_APKS, "thumbnails", "trash", SYSTEM_TRASH)
         const val EMPTY_FOLDERS = "empty_folders"
-        val CLEANUP = SAFE + listOf("large", "old", EMPTY_FOLDERS)
+        val CLEANUP = SAFE + listOf("apks", "large", "old", EMPTY_FOLDERS)
 
         /**
          * [part] of [whole] as a percentage that never lies by rounding: "<0.1 %", "0.7 %", "57 %", ">99 %".
@@ -97,21 +100,28 @@ class StorageInsights(
             val system = (total - free - scanned).coerceAtLeast(0)
             val usage = KINDS.map { it to (byKind[it] ?: 0L) } + (KIND_SYSTEM to system)
 
-            val duplicates = StorageAnalysis.allButNewest(result.duplicates)
+            val duplicates = StorageAnalysis.extras(result.duplicates)
+            val (installed, review) = result.apks.partition { it.path in result.installedApks }
             val thumbnails = StorageAnalysis.thumbnailFiles(root, files)
             val systemTrash = StorageAnalysis.systemTrashFiles(root, files)
             val groups = mapOf("duplicates" to duplicates, "large" to result.large, "old" to result.old,
-                "apks" to result.apks, "thumbnails" to thumbnails, SYSTEM_TRASH to systemTrash,
+                "apks" to review, INSTALLED_APKS to installed, "thumbnails" to thumbnails, SYSTEM_TRASH to systemTrash,
                 EMPTY_FOLDERS to result.emptyFolders)
             val cleanup = CLEANUP.map { type ->
                 type to if (type == "trash") trashBytes else groups.getValue(type).sumOf { it.size }
             }
-            // Only what is safe to free counts, and a duplicate APK only once.
-            val distinct = (duplicates + result.apks + thumbnails + systemTrash).distinctBy { it.path }
-                .sumOf { it.size }
+            // A second category must not sneak an unverified APK back into the headline or bar.
+            val counted = hashSetOf<String>()
+            val safeParts = SAFE.map { type ->
+                type to if (type == "trash") trashBytes else groups.getValue(type).sumOf { file ->
+                    val eligible = !file.name.endsWith(".apk", true) || file.path in result.installedApks
+                    if (eligible && !file.inSharedMedia && counted.add(file.path)) file.size else 0L
+                }
+            }.filter { it.second > 0 }
 
-            return StorageInsights(usage, total, free, cleanup, distinct + trashBytes, months(files, now),
-                suggestions(root, files, now), files.size, AnalysisChart.tiles(root, files), result.emptyFolders.size)
+            return StorageInsights(usage, total, free, cleanup, safeParts.sumOf { it.second }, months(files, now),
+                suggestions(root, files, now), files.size, AnalysisChart.tiles(root, files), result.emptyFolders.size,
+                result.duplicates.any { it.files.size == 1 }, safeParts)
         }
 
         private fun months(files: List<ScannedFile>, now: Long): List<Pair<String, Long>> {

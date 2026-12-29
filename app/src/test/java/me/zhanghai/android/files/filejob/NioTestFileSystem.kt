@@ -76,6 +76,9 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var beforeChannelRead: (Path) -> Unit = {}
 
+    @Volatile
+    var afterChannelWrite: (Path) -> Unit = {}
+
     /** Called before a folder is listed, e.g. to make it unreadable. */
     @Volatile
     var beforeList: (Path) -> Unit = {}
@@ -88,9 +91,22 @@ internal class NioTestFileSystem : FileSystem() {
     @Volatile
     var afterDelete: (Path) -> Unit = {}
 
+    /** Called before a file is moved; throws for one that must fail. */
+    @Volatile
+    var beforeMove: (Path, Path) -> Unit = { _, _ -> }
+
     /** Called with the target after a file was moved, e.g. to put something beside it. */
     @Volatile
     var afterMove: (Path) -> Unit = {}
+
+    @Volatile
+    var beforeCreate: (Path) -> Unit = {}
+
+    @Volatile
+    var beforeReadAttributes: (Path) -> Unit = {}
+
+    @Volatile
+    var wrapAttributes: (BasicFileAttributes) -> BasicFileAttributes = { it }
 
     /** Called before a file's times are set; throws where that must fail. */
     @Volatile
@@ -155,6 +171,7 @@ internal class NioTestFileSystem : FileSystem() {
 
         // shortcut: opening without TRUNCATE_EXISTING still truncates; no job writes into the middle of a file.
         override fun newOutputStream(path: Path, vararg options: OpenOption): OutputStream {
+            if (StandardOpenOption.CREATE_NEW in options) beforeCreate(path)
             io { NioFiles.newOutputStream(path.nio, *options.nio()).close() }
             val stream = try {
                 if (writesThroughPipes) PipeTo(File(path.toString()))
@@ -172,6 +189,7 @@ internal class NioTestFileSystem : FileSystem() {
             options: Set<OpenOption>,
             vararg attributes: FileAttribute<*>
         ): SeekableByteChannel {
+            if (StandardOpenOption.CREATE_NEW in options) beforeCreate(file)
             val reading = StandardOpenOption.WRITE !in options && StandardOpenOption.APPEND !in options
             if (reading) beforeRead(file)
             val channel = io { java.nio.channels.FileChannel.open(file.nio, options.toTypedArray().nio().toSet()) }
@@ -186,7 +204,7 @@ internal class NioTestFileSystem : FileSystem() {
                     beforeChannelRead(file)
                     return channel.read(destination)
                 }
-                override fun write(source: ByteBuffer): Int = channel.write(source)
+                override fun write(source: ByteBuffer): Int = channel.write(source).also { afterChannelWrite(file) }
                 override fun position(): Long = channel.position()
                 override fun position(newPosition: Long): SeekableByteChannel = apply { channel.position(newPosition) }
                 override fun size(): Long = channel.size()
@@ -239,6 +257,7 @@ internal class NioTestFileSystem : FileSystem() {
                     throw FileAlreadyExistsException(source.toString(), target.toString(), null)
                 }
             }
+            beforeMove(source, target)
             val nioOptions = options.mapNotNull {
                 when (it) {
                     StandardCopyOption.ATOMIC_MOVE -> java.nio.file.StandardCopyOption.ATOMIC_MOVE
@@ -320,13 +339,14 @@ internal class NioTestFileSystem : FileSystem() {
             vararg options: LinkOption
         ): A {
             if (type != BasicFileAttributes::class.java) throw UnsupportedOperationException(type.name)
+            beforeReadAttributes(path)
             val attributes = io {
                 NioFiles.readAttributes(
                     path.nio, java.nio.file.attribute.BasicFileAttributes::class.java, *options.nio()
                 )
             }
             @Suppress("UNCHECKED_CAST")
-            return Attributes(attributes) as A
+            return wrapAttributes(Attributes(attributes)) as A
         }
 
         override fun readAttributes(path: Path, attributes: String, vararg options: LinkOption): Map<String, Any> =

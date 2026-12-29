@@ -42,10 +42,10 @@ import okio.buffer
 import okio.source
 import me.zhanghai.android.files.coil.fadeIn
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
+import me.zhanghai.android.files.editor.image.CropOperation
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.decodePictureOriented
 import me.zhanghai.android.files.editor.image.EditRecipeStore
-import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.coil.FallbackImageFormat
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
@@ -252,16 +252,22 @@ class ImageViewerAdapter(
         val rendered = try { withContext(Dispatchers.Default) {
             // The shared loader already applies the orientation and knows the fallback formats (HEIC on a phone
             // without a platform decoder, AVIF, JPEG XL), which plain BitmapFactory does not.
-            val source = decodePictureOriented(binding.root.context.applicationContext, file, EDITED_PREVIEW_EDGE)
+            val source = decodePictureOriented(
+                binding.root.context.applicationContext, file, editedDecodeEdge(recipe)
+            )
             try {
-                BitmapRecipeRenderer.render(
-                    source, recipe, ImageSize(source.width, source.height),
+                BitmapRecipeRenderer.renderWhileActive(
+                    // No size of the original here: a crop or a turn has another shape and would be stretched to it.
+                    source, recipe,
                     lutResolver = LutStore(File(binding.root.context.applicationInfo.dataDir, "no_backup/image-edit-luts")) // noBackupFilesDir would touch the disk on the main thread
                 )
             } finally { source.recycle() }
         } } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            e.printStackTrace()
+            return
+        } catch (e: OutOfMemoryError) {
             e.printStackTrace()
             return
         }
@@ -553,6 +559,14 @@ private const val VIEWER_CACHE_DIRECTORY = "image_viewer_cache"
 private const val FORMAT_PROBE_BYTES = 64
 internal const val FALLBACK_IMAGE_EDGE_CAP_PX = 4096
 private const val EDITED_PREVIEW_EDGE = 2048
+private const val EDITED_PREVIEW_MAX_EDGE = 4096
+
+/** A small crop is cut from a larger picture, or it would be blurred on the screen. */
+internal fun editedDecodeEdge(recipe: EditRecipe): Int {
+    val kept = recipe.operations.filterIsInstance<CropOperation>()
+        .fold(1f) { rest, crop -> rest * maxOf(crop.right - crop.left, crop.bottom - crop.top) }
+    return (EDITED_PREVIEW_EDGE / kept.coerceAtLeast(0.01f)).toInt().coerceIn(EDITED_PREVIEW_EDGE, EDITED_PREVIEW_MAX_EDGE)
+}
 // A zoom that settled a hair above the fit after a fling still counts as the fit.
 private const val FIT_SCALE_TOLERANCE = 1.01f
 

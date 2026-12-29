@@ -223,15 +223,15 @@
     <string name="file_name_error_already_exists">已存在同名的檔案</string>
     <string name="file_replace_message_format">取代「%1$s」？</string>
     <string name="file_delete_message_file_format">刪除「%1$s」？</string>
-    <string name="file_delete_message_directory_format">刪除資料夾「%1$s」和它的內容？</string>
+    <string name="file_delete_message_directory_format">刪除資料夾「%1$s」和它的內容？ 資料夾中的隱藏檔案也會被刪除。</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="other">刪除 %1$,d 個檔案？</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="other">刪除 %1$,d 個資料夾和它們的內容？</item>
+        <item quantity="other">刪除 %1$,d 個資料夾和它們的內容？ 資料夾中的隱藏檔案也會被刪除。</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="other">刪除 %1$,d 個檔案和資料夾？</item>
+        <item quantity="other">刪除 %1$,d 個檔案和資料夾？ 資料夾中的隱藏檔案也會被刪除。</item>
     </plurals>
     <string name="file_create_archive_title">建立壓縮檔案</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -256,6 +256,10 @@
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="other">%1$,d 個檔案</item>
     </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="other">%1$,d 個隱藏項目</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">只有隱藏項目</string>
     <string name="file_list_subtitle_separator">，</string>
     <string name="file_list_path_error_empty">路徑不能為空</string>
     <string name="file_list_path_error_invalid">無效的路徑</string>
@@ -596,6 +600,8 @@
     <string name="text_editor_save_success">已儲存</string>
     <string name="text_editor_reload_message">你確定要重新載入嗎？對此文件未儲存的變更將遺失。</string>
     <string name="text_editor_encoding">編碼</string>
+    <string name="music_tag_discard">捨棄尚未儲存的歌曲資訊變更？</string>
+    <string name="music_tag_changed">歌曲已被變更。請複製輸入的內容，重新開啟歌曲後再試。</string>
     <string name="text_editor_close_message">你確定要捨棄對此文件未儲存的變更嗎？</string>
     <string name="text_editor_lossy_save_message">此檔案中的部分字元無法用所選編碼儲存。儲存時會替換它們，可能損壞檔案。</string>
     <string name="text_editor_encode_failed">此編碼無法儲存該文字。請選擇其他編碼後再儲存。</string>
@@ -764,6 +770,7 @@
     <string name="vault_damaged_file_name">已損毀的檔案</string>
     <string name="vault_item_damaged_description_format">新增於 %1$s · %2$s\n無法還原，只能刪除此檔案。</string>
     <string name="vault_restore_damaged_skipped">正在還原其他檔案。已損毀的檔案仍留在保險庫中。</string>
+    <string name="vault_pdf_android7_unsupported">此 Android 版本無法開啟保險庫中的 PDF。</string>
     <string name="vault_move_action">移至保險庫</string>
     <string name="vault_move_title">移至保險庫？</string>
     <string name="vault_move_confirm_action">移動</string>
@@ -842,6 +849,7 @@
     <string name="backup_failed_message">請檢查 USB 隨身碟是否仍已插入且空間充足，然後重試。</string>
     <string name="backup_failed_space_format">空間不足。備份需要 %1$s，但只有 %2$s 可用。請選擇更少的資料夾或其他位置。</string>
     <string name="backup_failed_read_format">無法完整讀取「%1$s」，備份已停止。請檢查該檔案或將其所在資料夾排除，然後重試。</string>
+    <string name="backup_failed_target_gone">備份檔案遺失、空白或已被變更。請檢查儲存位置後再試。</string>
     <string name="backup_retry_action">重試</string>
     <string name="file_job_timeout_title">任務已停止</string>
     <string name="file_job_timeout_message">任務在背景執行 6 小時後，被 Android 停止。請重新開始，並在此期間保持 Ordo 開啟。</string>
@@ -907,6 +915,8 @@
     <string name="trash_empty_action">清空資源回收筒</string>
     <string name="trash_move_message_one_format">將「%1$s」移至資源回收筒？</string>
     <string name="trash_move_message_directory_format">將資料夾「%1$s」及其內容移至資源回收筒？</string>
+    <string name="trash_move_message_directory_hidden_format">將資料夾「%1$s」連同其中的隱藏檔案一起移至資源回收筒？</string>
+    <string name="trash_move_hidden_contents">資料夾中的隱藏檔案也會一起移走。</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="other">將 %1$d 項移至資源回收筒？</item>
     </plurals>
@@ -942,7 +952,34 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">已選擇 %1$d 項 · %2$s</string>
     <string name="analysis_delete">刪除</string>
-    <string name="analysis_select_all_but_newest">選擇除最新項以外的全部</string>
+    <string name="analysis_select_all_but_newest">選取多餘副本</string>
+    <string name="duplicate_rule">一律保留一份。</string>
+    <string name="analysis_interrupted_deletion">Ordo 關閉前未能顯示清理結果。部分檔案可能已永久刪除。請檢查資料夾和垃圾桶。此操作已無法復原。</string>
+    <string name="duplicate_only">僅剩一份，保留</string>
+    <string name="duplicate_kept">保留</string>
+    <string name="analysis_installed_apks">已安裝相同或更新版本的 APK</string>
+    <string name="analysis_permanent">永久刪除</string>
+    <string name="analysis_removed">已永久刪除：%1$d</string>
+    <string name="analysis_skipped">已略過。項目已變更或無法驗證，請重新分析。</string>
+    <string name="analysis_trash_space">清空資源回收筒後才會釋出空間。請開啟「可清理空間 › 資源回收筒」。</string>
+    <string name="duplicate_in">%1$s（位於%2$s）</string>
+    <string name="duplicate_away">移除：%1$s</string>
+    <string name="duplicate_stays">保留：%1$s</string>
+    <string name="duplicate_unsafe">已略過此組。檔案遺失、已變更或無法確認是獨立且內容相同的副本。請重新掃描。</string>
+    <string name="duplicate_failed">部分檔案無法移除。</string>
+    <string name="duplicate_which">標示「保留」的就是這一份。</string>
+    <string name="duplicate_remove">移除</string>
+    <string name="duplicate_permanent">永久刪除此副本？</string>
+    <string name="duplicate_trash">將此副本移至資源回收筒？</string>
+    <string name="duplicate_undo_brief">只能在短時間內復原。</string>
+    <string name="duplicate_space">清空資源回收筒後才會釋出空間。</string>
+    <string name="duplicate_deleted">已刪除一份副本。%1$s 保留在 %2$s。</string>
+    <string name="analysis_trash_undo">「復原」只會短暫顯示，輕觸即可從資源回收筒還原檔案。</string>
+    <string name="duplicate_last_warning">已選取所有已知副本，包括最後一份。%1$s</string>
+    <string name="duplicate_checking">正在核對重複檔案…</string>
+    <string name="analysis_cancelled">操作已取消。</string>
+    <string name="analysis_deleting">正在移除檔案…</string>
+    <string name="duplicate_undo_failed">部分副本無法復原。請檢查資料夾。</string>
     <string name="analysis_scan_failed">分析已停止：儲存空間無法再讀取。</string>
     <string name="analysis_choose_storage">選擇儲存空間</string>
     <string name="analysis_rescan">重新掃描</string>
@@ -1260,5 +1297,31 @@
     </plurals>
     <plurals name="file_job_done_renamed_format">
         <item quantity="other">已調整 %1$,d 個名稱，因為該位置不允許某些字元。</item>
+    </plurals>
+    <string name="file_job_write_recovery_kept_format">原始檔案保存在 %1$s。Ordo 未能完成還原。請開啟此資料夾取回副本。</string>
+    <string name="image_unit_incomplete">部分圖片編輯無法傳輸或移除。來源檔案可能已保留。刪除任何內容前，請檢查來源與目的地。</string>
+    <string name="image_unit_replace_failed">無法安全保留現有圖片及其編輯。已停止取代。</string>
+    <string name="navigation_home">首頁</string>
+    <string name="file_list_show_in_folder_hidden">此檔案已隱藏。開啟「顯示隱藏檔案」即可查看。</string>
+    <string name="ftp_password_copied">密碼已複製</string>
+    <string name="ftp_password_unavailable">無法讀取 FTP 密碼。請稍後再試或設定新密碼。</string>
+    <string name="server_credentials_not_saved">無法安全儲存伺服器設定。重新啟動應用程式後，變更可能會遺失。</string>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="other">永久刪除 %1$d 份副本？</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="other">將 %1$d 份副本移至資源回收筒？</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="other">刪除 %1$d 份副本？</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="other">還有 %1$d 組</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="other">已刪除 %1$d 份副本。每組保留一份。</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="other">已刪除 %1$d 份副本，其中 %2$d 份已永久刪除。每組保留一份。</item>
     </plurals>
 </resources>

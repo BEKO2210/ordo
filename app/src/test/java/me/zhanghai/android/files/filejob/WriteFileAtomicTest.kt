@@ -77,13 +77,11 @@ class WriteFileAtomicTest {
         val jobs = File("src/main/java/me/zhanghai/android/files/filejob/FileJobs.kt").readText()
         val save = jobs.substringAfter("private fun FileJob.writeExternalTextFile(")
             .substringBefore("private fun validateExternalTextDescriptor(")
+            .replace(Regex("\\s+"), " ")
         assertTrue(save.contains("OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW"))
         assertTrue(save.contains("OsConstants.S_ISDIR(Os.fstat(directory.fileDescriptor).st_mode)"))
         assertTrue(
-            save.contains(
-                "O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or\n" +
-                    "                OsConstants.O_NOFOLLOW"
-            )
+            save.contains("O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or OsConstants.O_NOFOLLOW")
         )
         assertTrue(save.contains("FileOutputStream(temp.fileDescriptor)"))
         assertTrue(save.contains("Os.rename(tempPath, \"\$directoryPath/\$fileName\")"))

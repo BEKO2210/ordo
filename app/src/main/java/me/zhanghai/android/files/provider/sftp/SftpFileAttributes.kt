@@ -19,6 +19,7 @@ import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
+import me.zhanghai.android.files.provider.common.ReportedFileMetadata
 import net.schmizz.sshj.sftp.FileAttributes
 
 @Parcelize
@@ -32,8 +33,10 @@ internal data class SftpFileAttributes(
     override val owner: PosixUser?,
     override val group: PosixGroup?,
     override val mode: Set<PosixFileModeBit>?,
-    override val seLinuxContext: ByteString?
-) : AbstractPosixFileAttributes() {
+    override val seLinuxContext: ByteString?,
+    override val reportedSize: Long? = size,
+    override val hasLastModifiedTime: Boolean = true
+) : AbstractPosixFileAttributes(), ReportedFileMetadata {
     companion object {
         fun from(attributes: FileAttributes, path: SftpPath): SftpFileAttributes {
             val lastModifiedTime: FileTime
@@ -70,7 +73,8 @@ internal data class SftpFileAttributes(
             val seLinuxContext = null
             return SftpFileAttributes(
                 lastModifiedTime, lastAccessTime, creationTime, type, size, fileKey, owner, group,
-                mode, seLinuxContext
+                mode, seLinuxContext, size.takeIf { attributes.has(FileAttributes.Flag.SIZE) },
+                attributes.has(FileAttributes.Flag.ACMODTIME)
             )
         }
     }

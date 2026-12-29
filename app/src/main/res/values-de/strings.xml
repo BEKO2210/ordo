@@ -251,18 +251,18 @@
     <string name="file_name_error_already_exists">Eine Datei mit diesem Namen existiert bereits</string>
     <string name="file_replace_message_format">\"%1$s\" ersetzen?</string>
     <string name="file_delete_message_file_format">“%1$s” löschen?</string>
-    <string name="file_delete_message_directory_format">Ordner “%1$s” und dessen Inhalt löschen?</string>
+    <string name="file_delete_message_directory_format">Ordner “%1$s” und dessen Inhalt löschen? Versteckte Dateien in diesem Ordner werden mitgelöscht.</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="one">%1$,d Datei löschen?</item>
         <item quantity="other">%1$,d Dateien löschen?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">%1$,d Ordner und dessen Inhalt löschen?</item>
-        <item quantity="other">%1$,d Ordner und deren Inhalte löschen?</item>
+        <item quantity="one">%1$,d Ordner und dessen Inhalt löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
+        <item quantity="other">%1$,d Ordner und deren Inhalte löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">%1$,d Eintrag löschen?</item>
-        <item quantity="other">%1$,d Einträge löschen?</item>
+        <item quantity="one">%1$,d Eintrag löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
+        <item quantity="other">%1$,d Einträge löschen? Versteckte Dateien in den Ordnern werden mitgelöscht.</item>
     </plurals>
     <string name="file_create_archive_title">Archiv erstellen</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -291,6 +291,11 @@
         <item quantity="one">%1$,d Datei</item>
         <item quantity="other">%1$,d Dateien</item>
     </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d versteckter Eintrag</item>
+        <item quantity="other">%1$,d versteckte Einträge</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">Nur versteckte Einträge</string>
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Pfad darf nicht leer sein</string>
     <string name="file_list_path_error_invalid">Ungültiger Pfad</string>
@@ -637,6 +642,8 @@
     <string name="text_editor_save_success">Gespeichert</string>
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>
+    <string name="music_tag_discard">Ungespeicherte Änderungen an den Liedinfos verwerfen?</string>
+    <string name="music_tag_changed">Ein Lied wurde geändert. Kopiere deine Eingaben, öffne das Lied erneut und versuche es noch einmal.</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
     <string name="text_editor_lossy_save_message">Einige Zeichen dieser Datei lassen sich in der gewählten Kodierung nicht speichern. Beim Speichern werden sie ersetzt, das kann die Datei beschädigen.</string>
     <string name="text_editor_encode_failed">Mit dieser Kodierung lässt sich der Text nicht speichern. Wähle eine andere Kodierung und speichere erneut.</string>
@@ -800,6 +807,7 @@
     <string name="vault_damaged_file_name">Beschädigte Datei</string>
     <string name="vault_item_damaged_description_format">Hinzugefügt %1$s · %2$s\nNicht wiederherstellbar. Du kannst die Datei nur löschen.</string>
     <string name="vault_restore_damaged_skipped">Die übrigen Dateien werden wiederhergestellt. Beschädigte bleiben im Tresor.</string>
+    <string name="vault_pdf_android7_unsupported">PDFs im Tresor können auf dieser Android-Version nicht geöffnet werden.</string>
     <string name="vault_move_action">In den Tresor</string>
     <string name="vault_move_title">In den Tresor verschieben?</string>
     <string name="vault_move_confirm_action">Verschieben</string>
@@ -885,6 +893,7 @@
     <string name="backup_failed_message">Prüfe, ob der USB-Stick noch angeschlossen ist und genug Platz hat. Versuche es dann noch einmal.</string>
     <string name="backup_failed_space_format">Der Platz reicht nicht. Die Sicherung braucht %1$s, frei sind nur %2$s. Wähle weniger Ordner oder einen anderen Ort.</string>
     <string name="backup_failed_read_format">„%1$s“ ließ sich nicht vollständig lesen, darum wurde die Sicherung abgebrochen. Prüfe die Datei oder lass ihren Ordner weg und versuche es noch einmal.</string>
+    <string name="backup_failed_target_gone">Die Sicherungsdatei fehlt, ist leer oder wurde geändert. Prüfe das Ziel und versuche es erneut.</string>
     <string name="backup_retry_action">Noch einmal versuchen</string>
     <string name="file_job_timeout_title">Auftrag abgebrochen</string>
     <string name="file_job_timeout_message">Android hat den Auftrag nach 6 Stunden im Hintergrund beendet. Starte ihn neu und lass Ordo dabei geöffnet.</string>
@@ -958,6 +967,8 @@
     <string name="trash_empty_action">Papierkorb leeren</string>
     <string name="trash_move_message_one_format">„%1$s“ in den Papierkorb verschieben?</string>
     <string name="trash_move_message_directory_format">Ordner „%1$s“ mit allem darin in den Papierkorb verschieben?</string>
+    <string name="trash_move_message_directory_hidden_format">Ordner „%1$s“ einschließlich versteckter Dateien in den Papierkorb verschieben?</string>
+    <string name="trash_move_hidden_contents">Versteckte Dateien in den Ordnern werden mit verschoben.</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">%1$d Element in den Papierkorb verschieben?</item>
         <item quantity="other">%1$d Elemente in den Papierkorb verschieben?</item>
@@ -1004,7 +1015,34 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d ausgewählt · %2$s</string>
     <string name="analysis_delete">Löschen</string>
-    <string name="analysis_select_all_but_newest">Alle außer der neuesten auswählen</string>
+    <string name="analysis_select_all_but_newest">Überzählige auswählen</string>
+    <string name="duplicate_rule">Eine Kopie bleibt immer.</string>
+    <string name="analysis_interrupted_deletion">Ordo wurde beendet, bevor das Ergebnis des Aufräumens zu sehen war. Manche Dateien wurden möglicherweise endgültig gelöscht. Prüfe die Ordner und den Papierkorb. Rückgängig ist nicht mehr verfügbar.</string>
+    <string name="duplicate_only">Einzige Kopie, bleibt</string>
+    <string name="duplicate_kept">Bleibt</string>
+    <string name="analysis_installed_apks">APKs mit gleicher oder neuerer installierter Version</string>
+    <string name="analysis_permanent">endgültig</string>
+    <string name="analysis_removed">Endgültig gelöscht: %1$d</string>
+    <string name="analysis_skipped">Übersprungen. Der Eintrag hat sich geändert oder ließ sich nicht prüfen. Bitte neu analysieren.</string>
+    <string name="analysis_trash_space">Platz wird erst beim Leeren frei. Öffne Aufräum-Potenzial › Papierkorb.</string>
+    <string name="duplicate_in">%1$s in %2$s</string>
+    <string name="duplicate_away">Weg: %1$s</string>
+    <string name="duplicate_stays">Bleibt: %1$s</string>
+    <string name="duplicate_unsafe">Gruppe übersprungen. Eine Datei fehlt, hat sich geändert oder lässt sich nicht als eigenständige, gleiche Kopie prüfen. Bitte neu analysieren.</string>
+    <string name="duplicate_failed">Einige Dateien ließen sich nicht entfernen.</string>
+    <string name="duplicate_which">„Bleibt“ zeigt dir, welche.</string>
+    <string name="duplicate_remove">Weg</string>
+    <string name="duplicate_permanent">Kopie endgültig löschen?</string>
+    <string name="duplicate_trash">Kopie in den Papierkorb legen?</string>
+    <string name="duplicate_undo_brief">Rückgängig geht nur kurz danach.</string>
+    <string name="duplicate_space">Platz wird erst frei, wenn du den Papierkorb leerst.</string>
+    <string name="duplicate_deleted">Kopie gelöscht. %1$s bleibt in %2$s.</string>
+    <string name="analysis_trash_undo">„Rückgängig“ erscheint nur kurz und holt die Dateien aus dem Papierkorb zurück.</string>
+    <string name="duplicate_last_warning">Du hast alle bekannten Kopien ausgewählt, auch die letzte. %1$s</string>
+    <string name="duplicate_checking">Duplikate werden geprüft…</string>
+    <string name="analysis_cancelled">Vorgang abgebrochen.</string>
+    <string name="analysis_deleting">Dateien werden entfernt…</string>
+    <string name="duplicate_undo_failed">Einige Kopien ließen sich nicht wiederherstellen. Prüfe die Ordner.</string>
     <string name="analysis_scan_failed">Analyse abgebrochen: Der Speicher ist nicht mehr lesbar.</string>
     <string name="analysis_choose_storage">Speicher wählen</string>
     <string name="analysis_rescan">Neu analysieren</string>
@@ -1334,5 +1372,37 @@
     <plurals name="file_job_done_renamed_format">
         <item quantity="one">%1$,d Name angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
         <item quantity="other">%1$,d Namen angepasst, weil manche Zeichen dort nicht erlaubt sind.</item>
+    </plurals>
+    <string name="file_job_write_recovery_kept_format">Die Originaldatei liegt unter %1$s. Ordo konnte sie nicht vollständig wiederherstellen. Öffne diesen Ordner, um die Kopie zu retten.</string>
+    <string name="image_unit_incomplete">Einige Bildbearbeitungen konnten nicht übertragen oder entfernt werden. Quelldateien wurden möglicherweise beibehalten. Prüfen Sie Quelle und Ziel, bevor Sie etwas löschen.</string>
+    <string name="image_unit_replace_failed">Das vorhandene Bild und seine Bearbeitung konnten nicht sicher aufbewahrt werden. Das Ersetzen wurde angehalten.</string>
+    <string name="navigation_home">Startseite</string>
+    <string name="file_list_show_in_folder_hidden">Diese Datei ist versteckt. Schalte „Versteckte Dateien anzeigen“ ein, um sie zu sehen.</string>
+    <string name="ftp_password_copied">Passwort kopiert</string>
+    <string name="ftp_password_unavailable">Das FTP-Passwort lässt sich nicht lesen. Versuch es später erneut oder lege ein neues Passwort fest.</string>
+    <string name="server_credentials_not_saved">Die Servereinstellungen konnten nicht sicher gespeichert werden. Änderungen können beim Neustart der App verloren gehen.</string>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$d Kopie endgültig löschen?</item>
+        <item quantity="other">%1$d Kopien endgültig löschen?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$d Kopie in den Papierkorb legen?</item>
+        <item quantity="other">%1$d Kopien in den Papierkorb legen?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$d Kopie löschen?</item>
+        <item quantity="other">%1$d Kopien löschen?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">und %1$d weitere</item>
+        <item quantity="other">und %1$d weitere</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d Kopie gelöscht. Je eine bleibt.</item>
+        <item quantity="other">%1$d Kopien gelöscht. Je eine bleibt.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d Kopie gelöscht, davon %2$d endgültig. Je eine bleibt.</item>
+        <item quantity="other">%1$d Kopien gelöscht, davon %2$d endgültig. Je eine bleibt.</item>
     </plurals>
 </resources>

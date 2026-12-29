@@ -11,17 +11,24 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.PixelCopy
 import android.view.Surface
+import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.FrameLayout
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.slot
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import java.time.Duration
 import java.util.Locale
 import java8.nio.file.Paths
@@ -46,6 +53,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * Pro seeking on the video player's real screen: pinch to zoom and the two-finger tap that resets it, frame by frame
@@ -284,6 +292,41 @@ class VideoSeekProTest {
     @Test
     fun aSnapshotIsNamedAfterTheFilmAndItsPlace() {
         assertEquals("Urlaub_00-00-00.000.jpg", seekPro.snapshotName())
+    }
+
+    @Test
+    fun aFrameCopyDeliveredAfterClosingThePlayerIsRecycledWithoutSaving() {
+        // Robolectric's surface view has a holder without a surface.
+        val surface = mockk<Surface>()
+        val holder = mockk<SurfaceHolder>(relaxed = true)
+        every { surface.isValid } returns true
+        every { holder.surface } returns surface
+        val surfaceView = object : SurfaceView(activity) {
+            override fun getHolder(): SurfaceHolder = holder
+        }
+        surfaceView.layout(0, 0, 16, 16)
+        ReflectionHelpers.setField(playerView(), "surfaceView", surfaceView)
+        val copied = slot<Bitmap>()
+        val callback = slot<PixelCopy.OnPixelCopyFinishedListener>()
+        mockkObject(player)
+        mockkStatic(PixelCopy::class)
+        try {
+            every { player.videoSize } returns VideoSize(16, 16)
+            every { PixelCopy.request(surfaceView, capture(copied), capture(callback), any()) } answers { }
+            press(R.string.video_seek_snapshot)
+            assertTrue(copied.isCaptured)
+
+            controller.pause().stop().destroy()
+            ShadowToast.reset()
+            callback.captured.onPixelCopyFinished(PixelCopy.SUCCESS)
+            idle()
+
+            assertTrue(copied.captured.isRecycled)
+            assertEquals(0, ShadowToast.shownToastCount())
+        } finally {
+            unmockkStatic(PixelCopy::class)
+            unmockkObject(player)
+        }
     }
 
     @Test

@@ -26,5 +26,15 @@ Status: nicht ausgeführt. Manueller Regressionstest für das A15; keine automat
    Gestennavigation und Drei-Tasten-Navigation müssen Snackbar und Aktion lesbar und erreichbar sein. Nach
    Hintergrund/Vordergrund-Wechsel darf die Aktion keinen verschwundenen Bildschirm ansprechen.
 
+9. In der Speicheranalyse zwei identische Testdateien namens `OrdoFall.apk` in `Download` und
+   `Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents` verwenden. Nur mit freien Testnamen
+   arbeiten. Die Kopie in WhatsApp von Hand auswählen. Die Frage „Kopie endgültig löschen?“ zeigt
+   „Bleibt“ mit Download vor „Weg“ mit WhatsApp › Dokumente. TalkBack liest jede Zeile zusammenhängend.
+   Bestätigen und gleich „Rückgängig“ wählen. Beide Dateien müssen danach am ursprünglichen Ort
+   denselben Inhalt wie vor der Löschung haben. Es darf keine Teildatei übrig bleiben.
+   Dies prüft den auf dem Galaxy A15 mit Android 16 beobachteten Abbruch bei nachträglich geänderter ctime.
+10. Mit vier oder mehr Testgruppen und gemischter Auswahl kontrollieren, dass die Frage alle endgültig
+    zu löschenden Dateien nennt. Bis ans Ende scrollen, dann abbrechen. Alle Dateien bleiben erhalten.
+
 Anschließend die eigenen Testdateien einschließlich der zugehörigen Papierkorb-Einträge entfernen und geänderte
 Einstellungen zurücksetzen. Ausschneiden/Einfügen ist hier nicht implementiert und bietet keine neue Undo-Snackbar.

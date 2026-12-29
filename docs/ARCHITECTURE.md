@@ -82,7 +82,11 @@ FileSystemProviders.install()
 
 `FileJobs.kt` holds the jobs the service starts: copy, move, delete, rename, create, archive, write, share, open, APK install, attribute changes, trash restore, vault move and restore, and backup and restore (`BackupJob`, `RestoreBackupJob`, `RestorePreviewJob`).
 
-Replacing a regular file does not open the final name for writing. `LinuxCopyMove` and `ForeignCopyMove` create a sibling part file (`.name.ordo-part`, or `.ordo-part-…` when the name would exceed 255 bytes), write it, and rename it over the target only after the write has finished. `renamePartOverTarget` does not delete the existing target when the part file is already gone. A move renames on the same file system when it can. Otherwise it copies, and deletes the source only after that copy returns. If deleting the source then fails, the new copy is removed.
+Replacing a regular file does not open the final name for writing. `LinuxCopyMove` and `ForeignCopyMove` create a sibling part file (`.name.ordo-part`, or `.ordo-part-…` when the name would exceed 255 bytes), write it, and rename it over the target only after the write has finished. `renamePartOverTarget` does not delete the existing target when the part file is already gone. A move renames on the same file system when it can. Otherwise it copies, and deletes the source only after that copy returns. When deletion fails, Ordo can take back a copy at a previously free name if the source is still present.
+
+Local folder changes check active image replacements and write reservations under the name lock. Part records alone leave folders available. Recursive moves and deletes offer retry, skip or cancel for a busy folder. A folder move checks again after staging private recipes. Once a replacement has been renamed, cancellation leaves the final recipe cleanup running. Where inode numbers can change, the checks use file size and modification time on the same volume.
+
+Cross-provider moves reserve names while checking and deleting the source. Provider calls run outside the local name and recipe locks. A fresh SAF read queries the document ID and checks its display name. A failed query drops the cached ID for the next attempt. An SAF move by copy keeps the copy if the source cannot be read or its ID changed. When size or time changes late, Ordo checks the content again for in-place saves, rollback of partial writes, subsequent editor saves with a known digest and copied pictures with their recipes.
 
 `PartFileJournal` (`provider/common/PartFileJournal.kt`) records a part path before the file is created and forgets it when the part file is renamed or deleted. The record file is `noBackupFilesDir/part-files`, rewritten through a `.new` file and `renameTo`. A name that already exists is not recorded. Cleanup, from `FileJobService.onCreate`, deletes a recorded path only when the name is a part-file name, the file exists, it is not in this process's live set, and its mtime is older than this process start (two seconds of slack). The root process has no journal.
 
@@ -99,6 +103,8 @@ Only a Linux path on shared storage can be trashed. `Android/data`, `Android/obb
 An alias that leads to the primary volume is looked up on disk once and then cached; a failed lookup is tried again.
 
 Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTrash` is true there. Those files are not moved into `.OrdoTrash`. `canTrash` is false, so delete offers permanent deletion.
+
+For a mixed selection, storage analysis separates files going to the trash from permanent deletions. It lists the first 20 paths for permanent deletion and counts the rest. The job keeps the confirmed trash destinations even if the setting changes. Permanent deletion and trash purge use the original path to remove playback and PDF history, playlist entries and rendered shares, and to disable matching pinned shortcuts where Android supports it. Purge skips cleanup for a replacement at that path. Each job batches cleanup for completed operations, including on cancellation. A move to trash clears cached copies and keeps history for undo. Ordo clears the video thumbnail cache once for a batch containing a local video. The check uses the file name and inspects the sync bytes for `.ts` files.
 
 ## Lists and refresh
 
@@ -117,6 +123,8 @@ Android's own trash is `.trash-storage` (`SYSTEM_TRASH_DIRECTORY`). `isSystemTra
 All four apply `PendingDeletes.withoutPendingDeletes`. A confirmed delete leaves the list immediately. When the job finishes they reload or re-check, and a file whose delete failed comes back.
 
 ## Viewers and external intents
+
+Opening a local or server file in another app grants read and write access to the selected file. The storage provider can still refuse writes. Archive entries and temporary copies made by Ordo are read-only for other apps. The same restriction applies when a temporary copy goes through the Edit chooser. The picture editor keeps AI steps in the same session draft. Saving a copy after a step reads the current metadata setting and passes it explicitly to `BitmapRecipeRenderer.write`.
 
 The image, text, PDF, audio and video activities are `exported`. Path extras (`util/IntentPathExtensions.kt`: `extra.PATH_URI`, `extra.PATH_URI_LIST`, plus the OpenIntents absolute path and the documents initial URI) name any path Ordo can read. An external start must not keep them.
 
@@ -157,6 +165,16 @@ Backup is a ZIP written by `BackupJob` to a document URI the user picked (`Archi
 
 `RestoreBackupJob` restores only an archive that `RestorePreviewJob` already checked. `restoreEntryPath` rejects absolute paths, backslashes, `.` and `..`, control characters and protected Android folders. `resolveRestoreFile` checks the canonical path stays under the storage root. `RestoreEntrySink` writes `.ordo-restore-*.part`, syncs, checks the path again, and moves onto the final name only when that name is absent. Existing files are not overwritten (`freeRestorePath`); a file is left out only when one with the same bytes is already there. The restore password stays in `BackupStatus.RestorePreview` until the user confirms or leaves.
 
+Locking or replacing a vault session closes its viewers. Only the current session can submit a restore. Once accepted, the job continues through a lock or window change, including while queued. Ordo publishes the whole file before removing the vault copy and updates disabled pinned shortcuts to the actual restore path, including a new name chosen to avoid a conflict. Vault images bypass Coil caches. The secure details window shows coordinates locally without a Maps action. The video session publishes a generic title and filters artwork and embedded tags. The backup picker records whether vault access was authenticated and rejects a changed vault selection on return.
+
+For a local picture, `VaultStore.add` collects the edit and its backup after copying the original bytes and before encrypting the entry details. Once the entry is synced, the job checks the source and its recipes again. It holds the name and edit locks while recording the move and deleting the picture and its recipes. Before deletion, the encrypted journal in the private no-backup directory records the source path and video flag. For edited pictures it also records the paths and hashes of the recipes, including private versions hidden by adjacent files. If the process stops between deletions, startup removes matching recipes only when the picture is still absent. Cleanup runs after 20 completed moves or two seconds from the first pending move, whichever comes first. It also runs before an error dialog and when the job ends. At startup Ordo retries unfinished batches, skips active moves and preserves entries for files that still exist at their original path. Ordinary permanent deletion keeps one batch per job.
+
+## Credentials and crash reports
+
+The FTP server migrates its password after verifying the encrypted copy with Android Keystore. Opening FTP settings or starting the server retries an unreadable password. Only a new password can trigger replacement of the FTP key. Background migration leaves the old password in place on failure and shows no message. If encryption of remote server credentials fails during an edit, Ordo warns and saves the list without secrets alongside the previous encrypted credentials. A legacy list holding the only copy of a password stays intact until migration succeeds. Credential screens and their dialogs use secure windows. Password copies carry Android’s sensitive clipboard flag.
+
+Crash reports omit exception messages and retain only stack frames from ANR traces. Handling a report schedules its deletion. Disabling reports clears pending reports and stops collection in Ordo.
+
 ## On-device commands
 
 ```
@@ -172,13 +190,46 @@ CommandSheetFragment.submit
 
 `CommandDesign.current` returns `Guarded`, the shipped design since 21.12.2026 (held by the safety gate `AiBenchGateTest`, see [AI-BENCHMARK.md](AI-BENCHMARK.md)). `Today`, `KR` and `Tuned` are debug overrides (`CommandDesign.select`). `Today` has no `route` and no `fix`. `Guarded` and `Tuned` decide through `CommandNetPlan`. The model file is downloaded and hash-checked by `CommandModel`. `LlamaEngine` reads the app-private copy. `CommandEngine` keeps that model loaded on a single thread named `ordo-llm` and frees it after an idle delay. `LlamaEngine` is not thread-safe except for `cancel`.
 
-`CommandCheck` refuses an action outside move, copy, delete and organize. Delete still needs a delete word in the sentence. Protected folders stay protected. `CommandFiles.collect` reads only the top level of the source, and skips hidden names. `CommandFiles.show` walks below the sources, skips hidden names and `Android` except `Android/media`, and does not read a path whose canonical path is outside the storage root. `CommandRunner` skips a file whose size or mtime differs from the preview snapshot. Delete goes through `Trash.moveToTrash`. The journal is what undo reverses.
+`CommandCheck` refuses an action outside move, copy, delete and organize. Delete still needs a delete word in the sentence. Protected folders stay protected. `CommandFiles.collect` reads only the top level of the source, and skips hidden names. `CommandFiles.show` walks below the sources, skips hidden names and `Android` except `Android/media`, and does not read a path whose canonical path is outside the storage root. `CommandRunner` skips a file whose size or mtime differs from the preview snapshot. Delete goes through `Trash.moveToTrashEntry`. The journal is what undo reverses.
 
 ## Analysis
+
+File transfers release the shared name and edit locks while streaming data. Picture replacements reserve
+their destination while the provider writes a part file. The final checks compare file keys, sizes and
+modification times where available. In-place saves and recovery reserve the affected path.
 
 `analysis/StorageAnalysis.scan` walks one volume with `java.io.File`. It does not enter `.OrdoTrash`. Unreadable directories are skipped. Progress is reported on a clock. Hidden files are kept in the scan and left out of the large-file, old-file and duplicate suggestions (`isHidden`). `systemTrashFiles` lists `.trash-storage` separately. `isJunkFolder` is the rule for offering an empty folder. It refuses the volume root, hidden folders, anything under `Android`, and the standard media folders.
 
 `AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart is MPAndroidChart, set up in `AnalysisDashboard.kt` (`AnalysisChart.kt` holds shared chart helpers).
+
+The Duplicates page and duplicate commands use the scan digest and size. `DuplicateSelection` serializes
+competing duplicate operations. The worker checks every target and the first valid unselected keeper.
+It compares current device and inode pairs because removable volumes may reassign inodes between reads.
+A matching digest with only a ctime change during the read allows up to five additional full reads.
+The worker requires one stable read, including for the temporary copy created by Undo.
+Full reads run before `LinuxCopyMove.withNameLock`. After syncing any trash record the worker
+compares device, inode, size, mtime and ctime under the lock. A changed stamp or unreliable mount
+such as vfat or exFAT requires another full read before acquiring the lock. The edit store lock covers
+the final edit check and the rename or deletion. Analysis omits edit files and their backups even without the picture.
+Only unedited pictures can serve as duplicates. Other processes can still change a file between
+the last check and the system call. `DuplicateFileJob` acts on individual
+files and reports completed paths. The last row stays visible with zero duplicate savings until the next scan.
+Both entry points rank personal folders ahead of app and messenger folders and put caches and thumbnails last. The oldest copy leads each tier. Quick selection excludes `Android/media`.
+When cancellation interrupts publication, the writer still removes its own part. Rollback uses
+non-interruptible name locking and preserves the interrupt flag. A failed trash move drops its record
+only if a no-follow check confirms the payload is absent.
+Small duplicate candidates are read to EOF. A length mismatch invalidates the scan digest.
+
+`AnalysisFileJob` records each completed removal, failed path and actual trash entry. The view model updates
+all lists on completion. `ScreenInFront` delivers Undo across activity changes. `UndoAnalysisFileJob`
+restores the recorded trash entries for that result and checks the keeper and temporary copy
+before publishing under the name lock. Permanent deletion clears playlist and other list entries.
+Undo recreates only the file contents. `RunningJobs` tries to keep a marker until the result is shown.
+A failed marker write is logged and cleanup continues. It allows a warning on restart without claiming a count
+or offering the lost in-memory Undo. Empty folders must still be empty. Trash occupies
+space until emptied. The large and last-modified lists omit shared chat backups. `InstalledApks` queries
+PackageManager on the scan worker. Only APKs with an equal or newer installed version outside shared app
+media and the APK backup folder contribute to safe cleanup, including when a file occurs in multiple lists.
 
 ## Invariants
 

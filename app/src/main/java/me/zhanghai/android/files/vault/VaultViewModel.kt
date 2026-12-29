@@ -21,7 +21,6 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.util.showToast
-import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 class VaultViewModel : ViewModel() {
     private val _isUnlocked = MutableLiveData(false)
@@ -56,7 +55,17 @@ class VaultViewModel : ViewModel() {
 
     private var reloadJob: Job? = null
 
+    private var session: Long? = null
+    internal val activeSession: Long?
+        get() = session?.takeIf { it == VaultSession.current() }
+
     fun unlock() {
+        var opened: Long? = null
+        opened = VaultSession.unlock {
+            if (session == opened) lock()
+        }
+        session = opened
+        viewerStartedAt = 0L
         _isUnlocked.value = true
         reload()
     }
@@ -74,9 +83,8 @@ class VaultViewModel : ViewModel() {
         _items.value = emptyList()
         selectedIds.clear()
         isSelecting = false
-        // A viewer or player still open loses its file too.
-        VaultProvider.revokeAll()
-        VaultVideos.revokeAll()
+        VaultSession.lockIfCurrent(session)
+        session = null
     }
 
     // A viewer on top of the vault must not lock it right away, or the file it shows would be
@@ -89,15 +97,16 @@ class VaultViewModel : ViewModel() {
 
     /** The other app loses its file: when the user is back, and before anything else is opened (split screen). */
     fun endForeignView() {
-        if (isViewerForeign) {
+        if (isViewerForeign && activeSession != null) {
             expiryJob?.cancel()
             expiryJob = null
             isViewerForeign = false
-            VaultProvider.revokeAll()
+            VaultProvider.revokeAll(deferClose = true)
         }
     }
 
     fun onStart() {
+        if (activeSession == null) lock()
         expiryJob?.cancel()
         endForeignView()
         if (viewerStartedAt != 0L) {
@@ -143,7 +152,7 @@ class VaultViewModel : ViewModel() {
 
     /** Hands [entry] to a viewer: it decrypts while reading, nothing is written out. */
     fun open(entry: VaultEntry) {
-        if (_isUnlocked.value == true) {
+        if (activeSession != null) {
             endForeignView()
             // Counts again once the next viewer has really started; until then leaving locks.
             viewerStartedAt = 0
@@ -173,6 +182,7 @@ class VaultViewModel : ViewModel() {
     }
 
     fun delete(entries: List<VaultEntry>) {
+        val authorized = activeSession ?: return
         // At once: "Restore" must not be offered for a file that is on its way out.
         val ids = entries.map { it.id }.toSet()
         selectedIds.removeAll(ids)
@@ -181,7 +191,9 @@ class VaultViewModel : ViewModel() {
             val isDeleted = withContext(Dispatchers.IO) {
                 try {
                     // Every one is tried, also after one that stays.
-                    entries.map { Vault.store.delete(it) }.all { it }
+                    entries.map {
+                        authorized == VaultSession.current() && Vault.store.delete(it)
+                    }.all { it }
                 } catch (e: IOException) {
                     e.printStackTrace()
                     false
@@ -196,8 +208,7 @@ class VaultViewModel : ViewModel() {
 
     override fun onCleared() {
         expiryJob?.cancel()
-        VaultProvider.revokeAll()
-        VaultVideos.revokeAll()
+        VaultSession.lockIfCurrent(session)
     }
 
     private val recoveredFolder: String

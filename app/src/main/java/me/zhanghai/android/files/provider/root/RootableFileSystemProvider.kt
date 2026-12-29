@@ -201,10 +201,11 @@ abstract class RootableFileSystemProvider(
         directory: Path,
         query: String,
         intervalMillis: Long,
+        showHiddenFiles: Boolean,
         listener: (List<Path>) -> Unit
     ) {
         callRootable(directory) {
-            (this as Searchable).search(directory, query, intervalMillis, listener)
+            (this as Searchable).search(directory, query, intervalMillis, showHiddenFiles, listener)
         }
     }
 

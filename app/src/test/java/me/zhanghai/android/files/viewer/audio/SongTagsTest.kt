@@ -168,6 +168,94 @@ class SongTagsTest {
     }
 
     @Test
+    fun writeRefusesAFileChangedSinceOpen() {
+        val file = fixture("mp3")
+        val stamp = SongFileStamp.capture(file)
+        file.appendBytes(byteArrayOf(0))
+        val changed = file.readBytes()
+        org.junit.Assert.assertThrows(SongChangedException::class.java) {
+            SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Blocked")), backups, stamp)
+        }
+        assertArrayEquals(changed, file.readBytes())
+    }
+
+    @Test
+    fun undoSkipsAReplacedFile() {
+        val file = fixture("mp3")
+        val backup = SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
+        val edit = SongEdit(file, backup)
+        val time = java.nio.file.Files.getLastModifiedTime(file.toPath())
+        val replacement = file.copyTo(folder.root.resolve("replacement.mp3"))
+        replacement.writeBytes(replacement.readBytes().apply { this[lastIndex] = (last() + 1).toByte() })
+        java.nio.file.Files.setLastModifiedTime(replacement.toPath(), time)
+        assertTrue(replacement.renameTo(file))
+        assertFalse(edit.isCurrent)
+        org.junit.Assert.assertThrows(SongChangedException::class.java) { SongTagIo.restore(edit) }
+        assertEquals("Changed", SongTagIo.read(file)[TagField.TITLE])
+    }
+
+    @Test
+    fun identicalReplacementAndTimestampChangeAllowUndo() {
+        val file = fixture("mp3")
+        val original = file.readBytes()
+        val backup = SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
+        val edit = SongEdit(file, backup)
+        val replacement = file.copyTo(folder.root.resolve("replacement.mp3"))
+        assertTrue(replacement.setLastModified(file.lastModified() - 10_000))
+        assertTrue(replacement.renameTo(file))
+        assertTrue(edit.isCurrent)
+        SongTagIo.restore(edit)
+        assertArrayEquals(original, file.readBytes())
+    }
+
+    @Test
+    fun theSingleSourceCheckStillCatchesAnEditDuringSave() {
+        val file = fixture("mp3")
+        val stamp = SongFileStamp.capture(file)
+        val newer = file.readBytes().apply { this[lastIndex] = (last() + 1).toByte() }
+        val time = java.nio.file.Files.getLastModifiedTime(file.toPath())
+        org.junit.Assert.assertThrows(SongChangedException::class.java) {
+            SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Blocked")), backups, stamp) {
+                file.writeBytes(newer)
+                java.nio.file.Files.setLastModifiedTime(file.toPath(), time)
+            }
+        }
+        assertArrayEquals(newer, file.readBytes())
+    }
+
+    @Test
+    fun undoLeavesANewerSameLengthTagEditAlone() {
+        val file = fixture("mp3")
+        SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Initial")), backups)
+        val edit = SongEdit(file, SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups))
+        val time = java.nio.file.Files.getLastModifiedTime(file.toPath())
+        val length = file.length()
+        SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Fixture")), backups)
+        java.nio.file.Files.setLastModifiedTime(file.toPath(), time)
+        assertEquals(length, file.length())
+        org.junit.Assert.assertThrows(SongChangedException::class.java) { SongTagIo.restore(edit) }
+        assertEquals("Fixture", SongTagIo.read(file)[TagField.TITLE])
+    }
+
+    @Test
+    fun sameSizeInPlaceChangeWithRestoredTimePreventsSaveAndUndo() {
+        val file = fixture("mp3")
+        val backup = SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Changed")), backups)
+        val stamp = SongFileStamp.capture(file)
+        val edit = SongEdit(file, backup)
+        val time = java.nio.file.Files.getLastModifiedTime(file.toPath())
+        val newer = file.readBytes().apply { this[lastIndex] = (last() + 1).toByte() }
+        file.writeBytes(newer)
+        java.nio.file.Files.setLastModifiedTime(file.toPath(), time)
+        assertFalse(edit.isCurrent)
+        org.junit.Assert.assertThrows(SongChangedException::class.java) { SongTagIo.restore(edit) }
+        org.junit.Assert.assertThrows(SongChangedException::class.java) {
+            SongTagIo.write(file, TagChanges(mapOf(TagField.TITLE to "Blocked")), backups, stamp)
+        }
+        assertArrayEquals(newer, file.readBytes())
+    }
+
+    @Test
     fun undoRestoresTheOriginalBytes() {
         val file = fixture("mp3")
         val before = file.readBytes()

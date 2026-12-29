@@ -294,7 +294,7 @@ class RealServerCopyTest(private val kind: String) {
     fun theEditorSavesShorterText() {
         File(folder, "note.txt").writeText("a much longer text than before")
 
-        writeForeignReplacing(path("note.txt")) { path ->
+        writeForeignReplacing(path("note.txt"), "short".toByteArray()) { path ->
             path.newOutputStream().use { it.write("short".toByteArray()) }
         }
 

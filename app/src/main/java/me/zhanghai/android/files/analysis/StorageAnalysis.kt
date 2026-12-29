@@ -5,21 +5,49 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.os.Build
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.trash.Trash
 
-class ScannedFile(val path: String, val size: Long, val lastModified: Long) {
+class ScannedFile(val path: String, val size: Long, val lastModified: Long, internal val key: Any? = null) {
     val name: String
         get() = path.substringAfterLast('/')
+
+    val isEditFile get() = ImageFileUnits.isEditName(name)
+    val inSharedMedia get() = path.contains("/Android/media/", ignoreCase = true)
+    val chatBackup get() = inSharedMedia &&
+        (name.startsWith("msgstore", true) || name.contains(".crypt", true))
 
     // Hidden files are mostly app caches and indexes; never suggest them for deletion.
     val isHidden: Boolean
         get() = path.contains("/.")
 }
 
-class DuplicateGroup(val files: List<ScannedFile>) {
+class DuplicateGroup(
+    val files: List<ScannedFile>,
+    internal val digest: String? = null,
+    internal val keys: Map<String, Any> = emptyMap()
+) {
+    fun without(paths: Set<String>): DuplicateGroup? {
+        val remaining = files.filterNot { it.path in paths }
+        return when (remaining.size) {
+            0 -> null
+            files.size -> this
+            else -> DuplicateGroup(remaining, digest, keys.filterKeys { it !in paths })
+        }
+    }
+
+    fun keeper(selected: Set<String>) = files.firstOrNull { it.path !in selected }
+
     val wastedSize: Long
         get() = files.drop(1).sumOf { it.size }
 }
@@ -81,22 +109,29 @@ object StorageAnalysis {
         // Anything inside counts, hidden files and skipped folders too; a folder it cannot read is never empty.
         var last: File? = null
         var unreadable: File? = null
+        val directories = hashSetOf<Any>()
         root.walkTopDown()
-            .onEnter { last = it; it != trash && !isCancelled() }
+            .onEnter {
+                last = it
+                if (it == trash || isCancelled()) return@onEnter false
+                val key = identity(it, directory = true) ?: return@onEnter false
+                directories.add(key)
+            }
             .onFail { folder, _ -> unreadable = folder }
             .onLeave {
                 if (it == last && it != unreadable && !isCancelled() &&
                     isJunkFolder(it.path.removePrefix(root.path).trim('/'))) {
-                    emptyFolders += ScannedFile(it.path, 0, it.lastModified())
+                    emptyFolders += ScannedFile(it.path, 0, it.lastModified(), identity(it, directory = true))
                 }
             }
             // Checked per entry: a flat folder with many files must not keep a cancelled scan busy.
             .takeWhile { !isCancelled() }
             .forEach {
                 last = it
-                if (!it.isFile) return@forEach
+                if (!it.isFile || ImageFileUnits.isEditName(it.name)) return@forEach
+                val key = identity(it, directory = false) ?: return@forEach
                 val size = it.length()
-                files += ScannedFile(it.path, size, it.lastModified())
+                files += ScannedFile(it.path, size, it.lastModified(), key)
                 bytes += size
                 kinds[StorageInsights.KINDS.indexOf(StorageInsights.kindOf(it.path))] += size
                 val now = System.nanoTime()
@@ -132,16 +167,17 @@ object StorageAnalysis {
     /** Thumbnail caches in ".thumbnails" folders (DCIM/.thumbnails and the like): the gallery makes them again. */
     fun thumbnailFiles(root: String, files: List<ScannedFile>): List<ScannedFile> =
         files.filter {
-            it.path.contains("/.thumbnails/", true) && !it.path.removePrefix("$root/").startsWith("Android/", true)
+            !it.isEditFile && it.path.contains("/.thumbnails/", true) &&
+                !it.path.removePrefix("$root/").startsWith("Android/", true)
         }.sortedByDescending { it.size }
 
     /** What other apps deleted into Android's own trash ([Trash.SYSTEM_TRASH_DIRECTORY]); Android empties it itself. */
     fun systemTrashFiles(root: String, files: List<ScannedFile>): List<ScannedFile> =
-        files.filter { it.path.startsWith("$root/${Trash.SYSTEM_TRASH_DIRECTORY}/", true) }
+        files.filter { !it.isEditFile && it.path.startsWith("$root/${Trash.SYSTEM_TRASH_DIRECTORY}/", true) }
             .sortedByDescending { it.size }
 
     fun largeFiles(files: List<ScannedFile>, minSize: Long = LARGE_FILE_SIZE): List<ScannedFile> =
-        files.filter { !it.isHidden && it.size >= minSize }.sortedByDescending { it.size }
+        files.filter { !it.isEditFile && !it.isHidden && !it.chatBackup && it.size >= minSize }.sortedByDescending { it.size }
 
     fun oldFiles(
         files: List<ScannedFile>,
@@ -149,7 +185,9 @@ object StorageAnalysis {
         days: Int = OLD_FILE_DAYS
     ): List<ScannedFile> {
         val limit = now - days * 24L * 60 * 60 * 1000
-        return files.filter { !it.isHidden && it.lastModified in 1 until limit }.sortedByDescending { it.size }
+        return files.filter {
+            !it.isEditFile && !it.isHidden && !it.chatBackup && it.lastModified in 1 until limit
+        }.sortedByDescending { it.size }
     }
 
     fun apkFiles(files: List<ScannedFile>): List<ScannedFile> =
@@ -163,7 +201,7 @@ object StorageAnalysis {
 
     /** What lies directly in [folder]: its subfolders with their total size, and its own files. */
     fun children(folder: String, files: List<ScannedFile>): Pair<List<FolderSize>, List<ScannedFile>> {
-        val inside = files.filter { it.path.startsWith("$folder/") }
+        val inside = files.filter { !it.isEditFile && it.path.startsWith("$folder/") }
         return folderSizes(folder, inside) to inside.filter { '/' !in it.path.substring(folder.length + 1) }
     }
 
@@ -173,14 +211,18 @@ object StorageAnalysis {
         partialHash: ((ScannedFile) -> String?)? = null,
         fullHash: ((ScannedFile) -> String?)? = null,
         isCancelled: () -> Boolean = { false },
+        onBytes: (Long) -> Unit = {},
         /** Called with the share of bytes hashed, 0 to 1. */
         onProgress: (Float) -> Unit = {}
     ): List<DuplicateGroup> {
-        val candidates = files.filter { !it.isHidden && it.size > 0 }
+        val candidates = files.filter { !it.isHidden && it.size > 0 && !it.isEditFile }
             .groupBy { it.size }.values.filter { it.size > 1 }
+            .map { group -> group.filterNot { isCancelled() || ImageFileUnits.hasEdit(File(it.path)) } }
+            .filter { it.size > 1 }
         var hashedBytes = 0L
         var reporter: HashProgress? = null
         fun addHashed(bytes: Long) {
+            onBytes(bytes)
             hashedBytes = (hashedBytes + bytes).coerceAtLeast(hashedBytes)
             reporter?.advance(hashedBytes)
         }
@@ -195,27 +237,41 @@ object StorageAnalysis {
         }
 
         // Partial hashes are short. Finish them first so the exact amount of expensive full hashing is known.
+        val keys = hashMapOf<String, Any>()
         val partialGroups = candidates.flatMap { sameSize ->
             if (isCancelled()) emptyList()
-            else sameSize.groupByNotNull { runHash(it, PARTIAL_HASH_SIZE.toLong(), partialHash) }
-                .values.filter { it.size > 1 }
+            else {
+                val seen = hashSetOf<Any>()
+                sameSize.groupByNotNull { file ->
+                    if (isCancelled()) return@groupByNotNull null
+                    // A supplied hash may describe a virtual file. Disk reads require a real, independent file.
+                    val key = identity(File(file.path), directory = false)
+                        ?: (if (partialHash != null) file.path else return@groupByNotNull null)
+                    if (!seen.add(key)) return@groupByNotNull null
+                    keys[file.path] = key
+                    // A small candidate uses this digest as its final one. Its scan length may be stale:
+                    // read to EOF even if it has since crossed the prefix boundary.
+                    val limit = if (file.size <= PARTIAL_HASH_SIZE) Long.MAX_VALUE else PARTIAL_HASH_SIZE.toLong()
+                    runHash(file, limit, partialHash)
+                }.filterValues { it.size > 1 }.toList()
+            }
         }
-        val fullCandidates = partialGroups.filter { it.first().size > PARTIAL_HASH_SIZE }.flatten()
+        val fullCandidates = partialGroups.filter { it.second.first().size > PARTIAL_HASH_SIZE }.flatMap { it.second }
         val totalHashBytes = hashedBytes + fullCandidates.sumOf { it.size }
         reporter = HashProgress(totalHashBytes, onProgress).also { it.advance(hashedBytes, force = true) }
         val groups = partialGroups
-            .flatMap { samePartialHash ->
+            .flatMap { (partial, samePartialHash) ->
                 if (isCancelled()) emptyList()
-                else if (samePartialHash.first().size <= PARTIAL_HASH_SIZE) listOf(samePartialHash)
+                else if (samePartialHash.first().size <= PARTIAL_HASH_SIZE) listOf(partial to samePartialHash)
                 else samePartialHash.groupByNotNull { runHash(it, Long.MAX_VALUE, fullHash) }
-                    .values.filter { it.size > 1 }
+                    .filterValues { it.size > 1 }.toList()
             }
-            .map { group ->
+            .map { (digest, group) ->
                 DuplicateGroup(
                     group.sortedWith(
-                        compareByDescending<ScannedFile> { it.lastModified }.thenBy { it.name.length }
-                            .thenBy { it.name }
-                    )
+                        compareBy<ScannedFile> { copyPriority(it.path) }.thenBy { it.lastModified }
+                            .thenBy { it.name.length }.thenBy { it.name }.thenBy { it.path }
+                    ), digest, group.associate { it.path to keys.getValue(it.path) }
                 )
             }
             .sortedByDescending { it.wastedSize }
@@ -255,8 +311,47 @@ object StorageAnalysis {
         }
     }
 
-    fun allButNewest(groups: List<DuplicateGroup>): List<ScannedFile> =
-        groups.flatMap { it.files.drop(1) }
+    private val appFolders = Regex(
+        "/(android/(?:media|data|obb)|(?:whatsapp|telegram)(?: [^/]+)?)/", RegexOption.IGNORE_CASE
+    )
+
+    private val cacheFolders = Regex("/[.]?(?:thumbnails?|caches?)/", RegexOption.IGNORE_CASE)
+
+    private fun copyPriority(path: String) = when {
+        cacheFolders.containsMatchIn(path) -> 2
+        appFolders.containsMatchIn(path) -> 1
+        else -> 0
+    }
+
+    internal fun fullDigest(file: ScannedFile, onBytes: (Long) -> Unit = {}) =
+        hash(file, Long.MAX_VALUE, { Thread.currentThread().isInterrupted }, onBytes)
+
+    // Manual review still includes messenger copies, even if none can be bulk-selected.
+    fun extras(groups: List<DuplicateGroup>): List<ScannedFile> = groups.flatMap { it.files.drop(1) }
+
+    fun quickSelection(visible: List<ScannedFile>) = visible.filterNot { it.inSharedMedia || it.isEditFile }
+
+    fun selectExtras(groups: List<DuplicateGroup>) = quickSelection(extras(groups))
+
+    // Unix file keys compare device and inode. Android 7 has lstat but no platform NIO.
+    internal fun identity(file: File, directory: Boolean): Any? = try {
+        if (Build.VERSION.SDK_INT in 24..25) {
+            val stat = Os.lstat(file.path)
+            val matches = if (directory) OsConstants.S_ISDIR(stat.st_mode) else OsConstants.S_ISREG(stat.st_mode)
+            if (matches) stat.st_dev to stat.st_ino else null
+        } else {
+            val attrs = Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+            val matches = if (directory) attrs.isDirectory else attrs.isRegularFile
+            if (matches) attrs.fileKey() else null
+        }
+    } catch (e: IOException) {
+        // Gone or unreadable, just like a failed directory listing.
+        null
+    } catch (e: SecurityException) {
+        null
+    } catch (e: ErrnoException) {
+        null
+    }
 
     private fun <K> List<ScannedFile>.groupByNotNull(
         key: (ScannedFile) -> K?
@@ -290,9 +385,11 @@ object StorageAnalysis {
                     onBytes(read.toLong())
                 }
             }
-            if (isCancelled()) return null
-            digest.digest().joinToString("") { "%02x".format(it) }
+            if (isCancelled() || limit == Long.MAX_VALUE && File(file.path).length() != file.size) null
+            else digest.digest().joinToString("") { "%02x".format(it) }
         } catch (e: IOException) {
+            null
+        } catch (e: SecurityException) {
             null
         }
 }

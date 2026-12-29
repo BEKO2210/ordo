@@ -12,12 +12,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.os.Environment
 import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.view.View
 import android.view.WindowManager
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
@@ -25,15 +29,19 @@ import java.io.IOException
 import java.net.URI
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.app.mainExecutor
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
@@ -45,6 +53,13 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
+import me.zhanghai.android.files.viewer.image.isVaultContentUri
+import me.zhanghai.android.files.viewer.image.vaultLeaveOnStop
+import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
+import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
+import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
+import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 
 class TextEditorActivity : AppActivity(), PageActivity {
     private lateinit var fragment: TextEditorFragment
@@ -52,6 +67,9 @@ class TextEditorActivity : AppActivity(), PageActivity {
     private var validationAccepted = false
     private var validatedArgs: TextEditorFragment.Args? = null
     private var refusedDialog: Dialog? = null
+    private val isVaultText get() = intent.extraPathUriStrings.any { isVaultContentUri(it, packageName) }
+    private var vaultStoppedAt = 0L
+    private var coveredFor: URI? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +80,20 @@ class TextEditorActivity : AppActivity(), PageActivity {
         if (shouldSecureViewer(BuildConfig.DEBUG, intent.extraPathUriStrings, packageName)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+        if (isVaultText) {
+            vaultStoppedAt = savedInstanceState?.getLong(STATE_VAULT_STOPPED_AT) ?: 0L
+            closeOnVaultLock()
+        }
+        // Track the actual document, including Save As and a fragment restored after rotation.
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
+                if (f !is TextEditorFragment) return
+                val model = ViewModelProvider(f)[TextEditorViewModel::class.java]
+                editors[this@TextEditorActivity] = model
+                val uri = model.file.value.toUri()
+                if (moving.contains(uri)) cover(uri)
+            }
+        }, false)
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {
@@ -79,7 +111,31 @@ class TextEditorActivity : AppActivity(), PageActivity {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (isVaultText && vaultViewerTimedOut(
+                vaultStoppedAt, SystemClock.elapsedRealtime(),
+                vaultViewerTimeoutMillis(BuildConfig.DEBUG, debugVaultTimeoutOverride())
+            )) {
+            window.decorView.visibility = View.INVISIBLE
+            finish()
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) vaultStoppedAt = 0L
+    }
+
+    override fun onStop() {
+        vaultStoppedAt = vaultLeaveOnStop(
+            isVaultText, isFinishing, isChangingConfigurations, false, vaultStoppedAt, SystemClock.elapsedRealtime()
+        )
+        super.onStop()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_INTERNAL_LAUNCH, internalLaunch)
         super.onSaveInstanceState(outState)
     }
@@ -89,7 +145,14 @@ class TextEditorActivity : AppActivity(), PageActivity {
         if (validationAccepted) addEditorFragment()
     }
 
+    private fun cover(uri: URI) {
+        coveredFor = uri
+        fragment.view?.visibility = View.INVISIBLE
+        findViewById<View>(R.id.textEdit)?.isEnabled = false
+    }
+
     override fun onDestroy() {
+        editors.remove(this)
         refusedDialog?.dismiss()
         refusedDialog = null
         super.onDestroy()
@@ -239,6 +302,65 @@ class TextEditorActivity : AppActivity(), PageActivity {
 
     companion object {
         private const val STATE_INTERNAL_LAUNCH = "internalLaunch"
+
+        private val editors = ConcurrentHashMap<TextEditorActivity, TextEditorViewModel>()
+        private val pdfs = ConcurrentHashMap<PdfViewerActivity, URI>()
+        private val moving = ConcurrentHashMap.newKeySet<URI>()
+
+        internal fun registerPdf(viewer: PdfViewerActivity, uri: URI) {
+            pdfs[viewer] = uri
+            if (uri in moving) viewer.coverForVault()
+        }
+
+        internal fun unregisterPdf(viewer: PdfViewerActivity) {
+            pdfs.remove(viewer)
+        }
+
+        internal fun checkDraft(path: Path) {
+            if (editors.values.any { it.isTextChanged.value && it.file.value.toUri() == path.toUri() }) {
+                throw FileInUseException(path.toString())
+            }
+        }
+
+        // Called after encryption, before taking the name lock. Stop typing between the last
+        // draft check and unlink. A failed unlink must leave the editor usable.
+        internal fun prepareVaultMove(path: Path) {
+            val uri = path.toUri()
+            if (!moving.add(uri)) throw FileInUseException(path.toString())
+            try {
+                if (pdfs.containsValue(uri) || editors.values.any { it.file.value.toUri() == uri }) {
+                    runBlocking(Dispatchers.Main.immediate) {
+                        checkDraft(path)
+                        for ((editor, model) in editors) if (model.file.value.toUri() == uri) editor.cover(uri)
+                        for ((viewer, document) in pdfs) if (document == uri) viewer.coverForVault()
+                    }
+                }
+            } catch (e: Exception) {
+                finishVaultMove(path, false)
+                throw e
+            }
+        }
+
+        internal fun finishVaultMove(path: Path, moved: Boolean) {
+            val uri = path.toUri()
+            moving.remove(uri)
+            if (editors.isEmpty() && !pdfs.containsValue(uri)) return
+            mainExecutor.execute {
+                for ((viewer, document) in pdfs) if (document == uri) viewer.finishVaultMove(moved)
+                for ((editor, model) in editors) {
+                    if (editor.coveredFor != uri) continue
+                    editor.coveredFor = null
+                    if (moved && model.file.value.toUri() == uri) {
+                        editor.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        editor.window.decorView.visibility = View.INVISIBLE
+                        editor.finish()
+                    } else {
+                        editor.fragment.view?.visibility = View.VISIBLE
+                        editor.findViewById<View>(R.id.textEdit)?.isEnabled = true
+                    }
+                }
+            }
+        }
 
         internal fun markInternal(intent: Intent) {
             if (intent.component?.className == TextEditorActivity::class.java.name) {

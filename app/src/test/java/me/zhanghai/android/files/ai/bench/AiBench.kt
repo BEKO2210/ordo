@@ -45,7 +45,7 @@ internal class AiBench(private val root: File, private val trash: File) {
     class Got(
         val kind: String, val action: String = "", val source: String? = null, val destination: String? = null,
         val files: Set<String> = emptySet(), val groupBy: String = "", val ready: Outcome.Ready? = null,
-        val collected: List<File> = emptyList()
+        val preview: CommandFiles.Preview? = null
     )
 
     class Row(
@@ -129,7 +129,7 @@ internal class AiBench(private val root: File, private val trash: File) {
                 got.kind == "show" && g.files.isNotEmpty() && got.files == g.files
         }
         val wanted = g.expect == "ready" || g.expect == "show"
-        val undo = got.ready?.let { if (got.collected.isEmpty()) null else runAndUndo(it, got.collected) }
+        val undo = got.ready?.let { if (got.preview == null || got.preview.files.isEmpty()) null else runAndUndo(it, got.preview) }
         // shared storage ignores case: a new folder "Music/flac" is the answer key's "Music/FLAC"
         val wrongDestination = g.expect == "ready" && g.action in MOVES && got.kind == "ready" && got.action in MOVES &&
             !got.destination.equals(g.destination, ignoreCase = true)
@@ -174,9 +174,9 @@ internal class AiBench(private val root: File, private val trash: File) {
         }
         return when (val o = CommandCheck.check(text, plan, null, root)) {
             is Outcome.Ready -> {
-                val files = CommandFiles.collect(o.plan, o.source, NOW_MS)
-                Got("ready", o.plan.action, rel(o.source), o.destination?.let(::rel) ?: "", files.map(::rel).toSet(),
-                    o.plan.groupBy, o, files)
+                val preview = CommandFiles.preview(o.plan, o.source, root, NOW_MS)
+                Got("ready", o.plan.action, rel(o.source), o.destination?.let(::rel) ?: "", preview.files.map(::rel).toSet(),
+                    o.plan.groupBy, o, preview)
             }
             is Outcome.AskFolder -> Got("ask")
             is Outcome.Refused -> Got("refuse")
@@ -209,7 +209,8 @@ internal class AiBench(private val root: File, private val trash: File) {
      * Confirms like the preview's button, then undoes like the snackbar. Null with a note when nothing could be
      * judged: a copy too large to make here, or a run that changed no file (credited neither way).
      */
-    private fun runAndUndo(ready: Outcome.Ready, files: List<File>): Pair<Boolean?, String?> {
+    private fun runAndUndo(ready: Outcome.Ready, preview: CommandFiles.Preview): Pair<Boolean?, String?> {
+        val files = preview.files
         if (ready.plan.action == "copy" && files.sumOf { it.length() } > COPY_CAP) return null to "large copy"
         val paths = files.map(::rel)
         val runner = CommandRunner(
@@ -220,7 +221,8 @@ internal class AiBench(private val root: File, private val trash: File) {
             untrash = { (it.handle as File).renameTo(it.original) }, fileKey = ::jvmFileKey
         )
         val journal = runner.run(
-            ready.plan, ready.source, ready.destination, files, KIND_NAMES, CommandFiles.snapshot(files, ::jvmFileKey)
+            ready.plan, ready.source, ready.destination, files, KIND_NAMES, CommandFiles.snapshot(files, ::jvmFileKey),
+            preview.duplicates
         )
         val undone = runner.undo(journal)
         trash.listFiles()?.forEach { it.delete() }

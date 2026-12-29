@@ -73,7 +73,7 @@ class AnalysisDashboardTest {
         onPreview = {}
     )
 
-    private fun insightsFor(dir: File): Pair<StorageInsights, List<FolderSize>> {
+    private fun insightsFor(dir: File, trashBytes: Long = 0): Pair<StorageInsights, List<FolderSize>> {
         val files = StorageAnalysis.scan(dir, { false }) {}
         val result = AnalysisResult(
             dir.path,
@@ -85,7 +85,7 @@ class AnalysisDashboardTest {
             files
         )
         val insights = StorageInsights.compute(
-            dir.path, files, result, total = 10_000L, free = 4_000L, trashBytes = 0L,
+            dir.path, files, result, total = 10_000L, free = 4_000L, trashBytes = trashBytes,
             now = System.currentTimeMillis()
         )
         return insights to result.folders
@@ -135,6 +135,18 @@ class AnalysisDashboardTest {
             .first { it.contentDescription?.toString()?.contains(imageLabel) == true }
         imageRow.performClick()
         assertEquals(AnalysisPage.Kind("image"), opened.last())
+    }
+
+    @Test
+    fun trashRowExplainsWhenSpaceIsFreedAndOpensTheTrash() {
+        val (insights, folders) = insightsFor(root, trashBytes = 800)
+        dashboard().bind(insights, folders, root.path, fromScan = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        val hint = context.getString(R.string.analysis_trash_space)
+        val trash = (0 until binding.cleanupList.childCount).map { binding.cleanupList.getChildAt(it) }
+            .single { it.contentDescription?.toString()?.contains(hint) == true }
+        trash.performClick()
+        assertEquals(listOf("trash"), shown)
     }
 
     @Test

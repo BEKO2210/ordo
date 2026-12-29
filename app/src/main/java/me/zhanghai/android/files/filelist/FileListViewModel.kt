@@ -215,6 +215,16 @@ class FileListViewModel(
         _selectedFilesLiveData.value = selectedFiles
     }
 
+    fun pruneSelectedFiles(visiblePaths: Set<Path>) {
+        if (selectedFiles.removeAll { it.path !in visiblePaths }) {
+            _selectedFilesLiveData.value = selectedFiles
+        }
+    }
+
+    // Keep the last complete folder and the search options across view recreation.
+    var loadedPath: Path? = null
+    var searchShowsHidden: Boolean? = null
+
     val pasteStateLiveData: LiveData<PasteState> = _pasteStateLiveData
     val pasteState: PasteState
         get() = _pasteStateLiveData.valueCompat

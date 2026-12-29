@@ -49,11 +49,17 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
                 // Among the APKs this folder looks like one app, but everything in it goes.
                 val isSavedApp = file.contentSize != null
                 getString(
-                    if (isSavedApp) R.string.trash_move_message_directory_format
-                    else R.string.trash_move_message_one_format, file.name
+                    when {
+                        isSavedApp -> R.string.trash_move_message_directory_format
+                        file.attributesNoFollowLinks.isDirectory -> R.string.trash_move_message_directory_hidden_format
+                        else -> R.string.trash_move_message_one_format
+                    }, file.name
                 )
             } else {
-                getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
+                val count = getQuantityString(R.plurals.trash_move_message_multiple_format, files.size, files.size)
+                if (files.any { it.attributesNoFollowLinks.isDirectory }) {
+                    count + "\n\n" + getString(R.string.trash_move_hidden_contents)
+                } else count
             }
             val builder = MaterialAlertDialogBuilder(requireContext(), theme)
                 .setMessage(message)

@@ -50,7 +50,7 @@ import org.robolectric.shadows.ShadowEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "de-w412dp-h915dp-port-night-xxhdpi")
+@Config(qualifiers = "de-w412dp-h915dp-port-night-xxhdpi")
 class MusicAreasStayTest {
     @get:Rule
     val temp = TemporaryFolder()

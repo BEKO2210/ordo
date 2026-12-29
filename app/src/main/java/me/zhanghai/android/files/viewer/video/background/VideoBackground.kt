@@ -32,12 +32,19 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
-import androidx.core.view.ViewCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingSimpleBasePlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Metadata
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
+import androidx.media3.common.text.CueGroup
+import androidx.media3.exoplayer.source.ForwardingTimeline
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
@@ -179,10 +186,12 @@ class VideoBackgroundController(
         backCallback.isEnabled = backEntersPip()
     }
 
-    val session: MediaSession = MediaSession.Builder(activity, player)
+    val session: MediaSession = MediaSession.Builder(
+        activity, if (vault) VaultSessionPlayer(player, activity.getString(R.string.video_library_vault_title)) else player
+    )
         .setId(sessionId)
         .setCallback(SessionCallback())
-        .setBitmapLoader(frameLoader)
+        .apply { if (!vault) setBitmapLoader(frameLoader) }
         .setSessionActivity(
             PendingIntent.getActivity(
                 activity, 0, Intent(activity, VideoSessionActivity::class.java),
@@ -469,6 +478,9 @@ class VideoBackgroundController(
             if (type == C.TRACK_TYPE_TEXT) {
                 onSubtitleTracksChosen()
                 builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    .setPreferredTextLanguage(null)
+            } else {
+                builder.setPreferredAudioLanguage(null)
             }
             player.trackSelectionParameters = builder.build()
             return true
@@ -513,6 +525,17 @@ class VideoBackgroundController(
             controller: MediaSession.ControllerInfo
         ): MediaSession.ConnectionResult {
             val builder = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+            if (vault && !controller.isTrusted) {
+                builder.setAvailablePlayerCommands(
+                    MediaSession.ConnectionResult.DEFAULT_UNTRUSTED_PLAYER_COMMANDS.buildUpon()
+                        .remove(Player.COMMAND_GET_METADATA)
+                        .remove(Player.COMMAND_GET_TIMELINE)
+                        .remove(Player.COMMAND_GET_CURRENT_MEDIA_ITEM)
+                        .remove(Player.COMMAND_GET_TRACKS)
+                        .remove(Player.COMMAND_GET_TEXT)
+                        .build()
+                )
+            }
             if (mayCommand(session, controller)) {
                 builder.setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
@@ -597,4 +620,26 @@ class VideoSessionActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun taskIdOf(info: ActivityManager.RecentTaskInfo): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.taskId else info.id
+}
+
+/** Filter both the initial snapshot and later listener events, including embedded tags and track artwork. */
+@UnstableApi
+private class VaultSessionPlayer(player: Player, title: String) : ForwardingSimpleBasePlayer(player) {
+    private val publicTags = MediaMetadata.Builder().setTitle(title).setDisplayTitle(title).setIsPlayable(true).build()
+
+    override fun getState(): State {
+        val state = super.getState()
+        val playlist = object : ForwardingTimeline(state.timeline) {
+            override fun getWindow(index: Int, window: Timeline.Window, projectionUs: Long): Timeline.Window =
+                super.getWindow(index, window, projectionUs).apply {
+                    mediaItem = MediaItem.Builder().setMediaId(index.toString()).setMediaMetadata(publicTags).build()
+                }
+        }
+        return state.buildUpon()
+            .setPlaylist(playlist, Tracks.EMPTY, publicTags)
+            .setPlaylistMetadata(publicTags)
+            .setTimedMetadata(Metadata())
+            .setCurrentCues(CueGroup.EMPTY_TIME_ZERO)
+            .build()
+    }
 }

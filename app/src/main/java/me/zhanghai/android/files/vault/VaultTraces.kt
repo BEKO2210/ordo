@@ -6,8 +6,25 @@
 package me.zhanghai.android.files.vault
 
 import android.content.Context
-import android.os.Environment
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.os.Build
+import coil.Coil
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
+import me.zhanghai.android.files.home.HomeActivity
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.MpegTsSniffer
+import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.trash.isLink
+import me.zhanghai.android.files.util.extraPathUri
+import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import android.util.Log
+import android.util.Base64
 import androidx.annotation.OptIn
 import androidx.core.content.edit
 import androidx.media3.common.util.UnstableApi
@@ -16,122 +33,377 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
-import me.zhanghai.android.files.editor.image.readRecipeFile
+import me.zhanghai.android.files.editor.image.readRecipeBytes
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
+import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
 import me.zhanghai.android.files.provider.common.setLastModifiedTime
 import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
 import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
 import org.json.JSONArray
+import okio.ByteString.Companion.encodeUtf8
+import okio.ByteString.Companion.toByteString
 
 /**
  * What still names the file at [path] once it is in the vault. Collected before the move, so that [kept] goes into the
  * vault together with the file; [remove] takes away only what is in there, and only once the file itself is gone.
- * [putBackTraces] is the way back. No trace is worth failing a move for: one that stays is logged, without the name.
+ * [putBackTraces] is the way back.
  */
-internal class VaultTraces(private val path: Path) {
+internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot = VaultTraceSnapshot(listOf(path))) {
     val kept = LinkedHashMap<String, String>()
 
-    /** Files that went into the vault with this one. */
-    val removedFiles = mutableSetOf<Path>()
-
     private val removals = mutableListOf<() -> Unit>()
+    private val editChecks = mutableListOf<() -> Boolean>()
+    private val editRemovals = mutableListOf<() -> Unit>()
+    // Only the fingerprints of recipes still awaiting unlink need to survive a process death.
+    val pendingEdits = mutableMapOf<String, String>()
+    private val localPicture = path.isLinuxPath && ImageFileUnits.isPicture(path)
+    val video = hasVideoThumbnail(path)
 
     init {
+        TextEditorActivity.checkDraft(path)
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
-        if (path.isLinuxPath) {
-            attempt(::collectEdit)
-            attempt(::collectPlaylists)
-        }
-        attempt(::collectPreferences)
+        snapshot.collect(path, kept, removals)
     }
 
-    fun remove() = removals.forEach { attempt(it) }
+    fun remove() = DeletedFiles().use { remove(it) }
 
-    private fun collectEdit() {
+    fun remove(batch: DeletedFiles) {
+        removals.forEach { attempt(it) }
+        batch.deleted(path, video)
+    }
+
+    fun collectEdit() {
+        if (localPicture) readEdits()
+    }
+
+    /** The caller holds the name lock and has checked the picture. Keep the editor out until unlink. */
+    fun deleteOriginal(record: () -> Unit) {
+        fun unlink() {
+            record()
+            // The checked recipes are removed below, never by the generic delete hook as well.
+            ImageFileUnits.withoutRecipes { path.delete() }
+        }
+        if (!localPicture) return unlink()
+        synchronized(EditRecipeStore.operationLock) {
+            if (editChecks.any { !it() }) throw FileInUseException(path.toString())
+            unlink()
+            if (editRemovals.isNotEmpty()) removeEdits()
+        }
+    }
+
+    private fun removeEdits() {
+        EditRecipeStore.invalidateLookup()
+        editRemovals.forEach { remove ->
+            try { remove() } catch (e: IOException) { ImageFileUnits.report(path, e) }
+        }
+    }
+
+    private fun readEdits() {
         val picture = File(path.toString())
-        for ((key, file) in editFiles(picture)) {
-            if (!file.exists()) continue
-            val text = readRecipeFile(file.toPath())
-            // No text of ours, so the vault would not get all of it.
-            if (!file.holds(text)) throw IOException("Not an edit")
-            kept[key] = text
-            removals += {
+        val store = ImageFileUnits.store
+        val files = store.filesFor(picture.toPath(), includeShadowed = true)
+        editChecks += { store.filesFor(picture.toPath(), includeShadowed = true) == files }
+        for ((ending, recipe) in files) {
+            val key = "edit$ending"
+            val file = recipe.toFile()
+            val stamp = DuplicateStamp.read(file) ?: throw FileInUseException(file.path)
+            val bytes = try { readRecipeBytes(recipe) } catch (e: IllegalArgumentException) {
+                throw IOException("Cannot keep the whole edit", e)
+            }
+            if (!file.holds(bytes)) throw IOException("The edit changed")
+            kept += vaultEditValues(mapOf(key to bytes))
+            pendingEdits[file.path] = bytes.toByteString().sha256().hex()
+            editChecks += { DuplicateStamp.read(file) == stamp }
+            editRemovals += {
                 // Not with java.nio, which a cancelled job interrupts: the picture is gone by now.
-                if (!file.holds(text)) throw IOException("The edit was saved again meanwhile")
+                if (DuplicateStamp.read(file) != stamp) throw IOException("The edit was saved again meanwhile")
                 if (file.parentFile == picture.parentFile) {
-                    val sibling = path.resolveSibling(file.name)
-                    sibling.delete()
-                    removedFiles.add(sibling)
+                    java8.nio.file.Files.delete(path.resolveSibling(file.name))
                 } else if (!file.delete()) {
                     throw IOException("Cannot delete the edit")
                 }
+                pendingEdits.remove(file.path)
             }
         }
     }
+}
 
-    private fun collectPlaylists() {
-        val store = playlistStore()
-        for (name in store.names()) {
-            // One list that cannot be read is no reason to leave the song in the others.
-            attempt {
-                val entries = store.entriesOf(name, path.toString())
-                if (entries.isNotEmpty()) {
-                    kept[KEPT_PLAYLIST + name] =
-                        JSONArray(entries.map { JSONArray(listOf(it.line, it.text)) }).toString()
-                    removals += { store.takeOut(name, path.toString()) }
+/** The encrypted entries need their own metadata before copying. Cleanup reads the then-current lists after
+ * the move, including playlists created or renamed during the copy. */
+internal class VaultTraceSnapshot(paths: List<Path>) {
+    private val byPath = mutableMapOf<Path, MutableMap<String, String>>()
+    private val playlists = mutableMapOf<Path, MutableMap<String, M3u.Positions>>()
+
+    init {
+        val local = paths.filter { it.isLinuxPath }.associateBy { M3u.normalize(it.toString()) }
+        if (local.isNotEmpty()) {
+            attempt { collectPlaylists(PlaylistStore.music(), KEPT_PLAYLIST, local) }
+            attempt { collectPlaylists(PlaylistStore.video(), KEPT_VIDEO_PLAYLIST, local) }
+        }
+        attempt {
+            val files = paths.associateBy { it.toString() } + paths.associateBy { it.toUri().toString() }
+            TraceCleanup().forEachFilePreference { name, key, file, value ->
+                files[file]?.let { path ->
+                    byPath.getOrPut(path) { mutableMapOf() }["$KEPT_PREFERENCE$name/$key"] =
+                        (if (value is Long) "L" else "S") + value
                 }
             }
         }
     }
 
-    @OptIn(UnstableApi::class)
-    private fun collectPreferences() {
-        val uri = path.toUri().toString()
-        for ((name, fields) in FILE_PREFERENCES) {
-            val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
-            for ((key, value) in preferences.all) {
-                // The loudness of a song is kept under its path alone; before 1.4.0 its size and time followed.
-                val files = setOf(fileOfKey(key, fields)) +
-                    if (name == LoudnessAnalysis.CACHE_NAME) setOf(key) else emptySet()
-                if (uri !in files && path.toString() !in files) continue
-                kept["$KEPT_PREFERENCE$name/$key"] = (if (value is Long) "L" else "S") + value
-                removals += { preferences.edit { remove(key) } }
+    fun collect(path: Path, kept: MutableMap<String, String>, removals: MutableList<() -> Unit>) {
+        kept.putAll(byPath[path].orEmpty())
+        val lists = playlists[path] ?: return
+        val file = M3u.normalize(path.toString())
+        for ((key, positions) in lists) {
+            kept[key] = JSONArray(positions.entries(file).map { JSONArray(listOf(it.line, it.text)) }).toString()
+            removals += { positions.remove(file) }
+        }
+    }
+
+    private fun collectPlaylists(store: PlaylistStore, prefix: String, local: Map<String, Path>) {
+        for (name in store.names()) attempt {
+            val positions = store.entriesOf(name, local.keys)
+            for (file in positions.files) {
+                playlists.getOrPut(local.getValue(file)) { mutableMapOf() }[prefix + name] = positions
             }
         }
-        // Not kept: only what was played when, and a place in an audiobook, which goes with a missing file anyway.
-        removals += { PlayHistoryStore(application).forget(uri) }
-        removals += { LongFormPositionStore(application).forget(uri) }
-        removals += { AudioPlaybackService.forget(application, uri) }
-        removals += { VideoPlayerActivity.forget(uri) }
-        // Above only if it was there before the move: a PDF open beside the file list saves its page when it is left.
-        removals += { PdfPageStore(application).forget(uri) }
     }
 }
 
-private fun attempt(action: () -> Unit) {
-    try {
-        action()
-    } catch (e: Exception) {
-        Log.w("VaultTraces", "Not done for a file of the vault: ${e.stackTraceWithoutMessages()}")
+/** As in AndroidFileTypeDetector, a local .ts file needs a look at the bytes before they go. */
+internal fun hasVideoThumbnail(path: Path, payload: File? = null): Boolean =
+    path.isLinuxPath && hasVideoThumbnail(payload ?: File(path.toString()), path.toString())
+
+private fun hasVideoThumbnail(file: File, original: String = file.path): Boolean {
+    if (!original.endsWith(".ts", ignoreCase = true)) return MimeType.guessFromPath(original).isVideo
+    return try {
+        file.isFile && !file.isLink() && MpegTsSniffer.isMpegTs(file.path)
+    } catch (e: IOException) {
+        Log.w("VaultTraces", e.stackTraceWithoutMessages())
+        false
     }
 }
+
+/** Only successful operations are recorded, even when the next one is cancelled. */
+internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.Closeable {
+    private val gone = linkedSetOf<Path>()
+    private val trashed = mutableListOf<TrashEntry>()
+
+    private var videoRemoved = false
+
+    fun deleted(path: Path, video: Boolean) {
+        gone.add(path)
+        if (video) videoRemoved = true
+    }
+
+    fun trashed(entry: TrashEntry) {
+        trashed.add(entry)
+    }
+
+    override fun close() {
+        clean(journaled = false)
+    }
+
+    fun cleanVaultFiles(): Boolean = try {
+        clean(journaled = true)
+    } catch (e: Exception) {
+        Log.w("VaultTraces", e.stackTraceWithoutMessages())
+        false
+    }
+
+    private fun clean(journaled: Boolean): Boolean = with(TraceCleanup()) {
+        if (gone.isEmpty() && trashed.isEmpty()) return true
+        val interrupted = Thread.interrupted()
+        try {
+            val local = gone.filter { it.isLinuxPath }.mapTo(hashSetOf()) { it.toString() }
+            if (local.isNotEmpty()) {
+                attempt { PlaylistStore.forgetUndo(local) }
+                fun removeFrom(store: PlaylistStore) {
+                    store.removeFromAll(local).forEach { error -> attempt { throw error } }
+                }
+                attempt { removeFrom(PlaylistStore.music()) }
+                attempt { removeFrom(PlaylistStore.video()) }
+            }
+            if (gone.isNotEmpty()) {
+                disableShortcuts(gone)
+                attempt { forgetPreferences(gone, fromPlayer, journaled) }
+            }
+            // Trash can be undone. Only remove cached copies until the payload is permanently gone.
+            for (entry in trashed) attempt {
+                val payload = entry.file
+                if (payload.isDirectory && !payload.isLink()) {
+                    payload.walkTopDown().onEnter { !it.isLink() }.onFail { _, e -> throw e }
+                        .filter { !it.isDirectory }
+                        .forEach {
+                            local.add(File(entry.originalPath, it.relativeTo(payload).path).path)
+                            if (!videoRemoved && hasVideoThumbnail(it)) videoRemoved = true
+                        }
+                } else {
+                    local.add(entry.originalPath)
+                    if (!videoRemoved && hasVideoThumbnail(payload, entry.originalPath)) videoRemoved = true
+                }
+            }
+            if (local.isNotEmpty()) attempt { EditedShareViewModel.forget(application.cacheDir, local) }
+            clearDecodedImages()
+            if (videoRemoved) attempt { VideoThumbnailFetcher.clearCache() }
+            succeeded
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt()
+        }
+    }
+}
+
+internal fun clearDecodedImages() {
+    attempt { Coil.imageLoader(application).memoryCache?.clear() }
+}
+
+internal fun fileShortcutId(path: Path) = shortcutId(path.toString())
+
+private fun shortcutId(path: String) = "file-" + path.encodeUtf8().sha256().hex()
+
+// The launcher keeps its original ID even after a restore to a different name.
+private const val SHORTCUT_TARGET = "me.zhanghai.android.files.extra.SHORTCUT_TARGET"
+
+private fun TraceCleanup.disableShortcuts(paths: Set<Path>) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    attempt {
+        val manager = application.getSystemService(ShortcutManager::class.java)
+        val pinned = manager.pinnedShortcuts
+        if (pinned.isEmpty()) return@attempt
+        val byUri = paths.associateBy { it.toUri().toString() }
+        val byId = paths.associateBy(::fileShortcutId) + paths.associateBy { it.toString() }
+        val matching = pinned.mapNotNull { pin ->
+            if (!pin.isEnabled) return@mapNotNull null
+            val uri = pin.intent?.extraPathUri
+            val path = if (uri != null) byUri[uri] else byId[pin.id]
+            path?.let { pin.id to fileShortcutId(it) }
+        }
+        if (matching.isEmpty()) return@attempt
+        attempt {
+            val neutral = matching.map { (id, fingerprint) ->
+                ShortcutInfo.Builder(application, id)
+                    .setShortLabel(application.getString(R.string.app_name))
+                    .setIntent(Intent(application, HomeActivity::class.java).setAction(Intent.ACTION_MAIN)
+                        .putExtra(SHORTCUT_TARGET, fingerprint))
+                    .build()
+            }
+            if (!manager.updateShortcuts(neutral)) throw IOException("Shortcut update throttled")
+        }
+        manager.disableShortcuts(matching.map { it.first }, application.getString(R.string.file_open_unavailable))
+    }
+}
+
+internal fun restoreShortcuts(targets: Map<String, Path>) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || targets.isEmpty()) return
+    attempt {
+        val manager = application.getSystemService(ShortcutManager::class.java)
+        val pinned = manager.pinnedShortcuts
+        if (pinned.isEmpty()) return@attempt
+        // Older versions used the path itself as the ID.
+        val byId = targets.mapKeys { shortcutId(it.key) } + targets
+        val restored = pinned.mapNotNull { pin ->
+            if (pin.isEnabled && pin.intent?.action != Intent.ACTION_MAIN) return@mapNotNull null
+            val id = pin.intent?.getStringExtra(SHORTCUT_TARGET) ?: pin.id
+            val target = byId[id] ?: return@mapNotNull null
+            ShortcutInfo.Builder(application, pin.id)
+                .setShortLabel(target.fileName.toString())
+                .setIntent(OpenFileActivity.createIntent(target, MimeType.guessFromPath(target.toString())))
+                .build()
+        }
+        if (restored.isEmpty()) return@attempt
+        // Never enable the old target if updating the shortcut was throttled.
+        if (!manager.updateShortcuts(restored)) throw IOException("Shortcut update throttled")
+        manager.enableShortcuts(restored.map { it.id })
+    }
+}
+
+private fun TraceCleanup.forEachFilePreference(visit: (String, String, String, Any?) -> Unit) {
+    for ((name, fields) in FILE_PREFERENCES) attempt {
+        val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
+        for ((key, value) in preferences.all) {
+            // The loudness of a song is kept under its path alone; before 1.4.0 its size and time followed.
+            val file = if (name == LoudnessAnalysis.CACHE_NAME && value is String && '|' in value) {
+                key
+            } else {
+                fileOfKey(key, fields)
+            }
+            visit(name, key, file, value)
+        }
+    }
+}
+
+@OptIn(UnstableApi::class)
+private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean, journaled: Boolean) {
+    val uris = paths.mapTo(hashSetOf()) { it.toUri().toString() }
+    val names = paths.mapTo(hashSetOf()) { it.toString() }
+    val keys = mutableMapOf<String, MutableList<String>>()
+    forEachFilePreference { name, key, file, _ ->
+        if (file in uris || file in names) keys.getOrPut(name) { mutableListOf() }.add(key)
+    }
+    for ((name, matches) in keys) attempt {
+        val edit = application.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
+        matches.forEach { edit.remove(it) }
+        if (journaled) {
+            if (!edit.commit()) throw IOException("Cannot remove file preferences")
+        } else edit.apply()
+    }
+    attempt { PlayHistoryStore(application).forget(uris) }
+    attempt { LongFormPositionStore(application).forget(uris) }
+    attempt { AudioPlaybackService.forget(application, uris, fromPlayer, waitForQueue = journaled) }
+    if (!fromPlayer) attempt { VideoPlayerActivity.forget(uris) }
+    // A PDF open beside the file list can queue another page save during the move.
+    attempt { PdfPageStore(application).forget(uris) }
+    // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
+    if (journaled) for (name in listOf(
+        PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
+        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME
+    )) attempt {
+        if (!application.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit()) {
+            throw IOException("Cannot flush playback state")
+        }
+    }
+}
+
+/** Keep trying independent stores after an error, but retain the journal for a retry at the next start. */
+private class TraceCleanup {
+    var succeeded = true
+        private set
+
+    fun attempt(action: () -> Unit) {
+        try {
+            action()
+        } catch (e: Exception) {
+            succeeded = false
+            if (e is InterruptedException) Thread.currentThread().interrupt()
+            Log.w("VaultTraces", "Not done for a file of the vault: ${e.stackTraceWithoutMessages()}")
+        }
+    }
+}
+
+private fun attempt(action: () -> Unit) = TraceCleanup().attempt(action)
 
 /**
  * Where Ordo remembers something under a file's own key, always as a text or a time, and how many fields follow the
@@ -149,30 +421,48 @@ private fun fileOfKey(key: String, fields: Int): String =
 
 private const val KEPT_TIME = "modified"
 private const val KEPT_PLAYLIST = "playlist/"
+private const val KEPT_VIDEO_PLAYLIST = "videoPlaylist/"
 private const val KEPT_PREFERENCE = "preference/"
 
-private fun playlistStore() = PlaylistStore(
-    File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Playlists")
-)
+/** A recipe beside the picture can hide an older private one. Preserve both in the encrypted entry and its backup. */
+internal val VAULT_EDIT_ENDINGS = listOf("", ".bak", ".shadowed", ".bak.shadowed")
+    .associate { "edit$it" to EditRecipeStore.SUFFIX + it }
 
-/** The edit of a picture and the one an older Ordo could not read (EditRecipeStore), by their key in [VaultTraces.kept]. */
-internal val VAULT_EDIT_ENDINGS =
-    mapOf("edit" to EditRecipeStore.SUFFIX, "edit.bak" to "${EditRecipeStore.SUFFIX}.bak")
-
-private fun editFiles(picture: File): Map<String, File> {
-    val store = EditRecipeStore(File(application.noBackupFilesDir, "image-edit-recipes").toPath())
-    val edit = store.sidecarFor(picture.toPath()).toFile()
-    return VAULT_EDIT_ENDINGS.mapValues { File(edit.path.removeSuffix(EditRecipeStore.SUFFIX) + it.value) }
+private fun editFiles(kept: Map<String, String>, picture: File, content: File = picture): Map<String, File> {
+    val store = ImageFileUnits.store
+    return VAULT_EDIT_ENDINGS.filterKeys { it in kept || "$it.raw" in kept }.mapValues { (key, ending) ->
+        val suffix = ending.removePrefix(EditRecipeStore.SUFFIX).removeSuffix(".shadowed")
+        val base = if (key.endsWith(".shadowed") || !EditRecipeStore.fitsBeside(picture.name + suffix)) {
+            store.privateSidecarFor(picture.toPath(), content.toPath())
+        } else store.sidecarFor(picture.toPath(), content.toPath())
+        File(base.toString() + suffix)
+    }
 }
 
-private fun File.holds(text: String): Boolean =
-    isFile && length() == text.toByteArray().size.toLong() && readText() == text
+private fun File.holds(bytes: ByteArray): Boolean =
+    isFile && length() == bytes.size.toLong() && readBytes().contentEquals(bytes)
+
+internal fun vaultEditValues(edits: Map<String, ByteArray>): Map<String, String> = edits.entries.associate { (key, bytes) ->
+    val text = bytes.decodeToString()
+    if (text.toByteArray().contentEquals(bytes)) key to text
+    else "$key.raw" to Base64.encodeToString(bytes, Base64.NO_WRAP)
+}
+
+internal fun keptEditBytes(kept: Map<String, String>, key: String): ByteArray? =
+    kept["$key.raw"]?.let { Base64.decode(it, Base64.NO_WRAP) } ?: kept[key]?.toByteArray()
 
 /** Whether an edit already lies where the one in [kept] would go with its picture at [picturePath]. */
-internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String): Boolean =
-    VAULT_EDIT_ENDINGS.any { (key, ending) ->
-        kept[key]?.let { text -> File(picturePath + ending).let { it.exists() && !it.holds(text) } } == true
+internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String, content: File? = null): Boolean {
+    val picture = File(picturePath)
+    // Before a restored picture exists its private sidecar name cannot be computed yet.
+    val files = try {
+        editFiles(kept, picture, content ?: picture)
+    } catch (e: IOException) {
+        if (content != null) throw e
+        VAULT_EDIT_ENDINGS.mapValues { (_, ending) -> File(picturePath + ending) }
     }
+    return files.any { (key, file) -> keptEditBytes(kept, key)?.let { file.exists() && !file.holds(it) } == true }
+}
 
 /** The file's own date, for [part] on its way out of the vault. A drive that takes no dates still gets the file. */
 internal fun putBackTime(kept: Map<String, String>, part: Path) {
@@ -182,30 +472,39 @@ internal fun putBackTime(kept: Map<String, String>, part: Path) {
 
 /** After [file] came out of the vault; may run again after a failure. The vault's copy must stay until this is through. */
 @Throws(IOException::class)
-internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file: File) {
-    if (kept.keys.any { it in VAULT_EDIT_ENDINGS }) {
-        for ((key, edit) in editFiles(file)) {
-            val text = kept[key] ?: continue
-            if (edit.holds(text)) continue
+internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file: File, check: () -> Unit) {
+    if (VAULT_EDIT_ENDINGS.keys.any { it in kept || "$it.raw" in kept }) {
+        for ((key, edit) in editFiles(kept, file)) {
+            val bytes = keptEditBytes(kept, key) ?: continue
+            if (edit.holds(bytes)) continue
             edit.parentFile!!.mkdirs()
             withPartFile(edit.parentFile!!) { part ->
                 FileOutputStream(part).use {
-                    it.write(text.toByteArray())
+                    it.write(bytes)
                     it.fd.sync()
                 }
-                if (edit.exists()) throw FileAlreadyExistsException(edit)
-                if (!part.renameTo(edit)) throw IOException("Cannot write the edit")
+                ImageFileUnits.withCheckedNames {
+                    check()
+                    if (edit.exists()) throw FileAlreadyExistsException(edit)
+                    if (!part.renameTo(edit)) throw IOException("Cannot write the edit")
+                    EditRecipeStore.invalidateLookup()
+                }
             }
+            LinuxCopyMove.syncDirectoryOf(edit.path)
+            LinuxCopyMove.syncDirectoryOf(edit.parentFile!!.path)
         }
         // File lists and the gallery may have shown the picture before its edit was there.
         ImageRecipeChanges.notifyChanged()
     }
     for ((key, value) in kept) {
-        if (key.startsWith(KEPT_PLAYLIST)) {
+        if (key.startsWith(KEPT_PLAYLIST) || key.startsWith(KEPT_VIDEO_PLAYLIST)) {
+            val video = key.startsWith(KEPT_VIDEO_PLAYLIST)
+            val store = if (video) PlaylistStore.video() else PlaylistStore.music()
+            val prefix = if (video) KEPT_VIDEO_PLAYLIST else KEPT_PLAYLIST
             val json = JSONArray(value)
             val entries = List(json.length()) { json.getJSONArray(it).run { M3u.Entry(getInt(0), getString(1)) } }
             // The song itself is back: a list that cannot be written must not hold it in the vault.
-            attempt { playlistStore().putBack(key.removePrefix(KEPT_PLAYLIST), file.path, entries) }
+            attempt { store.putBack(key.removePrefix(prefix), file.path, entries) }
         } else if (key.startsWith(KEPT_PREFERENCE) && file.path == originalPath) {
             val (name, preferenceKey) = key.removePrefix(KEPT_PREFERENCE).split('/', limit = 2)
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)

@@ -21,6 +21,8 @@ import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.vault.VaultProvider
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.vault.hasVideoThumbnail
 
 /** The file behind a player's item that the file list can show; null for another app's file and one in the vault. */
 internal fun ownPath(mediaId: String?): Path? = pathOf(mediaId)?.takeUnless { VaultProvider.isVault(it) }
@@ -86,7 +88,14 @@ internal fun trashFailedDialog(
 /** Off the main thread, and not cut short by a rotation once it has begun; throws what the file system throws. */
 internal suspend fun deleteViewerFile(path: Path, permanently: Boolean) {
     withContext(NonCancellable + Dispatchers.IO) {
-        if (permanently) path.delete() else Trash.moveToTrash(path)
+        if (permanently) {
+            val video = hasVideoThumbnail(path)
+            path.delete()
+            // The player handles its live queue itself, including shuffle and repeat.
+            DeletedFiles(fromPlayer = true).use { it.deleted(path, video) }
+        } else {
+            Trash.moveToTrash(path)
+        }
     }
 }
 

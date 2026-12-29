@@ -27,6 +27,8 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.ShowFileListLiveData
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
@@ -62,6 +64,7 @@ import java.time.Duration
  * questions and refusals, and model answers given from outside (debug builds), so no model runs.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class CommandSheetFragmentTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val root: File = Environment.getExternalStorageDirectory()
@@ -363,6 +366,71 @@ class CommandSheetFragmentTest {
         open(CommandSheetFragment.withPlan("Lösche die PDFs in Download", CommandPlan("delete", "Download", extensions = listOf("pdf"))))
         waitForMessage(R.string.ai_refused_trash_off_title)
         assertTrue(pdf.exists())
+    }
+
+    @Test
+    fun duplicatesPreviewNamesTheKeeperAndCannotBeWidenedToTheWholeFolder() {
+        Settings.TRASH_ENABLED.putValue(true)
+        file("Download/old.apk", "same").setLastModified(1_000_000L)
+        file("Download/new.apk", "same").setLastModified(2_000_000L)
+        file("Download/other.apk", "unique")
+        open(CommandSheetFragment.withPlan("Lösche die Duplikate in Download", CommandPlan("delete", "Download")))
+        waitFor("the duplicates preview") { shown(R.id.previewCard) }
+        val chip = chips(R.id.filterChips).single()
+        assertFalse(chip.isCloseIconVisible)
+        chip.performCloseIconClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val preview = text(R.id.fileListText)
+        val away = context.getString(R.string.duplicate_in, "new.apk", "Download") +
+            " (${context.getString(R.string.trash_title)})"
+        val kept = context.getString(R.string.duplicate_in, "old.apk", "Download")
+        assertTrue(preview.contains(context.getString(R.string.duplicate_away, away)))
+        assertTrue(preview.contains(context.getString(R.string.duplicate_stays, kept)))
+        assertFalse(preview.contains("other.apk"))
+    }
+
+    @Test
+    fun duplicateCopyListsOnlyTheExtraWithoutDeletionWording() {
+        duplicatePreview("Kopiere die Duplikate aus Download nach Documents",
+            CommandPlan("copy", "Download", "Documents"))
+    }
+
+    @Test
+    fun duplicateOrganizationListsOnlyTheExtraWithoutDeletionWording() {
+        duplicatePreview("Sortiere die Duplikate in Download nach Typ",
+            CommandPlan("organize", "Download", groupBy = "type"))
+    }
+
+    private fun duplicatePreview(command: String, plan: CommandPlan) {
+        file("Download/original.pdf", "same").setLastModified(1_000_000)
+        file("Download/extra.pdf", "same").setLastModified(2_000_000)
+        file("Download/unrelated.pdf", "unique")
+        folder("Documents")
+        open(CommandSheetFragment.withPlan(command, plan))
+        waitFor("the extras only") { shown(R.id.previewCard) }
+        assertEquals("extra.pdf", text(R.id.fileListText))
+        assertEquals(context.getString(R.string.analysis_cleanup_duplicates), chips(R.id.filterChips).single().text.toString())
+    }
+
+    @Test
+    fun partialDuplicateMoveDescribesTheMoveAndSkipWithoutDeleteOrKeeperLabels() {
+        file("Download/original.pdf", "same").setLastModified(1_000_000)
+        val moved = file("Download/extra.pdf", "same").apply { setLastModified(2_000_000) }
+        val skipped = file("Download/busy.pdf", "same").apply { setLastModified(3_000_000) }
+        file("Documents/busy.pdf", "other")
+        open(CommandSheetFragment.withPlan("Verschiebe die Duplikate aus Download nach Documents",
+            CommandPlan("move", "Download", "Documents")))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        assertEquals(setOf(moved.name, skipped.name), text(R.id.fileListText).lines().toSet())
+        click(R.id.confirmButton)
+        me.zhanghai.android.files.testing.runStartedFileJobs()
+        waitFor("the partial result") { snackbarText() != null }
+        val done = context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1)
+        val skippedText = context.resources.getQuantityString(R.plurals.ai_skipped, 1, 1)
+        assertEquals("$done · $skippedText", snackbarText())
+        assertFalse(moved.exists())
+        assertTrue(skipped.exists())
+        assertEquals("other", File(root, "Documents/busy.pdf").readText())
     }
 
     @Test
@@ -912,5 +980,38 @@ class CommandSheetFragmentTest {
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         waitFor("the removal") { !model.exists() && snackbarText() == context.getString(R.string.ai_removed) }
         assertFalse(sheet.isAdded)
+    }
+
+    @Test
+    fun duplicateCommandShowsBytesAndCancelsWhileWaitingForTheNameLock() {
+        val keep = file("Download/original.pdf", "same").apply { setLastModified(1_000_000) }
+        val extra = file("Download/extra.pdf", "same").apply { setLastModified(2_000_000) }
+        folder("Documents")
+        open(CommandSheetFragment.withPlan("Verschiebe die Duplikate aus Download nach Documents",
+            CommandPlan("move", "Download", "Documents")))
+        waitFor("the preview") { shown(R.id.previewCard) }
+        val service = Robolectric.buildService(me.zhanghai.android.files.filejob.FileJobService::class.java).create()
+        try {
+            me.zhanghai.android.files.provider.linux.LinuxCopyMove.withNameLock {
+                click(R.id.confirmButton)
+                waitFor("bytes checked") {
+                    // Which number is shown depends on how far the worker gets between two looks. Both faces of the switcher count:
+                    // on a slow machine Robolectric leaves the old one in front (seen on one core, 29.12.2026).
+                    val faces = find<android.widget.TextSwitcher>(R.id.loadingText)!!
+                    val checking = context.getString(R.string.duplicate_checking)
+                    (0 until faces.childCount).any { face ->
+                        val text = (faces.getChildAt(face) as TextView).text
+                        text.startsWith(checking) && text.removePrefix(checking).any { it in '1'..'9' }
+                    }
+                }
+                assertTrue(shown(R.id.cancelButton))
+                click(R.id.cancelButton)
+                waitFor("cancelled result") { snackbarText()?.contains(context.getString(R.string.analysis_cancelled)) == true }
+            }
+            assertTrue(keep.exists() && extra.exists())
+            assertFalse(File(root, "Documents/extra.pdf").exists())
+        } finally {
+            service.destroy()
+        }
     }
 }

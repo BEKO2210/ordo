@@ -8,9 +8,14 @@ package me.zhanghai.android.files.editor.image
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import androidx.exifinterface.media.ExifInterface
 import coil.Coil
 import coil.ImageLoader
+import coil.decode.DecodeResult
+import coil.decode.Decoder
+import coil.fetch.SourceResult
+import coil.request.Options
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -19,6 +24,8 @@ import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.NoJournal
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -59,11 +66,16 @@ class ExportEditedPictureTest {
         }
     }
 
-    private fun export(source: File, options: ImageExportOptions, onProgress: (Float) -> Unit = {}): File {
+    private fun export(
+        source: File,
+        options: ImageExportOptions,
+        recipe: EditRecipe = EditRecipe(listOf(ExposureOperation(.2f))),
+        onProgress: (Float) -> Unit = {}
+    ): File {
         // Coil hands back on the main thread: run off it and turn the looper until the export is done.
         val result = GlobalScope.async(Dispatchers.Default) {
             exportEditedPicture(
-                application, source, EditRecipe(listOf(ExposureOperation(.2f))), LutStore(File(folder.root, "luts")),
+                application, source, recipe, LutStore(File(folder.root, "luts")),
                 options, output = { extension -> exportFiles(folder.root, source.nameWithoutExtension, extension) },
                 onProgress = onProgress
             )
@@ -120,6 +132,33 @@ class ExportEditedPictureTest {
         assertEquals(listOf("huge.png"), folder.root.list()!!.filter { it.startsWith("huge") })
     }
 
+    @Test
+    fun anOriginalExportOfAHugeFallbackPictureIsRefusedAndWritesNoFile() {
+        val huge = File(folder.root, "huge.jxl").apply {
+            writeBytes(byteArrayOf(0xFF.toByte(), 0x0A, 0x01))
+        }
+        val decoded = Bitmap.createBitmap(4096, 1, Bitmap.Config.ARGB_8888)
+        Coil.setImageLoader(
+            ImageLoader.Builder(application).allowHardware(false).components {
+                add(object : Decoder.Factory {
+                    override fun create(
+                        result: SourceResult,
+                        options: Options,
+                        imageLoader: ImageLoader
+                    ): Decoder = object : Decoder {
+                        override suspend fun decode(): DecodeResult =
+                            DecodeResult(BitmapDrawable(options.context.resources, decoded), true)
+                    }
+                })
+            }.build()
+        )
+
+        val refused = runCatching { export(huge, ImageExportOptions(ImageExportFormat.PNG, ImageExportSize.ORIGINAL, true)) }
+
+        assertEquals(ExportTooLargeException::class.java, refused.exceptionOrNull()?.javaClass)
+        assertEquals(listOf("huge.jxl"), folder.root.list()!!.filter { it.startsWith("huge") })
+    }
+
     /** Whatever somebody has put under the name meanwhile, an empty file too, is not the export's to delete. */
     @Test
     fun aFailedExportDeletesNobodyElsesFile() {
@@ -133,5 +172,52 @@ class ExportEditedPictureTest {
             }
             assertEquals(content, target.readText())
         }
+    }
+
+    @Test
+    fun croppedExportsContainNeitherTheOriginalThumbnailNorTheRecipe() {
+        val source = File(folder.root, "thumbnail.jpg")
+        val bitmap = Bitmap.createBitmap(32, 16, Bitmap.Config.ARGB_8888)
+        val jpeg = java.io.ByteArrayOutputStream().also {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)
+        }.toByteArray()
+        bitmap.recycle()
+        val tiff = java.nio.ByteBuffer.allocate(68 + jpeg.size).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+            put('I'.code.toByte()); put('I'.code.toByte()); putShort(42); putInt(8)
+            // An empty first directory would end the reading before the one with the thumbnail.
+            putShort(1); putShort(0x112); putShort(3); putInt(1); putInt(1); putInt(26)
+            putShort(3)
+            putShort(0x103); putShort(3); putInt(1); putInt(6)
+            putShort(0x201); putShort(4); putInt(1); putInt(68)
+            putShort(0x202); putShort(4); putInt(1); putInt(jpeg.size)
+            putInt(0); put(jpeg)
+        }.array()
+        val exif = byteArrayOf(69, 120, 105, 102, 0, 0) + tiff
+        source.outputStream().use { output ->
+            output.write(jpeg, 0, 2)
+            output.write(byteArrayOf(0xff.toByte(), 0xe1.toByte(), ((exif.size + 2) shr 8).toByte(), (exif.size + 2).toByte()))
+            output.write(exif)
+            output.write(jpeg, 2, jpeg.size - 2)
+        }
+        val recipe = EditRecipe(listOf(CropOperation(0f, 0f, .5f, 1f)))
+        EditRecipeStore(File(folder.root, "recipes").toPath()).save(source.toPath(), recipe)
+        ExifInterface(source).apply {
+            setAttribute(ExifInterface.TAG_XMP, "<recipe>private original preview</recipe>")
+            saveAttributes()
+        }
+        assertTrue(ExifInterface(source).hasThumbnail())
+        assertTrue(ExifInterface(source).thumbnail!!.isNotEmpty())
+        for (format in ImageExportFormat.entries) for (strip in listOf(false, true)) {
+            val written = export(source, ImageExportOptions(format, stripMetadata = strip), recipe)
+            val exportedExif = ExifInterface(written)
+            assertFalse(exportedExif.hasThumbnail())
+            assertNull(exportedExif.thumbnail)
+            assertNull(exportedExif.getAttribute(ExifInterface.TAG_XMP))
+            assertFalse(File(written.path + EditRecipeStore.SUFFIX).exists())
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true; BitmapFactory.decodeFile(written.path, this) }
+            assertEquals(16 to 16, bounds.outWidth to bounds.outHeight)
+        }
+        assertTrue(ExifInterface(source).hasThumbnail())
+        assertEquals(recipe, EditRecipeStore(File(folder.root, "recipes").toPath()).load(source.toPath())!!.recipe)
     }
 }

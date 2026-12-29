@@ -222,6 +222,9 @@ class FileListAdapter(
         rebuildFilePositionMap()
     }
 
+    fun visibleSelection(files: FileItemSet): FileItemSet =
+        files.mapNotNullTo(fileItemSetOf()) { filePositionMap[it.path]?.let(::getItem) }
+
     private fun rebuildFilePositionMap() {
         filePositionMap.clear()
         for (index in 0..<itemCount) {
@@ -296,6 +299,10 @@ class FileListAdapter(
     /** Does what the menu entry [itemId] says with [file], the one the menu was opened for. */
     private fun onMenuAction(itemId: Int, file: FileItem): Boolean =
         when (itemId) {
+            R.id.action_show_in_folder -> {
+                listener.showInFolder(file)
+                true
+            }
             R.id.action_open_with -> {
                 listener.openFileWith(file)
                 true
@@ -734,13 +741,16 @@ class FileListAdapter(
 
     private fun showContents(holder: ViewHolder, file: FileItem, contents: FolderContents, late: Boolean) {
         val context = holder.itemView.context
-        contents.count?.let {
-            val count = if (it == 0) {
-                context.getString(R.string.empty)
-            } else {
-                context.resources.getQuantityString(R.plurals.file_list_item_count, it, it)
+        contents.count?.let { count ->
+            val label = when {
+                count == 0 && contents.hiddenOnlyCount > 0 ->
+                    context.resources.getQuantityString(
+                        R.plurals.file_list_folder_hidden_count_format, contents.hiddenOnlyCount, contents.hiddenOnlyCount
+                    )
+                count == 0 -> context.getString(R.string.empty)
+                else -> context.resources.getQuantityString(R.plurals.file_list_item_count, count, count)
             }
-            holder.descriptionText!!.text = if (viewType.isGrid) count else factLine(context, count, file)
+            holder.descriptionText!!.text = if (viewType.isGrid) label else factLine(context, label, file)
         }
         val peek = contents.peek ?: return
         val width = context.dpToDimensionPixelSize(
@@ -784,6 +794,7 @@ class FileListAdapter(
         // A folder is no file to hand to another app: "Open with" offered to edit it, "Share" sent it as one file.
         menu.findItem(R.id.action_open_with).isVisible = !isDirectory
         menu.findItem(R.id.action_share).isVisible = !isDirectory
+        menu.findItem(R.id.action_show_in_folder).isVisible = listener.canShowInFolder(file)
     }
 
     // Formatting a date is one of the slower steps of binding a row (measured: about 0.2 ms of 1.2). Its text only
@@ -925,6 +936,10 @@ class FileListAdapter(
     }
 
     interface Listener {
+        fun canShowInFolder(file: FileItem): Boolean
+
+        fun showInFolder(file: FileItem)
+
         fun clearSelectedFiles()
         fun selectFile(file: FileItem, selected: Boolean)
         fun selectFiles(files: FileItemSet, selected: Boolean)

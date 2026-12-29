@@ -401,4 +401,34 @@
         <item quantity="many">%1$s ms · %2$s ms, %3$d búferes en el último segundo</item>
         <item quantity="other">%1$s ms · %2$s ms, %3$d búferes en el último segundo</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">¿Eliminar %1$d copia definitivamente?</item>
+        <item quantity="other">¿Eliminar %1$d copias definitivamente?</item>
+        <item quantity="many">¿Eliminar %1$d copias definitivamente?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">¿Mover %1$d copia a la papelera?</item>
+        <item quantity="other">¿Mover %1$d copias a la papelera?</item>
+        <item quantity="many">¿Mover %1$d copias a la papelera?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">¿Eliminar %1$d copia?</item>
+        <item quantity="other">¿Eliminar %1$d copias?</item>
+        <item quantity="many">¿Eliminar %1$d copias?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">y %1$d grupo más</item>
+        <item quantity="other">y %1$d grupos más</item>
+        <item quantity="many">y %1$d grupos más</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d copia eliminada. Se conserva una por grupo.</item>
+        <item quantity="other">%1$d copias eliminadas. Se conserva una por grupo.</item>
+        <item quantity="many">%1$d copias eliminadas. Se conserva una por grupo.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d copia eliminada, %2$d definitivamente. Se conserva una por grupo.</item>
+        <item quantity="other">%1$d copias eliminadas, %2$d definitivamente. Se conserva una por grupo.</item>
+        <item quantity="many">%1$d copias eliminadas, %2$d definitivamente. Se conserva una por grupo.</item>
+    </plurals>
 </resources>

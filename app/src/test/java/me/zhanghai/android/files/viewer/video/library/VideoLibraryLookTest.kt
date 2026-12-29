@@ -50,7 +50,7 @@ import org.robolectric.shadows.ShadowEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "de-w412dp-h915dp-night-xxhdpi")
+@Config(qualifiers = "de-w412dp-h915dp-night-xxhdpi")
 class VideoLibraryLookTest {
     private val controllers = mutableListOf<ActivityController<VideoLauncherActivity>>()
     private lateinit var oldDesign: String

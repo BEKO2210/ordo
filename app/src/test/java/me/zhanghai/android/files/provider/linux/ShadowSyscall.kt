@@ -50,9 +50,11 @@ object SyscallLog {
     var before: (String) -> Unit = {}
     /** Files opened for writing get a descriptor whose content cannot be written to disk: sync() fails. */
     var unsyncable = false
+    var noReplaceSupported = true
     val xattrs = mutableMapOf<String, MutableMap<String, ByteArray>>()
     /** Folders that are volumes of their own: a rename from one to another, or to the rest of the disk, is refused. */
     var volumes = listOf<String>()
+    var inode: (Long) -> Long = { it }
     /** Folders by a path only the provider can open, as root can: java.io.File finds nothing there. */
     var onlyForTheProvider = mapOf<String, String>()
 
@@ -60,10 +62,12 @@ object SyscallLog {
 
     fun reset() {
         volumes = listOf()
+        inode = { it }
         onlyForTheProvider = mapOf()
         calls.clear()
         before = {}
         unsyncable = false
+        noReplaceSupported = true
         xattrs.clear()
     }
 
@@ -141,7 +145,8 @@ class ShadowSyscall {
         fun time(name: String) = (a.getValue(name) as FileTime).toInstant().let { StructTimespec(it.epochSecond, it.nano.toLong()) }
         val size = a.getValue("size") as Long
         return StructStat(
-            (a.getValue("dev") as Long) + SyscallLog.volumeOf(path.toString()) + 1, a.getValue("ino") as Long, a.getValue("mode") as Int, (a.getValue("nlink") as Int).toLong(),
+            (a.getValue("dev") as Long) + SyscallLog.volumeOf(path.toString()) + 1,
+            SyscallLog.inode(a.getValue("ino") as Long), a.getValue("mode") as Int, (a.getValue("nlink") as Int).toLong(),
             a.getValue("uid") as Int, a.getValue("gid") as Int, a.getValue("rdev") as Long, size, 4096, (size + 511) / 512,
             time("lastAccessTime"), time("lastModifiedTime"), time("ctime")
         )
@@ -158,6 +163,7 @@ class ShadowSyscall {
         val write = flags and OsConstants.O_WRONLY != 0
         val how = if (flags and OsConstants.O_EXCL != 0) "exclusively " else ""
         return call("open", "$how$path") {
+            if (!write && Files.isDirectory(path(path))) return@call Os.open(path(path).toString(), flags, mode)
             if (!write) {
                 val input = FileInputStream(path(path).toFile())
                 return@call input.fd.also { open[it] = OpenFile(input, null) }
@@ -208,6 +214,32 @@ class ShadowSyscall {
     }
 
     @Implementation
+    fun renameNoReplace(oldPath: ByteString, newPath: ByteString) {
+        call("rename", "$oldPath -> $newPath") {
+            if (!SyscallLog.noReplaceSupported) throw SyscallException("renameat2", OsConstants.ENOSYS)
+            if (SyscallLog.volumeOf(oldPath.toString()) != SyscallLog.volumeOf(newPath.toString())) {
+                throw SyscallException("renameat2", OsConstants.EXDEV)
+            }
+            Files.move(path(oldPath), path(newPath))
+        }
+    }
+
+    @Implementation
+    fun link(oldPath: ByteString, newPath: ByteString) {
+        call("link", "$oldPath -> $newPath") {
+            if (SyscallLog.volumeOf(oldPath.toString()) != SyscallLog.volumeOf(newPath.toString())) {
+                throw SyscallException("link", OsConstants.EXDEV)
+            }
+            Files.createLink(path(newPath), path(oldPath))
+        }
+    }
+
+    @Implementation
+    fun realpath(value: ByteString): ByteString = call("realpath", "$value") {
+        nameOfDisk(path(value).toRealPath().toString())
+    }
+
+    @Implementation
     fun mkdir(path: ByteString, mode: Int) {
         call("mkdir", "$path") { Files.createDirectory(path(path)) }
     }
@@ -221,7 +253,6 @@ class ShadowSyscall {
         call("symlink", "$linkPath") { Files.createSymbolicLink(path(linkPath), path(target)) }
     }
 
-    // attributes: nothing a test here looks at, apart from the extended ones
     @Implementation
     fun lchown(path: ByteString, uid: Int, gid: Int) = Unit
 
@@ -229,10 +260,16 @@ class ShadowSyscall {
     fun chmod(path: ByteString, mode: Int) = Unit
 
     @Implementation
-    fun lutimens(path: ByteString, times: Array<StructTimespec>) = Unit
+    fun lutimens(path: ByteString, times: Array<StructTimespec>) = call("lutimens", "$path") {
+        val modified = times[1]
+        Files.getFileAttributeView(path(path), java.nio.file.attribute.BasicFileAttributeView::class.java,
+            LinkOption.NOFOLLOW_LINKS).setTimes(
+            FileTime.from(java.time.Instant.ofEpochSecond(modified.tv_sec, modified.tv_nsec)), null, null
+        )
+    }
 
     @Implementation
-    fun utimens(path: ByteString, times: Array<StructTimespec>) = Unit
+    fun utimens(path: ByteString, times: Array<StructTimespec>) = lutimens(path, times)
 
     @Implementation
     fun llistxattr(path: ByteString): Array<ByteString> =

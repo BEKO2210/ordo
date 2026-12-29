@@ -14,6 +14,8 @@ internal class SmbFileKey(
     private val path: SmbPath,
     private val fileId: Long
 ) : Parcelable {
+    val hasFileId: Boolean get() = fileId != 0L
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true

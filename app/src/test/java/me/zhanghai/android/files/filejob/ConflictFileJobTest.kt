@@ -6,6 +6,9 @@
 package me.zhanghai.android.files.filejob
 
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -34,6 +37,96 @@ class ConflictFileJobTest : FileJobTestBase() {
 
         copy("a.txt", prompts = prompts)
 
+        assertEquals(mapOf("a.txt" to "new a.txt"), tree(dir("target")))
+    }
+
+    @Test
+    fun replacingDuringTheDialogAsksAgainEvenWithTheSameSizeAndTime() {
+        val target = file("target/a.txt", "old")
+        val incoming = file("incoming", "two")
+        Files.setLastModifiedTime(incoming.toPath(), Files.getLastModifiedTime(target.toPath()))
+        val prompts = ScriptedPrompts().apply {
+            onConflict = { _, _ ->
+                if (conflicts.size == 1) {
+                    Files.move(incoming.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    ConflictResult(FileJobConflictAction.MERGE_OR_REPLACE, null, true)
+                } else ConflictResult(FileJobConflictAction.SKIP, null, false)
+            }
+        }
+
+        copy("a.txt", prompts = prompts)
+
+        assertEquals(listOf("a.txt", "a.txt"), prompts.conflicts)
+        assertEquals("two", target.readText())
+    }
+
+    @Test
+    fun retryAsksForTheNewTargetAndKeepsReplaceAllForOtherFiles() {
+        val target = file("target/a.txt", "old")
+        file("target/b.txt", "old")
+        fs.beforeRead = {
+            fs.beforeRead = {}
+            target.writeText("arrived")
+        }
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, _ ->
+                assertEquals(1, errors.size)
+                ErrorResult(FileJobErrorAction.POSITIVE, false)
+            }
+            onConflict = { _, shown ->
+                if (conflicts.size == 1) ConflictResult(FileJobConflictAction.MERGE_OR_REPLACE, null, true)
+                else {
+                    assertEquals(7L, shown.size)
+                    ConflictResult(FileJobConflictAction.SKIP, null, false)
+                }
+            }
+        }
+
+        copy("a.txt", "b.txt", prompts = prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals(listOf("a.txt", "a.txt"), prompts.conflicts)
+        assertEquals(mapOf("a.txt" to "arrived", "b.txt" to "new b.txt"), tree(dir("target")))
+    }
+
+    @Test
+    fun replaceAllDoesNotCoverAFileArrivingAtAFreeNameDuringCopy() {
+        file("target/a.txt", "old")
+        fs.beforeRead = {
+            if (it.fileName.toString() == "b.txt") {
+                fs.beforeRead = {}
+                file("target/b.txt", "arrived")
+            }
+        }
+        val prompts = ScriptedPrompts().apply {
+            onConflict = { _, _ ->
+                if (conflicts.size == 1) ConflictResult(FileJobConflictAction.MERGE_OR_REPLACE, null, true)
+                else ConflictResult(FileJobConflictAction.SKIP, null, false)
+            }
+        }
+
+        copy("a.txt", "b.txt", prompts = prompts)
+
+        assertEquals(listOf("a.txt", "b.txt"), prompts.conflicts)
+        assertEquals(mapOf("a.txt" to "new a.txt", "b.txt" to "arrived"), tree(dir("target")))
+    }
+
+    @Test
+    fun retryReusesConsentForAnUnchangedTarget() {
+        file("target/a.txt", "old")
+        fs.beforeRead = {
+            fs.beforeRead = {}
+            throw IOException("offline")
+        }
+        val prompts = ScriptedPrompts().apply {
+            answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE)
+            answerErrors(FileJobErrorAction.POSITIVE)
+        }
+
+        copy("a.txt", prompts = prompts)
+
+        assertEquals(1, prompts.errors.size)
+        assertEquals(listOf("a.txt"), prompts.conflicts)
         assertEquals(mapOf("a.txt" to "new a.txt"), tree(dir("target")))
     }
 

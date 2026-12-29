@@ -14,6 +14,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import android.os.Process
 import android.os.SystemClock
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
@@ -37,6 +38,55 @@ internal class PartFileJournal(
     // What copies of this process are writing now; the cleanup never touches these.
     private val live = mutableListOf<String>()
 
+    // Only a failed transfer needs this extra record. Tie it to the active backup, since
+    // a path-based document URI can be reused by an entirely different file on restart.
+    internal fun rememberShortDocument(target: Path, copy: FileSnapshot) {
+        val name = target.toJournalString()
+        val record = synchronized(this) {
+            live.singleOrNull { it.startsWith(name + SEPARATOR) ||
+                it.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX) &&
+                    org.json.JSONObject(it.substringAfter(':')).optString("target") == name }
+        } ?: return
+        val stamp = documentStamp(target, copy) ?: return
+        synchronized(this) {
+            if (record in live) {
+                val marker = SHORT_DOCUMENT + record + SEPARATOR + stamp
+                recordRequired(marker)
+                release(marker)
+            }
+        }
+    }
+
+    private fun documentStamp(target: Path, copy: FileSnapshot): String? {
+        val size = copy.state?.first ?: return null
+        val time = copy.state.second?.toMillis() ?: return null
+        val content = target.newInputStream().use { fingerprint(it, size) }
+        if (!content.startsWith("$size:")) return null
+        copy.check(target)
+        return "${copy.key}$SEPARATOR$time$SEPARATOR$content"
+    }
+
+    internal fun removeShortDocument(record: String, target: String): Boolean {
+        val prefix = SHORT_DOCUMENT + record + SEPARATOR
+        val stamp = synchronized(this) { read().singleOrNull { it.startsWith(prefix) } }
+            ?.removePrefix(prefix) ?: return false
+        val path = target.toJournalPath()
+        if (!path.isDocumentPath) return false
+        return InPlaceWriteJournal.withReservation(path) {
+            val copy = FileSnapshot.read(path)
+            if (!stamp.startsWith("${copy.key}$SEPARATOR") || documentStamp(path, copy) != stamp) {
+                return@withReservation false
+            }
+            Files.delete(path)
+            true
+        }
+    }
+
+    private fun withoutRecord(record: String): Set<String> {
+        val prefix = SHORT_DOCUMENT + record + SEPARATOR
+        return read().filterNotTo(linkedSetOf()) { it == record || it.startsWith(prefix) }
+    }
+
     /** Call before the part file is created. */
     @Synchronized
     fun record(path: String) {
@@ -53,6 +103,37 @@ internal class PartFileJournal(
         }
     }
 
+    @Synchronized
+    internal fun recordRequired(record: String) {
+        require(record.none { it == '\n' || it == '\r' })
+        val records = try {
+            file.readLines().filterTo(linkedSetOf()) { it.isNotEmpty() }
+        } catch (e: java.io.FileNotFoundException) {
+            if (file.exists()) throw e
+            emptySet()
+        }
+        write(records + record)
+        live += record
+    }
+
+    internal fun recoverRecords(prefix: String, recover: (String) -> Unit) {
+        for (record in synchronized(this) { (read() - live).filter { it.startsWith(prefix) } }) {
+            val claimed = synchronized(this) {
+                if (record in live) false else { live += record; true }
+            }
+            if (!claimed) continue
+            try {
+                recover(record)
+            } catch (e: Exception) {
+                if (e is java.io.InterruptedIOException) throw e
+                // Keep the record until the provider is available again.
+                e.printStackTrace()
+            } finally {
+                release(record)
+            }
+        }
+    }
+
     /**
      * Call when the part file is gone: renamed over its target, or deleted. On a card that was pulled out nothing is
      * there, not even the folder: that record stays, for the part file is there again with the card.
@@ -65,7 +146,7 @@ internal class PartFileJournal(
                 return
             }
             try {
-                write(read() - path)
+                write(if (isSynced) withoutRecord(path) else read() - path)
             } catch (e: IOException) {
                 e.printStackTrace()
             }
@@ -129,27 +210,44 @@ internal class PartFileJournal(
     /**
      * For a journal of replaces ([replaceRecord]): puts the old file back under its name where a replace was cut off
      * after the old file had stepped aside and before the new one took its place. [isThere] returns null when it cannot
-     * tell now: that record stays for a later run, as does one whose [move] fails. With both files there the replace was
-     * done, or somebody made a new file since: nothing is touched.
+     * tell now: that record stays for a later run, as does one whose [move] fails. With both files there the target
+     * stays unless it still matches a recorded short document.
      */
     fun putBack(isThere: (String) -> Boolean?, move: (backup: String, target: String) -> Unit) {
         for (record in synchronized(this) { read() - live }) {
+            if (record.startsWith(SHORT_DOCUMENT) ||
+                record.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX)) continue
             val (target, backup) = record.split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
             val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
             // Outside the lock: this may wait for a network timeout.
             val hasBackup = if (isBackup) isThere(backup!!) else false
             val hasTarget = if (hasBackup == true) isThere(target!!) else false
-            synchronized(this) {
-                if (record in live || hasBackup == null || hasTarget == null) {
-                    return@synchronized
+            val claimed = synchronized(this) {
+                if (record in live || hasBackup == null || hasTarget == null) false
+                else {
+                    live += record
+                    true
                 }
-                try {
-                    if (hasBackup && !hasTarget) {
-                        move(backup!!, target!!)
+            }
+            if (!claimed) continue
+            var restored = false
+            try {
+                if (hasBackup == true && (hasTarget == false || removeShortDocument(record, target!!))) {
+                    move(backup!!, target!!)
+                }
+                restored = true
+            } catch (e: IOException) {
+                e.printStackTrace()
+            } finally {
+                synchronized(this) {
+                    live.remove(record)
+                    if (restored && record !in live) {
+                        try {
+                            write(withoutRecord(record))
+                        } catch (e: IOException) {
+                            e.printStackTrace()
+                        }
                     }
-                    write(read() - record)
-                } catch (e: IOException) {
-                    e.printStackTrace()
                 }
             }
         }
@@ -181,6 +279,8 @@ internal class PartFileJournal(
     }
 
     companion object {
+        private const val SHORT_DOCUMENT = "short-document:"
+
         // Cannot be part of a path.
         private const val SEPARATOR = '\u0000'
 
@@ -269,9 +369,14 @@ private fun isThereOrNull(path: String): Boolean? =
 
 /** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
 internal fun putBackReplacedFiles() {
-    replaceJournal?.putBack(::isThereOrNull) { backup, target ->
-        // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
-        Files.move(backup.toJournalPath(), target.toJournalPath())
+    try {
+        me.zhanghai.android.files.editor.image.ImageFileUnits.recoverReplacements()
+        inPlaceWrites.recover()
+    } finally {
+        replaceJournal?.putBack(::isThereOrNull) { backup, target ->
+            // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
+            LinuxCopyMove.duringCleanup { backup.toJournalPath().moveTo(target.toJournalPath()) }
+        }
     }
 }
 

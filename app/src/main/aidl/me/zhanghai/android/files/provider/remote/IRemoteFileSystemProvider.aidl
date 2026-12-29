@@ -102,6 +102,7 @@ interface IRemoteFileSystemProvider {
         in ParcelableObject directory,
         in String query,
         long intervalMillis,
+        boolean showHiddenFiles,
         in ParcelablePathListConsumer listener,
         in RemoteCallback callback
     );

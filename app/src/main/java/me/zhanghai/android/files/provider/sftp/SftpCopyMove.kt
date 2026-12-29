@@ -12,6 +12,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
@@ -25,7 +26,7 @@ import net.schmizz.sshj.sftp.OpenMode
 
 internal object SftpCopyMove {
     @Throws(IOException::class)
-    fun copy(source: SftpPath, target: SftpPath, copyOptions: CopyOptions, isPart: Boolean = false) {
+    fun copy(source: SftpPath, target: SftpPath, copyOptions: CopyOptions, publishAs: SftpPath? = null) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -65,7 +66,7 @@ internal object SftpCopyMove {
             if (sourceAttributes.type != FileMode.Type.DIRECTORY) {
                 // Keeps the target until the new copy is complete.
                 ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
-                    copy(source, part as SftpPath, options, true)
+                    copy(source, part as SftpPath, options, target)
                 }
                 return
             }
@@ -73,9 +74,9 @@ internal object SftpCopyMove {
         }
         val sourceType = sourceAttributes.type
         // A lost connection leaves half a file that cannot be removed: it must not have the final name.
-        if (sourceType == FileMode.Type.REGULAR && !isPart) {
+        if (sourceType == FileMode.Type.REGULAR && publishAs == null) {
             ForeignCopyMove.createThroughPart(target) { part ->
-                copy(source, part as SftpPath, ForeignCopyMove.partOptions(copyOptions), true)
+                copy(source, part as SftpPath, ForeignCopyMove.partOptions(copyOptions), target)
             }
             return
         }
@@ -121,6 +122,7 @@ internal object SftpCopyMove {
                                 copyOptions.progressListener
                             )
                             ForeignCopyMove.requireWholeFile(source, sourceSize, copiedSize)
+                            CopyPublication.confirmSize(publishAs ?: target, copiedSize)
                         } finally {
                             try {
                                 targetOutputStream.close()
@@ -297,18 +299,28 @@ internal object SftpCopyMove {
             throw AssertionError()
         }
         var copyOptions = copyOptions
-        if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
+        // The rename was attempted at a free name. A later arrival is not ours to replace.
+        if (copyOptions.replaceExisting || !copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
             copyOptions = CopyOptions(
-                copyOptions.replaceExisting, true, false, true, copyOptions.progressIntervalMillis,
+                false, true, false, true, copyOptions.progressIntervalMillis,
                 copyOptions.progressListener
             )
         }
+        val sourceState = if (sourceAttributes.type == FileMode.Type.REGULAR) {
+            ForeignCopyMove.movedFileState(source) { SftpFileAttributeView(source, true).readAttributes() }
+        } else null
         copy(source, target, copyOptions)
+        val rollback = ForeignCopyMove.rollbackFor(source, target, sourceState?.first) {
+            SftpFileAttributeView(target, true).readAttributes()
+        }
+        ForeignCopyMove.requireUnchanged(source, sourceState, rollback) {
+            SftpFileAttributeView(source, true).readAttributes()
+        }
         try {
             Client.remove(source)
         } catch (e: ClientException) {
             val exception = e.toFileSystemException(source.toString())
-            ForeignCopyMove.removeCopyIfSafe(source, target, true, exception)
+            rollback(exception)
             throw exception
         }
     }

@@ -15,6 +15,9 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.*
+import org.robolectric.RuntimeEnvironment
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +94,19 @@ class GallerySelectionTest {
         val empty = state.withVisibleImages(emptyList())
         assertTrue(empty.sections.isEmpty())
         assertTrue(empty.albums.isEmpty())
+    }
+
+    private fun Collection<GalleryImage>.createGalleryShareIntent(): Intent? {
+        val model = EditedShareViewModel(RuntimeEnvironment.getApplication())
+        shareGalleryImages(model)
+        if (isEmpty()) {
+            assertNull(model.state.value)
+            return null
+        }
+        idleMainUntil { model.state.value is EditedShareViewModel.State.Ready || model.state.value == EditedShareViewModel.State.Failed }
+        val ready = model.state.value as EditedShareViewModel.State.Ready
+        model.consume()
+        return ready.intent
     }
 
     private fun assertShare(chooser: Intent, action: String, uris: List<Uri>): Intent {

@@ -49,12 +49,20 @@ import me.zhanghai.android.files.databinding.VideoLibraryItemBinding
 import me.zhanghai.android.files.databinding.VideoLibraryRowBinding
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
+import me.zhanghai.android.files.util.ProcessMemory
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.musicContentWidthDp
+import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.audio.PlaylistUi
+import me.zhanghai.android.files.viewer.audio.stylePlaylistRow
+import me.zhanghai.android.files.viewer.audio.stylePlaylistActions
+import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.databinding.MusicLibraryRowBinding
+import me.zhanghai.android.files.databinding.MusicLibraryActionsBinding
 import me.zhanghai.android.files.viewer.video.network.VideoBuffering
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkLibrary
 import me.zhanghai.android.files.file.MimeType
@@ -77,7 +85,7 @@ import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
  * What the "Ordo Video" icon opens: "Continue watching" from the player's saved places, then every video on the
  * device (MediaStore, newest first), filterable by folder. A tap plays the video with its folder as the queue.
  */
-class VideoLauncherActivity : AppActivity(), AppAccentActivity {
+class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.android.files.home.HomeNavigationGuard {
     override val appAccent: SettingLiveData<String>
         get() = Settings.VIDEO_ACCENT
 
@@ -96,12 +104,18 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private var networkLoading = false
     // The series shown on its own page (its seriesKey), the search text and the "Unwatched only" filter.
     private var openSeries: String? = null
+    private val playlists by lazy { PlaylistStore.video() }
+    private var playlistData = emptyMap<String, List<String>>()
+    private var playlistName: String? = null
+    private lateinit var playlistUi: PlaylistUi
+    private lateinit var musicPlaylistUi: PlaylistUi
     // The new design's page with everything of one shelf (its title), opened by the shelf's heading.
     private var openShelf: Int? = null
     private var query = ""
     private var unwatchedOnly = false
     // Selected videos by path, in the order they were picked; non-empty means selection mode.
     private val selected = LinkedHashSet<String>()
+    private var restoringSelection: List<String>? = null
     // Videos (path and size) this device gives no picture of: another one is the new design's big picture then.
     internal val withoutPicture = HashSet<String>()
     // Sent to the trash or the vault: gone from the list before MediaStore notices.
@@ -128,6 +142,14 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         applyVideoAccent()
         binding = VideoLauncherActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        playlistUi = PlaylistUi(this, binding.root, { playlists }, favorites = false) { old, name ->
+            if (old != null && playlistName == old) playlistName = name
+            load()
+        }
+        musicPlaylistUi = PlaylistUi(this, binding.root, { PlaylistStore.music() }) { _, _ -> }
+        playlistName = savedInstanceState?.getString("playlist")
+        playlistUi.restore(savedInstanceState?.getBundle("playlistUi"))
+        musicPlaylistUi.restore(savedInstanceState?.getBundle("musicPlaylistUi"))
         if (Settings.isNewDesign) look = VideoLibraryLook(this, binding)
         val toolbarHeight = binding.toolbar.layoutParams.height
         val toolbarPaddingTop = binding.toolbar.paddingTop
@@ -161,6 +183,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         openShelf = savedInstanceState?.getInt(STATE_SHELF)?.takeIf { it in SHELF_PAGES }
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
         unwatchedOnly = savedInstanceState?.getBoolean(STATE_UNWATCHED) == true
+        restoringSelection = savedInstanceState?.getStringArrayList(STATE_SELECTED)
+            ?: savedInstanceState?.getString(STATE_SELECTED_TOKEN)?.let {
+                (ProcessMemory.get(it) as? List<*>)?.filterIsInstance<String>()
+            }
         binding.accessButton.setOnClickListener { requestAccess() }
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it.itemId) }
         binding.toolbar.setNavigationOnClickListener { goBack() }
@@ -191,11 +217,20 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putString("playlist", playlistName)
+        outState.putBundle("playlistUi", playlistUi.save())
+        outState.putBundle("musicPlaylistUi", musicPlaylistUi.save())
         outState.putString(STATE_FOLDER, folder)
         outState.putString(STATE_SERIES, openSeries)
         openShelf?.let { outState.putInt(STATE_SHELF, it) }
         outState.putString(STATE_QUERY, query)
         outState.putBoolean(STATE_UNWATCHED, unwatchedOnly)
+        val paths = restoringSelection ?: selected.toList()
+        if (paths.sumOf { it.length.toLong() } <= 100_000) {
+            outState.putStringArrayList(STATE_SELECTED, ArrayList(paths))
+        } else {
+            outState.putString(STATE_SELECTED_TOKEN, ProcessMemory.put(paths))
+        }
     }
 
     // Again on every return: new videos, and the place just watched for "Continue watching".
@@ -237,6 +272,15 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         // An older answer must not come after a newer one.
         loadJob?.cancel()
         loadJob = lifecycleScope.launch {
+            try {
+                playlistData = withContext(Dispatchers.IO) { playlists.names().associateWith(playlists::read) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                com.google.android.material.snackbar.Snackbar.make(binding.root, R.string.music_playlist_failed,
+                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
+            }
             val loaded = withContext(Dispatchers.IO) {
                 val collator = Collator.getInstance()
                 val loaded = VideoLibrary(
@@ -259,11 +303,12 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             continueCards = loaded.continueCards
             positions = loaded.positions
             watched = loaded.watched
-            selected.retainAll(loaded.library.videos.map { it.path }.toSet())
-            updateToolbar()
+            restoringSelection?.let { selected.addAll(it) }
+            restoringSelection = null
             // The view (grid or list) may have changed on the settings page.
             if (listMode != (Settings.VIDEO_VIEW.valueCompat == "list")) updateWidths()
             render()
+            updateToolbar()
         }
     }
 
@@ -272,7 +317,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         val folders = library?.folders.orEmpty()
         val hasNetwork = VideoNetworkLibrary.folders().isNotEmpty()
         if (folder == NETWORK && !hasNetwork) folder = null
-        if (folder != null && folder != NETWORK && folders.none { it.path == folder }) folder = null
+        if (library != null && folder != null && folder != NETWORK && folder != PLAYLISTS && folders.none { it.path == folder }) folder = null
         renderFolders(folders, hasNetwork)
         val rows = ArrayList<Row>()
         val shelves = shelves
@@ -283,7 +328,19 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
         // The "Network" chip lists the server folders; a search still searches the device library.
         val showNetwork = folder == NETWORK && query.isBlank()
-        if (showNetwork) {
+        if (folder == PLAYLISTS && library != null) {
+            val name = playlistName
+            if (name == null) {
+                playlistData.keys.filter { PlaylistStore.title(it).contains(query.trim(), ignoreCase = true) }
+                    .forEach { rows += Row.Playlist(it) }
+            } else {
+                val videos = playlistVideos(name).filter {
+                    VideoShelves.matches(it, shelves?.seriesOf(it)?.name, query) && (!unwatchedOnly || !isWatched(it))
+                }
+                if (videos.isNotEmpty()) rows += Row.PlaylistActions
+                videos.forEach { rows += Row.Video(it) }
+            }
+        } else if (showNetwork) {
             val videos = networkVideos ?: VideoNetworkLibrary.cachedOrNull()?.also { networkVideos = it }
             if (videos == null) loadNetwork()
             if (!videos.isNullOrEmpty()) {
@@ -350,6 +407,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 rows
             }
         )
+        if (selected.isNotEmpty() && selected.retainAll(adapter.videoRows().keys)) updateToolbar()
         look?.placeFolders()
         val hasAccess = library != null || hasStorageAccess()
         binding.emptyText.setText(
@@ -357,6 +415,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 showNetwork -> R.string.video_library_network_empty
                 !hasAccess -> R.string.video_library_access_message
                 query.isNotBlank() -> R.string.video_library_no_results
+                folder == PLAYLISTS -> if (playlistName == null) R.string.playlist_empty else R.string.video_library_no_results
                 unwatchedOnly && library?.videos?.isNotEmpty() == true -> R.string.video_library_no_unwatched
                 else -> R.string.video_library_empty
             }
@@ -375,9 +434,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
      */
     private fun renderFolders(folders: List<VideoFolder>, hasNetwork: Boolean) {
         val group = binding.folders
-        binding.folderScroller.isVisible = (folders.size > 1 || hasNetwork) && openSeries == null &&
+        binding.folderScroller.isVisible = library != null && playlistName == null && openSeries == null &&
             openShelf == null && query.isBlank()
-        val wanted = listOf<String?>(null) + folders.map { it.path } + listOfNotNull(NETWORK.takeIf { hasNetwork })
+        val wanted = listOf<String?>(null, PLAYLISTS) + folders.map { it.path } + listOfNotNull(NETWORK.takeIf { hasNetwork })
         val rebuilt = group.childCount != wanted.size || wanted.indices.any { group.getChildAt(it).tag != wanted[it] }
         if (rebuilt) {
             group.removeAllViews()
@@ -386,13 +445,18 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                     id = View.generateViewId()
                     tag = path
                     text = folders.find { it.path == path }?.name ?: getString(
-                        if (path == NETWORK) R.string.video_library_network else R.string.video_library_all
+                        when (path) {
+                            PLAYLISTS -> R.string.music_nav_playlists
+                            NETWORK -> R.string.video_library_network
+                            else -> R.string.video_library_all
+                        }
                     )
                     isCheckable = true
                     look?.let { text = it.folderName(text.toString()); it.folderChip(this) }
                     setOnClickListener {
                         if (folder != path) {
                             folder = path
+                            updateToolbar()
                             render()
                             binding.recyclerView.scrollToPosition(0)
                         }
@@ -452,13 +516,49 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         }
     }
 
-    private fun play(queue: List<VideoItem>, video: VideoItem, resume: Boolean) {
+    private fun play(queue: List<VideoItem>, video: VideoItem, resume: Boolean, shuffle: Boolean = false) {
         val index = queue.indexOf(video).coerceAtLeast(0)
         val intent = Intent(this, VideoPlayerActivity::class.java)
         // Network videos carry their path's URI (smb://…); MediaStore's are plain file paths.
         val paths = queue.map { if (VideoBuffering.isNetwork(it.path)) Paths.get(URI.create(it.path)) else Paths.get(it.path) }
-        VideoPlayerActivity.putExtras(intent, paths, index, resume)
+        VideoPlayerActivity.putExtras(intent, paths, index, resume, playlistName != null, shuffle)
         startActivitySafe(intent)
+    }
+
+    private fun playlistVideos(name: String): List<VideoItem> {
+        val byPath = library?.videos.orEmpty().filter { it.path !in removed }.associateBy { it.path }
+        return playlistData[name].orEmpty().mapNotNull { byPath[it] }
+    }
+
+    private fun playAsMusic(videos: List<VideoItem>) {
+        if (videos.isEmpty()) return
+        val intent = Intent(this, AudioPlayerActivity::class.java)
+        AudioPlayerActivity.putExtras(intent, videos.map { Paths.get(it.path) }, 0)
+        startActivitySafe(intent)
+    }
+
+    private fun playlistMenu(anchor: View, name: String) {
+        androidx.appcompat.widget.PopupMenu(this, anchor).apply {
+            val actions = listOf(
+                R.string.audio_player_play to { playlistVideos(name).let { if (it.isNotEmpty()) play(it, it.first(), false) } },
+                R.string.music_shuffle to { playlistVideos(name).let { if (it.isNotEmpty()) play(it, it.random(), false, true) } },
+                R.string.video_play_as_music to { playAsMusic(playlistVideos(name)) },
+                R.string.video_add_to_music_playlist to { musicPlaylistUi.pick(playlistVideos(name).map { it.path }) },
+                R.string.rename to { playlistUi.rename(name) },
+                R.string.playlist_reorder to { playlistUi.reorder(name) },
+                R.string.music_playlist_delete to { playlistUi.delete(name) }
+            )
+            actions.forEachIndexed { index, (title, _) -> menu.add(0, index, index, title) }
+            setOnMenuItemClickListener {
+                playlistName = name
+                folder = PLAYLISTS
+                updateToolbar()
+                render()
+                actions[it.itemId].second()
+                true
+            }
+            show()
+        }
     }
 
     private fun formatTime(milliseconds: Long): String =
@@ -556,6 +656,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 return@setOnClickListener
             }
             val library = library ?: return@setOnClickListener
+            playlistName?.let { name ->
+                play(playlistVideos(name), video, resume = false)
+                return@setOnClickListener
+            }
             // An episode plays with its season, so "Play next automatically" goes on within the season.
             play(shelves?.seasonQueue(video) ?: library.queueOf(video), video, resume = positionMs != null)
         }
@@ -697,6 +801,13 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         override fun handleOnBackPressed() = goBack()
     }
 
+    override fun onHomeNavigation(): Boolean {
+        // The selection and the search below it.
+        if (selected.isNotEmpty()) goBack()
+        if (binding.toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true) goBack()
+        return false
+    }
+
     /** Back leaves the selection, then the search, then the series' page. */
     private fun goBack() {
         val search = binding.toolbar.menu.findItem(R.id.actionSearch)
@@ -707,6 +818,11 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
                 render()
             }
             search?.isActionViewExpanded == true -> search.collapseActionView()
+            playlistName != null -> {
+                playlistName = null
+                updateToolbar()
+                render()
+            }
             openShelf != null -> showShelf(null)
             openSeries != null -> {
                 openSeries = null
@@ -744,14 +860,22 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             if (!selecting) setUpSearch()
         }
         toolbar.menu.findItem(R.id.actionShowInFolderSelection)?.isVisible = selected.size == 1
+        toolbar.menu.findItem(R.id.actionNewPlaylist)?.isVisible = !selecting && folder == PLAYLISTS && playlistName == null
+        toolbar.menu.findItem(R.id.actionRenamePlaylist)?.isVisible = !selecting && playlistName != null
+        toolbar.menu.findItem(R.id.actionDeletePlaylist)?.isVisible = !selecting && playlistName != null
+        toolbar.menu.findItem(R.id.actionReorderPlaylist)?.isVisible = !selecting && playlistName != null
+        toolbar.menu.findItem(R.id.actionPlayAsMusic)?.isVisible = selecting || playlistName != null
+        toolbar.menu.findItem(R.id.actionAddToMusicPlaylist)?.isVisible = selecting || playlistName != null
+        toolbar.menu.findItem(R.id.actionRemoveFromPlaylist)?.isVisible = selecting && playlistName != null
         val seriesName = shelves?.series?.find { seriesKey(it) == openSeries }?.name
         toolbar.title = when {
             selecting -> getQuantityString(R.plurals.video_library_selected_format, selected.size, selected.size)
+            playlistName != null -> PlaylistStore.title(playlistName!!)
             seriesName != null -> seriesName
             openShelf != null -> getString(checkNotNull(openShelf))
             else -> getString(R.string.launcher_video_label)
         }
-        if (selecting || openSeries != null || openShelf != null) {
+        if (selecting || playlistName != null || openSeries != null || openShelf != null) {
             toolbar.setNavigationIcon(
                 if (selecting) R.drawable.close_icon_control_normal_24dp
                 else androidx.appcompat.R.drawable.abc_ic_ab_back_material
@@ -782,7 +906,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
             toolbar.menu.findItem(R.id.actionUnwatchedOnly)?.isChecked = unwatchedOnly
             toolbar.menu.findItem(R.id.actionShowAsList)?.isVisible = Settings.isNewDesign
         }
-        backCallback.isEnabled = selecting || openSeries != null || openShelf != null || query.isNotEmpty() ||
+        backCallback.isEnabled = selecting || playlistName != null || openSeries != null || openShelf != null || query.isNotEmpty() ||
             toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true
     }
 
@@ -832,13 +956,34 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     }
 
     private fun selectedVideos(): List<VideoItem> {
-        val byPath = library?.videos.orEmpty().associateBy { it.path }
+        val byPath = adapter.videoRows()
         return selected.mapNotNull { byPath[it] }
     }
 
     private fun onMenuItem(id: Int): Boolean {
         val videos = selectedVideos()
         when (id) {
+            R.id.action_home -> me.zhanghai.android.files.home.goHome(this)
+            R.id.actionNewPlaylist -> playlistUi.new()
+            R.id.actionAddToPlaylist -> {
+                playlistUi.pick(videos.map { it.path }, playlistData.keys.toList())
+                endSelection()
+            }
+            R.id.actionAddToMusicPlaylist -> {
+                musicPlaylistUi.pick((if (videos.isEmpty()) playlistName?.let(::playlistVideos).orEmpty() else videos).map { it.path })
+                endSelection()
+            }
+            R.id.actionPlayAsMusic -> {
+                playAsMusic(if (videos.isEmpty()) playlistName?.let(::playlistVideos).orEmpty() else videos)
+                endSelection()
+            }
+            R.id.actionRenamePlaylist -> playlistName?.let { playlistUi.rename(it) }
+            R.id.actionDeletePlaylist -> playlistName?.let(playlistUi::delete)
+            R.id.actionReorderPlaylist -> playlistName?.let(playlistUi::reorder)
+            R.id.actionRemoveFromPlaylist -> playlistName?.let { name ->
+                playlistUi.remove(name, videos.map { it.path })
+                endSelection()
+            }
             R.id.actionSettings -> startActivitySafe(
                 // Ordo Video's own settings: its colour, playback, gestures, library and privacy.
                 me.zhanghai.android.files.settings.SettingsActivity.createIntent(
@@ -993,6 +1138,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     }
 
     private sealed class Row {
+        class Playlist(val name: String) : Row()
+        object PlaylistActions : Row()
         /** [open] shows everything of the shelf under it. */
         class Section(val title: String, val open: (() -> Unit)? = null) : Row()
         /** A sideways row of cards: "Continue watching", series, films, recently added. */
@@ -1024,6 +1171,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private var rows = emptyList<Row>()
 
+        // Every selectable card also has a row in the current list.
+        fun videoRows(): Map<String, VideoItem> =
+            rows.asSequence().filterIsInstance<Row.Video>().associate { it.video.path to it.video }
+
         @android.annotation.SuppressLint("NotifyDataSetChanged")
         fun submit(newRows: List<Row>) {
             rows = newRows
@@ -1033,6 +1184,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         override fun getItemCount(): Int = rows.size
 
         override fun getItemViewType(position: Int): Int = when (rows[position]) {
+            is Row.Playlist -> TYPE_PLAYLIST
+            is Row.PlaylistActions -> TYPE_PLAYLIST_ACTIONS
             is Row.Section -> TYPE_SECTION
             is Row.Shelf -> TYPE_CONTINUE
             is Row.Hero -> TYPE_HERO
@@ -1042,6 +1195,10 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
             when (viewType) {
+                TYPE_PLAYLIST -> Holder(MusicLibraryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                    .also { if (Settings.isNewDesign) stylePlaylistRow(it) }.root)
+                TYPE_PLAYLIST_ACTIONS -> Holder(MusicLibraryActionsBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                    .also { if (Settings.isNewDesign) stylePlaylistActions(it) }.root)
                 TYPE_SECTION -> Holder(TextView(parent.context).apply {
                     setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Headline6)
                     setTextColor(currentTextColorOnSurface())
@@ -1075,6 +1232,29 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val row = rows[position]) {
+                is Row.Playlist -> MusicLibraryRowBinding.bind(holder.itemView).apply {
+                    title.text = PlaylistStore.title(row.name)
+                    info.isVisible = false
+                    duration.isVisible = false
+                    more.isVisible = true
+                    more.contentDescription = getString(R.string.music_more_options, title.text)
+                    art.cover.setImageDrawable(me.zhanghai.android.files.viewer.audio.MusicPlaceholderDrawable(
+                        this@VideoLauncherActivity, title.text.toString(), R.drawable.queue_music_icon_white_24dp))
+                    root.setOnClickListener {
+                        playlistName = row.name
+                        updateToolbar()
+                        render()
+                    }
+                    more.setOnClickListener { playlistMenu(it, row.name) }
+                }
+                is Row.PlaylistActions -> MusicLibraryActionsBinding.bind(holder.itemView).apply {
+                    play.setOnClickListener {
+                        playlistName?.let(::playlistVideos)?.let { if (it.isNotEmpty()) this@VideoLauncherActivity.play(it, it.first(), false) }
+                    }
+                    shuffle.setOnClickListener {
+                        playlistName?.let(::playlistVideos)?.let { if (it.isNotEmpty()) this@VideoLauncherActivity.play(it, it.random(), false, true) }
+                    }
+                }
                 is Row.Section -> (holder.itemView as TextView).let {
                     it.text = row.title
                     look?.bindSection(it, row.open)
@@ -1146,11 +1326,14 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
     companion object {
         private const val STATE_FOLDER = "folder"
         private const val NETWORK = "ordo:network"
+        private const val PLAYLISTS = "ordo:playlists"
         private const val STATE_SERIES = "series"
         private const val STATE_SHELF = "shelf"
         private val SHELF_PAGES = listOf(R.string.video_look_also_started, R.string.video_library_films, R.string.video_library_recent)
         private const val STATE_QUERY = "query"
         private const val STATE_UNWATCHED = "unwatchedOnly"
+        private const val STATE_SELECTED = "selected"
+        private const val STATE_SELECTED_TOKEN = "selectedToken"
         // Darkens a selected card's picture under its check.
         private val SELECTED_SCRIM =
             android.graphics.PorterDuffColorFilter(0x66000000, android.graphics.PorterDuff.Mode.SRC_ATOP)
@@ -1160,6 +1343,8 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity {
         private const val TYPE_ROW = 3
         private const val TYPE_HERO = 4
         private const val TYPE_FOLDERS = 5
+        private const val TYPE_PLAYLIST = 6
+        private const val TYPE_PLAYLIST_ACTIONS = 7
         private const val CELL_DP = 180
         // The new design's pictures on a wide screen are bigger.
         private const val WIDE_CELL_DP = 280

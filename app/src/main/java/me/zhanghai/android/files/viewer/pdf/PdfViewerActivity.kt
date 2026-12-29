@@ -15,9 +15,12 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
+import me.zhanghai.android.files.vault.closeOnVaultLock
+import android.view.Menu
+import android.view.MenuItem
 import android.os.SystemClock
 import android.provider.OpenableColumns
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
@@ -38,10 +41,13 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java.net.URI
+import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
@@ -56,7 +62,9 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.file.AppPrivateStorage
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -64,6 +72,7 @@ import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
@@ -72,6 +81,7 @@ import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import me.zhanghai.android.files.viewer.image.vaultLeaveOnStop
 import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
 // Built-in PDF viewer on the platform PdfRenderer: swipe between pages, pinch to zoom.
 class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener {
@@ -79,8 +89,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private var pages: PdfPages? = null
 
-    /** All that were made, also those the pager keeps for later: it has only a handful. */
-    private val pageViews = mutableListOf<PhotoView>()
+    /** The pages currently bound, so the dark switch reaches them without keeping recycled views. */
+    private val pageViews = mutableSetOf<PhotoView>()
 
     /** Turns light into dark; null shows the pages as they are. */
     private var pageFilter: ColorFilter? = null
@@ -123,9 +133,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         if (shouldSecureViewer(BuildConfig.DEBUG, vaultUris(), packageName)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+        if (isVaultDocument()) closeOnVaultLock()
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Register before opening the descriptor, including a recreation during the move.
+        rememberedPath?.let { TextEditorActivity.registerPdf(this, URI.create(it)) }
+        setSupportActionBar(binding.toolbar)
         if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
         val toolbarHeight = binding.toolbar.minimumHeight
@@ -401,9 +415,48 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         vaultStoppedAt = 0L
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.pdf_viewer, menu)
+        return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_show_in_folder)?.isVisible = pdfFolderPath() != null
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean =
+        when (item.itemId) {
+            R.id.action_show_in_folder -> {
+                pdfFolderPath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+
+    private fun pdfFolderPath(): Path? =
+        rememberedPath?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
+            ?.takeUnless { it.isArchivePath }
+
+    internal fun coverForVault() {
+        binding.root.visibility = View.INVISIBLE
+    }
+
+    internal fun finishVaultMove(moved: Boolean) {
+        if (binding.root.visibility != View.INVISIBLE || isFinishing) return
+        if (moved) {
+            rememberedPath = null
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            finish()
+        } else {
+            binding.root.visibility = View.VISIBLE
+        }
+    }
+
     // Outlives the screen: closing waits for the page that is still being drawn.
     @OptIn(DelicateCoroutinesApi::class)
     override fun onDestroy() {
+        TextEditorActivity.unregisterPdf(this)
         super.onDestroy()
 
         pages?.let { GlobalScope.launch(Dispatchers.IO) { it.close() } }
@@ -428,29 +481,46 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     )
                     maximumScale = 6f
                     colorFilter = pageFilter
-                    pageViews += this
                 }
             )
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            holder.renderJob?.cancel()
             val view = holder.view
             view.setImageDrawable(null)
             view.tag = position
+            view.colorFilter = pageFilter
+            pageViews += view
             val metrics = resources.displayMetrics
-            lifecycleScope.launch {
+            holder.renderJob = lifecycleScope.launch {
+                val renderJob = coroutineContext[Job] ?: return@launch
                 val bitmap = withContext(Dispatchers.IO) {
-                    pages.render(position, metrics.widthPixels, metrics.heightPixels)
+                    pages.render(position, metrics.widthPixels, metrics.heightPixels) { renderJob.isActive }
                 }
-                if (view.tag == position) {
+                if (renderJob.isActive && view.tag == position) {
                     view.setImageBitmap(bitmap)
                     if (bitmap == null) {
                         showToast(getString(R.string.pdf_viewer_page_error_format, position + 1), Toast.LENGTH_LONG)
                     }
+                } else {
+                    bitmap?.recycle()
                 }
             }
         }
 
-        inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view)
+        override fun onViewRecycled(holder: ViewHolder) {
+            super.onViewRecycled(holder)
+
+            holder.renderJob?.cancel()
+            holder.renderJob = null
+            holder.view.tag = null
+            holder.view.setImageDrawable(null)
+            pageViews -= holder.view
+        }
+
+        inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view) {
+            var renderJob: Job? = null
+        }
     }
 }
 

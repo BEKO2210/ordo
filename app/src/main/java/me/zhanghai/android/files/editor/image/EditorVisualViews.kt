@@ -14,9 +14,11 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -28,6 +30,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.customview.widget.ExploreByTouchHelper
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.imageview.ShapeableImageView
@@ -37,6 +42,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.getColorByAttr
 
 /** One entry of the Looks row: [LookTileView], or the tall card of the new design. */
@@ -197,11 +203,24 @@ class HslColorSwatchView @JvmOverloads constructor(
 }
 
 class CropOverlayView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-    var crop = NormalizedCrop(0f, 0f, 1f, 1f); set(value) { field = value; invalidate() }
+    var crop = NormalizedCrop(0f, 0f, 1f, 1f)
+        set(value) {
+            field = value
+            invalidate()
+            updateSystemGestureExclusion()
+        }
     var onCropChanged: ((NormalizedCrop, Boolean) -> Unit)? = null
 
     /** Where the picture is actually drawn inside the preview. Empty means the whole view. */
-    var imageBounds = RectF(); set(value) { field = RectF(value); invalidate() }
+    var imageBounds = RectF()
+        set(value) {
+            field = RectF(value)
+            invalidate()
+            updateSystemGestureExclusion()
+        }
+
+    /** Locked width-over-height in image pixels; null means free. */
+    var lockedAspect: Float? = null
 
     private val density = resources.displayMetrics.density
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 1.5f * density }
@@ -212,10 +231,31 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
     private val shade = Paint().apply { color = 0x99000000.toInt() }
     /** New design: only the picture darkens around the frame, and the thirds show while a corner is moved. */
     var studio = false
-    private var corner = -1
-    val isDragging: Boolean get() = corner >= 0
-    private val touchSlack = 32 * density
+    private var active = -1
+    val isDragging: Boolean get() = active >= 0
+    private val touchTarget = 24 * density
     private val handleLength = 22 * density
+    private val downAt = PointF()
+    private var cropAtDown = crop
+    private val accessibility = CropAccessibility()
+
+    /** What the system's Back gesture leaves to the frame while it is open. */
+    internal var gestureExclusion = emptyList<Rect>()
+        private set
+
+    init {
+        ViewCompat.setAccessibilityDelegate(this, accessibility)
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        updateSystemGestureExclusion()
+    }
+
+    fun hitsCrop(x: Float, y: Float): Boolean = handleAt(x, y) >= 0
 
     override fun onDraw(canvas: Canvas) {
         val r = rect()
@@ -225,7 +265,6 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
         canvas.drawRect(r, line)
         val thirdX = r.width() / 3; val thirdY = r.height() / 3
         if (!studio || isDragging) for (i in 1..2) { canvas.drawLine(r.left + thirdX * i, r.top, r.left + thirdX * i, r.bottom, grid); canvas.drawLine(r.left, r.top + thirdY * i, r.right, r.top + thirdY * i, grid) }
-        // Brackets rather than dots: they show which corner is grabbed even over a bright picture.
         val arm = min(handleLength, min(r.width(), r.height()) / 3f)
         val inset = handlePaint.strokeWidth / 2
         corners(r).forEachIndexed { index, (x, y) ->
@@ -236,34 +275,95 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
             canvas.drawLine(cornerX, cornerY, cornerX + towardsRight * arm, cornerY, handlePaint)
             canvas.drawLine(cornerX, cornerY, cornerX, cornerY + towardsBottom * arm, handlePaint)
         }
+        val edgeArm = min(arm, touchTarget)
+        edges(r).forEachIndexed { index, point ->
+            when (index) {
+                0, 2 -> canvas.drawLine(point.x - edgeArm / 2, point.y, point.x + edgeArm / 2, point.y, handlePaint)
+                else -> canvas.drawLine(point.x, point.y - edgeArm / 2, point.x, point.y + edgeArm / 2, handlePaint)
+            }
+        }
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        updateSystemGestureExclusion()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                corner = corners(rect()).indexOfFirst { abs(event.x - it.first) <= touchSlack && abs(event.y - it.second) <= touchSlack }
-                if (corner < 0) return false
-                parent.requestDisallowInterceptTouchEvent(true); return true
+                active = handleAt(event.x, event.y)
+                if (active < 0) return false
+                cropAtDown = crop
+                downAt.set(event.x, event.y)
+                parent.requestDisallowInterceptTouchEvent(true)
+                invalidate()
+                return true
             }
             MotionEvent.ACTION_MOVE -> {
-                if (corner < 0) return false
+                if (active < 0) return false
+                // By how far the finger went, not to where it is: grabbing a handle beside its middle must not make it jump.
                 val bounds = bounds()
-                crop = moveCropCorner(
-                    crop, corner,
-                    cropFractionForPosition(event.x, bounds.left, bounds.width()),
-                    cropFractionForPosition(event.y, bounds.top, bounds.height())
+                crop = movedCrop(
+                    cropAtDown, active, (event.x - downAt.x) / bounds.width(), (event.y - downAt.y) / bounds.height(), cropAspect()
                 )
-                onCropChanged?.invoke(crop, false); return true
+                onCropChanged?.invoke(crop, false)
+                return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (corner >= 0) onCropChanged?.invoke(crop, true)
-                corner = -1; invalidate(); return true
+                if (active >= 0) onCropChanged?.invoke(crop, true)
+                active = -1
+                invalidate()
+                return true
             }
         }
         return false
     }
 
+    /** The handle under a finger: corners first, then edges, then the frame itself, which moves. */
+    private fun handleAt(x: Float, y: Float): Int {
+        val frame = rect()
+        val corner = corners(frame).indices.filter { near(corners(frame)[it], x, y) }
+            .minByOrNull { corners(frame)[it].let { (cx, cy) -> abs(x - cx) + abs(y - cy) } }
+        if (corner != null) return corner
+        // A small frame keeps a middle to be moved by.
+        val reachX = min(touchTarget, frame.width() / 4)
+        val reachY = min(touchTarget, frame.height() / 4)
+        val besideX = x in frame.left..frame.right
+        val besideY = y in frame.top..frame.bottom
+        return when {
+            besideX && y in frame.top - touchTarget..frame.top + reachY -> 4
+            besideY && x in frame.right - reachX..frame.right + touchTarget -> 5
+            besideX && y in frame.bottom - reachY..frame.bottom + touchTarget -> 6
+            besideY && x in frame.left - touchTarget..frame.left + reachX -> 7
+            besideX && besideY -> MOVE
+            else -> -1
+        }
+    }
+
+    private fun near(corner: Pair<Float, Float>, x: Float, y: Float): Boolean {
+        val frame = rect()
+        val insideX = x in frame.left..frame.right
+        val insideY = y in frame.top..frame.bottom
+        return abs(x - corner.first) <= (if (insideX) min(touchTarget, frame.width() / 3) else touchTarget) &&
+            abs(y - corner.second) <= (if (insideY) min(touchTarget, frame.height() / 3) else touchTarget)
+    }
+
+    private fun cropAspect(): Float? = lockedAspect?.let { normalizedCropAspect(it, bounds().width(), bounds().height()) }
+
+    private fun updateSystemGestureExclusion() {
+        gestureExclusion = if (visibility == VISIBLE && width > 0) cropGestureExclusionRects(rect(), width, height, density) else emptyList()
+        ViewCompat.setSystemGestureExclusionRects(this, gestureExclusion)
+    }
+
     private fun corners(r: RectF) = listOf(r.left to r.top, r.right to r.top, r.right to r.bottom, r.left to r.bottom)
+
+    private fun edges(r: RectF) = listOf(
+        PointF((r.left + r.right) / 2, r.top),
+        PointF(r.right, (r.top + r.bottom) / 2),
+        PointF((r.left + r.right) / 2, r.bottom),
+        PointF(r.left, (r.top + r.bottom) / 2)
+    )
 
     private fun bounds() =
         if (imageBounds.isEmpty) RectF(0f, 0f, width.toFloat(), height.toFloat()) else imageBounds
@@ -274,6 +374,105 @@ class CropOverlayView @JvmOverloads constructor(context: Context, attrs: Attribu
             b.left + crop.left * b.width(), b.top + crop.top * b.height(),
             b.left + crop.right * b.width(), b.top + crop.bottom * b.height()
         )
+    }
+
+    private inner class CropAccessibility : ExploreByTouchHelper(this) {
+        override fun getVirtualViewAt(x: Float, y: Float): Int = handleAt(x, y).takeIf { it >= 0 } ?: INVALID_ID
+
+        override fun getVisibleVirtualViews(ids: MutableList<Int>) {
+            ids += 0..MOVE
+        }
+
+        override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            node.contentDescription = handleLabel(id)
+            node.className = android.widget.SeekBar::class.java.name
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD)
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_SCROLL_BACKWARD)
+            @Suppress("DEPRECATION")
+            node.setBoundsInParent(Rect().also { handleBounds(id).roundOut(it) })
+        }
+
+        /** Forward makes the frame larger at this handle, or moves it to the right. */
+        override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            val step = when (action) {
+                AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD -> ACCESSIBILITY_STEP
+                AccessibilityNodeInfoCompat.ACTION_SCROLL_BACKWARD -> -ACCESSIBILITY_STEP
+                else -> return false
+            }
+            val towardsLeft = id == 0 || id == 3 || id == 7
+            val towardsTop = id == 0 || id == 1 || id == 4
+            crop = movedCrop(
+                crop, id, if (towardsLeft) -step else step, if (id == MOVE) 0f else if (towardsTop) -step else step, cropAspect()
+            )
+            onCropChanged?.invoke(crop, true)
+            invalidateRoot()
+            return true
+        }
+    }
+
+    private fun handleLabel(id: Int) = context.getString(
+        when (id) {
+            0 -> R.string.image_editor_crop_corner_top_left
+            1 -> R.string.image_editor_crop_corner_top_right
+            2 -> R.string.image_editor_crop_corner_bottom_right
+            3 -> R.string.image_editor_crop_corner_bottom_left
+            4 -> R.string.image_editor_crop_edge_top
+            5 -> R.string.image_editor_crop_edge_right
+            6 -> R.string.image_editor_crop_edge_bottom
+            7 -> R.string.image_editor_crop_edge_left
+            else -> R.string.image_editor_crop_move
+        }
+    )
+
+    private fun handleBounds(id: Int): RectF {
+        val frame = rect()
+        val size = touchTarget * 2
+        return when (id) {
+            in 0..3 -> {
+                val (x, y) = corners(frame)[id]
+                RectF(x - touchTarget, y - touchTarget, x + touchTarget, y + touchTarget)
+            }
+            4 -> RectF(frame.left, frame.top - touchTarget, frame.right, frame.top + touchTarget)
+            5 -> RectF(frame.right - touchTarget, frame.top, frame.right + touchTarget, frame.bottom)
+            6 -> RectF(frame.left, frame.bottom - touchTarget, frame.right, frame.bottom + touchTarget)
+            7 -> RectF(frame.left - touchTarget, frame.top, frame.left + touchTarget, frame.bottom)
+            else -> RectF(
+                frame.centerX() - size / 2, frame.centerY() - size / 2,
+                frame.centerX() + size / 2, frame.centerY() + size / 2
+            )
+        }
+    }
+
+    private companion object {
+        const val MOVE = 8
+        const val ACCESSIBILITY_STEP = 0.02f
+    }
+}
+
+/** [crop] with [handle] (0 to 3 the corners from top left, 4 to 7 the edges from the top, else the whole frame) moved. */
+internal fun movedCrop(crop: NormalizedCrop, handle: Int, dx: Float, dy: Float, aspect: Float?): NormalizedCrop {
+    val x = if (handle == 0 || handle == 3 || handle == 7) crop.left else crop.right
+    val y = if (handle == 0 || handle == 1 || handle == 4) crop.top else crop.bottom
+    return when (handle) {
+        in 0..3 -> moveCropCorner(crop, handle, x + dx, y + dy, aspect)
+        in 4..7 -> moveCropEdge(crop, handle - 4, x + dx, y + dy, aspect)
+        else -> moveCropFrame(crop, dx, dy)
+    }
+}
+
+/**
+ * Where a handle lies at the screen's side, Back must not take the drag. Android grants 200 dp of height per side: the two
+ * corners and the middle of the edge get 64 dp each.
+ */
+internal fun cropGestureExclusionRects(frame: RectF, viewWidth: Int, viewHeight: Int, density: Float): List<Rect> {
+    val half = 32 * density
+    return listOf(frame.left, frame.right).filter { it <= 48 * density || it >= viewWidth - 48 * density }.flatMap { x ->
+        listOf(frame.top, frame.centerY(), frame.bottom).map { y ->
+            Rect(
+                (x - half).toInt().coerceAtLeast(0), (y - half).toInt().coerceAtLeast(0),
+                (x + half).toInt().coerceAtMost(viewWidth), (y + half).toInt().coerceAtMost(viewHeight)
+            )
+        }
     }
 }
 

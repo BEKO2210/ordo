@@ -9,6 +9,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Intent
+import me.zhanghai.android.files.util.extraPathUri
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
@@ -16,10 +17,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import org.robolectric.shadows.ShadowDialog
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.mockk.every
@@ -49,6 +57,8 @@ import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.Failure
+import me.zhanghai.android.files.util.Loading
+import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
@@ -159,6 +169,7 @@ class FileListFragmentTest {
                 resetFileJobService()
             } finally {
                 resetSnackbarManager()
+                unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
             }
         }
     }
@@ -244,7 +255,11 @@ class FileListFragmentTest {
 
     private fun childDialogs() = fragment.childFragmentManager.fragments.filterIsInstance<androidx.fragment.app.DialogFragment>()
 
-    private fun startedActivity(): Intent = shadowOf(activity).nextStartedActivity!!
+    private fun startedActivity(): Intent {
+        var intent: Intent? = null
+        idleMainUntil { intent = intent ?: shadowOf(activity).nextStartedActivity; intent != null }
+        return intent!!
+    }
 
     @Suppress("DEPRECATION")
     private fun Intent.target(): Intent = getParcelableExtra(Intent.EXTRA_INTENT)!!
@@ -262,6 +277,81 @@ class FileListFragmentTest {
         } finally {
             Settings.DESIGN.putValue("classic")
         }
+    }
+
+    @Test
+    fun startingANewSelectionDuringPartialResultsDoesNotBringBackOldChecks() {
+        file("important.pdf")
+        file("junk.txt")
+        launch()
+        val old = item("important.pdf")
+        val current = item("junk.txt")
+        val rows = viewModel.fileListLiveData as MutableLiveData<Stateful<List<FileItem>>>
+        for (selectAll in listOf(false, true)) {
+            fragment.clearSelectedFiles()
+            fragment.selectFile(old, true)
+            rows.value = Loading(listOf(current))
+            assertFalse(selectionBar.isVisible)
+            assertEquals(setOf(old.name), selectedNames())
+            if (selectAll) adapter.selectAllFiles() else fragment.selectFile(current, true)
+            rows.value = Success(listOf(old, current))
+            assertEquals(setOf(current.name), selectedNames())
+            assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
+        }
+    }
+
+    @Test
+    fun aPartialSearchDoesNotForgetTheSelectionOrOfferInvisibleFiles() {
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
+        file("match.txt")
+        file("other.txt")
+        launch()
+        option(R.id.action_select_all)
+        viewModel.search("^match")
+        // The first loading event has no results. A matching path may still arrive.
+        assertFalse(selectionBar.isVisible)
+        assertEquals(setOf("match.txt", "other.txt"), selectedNames())
+        awaitList()
+        assertEquals(setOf("match.txt"), selectedNames())
+        assertTrue(selectionBar.isVisible)
+        assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
+    }
+
+    @Test
+    fun selectionSurvivesRefreshButDropsHiddenAndVanishedFilesImmediately() {
+        file(".secret")
+        val kept = file("plain.txt")
+        launch()
+        option(R.id.action_show_hidden_files)
+        option(R.id.action_select_all)
+        viewModel.reload()
+        awaitList()
+        assertEquals(setOf(".secret", "plain.txt"), selectedNames())
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(false)
+        assertEquals(setOf("plain.txt"), selectedNames())
+        assertEquals(string(R.string.file_list_select_title_format, 1), overlayToolbar.title.toString())
+        assertTrue(kept.delete())
+        viewModel.reload()
+        awaitList()
+        assertTrue(selectedNames().isEmpty())
+        assertFalse(selectionBar.isVisible)
+        assertEquals(quantity(R.plurals.file_list_folder_hidden_count_format, 1), subtitle())
+    }
+
+    @Test
+    fun longPressStillOpensAnotherFolderAndSelectAllOnlyGetsItsContents() {
+        file("important.pdf")
+        val child = folder("child")
+        file("junk.txt", dir = child)
+        launch()
+        row("important.pdf").performLongClick()
+        layOut()
+        row("child").performLongClick()
+        awaitList(nio(child))
+        assertTrue(selectedNames().isEmpty())
+        assertFalse(selectionBar.isVisible)
+        option(R.id.action_select_all)
+        assertEquals(setOf("junk.txt"), selectedNames())
     }
 
     @Test
@@ -384,15 +474,21 @@ class FileListFragmentTest {
     @Test
     fun aFolderRemovedWhileOpenGoesUpInsteadOfShowingTheError() {
         val gone = folder("gone")
+        val selected = file("selected", dir = gone)
         launch(FileListActivity.createViewIntent(nio(gone)))
         assertEquals(nio(gone), viewModel.currentPath)
 
+        option(R.id.action_select_all)
+        assertEquals(setOf("selected"), selectedNames())
+        assertTrue(selected.delete())
         assertTrue(gone.delete())
         viewModel.reload()
         idleMainUntil { viewModel.currentPath == nio(rootDir) && viewModel.fileListStateful is Success }
 
         assertFalse(fragment.requireView().findViewById<View>(R.id.errorText).isVisible)
         assertEquals(string(R.string.file_list_folder_gone), ShadowToast.getTextOfLatestToast())
+        assertTrue(selectedNames().isEmpty())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
@@ -442,6 +538,10 @@ class FileListFragmentTest {
         assertEquals(emptyList<String>(), names())
         assertTrue(looksEmpty())
         assertFalse(subtitle(), subtitle() == oneFile)
+        assertEquals(quantity(R.plurals.file_list_folder_hidden_count_format, 1), subtitle())
+        val title = if (Settings.isNewDesign) R.id.goldenEmptyTitle else R.id.emptyView
+        assertEquals(string(R.string.file_list_empty_hidden_only),
+            fragment.requireView().findViewById<TextView>(title).text.toString())
 
         option(R.id.action_show_hidden_files)
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
@@ -451,26 +551,60 @@ class FileListFragmentTest {
     }
 
     @Test
-    fun showInFolderOpensTheParentWithTheFileSelected() {
+    fun showInFolderOpensTheParentWithoutSelectingTheFile() {
         file("a.txt")
         file("b.txt")
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "b.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(nio(rootDir), viewModel.currentPath)
-        assertEquals(setOf("b.txt"), selectedNames())
-        assertTrue(selectionBar.isVisible)
+        assertEquals(emptySet<String>(), selectedNames())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
-    fun showInFolderSelectsTheRightFileInAnySortOrder() {
+    fun showInFolderFindsTheRightFileInAnySortOrder() {
         for (name in listOf("a.txt", "b.txt", "c.txt", "d.txt")) file(name)
         Settings.FILE_LIST_SORT_OPTIONS.putValue(
             FileSortOptions(FileSortOptions.By.NAME, FileSortOptions.Order.DESCENDING, true)
         )
         launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "a.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(listOf("d.txt", "c.txt", "b.txt", "a.txt"), names())
-        assertEquals(setOf("a.txt"), selectedNames())
+        assertEquals(emptySet<String>(), selectedNames())
+    }
+
+    @Test
+    fun showInFolderSaysWhenTheFileIsHidden() {
+        file(".secret.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, ".secret.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(string(R.string.file_list_show_in_folder_hidden), ShadowToast.getTextOfLatestToast())
+        assertEquals(emptySet<String>(), selectedNames())
+    }
+
+    @Test
+    fun showInFolderSaysWhenTheFileIsGone() {
+        file("left.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "gone.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(string(R.string.file_job_reason_gone), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun showInFolderDoesNotRunAgainAfterRotation() {
+        file("b.txt")
+        launch(FileListActivity.createShowInFolderIntent(nio(File(rootDir, "b.txt"))))
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.saveInstanceState(Bundle())
+        controller.recreate().also { controller = it }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(emptySet<String>(), selectedNames())
+        assertFalse(selectionBar.isVisible)
     }
 
     @Test
@@ -909,6 +1043,34 @@ class FileListFragmentTest {
     }
 
     @Test
+    fun singleAndSelectedEditedPicturesAskBeforeHandingOutAnyUri() {
+        val image = file("private.png")
+        file("notes.txt")
+        File(image.path + EditRecipeStore.SUFFIX).writeText(EditRecipe(listOf(ExposureOperation(1f))).toJson())
+        launch()
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        fragment.shareFile(item("private.png"))
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.listView?.adapter?.count == 2 }
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        fragment.selectFile(item("private.png"), true)
+        fragment.selectFile(item("notes.txt"), true)
+        clickSelectionBar(R.id.selectionShareButton)
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.isShowing == true }
+        assertTrue(selectedNames().isEmpty())
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals(0, dialog.listView.checkedItemPosition)
+        dialog.listView.performItemClick(null, 1, 1)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        val chooser = startedActivity()
+        assertEquals(listOf(item("private.png").path.fileProviderUri, item("notes.txt").path.fileProviderUri),
+            (0 until chooser.clipData!!.itemCount).map { chooser.clipData!!.getItemAt(it).uri })
+    }
+
+    @Test
     fun openWithOffersOrdosEditorAndOpenAsForATextFile() {
         file("notes.txt")
         launch()
@@ -928,6 +1090,32 @@ class FileListFragmentTest {
         assertEquals(listOf(TextEditorActivity::class.java.name), excluded)
         assertEquals(Intent.ACTION_VIEW, chooser.target().action)
         assertEquals(nio(File(rootDir, "notes.txt")).fileProviderUri, chooser.target().data)
+        assertTrue(chooser.target().flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+        assertEquals(null, chooser.target().extraPathUri)
+        assertEquals(nio(File(rootDir, "notes.txt")), initial[0].extraPath)
+    }
+
+    @Test
+    fun openingAnOfficeDocumentAllowsSavingLocallyAndOnTheServer() {
+        file("report.docx")
+        launch()
+        val local = item("report.docx")
+        val remote = me.zhanghai.android.files.storage.SmbServer(
+            1, "SMB", me.zhanghai.android.files.provider.smb.client.Authority("nas", 445, "user", null),
+            "", "share"
+        ).path.resolve("report.docx")
+        for (doc in listOf(local, local.copy(path = remote))) {
+            fragment.openFile(doc)
+            val direct = startedActivity()
+            fragment.openFileWith(doc)
+            for (view in listOf(direct, startedActivity().target())) {
+                assertEquals(Intent.ACTION_VIEW, view.action)
+                assertEquals(doc.path.fileProviderUri, view.data)
+                assertEquals(null, view.extraPathUri)
+                assertTrue(view.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                assertTrue(view.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+            }
+        }
     }
 
     @Test
@@ -1162,6 +1350,70 @@ class FileListFragmentTest {
     }
 
     // Pick modes
+
+    @Test
+    fun homeEndsSelectionAndSearchAndLeadsHomeWithOneTap() {
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
+        file("notes.txt")
+        file("other.txt")
+        launch()
+        val home = activity.findViewById<View>(R.id.action_home)
+        fun assertLeadsHome() {
+            assertTrue(home.performClick())
+            idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+            assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+                startedActivity().component!!.className)
+        }
+        assertTrue(home.isVisible)
+        assertTrue(row("notes.txt").performLongClick())
+        assertTrue(viewModel.selectedFiles.isNotEmpty())
+        assertLeadsHome()
+        assertTrue(viewModel.selectedFiles.isEmpty())
+        val search = toolbar.menu.findItem(R.id.action_search)
+        assertTrue(search.expandActionView())
+        (search.actionView as SearchView).setQuery("notes", true)
+        idleMainUntil { viewModel.searchState.isSearching && viewModel.fileListStateful is Success }
+        assertEquals(listOf("notes.txt"), names())
+        assertLeadsHome()
+        assertFalse(search.isActionViewExpanded)
+        assertFalse(viewModel.searchState.isSearching)
+        awaitList(nio(rootDir))
+        assertEquals(listOf("notes.txt", "other.txt"), names())
+        assertLeadsHome()
+    }
+
+    @Test
+    fun aCategoryWithoutAPathOffersHomeInItsMenu() {
+        launch(FileListActivity.createCategoryIntent(me.zhanghai.android.files.home.HomeCategory.APKS), expectSuccess = false)
+        idleMainUntil { toolbar.menu.findItem(R.id.action_home) != null }
+        fragment.onPrepareOptionsMenu(toolbar.menu)
+        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
+        assertTrue(activity.onOptionsItemSelected(toolbar.menu.findItem(R.id.action_home)))
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.home.HomeNavigationActivity::class.java.name,
+            startedActivity().component!!.className)
+    }
+
+    @Test
+    fun everyPickerHidesHomeInBothTheBreadcrumbAndTheDrawer() {
+        val actions = listOf(Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
+            Intent.ACTION_CREATE_DOCUMENT, Intent.ACTION_OPEN_DOCUMENT_TREE)
+        for ((index, action) in actions.withIndex()) {
+            if (index != 0) controller.pause().stop().destroy()
+            launch(pickIntent(action))
+            val home = activity.findViewById<View>(R.id.action_home)
+            assertFalse(action, home.isVisible)
+            val drawer = fragment.childFragmentManager.fragments
+                .filterIsInstance<me.zhanghai.android.files.navigation.NavigationFragment>().single()
+            val adapters = (drawer.requireView().findViewById<RecyclerView>(R.id.recyclerView).adapter
+                as androidx.recyclerview.widget.ConcatAdapter).adapters
+            val items = adapters.filterIsInstance<me.zhanghai.android.files.navigation.NavigationListAdapter>().single().list
+            assertFalse(action, items.any { it is me.zhanghai.android.files.navigation.HomeItem })
+            me.zhanghai.android.files.home.goHome(activity)
+            assertEquals(null, shadowOf(activity).nextStartedActivity)
+            assertFalse(activity.isFinishing)
+        }
+    }
 
     private fun pickIntent(action: String, type: String = "*/*"): Intent =
         FileListActivity.own(Intent(RuntimeEnvironment.getApplication(), FileListActivity::class.java))

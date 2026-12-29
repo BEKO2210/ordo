@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.app.Activity
+import android.content.Context
 import android.os.Environment
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -12,6 +14,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.AnalysisFileJob
+import me.zhanghai.android.files.filejob.DuplicateFileJob
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.util.ScreenInFront
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -29,7 +37,8 @@ class AnalysisResult(
     val files: List<ScannedFile> = emptyList(),
     val insights: StorageInsights? = null,
     /** Empty folders worth a look, with size 0 (see [StorageAnalysis.isJunkFolder]). */
-    val emptyFolders: List<ScannedFile> = emptyList()
+    val emptyFolders: List<ScannedFile> = emptyList(),
+    val installedApks: Set<String> = emptySet()
 )
 
 /** A page opened on top of the overview. Back goes down one page, so the user lands where they were. */
@@ -91,6 +100,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         ?: Environment.getExternalStorageDirectory()
         private set
 
+    internal val problems = mutableMapOf<String, Int>()
     private var job: Job? = null
     private val guard = ScanGuard()
 
@@ -100,6 +110,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
 
     fun scan(root: File) {
         this.root = root
+        problems.clear()
         // The chosen storage must outlive process death, not only the intent's first one.
         handle[AnalysisActivity.EXTRA_ROOT] = root.path
         job?.cancel()
@@ -127,6 +138,8 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                 // Cancelled before the first file ends as a cancellation; an empty storage has no last progress.
                 ensureActive()
                 val walked = last ?: ScanProgress(0, 0, LongArray(StorageInsights.KINDS.size), "")
+                val apks = StorageAnalysis.apkFiles(files)
+                val installed = InstalledApks.check(root.path, apks) { ensureActive() }
                 withInsights(AnalysisResult(
                     root.path, StorageAnalysis.largeFiles(files),
                     StorageAnalysis.duplicates(files, isCancelled = { !isActive }) {
@@ -137,8 +150,8 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                             )))
                     },
                     StorageAnalysis.oldFiles(files, System.currentTimeMillis()),
-                    StorageAnalysis.apkFiles(files), StorageAnalysis.folderSizes(root.path, files), files,
-                    emptyFolders = emptyFolders
+                    apks, StorageAnalysis.folderSizes(root.path, files), files,
+                    emptyFolders = emptyFolders, installedApks = installed
                 )) to StorageAnalysis.isReadable(root) // lists the root: SD card or USB, never on the main thread
             }
             if (guard.isCurrent(id)) {
@@ -160,7 +173,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
             System.currentTimeMillis()
         )
         return AnalysisResult(result.root, result.large, result.duplicates, result.old, result.apks, result.folders,
-            result.files, insights, result.emptyFolders)
+            result.files, insights, result.emptyFolders, result.installedApks)
     }
 
     /** The folder of the file or folder last opened from a page; deletes made there come back as missing files. */
@@ -176,11 +189,94 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                 done.result.files.filter { it.path.startsWith("$folder/") && !File(it.path).exists() }
                     .mapTo(HashSet()) { it.path }
             }
-            if (missing.isNotEmpty()) removeDeleted(missing)
+            if (missing.isNotEmpty() && _state.value === done) removeDeleted(missing)
         }
     }
 
     private var removeJob: Job? = null
+    internal val deleteResult = MutableLiveData<AnalysisFileJob?>()
+    internal var busyText = R.string.analysis_delete
+        private set
+    internal val deleteBusy = MutableLiveData(false)
+    internal val undoFailed = MutableLiveData(false)
+    private var activeJobs = 0
+
+    private fun beginJob(title: Int) {
+        busyText = title
+        ++activeJobs
+        deleteBusy.value = true
+    }
+
+    private fun endJob() {
+        --activeJobs
+        deleteBusy.value = activeJobs > 0
+    }
+
+    internal fun deleteFiles(job: AnalysisFileJob, context: Context) {
+        if (deleteBusy.value == true) return
+        if (job.root != root.path) return
+        deleteResult.value = null
+        selectedPaths.clear()
+        val screen = (context as? Activity)?.let { activity ->
+            ScreenInFront(activity) { if (deleteResult.value === job) deleteResult.value = null }
+        }
+        beginJob(if (job is DuplicateFileJob) R.string.duplicate_checking else R.string.analysis_deleting)
+        FileJobService.deleteAnalysisFiles(job, context.applicationContext) {
+            // The list refresh belongs to this view model. Delivery must outlive it.
+            CoroutineScope(Dispatchers.Main.immediate).launch {
+                if (root.path == job.root) {
+                    job.removed.forEach { problems.remove(it) }
+                    problems.putAll(job.failed)
+                    job.skipped.forEach {
+                        problems[it] = when {
+                            job.cancelled -> R.string.analysis_cancelled
+                            it in job.copyPaths -> R.string.duplicate_unsafe
+                            else -> R.string.analysis_skipped
+                        }
+                    }
+                    if (job.removed.isNotEmpty()) {
+                        removeDeleted(job.removed)
+                        removeJob?.join()
+                    }
+                }
+                endJob()
+                deleteResult.value = job
+                screen?.showAnalysisResult(job) { undoDelete(job, it) }
+            }
+        }
+    }
+
+    internal fun undoDelete(job: AnalysisFileJob, context: Context) {
+        val screen = (context as? Activity)?.let { ScreenInFront(it) }
+        if (!job.claimUndo()) {
+            undoFailed.value = true
+            screen?.showUndoFailure()
+            return
+        }
+        if (deleteResult.value === job) deleteResult.value = null
+        beginJob(R.string.restore_notification_title)
+        FileJobService.undoAnalysisFiles(job, context.applicationContext) { restored ->
+            endJob()
+            undoFailed.value = restored != job.undoCount
+            if (restored != job.undoCount) screen?.showUndoFailure() else screen?.end()
+            if (restored > 0 && root.path == job.root) viewModelScope.launch {
+                val stay = pages.toList()
+                val scroll = scrollStates.toList()
+                scan(root)
+                pages.addAll(stay)
+                scrollStates.addAll(scroll)
+            }
+        }
+    }
+
+    fun pruneSelectionTo(visiblePaths: Set<String>) {
+        selectedPaths.retainAll(visiblePaths)
+    }
+
+    fun replaceSelection(paths: Collection<String>) {
+        selectedPaths.clear()
+        selectedPaths.addAll(paths)
+    }
 
     // Deleted files leave every list at once, so sizes and duplicate groups stay correct.
     // The work reads the trash and StatFs, so it runs off the main thread; removals run one after another.
@@ -201,7 +297,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         val deletedFiles = result.files.filter { it.path in paths }
         return withInsights(AnalysisResult(
             result.root, result.large.keep(),
-            result.duplicates.map { DuplicateGroup(it.files.keep()) }.filter { it.files.size > 1 },
+            result.duplicates.mapNotNull { it.without(paths) },
             result.old.keep(), result.apks.keep(),
             result.folders.map { folder ->
                 FolderSize(
@@ -210,7 +306,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                         .sumOf { it.size }
                 )
             }.sortedByDescending { it.size },
-            result.files.keep(), emptyFolders = result.emptyFolders.keep()
+            result.files.keep(), emptyFolders = result.emptyFolders.keep(), installedApks = result.installedApks - paths
         ))
     }
 }

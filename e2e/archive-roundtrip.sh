@@ -116,13 +116,16 @@ out_no_garbage() {
         for p in $(a shell "find $1 -type f -name ${f%%:*}" | tr -d '\r'); do [ "$(dmd5 "$p")" = "${f##*:}" ] || return 1; done
     done
 }
+# Ends the job for good. "Skip" would only leave out one file, and the job asks for the password again for the next one: that
+# question stood in the way of the next step (all three devices, 29.12.2026).
 close_job_error() {
     local i
-    for i in 1 2 3; do
+    for i in 1 2 3 4; do
         guard
-        ui has "Abbrechen|Cancel" button2 && ui tap "Abbrechen|Cancel" button2 >/dev/null ||
-            { ui has "Überspringen|Skip" && ui tap "Überspringen|Skip" >/dev/null; } || break
-        sleep 1
+        if ui has "Überspringen|Skip" button2; then ui tap button3 >/dev/null
+        elif on fileaction.ArchivePasswordDialogActivity; then ui tap button2 >/dev/null
+        else break; fi
+        sleep 1.5
     done
 }
 # host_check KIND FILE [PASSWORD]: the members and their bytes, read with the host's own tools.

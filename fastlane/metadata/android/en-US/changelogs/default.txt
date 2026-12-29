@@ -1,10 +1,9 @@
 Ordo 1.4.0:
-• New design to switch on: Settings, Appearance, Design. Also in Images, Music, Video and the picture editor
-• 12 accent colors and 10 folder colors with a preview
-• Ordo Images: its own settings, hide albums
-• Picture editor: slimmer panel, more room for the photo
-• PDF: go to a page, remembers the last page, dark pages
-• Video up to 3x
-• Quick access: hold an entry to remove it
-• Saved APKs show up at once
+• New design with 12 accent colors: Settings, Appearance
+• Images: a timeline of large and small tiles, new crop frame, sharing asks which version
+• One tap leads home, larger previews of recent files
+• Video: playlists, play videos as music, up to 3x
+• “Show in folder” leads you visibly to the file
+• PDF: go to a page, remembers the last one, dark pages
 • Tap a ZIP: open it or extract it
+• Copying, moving and backups better protected against interruptions

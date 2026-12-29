@@ -22,24 +22,36 @@ internal class PdfPages(
     private var isClosed = false
 
     /** Null when this page is damaged, there is not enough memory for it, or the document was closed. */
-    fun render(index: Int, screenWidth: Int, screenHeight: Int): Bitmap? = synchronized(this) {
-        if (isClosed) return null
-        try {
-            renderer.openPage(index).use { page ->
-                // Twice the width the fitted page is shown at, so zoomed text stays sharp.
-                val width = 2 * pdfFitWidth(page.width, page.height, screenWidth, screenHeight)
-                val (bitmapWidth, bitmapHeight) = pdfRenderSize(page.width, page.height, width)
-                Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888).also {
-                    it.eraseColor(Color.WHITE)
-                    page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+    fun render(
+        index: Int, screenWidth: Int, screenHeight: Int, isActive: () -> Boolean = { true }
+    ): Bitmap? {
+        if (!isActive()) return null
+        return synchronized(this) {
+            if (isClosed || !isActive()) return null
+            var bitmap: Bitmap? = null
+            try {
+                renderer.openPage(index).use { page ->
+                    // Twice the width the fitted page is shown at, so zoomed text stays sharp.
+                    val width = 2 * pdfFitWidth(page.width, page.height, screenWidth, screenHeight)
+                    val (bitmapWidth, bitmapHeight) = pdfRenderSize(page.width, page.height, width)
+                    val rendered = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+                    bitmap = rendered
+                    rendered.eraseColor(Color.WHITE)
+                    page.render(rendered, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 }
+                if (isActive()) bitmap else {
+                    bitmap?.recycle()
+                    null
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                bitmap?.recycle()
+                null
+            } catch (e: OutOfMemoryError) {
+                e.printStackTrace()
+                bitmap?.recycle()
+                null
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        } catch (e: OutOfMemoryError) {
-            e.printStackTrace()
-            null
         }
     }
 

@@ -15,6 +15,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ScrollingView
 import com.google.android.material.chip.Chip
+import me.zhanghai.android.files.filelist.BreadcrumbLayout
 import me.zhanghai.android.files.ui.WordBreaks
 
 /**
@@ -46,6 +47,10 @@ fun layoutProblems(root: ViewGroup): List<String> {
         while (parent is ViewGroup && parent !== root.parent) {
             val bounds = Rect(0, 0, parent.width, parent.height)
             if (parent !== root) root.offsetDescendantRectToMyCoords(parent, bounds)
+            if (parent !== root && parent is HorizontalScrollView && parent.parent is BreadcrumbLayout) {
+                // The viewport stays still while its content scrolls.
+                bounds.offset(parent.scrollX, parent.scrollY)
+            }
             if (cutBy == null && !bounds.contains(rect)) cutBy = parent
             // Scrolled out of sight: intersect() leaves the rectangle alone when nothing is in common.
             if (!clip.intersect(bounds)) clip.setEmpty()

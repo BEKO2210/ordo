@@ -8,10 +8,12 @@ package me.zhanghai.android.files.trash
 import android.os.Environment
 import android.os.Looper
 import io.mockk.every
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.provider.common.moveTo
 import java.io.File
 import java.io.IOException
@@ -33,6 +35,12 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowFolderSync
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
+import me.zhanghai.android.files.provider.linux.SyscallLog
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -41,11 +49,13 @@ import org.robolectric.Shadows.shadowOf
  * every other rule (protected folders, forged paths) runs unchanged.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class, ShadowFolderSync::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class TrashStorageTest {
     private lateinit var root: String
 
     @Before
     fun setUp() {
+        SyscallLog.reset()
         useRobolectricApplication()
         @Suppress("DEPRECATION")
         root = Environment.getExternalStorageDirectory().path
@@ -71,11 +81,76 @@ class TrashStorageTest {
         }
 
     @Test
+    fun trashingAFolderRemovesRenderedCopiesOfItsChildren() {
+        val folder = File(root, "pictures").apply { mkdirs() }
+        File(folder, "holiday.jpg").writeText("photo")
+        val cache = me.zhanghai.android.files.app.application.cacheDir
+        val copy = File(cache, "shared-edits/old/holiday-bearbeitet.jpg")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("pixels")
+        moveToTrashWith(folder) { from, to -> assertTrue(from.renameTo(to)) }.getOrThrow()
+        assertFalse(copy.exists())
+        assertEquals("photo", File(Trash.entries().single().file, "holiday.jpg").readText())
+    }
+
+    @Test
+    fun expiryCleansAllRemovedVideosTogether() {
+        val now = PLAUSIBLE + 40L * 24 * 60 * 60 * 1000
+        val entries = (1..3).map { trashFile("expired-$it.mp4", PLAUSIBLE) }
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            Trash.purgeExpired(now)
+            assertTrue(entries.none { it.file.exists() })
+            io.mockk.verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    @Test
+    fun expiryForgetsTheOriginalButNeverAReplacementAtTheSamePath() {
+        val now = PLAUSIBLE + 40L * 24 * 60 * 60 * 1000
+        val gone = trashFile("gone.mp4", PLAUSIBLE)
+        val back = trashFile("back.mp4", PLAUSIBLE)
+        File(back.originalPath).writeText("replacement")
+        val prefs = me.zhanghai.android.files.app.application.getSharedPreferences("video_watched", 0)
+        prefs.edit().putLong(gone.originalPath + "|5", 1).putLong(back.originalPath + "|5", 2).commit()
+        Trash.purgeExpired(now)
+        assertFalse(prefs.contains(gone.originalPath + "|5"))
+        assertTrue(prefs.contains(back.originalPath + "|5"))
+        assertEquals("replacement", File(back.originalPath).readText())
+    }
+
+    @Test
     fun aRecordlessPayloadIsAnOrphanAndARecordedOneIsNot() {
         val kept = trashFile("kept.txt", 1_000)
         val orphan = File(kept.file.parentFile, "2000-deadbeef").apply { writeText("lost") }
 
         assertEquals(listOf(orphan.path), Trash.orphans().map { it.path })
+    }
+
+    @Test
+    fun aStagedEditIsAnOrphanOnlyAfterTheTrashMoveHasStopped() {
+        val entry = trashFile("photo.jpg", PLAUSIBLE)
+        assertTrue(entry.file.delete())
+        val edits = listOf(".ordo-edit.json", ".ordo-edit.json.bak").map {
+            File(entry.file.path + it).apply { writeText("edit") }
+        }
+        val expired = PLAUSIBLE + 31 * 86_400_000L
+        // ImageFileUnits.transfer holds this reservation from before staging through the rename.
+        assertTrue(EditRecipeStore.replacing.add(entry.file.toPath()))
+        try {
+            assertTrue(Trash.orphans().isEmpty())
+            Trash.purgeExpired(expired)
+            assertTrue(edits.all { it.exists() })
+        } finally {
+            EditRecipeStore.replacing.remove(entry.file.toPath())
+        }
+
+        assertTrue(Trash.entries().isEmpty())
+        assertEquals(edits.toSet(), Trash.orphans().toSet())
+        Trash.purgeExpired(expired)
+        assertTrue(edits.none { it.exists() })
     }
 
     @Test
@@ -182,6 +257,20 @@ class TrashStorageTest {
         assertEquals("$root/report.pdf", entry.originalPath)
         assertEquals("pages", entry.file.readText())
         assertTrue(Trash.orphans().isEmpty())
+    }
+
+    @Test
+    fun failedMoveOfADanglingLinkKeepsItsRestoreRecord() {
+        val link = File(root, "link")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), File(root, "missing").toPath())
+        val result = moveToTrashWith(link) { from, to ->
+            assertTrue(from.renameTo(to))
+            throw IOException("Lost rename response")
+        }
+        assertTrue(result.exceptionOrNull() is IOException)
+        val info = Trash.infoDir(root).listFiles()!!.single()
+        assertEquals(link.path, Trash.readInfo(info)!!.getProperty("path"))
+        assertTrue(java.nio.file.Files.isSymbolicLink(Trash.filesDir(root).listFiles()!!.single().toPath()))
     }
 
     @Test
@@ -302,6 +391,30 @@ class TrashStorageTest {
         assertTrue(kept.file.exists())
         assertTrue(kept.infoFile.exists())
         assertEquals(listOf("kept.txt"), Trash.entries().map { it.name })
+    }
+
+    @Test
+    fun purgeRemovesAdjacentAndPrivateEditsOfThePayloadOnly() {
+        val store = EditRecipeStore(File(RuntimeEnvironment.getApplication().noBackupFilesDir, "image-edit-recipes").toPath())
+        for (privately in listOf(false, true)) {
+            val entry = trashFile("expired-$privately.jpg", PLAUSIBLE)
+            val fresh = trashFile("fresh-$privately.jpg", PLAUSIBLE + 31 * 86_400_000L)
+            fun edits(file: File): List<File> {
+                val path = if (privately) store.privateSidecarFor(file.toPath()) else store.sidecarFor(file.toPath())
+                path.parent.toFile().mkdirs()
+                return listOf(path.toFile(), File("$path.bak")).onEach { it.writeText(file.name) }
+            }
+            val expired = edits(entry.file)
+            val kept = edits(fresh.file)
+
+            Trash.purgeExpired(fresh.deletedAt)
+
+            assertFalse(entry.file.exists())
+            assertFalse(entry.infoFile.exists())
+            assertTrue(expired.none { it.exists() })
+            assertTrue(fresh.file.exists())
+            assertTrue(kept.all { it.readText() == fresh.file.name })
+        }
     }
 
     @Test

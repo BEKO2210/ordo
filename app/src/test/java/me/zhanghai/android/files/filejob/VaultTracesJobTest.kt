@@ -5,10 +5,23 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Environment
+import android.os.Looper
+import android.widget.EditText
 import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
+import me.zhanghai.android.files.coil.VideoThumbnailFetcher
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.extraPathUri
+import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.io.ByteArrayOutputStream
@@ -18,13 +31,30 @@ import java.io.PrintStream
 import java.util.concurrent.CountDownLatch
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.player.LongFormPositionStore
+import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
+import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.testing.DiskSteps
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.pdf.PdfPlaceTest
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerScreenTest
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -32,11 +62,46 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
+import org.robolectric.shadows.ShadowToast
 
 /** What still names a file once it is in the vault: its edit, playlists, remembered places, and logcat. */
 class VaultTracesJobTest : FileJobTestBase() {
+    // Count at the backing stores, including reads a store makes inside another method.
+    class CountingApplication : Application() {
+        val reads = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+        override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
+            val prefs = super.getSharedPreferences(name, mode)
+            return object : SharedPreferences by prefs {
+                override fun getString(key: String?, defValue: String?): String? {
+                    val id = "$name/$key"
+                    reads[id] = reads.getOrDefault(id, 0) + 1
+                    return prefs.getString(key, defValue)
+                }
+
+                override fun getAll(): MutableMap<String, *> {
+                    val id = "$name/all"
+                    reads[id] = reads.getOrDefault(id, 0) + 1
+                    return prefs.all
+                }
+            }
+        }
+    }
+
+    private class CountingDirectory(dir: File) : File(dir.path) {
+        var scans = 0
+
+        override fun listFiles(filter: java.io.FileFilter?): Array<File>? {
+            ++scans
+            return super.listFiles(filter)
+        }
+    }
+
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
     private val playlists by lazy {
@@ -51,10 +116,12 @@ class VaultTracesJobTest : FileJobTestBase() {
         mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         every { any<Path>().isLinuxPath } returns true
         clearVault()
+        VaultSession.unlock {}
     }
 
     @After
     fun cleanUp() {
+        VaultSession.lock()
         playlists.setWritable(true)
         playlists.deleteRecursively()
         unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
@@ -77,6 +144,96 @@ class VaultTracesJobTest : FileJobTestBase() {
         file("$name.ordo-edit.json", "{\"version\":1,\"operations\":[\"Grüße\"]}")
         file("$name.ordo-edit.json.bak", "{\"version\":99}")
         return file(name, "picture")
+    }
+
+    @Test
+    fun vaultTransfersLeaveTheEditorFreeAndKeepAnEditSavedDuringEncryption() {
+        val store = EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
+        for (name in listOf("short.jpg", "a".repeat(242) + ".jpg")) {
+            val picture = file(name, "picture")
+            val latest = EditRecipe(listOf(ExposureOperation(1f)))
+            var read = false
+            var written = false
+            fs.beforeRead = { path ->
+                if (path == picture.path()) {
+                    assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                    assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                    store.save(picture.toPath(), latest)
+                    read = true
+                }
+            }
+            moveToVault(picture)
+            assertTrue(read)
+            assertFalse(picture.exists())
+            fs.beforeCreate = {
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                written = true
+            }
+            restoreAll()
+            assertTrue(written)
+            assertEquals("picture", picture.readText())
+            assertEquals(latest, store.load(picture.toPath())!!.recipe)
+            assertTrue(Vault.store.entries().isEmpty())
+        }
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(sdk = [33])
+    fun aPinnedFileLosesItsPrivateLabelAndTargetWhenVaulted() {
+        val file = file("secret.txt")
+        val manager = context.getSystemService(android.content.pm.ShortcutManager::class.java)
+        org.robolectric.Shadows.shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        val id = me.zhanghai.android.files.vault.fileShortcutId(file.path())
+        assertFalse(id.contains(file.name))
+        val shortcut = android.content.pm.ShortcutInfo.Builder(context, id)
+            .setShortLabel(file.name)
+            .setIntent(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.fromFile(file)))
+            .build()
+        assertTrue(manager.requestPinShortcut(shortcut, null))
+        moveToVault(file)
+        val pinned = manager.pinnedShortcuts.single { it.id == id }
+        assertEquals(context.getString(me.zhanghai.android.files.R.string.app_name), pinned.shortLabel)
+        assertEquals(android.content.Intent.ACTION_MAIN, pinned.intent!!.action)
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            manager.requestPinShortcut(shortcut, null)
+        }
+        // A conflict must not send the shortcut to the replacement.
+        file.writeText("replacement")
+        restoreAll()
+        val restored = File(folder.root, "secret (1).txt")
+        assertTrue(restored.exists())
+        val active = manager.pinnedShortcuts.single { it.id == id }
+        assertTrue(active.isEnabled)
+        assertTrue(manager.requestPinShortcut(active, null))
+        assertEquals(restored.name, active.shortLabel)
+        assertEquals(restored.path().toUri().toString(), active.intent!!.extraPathUri)
+        assertEquals("replacement", file.readText())
+        moveToVault(restored)
+        assertEquals(android.content.Intent.ACTION_MAIN, manager.pinnedShortcuts.single { it.id == id }.intent!!.action)
+        restoreAll()
+        val again = manager.pinnedShortcuts.single { it.id == id }
+        assertEquals(restored.path().toUri().toString(), again.intent!!.extraPathUri)
+        assertTrue(manager.requestPinShortcut(again, null))
+        DeleteFileJob(listOf(restored.path()), permanently = true).runJobOk()
+        assertEquals(android.content.Intent.ACTION_MAIN, manager.pinnedShortcuts.single { it.id == id }.intent!!.action)
+    }
+
+    @Test
+    fun restoringAnEditWritesItsPartWithoutTheGlobalLocks() {
+        val picture = editedPicture()
+        moveToVault(picture)
+        var wrote = false
+        DiskSteps.watch({ call ->
+            if (call.method.endsWith(".write") && picture.exists() &&
+                folder.root.list().orEmpty().any { it.startsWith(".ordo-part-") }) {
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                wrote = true
+            }
+        }) { restoreAll() }
+        assertTrue(wrote)
+        assertTrue(File(picture.path + EditRecipeStore.SUFFIX).isFile)
     }
 
     @Test
@@ -127,6 +284,141 @@ class VaultTracesJobTest : FileJobTestBase() {
             ),
             tree(folder.root)
         )
+    }
+
+    @Test
+    fun aPictureWhosePrivateEditIsTakenIsRestoredUnderAnotherName() {
+        val name = "a".repeat(240) + ".jpg"
+        val picture = file(name, "picture")
+        val privateDirectory = File(context.noBackupFilesDir, "image-edit-recipes")
+        val store = EditRecipeStore(privateDirectory.toPath())
+        val originalSidecar = store.sidecarFor(picture.toPath()).toFile()
+        val keptEdit = "{\"version\":1,\"operations\":[\"Grüße\"]}"
+        originalSidecar.parentFile!!.mkdirs()
+        originalSidecar.writeText(keptEdit)
+        var restoredSidecar: File? = null
+        try {
+            moveToVault(picture)
+            originalSidecar.writeText("another edit")
+
+            restoreAll()
+
+            val restored = File(folder.root, "a".repeat(240) + " (1).jpg")
+            assertEquals("picture", restored.readText())
+            assertEquals("another edit", originalSidecar.readText())
+            restoredSidecar = store.sidecarFor(restored.toPath()).toFile()
+            assertEquals(keptEdit, restoredSidecar.readText())
+            assertEquals(0, Vault.store.entries().size)
+        } finally {
+            originalSidecar.delete()
+            restoredSidecar?.delete()
+            File(folder.root, name).delete()
+        }
+    }
+
+    @Test
+    fun aFailedMoveToAnotherNameDoesNotLeaveACopyBehindOnRetry() {
+        val name = "a".repeat(240) + ".jpg"
+        val picture = file(name, "picture")
+        val privateDirectory = File(context.noBackupFilesDir, "image-edit-recipes")
+        val store = EditRecipeStore(privateDirectory.toPath())
+        val originalSidecar = store.sidecarFor(picture.toPath()).toFile()
+        val keptEdit = "{\"version\":1,\"operations\":[\"Grüße\"]}"
+        originalSidecar.parentFile!!.mkdirs()
+        originalSidecar.writeText(keptEdit)
+        var restoredSidecar: File? = null
+        var failed = false
+        var retried = false
+        try {
+            moveToVault(picture)
+            originalSidecar.writeText("another edit")
+            fs.beforeMove = { _, target ->
+                if (target.fileName.toString() != name) {
+                    assertFalse(File(folder.root, name).exists())
+                    failed = true
+                    fs.beforeMove = { _, _ -> }
+                    throw IOException("Full disk")
+                }
+            }
+            val prompts = ScriptedPrompts().apply {
+                onError = { _, _ ->
+                    check(!retried) { "The restore failed again" }
+                    retried = true
+                    ErrorResult(FileJobErrorAction.POSITIVE, false)
+                }
+            }
+
+            restoreAll(prompts)
+
+            assertTrue(failed)
+            assertFalse(File(folder.root, name).exists())
+            val restored = File(folder.root, "a".repeat(240) + " (1).jpg")
+            assertEquals("picture", restored.readText())
+            assertEquals("another edit", originalSidecar.readText())
+            restoredSidecar = store.sidecarFor(restored.toPath()).toFile()
+            assertEquals(keptEdit, restoredSidecar.readText())
+            assertEquals(emptyList<Any>(), Vault.store.entries())
+        } finally {
+            fs.beforeMove = { _, _ -> }
+            originalSidecar.delete()
+            restoredSidecar?.delete()
+        }
+    }
+
+    @Test
+    fun aPrivateEditCollisionNeverLeavesAnUnjournaledCopyWhenPublishingAndCleanupFail() {
+        val name = "a".repeat(240) + ".jpg"
+        val picture = file(name, "picture")
+        val store = EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
+        val originalSidecar = store.sidecarFor(picture.toPath()).toFile()
+        originalSidecar.parentFile!!.mkdirs()
+        originalSidecar.writeText("{\"version\":1,\"operations\":[\"Grüße\"]}")
+        val journalFile = File(folder.root, "part-files")
+        val journal = PartFileJournal(journalFile)
+        var left: File? = null
+        mockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
+        every { partFileJournal } returns journal
+        try {
+            moveToVault(picture)
+            val entry = Vault.store.entries().single()
+            originalSidecar.writeText("another edit")
+            fs.beforeMove = { _, target ->
+                if (target.fileName.toString() != name) throw IOException("Full disk")
+            }
+            fs.beforeDelete = {
+                left = File(it.toString())
+                throw IOException("Read-only")
+            }
+            val prompts = skipErrors()
+
+            restoreAll(prompts)
+
+            assertEquals(1, prompts.errors.size)
+            assertFalse(picture.exists())
+            assertFalse(File(folder.root, "a".repeat(240) + " (1).jpg").exists())
+            val part = checkNotNull(left)
+            assertTrue(ForeignCopyMove.isPartFileName(part.name))
+            assertEquals("picture", part.readText())
+            assertEquals(listOf(part.path), journalFile.readLines())
+            fs.beforeDelete = {}
+            journal.cleanUp(
+                part.lastModified() + 2001,
+                { File(it).name },
+                { File(it).exists() },
+                { File(it).lastModified() },
+                { java.nio.file.Files.delete(File(it).toPath()) }
+            )
+            assertFalse(part.exists())
+            assertEquals(listOf(entry.id), Vault.store.entries().map { it.id })
+            assertEquals("picture", Vault.store.open(entry).bufferedReader().use { it.readText() })
+            assertEquals("another edit", originalSidecar.readText())
+        } finally {
+            fs.beforeMove = { _, _ -> }
+            fs.beforeDelete = {}
+            left?.delete()
+            originalSidecar.delete()
+            unmockkStatic("me.zhanghai.android.files.provider.common.PartFileJournalKt")
+        }
     }
 
     /** The edit is the user's work: while it cannot be written, the vault keeps the only copy. */
@@ -202,6 +494,570 @@ class VaultTracesJobTest : FileJobTestBase() {
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
+    @Config(application = CountingApplication::class)
+    fun deletingAThousandFilesReadsEachStoreOnceAndLeavesVideoThumbnailsAlone() {
+        val files = List(1000) { file("many/$it.txt") }
+        val list = File(playlists, "many.m3u8")
+        list.writeText(files.joinToString("\n") { it.path } + "\n/kept.mp3\n")
+        remember(files.first())
+        remember(files.last())
+        val queue = PlaybackStateStore(context)
+        queue.writeQueue(listOf(files.first().path().toUri().toString(), "file:///kept.mp3"))
+        val music = CountingDirectory(playlists)
+        val movies = CountingDirectory(PlaylistStore.video().dir)
+        val cache = thumbnailCache()
+        val frame = byteArrayOf(3, 4)
+        cache.write("kept", true, frame)
+        assertArrayEquals(frame, cache.read("kept", true))
+        val reads = (context as CountingApplication).reads
+        mockkObject(PlaylistStore.Companion, VideoThumbnailFetcher.Companion)
+        try {
+            every { PlaylistStore.music() } returns PlaylistStore(music)
+            every { PlaylistStore.video() } returns PlaylistStore(movies)
+            reads.clear()
+            DeleteFileJob(listOf(files.first().parentFile!!.path()), permanently = true).runJobOk()
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertTrue(files.none { it.exists() })
+            assertEquals("/kept.mp3\n", list.readText())
+            assertEquals(1, music.scans)
+            assertEquals(1, movies.scans)
+            for (key in listOf(
+                "music_play_history/history", "audio_long_form_positions/positions", "audio_playback_state/queue",
+                "video_resume/all", "video_watched/all", "video_subtitles/all", "video_picture_adjust/all",
+                "pdf_pages/all", "audio_loudness/all"
+            )) assertEquals(key, 1, reads[key])
+            assertTrue(remembered().values.none { "/many/" in it.toString() })
+            assertTrue(PlayHistoryStore(context).read().isEmpty())
+            assertTrue(LongFormPositionStore(context).read().isEmpty())
+            assertEquals(listOf("file:///kept.mp3"), queue.read()!!.paths)
+            assertArrayEquals(frame, cache.read("kept", true))
+            verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(PlaylistStore.Companion, VideoThumbnailFetcher.Companion)
+            cache.clear()
+            queue.clearQueue()
+        }
+    }
+
+    @Test
+    fun onlyADeletedTransportStreamClearsVideoThumbnailsForTsFiles() {
+        val script = file("script.ts", "const value = 42")
+        val film = file("recording.ts").apply {
+            writeBytes(ByteArray(564) { if (it % 188 == 0) 0x47 else 0 })
+        }
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            DeleteFileJob(listOf(script.path(), dir("folder.mp4").path()), permanently = true).runJobOk()
+            verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
+            DeleteFileJob(listOf(film.path()), permanently = true).runJobOk()
+            assertFalse(film.exists())
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    @Test
+    fun cancelledDeletionCleansOnlyCompletedFilesAndClearsVideoThumbnailsOnce() {
+        val files = List(3) { file("$it.mp4").also(::remember) }
+        val list = File(playlists, "videos.m3u8")
+        list.writeText(files.joinToString("\n") { it.path })
+        fs.beforeDelete = { if (it == files.last().path()) throw IOException("stop") }
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEUTRAL) }
+            DeleteFileJob(files.map { it.path() }, permanently = true).runJobOk(prompts)
+            assertEquals(1, prompts.errors.size)
+            assertEquals(listOf(false, false, true), files.map { it.exists() })
+            assertEquals(files.last().path, list.readText())
+            val left = remembered()
+            assertTrue(left.values.all { "2.mp4" in it.toString() })
+            assertTrue(left.values.none { "0.mp4" in it.toString() || "1.mp4" in it.toString() })
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    @Test
+    fun deletingFromAViewerAlsoForgetsTheFile() {
+        val clip = file("clip.mp4").also(::remember)
+        kotlinx.coroutines.runBlocking {
+            me.zhanghai.android.files.viewer.deleteViewerFile(clip.path(), permanently = true)
+        }
+        assertFalse(clip.exists())
+        assertTrue(remembered().values.none { "clip.mp4" in it.toString() })
+
+        val picture = file("picture.jpg").also(::remember)
+        val model = me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel()
+        model.ensure(listOf(picture.path()))
+        model.delete(picture.path(), permanently = true)
+        me.zhanghai.android.files.testing.idleMainUntil { model.paths.value?.isEmpty() == true }
+        assertFalse(picture.exists())
+        assertTrue(remembered().values.none { "picture.jpg" in it.toString() })
+    }
+
+    @Test
+    fun permanentDeleteForgetsOnlyRemovedFilesAndTheirPlaylistEntries() {
+        val film = file("docs/private.mp4")
+        val kept = file("private.mp4-2")
+        remember(film)
+        remember(kept)
+        val list = File(playlists, "mix.m3u8").apply { writeText(film.path + "\n" + kept.path + "\n") }
+        val copy = File(context.cacheDir, "shared-edits/old/private-bearbeitet.jpg")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("pixels")
+        DeleteFileJob(listOf(film.parentFile!!.path()), permanently = true).runJobOk()
+        assertFalse(film.exists())
+        assertFalse(copy.exists())
+        assertEquals(kept.path + "\n", list.readText())
+        val left = remembered()
+        assertEquals(8, left.values.count { "private.mp4-2" in "$it" })
+        assertTrue(left.values.none { "/docs/private.mp4" in "$it" })
+    }
+
+    @Test
+    @Config(application = CountingApplication::class)
+    fun aVaultBatchCleansOnceAndKeepsEachFilesOwnDetails() {
+        val first = file("first.mp4").also(::remember)
+        val second = file("second.mp4").also(::remember)
+        val list = File(playlists, "both.m3u8")
+        list.writeText("${first.path}\n${second.path}\n")
+        val cache = thumbnailCache()
+        val frame = byteArrayOf(7, 8)
+        cache.write(first.path, true, frame)
+        assertArrayEquals(frame, cache.read(first.path, true))
+        assertEquals(2, PlayHistoryStore(context).read().size)
+        val reads = (context as CountingApplication).reads
+        mockkObject(VideoThumbnailFetcher.Companion)
+        try {
+            reads.clear()
+            moveToVault(first, second)
+            assertEquals(1, reads["music_play_history/history"])
+            assertTrue(PlayHistoryStore(context).read().isEmpty())
+            assertTrue(LongFormPositionStore(context).read().isEmpty())
+            assertEquals(null, cache.read(first.path, true))
+            verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
+            assertEquals("", list.readText())
+            val entries = Vault.store.entries()
+            assertEquals(2, entries.size)
+            for (entry in entries) {
+                val data = Vault.store.kept(entry)
+                assertTrue(data.getValue("playlist/both.m3u8").contains(entry.name))
+                assertEquals(1, data.keys.count { it.startsWith("preference/video_watched/") })
+                assertTrue(data.keys.any { it.startsWith("preference/video_watched/${entry.originalPath}|") })
+            }
+            restoreAll()
+            assertEquals(setOf(first.path, second.path), list.readLines().toSet())
+        } finally {
+            unmockkObject(VideoThumbnailFetcher.Companion)
+        }
+    }
+
+    private val traceDirectory get() = File(context.noBackupFilesDir, "vault-traces")
+
+    @Test
+    fun aPrivateRecipeHiddenByAnAdjacentOneAlsoLeavesWithThePicture() {
+        val picture = editedPicture()
+        val store = EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath())
+        val privateEdit = store.privateSidecarFor(picture.toPath()).toFile()
+        privateEdit.parentFile!!.mkdirs()
+        privateEdit.writeText("previous private edit")
+        File(privateEdit.path + ".bak").writeText("previous private backup")
+        val before = store.filesFor(picture.toPath(), includeShadowed = true)
+        val contents = before.mapValues { it.value.toFile().readText() }
+        assertEquals(4, before.size)
+
+        moveToVault(picture)
+        assertFalse(picture.exists())
+        assertTrue(before.values.none { it.toFile().exists() })
+        assertEquals(1, Vault.store.entries().size)
+
+        restoreAll()
+        val after = store.filesFor(picture.toPath(), includeShadowed = true)
+        assertEquals(contents, after.mapValues { it.value.toFile().readText() })
+        assertTrue(Vault.store.entries().isEmpty())
+    }
+
+    @Test
+    fun aChangedEditStopsTheMoveBeforeTheJournalIsWritten() {
+        val picture = editedPicture()
+        val edit = File(picture.path + EditRecipeStore.SUFFIX)
+        val saved = edit.readText()
+        var changed = false
+        fs.beforeReadAttributes = { path ->
+            if (path == picture.path() && !changed && LinuxCopyMove.nameLock.isHeldByCurrentThread) {
+                val entry = Vault.store.entries().single()
+                assertEquals(saved, Vault.store.kept(entry)["edit"])
+                assertTrue(traceDirectory.list().isNullOrEmpty())
+                edit.writeText("a later edit")
+                changed = true
+            }
+        }
+        val prompts = skipErrors()
+        moveToVault(edit, picture, prompts = prompts)
+
+        assertTrue(changed)
+        assertEquals(1, prompts.errors.size)
+        assertEquals("picture", picture.readText())
+        assertEquals("a later edit", edit.readText())
+        assertTrue(File(edit.path + ".bak").isFile)
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+        assertEquals(saved, Vault.store.kept(Vault.store.entries().single())["edit"])
+    }
+
+    @Test
+    fun oneJournalRecordPrecedesUnlinkOfThePictureAndBothRecipes() {
+        val picture = editedPicture()
+        val edit = File(picture.path + EditRecipeStore.SUFFIX)
+        val backup = File(edit.path + ".bak")
+        val removed = mutableListOf<Path>()
+        fs.beforeDelete = { path ->
+            assertTrue(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            assertTrue(Thread.holdsLock(EditRecipeStore.operationLock))
+            assertEquals(1, traceDirectory.listFiles()!!.size)
+            if (path == picture.path()) {
+                val kept = Vault.store.kept(Vault.store.entries().single())
+                assertEquals(edit.readText(), kept["edit"])
+                assertEquals(backup.readText(), kept["edit.bak"])
+            }
+            removed.add(path)
+        }
+
+        moveToVault(backup, edit, picture, picture)
+
+        assertEquals(listOf(picture.path(), edit.path(), backup.path()), removed)
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+        assertTrue(tree(folder.root).isEmpty())
+    }
+
+    @Test
+    @Config(shadows = [PdfPlaceTest.EmptyPdf::class])
+    fun vaultMoveClosesAStoppedPdfOnlyAfterSuccessfulRemoval() {
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val pdf = file("private.pdf", "secret")
+        PdfViewerScreenTest.document = pdf
+        Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, "test.documents")
+        val intent = Intent(context, PdfViewerActivity::class.java).apply {
+            data = android.net.Uri.parse("content://test.documents/${pdf.name}")
+            extraPath = pdf.path()
+            FileListOrigin.stamp(this)
+        }
+        val screen = Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup()
+        val viewer = screen.get()
+        val pager = viewer.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.viewPager)!!
+        try {
+            idleMainUntil { pager.adapter != null }
+            // Robolectric cannot draw the page, and its message is not one of the job.
+            idleMainUntil { ShadowToast.shownToastCount() > 0 }
+            ShadowToast.reset()
+            fs.beforeDelete = { if (it == pdf.path()) throw IOException("Read-only") }
+            moveToVault(pdf, prompts = skipErrors())
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(pager.isShown)
+            assertFalse(viewer.isFinishing)
+            fs.beforeDelete = {}
+            screen.pause().stop()
+            ShadowToast.reset()
+            moveToVault(pdf)
+            VaultSession.lock()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertFalse(pdf.exists())
+            assertFalse(pager.isShown)
+            assertTrue(viewer.isFinishing)
+        } finally {
+            screen.destroy()
+        }
+    }
+
+    @Test
+    fun vaultMoveCoversAStoppedEditorButDoesNotDiscardADraft() {
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        for (dirty in listOf(false, true)) {
+            val text = file("private-$dirty.txt", "secret")
+            val path = text.path()
+            every { Paths.get(path.toUri()) } returns path
+            val intent = Intent(context, TextEditorActivity::class.java).apply { extraPath = path }
+            TextEditorActivity.markInternal(intent)
+            val controller = Robolectric.buildActivity(TextEditorActivity::class.java, intent).setup()
+            val editor = controller.get()
+            idleMainUntil { editor.findViewById<EditText>(R.id.textEdit)?.text.toString() == "secret" }
+            val field = editor.findViewById<EditText>(R.id.textEdit)!!
+            if (dirty) field.append(" draft")
+            else {
+                fs.beforeDelete = { if (it == path) throw IOException("Read-only") }
+                val failure = skipErrors()
+                moveToVault(text, prompts = failure)
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals(1, failure.errors.size)
+                assertFalse(editor.isFinishing)
+                assertTrue(field.isEnabled && field.isShown)
+                fs.beforeDelete = {}
+            }
+            controller.pause().stop()
+            try {
+                val prompts = skipErrors()
+                moveToVault(text, prompts = prompts)
+                VaultSession.lock()
+                shadowOf(Looper.getMainLooper()).idle()
+                if (dirty) {
+                    assertEquals(1, prompts.errors.size)
+                    assertEquals("secret", text.readText())
+                    assertEquals("secret draft", field.text.toString())
+                    assertFalse(editor.isFinishing)
+                } else {
+                    assertTrue(prompts.errors.isEmpty())
+                    assertFalse(text.exists())
+                    assertFalse(field.isShown)
+                    assertTrue(editor.isFinishing)
+                }
+            } finally {
+                controller.destroy()
+            }
+        }
+    }
+
+    @Test
+    fun restartAfterUnlinkRemovesOnlyUnchangedRecipes() {
+        val picture = editedPicture("card/holiday.jpg")
+        val edit = File(picture.path + EditRecipeStore.SUFFIX)
+        val backup = File(edit.path + ".bak")
+        class Killed : Error()
+        fs.afterDelete = { if (it == picture.path()) throw Killed() }
+        org.junit.Assert.assertThrows(Killed::class.java) { moveToVault(picture) }
+        assertFalse(picture.exists())
+        assertTrue(edit.isFile && backup.isFile)
+        val record = traceDirectory.listFiles()!!.single()
+        assertFalse(record.readBytes().decodeToString().contains(picture.name))
+        backup.writeText("new backup")
+
+        val card = picture.parentFile!!
+        val offline = File(folder.root, "offline")
+        assertTrue(card.renameTo(offline))
+        Vault.cleanUp()
+        assertTrue(record.isFile)
+        assertTrue(File(offline, edit.name).isFile)
+        assertTrue(offline.renameTo(card))
+
+        Vault.cleanUp()
+
+        assertFalse(edit.exists())
+        assertEquals("new backup", backup.readText())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+        assertEquals("{\"version\":99}", Vault.store.kept(Vault.store.entries().single())["edit.bak"])
+    }
+
+    @Test
+    fun theTwentiethVaultFileIsCleanBeforeTheNextCopy() {
+        val files = List(21) { file("part-$it.mp3") }
+        val list = File(playlists, "batch.m3u8")
+        list.writeText(files.joinToString("\n") { it.path })
+        var checked = false
+        fs.beforeRead = {
+            if (it == files.last().path()) {
+                assertEquals(listOf(files.last().path), list.readLines())
+                checked = true
+            }
+        }
+        moveToVault(*files.toTypedArray())
+        assertTrue(checked)
+        assertTrue(list.readText().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun aSlowCopyCannotHoldThePreviousVaultFilesTraces() {
+        val first = file("quick.mp3").also(::remember)
+        val second = file("slow.mp3").also(::remember)
+        val list = File(playlists, "slow.m3u8")
+        list.writeText("${first.path}\n${second.path}\n")
+        var checked = false
+        fs.beforeRead = {
+            if (it == second.path()) {
+                // The worker is blocked in the next copy. No new file boundary can start a flush.
+                idleMainUntil {
+                    traceDirectory.list().isNullOrEmpty() && list.readLines() == listOf(second.path) &&
+                        PlayHistoryStore(context).read().size == 1
+                }
+                assertEquals(second.path().toUri().toString(), PlayHistoryStore(context).read().single().pathUri)
+                checked = true
+            }
+        }
+        moveToVault(first, second)
+        assertTrue(checked)
+        assertTrue(PlayHistoryStore(context).read().isEmpty())
+    }
+
+    @Test
+    fun aVaultQuestionWaitsOnlyAfterCleaningCompletedMoves() {
+        val first = file("finished.mp4").also(::remember)
+        val second = file("failed.mp4").also(::remember)
+        val list = File(playlists, "prompt.m3u8")
+        list.writeText("${first.path}\n${second.path}\n")
+        fs.beforeDelete = { if (it == second.path()) throw IOException("Read-only") }
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, _ ->
+                assertEquals(listOf(second.path), list.readLines())
+                assertEquals(second.path().toUri().toString(), PlayHistoryStore(context).read().single().pathUri)
+                assertTrue(traceDirectory.list().isNullOrEmpty())
+                ErrorResult(FileJobErrorAction.NEGATIVE, false)
+            }
+        }
+        moveToVault(first, second, prompts = prompts)
+        assertEquals(1, prompts.errors.size)
+        assertTrue(second.exists())
+        assertEquals(first.path, Vault.store.entries().single().originalPath)
+    }
+
+    @Test
+    fun restartAfterTheThirdOfThirtyVaultFilesCleansOnlyThoseThree() {
+        val files = List(30) { file("private-track-$it.mp4") }
+        val list = File(playlists, "interrupted.m3u8")
+        val queue = PlaybackStateStore(context)
+        val cache = thumbnailCache()
+        val frame = byteArrayOf(9, 8, 7)
+        fun seed() {
+            list.writeText(files.joinToString("\n") { it.path })
+            files.forEach(::remember)
+            queue.writeQueue(files.map { it.path().toUri().toString() })
+            cache.write(files.first().path, true, frame)
+        }
+        seed()
+        // Capture the disk immediately after unlink, before even the third delete has returned.
+        // Unwinding a Kotlin exception alone would still run the job's finally block.
+        class Killed : Error()
+        lateinit var disk: DiskSteps.State
+        fs.afterDelete = {
+            if (it == files[2].path()) {
+                disk = DiskSteps(listOf(context.noBackupFilesDir)).take()
+                throw Killed()
+            }
+        }
+        org.junit.Assert.assertThrows(Killed::class.java) { moveToVault(*files.toTypedArray()) }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        disk.putBack()
+        seed()
+        assertEquals(30, PlayHistoryStore(context).read().size)
+        assertArrayEquals(frame, cache.read(files.first().path, true))
+        assertEquals(3, Vault.store.entries().size)
+        assertEquals(files.drop(3), files.filter { it.exists() })
+        val records = traceDirectory.listFiles().orEmpty()
+        assertEquals(3, records.size)
+        for (record in records) {
+            assertFalse("private-track" in record.name)
+            assertFalse("private-track" in record.readBytes().decodeToString())
+        }
+
+        Vault.cleanUp()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        val remaining = files.drop(3).map { it.path().toUri().toString() }
+        assertEquals(files.drop(3).map { it.path }, list.readLines())
+        assertEquals(remaining.toSet(), PlayHistoryStore(context).read().map { it.pathUri }.toSet())
+        assertEquals(remaining.toSet(), LongFormPositionStore(context).read().map { it.pathUri }.toSet())
+        assertEquals(remaining, queue.read()!!.paths)
+        for (file in files.take(3)) assertTrue(remembered().values.none { file.name in it.toString() })
+        assertEquals(null, cache.read(files.first().path, true))
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+        // Replaying the same start cannot take anything from a new file under the old name.
+        val replacement = file(files.first().name).also(::remember)
+        Vault.cleanUp()
+        assertTrue(PlayHistoryStore(context).read().any { it.pathUri == replacement.path().toUri().toString() })
+    }
+
+    @Test
+    fun startupLeavesAnActiveMoveToItsJob() {
+        val song = file("playing.mp3").also(::remember)
+        var checked = false
+        fs.beforeDelete = {
+            Vault.cleanUp()
+            assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+            assertEquals(song.path().toUri().toString(), PlayHistoryStore(context).read().single().pathUri)
+            checked = true
+        }
+        moveToVault(song)
+        assertTrue(checked)
+        assertTrue(PlayHistoryStore(context).read().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun aFailedCleanupStaysInTheJournalUntilThePlaylistCanBeRead() {
+        val song = file("private.mp3").also(::remember)
+        val list = File(playlists, "retry.m3u8")
+        val content = "${song.path}\n/other.mp3\n"
+        list.writeText(content)
+        // The playlist becomes too large for the store after collecting the encrypted metadata.
+        fs.beforeDelete = { java.io.RandomAccessFile(list, "rw").use { it.setLength(9L * 1024 * 1024) } }
+        val log = logOf { moveToVault(song) }
+        assertTrue("VaultTraces" in log)
+        assertFalse(song.exists())
+        assertTrue(PlayHistoryStore(context).read().isEmpty())
+        assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+        list.writeText(content)
+        Vault.cleanUp()
+        assertEquals("/other.mp3\n", list.readText())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun aKillBeforeUnlinkLeavesTheOriginalsHistoryAlone() {
+        val source = file("still-here.mp3").also(::remember)
+        val before = remembered()
+        lateinit var disk: DiskSteps.State
+        fs.beforeDelete = {
+            disk = DiskSteps(listOf(context.noBackupFilesDir)).take()
+            throw IOException("No permission")
+        }
+        moveToVault(source, prompts = skipErrors())
+        disk.putBack()
+        assertTrue(source.exists())
+        assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+        Vault.cleanUp()
+        assertEquals(before, remembered())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun failureToRecordCleanupKeepsTheOriginalAndAsks() {
+        val source = file("cannot-record.mp3").also(::remember)
+        val before = remembered()
+        traceDirectory.writeText("occupied")
+        val prompts = skipErrors()
+        moveToVault(source, prompts = prompts)
+        assertEquals(1, prompts.errors.size)
+        assertTrue(source.exists())
+        assertTrue(Vault.store.entries().isEmpty())
+        assertEquals(before, remembered())
+    }
+
+    @Test
+    fun playlistPositionsCountSkippedTracksAndTracksMovedLater() {
+        val skip = file("skip.mp3")
+        val first = file("first.mp3")
+        val second = file("second.mp3")
+        val list = File(playlists, "order.m3u8")
+        val before = "#EXTM3U\n${skip.path}\n#EXTINF:3,Second\n${second.path}\n${first.path}\n/other.mp3\n"
+        list.writeText(before)
+        fs.beforeDelete = { if (it == skip.path()) throw IOException("read-only") }
+        moveToVault(skip, first, second, prompts = skipErrors())
+        assertEquals("#EXTM3U\n${skip.path}\n/other.mp3\n", list.readText())
+        val entries = Vault.store.entries().associateBy { it.name }
+        RestoreVaultJob(listOf(entries.getValue(second.name), entries.getValue(first.name))).runJobOk()
+        assertEquals(before, list.readText())
+    }
+
+    @Test
+    fun movingIntoVaultRemovesAnEarlierRenderedShare() {
+        val photo = file("private.jpg")
+        val copy = File(context.cacheDir, "shared-edits/old/private-bearbeitet.jpg")
+        copy.parentFile!!.mkdirs()
+        copy.writeText("pixels")
+        moveToVault(photo)
+        assertFalse(copy.exists())
+    }
+
+    @Test
     fun whatOrdoRemembersOfAFileIsForgottenOnceItIsInTheVault() {
         val film = file("film.mp4")
         remember(film)
@@ -222,6 +1078,38 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals("choice", remembered().getValue("video_subtitles")["film|${film.path().toUri()}"])
         assertEquals("bright", remembered().getValue("video_picture_adjust")["film|${film.path().toUri()}"])
         assertEquals("56:1", remembered().getValue("pdf_pages")["${film.path().toUri()}"])
+    }
+
+    @Test
+    fun movingToVaultRemovesTheLoudnessCacheWrittenByThePlayer() {
+        val song = file("secret.mp3", "undecodable audio")
+        val other = file("secret.mp3|17|23", "other audio")
+        val analysis = LoudnessAnalysis(context)
+        analysis.measure(song)
+        analysis.measure(other)
+        val cache = preferences(LoudnessAnalysis.CACHE_NAME)
+        assertTrue(cache.contains(song.path))
+        assertTrue(cache.contains(other.path))
+        val legacyKey = "${song.path}|${song.length()}|${song.lastModified()}"
+        cache.edit().putString(legacyKey, "-3.0;1.0").commit()
+        val before = cache.all.toMap()
+
+        moveToVault(song)
+
+        assertFalse(cache.contains(song.path))
+        assertFalse(cache.contains(legacyKey))
+        assertTrue(cache.contains(other.path))
+        assertEquals(before[other.path], cache.getString(other.path, null))
+        val kept = Vault.store.kept(Vault.store.entries().single())
+        assertTrue(kept.containsKey("preference/audio_loudness/${song.path}"))
+        assertTrue(kept.containsKey("preference/audio_loudness/$legacyKey"))
+        assertFalse(kept.containsKey("preference/audio_loudness/${other.path}"))
+
+        restoreAll()
+
+        assertEquals(before, cache.all)
+        assertEquals("undecodable audio", song.readText())
+        assertEquals("other audio", other.readText())
     }
 
     /** Beside the file list a PDF can stay open while it goes into the vault: its page must not name it outside. */

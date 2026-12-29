@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.sftp.client
 
 import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.util.closeSafe
@@ -23,28 +24,46 @@ import net.schmizz.sshj.sftp.SFTPException
 import java.io.IOException
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java8.nio.file.Path as Java8Path
 
 object Client {
     private const val CONNECT_TIMEOUT_MILLIS = 15_000
     private const val KEEP_ALIVE_INTERVAL_SECONDS = 15
     private const val KEEP_ALIVE_MAX_COUNT = 3
+    private const val IDLE_TIMEOUT_NANOS = 5L * 60 * 1_000_000_000
+    private const val IDLE_CHECK_INTERVAL_MILLIS = 60_000L
 
     @Volatile
     lateinit var authenticator: Authenticator
 
     private val clients = mutableMapOf<Authority, OpenedClient>()
 
+    private val idleCleanupExecutor = Executors.newSingleThreadScheduledExecutor { runnable ->
+        Thread(runnable, "SftpIdleConnectionCleanup").apply { isDaemon = true }
+    }
+
+    private var isIdleCleanupScheduled = false
+
     private val directoryFileAttributesCache =
         Collections.synchronizedMap(WeakHashMap<Path, FileAttributes>())
 
     @Throws(ClientException::class)
     fun access(path: Path, flags: Set<OpenMode>) {
-        val file = open(path, flags, FileAttributes.EMPTY)
+        val opened = getOpenedClient(path.authority, isOpenFile = true)
+        val file = try {
+            open(opened.sftp, path, flags, FileAttributes.EMPTY)
+        } catch (t: Throwable) {
+            releaseOpenedClient(opened)
+            throw t
+        }
         try {
             file.close()
         } catch (e: IOException) {
             throw ClientException(e)
+        } finally {
+            releaseOpenedClient(opened)
         }
     }
 
@@ -52,7 +71,7 @@ object Client {
     fun lstat(path: Path): FileAttributes {
         val client = getClient(path.authority)
         synchronized(directoryFileAttributesCache) {
-            directoryFileAttributesCache[path]?.let {
+            directoryFileAttributesCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                 return it.also { directoryFileAttributesCache -= path }
             }
         }
@@ -75,8 +94,12 @@ object Client {
     }
 
     @Throws(ClientException::class)
-    private fun open(path: Path, flags: Set<OpenMode>, attributes: FileAttributes): RemoteFile {
-        val client = getClient(path.authority)
+    private fun open(
+        client: SFTPClient,
+        path: Path,
+        flags: Set<OpenMode>,
+        attributes: FileAttributes
+    ): RemoteFile {
         return try {
             client.open(path.remotePath, flags, attributes)
         } catch (e: IOException) {
@@ -90,9 +113,17 @@ object Client {
         flags: Set<OpenMode>,
         attributes: FileAttributes
     ): SeekableByteChannel {
-        val file = open(path, flags, attributes)
+        val opened = getOpenedClient(path.authority, isOpenFile = true)
+        val file = try {
+            open(opened.sftp, path, flags, attributes)
+        } catch (t: Throwable) {
+            releaseOpenedClient(opened)
+            throw t
+        }
         return NotifyEntryModifiedSeekableByteChannel(
-            FileByteChannel(file, flags.contains(OpenMode.APPEND)), path as Java8Path
+            FileByteChannel(file, flags.contains(OpenMode.APPEND)) {
+                releaseOpenedClient(opened)
+            }, path as Java8Path
         )
     }
 
@@ -198,7 +229,7 @@ object Client {
     fun stat(path: Path): FileAttributes {
         val client = getClient(path.authority)
         synchronized(directoryFileAttributesCache) {
-            directoryFileAttributesCache[path]?.let {
+            directoryFileAttributesCache[path]?.takeUnless { FreshFileAttributes.required }?.let {
                 if (it.type != FileMode.Type.SYMLINK) {
                     return it.also { directoryFileAttributesCache -= path }
                 }
@@ -236,12 +267,21 @@ object Client {
     }
 
     @Throws(ClientException::class)
-    private fun getClient(authority: Authority): SFTPClient {
+    private fun getClient(authority: Authority): SFTPClient =
+        getOpenedClient(authority).sftp
+
+    @Throws(ClientException::class)
+    private fun getOpenedClient(authority: Authority, isOpenFile: Boolean = false): OpenedClient {
         synchronized(clients) {
             val opened = clients[authority]
             if (opened != null) {
                 if (opened.sftp.sftpEngine.subsystem.isOpen) {
-                    return opened.sftp
+                    opened.lastUsedNanos = System.nanoTime()
+                    if (isOpenFile) {
+                        ++opened.openFileCount
+                    }
+                    scheduleIdleCleanupLocked()
+                    return opened
                 } else {
                     closeOpened(opened)
                     clients -= authority
@@ -290,9 +330,56 @@ object Client {
                 sshClient.closeSafe()
                 throw ClientException(e)
             }
-            clients[authority] = OpenedClient(sshClient, sftp)
-            return sftp
+            val connected = OpenedClient(sshClient, sftp).apply {
+                lastUsedNanos = System.nanoTime()
+                if (isOpenFile) {
+                    openFileCount = 1
+                }
+            }
+            clients[authority] = connected
+            scheduleIdleCleanupLocked()
+            return connected
         }
+    }
+
+    private fun releaseOpenedClient(opened: OpenedClient) {
+        synchronized(clients) {
+            --opened.openFileCount
+            opened.lastUsedNanos = System.nanoTime()
+        }
+    }
+
+    private fun scheduleIdleCleanupLocked() {
+        if (isIdleCleanupScheduled || clients.isEmpty()) {
+            return
+        }
+        isIdleCleanupScheduled = true
+        idleCleanupExecutor.schedule({
+            try {
+                closeIdleClients()
+            } finally {
+                synchronized(clients) {
+                    isIdleCleanupScheduled = false
+                    scheduleIdleCleanupLocked()
+                }
+            }
+        }, IDLE_CHECK_INTERVAL_MILLIS, TimeUnit.MILLISECONDS)
+    }
+
+    internal fun closeIdleClients(nowNanos: Long = System.nanoTime()) {
+        val idleClients = synchronized(clients) {
+            val idleClients = mutableListOf<OpenedClient>()
+            val iterator = clients.values.iterator()
+            while (iterator.hasNext()) {
+                val opened = iterator.next()
+                if (opened.openFileCount == 0 && nowNanos - opened.lastUsedNanos >= IDLE_TIMEOUT_NANOS) {
+                    iterator.remove()
+                    idleClients += opened
+                }
+            }
+            idleClients
+        }
+        idleClients.forEach(::closeOpened)
     }
 
     /** Closes the connection to [authority], e.g. after its server was edited or removed. */
@@ -310,7 +397,10 @@ object Client {
         opened.ssh.closeSafe()
     }
 
-    private class OpenedClient(val ssh: SSHClient, val sftp: SFTPClient)
+    internal class OpenedClient(val ssh: SSHClient, val sftp: SFTPClient) {
+        var lastUsedNanos = System.nanoTime()
+        var openFileCount = 0
+    }
 
     interface Path {
         val authority: Authority

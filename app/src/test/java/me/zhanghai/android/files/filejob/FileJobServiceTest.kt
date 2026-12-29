@@ -351,4 +351,23 @@ class FileJobServiceTest : FileJobTestBase() {
 
         assertEquals(mapOf("w.txt" to "w"), tree(folder.root))
     }
+
+    @Test
+    fun cancelledBeforeServiceStartClearsPendingAndReportsOnlyCancellation() {
+        controller.destroy()
+        val source = file("same.bin")
+        val file = me.zhanghai.android.files.analysis.ScannedFile(source.path, source.length(), source.lastModified())
+        val job = AnalysisFileJob(folder.root.path, listOf(file), setOf(file.path))
+        var calls = 0
+        FileJobService.deleteAnalysisFiles(job, context) { calls++ }
+        FileJobService.cancelJob(job.id)
+        controller = Robolectric.buildService(FileJobService::class.java).create()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(1, calls)
+        assertTrue(job.cancelled)
+        assertEquals(context.getString(me.zhanghai.android.files.R.string.analysis_cancelled),
+            me.zhanghai.android.files.analysis.analysisMessage(context, job))
+        assertTrue(source.exists())
+        assertTrue(PendingDeletes.paths.isEmpty())
+    }
 }

@@ -253,18 +253,18 @@
     <string name="file_name_error_already_exists">A file with this name already exists</string>
     <string name="file_replace_message_format">Replace “%1$s”?</string>
     <string name="file_delete_message_file_format">Delete “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Delete folder “%1$s” and its contents?</string>
+    <string name="file_delete_message_directory_format">Delete folder “%1$s” and its contents? Hidden files in this folder will also be deleted.</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="one">Delete %1$,d file?</item>
         <item quantity="other">Delete %1$,d files?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Delete %1$,d folder and its content?</item>
-        <item quantity="other">Delete %1$,d folders and their contents?</item>
+        <item quantity="one">Delete %1$,d folder and its content? Hidden files in these folders will also be deleted.</item>
+        <item quantity="other">Delete %1$,d folders and their contents? Hidden files in these folders will also be deleted.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Delete %1$,d item?</item>
-        <item quantity="other">Delete %1$,d items?</item>
+        <item quantity="one">Delete %1$,d item? Hidden files in these folders will also be deleted.</item>
+        <item quantity="other">Delete %1$,d items? Hidden files in these folders will also be deleted.</item>
     </plurals>
     <string name="file_create_archive_title">Create archive</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -293,6 +293,11 @@
         <item quantity="one">%1$,d file</item>
         <item quantity="other">%1$,d files</item>
     </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d hidden item</item>
+        <item quantity="other">%1$,d hidden items</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">Only hidden items</string>
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Path cannot be empty</string>
     <string name="file_list_path_error_invalid">Invalid path</string>
@@ -758,6 +763,8 @@
     <string name="text_editor_save_success">Saved</string>
     <string name="text_editor_reload_message">Are you sure you want to reload? Unsaved changes to this document will be lost.</string>
     <string name="text_editor_encoding">Encoding</string>
+    <string name="music_tag_discard">Discard unsaved changes to the song info?</string>
+    <string name="music_tag_changed">A song changed. Copy your changes, then reopen the song and try again.</string>
     <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>
     <string name="text_editor_lossy_save_message">Some characters in this file can’t be stored in the chosen encoding. Saving replaces them and can damage the file.</string>
     <string name="text_editor_encode_failed">This encoding can’t save the text. Choose another encoding and save again.</string>
@@ -933,6 +940,7 @@
     <string name="vault_damaged_file_name">Damaged file</string>
     <string name="vault_item_damaged_description_format">Added %1$s · %2$s\nCan’t be restored. You can only delete this file.</string>
     <string name="vault_restore_damaged_skipped">The other files are being restored. Damaged files stay in the vault.</string>
+    <string name="vault_pdf_android7_unsupported">PDFs in the vault can’t be opened on this Android version.</string>
     <string name="vault_move_action">Move to vault</string>
     <string name="vault_move_title">Move to vault?</string>
     <string name="vault_move_confirm_action">Move</string>
@@ -1018,6 +1026,7 @@
     <string name="backup_failed_message">Check that the USB drive is still plugged in and has enough space. Then try again.</string>
     <string name="backup_failed_space_format">There isn’t enough space. The backup needs %1$s, but only %2$s is free. Choose fewer folders or another place.</string>
     <string name="backup_failed_read_format">Couldn’t read “%1$s” completely, so the backup was stopped. Check the file or leave its folder out, then try again.</string>
+    <string name="backup_failed_target_gone">The backup file is missing, empty or changed. Check the destination and try again.</string>
     <string name="backup_retry_action">Try again</string>
     <string name="file_job_timeout_title">Task stopped</string>
     <string name="file_job_timeout_message">Android stopped the task after 6 hours in the background. Start it again and keep Ordo open meanwhile.</string>
@@ -1091,6 +1100,8 @@
     <string name="trash_empty_action">Empty trash</string>
     <string name="trash_move_message_one_format">Move “%1$s” to trash?</string>
     <string name="trash_move_message_directory_format">Move folder “%1$s” and its contents to trash?</string>
+    <string name="trash_move_message_directory_hidden_format">Move folder “%1$s” to trash, including any hidden files?</string>
+    <string name="trash_move_hidden_contents">Hidden files in the folders will go too.</string>
     <plurals name="trash_move_message_multiple_format">
         <item quantity="one">Move %1$d item to trash?</item>
         <item quantity="other">Move %1$d items to trash?</item>
@@ -1137,7 +1148,34 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d selected · %2$s</string>
     <string name="analysis_delete">Delete</string>
-    <string name="analysis_select_all_but_newest">Select all but newest</string>
+    <string name="analysis_select_all_but_newest">Select extra copies</string>
+    <string name="duplicate_rule">One copy always stays.</string>
+    <string name="analysis_interrupted_deletion">Ordo closed before it could show the result of the cleanup. Some files may have been permanently deleted. Check the folders and trash. Undo is no longer available.</string>
+    <string name="duplicate_only">Only copy, kept</string>
+    <string name="duplicate_kept">Keep</string>
+    <string name="analysis_installed_apks">APKs with the same or a newer version installed</string>
+    <string name="analysis_permanent">permanent</string>
+    <string name="analysis_removed">Permanently deleted: %1$d</string>
+    <string name="analysis_skipped">Skipped. The item changed or could not be verified. Scan again.</string>
+    <string name="analysis_trash_space">Space is freed only when you empty the trash. Open Cleanup potential › Trash.</string>
+    <string name="duplicate_in">%1$s in %2$s</string>
+    <string name="duplicate_away">Remove: %1$s</string>
+    <string name="duplicate_stays">Keep: %1$s</string>
+    <string name="duplicate_unsafe">Group skipped. A file is missing, changed or cannot be verified as a separate identical copy. Scan again.</string>
+    <string name="duplicate_failed">Some files could not be removed.</string>
+    <string name="duplicate_which">“Keep” shows you which one.</string>
+    <string name="duplicate_remove">Remove</string>
+    <string name="duplicate_permanent">Permanently delete this copy?</string>
+    <string name="duplicate_trash">Move this copy to the trash?</string>
+    <string name="duplicate_undo_brief">Undo is only available briefly.</string>
+    <string name="duplicate_space">Space is freed only when you empty the trash.</string>
+    <string name="duplicate_deleted">Copy deleted. %1$s stays in %2$s.</string>
+    <string name="analysis_trash_undo">Undo is available briefly to restore files from the trash.</string>
+    <string name="duplicate_last_warning">Your selection includes all known copies, even the last one. %1$s</string>
+    <string name="duplicate_checking">Checking duplicates…</string>
+    <string name="analysis_cancelled">Operation cancelled.</string>
+    <string name="analysis_deleting">Removing files…</string>
+    <string name="duplicate_undo_failed">Some copies could not be restored. Check the folders.</string>
     <string name="analysis_scan_failed">Analysis stopped: the storage is no longer readable.</string>
     <string name="analysis_choose_storage">Choose storage</string>
     <string name="analysis_rescan">Scan again</string>
@@ -1474,5 +1512,37 @@
     <plurals name="file_job_done_renamed_format">
         <item quantity="one">%1$,d name adapted, because some characters aren’t allowed there.</item>
         <item quantity="other">%1$,d names adapted, because some characters aren’t allowed there.</item>
+    </plurals>
+    <string name="file_job_write_recovery_kept_format">The original file is kept at %1$s. Ordo could not finish restoring it. Open this folder to recover the copy.</string>
+    <string name="image_unit_incomplete">Some picture edits could not be transferred or removed. Source files may have been kept. Check source and target before deleting anything.</string>
+    <string name="image_unit_replace_failed">The existing picture and its edit could not be kept safely. The replacement was stopped.</string>
+    <string name="navigation_home">Home</string>
+    <string name="file_list_show_in_folder_hidden">This file is hidden. Turn on “Show hidden files” to see it.</string>
+    <string name="ftp_password_copied">Password copied</string>
+    <string name="ftp_password_unavailable">Cannot read the FTP password. Try again later or set a new password.</string>
+    <string name="server_credentials_not_saved">Could not save the server settings securely. Changes may be lost when you restart the app.</string>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Permanently delete %1$d copy?</item>
+        <item quantity="other">Permanently delete %1$d copies?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Move %1$d copy to the trash?</item>
+        <item quantity="other">Move %1$d copies to the trash?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Delete %1$d copy?</item>
+        <item quantity="other">Delete %1$d copies?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d copy deleted. One stays in each group.</item>
+        <item quantity="other">%1$d copies deleted. One stays in each group.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d copy deleted, %2$d permanently. One stays in each group.</item>
+        <item quantity="other">%1$d copies deleted, %2$d permanently. One stays in each group.</item>
     </plurals>
 </resources>

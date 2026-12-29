@@ -99,6 +99,8 @@ check_or_abort "the sound sheet opens" ui wait "Equalizer" 6
 check "the sleep card reaches 15 min" scroll_to sleepOption1 30
 ui tap sleepOption1 >/dev/null; sleep 1.5
 check "15 min starts the timer (min left)" eval 'ui texts | grep -Eq "(Noch [0-9]+ Min\.|[0-9]+ min left)"'
+# On the S21 "Off" had just left the screen at the top.
+ui has sleepOption0 || scroll_in down
 ui tap sleepOption0 >/dev/null; sleep 1.5
 check "Off cancels it" eval '! ui texts | grep -Eq "(Noch [0-9]+ Min\.|[0-9]+ min left)"'
 back 1

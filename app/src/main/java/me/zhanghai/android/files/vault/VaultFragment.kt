@@ -51,6 +51,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.design.Kind
 import me.zhanghai.android.files.design.PageListHeader
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.VaultFragmentBinding
 import me.zhanghai.android.files.databinding.VaultNoticeItemBinding
@@ -89,7 +90,7 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
-class VaultFragment : Fragment() {
+class VaultFragment : Fragment(), HomeNavigationGuard {
     private val viewModel by viewModels<VaultViewModel>()
 
     private lateinit var binding: VaultFragmentBinding
@@ -125,6 +126,12 @@ class VaultFragment : Fragment() {
     private val isDeviceSecure: Boolean
         get() = requireContext().getSystemService<KeyguardManager>()!!.isDeviceSecure
 
+    override fun onHomeNavigation(): Boolean {
+        if (selectionBackCallback.isEnabled) selectionBackCallback.handleOnBackPressed()
+        viewModel.lock()
+        return false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -158,9 +165,10 @@ class VaultFragment : Fragment() {
         adapter.showsBoxes = Settings.isNewDesign && isSelecting
         binding.swipeRefreshLayout.setOnRefreshListener { viewModel.reload() }
         view.findViewById<View>(R.id.restoreDeleteBar).setUpRestoreDeleteBar(
-            onRestore = {
+            onRestore = restore@{
+                val session = viewModel.activeSession ?: return@restore
                 val restorable = selectedEntries().filter { it.isReadable }
-                FileJobService.restoreFromVault(restorable, requireContext())
+                FileJobService.restoreFromVault(restorable, session, requireContext())
                 // A file that cannot be read stays selected: it was not restored, and deleting it is the next step.
                 viewModel.selectedIds -= restorable.map { it.id }.toSet()
                 if (viewModel.selectedIds.isNotEmpty()) {
@@ -371,7 +379,7 @@ class VaultFragment : Fragment() {
         adapter.items.filter { it.id in viewModel.selectedIds }
 
     private fun confirmDelete(entries: List<VaultEntry>) {
-        if (viewModel.isUnlocked.value != true || entries.isEmpty()) return
+        if (viewModel.activeSession == null || entries.isEmpty()) return
         deleteDialog = MaterialAlertDialogBuilder(requireContext())
             .setMessage(
                 requireContext().getQuantityString(
@@ -406,6 +414,10 @@ class VaultFragment : Fragment() {
     // The viewer reads through VaultProvider, decrypting in memory; no plaintext file is written.
     private fun view(uri: Uri, entry: VaultEntry) {
         val mimeType = MimeType.guessFromPath(entry.name)
+        if (mimeType.isPdf && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            showToast(R.string.vault_pdf_android7_unsupported)
+            return
+        }
         val intent = uri.createViewIntent(mimeType).apply {
             // Images and PDFs stay inside Ordo; other types need an app that can show them.
             if (mimeType.isImage) {
@@ -564,6 +576,7 @@ class VaultFragment : Fragment() {
                 toggleSelection(entry, holder.bindingAdapterPosition)
             }
             holder.binding.root.setOnClickListener {
+                if (viewModel.activeSession == null) return@setOnClickListener
                 if (!isSelecting && MimeType.guessFromPath(entry.name).isVideo) {
                     // Streamed and decrypted in Ordo's player, never written out as plaintext.
                     val videos = items.filter { MimeType.guessFromPath(it.name).isVideo }

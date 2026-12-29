@@ -57,8 +57,9 @@ internal class AiStudioPage(
         setTextColor(0xFFD0D2D8.toInt())
     }
     private val notice = notice().apply { isVisible = false }
-    private val rows = mutableListOf<LinearLayout>()
-    private var stacked: Boolean? = null
+    private val grid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var columns = 0
+    private var room = 0
 
     init {
         isFillViewport = false
@@ -77,39 +78,57 @@ internal class AiStudioPage(
         androidx.core.view.ViewCompat.setAccessibilityHeading(title, true)
         for (line in listOf(title, subtitle)) column.addView(line, LinearLayout.LayoutParams(MATCH, WRAP))
         column.addView(notice, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = side })
-        fun row(vararg views: AiCardView) = LinearLayout(context).apply {
-            views.forEach { addView(it) }
-        }.also { rows += it }
-        AiCard.entries.chunked(2).forEachIndexed { index, (first, second) ->
-            column.addView(row(cards.getValue(first), cards.getValue(second)), LinearLayout.LayoutParams(MATCH, WRAP).apply {
-                topMargin = if (index == 0) side else gap
-            })
-        }
+        column.addView(grid, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = side })
         addView(object : FrameLayout(context) {
-            // A tablet keeps the cards at a size the eye takes in at once.
+            // A tablet shows three beside each other, at a size the eye takes in at once.
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 val room = MeasureSpec.getSize(widthMeasureSpec)
-                val width = minOf(room, context.dpToDimensionPixelSize(720))
+                val width = minOf(room, context.dpToDimensionPixelSize(1080))
                 column.layoutParams.width = if (width < room) width else MATCH
-                arrangeRows((width - 2 * side - gap) / 2, gap)
+                arrange(width - 2 * side, gap)
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             }
         }.apply { addView(column, LayoutParams(MATCH, WRAP, Gravity.CENTER_HORIZONTAL)) }, LayoutParams(MATCH, WRAP))
     }
 
-    /** Two cards side by side, or one under the other where a word of a title would not fit into half the width. */
-    private fun arrangeRows(half: Int, gap: Int) {
-        val stacked = cards.values.any { it.leastWidth > half }
-        val lines = cards.values.maxOf { it.linesAt(if (stacked) 2 * half + gap else half) }
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        room = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    /** Three cards beside each other, two, or one where a word of a title would not fit into half the width. */
+    private fun arrange(width: Int, gap: Int) {
+        fun cardWidth(columns: Int) = (width - (columns - 1) * gap) / columns
+        val shape = cards.values.firstNotNullOfOrNull { it.hint?.before }?.let { it.height / it.width.toFloat() } ?: 1f
+        val words = context.dpToDimension(72)
+        fun fits(columns: Int): Boolean {
+            val rows = (cards.size + columns - 1) / columns
+            return rows * (shape * cardWidth(columns) + words) + context.dpToDimension(96) <= room
+        }
+        val columns = when {
+            width >= context.dpToDimensionPixelSize(700) -> if (fits(2)) 2 else 3
+            cards.values.any { it.leastWidth > cardWidth(2) } -> 1
+            else -> 2
+        }
+        val cardWidth = cardWidth(columns)
+        val lines = cards.values.maxOf { it.linesAt(cardWidth) }
         cards.values.forEach { it.setLines(lines) }
-        if (stacked == this.stacked) return
-        this.stacked = stacked
-        for (row in rows) {
-            row.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-            row.children.forEachIndexed { index, view ->
-                view.layoutParams = if (stacked) LinearLayout.LayoutParams(MATCH, WRAP).apply { if (index > 0) topMargin = gap }
-                    else LinearLayout.LayoutParams(0, MATCH, 1f).apply { if (index > 0) marginStart = gap }
-            }
+        // The whole picture is to be seen: the card takes its shape, on a wide screen as far as all of them fit on the page.
+        val most = if (columns < 3) 1.2f * cardWidth else {
+            val rows = (cards.size + columns - 1) / columns
+            ((room - context.dpToDimension(96)) / rows - words).coerceIn(.62f * cardWidth, 1.4f * cardWidth)
+        }
+        cards.values.forEach { it.setPictureHeight((shape * cardWidth).coerceIn(minOf(.62f * cardWidth, most), most).toInt()) }
+        if (columns == this.columns) return
+        this.columns = columns
+        for (row in grid.children) (row as ViewGroup).removeAllViews()
+        grid.removeAllViews()
+        cards.values.chunked(columns).forEachIndexed { index, beside ->
+            grid.addView(LinearLayout(context).apply {
+                beside.forEachIndexed { place, card ->
+                    addView(card, LinearLayout.LayoutParams(0, MATCH, 1f).apply { if (place > 0) marginStart = gap })
+                }
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { if (index > 0) topMargin = gap })
         }
     }
 
@@ -120,7 +139,10 @@ internal class AiStudioPage(
         }
     }
 
-    fun showHints(hints: Map<AiCard, AiHint>) = hints.forEach { (card, hint) -> cards.getValue(card).hint = hint }
+    fun showHints(hints: Map<AiCard, AiHint>) {
+        hints.forEach { (card, hint) -> cards.getValue(card).hint = hint }
+        grid.requestLayout()
+    }
 
     /** The cards come up one after the other, and the light goes once over each of them. */
     fun enter() {
@@ -194,12 +216,19 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
     val leastWidth: Int
         get() = title.widestWord() + 2 * context.dpToDimensionPixelSize(12)
 
+    private val words = LinearLayout(context)
+
+    fun setPictureHeight(height: Int) {
+        // Below the orb at least, however large the text is.
+        val top = maxOf(height, context.dpToDimensionPixelSize(36 + 2 * 12))
+        if (words.paddingTop != top) words.setPadding(words.paddingLeft, top, words.paddingRight, words.paddingBottom)
+    }
+
     var hint: AiHint?
         get() = halves.hint
         set(value) { halves.hint = value }
 
     init {
-        minimumHeight = context.dpToDimensionPixelSize(190)
         setBackgroundColor(RAISED)
         clipToRoundRect(radius)
         addView(halves, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -211,10 +240,9 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
             val edge = context.dpToDimensionPixelSize(8)
             setPadding(edge, edge, edge, edge)
         }, LayoutParams(orb, orb, Gravity.TOP or Gravity.START).apply { setMargins(inside, inside, inside, 0) })
-        addView(LinearLayout(context).apply {
+        addView(words.apply {
             orientation = LinearLayout.VERTICAL
-            // Below the orb, however large the text is.
-            setPadding(inside, orb + 2 * inside, inside, inside)
+            setPadding(inside, context.dpToDimensionPixelSize(120), inside, inside)
             gravity = Gravity.BOTTOM
             addView(title)
             addView(sentence)
@@ -251,10 +279,14 @@ internal class AiCardView(context: Context, private val card: AiCard) : FrameLay
 internal class BeforeAfterView(context: Context) : View(context) {
     var hint: AiHint? = null
         set(value) {
+            if (field?.before !== value?.before) ground = value?.before?.let { Bitmap.createScaledBitmap(it, 12, 12, true) }
             field = value
             place()
         }
     private val matrix = Matrix()
+    private val groundMatrix = Matrix()
+    /** The picture itself, tiny and so without any detail: what lies beside a picture of another shape than the card. */
+    private var ground: Bitmap? = null
     private val picture = Paint(Paint.FILTER_BITMAP_FLAG)
     private val shade = Paint()
     private val line = Paint()
@@ -286,11 +318,14 @@ internal class BeforeAfterView(context: Context) : View(context) {
     private fun place() {
         val bitmap = hint?.before
         if (bitmap != null && width > 0) {
-            // It fills what the text leaves free; under the text only its dark edge goes on.
-            val seen = if (textTop > 0f) textTop else height.toFloat()
-            val scale = maxOf(width / bitmap.width.toFloat(), seen / bitmap.height)
+            // All of it, in what the text leaves free. Where hardly anything would be cut it fills the card.
+            val seen = if (textTop > 0f) textTop - context.dpToDimension(12) else height.toFloat()
+            val whole = minOf(width / bitmap.width.toFloat(), seen / bitmap.height)
+            val filling = maxOf(width / bitmap.width.toFloat(), seen / bitmap.height)
+            val scale = if (filling <= whole * 1.1f) filling else whole
             matrix.setScale(scale, scale)
-            matrix.postTranslate((width - bitmap.width * scale) / 2, (seen - bitmap.height * scale) * .45f)
+            matrix.postTranslate((width - bitmap.width * scale) / 2, (seen - bitmap.height * scale) / 2)
+            ground?.let { groundMatrix.setScale(width / it.width.toFloat(), height / it.height.toFloat()) }
         }
         invalidate()
     }
@@ -348,6 +383,10 @@ internal class BeforeAfterView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         val shown = hint ?: return
         val x = split * width
+        ground?.let {
+            canvas.drawBitmap(it, groundMatrix, picture)
+            canvas.drawColor(0x8026282C.toInt())
+        }
         draw(canvas, shown.before, 0f, x)
         draw(canvas, shown.after, x, width.toFloat())
         canvas.drawPaint(shade)

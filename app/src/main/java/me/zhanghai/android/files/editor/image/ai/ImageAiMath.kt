@@ -143,16 +143,6 @@ internal fun strokeBounds(strokes: List<me.zhanghai.android.files.editor.image.B
     return Box(left, top, right, bottom)
 }
 
-/** [resizePlane] for every plane of a planar RGB (or any [planes]-channel) tensor. */
-internal fun resizePlanes(source: FloatArray, planes: Int, width: Int, height: Int, newWidth: Int, newHeight: Int): FloatArray {
-    val out = FloatArray(planes * newWidth * newHeight)
-    for (p in 0 until planes) {
-        resizePlane(source.copyOfRange(p * width * height, (p + 1) * width * height), width, height, newWidth, newHeight)
-            .copyInto(out, p * newWidth * newHeight)
-    }
-    return out
-}
-
 /**
  * Pastes [generated] (3 planes, [box]'s size) over [pixels] (ARGB, [width] wide) only where [mask] (box-sized, 0..1)
  * is set, blending by its value, so everything outside the painted area keeps its exact original pixels.

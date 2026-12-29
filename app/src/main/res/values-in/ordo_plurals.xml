@@ -241,4 +241,22 @@
     <plurals name="video_meter_audio_format">
         <item quantity="other">%1$s ms · %2$s ms, %3$d buffer dalam detik terakhir</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="other">Hapus %1$d salinan secara permanen?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="other">Pindahkan %1$d salinan ke sampah?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="other">Hapus %1$d salinan?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="other">dan %1$d grup lainnya</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="other">%1$d salinan dihapus. Satu tersisa di tiap grup.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="other">%1$d salinan dihapus, %2$d di antaranya secara permanen. Satu tersisa di tiap grup.</item>
+    </plurals>
 </resources>

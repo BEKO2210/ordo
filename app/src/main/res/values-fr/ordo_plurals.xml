@@ -401,4 +401,34 @@
         <item quantity="many">%1$s ms · %2$s ms, %3$d tampons dans la dernière seconde</item>
         <item quantity="other">%1$s ms · %2$s ms, %3$d tampons dans la dernière seconde</item>
     </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Supprimer définitivement %1$d copie ?</item>
+        <item quantity="other">Supprimer définitivement %1$d copies ?</item>
+        <item quantity="many">Supprimer définitivement %1$d copies ?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Mettre %1$d copie à la corbeille ?</item>
+        <item quantity="other">Mettre %1$d copies à la corbeille ?</item>
+        <item quantity="many">Mettre %1$d copies à la corbeille ?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Supprimer %1$d copie ?</item>
+        <item quantity="other">Supprimer %1$d copies ?</item>
+        <item quantity="many">Supprimer %1$d copies ?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">et %1$d autre groupe</item>
+        <item quantity="other">et %1$d autres groupes</item>
+        <item quantity="many">et %1$d autres groupes</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d copie supprimée. Une reste par groupe.</item>
+        <item quantity="other">%1$d copies supprimées. Une reste par groupe.</item>
+        <item quantity="many">%1$d copies supprimées. Une reste par groupe.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d copie supprimée, dont %2$d définitivement. Une reste par groupe.</item>
+        <item quantity="other">%1$d copies supprimées, dont %2$d définitivement. Une reste par groupe.</item>
+        <item quantity="many">%1$d copies supprimées, dont %2$d définitivement. Une reste par groupe.</item>
+    </plurals>
 </resources>

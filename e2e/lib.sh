@@ -356,6 +356,14 @@ scroll_to() {
     return 1
 }
 
+# From the home screen to the list of all audio files. In the new design the tile opens Ordo Music, whose menu leads on to the list.
+open_audio_list() {
+    scroll_to "Audio" && ui tap "Audio" >/dev/null || return 1
+    wait_on filelist.FileListActivity 4 && return 0
+    ui tap "Weitere Optionen|More options" >/dev/null && ui tap "Als Liste anzeigen|Show as list" >/dev/null &&
+        wait_on filelist.FileListActivity 6
+}
+
 # A row of the open visual choice dialog, which is a NestedScrollView. On a landscape phone the last rows start
 # below the window. The summary of the preference behind the dialog repeats the selected words, so only a row of
 # the dialog counts. Swipes stay on the rows that are already on screen and turn around when the list no longer moves.

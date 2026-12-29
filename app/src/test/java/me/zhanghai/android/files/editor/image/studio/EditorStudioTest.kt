@@ -5,27 +5,44 @@
 
 package me.zhanghai.android.files.editor.image.studio
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Rect
+import android.graphics.RectF
 import android.os.Looper
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
+import me.zhanghai.android.files.editor.image.AiMode
+import me.zhanghai.android.files.editor.image.BrushMask
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.LocalMaskOverlayView
+import me.zhanghai.android.files.editor.image.savedPicturePlace
+import me.zhanghai.android.files.editor.image.ai.ImageAi
+import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
+import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.LinearGradientMask
 import me.zhanghai.android.files.editor.image.LocalAdjustmentOperation
 import me.zhanghai.android.files.editor.image.LookTile
@@ -37,6 +54,7 @@ import me.zhanghai.android.files.testing.resetSnackbarManager
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.getColorByAttr
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,6 +70,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -76,11 +95,11 @@ class EditorStudioTest {
         resetSnackbarManager()
     }
 
-    private fun launch(design: String = "golden", fontScale: Float = 1f) {
+    private fun launch(design: String = "golden", fontScale: Float = 1f, panelBelow: Boolean = false) {
         RuntimeEnvironment.setFontScale(fontScale)
         useRobolectricApplication()
         resetSnackbarManager()
-        defaultSharedPreferences.edit { remove("image_editor_panel_bottom") }
+        defaultSharedPreferences.edit { putBoolean("image_editor_panel_bottom", panelBelow) }
         Settings.DESIGN.putValue(design)
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         val file = temp.newFile("studio.png")
@@ -99,7 +118,7 @@ class EditorStudioTest {
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out" }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
-            Thread.sleep(10)
+            Thread.yield()
         }
     }
 
@@ -334,18 +353,166 @@ class EditorStudioTest {
         assertEquals(changed, part().adjustments)
     }
 
+    private fun openStep(mode: AiMode): AiStepFlow {
+        open(Tool.AI)
+        // Restoring skips the automatic download request. Supply the mask locally below.
+        if (mode == AiMode.SUBJECT) model.aiStepSession = AiStepSession(mode)
+        val fragment = activity.supportFragmentManager.fragments.single()
+        fragment.javaClass.getDeclaredMethod("openAiMode", AiMode::class.java)
+            .apply { isAccessible = true }.invoke(fragment, mode)
+        settle()
+        return fragment.javaClass.getDeclaredField("aiStep").apply { isAccessible = true }.get(fragment) as AiStepFlow
+    }
+
+    private fun action(label: Int) = view<View>(R.id.studioRoot).all().filterIsInstance<TextView>().single {
+        it.isShown && it.text.toString() == activity.getString(label)
+    }
+
+    // The full-screen container alone can stay put while its padding moves the photo and the touch targets.
+    private fun stage(): Pair<Rect, RectF> {
+        val preview = view<ImageView>(R.id.preview)
+        val (x, y) = IntArray(2).also { preview.getLocationInWindow(it) }
+        val room = Rect(x + preview.paddingLeft, y + preview.paddingTop,
+            x + preview.width - preview.paddingRight, y + preview.height - preview.paddingBottom)
+        val picture = RectF(0f, 0f, preview.drawable.intrinsicWidth.toFloat(), preview.drawable.intrinsicHeight.toFloat())
+        preview.imageMatrix.mapRect(picture)
+        picture.offset(room.left.toFloat(), room.top.toFloat())
+        assertFalse(room.isEmpty || picture.isEmpty)
+        return room to picture
+    }
+
+    private fun stroke() {
+        val stage = view<ViewGroup>(R.id.previewContainer)
+        val overlay = stage.children.filterIsInstance<LocalMaskOverlayView>().single()
+        val bounds = overlay.imageBounds
+        assertTrue(overlay.isShown && !bounds.isEmpty)
+        val down = android.os.SystemClock.uptimeMillis()
+        listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP).forEachIndexed { index, event ->
+            val x = bounds.centerX() + (index - 1) * bounds.width() * .05f
+            val touch = MotionEvent.obtain(down, down + index * 30L, event, x, bounds.centerY(), 0)
+            stage.dispatchTouchEvent(touch)
+            touch.recycle()
+        }
+        settle()
+        assertTrue((overlay.mask as BrushMask).strokes.isNotEmpty())
+    }
+
+    private fun paintingKeepsStage(font: Float = 1f, panelBelow: Boolean = false) {
+        launch(fontScale = font, panelBelow = panelBelow)
+        openStep(AiMode.ERASE)
+        val before = stage()
+        val remove = action(R.string.image_editor_ai_erase_run)
+        fun checkRemove(enabled: Boolean) {
+            assertTrue(remove.isShown)
+            assertEquals(enabled, remove.isEnabled)
+            assertEquals(activity.getString(if (enabled) R.string.image_editor_selection_ready
+                else R.string.image_editor_selection_empty), remove.stateDescription)
+            assertEquals(before, stage())
+        }
+        checkRemove(false)
+        stroke()
+        checkRemove(true)
+        stroke()
+        assertEquals(2, model.eraseStrokes.strokes.size)
+        checkRemove(true)
+        action(R.string.image_editor_ai_clear).performClick()
+        settle()
+        assertTrue(model.eraseStrokes.strokes.isEmpty())
+        checkRemove(false)
+
+        mockkObject(ImageAi)
+        try {
+            every { ImageAi.autoMask(any(), any(), any()) } returns FloatArray(64 * 48) { 1f }
+            for (mode in listOf(AiMode.TAP, AiMode.SUBJECT)) {
+                val flow = openStep(mode)
+                val empty = stage()
+                if (mode == AiMode.TAP) assertFalse(action(R.string.image_editor_ai_save_cutout).isEnabled)
+                flow.update(model.uiState.value.copy(aiBusy = true))
+                settle()
+                assertEquals("$mode finding", empty, stage())
+                model.cutoutAuto(ImageAiModel.U2NETP)
+                waitFor { model.hasCutout && !model.uiState.value.aiBusy }
+                settle()
+                assertTrue(action(R.string.image_editor_ai_save_cutout).isEnabled)
+                assertEquals("$mode selected", empty, stage())
+                action(R.string.image_editor_ai_clear).performClick()
+                settle()
+                assertFalse(model.hasCutout)
+                assertEquals("$mode cleared", empty, stage())
+            }
+        } finally {
+            unmockkObject(ImageAi)
+        }
+
+        for (tool in listOf(Tool.HEAL, Tool.LOCAL)) {
+            open(tool)
+            if (tool == Tool.LOCAL) {
+                view<View>(R.id.controls).all().filterIsInstance<AreaCardView>().last().performClick()
+                settle()
+                assertTrue("adjustments before painting", view<View>(R.id.rulerRow).isShown)
+                assertFalse("no extra step", view<View>(R.id.studioAction).isShown)
+            }
+            val panelHeight = view<View>(R.id.controls).height
+            val blank = stage()
+            stroke()
+            assertEquals("$tool panel after painting", panelHeight, view<View>(R.id.controls).height)
+            assertEquals("$tool painted", blank, stage())
+            // These brushes use Undo to clear the last stroke.
+            model.undo()
+            settle()
+            val overlay = view<ViewGroup>(R.id.previewContainer).children.filterIsInstance<LocalMaskOverlayView>().single()
+            assertTrue((overlay.mask as BrushMask).strokes.isEmpty())
+            assertEquals("$tool panel after undo", panelHeight, view<View>(R.id.controls).height)
+            assertEquals("$tool cleared", blank, stage())
+        }
+    }
+
+    // The full pass can finish before the test sees the quick one. Exercise both frames explicitly.
+    @Test @Config(qualifiers = ZOOMED_PHONE)
+    fun quickPreviewKeepsTheSameBoundsAsTheFullPass() {
+        launch(fontScale = 1.5f)
+        open(Tool.HEAL)
+        val fragment = activity.supportFragmentManager.fragments.single()
+        val show = fragment.javaClass.getDeclaredMethod("setPreviewBitmap", ImageEditorUiState::class.java)
+            .apply { isAccessible = true }
+        val state = model.uiState.value
+        val full = requireNotNull(state.preview)
+        val before = stage()
+        val quick = Bitmap.createScaledBitmap(full, full.width / 3, full.height / 3, true)
+        show.invoke(fragment, state.copy(preview = quick, fullPreviewSize = ImageSize(full.width, full.height)))
+        assertEquals("quick", before, stage())
+        // The decoded source and the rendered bitmap may carry different densities.
+        val rendered = Bitmap.createBitmap(full.width, full.height, Bitmap.Config.ARGB_8888).apply {
+            density = activity.resources.displayMetrics.densityDpi * 3 / 2
+        }
+        show.invoke(fragment, state.copy(preview = rendered))
+        assertEquals("full", before, stage())
+    }
+
+    @Test fun thePhotoStaysPutWhilePainting() = paintingKeepsStage()
+
+    @Test @Config(qualifiers = ZOOMED_PHONE)
+    fun paintingOnASmallPhone() = paintingKeepsStage(font = 1.5f)
+
+    @Test @Config(qualifiers = "de-w891dp-h411dp-land-xxhdpi")
+    fun paintingBesideThePanel() = paintingKeepsStage()
+
+    @Test @Config(qualifiers = "de-w891dp-h411dp-land-xxhdpi")
+    fun paintingAboveTheLandscapePanel() = paintingKeepsStage(panelBelow = true)
+
+    @Test @Config(qualifiers = "de-w1280dp-h800dp-land-xhdpi")
+    fun paintingOnATablet() = paintingKeepsStage(font = 1.3f)
+
     @Test
     fun removingAnObjectShowsOneStateAtATime() {
         launch()
-        open(Tool.AI)
-        val fragment = activity.supportFragmentManager.fragments.single()
-        val step = fragment.javaClass.getDeclaredField("aiStep").apply { isAccessible = true }.get(fragment) as AiStepFlow
-        fragment.javaClass.getDeclaredMethod("openAiMode", me.zhanghai.android.files.editor.image.AiMode::class.java)
-            .apply { isAccessible = true }.invoke(fragment, me.zhanghai.android.files.editor.image.AiMode.ERASE)
-        settle()
+        val step = openStep(AiMode.ERASE)
         fun words() = view<View>(R.id.studioRoot).all().filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }.toSet()
+        val brush = activity.getString(R.string.image_editor_brush_size)
+        assertEquals(activity.getString(R.string.image_editor_decrease, brush), view<View>(R.id.minus).contentDescription)
+        assertEquals(activity.getString(R.string.image_editor_increase, brush), view<View>(R.id.plus).contentDescription)
         assertTrue("paint first", "Male über das, was weg soll" in words())
-        assertFalse("nothing to remove yet", "Entfernen" in words())
+        assertFalse("nothing to remove yet", action(R.string.image_editor_ai_erase_run).isEnabled)
         model.eraseStrokes = me.zhanghai.android.files.editor.image.BrushMask(listOf(
             me.zhanghai.android.files.editor.image.BrushStroke(listOf(me.zhanghai.android.files.editor.image.MaskPoint(.5f, .5f)), .1f, .5f)
         ))
@@ -357,6 +524,86 @@ class EditorStudioTest {
         settle()
         assertFalse("working, there is only the way to stop", "Entfernen" in words())
         assertTrue("Abbrechen" in words())
+    }
+
+    @Test
+    fun aCutoutSavesOnceWithoutAQuestionAndTheResultSurvivesRotation() {
+        launch()
+        openStep(AiMode.TAP)
+        mockkObject(ImageAi)
+        try {
+            every { ImageAi.autoMask(any(), any(), any()) } returns FloatArray(64 * 48) { if (it % 64 < 32) 0f else 1f }
+            model.cutoutAuto(ImageAiModel.U2NETP)
+            waitFor { model.hasCutout }
+            model.saveCutout()
+            waitFor { model.uiState.value.hasAi && view<View>(R.id.studioSave).isShown }
+            settle()
+            assertTrue(view<View>(R.id.studioUndo).contentDescription.toString().contains("Hintergrund entfernt"))
+            assertTrue(view<View>(R.id.studioCompare).isEnabled)
+            val original = File(temp.root, "studio.png").readBytes()
+            repeat(2) { view<View>(R.id.studioSave).performClick() }
+            assertTrue(model.uiState.value.run { exportProgress != null || savedCopy })
+            waitFor { model.uiState.value.savedCopy }
+            controller!!.recreate()
+            activity = controller!!.get()
+            settle()
+            val result = ShadowDialog.getLatestDialog() as AlertDialog
+            assertEquals(activity.getString(R.string.share), result.getButton(AlertDialog.BUTTON_NEUTRAL).text)
+            assertEquals(activity.getString(R.string.view), result.getButton(AlertDialog.BUTTON_POSITIVE).text)
+            val file = model.uiState.value.exportedFile!!
+            assertTrue(result.isShowing)
+            checkEditorColours(result)
+            assertEquals("Fertig", result.getButton(AlertDialog.BUTTON_NEGATIVE).text)
+            assertEquals(file.name, result.findViewById<TextView>(R.id.savedName)!!.text)
+            assertEquals(temp.root.name, result.findViewById<TextView>(R.id.savedPlace)!!.text)
+            val words = result.window!!.decorView.all().filterIsInstance<TextView>().map { it.text.toString() }
+            assertTrue("Als neues Bild gespeichert, dein Original bleibt." in words)
+            assertFalse(words.any { file.path in it })
+            waitFor { result.findViewById<ImageView>(R.id.savedThumbnail)!!.drawable != null }
+            assertEquals(2, temp.root.list()!!.size)
+            assertTrue(original.contentEquals(File(temp.root, "studio.png").readBytes()))
+            result.getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            var chooser: Intent? = null
+            waitFor { chooser = shadowOf(activity).nextStartedActivity; chooser != null }
+            assertEquals(Intent.ACTION_CHOOSER, chooser!!.action)
+            @Suppress("DEPRECATION")
+            val send = chooser!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+            @Suppress("DEPRECATION")
+            val stream = send.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
+            assertTrue(stream.toString().contains(file.name))
+            assertTrue(result.isShowing)
+            result.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            settle()
+            assertEquals(file.path, shadowOf(activity).resultIntent!!.getStringExtra(ImageEditorActivity.SAVED_COPY))
+        } finally {
+            unmockkObject(ImageAi)
+        }
+    }
+
+    private fun checkEditorColours(result: AlertDialog) {
+        assertEquals(BAR, result.context.getColorByAttr(com.google.android.material.R.attr.colorSurface))
+        assertEquals(STUDIO_ACCENT.light, result.context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
+    }
+
+    @Test
+    fun savedPicturesUseFolderTitlesAndDoneReturnsToTheList() {
+        launch(design = "classic")
+        fun place(folder: String) = savedPicturePlace(activity, File(folder, "objekt-bearbeitet.jpg"))
+        assertEquals("Bilder › OrdoKiTest", place("/storage/emulated/0/Pictures/OrdoKiTest"))
+        assertEquals("Bilder › Urlaub › Strand", place("/sdcard/Pictures/Urlaub/Strand"))
+        assertEquals(activity.getString(R.string.home_storage_internal), place("/storage/emulated/0"))
+        assertEquals(activity.getString(R.string.backup_target_sd), place("/storage/1234-ABCD"))
+        val fragment = activity.supportFragmentManager.fragments.single()
+        fragment.javaClass.getDeclaredMethod("showExported", File::class.java, Boolean::class.javaPrimitiveType)
+            .apply { isAccessible = true }.invoke(fragment, File(temp.root, "studio.png"), true)
+        val result = ShadowDialog.getLatestDialog() as AlertDialog
+        checkEditorColours(result)
+        result.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        settle()
+        assertTrue(activity.isFinishing)
+        val intent = shadowOf(activity).resultIntent!!
+        assertTrue(intent.getBooleanExtra(ImageEditorActivity.RETURN_TO_LIST, false))
+        assertFalse(intent.hasExtra(ImageEditorActivity.SAVED_COPY))
     }
 
     @Test

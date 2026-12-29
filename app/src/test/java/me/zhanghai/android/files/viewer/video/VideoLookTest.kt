@@ -72,8 +72,7 @@ import org.robolectric.shadows.ShadowEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// 34: from 35 on the platform's round progress drawable does not load with native graphics.
-@Config(sdk = [34], qualifiers = PHONE_DARK)
+@Config(qualifiers = PHONE_DARK)
 class VideoLookTest {
     @get:Rule
     val temp = TemporaryFolder()

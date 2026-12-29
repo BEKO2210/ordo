@@ -15,6 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.BatchRenameDialogBinding
+import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
@@ -30,7 +31,12 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
 
     // The caller passes the files in list order, so the numbers follow what the user sees.
     private val files: List<FileItem>
-        get() = args.files.toList()
+        get() {
+            val selected = args.files.associateBy { it.path }
+            return ImageFileUnits.withoutCompanions(selected.keys.toList()) {
+                selected.getValue(it).attributesNoFollowLinks.isRegularFile
+            }.map(selected::getValue)
+        }
 
     override fun onStart() {
         super.onStart()
@@ -44,7 +50,7 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = BatchRenameDialogBinding.inflate(layoutInflater)
         val files = files
-        val names = files.map { it.name to it.attributes.isDirectory }
+        val names = files.map { it.name to it.attributesNoFollowLinks.isDirectory }
         fun newNames(count: Int = names.size) =
             BatchRename.newNames(names, binding.patternEdit.text.toString(), count = count)
         fun updatePreview() {

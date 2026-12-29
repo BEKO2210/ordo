@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.util
 
+import me.zhanghai.android.files.testing.draws
+import me.zhanghai.android.files.testing.mutate
+import me.zhanghai.android.files.compat.DocumentsContractCompat
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
@@ -30,6 +33,27 @@ import java.net.URI
  */
 @RunWith(RobolectricTestRunner::class)
 class IntentPathUriStringsTest {
+
+    @Test(timeout = 9000)
+    fun wrongParcelableNeverBecomesAUri() {
+        val sample = "file:///a".toByteArray()
+        draws(12605, checkMemory = true, edges = listOf(sample), generate = { mutate(sample) }) { input ->
+            val wrong = Intent(input.decodeToString())
+            val intent = Intent(Intent.ACTION_SEND)
+                .putExtra(DocumentsContractCompat.EXTRA_INITIAL_URI, wrong)
+                .putExtra(Intent.EXTRA_STREAM, wrong)
+                .putExtra("${BuildConfig.APPLICATION_ID}.extra.PATH_URI_LIST", arrayListOf(1, input))
+            assertEquals(null, intent.extraPath)
+            assertTrue(intent.extraPathList.isEmpty())
+            assertEquals(null, intent.saveAsPath)
+            assertEquals(null, intent.getParcelableExtraSafe<Uri>(Intent.EXTRA_STREAM))
+            assertTrue(intent.extraPathUriStrings.none { it == wrong.toString() })
+            val uri = Uri.parse("file:///a")
+            intent.putExtra(DocumentsContractCompat.EXTRA_INITIAL_URI, uri)
+            assertEquals("/a", intent.extraPath.toString())
+        }
+    }
+
     @Before
     fun setUp() {
         useRobolectricApplication()

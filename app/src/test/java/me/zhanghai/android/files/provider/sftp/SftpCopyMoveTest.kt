@@ -17,7 +17,9 @@ import io.mockk.verify
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.Path
+import java8.nio.file.LinkOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.sftp.client.Client
 import me.zhanghai.android.files.provider.sftp.client.ClientException
@@ -29,7 +31,10 @@ import org.junit.After
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class SftpCopyMoveTest {
     private val source = mockk<SftpPath>(relaxed = true)
     private val target = mockk<SftpPath>(relaxed = true)
@@ -45,7 +50,11 @@ class SftpCopyMoveTest {
     fun setUp() {
         mockkObject(Client, ForeignCopyMove)
         // What a copy writes first; it gets the name of the target once it is complete.
-        every { ForeignCopyMove.createThroughPart(target, any()) } answers { secondArg<(Path) -> Unit>()(part) }
+        every { ForeignCopyMove.createThroughPart(target, any()) } answers {
+            secondArg<(Path) -> Unit>()(part)
+            every { Client.lstat(target) } returns FileAttributes.Builder()
+                .withType(FileMode.Type.REGULAR).withPermissions(0x1a4).withSize(3L).build()
+        }
         every { Client.remove(any()) } just runs
     }
 
@@ -118,7 +127,9 @@ class SftpCopyMoveTest {
         every { Client.lstat(target) } throws error(Response.StatusCode.NO_SUCH_FILE)
         every { Client.rename(source, target) } throws error(Response.StatusCode.FAILURE)
         every { Client.readlink(source) } returns "destination"
-        every { Client.symlink(target, "destination") } just runs
+        every { Client.symlink(target, "destination") } answers {
+            every { Client.lstat(target) } returns attributes(FileMode.Type.SYMLINK)
+        }
         every { Client.remove(source) } throws error(Response.StatusCode.CONNECITON_LOST)
         every {
             source.fileSystem.provider().readAttributes(source, any<Class<BasicFileAttributes>>(), any())
@@ -138,5 +149,39 @@ class SftpCopyMoveTest {
         verify { ForeignCopyMove.moveReplacing(source, target, any(), replace) }
         verify(exactly = 0) { Client.remove(target) }
         verify(exactly = 0) { Client.rename(any(), any()) }
+    }
+
+    @Test(timeout = 10_000)
+    fun aChangedSourceIsKeptAndItsStaleCopyIsRemoved() {
+        var size = 3L
+        every { Client.lstat(source) } answers {
+            FileAttributes.Builder().withType(FileMode.Type.REGULAR).withPermissions(0x1a4).withSize(size).build()
+        }
+        every { Client.lstat(target) } throws error(Response.StatusCode.NO_SUCH_FILE)
+        every { Client.lstat(part) } throws error(Response.StatusCode.NO_SUCH_FILE)
+        every { Client.rename(source, target) } throws error(Response.StatusCode.FAILURE)
+        every { Client.setstat(any(), any()) } just runs
+        val input = mockk<SeekableByteChannel>(relaxed = true)
+        var reads = 0
+        every { input.isOpen } returns true
+        every { input.read(any()) } answers {
+            if (reads++ == 0) 3.also { firstArg<ByteBuffer>().put(byteArrayOf(1, 2, 3)) } else -1
+        }
+        val output = mockk<SeekableByteChannel>(relaxed = true)
+        every { output.isOpen } returns true
+        every { output.write(any()) } answers {
+            firstArg<ByteBuffer>().let { buffer -> buffer.remaining().also { buffer.position(buffer.limit()) } }
+        }
+        every { output.close() } answers { size = 4L }
+        every { Client.openByteChannel(source, any(), any()) } returns input
+        every { Client.openByteChannel(part, any(), any()) } returns output
+
+        every { source.fileSystem.provider().newInputStream(source, LinkOption.NOFOLLOW_LINKS) } answers {
+            byteArrayOf(1, 2, 3, 4).inputStream()
+        }
+        assertThrows(FileInUseException::class.java) { SftpCopyMove.move(source, target, replace) }
+
+        verify(exactly = 0) { Client.remove(source) }
+        verify(exactly = 1) { target.fileSystem.provider().delete(target) }
     }
 }

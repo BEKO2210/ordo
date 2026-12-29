@@ -36,6 +36,31 @@ class HiddenUiCacheTrimmerTest {
     }
 
     @Test
+    fun lockingTheVaultDiscardsDecodedPictures() {
+        val session = me.zhanghai.android.files.vault.VaultSession
+        session.unlock {}
+        cache[key] = MemoryCache.Value(Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888))
+        session.lock()
+        assertNull(cache[key])
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(sdk = [28, 29])
+    @OptIn(coil.annotation.ExperimentalCoilApi::class)
+    fun vaultAnimationUsesItsContentUriAndNoCache() {
+        val app = RuntimeEnvironment.getApplication()
+        val uri = android.net.Uri.parse("content://" + app.packageName + ".vault/opaque")
+        val request = coil.request.ImageRequest.Builder(app).data(uri).build().forVaultImage()
+        assertEquals(coil.request.CachePolicy.DISABLED, request.memoryCachePolicy)
+        assertEquals(coil.request.CachePolicy.DISABLED, request.diskCachePolicy)
+        assertNotNull(request.decoderFactory)
+        vaultImageSource(okio.Buffer().writeUtf8("GIF89a"), app, uri).use {
+            assertEquals(uri, (it.metadata as coil.decode.ContentMetadata).uri)
+            assertNull(it.fileOrNull())
+        }
+    }
+
+    @Test
     fun aHiddenUiEmptiesTheCache() {
         HiddenUiCacheTrimmer.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
 
