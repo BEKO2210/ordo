@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.res.ColorStateList
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Environment
@@ -16,9 +17,11 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -29,12 +32,14 @@ import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.filejob.toUserMessage
@@ -53,6 +58,7 @@ import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
+import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
 import me.zhanghai.android.files.util.getStateOrNull
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.putState
@@ -62,6 +68,8 @@ import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.vault.VaultProvider
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
+import kotlin.coroutines.resume
+import org.json.JSONObject
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener {
@@ -96,6 +104,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var draftFileName: String? = null
     private var draftBeforeSave: String? = null
     private var saveAsTarget: Path? = null
+
+    /** The surface to write on; null where only the plain field works. That field holds the text either way. */
+    private var page: TextEditorPage? = null
+    private var isTextShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -164,7 +176,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
         if (Settings.isNewDesign) {
             // A sheet of paper that goes on below the screen, on a wide one as wide as a line reads well.
-            binding.scrollView.apply {
+            for (sheet in listOf(binding.scrollView, binding.pagePane)) sheet.apply {
                 val side = maxOf(0, activity.dpToDimensionPixelSize((resources.configuration.screenWidthDp - PAPER_DP) / 2))
                 updateLayoutParams<ViewGroup.MarginLayoutParams> { setMargins(side, activity.dpToDimensionPixelSize(13), side, 0) }
                 val radius = activity.dpToDimension(21)
@@ -173,6 +185,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     setColor(activity.getColorByAttr(R.attr.ordoCardColor))
                 }
             }
+            // The page fills its frame up to the corners.
+            binding.pagePane.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    val radius = activity.dpToDimension(21)
+                    outline.setRoundRect(0, 0, view.width, view.height + radius.toInt(), radius)
+                }
+            }
+            binding.pagePane.clipToOutline = true
             binding.textEdit.apply {
                 val padding = activity.dpToDimensionPixelSize(if (resources.configuration.screenWidthDp >= PAPER_DP) 34 else 21)
                 setPadding(padding, padding, padding, padding)
@@ -193,6 +213,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val textEditSavedState = viewModel.removeEditTextSavedState()
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
+        }
+        // The vault's text goes into no other process.
+        if (mayKeepUnsavedText(argsFile)) {
+            page = TextEditorPage.create(activity, { binding.textEdit.text!! }, pageListener)?.also {
+                binding.scrollView.isVisible = false
+                binding.pageFrame.addView(it.webView)
+                ThemedFastScroller.create(it.webView)
+            }
         }
         if (savedInstanceState != null) {
             savedInstanceState.getString(STATE_ENCODING)
@@ -240,6 +268,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             draftFileName = TextEditorDrafts.write(text, draftFileName)
             outState.putString(STATE_UNSAVED_TEXT_FILE, draftFileName)
         }
+    }
+
+    override fun onDestroyView() {
+        page?.close()
+        page = null
+        super.onDestroyView()
     }
 
     override fun onDestroy() {
@@ -324,12 +358,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is DataState.Loading -> {
                 binding.progress.fadeInUnsafe()
                 binding.errorText.fadeOutUnsafe()
-                binding.textEdit.fadeOutUnsafe()
+                showText(false)
             }
             is DataState.Success -> {
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
-                binding.textEdit.fadeInUnsafe()
                 if (!viewModel.isTextChanged.value) {
                     val restored = restoredText
                     restoredText = null
@@ -338,6 +371,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                         viewModel.isTextChanged.value = true
                     }
                 }
+                showText(true)
                 trySaveAsTarget()
             }
             is DataState.Error -> {
@@ -348,15 +382,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 val restored = restoredText
                 val changed = viewModel.isTextChanged.value
                 if (restored != null || changed) {
-                    binding.textEdit.fadeInUnsafe()
-                    if (restored != null && !changed) {
-                        isSettingText = true
-                        binding.textEdit.setText(restored)
-                        isSettingText = false
-                    }
+                    if (restored != null && !changed) putText(restored)
+                    showText(true)
                     viewModel.isTextChanged.value = true
                 } else {
-                    binding.textEdit.fadeOutUnsafe()
+                    showText(false)
                 }
                 trySaveAsTarget()
             }
@@ -367,12 +397,89 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         // This is also called after saving because we'll be updating our state of the unchanged
         // text, but we don't want to call TextView.setText() again which resets things like cursor
         // position.
-        if (binding.textEdit.text.toString() != text) {
-            isSettingText = true
-            binding.textEdit.setText(text)
-            isSettingText = false
-        }
+        if (binding.textEdit.text.toString() != text) putText(text)
         viewModel.isTextChanged.value = false
+    }
+
+    private fun putText(text: String?) {
+        isSettingText = true
+        binding.textEdit.setText(text)
+        isSettingText = false
+        page?.open(pageLook())
+    }
+
+    /** Shows or hides the text. The page comes into sight once it has been opened with it. */
+    private fun showText(shown: Boolean) {
+        isTextShown = shown
+        val page = page
+        if (page == null) {
+            binding.textEdit.fadeToVisibilityUnsafe(shown)
+            return
+        }
+        if (shown && !page.isOpen) {
+            if (!page.isOpening) page.open(pageLook())
+            binding.progress.fadeInUnsafe()
+            return
+        }
+        binding.pagePane.fadeToVisibilityUnsafe(shown)
+    }
+
+    private val pageListener = object : TextEditorPage.Listener {
+        override fun onPageOpened() {
+            if (!isTextShown) return
+            binding.progress.fadeOutUnsafe()
+            showText(true)
+            page?.webView?.requestFocus()
+        }
+
+        override fun onPageLost(wasOpen: Boolean) {
+            page = null
+            binding.pagePane.isVisible = false
+            binding.scrollView.isVisible = true
+            if (isTextShown) binding.progress.fadeOutUnsafe()
+            showText(isTextShown)
+            if (wasOpen) showToast(R.string.text_editor_page_lost)
+        }
+
+        override fun onPageKey(key: String) {
+            when (key) {
+                "save" -> save()
+            }
+        }
+    }
+
+    /** The page looks like the plain field: its size, colours and margins. */
+    private fun pageLook(): JSONObject {
+        val context = binding.root.context
+        val field = binding.textEdit
+        val density = resources.displayMetrics.density
+        val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+        val colors = mapOf(
+            "text" to field.currentTextColor,
+            "paper" to context.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground),
+            "muted" to context.getColorByAttr(android.R.attr.textColorSecondary),
+            "accent" to accent,
+            "mark" to ColorUtils.setAlphaComponent(accent, 0x40),
+            "error" to context.getColorByAttr(androidx.appcompat.R.attr.colorError)
+        ).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
+        val fileName = argsFile.fileName?.toString().orEmpty()
+        return JSONObject().put("label", fileName)
+            .put("prose", MimeType.guessFromPath(fileName).value in PROSE_TYPES)
+            .put("readOnly", args.readOnly).put("numbers", false).put("wrap", true)
+            .put("size", (field.textSize / density).toDouble()).put("padding", (field.paddingLeft / density).toDouble())
+            .put("rtl", resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+            .put("colors", JSONObject(colors))
+    }
+
+    /** Whether the field now holds exactly what is shown; false when the page did not answer and is gone. */
+    internal suspend fun settle(): Boolean {
+        val page = page ?: return true
+        return suspendCancellableCoroutine { continuation -> page.read { continuation.resume(it) } }
+    }
+
+    /** Runs [block] once the field holds exactly what is shown, and not at all when that cannot be told. */
+    private fun settled(block: () -> Unit) {
+        page?.read { if (it) block() } ?: block()
     }
 
     private fun onIsTextChangedChanged(changed: Boolean) {
@@ -433,7 +540,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         viewModel.reload()
     }
 
-    private fun save(lossyConfirmed: Boolean = false) {
+    private fun save(lossyConfirmed: Boolean = false) = settled { saveSettled(lossyConfirmed) }
+
+    private fun saveSettled(lossyConfirmed: Boolean) {
         val text = binding.textEdit.text.toString()
         if (canSaveAs(
                 args.readOnly, viewModel.textState.value, viewModel.writeFileState.value,
@@ -472,6 +581,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun trySaveAsTarget() {
+        if (saveAsTarget != null) settled(::saveToTarget)
+    }
+
+    private fun saveToTarget() {
         val path = saveAsTarget ?: return
         if (!this::binding.isInitialized || viewModel.textState.value is DataState.Loading ||
             !viewModel.isTextChanged.value || !viewModel.writeFileState.value.isReady) {
@@ -496,6 +609,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 if (state.argument.first != argsFile) {
                     argsFile = state.argument.first
                     externalFileStorageRoots = null
+                    page?.setLook(pageLook())
                 }
                 // Older than the file now: it must not come back if the next draft cannot be written. One written while
                 // the file was being saved holds newer text and stays.
@@ -568,6 +682,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 }
 
 private const val PAPER_DP = 720
+
+/** Written for people: letters of their own width, the keyboard's suggestions, no brackets that close by themselves. */
+private val PROSE_TYPES = setOf("text/plain", "text/markdown", MimeType.GENERIC.value)
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_UNSAVED_TEXT = "unsaved_text"

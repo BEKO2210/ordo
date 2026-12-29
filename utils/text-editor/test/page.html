@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The built page driven over its port like the app does (test/page.sh). The mirror here follows TextEditorPage.kt. -->
+<html>
+<head><meta charset="utf-8"><title>page</title></head>
+<body>
+<script src="editor.js"></script>
+<script>
+const failures = [], messages = []
+let mirror = "", selection = [], step = 0
+const channel = new MessageChannel()
+onerror = message => failures.push("error: " + message)
+const post = message => channel.port1.postMessage(JSON.stringify(message))
+const waiting = []
+channel.port1.onmessage = ({ data }) => {
+  const message = JSON.parse(data)
+  messages.push(message)
+  if (message.type == "change") {
+    for (const [from, to, text] of message.changes) mirror = mirror.slice(0, from) + text + mirror.slice(to)
+    if (mirror.length != message.length) failures.push(`length ${mirror.length}, not ${message.length}`)
+  } else if (message.type == "text") mirror = message.text
+  else if (message.type == "state") selection = message.selection
+  for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].type == message.type) waiting.splice(i, 1)[0].done(message)
+}
+const next = type => new Promise(done => waiting.push({ type, done }))
+const equal = (what, actual, expected) => {
+  if (JSON.stringify(actual) != JSON.stringify(expected)) failures.push(`${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`)
+}
+const look = { label: "a.txt", prose: false, readOnly: false, numbers: true, wrap: false, size: 14, padding: 13, rtl: false,
+  colors: { text: "#000000ff" } }
+let generation = 0
+async function open(text, more = {}, at = [0, 0]) {
+  mirror = text
+  post({ type: "open", generation: ++generation, text, selection: at, nonce: "n", look: { ...look, ...more } })
+  const opened = await next("opened")
+  equal("opened", [opened.text, opened.generation], [text, generation])
+}
+const act = (name, argument) => post({ type: "do", name, argument })
+async function read(expected) {
+  post({ type: "read", id: ++step })
+  const { id, text } = await next("read")
+  equal("id", id, step)
+  equal("read", text, expected)
+  equal("mirror", mirror, expected)
+}
+const search = (query, jump = true) => post({ type: "find", query: { search: "", replace: "", ...query }, jump })
+
+async function run() {
+  await open("eins\r\nzwei\nzwei\r\n", {}, [6, 6])
+  act("insert", "(")
+  await read("eins\r\n(zwei\nzwei\r\n")
+  act("undo")
+  await read("eins\r\nzwei\nzwei\r\n")
+  act("redo")
+  act("undo")
+
+  search({ search: "ZWEI", replace: "2" })
+  let found = await next("found")
+  equal("found", [found.valid, found.index, found.count, found.more], [true, 1, 2, false])
+  equal("the match is selected", selection, [6, 10])
+  act("next")
+  found = await next("found")
+  equal("next", [found.index, selection], [2, [11, 15]])
+  act("previous")
+  act("replace")
+  await read("eins\r\n2\nzwei\r\n")
+  search({ search: "ZWEI", caseSensitive: true })
+  equal("case", (await next("found")).count, 0)
+  search({ search: "zwe", wholeWord: true })
+  equal("word", (await next("found")).count, 0)
+  search({ search: "[", regexp: true })
+  equal("a broken expression", (await next("found")).valid, false)
+  search({ search: "(ei)(n)", regexp: true, replace: "$2$1" })
+  await next("found")
+  act("replaceAll")
+  await read("neis\r\n2\nzwei\r\n")
+  search({ search: ".", replace: "$1\\n" })
+  equal("a point is a point", (await next("found")).count, 0)
+  post({ type: "find", query: null })
+
+  // More places than are reported one by one; line endings stay.
+  await open("ab\r\n".repeat(150) + "ab\n")
+  search({ search: "b", replace: "c" })
+  await next("found")
+  act("replaceAll")
+  await read("ac\r\n".repeat(150) + "ac\n")
+  act("undo")
+  await read("ab\r\n".repeat(150) + "ab\n")
+
+  await open("a\n\tb\n")
+  act("line", 2)
+  act("indent")
+  await read("a\n\t\tb\n")
+  act("line", 99)
+  await read("a\n\t\tb\n")
+  equal("the last line", selection, [6, 6])
+  await open("a\n  b\n")
+  act("indent")
+  await read("  a\n  b\n")
+
+  // The text is never HTML, and what may not be changed is not.
+  const nasty = "<img src=x onerror=\"failures.push('ran')\"><script>failures.push('ran')<\/script>\r\n</pre>"
+  await open(nasty, { readOnly: true, prose: true })
+  equal("no element of the file's", document.querySelectorAll("img, .cm-editor script").length, 0)
+  equal("read only", document.getElementById("textEdit").getAttribute("contenteditable"), "false")
+  search({ search: "img", replace: "x" })
+  await next("found")
+  act("replaceAll")
+  await read(nasty)
+  post({ type: "look", look: { ...look, wrap: true, numbers: false } })
+  await read(nasty)
+}
+run().catch(e => failures.push("" + e)).then(() => { document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
+setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 8000)
+
+const connect = new Event("message")
+Object.defineProperty(connect, "ports", { value: [channel.port2] })
+dispatchEvent(connect)
+</script>
+</body>
+</html>

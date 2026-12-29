@@ -333,6 +333,11 @@ class TextEditorActivity : AppActivity(), PageActivity {
                         checkDraft(path)
                         for ((editor, model) in editors) if (model.file.value.toUri() == uri) editor.cover(uri)
                         for ((viewer, document) in pdfs) if (document == uri) viewer.coverForVault()
+                        // A letter typed right before may still be on its way from the page.
+                        for ((editor, model) in editors) if (model.file.value.toUri() == uri && !editor.fragment.settle()) {
+                            throw FileInUseException(path.toString())
+                        }
+                        checkDraft(path)
                     }
                 }
             } catch (e: Exception) {

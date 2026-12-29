@@ -1,4 +1,9 @@
-# Text editor: external files
+# Text editor: security
+
+How the editor keeps a file's text intact and other people's text harmless. First which files it opens for other apps, then
+[the page it writes on](#the-page).
+
+## External files
 
 `TextEditorActivity` is exported so another app can offer a text document to Ordo. An external
 launch accepts only one of these targets:
@@ -34,3 +39,31 @@ Ordo's own file-list, archive cache, vault, edit, open-as-text, and background-n
 the non-exported `TextEditorInternalActivity` trampoline (also offered as an initial intent of the
 chooser, so picking Ordo's editor there keeps working). That boundary keeps internal virtual and
 private paths working without making them acceptable to another app.
+
+## The page
+
+The writing surface is CodeMirror 6 in a WebView (`viewer/text/TextEditorPage.kt`, source in `utils/text-editor`, built page in
+`app/src/main/assets/text-editor`). The bars, the menu, the dialogs, reading and saving are Ordo's own.
+
+**The text stays in the app.** The plain field (`textEdit`) is hidden and holds the text; draft, rotation, process death, encoding
+and the check for a file changed elsewhere work on it as they do without a page.
+
+- Opening: the page gets the text and sends it back. It is shown only if both are equal, character by character.
+- Writing: the page reports each change at once as offsets and text of the file itself, with the new length. A change that does
+  not fit has the whole text read again.
+- Saving: the page sends all it shows. Exactly this text is saved, in the encoding chosen. If the page does not answer within 5 seconds,
+  nothing is written; the plain field takes over with the last text reported.
+- Line endings: CodeMirror counts every line break as one character. `utils/text-editor/src/endings.js` remembers breaks that
+  are written differently from most in the file, also through undo. New lines get the ending most of the file has. The test edits
+  1500 random texts with mixed endings and compares after every step.
+- Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
+- The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,
+  or when its process ends. Text from the vault always uses it, so that it goes into no other process.
+
+**The page reaches nothing.** A `WebViewAssetLoader` serves `index.html` and `editor.js`, every other address gets a 403.
+Network loads are blocked, file and content access, DOM storage and location are off, navigation is refused. The content security policy
+is `default-src 'none'; script-src 'self'` and a nonce per page for styles. App and page talk over one `WebMessagePort`; there is no
+JavaScript interface. The app checks type, offsets and length of each message. The file's text reaches CodeMirror as data, never as HTML.
+
+`TextEditorPageTest` plays a page that lies, breaks or falls silent. `utils/text-editor/check.sh` rebuilds the page from locked
+packages (`npm ci --ignore-scripts`) and compares it with the one in the repository; building Ordo needs neither Node nor network for it.
