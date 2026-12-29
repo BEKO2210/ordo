@@ -59,7 +59,9 @@ object ImageAi {
                 "has_mask_input" to (floatArrayOf(0f) to longArrayOf(1)),
                 "orig_im_size" to (floatArrayOf(picture.height.toFloat(), picture.width.toFloat()) to longArrayOf(2))
             )).getValue("masks")
-            return FloatArray(logits.size) { 1f / (1f + exp(-logits[it])) }
+            for (i in logits.indices) logits[i] = 1f / (1f + exp(-logits[i]))
+            cleanCutoutMask(logits, picture.width, picture.height, points)
+            return logits
         }
 
         override fun close() = decoder.close()
@@ -72,6 +74,7 @@ object ImageAi {
         val mask = model.load(context).use {
             it.run(mapOf("image" to (planes to longArrayOf(1, 3, side.toLong(), side.toLong())))).getValue("mask")
         }
+        cleanCutoutMask(mask, side, side)
         return resizePlane(mask, side, side, picture.width, picture.height)
     }
 

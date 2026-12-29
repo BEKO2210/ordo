@@ -18,8 +18,6 @@ import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
-import me.zhanghai.android.files.editor.image.autoAdjust
-import me.zhanghai.android.files.editor.image.histogramOf
 
 /** What the AI studio offers. The two that need no model work on every device. */
 internal enum class AiCard(val title: Int, val text: Int, val icon: Int, val needsModel: Boolean = true) {
@@ -43,7 +41,7 @@ internal class AiHint(val before: Bitmap, val after: Bitmap)
 internal object AiHints {
     private const val EDGE = 640
 
-    fun make(picture: Bitmap): Map<AiCard, AiHint> {
+    fun make(picture: Bitmap, automatic: EditRecipe): Map<AiCard, AiHint> {
         val scale = minOf(1f, EDGE / maxOf(picture.width, picture.height).toFloat())
         val width = (picture.width * scale).roundToInt().coerceAtLeast(1)
         val height = (picture.height * scale).roundToInt().coerceAtLeast(1)
@@ -55,7 +53,7 @@ internal object AiHints {
             AiCard.TAP to AiHint(base, onChequers(base, .16f, .24f)),
             AiCard.ERASE to AiHint(withStroke(base), base),
             AiCard.UPSCALE to AiHint(coarse(base), base),
-            AiCard.AUTO to AiHint(base, corrected(base)),
+            AiCard.AUTO to AiHint(base, if (automatic.operations.isEmpty()) base else BitmapRecipeRenderer.render(base, automatic)),
             AiCard.HEAL to AiHint(withSpots(base), base)
         )
     }
@@ -111,12 +109,6 @@ internal object AiHints {
             base, (base.width * edge).roundToInt().coerceAtLeast(1), (base.height * edge).roundToInt().coerceAtLeast(1), true
         )
         return Bitmap.createScaledBitmap(small, base.width, base.height, false)
-    }
-
-    private fun corrected(base: Bitmap): Bitmap {
-        val pixels = IntArray(base.width * base.height)
-        base.getPixels(pixels, 0, base.width, 0, 0, base.width, base.height)
-        return BitmapRecipeRenderer.render(base, EditRecipe(autoAdjust(histogramOf(pixels, 2))))
     }
 
     private fun withSpots(base: Bitmap): Bitmap = copy(base).also { out ->

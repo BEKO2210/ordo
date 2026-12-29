@@ -134,6 +134,22 @@ class ImageEditorState(
         endChange()
     }
 
+    /** Preserve manual saturation and apply the checked colour/light order even after a slider was used. */
+    internal fun applyAuto(operations: List<EditOperation>) {
+        if (operations.all { it.isNeutral() }) return
+        val colour = recipe.operations.filterIsInstance<VibranceSaturationOperation>().lastOrNull()
+        endChange()
+        beginChange()
+        val replaced = operations.map { it.type }
+        recipe = EditRecipe(recipe.operations.filterNot { it.type in replaced })
+        for (operation in operations) {
+            if (operation is VibranceSaturationOperation && colour != null) {
+                set(colour.copy(vibrance = maxOf(colour.vibrance, operation.vibrance)))
+            } else set(operation)
+        }
+        endChange()
+    }
+
     fun updateHeal(operation: HealOperation, final: Boolean = true) {
         geometryGestureBase = null
         val before = recipe
