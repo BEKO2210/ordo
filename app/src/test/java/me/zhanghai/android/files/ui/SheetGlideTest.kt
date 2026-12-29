@@ -21,8 +21,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.util.ReflectionHelpers
-import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 /** A sheet of another height starts where it was and glides to its place; without motion it is simply there. */
 @RunWith(RobolectricTestRunner::class)
@@ -46,9 +44,9 @@ class SheetGlideTest {
     fun tearDown() = setDurationScale(1f)
 
     // The system's switch, not Ordo's setting: that one reaches the next test late or, after a garbage collection, not at all.
-    private fun setDurationScale(scale: Float) = ReflectionHelpers.callStaticMethod<Unit>(
-        ValueAnimator::class.java, "setDurationScale", ClassParameter.from(Float::class.javaPrimitiveType, scale)
-    )
+    private fun setDurationScale(scale: Float) {
+        ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, scale)
+    }
 
     private fun rest() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
 
