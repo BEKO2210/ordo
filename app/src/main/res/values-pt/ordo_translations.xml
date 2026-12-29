@@ -598,7 +598,6 @@
     <string name="navigation_app_subtitle">Reprodutor e biblioteca</string>
     <string name="launcher_images_label">Ordo Imagens</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">Notas</string>
     <string name="launcher_music_summary">Ícone próprio na sua lista de apps, direto para sua biblioteca de músicas</string>
     <string name="launcher_video_summary">Ícone próprio na sua lista de apps, direto para todos os seus vídeos</string>
     <string name="launcher_images_summary">Ícone próprio na sua lista de apps, direto para suas imagens e o editor</string>
@@ -746,6 +745,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Oferecer envio de relatórios de falha</string>
     <string name="settings_offer_crash_reports_summary">Depois que o Ordo fechar inesperadamente, perguntar uma vez se você quer enviar um relatório por e-mail. Nada é enviado sem você tocar para confirmar.</string>

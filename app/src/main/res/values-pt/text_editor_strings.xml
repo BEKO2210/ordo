@@ -31,4 +31,29 @@
     <string name="text_editor_link">Link</string>
     <string name="text_editor_table">Tabela</string>
     <string name="text_editor_open_link">Abrir este link?</string>
+    <string name="text_editor_draft_back">Suas alterações não salvas estão de volta</string>
+    <string name="text_home_notes">Notas</string>
+    <string name="text_home_code">Código e dados</string>
+    <string name="text_home_logs">Registros</string>
+    <string name="text_home_all">Todos</string>
+    <string name="text_home_folders">Pastas</string>
+    <string name="text_home_edited">Editados recentemente</string>
+    <string name="text_home_line">Linha %1$s</string>
+    <string name="text_home_access">Permita o acesso ao armazenamento para que o Ordo encontre seus textos.</string>
+    <string name="text_home_empty">Ainda não há textos neste dispositivo. Toque no sinal de mais para escrever um.</string>
+    <string name="text_home_search_hint">Pesquisar nomes e textos</string>
+    <string name="text_home_new">Novo texto</string>
+    <string name="text_home_new_name">Nova nota</string>
+    <string name="text_home_discard_message">O que você escreveu sem salvar será perdido. O arquivo em si fica como está.</string>
+    <string name="navigation_text_subtitle">Notas e código</string>
+    <string name="launcher_text_summary">Ícone próprio na sua lista de apps, direto para seus textos</string>
+    <string name="settings_text_writing">Escrita</string>
+    <string name="settings_text_wrap_summary">Desativado: linhas longas continuam para o lado</string>
+    <string name="settings_text_remember">Lembrar textos editados</string>
+    <string name="settings_text_remember_summary">“Editados recentemente” leva você de volta à linha em que estava. Arquivos ocultos e do cofre nunca aparecem.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d texto</item>
+        <item quantity="many">%d textos</item>
+        <item quantity="other">%d textos</item>
+    </plurals>
 </resources>

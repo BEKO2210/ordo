@@ -323,7 +323,7 @@ class HomeCustomizeDialogFragmentTest {
             (HomeCategory.entries.map { it.titleRes } + listOf(
                 R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash,
                 R.string.navigation_ftp_server, R.string.home_tile_analysis, R.string.navigation_vault,
-                R.string.home_cloud
+                R.string.home_cloud, R.string.ordo_text_title
             )).map { string(it) },
             tileRows().map { it.title.text.toString() }
         )
@@ -339,7 +339,7 @@ class HomeCustomizeDialogFragmentTest {
             val info = AccessibilityNodeInfoCompat.wrap(row.root.createAccessibilityNodeInfo())
             assertTrue(name, info.isCheckable && info.isChecked == row.check.isChecked)
         }
-        assertEquals(HomeTiles.KEYS - "VIDEOS" - "TRASH" - "FTP" - "CLOUD", ticked())
+        assertEquals(HomeTiles.KEYS - "VIDEOS" - "TRASH" - "FTP" - "CLOUD" - "TEXT", ticked())
     }
 
     @Test
@@ -361,7 +361,7 @@ class HomeCustomizeDialogFragmentTest {
         for (key in listOf("IMAGES", "SCREENSHOTS", "APPS", "VAULT", "CLOUD")) tap(key)
         assertEquals(setOf("IMAGES", "SCREENSHOTS", "APPS", "VAULT", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
         assertEquals(setOf("FTP"), Settings.HOME_EXTRA_TILES.valueCompat)
-        assertEquals(HomeTiles.KEYS - "IMAGES" - "SCREENSHOTS" - "APPS" - "ANALYSIS" - "VAULT" - "CLOUD", ticked())
+        assertEquals(HomeTiles.KEYS - "IMAGES" - "SCREENSHOTS" - "APPS" - "ANALYSIS" - "VAULT" - "CLOUD" - "TEXT", ticked())
 
         for (key in listOf("FTP", "IMAGES", "SCREENSHOTS", "VAULT", "CLOUD")) tap(key)
         assertEquals(emptySet<String>(), Settings.HOME_EXTRA_TILES.valueCompat)
@@ -393,7 +393,7 @@ class HomeCustomizeDialogFragmentTest {
         controller.recreate()
         idle()
 
-        assertEquals(HomeTiles.KEYS - "IMAGES" - "FTP" - "ANALYSIS" - "CLOUD", ticked())
+        assertEquals(HomeTiles.KEYS - "IMAGES" - "FTP" - "ANALYSIS" - "CLOUD" - "TEXT", ticked())
         assertEquals(setOf("IMAGES", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
     }
 

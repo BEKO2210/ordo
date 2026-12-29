@@ -31,4 +31,29 @@
     <string name="text_editor_link">Lien</string>
     <string name="text_editor_table">Tableau</string>
     <string name="text_editor_open_link">Ouvrir ce lien ?</string>
+    <string name="text_editor_draft_back">Vos modifications non enregistrées sont de retour</string>
+    <string name="text_home_notes">Notes</string>
+    <string name="text_home_code">Code et données</string>
+    <string name="text_home_logs">Journaux</string>
+    <string name="text_home_all">Tous</string>
+    <string name="text_home_folders">Dossiers</string>
+    <string name="text_home_edited">Modifiés récemment</string>
+    <string name="text_home_line">Ligne %1$s</string>
+    <string name="text_home_access">Autorisez l’accès au stockage pour qu’Ordo trouve vos textes.</string>
+    <string name="text_home_empty">Aucun texte sur cet appareil pour l’instant. Touchez le plus pour en écrire un.</string>
+    <string name="text_home_search_hint">Rechercher dans les noms et les textes</string>
+    <string name="text_home_new">Nouveau texte</string>
+    <string name="text_home_new_name">Nouvelle note</string>
+    <string name="text_home_discard_message">Ce que vous avez écrit sans l’enregistrer sera perdu. Le fichier reste tel quel.</string>
+    <string name="navigation_text_subtitle">Notes et code</string>
+    <string name="launcher_text_summary">Sa propre icône dans votre liste d’applications, accès direct à vos textes</string>
+    <string name="settings_text_writing">Écriture</string>
+    <string name="settings_text_wrap_summary">Désactivé : les longues lignes continuent sur le côté</string>
+    <string name="settings_text_remember">Mémoriser les textes modifiés</string>
+    <string name="settings_text_remember_summary">« Modifiés récemment » vous ramène à la ligne où vous étiez. Les fichiers masqués et ceux du coffre-fort n’y figurent jamais.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d texte</item>
+        <item quantity="many">%d textes</item>
+        <item quantity="other">%d textes</item>
+    </plurals>
 </resources>

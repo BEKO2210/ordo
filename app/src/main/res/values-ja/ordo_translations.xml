@@ -598,7 +598,6 @@
     <string name="navigation_app_subtitle">プレーヤーとライブラリ</string>
     <string name="launcher_images_label">Ordo 画像</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">メモ</string>
     <string name="launcher_music_summary">アプリ一覧に専用アイコンを追加し、音楽ライブラリを直接開きます</string>
     <string name="launcher_video_summary">アプリ一覧に専用アイコンを追加し、すべての動画を直接開きます</string>
     <string name="launcher_images_summary">アプリ一覧に専用アイコンを追加し、画像やエディターを直接開きます</string>
@@ -746,6 +745,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">クラッシュレポートの送信を確認</string>
     <string name="settings_offer_crash_reports_summary">Ordo が予期せず終了したとき、レポートをメールで送信するか一度だけ確認します。タップしない限り送信されません。</string>

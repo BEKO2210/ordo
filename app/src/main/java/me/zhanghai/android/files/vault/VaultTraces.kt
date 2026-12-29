@@ -55,7 +55,9 @@ import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
@@ -83,6 +85,8 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
 
     init {
         TextEditorActivity.checkDraft(path)
+        // Its unsaved text would stay outside of the vault.
+        if (TextDrafts.holds(path)) throw FileInUseException(path.toString())
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         snapshot.collect(path, kept, removals)
     }
@@ -376,10 +380,11 @@ private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean
     if (!fromPlayer) attempt { VideoPlayerActivity.forget(uris) }
     // A PDF open beside the file list can queue another page save during the move.
     attempt { PdfPageStore(application).forget(uris) }
+    attempt { TextPlaceStore(application).forget(uris) }
     // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
     if (journaled) for (name in listOf(
         PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
-        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME
+        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, TextPlaceStore.PREFERENCES_NAME
     )) attempt {
         if (!application.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit()) {
             throw IOException("Cannot flush playback state")
@@ -412,7 +417,7 @@ private fun attempt(action: () -> Unit) = TraceCleanup().attempt(action)
 private val FILE_PREFERENCES = mapOf(
     VideoResumeStore.PREFERENCES_NAME to 2, VideoWatchedStore.PREFERENCES_NAME to 1,
     SubtitleStore.PREFERENCES_NAME to 0, PictureAdjustStore.PREFERENCES_NAME to 0, LoudnessAnalysis.CACHE_NAME to 2,
-    PdfPageStore.PREFERENCES_NAME to 0
+    PdfPageStore.PREFERENCES_NAME to 0, TextPlaceStore.PREFERENCES_NAME to 0
 )
 
 /** Counted from the end: the name of a file may have a "|" too. */

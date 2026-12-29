@@ -31,4 +31,30 @@
     <string name="text_editor_link">Ссылка</string>
     <string name="text_editor_table">Таблица</string>
     <string name="text_editor_open_link">Открыть эту ссылку?</string>
+    <string name="text_editor_draft_back">Несохранённые изменения восстановлены</string>
+    <string name="text_home_notes">Заметки</string>
+    <string name="text_home_code">Код и данные</string>
+    <string name="text_home_logs">Журналы</string>
+    <string name="text_home_all">Все</string>
+    <string name="text_home_folders">Папки</string>
+    <string name="text_home_edited">Недавно изменённые</string>
+    <string name="text_home_line">Строка %1$s</string>
+    <string name="text_home_access">Разрешите доступ к хранилищу, чтобы Ordo нашёл ваши тексты.</string>
+    <string name="text_home_empty">На этом устройстве пока нет текстов. Нажмите плюс, чтобы написать первый.</string>
+    <string name="text_home_search_hint">Искать в названиях и текстах</string>
+    <string name="text_home_new">Новый текст</string>
+    <string name="text_home_new_name">Новая заметка</string>
+    <string name="text_home_discard_message">Всё, что вы написали, но не сохранили, будет потеряно. Сам файл останется как есть.</string>
+    <string name="navigation_text_subtitle">Заметки и код</string>
+    <string name="launcher_text_summary">Отдельный значок в списке приложений — сразу к вашим текстам</string>
+    <string name="settings_text_writing">Письмо</string>
+    <string name="settings_text_wrap_summary">Выключено: длинные строки уходят в сторону</string>
+    <string name="settings_text_remember">Запоминать изменённые тексты</string>
+    <string name="settings_text_remember_summary">«Недавно изменённые» возвращает к строке, где вы остановились. Скрытые файлы и файлы из сейфа там никогда не появляются.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d текст</item>
+        <item quantity="few">%d текста</item>
+        <item quantity="many">%d текстов</item>
+        <item quantity="other">%d текста</item>
+    </plurals>
 </resources>

@@ -48,6 +48,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.gallery.ImagesLauncherActivity
 import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
 val navigationItems: List<NavigationItem?>
@@ -100,7 +101,8 @@ private val builtInAppItems: List<NavigationItem>
         return listOf(
             BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
             BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent())
+            BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent()),
+            BuiltInAppItem(BuiltInApp.TEXT, TextLauncherActivity::class.createIntent())
         ).filter { it.app.name in shown }
     }
 
@@ -127,7 +129,11 @@ private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : 
 
     // Tells the app apart from the Music and Movies folders further down.
     override fun getSubtitle(context: Context): String = context.getString(
-        if (app == BuiltInApp.IMAGES) R.string.navigation_images_subtitle else R.string.navigation_app_subtitle
+        when (app) {
+            BuiltInApp.IMAGES -> R.string.navigation_images_subtitle
+            BuiltInApp.TEXT -> R.string.navigation_text_subtitle
+            else -> R.string.navigation_app_subtitle
+        }
     )
 
     override fun onClick(listener: Listener) {

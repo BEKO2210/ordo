@@ -31,4 +31,28 @@
     <string name="text_editor_link">Link</string>
     <string name="text_editor_table">Tabelle</string>
     <string name="text_editor_open_link">Diesen Link öffnen?</string>
+    <string name="text_editor_draft_back">Deine ungespeicherten Änderungen sind wieder da</string>
+    <string name="text_home_notes">Notizen</string>
+    <string name="text_home_code">Code und Daten</string>
+    <string name="text_home_logs">Protokolle</string>
+    <string name="text_home_all">Alle</string>
+    <string name="text_home_folders">Ordner</string>
+    <string name="text_home_edited">Zuletzt bearbeitet</string>
+    <string name="text_home_line">Zeile %1$s</string>
+    <string name="text_home_access">Erlaube den Zugriff auf den Speicher, damit Ordo deine Texte findet.</string>
+    <string name="text_home_empty">Noch keine Texte auf diesem Gerät. Tippe auf das Plus, um einen zu schreiben.</string>
+    <string name="text_home_search_hint">Namen und Texte durchsuchen</string>
+    <string name="text_home_new">Neuer Text</string>
+    <string name="text_home_new_name">Neue Notiz</string>
+    <string name="text_home_discard_message">Was du geschrieben, aber nicht gespeichert hast, geht verloren. Die Datei selbst bleibt, wie sie ist.</string>
+    <string name="navigation_text_subtitle">Notizen und Code</string>
+    <string name="launcher_text_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen Texten</string>
+    <string name="settings_text_writing">Schreiben</string>
+    <string name="settings_text_wrap_summary">Aus: Lange Zeilen laufen zur Seite weiter</string>
+    <string name="settings_text_remember">Bearbeitete Texte merken</string>
+    <string name="settings_text_remember_summary">„Zuletzt bearbeitet“ führt dich zurück zu der Zeile, in der du warst. Versteckte Dateien und Dateien im Tresor stehen dort nie.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d Text</item>
+        <item quantity="other">%d Texte</item>
+    </plurals>
 </resources>

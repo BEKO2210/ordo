@@ -1,0 +1,112 @@
+#!/bin/bash
+# Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
+# farm: timeout=900
+# Ordo Text as an app of its own, WRITES: creates /storage/emulated/0/Documents/ordo-e2e-textapp with a note, a program, a log and
+# a hidden note, and removes it again.
+# Starts Ordo Text through its icon: every text of the folder is listed, the hidden one is not; the kinds and the folders sort them;
+# the search finds a word inside a text; a text opens on a card of its own, a second one beside it, and the first one again on the
+# card it has; unsaved text stays under "Not saved" when its card is closed, comes back with the text and is thrown away; what was
+# saved is listed as last edited with its line; the plus asks for folder and name; Back leads to the first page, Home to Ordo.
+. "$(dirname "$0")/lib.sh" "$@"
+DIR=/storage/emulated/0/Documents/ordo-e2e-textapp
+WORD=5318008
+EDITOR=viewer.text.TextEditorActivity
+tmp=$(mktemp -d)
+FILES="e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt e2e-neu.txt"
+scan() { a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$1" >/dev/null 2>&1; }
+cleanup() {
+    a shell am force-stop "$PKG"
+    [ -n "${SWITCHED_ON:-}" ] && text_switch
+    a shell "rm -rf $DIR"; local f; for f in $FILES; do scan "$DIR/$f"; done
+    rm -rf "$tmp"
+}
+trap cleanup EXIT
+printf 'eins\nzwei ordoE2Einnen\ndrei\n' > "$tmp/e2e-notiz.md"
+printf 'fun main() = println(1)\n' > "$tmp/e2e-programm.kt"
+printf 'ok\n' > "$tmp/e2e-geraet.log"
+printf 'geheim ordoE2Einnen\n' > "$tmp/.e2e-geheim.txt"
+a shell "rm -rf $DIR; mkdir -p $DIR"
+for f in e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt; do push_checked "$tmp/$f" "$DIR/$f" || exit 3; scan "$DIR/$f"; done
+wake; grant; a logcat -b crash -c; a shell am force-stop "$PKG"
+
+# The first page is not exported: it is started through its launcher alias, which exists only while the icon is on.
+text_alias() {
+    a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" |
+        tr -d '\r' | grep -o "[^ ]*launcher\.Text[A-Za-z]*" | head -1
+}
+text_switch() {
+    a shell am start -W -n "$PKG/me.zhanghai.android.files.settings.SettingsActivity" >/dev/null; guard
+    ui tap "Eingebaute Apps|Built-in apps" >/dev/null; ui wait "Ordo Musik|Ordo Music" 8 >/dev/null; guard
+    local before; before=$(text_alias)
+    for _ in 1 2 3 4; do ui has "Ordo Text" title && break; swipe_up; done
+    ui tap "Ordo Text" title >/dev/null
+    local end=$((SECONDS + 8)); while [ "$(text_alias)" = "$before" ] && [ $SECONDS -lt $end ]; do sleep 0.5; done
+    a shell am force-stop "$PKG"
+}
+TEXT=$(text_alias)
+if [ -z "$TEXT" ]; then
+    SWITCHED_ON=1; text_switch; TEXT=$(text_alias)
+    check_or_abort "Ordo Text is switched on in Settings" test -n "$TEXT"
+fi
+HOME_PAGE=launcher.${TEXT##*launcher.}
+start() { a shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$TEXT" >/dev/null; }
+on_home() { on "$HOME_PAGE" || on viewer.text.home.TextLauncherActivity; }
+begin=$(date +%s%3N); start
+check_or_abort "Ordo Text opens its first page" eventually 8 on_home
+guard
+# In a full phone the new files are the newest texts: they stand at the top.
+check_or_abort "the note is listed" eventually 15 ui has e2e-notiz.md
+echo "INFO the texts of this phone were listed after $(($(date +%s%3N) - begin)) ms, screen reading included"
+not_listed() { ! ui has "$1"; }
+check "a hidden text is not" not_listed .e2e-geheim.txt
+
+kind() { ui tap "$1" >/dev/null; sleep 1; guard; }
+kind "Protokolle|Logs"
+check "the logs have the log" ui has e2e-geraet.log
+check "and not the program" not_listed e2e-programm.kt
+kind "Alle|All"
+
+ui tap action_search >/dev/null; sleep 1
+type_text ordoE2Einnen; sleep 1
+check "a word inside a text finds it" eventually 60 ui has e2e-notiz.md
+check "the others are not found" not_listed e2e-programm.kt
+check "nor the hidden one that has the word" not_listed .e2e-geheim.txt
+ime_off; back; sleep 1
+ui has e2e-programm.kt || back
+
+open_row() { ui tap "$1" nameText >/dev/null; check_or_abort "$1 opens" eventually 8 on $EDITOR; ui wait textEdit 15 >/dev/null; guard; }
+open_row e2e-notiz.md
+ui tap textEdit >/dev/null; sleep 1.5; type_text "$WORD"; sleep 1
+unsaved() { ui has "Nicht gespeichert|Not saved|*e2e-notiz.md"; }
+check "typed text is unsaved" unsaved
+start; sleep 1.5
+check "the icon leads to the first page while the text stays open" eventually 6 on_home
+check "it says that the text is not saved" eventually 8 ui has "Nicht gespeichert|Not saved"
+open_row e2e-programm.kt
+check "a second text is open beside it" ui has "e2e-programm.kt|*e2e-programm.kt"
+back; sleep 1.5
+check "back leads to the first page" eventually 6 on_home
+open_row e2e-notiz.md
+check "the first one is on its card as it was left" unsaved
+# Its card and its process end: the text is kept.
+start; sleep 1.5; a shell am force-stop "$PKG"; start
+check "unsaved text is listed after everything was closed" eventually 10 ui has "Nicht gespeichert|Not saved"
+open_row e2e-notiz.md
+check "and comes back with its file" unsaved
+on_disk() { [ "$(a shell "grep -c '$1' $DIR/$2" | tr -d '\r')" = "$3" ]; }
+check "the file itself has not changed" on_disk "$WORD" e2e-notiz.md 0
+ui tap action_save >/dev/null
+check "saved, it is in the file" eventually 8 on_disk "$WORD" e2e-notiz.md 1
+back; sleep 1.5
+check "the text is listed as last edited" eventually 8 ui has "Zuletzt bearbeitet|Last edited"
+check "and nothing as unsaved" not_listed "Nicht gespeichert|Not saved"
+
+ui tap "Neuer Text|New text" >/dev/null; sleep 1.5; guard
+check_or_abort "a new text asks for folder and name" ui wait action_create 8
+back; sleep 1; on_home || back
+check "leaving that leads back" eventually 6 on_home
+ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
+check "the menu leads to Ordo" ui has "Startseite|Home"
+ui tap "Startseite|Home" >/dev/null
+check "and Ordo opens" eventually 8 on home.
+finish

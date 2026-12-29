@@ -31,4 +31,28 @@
     <string name="text_editor_link">लिंक</string>
     <string name="text_editor_table">टेबल</string>
     <string name="text_editor_open_link">यह लिंक खोलें?</string>
+    <string name="text_editor_draft_back">आपके बिना सहेजे बदलाव वापस आ गए हैं</string>
+    <string name="text_home_notes">नोट्स</string>
+    <string name="text_home_code">कोड और डेटा</string>
+    <string name="text_home_logs">लॉग</string>
+    <string name="text_home_all">सभी</string>
+    <string name="text_home_folders">फ़ोल्डर</string>
+    <string name="text_home_edited">हाल ही में बदले गए</string>
+    <string name="text_home_line">लाइन %1$s</string>
+    <string name="text_home_access">स्टोरेज का ऐक्सेस दें ताकि Ordo आपके टेक्स्ट ढूंढ सके।</string>
+    <string name="text_home_empty">इस डिवाइस पर अभी कोई टेक्स्ट नहीं है। लिखने के लिए प्लस पर टैप करें।</string>
+    <string name="text_home_search_hint">नाम और टेक्स्ट में खोजें</string>
+    <string name="text_home_new">नया टेक्स्ट</string>
+    <string name="text_home_new_name">नया नोट</string>
+    <string name="text_home_discard_message">आपने जो लिखा पर सहेजा नहीं, वह खो जाएगा। फ़ाइल जैसी है वैसी ही रहेगी।</string>
+    <string name="navigation_text_subtitle">नोट्स और कोड</string>
+    <string name="launcher_text_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपके टेक्स्ट तक</string>
+    <string name="settings_text_writing">लिखना</string>
+    <string name="settings_text_wrap_summary">बंद: लंबी लाइनें किनारे की ओर चलती रहती हैं</string>
+    <string name="settings_text_remember">बदले गए टेक्स्ट याद रखें</string>
+    <string name="settings_text_remember_summary">“हाल ही में बदले गए” आपको उसी लाइन पर वापस ले जाता है। छिपी हुई और वॉल्ट की फ़ाइलें यहाँ कभी नहीं दिखतीं।</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d टेक्स्ट</item>
+        <item quantity="other">%d टेक्स्ट</item>
+    </plurals>
 </resources>

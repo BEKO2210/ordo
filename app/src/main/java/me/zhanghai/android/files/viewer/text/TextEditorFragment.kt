@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.StrictMode
+import android.text.Selection
 import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -63,6 +64,7 @@ import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
+import me.zhanghai.android.files.ui.gestureEdges
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.createViewIntent
@@ -382,11 +384,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
      * text never leaves the editor: where the gesture is off, that is nothing but a small edge.
      */
     private fun onGestureEdges(insets: WindowInsetsCompat) {
-        val gestures = insets.getInsets(WindowInsetsCompat.Type.systemGestures())
         // Bars at the side are left out by the frame around the sheet already.
-        val frame = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-        gestureLeft = maxOf(0, gestures.left - frame.left)
-        gestureRight = maxOf(0, gestures.right - frame.right)
+        insets.gestureEdges().let {
+            gestureLeft = it.left
+            gestureRight = it.right
+        }
         val edge = binding.root.context.dpToDimensionPixelSize(TEXT_EDGE_DP)
         binding.textEdit.run { setPadding(gestureLeft + edge, paddingTop, gestureRight + edge, paddingBottom) }
         binding.findBar.root.run {
@@ -432,6 +434,43 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private val hasKeyBar: Boolean
         get() = !args.readOnly && resources.configuration.screenHeightDp >= KEY_BAR_MIN_HEIGHT_DP
+
+    override fun onStop() {
+        super.onStop()
+
+        if (requireActivity().isChangingConfigurations || args.readOnly || !mayRemember(argsFile, externalFileStorageRoots)) return
+        keepDraft()
+        // A letter still on its way from the page follows.
+        if (isPageWritable) page!!.read(patient = true) { keepDraft() }
+        // Before the text was read there is no place in it.
+        if (viewModel.textState.value is DataState.Success) TextPlaceStore.leave(argsFile, currentLine(), edited = viewModel.isTextChanged.value)
+    }
+
+    private var keptText: String? = null
+
+    /** Unsaved text outlives its editor, whichever way that ends, until it is saved or thrown away. */
+    private fun keepDraft() {
+        if (!viewModel.isTextChanged.value || viewModel.isDiscarded) return
+        val text = binding.textEdit.text.toString()
+        if (text == keptText) return
+        keptText = text
+        viewModel.hasKeptDraft = true
+        val stamp = viewModel.stampForDraft()
+        TextDrafts.keep(argsFile, TextDraft(
+            text, viewModel.encoding.value.name(), currentLine(), stamp?.first?.toMillis(), stamp?.second ?: 0, viewModel.digestForDraft()
+        ))
+    }
+
+    private fun forgetDraft() {
+        keptText = null
+        viewModel.hasKeptDraft = false
+        if (mayRemember(argsFile, externalFileStorageRoots)) TextDrafts.forget(argsFile)
+    }
+
+    /** Counted from 0. */
+    private fun currentLine(): Int = binding.textEdit.run {
+        lineCount(text!!.substring(0, selectionEnd.coerceIn(0, text!!.length))) - 1
+    }
 
     override fun onDestroyView() {
         linkDialog?.dismiss()
@@ -552,8 +591,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (!isStateSaved) ConfirmCloseDialogFragment.show(this)
     }
 
+    /** The text is saved, or it is thrown away. */
     override fun finish() {
-        if (viewModel.isGoingHome) goHomeNow() else requireActivity().finish()
+        if (viewModel.isTextChanged.value || viewModel.hasKeptDraft) forgetDraft()
+        viewModel.isDiscarded = true
+        if (viewModel.isGoingHome) goHomeNow() else (requireActivity() as TextEditorActivity).leave()
     }
 
     /** Home ends the screens above it, this one too. */
@@ -562,6 +604,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             isHomeAllowed = false
             return false
         }
+        // A card of its own stays where it is, with all that is typed in it.
+        if ((requireActivity() as TextEditorActivity).isDocument) return false
         if (!viewModel.isTextChanged.value && !isPageWritable) return false
         beforeLeaving {
             viewModel.isGoingHome = true
@@ -681,7 +725,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
                 if (!viewModel.isTextChanged.value) {
-                    val restored = restoredText
+                    val restored = restoredText ?: takeKeptDraft()
                     restoredText = null
                     setText(restored ?: state.data)
                     if (restored != null) {
@@ -696,7 +740,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
                 binding.errorText.text = state.throwable.toUserMessage(requireContext())
-                val restored = restoredText
+                val restored = restoredText ?: takeKeptDraft()
                 val changed = viewModel.isTextChanged.value
                 if (restored != null || changed) {
                     if (restored != null && !changed) putText(restored)
@@ -708,6 +752,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 trySaveAsTarget()
             }
         }
+    }
+
+    /** What was typed before and left without saving (TextDrafts). It is said, for the text is not what the file holds. */
+    private fun takeKeptDraft(): String? {
+        val draft = viewModel.keptDraft ?: return null
+        viewModel.keptDraft = null
+        showToast(R.string.text_editor_draft_back)
+        return draft.text
     }
 
     private fun setText(text: String?) {
@@ -722,6 +774,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         isSettingText = true
         binding.textEdit.setText(text)
         isSettingText = false
+        viewModel.takePlace()?.let { line -> Selection.setSelection(binding.textEdit.text!!, lineStart(text.orEmpty(), line)) }
         if (!viewModel.isPageLeaving.value) page?.open(pageLook())
     }
 
@@ -896,6 +949,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     override fun reload() {
+        if (viewModel.isTextChanged.value || viewModel.hasKeptDraft) forgetDraft()
         viewModel.isTextChanged.value = false
         viewModel.reload()
     }
@@ -1004,7 +1058,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 // Keystrokes after the snapshot must stay dirty, or the saved bytes replace them.
                 if (savedTextIsCurrent(binding.textEdit.text.toString(), state.argument.second)) {
                     showWritten(state.argument.second, state.result)
+                    forgetDraft()
                 }
+                if (mayRemember(argsFile, externalFileStorageRoots)) TextPlaceStore.leave(argsFile, currentLine(), edited = true)
                 updateSaveMenuItem()
                 updateTitle()
             }

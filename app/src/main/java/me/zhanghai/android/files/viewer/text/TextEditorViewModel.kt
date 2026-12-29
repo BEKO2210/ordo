@@ -25,6 +25,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.provider.common.newInputStream
@@ -53,6 +54,19 @@ class TextEditorViewModel(
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
     private var skipLoadFile: Path? = null
+
+    /** What was left unsaved in this file, to be shown instead of it; and the line to begin at. */
+    internal var keptDraft: TextDraft? = null
+    private var place: Int? = null
+
+    fun takePlace(): Int? = place.also { place = null }
+    private var isMemoryRead = false
+
+    /** Whether a draft of this file is kept (TextDrafts) that this editor stands for. */
+    var hasKeptDraft = false
+
+    /** The text was thrown away: leaving the screen does not keep it. */
+    var isDiscarded = false
 
     private class TextSource(
         val bytes: ByteArray, val savedText: String? = null, val charset: Charset? = null,
@@ -96,9 +110,28 @@ class TextEditorViewModel(
         }
     }
 
+    private suspend fun readMemory(file: Path) {
+        if (isMemoryRead || !mayRemember(file, externalFileStorageRoots)) return
+        isMemoryRead = true
+        // The saved state of this very editor knows better.
+        val isRestored = draftStamp != null || draftDigest != null
+        val (draft, line) = runInterruptible(Dispatchers.IO) {
+            val draft = if (isRestored) null else TextDrafts.read(file)
+            draft to (draft?.line ?: TextPlaceStore(application).read(file.toUri().toString()))
+        }
+        place = line
+        if (draft == null) return
+        draftStamp = draft.stampMillis?.let { FileTime.fromMillis(it) to draft.stampSize }
+        draftDigest = draft.digest
+        if (Charset.isSupported(draft.encoding)) encoding.value = Charset.forName(draft.encoding)
+        keptDraft = draft
+        hasKeptDraft = true
+    }
+
     private suspend fun mapFileToBytesState(file: Path) {
         _bytesState.value = _bytesState.value.toLoading()
         try {
+            readMemory(file)
             var stamp: Pair<FileTime, Long>? = null
             val (bytes, digest) = runInterruptible(Dispatchers.IO) {
                 // Before reading: a change during the read then shows as a change, never as none.

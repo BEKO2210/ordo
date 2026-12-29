@@ -598,7 +598,6 @@
     <string name="navigation_app_subtitle">Pemutar dan koleksi</string>
     <string name="launcher_images_label">Ordo Gambar</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">Catatan</string>
     <string name="launcher_music_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke koleksi musik Anda</string>
     <string name="launcher_video_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke semua video Anda</string>
     <string name="launcher_images_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke gambar Anda dan editor</string>
@@ -746,6 +745,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Tawarkan laporan crash</string>
     <string name="settings_offer_crash_reports_summary">Setelah Ordo tertutup secara tidak terduga, tanyakan sekali apakah Anda ingin mengirim laporan lewat email. Tidak ada yang dikirim tanpa ketukan Anda.</string>

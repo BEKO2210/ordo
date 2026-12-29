@@ -635,7 +635,6 @@
     <string name="save_as_title">Speichern als</string>
     <string name="save_as_error">Fehler beim Speichern der Datei</string>
     <string name="save_as_success_format">\"%1$s\" wurde in \"%2$s\" gespeichert</string>
-    <string name="text_editor_title">Textbearbeitung</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo öffnet für andere Apps nur Dateien im gemeinsamen Speicher oder von einer anderen App freigegebene Inhalte.</string>

@@ -40,6 +40,7 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.showSoftInput
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.vault.VaultProvider
 import org.json.JSONArray
 import org.json.JSONObject
@@ -1129,6 +1130,99 @@ class TextEditorPageTest {
         launch(file, state)
         assertEquals("eins", page().listen().text)
         assertTrue("$dialogText", dialogText != null)
+    }
+
+    // What outlives an editor. The paths of these tests are no files of the phone, so the rule for those is said yes to; it has a test of its own.
+
+    private fun remembering(block: () -> Unit) {
+        mockkStatic(::mayRemember)
+        try {
+            every { mayRemember(any(), any()) } returns true
+            block()
+        } finally {
+            unmockkStatic(::mayRemember)
+        }
+    }
+
+    private fun launchLocal(file: File, document: Boolean = false) {
+        if (document) {
+            TextEditorActivity.openDocument(RuntimeEnvironment.getApplication(), nio(file))
+            controllers += Robolectric.buildActivity(TextEditorActivity::class.java, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+        } else {
+            val intent = Intent(RuntimeEnvironment.getApplication(), TextEditorActivity::class.java)
+            intent.extraPath = nio(file)
+            TextEditorActivity.markInternal(intent)
+            controllers += Robolectric.buildActivity(TextEditorActivity::class.java, intent)
+        }
+        controllers.last().setup()
+    }
+
+    private fun draftOf(file: File) = TextDrafts.read(nio(file))
+
+    private fun lineOf(file: File): Int? = TextPlaceStore(RuntimeEnvironment.getApplication()).read(nio(file).toUri().toString())
+
+    /** Swiped away with unsaved text: opened again, by whichever way, it is there, says so, and can be saved. */
+    @Test
+    fun unsavedTextOutlivesItsEditor() = remembering {
+        val file = textFile("a.txt", "eins\r\nzwei\r\n".toByteArray())
+        launchLocal(file)
+        page().listen().run {
+            type(6, 6, "neu ")
+            say("state") { put("selection", JSONArray(listOf(10, 10))).put("undo", true).put("redo", false) }
+        }
+        idle()
+        controllers.last().pause().stop().destroy()
+        assertEquals("eins\r\nneu zwei\r\n", draftOf(file)!!.text)
+        assertEquals(1, draftOf(file)!!.line)
+        assertEquals("eins\r\nzwei\r\n", file.readText())
+        FilePlaceStore.drain()
+        assertEquals(1, lineOf(file))
+
+        launchLocal(file)
+        val again = page().listen()
+        assertEquals("eins\r\nneu zwei\r\n", again.text)
+        assertEquals(activity.getString(R.string.text_editor_draft_back), ShadowToast.getTextOfLatestToast())
+        assertEquals("*a.txt", activity.title.toString())
+        assertEquals("at the line it was left at", 6, field.selectionStart)
+        save(again)
+        runJobs { file.readText() == "eins\r\nneu zwei\r\n" }
+        idleMainUntil { draftOf(file) == null }
+        controllers.last().pause().stop().destroy()
+        assertNull("saved: nothing is kept", draftOf(file))
+    }
+
+    @Test
+    fun textThatIsThrownAwayIsNotKept() = remembering {
+        val file = textFile("a.txt", "eins".toByteArray())
+        launchLocal(file, document = true)
+        page().listen().type(0, 0, "x")
+        controllers.last().pause().stop()
+        assertEquals("xeins", draftOf(file)!!.text)
+        controllers.last().start().resume()
+        (activity.supportFragmentManager.fragments.first() as TextEditorFragment).finish()
+        assertTrue(activity.isFinishing)
+        assertEquals("back to the first page of Ordo Text", me.zhanghai.android.files.viewer.text.home.TextLauncherActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity.component!!.className)
+        controllers.last().pause().stop().destroy()
+        assertNull(draftOf(file))
+    }
+
+    /** Hidden files, the vault and what other apps hand over leave nothing behind. */
+    @Test
+    fun onlyFilesOfThePhoneThatAreInSightAreRemembered() {
+        val file = Paths.get("/storage/emulated/0/Documents/a.txt")
+        assertTrue(mayRemember(file, null))
+        assertFalse(mayRemember(file, listOf("/storage/emulated/0")))
+        for (path in listOf("/storage/emulated/0/.geheim/a.txt", "/storage/emulated/0/.a.txt", "/storage/emulated/0/.OrdoTrash/x/a.txt",
+            RuntimeEnvironment.getApplication().filesDir.path + "/a.txt")) assertFalse(path, mayRemember(Paths.get(path), null))
+        assertFalse(mayRemember(nio(File("/a.txt")), null))
+    }
+
+    @Test
+    fun aLineIsFoundWhateverEndsTheOnesBefore() {
+        val text = "a\r\nb\rc\n\nd"
+        assertEquals(listOf(0, 3, 5, 7, 8, 8), (0..5).map { lineStart(text, it) })
+        for (line in 0..4) assertEquals(line + 1, lineCount(text.substring(0, lineStart(text, line))))
     }
 
     /** A link into nowhere: there is no file whose name could stand there. */

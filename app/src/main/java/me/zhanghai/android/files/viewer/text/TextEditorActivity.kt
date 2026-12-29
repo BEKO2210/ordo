@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.app.ActivityManager
 import android.app.Dialog
 import android.content.ComponentName
 import android.content.Context
@@ -18,6 +19,7 @@ import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.view.View
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
@@ -46,7 +48,9 @@ import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
@@ -60,6 +64,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 
 class TextEditorActivity : AppActivity(), PageActivity {
     private lateinit var fragment: TextEditorFragment
@@ -78,6 +83,12 @@ class TextEditorActivity : AppActivity(), PageActivity {
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
 
+        if (intent.getBooleanExtra(EXTRA_DOCUMENT, false)) {
+            @Suppress("DEPRECATION")
+            setTaskDescription(ActivityManager.TaskDescription(
+                intent.extraPath?.fileName?.toString(), getDrawable(R.mipmap.ic_launcher_text)!!.toBitmap(96, 96)
+            ))
+        }
         // Same as VaultActivity: screenshots and the recent-apps preview stay empty outside debug builds.
         if (shouldSecureViewer(BuildConfig.DEBUG, intent.extraPathUriStrings, packageName)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -145,6 +156,19 @@ class TextEditorActivity : AppActivity(), PageActivity {
     override fun onPostResume() {
         super.onPostResume()
         if (validationAccepted) addEditorFragment()
+    }
+
+    /** This text was opened as a document from Ordo Text: it has a card of its own, and back leads there. */
+    val isDocument: Boolean
+        get() = internalLaunch && intent.getBooleanExtra(EXTRA_DOCUMENT, false)
+
+    fun leave() {
+        if (isDocument) {
+            startActivitySafe(Intent(this, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finishAndRemoveTask()
+        } else {
+            finish()
+        }
     }
 
     private fun cover(uri: URI) {
@@ -367,6 +391,18 @@ class TextEditorActivity : AppActivity(), PageActivity {
                     }
                 }
             }
+        }
+
+        private const val EXTRA_DOCUMENT = "me.zhanghai.android.files.viewer.text.extra.DOCUMENT"
+
+        /** Opens [file] beside whatever else is open. If it is open like this already, its card comes to the front as it is. */
+        internal fun openDocument(context: Context, file: Path) {
+            val intent = file.createOpenIntent(MimeType.guessFromPath(file.toString()))
+                .setClass(context, TextEditorActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT).putExtra(EXTRA_DOCUMENT, true)
+            intent.extraPath = file
+            markInternal(intent)
+            context.startActivitySafe(intent)
         }
 
         internal fun markInternal(intent: Intent) {

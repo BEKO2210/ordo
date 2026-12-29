@@ -31,4 +31,29 @@
     <string name="text_editor_link">Enlace</string>
     <string name="text_editor_table">Tabla</string>
     <string name="text_editor_open_link">¿Abrir este enlace?</string>
+    <string name="text_editor_draft_back">Tus cambios sin guardar están de vuelta</string>
+    <string name="text_home_notes">Notas</string>
+    <string name="text_home_code">Código y datos</string>
+    <string name="text_home_logs">Registros</string>
+    <string name="text_home_all">Todos</string>
+    <string name="text_home_folders">Carpetas</string>
+    <string name="text_home_edited">Editados recientemente</string>
+    <string name="text_home_line">Línea %1$s</string>
+    <string name="text_home_access">Permite el acceso al almacenamiento para que Ordo encuentre tus textos.</string>
+    <string name="text_home_empty">Aún no hay textos en este dispositivo. Toca el signo más para escribir uno.</string>
+    <string name="text_home_search_hint">Buscar en nombres y textos</string>
+    <string name="text_home_new">Texto nuevo</string>
+    <string name="text_home_new_name">Nota nueva</string>
+    <string name="text_home_discard_message">Se perderá lo que escribiste sin guardar. El archivo queda como está.</string>
+    <string name="navigation_text_subtitle">Notas y código</string>
+    <string name="launcher_text_summary">Icono propio en tu lista de apps, directo a tus textos</string>
+    <string name="settings_text_writing">Escritura</string>
+    <string name="settings_text_wrap_summary">Desactivado: las líneas largas siguen hacia el lado</string>
+    <string name="settings_text_remember">Recordar textos editados</string>
+    <string name="settings_text_remember_summary">«Editados recientemente» te lleva a la línea donde estabas. Los archivos ocultos y los de la bóveda nunca aparecen.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d texto</item>
+        <item quantity="many">%d textos</item>
+        <item quantity="other">%d textos</item>
+    </plurals>
 </resources>

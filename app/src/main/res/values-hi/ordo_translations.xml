@@ -628,7 +628,6 @@
     <string name="navigation_app_subtitle">प्लेयर और लाइब्रेरी</string>
     <string name="launcher_images_label">Ordo Images</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">नोट्स</string>
     <string name="launcher_music_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपकी म्यूज़िक लाइब्रेरी के लिए</string>
     <string name="launcher_video_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपके सभी वीडियो के लिए</string>
     <string name="launcher_images_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपकी तस्वीरों और एडिटर के लिए</string>
@@ -776,6 +775,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">क्रैश रिपोर्ट का विकल्प दें</string>
     <string name="settings_offer_crash_reports_summary">Ordo के अचानक बंद होने के बाद, एक बार पूछें कि क्या ईमेल से रिपोर्ट भेजनी है। आपके टैप किए बिना कुछ भी नहीं भेजा जाता।</string>
@@ -1280,7 +1280,6 @@
     <string name="save_as_title">इस रूप में सेव करें</string>
     <string name="save_as_error">फ़ाइल सेव करते समय गड़बड़ी हुई</string>
     <string name="save_as_success_format">“%1$s” को “%2$s” में सेव कर दिया गया है</string>
-    <string name="text_editor_title">टेक्स्ट एडिटर</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo केवल सामान्य स्टोरेज की फ़ाइलें या किसी दूसरे ऐप द्वारा शेयर की गई सामग्री ही खोलता है।</string>

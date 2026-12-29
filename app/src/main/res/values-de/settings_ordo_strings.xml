@@ -100,7 +100,6 @@
     <string name="navigation_app_subtitle">Player und Bibliothek</string>
     <string name="launcher_images_label">Ordo Bilder</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">Notizen</string>
     <string name="launcher_music_summary">Eigenes Symbol in deiner App-Liste, direkt zu deiner Musiksammlung</string>
     <string name="launcher_video_summary">Eigenes Symbol in deiner App-Liste, direkt zu all deinen Videos</string>
     <string name="launcher_images_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen Bildern und dem Editor</string>
@@ -290,5 +289,6 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
 </resources>

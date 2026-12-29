@@ -73,3 +73,14 @@ internal fun lineCount(text: String): Int {
     for (i in text.indices) if (text[i] == '\n' && (i == 0 || text[i - 1] != '\r') || text[i] == '\r') count++
     return count
 }
+
+/** Where the [line] starts, counted from 0 as [lineCount] counts from 1; the last one for a line that is not there any more. */
+internal fun lineStart(text: String, line: Int): Int {
+    var start = 0
+    repeat(line) {
+        val end = text.indexOfAny(charArrayOf('\n', '\r'), start)
+        if (end < 0) return start
+        start = if (text.startsWith("\r\n", end)) end + 2 else end + 1
+    }
+    return start
+}

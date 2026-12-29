@@ -1,0 +1,29 @@
+# Ordo Text as an app of its own
+
+Ordo Text shows every text on the device and opens each on a card of its own. They are always the normal files; Ordo keeps no collection of its own. How the
+editor itself works is described in [TEXT-EDITOR-SECURITY.md](../TEXT-EDITOR-SECURITY.md).
+
+**Ways in:** its own icon (Settings › “Built-in apps”, eight colours, off by default), the side menu and the “Ordo Text” tile on the home screen (hidden by
+default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target `viewer.text.home.TextLauncherActivity`, not exported.
+
+**First page, from top to bottom:**
+
+- **Not saved:** texts whose editor was left without saving, also when their card was swiped away. A tap brings them back with their line, a long press offers
+  “Discard”.
+- **Last edited:** up to eight texts that were written on, with the line one was in. It can be switched off in Ordo Text’s settings; that clears the list.
+- **All texts**, newest first, by notes, code and data, logs, or by folder.
+
+The search looks at the names first, then into the texts (`ContentSearch`, the same as in the file list, files up to 20 MB). The plus asks for folder and name in
+Ordo’s file list; a file that exists is only opened, never replaced.
+
+**Where the list comes from:** the index that Android keeps anyway (MediaStore), read in one pass as for the home screen (`HomeRepository.loadFiles`). Ordo does not
+walk through all folders again for it. It is read in the background.
+
+**No traces:** Ordo Text remembers nothing of files in the vault, hidden files, files of other apps, or files on servers and in archives (`mayRemember`). When a file
+moves into the vault, its entry goes; with unsaved text it is not taken in. What the file list does not show, Ordo Text does not show either
+(`TextLibrary.isShown`).
+
+**Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo
+Text, “Home” in the menu to Ordo.
+
+**Tests:** `TextLibraryTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; device: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

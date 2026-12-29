@@ -584,7 +584,6 @@
     <string name="save_as_title">Mentés mint</string>
     <string name="save_as_error">Hiba a fájl mentése során</string>
     <string name="save_as_success_format">“%1$s” el lett mentve a “%2$s” helyre</string>
-    <string name="text_editor_title">Szövegszerkesztő</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Mentve</string>

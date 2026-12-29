@@ -1,5 +1,7 @@
 # Ordo Text: security
 
+What Ordo Text is and shows: [ORDO-TEXT.md](ORDO-TEXT.md).
+
 How Ordo's text editor keeps a file's text intact and other people's text harmless. First which files it opens for other apps, then
 [the page it writes on](#the-page).
 
@@ -64,6 +66,11 @@ and the check for a file changed elsewhere work on it as they do without a page.
 - When the phone is turned, the old page tells its last letters before the new one is opened. When the app goes to the background, the
   page is asked at once; what it tells after the state was saved goes into a draft file named in that state. What remains: letters
   that are still on their way when Android ends the process within these few milliseconds.
+- Unsaved text also outlives its editor. Whenever the editor goes to the background, the text goes into `text-drafts` in the app's own folder
+  that no backup takes along (`TextDrafts`, one per file, written beside the old one and put in its place). It comes back when the file is opened again,
+  from anywhere, says so, and goes only when it is saved or thrown away. It keeps what the file was then, so that saving asks if the file is another one
+  by now. A file with unsaved text does not move into the vault: the text would stay outside.
+- Nothing is remembered of a file in the vault, a hidden one, one on a server or in an archive, or one that another app handed over (`mayRemember`).
 - A draft that cannot be restored is said.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,

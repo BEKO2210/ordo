@@ -31,4 +31,27 @@
     <string name="text_editor_link">Tautan</string>
     <string name="text_editor_table">Tabel</string>
     <string name="text_editor_open_link">Buka tautan ini?</string>
+    <string name="text_editor_draft_back">Perubahan Anda yang belum disimpan telah kembali</string>
+    <string name="text_home_notes">Catatan</string>
+    <string name="text_home_code">Kode dan data</string>
+    <string name="text_home_logs">Log</string>
+    <string name="text_home_all">Semua</string>
+    <string name="text_home_folders">Folder</string>
+    <string name="text_home_edited">Terakhir diedit</string>
+    <string name="text_home_line">Baris %1$s</string>
+    <string name="text_home_access">Izinkan akses penyimpanan agar Ordo dapat menemukan teks Anda.</string>
+    <string name="text_home_empty">Belum ada teks di perangkat ini. Ketuk tanda plus untuk menulis.</string>
+    <string name="text_home_search_hint">Cari di nama dan teks</string>
+    <string name="text_home_new">Teks baru</string>
+    <string name="text_home_new_name">Catatan baru</string>
+    <string name="text_home_discard_message">Yang Anda tulis tetapi belum disimpan akan hilang. Filenya sendiri tetap seperti semula.</string>
+    <string name="navigation_text_subtitle">Catatan dan kode</string>
+    <string name="launcher_text_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke teks Anda</string>
+    <string name="settings_text_writing">Menulis</string>
+    <string name="settings_text_wrap_summary">Nonaktif: baris panjang berlanjut ke samping</string>
+    <string name="settings_text_remember">Ingat teks yang diedit</string>
+    <string name="settings_text_remember_summary">“Terakhir diedit” membawa Anda kembali ke baris terakhir. File tersembunyi dan file di brankas tidak pernah muncul di sana.</string>
+    <plurals name="text_home_count">
+        <item quantity="other">%d teks</item>
+    </plurals>
 </resources>

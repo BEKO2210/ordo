@@ -31,4 +31,27 @@
     <string name="text_editor_link">連結</string>
     <string name="text_editor_table">表格</string>
     <string name="text_editor_open_link">要開啟此連結嗎？</string>
+    <string name="text_editor_draft_back">未儲存的變更已還原</string>
+    <string name="text_home_notes">筆記</string>
+    <string name="text_home_code">程式碼和資料</string>
+    <string name="text_home_logs">記錄檔</string>
+    <string name="text_home_all">全部</string>
+    <string name="text_home_folders">資料夾</string>
+    <string name="text_home_edited">最近編輯</string>
+    <string name="text_home_line">第 %1$s 行</string>
+    <string name="text_home_access">請允許存取儲存空間，讓 Ordo 找到你的文字。</string>
+    <string name="text_home_empty">此裝置上還沒有文字。點一下加號寫一篇。</string>
+    <string name="text_home_search_hint">搜尋名稱和內文</string>
+    <string name="text_home_new">新增文字</string>
+    <string name="text_home_new_name">新筆記</string>
+    <string name="text_home_discard_message">已寫但未儲存的內容將會遺失。檔案本身維持不變。</string>
+    <string name="navigation_text_subtitle">筆記和程式碼</string>
+    <string name="launcher_text_summary">在應用程式清單中擁有獨立圖示，直達你的文字</string>
+    <string name="settings_text_writing">書寫</string>
+    <string name="settings_text_wrap_summary">關閉：長行會向側邊延伸</string>
+    <string name="settings_text_remember">記住編輯過的文字</string>
+    <string name="settings_text_remember_summary">「最近編輯」會帶你回到上次所在的行。隱藏檔案和保險庫中的檔案永遠不會出現在那裡。</string>
+    <plurals name="text_home_count">
+        <item quantity="other">%d 個文字</item>
+    </plurals>
 </resources>

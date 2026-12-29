@@ -16,16 +16,20 @@ import me.zhanghai.android.files.app.application
 
 /**
  * Unsaved input too large for the saved state (about 1 MB for everything), as files in the app's cache. The saved state
- * holds the file's name. It is deleted when the screen is left; one nobody came back for goes after a week.
+ * holds the file's name. It is deleted when the screen is left; one nobody came back for goes after [maxAgeMillis], a week
+ * unless said otherwise (null: never).
  */
-internal class LargeDrafts(private val directoryName: String) {
+internal class LargeDrafts(
+    private val directoryName: String, private val maxAgeMillis: Long? = TimeUnit.DAYS.toMillis(7),
+    private val parent: () -> File = { application.cacheDir }
+) {
     /** Returns the name to keep. For onSaveInstanceState: written at once, since the process may end right after. */
     fun write(text: String, previousName: String?): String? = StrictMode::class.withDiskAccessAllowed {
         var output: File? = null
         try {
-            val directory = File(application.cacheDir, directoryName)
+            val directory = File(parent(), directoryName)
             if (!directory.exists() && !directory.mkdirs()) throw IOException("Cannot create $directory")
-            val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
+            val cutoff = maxAgeMillis?.let { System.currentTimeMillis() - it } ?: Long.MIN_VALUE
             directory.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
             val file = File(directory, "${UUID.randomUUID()}.draft")
             output = file
@@ -46,7 +50,7 @@ internal class LargeDrafts(private val directoryName: String) {
         val file = requireNotNull(file(name))
         val directory = file.parentFile!!
         java.nio.file.Files.createDirectories(directory.toPath())
-        val cutoff = System.currentTimeMillis() - MAX_AGE_MILLIS
+        val cutoff = maxAgeMillis?.let { System.currentTimeMillis() - it } ?: Long.MIN_VALUE
         directory.listFiles()?.filter { it != file && it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
         me.zhanghai.android.files.provider.common.withPartFile(directory) { part ->
             part.outputStream().use { output ->
@@ -79,8 +83,10 @@ internal class LargeDrafts(private val directoryName: String) {
 
     // Android looks at the disk to name the cache.
     private fun file(name: String?): File? = StrictMode::class.withDiskAccessAllowed {
-        if (name != null && NAME.matches(name)) File(File(application.cacheDir, directoryName), name) else null
+        if (name != null && NAME.matches(name)) File(File(parent(), directoryName), name) else null
     }
+
+    fun names(): List<String> = File(parent(), directoryName).list().orEmpty().filter(NAME::matches)
 
     private companion object {
         // No UTF-8 begins with it. What follows are the characters as they are: half of an emoji has no UTF-8.
@@ -96,6 +102,5 @@ internal class LargeDrafts(private val directoryName: String) {
             else ByteBuffer.wrap(bytes, 1, bytes.size - 1).asCharBuffer().toString()
 
         private val NAME = Regex("[0-9a-f-]+\\.draft")
-        private val MAX_AGE_MILLIS = TimeUnit.DAYS.toMillis(7)
     }
 }

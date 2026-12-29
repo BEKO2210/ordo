@@ -161,7 +161,7 @@ class ContentSearch(query: String, private val useRegex: Boolean, private val se
 
     companion object {
         private const val BINARY_CHECK_SIZE = 4096
-        private const val MAX_CONTENT_SIZE = 20L * 1024 * 1024
+        internal const val MAX_CONTENT_SIZE = 20L * 1024 * 1024
         private const val CONTENT_CHUNK_SIZE = 8 * 1024
     }
 }

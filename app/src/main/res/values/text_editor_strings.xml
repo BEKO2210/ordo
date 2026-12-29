@@ -31,4 +31,28 @@
     <string name="text_editor_link">Link</string>
     <string name="text_editor_table">Table</string>
     <string name="text_editor_open_link">Open this link?</string>
+    <string name="text_editor_draft_back">Your unsaved changes are back</string>
+    <string name="text_home_notes">Notes</string>
+    <string name="text_home_code">Code and data</string>
+    <string name="text_home_logs">Logs</string>
+    <string name="text_home_all">All</string>
+    <string name="text_home_folders">Folders</string>
+    <string name="text_home_edited">Last edited</string>
+    <string name="text_home_line">Line %1$s</string>
+    <string name="text_home_access">Allow storage access so Ordo can find your texts.</string>
+    <string name="text_home_empty">No texts on this device yet. Tap the plus to write one.</string>
+    <string name="text_home_search_hint">Search names and texts</string>
+    <string name="text_home_new">New text</string>
+    <string name="text_home_new_name">New note</string>
+    <string name="text_home_discard_message">What you wrote but did not save will be lost. The file itself stays as it is.</string>
+    <string name="navigation_text_subtitle">Notes and code</string>
+    <string name="launcher_text_summary">Its own icon in your app list, straight to your texts</string>
+    <string name="settings_text_writing">Writing</string>
+    <string name="settings_text_wrap_summary">Off: long lines run on to the side</string>
+    <string name="settings_text_remember">Remember edited texts</string>
+    <string name="settings_text_remember_summary">“Last edited” leads you back to the line you left. Hidden files and files in the vault are never listed.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d text</item>
+        <item quantity="other">%d texts</item>
+    </plurals>
 </resources>

@@ -10,7 +10,7 @@
 #      picker's default (Download), compare the MD5 of the saved copy with the original.
 #   2. The same for an entry inside a ZIP (open the ZIP in the list, select the entry, Share): the saved copy must
 #      match the entry.
-#   3. "Open with" on a .txt file, choose "Text editor": it opens, a word is typed, Save, the file on disk has it.
+#   3. "Open with" on a .txt file, choose "Ordo Text": it opens, a word is typed, Save, the file on disk has it.
 #   4. OpenFileActivity (its documented OPEN_FILE entry) with a file on shared storage opens the right viewer; with a
 #      file in Ordo's data folder (also via "..") no viewer opens.
 #   5. WebDAV: SKIP, no server in this harness.
@@ -135,7 +135,7 @@ open_dir
 check_or_abort "3: the row's menu opens" row_menu "$NOTE"
 check_or_abort "3: the menu offers Open with" ui tap "Öffnen mit|Open with"
 check_or_abort "3: the sheet opens" eventually 10 sheet_open
-check_or_abort "3: the sheet offers Ordo's Text editor" pick_own "Textbearbeitung|Text editor" open_note_with
+check_or_abort "3: the sheet offers Ordo Text" pick_own "Ordo Text" open_note_with
 check_or_abort "3: the text editor opens" wait_on viewer.text.TextEditorActivity 10
 guard
 check_or_abort "3: the editor shows its text field" ui wait textEdit 8

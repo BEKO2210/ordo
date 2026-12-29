@@ -31,4 +31,27 @@
     <string name="text_editor_link">リンク</string>
     <string name="text_editor_table">表</string>
     <string name="text_editor_open_link">このリンクを開きますか？</string>
+    <string name="text_editor_draft_back">保存していない変更が戻りました</string>
+    <string name="text_home_notes">メモ</string>
+    <string name="text_home_code">コードとデータ</string>
+    <string name="text_home_logs">ログ</string>
+    <string name="text_home_all">すべて</string>
+    <string name="text_home_folders">フォルダー</string>
+    <string name="text_home_edited">最近編集したもの</string>
+    <string name="text_home_line">%1$s 行目</string>
+    <string name="text_home_access">Ordo がテキストを見つけられるように、ストレージへのアクセスを許可してください。</string>
+    <string name="text_home_empty">この端末にはまだテキストがありません。プラスをタップして書き始めましょう。</string>
+    <string name="text_home_search_hint">名前と本文を検索</string>
+    <string name="text_home_new">新しいテキスト</string>
+    <string name="text_home_new_name">新しいメモ</string>
+    <string name="text_home_discard_message">書いたまま保存していない内容は失われます。ファイル自体はそのまま残ります。</string>
+    <string name="navigation_text_subtitle">メモとコード</string>
+    <string name="launcher_text_summary">アプリ一覧に専用アイコンを追加し、テキストを直接開けます</string>
+    <string name="settings_text_writing">書く</string>
+    <string name="settings_text_wrap_summary">オフ：長い行は横に続きます</string>
+    <string name="settings_text_remember">編集したテキストを記憶</string>
+    <string name="settings_text_remember_summary">「最近編集したもの」から、前にいた行に戻れます。隠しファイルと保管庫のファイルは表示されません。</string>
+    <plurals name="text_home_count">
+        <item quantity="other">%d 件のテキスト</item>
+    </plurals>
 </resources>
