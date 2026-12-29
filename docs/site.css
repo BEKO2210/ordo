@@ -1598,6 +1598,8 @@ main:has(.about) + footer { border-top: 1px solid var(--rule) }
 .test-heading { align-self: end }
 .test-heading p { max-width: 34em; font-size: clamp(1rem, 1.36vw, 1.22rem); margin-top: 1rem }
 .test-scene .more { align-self: start; min-height: 48px; margin-top: 1rem }
+/* The chosen group lights up by itself. The browser's own tap flash covered the whole ring with a blue patch. */
+.dial, .dial *, .groups label { -webkit-tap-highlight-color: transparent }
 .dial {
   grid-area: 1 / 1 / 4 / 2; display: grid; place-items: center;
   width: 100%; max-width: 88svh; justify-self: center; container-type: inline-size;
