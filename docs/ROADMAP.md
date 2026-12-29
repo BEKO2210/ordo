@@ -287,6 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#610 Website: the header stays and says where you are](https://github.com/BEKO2210/ordo/pull/610)
 - [\#608 Website: the open menu has an edge in the dark](https://github.com/BEKO2210/ordo/pull/608)
 - [\#607 Website: how Ordo is tested, and who makes it](https://github.com/BEKO2210/ordo/pull/607)
 - [\#605 Website: calm motion, every screen size, real photos for every photo tool](https://github.com/BEKO2210/ordo/pull/605)
