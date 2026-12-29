@@ -4,11 +4,11 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-28**.
+Stand der neuesten Quelldaten: **2026-12-29**.
 
 ## Aktuelle Version
 
-[v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) – Ordo 1\.3\.9 (2026-12-28)
+[v1\.3\.10](https://github.com/BEKO2210/ordo/releases/tag/v1.3.10) – Ordo 1\.3\.10 (2026-12-28)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.3\.10](https://github.com/BEKO2210/ordo/releases/tag/v1.3.10) (2026-12-28) – Ordo 1\.3\.10: Ordo 1\.3\.10:
 - [v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) (2026-12-28) – Ordo 1\.3\.9: Ordo 1\.3\.9:
 - [v1\.3\.8](https://github.com/BEKO2210/ordo/releases/tag/v1.3.8) (2026-12-25) – Ordo 1\.3\.8: Ordo 1\.3\.8:
 - [v1\.3\.7](https://github.com/BEKO2210/ordo/releases/tag/v1.3.7) (2026-12-24) – Ordo 1\.3\.7: Ordo 1\.3\.7:
@@ -284,12 +285,12 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.3\.9
+## Änderungen seit v1\.3\.10
 
-- [\#598 Website: verification file for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/598)
-- [\#597 Website: verification for Bing Webmaster Tools](https://github.com/BEKO2210/ordo/pull/597)
-- [\#596 Website: key file for IndexNow](https://github.com/BEKO2210/ordo/pull/596)
-- [\#595 Website: guides on offline AI, privacy, switching and media](https://github.com/BEKO2210/ordo/pull/595)
+- [\#605 Website: calm motion, every screen size, real photos for every photo tool](https://github.com/BEKO2210/ordo/pull/605)
+- [\#604 Website: scroll journeys and motion remade](https://github.com/BEKO2210/ordo/pull/604)
+- [\#603 Website: no labels on pictures](https://github.com/BEKO2210/ordo/pull/603)
+- [\#602 Website: rebuilt from the ground up](https://github.com/BEKO2210/ordo/pull/602)
 
 ## Testabdeckung auf dem Weg zu 2.0
 

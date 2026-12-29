@@ -3,273 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privater Open-Source-Dateimanager für Android – Ordo</title>
-<meta name="description" content="Wie Ordo Datenschutz und Quelltext handhabt: GPL-3.0-or-later, keine Werbung oder Tracking, verständliche Berechtigungen, Netzwerk, Tresor und Sicherung.">
+<meta name="msvalidate.01" content="9EE5BAA098BF9E682F3870DECA601973">
+<title>Ordo | Privater Open-Source-Dateimanager für Android</title>
+<meta name="description" content="Warum braucht Ordo Zugriff auf alle Dateien? Prüfe Berechtigungen und Quelltext und erfahre, wann Ordo online geht und wie du den Tresor sicherst.">
 <link rel="canonical" href="https://beko2210.github.io/ordo/private-open-source-file-manager.html">
 <link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/private-open-source-file-manager.html">
 <link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/private-open-source-file-manager.html">
 <link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/private-open-source-file-manager.html">
-<meta name="theme-color" content="#000000">
-<meta property="og:type" content="article">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="Ordo">
 <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Privater Open-Source-Dateimanager für Android – Ordo">
-<meta property="og:description" content="GPL-3.0-or-later, keine Werbung oder Tracking, klare Berechtigungen, lokaler Tresor und Sicherung.">
 <meta property="og:url" content="https://beko2210.github.io/ordo/private-open-source-file-manager.html">
-<meta property="og:image" content="https://beko2210.github.io/ordo/og.png">
+<meta property="og:title" content="Ordo | Privater Open-Source-Dateimanager für Android">
+<meta property="og:description" content="Warum braucht Ordo Zugriff auf alle Dateien? Prüfe Berechtigungen und Quelltext und erfahre, wann Ordo online geht und wie du den Tresor sicherst.">
+<meta property="og:image" content="https://beko2210.github.io/ordo/media/site/de-private.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ordo: Alles in Ordnung. Dateimanager mit KI auf dem Handy.">
+<meta property="og:image:alt" content="Ordo – Ein privater Dateimanager mit offenem Quelltext (Design · Mit 1.4.0)">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Privater Open-Source-Dateimanager für Android – Ordo">
-<meta name="twitter:description" content="Was Ordo anfragt, wann es das Netz nutzt und wie du den Quelltext selbst prüfst.">
-<meta name="twitter:image" content="https://beko2210.github.io/ordo/og.png">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="apple-touch-icon" href="icon/play-store-icon.png">
 <link rel="icon" href="icon/play-store-icon.png">
+<link rel="apple-touch-icon" href="icon/play-store-icon.png">
 <link rel="preload" href="fonts/geologica-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="landing.css">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://beko2210.github.io/ordo/#site",
-      "name": "Ordo",
-      "url": "https://beko2210.github.io/ordo/",
-      "inLanguage": ["de", "en"]
-    },
-    {
-      "@type": "Person",
-      "@id": "https://beko2210.github.io/ordo/#publisher",
-      "name": "Belkis Aslani",
-      "url": "https://github.com/BEKO2210",
-      "sameAs": ["https://github.com/BEKO2210"]
-    },
-    {
-      "@type": "MobileApplication",
-      "@id": "https://beko2210.github.io/ordo/#app",
-      "name": "Ordo",
-      "description": "Wie Ordo Datenschutz und Quelltext handhabt: GPL-3.0-or-later, keine Werbung oder Tracking, verständliche Berechtigungen, Netzwerk, Tresor und Sicherung.",
-      "url": "https://beko2210.github.io/ordo/private-open-source-file-manager.html",
-      "image": "https://beko2210.github.io/ordo/icon/play-store-icon.png",
-      "operatingSystem": "Android 7.0+",
-      "applicationCategory": "UtilitiesApplication",
-      "applicationSubCategory": "File Manager",
-      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-      "isAccessibleForFree": true,
-      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-      "installUrl": "https://play.google.com/store/apps/details?id=com.beko2210.ordo",
-      "downloadUrl": "https://play.google.com/store/apps/details?id=com.beko2210.ordo",
-      "publisher": {"@id": "https://beko2210.github.io/ordo/#publisher"},
-      "author": {"@id": "https://beko2210.github.io/ordo/#publisher"},
-      "sameAs": [
-        "https://github.com/BEKO2210/ordo",
-        "https://play.google.com/store/apps/details?id=com.beko2210.ordo"
-      ],
-      "featureList": [
-        "Kostenloser Dateimanager ohne Werbung, Tracking, Nutzungsanalyse oder In-App-Käufe",
-        "Quelltext unter GPL-3.0-or-later auf GitHub",
-        "Tresor mit AES-256-GCM",
-        "ZIP-Sicherung auf USB oder einen anderen gewählten Ort",
-        "FTP, SFTP, SMB und WebDAV",
-        "Kein Cloud-Konto für lokale Dateien und Medien nötig"
-      ],
-      "screenshot": [
-        "https://beko2210.github.io/ordo/screenshots/de/new/vault.png",
-        "https://beko2210.github.io/ordo/media/shots/de-backup.webp"
-      ]
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://beko2210.github.io/ordo/private-open-source-file-manager.html#webpage",
-      "url": "https://beko2210.github.io/ordo/private-open-source-file-manager.html",
-      "name": "Privater Open-Source-Dateimanager für Android – Ordo",
-      "description": "Wie Ordo Datenschutz und Quelltext handhabt: GPL-3.0-or-later, keine Werbung oder Tracking, verständliche Berechtigungen, Netzwerk, Tresor und Sicherung.",
-      "inLanguage": "de",
-      "isPartOf": {"@id": "https://beko2210.github.io/ordo/#site"},
-      "about": {"@id": "https://beko2210.github.io/ordo/#app"},
-      "publisher": {"@id": "https://beko2210.github.io/ordo/#publisher"},
-      "breadcrumb": {"@id": "https://beko2210.github.io/ordo/private-open-source-file-manager.html#breadcrumb"}
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://beko2210.github.io/ordo/private-open-source-file-manager.html#breadcrumb",
-      "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://beko2210.github.io/ordo/"},
-        {"@type": "ListItem", "position": 2, "name": "Privater Open-Source-Dateimanager", "item": "https://beko2210.github.io/ordo/private-open-source-file-manager.html"}
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "https://beko2210.github.io/ordo/private-open-source-file-manager.html#faq",
-      "inLanguage": "de",
-      "publisher": {"@id": "https://beko2210.github.io/ordo/#publisher"},
-      "mainEntity": [
-        {"@type": "Question", "name": "Ist Ordo wirklich kostenlos und quelloffen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Ordo ist unter GPL-3.0-or-later kostenlos, ohne Werbung, In-App-Käufe oder Abo. Der vollständige Quelltext steht auf GitHub."}},
-        {"@type": "Question", "name": "Verfolgt Ordo mich?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Ordo hat keine Werbung, keine Tracker und keine Nutzungsanalyse und schickt deine Dateien oder App-Daten nicht an den Entwickler. Netzfunktionen laufen nur, wenn du sie auswählst."}},
-        {"@type": "Question", "name": "Warum braucht Ordo Zugriff auf alle Dateien?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Dateimanager muss deine Ordner sehen, um Dateien zu zeigen, zu kopieren, zu verschieben, umzubenennen, zu löschen und zu sichern. Der Zugriff bleibt auf dem Handy; Ordo sammelt und überträgt keine Daten."}},
-        {"@type": "Question", "name": "Was passiert mit Tresordateien, wenn ich Ordo deinstalliere?", "acceptedAnswer": {"@type": "Answer", "text": "Beim Deinstallieren von Ordo oder beim Löschen der App-Daten gehen die Dateien im Tresor verloren. Hole sie vorher heraus oder sichere sie; Tresorsicherungen brauchen ein Passwort."}},
-        {"@type": "Question", "name": "Verbindet sich Ordo im Hintergrund mit dem Internet?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Ordo öffnet nicht von sich aus eine Netzverbindung. Es verbindet sich für eine Aktion, die du startest, etwa einen eigenen Server, den eingebauten FTP-Server, TV-Wiedergabe oder einen Modell-Download."}}
-      ]
-    }
-  ]
-}
-</script>
+<link rel="preload" as="image" type="image/avif" href="media/site/screens/de-vault-288.avif" imagesrcset="media/site/screens/de-vault-288.avif 288w, media/site/screens/de-vault-432.avif 432w, media/site/screens/de-vault-540.avif 540w" imagesizes="(min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw" fetchpriority="high">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Ordo | Privater Open-Source-Dateimanager für Android","description":"Warum braucht Ordo Zugriff auf alle Dateien? Prüfe Berechtigungen und Quelltext und erfahre, wann Ordo online geht und wie du den Tresor sicherst.","inLanguage":"de","url":"https://beko2210.github.io/ordo/private-open-source-file-manager.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://beko2210.github.io/ordo/"},{"@type":"ListItem","position":2,"name":"Datenschutz und Open Source","item":"https://beko2210.github.io/ordo/private-open-source-file-manager.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was kostet Ordo?","acceptedAnswer":{"@type":"Answer","text":"Ordo ist kostenlos und quelloffen. Auch die KI-Befehle kosten nichts. Es gibt weder In-App-Käufe noch ein Abo."}},{"@type":"Question","name":"Erfasst Ordo, wie ich die App nutze?","acceptedAnswer":{"@type":"Answer","text":"Nein. Ordo enthält keine Werbung, Tracker oder Nutzungsanalyse."}},{"@type":"Question","name":"Geht Ordo im Hintergrund online?","acceptedAnswer":{"@type":"Answer","text":"Ordo baut von sich aus keine Verbindung auf. Ein Download oder ein FTP-Server, den du selbst gestartet hast, kann im Hintergrund weiterlaufen."}},{"@type":"Question","name":"Kann ich nach der Deinstallation auf den Tresor zugreifen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Sichere die Dateien vor der Deinstallation oder verschiebe sie aus dem Tresor. Eine Tresorsicherung lässt sich mit ihrem Passwort wiederherstellen."}},{"@type":"Question","name":"Setzt diese Website Cookies?","acceptedAnswer":{"@type":"Answer","text":"Nein. Die Seite lädt auch keine Inhalte von Dritten. GitHub Pages verarbeitet bei deinem Besuch technische Daten wie deine IP-Adresse, um die Seite auszuliefern."}}]}]}</script>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/ordo/*"},{"not":{"selector_matches":"[href^='#']"}}]},"eagerness":"moderate"}]}</script>
+<script defer src="site.js"></script>
 </head>
-<body class="guide-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></symbol>
-<symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
-</svg>
-
-<a class="skip" href="#inhalt">Zum Inhalt</a>
-<header class="bar">
-  <a class="brand" href="./"><img src="icon/play-store-icon.png" alt="" width="32" height="32">Ordo</a>
-  <nav aria-label="Seite">
-    <a href="#lizenz">Lizenz</a>
-    <a href="#berechtigungen">Berechtigungen</a>
-    <a href="#netz">Netzwerk</a>
-    <a href="#tresor">Tresor</a>
-    <a href="#quelltext">Quelltext prüfen</a>
-    <a href="#fragen">Fragen</a>
-  </nav>
-  <a class="lang" href="en/private-open-source-file-manager.html" hreflang="en" lang="en" aria-label="EN, English version">EN</a>
-  <a class="btn btn-primary" href="#laden">Laden</a>
-</header>
-
+<body>
+<a href="#inhalt" class="skip">Zum Inhalt</a>
+<header><div class="wrap bar">
+<a class="brand" href="./"><img src="icon/play-store-icon.png" alt="" width="44" height="44">Ordo</a>
+<nav class="desktop" aria-label="Hauptmenü">
+<details name="menu"><summary>Funktionen<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><div class="tray"><a href="file-and-media-manager.html"><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>Dateien &amp; Speicher</a><a href="bilder.html"><svg class="icon gallery" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3Zm-3 14 5-5 3 3 5-6 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>Galerie &amp; Bildeditor</a>
+<a href="musik.html"><svg class="icon music" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M9 17V5l12-2v12M9 9l12-2M9 18c0 4-7 5-7 1s7-5 7-1Zm12-2c0 4-7 5-7 1s7-5 7-1Z"/></svg>Musik</a>
+<a href="video.html"><svg class="icon video" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3ZM10 8.5v7l6-3.5Z"/></svg>Video &amp; TV</a>
+<a href="ki-befehle.html"><svg class="icon ai" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m3 18 12-12 3 3L6 21H3ZM12 9l3 3M5 3v5M2.5 5.5h5M19 15v5m-2.5-2.5h5M20 2v3m-1.5-1.5h3"/></svg>KI-Befehle</a>
+<a href="tresor.html"><svg class="icon vault" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>Tresor &amp; Sicherung</a></div></details>
+<details name="menu"><summary>Ratgeber<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><div class="tray"><a href="file-and-media-manager.html"><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>Dateien und Medien in einer App</a>
+<a href="offline-ai-file-manager.html"><svg class="icon offline" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m3 18 12-12 3 3L6 21H3ZM12 9l3 3M5 3v5M2.5 5.5h5M19 15v5m-2.5-2.5h5M20 2v3m-1.5-1.5h3"/></svg>Offline-KI und Systemanforderungen</a>
+<a href="private-open-source-file-manager.html" aria-current="page"><svg class="icon private" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 2c3 2 6 3 9 3 0 10-3 14-9 17C6 19 3 15 3 5q4.5 0 9-3Zm-4 10 3 3 5-6"/></svg>Datenschutz und Open Source</a>
+<a href="files-by-google-alternative.html"><svg class="icon alternative" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7h19l-4-4M22 17H3l4 4"/></svg>Alternative zu Files by Google</a></div></details>
+<a href="neu.html">Was ist neu?</a><a href="#fragen">Fragen</a>
+</nav>
+<a class="lang" href="en/private-open-source-file-manager.html" lang="en" hreflang="en" aria-label="English" title="English"><svg class="icon globe" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20m-6 0c0 5-2 10-4 10s-4-5-4-10 2-10 4-10 4 5 4 10Z"/></svg>EN</a>
+<a class="btn top-btn" href="https://play.google.com/store/apps/details?id=com.beko2210.ordo">Herunterladen<svg class="icon out" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M6 5h13v13"/></svg></a>
+<details class="mobile"><summary aria-label="Menü"><svg class="icon menu" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+<nav class="tray" aria-label="Navigation"><strong>Funktionen</strong><a href="file-and-media-manager.html"><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>Dateien &amp; Speicher</a><a href="bilder.html"><svg class="icon gallery" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3Zm-3 14 5-5 3 3 5-6 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>Galerie &amp; Bildeditor</a>
+<a href="musik.html"><svg class="icon music" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M9 17V5l12-2v12M9 9l12-2M9 18c0 4-7 5-7 1s7-5 7-1Zm12-2c0 4-7 5-7 1s7-5 7-1Z"/></svg>Musik</a>
+<a href="video.html"><svg class="icon video" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3ZM10 8.5v7l6-3.5Z"/></svg>Video &amp; TV</a>
+<a href="ki-befehle.html"><svg class="icon ai" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m3 18 12-12 3 3L6 21H3ZM12 9l3 3M5 3v5M2.5 5.5h5M19 15v5m-2.5-2.5h5M20 2v3m-1.5-1.5h3"/></svg>KI-Befehle</a>
+<a href="tresor.html"><svg class="icon vault" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>Tresor &amp; Sicherung</a>
+<strong>Ratgeber</strong><a href="file-and-media-manager.html"><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>Dateien und Medien in einer App</a>
+<a href="offline-ai-file-manager.html"><svg class="icon offline" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m3 18 12-12 3 3L6 21H3ZM12 9l3 3M5 3v5M2.5 5.5h5M19 15v5m-2.5-2.5h5M20 2v3m-1.5-1.5h3"/></svg>Offline-KI und Systemanforderungen</a>
+<a href="private-open-source-file-manager.html" aria-current="page"><svg class="icon private" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 2c3 2 6 3 9 3 0 10-3 14-9 17C6 19 3 15 3 5q4.5 0 9-3Zm-4 10 3 3 5-6"/></svg>Datenschutz und Open Source</a>
+<a href="files-by-google-alternative.html"><svg class="icon alternative" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7h19l-4-4M22 17H3l4 4"/></svg>Alternative zu Files by Google</a><div><a href="neu.html">Was ist neu?</a><a href="#fragen">Fragen</a></div></nav></details>
+</div></header>
 <main id="inhalt">
-<section class="guide-hero" aria-labelledby="h-title">
-  <div class="wrap">
-    <h1 id="h-title">Ein privater Open-Source-Dateimanager für Android</h1>
-    <p class="answer">Ordo ist ein kostenloser Android-Dateimanager unter GPL-3.0-or-later. Er hat keine Werbung, kein Tracking und keine Nutzungsanalyse; lokale Dateiarbeit bleibt auf dem Handy. Online geht Ordo nur für Funktionen, die du auswählst, etwa einen eigenen Server, TV-Wiedergabe oder einen Modell-Download.</p>
-  </div>
-</section>
+<section class="article-top private" id="lizenz"><div class="wrap">
+<div><h1>Ein privater Dateimanager mit offenem Quelltext</h1><p>Mit Ordo verwaltest du <a href="file-and-media-manager.html">Dateien und Medien</a> auf Android ohne Konto, Werbung oder Tracking. Die kostenlose App steht unter <a href="https://github.com/BEKO2210/ordo/blob/main/LICENSE">GPL-3.0-or-later</a> und schickt deine Dateien nicht an den Entwickler.</p><a class="btn play-btn" href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><svg class="icon play" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d1ff" d="M3 2.4v19.2L13 12Z"/>
+<path fill="#38dd89" d="M3 2.4Q3.5.8 5.2 1.8L17 8.5 13 12Z"/>
+<path fill="#ff5154" d="m3 21.6 10-9.6 4 3.5-11.8 6.7Q3.5 23 3 21.6Z"/>
+<path fill="#ffd342" d="m13 12 4-3.5 4.2 2.4q1.6 1.1 0 2.2L17 15.5Z"/></svg>Bei Google Play</a></div>
+<div class="sample"><div class="phone-window"><span class="screen " style="--native:540px"><picture><source type="image/avif" srcset="media/site/screens/de-vault-288.avif 288w, media/site/screens/de-vault-432.avif 432w, media/site/screens/de-vault-540.avif 540w" sizes="(min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw"><img src="media/site/screens/de-vault-288.webp" srcset="media/site/screens/de-vault-288.webp 288w, media/site/screens/de-vault-432.webp 432w, media/site/screens/de-vault-540.webp 540w" sizes="(min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw" width="288" height="640" alt="Dateien im geöffneten Tresor" fetchpriority="high"></picture></span></div></div></div></section>
 
-<div class="guide">
-  <div class="wrap">
-    <div class="guide-media">
-      <figure>
-        <img src="screenshots/de/new/vault.png" alt="Ordos Tresor mit drei Dateien und dem Hinweis, dass Tresordateien nur auf diesem Gerät liegen." width="540" height="1200">
-        <figcaption>Tresordateien liegen im geschützten Speicher der App.</figcaption>
-      </figure>
-      <figure>
-        <img src="media/shots/de-backup.webp" alt="Sicherungsseite mit der Frage, wo eine ZIP-Datei gespeichert werden soll, mit USB-Stick sowie Google Drive oder einem anderen Ort." width="540" height="1200">
-        <figcaption>Das Sicherungsziel wählst du selbst.</figcaption>
-      </figure>
-    </div>
-
-    <section class="guide-section" id="lizenz" aria-labelledby="h-lizenz">
-      <h2 id="h-lizenz">Freie Software mit öffentlichem Quelltext</h2>
-      <p>Ordo steht unter <strong>GPL-3.0-or-later</strong>. Der vollständige Quelltext liegt auf <a href="https://github.com/BEKO2210/ordo">GitHub</a>, wo jeder ihn lesen, Änderungen prüfen und die App selbst bauen kann. Es gibt keine Werbung, keine In-App-Käufe und kein Abo; auch die KI-Befehle kosten nichts.</p>
-      <p>Ordo ist ein Fork von Material Files von Hai Zhang. Dessen Dateisystem-, Archiv- und Server-Unterstützung bildet die Grundlage. Musik, Video, Bildeditor, KI-Assistent, Speicheranalyse, Tresor und Sicherung entstanden für Ordo. Beim Prüfen hilft diese Trennung: Die Lizenz gilt für den App-Quelltext, und die Dokumentation nennt die verwendeten Bausteine.</p>
-    </section>
-
-    <section class="guide-section" id="berechtigungen" aria-labelledby="h-berechtigungen">
-      <h2 id="h-berechtigungen">Welche Berechtigung wofür gebraucht wird</h2>
-      <p>Ordo fragt nur nach Berechtigungen, die seine Dateifunktionen brauchen. Diese Erklärungen stammen in einfacher Sprache aus der Datenschutzerklärung:</p>
-      <div class="table-scroll">
-        <table class="guide-table">
-          <thead><tr><th>Berechtigung</th><th>Wofür Ordo sie nutzt</th></tr></thead>
-          <tbody>
-            <tr><td>Zugriff auf alle Dateien</td><td>Dateien zeigen, kopieren, verschieben, umbenennen und löschen.</td></tr>
-            <tr><td>Installierte Apps sehen</td><td>Die App-Übersicht zeigen und Dateien mit der passenden App öffnen.</td></tr>
-            <tr><td>Apps installieren und entfernen</td><td>Nur, wenn du diese Aktion in Ordo startest.</td></tr>
-            <tr><td>Internet und WLAN-Status</td><td>Server, die du einrichtest, der eingebaute FTP-Server, die Suche nach Computern im WLAN, Wiedergabe auf einem Fernseher, der einmalige KI-Modell-Download und das optionale Stimmmodell im Videoplayer.</td></tr>
-            <tr><td>Benachrichtigungen und Hintergrunddienst</td><td>Lange Aufgaben mit Fortschritt weiterlaufen lassen, Musik weiterspielen, den Videoton beim Verlassen des Videos erhalten und den FTP-Server weiterlaufen lassen.</td></tr>
-            <tr><td>Audioeinstellungen</td><td>Musik unverändert an ein USB-Audiogerät senden.</td></tr>
-            <tr><td>Fingerabdruck oder Bildschirmsperre</td><td>Android führt die Prüfung aus. Ordo erfährt nur, ob sie gelungen ist.</td></tr>
-            <tr><td>Verknüpfungen</td><td>Nur, wenn du eine Verknüpfung zum Startbildschirm hinzufügst.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Die vollständige Liste steht in der <a href="https://github.com/BEKO2210/ordo/blob/main/docs/PLAY-BERECHTIGUNGEN.md">Berechtigungsübersicht des Projekts</a>.</p>
-    </section>
-
-    <section class="guide-section" id="netz" aria-labelledby="h-netz">
-      <h2 id="h-netz">Wann Ordo online geht</h2>
-      <p>Ordo öffnet nicht von sich aus eine Netzverbindung. Es verbindet sich nur, wenn du eine dieser Aktionen startest:</p>
-      <ul>
-        <li><strong>Dein eigener Server.</strong> Bei FTP, SFTP, SMB oder WebDAV verbindet sich Ordo direkt. Der Betreiber sieht deine IP-Adresse und die übertragenen Dateien. FTP, gewöhnliche WebDAV-Adressen und SMB können ohne Verschlüsselung laufen.</li>
-        <li><strong>Der eingebaute FTP-Server.</strong> Er läuft nur, solange du ihn einschaltest. Dann kann ein anderes Gerät in deinem Netz Dateien holen; diese Übertragung ist nicht verschlüsselt.</li>
-        <li><strong>Suche im Heimnetz.</strong> Ordo fragt jede Adresse im WLAN, ob dort ein freigegebener Ordner liegt. Diese Suche schickt keine Dateien.</li>
-        <li><strong>Wiedergabe auf einem Fernseher.</strong> Ordo sucht zuerst und verbindet sich erst nach deiner Auswahl. Der Fernseher bekommt das laufende Lied oder Video, Cover oder Untertitel und den Titel; bei Musik auch Interpret, Album und Titelnummer, wenn die Datei sie hat. Die Übertragung bleibt im Heimnetz und ist nicht verschlüsselt.</li>
-        <li><strong>Modell-Downloads.</strong> Hugging Face oder GitHub sieht beim Herunterladen eines Modells deine IP-Adresse. Ordo fügt Dateinamen, Befehle oder ein Konto nicht hinzu; Androids Download-Dienst ergänzt eigene Verbindungsangaben.</li>
-        <li><strong>Adresssuche.</strong> Koordinaten in einem Foto oder Video bleiben auf dem Gerät, bis du „Adresse anzeigen“ tippst. Dann fragt Ordo den Adressdienst deines Geräts, der die Koordinaten meist an Google sendet.</li>
-        <li><strong>Sicherung oder Teilen.</strong> Wählst du einen Cloud-Speicher, überträgt die App des Anbieters die Sicherung. Teilst du eine Datei, kann die gewählte App ihren eigenen Dienst nutzen.</li>
-      </ul>
-      <p>Ordo enthält auch keine Nutzungsanalyse. Die Webseite setzt keine Cookies und lädt nichts von anderen Anbietern; GitHub Pages erhält trotzdem technische Daten, um die Seiten auszuliefern, wie die <a href="datenschutz.html">Datenschutzerklärung</a> erklärt.</p>
-    </section>
-
-    <section class="guide-section" id="tresor" aria-labelledby="h-tresor">
-      <h2 id="h-tresor">Tresor, Sicherung und App-Daten</h2>
-      <p>Der Tresor verschlüsselt Dateien mit <strong>AES-256-GCM</strong> und öffnet sich mit deiner Gerätesperre. Der Schlüssel bleibt im Android Keystore und verlässt das Handy nicht. Tresordateien liegen im geschützten Speicher der App; beim Deinstallieren von Ordo oder beim Löschen der App-Daten gehen sie verloren. Hole sie vorher heraus oder sichere sie.</p>
-      <p>Eine Sicherung ist eine <strong>ZIP-Datei</strong> an dem Ort, den du auswählst, zum Beispiel auf einem USB-Stick. Tresorsicherungen brauchen ein Passwort, verbergen die ursprünglichen Namen und stellen in den Tresor wieder her. Sicherungen gewöhnlicher Ordner können ebenfalls ein Passwort nutzen, und Wiederherstellen ersetzt keine vorhandenen Dateien. Das Passwort speichert Ordo nicht.</p>
-      <p>App-Daten sind von Androids Cloud-Sicherung und Geräteübertragung ausgeschlossen. Einstellungen, Lesezeichen und Server-Passwörter bleiben deshalb auf dem Handy. Für lokale Dateien und Medien ist kein Cloud-Konto nötig.</p>
-    </section>
-
-    <section class="guide-section" id="quelltext" aria-labelledby="h-quelltext">
-      <h2 id="h-quelltext">Den Quelltext selbst prüfen</h2>
-      <p>Du musst einem Satz auf dieser Seite nicht vertrauen. Mit diesen Schritten kannst du das veröffentlichte Projekt ansehen und bei Bedarf selbst bauen:</p>
-      <ol>
-        <li>Öffne das <a href="https://github.com/BEKO2210/ordo">GitHub-Repository</a> und lies die <a href="https://github.com/BEKO2210/ordo/blob/main/LICENSE">Lizenz GPL-3.0-or-later</a>.</li>
-        <li>Lies den Quelltext in Kotlin und Java und vergleiche die angeforderten Berechtigungen mit der <a href="https://github.com/BEKO2210/ordo/blob/main/docs/PLAY-BERECHTIGUNGEN.md">Berechtigungsübersicht</a>.</li>
-        <li>Prüfe die Build-Dateien und Abhängigkeiten, um die verwendeten Bibliotheken und nativen Bausteine zu sehen.</li>
-        <li>Baue die App mit JDK 21 und dem Android SDK. Im Projekt stehen diese Befehle: <code>git clone --recurse-submodules https://github.com/BEKO2210/ordo.git</code>, <code>./gradlew assembleDebug</code> und <code>./gradlew testDebugUnitTest</code>.</li>
-        <li>Melde ein Sicherheitsproblem über die <a href="https://github.com/BEKO2210/ordo/blob/main/SECURITY.md">Sicherheitshinweise des Projekts</a>, nicht als öffentlichen Exploit.</li>
-      </ol>
-      <p>Open Source lässt dich prüfen, was in der App steckt. Optionale Netzfunktionen werden dadurch aber nicht anonym: Unverschlüsselte FTP- oder TV-Übertragungen und die sichtbare IP-Adresse beim Modell-Download bleiben echte Grenzen.</p>
-    </section>
-
-    <section class="guide-section" aria-labelledby="h-related">
-      <h2 id="h-related">Passende weitere Themen</h2>
-      <p>Wenn es dir vor allem um lokale KI geht, lies nach, wie <a href="offline-ai-file-manager.html">Offline-KI-Befehle</a> arbeiten und was sie herunterladen. Für den Alltag mit Dateien und Medien sieh dir an, was <a href="file-and-media-manager.html">alles in einer App steckt</a>.</p>
-    </section>
-  </div>
+<div class="wrap reading"><nav aria-label="Inhalt"><a href="#berechtigungen">Wozu braucht Ordo diese Berechtigungen?</a><a href="#netz">Wer im Netzwerk welche Daten sieht</a><a href="#dienste">Wann andere Dienste ins Spiel kommen</a><a href="#tresor">Was bei einem Handywechsel passiert</a><a href="#quelltext">So prüfst du den Quelltext</a><a href="#fragen">Häufige Fragen</a></nav>
+<article class="prose"><section id="berechtigungen"><h2>Wozu braucht Ordo diese Berechtigungen?</h2>
+<p>Um einen Ordner auf einen USB-Stick zu kopieren, braucht Ordo Zugriff auf deine Dateien. Welche weiteren Rechte die App nutzt, hängt davon ab, was du mit ihr machst. Die <a href="https://github.com/BEKO2210/ordo/blob/main/docs/PLAY-BERECHTIGUNGEN.md">Berechtigungsübersicht</a> nennt auch die technischen Details.</p><table><thead><tr><th scope="col">Berechtigung</th><th scope="col">Wofür Ordo sie nutzt</th></tr></thead><tbody><tr><th scope="row">Zugriff auf alle Dateien</th><td data-label="Wofür Ordo sie nutzt">Dateien anzeigen, kopieren, verschieben, umbenennen, löschen und sichern.</td></tr><tr><th scope="row">Installierte Apps sehen</th><td data-label="Wofür Ordo sie nutzt">Die App-Übersicht anzeigen und Dateien mit einer passenden App öffnen.</td></tr><tr><th scope="row">Apps installieren und entfernen</th><td data-label="Wofür Ordo sie nutzt">Eine App installieren oder deinstallieren, wenn du das in Ordo startest.</td></tr><tr><th scope="row">Internet und WLAN-Status</th><td data-label="Wofür Ordo sie nutzt">Server nutzen, im Heimnetz suchen, auf dem Fernseher abspielen und KI-Modelle herunterladen.</td></tr><tr><th scope="row">Benachrichtigungen und Hintergrunddienste</th><td data-label="Wofür Ordo sie nutzt">Fortschritt anzeigen und längere Aufgaben, Musik, Videoton und den FTP-Server weiterlaufen lassen.</td></tr><tr><th scope="row">Audioeinstellungen</th><td data-label="Wofür Ordo sie nutzt">Musik unverändert an ein USB-Audiogerät ausgeben.</td></tr><tr><th scope="row">Fingerabdruck oder Bildschirmsperre</th><td data-label="Wofür Ordo sie nutzt">Den Tresor entsperren. Android prüft deine Identität und meldet Ordo nur das Ergebnis.</td></tr><tr><th scope="row">Verknüpfungen</th><td data-label="Wofür Ordo sie nutzt">Eine Verknüpfung auf dem Startbildschirm anlegen, wenn du das auswählst.</td></tr><tr><th scope="row">Termux</th><td data-label="Wofür Ordo sie nutzt">Einen Ordner auf deinen Wunsch im Terminal von Termux öffnen.</td></tr></tbody></table></section><section id="netz"><h2>Wer im Netzwerk welche Daten sieht</h2>
+<p>Suchst du im WLAN nach Computern, fragt Ordo jede Adresse im Heimnetz nach freigegebenen Ordnern. Dabei überträgt Ordo keine Dateien. Verbindest du dich über FTP, SFTP, SMB oder WebDAV direkt mit einem Server, sieht der Betreiber deine IP-Adresse und die übertragenen Dateien. FTP, WebDAV über HTTP und SMB können unverschlüsselt laufen.</p>
+<p>Der eingebaute FTP-Server läuft nur, solange du ihn einschaltest. Standardmäßig ist er passwortgeschützt und andere Geräte können Dateien nur lesen. Die Übertragung ist unverschlüsselt. Nutze dafür ein vertrauenswürdiges Netz.</p>
+<p>„Auf Fernseher abspielen“ sucht zuerst nach Geräten im WLAN. Erst nach deiner Auswahl bekommt der Fernseher den Film samt Untertiteln oder das Lied samt Cover. Dazu kommen der Titel oder Dateiname und bei Musik, sofern vorhanden, Interpret, Album und Titelnummer. Die Datei bleibt im Heimnetz und wird unverschlüsselt übertragen.</p><figure class="casting" data-cast>
+<div class="room">
+<div class="floor"></div><div class="spill"><i></i></div>
+<div class="furniture">
+<div class="console"><div></div><img src="media/site/branches.svg" alt="" width="360" height="650" loading="lazy"></div>
+<div class="tv"><div class="feature" role="img" aria-label="Ein Segelboot auf einem Bergsee im Abendlicht"><img class="lake" src="media/site/alpenglow.svg" width="1600" height="900" loading="lazy" alt=""><img class="sail" src="media/site/sail.svg" width="330" height="420" loading="lazy" alt=""><img class="pines" src="media/site/pines.svg" width="1600" height="900" loading="lazy" alt=""><i></i><span class="glow"></span></div>
+<div class="osd" aria-hidden="true"></div></div></div>
+<div class="beam"></div>
+<div class="handset">
+<div class="remote">
+<button type="button" class="recast" aria-label="Übertragung wiederholen" title="Übertragung wiederholen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9V5h20v14h-8M2 12a9 9 0 0 1 9 9m-9-5a5 5 0 0 1 5 5m-5-1 1 1"/></svg>TV</button>
+<input type="range" min="0" max="12" step=".1" value="0" aria-label="Filmposition in Sekunden">
+<button type="button" class="play" aria-label="Abspielen" data-play="Abspielen" data-pause="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l14-9Z"/><path d="M4 3h6v18H4zM14 3h6v18h-6z"/></svg></button>
+<label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2zm14-3q7 6 0 12l-1-2q5-4 0-8z"/></svg><input type="range" value="60" aria-label="TV-Lautstärke"></label>
 </div>
+<div class="mobile-film" aria-hidden="true"><img class="lake" src="media/site/alpenglow.svg" width="1600" height="900" loading="lazy" alt=""><img class="sail" src="media/site/sail.svg" width="330" height="420" loading="lazy" alt=""><img class="pines" src="media/site/pines.svg" width="1600" height="900" loading="lazy" alt=""></div></div>
+</div>
+<figcaption><span class="still">Derselbe Film auf deinem Handy und auf dem Fernseher.</span>
+<span class="interactive">Stumme Demo. Steuere den Film mit dem Handy im Bild.</span></figcaption>
+</figure></section><section id="dienste"><h2>Wann andere Dienste ins Spiel kommen</h2>
+<p>Beim Herunterladen der <a href="offline-ai-file-manager.html">optionalen KI-Modelle</a> sieht Hugging Face oder GitHub deine IP-Adresse. Android ergänzt Verbindungsdaten. Ordo fügt weder Dateinamen noch Befehle oder Kontodaten hinzu.</p>
+<p>Tippst du bei einem Foto oder Video auf „Adresse anzeigen“, fragt Ordo den Adressdienst deines Geräts. Der schickt die Koordinaten meist an Google.</p>
+<p>Auch eine geteilte Bilddatei kann den Aufnahmeort enthalten. Wenn du ein in Ordo <a href="bilder.html">bearbeitetes Foto teilst</a>, wähle „Bearbeitet“ und schalte „Standort und Kameradaten entfernen“ ein. Das gilt nur für die bearbeiteten Kopien. Unbearbeitete Bilder in derselben Auswahl behalten ihre Daten.</p>
+<p>Wählst du ein Cloud-Ziel für eine Sicherung, übernimmt die App des Anbieters den Upload. Auch eine App, mit der du Dateien teilst, kann ihren eigenen Dienst nutzen. Die <a href="datenschutz.html">Datenschutzerklärung</a> beschreibt außerdem, welche Angaben ein Fehlerbericht enthält.</p><div class="location experiment"><fieldset class="choices"><legend>Wer sieht den Aufnahmeort?</legend><label><input type="radio" name="location" value="0" checked><span>Foto öffnen</span></label><label><input type="radio" name="location" value="1"><span>Adresse anzeigen</span></label><label><input type="radio" name="location" value="2"><span>Original teilen</span></label></fieldset><div class="result" aria-live="polite"><span><svg class="art" viewBox="0 0 80 70" width="80" height="70" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="2" width="40" height="66" rx="9" fill="#193478"/>
+<rect x="24" y="6" width="32" height="58" rx="6" fill="#7faeff"/>
+<path d="M35 10h10m-15 26 7 7 13-16" stroke="#142d6f" fill="none" stroke-width="4"/></svg>Beim Öffnen des lokalen Fotos bleiben die Koordinaten auf deinem Handy.</span><span><svg class="art" viewBox="0 0 80 70" width="80" height="70" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="35" r="31" fill="#2259e6"/>
+<g fill="none" stroke="#c1e1ff" stroke-width="3"><ellipse cx="40" cy="35" rx="14" ry="30"/>
+<path d="M11 35h58M15 19h50M15 51h50"/></g></svg>Der Adressdienst erhält die Koordinaten, um den Ort zu ermitteln.</span><span><svg class="art" viewBox="0 0 80 70" width="80" height="70" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="62" height="48" rx="6" fill="#33b68c" transform="rotate(-8 38 30)"/>
+<rect x="13" y="15" width="62" height="48" rx="6" fill="#94efdb"/>
+<circle cx="31" cy="30" r="6" fill="#08786e"/><path d="m18 57 16-14 6 6 13-21 17 29Z" fill="#08786e"/></svg>Steht der Ort in der Datei, bekommt ihn die empfangende App mit dem Original.</span></div></div></section><section id="tresor"><h2>Was bei einem Handywechsel passiert</h2>
+<span class="screen inset inset-backup" style="--native:540px"><picture><source type="image/avif" srcset="media/site/screens/de-backup-288.avif 288w, media/site/screens/de-backup-432.avif 432w, media/site/screens/de-backup-540.avif 540w" sizes="auto, (min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 621px) 240px, (min-width: 377px) 288px, 77vw"><img src="media/site/screens/de-backup-288.webp" srcset="media/site/screens/de-backup-288.webp 288w, media/site/screens/de-backup-432.webp 432w, media/site/screens/de-backup-540.webp 540w" sizes="auto, (min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 621px) 240px, (min-width: 377px) 288px, 77vw" width="288" height="640" alt="Ziel und Ordner für eine Sicherung wählen" loading="lazy" decoding="async"></picture></span><p>Einstellungen, Lesezeichen, Serverpasswörter und Tresordateien sind von Androids Cloud-Sicherung und Geräteübertragung ausgeschlossen. Wenn du Ordo deinstallierst oder die App-Daten löschst, gehen die Dateien im Tresor verloren. Hole sie vorher heraus oder <a href="tresor.html">sichere den Tresor</a>.</p>
+<p>Den Tresor öffnest du mit deiner Bildschirmsperre. Ordo verschlüsselt die Dateien mit AES-256-GCM und legt sie im geschützten Speicher der App ab. Der Schlüssel bleibt im Android Keystore auf deinem Gerät.</p>
+<p>Die ZIP-Sicherung speicherst du zum Beispiel auf einem USB-Stick. Beim Tresor ist ein Passwort Pflicht, bei normalen Ordnern freiwillig. Ordo speichert das Passwort nicht. Die Tresorsicherung verbirgt die Dateinamen. Ordo stellt die Dateien im Tresor wieder her und überschreibt beim Wiederherstellen keine vorhandenen Dateien.</p></section><section id="quelltext"><h2>So prüfst du den Quelltext</h2>
+<p>Ordo baut auf Material Files von Hai Zhang auf. Von dort stammen der Speicherzugriff sowie die Unterstützung für Archive und Server. Musik, Video, Bildeditor, KI-Assistent, Speicheranalyse, Tresor und Sicherung entstanden für Ordo.</p>
+<p>Auf <a href="https://github.com/BEKO2210/ordo">GitHub</a> findest du den vollständigen Quelltext. Vergleiche die Berechtigungen im Android-Manifest mit dem Kotlin- und Java-Code. Die Gradle-Dateien zeigen, welche Bibliotheken und nativen Komponenten Ordo nutzt.</p>
+<p>Mit JDK 21 und dem Android SDK kannst du die App selbst bauen. Lade das Projekt mit <code>git clone --recurse-submodules https://github.com/BEKO2210/ordo.git</code> und wechsle mit <code>cd ordo</code> ins Projektverzeichnis. Führe dort <code>./gradlew assembleDebug</code> und für die Tests <code>./gradlew testDebugUnitTest</code> aus.</p>
+<p>Melde Sicherheitslücken bitte vertraulich über den <a href="https://github.com/BEKO2210/ordo/blob/main/SECURITY.md">Kontakt für Sicherheitsfragen</a>.</p><figure class="tree"><figcaption><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>app/src/main</figcaption><ul><li><svg class="icon text" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></svg><span>AndroidManifest.xml</span></li><li><svg class="icon media" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg><span>java/me/zhanghai/android/files</span></li></ul></figure></section></article></div>
 
-<section class="faq" id="fragen" aria-labelledby="h-faq">
-  <div class="wrap">
-    <h2 id="h-faq">Fragen zu Datenschutz und Quelltext</h2>
-    <div class="qa">
-      <details><summary>Ist Ordo wirklich kostenlos und quelloffen?</summary><p>Ja. Ordo ist unter GPL-3.0-or-later kostenlos, ohne Werbung, In-App-Käufe oder Abo. Der vollständige Quelltext steht auf GitHub.</p></details>
-      <details><summary>Verfolgt Ordo mich?</summary><p>Nein. Ordo hat keine Werbung, keine Tracker und keine Nutzungsanalyse und schickt deine Dateien oder App-Daten nicht an den Entwickler. Netzfunktionen laufen nur, wenn du sie auswählst.</p></details>
-      <details><summary>Warum braucht Ordo Zugriff auf alle Dateien?</summary><p>Ein Dateimanager muss deine Ordner sehen, um Dateien zu zeigen, zu kopieren, zu verschieben, umzubenennen, zu löschen und zu sichern. Der Zugriff bleibt auf dem Handy; Ordo sammelt und überträgt keine Daten.</p></details>
-      <details><summary>Was passiert mit Tresordateien, wenn ich Ordo deinstalliere?</summary><p>Beim Deinstallieren von Ordo oder beim Löschen der App-Daten gehen die Dateien im Tresor verloren. Hole sie vorher heraus oder sichere sie; Tresorsicherungen brauchen ein Passwort.</p></details>
-      <details><summary>Verbindet sich Ordo im Hintergrund mit dem Internet?</summary><p>Nein. Ordo öffnet nicht von sich aus eine Netzverbindung. Es verbindet sich für eine Aktion, die du startest, etwa einen eigenen Server, den eingebauten FTP-Server, TV-Wiedergabe oder einen Modell-Download.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="get" id="laden" aria-labelledby="h-get">
-  <div class="wrap">
-    <h2 id="h-get">Erst prüfen, dann testen.</h2>
-    <p>Ordo gibt es kostenlos bei Google Play. Der vollständige Quelltext steht auf GitHub.</p>
-    <div class="ctas">
-      <a class="btn btn-primary btn-stack" href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><svg class="ico"><use href="#i-play"/></svg><span>Google Play<small>jetzt herunterladen</small></span></a>
-      <a class="btn btn-ghost" href="https://github.com/BEKO2210/ordo"><svg class="ico"><use href="#i-github"/></svg>Quelltext auf GitHub</a>
-    </div>
-    <p class="fine">Kostenlos, GPL-3.0-or-later, ab Android 7.0. Ohne Werbung, ohne Tracking, ohne In-App-Käufe.</p>
-  </div>
-</section>
+<aside class="onward vault" aria-label="Weiterlesen">
+<a class="wrap" href="tresor.html"><div><h2>Den Tresor einrichten und sichern</h2>
+<span class="more">Tresor & Sicherung<svg class="icon arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/></svg></span></div>
+<div class="sample"><span class="screen " style="--native:540px"><picture><source type="image/avif" srcset="media/site/screens/de-backup-288.avif 288w, media/site/screens/de-backup-432.avif 432w, media/site/screens/de-backup-540.avif 540w" sizes="auto, (min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw"><img src="media/site/screens/de-backup-288.webp" srcset="media/site/screens/de-backup-288.webp 288w, media/site/screens/de-backup-432.webp 432w, media/site/screens/de-backup-540.webp 540w" sizes="auto, (min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, (min-width: 1000px) 288px, (min-width: 760px) 29vw, (min-width: 420px) 256px, 61vw" width="288" height="640" alt="" loading="lazy" decoding="async"></picture></span></div></a></aside>
+<section id="fragen" class="faq wrap"><h2>Häufige Fragen</h2><div><details><summary>Was kostet Ordo?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Ordo ist kostenlos und quelloffen. Auch die KI-Befehle kosten nichts. Es gibt weder In-App-Käufe noch ein Abo.</p></details>
+<details><summary>Erfasst Ordo, wie ich die App nutze?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Nein. Ordo enthält keine Werbung, Tracker oder Nutzungsanalyse.</p></details>
+<details><summary>Geht Ordo im Hintergrund online?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Ordo baut von sich aus keine Verbindung auf. Ein Download oder ein FTP-Server, den du selbst gestartet hast, kann im Hintergrund weiterlaufen.</p></details>
+<details><summary>Kann ich nach der Deinstallation auf den Tresor zugreifen?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Nein. Sichere die Dateien vor der Deinstallation oder verschiebe sie aus dem Tresor. Eine Tresorsicherung lässt sich mit ihrem Passwort wiederherstellen.</p></details>
+<details><summary>Setzt diese Website Cookies?<svg class="icon down" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary><p>Nein. Die Seite lädt auch keine Inhalte von Dritten. GitHub Pages verarbeitet bei deinem Besuch technische Daten wie deine IP-Adresse, um die Seite auszuliefern.</p></details></div></section>
+<nav class="wrap related" aria-label="Weiterlesen"><a class="more" href="file-and-media-manager.html">Dateien und Medien in einer App<svg class="icon arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="more" href="offline-ai-file-manager.html">Offline-KI und Systemanforderungen<svg class="icon arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="more" href="files-by-google-alternative.html">Alternative zu Files by Google<svg class="icon arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/></svg></a></nav>
+<section class="download" id="laden"><div class="wrap">
+<div><h2>Hol dir Ordo.</h2><p>Kostenlos ab Android 7.0. Ohne Werbung und Tracking.</p></div>
+<a class="btn play-btn" href="https://play.google.com/store/apps/details?id=com.beko2210.ordo"><svg class="icon play" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d1ff" d="M3 2.4v19.2L13 12Z"/>
+<path fill="#38dd89" d="M3 2.4Q3.5.8 5.2 1.8L17 8.5 13 12Z"/>
+<path fill="#ff5154" d="m3 21.6 10-9.6 4 3.5-11.8 6.7Q3.5 23 3 21.6Z"/>
+<path fill="#ffd342" d="m13 12 4-3.5 4.2 2.4q1.6 1.1 0 2.2L17 15.5Z"/></svg>Bei Google Play</a></div></section>
 </main>
-
-<footer class="foot">
-  <div class="wrap">
-    <p>Ordo von Belkis Aslani, auf Basis von Material Files von Hai Zhang.</p>
-    <nav aria-label="Ratgeber und Rechtliches">
-      <a href="./">Startseite</a>
-      <a href="offline-ai-file-manager.html">Offline-KI</a>
-      <a href="files-by-google-alternative.html">Alternative zu Files by Google</a>
-      <a href="file-and-media-manager.html">Dateien und Medien</a>
-      <a href="neu.html">Was ist neu</a>
-      <a href="datenschutz.html">Datenschutz</a>
-      <a href="impressum.html">Impressum</a>
-      <a href="https://github.com/BEKO2210/ordo">GitHub</a>
-    </nav>
-  </div>
-</footer>
+<footer><div class="wrap footer">
+<div><a class="brand" href="./"><img src="icon/play-store-icon.png" alt="" width="44" height="44">Ordo</a><p>Von Belkis Aslani, auf Basis von Material Files von Hai Zhang.</p>
+<a class="credits" href="https://github.com/BEKO2210/ordo/blob/main/docs/screenshots/CREDITS.md">Bild- und Filmnachweise</a><p class="preview-note">Ein Teil der Bilder zeigt schon das neue Design aus Version 1.4.0. Sie erscheint in Kürze.</p></div>
+<nav aria-label="Funktionen"><a href="bilder.html">Galerie &amp; Bildeditor</a>
+<a href="musik.html">Musik</a>
+<a href="video.html">Video &amp; TV</a>
+<a href="ki-befehle.html">KI-Befehle</a>
+<a href="tresor.html">Tresor &amp; Sicherung</a></nav>
+<nav aria-label="Ratgeber"><a href="file-and-media-manager.html">Dateien und Medien in einer App</a>
+<a href="offline-ai-file-manager.html">Offline-KI und Systemanforderungen</a>
+<a href="private-open-source-file-manager.html" aria-current="page">Datenschutz und Open Source</a>
+<a href="files-by-google-alternative.html">Alternative zu Files by Google</a></nav>
+<nav aria-label="Ordo"><a href="neu.html">Was ist neu?</a><a href="https://github.com/BEKO2210/ordo">GitHub</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a><a class="lang" href="en/private-open-source-file-manager.html" lang="en" hreflang="en" aria-label="English" title="English"><svg class="icon globe" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20m-6 0c0 5-2 10-4 10s-4-5-4-10 2-10 4-10 4 5 4 10Z"/></svg>EN</a></nav>
+</div></footer>
 </body>
 </html>
