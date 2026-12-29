@@ -97,6 +97,27 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
     }
 
     @Test
+    fun lateMetadataDuringRollbackStillRestoresTheVerifiedPartialWrite() {
+        val target = file("cloud.txt", "original")
+        var partialReads = 0
+        fs.beforeRead = {
+            if (target.readText() == "mod") {
+                ++partialReads
+                assertTrue(target.setLastModified(target.lastModified() + 60_000))
+            }
+        }
+        assertThrows(IOException::class.java) {
+            inPlaceWrites.write(target.path(), "modified".toByteArray()) {
+                target.writeText("mod")
+                throw IOException("short write")
+            }
+        }
+        assertEquals(2, partialReads)
+        assertEquals("original", target.readText())
+        assertTrue(backups().isEmpty())
+    }
+
+    @Test
     fun providerStatsDuringSaveAndRollbackNeverHoldTheNameLock() {
         val target = file("cloud.txt", "original")
         fs.beforeReadAttributes = {

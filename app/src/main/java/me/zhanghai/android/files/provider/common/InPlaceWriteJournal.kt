@@ -214,7 +214,11 @@ internal class InPlaceWriteJournal(private val directory: File) {
             FileInputStream(backup).use { input ->
                 LinuxCopyMove.withLocalNameLock(target) {
                     if (seen == null) throw FileInUseException(target.toString())
-                    seen.check(target)
+                    seen.checkWritten(target) {
+                        if (target.newInputStream().use { fingerprint(it, limit) } != current) {
+                            throw FileInUseException(target.toString())
+                        }
+                    }
                     target.newOutputStream()
                 }.use { output ->
                     input.copyTo(output)

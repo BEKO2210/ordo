@@ -15,6 +15,28 @@ import org.robolectric.Shadows.shadowOf
 
 /** The text editor's save asks before it replaces a file another app changed after it was read. */
 class WriteChangedFileJobTest : FileJobTestBase() {
+    @Test
+    fun aSecondSaveAcceptsLateMetadataOnlyForThePreviousContent() {
+        val target = file("cloud.txt", "original")
+        val first = "first".toByteArray()
+        WriteFileJob(target.path(), first, null).runJobOk()
+        val digest = MessageDigest.getInstance("SHA-256").digest(first)
+        for (changed in listOf(false, true)) {
+            val stamp = target.path().writeStamp()
+            fs.beforeCreate = {
+                val time = target.lastModified()
+                if (changed) target.writeText("other")
+                assertTrue(target.setLastModified(time + 60_000))
+            }
+            val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+            WriteFileJob(target.path(), "second".toByteArray(), null, null, stamp, digest).runJobOk(prompts)
+            assertEquals(if (changed) 1 else 0, prompts.errors.size)
+            assertEquals(if (changed) "other" else "second", target.readText())
+            fs.beforeCreate = {}
+            target.writeBytes(first)
+        }
+    }
+
     @Test(timeout = 60_000)
     fun unchangedFileIsWrittenWithoutAQuestion() {
         val target = file("a.txt", "old")

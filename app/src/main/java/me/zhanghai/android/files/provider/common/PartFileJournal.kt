@@ -23,7 +23,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URI
 import java.util.UUID
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Remembers the part files of copies in progress, so the ones a killed process left behind can be
@@ -36,35 +35,21 @@ internal class PartFileJournal(
     private val isSynced: Boolean = false
 ) {
     // What copies of this process are writing now; the cleanup never touches these.
-    private val live = CopyOnWriteArrayList<String>()
-
-    // Called with the name lock held. Never wait here for a cleanup talking to a provider.
-    fun hasPartUnder(folder: java.nio.file.Path): Boolean = live.any { record ->
-        val path = when {
-            record.startsWith("/") -> record
-            record.startsWith("file:") -> URI.create(record).path ?: return@any false
-            else -> return@any false
-        }
-        File(path).toPath().normalize().startsWith(folder)
-    }
+    private val live = mutableListOf<String>()
 
     /** Call before the part file is created. */
+    @Synchronized
     fun record(path: String) {
         // A line break would split the record into two other paths, and a name that is not valid text comes back
         // from the record as another name: such a part file gets no record and is not cleaned up.
         if ('\n' in path || '\r' in path || '\uFFFD' in path) {
             return
         }
-        // Register before creation, in the same critical section as a folder rename.
-        if (!isSynced && (path.startsWith("/") || path.startsWith("file:"))) {
-            LinuxCopyMove.withNameLock { live.add(path) }
-        } else live.add(path)
-        synchronized(this) {
-            try {
-                write(read() + path)
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
+        live += path
+        try {
+            write(read() + path)
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 

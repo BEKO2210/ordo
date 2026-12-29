@@ -23,6 +23,7 @@ import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.copyTo
@@ -412,23 +413,26 @@ object DocumentResolver {
             throw ResolverException(DirectoryNotEmptyException(sourcePath.toString()))
         }
         val source = sourcePath as java8.nio.file.Path
-        val sourceState = ForeignCopyMove.movedFileState(source)
+        val before = FileSnapshot.read(source)
         val targetUri = copy(sourcePath, targetPath, true, intervalMillis, listener)
+        val sourceParentUri = getDocumentUri(sourcePath.requireParent())
+        // Until the same document is confirmed, the copy may be the only one.
+        val current = FileSnapshot.read(source)
+        if (!before.sameIdentity(source, current)) throw FileInUseException(source.toString())
+        val sourceUri = current.key as Uri
         try {
-            val sourceUri = getDocumentUri(sourcePath)
-            val sourceParentUri = getDocumentUri(sourcePath.requireParent())
-            ForeignCopyMove.requireUnchanged(source, sourceState)
+            ForeignCopyMove.requireUnchanged(source, before.state, current.state)
             remove(sourceUri, sourceParentUri)
         } catch (e: Exception) {
             if (e !is ResolverException && e !is IOException) throw e
-            // The provider may have deleted the source and failed afterwards: then the copy is the only one.
-            if (e.cause !is FileNotFoundException && exists(sourcePath)) {
-                try {
-                    val targetParentUri = getDocumentUri(targetPath.requireParent())
-                    remove(targetUri, targetParentUri)
-                } catch (e2: ResolverException) {
-                    e.addSuppressed(e2)
+            // A failed delete may already have freed the name for a new document.
+            try {
+                if (e.cause !is FileNotFoundException && exists(sourcePath) &&
+                    getDocumentUri(sourcePath) == sourceUri) {
+                    remove(targetUri, getDocumentUri(targetPath.requireParent()))
                 }
+            } catch (cleanup: ResolverException) {
+                e.addSuppressed(cleanup)
             }
             throw e
         }
@@ -503,21 +507,20 @@ object DocumentResolver {
         // A null projection means all supported columns should be included according to
         // [DocumentsProvider.queryDocument]. This is fine for functionality and performance as
         // DocumentsProviderHelper in DocumentsUI is doing the same thing.
-        val cursor = query(uri, null, null)
-        if (FreshFileAttributes.required && path.displayName != null) {
-            try {
-                cursor.moveToFirstOrThrow()
+        var cursor: Cursor? = null
+        try {
+            cursor = query(uri, null, null)
+            cursor.moveToFirstOrThrow()
+            if (FreshFileAttributes.required && path.displayName != null) {
                 val name = cursor.getString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                if (name != null && name != path.displayName) {
-                    pathDocumentIdCache -= path
-                    throw FileInUseException(path.toString())
-                }
-            } catch (e: Exception) {
-                cursor.close()
-                throw e
+                if (name != null && name != path.displayName) throw FileInUseException(path.toString())
             }
+            return cursor
+        } catch (e: Exception) {
+            pathDocumentIdCache -= path
+            cursor?.close()
+            throw e
         }
-        return cursor
     }
 
     @Throws(ResolverException::class)

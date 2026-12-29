@@ -34,7 +34,6 @@ import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
-import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.createDirectories
 import me.zhanghai.android.files.provider.common.delete
@@ -120,8 +119,7 @@ internal object ImageFileUnits {
     fun requireFolderAvailable(file: File) {
         val folder = file.toPath().normalize()
         if (EditRecipeStore.replacing.any { it.normalize().startsWith(folder) } ||
-            InPlaceWriteJournal.hasWriterUnder(folder) ||
-            appOrNull() != null && partFileJournal?.hasPartUnder(folder) == true) {
+            InPlaceWriteJournal.hasWriterUnder(folder)) {
             throw FileInUseException(file.path)
         }
     }

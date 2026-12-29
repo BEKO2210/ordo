@@ -34,7 +34,7 @@ class WriteLocalReplacingTest : FileJobTestBase() {
             }
             assertThrows(FileInUseException::class.java) {
                 if (local) writeLocalReplacing(target.path(), "new".toByteArray(), write)
-                else writeForeignReplacing(target.path(), "new".toByteArray(), write)
+                else writeForeignReplacing(target.path(), "new".toByteArray(), writeTo = write)
             }
             assertEquals("a later version", target.readText())
             assertEquals(listOf(target.name), target.parentFile!!.list()!!.filter { it.contains(target.name) })

@@ -21,6 +21,8 @@ import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.provider.common.FileSnapshot
+import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newDirectoryStream
@@ -82,6 +84,33 @@ class DocumentMoveTest {
     /** Every file with its content. */
     private fun state() = root.walkTopDown().filter { it.isFile }
         .associate { it.relativeTo(root).path to it.readText() }
+
+    @Test
+    fun replacingTheSourceAfterCopyKeepsBothDocuments() {
+        for (refresh in listOf(false, true)) {
+            val name = "move-$refresh.txt"
+            val original = file("a/$name", "old")
+            val time = original.lastModified()
+            val source = path("a/$name")
+            val replace = ProgressCopyOption(60_000) {
+                assertTrue(original.delete())
+                provider.replaced = file("a/$name", "new").apply { assertTrue(setLastModified(time)) }
+                if (refresh) path("a").newDirectoryStream().use { it.toList() }
+            }
+            assertThrows(IOException::class.java) { source.moveTo(path("b/$name"), replace) }
+            assertEquals("new", original.readText())
+            assertEquals("old", File(root, "b/$name").readText())
+        }
+    }
+
+    @Test
+    fun aFailedQueryDropsTheOldIdForTheNextRead() {
+        val source = path("a").newDirectoryStream().use { it.single() }
+        val before = FileSnapshot.read(source)
+        provider.replaced = file("a/song.txt", "replacement")
+        assertThrows(IOException::class.java) { FileSnapshot.read(source) }
+        assertFalse(before.sameIdentity(source, FileSnapshot.read(source)))
+    }
 
     @Test
     fun aCachedDocumentIdCannotAuthorizeDeletingARenamedSource() {
@@ -212,6 +241,18 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun aFailedDeleteThatFreedTheNameForAnotherDocumentKeepsTheCopy() {
+        file("a/other.txt", "only")
+        provider.afterDelete = {
+            provider.replaced = file("a/other.txt", "replacement")
+            throw IllegalStateException("Connection lost")
+        }
+        assertThrows(IOException::class.java) { path("a/other.txt").moveTo(path("b/other.txt")) }
+        assertEquals("replacement", state()["a/other.txt"])
+        assertEquals("only", state()["b/other.txt"])
+    }
+
+    @Test
     fun aShortPictureReadNeverDeletesTheDocumentOnMoveOrReplace() {
         provider.shortReads = true
         for (replace in listOf(false, true)) for (edited in listOf(false, true)) {
@@ -263,7 +304,14 @@ class DocumentMoveTest {
         var afterDelete: () -> Unit = {}
         var afterOpenWrite: (File) -> Unit = {}
 
-        private fun fileOf(uri: Uri) = File(root, DocumentsContract.getDocumentId(uri))
+        var replaced: File? = null
+
+        private fun fileOf(uri: Uri): File {
+            val id = DocumentsContract.getDocumentId(uri)
+            val file = File(root, id.removePrefix("new:"))
+            if (file == replaced && !id.startsWith("new:")) throw FileNotFoundException(id)
+            return file
+        }
         private fun uriOf(uri: Uri, file: File) =
             DocumentsContract.buildDocumentUriUsingTree(uri, "/" + file.relativeTo(root).path)
 
@@ -292,7 +340,8 @@ class DocumentMoveTest {
             val files = if (!isChildren) listOf(file) else if (listError == null) file.listFiles()!!.toList() else emptyList()
             for (child in files) {
                 cursor.addRow(arrayOf<Any?>(
-                    "/" + child.relativeTo(root).path, if (isChildren) child.name else reportedName ?: child.name,
+                    (if (child == replaced) "new:/" else "/") + child.relativeTo(root).path,
+                    if (isChildren) child.name else reportedName ?: child.name,
                     if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain", reportedSize ?: child.length(), child.lastModified(), 0
                 ))
             }

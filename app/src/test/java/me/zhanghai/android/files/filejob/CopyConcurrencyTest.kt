@@ -120,12 +120,52 @@ class CopyConcurrencyTest : KillTestBase() {
         EditRecipeStore.replacing.add(picture.toPath())
         try { blocked() } finally { EditRecipeStore.replacing.remove(picture.toPath()) }
         inPlaceWrites.withTarget(picture.linux) { blocked() }
-        val record = File(album, ".video.ordo-part").path
-        val journal = checkNotNull(partFileJournal)
-        journal.record(record)
-        try { blocked() } finally { journal.forget(record) }
         album.linux.moveTo(renamed.linux)
         assertTrue(renamed.isDirectory)
+    }
+
+    @Test fun aLeftoverPartRecordDoesNotBlockItsParents() {
+        val album = dir("album", storage)
+        val record = File(album, "nested/.video.ordo-part").path
+        val journal = checkNotNull(partFileJournal)
+        journal.record(record)
+        try {
+            val renamed = File(storage, "renamed")
+            album.linux.moveTo(renamed.linux)
+            assertTrue(renamed.isDirectory)
+        } finally {
+            journal.forget(record)
+        }
+    }
+
+    @Test fun aBusyFolderCanBeSkippedRetriedOrCancelledDuringDeleteAndMove() {
+        for (move in listOf(false, true)) {
+            for (answer in listOf(FileJobErrorAction.NEGATIVE, FileJobErrorAction.POSITIVE, FileJobErrorAction.NEUTRAL)) {
+                val album = dir("album-$move-$answer", storage)
+                val child = file("note.txt", "keep", album)
+                val next = file("next-$move-$answer.txt", "next", storage)
+                val paths = listOf(album.linux, next.linux)
+                val job = if (move) MoveFileJob(paths, fs.path(card)) else DeleteFileJob(paths, permanently = true)
+                val reservation = File(album, "pending.jpg").toPath()
+                val prompts = ScriptedPrompts().apply {
+                    onError = { _, _ ->
+                        assertEquals(1, errors.size)
+                        if (answer == FileJobErrorAction.POSITIVE) EditRecipeStore.replacing.remove(reservation)
+                        ErrorResult(answer, false)
+                    }
+                }
+                EditRecipeStore.replacing.add(reservation)
+                try { job.runJobOk(prompts) } finally { EditRecipeStore.replacing.remove(reservation) }
+                assertEquals(1, prompts.errors.size)
+                assertEquals(answer == FileJobErrorAction.NEUTRAL, job.cancelled)
+                assertEquals(job.cancelled, next.exists())
+                assertEquals(answer != FileJobErrorAction.POSITIVE, child.exists())
+                if (move) {
+                    assertEquals(!job.cancelled, File(card, next.name).exists())
+                    assertEquals(answer == FileJobErrorAction.POSITIVE, File(card, album.name).exists())
+                }
+            }
+        }
     }
 
     @Test fun noProviderCallDuringMoveHoldsEitherLocalLock() {

@@ -139,6 +139,7 @@ internal object LinuxCopyMove {
                                 Syscall.remove(dest)
                                 partFileJournal?.forget(journalString(dest))
                             } catch (e: SyscallException) {
+                                partFileJournal?.release(journalString(dest))
                                 e.printStackTrace()
                             }
                         }

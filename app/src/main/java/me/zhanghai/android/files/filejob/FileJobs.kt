@@ -812,6 +812,15 @@ private fun FileJob.showConflictDialog(
         )
     }
 
+private fun FileVisitor<Path>.canVisitFolder(directory: Path): Boolean = try {
+    ImageFileUnits.checkFolder(directory)
+    true
+} catch (e: IOException) {
+    // Retry walks the folder itself. The original walk must skip it in either case.
+    visitFileFailed(directory, e)
+    false
+}
+
 /**
  * A file or folder that cannot be read while walking a tree: asks to retry, skip or cancel instead
  * of ending the whole job. [type] is null for deleting.
@@ -1529,8 +1538,7 @@ class DeleteFileJob(
         val retainedDirectories = mutableSetOf<String>()
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(directory: Path, attributes: BasicFileAttributes): FileVisitResult {
-                ImageFileUnits.checkFolder(directory)
-                return FileVisitResult.CONTINUE
+                return if (canVisitFolder(directory)) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
             }
 
             @Throws(IOException::class)
@@ -1724,7 +1732,7 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
                     if (e is InterruptedIOException && e.isJobCancel()) throw e
                     e.printStackTrace()
                 }
-                ImageFileUnits.checkFolder(directory)
+                if (!canVisitFolder(directory)) return FileVisitResult.SKIP_SUBTREE
                 // False when the target directory already existed: the walk then merges and must not take its colour.
                 val creating = !directoryInTarget.exists(LinkOption.NOFOLLOW_LINKS)
                 var finalTarget = directoryInTarget
@@ -3056,7 +3064,7 @@ class WriteFileJob(
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content, externalFileStorageRoots, ::mayOverwrite)
+            successful = write(file, content, externalFileStorageRoots, loadedContentDigest, ::mayOverwrite)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
@@ -3199,14 +3207,22 @@ private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: 
  * written in place ([inPlaceWrites]).
  */
 @Throws(IOException::class)
-internal fun writeForeignReplacing(file: Path, content: ByteArray, writeTo: (Path) -> Unit) =
+internal fun writeForeignReplacing(
+    file: Path, content: ByteArray, loadedContentDigest: ByteArray? = null, writeTo: (Path) -> Unit
+) =
     inPlaceWrites.withTarget(file) {
         inPlaceWrites.recoverTarget(file)
         val before = FileSnapshot.existing(file)
         var partCreated = false
         try {
             CopyPublication(file) {
-                if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
+                if (before == null || loadedContentDigest == null) {
+                    if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
+                } else before.checkWritten(file) {
+                    if (!loadedContentDigest.contentEquals(file.newInputStream().use { it.writeDigest() })) {
+                        throw FileInUseException(file.toString())
+                    }
+                }
             }.run {
                 ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
                         part, _ ->
@@ -3236,6 +3252,7 @@ private fun FileJob.write(
     file: Path,
     content: ByteArray,
     externalFileStorageRoots: List<String>?,
+    loadedContentDigest: ByteArray?,
     mayOverwrite: () -> Boolean
 ): Boolean {
     val scanInfo = ScanInfo().apply {
@@ -3263,7 +3280,7 @@ private fun FileJob.write(
             } else if (file.isLinuxPath) {
                 writeLocalReplacing(file, content, writeTo)
             } else {
-                writeForeignReplacing(file, content, writeTo)
+                writeForeignReplacing(file, content, loadedContentDigest, writeTo)
             }
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
@@ -3327,13 +3344,18 @@ private fun FileJob.writeExternalTextFile(
         // Under its path as the next process finds it, which knows nothing of this descriptor.
         val journalPath = parent.resolve(tempName).toJournalString()
         partFileJournal?.record(journalPath)
-        val temp = openExternalTextDescriptor(
-            tempPath,
-            OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or
-                OsConstants.O_NOFOLLOW,
-            OsConstants.S_IRUSR or OsConstants.S_IWUSR or OsConstants.S_IRGRP or
-                OsConstants.S_IWGRP
-        )
+        val temp = try {
+            openExternalTextDescriptor(
+                tempPath,
+                OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_WRONLY or
+                    OsConstants.O_NOFOLLOW,
+                OsConstants.S_IRUSR or OsConstants.S_IWUSR or OsConstants.S_IRGRP or
+                    OsConstants.S_IWGRP
+            )
+        } catch (e: Exception) {
+            partFileJournal?.forget(journalPath)
+            throw e
+        }
         var renamed = false
         try {
             temp.use {
@@ -4516,6 +4538,7 @@ private class RestoreEntrySink private constructor(
         }
         // This is an Ordo-created partial file, never an existing user file.
         if (!temporary.delete() && temporary.exists()) {
+            partFileJournal?.release(temporary.path)
             IOException("Could not remove partial restore file $temporary").printStackTrace()
         } else {
             partFileJournal?.forget(temporary.path)
