@@ -80,6 +80,25 @@ object DocumentResolver {
 
     private val directoryCursorCache = Collections.synchronizedMap(WeakHashMap<Path, Cursor>())
 
+    // A listing can rule out a sibling for a read-only copy, never for a fresh name check.
+    private val listings = ThreadLocal<MutableMap<Path, Set<String>>>()
+
+    internal fun <T> withListings(action: () -> T): T {
+        val previous = listings.get()
+        listings.set(WeakHashMap())
+        try {
+            return action()
+        } finally {
+            if (previous == null) listings.remove() else listings.set(previous)
+        }
+    }
+
+    internal fun listedSiblings(path: Path): Set<String>? {
+        if (FreshFileAttributes.required) return null
+        val name = path.displayName ?: return null
+        return listings.get()?.get(path.parent ?: return null)?.takeIf { name in it }
+    }
+
     @Throws(ResolverException::class)
     fun checkExistence(path: Path) {
         // Prevent cache from interfering with our check. Cache will be added again if
@@ -523,6 +542,8 @@ object DocumentResolver {
             parentPath.treeUri, parentDocumentId
         )
         val deadline = SystemClock.elapsedRealtime() + LOADING_TIMEOUT_MILLIS
+        val cache = listings.get()
+        cache?.remove(parentPath)
         while (true) {
             // A null projection means all supported columns should be included according to
             // [DocumentsProvider.queryChildDocuments]. This is fine for functionality and
@@ -536,6 +557,7 @@ object DocumentResolver {
                     return@use
                 }
                 val childrenPaths = mutableListOf<Path>()
+                val names = cache?.let { hashSetOf<String>() }
                 while (cursor.moveToNext()) {
                     val childDocumentId = cursor.requireString(
                         DocumentsContract.Document.COLUMN_DOCUMENT_ID
@@ -547,8 +569,12 @@ object DocumentResolver {
                     pathDocumentIdCache[childPath] = childDocumentId
                     directoryCursorCache[childPath] = cursor.toRowCursor()
                     childrenPaths += childPath
+                    names?.add(childDisplayName)
                 }
                 if (childrenPaths.isEmpty()) cursor.throwIfFailed()
+                if (names != null && cursor.extras.getString(DocumentsContract.EXTRA_ERROR) == null) {
+                    cache?.set(parentPath, names)
+                }
                 return childrenPaths
             }
         }
