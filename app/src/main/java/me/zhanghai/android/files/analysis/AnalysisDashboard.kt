@@ -644,6 +644,8 @@ class AnalysisDashboard(
             delay += 50L
         }
         safe.forEach { (type, bytes) -> addRow(type, bytes) }
+        // Keep the way back to the remaining copies without counting them as savings.
+        if (insights.hasKeptCopies && safe.none { it.first == "duplicates" }) addRow("duplicates", 0L)
         if (review.isNotEmpty()) {
             binding.cleanupList.addView(label(context.getString(R.string.analysis_cleanup_review), primary = false).apply {
                 TextViewCompat.setTextAppearance(

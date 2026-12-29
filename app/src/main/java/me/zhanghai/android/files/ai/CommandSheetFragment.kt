@@ -79,6 +79,9 @@ import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.home.setOrbSign
 import me.zhanghai.android.files.home.setTintedCircleIcon
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.analysis.DuplicateSelection
+import me.zhanghai.android.files.analysis.DuplicateText
+import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
@@ -101,6 +104,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private var text = ""
     private var ready: Outcome.Ready? = null
     private var files: List<File> = emptyList()
+    private var duplicates: DuplicateSelection? = null
     // Size and time of [files] when the preview was made: the runner skips a file that changed since.
     private var seen: Map<String, CommandFiles.Seen> = emptyMap()
     private var filesDialog: AlertDialog? = null
@@ -921,10 +925,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     private suspend fun collect(plan: CommandPlan, source: File) {
         val running = currentCoroutineContext()[Job]
         val (found, stamps) = withContext(Dispatchers.IO) {
-            CommandFiles.collect(plan, source, active = { running?.isActive != false }).let { it to CommandFiles.snapshot(it) }
+            CommandFiles.preview(plan, source, root, active = { running?.isActive != false })
+                .let { it to CommandFiles.snapshot(it.files) }
         }
         seen = stamps
-        files = found
+        files = found.files
+        duplicates = found.duplicates
     }
 
     private fun showMessage(titleRes: Int, message: String, retry: Boolean = false) {
@@ -976,7 +982,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             R.plurals.ai_summary, files.size, files.size,
             files.sumOf { seen.getValue(it.path).length }.asFileSize().formatHumanReadable(context)
         )
-        binding.fileListText.text = files.take(FILES_SHOWN).joinToString("\n") { it.name }
+        binding.fileListText.text = duplicates?.let { DuplicateText.question(context, it) }
+            ?: files.take(FILES_SHOWN).joinToString("\n") { it.name }
         binding.showAllFilesButton.text = context.quantity(R.plurals.ai_show_all_files, files.size, files.size)
         binding.showAllFilesButton.isVisible = files.isNotEmpty()
         binding.showAllFilesButton.setOnClickListener {
@@ -1053,7 +1060,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             chip(getString(R.string.ai_filter_name, plan.nameContains.trim()), plan.copy(nameContains = ""))
         }
         if (plan.duplicates) {
-            chip(getString(R.string.ai_filter_duplicates), plan.copy(duplicates = false))
+            // Removing this restriction would turn a duplicate cleanup into a whole-folder operation.
+            binding.filterChips.addView(glassChip(getString(R.string.duplicate_rule)).apply { isCloseIconVisible = false })
         }
         if (plan.olderThan > 0) {
             val plurals = when (plan.ageUnit) {
@@ -1104,7 +1112,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
             .setTitle(context.quantity(R.plurals.ai_large_delete_title, files.size, files.size))
             .setMessage(getString(R.string.ai_large_delete_text, display(outcome.source),
-                bytes.asFileSize().formatHumanReadable(context)))
+                bytes.asFileSize().formatHumanReadable(context)) +
+                duplicates?.let { "\n\n" + DuplicateText.question(context, it) }.orEmpty())
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.ai_action_delete) { _, _ -> execute() }
             .show()
@@ -1119,6 +1128,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val context = requireContext().applicationContext
         val chosen = files
         val chosenSeen = seen
+        val copies = duplicates
         val kindNames = KINDS.associateWith { kindName(it) }
         val runner = runner(context, outcome)
         val screen = ScreenInFront(requireActivity())
@@ -1129,7 +1139,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         binding.cancelButton.isVisible = false
         binding.loadingText.setText(getString(R.string.ai_running))
         runJob = UNDO_SCOPE.launch {
-            val journal = runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen)
+            val journal = runner.run(plan, outcome.source, outcome.destination, chosen, kindNames, chosenSeen, copies)
             scan(context, journal)
             val done = when (plan.action) {
                 "move" -> R.plurals.ai_done_move
@@ -1145,6 +1155,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
             if (journal.changed > 0) {
                 message += " · " + context.quantity(R.plurals.ai_changed, journal.changed, journal.changed)
+            }
+            if (copies != null) {
+                val paths = (journal.placed.map { it.from.path } + journal.trashed.map { it.original.path }).toSet()
+                message += "\n" + DuplicateText.result(context, copies, paths, skipped)
             }
             withContext(Dispatchers.Main) {
                 screen.show { showDone(it, message, journal, runner, context) }
@@ -1213,7 +1227,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         activity: Activity, message: String, journal: CommandRunner.Journal, runner: CommandRunner, context: Context
     ): Snackbar {
         val anchor = activity.findViewById<View>(android.R.id.content)
-        val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(3)
+        val snackbar = Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(8)
         if (journal.done > 0) {
             snackbar.setAction(R.string.ai_undo) {
                 UNDO_SCOPE.launch {
@@ -1231,24 +1245,27 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         return snackbar
     }
 
+    private fun trashFile(file: File, stillSafe: () -> Boolean): CommandRunner.Trashed? {
+        if (!Trash.isEnabled) return null
+        return try {
+            val entry = Trash.moveToTrashEntry(Paths.get(file.path), stillSafe)
+            CommandRunner.Trashed(file, Paths.get(entry.file.path))
+        } catch (_: java.io.IOException) {
+            null
+        }
+    }
+
     private fun runner(context: Context, outcome: Outcome.Ready) = CommandRunner(
         root, cameraNamed = CommandPipeline.cameraNamed(outcome, root),
-        trash = { file ->
-            // Delete only ever means trash; with the trash switched off nothing is removed.
-            if (!Trash.isEnabled) null else try {
-                CommandRunner.Trashed(file, Trash.moveToTrash(Paths.get(file.path)))
-            } catch (e: java.io.IOException) {
-                null
-            }
-        },
+        trash = { file -> trashFile(file) { true } },
+        checkedTrash = ::trashFile,
         untrash = { entry ->
             val trashed = File(entry.handle.toString())
             val trashRoot = Trash.rootOf(entry.original.path)
-            if (trashRoot != null && trashed.renameTo(entry.original)) {
+            trashRoot != null && Trash.withClaim(trashed) {
+                Paths.get(trashed.path).moveTo(Paths.get(entry.original.path),
+                    java8.nio.file.LinkOption.NOFOLLOW_LINKS, java8.nio.file.StandardCopyOption.ATOMIC_MOVE)
                 File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX).delete()
-                true
-            } else {
-                false
             }
         },
         partFiles = partFileJournal,

@@ -186,12 +186,17 @@ object Trash {
 
     /** The exact entry created by this move, including the resolved original path. */
     @Throws(IOException::class)
-    fun moveToTrashEntry(path: Path): TrashEntry {
+    fun moveToTrashEntry(path: Path): TrashEntry = moveToTrashEntry(path) { true }
+
+    @Throws(IOException::class)
+    internal fun moveToTrashEntry(path: Path, stillSafe: () -> Boolean): TrashEntry {
         val path = realPath(path)
         val entry = prepare(path)
         val trashPath = Paths.get(entry.file.path)
         FolderColors.duringFileOperation {
             try {
+                // Syncing the record can be slow on removable storage. Recheck before the actual rename.
+                if (!stillSafe()) throw IOException("Duplicate changed before trash move")
                 path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).

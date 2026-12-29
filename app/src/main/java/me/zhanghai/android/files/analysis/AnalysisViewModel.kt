@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.content.Context
 import android.os.Environment
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -12,6 +13,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
+import me.zhanghai.android.files.filejob.DuplicateFileJob
+import me.zhanghai.android.files.filejob.FileJobService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -176,11 +179,46 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                 done.result.files.filter { it.path.startsWith("$folder/") && !File(it.path).exists() }
                     .mapTo(HashSet()) { it.path }
             }
-            if (missing.isNotEmpty()) removeDeleted(missing)
+            if (missing.isNotEmpty() && _state.value === done) removeDeleted(missing)
         }
     }
 
     private var removeJob: Job? = null
+    internal val duplicateResult = MutableLiveData<DuplicateFileJob?>()
+    internal val duplicateBusy = MutableLiveData(false)
+    internal val undoFailed = MutableLiveData(false)
+
+    internal fun deleteCopies(job: DuplicateFileJob, context: Context) {
+        if (duplicateBusy.value == true) return
+        val volume = root
+        selectedPaths.clear()
+        duplicateBusy.value = true
+        FileJobService.deleteDuplicates(job, context.applicationContext) {
+            if (volume == root && job.removed.isNotEmpty()) removeDeleted(job.removed)
+            duplicateBusy.value = false
+            duplicateResult.value = job
+        }
+    }
+
+    internal fun undoCopies(job: DuplicateFileJob, context: Context) {
+        if (duplicateResult.value !== job) return
+        duplicateResult.value = null
+        duplicateBusy.value = true
+        fun finish(restored: Int) {
+            viewModelScope.launch {
+                val recreated = withContext(Dispatchers.IO) { job.recreateCopies() }
+                duplicateBusy.value = false
+                undoFailed.value = restored + recreated != job.removed.size
+                if (restored + recreated > 0 && root.path == job.selection.root) {
+                    val stay = pages.lastOrNull() == AnalysisPage.Cleanup("duplicates")
+                    scan(root)
+                    if (stay) pages += AnalysisPage.Cleanup("duplicates")
+                }
+            }
+        }
+        if (job.entries.isEmpty()) finish(0)
+        else FileJobService.restoreFromTrash(job.entries, context.applicationContext) { finish(it.size) }
+    }
 
     fun pruneSelectionTo(visiblePaths: Set<String>) {
         selectedPaths.retainAll(visiblePaths)
@@ -210,7 +248,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
         val deletedFiles = result.files.filter { it.path in paths }
         return withInsights(AnalysisResult(
             result.root, result.large.keep(),
-            result.duplicates.map { DuplicateGroup(it.files.keep()) }.filter { it.files.size > 1 },
+            result.duplicates.mapNotNull { it.without(paths) },
             result.old.keep(), result.apks.keep(),
             result.folders.map { folder ->
                 FolderSize(

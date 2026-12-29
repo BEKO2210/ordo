@@ -163,6 +163,27 @@ class AnalysisViewModelTest {
     }
 
     @Test
+    fun removedDuplicateLeavesTheOtherRowUntilRescanWithoutCountingSavings() {
+        val root = folder.newFolder("copies")
+        seed(root)
+        val vm = viewModel(root)
+        val group = awaitDone(vm).duplicates.single()
+        val keep = group.files.first()
+        val remove = group.files.last()
+        assertTrue(File(remove.path).delete())
+        vm.removeDeleted(setOf(remove.path))
+        idleMainUntil { (vm.state.value as AnalysisState.Done).result.files.none { it.path == remove.path } }
+        val result = (vm.state.value as AnalysisState.Done).result
+        assertEquals(listOf(keep), result.duplicates.single().files)
+        assertEquals(0L, result.insights!!.cleanup.toMap().getValue("duplicates"))
+        assertTrue(File(keep.path).exists())
+        vm.selectedPaths += keep.path
+        vm.scan(root)
+        assertTrue(vm.selectedPaths.isEmpty())
+        assertTrue(awaitDone(vm).duplicates.isEmpty())
+    }
+
+    @Test
     fun removeDeletedDropsPathsFromEveryList() {
         val root = folder.newFolder("remove")
         seed(root)

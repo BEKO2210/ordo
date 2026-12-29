@@ -9,6 +9,9 @@ import io.mockk.unmockkStatic
 import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.analysis.DuplicateSelection
+import me.zhanghai.android.files.analysis.StorageAnalysis
+import me.zhanghai.android.files.filejob.DuplicateFileJob
 import me.zhanghai.android.files.filejob.DeleteFileJob
 import me.zhanghai.android.files.filejob.FileJobErrorAction
 import me.zhanghai.android.files.filejob.FileJobService
@@ -37,6 +40,90 @@ class TrashUndoTest : FileJobTestBase() {
     fun unmapStorage() {
         unmockkObject(Trash)
         unmockkStatic(Paths::class)
+    }
+
+    private fun duplicateJob(vararg remove: java.io.File, permanent: Boolean = false): DuplicateFileJob {
+        val scan = StorageAnalysis.scan(folder.root, { false }) {}
+        val paths = remove.map { it.path }.toSet()
+        val selection = DuplicateSelection(folder.root.path, StorageAnalysis.duplicates(scan), paths)
+        return DuplicateFileJob(selection, if (permanent) paths else emptySet())
+    }
+
+    @Test
+    fun duplicateJobMovesOnlyChosenPathsAndRestoresEqualNamesWithoutReplacingAnything() {
+        val keep = file("Download/base.apk", "same")
+        val one = file("WhatsApp/base.apk", "same")
+        val two = file("Telegram/base.apk", "same")
+        val untouched = file("other/base.apk", "different")
+        val job = duplicateJob(one, two)
+        job.runJobOk()
+        assertEquals(setOf(one.path, two.path), job.removed)
+        assertEquals(2, job.entries.map { it.file }.distinct().size)
+        assertEquals(setOf(one.path, two.path), job.entries.map { it.originalPath }.toSet())
+        assertEquals("same", keep.readText())
+        assertEquals("different", untouched.readText())
+        one.writeText("new")
+        var restored: List<Path>? = null
+        FileJobService.restoreFromTrash(job.entries, controller.get()) { restored = it }
+        idleMainUntil { restored != null }
+        assertEquals(2, restored!!.size)
+        assertEquals("new", one.readText())
+        assertEquals("same", java.io.File(one.parentFile, "base (1).apk").readText())
+        assertEquals("same", two.readText())
+        assertEquals("same", keep.readText())
+    }
+
+    @Test
+    fun duplicateJobNeverFallsBackToDeletionOrDescendsIntoAReplacementFolder() {
+        val keep = file("Download/base.apk", "same")
+        val path = file("WhatsApp/base.apk", "same")
+        val job = duplicateJob(path)
+        every { Trash.moveToTrashEntry(path.path(), any()) } throws IOException("full")
+        job.runJobOk()
+        assertTrue(job.removed.isEmpty())
+        assertEquals(1, job.failures)
+        val permanent = duplicateJob(path, permanent = true)
+        assertTrue(path.delete())
+        val nested = file("WhatsApp/base.apk/important")
+        permanent.runJobOk()
+        assertTrue(permanent.removed.isEmpty())
+        assertTrue(nested.exists())
+        assertTrue(keep.exists())
+    }
+
+    @Test
+    fun finalCheckRunsAfterTrashPreparationAndRemovesTheUnusedRecord() {
+        val source = file("Download/base.apk", "same")
+        val result = runCatching {
+            Trash.moveToTrashEntry(source.path()) {
+                assertEquals(1, Trash.infoDir(folder.root.path).list()!!.size)
+                false
+            }
+        }
+        assertTrue(result.exceptionOrNull() is IOException)
+        assertEquals("same", source.readText())
+        assertTrue(Trash.infoDir(folder.root.path).list()!!.isEmpty())
+    }
+
+    @Test
+    fun duplicateUndoOutsideTrashNeedsTheKeptBytesAndAFreeName() {
+        val keep = file("Download/base.apk", "same")
+        val path = file("Android/media/app/base.apk", "same")
+        val job = duplicateJob(path, permanent = true)
+        job.runJobOk()
+        assertEquals(setOf(path.path), job.removed)
+        assertFalse(path.exists())
+        assertEquals("same", keep.readText())
+        path.writeText("occupied")
+        assertEquals(0, job.recreateCopies())
+        assertEquals("occupied", path.readText())
+        assertTrue(path.delete())
+        assertEquals(1, job.recreateCopies())
+        assertEquals("same", path.readText())
+        assertTrue(path.delete())
+        keep.writeText("edit")
+        assertEquals(0, job.recreateCopies())
+        assertFalse(path.exists())
     }
 
     @Test

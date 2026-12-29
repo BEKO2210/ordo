@@ -32,7 +32,8 @@ class StorageInsights(
     /** The folders that hold the space, for the map (see [AnalysisChart.tiles]). */
     val tiles: List<AnalysisChart.Tile> = emptyList(),
     /** How many empty folders the scan found; they free no space, so the card counts them instead. */
-    val emptyFolders: Int = 0
+    val emptyFolders: Int = 0,
+    val hasKeptCopies: Boolean = false
 ) {
     val used: Long get() = total - free
 
@@ -111,7 +112,8 @@ class StorageInsights(
                 .sumOf { it.size }
 
             return StorageInsights(usage, total, free, cleanup, distinct + trashBytes, months(files, now),
-                suggestions(root, files, now), files.size, AnalysisChart.tiles(root, files), result.emptyFolders.size)
+                suggestions(root, files, now), files.size, AnalysisChart.tiles(root, files), result.emptyFolders.size,
+                result.duplicates.any { it.files.size == 1 })
         }
 
         private fun months(files: List<ScannedFile>, now: Long): List<Pair<String, Long>> {

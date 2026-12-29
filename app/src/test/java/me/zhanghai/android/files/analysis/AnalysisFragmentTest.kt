@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.analysis
 
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -17,6 +18,7 @@ import com.google.android.material.card.MaterialCardView
 import java.io.File
 import java.io.RandomAccessFile
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
@@ -152,13 +154,157 @@ class AnalysisFragmentTest {
         launch(page = "duplicates")
         layOut()
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
+        // Even a stale Select all action from another page cannot select the keeper.
+        assertEquals(setOf(group.files.last().path), viewModel.selectedPaths)
+        // A selection restored from an older version might already contain both.
+        viewModel.replaceSelection(group.files.map { it.path })
         assertEquals(2, viewModel.selectedPaths.size)
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all_but_newest))
-        val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
         assertEquals(setOf(group.files.last().path), viewModel.selectedPaths)
         fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home))
         assertTrue(viewModel.selectedPaths.isEmpty())
         assertFalse(fragment.requireView().findViewById<View>(R.id.actionBar).isVisible)
+    }
+
+    private fun duplicateRow(name: String): View =
+        (0 until recycler.adapter!!.itemCount).mapNotNull { recycler.findViewHolderForAdapterPosition(it)?.itemView }
+            .single { it.findViewById<TextView?>(R.id.nameText)?.text?.toString() == name }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun bulkSelectionPlusTapAndLongPressCannotAddTheLastCopy() {
+        launch(page = "duplicates")
+        val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
+        val rule = recycler.findViewHolderForAdapterPosition(0)!!.itemView as TextView
+        assertTrue(rule.text.contains(activity.getString(R.string.duplicate_rule)))
+        assertTrue(rule.text.contains(activity.getString(R.string.duplicate_order)))
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all_but_newest))
+        layOut()
+        val first = duplicateRow(group.files.first().name)
+        first.performClick()
+        assertEquals(setOf(group.files.last().path), viewModel.selectedPaths)
+        first.performLongClick()
+        assertEquals(setOf(group.files.last().path), viewModel.selectedPaths)
+        duplicateRow(group.files.last().name).performClick()
+        layOut()
+        duplicateRow(group.files.first().name).performLongClick()
+        assertEquals(setOf(group.files.first().path), viewModel.selectedPaths)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun earlierVisitAndAnotherPageLeaveNoSelectionEvenForTheSameFile() {
+        launch(page = "duplicates")
+        duplicateRow("a.bin").performLongClick()
+        assertEquals(setOf(File(root, "Download/a.bin").path), viewModel.selectedPaths)
+        fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home))
+        layOut()
+        viewModel.selectedPaths += File(root, "Download/b.bin").path
+        cardNamed(R.id.cleanupList, activity.getString(R.string.analysis_cleanup_duplicates)).performClick()
+        layOut()
+        assertTrue(viewModel.selectedPaths.isEmpty())
+        assertFalse(fragment.requireView().findViewById<View>(R.id.actionBar).isVisible)
+    }
+
+    @Test
+    fun returningToTheActivityCannotReuseAnEarlierSelection() {
+        launch(page = "duplicates")
+        duplicateRow("a.bin").performLongClick()
+        assertEquals(1, viewModel.selectedPaths.size)
+        controller.pause().stop().restart().start().resume().visible()
+        layOut()
+        assertTrue(viewModel.selectedPaths.isEmpty())
+        assertFalse(fragment.requireView().findViewById<View>(R.id.actionBar).isVisible)
+    }
+
+    @Test
+    fun rebindDuringPressCancelsTheGestureAndTheSingletonOpensItsFolder() {
+        launch(page = "duplicates")
+        val group = (viewModel.state.value as AnalysisState.Done).result.duplicates.single()
+        val remove = group.files.first()
+        val keep = group.files.last()
+        val old = duplicateRow(remove.name)
+        fun touch(action: Int) {
+            val event = MotionEvent.obtain(0, 0, action, 2f, 2f, 0)
+            old.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN)
+        assertTrue(File(remove.path).delete())
+        viewModel.removeDeleted(setOf(remove.path))
+        idleMainUntil { (viewModel.state.value as AnalysisState.Done).result.duplicates.single().files.size == 1 }
+        layOut()
+        touch(MotionEvent.ACTION_UP)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(viewModel.selectedPaths.isEmpty())
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        assertEquals(activity.getString(R.string.duplicate_only),
+            (recycler.findViewHolderForAdapterPosition(1)!!.itemView as TextView).text.toString())
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(android.R.id.home))
+        layOut()
+        cardNamed(R.id.cleanupList, activity.getString(R.string.analysis_cleanup_duplicates)).performClick()
+        layOut()
+        val row = duplicateRow(keep.name)
+        assertTrue(row.findViewById<View>(R.id.keptText).isVisible)
+        row.performLongClick()
+        assertTrue(viewModel.selectedPaths.isEmpty())
+        row.performClick()
+        val intent = shadowOf(activity).nextStartedActivity!!
+        assertTrue(intent.getStringExtra(FileListActivity.EXTRA_FOCUS_PATH)!!.endsWith(keep.name))
+        assertTrue(File(keep.path).exists())
+    }
+
+    @Test
+    fun deleteDialogShowsTheSelectedAndRemainingPlacesBeforeAnyChange() {
+        val keep = File(root, "Download/base.apk").apply { writeText("same") }
+        val sent = File(root, "WhatsApp/Media/WhatsApp Documents/base.apk").apply {
+            parentFile!!.mkdirs()
+            writeText("same")
+        }
+        launch(page = "duplicates")
+        val copies = (viewModel.state.value as AnalysisState.Done).result.duplicates.single { it.files.first().name == "base.apk" }
+        assertEquals(keep.path, copies.files.first().path)
+        val index = (0 until recycler.adapter!!.itemCount).single { i ->
+            val row = recycler.findViewHolderForAdapterPosition(i)?.itemView ?: return@single false
+            row.findViewById<TextView?>(R.id.nameText)?.text?.toString() == "base.apk" &&
+                row.findViewById<TextView>(R.id.descriptionText).text.contains("WhatsApp")
+        }
+        recycler.findViewHolderForAdapterPosition(index)!!.itemView.performLongClick()
+        assertEquals(setOf(sent.path), viewModel.selectedPaths)
+        fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog()
+        val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        val plan = DuplicateSelection(root.path, listOf(copies), setOf(sent.path))
+        assertTrue(question.contains(DuplicateText.question(activity, plan)))
+        dialog.dismiss()
+        assertEquals("same", keep.readText())
+        assertEquals("same", sent.readText())
+    }
+
+    @Test
+    fun questionAndResultNameTheExactCopiesAndBoundLongLists() {
+        launch(page = "duplicates")
+        val keep = ScannedFile(root.path + "/Download/base.apk", 1, 0)
+        val sent = ScannedFile(root.path + "/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents/base.apk", 1, 1)
+        val selection = DuplicateSelection(root.path, listOf(DuplicateGroup(listOf(keep, sent))), setOf(sent.path))
+        val document = activity.getString(R.string.navigation_standard_directory_documents)
+        val away = activity.getString(R.string.duplicate_in, "base.apk", "WhatsApp › $document")
+        val stays = activity.getString(R.string.duplicate_in, "base.apk", "Download")
+        val keptLine = activity.getString(R.string.duplicate_stays, stays)
+        assertEquals(activity.getString(R.string.duplicate_away, away) + " · " + keptLine,
+            DuplicateText.question(activity, selection))
+        assertEquals(keptLine, DuplicateText.result(activity, selection, setOf(sent.path)))
+        assertEquals(activity.getString(R.string.duplicate_unsafe), DuplicateText.result(activity, selection, emptySet()))
+        val files = (1..7).map { ScannedFile(root.path + "/Work/copy-$it", 1, 0) }
+        val many = DuplicateSelection(root.path, listOf(DuplicateGroup(files + keep)), files.map { it.path }.toSet())
+        val message = DuplicateText.question(activity, many)
+        assertTrue(message.contains("copy-5"))
+        assertFalse(message.contains("copy-6"))
+        assertTrue(message.contains("+2"))
+        assertTrue(message.contains(keptLine))
     }
 
     @Test

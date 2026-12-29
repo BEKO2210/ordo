@@ -7,6 +7,8 @@ package me.zhanghai.android.files.ai
 
 import android.system.ErrnoException
 import android.system.Os
+import me.zhanghai.android.files.analysis.DuplicateGroup
+import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.filelist.ContentSearch
@@ -32,12 +34,21 @@ object CommandFiles {
     /** [active] is asked before each file: a cancelled command reads no further, and its result is not used. */
     fun collect(
         plan: CommandPlan, source: File, now: Long = System.currentTimeMillis(), active: () -> Boolean = { true }
-    ): List<File> {
-        val filter = Filter.of(plan, now) ?: return emptyList()
-        val files = (source.listFiles() ?: return emptyList()).filter { file ->
+    ): List<File> = preview(plan, source, source, now, active).files
+
+    internal class Preview(val files: List<File>, val duplicates: DuplicateSelection? = null)
+
+    internal fun preview(
+        plan: CommandPlan, source: File, root: File, now: Long = System.currentTimeMillis(), active: () -> Boolean = { true }
+    ): Preview {
+        val filter = Filter.of(plan, now) ?: return Preview(emptyList())
+        val files = (source.listFiles() ?: return Preview(emptyList())).filter { file ->
             active() && file.isFile && !file.name.startsWith(".") && filter.matches(file)
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
-        return ordered(if (plan.duplicates) extraCopies(files) else files, plan, byName = true)
+        if (!plan.duplicates) return Preview(ordered(files, plan, byName = true))
+        val groups = duplicateGroups(files, active)
+        val chosen = ordered(extraCopies(files, groups), plan, byName = true)
+        return Preview(chosen, DuplicateSelection(root.path, groups, chosen.map { it.path }.toSet()))
     }
 
     /**
@@ -253,15 +264,14 @@ object CommandFiles {
     internal const val MAX_TEXT_TOTAL = 200L * 1024 * 1024
     private const val DAY = 86_400_000L
 
-    /**
-     * Files with the same content as another file in [files], all but the original of each group: the oldest,
-     * on a tie the shortest name ("Rechnung.pdf" stays, "Rechnung (1).pdf" goes).
-     */
-    fun extraCopies(files: List<File>): List<File> {
-        val scanned = files.map { ScannedFile(it.path, it.length(), it.lastModified()) }
-        val extra = StorageAnalysis.duplicates(scanned).flatMap { group ->
-            group.files.sortedWith(compareBy({ it.lastModified }, { it.name.length })).drop(1)
-        }.map { it.path }.toSet()
+    private fun duplicateGroups(files: List<File>, active: () -> Boolean) = StorageAnalysis.duplicates(
+        files.map { ScannedFile(it.path, it.length(), it.lastModified()) }, isCancelled = { !active() }
+    )
+
+    fun extraCopies(files: List<File>): List<File> = extraCopies(files, duplicateGroups(files) { true })
+
+    private fun extraCopies(files: List<File>, groups: List<DuplicateGroup>): List<File> {
+        val extra = StorageAnalysis.allButNewest(groups).mapTo(hashSetOf()) { it.path }
         return files.filter { it.path in extra }
     }
 

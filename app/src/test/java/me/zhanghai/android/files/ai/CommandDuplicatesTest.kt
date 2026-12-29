@@ -54,9 +54,52 @@ class CommandDuplicatesTest {
         outcome as Outcome.Ready
         assertTrue(outcome.plan.duplicates)
         val files = CommandFiles.collect(outcome.plan, outcome.source)
-        // The oldest of each group stays; on equal time the shorter name is the original.
-        assertEquals(listOf("Rechnung (1).pdf", "setup (1).apk", "setup (2).apk"), names(files))
+        // Keep the newest in this one folder, just like the analysis.
+        assertEquals(listOf("Rechnung.pdf", "setup (1).apk", "setup.apk"), names(files))
         assertFalse(CommandCheck.needsSecondConfirm(outcome.plan, outcome.source, root, files.size))
+    }
+
+    @Test
+    fun executionUsesOnlyPreviewedExtrasAndSkipsTheGroupWhoseKeeperChanged() {
+        val plan = modelPlan.copy(duplicates = true)
+        val preview = CommandFiles.preview(plan, download, root)
+        val stamps = CommandFiles.snapshot(preview.files) { null }
+        val keep = File(download, "setup (2).apk")
+        keep.writeText("new")
+        val bin = temp.newFolder("bin")
+        val runner = CommandRunner(root, false, trash = { file ->
+            val to = File(bin, file.name)
+            if (file.renameTo(to)) CommandRunner.Trashed(file, to) else null
+        }, untrash = { (it.handle as File).renameTo(it.original) }, fileKey = { null })
+        fun execute() = runner.run(plan, download, null, preview.files, emptyMap(), stamps, preview.duplicates)
+        val journal = execute()
+        assertEquals(2, journal.changed)
+        assertEquals(listOf("Rechnung.pdf"), journal.trashed.map { it.original.name })
+        assertEquals("apk", File(download, "setup.apk").readText())
+        assertEquals("apk", File(download, "setup (1).apk").readText())
+        assertEquals("new", keep.readText())
+        assertEquals(1, runner.undo(journal))
+        assertEquals("invoice", File(download, "Rechnung.pdf").readText())
+        assertTrue(File(download, "Rechnung (1).pdf").delete())
+        assertEquals(0, execute().done)
+        assertTrue(File(download, "Rechnung.pdf").exists())
+    }
+
+    @Test
+    fun duplicateMoveCannotTouchTheLastFileOrAnUnpreviewedPath() {
+        val plan = modelPlan.copy(action = "move", duplicates = true, limit = 1)
+        val preview = CommandFiles.preview(plan, download, root)
+        val stamps = CommandFiles.snapshot(preview.files) { null }
+        val destination = File(root, "Archive")
+        val runner = CommandRunner(root, false, { null }, { false }, fileKey = { null })
+        val extra = preview.files.single()
+        assertEquals("Rechnung.pdf", extra.name)
+        assertEquals(0, runner.run(plan, download, destination, preview.files + File(download, "Foto.jpg"),
+            emptyMap(), stamps, preview.duplicates).done)
+        assertTrue(File(download, "Rechnung (1).pdf").delete())
+        assertEquals(0, runner.run(plan, download, destination, preview.files, emptyMap(), stamps, preview.duplicates).done)
+        assertTrue(extra.exists())
+        assertFalse(destination.exists())
     }
 
     @Test

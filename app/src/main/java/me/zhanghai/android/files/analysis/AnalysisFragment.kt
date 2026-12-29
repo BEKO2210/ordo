@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -38,6 +39,7 @@ import coil.request.ImageRequest
 import coil.size.Scale
 import coil.size.ViewSizeResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dev.chrisbanes.insetter.applySystemWindowInsetsToPadding
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +74,7 @@ import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isMedia
 import me.zhanghai.android.files.file.isPdf
+import me.zhanghai.android.files.filejob.DuplicateFileJob
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.OpenFileActivity
@@ -88,7 +91,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private sealed class Row {
         class Header(val text: String) : Row()
-        class FileRow(val file: ScannedFile) : Row()
+        class FileRow(val file: ScannedFile, val group: DuplicateGroup? = null) : Row()
         /** [whole] is what the share bar is measured against: the page's total. */
         class FolderRow(val folder: FolderSize, val whole: Long) : Row()
     }
@@ -104,6 +107,9 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private var boundResult: AnalysisResult? = null
 
     /** The open page, or null for the overview. */
+    private var notice: Snackbar? = null
+    private val duplicatesPage get() = page == AnalysisPage.Cleanup("duplicates")
+
     private val page: AnalysisPage?
         get() = viewModel.pages.lastOrNull()
 
@@ -186,6 +192,20 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         if (Settings.isNewDesign) dressActionBar() else binding.actionBar.applySystemWindowInsetsToPadding(bottom = true)
         binding.deleteButton.setOnClickListener { confirmDelete() }
         viewModel.state.observe(viewLifecycleOwner) { onStateChanged(it) }
+        viewModel.duplicateBusy.observe(viewLifecycleOwner) { busy ->
+            binding.deleteButton.isEnabled = !busy
+            adapter.notifyDataSetChanged()
+            updateSelection()
+        }
+        viewModel.duplicateResult.observe(viewLifecycleOwner) { job ->
+            if (job != null) showDuplicateResult(job)
+        }
+        viewModel.undoFailed.observe(viewLifecycleOwner) {
+            if (it) {
+                Snackbar.make(binding.root, R.string.duplicate_undo_failed, Snackbar.LENGTH_LONG).show()
+                viewModel.undoFailed.value = false
+            }
+        }
     }
 
     private fun dressList(columns: Int) {
@@ -305,6 +325,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
 
     private fun openPage(page: AnalysisPage) {
         if (this.page != null) viewModel.scrollStates += binding.recyclerView.layoutManager!!.onSaveInstanceState()
+        viewModel.selectedPaths.clear()
         viewModel.pages += page
         updateRows()
         binding.recyclerView.scrollToPosition(0)
@@ -312,6 +333,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
 
     private fun closePage() {
         viewModel.pages.removeLastOrNull() ?: return
+        viewModel.selectedPaths.clear()
         updateRows()
         if (page != null) {
             binding.recyclerView.layoutManager!!.onRestoreInstanceState(viewModel.scrollStates.removeLastOrNull())
@@ -330,6 +352,11 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         adapter.rows = if (result == null || page == null) emptyList() else rows(result, page)
         if (result != null && viewModel.selectedPaths.isNotEmpty()) {
             viewModel.pruneSelectionTo(visibleSelectionPaths())
+            if (duplicatesPage) result.duplicates.forEach { group ->
+                if (group.files.all { it.path in viewModel.selectedPaths }) {
+                    viewModel.selectedPaths.remove(group.files.first().path)
+                }
+            }
         }
         updateTitle(result, page)
         binding.emptyText.isVisible = result != null && page != null && adapter.rows.isEmpty()
@@ -348,15 +375,18 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             }
             is AnalysisPage.Cleanup -> when (page.type) {
                 "folders" -> result.folders.map { Row.FolderRow(it, result.insights?.own ?: result.folders.sumOf { f -> f.size }) }
-                "duplicates" -> result.duplicates.flatMap { group ->
-                    listOf<Row>(
-                        Row.Header(
-                            context.getQuantityString(
-                                R.plurals.analysis_duplicate_header_format, group.files.size,
-                                group.files.size, group.wastedSize.asFileSize().formatHumanReadable(context)
-                            )
+                "duplicates" -> buildList {
+                    if (result.duplicates.isEmpty()) return@buildList
+                    add(Row.Header(getString(R.string.duplicate_rule) + "\n" + getString(R.string.duplicate_order)))
+                    for (group in result.duplicates) {
+                        val header = if (group.files.size == 1) getString(R.string.duplicate_only)
+                        else context.getQuantityString(
+                            R.plurals.analysis_duplicate_header_format, group.files.size,
+                            group.files.size, group.wastedSize.asFileSize().formatHumanReadable(context)
                         )
-                    ) + group.files.map { Row.FileRow(it) }
+                        add(Row.Header(header))
+                        group.files.forEach { add(Row.FileRow(it, group)) }
+                    }
                 }
                 else -> files(result, page).map { Row.FileRow(it) }
             }
@@ -395,6 +425,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         binding.toolbar.logo = (page as? AnalysisPage.Kind)?.let { AnalysisDashboard.kindBadge(context, it.kind) }
         bar.subtitle = when {
             result == null || page == null -> null
+            duplicatesPage && result.duplicates.none { it.files.size > 1 } -> null
             // A top folder: its size and what is in it ("195 MB · 1 folder"); deeper: where it is ("DCIM › Camera · 195 MB").
             page is AnalysisPage.Folder -> {
                 val path = page.path.removePrefix(result.root).trim('/')
@@ -445,6 +476,16 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         viewModel.dropMissingInOpened()
     }
 
+    override fun onStop() {
+        // Coming back from another task is a fresh visit. A rotation keeps the visible selection.
+        if (duplicatesPage && !requireActivity().isChangingConfigurations && viewModel.selectedPaths.isNotEmpty()) {
+            viewModel.selectedPaths.clear()
+            adapter.notifyDataSetChanged()
+            updateSelection()
+        }
+        super.onStop()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.analysis, menu)
     }
@@ -453,7 +494,8 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     override fun onPrepareOptionsMenu(menu: Menu) {
         val page = if (result != null) page else null
         val duplicates = page == AnalysisPage.Cleanup("duplicates")
-        menu.findItem(R.id.action_select_all_but_newest).isVisible = duplicates
+        menu.findItem(R.id.action_select_all_but_newest).isVisible =
+            duplicates && result?.duplicates?.any { it.files.size > 1 } == true
         menu.findItem(R.id.action_select_all).isVisible =
             page != null && !duplicates && page != AnalysisPage.Cleanup("folders")
         menu.findItem(R.id.action_open_folder).isVisible = page is AnalysisPage.Folder
@@ -482,13 +524,13 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 true
             }
             R.id.action_select_all_but_newest -> {
-                viewModel.replaceSelection(StorageAnalysis.allButNewest(result!!.duplicates).map { it.path })
+                if (duplicatesPage) selectExtras()
                 adapter.notifyDataSetChanged()
                 updateSelection()
                 true
             }
             R.id.action_select_all -> {
-                viewModel.replaceSelection(visibleSelectionPaths())
+                if (duplicatesPage) selectExtras() else viewModel.replaceSelection(visibleSelectionPaths())
                 adapter.notifyDataSetChanged()
                 updateSelection()
                 true
@@ -516,8 +558,67 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             .show()
     }
 
+    private fun selectExtras() {
+        viewModel.replaceSelection(StorageAnalysis.allButNewest(result?.duplicates.orEmpty()).map { it.path })
+    }
+
+    private fun confirmDuplicates(scan: AnalysisResult) {
+        val selected = selectedFiles().map { it.path }.toSet()
+        if (selected.isEmpty() || viewModel.duplicateBusy.value == true) return
+        val selection = DuplicateSelection(scan.root, scan.duplicates, selected)
+        val context = requireContext()
+        val permanent = selected.filterTo(mutableSetOf()) { !Trash.isEnabled || !Trash.canTrash(Paths.get(it)) }
+        val trash = selection.outgoing.filterNot { it.path in permanent }
+        val question = listOfNotNull(
+            if (trash.isNotEmpty()) context.getQuantityString(
+                R.plurals.analysis_trash_message_format, trash.size, trash.size,
+                trash.sumOf { it.size }.asFileSize().formatHumanReadable(context)
+            ) else null,
+            if (permanent.isNotEmpty()) getString(R.string.duplicate_permanent, permanent.size) else null
+        ).joinToString("\n")
+        val marked = if (trash.isEmpty()) emptySet() else permanent
+        MaterialAlertDialogBuilder(context)
+            .setMessage(question + "\n\n" + DuplicateText.question(context, selection, marked))
+            .setPositiveButton(if (permanent.isEmpty()) R.string.trash_move_action else R.string.analysis_delete) { _, _ ->
+                if (isAdded && duplicatesPage && result === scan && viewModel.selectedPaths == selected) {
+                    viewModel.deleteCopies(DuplicateFileJob(selection, permanent), context)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show().apply { if (permanent.isNotEmpty()) markDeletion() }
+    }
+
+    private fun showDuplicateResult(job: DuplicateFileJob) {
+        val context = requireContext()
+        val message = DuplicateText.result(context, job.selection, job.removed, job.failures)
+        notice = Snackbar.make(binding.root, message, 8000).setTextMaxLines(8).apply {
+            if (job.removed.isNotEmpty()) setAction(R.string.trash_undo_action) { viewModel.undoCopies(job, context) }
+            addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(bar: Snackbar?, event: Int) {
+                    if (notice !== bar) return
+                    notice = null
+                    if (viewModel.duplicateResult.value === job) viewModel.duplicateResult.value = null
+                }
+            })
+            show()
+        }
+    }
+
+    override fun onDestroyView() {
+        val bar = notice
+        notice = null
+        bar?.dismiss()
+        super.onDestroyView()
+    }
+
     private fun confirmDelete() {
+        if (duplicatesPage) {
+            result?.let(::confirmDuplicates)
+            return
+        }
         val emptyFolders = result?.emptyFolders.orEmpty()
+        val origin = page
+        val scan = result
         val selected = selectedFiles()
         // The emptiness check lists folders, possibly on slow removable storage: off the main thread.
         viewLifecycleOwner.lifecycleScope.launch {
@@ -525,7 +626,9 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             val (files, filled) = withContext(Dispatchers.IO) {
                 selected.partition { it !in emptyFolders || StorageAnalysis.isStillEmpty(it.path) }
             }
-            showDeleteDialog(files, filled, emptyFolders)
+            if (page == origin && result === scan && selected == selectedFiles()) {
+                showDeleteDialog(files, filled, emptyFolders)
+            }
         }
     }
 
@@ -614,14 +717,17 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            if (holder is FileHolder) holder.bindRow(rows[position])
             when (val row = rows[position]) {
                 is Row.Header -> (holder as HeaderHolder).binding.headerText.text = row.text
-                is Row.FileRow -> bindFile(holder as FileHolder, row.file)
+                is Row.FileRow -> bindFile(holder as FileHolder, row)
                 is Row.FolderRow -> bindFolder(holder as FileHolder, row.folder, row.whole)
             }
         }
 
-        private fun bindFile(holder: FileHolder, file: ScannedFile) {
+        private fun bindFile(holder: FileHolder, row: Row.FileRow) {
+            val file = row.file
+            val only = row.group?.files?.size == 1
             val binding = holder.binding
             val context = binding.root.context
             val mimeType = MimeType.guessFromPath(file.path)
@@ -632,18 +738,26 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             binding.sizeText.text = file.size.asFileSize().formatHumanReadable(context)
             val modified = DateUtils.formatDateTime(context, file.lastModified, DateUtils.FORMAT_SHOW_DATE)
             // On a folder page every file is in that folder; elsewhere it says where, short: "DCIM › Camera".
-            val folder = result?.root?.let { file.path.substringBeforeLast('/').removePrefix(it).trim('/') }
+            val folder = result?.root?.let {
+                if (row.group != null) DuplicateText.place(context, it, file.path)
+                else file.path.substringBeforeLast('/').removePrefix(it).trim('/')
+            }
             binding.descriptionText.text = if (page is AnalysisPage.Folder || folder.isNullOrEmpty()) modified
             else "$modified · ${folder.replace("/", " › ")}"
             binding.shareBar.isVisible = false
-            binding.chevronImage.isVisible = false
-            val selecting = viewModel.selectedPaths.isNotEmpty()
+            binding.keptText.isVisible = only
+            binding.chevronImage.isVisible = only
+            val selecting = !only && viewModel.selectedPaths.isNotEmpty()
             binding.checkBox.isVisible = selecting
             binding.checkBox.isChecked = file.path in viewModel.selectedPaths
             // Like the file list: a tap opens the file, a long press starts choosing files to delete.
             binding.root.setOnClickListener {
-                if (viewModel.selectedPaths.isNotEmpty()) {
-                    toggle(file, holder)
+                if (rows.getOrNull(holder.bindingAdapterPosition) !== row) return@setOnClickListener
+                if (only) {
+                    viewModel.openedFolder = file.path.substringBeforeLast('/')
+                    startActivitySafe(FileListActivity.createShowInFolderIntent(Paths.get(file.path)))
+                } else if (viewModel.selectedPaths.isNotEmpty()) {
+                    toggle(row, holder)
                 } else {
                     viewModel.openedFolder = if (isFolder) file.path else file.path.substringBeforeLast('/')
                     startActivitySafe(if (isFolder) FileListActivity.createViewIntent(Paths.get(file.path))
@@ -651,14 +765,20 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
                 }
             }
             binding.root.setOnLongClickListener {
-                toggle(file, holder)
-                true
+                if (!only) toggle(row, holder)
+                !only
             }
         }
 
-        private fun toggle(file: ScannedFile, holder: FileHolder) {
+        private fun toggle(row: Row.FileRow, holder: FileHolder) {
+            if (rows.getOrNull(holder.bindingAdapterPosition) !== row || viewModel.duplicateBusy.value == true) return
+            val file = row.file
             val wasSelecting = viewModel.selectedPaths.isNotEmpty()
             if (!viewModel.selectedPaths.remove(file.path)) {
+                if (row.group?.files?.all { it === file || it.path in viewModel.selectedPaths } == true) {
+                    android.widget.Toast.makeText(requireContext(), R.string.duplicate_rule, android.widget.Toast.LENGTH_SHORT).show()
+                    return
+                }
                 viewModel.selectedPaths += file.path
             }
             // Entering or leaving selection shows or hides every checkbox.
@@ -680,6 +800,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
             binding.descriptionText.text = if (parent != null) getString(R.string.analysis_share_of_folder, share, parent)
             else getString(R.string.analysis_share_of_files, share)
             binding.checkBox.isVisible = false
+            binding.keptText.isVisible = false
             binding.chevronImage.isVisible = true
             binding.shareBar.isVisible = true
             binding.shareBar.setParts(listOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary) to folder.size), whole)
@@ -763,8 +884,20 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private class HeaderHolder(val binding: AnalysisHeaderItemBinding) :
         RecyclerView.ViewHolder(binding.root)
 
-    private class FileHolder(val binding: AnalysisFileItemBinding) :
-        RecyclerView.ViewHolder(binding.root)
+    private class FileHolder(val binding: AnalysisFileItemBinding) : RecyclerView.ViewHolder(binding.root) {
+        private var bound: Row? = null
+
+        fun bindRow(row: Row) {
+            // A press that began on another file must not click or long-press its replacement.
+            if (bound != null && bound !== row) {
+                itemView.cancelPendingInputEvents()
+                val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+                itemView.dispatchTouchEvent(cancel)
+                cancel.recycle()
+            }
+            bound = row
+        }
+    }
 }
 
 /**

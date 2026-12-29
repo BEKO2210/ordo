@@ -366,6 +366,26 @@ class CommandSheetFragmentTest {
     }
 
     @Test
+    fun duplicatesPreviewNamesTheKeeperAndCannotBeWidenedToTheWholeFolder() {
+        Settings.TRASH_ENABLED.putValue(true)
+        file("Download/old.apk", "same").setLastModified(1_000_000L)
+        file("Download/new.apk", "same").setLastModified(2_000_000L)
+        file("Download/other.apk", "unique")
+        open(CommandSheetFragment.withPlan("Lösche die Duplikate in Download", CommandPlan("delete", "Download")))
+        waitFor("the duplicates preview") { shown(R.id.previewCard) }
+        val chip = chips(R.id.filterChips).single()
+        assertFalse(chip.isCloseIconVisible)
+        chip.performCloseIconClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val preview = text(R.id.fileListText)
+        val away = context.getString(R.string.duplicate_in, "old.apk", "Download")
+        val kept = context.getString(R.string.duplicate_in, "new.apk", "Download")
+        assertTrue(preview.contains(context.getString(R.string.duplicate_away, away)))
+        assertTrue(preview.contains(context.getString(R.string.duplicate_stays, kept)))
+        assertFalse(preview.contains("other.apk"))
+    }
+
+    @Test
     fun aWholeFolderDeleteAsksASecondTime() {
         Settings.TRASH_ENABLED.putValue(true)
         val files = listOf(file("Download/a.pdf"), file("Download/b.txt"))

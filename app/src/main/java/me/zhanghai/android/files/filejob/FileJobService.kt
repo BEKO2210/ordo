@@ -360,6 +360,12 @@ class FileJobService : Service() {
             PendingDeletes.start(job, paths)
         }
 
+        internal fun deleteDuplicates(job: DuplicateFileJob, context: Context, finished: () -> Unit) {
+            job.onFinished = { Handler(Looper.getMainLooper()).post { finished() } }
+            startJob(job, context)
+            PendingDeletes.start(job, job.selection.outgoing.map { java8.nio.file.Paths.get(it.path) })
+        }
+
         fun restoreFromTrash(
             entries: List<TrashEntry>, context: Context, finished: ((List<Path>) -> Unit)? = null
         ) {
