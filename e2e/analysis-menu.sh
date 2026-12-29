@@ -3,7 +3,7 @@
 # farm: orient=once timeout=1800
 # --write: the overflow menu of the storage analysis (the entries analysis.sh does not press), reached through the
 # home screen's analysis button. The scan covers the whole storage, so the test plants three equal copies of a file
-# and works with counts: on the Duplicates page "Select extras" keeps the first file of each group
+# and works with counts: on the Duplicates page "Select extra copies" keeps the first file of each group
 # and skips Android/media; "Select all" is not offered there; Back clears the selection first and stays on the page; "Scan again" really
 # scans again (a fourth copy planted after the first scan raises the count by exactly 1); "Choose storage" lists the
 # storages, Back closes it without a new scan, a tap on a storage starts a new scan.
@@ -12,7 +12,7 @@
 export E2E_FAST=0
 DIR=/storage/emulated/0/ordo-e2e-analysis
 MORE="Weitere Optionen|More options"
-SELECT_EXTRAS="Extras wählen · älteste eigene Kopie behalten|Select extras · keep oldest personal copy"
+SELECT_EXTRAS="Überzählige auswählen|Select extra copies"
 SELECT_ALL="Alles auswählen|Select all"
 RESCAN="Neu analysieren|Scan again"
 STORAGE="Speicher wählen|Choose storage"
@@ -53,16 +53,16 @@ check "nothing is selected at the start" nothing_selected
 
 # --- the menu on the Duplicates page
 menu_open
-check "the menu offers 'Select extras'" ui has "$SELECT_EXTRAS"
+check "the menu offers 'Select extra copies'" ui has "$SELECT_EXTRAS"
 check "the menu offers 'Scan again'" ui has "$RESCAN"
 check "the menu offers 'Choose storage'" ui has "$STORAGE"
 check "the menu does not offer 'Select all' on the Duplicates page" not ui has "$SELECT_ALL"
 back
 check "Back closes the menu and stays in the analysis" on analysis.AnalysisActivity
 
-# --- Select extras
+# --- Select extra copies
 menu_pick "$SELECT_EXTRAS"
-check "'Select extras' selects files" eventually 5 eval 'test -n "$(sel_count)"'
+check "'Select extra copies' selects files" eventually 5 eval 'test -n "$(sel_count)"'
 n1=$(sel_count); n1=${n1:-0}
 check "at least two files are selected (our three copies give two)" test "$n1" -ge 2
 check "the delete button shows with the selection" ui has deleteButton

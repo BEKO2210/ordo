@@ -190,6 +190,10 @@ CommandSheetFragment.submit
 
 ## Analysis
 
+File transfers release the shared name and edit locks while streaming data. Picture replacements reserve
+their destination while the provider writes a part file. The final checks compare file keys, sizes and
+modification times where available. In-place saves and recovery reserve the affected path.
+
 `analysis/StorageAnalysis.scan` walks one volume with `java.io.File`. It does not enter `.OrdoTrash`. Unreadable directories are skipped. Progress is reported on a clock. Hidden files are kept in the scan and left out of the large-file, old-file and duplicate suggestions (`isHidden`). `systemTrashFiles` lists `.trash-storage` separately. `isJunkFolder` is the rule for offering an empty folder. It refuses the volume root, hidden folders, anything under `Android`, and the standard media folders.
 
 `AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart is MPAndroidChart, set up in `AnalysisDashboard.kt` (`AnalysisChart.kt` holds shared chart helpers).
@@ -197,21 +201,27 @@ CommandSheetFragment.submit
 The Duplicates page and duplicate commands use the scan digest and size. `DuplicateSelection` serializes
 competing duplicate operations. The worker checks every target and the first valid unselected keeper.
 It compares current device and inode pairs because removable volumes may reassign inodes between reads.
+A matching digest with only a ctime change during the read allows up to five additional full reads.
+The worker requires one stable read, including for the temporary copy created by Undo.
 Full reads run before `LinuxCopyMove.withNameLock`. After syncing any trash record the worker
 compares device, inode, size, mtime and ctime under the lock. A changed stamp or unreliable mount
-such as vfat or exFAT requires another full read there. The edit store lock covers the final edit
-check and the action. Analysis omits edit files and their backups even without the picture.
+such as vfat or exFAT requires another full read before acquiring the lock. The edit store lock covers
+the final edit check and the rename or deletion. Analysis omits edit files and their backups even without the picture.
 Only unedited pictures can serve as duplicates. Other processes can still change a file between
 the last check and the system call. `DuplicateFileJob` acts on individual
 files and reports completed paths. The last row stays visible with zero duplicate savings until the next scan.
 Both entry points rank personal folders ahead of app and messenger folders and put caches and thumbnails last. The oldest copy leads each tier. Quick selection excludes `Android/media`.
+When cancellation interrupts publication, the writer still removes its own part. Rollback uses
+non-interruptible name locking and preserves the interrupt flag. A failed trash move drops its record
+only if a no-follow check confirms the payload is absent.
 Small duplicate candidates are read to EOF. A length mismatch invalidates the scan digest.
 
 `AnalysisFileJob` records each completed removal, failed path and actual trash entry. The view model updates
 all lists on completion. `ScreenInFront` delivers Undo across activity changes. `UndoAnalysisFileJob`
 restores the recorded trash entries for that result and checks the keeper and temporary copy
-before publishing under the name lock. A pending permanent deletion leaves a marker in
-`RunningJobs` until the result is shown. It allows a warning on restart without claiming a count
+before publishing under the name lock. Permanent deletion clears playlist and other list entries.
+Undo recreates only the file contents. `RunningJobs` tries to keep a marker until the result is shown.
+A failed marker write is logged and cleanup continues. It allows a warning on restart without claiming a count
 or offering the lost in-memory Undo. Empty folders must still be empty. Trash occupies
 space until emptied. The large and last-modified lists omit shared chat backups. `InstalledApks` queries
 PackageManager on the scan worker. Only APKs with an equal or newer installed version outside shared app
