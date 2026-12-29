@@ -9,7 +9,13 @@ import io.mockk.unmockkStatic
 import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import androidx.lifecycle.SavedStateHandle
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.analysis.AnalysisState
+import me.zhanghai.android.files.analysis.AnalysisViewModel
 import me.zhanghai.android.files.analysis.DuplicateSelection
+import me.zhanghai.android.files.filejob.AnalysisFileJob
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.filejob.DuplicateFileJob
 import me.zhanghai.android.files.filejob.DeleteFileJob
@@ -124,6 +130,88 @@ class TrashUndoTest : FileJobTestBase() {
         keep.writeText("edit")
         assertEquals(0, job.recreateCopies())
         assertFalse(path.exists())
+    }
+
+    @Test
+    fun mixedDuplicateJobSeparatesPermanentDeletesFromUndoableTrashEntries() {
+        val keep = file("DCIM/base.apk", "same")
+        val download = file("Download/base.apk", "same")
+        val chat = file("Android/media/app/base.apk", "same")
+        every { Trash.canTrash(chat.path()) } returns false
+        val job = DuplicateFileJob(duplicateJob(download, chat).selection, setOf(chat.path))
+        job.runJobOk()
+        assertEquals(setOf(download.path, chat.path), job.removed)
+        assertEquals(download.path, job.entries.single().originalPath)
+        assertEquals("same", keep.readText())
+        assertFalse(chat.exists())
+        assertFalse(download.exists())
+        assertEquals(1, job.recreateCopies())
+        assertEquals("same", chat.readText())
+        assertFalse(download.exists())
+    }
+
+    @Test
+    fun mixedAnalysisPageCannotRetryAnUnsafeGroupAsIndividualFiles() {
+        val keep = file("Download/keep.apk", "same")
+        val duplicate = file("WhatsApp/sent.apk", "same")
+        val other = file("Download/other.apk", "different")
+        val selection = duplicateJob(duplicate).selection
+        val individual = StorageAnalysis.scan(folder.root, { false }) {}.single { it.path == other.path }
+        val job = DuplicateFileJob(selection, emptySet(), listOf(individual))
+        assertTrue(keep.delete())
+        job.runJobOk()
+        assertEquals(setOf(other.path), job.removed)
+        assertEquals(setOf(duplicate.path), job.skipped)
+        assertEquals("same", duplicate.readText())
+        assertFalse(other.exists())
+    }
+
+    @Test
+    fun analysisWaitsForResultsLeavesFailuresAndRestoresOnlySuccessfulTrashMoves() {
+        val good = file("Download/good.txt")
+        val permanent = file("Android/media/app/remove.txt")
+        val changed = file("Download/changed.txt")
+        val failed = file("Download/failed.txt")
+        val vm = AnalysisViewModel(SavedStateHandle(mapOf(AnalysisActivity.EXTRA_ROOT to folder.root.path)))
+        idleMainUntil { vm.state.value is AnalysisState.Done }
+        fun paths() = (vm.state.value as AnalysisState.Done).result.files.map { it.path }.toSet()
+        val scan = (vm.state.value as AnalysisState.Done).result
+        val job = AnalysisFileJob(scan.root, scan.files, setOf(permanent.path))
+        changed.appendText("changed since scan")
+        every { Trash.moveToTrashEntry(failed.path(), any()) } throws IOException("ENOSPC")
+        vm.deleteFiles(job, controller.get())
+        assertEquals(scan.files.map { it.path }.toSet(), paths())
+        idleMainUntil { vm.deleteResult.value === job }
+        assertEquals(setOf(good.path, permanent.path), job.removed)
+        assertEquals(setOf(changed.path, failed.path), paths())
+        assertEquals(R.string.analysis_skipped, vm.problems[changed.path])
+        assertEquals(R.string.file_job_reason_full, vm.problems[failed.path])
+        assertEquals(1, job.undoCount)
+        vm.undoDelete(job, controller.get())
+        idleMainUntil { vm.deleteBusy.value == false && vm.state.value is AnalysisState.Done }
+        assertEquals(setOf(good.path, changed.path, failed.path), paths())
+        assertFalse(permanent.exists())
+        assertTrue(good.exists())
+        assertEquals(false, vm.undoFailed.value)
+    }
+
+    @Test
+    fun analysisNeverRemovesAFilledFolderOrAFileReplacedWithADirectory() {
+        val empty = dir("empty")
+        val target = file("was-file")
+        val folders = mutableListOf<me.zhanghai.android.files.analysis.ScannedFile>()
+        val scan = StorageAnalysis.scan(folder.root, { false }, folders) {}
+        val child = file("empty/now-full")
+        assertTrue(target.delete())
+        val other = file("was-file/child")
+        val folderJob = AnalysisFileJob(folder.root.path, folders, setOf(empty.path), folders = true)
+        val fileJob = AnalysisFileJob(folder.root.path, scan, emptySet())
+        folderJob.runJobOk()
+        fileJob.runJobOk()
+        assertEquals(setOf(empty.path), folderJob.skipped)
+        assertEquals(setOf(target.path), fileJob.skipped)
+        assertTrue(child.exists())
+        assertTrue(other.exists())
     }
 
     @Test

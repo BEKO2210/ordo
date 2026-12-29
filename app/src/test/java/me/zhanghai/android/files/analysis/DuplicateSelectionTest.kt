@@ -92,6 +92,19 @@ class DuplicateSelectionTest {
         assertArrayEquals(bytes, remove.readBytes())
     }
 
+    @Test fun sameSizeAndTimestampRewriteDuringTrashPreparationCannotPassTheLastCheck() {
+        val keep = copy("keep")
+        val remove = copy("remove")
+        val time = keep.lastModified()
+        val moved = plan(remove).run { _, _, stillSafe ->
+            keep.writeBytes(bytes.clone().apply { this[lastIndex] = 0 })
+            assertTrue(keep.setLastModified(time))
+            stillSafe() && remove.delete()
+        }
+        assertTrue(moved.isEmpty())
+        assertArrayEquals(bytes, remove.readBytes())
+    }
+
     @Test fun keeperIsCheckedAgainBetweenTwoMoves() {
         val keep = copy("keep")
         val a = copy("a")
@@ -148,12 +161,27 @@ class DuplicateSelectionTest {
         assertTrue(DuplicateSelection.currentVolume("/storage/emulated/10", "/storage/emulated/10"))
     }
 
-    @Test fun personalFoldersBeforeNewerAppCopiesThenNewestWithinEachTier() {
+    @Test fun personalFoldersBeforeAppCopiesThenOldestWithinEachTier() {
         val paths = listOf("Download", "Documents", "DCIM", "Work", "Android/media/app",
             "WhatsApp/Media", "Telegram", "Thumbnails", "cache")
         val files = paths.mapIndexed { index, dir -> ScannedFile("/r/$dir/a", 1, index.toLong()) }
         val group = StorageAnalysis.duplicates(files, { "same" }).single()
-        assertEquals(files.take(4).reversed() + files.drop(4).reversed(), group.files)
-        assertEquals(group.files.drop(1), StorageAnalysis.allButNewest(listOf(group)))
+        assertEquals(files, group.files)
+        assertEquals(group.files.drop(1), StorageAnalysis.extras(listOf(group)))
+        assertEquals(files.drop(1).filterNot { it.path.contains("Android/media") },
+            StorageAnalysis.selectExtras(listOf(group)))
+    }
+
+    @Test fun olderAppCopyCannotDisplaceAPersonalCopyAndManualChoiceMovesTheMark() {
+        val app = ScannedFile("/r/Android/media/WhatsApp/a", 1, 1)
+        val chat = ScannedFile("/r/Telegram/a", 1, 2)
+        val own = ScannedFile("/r/DCIM/Camera/a", 1, 3)
+        val newer = ScannedFile("/r/Work/a", 1, 4)
+        val group = StorageAnalysis.duplicates(listOf(app, newer, own, chat), { "same" }).single()
+        assertEquals(listOf(own, newer, app, chat), group.files)
+        assertSame(own, group.keeper(emptySet()))
+        assertSame(newer, group.keeper(setOf(own.path)))
+        assertEquals(listOf(newer, chat), StorageAnalysis.selectExtras(listOf(group)))
+        assertTrue(StorageAnalysis.selectExtras(listOf(DuplicateGroup(listOf(own, app)))).isEmpty())
     }
 }

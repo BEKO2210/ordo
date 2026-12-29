@@ -25,15 +25,15 @@ internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>
         val done = mutableSetOf<String>()
         if (outgoing.map { it.path }.toSet() != selected) return@synchronized done
         for (group in affected) {
-            val (remove, leave) = group.files.partition { it.path in selected }
-            val keeper = leave.firstOrNull() ?: continue
+            val remove = group.files.filter { it.path in selected }
+            val keeper = group.keeper(selected) ?: continue
             if (group.keys.values.toSet().size != group.files.size) continue
             val checked = mutableMapOf<String, Long>()
             fun valid(file: ScannedFile): Boolean {
                 val key = group.keys[file.path] ?: return false
                 val disk = File(file.path)
                 return try {
-                    if (!inside(disk) || StorageAnalysis.identity(disk, false) != key ||
+                    if (!inside(root, disk) || StorageAnalysis.identity(disk, false) != key ||
                         disk.length() != file.size || file.size != keeper.size) return false
                     val time = disk.lastModified()
                     if (checked[file.path] != time) {
@@ -55,7 +55,14 @@ internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>
             for (file in remove) {
                 fun stillSafe() = !Thread.currentThread().isInterrupted && valid(keeper) && valid(file)
                 if (!stillSafe()) break
-                if (change(file, keeper, ::stillSafe)) done += file.path
+                // The trash record may have taken a long time to sync. Even a rewrite with a
+                // preserved timestamp must be caught at the final check inside the worker.
+                fun finalCheck(): Boolean {
+                    checked.remove(file.path)
+                    checked.remove(keeper.path)
+                    return valid(file) && valid(keeper) && stillSafe()
+                }
+                if (change(file, keeper, ::finalCheck)) done += file.path
             }
         }
         done
@@ -66,19 +73,22 @@ internal class DuplicateSelection(val root: String, groups: List<DuplicateGroup>
         val group = affected.firstOrNull { file in it.files && keeper in it.files } ?: return false
         val source = File(keeper.path)
         val target = File(file.path)
-        return inside(source) && inside(target) && !target.exists() && source.length() == file.size &&
+        return inside(root, source) && inside(root, target) && !target.exists() && source.length() == file.size &&
             StorageAnalysis.identity(source, false) == group.keys.getValue(keeper.path) &&
             group.digest != null && StorageAnalysis.fullDigest(keeper) == group.digest
     }
 
-    @Suppress("DEPRECATION")
-    private fun inside(file: File): Boolean {
-        if (!file.path.startsWith("$root/") || file.canonicalPath != file.path) return false
-        if (!file.path.startsWith(EMULATED)) return true
-        return currentVolume(root, Environment.getExternalStorageDirectory().path)
-    }
-
     companion object {
+        @Suppress("DEPRECATION")
+        fun inside(root: String, file: File): Boolean = try {
+            file.path.startsWith("$root/") && file.canonicalPath == file.path &&
+                (!file.path.startsWith(EMULATED) || currentVolume(root, Environment.getExternalStorageDirectory().path))
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+
         private val lock = Any()
         private const val EMULATED = "/storage/emulated/"
         internal fun currentVolume(root: String, primary: String) = root == primary

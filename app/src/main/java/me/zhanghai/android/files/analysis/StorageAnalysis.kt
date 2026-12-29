@@ -17,9 +17,13 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import me.zhanghai.android.files.trash.Trash
 
-class ScannedFile(val path: String, val size: Long, val lastModified: Long) {
+class ScannedFile(val path: String, val size: Long, val lastModified: Long, internal val key: Any? = null) {
     val name: String
         get() = path.substringAfterLast('/')
+
+    val inSharedMedia get() = path.contains("/Android/media/", ignoreCase = true)
+    val chatBackup get() = inSharedMedia &&
+        (name.startsWith("msgstore", true) || name.contains(".crypt", true))
 
     // Hidden files are mostly app caches and indexes; never suggest them for deletion.
     val isHidden: Boolean
@@ -39,6 +43,8 @@ class DuplicateGroup(
             else -> DuplicateGroup(remaining, digest, keys.filterKeys { it !in paths })
         }
     }
+
+    fun keeper(selected: Set<String>) = files.firstOrNull { it.path !in selected }
 
     val wastedSize: Long
         get() = files.drop(1).sumOf { it.size }
@@ -113,16 +119,17 @@ object StorageAnalysis {
             .onLeave {
                 if (it == last && it != unreadable && !isCancelled() &&
                     isJunkFolder(it.path.removePrefix(root.path).trim('/'))) {
-                    emptyFolders += ScannedFile(it.path, 0, it.lastModified())
+                    emptyFolders += ScannedFile(it.path, 0, it.lastModified(), identity(it, directory = true))
                 }
             }
             // Checked per entry: a flat folder with many files must not keep a cancelled scan busy.
             .takeWhile { !isCancelled() }
             .forEach {
                 last = it
-                if (!it.isFile || identity(it, directory = false) == null) return@forEach
+                if (!it.isFile) return@forEach
+                val key = identity(it, directory = false) ?: return@forEach
                 val size = it.length()
-                files += ScannedFile(it.path, size, it.lastModified())
+                files += ScannedFile(it.path, size, it.lastModified(), key)
                 bytes += size
                 kinds[StorageInsights.KINDS.indexOf(StorageInsights.kindOf(it.path))] += size
                 val now = System.nanoTime()
@@ -167,7 +174,7 @@ object StorageAnalysis {
             .sortedByDescending { it.size }
 
     fun largeFiles(files: List<ScannedFile>, minSize: Long = LARGE_FILE_SIZE): List<ScannedFile> =
-        files.filter { !it.isHidden && it.size >= minSize }.sortedByDescending { it.size }
+        files.filter { !it.isHidden && !it.chatBackup && it.size >= minSize }.sortedByDescending { it.size }
 
     fun oldFiles(
         files: List<ScannedFile>,
@@ -175,7 +182,7 @@ object StorageAnalysis {
         days: Int = OLD_FILE_DAYS
     ): List<ScannedFile> {
         val limit = now - days * 24L * 60 * 60 * 1000
-        return files.filter { !it.isHidden && it.lastModified in 1 until limit }.sortedByDescending { it.size }
+        return files.filter { !it.isHidden && !it.chatBackup && it.lastModified in 1 until limit }.sortedByDescending { it.size }
     }
 
     fun apkFiles(files: List<ScannedFile>): List<ScannedFile> =
@@ -233,7 +240,10 @@ object StorageAnalysis {
                         ?: (if (partialHash != null) file.path else return@groupByNotNull null)
                     if (!seen.add(key)) return@groupByNotNull null
                     keys[file.path] = key
-                    runHash(file, PARTIAL_HASH_SIZE.toLong(), partialHash)
+                    // A small candidate uses this digest as its final one. Its scan length may be stale:
+                    // read to EOF even if it has since crossed the prefix boundary.
+                    val limit = if (file.size <= PARTIAL_HASH_SIZE) Long.MAX_VALUE else PARTIAL_HASH_SIZE.toLong()
+                    runHash(file, limit, partialHash)
                 }.filterValues { it.size > 1 }.toList()
             }
         }
@@ -250,7 +260,7 @@ object StorageAnalysis {
             .map { (digest, group) ->
                 DuplicateGroup(
                     group.sortedWith(
-                        compareBy<ScannedFile> { isAppCopy(it.path) }.thenByDescending { it.lastModified }
+                        compareBy<ScannedFile> { isAppCopy(it.path) }.thenBy { it.lastModified }
                             .thenBy { it.name.length }.thenBy { it.name }.thenBy { it.path }
                     ), digest, group.associate { it.path to keys.getValue(it.path) }
                 )
@@ -293,7 +303,7 @@ object StorageAnalysis {
     }
 
     private val appFolders = Regex(
-        "/(android/media|(?:whatsapp|telegram)(?: [^/]+)?|thumbnails?|caches?)/", RegexOption.IGNORE_CASE
+        "/(android/(?:media|data|obb)|(?:whatsapp|telegram)(?: [^/]+)?|thumbnails?|caches?)/", RegexOption.IGNORE_CASE
     )
 
     private fun isAppCopy(path: String) = appFolders.containsMatchIn(path)
@@ -301,9 +311,12 @@ object StorageAnalysis {
     internal fun fullDigest(file: ScannedFile) =
         hash(file, Long.MAX_VALUE, { Thread.currentThread().isInterrupted }, {})
 
-    // The first row is the preferred copy. Singletons contribute no selectable files or savings.
-    fun allButNewest(groups: List<DuplicateGroup>): List<ScannedFile> =
-        groups.flatMap { it.files.drop(1) }
+    // Manual review still includes messenger copies, even if none can be bulk-selected.
+    fun extras(groups: List<DuplicateGroup>): List<ScannedFile> = groups.flatMap { it.files.drop(1) }
+
+    fun quickSelection(visible: List<ScannedFile>) = visible.filterNot { it.inSharedMedia }
+
+    fun selectExtras(groups: List<DuplicateGroup>) = quickSelection(extras(groups))
 
     // Unix file keys compare device and inode. Android 7 has lstat but no platform NIO.
     internal fun identity(file: File, directory: Boolean): Any? = try {
@@ -357,8 +370,11 @@ object StorageAnalysis {
                     onBytes(read.toLong())
                 }
             }
-            if (isCancelled()) null else digest.digest().joinToString("") { "%02x".format(it) }
+            if (isCancelled() || limit == Long.MAX_VALUE && File(file.path).length() != file.size) null
+            else digest.digest().joinToString("") { "%02x".format(it) }
         } catch (e: IOException) {
+            null
+        } catch (e: SecurityException) {
             null
         }
 }

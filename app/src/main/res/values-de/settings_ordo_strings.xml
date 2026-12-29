@@ -286,4 +286,9 @@
     <string name="video_play_as_music">Als Musik abspielen</string>
     <string name="video_add_to_music_playlist">Zur Musikliste hinzufügen…</string>
     <string name="video_no_audio">„%1$s“ hat keine Tonspur.</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
 </resources>

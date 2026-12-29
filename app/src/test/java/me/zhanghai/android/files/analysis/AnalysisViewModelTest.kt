@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.analysis
 
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import androidx.lifecycle.SavedStateHandle
 import java.io.File
 import java.io.RandomAccessFile
@@ -21,6 +23,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** Scan lifecycle of [AnalysisViewModel]: progress, results, cancel, failure, and removing deleted paths. */
 @RunWith(RobolectricTestRunner::class)
@@ -115,6 +119,39 @@ class AnalysisViewModelTest {
         assertTrue(cleanup.getValue("apks") > 0)
         assertTrue(cleanup.getValue("large") > 0)
         assertTrue(cleanup.getValue("old") > 0)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun onlySupersededInstallersOutsideTheBackupFolderCountAsSafe() {
+        val root = folder.newFolder("installers")
+        val pm = shadowOf(RuntimeEnvironment.getApplication().packageManager)
+        fun info(id: String, code: Int) = PackageInfo().apply {
+            packageName = id
+            versionCode = code
+            applicationInfo = ApplicationInfo().apply { packageName = id }
+        }
+        pm.installPackage(info("org.example.installed", 10))
+        fun apk(name: String, code: Int, id: String = "org.example.installed"): String {
+            val file = File(root, name)
+            file.parentFile!!.mkdirs()
+            file.writeText(name)
+            pm.setPackageArchiveInfo(file.path, info(id, code))
+            return file.path
+        }
+        val same = apk("Download/same.apk", 10)
+        val older = apk("Documents/older.APK", 9)
+        apk("Download/update.apk", 11)
+        apk("Download/missing.apk", 8, "org.example.missing")
+        apk("Download/Ordo APKs/app/base.apk", 9)
+        apk("download/ordo apks/saved.apk", 10)
+        File(root, "broken.apk").writeText("broken")
+        val result = awaitDone(viewModel(root))
+        assertEquals(7, result.apks.size)
+        assertEquals(setOf(same, older), result.installedApks)
+        assertEquals(File(same).length() + File(older).length(), result.insights!!.cleanupTotal)
+        assertEquals(result.apks.filterNot { it.path in result.installedApks }.sumOf { it.size },
+            result.insights!!.cleanup.toMap()["apks"])
     }
 
     @Test

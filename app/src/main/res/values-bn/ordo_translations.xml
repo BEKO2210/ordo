@@ -176,7 +176,7 @@
     <string name="analysis_cleanup_none">পরিষ্কার করার কিছু নেই – সব বেশ গোছানো আছে।</string>
     <string name="analysis_cleanup_duplicates">ডুপ্লিকেট</string>
     <string name="analysis_cleanup_large">বড় ফাইল</string>
-    <string name="analysis_cleanup_old">৬ মাস ধরে অব্যবহৃত</string>
+    <string name="analysis_cleanup_old">৬ মাস ধরে পরিবর্তন হয়নি</string>
     <string name="analysis_cleanup_apks">APK ফাইল</string>
     <string name="analysis_cleanup_trash">ট্র্যাশ</string>
     <string name="analysis_cleanup_thumbnails">থাম্বনেইল ক্যাশ</string>
@@ -196,7 +196,7 @@
     <string name="analysis_growth_title">প্রতি মাসে নতুন</string>
     <string name="analysis_growth_subtitle">মাসে গড়ে %1$s · এই মাসে %2$s</string>
     <string name="analysis_kind_mine">আপনার ফাইল</string>
-    <string name="analysis_cleanup_safe_none">পরিষ্কার করার মতো কোনো কপি, ইনস্টলার, থাম্বনেইল বা ট্র্যাশ নেই</string>
+    <string name="analysis_cleanup_safe_none">মোছার আগে ফাইলগুলো দেখে নিন।</string>
     <string name="analysis_cleanup_review">দেখে নেওয়ার মতো</string>
     <string name="analysis_folder_apps">অ্যাপ ফাইল (%s)</string>
     <string name="analysis_folder_hidden">%s (লুকানো)</string>
@@ -1561,10 +1561,16 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$dটি নির্বাচিত · %2$s</string>
     <string name="analysis_delete">মুছে ফেলুন</string>
-    <string name="analysis_select_all_but_newest">বাড়তি কপি বাছুন, ব্যক্তিগত ফোল্ডারের নতুনতম কপি রাখুন</string>
+    <string name="analysis_select_all_but_newest">বাড়তি কপি বাছুন · নিজের ফোল্ডারের সবচেয়ে পুরোনো কপি রাখুন</string>
     <string name="duplicate_rule">একটি কপি সব সময় থাকবে।</string>
-    <string name="duplicate_order">আগে আপনার ফোল্ডার, পরে অ্যাপের ফোল্ডার। দুই ক্ষেত্রেই নতুন কপি আগে। মেনু প্রথম কপিটি রাখে। সব মুছতে ফোল্ডার খুলুন।</string>
+    <string name="duplicate_order">আগে DCIM-এর মতো আপনার ফোল্ডার, তারপর অ্যাপের ফোল্ডার। দুই ক্ষেত্রেই সবচেয়ে পুরোনো কপি আগে। দ্রুত বাছাইয়ে প্রথম কপি এবং Android/media বাদ থাকে। সব কপি মুছতে ফোল্ডার খুলুন।</string>
     <string name="duplicate_only">একমাত্র কপি, থাকবে</string>
+    <string name="duplicate_kept">থাকবে</string>
+    <string name="analysis_installed_apks">যেসব APK-এর একই বা নতুন সংস্করণ ইনস্টল করা আছে</string>
+    <string name="analysis_permanent">স্থায়ীভাবে মুছুন</string>
+    <string name="analysis_removed">স্থায়ীভাবে মোছা হয়েছে: %1$d</string>
+    <string name="analysis_skipped">বাদ দেওয়া হয়েছে। আইটেমটি বদলে গেছে বা যাচাই করা যায়নি। আবার বিশ্লেষণ করুন।</string>
+    <string name="analysis_trash_space">ট্র্যাশ খালি করলেই জায়গা খালি হবে। ক্লিনআপের সুযোগ › ট্র্যাশ খুলুন।</string>
     <string name="duplicate_in">%2$s-এ %1$s</string>
     <string name="duplicate_away">সরান: %1$s</string>
     <string name="duplicate_stays">রাখুন: %1$s</string>
@@ -2518,4 +2524,14 @@
     <string name="video_add_to_music_playlist">সঙ্গীতের প্লেলিস্টে যোগ করুন…</string>
     <string name="video_no_audio">“%1$s”-এ কোনো অডিও ট্র্যাক নেই।</string>
     <string name="file_list_show_in_folder_hidden">এই ফাইলটি লুকানো আছে। এটি দেখতে লুকানো ফাইল দেখানো চালু করুন।</string>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,dটি লুকানো আইটেম</item>
+        <item quantity="other">%1$,dটি লুকানো আইটেম</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">শুধু লুকানো আইটেম আছে</string>
+    <string name="music_tag_discard">গানের তথ্যে সেভ না করা পরিবর্তনগুলো বাতিল করবেন?</string>
+    <string name="music_tag_changed">একটি গানে পরিবর্তন হয়েছে। আপনার পরিবর্তনগুলো কপি করুন, তারপর গানটি আবার খুলে চেষ্টা করুন।</string>
+    <string name="backup_failed_target_gone">ব্যাকআপ ফাইলটি নেই, খালি আছে বা বদলে গেছে। গন্তব্য দেখে আবার চেষ্টা করুন।</string>
+    <string name="trash_move_message_directory_hidden_format">লুকানো ফাইলসহ “%1$s” ফোল্ডারটি ট্র্যাশে সরাবেন?</string>
+    <string name="trash_move_hidden_contents">ফোল্ডারগুলোর লুকানো ফাইলও ট্র্যাশে সরানো হবে।</string>
 </resources>

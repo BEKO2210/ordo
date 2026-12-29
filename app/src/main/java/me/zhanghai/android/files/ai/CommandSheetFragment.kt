@@ -982,7 +982,9 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             R.plurals.ai_summary, files.size, files.size,
             files.sumOf { seen.getValue(it.path).length }.asFileSize().formatHumanReadable(context)
         )
-        binding.fileListText.text = duplicates?.let { DuplicateText.question(context, it) }
+        binding.fileListText.text = duplicates?.let {
+            DuplicateText.question(context, it, if (plan.action == "delete") emptySet() else null)
+        }
             ?: files.take(FILES_SHOWN).joinToString("\n") { it.name }
         binding.showAllFilesButton.text = context.quantity(R.plurals.ai_show_all_files, files.size, files.size)
         binding.showAllFilesButton.isVisible = files.isNotEmpty()
@@ -997,8 +999,9 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         val note = listOfNotNull(netNote, when {
             plan.action == "delete" -> {
                 val days = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: 30
-                if (days > 0) getString(R.string.ai_note_trash, days)
+                val retention = if (days > 0) getString(R.string.ai_note_trash, days)
                 else getString(R.string.ai_note_trash_never)
+                if (duplicates == null) retention else retention + "\n" + getString(R.string.analysis_trash_space)
             }
             outcome.newDestination -> getString(R.string.ai_note_new_folder, outcome.destination!!.name)
             else -> null
@@ -1113,7 +1116,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             .setTitle(context.quantity(R.plurals.ai_large_delete_title, files.size, files.size))
             .setMessage(getString(R.string.ai_large_delete_text, display(outcome.source),
                 bytes.asFileSize().formatHumanReadable(context)) +
-                duplicates?.let { "\n\n" + DuplicateText.question(context, it) }.orEmpty())
+                duplicates?.let { "\n\n" + DuplicateText.question(context, it, emptySet()) }.orEmpty())
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.ai_action_delete) { _, _ -> execute() }
             .show()

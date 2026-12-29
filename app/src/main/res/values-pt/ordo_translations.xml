@@ -176,7 +176,7 @@
     <string name="analysis_cleanup_none">Nada para limpar – está tudo organizado.</string>
     <string name="analysis_cleanup_duplicates">Duplicados</string>
     <string name="analysis_cleanup_large">Arquivos grandes</string>
-    <string name="analysis_cleanup_old">Sem uso há 6 meses</string>
+    <string name="analysis_cleanup_old">Sem alterações há 6 meses</string>
     <string name="analysis_cleanup_apks">Arquivos APK</string>
     <string name="analysis_cleanup_trash">Lixeira</string>
     <string name="analysis_cleanup_thumbnails">Cache de miniaturas</string>
@@ -196,7 +196,7 @@
     <string name="analysis_growth_title">Novos por mês</string>
     <string name="analysis_growth_subtitle">Média de %1$s por mês · %2$s neste mês</string>
     <string name="analysis_kind_mine">Seus arquivos</string>
-    <string name="analysis_cleanup_safe_none">Nenhuma cópia, instalador, miniatura ou item da lixeira para remover</string>
+    <string name="analysis_cleanup_safe_none">Confira estes arquivos antes de excluí-los.</string>
     <string name="analysis_cleanup_review">Vale a pena conferir</string>
     <string name="analysis_folder_apps">Arquivos de apps (%s)</string>
     <string name="analysis_folder_hidden">%s (oculta)</string>
@@ -1005,10 +1005,16 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d selecionados · %2$s</string>
     <string name="analysis_delete">Excluir</string>
-    <string name="analysis_select_all_but_newest">Selecionar extras e manter a cópia pessoal mais recente</string>
+    <string name="analysis_select_all_but_newest">Selecionar extras e manter a cópia pessoal mais antiga</string>
     <string name="duplicate_rule">Uma cópia sempre fica.</string>
-    <string name="duplicate_order">Suas pastas vêm antes das pastas de apps, da mais recente à mais antiga em cada categoria. O menu mantém a primeira cópia. Para apagar todas, abra a pasta.</string>
+    <string name="duplicate_order">Primeiro suas pastas, como DCIM, depois as dos apps. A cópia mais antiga aparece primeiro em cada categoria. A seleção rápida ignora a primeira cópia e Android/media. Para excluir todas as cópias, abra as pastas.</string>
     <string name="duplicate_only">Única cópia, mantida</string>
+    <string name="duplicate_kept">Manter</string>
+    <string name="analysis_installed_apks">APKs com a mesma versão ou uma mais recente instalada</string>
+    <string name="analysis_permanent">exclusão permanente</string>
+    <string name="analysis_removed">Excluídos permanentemente: %1$d</string>
+    <string name="analysis_skipped">Item ignorado. Ele mudou ou não pôde ser verificado. Analise novamente.</string>
+    <string name="analysis_trash_space">O espaço só é liberado ao esvaziar a lixeira. Abra Potencial de limpeza › Lixeira.</string>
     <string name="duplicate_in">%1$s em %2$s</string>
     <string name="duplicate_away">Remover: %1$s</string>
     <string name="duplicate_stays">Manter: %1$s</string>
@@ -1962,4 +1968,15 @@
     <string name="video_add_to_music_playlist">Adicionar à lista de músicas…</string>
     <string name="video_no_audio">“%1$s” não tem faixa de áudio.</string>
     <string name="file_list_show_in_folder_hidden">Este arquivo está oculto. Ative “Mostrar arquivos ocultos” para vê-lo.</string>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d item oculto</item>
+        <item quantity="many">%1$,d itens ocultos</item>
+        <item quantity="other">%1$,d itens ocultos</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">Apenas itens ocultos</string>
+    <string name="music_tag_discard">Descartar as alterações não salvas nas informações da música?</string>
+    <string name="music_tag_changed">Uma música foi alterada. Copie suas alterações, abra a música de novo e tente novamente.</string>
+    <string name="backup_failed_target_gone">O arquivo de backup não foi encontrado, está vazio ou foi alterado. Verifique o destino e tente novamente.</string>
+    <string name="trash_move_message_directory_hidden_format">Mover a pasta “%1$s” para a lixeira, incluindo os arquivos ocultos?</string>
+    <string name="trash_move_hidden_contents">Os arquivos ocultos nas pastas também serão movidos para a lixeira.</string>
 </resources>

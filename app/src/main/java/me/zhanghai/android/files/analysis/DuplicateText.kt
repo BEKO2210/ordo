@@ -26,16 +26,23 @@ internal object DuplicateText {
         }
     }
 
-    private fun list(context: Context, root: String, files: List<ScannedFile>, permanent: Set<String> = emptySet()): String {
-        val names = files.take(5).map {
+    fun list(context: Context, root: String, files: List<ScannedFile>, permanent: Set<String>? = null): String {
+        val ordered = if (permanent.isNullOrEmpty()) files else files.sortedBy { it.path !in permanent }
+        val names = ordered.take(5).map {
             val name = context.getString(R.string.duplicate_in, it.name, place(context, root, it.path))
-            if (it.path in permanent) "$name (${context.getString(R.string.trash_delete_permanently_action)})" else name
+            if (permanent == null) name else {
+                val destination = if (it.path in permanent) R.string.analysis_permanent else R.string.trash_title
+                "$name (${context.getString(destination)})"
+            }
         }
         return names.joinToString(", ") + if (files.size > names.size) " +${files.size - names.size}" else ""
     }
 
-    fun question(context: Context, selection: DuplicateSelection, permanent: Set<String> = emptySet()): String =
-        context.getString(R.string.duplicate_away, list(context, selection.root, selection.outgoing, permanent)) +
+    fun question(
+        context: Context, selection: DuplicateSelection, permanent: Set<String>? = null,
+        outgoing: List<ScannedFile> = selection.outgoing
+    ): String =
+        context.getString(R.string.duplicate_away, list(context, selection.root, outgoing, permanent)) +
             " · " + context.getString(R.string.duplicate_stays, list(context, selection.root, selection.kept))
 
     fun result(context: Context, selection: DuplicateSelection, done: Set<String>, failures: Int = 0): String =

@@ -176,7 +176,7 @@
     <string name="analysis_cleanup_none">Nada que limpiar – todo en orden.</string>
     <string name="analysis_cleanup_duplicates">Duplicados</string>
     <string name="analysis_cleanup_large">Archivos grandes</string>
-    <string name="analysis_cleanup_old">Sin usar desde hace 6 meses</string>
+    <string name="analysis_cleanup_old">Sin cambios desde hace 6 meses</string>
     <string name="analysis_cleanup_apks">Archivos APK</string>
     <string name="analysis_cleanup_trash">Papelera</string>
     <string name="analysis_cleanup_thumbnails">Caché de miniaturas</string>
@@ -196,7 +196,7 @@
     <string name="analysis_growth_title">Nuevo por mes</string>
     <string name="analysis_growth_subtitle">Media de %1$s al mes · %2$s este mes</string>
     <string name="analysis_kind_mine">Tus archivos</string>
-    <string name="analysis_cleanup_safe_none">No hay copias, instaladores, miniaturas ni restos en la papelera</string>
+    <string name="analysis_cleanup_safe_none">Revisa estos archivos antes de eliminarlos.</string>
     <string name="analysis_cleanup_review">Vale la pena revisar</string>
     <string name="analysis_folder_apps">Archivos de apps (%s)</string>
     <string name="analysis_folder_hidden">%s (oculta)</string>
@@ -1005,10 +1005,16 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d seleccionados · %2$s</string>
     <string name="analysis_delete">Eliminar</string>
-    <string name="analysis_select_all_but_newest">Seleccionar extras y conservar la personal más reciente</string>
+    <string name="analysis_select_all_but_newest">Seleccionar extras y conservar la copia personal más antigua</string>
     <string name="duplicate_rule">Siempre se conserva una copia.</string>
-    <string name="duplicate_order">Primero tus carpetas y después las de las apps, de más reciente a más antigua en cada caso. El menú conserva la primera. Para borrarlas todas, abre la carpeta.</string>
+    <string name="duplicate_order">Primero tus carpetas, como DCIM, y luego las de las apps. En cada grupo, la copia más antigua va primero. La selección rápida omite la primera copia y Android/media. Para borrar todas las copias, abre las carpetas.</string>
     <string name="duplicate_only">Única copia, se conserva</string>
+    <string name="duplicate_kept">Se conserva</string>
+    <string name="analysis_installed_apks">APK con la misma versión o una más reciente instalada</string>
+    <string name="analysis_permanent">eliminación definitiva</string>
+    <string name="analysis_removed">Eliminados definitivamente: %1$d</string>
+    <string name="analysis_skipped">Se ha omitido el elemento porque ha cambiado o no se ha podido comprobar. Vuelve a analizar.</string>
+    <string name="analysis_trash_space">El espacio solo se libera al vaciar la papelera. Abre Potencial de limpieza › Papelera.</string>
     <string name="duplicate_in">%1$s en %2$s</string>
     <string name="duplicate_away">Quitar: %1$s</string>
     <string name="duplicate_stays">Conservar: %1$s</string>
@@ -1962,4 +1968,15 @@
     <string name="video_add_to_music_playlist">Añadir a una lista de música…</string>
     <string name="video_no_audio">«%1$s» no tiene pista de audio.</string>
     <string name="file_list_show_in_folder_hidden">Este archivo está oculto. Activa «Mostrar archivos ocultos» para verlo.</string>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d elemento oculto</item>
+        <item quantity="many">%1$,d elementos ocultos</item>
+        <item quantity="other">%1$,d elementos ocultos</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">Solo hay elementos ocultos</string>
+    <string name="music_tag_discard">¿Descartar los cambios sin guardar en la información de la canción?</string>
+    <string name="music_tag_changed">Una canción ha cambiado. Copia tus cambios, vuelve a abrir la canción e inténtalo de nuevo.</string>
+    <string name="backup_failed_target_gone">El archivo de copia de seguridad no está, está vacío o ha cambiado. Comprueba el destino e inténtalo de nuevo.</string>
+    <string name="trash_move_message_directory_hidden_format">¿Mover la carpeta “%1$s” a la papelera, incluidos los archivos ocultos?</string>
+    <string name="trash_move_hidden_contents">También se moverán a la papelera los archivos ocultos de las carpetas.</string>
 </resources>

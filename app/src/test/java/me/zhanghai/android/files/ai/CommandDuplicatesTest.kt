@@ -54,8 +54,8 @@ class CommandDuplicatesTest {
         outcome as Outcome.Ready
         assertTrue(outcome.plan.duplicates)
         val files = CommandFiles.collect(outcome.plan, outcome.source)
-        // Keep the newest in this one folder, just like the analysis.
-        assertEquals(listOf("Rechnung.pdf", "setup (1).apk", "setup.apk"), names(files))
+        // Keep the oldest in this one folder, just like the analysis.
+        assertEquals(listOf("Rechnung (1).pdf", "setup (1).apk", "setup (2).apk"), names(files))
         assertFalse(CommandCheck.needsSecondConfirm(outcome.plan, outcome.source, root, files.size))
     }
 
@@ -64,7 +64,7 @@ class CommandDuplicatesTest {
         val plan = modelPlan.copy(duplicates = true)
         val preview = CommandFiles.preview(plan, download, root)
         val stamps = CommandFiles.snapshot(preview.files) { null }
-        val keep = File(download, "setup (2).apk")
+        val keep = File(download, "setup.apk")
         keep.writeText("new")
         val bin = temp.newFolder("bin")
         val runner = CommandRunner(root, false, trash = { file ->
@@ -74,15 +74,15 @@ class CommandDuplicatesTest {
         fun execute() = runner.run(plan, download, null, preview.files, emptyMap(), stamps, preview.duplicates)
         val journal = execute()
         assertEquals(2, journal.changed)
-        assertEquals(listOf("Rechnung.pdf"), journal.trashed.map { it.original.name })
-        assertEquals("apk", File(download, "setup.apk").readText())
+        assertEquals(listOf("Rechnung (1).pdf"), journal.trashed.map { it.original.name })
+        assertEquals("apk", File(download, "setup (2).apk").readText())
         assertEquals("apk", File(download, "setup (1).apk").readText())
         assertEquals("new", keep.readText())
         assertEquals(1, runner.undo(journal))
-        assertEquals("invoice", File(download, "Rechnung.pdf").readText())
-        assertTrue(File(download, "Rechnung (1).pdf").delete())
+        assertEquals("invoice", File(download, "Rechnung (1).pdf").readText())
+        assertTrue(File(download, "Rechnung.pdf").delete())
         assertEquals(0, execute().done)
-        assertTrue(File(download, "Rechnung.pdf").exists())
+        assertTrue(File(download, "Rechnung (1).pdf").exists())
     }
 
     @Test
@@ -93,13 +93,22 @@ class CommandDuplicatesTest {
         val destination = File(root, "Archive")
         val runner = CommandRunner(root, false, { null }, { false }, fileKey = { null })
         val extra = preview.files.single()
-        assertEquals("Rechnung.pdf", extra.name)
+        assertEquals("Rechnung (1).pdf", extra.name)
         assertEquals(0, runner.run(plan, download, destination, preview.files + File(download, "Foto.jpg"),
             emptyMap(), stamps, preview.duplicates).done)
-        assertTrue(File(download, "Rechnung (1).pdf").delete())
+        assertTrue(File(download, "Rechnung.pdf").delete())
         assertEquals(0, runner.run(plan, download, destination, preview.files, emptyMap(), stamps, preview.duplicates).done)
         assertTrue(extra.exists())
         assertFalse(destination.exists())
+    }
+
+    @Test
+    fun duplicateCommandUsesTheSameFolderPriorityAndNeverPicksAndroidMedia() {
+        val own = File(download, "original").apply { writeText("same"); setLastModified(30_000) }
+        val app = File(root, "Telegram/forward").apply { parentFile!!.mkdirs(); writeText("same"); setLastModified(10_000) }
+        val chat = File(root, "Android/media/app/file").apply { parentFile!!.mkdirs(); writeText("same") }
+        assertEquals(listOf(app), CommandFiles.extraCopies(listOf(chat, app, own)))
+        assertTrue(CommandFiles.extraCopies(listOf(chat, own)).isEmpty())
     }
 
     @Test

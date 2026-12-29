@@ -150,7 +150,7 @@ class AnalysisFragmentTest {
 
     @Test
     @Suppress("DEPRECATION")
-    fun upDropsSelectionAndAllButNewestUnchecksTheKeeper() {
+    fun upDropsSelectionAndSelectExtrasUnchecksTheKeeper() {
         launch(page = "duplicates")
         layOut()
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
@@ -182,6 +182,8 @@ class AnalysisFragmentTest {
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all_but_newest))
         layOut()
         val first = duplicateRow(group.files.first().name)
+        assertEquals(activity.getString(R.string.duplicate_kept), first.findViewById<TextView>(R.id.keptText).text)
+        assertTrue(first.findViewById<View>(R.id.keptText).isVisible)
         first.performClick()
         assertEquals(setOf(group.files.last().path), viewModel.selectedPaths)
         first.performLongClick()
@@ -190,6 +192,9 @@ class AnalysisFragmentTest {
         layOut()
         duplicateRow(group.files.first().name).performLongClick()
         assertEquals(setOf(group.files.first().path), viewModel.selectedPaths)
+        layOut()
+        assertFalse(duplicateRow(group.files.first().name).findViewById<View>(R.id.keptText).isVisible)
+        assertTrue(duplicateRow(group.files.last().name).findViewById<View>(R.id.keptText).isVisible)
     }
 
     @Test
@@ -278,7 +283,9 @@ class AnalysisFragmentTest {
         val dialog = ShadowDialog.getLatestDialog()
         val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
         val plan = DuplicateSelection(root.path, listOf(copies), setOf(sent.path))
-        assertTrue(question.contains(DuplicateText.question(activity, plan)))
+        // The temporary volume has no shared trash. Even a single permanent file is labelled.
+        assertTrue(question.contains(DuplicateText.question(activity, plan, setOf(sent.path))))
+        assertTrue(question.contains("(${activity.getString(R.string.analysis_permanent)})"))
         dialog.dismiss()
         assertEquals("same", keep.readText())
         assertEquals("same", sent.readText())
@@ -305,6 +312,69 @@ class AnalysisFragmentTest {
         assertFalse(message.contains("copy-6"))
         assertTrue(message.contains("+2"))
         assertTrue(message.contains(keptLine))
+    }
+
+    @Test
+    fun mixedQuestionLabelsEachFileAndShowsPermanentFirstEvenAtTheCutoff() {
+        launch()
+        val personal = (1..5).map { ScannedFile("${root.path}/Download/copy-$it", 1, 0) }
+        val chat = ScannedFile("${root.path}/Android/media/com.whatsapp/WhatsApp/sent.apk", 1, 0)
+        val keep = ScannedFile("${root.path}/Documents/original.apk", 1, 0)
+        val selection = DuplicateSelection(root.path, listOf(DuplicateGroup(listOf(keep) + personal + chat)),
+            (personal + chat).map { it.path }.toSet())
+        val question = DuplicateText.question(activity, selection, setOf(chat.path))
+        val permanent = activity.getString(R.string.analysis_permanent)
+        val trash = activity.getString(R.string.trash_title)
+        assertTrue(question.contains("WhatsApp ($permanent)"))
+        assertTrue(question.indexOf("sent.apk") < question.indexOf("copy-1"))
+        assertEquals(4, question.split("($trash)").size - 1)
+        assertFalse(question.contains("copy-5"))
+        assertTrue(question.contains("+1"))
+        assertTrue(question.endsWith(activity.getString(R.string.duplicate_stays,
+            activity.getString(R.string.duplicate_in, "original.apk",
+                activity.getString(R.string.navigation_standard_directory_documents)))))
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun selectAllUsesVisibleRowsAndSkipsSharedMediaEvenWhenManuallySelectable() {
+        val chat = File(root, "Android/media/app/video.mp4")
+        val hidden = File(root, "Download/.hidden.bin")
+        for (file in listOf(chat, hidden)) {
+            file.parentFile!!.mkdirs()
+            RandomAccessFile(file, "rw").use { it.setLength(StorageAnalysis.LARGE_FILE_SIZE + 1) }
+        }
+        launch(page = "large")
+        assertEquals(2, recycler.adapter!!.itemCount)
+        duplicateRow(chat.name).performLongClick()
+        assertEquals(setOf(chat.path), viewModel.selectedPaths)
+        viewModel.selectedPaths += hidden.path
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        assertEquals(setOf(File(root, "Download/big.bin").path), viewModel.selectedPaths)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun apkPageSelectAllAlsoProtectsTheKeeperAndNamesItAlongsideUnrelatedFiles() {
+        val original = File(root, "Download/original.apk").apply { writeText("same") }
+        val sent = File(root, "WhatsApp/sent.apk").apply { parentFile!!.mkdirs(); writeText("same") }
+        launch()
+        cardNamed(R.id.cleanupList, activity.getString(R.string.analysis_cleanup_apks)).performClick()
+        layOut()
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_select_all))
+        layOut()
+        val chosen = setOf(sent.path, File(root, "Download/app.apk").path)
+        assertEquals(chosen, viewModel.selectedPaths)
+        duplicateRow(original.name).performClick()
+        assertEquals(chosen, viewModel.selectedPaths)
+        fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        val dialog = ShadowDialog.getLatestDialog()
+        val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(question.contains("sent.apk"))
+        assertTrue(question.contains("app.apk"))
+        assertTrue(question.contains(activity.getString(R.string.duplicate_stays,
+            activity.getString(R.string.duplicate_in, "original.apk", "Download"))))
+        dialog.dismiss()
     }
 
     @Test
@@ -456,7 +526,7 @@ class AnalysisFragmentTest {
     }
 
     @Test
-    fun selectAllButNewestOnDuplicates() {
+    fun selectExtrasOnDuplicates() {
         launch(page = "duplicates")
         layOut()
         @Suppress("DEPRECATION")

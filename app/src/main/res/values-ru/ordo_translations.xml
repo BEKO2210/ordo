@@ -176,7 +176,7 @@
     <string name="analysis_cleanup_none">Очищать нечего — полный порядок.</string>
     <string name="analysis_cleanup_duplicates">Дубликаты</string>
     <string name="analysis_cleanup_large">Большие файлы</string>
-    <string name="analysis_cleanup_old">Не использовались 6 месяцев</string>
+    <string name="analysis_cleanup_old">Не изменялись 6 месяцев</string>
     <string name="analysis_cleanup_apks">Файлы APK</string>
     <string name="analysis_cleanup_trash">Корзина</string>
     <string name="analysis_cleanup_thumbnails">Кэш миниатюр</string>
@@ -196,7 +196,7 @@
     <string name="analysis_growth_title">Новые файлы за месяц</string>
     <string name="analysis_growth_subtitle">В среднем %1$s в месяц · %2$s в этом месяце</string>
     <string name="analysis_kind_mine">Ваши файлы</string>
-    <string name="analysis_cleanup_safe_none">Нет копий, установочных файлов, миниатюр и содержимого корзины для удаления</string>
+    <string name="analysis_cleanup_safe_none">Проверьте эти файлы перед удалением.</string>
     <string name="analysis_cleanup_review">Стоит проверить</string>
     <string name="analysis_folder_apps">Файлы приложений (%s)</string>
     <string name="analysis_folder_hidden">%s (скрытая)</string>
@@ -1005,10 +1005,16 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">Выбрано %1$d · %2$s</string>
     <string name="analysis_delete">Удалить</string>
-    <string name="analysis_select_all_but_newest">Выбрать лишние, оставить самую новую из личных</string>
+    <string name="analysis_select_all_but_newest">Выбрать лишние, оставить самую старую личную копию</string>
     <string name="duplicate_rule">Одна копия всегда остаётся.</string>
-    <string name="duplicate_order">Сначала ваши папки, затем папки приложений. В каждой категории новые копии идут первыми. Меню оставляет первую копию. Чтобы удалить все, откройте папку.</string>
+    <string name="duplicate_order">Сначала ваши папки, включая DCIM, затем папки приложений. В каждой категории старые копии идут первыми. Быстрый выбор пропускает первую копию и Android/media. Чтобы удалить все копии, откройте папки.</string>
     <string name="duplicate_only">Единственная копия, остаётся</string>
+    <string name="duplicate_kept">Останется</string>
+    <string name="analysis_installed_apks">APK с установленной такой же или более новой версией</string>
+    <string name="analysis_permanent">безвозвратно</string>
+    <string name="analysis_removed">Удалено безвозвратно: %1$d</string>
+    <string name="analysis_skipped">Пропущено. Объект изменился или его не удалось проверить. Повторите анализ.</string>
+    <string name="analysis_trash_space">Место освободится только после очистки корзины. Откройте «Можно освободить › Корзина».</string>
     <string name="duplicate_in">%1$s в %2$s</string>
     <string name="duplicate_away">Убрать: %1$s</string>
     <string name="duplicate_stays">Оставить: %1$s</string>
@@ -1962,4 +1968,16 @@
     <string name="video_add_to_music_playlist">Добавить в музыкальный плейлист…</string>
     <string name="video_no_audio">В «%1$s» нет звуковой дорожки.</string>
     <string name="file_list_show_in_folder_hidden">Этот файл скрыт. Включите показ скрытых файлов, чтобы увидеть его.</string>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d скрытый элемент</item>
+        <item quantity="few">%1$,d скрытых элемента</item>
+        <item quantity="many">%1$,d скрытых элементов</item>
+        <item quantity="other">%1$,d скрытых элементов</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">Только скрытые элементы</string>
+    <string name="music_tag_discard">Отменить несохранённые изменения в сведениях о песне?</string>
+    <string name="music_tag_changed">Песня изменилась. Скопируйте свои изменения, заново откройте песню и повторите попытку.</string>
+    <string name="backup_failed_target_gone">Файл резервной копии отсутствует, пуст или изменён. Проверьте место сохранения и повторите попытку.</string>
+    <string name="trash_move_message_directory_hidden_format">Переместить папку «%1$s» в корзину вместе со скрытыми файлами?</string>
+    <string name="trash_move_hidden_contents">Скрытые файлы в папках тоже будут перемещены в корзину.</string>
 </resources>

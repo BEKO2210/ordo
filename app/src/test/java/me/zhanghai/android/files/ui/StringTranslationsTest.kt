@@ -75,6 +75,19 @@ class StringTranslationsTest {
     }
 
     @Test
+    fun sixMonthLabelDescribesModificationInEveryLanguage() {
+        val labels = mapOf(
+            "values" to "Unchanged for 6 months", "values-de" to "Seit 6 Monaten nicht geändert",
+            "values-zh-rCN" to "6 个月未修改", "values-zh-rTW" to "6 個月未修改",
+            "values-bn" to "৬ মাস ধরে পরিবর্তন হয়নি", "values-es" to "Sin cambios desde hace 6 meses",
+            "values-fr" to "Non modifiés depuis 6 mois", "values-hi" to "6 महीने से बदलाव नहीं हुआ",
+            "values-in" to "Tidak berubah selama 6 bulan", "values-ja" to "6 か月間変更なし",
+            "values-pt" to "Sem alterações há 6 meses", "values-ru" to "Не изменялись 6 месяцев"
+        )
+        for ((folder, label) in labels) assertEquals(folder, label, texts(folder).strings["analysis_cleanup_old"])
+    }
+
+    @Test
     fun textsTheCommandReaderExecutesStayEnglish() {
         // The reader knows German and English verbs only: a translated example chip did nothing, a translated clean-up
         // command was refused as "not sure this deletes".

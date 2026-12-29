@@ -271,7 +271,7 @@ object CommandFiles {
     fun extraCopies(files: List<File>): List<File> = extraCopies(files, duplicateGroups(files) { true })
 
     private fun extraCopies(files: List<File>, groups: List<DuplicateGroup>): List<File> {
-        val extra = StorageAnalysis.allButNewest(groups).mapTo(hashSetOf()) { it.path }
+        val extra = StorageAnalysis.selectExtras(groups).mapTo(hashSetOf()) { it.path }
         return files.filter { it.path in extra }
     }
 

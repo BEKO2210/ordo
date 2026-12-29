@@ -233,6 +233,7 @@
     <string name="settings_feedback_body">发生了什么，或者你希望增加什么？\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
     <string name="rate_hint_text">喜欢 Ordo 吗？评分能帮助更多人发现它。</string>
     <string name="rate_hint_action">评分</string>
+    <string name="settings_music_library_category">音乐库</string>
     <string name="settings_music_extra_folders_title">附加音乐文件夹</string>
     <string name="settings_music_extra_folders_none">无附加文件夹</string>
     <string name="settings_music_extra_folders_add">添加文件夹</string>
@@ -277,4 +278,9 @@
     <string name="video_play_as_music">作为音乐播放</string>
     <string name="video_add_to_music_playlist">添加到音乐播放列表…</string>
     <string name="video_no_audio">“%1$s”没有音轨。</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+    </string-array>
 </resources>

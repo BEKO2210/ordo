@@ -21,7 +21,7 @@
     <string name="analysis_cleanup_none">Nothing to clean up – nicely tidy.</string>
     <string name="analysis_cleanup_duplicates">Duplicates</string>
     <string name="analysis_cleanup_large">Large files</string>
-    <string name="analysis_cleanup_old">Unused for 6 months</string>
+    <string name="analysis_cleanup_old">Unchanged for 6 months</string>
     <string name="analysis_cleanup_apks">APK files</string>
     <string name="analysis_cleanup_trash">Trash</string>
     <string name="analysis_cleanup_thumbnails">Thumbnail cache</string>
@@ -49,7 +49,7 @@
         <item quantity="other">%d more folders</item>
     </plurals>
     <string name="analysis_kind_mine">Your files</string>
-    <string name="analysis_cleanup_safe_none">No copies, installers, thumbnails or trash to clear</string>
+    <string name="analysis_cleanup_safe_none">Review these files before deleting them.</string>
     <string name="analysis_cleanup_review">Worth a look</string>
     <string name="analysis_folder_apps">App files (%s)</string>
     <string name="analysis_folder_hidden">%s (hidden)</string>

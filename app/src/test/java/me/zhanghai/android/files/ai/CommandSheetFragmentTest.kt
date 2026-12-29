@@ -378,8 +378,9 @@ class CommandSheetFragmentTest {
         chip.performCloseIconClick()
         shadowOf(Looper.getMainLooper()).idle()
         val preview = text(R.id.fileListText)
-        val away = context.getString(R.string.duplicate_in, "old.apk", "Download")
-        val kept = context.getString(R.string.duplicate_in, "new.apk", "Download")
+        val away = context.getString(R.string.duplicate_in, "new.apk", "Download") +
+            " (${context.getString(R.string.trash_title)})"
+        val kept = context.getString(R.string.duplicate_in, "old.apk", "Download")
         assertTrue(preview.contains(context.getString(R.string.duplicate_away, away)))
         assertTrue(preview.contains(context.getString(R.string.duplicate_stays, kept)))
         assertFalse(preview.contains("other.apk"))

@@ -77,6 +77,14 @@
             android:textColor="?colorPrimary"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/problemText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?textAppearanceCaption"
+            android:textColor="?android:textColorSecondary"
+            android:visibility="gone" />
+
         <me.zhanghai.android.files.analysis.StackedBarView
             android:id="@+id/shareBar"
             android:layout_width="match_parent"

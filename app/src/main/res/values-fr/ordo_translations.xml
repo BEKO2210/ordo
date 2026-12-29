@@ -176,7 +176,7 @@
     <string name="analysis_cleanup_none">Rien à nettoyer – tout est bien rangé.</string>
     <string name="analysis_cleanup_duplicates">Doublons</string>
     <string name="analysis_cleanup_large">Fichiers volumineux</string>
-    <string name="analysis_cleanup_old">Inutilisés depuis 6 mois</string>
+    <string name="analysis_cleanup_old">Non modifiés depuis 6 mois</string>
     <string name="analysis_cleanup_apks">Fichiers APK</string>
     <string name="analysis_cleanup_trash">Corbeille</string>
     <string name="analysis_cleanup_thumbnails">Cache des miniatures</string>
@@ -196,7 +196,7 @@
     <string name="analysis_growth_title">Ajouts par mois</string>
     <string name="analysis_growth_subtitle">En moyenne %1$s par mois · %2$s ce mois-ci</string>
     <string name="analysis_kind_mine">Vos fichiers</string>
-    <string name="analysis_cleanup_safe_none">Pas de copies, d\'installeurs, de miniatures ni de corbeille à vider</string>
+    <string name="analysis_cleanup_safe_none">Vérifiez ces fichiers avant de les supprimer.</string>
     <string name="analysis_cleanup_review">À examiner</string>
     <string name="analysis_folder_apps">Fichiers d\'applis (%s)</string>
     <string name="analysis_folder_hidden">%s (masqué)</string>
@@ -1005,10 +1005,16 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d sélectionné(s) · %2$s</string>
     <string name="analysis_delete">Supprimer</string>
-    <string name="analysis_select_all_but_newest">Sélectionner les doublons et garder la copie personnelle la plus récente</string>
+    <string name="analysis_select_all_but_newest">Sélectionner les doublons et garder la copie personnelle la plus ancienne</string>
     <string name="duplicate_rule">Une copie est toujours conservée.</string>
-    <string name="duplicate_order">Vos dossiers précèdent ceux des applis, du plus récent au plus ancien dans chaque catégorie. Le menu garde la première copie. Pour tout supprimer, ouvrez le dossier.</string>
+    <string name="duplicate_order">Vos dossiers, comme DCIM, précèdent ceux des applis. Dans chaque catégorie, la copie la plus ancienne vient en premier. La sélection rapide ignore la première copie et Android/media. Pour tout supprimer, ouvrez les dossiers.</string>
     <string name="duplicate_only">Seule copie, conservée</string>
+    <string name="duplicate_kept">Conservé</string>
+    <string name="analysis_installed_apks">APK dont la version installée est identique ou plus récente</string>
+    <string name="analysis_permanent">suppression définitive</string>
+    <string name="analysis_removed">Éléments supprimés définitivement : %1$d</string>
+    <string name="analysis_skipped">Élément ignoré. Il a changé ou n’a pas pu être vérifié. Relancez l’analyse.</string>
+    <string name="analysis_trash_space">L’espace ne se libère qu’une fois la corbeille vidée. Ouvrez Potentiel de nettoyage › Corbeille.</string>
     <string name="duplicate_in">%1$s dans %2$s</string>
     <string name="duplicate_away">Retirer : %1$s</string>
     <string name="duplicate_stays">Garder : %1$s</string>
@@ -1962,4 +1968,15 @@
     <string name="video_add_to_music_playlist">Ajouter à une liste musicale…</string>
     <string name="video_no_audio">« %1$s » ne contient aucune piste audio.</string>
     <string name="file_list_show_in_folder_hidden">Ce fichier est masqué. Activez l’affichage des fichiers masqués pour le voir.</string>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d élément masqué</item>
+        <item quantity="many">%1$,d éléments masqués</item>
+        <item quantity="other">%1$,d éléments masqués</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">Uniquement des éléments masqués</string>
+    <string name="music_tag_discard">Ignorer les modifications non enregistrées des informations du morceau ?</string>
+    <string name="music_tag_changed">Un morceau a changé. Copiez vos modifications, puis rouvrez le morceau et réessayez.</string>
+    <string name="backup_failed_target_gone">Le fichier de sauvegarde est introuvable, vide ou modifié. Vérifiez la destination et réessayez.</string>
+    <string name="trash_move_message_directory_hidden_format">Mettre le dossier « %1$s » à la corbeille, y compris les fichiers masqués ?</string>
+    <string name="trash_move_hidden_contents">Les fichiers masqués des dossiers seront aussi mis à la corbeille.</string>
 </resources>

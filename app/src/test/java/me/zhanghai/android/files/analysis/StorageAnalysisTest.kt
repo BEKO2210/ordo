@@ -83,7 +83,7 @@ class StorageAnalysisTest {
             val scanned = StorageAnalysis.scan(root, { false }, empty) {}
             assertEquals(listOf(photo.path), scanned.map { it.path })
             assertTrue(empty.isEmpty())
-            assertTrue(StorageAnalysis.allButNewest(StorageAnalysis.duplicates(scanned)).isEmpty())
+            assertTrue(StorageAnalysis.selectExtras(StorageAnalysis.duplicates(scanned)).isEmpty())
         } finally {
             Files.deleteIfExists(alias)
             Files.deleteIfExists(folderAlias)
@@ -103,9 +103,9 @@ class StorageAnalysisTest {
             files, { hashed += it.path; content[it.path] }, { content[it.path] }
         )
         assertEquals(1, groups.size)
-        assertEquals(listOf("/r/b", "/r/a"), groups[0].files.map { it.path })
+        assertEquals(listOf("/r/a", "/r/b"), groups[0].files.map { it.path })
         assertEquals(100L, groups[0].wastedSize)
-        assertEquals(listOf("/r/a"), StorageAnalysis.allButNewest(groups).map { it.path })
+        assertEquals(listOf("/r/b"), StorageAnalysis.selectExtras(groups).map { it.path })
         assertTrue("unique sizes and empty files are never read", hashed.none { it in listOf("/r/d", "/r/e", "/r/f") })
     }
 
@@ -115,6 +115,33 @@ class StorageAnalysisTest {
         val files = names.map { ScannedFile("/$it", 5, 7) }
         val group = StorageAnalysis.duplicates(files, { "x" }, { "x" }).single()
         assertEquals(listOf("foto.jpg", "foto (1).jpg", "foto (2).jpg"), group.files.map { it.name })
+    }
+
+    @Test
+    fun growthBeyondTheScannedPrefixCannotCreateAFalseDuplicate() {
+        val root = Files.createTempDirectory("growing").toFile()
+        try {
+            val files = listOf("a", "b").map { File(root, it).apply { writeBytes(ByteArray(64 * 1024)) } }
+            val scanned = StorageAnalysis.scan(root, { false }) {}
+            files[0].appendText("a")
+            files[1].appendText("b")
+            assertTrue(StorageAnalysis.duplicates(scanned).isEmpty())
+            assertTrue(StorageAnalysis.duplicates(StorageAnalysis.scan(root, { false }) {}).isEmpty())
+            files[1].writeBytes(files[0].readBytes())
+            assertEquals(2, StorageAnalysis.duplicates(StorageAnalysis.scan(root, { false }) {}).single().files.size)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun chatBackupsAreNeverOfferedAsLargeOrOldButOrdinaryMediaCanBeReviewed() {
+        val media = "/r/AnDroid/MEDIA/com.whatsapp/WhatsApp"
+        val files = listOf("$media/Databases/msgstore.db", "$media/MSGSTORE-2026", "$media/db.CRYPT14",
+            "$media/file.crypt", "$media/photo.jpg", "/r/Documents/msgstore.db").map { f(it, 100) }
+        assertEquals(files.takeLast(2), StorageAnalysis.largeFiles(files, 100))
+        assertEquals(files.takeLast(2), StorageAnalysis.oldFiles(files, 1000 * day))
+        assertEquals(listOf(files.last()), StorageAnalysis.quickSelection(files))
     }
 
     @Test

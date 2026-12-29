@@ -7,41 +7,29 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.provider.common.copyTo
-import me.zhanghai.android.files.provider.common.delete
-import me.zhanghai.android.files.trash.Trash
-import me.zhanghai.android.files.trash.TrashEntry
 
 /** A duplicate is always a single regular file. No tree walk, retries or fallback from trash to permanent. */
 internal class DuplicateFileJob(
-    val selection: DuplicateSelection, val permanent: Set<String>
-) : FileJob() {
-    val removed = mutableSetOf<String>()
-    val entries = mutableListOf<TrashEntry>()
+    val selection: DuplicateSelection, permanent: Set<String>, others: List<ScannedFile> = emptyList()
+) : AnalysisFileJob(selection.root, selection.outgoing + others, permanent) {
+    override val copyPaths = selection.outgoing.mapTo(hashSetOf()) { it.path }
+
+    init {
+        val kept = selection.kept.mapTo(hashSetOf()) { it.path }
+        require(others.none { it.path in kept || it.path in copyPaths })
+    }
+
     private val recreate = mutableMapOf<ScannedFile, ScannedFile>()
-    var failures = 0
-        private set
+    override val undoCount get() = entries.size + recreate.size
 
     override fun run() {
         selection.run { file, keeper, stillSafe ->
-            try {
-                val path = Paths.get(file.path)
-                if (file.path in permanent) {
-                    path.delete()
-                    recreate[file] = keeper
-                } else {
-                    if (!Trash.isEnabled || !Trash.canTrash(path)) throw IOException("Trash unavailable")
-                    entries += Trash.moveToTrashEntry(path, stillSafe)
-                }
-                removed += file.path
-                true
-            } catch (_: IOException) {
-                if (stillSafe()) failures++
-                false
-            } catch (_: SecurityException) {
-                if (stillSafe()) failures++
-                false
-            }
+            val done = remove(file, stillSafe)
+            if (done && file.path in permanent) recreate[file] = keeper
+            done
         }
+        // An APK or file type page can include unrelated items beside the protected groups.
+        super.run()
     }
 
     // Android/media cannot go into the shared trash. Copy back without replacing a new occupant.

@@ -176,7 +176,7 @@
     <string name="analysis_cleanup_none">साफ़ करने के लिए कुछ नहीं – सब व्यवस्थित है।</string>
     <string name="analysis_cleanup_duplicates">डुप्लिकेट</string>
     <string name="analysis_cleanup_large">बड़ी फ़ाइलें</string>
-    <string name="analysis_cleanup_old">6 महीने से इस्तेमाल नहीं हुई</string>
+    <string name="analysis_cleanup_old">6 महीने से बदलाव नहीं हुआ</string>
     <string name="analysis_cleanup_apks">APK फ़ाइलें</string>
     <string name="analysis_cleanup_trash">ट्रैश</string>
     <string name="analysis_cleanup_thumbnails">थंबनेल कैश</string>
@@ -196,7 +196,7 @@
     <string name="analysis_growth_title">हर महीने नया</string>
     <string name="analysis_growth_subtitle">औसत %1$s प्रति माह · इस महीने %2$s</string>
     <string name="analysis_kind_mine">आपकी फ़ाइलें</string>
-    <string name="analysis_cleanup_safe_none">साफ़ करने के लिए कोई कॉपी, इंस्टॉलर, थंबनेल या ट्रैश नहीं है</string>
+    <string name="analysis_cleanup_safe_none">हटाने से पहले ये फ़ाइलें देख लें।</string>
     <string name="analysis_cleanup_review">देखने लायक</string>
     <string name="analysis_folder_apps">ऐप फ़ाइलें (%s)</string>
     <string name="analysis_folder_hidden">%s (छिपा हुआ)</string>
@@ -1561,10 +1561,16 @@
     <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
     <string name="analysis_selection_format">%1$d चुने गए · %2$s</string>
     <string name="analysis_delete">डिलीट करें</string>
-    <string name="analysis_select_all_but_newest">अतिरिक्त प्रतियाँ चुनें, निजी फ़ोल्डर की सबसे नई प्रति रखें</string>
+    <string name="analysis_select_all_but_newest">अतिरिक्त कॉपी चुनें · अपनी सबसे पुरानी कॉपी रखें</string>
     <string name="duplicate_rule">एक प्रति हमेशा रहती है।</string>
-    <string name="duplicate_order">पहले आपके फ़ोल्डर, फिर ऐप के फ़ोल्डर। दोनों में सबसे नई प्रति पहले है। मेन्यू पहली प्रति रखता है। सभी हटाने के लिए फ़ोल्डर खोलें।</string>
+    <string name="duplicate_order">पहले DCIM जैसे आपके फ़ोल्डर आते हैं, फिर ऐप के फ़ोल्डर। दोनों में सबसे पुरानी कॉपी पहले आती है। झटपट चयन में पहली कॉपी और Android/media छूट जाते हैं। सभी कॉपी हटाने के लिए फ़ोल्डर खोलें।</string>
     <string name="duplicate_only">इकलौती प्रति, रहेगी</string>
+    <string name="duplicate_kept">रखी जाएगी</string>
+    <string name="analysis_installed_apks">ऐसी APK जिनका यही या नया वर्शन इंस्टॉल है</string>
+    <string name="analysis_permanent">हमेशा के लिए हटाएँ</string>
+    <string name="analysis_removed">हमेशा के लिए हटाए गए आइटम: %1$d</string>
+    <string name="analysis_skipped">आइटम छोड़ दिया गया। इसमें बदलाव हुआ है या इसकी जाँच नहीं हो सकी। फिर से विश्लेषण करें।</string>
+    <string name="analysis_trash_space">ट्रैश खाली करने पर ही जगह खाली होगी। सफ़ाई की संभावना › ट्रैश खोलें।</string>
     <string name="duplicate_in">%2$s में %1$s</string>
     <string name="duplicate_away">हटाएँ: %1$s</string>
     <string name="duplicate_stays">रखें: %1$s</string>
@@ -2518,4 +2524,14 @@
     <string name="video_add_to_music_playlist">संगीत की प्लेलिस्ट में जोड़ें…</string>
     <string name="video_no_audio">“%1$s” में कोई ऑडियो ट्रैक नहीं है।</string>
     <string name="file_list_show_in_folder_hidden">यह फ़ाइल छिपी हुई है। इसे देखने के लिए छिपी फ़ाइलें दिखाना चालू करें।</string>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d छिपा हुआ आइटम</item>
+        <item quantity="other">%1$,d छिपे हुए आइटम</item>
+    </plurals>
+    <string name="file_list_empty_hidden_only">सिर्फ़ छिपे हुए आइटम हैं</string>
+    <string name="music_tag_discard">गाने की जानकारी में किए गए बिना सेव किए बदलाव हटा दें?</string>
+    <string name="music_tag_changed">एक गाने में बदलाव हुआ है। अपने बदलाव कॉपी करें, फिर गाना दोबारा खोलें और फिर से कोशिश करें।</string>
+    <string name="backup_failed_target_gone">बैकअप फ़ाइल नहीं मिली, खाली है या बदल गई है। जहाँ बैकअप सेव किया था, वहाँ जाँचें और फिर से कोशिश करें।</string>
+    <string name="trash_move_message_directory_hidden_format">क्या फ़ोल्डर “%1$s” को छिपी हुई फ़ाइलों समेत ट्रैश में भेजें?</string>
+    <string name="trash_move_hidden_contents">फ़ोल्डर में छिपी हुई फ़ाइलें भी ट्रैश में भेजी जाएँगी।</string>
 </resources>
