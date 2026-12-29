@@ -21,6 +21,7 @@ import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.notExists
 import me.zhanghai.android.files.analysis.DuplicateSelection
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
@@ -266,8 +267,15 @@ object Trash {
                 } else {
                     val names = files.mapTo(hashSetOf()) { it.name }
                     files.filter { file ->
-                        file.path !in knownFiles && file.exists() && ImageFileUnits.endings.none {
-                            file.name.endsWith(it) && file.name.removeSuffix(it) in names
+                        file.path !in knownFiles && file.exists() && ImageFileUnits.endings.none { ending ->
+                            if (!file.name.endsWith(ending)) return@none false
+                            val name = file.name.removeSuffix(ending)
+                            if (name in names) return@none true
+                            // Edits arrive before the picture. Check the move's reservation first,
+                            // then confirm absence in case the rename finished during this scan.
+                            val picture = File(file.parentFile, name).toPath()
+                            picture in EditRecipeStore.replacing ||
+                                !java.nio.file.Files.notExists(picture, java.nio.file.LinkOption.NOFOLLOW_LINKS)
                         }
                     }
                 }
@@ -345,7 +353,6 @@ object Trash {
             } ?: return@mapNotNull null
             val entry = parseInfo(id, root, properties) ?: return@mapNotNull null
             knownFiles?.add(entry.file.path)
-            ImageFileUnits.endings.forEach { knownFiles?.add(entry.file.path + it) }
             entry.takeIf { it.file.exists() }
         }
     }

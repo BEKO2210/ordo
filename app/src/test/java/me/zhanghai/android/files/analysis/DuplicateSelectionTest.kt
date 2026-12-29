@@ -399,17 +399,32 @@ class DuplicateSelectionTest {
         }
     }
 
+    @Test fun permanentOnlyOnCoarseStorageSkipsEveryContentRead() {
+        val keeper = copy("Download/a")
+        val paths = setOf(copy("Telegram/b").path, copy("WhatsApp/c").path)
+        val groups = groups()
+        for (coarse in listOf(paths, setOf(keeper.path), paths + keeper.path)) {
+            val selection = DuplicateSelection(root.path, groups, paths) { it.path !in coarse }
+            var read = 0L
+            val done = selection.run({ read += it }, paths) { _, _, _ -> error("Permanent deletion reached the worker") }
+            assertTrue(done.isEmpty())
+            assertEquals(0L, read)
+        }
+    }
+
     @Test fun coarseStampsAllowRecoveryButNeverPermanentDeletionAfterPreparation() {
         val keeper = copy("Download/a")
         val target = copy("Telegram/b")
         val paths = setOf(target.path)
-        val selection = DuplicateSelection(root.path, groups(), paths) { false }
+        // The mount passed the early check but proves unreliable during verification.
+        var reliable = true
+        val selection = DuplicateSelection(root.path, groups(), paths) { reliable }
         val stamp = checkNotNull(DuplicateStamp.read(target))
         val unique = bytes.clone().apply { this[lastIndex] = 0 }
         mockkObject(DuplicateStamp.Companion)
         try {
             every { DuplicateStamp.read(target) } returns stamp
-            val done = selection.run(permanent = paths) { _, _, check ->
+            val done = selection.run(onBytes = { reliable = false }, permanent = paths) { _, _, check ->
                 val ready = check.prepare()
                 target.writeBytes(unique)
                 LinuxCopyMove.withNameLock { ready() && target.delete() }

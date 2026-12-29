@@ -313,6 +313,7 @@ class AnalysisFragmentTest {
         recycler.findViewHolderForAdapterPosition(index)!!.itemView.performLongClick()
         assertEquals(setOf(sent.path), viewModel.selectedPaths)
         fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
         shadowOf(Looper.getMainLooper()).idle()
         val dialog = ShadowDialog.getLatestDialog()
         assertEquals(activity.getString(R.string.duplicate_permanent),
@@ -342,10 +343,32 @@ class AnalysisFragmentTest {
     }
 
     @Test
+    fun coarseDuplicatesWithoutTrashNeverOfferPermanentDeletion() {
+        launch(page = "duplicates")
+        mockkObject(DuplicateStamp.Companion, Trash)
+        try {
+            every { Trash.isEnabled } returns false
+            every { DuplicateStamp.reliable(any()) } returns false
+            duplicateRow("a.bin").performLongClick()
+            fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+            idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+            val dialog = ShadowDialog.getLatestDialog()
+            assertEquals(activity.getString(R.string.backup_folder_unavailable),
+                dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
+            assertFalse(dialog.findViewById<View>(android.R.id.button1)?.isVisible == true)
+            assertEquals(false, viewModel.deleteBusy.value)
+            dialog.dismiss()
+        } finally {
+            unmockkObject(DuplicateStamp.Companion, Trash)
+        }
+    }
+
+    @Test
     fun leavingWithAnOpenQuestionClosesItBeforeTheSelectionIsCleared() {
         launch(page = "duplicates")
         duplicateRow("a.bin").performLongClick()
         fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
         val dialog = ShadowDialog.getLatestDialog()
         assertTrue(dialog.isShowing)
         controller.pause().stop()
@@ -498,6 +521,7 @@ class AnalysisFragmentTest {
         duplicateRow(original.name).performClick()
         assertEquals(chosen, viewModel.selectedPaths)
         fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
         val dialog = ShadowDialog.getLatestDialog()
         val rows = dialog.confirmationRows()
         assertEquals(listOf("original.apk", "sent.apk", "app.apk"),

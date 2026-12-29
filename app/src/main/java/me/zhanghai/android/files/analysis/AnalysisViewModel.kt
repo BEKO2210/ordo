@@ -230,6 +230,7 @@ class AnalysisViewModel(private val handle: SavedStateHandle) : ViewModel() {
                     job.skipped.forEach {
                         problems[it] = when {
                             job.cancelled -> R.string.analysis_cancelled
+                            job is DuplicateFileJob && it in job.selection.unavailable -> R.string.backup_folder_unavailable
                             it in job.copyPaths -> R.string.duplicate_unsafe
                             else -> R.string.analysis_skipped
                         }

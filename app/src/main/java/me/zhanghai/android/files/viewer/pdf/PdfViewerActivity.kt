@@ -20,6 +20,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.os.SystemClock
 import android.provider.OpenableColumns
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
@@ -80,6 +81,7 @@ import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import me.zhanghai.android.files.viewer.image.vaultLeaveOnStop
 import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
 // Built-in PDF viewer on the platform PdfRenderer: swipe between pages, pinch to zoom.
 class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener {
@@ -135,6 +137,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Register before opening the descriptor, including a recreation during the move.
+        rememberedPath?.let { TextEditorActivity.registerPdf(this, URI.create(it)) }
         setSupportActionBar(binding.toolbar)
         if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
@@ -434,9 +438,25 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         rememberedPath?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
             ?.takeUnless { it.isArchivePath }
 
+    internal fun coverForVault() {
+        binding.root.visibility = View.INVISIBLE
+    }
+
+    internal fun finishVaultMove(moved: Boolean) {
+        if (binding.root.visibility != View.INVISIBLE || isFinishing) return
+        if (moved) {
+            rememberedPath = null
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            finish()
+        } else {
+            binding.root.visibility = View.VISIBLE
+        }
+    }
+
     // Outlives the screen: closing waits for the page that is still being drawn.
     @OptIn(DelicateCoroutinesApi::class)
     override fun onDestroy() {
+        TextEditorActivity.unregisterPdf(this)
         super.onDestroy()
 
         pages?.let { GlobalScope.launch(Dispatchers.IO) { it.close() } }
