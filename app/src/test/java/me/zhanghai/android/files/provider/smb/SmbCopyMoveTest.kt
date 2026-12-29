@@ -145,6 +145,7 @@ class SmbCopyMoveTest {
 
     @Test(timeout = 10_000)
     fun initiallyZeroSourceSizeUsesTheTransferredBytesAndRechecksTheId() {
+        val server = target.fileSystem.provider()
         sameShare("smb://server/share/a", "smb://server/share/b")
         var length = 0L
         var id = 1L
@@ -165,7 +166,7 @@ class SmbCopyMoveTest {
         for (swap in listOf(false, true)) {
             length = 0
             every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
-            every { target.fileSystem.provider().newInputStream(target) } answers {
+            every { server.newInputStream(target) } answers {
                 if (swap) id = 9
                 "abc".byteInputStream()
             }
@@ -173,11 +174,12 @@ class SmbCopyMoveTest {
             else SmbCopyMove.move(source, target, replace)
         }
         verify(exactly = 1) { Client.delete(source) }
-        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
+        verify(exactly = 0) { server.delete(target) }
     }
 
     @Test(timeout = 10_000)
     fun lateServerSizeAllowsMovingAfterOneCompleteRead() {
+        val server = target.fileSystem.provider()
         every { Client.getPathInformation(source, true) } returns
             FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
                 4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
@@ -185,16 +187,17 @@ class SmbCopyMoveTest {
         every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
         every { Client.copyFile(source, part, any(), any(), any(), any()) } answers { lastArg<(Long) -> Unit>()(4) }
-        every { target.fileSystem.provider().newInputStream(target) } returns ByteArray(4).inputStream()
+        every { server.newInputStream(target) } returns ByteArray(4).inputStream()
 
         SmbCopyMove.move(source, target, replace)
 
-        verify(exactly = 1) { target.fileSystem.provider().newInputStream(target) }
+        verify(exactly = 1) { server.newInputStream(target) }
         verify(exactly = 1) { Client.delete(source) }
     }
 
     @Test(timeout = 10_000)
     fun aShortPublishedServerCopyKeepsTheSource() {
+        val server = target.fileSystem.provider()
         every { Client.getPathInformation(source, true) } returns
             FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
                 4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
@@ -202,15 +205,16 @@ class SmbCopyMoveTest {
         every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
         every { Client.copyFile(source, part, any(), any(), any(), any()) } answers { lastArg<(Long) -> Unit>()(4) }
-        every { target.fileSystem.provider().newInputStream(target) } returns ByteArray(3).inputStream()
+        every { server.newInputStream(target) } returns ByteArray(3).inputStream()
 
         assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
-        verify(exactly = 1) { target.fileSystem.provider().newInputStream(target) }
+        verify(exactly = 1) { server.newInputStream(target) }
         verify(exactly = 0) { Client.delete(source) }
     }
 
     @Test(timeout = 10_000)
     fun rollbackDoesNotDeleteAnotherFileWithTheSameSizeAndTime() {
+        val server = target.fileSystem.provider()
         sameShare("smb://server/share/a", "smb://server/share/b")
         every { Client.getPathInformation(source, true) } returns information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
         every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
@@ -225,11 +229,12 @@ class SmbCopyMoveTest {
         assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
         verify(exactly = 1) { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
-        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
+        verify(exactly = 0) { server.delete(target) }
     }
 
     @Test(timeout = 10_000)
     fun moveReadsFreshServerMetadataAndKeepsAChangedSource() {
+        val server = target.fileSystem.provider()
         var metadata = information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)
         every { Client.getPathInformation(source, true) } answers {
             if (metadata.endOfFile != 3L) org.junit.Assert.assertTrue(FreshFileAttributes.required)
@@ -251,7 +256,7 @@ class SmbCopyMoveTest {
 
         verify(exactly = 0) { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
-        verify(exactly = 1) { target.fileSystem.provider().delete(target) }
+        verify(exactly = 1) { server.delete(target) }
     }
 
     @Test(timeout = 10_000)
