@@ -99,7 +99,11 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
 
 ### Sehen, wo der Platz bleibt.
 
-Die Speicheranalyse macht große Ordner und Dateitypen sichtbar. Prüfe große Dateien, Duplikate, alte APKs und lange ungenutzte Dateien, bevor du entscheidest, was weg kann.
+Die Speicheranalyse macht große Ordner und Dateitypen sichtbar. Prüfe große Dateien, Duplikate, APKs und seit sechs Monaten nicht geänderte Dateien, bevor du entscheidest, was weg kann.
+
+Unter „Duplikate“ bleibt eine Kopie erhalten. Ordo bevorzugt eigene Ordner wie DCIM vor App-Ordnern und dann die älteste Kopie. Die Schnellauswahl lässt `Android/media` aus. Vor dem Bestätigen siehst du, was endgültig gelöscht wird, was in den Papierkorb kommt und was wo bleibt. Ordo prüft die Dateien erneut. Die letzte Kopie bleibt bis zur nächsten Analyse sichtbar. Antippen zeigt sie im Ordner.
+
+Nur APKs mit gleicher oder neuerer installierter Version zählen zum sicheren Aufräumen. Sicherungen in `Download/Ordo APKs` sind ausgenommen. „Rückgängig“ holt verschobene Dateien zurück. Platz wird erst frei, wenn du den Papierkorb leerst.
 
 <p align="center">
   <img src="docs/screenshots/de/pairs/analysis.webp" width="49%" alt="Speicherbelegung nach Typ, neu und klassisch">
@@ -165,7 +169,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Ordner in eigenen Farben
 - Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
 - ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF und Text
-- Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
+- Speicheranalyse: große Dateien, Duplikate, APKs, seit sechs Monaten nicht geänderte Dateien
 - Papierkorb: 30 Tage wiederherstellbar
 - App-Verwaltung: APK sichern, deinstallieren
 

@@ -22,6 +22,40 @@ Betrachter mit ausgeblendeten Dateiaktionen offen, bis die Snackbar verschwindet
 Ohne Undo schließt er anschließend. Nach Prozessende ist die Snackbar nicht wiederherstellbar; die Einträge bleiben
 über den normalen Papierkorb zugänglich.
 
+## Duplikate in der Speicheranalyse
+
+Eine Kopie bleibt immer. Die Liste zeigt zuerst Dateien in eigenen Ordnern und danach App-Kopien, etwa aus
+`Android/media`, WhatsApp, Telegram und Cache-Ordnern. Innerhalb beider Bereiche steht die älteste Datei zuerst.
+Bei gleicher Zeit hat der kürzere Name Vorrang. „Bleibt“ markiert die erste nicht ausgewählte Datei.
+Die Schnellauswahl lässt die erste Datei jeder Gruppe und alle Dateien in `Android/media` stehen.
+Für eine andere Wahl zuerst einen Haken entfernen.
+Auch unter APKs, großen Dateien, alten Dateien und Dateitypen gilt der Schutz der erkannten Gruppen.
+Zum Löschen aller Kopien den jeweiligen Ordner öffnen.
+
+Die Bestätigung nennt je bis zu fünf Namen mit Ort und die Anzahl weiterer Dateien. Endgültige Löschungen
+stehen zuerst. Bei jeder ausgewählten Datei steht, ob sie in den Papierkorb kommt. Vor dem Entfernen prüft
+Ordo die Gruppe erneut auf unabhängige Dateien mit gleicher Größe und gleichem vollständigem SHA-256-Wert.
+Fehlt eine Datei oder lässt sich die Übereinstimmung nicht bestätigen, überspringt Ordo die Gruppe.
+Die letzte Kopie bleibt bis zur nächsten Analyse sichtbar. Antippen zeigt sie im Ordner.
+
+„Rückgängig“ stellt die tatsächlich verschobenen Papierkorbeinträge wieder her. Ohne Papierkorb, etwa unter
+`Android/media`, kann Ordo den Inhalt aus der verbleibenden Kopie neu anlegen, solange diese unverändert und der
+alte Name frei ist. Diese Möglichkeit besteht nur während der Meldung. Die neu angelegte Datei kann andere
+Metadaten haben.
+
+## Weitere Listen der Speicheranalyse
+
+„Alle auswählen“ erfasst nur angezeigte Einträge und lässt `Android/media` aus. Chat-Sicherungen mit Namen
+wie `msgstore` oder der Endung `.crypt*` dort erscheinen weder bei großen noch bei alten Dateien.
+„Seit 6 Monaten nicht geändert“ richtet sich nach dem letzten Änderungsdatum. Für APKs prüft Ordo beim Scan,
+ob im aktuellen Profil dieselbe oder eine neuere Version installiert ist. Nur dann zählt die Datei zum sicheren
+Aufräumen. Sicherungen in `Download/Ordo APKs` und APKs in `Android/media` bleiben davon ausgenommen.
+
+Erst nach dem Auftrag verschwinden erfolgreich entfernte Einträge. Übersprungene und fehlgeschlagene
+Einträge bleiben mit einem Hinweis sichtbar. Für leere Ordner prüft Ordo vor dem Löschen erneut, ob sie leer
+sind. „Rückgängig“ holt nur die tatsächlich in den Papierkorb verschobenen Einträge zurück. Dort belegen sie
+weiter Platz. Öffne „Aufräum-Potenzial › Papierkorb“ und wähle „Papierkorb leeren“, um Platz freizugeben.
+
 ## Noch offen: Verschieben
 
 `MoveFileJob` meldet bislang keine vollständigen Quelle-Ziel-Paare. Für Undo nach Ausschneiden/Einfügen muss er die

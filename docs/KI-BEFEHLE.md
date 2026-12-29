@@ -105,7 +105,7 @@ Einbau in der App (`llm/`, `app/.../ai/`):
 - Duplikate (15.11.2026): Das 4B plante bei „Lösche die doppelten Dateien im Download“ den **ganzen** Ordner
   (258 statt 16 Dateien, `ordo-memory-lab`, pop-os), weil das Plan-Schema kein Feld dafür hat. Jetzt erkennt
   `CommandCheck` Duplikat-Wörter (doppel, Duplikat, duplicate, dupe, mehrfach) im Satz und `CommandFiles` nimmt nur
-  die überzähligen Kopien (gleicher Inhalt wie in der Analyse, die älteste bleibt). Unabhängig davon braucht Löschen
+  die überzähligen Kopien (wie in der Analyse bleibt im selben Ordner die älteste, bei gleicher Zeit die mit dem kürzeren Namen, `Android/media` bleibt ausgenommen). Unabhängig davon braucht Löschen
   eines ganzen Hauptordners ohne Filter oder von mehr als 50 Dateien eine zweite Bestätigung mit Anzahl und Größe.
 - Geprüft: Native-Brücke im Emulator (Instrumentierungs-Test `LlamaEngineTest`, 0,8B), voller Ablauf mit dem
   echten 4B im Emulator (Englisch hell, Deutsch dunkel, Ablehnung, Vorschau). Nicht geprüft: Download auf

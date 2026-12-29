@@ -172,13 +172,27 @@ CommandSheetFragment.submit
 
 `CommandDesign.current` returns `Guarded`, the shipped design since 21.12.2026 (held by the safety gate `AiBenchGateTest`, see [AI-BENCHMARK.md](AI-BENCHMARK.md)). `Today`, `KR` and `Tuned` are debug overrides (`CommandDesign.select`). `Today` has no `route` and no `fix`. `Guarded` and `Tuned` decide through `CommandNetPlan`. The model file is downloaded and hash-checked by `CommandModel`. `LlamaEngine` reads the app-private copy. `CommandEngine` keeps that model loaded on a single thread named `ordo-llm` and frees it after an idle delay. `LlamaEngine` is not thread-safe except for `cancel`.
 
-`CommandCheck` refuses an action outside move, copy, delete and organize. Delete still needs a delete word in the sentence. Protected folders stay protected. `CommandFiles.collect` reads only the top level of the source, and skips hidden names. `CommandFiles.show` walks below the sources, skips hidden names and `Android` except `Android/media`, and does not read a path whose canonical path is outside the storage root. `CommandRunner` skips a file whose size or mtime differs from the preview snapshot. Delete goes through `Trash.moveToTrash`. The journal is what undo reverses.
+`CommandCheck` refuses an action outside move, copy, delete and organize. Delete still needs a delete word in the sentence. Protected folders stay protected. `CommandFiles.collect` reads only the top level of the source, and skips hidden names. `CommandFiles.show` walks below the sources, skips hidden names and `Android` except `Android/media`, and does not read a path whose canonical path is outside the storage root. `CommandRunner` skips a file whose size or mtime differs from the preview snapshot. Delete goes through `Trash.moveToTrashEntry`. The journal is what undo reverses.
 
 ## Analysis
 
 `analysis/StorageAnalysis.scan` walks one volume with `java.io.File`. It does not enter `.OrdoTrash`. Unreadable directories are skipped. Progress is reported on a clock. Hidden files are kept in the scan and left out of the large-file, old-file and duplicate suggestions (`isHidden`). `systemTrashFiles` lists `.trash-storage` separately. `isJunkFolder` is the rule for offering an empty folder. It refuses the volume root, hidden folders, anything under `Android`, and the standard media folders.
 
 `AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart is MPAndroidChart, set up in `AnalysisDashboard.kt` (`AnalysisChart.kt` holds shared chart helpers).
+
+The Duplicates page and duplicate commands retain the scan digest and Unix file keys. `DuplicateSelection` checks
+the entire affected group on the worker, serializes competing duplicate operations and checks the keeper and target
+again before each change. The trash path repeats the check after syncing its record. Filesystem changes by other
+processes between the last check and the system call cannot be ruled out. `DuplicateFileJob` acts on individual
+files and reports completed paths. The last row stays visible with zero duplicate savings until the next scan.
+Both entry points prefer personal folders, then older copies. Quick selection excludes `Android/media`.
+Small duplicate candidates are read to EOF. A length mismatch invalidates the scan digest.
+
+`AnalysisFileJob` records each completed removal, failed path and actual trash entry. The view model updates
+all lists on completion and uses the entries for Undo. Empty folders must still be empty. Trash occupies
+space until emptied. The large and last-modified lists omit shared chat backups. `InstalledApks` queries
+PackageManager on the scan worker. Only APKs with an equal or newer installed version outside shared app
+media and the APK backup folder contribute to safe cleanup, including when a file occurs in multiple lists.
 
 ## Invariants
 

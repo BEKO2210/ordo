@@ -99,7 +99,11 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
 
 ### See where the space went.
 
-Storage analysis makes large folders and file types visible. Review large files, duplicates, old APKs and long-unused files before deciding what to remove.
+Storage analysis makes large folders and file types visible. Review large files, duplicates, APKs and files unchanged for six months before deciding what to remove.
+
+In Duplicates, one copy stays. Ordo prefers your folders such as DCIM over app folders, then the oldest copy. Quick selection skips `Android/media`. Before confirming, you can see which files will be deleted permanently, which will go to the trash and where the remaining copies are. Ordo checks the files again. The last copy stays visible until the next scan. Tap it to open its folder.
+
+Only APKs with the same or a newer version installed count towards safe cleanup. Backups in `Download/Ordo APKs` are excluded. Undo restores files moved to the trash. Empty the trash to free the space.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/analysis.webp" width="49%" alt="Storage usage by type, new and classic">
@@ -164,7 +168,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Search by name or text inside files
 - Copy, move, rename and share with speed and time remaining; rename many at once
 - Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text
-- Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
+- Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, APKs, files unchanged for six months
 - Trash: deleted files can be restored for 30 days
 - App manager: save an APK, uninstall
 

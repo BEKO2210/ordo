@@ -105,7 +105,7 @@ Integration into the app (`llm/`, `app/.../ai/`):
 - Duplicates (15.11.2026): For “Delete the duplicate files in Download,” the 4B planned the **entire** folder
   (258 instead of 16 files, `ordo-memory-lab`, pop-os), because the plan schema has no field for this. Now
   `CommandCheck` recognizes duplicate words (duplicate, dupe, multiple) in the sentence and `CommandFiles` takes only
-  the extra copies (same content as in the analysis, the oldest remains). Independently of this, deleting an entire
+  the extra copies (as in storage analysis, the oldest in the folder stays, with shorter names first on a tie, and `Android/media` is excluded). Independently of this, deleting an entire
   top-level folder without a filter or more than 50 files requires a second confirmation with count and size.
 - Checked: native bridge in the emulator (instrumentation test `LlamaEngineTest`, 0.8B), full flow with the
   real 4B in the emulator (English light, German dark, refusal, preview). Not checked: download on
