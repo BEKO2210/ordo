@@ -54,6 +54,7 @@ import me.zhanghai.android.files.design.StudioTone
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.Adjustment
+import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.Tool
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
@@ -90,6 +91,7 @@ internal class EditorStudio(
 ) : ModelDownloadStudio {
     interface Host {
         val preview: Bitmap?
+        val automaticHint: EditRecipe
         val showingOriginal: Boolean
         /** The untouched picture where it lies exactly on the edited one: nothing cropped, turned or flipped. */
         val comparable: Bitmap?
@@ -1321,7 +1323,8 @@ internal class EditorStudio(
         hintsFor = picture
         hintsJob?.cancel()
         hintsJob = fragment.viewLifecycleOwner.lifecycleScope.launch {
-            val hints = withContext(Dispatchers.Default) { AiHints.make(picture) }
+            val automatic = host.automaticHint
+            val hints = withContext(Dispatchers.Default) { AiHints.make(picture, automatic) }
             page?.showHints(hints)
         }
     }

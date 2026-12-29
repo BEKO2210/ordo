@@ -28,6 +28,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.OnnxModel
+import me.zhanghai.android.files.editor.image.ai.cleanCutoutMask
 import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
 import me.zhanghai.android.files.testing.NoJournal
@@ -205,6 +206,51 @@ class ImageAiSessionTest {
         } finally {
             ImageExportOptionsStore.write(previous)
         }
+    }
+
+    @Test fun automaticHintMatchesTheSlidersAndReturnsAfterUndo() {
+        source.outputStream().use { output ->
+            val image = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+            for (y in 0 until 64) for (x in 0 until 64) {
+                val v = 26 + x
+                image.setPixel(x, y, Color.rgb(v + 4, v, v - 4))
+            }
+            image.compress(Bitmap.CompressFormat.JPEG, 100, output)
+        }
+        val model = open()
+        val hint = model.automaticHint
+        assertTrue(hint.operations.any { it is ExposureOperation && it.ev > 1f })
+        model.autoAdjust()
+        model.waitForStep()
+        assertEquals(hint, model.uiState.value.recipe)
+        assertTrue(model.automaticHint.operations.isEmpty())
+        model.undo()
+        model.waitForStep()
+        assertFalse(model.uiState.value.canUndo)
+        assertEquals(hint, model.automaticHint)
+    }
+
+    @Test fun cutoutPreviewAndPngUseTheSameSoftEdgeAndRepairedMask() {
+        val model = open()
+        val row = 5 * 16
+        mask[row] = .9f
+        mask[row + 3] = .25f
+        mask[row + 8] = 0f
+        cleanCutoutMask(mask, 16, 12)
+        model.cutoutAuto(ImageAiModel.U2NETP)
+        waitFor { model.hasCutout }
+        val overlay = requireNotNull(model.uiState.value.cutoutOverlay).pixels
+        assertEquals(160, overlay[row] ushr 24)
+        assertEquals(119, overlay[row + 3] ushr 24)
+        assertEquals(0, overlay[row + 8] ushr 24)
+        model.saveCutout()
+        model.waitForStep()
+        model.save()
+        model.waitForStep()
+        val copy = BitmapFactory.decodeFile(requireNotNull(model.uiState.value.exportedFile).path)
+        assertEquals(0, Color.alpha(copy.getPixel(0, 5)))
+        assertEquals(64, Color.alpha(copy.getPixel(3, 5)))
+        assertEquals(255, Color.alpha(copy.getPixel(8, 5)))
     }
 
     @Test fun autoAndClippingOnlySeeTheSubjectOfACutout() {

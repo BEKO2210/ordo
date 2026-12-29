@@ -23,6 +23,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
+import me.zhanghai.android.files.editor.image.ai.cutoutAlpha
 import me.zhanghai.android.files.file.isAppPrivateFile
 import me.zhanghai.android.files.filejob.userMessageRes
 import me.zhanghai.android.files.settings.Settings
@@ -120,8 +121,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
     private var aiRunning = false
     private lateinit var openedSource: Bitmap
     private lateinit var sourcePreview: Bitmap
-    private lateinit var originalHistogram: Histogram
-    private lateinit var originalClippingOverlay: ClippingOverlay
+    private lateinit var sourceAnalysis: PreviewAnalysis
     private var previewEdge = 0
     private var renderJob: Job? = null
     @Volatile private var exportJob: Job? = null
@@ -237,11 +237,9 @@ class ImageEditorViewModel @JvmOverloads constructor(
                 } ?: return@launch
                 openedSource = loaded.original
                 sourcePreview = loaded.preview
-                val sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview) }
+                sourceAnalysis = withContext(Dispatchers.Default) { analyzePreview(sourcePreview, source = true) }
                 val analysis = if (loaded.rendered === sourcePreview) sourceAnalysis else
                     withContext(Dispatchers.Default) { analyzePreview(loaded.rendered) }
-                originalHistogram = sourceAnalysis.histogram
-                originalClippingOverlay = sourceAnalysis.clippingOverlay
                 looks = loaded.looks.filterNot { it.lutId in importedLooks } + importedLooks.values
                 savedLooks = loaded.savedLooks
                 // Unsaved edits that survived process death (see draftJson) replace the saved recipe but keep it as the baseline.
@@ -381,7 +379,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
             try {
                 val (preview, analysis) = withContext(ioDispatcher) {
                     val picture = target.base?.let { draft.preview(it, previewEdge) } ?: openedSource
-                    picture to analyzePreview(picture)
+                    picture to analyzePreview(picture, source = true)
                 }
                 change()
                 switchSource(preview, analysis)
@@ -401,8 +399,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
 
     private fun switchSource(preview: Bitmap, analysis: PreviewAnalysis) {
         sourcePreview = preview
-        originalHistogram = analysis.histogram
-        originalClippingOverlay = analysis.clippingOverlay
+        sourceAnalysis = analysis
         quickSourceFor = null
         looksJob?.cancel()
         lookBasePreview = null
@@ -413,9 +410,14 @@ class ImageEditorViewModel @JvmOverloads constructor(
         eraseStrokes = BrushMask()
     }
 
+    // The card uses the same source analysis as both buttons. A small thumbnail can lose
+    // isolated highlights or change the apparent saturation, enough to select another recipe.
+    internal val automaticHint: EditRecipe
+        get() = EditRecipe(sourceAnalysis.automatic.filterNot { it.isNeutral() || it in editor.recipe.operations })
+
     fun autoAdjust() {
-        if (!::originalHistogram.isInitialized || !editable) return
-        editor.setAll(me.zhanghai.android.files.editor.image.autoAdjust(originalHistogram))
+        if (!::sourceAnalysis.isInitialized || !editable) return
+        editor.applyAuto(sourceAnalysis.automatic)
         publishAndRender()
     }
 
@@ -848,7 +850,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
         cutoutMask = mask
         cutoutMaskSize = width to height
         // The selection stays as it is, the rest is veiled.
-        val veil = IntArray(mask.size) { if (mask[it] >= .5f) 0 else 0xa0000000.toInt() }
+        val veil = IntArray(mask.size) { ((255 - cutoutAlpha(mask[it])) * 160 / 255) shl 24 }
         mutableUiState.update { it.copy(cutoutOverlay = ClippingOverlay(width, height, veil)) }
     }
 
@@ -919,7 +921,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
                         try {
                             ensureActive()
                             val preview = draft.preview(base, previewEdge)
-                            val analysis = analyzePreview(preview)
+                            val analysis = analyzePreview(preview, source = true)
                             val next = ImageStep(base.copy(changedGeometry = changedGeometry), EditRecipe(emptyList()))
                             val history = ImageHistory(before.steps.take(before.cursor + 1) + next, before.cursor + 1,
                                 before.revision + 1)
@@ -1004,7 +1006,7 @@ class ImageEditorViewModel @JvmOverloads constructor(
         if (recipe.operations.isEmpty()) {
             mutableUiState.update { it.snapshot(
                 sourcePreview, it.originalPreview, it.unknownOperations,
-                PreviewAnalysis(originalHistogram, originalClippingOverlay)
+                sourceAnalysis
             ) }
             return
         }
@@ -1135,9 +1137,11 @@ internal suspend fun exportStep(
 
 internal val ImageEditorDrafts = LargeDrafts("image-editor-drafts")
 
-private data class PreviewAnalysis(val histogram: Histogram, val clippingOverlay: ClippingOverlay)
+private data class PreviewAnalysis(
+    val histogram: Histogram, val clippingOverlay: ClippingOverlay, val automatic: List<EditOperation>
+)
 
-private fun analyzePreview(bitmap: Bitmap): PreviewAnalysis {
+private fun analyzePreview(bitmap: Bitmap, source: Boolean = false): PreviewAnalysis {
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     val sampled = IntArray(((bitmap.width + 1) / 2) * ((bitmap.height + 1) / 2))
@@ -1145,8 +1149,11 @@ private fun analyzePreview(bitmap: Bitmap): PreviewAnalysis {
     for (y in 0 until bitmap.height step 2) for (x in 0 until bitmap.width step 2) {
         sampled[sampledIndex++] = pixels[y * bitmap.width + x]
     }
+    val histogram = histogramOf(sampled, 1)
+    // Check candidate recipes off the UI thread, once per source, never on a slider move.
     return PreviewAnalysis(
-        histogramOf(sampled, 1), clippingOverlayOf(bitmap.width, bitmap.height, pixels)
+        histogram, clippingOverlayOf(bitmap.width, bitmap.height, pixels),
+        if (source) autoAdjust(histogram) else emptyList()
     )
 }
 

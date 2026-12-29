@@ -168,6 +168,7 @@ class ImageEditorFragment : Fragment() {
 
     private val studioHost = object : EditorStudio.Host {
         override val preview get() = model.uiState.value.preview
+        override val automaticHint get() = model.automaticHint
         override val showingOriginal get() = this@ImageEditorFragment.showingOriginal
         override fun valueOf(adjustment: Adjustment) = currentValue(adjustment)
         override fun textOf(adjustment: Adjustment, value: Float) = formatValue(value, adjustment)
