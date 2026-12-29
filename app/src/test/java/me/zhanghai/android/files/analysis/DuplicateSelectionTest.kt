@@ -1,6 +1,9 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.analysis
 
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.nio.file.Files
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -393,6 +396,37 @@ class DuplicateSelectionTest {
             }
             assertTrue(result.isEmpty())
             changed.writeBytes(bytes)
+        }
+    }
+
+    @Test fun coarseStampsAllowRecoveryButNeverPermanentDeletionAfterPreparation() {
+        val keeper = copy("Download/a")
+        val target = copy("Telegram/b")
+        val paths = setOf(target.path)
+        val selection = DuplicateSelection(root.path, groups(), paths) { false }
+        val stamp = checkNotNull(DuplicateStamp.read(target))
+        val unique = bytes.clone().apply { this[lastIndex] = 0 }
+        mockkObject(DuplicateStamp.Companion)
+        try {
+            every { DuplicateStamp.read(target) } returns stamp
+            val done = selection.run(permanent = paths) { _, _, check ->
+                val ready = check.prepare()
+                target.writeBytes(unique)
+                LinuxCopyMove.withNameLock { ready() && target.delete() }
+            }
+            assertTrue(done.isEmpty())
+            assertArrayEquals(unique, target.readBytes())
+            assertArrayEquals(bytes, keeper.readBytes())
+
+            target.writeBytes(bytes)
+            val trash = File(root, "trash")
+            assertEquals(paths, selection.run { _, _, check ->
+                val ready = check.prepare()
+                LinuxCopyMove.withNameLock { ready() && target.renameTo(trash) }
+            })
+            assertArrayEquals(bytes, trash.readBytes())
+        } finally {
+            unmockkObject(DuplicateStamp.Companion)
         }
     }
 

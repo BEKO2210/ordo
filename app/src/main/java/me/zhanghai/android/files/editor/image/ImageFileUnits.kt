@@ -23,6 +23,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.ai.CommandFiles
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.file.isImage
@@ -149,26 +150,33 @@ internal object ImageFileUnits {
         synchronized(EditRecipeStore.operationLock, action)
     }
 
-    fun deleteUnchangedCopy(original: File, copy: File, delete: (File) -> Boolean): Boolean {
-        if (!isPicture(copy.name)) return delete(copy)
-        fun stamps() = listOf(original, copy).associateWith { picture ->
-            val files = if (appOrNull() == null) endings.map { File(picture.path + it) }.filter { it.exists() }
-                else store.filesFor(picture.toPath()).values.map { it.toFile() }
-            (files + picture).associateWith { me.zhanghai.android.files.analysis.DuplicateStamp.read(it) }
+    fun deleteUnchangedCopy(
+        original: File, copy: File, delete: (File) -> Boolean, sameContent: () -> Boolean
+    ): Boolean {
+        val picture = isPicture(copy.name)
+        fun stamps() = listOf(original, copy).associateWith { file ->
+            val edits = when {
+                !picture -> emptyList()
+                appOrNull() == null -> endings.map { File(file.path + it) }.filter { it.exists() }
+                else -> store.filesFor(file.toPath(), includeShadowed = true).values.map { it.toFile() }
+            }
+            (edits + file).associateWith { DuplicateStamp.read(it)?.takeIf { stamp -> stamp.key.second != 0L } }
         }
+        // Open streams can still compare equal after either name has been replaced.
         val before = stamps()
-        if (before.values.any { it.containsValue(null) } || editHashes(original) != editHashes(copy)) return false
+        if (before.values.any { it.containsValue(null) } || !sameContent() ||
+            picture && editHashes(original, true) != editHashes(copy, true)) return false
         return withCheckedNames { stamps() == before && delete(copy) }
     }
 
-    fun editHashes(file: File): Map<String, String> {
+    fun editHashes(file: File, includeShadowed: Boolean = false): Map<String, String> {
         if (appOrNull() == null) {
             return endings.mapNotNull { ending ->
                 val recipe = File(file.path + ending)
                 if (recipe.exists()) ending to EditRecipeStore.hashFile(recipe.toPath()) else null
             }.toMap()
         }
-        return store.filesFor(file.toPath()).mapKeys { EditRecipeStore.SUFFIX + it.key }
+        return store.filesFor(file.toPath(), includeShadowed).mapKeys { EditRecipeStore.SUFFIX + it.key }
             .mapValues { store.contentHash(it.value) }
     }
 

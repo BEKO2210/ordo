@@ -188,6 +188,49 @@ class ShortcutNavigationTest {
     }
 
     @Test
+    @Config(sdk = [24, 25, 28])
+    fun foreignTaskFlagsCannotResumeTheEditorAboveAPinnedFolder() {
+        val path = Paths.get("/storage/emulated/0/Pictures")
+        val key = "folder:${path.toUri()}"
+        val task = mockk<ActivityManager.AppTask>(relaxed = true)
+        every { task.taskInfo } returns ActivityManager.RecentTaskInfo().apply {
+            baseIntent = Intent(context, FileListActivity::class.java).putExtra(ShortcutTasks.EXTRA_KEY, key)
+            topActivity = ComponentName(context, "me.zhanghai.android.files.viewer.text.TextEditorActivity")
+            numActivities = 2
+        }
+        shadowOf(context.getSystemService(ActivityManager::class.java)).setAppTasks(listOf(task))
+        fun route(intent: Intent) {
+            val controller = Robolectric.buildActivity(FileListActivity::class.java, intent).create()
+            try {
+                idleMainUntil { controller.get().isFinishing }
+                assertNull(shadowOf(controller.get()).nextStartedActivity)
+            } finally {
+                controller.destroy()
+            }
+        }
+        val foreign = Intent(context, FileListActivity::class.java).setAction(Intent.ACTION_VIEW)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+            .apply { extraPath = path }
+        route(foreign)
+        val shown = slot<Intent>()
+        verify(exactly = 1) { task.startActivity(any(), capture(shown), null) }
+        assertEquals(path, shown.captured.extraPath)
+        assertFalse(FileListOrigin.admit(shown.captured).second)
+        verify(exactly = 0) { task.moveToFront() }
+
+        if (android.os.Build.VERSION.SDK_INT < 26) {
+            val other = FileListActivity.createLaunchIntent(Paths.get("/storage/emulated/0/Other"))
+            route(other.apply { extraPath = path })
+            verify(exactly = 0) { task.moveToFront() }
+            val pin = FileListActivity.createLaunchIntent(path)
+            route(Intent(pin))
+            route(Intent(pin))
+            verify(exactly = 2) { task.moveToFront() }
+            assertFalse(FileListOrigin.admit(pin).second)
+        }
+    }
+
+    @Test
     @Config(sdk = [24])
     fun oldPinnedShortcutsAreRoutedOnAndroidSevenWithoutBecomingTrusted() {
         val path = Paths.get("/storage/emulated/0/Pictures")

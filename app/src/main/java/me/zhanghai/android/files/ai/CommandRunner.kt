@@ -146,11 +146,9 @@ class CommandRunner internal constructor(
                 if (!to.isFile || !entry.seen.matches(to, fileKey)) false
                 else if (journal.action == "copy") {
                     // For good only while the original holds the same: otherwise the copy may be the last one.
-                    when {
-                        trashEnabled() -> trash(to) != null
-                        !hasSameContent(entry.from, to) -> false
-                        transfer == null -> deleteFile(to)
-                        else -> ImageFileUnits.deleteUnchangedCopy(entry.from, to, deleteFile)
+                    if (trashEnabled()) trash(to) != null
+                    else ImageFileUnits.deleteUnchangedCopy(entry.from, to, deleteFile) {
+                        entry.seen.matches(to, fileKey) && hasSameContent(entry.from, to)
                     }
                 } else {
                     putBack(entry.from) { moveTo(to, entry.from) }
@@ -203,7 +201,7 @@ class CommandRunner internal constructor(
                 generateSequence { first.read(one).takeIf { it > 0 } }.all { count ->
                     second.readFully(two, 0, count)
                     (0 until count).all { one[it] == two[it] }
-                }
+                } && second.read() == -1
             }
         }
     } catch (e: IOException) {

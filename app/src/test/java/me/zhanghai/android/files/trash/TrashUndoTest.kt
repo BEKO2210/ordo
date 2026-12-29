@@ -365,6 +365,25 @@ class TrashUndoTest : FileJobTestBase() {
     }
 
     @Test
+    fun coarseDuplicatesAreReportedChangedOnlyForPermanentDeletion() {
+        val keep = file("DCIM/base.apk", "same")
+        val first = file("Download/base.apk", "same")
+        val second = file("Telegram/base.apk", "same")
+        val paths = setOf(first.path, second.path)
+        val scan = StorageAnalysis.scan(folder.root, { false }) {}
+        val selection = DuplicateSelection(folder.root.path, StorageAnalysis.duplicates(scan), paths) { false }
+        val permanent = selection.outgoing.first().path
+        val job = DuplicateFileJob(selection, setOf(permanent))
+        job.runJobOk()
+        assertTrue(job.failed.isEmpty())
+        assertEquals(setOf(permanent), job.skipped)
+        assertEquals(paths - permanent, job.removed)
+        assertEquals("same", java.io.File(permanent).readText())
+        assertEquals("same", keep.readText())
+        assertEquals("same", job.entries.single().file.readText())
+    }
+
+    @Test
     fun mixedAnalysisPageCannotRetryAnUnsafeGroupAsIndividualFiles() {
         val keep = file("Download/keep.apk", "same")
         val duplicate = file("WhatsApp/sent.apk", "same")

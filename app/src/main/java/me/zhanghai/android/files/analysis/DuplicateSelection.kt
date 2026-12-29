@@ -75,6 +75,7 @@ internal class DuplicateSelection(
     /** Serialize opposite selections, even across windows. Never search outside the preview. */
     fun run(
         onBytes: (Long) -> Unit = {},
+        permanent: Set<String> = emptySet(),
         change: (ScannedFile, ScannedFile, Check) -> Boolean
     ): Set<String> {
         val done = mutableSetOf<String>()
@@ -130,7 +131,9 @@ internal class DuplicateSelection(
                                 }) return false
                             unsafe = other.stamp.key == target.stamp.key || stamp(file) != target.stamp ||
                                 stamp(keeper) != other.stamp
-                            return !unsafe
+                            // A rewrite during the other read can leave a coarse stamp unchanged.
+                            // Skip only permanent unlinks. A trash rename preserves the bytes.
+                            return !unsafe && (file.path !in permanent || target.reliable && other.reliable)
                         }
                     }
                     if (change(file, keeper, Check(::prepare))) {
