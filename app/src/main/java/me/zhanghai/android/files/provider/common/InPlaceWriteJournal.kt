@@ -53,7 +53,8 @@ internal class InPlaceWriteJournal(private val directory: File) {
         var failure: Throwable? = null
         try {
             val before = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
-            if (before.size() > directory.usableSpace) throw IOException("ENOSPC")
+            val available = directory.usableSpace
+            if (target.isLinuxPath && before.size() > available) throw IOException("ENOSPC")
             val size = target.newInputStream().use { input ->
                 FileOutputStream(backup).use { output ->
                     val buffer = ByteArray(64 * 1024)
@@ -63,6 +64,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
                         val read = input.read(buffer)
                         if (read < 0) break
                         size += read
+                        if (size > available) throw IOException("ENOSPC")
                         if (size > MAX_SIZE) throw IOException("Too large to be written in place: $target")
                         output.write(buffer, 0, read)
                     }
@@ -71,19 +73,22 @@ internal class InPlaceWriteJournal(private val directory: File) {
                 }
             }
             val after = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
-            if (before.size() != after.size() || before.lastModifiedTime() != after.lastModifiedTime() ||
-                before.fileKey() != after.fileKey() ||
-                (before !is ReportedFileMetadata || before.reportedSize != null) && before.size() != size) {
+            if (before.fileKey() != after.fileKey() || target.isLinuxPath &&
+                (before.size() != size || after.size() != size ||
+                    before.lastModifiedTime() != after.lastModifiedTime())) {
                 throw FileInUseException(target.toString())
             }
             val oldHash = FileInputStream(backup).use { fingerprint(it) }
-            if (target.newInputStream().use { fingerprint(it, size) } != oldHash) {
-                throw FileInUseException(target.toString())
+            fun checkBackup() {
+                if (target.newInputStream().use { fingerprint(it, size) } != oldHash) {
+                    throw FileInUseException(target.toString())
+                }
             }
+            checkBackup()
             val fields = Properties().apply {
                 setProperty("target", target.toJournalString())
                 setProperty("size", size.toString())
-                setProperty("time", before.lastModifiedTime().toMillis().toString())
+                setProperty("time", after.lastModifiedTime().toMillis().toString())
                 setProperty("old", oldHash)
                 setProperty("new", content.inputStream().use { fingerprint(it) })
             }
@@ -91,8 +96,11 @@ internal class InPlaceWriteJournal(private val directory: File) {
             prepared = true
             LinuxCopyMove.withLocalNameLock(target) {
                 val current = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
-                if (before.fileKey() != current.fileKey() || before.size() != current.size() ||
-                    before.lastModifiedTime() != current.lastModifiedTime()) throw FileInUseException(target.toString())
+                if (after.fileKey() != current.fileKey()) throw FileInUseException(target.toString())
+                if (after.size() != current.size() || after.lastModifiedTime() != current.lastModifiedTime()) {
+                    if (target.isLinuxPath) throw FileInUseException(target.toString())
+                    checkBackup()
+                }
             }
             try {
                 writeTo(target)

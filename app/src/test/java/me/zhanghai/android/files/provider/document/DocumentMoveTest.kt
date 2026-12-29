@@ -422,6 +422,109 @@ class DocumentMoveTest {
     }
 
     @Test
+    fun knownSourceMovesAndReplacesWhenOnlyTheDestinationOmitsSize() {
+        provider.sizeOf = { if (it.parentFile == File(root, "b")) null else it.length() }
+        val source = path("a/song.txt")
+        val target = path("b/song.txt")
+        source.copyTo(target, StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new"), state())
+        file("b/song.txt", "old")
+        source.moveTo(target, StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("b/song.txt" to "new"), state())
+
+        val server = NioTestFileSystem()
+        val local = folder.newFile("local.txt").apply { writeText("from server") }
+        server.path(local).moveTo(target, StandardCopyOption.REPLACE_EXISTING)
+        assertFalse(local.exists())
+        assertEquals(mapOf("b/song.txt" to "from server"), state())
+    }
+
+    @Test
+    fun providerCopyWithoutTargetSizeUsesTheKnownSourceLength() {
+        val target = File(root, "b/song.txt")
+        provider.sizeOf = { if (it == target) null else it.length() }
+        provider.copyDocument = { it.copyTo(target) }
+        provider.refuseRead = File(root, "a/song.txt")
+        path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("b/song.txt" to "new"), state())
+    }
+
+    @Test
+    fun missingTargetSizeCannotHideAShortOrUnreadableCopyOfAKnownSource() {
+        val target = File(root, "b/song.txt")
+        provider.sizeOf = { if (it == target) null else it.length() }
+        provider.afterOpenWrite = {
+            provider.beforeDocumentQuery = { file ->
+                if (file == target) {
+                    provider.beforeDocumentQuery = {}
+                    file.writeText("ne")
+                }
+            }
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "old"), state())
+
+        provider.afterOpenWrite = {}
+        val unreadable = File(root, "b/unreadable.txt")
+        provider.sizeOf = { if (it == unreadable) null else it.length() }
+        provider.refuseRead = unreadable
+        assertThrows(IOException::class.java) { path("a/song.txt").moveTo(path("b/unreadable.txt")) }
+        assertEquals("new", state()["a/song.txt"])
+    }
+
+    @Test
+    fun zeroAndRoundedDestinationSizesAreCheckedAgainstTheStream() {
+        val server = NioTestFileSystem()
+        for (size in listOf(0L, 4096L)) {
+            val name = "song-$size.txt"
+            val local = folder.newFile(name).apply { writeText("complete") }
+            provider.sizeOf = { if (".ordo-part" in it.name) size else it.length() }
+            server.path(local).moveTo(path("b/$name"))
+            assertFalse(local.exists())
+            assertEquals("complete", state()["b/$name"])
+
+            val target = File(root, "b/song.txt")
+            provider.sizeOf = { if (it == target) size else it.length() }
+            path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+            assertEquals("new", target.readText())
+        }
+    }
+
+    @Test
+    fun aLongerConvertedCopyCanReplaceADocument() {
+        provider.afterOpenWrite = { target ->
+            provider.beforeDocumentQuery = {
+                if (it == target) {
+                    provider.beforeDocumentQuery = {}
+                    it.appendText("!")
+                }
+            }
+        }
+        path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new!"), state())
+    }
+
+    @Test
+    fun savingTextAcceptsTheVerifiedSizeAfterRename() {
+        mockkObject(NioUtilsCompat)
+        try {
+            every { NioUtilsCompat.newFileChannel(any(), any(), any()) } answers {
+                ParcelFileDescriptor.AutoCloseOutputStream(firstArg<ParcelFileDescriptor>()).channel
+            }
+            provider.sizeOf = { if (".ordo-part" in it.name) 0L else it.length() }
+            val content = "new text".toByteArray()
+            writeForeignReplacing(path("b/song.txt"), content) { part ->
+                part.newOutputStream().use { it.write(content) }
+            }
+            assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new text"), state())
+        } finally {
+            unmockkObject(NioUtilsCompat)
+        }
+    }
+
+    @Test
     fun aShortOrUnreadableTargetWithoutSizesKeepsTheSource() {
         provider.unknownSize = true
         val removed = mutableListOf<File>()
@@ -564,6 +667,8 @@ class DocumentMoveTest {
         var onDelete: (File) -> Unit = {}
         var unknownSize = false
         var reportedSize: Long? = null
+        var sizeOf: (File) -> Long? = { if (unknownSize) null else reportedSize ?: it.length() }
+        var copyDocument: ((File) -> File)? = null
         var reportedName: String? = null
         var listError: String? = null
         var listings = 0
@@ -616,7 +721,7 @@ class DocumentMoveTest {
                     (if (child == replaced) "new:/" else "/") + child.relativeTo(root).path,
                     if (isChildren) child.name else reportedName ?: child.name,
                     if (child.isDirectory) Document.MIME_TYPE_DIR else "text/plain",
-                    if (unknownSize) null else reportedSize ?: child.length(), child.lastModified(), 0
+                    sizeOf(child), child.lastModified(), 0
                 ))
             }
             return cursor
@@ -642,6 +747,7 @@ class DocumentMoveTest {
             val file = fileOf(uri)
             val name = extras.getString(Document.COLUMN_DISPLAY_NAME)
             val result = when (method) {
+                "android:copyDocument" -> copyDocument?.invoke(file) ?: throw UnsupportedOperationException(method)
                 "android:createDocument" -> File(file, name!!).also {
                     val isDirectory = extras.getString(Document.COLUMN_MIME_TYPE) == Document.MIME_TYPE_DIR
                     check(if (isDirectory) it.mkdir() else it.createNewFile())

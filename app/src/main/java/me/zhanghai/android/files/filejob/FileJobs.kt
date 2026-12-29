@@ -3236,6 +3236,7 @@ internal fun writeForeignReplacing(
         try {
             CopyPublication(file) {
                 verifyWrittenPart(checkNotNull(createdPart), content)
+                CopyPublication.confirmSize(file, content.size.toLong()) { verifyWrittenPart(file, content) }
                 if (before == null || loadedContentDigest == null) {
                     if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
                 } else CopyPublication.confirm(before.checkWritten(file) {

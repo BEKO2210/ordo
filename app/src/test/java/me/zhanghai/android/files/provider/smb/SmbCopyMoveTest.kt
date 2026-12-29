@@ -143,6 +143,23 @@ class SmbCopyMoveTest {
     }
 
     @Test(timeout = 10_000)
+    fun lateServerSizeAllowsMovingAfterOneCompleteRead() {
+        every { Client.getPathInformation(source, true) } returns
+            FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
+                4, FileAttributes.FILE_ATTRIBUTE_NORMAL.value, 1)
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
+        every { target.fileSystem.provider().newInputStream(target) } returns ByteArray(4).inputStream()
+
+        SmbCopyMove.move(source, target, replace)
+
+        verify(exactly = 1) { target.fileSystem.provider().newInputStream(target) }
+        verify(exactly = 1) { Client.delete(source) }
+    }
+
+    @Test(timeout = 10_000)
     fun aShortPublishedServerCopyKeepsTheSource() {
         every { Client.getPathInformation(source, true) } returns
             FileInformation(FileTime(0), FileTime(0), FileTime(0), FileTime(0),
@@ -151,8 +168,10 @@ class SmbCopyMoveTest {
         every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
         every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
         every { Client.copyFile(source, part, any(), any(), any(), any()) } just runs
+        every { target.fileSystem.provider().newInputStream(target) } returns ByteArray(3).inputStream()
 
         assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = 1) { target.fileSystem.provider().newInputStream(target) }
         verify(exactly = 0) { Client.delete(source) }
     }
 

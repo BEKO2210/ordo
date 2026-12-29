@@ -331,8 +331,10 @@ internal object ForeignCopyMove {
     ): (Exception) -> Unit {
         fun snapshot() = FreshFileAttributes.read { FileSnapshot.from(target, read()) }
         val published = snapshot()
-        val stored = published.state?.first
-        if (expectedSize != null && stored != null) requireWholeFile(source, expectedSize, stored)
+        if (expectedSize != null && published.state?.first != expectedSize) {
+            if (countStored(target, expectedSize) != expectedSize) throw FileInUseException(target.toString())
+            published.checkIdentity(target, snapshot())
+        }
         return { cause -> removeCopyIfSafe(source, target, published, cause, sourceUnchanged, ::snapshot) }
     }
 
@@ -381,13 +383,13 @@ internal object ForeignCopyMove {
         // For a move, or when the old file goes away next, or the stick may be pulled out once this looks done.
         val destructive = sync || previous != null || CopyPublication.requiresWholeFile(target)
         val mustSync = destructive || copyOptions.replaceExisting || LinuxCopyMove.isRemovable(target.toString())
-        fun copyTo(dest: Path, listener: ((Long) -> Unit)?, onCreated: () -> Unit): FileSnapshot? {
+        fun copyTo(dest: Path, listener: ((Long) -> Unit)?, setOwned: (Boolean) -> Unit): FileSnapshot? {
             val written = source.newInputStream(*openOptions).use { inputStream ->
                 val outputStream = dest.newOutputStream(
                     StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
                 )
                 try {
-                    onCreated()
+                    setOwned(true)
                     val copiedSize = inputStream.copyTo(outputStream, copyOptions.progressIntervalMillis, listener)
                     // Not for a plain copy of a document or a local file: a cloud app may name a size it does not
                     // deliver, and so does the system for its own files (/sys).
@@ -401,13 +403,22 @@ internal object ForeignCopyMove {
                     outputStream.close()
                 }
             }
-            val staged = if (sync || destructive && dest.isDocumentPath) FileSnapshot.read(dest) else null
-            val stored = staged?.state?.first
-            if (stored != null && stored != written) throw FileInUseException(dest.toString())
-            if (destructive && dest.isDocumentPath && stored == null) {
-                if (sourceSize != null || countStored(dest, written) != written) throw FileInUseException(dest.toString())
-                staged!!.check(dest)
+            var staged = if (sync || destructive && dest.isDocumentPath) FileSnapshot.read(dest) else null
+            if (staged != null && staged.state?.first != written) {
+                if (dest.isLinuxPath) throw FileInUseException(dest.toString())
+                val before = staged
+                val stored = try {
+                    countStored(dest, written)
+                } finally {
+                    // The read can span a rename. Never clean up a different file at this name.
+                    setOwned(false)
+                    before.checkIdentity(dest, FileSnapshot.read(dest))
+                    setOwned(true)
+                }
+                if (stored < written || sync && stored > written) throw FileInUseException(dest.toString())
+                if (sync) staged = before.verified(written)
             }
+            CopyPublication.confirmSize(target, written)
             // The stream of a local file does not tell its descriptor; any other one writes out the whole file as well.
             if (mustSync && dest is LinuxPath) LinuxCopyMove.syncFile(dest.toByteString())
             return staged
@@ -416,7 +427,7 @@ internal object ForeignCopyMove {
             var isCreated = false
             var isCopied = false
             try {
-                val staged = copyTo(target, listener) { isCreated = true }
+                val staged = copyTo(target, listener) { isCreated = it }
                 isCopied = true
                 return staged
             } finally {
@@ -442,7 +453,10 @@ internal object ForeignCopyMove {
             var copied = false
             var isGone = false
             try {
-                var staged = copyTo(dest, copyOptions.progressListener) { created = true }
+                var staged = copyTo(dest, copyOptions.progressListener) { owned ->
+                    created = owned
+                    isGone = !owned
+                }
                 // Only after both are closed: network streams report a failed transfer there.
                 copied = true
                 try {
@@ -478,6 +492,7 @@ internal object ForeignCopyMove {
             if (Thread.interrupted()) throw InterruptedIOException()
             val count = input.read(buffer)
             if (count < 0) break
+            if (count == 0) throw FileInUseException(path.toString())
             size += count
         }
         size
