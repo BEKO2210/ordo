@@ -36,7 +36,7 @@ internal class DuplicateFileJob(
     override val undoCount get() = entries.size + recreate.size
 
     override fun removeFiles() {
-        selection.run(progress(R.string.duplicate_checking)) { file, keeper, stillSafe ->
+        selection.run(progress(R.string.duplicate_checking), permanent) { file, keeper, stillSafe ->
             val done = remove(file, stillSafe)
             if (done && file.path in permanent) recreate[file] = keeper
             done

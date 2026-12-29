@@ -59,12 +59,8 @@ object BackgroundActivityStarter {
 
     private val askAgain = Runnable {
         if (!isInForeground) return@Runnable
-        val questions = openQuestions.toMap()
-        openQuestions.clear()
-        for ((id, intent) in questions) {
-            notificationManager.cancel(id)
-            application.startActivitySafe(intent)
-        }
+        // Android can drop this start too. Only creation confirms that the question reached a window.
+        for (intent in openQuestions.values.toList()) application.startActivitySafe(intent)
     }
 
     @MainThread
@@ -72,7 +68,11 @@ object BackgroundActivityStarter {
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             // Opened from its notification: that is the answer to come, it must not be asked twice.
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-                openQuestions -= activity.intent?.getIntExtra(EXTRA_QUESTION_ID, 0) ?: 0
+                val id = activity.intent?.getIntExtra(EXTRA_QUESTION_ID, 0) ?: return
+                val question = openQuestions[id] ?: return
+                if (question.component != activity.componentName) return
+                openQuestions -= id
+                notificationManager.cancel(id)
             }
 
             override fun onActivityStarted(activity: Activity) {}

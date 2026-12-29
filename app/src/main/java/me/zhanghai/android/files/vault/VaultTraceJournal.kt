@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.vault
 
+import android.os.Environment
 import android.util.Log
 import java.io.Closeable
 import java.io.File
@@ -27,11 +28,14 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.editor.image.MAX_RECIPE_FILE_BYTES
 import me.zhanghai.android.files.provider.common.exists
+import me.zhanghai.android.files.provider.common.isDirectory
 import me.zhanghai.android.files.provider.common.notExists
 import me.zhanghai.android.files.provider.common.toJournalPath
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import org.json.JSONObject
 
 /** Like PartFileJournal, publish a complete record before unlink and leave live jobs alone at startup.
@@ -73,20 +77,31 @@ internal object VaultTraceJournal {
         }
     }
 
+    // ENOENT can also mean the card is out. Even the mount point itself can remain as an empty directory.
+    private fun sourceAvailable(path: Path): Boolean {
+        if (!path.isLinuxPath) return true
+        val parent = path.parent ?: return false
+        if (!parent.isDirectory(LinkOption.NOFOLLOW_LINKS)) return false
+        if (!parent.toString().startsWith("/storage/")) return true
+        return Environment.getExternalStorageState(parent.toFile()) == Environment.MEDIA_MOUNTED
+    }
+
     // A kill between unlinking the picture and its recipes must not strand a readable sidecar.
     // A replacement picture or a changed recipe belongs to someone else.
-    private fun recoverEdits(path: Path, edits: JSONObject) {
+    private fun recoverEdits(path: Path, edits: JSONObject): Boolean {
         for (name in edits.keys()) {
             val file = File(name)
             val attributes = try {
                 Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, NOFOLLOW_LINKS)
             } catch (_: NoSuchFileException) {
+                if (!sourceAvailable(path)) return false
                 continue
             }
             if (!attributes.isRegularFile || attributes.size() > MAX_RECIPE_FILE_BYTES) continue
             val before = DuplicateStamp.read(file) ?: throw IOException("Cannot check recipe")
             if (ImageFileUnits.store.contentHash(file.toPath()) != edits.getString(name)) continue
             ImageFileUnits.withCheckedNames {
+                if (!sourceAvailable(path)) return false
                 if (!path.notExists(LinkOption.NOFOLLOW_LINKS)) throw IOException("Cannot confirm missing picture")
                 if (DuplicateStamp.read(file) == before) {
                     Files.delete(file.toPath())
@@ -94,6 +109,7 @@ internal object VaultTraceJournal {
                 }
             }
         }
+        return true
     }
 
     fun recover() {
@@ -115,11 +131,15 @@ internal object VaultTraceJournal {
                 val (source, video) = Vault.store.readTrace(record)
                 val path = source.substringBefore('\n').toJournalPath()
                 when {
+                    !sourceAvailable(path) -> retry.add(record)
                     // Killed before unlink, or a new file under that name. Keep its history.
                     path.exists(LinkOption.NOFOLLOW_LINKS) -> finish(listOf(record), true)
                     path.notExists(LinkOption.NOFOLLOW_LINKS) -> {
+                        if ('\n' in source && !recoverEdits(path, JSONObject(source.substringAfter('\n')))) {
+                            retry.add(record)
+                            continue
+                        }
                         batch.deleted(path, video)
-                        if ('\n' in source) recoverEdits(path, JSONObject(source.substringAfter('\n')))
                         pending.add(record)
                     }
                     else -> throw IOException("Cannot check vault source")
@@ -147,16 +167,19 @@ internal class VaultTraceBatch : Closeable {
     fun move(path: Path, traces: VaultTraces, delete: (record: () -> Unit) -> Unit) {
         var record: File? = null
         var deleted = false
+        TextEditorActivity.prepareVaultMove(path)
         try {
             delete { record = VaultTraceJournal.record(path, traces) }
             deleted = true
         } finally {
+            val gone = deleted || record != null && path.notExists(LinkOption.NOFOLLOW_LINKS)
+            TextEditorActivity.finishVaultMove(path, gone)
             record?.let { file ->
                 val retryEdits = traces.pendingEdits.isNotEmpty()
                 when {
                     deleted -> moved(file, retryEdits) { traces.remove(it) }
                     // A server can lose the reply even though the file is gone.
-                    path.notExists(LinkOption.NOFOLLOW_LINKS) -> moved(file, retryEdits) { it.deleted(path, traces.video) }
+                    gone -> moved(file, retryEdits) { it.deleted(path, traces.video) }
                     else -> VaultTraceJournal.finish(listOf(file), path.exists(LinkOption.NOFOLLOW_LINKS))
                 }
             }

@@ -304,7 +304,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
                 .setContentText(message)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(message))
                 .setContentIntent(PendingIntent.getActivity(
-                    context, backup.path.hashCode(), FileListActivity.createLaunchIntent(Paths.get(directory.path)),
+                    context, backup.path.hashCode(), FileListActivity.createPrivateLaunchIntent(Paths.get(directory.path)),
                     PendingIntent.FLAG_IMMUTABLE
                 ))
                 .build()

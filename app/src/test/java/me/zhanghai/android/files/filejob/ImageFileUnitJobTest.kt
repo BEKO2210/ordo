@@ -1139,6 +1139,35 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun undoKeepsEitherFileReplacedWhileTheOpenStreamsStillMatch() {
+        for (name in listOf("p.jpg", "note.txt")) for (replaceCopy in listOf(true, false)) {
+            val root = dir("swap-$name-$replaceCopy", storage)
+            val source = file(name, "picture", dir("source", root))
+            val destination = dir("destination", root)
+            val runner = CommandRunner(root, false, trash = { null }, untrash = { false },
+                trashEnabled = { false }, transfer = ImageFileUnits::transferLocal, deleteFile = ImageFileUnits::deleteLocal)
+            val journal = runner.run(CommandPlan("copy", "source", "destination"), source.parentFile!!, destination,
+                listOf(source), emptyMap(), CommandFiles.snapshot(listOf(source)))
+            val copy = journal.placed.single().to
+            val victim = if (replaceCopy) copy else source
+            val replacement = file("replacement", "changed", root)
+            assertTrue(replacement.setLastModified(victim.lastModified()))
+            var swapped = false
+            DiskSteps.watch({ call ->
+                if (!swapped && call.toString().startsWith("io.FileInputStream.read(65536 bytes")) {
+                    assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                    assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                    assertTrue(replacement.renameTo(victim))
+                    swapped = true
+                }
+            }) { assertEquals(0, runner.undo(journal)) }
+            assertTrue(swapped)
+            assertEquals(if (replaceCopy) "changed" else "picture", copy.readText())
+            assertEquals(if (replaceCopy) "picture" else "changed", source.readText())
+        }
+    }
+
+    @Test
     fun aTargetThatRefusesSidecarsUsesPrivateStorage() {
         for (privately in listOf(false, true)) {
             val source = picture(dir("fallback-source-$privately", storage), privately = privately)

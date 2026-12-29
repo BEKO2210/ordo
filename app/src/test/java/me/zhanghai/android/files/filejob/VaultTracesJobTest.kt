@@ -7,13 +7,19 @@ package me.zhanghai.android.files.filejob
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Environment
+import android.os.Looper
+import android.widget.EditText
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import io.mockk.mockkStatic
@@ -44,6 +50,7 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -51,7 +58,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
@@ -718,8 +727,55 @@ class VaultTracesJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun vaultMoveCoversAStoppedEditorButDoesNotDiscardADraft() {
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        for (dirty in listOf(false, true)) {
+            val text = file("private-$dirty.txt", "secret")
+            val path = text.path()
+            every { Paths.get(path.toUri()) } returns path
+            val intent = Intent(context, TextEditorActivity::class.java).apply { extraPath = path }
+            TextEditorActivity.markInternal(intent)
+            val controller = Robolectric.buildActivity(TextEditorActivity::class.java, intent).setup()
+            val editor = controller.get()
+            idleMainUntil { editor.findViewById<EditText>(R.id.textEdit)?.text.toString() == "secret" }
+            val field = editor.findViewById<EditText>(R.id.textEdit)!!
+            if (dirty) field.append(" draft")
+            else {
+                fs.beforeDelete = { if (it == path) throw IOException("Read-only") }
+                val failure = skipErrors()
+                moveToVault(text, prompts = failure)
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals(1, failure.errors.size)
+                assertFalse(editor.isFinishing)
+                assertTrue(field.isEnabled && field.isShown)
+                fs.beforeDelete = {}
+            }
+            controller.pause().stop()
+            try {
+                val prompts = skipErrors()
+                moveToVault(text, prompts = prompts)
+                VaultSession.lock()
+                shadowOf(Looper.getMainLooper()).idle()
+                if (dirty) {
+                    assertEquals(1, prompts.errors.size)
+                    assertEquals("secret", text.readText())
+                    assertEquals("secret draft", field.text.toString())
+                    assertFalse(editor.isFinishing)
+                } else {
+                    assertTrue(prompts.errors.isEmpty())
+                    assertFalse(text.exists())
+                    assertFalse(field.isShown)
+                    assertTrue(editor.isFinishing)
+                }
+            } finally {
+                controller.destroy()
+            }
+        }
+    }
+
+    @Test
     fun restartAfterUnlinkRemovesOnlyUnchangedRecipes() {
-        val picture = editedPicture()
+        val picture = editedPicture("card/holiday.jpg")
         val edit = File(picture.path + EditRecipeStore.SUFFIX)
         val backup = File(edit.path + ".bak")
         class Killed : Error()
@@ -730,6 +786,14 @@ class VaultTracesJobTest : FileJobTestBase() {
         val record = traceDirectory.listFiles()!!.single()
         assertFalse(record.readBytes().decodeToString().contains(picture.name))
         backup.writeText("new backup")
+
+        val card = picture.parentFile!!
+        val offline = File(folder.root, "offline")
+        assertTrue(card.renameTo(offline))
+        Vault.cleanUp()
+        assertTrue(record.isFile)
+        assertTrue(File(offline, edit.name).isFile)
+        assertTrue(offline.renameTo(card))
 
         Vault.cleanUp()
 

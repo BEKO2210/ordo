@@ -55,6 +55,7 @@ import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
@@ -81,6 +82,7 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
     val video = hasVideoThumbnail(path)
 
     init {
+        TextEditorActivity.checkDraft(path)
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         snapshot.collect(path, kept, removals)
     }

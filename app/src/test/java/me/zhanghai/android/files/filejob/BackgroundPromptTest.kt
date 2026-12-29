@@ -172,10 +172,8 @@ class BackgroundPromptTest : FileJobTestBase() {
     @Test
     fun aQuestionThatAndroidTookDownIsAskedAgain() {
         BackgroundActivityStarter.initialize(RuntimeEnvironment.getApplication())
-        val locked = file("src/a.txt").apply {
-            setReadable(false)
-            assumeLocked(canRead())
-        }
+        val locked = file("src/a.txt")
+        fs.beforeRead = { if (it == locked.path()) throw java8.nio.file.AccessDeniedException(it.toString()) }
         val target = dir("target")
         FileJobService.copy(listOf(locked.path()), target.path(), context)
         val (_, intent) = question(FileJobErrorDialogActivity::class.java)
@@ -187,14 +185,23 @@ class BackgroundPromptTest : FileJobTestBase() {
         every { BackgroundActivityStarter.isInForeground } returns true
         val home = Robolectric.buildActivity(Activity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        val again = generateSequence { shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity }
+        fun nextQuestion() = generateSequence { shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity }
             .single { it.component?.className == FileJobErrorDialogActivity::class.java.name }
+        val dropped = nextQuestion() // No Activity created, hence no destruction callback either.
+        home.pause().resume()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        val again = nextQuestion()
+        val key = "me.zhanghai.android.files.extra.QUESTION_ID"
+        assertEquals(intent.getIntExtra(key, 0), dropped.getIntExtra(key, -1))
+        assertEquals(intent.getIntExtra(key, 0), again.getIntExtra(key, -1))
         Robolectric.buildActivity(FileJobErrorDialogActivity::class.java, again).setup()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
         shadowOf(Looper.getMainLooper()).idle()
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
         awaitIdle()
 
-        // Answered: nothing is asked a third time.
+        // Answered: nothing is asked again.
         home.pause().resume()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)

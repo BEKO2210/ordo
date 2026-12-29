@@ -23,6 +23,9 @@ import java8.nio.file.AccessDeniedException
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.FileListLaunchActivity
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.inPlaceWrites
@@ -30,6 +33,9 @@ import me.zhanghai.android.files.provider.linux.ShadowFolderSync
 import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
 import me.zhanghai.android.files.provider.linux.SyscallLog
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.extraPath
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,6 +43,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -170,6 +177,32 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
             recovery.listFiles()!!.single { it.name.endsWith(".record") }.inputStream().use { load(it) }
         }
         assertEquals("true", fields.getProperty("kept"))
+    }
+
+    @Test
+    @Config(sdk = [25])
+    fun androidSevenRecoveryNotificationOpensThePrivateBackupDirectory() {
+        val context = RuntimeEnvironment.getApplication()
+        NightModeHelper.initialize(context)
+        val backup = File(recovery, "save-test.old").apply { writeText("original") }
+        val target = file("note.txt", "mod")
+        File(recovery, "save-test.old.record").writeText("target=${target.toURI()}\nkept=true\n")
+        restart()
+
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        val notification = manager.activeNotifications.single { it.tag == backup.path }.notification
+        val intent = shadowOf(notification.contentIntent).savedIntent
+        assertEquals(FileListLaunchActivity::class.java.name, intent.component!!.className)
+        val launch = Robolectric.buildActivity(FileListLaunchActivity::class.java, intent).create()
+        try {
+            idleMainUntil { launch.get().isFinishing }
+            val opened = checkNotNull(shadowOf(launch.get()).nextStartedActivity)
+            assertEquals(FileListActivity::class.java.name, opened.component!!.className)
+            assertTrue(FileListOrigin.admit(opened).second)
+            assertEquals(recovery.path, opened.extraPath.toString())
+        } finally {
+            launch.destroy()
+        }
     }
 
     @Test
