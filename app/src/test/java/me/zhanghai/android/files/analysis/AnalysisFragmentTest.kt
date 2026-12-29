@@ -366,8 +366,7 @@ class AnalysisFragmentTest {
         val dialog = ShadowDialog.getLatestDialog()
         val question = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
         assertTrue(question.startsWith(activity.getString(R.string.duplicate_last_warning, "")))
-        assertTrue(question.substringBefore("
-").contains(other.name))
+        assertTrue(question.substringBefore("\n").contains(other.name))
         dialog.dismiss()
     }
 

@@ -30,18 +30,25 @@ Bei gleicher Zeit hat der kürzere Name Vorrang. „Bleibt“ markiert die erste
 Die Schnellauswahl lässt die erste Datei jeder Gruppe und alle Dateien in `Android/media` stehen.
 Für eine andere Wahl zuerst einen Haken entfernen.
 Auch unter APKs, großen Dateien, alten Dateien und Dateitypen gilt der Schutz der erkannten Gruppen.
-Zum Löschen aller Kopien den jeweiligen Ordner öffnen.
+Zum Löschen aller Kopien den jeweiligen Ordner öffnen. Wenn die Auswahl alle bekannten Kopien oder die
+letzte bekannte Kopie enthält, nennt die Löschfrage diese Dateien zuerst. Außerhalb der Ordnerseite
+kannst du eine solche Auswahl nur abbrechen. Beim Verlassen der Analyse schließt Ordo die offene Frage.
 
 Die Bestätigung nennt je bis zu fünf Namen mit Ort und die Anzahl weiterer Dateien. Endgültige Löschungen
 stehen zuerst. Bei jeder ausgewählten Datei steht, ob sie in den Papierkorb kommt. Vor dem Entfernen prüft
-Ordo die Gruppe erneut auf unabhängige Dateien mit gleicher Größe und gleichem vollständigem SHA-256-Wert.
-Fehlt eine Datei oder lässt sich die Übereinstimmung nicht bestätigen, überspringt Ordo die Gruppe.
+Ordo alle ausgewählten Dateien und sucht in der Gruppe die erste passende, nicht ausgewählte Kopie.
+Größe und vollständiger SHA-256-Wert müssen dem Scan entsprechen. Die aktuellen Paare aus Gerät und Inode
+müssen verschieden sein. Fehlt eine ausgewählte Datei oder eine verlässliche Kopie zum Behalten,
+überspringt Ordo die Gruppe. Eine fehlende weitere Kopie stört die Prüfung nicht.
+Die Benachrichtigung zeigt die gelesene Datenmenge und bietet „Abbrechen“ an. Bereits abgeschlossene
+Schritte bleiben dabei erhalten.
 Die letzte Kopie bleibt bis zur nächsten Analyse sichtbar. Antippen zeigt sie im Ordner.
 
 „Rückgängig“ stellt die tatsächlich verschobenen Papierkorbeinträge wieder her. Ohne Papierkorb, etwa unter
 `Android/media`, kann Ordo den Inhalt aus der verbleibenden Kopie neu anlegen, solange diese unverändert und der
-alte Name frei ist. Diese Möglichkeit besteht nur während der Meldung. Die neu angelegte Datei kann andere
-Metadaten haben.
+alte Name frei ist. Die Meldung mit „Rückgängig“ erscheint kurz auf dem aktuellen Ordo-Bildschirm.
+Der Wiederherstellungsauftrag läuft beim Verlassen der Analyse weiter. Ordo prüft den vollständigen
+Inhalt der neuen Kopie vor der Umbenennung. Die neu angelegte Datei kann andere Metadaten haben.
 
 ## Weitere Listen der Speicheranalyse
 

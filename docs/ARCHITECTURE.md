@@ -180,16 +180,19 @@ CommandSheetFragment.submit
 
 `AnalysisActivity` / `AnalysisFragment` / `AnalysisViewModel` show that scan. The charts are `DonutView`, `StackedBarView` and `TreemapView`; the monthly growth chart is MPAndroidChart, set up in `AnalysisDashboard.kt` (`AnalysisChart.kt` holds shared chart helpers).
 
-The Duplicates page and duplicate commands retain the scan digest and Unix file keys. `DuplicateSelection` checks
-the entire affected group on the worker, serializes competing duplicate operations and checks the keeper and target
-again before each change. The trash path repeats the check after syncing its record. Filesystem changes by other
+The Duplicates page and duplicate commands use the scan digest and size. `DuplicateSelection` serializes
+competing duplicate operations. The worker checks every target and the first valid unselected keeper.
+It compares current device and inode pairs because removable volumes may reassign inodes between reads.
+The final hash check and mutation share `LinuxCopyMove.withNameLock`, after syncing any trash record. Filesystem changes by other
 processes between the last check and the system call cannot be ruled out. `DuplicateFileJob` acts on individual
 files and reports completed paths. The last row stays visible with zero duplicate savings until the next scan.
 Both entry points prefer personal folders, then older copies. Quick selection excludes `Android/media`.
 Small duplicate candidates are read to EOF. A length mismatch invalidates the scan digest.
 
 `AnalysisFileJob` records each completed removal, failed path and actual trash entry. The view model updates
-all lists on completion and uses the entries for Undo. Empty folders must still be empty. Trash occupies
+all lists on completion. `ScreenInFront` delivers Undo across activity changes. `UndoAnalysisFileJob`
+restores the recorded trash entries and recreates permanent duplicates under the name lock, hashing
+each temporary copy before publishing it. Empty folders must still be empty. Trash occupies
 space until emptied. The large and last-modified lists omit shared chat backups. `InstalledApks` queries
 PackageManager on the scan worker. Only APKs with an equal or newer installed version outside shared app
 media and the APK backup folder contribute to safe cleanup, including when a file occurs in multiple lists.
