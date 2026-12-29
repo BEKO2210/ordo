@@ -20,6 +20,7 @@ import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.provider.common.fingerprint
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
@@ -94,7 +95,6 @@ internal object LinuxCopyMove {
             // Symbolic links may not be supported so we cannot simply remove the target here.
         }
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
-            val oldTarget = targetStat?.takeIf { OsConstants.S_ISREG(it.st_mode) }?.let { stamp(target) }
             val sourceFd = try {
                 Syscall.open(source, OsConstants.O_RDONLY, 0)
             } catch (e: SyscallException) {
@@ -164,7 +164,7 @@ internal object LinuxCopyMove {
                         InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(target))
                         val part = if (published != null) statOf(dest) else null
                         CopyPublication.publish(target.toString()) {
-                            renamePartLocked(dest, target, targetStat, oldTarget)
+                            renamePartLocked(dest, target, targetStat)
                         }
                         if (part != null) published?.invoke(part)
                     }
@@ -336,10 +336,12 @@ internal object LinuxCopyMove {
         throw e.toFileSystemException(path.toString())
     }
 
-    private fun requireSameName(path: ByteString, expected: StructStat, old: DuplicateStamp? = null): Boolean {
+    private fun requireSameName(path: ByteString, expected: StructStat): Boolean {
         val current = try { statOf(path) } catch (_: java8.nio.file.NoSuchFileException) { return false }
-        if (hasChanged(path, expected, current) ||
-            expected.st_ino != current.st_ino && (old == null || old != stamp(path))) {
+        // Replacement was approved for this name. On FAT the inode can change on eviction.
+        // sameFile allows that only for regular files on the same recycling filesystem.
+        if (PosixFileType.fromMode(expected.st_mode) != PosixFileType.fromMode(current.st_mode) ||
+            hasChanged(path, expected, current)) {
             throw FileInUseException(path.toString())
         }
         return true
@@ -738,9 +740,9 @@ internal object LinuxCopyMove {
     }
 
     private fun renamePartLocked(
-        temp: ByteString, target: ByteString, previous: StructStat?, old: DuplicateStamp? = null
+        temp: ByteString, target: ByteString, previous: StructStat?
     ) {
-        val replaceExisting = previous != null && requireSameName(target, previous, old)
+        val replaceExisting = previous != null && requireSameName(target, previous)
         try {
             rename(temp, target, replaceExisting)
             return
@@ -765,7 +767,7 @@ internal object LinuxCopyMove {
         val journalRecord = PartFileJournal.replaceRecord(journalString(target), journalString(aside))
         replaceJournal?.record(journalRecord)
         val movedAside = try {
-            val present = requireSameName(target, checkNotNull(previous), old)
+            val present = requireSameName(target, checkNotNull(previous))
             if (present) rename(target, aside, false)
             present
         } catch (e: IOException) {
@@ -812,12 +814,6 @@ internal object LinuxCopyMove {
 
     private fun rename(source: ByteString, target: ByteString, replaceExisting: Boolean) {
         if (!replaceExisting) {
-            try {
-                Syscall.lstat(target)
-                throw SyscallException("rename", OsConstants.EEXIST)
-            } catch (e: SyscallException) {
-                if (e.errno != OsConstants.ENOENT) throw e
-            }
             // Older Android seccomp policies may reject the syscall before it can return ENOSYS.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
@@ -829,17 +825,30 @@ internal object LinuxCopyMove {
                 }
             }
             if (!OsConstants.S_ISDIR(Syscall.lstat(source).st_mode)) {
-                try {
+                val linked = try {
                     Syscall.link(source, target)
+                    true
                 } catch (e: SyscallException) {
-                    if (e.errno != OsConstants.EPERM && e.errno != OsConstants.ENOSYS &&
-                        e.errno != OsConstants.ENOTSUP && e.errno != OsConstants.EINVAL) throw e
-                    Syscall.rename(source, target)
+                    // Shared storage and FAT can allow rename but refuse hard links.
+                    // Linux ENOTSUP is EOPNOTSUPP. Let rename decide a real mount boundary.
+                    if (e.errno != OsConstants.EPERM && e.errno != OsConstants.EACCES &&
+                        e.errno != OsConstants.EMLINK && e.errno != OsConstants.EXDEV &&
+                        e.errno != OsConstants.ENOSYS && e.errno != OsConstants.ENOTSUP &&
+                        e.errno != OsConstants.EINVAL) throw e
+                    false
+                }
+                if (linked) {
+                    syncDirectoryOf(target)
+                    Syscall.remove(source)
                     return
                 }
-                syncDirectoryOf(target)
-                Syscall.remove(source)
-                return
+            }
+            // Only plain rename can overwrite. Check again immediately before it, under nameLock.
+            try {
+                Syscall.lstat(target)
+                throw SyscallException("rename", OsConstants.EEXIST)
+            } catch (e: SyscallException) {
+                if (e.errno != OsConstants.ENOENT) throw e
             }
         }
         Syscall.rename(source, target)

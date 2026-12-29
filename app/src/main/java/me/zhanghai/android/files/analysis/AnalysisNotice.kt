@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.AnalysisFileJob
 import me.zhanghai.android.files.filejob.DuplicateFileJob
+import me.zhanghai.android.files.filejob.runningJobs
 import me.zhanghai.android.files.util.ScreenInFront
 import me.zhanghai.android.files.util.UNDO_MILLIS
 import me.zhanghai.android.files.util.getQuantityString
@@ -26,9 +27,7 @@ internal fun analysisMessage(activity: Context, job: AnalysisFileJob): String = 
     if (job.cancelled) {
         add(activity.getString(R.string.analysis_cancelled))
     } else {
-        val unavailable = (job as? DuplicateFileJob)?.selection?.unavailable.orEmpty()
-        if (job.failures == 0 && skipped.any { it in unavailable }) add(activity.getString(R.string.duplicate_failed))
-        if (skipped.any { it in job.copyPaths && it !in unavailable }) add(activity.getString(R.string.duplicate_unsafe))
+        if (skipped.any { it in job.copyPaths }) add(activity.getString(R.string.duplicate_unsafe))
         if (skipped.any { it !in job.copyPaths }) add(activity.getString(R.string.analysis_skipped))
     }
     if (job.failures > 0) add(activity.getString(R.string.duplicate_failed))
@@ -47,7 +46,7 @@ internal fun ScreenInFront.showAnalysisResult(job: AnalysisFileJob, undo: (Activ
         Snackbar.make(anchor, message, UNDO_MILLIS).setTextMaxLines(8).apply {
             if (job.removed.size > job.entries.size) addCallback(object : Snackbar.Callback() {
                 override fun onShown(sb: Snackbar) {
-                    CoroutineScope(Dispatchers.IO).launch { job.resultShown() }
+                    CoroutineScope(Dispatchers.IO).launch { runningJobs.deletionReported(job.id) }
                 }
             })
             if (job.undoCount > 0) setAction(R.string.trash_undo_action) {

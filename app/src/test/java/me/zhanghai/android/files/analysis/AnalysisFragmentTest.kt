@@ -343,7 +343,7 @@ class AnalysisFragmentTest {
     }
 
     @Test
-    fun coarseDuplicatesWithoutTrashNeverOfferPermanentDeletion() {
+    fun coarseDuplicatesWithoutTrashRequireExplicitConfirmation() {
         launch(page = "duplicates")
         mockkObject(DuplicateStamp.Companion, Trash)
         try {
@@ -353,11 +353,19 @@ class AnalysisFragmentTest {
             fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
             idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
             val dialog = ShadowDialog.getLatestDialog()
-            assertEquals(activity.getString(R.string.duplicate_card_needs_trash),
-                dialog.findViewById<TextView>(android.R.id.message)!!.text.toString())
-            assertFalse(dialog.findViewById<View>(android.R.id.button1)?.isVisible == true)
+            assertEquals(activity.getString(R.string.duplicate_permanent),
+                dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
+            val confirm = dialog.findViewById<TextView>(android.R.id.button1)!!
+            assertTrue(confirm.isVisible)
+            assertEquals(activity.getString(R.string.trash_delete_permanently_action), confirm.text.toString())
+            assertEquals(listOf("b.bin", "a.bin"), dialog.confirmationRows().take(2).map {
+                it.findViewById<TextView>(R.id.nameText).text.toString()
+            })
             assertEquals(false, viewModel.deleteBusy.value)
             dialog.dismiss()
+            for (name in listOf("a.bin", "b.bin")) {
+                assertTrue(File(root, "Download/$name").readBytes().contentEquals(ByteArray(2048) { 3 }))
+            }
         } finally {
             unmockkObject(DuplicateStamp.Companion, Trash)
         }

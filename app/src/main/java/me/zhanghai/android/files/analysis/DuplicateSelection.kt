@@ -19,12 +19,8 @@ internal class DuplicateSelection(
 
     val kept = affected.flatMap { it.files }.filterNot { it.path in selected }
     private val verified = mutableMapOf<DuplicateGroup, ScannedFile>()
-    val unavailable = mutableSetOf<String>()
 
-    // Mount lookups only. Keep the final stamp checks even for a supported volume.
-    fun canDeletePermanently(permanent: Set<String>): Boolean =
-        affected.all { unavailableIn(it, permanent).isEmpty() }
-
+    // A caller without a journal may never unlink directly on coarse storage.
     private fun unavailableIn(group: DuplicateGroup, permanent: Set<String>): List<ScannedFile> {
         val targets = group.files.filter { it.path in selected && it.path in permanent }
         if (targets.isEmpty()) return targets
@@ -88,6 +84,7 @@ internal class DuplicateSelection(
     fun run(
         onBytes: (Long) -> Unit = {},
         permanent: Set<String> = emptySet(),
+        stage: ((ScannedFile, ScannedFile, Check, String) -> Boolean)? = null,
         change: (ScannedFile, ScannedFile, Check) -> Boolean
     ): Set<String> {
         val done = mutableSetOf<String>()
@@ -98,15 +95,13 @@ internal class DuplicateSelection(
             throw InterruptedIOException().apply { initCause(e) }
         }
         try {
-            unavailable.clear()
             groups@ for (group in affected) {
                 if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
                 val digest = group.digest ?: continue
                 val remove = group.files.filter { it.path in selected }
-                if (permanent.isNotEmpty()) {
-                    unavailableIn(group, permanent).mapTo(unavailable) { it.path }
-                    if (remove.all { it.path in unavailable }) continue
-                }
+                val unavailable = if (stage == null && permanent.isNotEmpty()) unavailableIn(group, permanent)
+                    else emptyList()
+                if (remove.all { it in unavailable }) continue
                 val targets = mutableMapOf<ScannedFile, Read>()
                 val keys = hashSetOf<Any>()
                 // All selected files must pass before the first change. A missing spare
@@ -127,13 +122,16 @@ internal class DuplicateSelection(
                 verified[group] = keeper
                 var started = false
                 for (file in remove) {
-                    if (file.path in unavailable) continue
+                    if (file in unavailable) continue
                     if (stamp(keeper) == null || stamp(file) == null) break
+                    val initial = targets.getValue(file)
+                    val setAside = stage != null && file.path in permanent && (!initial.reliable || !other.reliable)
                     var unsafe = false
                     fun prepare(): () -> Boolean {
                         unsafe = true
-                        val target = recheck(targets.getValue(file), onBytes) ?: return { false }
-                        other = recheck(other, onBytes) ?: return { false }
+                        // For a recoverable rename the second pair of reads belongs AFTER the rename.
+                        val target = if (setAside) initial else recheck(initial, onBytes) ?: return { false }
+                        if (!setAside) other = recheck(other, onBytes) ?: return { false }
                         return fun(): Boolean {
                             if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
                             // Before the first action, changes to a later target must stop the whole group.
@@ -150,16 +148,13 @@ internal class DuplicateSelection(
                                 }) return false
                             unsafe = other.stamp.key == target.stamp.key || stamp(file) != target.stamp ||
                                 stamp(keeper) != other.stamp
-                            // A rewrite during the other read can leave a coarse stamp unchanged.
-                            // Skip only permanent unlinks. A trash rename preserves the bytes.
-                            if (file.path in permanent && (!target.reliable || !other.reliable)) {
-                                unavailable += file.path
-                                return false
-                            }
-                            return !unsafe
+                            return !unsafe && (setAside || file.path !in permanent || target.reliable && other.reliable)
                         }
                     }
-                    if (change(file, keeper, Check(::prepare))) {
+                    val check = Check(::prepare)
+                    val changed = if (setAside) checkNotNull(stage)(file, keeper, check, digest)
+                        else change(file, keeper, check)
+                    if (changed) {
                         done += file.path
                         started = true
                     }
@@ -170,6 +165,19 @@ internal class DuplicateSelection(
             lock.unlock()
         }
         return done
+    }
+
+    /** Both names must still hold the scanned bytes. Read the file about to be unlinked last. */
+    fun checkAside(file: ScannedFile, aside: File, keeper: ScannedFile, digest: String,
+                   onBytes: (Long) -> Unit): () -> Boolean {
+        val copy = ScannedFile(aside.path, file.size, 0)
+        val kept = verify(keeper, digest, onBytes) ?: return { false }
+        val checked = verify(copy, digest, onBytes) ?: return { false }
+        return {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            kept.stamp.key != checked.stamp.key && unchangedEdits(file, keeper) &&
+                stamp(keeper) == kept.stamp && stamp(copy) == checked.stamp
+        }
     }
 
     /** Undo verifies both the source and the finished temporary copy against the original digest. */

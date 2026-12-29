@@ -14,6 +14,7 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -26,7 +27,10 @@ import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.analysis.AnalysisFragment
 import me.zhanghai.android.files.analysis.confirmationRows
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.testing.startJournalsAgain
 import me.zhanghai.android.files.settings.Settings
 import org.robolectric.Robolectric
 import org.robolectric.shadows.ShadowDialog
@@ -366,7 +370,8 @@ class TrashUndoTest : FileJobTestBase() {
     }
 
     @Test
-    fun coarseDuplicatesAreReportedChangedOnlyForPermanentDeletion() {
+    fun mixedCoarseDuplicatesUseTheJournalOnlyForPermanentDeletion() {
+        startJournalsAgain()
         val keep = file("DCIM/base.apk", "same")
         val first = file("Download/base.apk", "same")
         val second = file("Telegram/base.apk", "same")
@@ -375,15 +380,134 @@ class TrashUndoTest : FileJobTestBase() {
         val selection = DuplicateSelection(folder.root.path, StorageAnalysis.duplicates(scan), paths) { false }
         val permanent = selection.outgoing.first().path
         val job = DuplicateFileJob(selection, setOf(permanent))
+        val journal = File(controller.get().noBackupFilesDir, "replaced-files")
+        var staged: Path? = null
+        fs.beforeMove = { from, to ->
+            if (from.toString() == permanent) {
+                assertEquals(from.parent, to.parent)
+                assertTrue(to.fileName.toString().contains(".ordo-bak-"))
+                assertTrue(PartFileJournal.replaceRecord(from.toJournalString(), to.toJournalString()) in journal.readLines())
+                staged = to
+            }
+        }
+        fs.beforeDelete = { assertNotEquals(permanent, it.toString()) }
         job.runJobOk()
+        assertNotNull(staged)
+        assertFalse(staged!!.toFile().exists())
+        assertTrue(journal.readText().isEmpty())
         assertTrue(job.failed.isEmpty())
-        assertEquals(setOf(permanent), job.skipped)
+        assertTrue(job.skipped.isEmpty())
         val message = me.zhanghai.android.files.analysis.analysisMessage(controller.get(), job)
         assertFalse(message.contains(controller.get().getString(R.string.duplicate_unsafe)))
-        assertEquals(paths - permanent, job.removed)
-        assertEquals("same", java.io.File(permanent).readText())
+        assertEquals(paths, job.removed)
+        assertFalse(File(permanent).exists())
         assertEquals("same", keep.readText())
+        assertEquals((paths - permanent).single(), job.entries.single().originalPath)
         assertEquals("same", job.entries.single().file.readText())
+        assertEquals(1, job.recreateCopies())
+        assertEquals("same", File(permanent).readText())
+    }
+
+    private fun coarseJob(target: File): DuplicateFileJob {
+        startJournalsAgain()
+        every { Trash.isEnabled } returns false
+        val paths = setOf(target.path)
+        val scan = StorageAnalysis.scan(folder.root, { false }) {}
+        val selection = DuplicateSelection(folder.root.path, StorageAnalysis.duplicates(scan), paths) { false }
+        return DuplicateFileJob(selection, paths)
+    }
+
+    @Test
+    fun trashOffUnlinksOnlyTheVerifiedTemporaryNameOnCoarseStorage() {
+        val keep = file("Download/a", "same")
+        val target = file("Telegram/b", "same")
+        val job = coarseJob(target)
+        val unlinked = mutableListOf<Path>()
+        fs.beforeDelete = {
+            assertFalse(target.exists())
+            assertEquals(target.parentFile, it.toFile().parentFile)
+            assertEquals("same", it.toFile().readText())
+            unlinked.add(it)
+        }
+        job.runJobOk()
+        assertTrue(unlinked.single().fileName.toString().contains(".ordo-bak-"))
+        assertTrue(target.parentFile!!.list()!!.isEmpty())
+        assertEquals("same", keep.readText())
+        assertEquals(setOf(target.path), job.removed)
+        assertTrue(job.entries.isEmpty())
+        assertEquals(1, job.undoCount)
+    }
+
+    @Test
+    fun aSameLengthRewriteAfterStagingRestoresTheChangedBytesOrTheSpare() {
+        val keep = file("Download/a", "same")
+        val target = file("Telegram/b", "same")
+        for (changeKeeper in listOf(false, true)) {
+            keep.writeText("same")
+            target.writeText("same")
+            val job = coarseJob(target)
+            fs.afterMove = { path ->
+                if (path != target.path()) {
+                    assertFalse(target.exists())
+                    val changed = if (changeKeeper) keep else path.toFile()
+                    val time = java.nio.file.Files.getLastModifiedTime(changed.toPath())
+                    changed.writeText("edit")
+                    java.nio.file.Files.setLastModifiedTime(changed.toPath(), time)
+                }
+            }
+            fs.beforeDelete = { fail("Unexpected unlink of $it") }
+            job.runJobOk()
+            assertEquals(setOf(target.path), job.skipped)
+            assertTrue(job.removed.isEmpty())
+            assertEquals(0, job.undoCount)
+            assertEquals(if (changeKeeper) "edit" else "same", keep.readText())
+            assertEquals(if (changeKeeper) "same" else "edit", target.readText())
+            assertEquals(listOf("b"), target.parentFile!!.list()!!.toList())
+        }
+    }
+
+    @Test
+    fun cancellingAfterTheJournaledRenamePutsTheDuplicateBack() {
+        val keep = file("Download/a", "same")
+        val target = file("Telegram/b", "same")
+        val job = coarseJob(target)
+        fs.afterMove = { if (it != target.path()) Thread.currentThread().interrupt() }
+        try {
+            job.runJobOk()
+            assertTrue(job.cancelled)
+        } finally {
+            Thread.interrupted()
+        }
+        assertTrue(job.removed.isEmpty())
+        assertEquals("same", keep.readText())
+        assertEquals("same", target.readText())
+        assertEquals(listOf("b"), target.parentFile!!.list()!!.toList())
+        assertTrue(File(controller.get().noBackupFilesDir, "replaced-files").readText().isEmpty())
+    }
+
+    @Test
+    fun failedRollbackKeepsTheJournalAndNeverOverwritesANewOccupant() {
+        val keep = file("Download/a", "same")
+        val target = file("Telegram/b", "same")
+        val job = coarseJob(target)
+        lateinit var backup: Path
+        fs.afterMove = {
+            backup = it
+            target.writeText("new")
+        }
+        job.runJobOk()
+        assertEquals("new", target.readText())
+        assertEquals("same", keep.readText())
+        assertEquals("same", backup.toFile().readText())
+        assertTrue(job.removed.isEmpty())
+        assertTrue(target.delete())
+        val journal = PartFileJournal(File(controller.get().noBackupFilesDir, "replaced-files"))
+        journal.putBack({ it == backup.toJournalString() }) { from, to ->
+            assertEquals(backup.toJournalString(), from)
+            assertEquals(target.path().toJournalString(), to)
+            assertTrue(backup.toFile().renameTo(target))
+        }
+        assertEquals("same", target.readText())
     }
 
     @Test
