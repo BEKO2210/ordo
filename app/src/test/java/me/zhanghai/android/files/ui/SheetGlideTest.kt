@@ -5,13 +5,13 @@
 
 package me.zhanghai.android.files.ui
 
+import android.animation.ValueAnimator
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import java.time.Duration
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -21,6 +21,8 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 /** A sheet of another height starts where it was and glides to its place; without motion it is simply there. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,7 +43,12 @@ class SheetGlideTest {
     }
 
     @After
-    fun tearDown() = Settings.MOTION.putValue("full")
+    fun tearDown() = setDurationScale(1f)
+
+    // The system's switch, not Ordo's setting: that one reaches the next test late or, after a garbage collection, not at all.
+    private fun setDurationScale(scale: Float) = ReflectionHelpers.callStaticMethod<Unit>(
+        ValueAnimator::class.java, "setDurationScale", ClassParameter.from(Float::class.javaPrimitiveType, scale)
+    )
 
     private fun rest() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
 
@@ -66,7 +73,7 @@ class SheetGlideTest {
     fun turningTheScreenOrSwitchingMotionOffMovesNothing() {
         sheet.layout(0, 300, 900, 1000)
         assertEquals(0f, sheet.translationY)
-        Settings.MOTION.putValue("off")
+        setDurationScale(0f)
         sheet.layout(0, 600, 900, 1000)
         assertEquals(0f, sheet.translationY)
     }
