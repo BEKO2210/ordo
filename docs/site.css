@@ -19,8 +19,27 @@
   --iris: #6740d0;
   --green: #017469;
   --orange: #bc460f;
-  --space: clamp(4rem, 8vw, 7.5rem);
-  --ease: cubic-bezier(.16, 1, .3, 1);
+  --space: clamp(2.5rem, min(6vw, 6svh), 5.5rem);
+  /* One clock for CSS, the portrait follower and Web Animations. */
+  --tempo-touch: 75ms;
+  --tempo-enter: 850ms;
+  --tempo-open: 1200ms;
+  --tempo-breath: 250ms;
+  --tempo-select-start: 660ms;
+  --tempo-select: 900ms;
+  --tempo-light-start: 1000ms;
+  --tempo-light: 2200ms;
+  --tempo-circle-fade: 1100ms;
+  --tempo-reflection: 1500ms;
+  --tempo-auto: 1600ms;
+  --tempo-flight: 2500ms;
+  --tempo-tv: 1500ms;
+  --tempo-vault: 1250ms;
+  --tempo-hold: 700ms;
+  --tempo-osd: 1250ms;
+  --tempo-film: 12000ms;
+  --ease-soft: cubic-bezier(.27, 0, .15, 1);
+  --ease-film: cubic-bezier(.45, 0, .55, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -373,16 +392,16 @@ header a[aria-current]:not(.brand), footer a:hover, .reading nav a:is(:hover,[ar
 .remote :focus-visible { outline: 2px solid #fff; outline-offset: 0 }
 .mobile-film { position: absolute; width: 100%; top: 50%; transform: translateY(-50%); opacity: 0; pointer-events: none }
 .casting:not(.ready) .remote { pointer-events: none; visibility: hidden }
-.casting:not(.ready) .mobile-film { opacity: 1 }
+.casting:not(.ready) .mobile-film, .casting.standby .mobile-film { opacity: 1 }
+.casting.standby :is(.feature,.spill,.remote) { opacity: 0 }
+.remote button:active { color: #ffbf92 }
+.remote .play:active { background: white; color: #25172a }
 .casting figcaption span { grid-area: 1/1 }
 .casting.ready .still, .casting:not(.ready) .interactive { visibility: hidden }
 .beam {
-  /* The small fan of light pivots at the middle of the phone screen. */
-  position: absolute; left: calc(var(--phone-width) / 2 - 7cqw); bottom: calc(var(--phone-height) / 2 - 3cqw);
-  width: 84cqw; height: 54cqw; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse 72cqw 54cqw at 14cqw 100%, #fffbea 7%, #ffbe7fe6 31%, #ff8c745e 59%, transparent 95%);
-  mask-image: conic-gradient(at 14cqw 100%, #000 48deg, transparent 75deg 345deg, #000);
-  transform-origin: 14cqw 100%; mix-blend-mode: screen;
+  position: absolute; left: calc(var(--phone-width) / 2 - 7cqw); bottom: calc(var(--phone-height) / 2 - 15cqw);
+  width: 42cqw; height: 39cqw; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse closest-side, #fffbea 7%, #ffbe7fe6 31%, #ff8c745e 59%, transparent);
 }
 
 .trust { background: var(--tint) }
@@ -705,57 +724,138 @@ td { color: var(--text) }
 @media (min-resolution: 2.01dppx) {
   .screen[style] { --density: 3 }
   .cmd-title:before { max-width: 40px }
-  .edit-photos { max-width: 482px }
 }
 
-/* Travel between pages using the same two surfaces. The text always stays in place. */
+/* Keep the chapter gutters proportional to the visible height. The diagrams
+   can use the full column, while the running text has a shorter measure. */
+.prose { max-width: 34.5em }
+.releases { max-width: 54rem }
+.faq p { max-width: 36em }
+.reading nav { max-height: calc(100svh - 4rem); overflow-y: auto }
+.sound, .cinema { gap: 5%; grid-template-columns: 52% 43% }
+.cinema { grid-template-columns: 39% 56% }
+.cinema .casting { max-width: 93svh; justify-self: center }
+.prose .casting { max-width: min(100%, 94svh) }
+.safe .lockbox, .prose .lockbox { width: min(100%, 900px); margin-inline: auto }
+.photos .pair { width: 52% }
+.photos .screen { width: 46% }
+
+/* The route and the list stay visible during the transfer on wide screens. */
+@media (min-width: 1000px) {
+  .wrap.command, .article-top.ai > .wrap { grid-template-columns: minmax(0, 1fr) 51%; gap: 5% }
+  .simulation .commands { width: 100% }
+  .commands .cmd-sheet { padding: 2cqw 4cqw 1cqw; border-radius: 4cqw }
+  .commands .cmd-sheet:after { margin-top: 2cqw }
+  .commands .cmd-title { margin: 3cqw 0 4cqw; gap: 2cqw }
+  .commands .cmd-title:before { width: 8cqw }
+  .commands .cmd-sentence { min-height: 10cqw; padding: 1em 10cqw 1em 4cqw }
+  .commands .cmd-up { top: 1.1em }
+  .commands .cmd-plan { min-height: 0; margin-top: 2.5cqw; padding: 3cqw 3cqw 1cqw; border-radius: 3cqw }
+  .commands .cmd-route { gap: 2cqw }
+  .commands .cmd-route svg { width: 7cqw }
+  .commands .cmd-preview {
+    display: grid; grid-template-columns: 44% 54%; gap: 2%; align-items: center; margin-top: 2cqw;
+  }
+  .commands .cmd-preview > div:first-child { gap: 1cqw; grid-template-columns: auto 1fr }
+  .commands .cmd-kind { padding-inline: .65em; gap: .45em }
+  .commands .cmd-plan details { padding-top: 1cqw }
+  .commands .cmd-plan a { margin-top: .5cqw }
+}
+
+@media (min-width: 1500px) {
+  :root { font-size: clamp(100%, .55rem + .5vw, 150%) }
+  .wrap { width: min(88%, 82rem) }
+  .pitch p { max-width: 27em }
+  .copy, .wrap.command .copy { max-width: 34rem }
+  .reading { grid-template-columns: 24% minmax(0, 1fr); gap: 8% }
+  .reading .prose { max-width: 100% }
+  .reading .prose :is(p, ul) { max-width: 34.5em }
+  .inset { width: min(35%, 17rem) }
+}
+
+/* Portrait tablets keep a wide picture and a readable text column. */
+@media (min-width: 760px) and (max-width: 999px) and (orientation: portrait) {
+  :root { font-size: clamp(100%, 2.1vw, 125%) }
+  .reading nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem }
+  .features { display: block }
+  .features h2 { margin-bottom: 1em }
+  .storage, .safe, .photos, .sound, .cinema {
+    display: flex; flex-direction: column; align-items: center; gap: 2rem;
+  }
+  .copy, .photos .copy { width: 100%; max-width: 35em }
+  .storage .map, .sound .equalizer, .photos .pair, .safe .lockbox { width: min(100%, 34rem); order: 2 }
+  .cinema .casting { width: 100% }
+  .command .copy { max-width: 100% }
+  .footer { grid-template-columns: 1.25fr 1fr 1.3fr 1fr }
+}
+
+/* A phone requesting desktop layout still has a tall, touch-only viewport. */
+@media (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) {
+  :root { font-size: clamp(125%, 2.7vw, 165%) }
+  .wrap.bar { min-height: 4.5rem }
+  .bar .mobile .icon.menu { width: 1.7rem; height: 1.7rem }
+  .bar summary, .tray a, .reading nav a, .footer nav a, .more, .fresh { min-height: 2.8rem }
+  .hero > .duo, .wrap.command, .article-top.ai > .wrap { display: flex; flex-direction: column; gap: 2rem }
+  .pitch { text-align: center }
+  .pitch h1 { font-size: 10vw }
+  .hero .pitch p { max-width: 26rem; margin-inline: auto; font-size: 1.12rem }
+  .actions { justify-content: center }
+  .hero .stage { width: 78vw }
+  .safe .lockbox { max-width: 78vw }
+  .tl > li { grid-template-columns: 19% 77% }
+}
+
+@media (max-width: 759px) {
+  .article-top h1 { hyphens: manual }
+  .reading nav { max-height: none }
+  .duo.storage, .photos, .sound, .cinema { gap: 1.8rem }
+  .cinema { padding-top: 2rem; margin-top: 2rem }
+  .safe .lockbox { max-width: 28rem }
+  .photos .pair { width: min(100%, 34rem) }
+}
+@media (max-width: 430px) {
+  .reading, .legal, .releases { width: 92% }
+  .prose, .tl > li { font-size: 1rem; letter-spacing: -.008em }
+}
+@media (max-width: 384px) {
+  .prose, .tl > li { font-size: clamp(.9375rem, 4.167vw, 1rem); letter-spacing: -.016em }
+  .tl ul { padding-left: .95em }
+}
+@media (max-width: 390px) and (max-height: 780px) {
+  .hero > .duo { gap: .65rem; padding-block: 1.5rem }
+  .hero .pitch p { margin-block: .9rem 1rem }
+  .hero .stage { width: 86% }
+}
+@media (max-height: 520px) and (min-width: 760px) {
+  .wrap.bar { min-height: 56px }
+  .hero > .duo { padding-block: 1rem }
+  .pitch { padding: 0 }
+  .pitch h1 { font-size: min(5.5vw, 11svh) }
+  .hero .pitch p { margin-block: .7rem; max-width: none }
+  .hero .fresh { margin-top: .15rem }
+  .hero .stage { width: min(100%, 75svh); justify-self: center }
+  .article-top.ai .wrap { align-items: start }
+  .article-top .wrap > div:first-child { padding-block: 1.5rem }
+  .cinema .casting { max-width: none }
+  .reading nav { max-height: none }
+}
+
+/* Keep the reading position and the native page transition. Only an
+   illustration can enter, once, on its own clock (see onArrival). */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto }
-  header { view-transition-name: navigation }
-  .phone-window { view-transition-name: phone }
-  ::view-transition-old(phone), ::view-transition-new(phone) { height: 100%; object-fit: cover; object-position: center top; animation-duration: .18s }
-  ::view-transition-group(navigation) { animation-duration: .2s; z-index: 2 }
-  ::view-transition-new(navigation):only-child, ::view-transition-new(phone):only-child { animation: none }
-  ::view-transition-group(phone) { overflow: clip; animation-duration: .32s; animation-timing-function: var(--ease) }
-  ::view-transition-old(root) { display: none }
-  ::view-transition-new(root) { animation: none; mix-blend-mode: normal }
-  html { scroll-behavior: smooth }
   .btn, .down, .arrow, .directory .art, .onward .screen {
-    transition: transform .36s var(--ease), background-color .22s, box-shadow .22s;
+    transition: transform var(--tempo-touch), background-color var(--tempo-touch), box-shadow var(--tempo-touch);
   }
-  .btn:hover { transform: translateY(-2px) }
-  :is(a:hover, a:focus-visible) .arrow { transform: translateX(.2em) }
-  .directory a:hover .art { transform: rotate(-4deg) scale(1.07) }
-  .onward a:hover .screen { transform: translateY(-3%) rotate(5deg) }
-  .btn:active { transform: scale(.98) }
-  .tray { animation: unfold .26s var(--ease) }
-  .curve, .waves path { transition: opacity .18s ease-out }
-  @keyframes unfold { from { transform: translateY(-.55rem); clip-path: inset(0 0 25% 0 round 1rem) } }
-  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 55%) {
-    .stage { view-timeline-name: --cover }
-    .folio, .note, .snap {
-      animation: open-folder 1ms linear both;
-      animation-timeline: --cover;
-      animation-range: exit 0% exit 100%;
-    }
-    .note { animation-name: float-note }
-    .snap { animation-name: float-photo }
-    @keyframes open-folder { to { translate: 0 5%; rotate: -5deg } }
-    @keyframes float-note { to { translate: 5% -14%; rotate: 9deg } }
-    @keyframes float-photo { to { translate: 1% 10%; rotate: -5deg } }
-    .pair, .inset, .onward .sample, .journey .art {
-      animation: settle 1ms var(--ease) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-    .pair { animation-name: prints }
-    .onward .sample { animation-name: lift }
-    .journey .art { animation-name: turn }
-    @keyframes prints { from { translate: 0 3%; rotate: 2deg } }
-    @keyframes lift { from { transform: translateY(10%) } }
-    @keyframes turn { from { transform: rotate(-6deg) scale(.93) } }
-    @keyframes settle { from { translate: 0 1.15rem; scale: .975 } }
+  @media (hover: hover) {
+    .btn:hover { transform: translateY(-2px) }
+    a:hover .arrow { transform: translateX(3px) }
+    .directory a:hover .art { transform: scale(1.025) }
+    .onward a:hover .screen { translate: 0 -3px }
   }
+  .btn:active { transform: scale(.99) }
+  .curve, .waves path { transition: opacity var(--tempo-touch) }
+  .awaiting { translate: 0 12px }
+  .arriving { transition: translate var(--tempo-enter) var(--ease-soft) }
 }
 
 .release-label {
@@ -764,8 +864,6 @@ td { color: var(--text) }
   vertical-align: .12em; letter-spacing: .01em; white-space: nowrap;
 }
 .preview-note { margin-top: .5rem; font-size: .82rem; line-height: 1.5; opacity: .82; max-width: 30ch }
-.circled { position: relative; display: block; overflow: clip }
-.circled svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .inset, .pair { position: relative }
 .prose section > .release-label { margin-bottom: .85rem }
 .reading nav a { flex-wrap: wrap; gap: .45rem }
@@ -786,21 +884,25 @@ td { color: var(--text) }
    The static layout has two whole photos and a feathered selection on the result. */
 @property --sun { syntax: "<color>"; inherits: true; initial-value: #ffcb92 }
 .portrait {
-  --dawn: var(--paper); --dusk: #1b1422; --blue: #ffce99; --limit: 540px;
-  --photo: min(var(--limit), 46vw, max(280px, 75svh - 122px));
-  overflow: clip; position: relative; color: #fff9f3; padding-block: 22svh 16svh;
-  scroll-margin-top: -19svh; background-color: #251a25;
-  background: linear-gradient(var(--dawn), color-mix(in srgb, var(--dawn), #d88d67 35%) 4svh, transparent 14svh),
+  --dawn: var(--paper); --dusk: #1b1422; --blue: #ffce99; --sun: #ffcb92;
+  --column: min(52vw, 78svh, 52rem);
+  --photo: min(var(--column) * .93, 66svh, 960px);
+  --top: max(4svh, 50svh - var(--photo) * .666667);
+  --pin: clamp(1100px, 175svh, 1950px);
+  display: grid; grid-template-columns: var(--column) min(36vw, 30rem);
+  align-items: center; justify-content: center; column-gap: min(5vw, 6rem);
+  overflow: clip; position: relative; color: #fff9f3; padding-block: 14svh;
+  scroll-margin-top: -10svh;
+  background:
+    linear-gradient(var(--dawn), transparent 13svh),
     linear-gradient(transparent calc(100% - 13svh), var(--dusk)),
-    radial-gradient(ellipse 72% 27% at 5% 23%, #ea945b, #773c34 44%, transparent 89%), #251a25;
+    radial-gradient(ellipse 75% 48% at 0% 40%, #a35640, transparent 93%), #251a25;
 }
 .article-top.gallery .sample { mask-image: linear-gradient(black 80%, transparent) }
 .article-top + .portrait { --dawn: var(--tint); --dusk: var(--paper) }
-.exposure {
-  display: grid; width: min(91%, 72rem); margin: auto;
-  grid-template-columns: minmax(0, 1fr) 42%; gap: 7%; align-items: center;
-}
-.recipe { position: relative; max-width: 27rem }
+.print-track { min-width: 0 }
+.exposure { width: 100% }
+.recipe { position: relative }
 .recipe h2 { font-size: clamp(2rem, 3.8vw, 3.7rem); max-width: 15ch }
 .recipe ol {
   list-style: none; padding: 0; margin-block: 1.8rem 1.4rem;
@@ -818,40 +920,62 @@ td { color: var(--text) }
 .frame picture { min-width: 0 }
 .frame img { width: 100%; aspect-ratio: 3/4; pointer-events: none; border-radius: 1rem }
 .frame :is(canvas,svg) { position: absolute; top: 0; right: 0; width: calc(50% - 3px); pointer-events: none }
-.portrait:not(.live) .frame :is(canvas,.wash) { display: none }
+.portrait:not(.live) .frame :is(canvas,.wash,.shade) { display: none }
 .portrait:not(.live) .frame :is(img,svg) { opacity: 1 !important; transform: none !important }
 .portrait:not(.live) .frame { transform: none !important }
 .frame:focus-visible { outline-offset: -5px; outline-color: white }
 .meter, .touchpoint, .album-strip { display: none }
-@media (min-resolution: 2.01dppx) { .portrait { --limit: 362px } }
-@media (max-width: 759px) {
-  .portrait { --photo: min(94vw, var(--limit), max(230px, 75svh - 138px)) }
-  .exposure { display: block; width: 100% }
-  .recipe { width: min(88%, 31rem); margin: 2rem auto 0 }
-  .lightbox { max-width: min(94vw, 36rem) }
+@media (max-width: 759px), (max-aspect-ratio: 4/5) {
+  .portrait {
+    --photo: min(93vw, 50svh, 940px); --top: 4svh;
+    grid-template-columns: 100%; padding-block: 10svh;
+  }
+  .recipe { width: min(89%, 40rem); margin: 2rem auto 0 }
+  .lightbox { max-width: min(94vw, 56rem) }
+}
+@media (max-width: 539px) and (orientation: portrait) {
+  .portrait { --pin: min(350svh, 2950px) }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
-  .portrait.live::after { content: ""; display: block; height: 84svh }
-  .live .exposure { position: sticky; top: max(3svh, 50svh - var(--photo) * .666667 - 74px) }
+  /* Image and copy have their own sticky boxes. They release together.
+     The track contributes only the height of the photo to the grid. */
+  .portrait.live { align-items: start }
+  .portrait.live::after { content: ""; height: var(--pin); grid-column: 1 / -1 }
+  .live .print-track { margin-bottom: calc(-1 * var(--pin)); overflow: clip }
+  .live .print-track::after { content: ""; display: block; height: var(--pin) }
+  .live .exposure, .live .recipe { position: sticky; top: var(--top) }
+  .live .recipe { min-height: calc(var(--photo) * 4 / 3); display: flex; flex-direction: column; justify-content: center }
   .live .lightbox { width: var(--photo) }
+  /* Only the neighbours need feathered edges. Keep the growing print
+     and its light layers out of this full-width compositing surface. */
+  .live .neighbours {
+    position: absolute; inset: 0; pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent, black 3.5% 96.5%, transparent);
+  }
   .live .frame {
+    transform: scale(.7);
     display: block; aspect-ratio: 3/4; cursor: pointer; border-radius: 1rem; overflow: hidden;
     box-shadow: 0 22px 65px -20px #12060dd9, 0 0 0 1px #fff3;
   }
   .live .frame :is(img,canvas,svg,.wash) { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0 }
   .live .frame :is(.after,canvas,svg) { opacity: 0 }
+  .live .frame .shade {
+    mask-image: radial-gradient(ellipse 10% 5.5% at 44.5% 28.1%, black, transparent),
+      radial-gradient(ellipse 10% 5.5% at 64.4% 26%, black, transparent);
+    opacity: 0;
+  }
   .live .frame .wash { background-size: 100% 100%; mask-size: 100% 100%; pointer-events: none }
   .live.is-active .frame, .live.is-active .album-strip { will-change: transform }
   .live.is-active .frame :is(.after,.wash) { will-change: opacity }
   .live .frame svg { transform-origin: 54.5% 30% }
-  .live .album-strip { display: block; position: absolute; inset: 0 0 auto; aspect-ratio: 3/4; pointer-events: none }
+  .live .album-strip { transform: scale(.78); display: block; width: var(--photo); margin: auto; position: relative; aspect-ratio: 3/4 }
   .album-strip:before, .album-strip:after {
     content: ""; position: absolute; inset: 0; background: center/cover; border-radius: 1.25rem;
   }
-  .live.near .album-strip:before { transform: translateX(-105%); background-image: url("media/site/spots-after-720.webp") }
-  .live.near .album-strip:after { transform: translateX(105%); background-image: url("media/site/object-after-960.webp") }
+  .live.near .album-strip:before { transform: translateX(-103%); background-image: url("media/site/spots-after-720.webp") }
+  .live.near .album-strip:after { transform: translateX(103%); background-image: url("media/site/object-after-960.webp") }
   .live .meter {
-    display: block; position: relative; margin: auto; padding-top: 1rem; max-width: 23rem;
+    display: block; position: relative; margin-top: 1rem; width: min(100%, 26rem);
     color: #fff; text-align: center; user-select: none; -webkit-user-select: none;
   }
   .ruler {
@@ -879,17 +1003,25 @@ td { color: var(--text) }
     background: #ffe9c81f; box-shadow: 0 0 0 5px #ffe4c422, 0 0 14px #ffa86145;
   }
   .meter p { margin: 0; line-height: 1.4; font-size: clamp(.78rem, 3.6vw, .9rem); text-wrap: balance }
-  .live .recipe li { transition: color .24s, border-color .24s }
-  .live .recipe .lit { color: white; border-color: var(--sun, #ffcb92) }
-  @media (max-width: 759px) {
-    .live .recipe { margin-top: 9svh }
+  @media (max-aspect-ratio: 4/5), (max-width: 759px) {
+    .live .neighbours { mask-image: none }
   }
-  @media (max-width: 759px) and (min-height: 690px) {
-    .live .exposure { top: max(86px, 50svh - var(--photo) * .666667 - 38px) }
-    .live .recipe { position: static; margin-top: max(12svh, 50svh - var(--photo) * .666667 - 54px) }
-    .live .recipe h2 {
-      position: absolute; top: -64px; max-width: none; width: 100%; left: 0;
-      font-size: clamp(1.42rem, 6.9vw, 2rem); text-align: center; text-shadow: 0 1px 5px #34171059;
+  .live .recipe li { transition: color var(--tempo-enter), border-color var(--tempo-enter) }
+  .live .recipe .lit { color: white; border-color: var(--sun, #ffcb92) }
+  @media (max-width: 759px), (max-aspect-ratio: 4/5) {
+    .live .recipe {
+      top: calc(var(--top) + var(--photo) * 4 / 3);
+      min-height: 0; margin-top: 0; padding-top: clamp(16px, 3svh, 2rem);
+    }
+    .live .recipe h2 { max-width: none; font-size: clamp(1.48rem, 6.7vw, 2.45rem); text-align: center }
+    .live .meter { margin: .4rem auto 0 }
+    .live .recipe ol { margin: .65rem 0 1rem; font-size: clamp(1rem, 2.8vw, 1.35rem) }
+    .live .recipe li { margin-top: .65em }
+    @media (min-width: 760px) {
+      .live .recipe ol { font-size: clamp(1.2rem, 3.25vw, 1.4rem); line-height: 1.5 }
+      .live .recipe :is(summary,p) { font-size: 1rem }
+      .live .meter { width: 95% }
+      .live .ruler { font-size: 1.08rem }
     }
   }
 }
@@ -975,6 +1107,7 @@ td { color: var(--text) }
   touch-action: manipulation; user-select: none; -webkit-touch-callout: none;
 }
 .fingerprint:enabled { cursor: pointer }
+.fingerprint:active .door svg, .holding .door svg { background: #13605c; color: white }
 .fingerprint:focus-visible { outline-color: white }
 .fingerprint:before {
   content: ""; position: absolute; inset: 25% 35% 25% 26%; border-radius: 10%; transform: rotate(-10deg);
@@ -1010,38 +1143,15 @@ td { color: var(--text) }
   .tower span { font-size: clamp(.8rem, 3.55vw, .97rem) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .holding circle { transition: stroke-dashoffset .7s linear }
-  .lockbox.is-active .door { transition: transform .88s ease-in }
-  .lockbox.is-active:not(.unlocked) .door { transition-timing-function: linear(0,.1 34%,.4 59%,1 87%,.965 93%,1) }
-  .lockbox.is-active.unlocked .door { transition: transform .58s cubic-bezier(.22,.6,.25,1) }
-  .lockbox.is-active .documents :is(s,b) { transition: clip-path .61s steps(var(--chars)) }
-  .lockbox.is-active .documents span:nth-child(2) > * { transition-delay: .08s }
-  .lockbox.is-active .documents span:last-child > * { transition-delay: .16s }
-  @supports (animation-timeline: view()) and (animation-range: cover 0% cover 55%) {
-    .lockbox > div {
-      animation: face-safe 1ms ease-out backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 75%;
-    }
-    @keyframes face-safe { from { transform: perspective(130cqw) rotateX(-15deg) scale(.94) } }
-    .map { view-timeline-name: --storage }
-    .map.distant .tower svg, .stage.distant :is(.folio,.snap,.note) { animation: none }
-    .tower svg {
-      transform-origin: 50% 96%;
-      animation: sort 1ms linear backwards;
-      animation-timeline: --storage;
-      animation-range: cover calc(8% + var(--step)) cover calc(21% + var(--step));
-    }
-    .tower svg:first-child { animation-name: ground; transform-origin: 50% 94% }
-    @keyframes ground { 0%,35% { opacity: .04; scale: .64 } 74% { opacity: .5; scale: 1.08 } }
-    @keyframes sort {
-      from { opacity: 0; transform: translate(var(--x), var(--fall)) scale(.82); animation-timing-function: ease-out }
-      19% { opacity: 1 }
-      36% { transform: translateY(calc(.8 * var(--fall))); animation-timing-function: ease-in }
-      72% { transform: translateY(2.86%) scale(1.035,.92); animation-timing-function: ease-out }
-      86% { transform: translateY(-4.29%) }
-      to { transform: none }
-    }
+  .map.raised .tower svg + svg { transform: translateY(-14px); opacity: .68 }
+  .map.settling .tower svg + svg {
+    transition: transform var(--tempo-enter) var(--ease-soft), opacity var(--tempo-enter) var(--ease-soft);
+    transition-delay: calc(var(--order) * var(--tempo-enter));
+  }
+  .holding circle { transition: stroke-dashoffset var(--tempo-hold) var(--ease-film) }
+  .lockbox:is(.sealing,.manual.is-active) .door { transition: transform var(--tempo-vault) var(--ease-film) }
+  .lockbox:is(.sealing,.manual.is-active) .documents :is(s,b) {
+    transition: clip-path var(--tempo-vault) var(--ease-film);
   }
 }
 /* Command sheet. Radio buttons, popovers, confirmation and undo work offline without JS. */
@@ -1125,6 +1235,7 @@ td { color: var(--text) }
 .cmd-sheet button:hover, .cmd-plan a:hover { text-decoration: underline; text-underline-offset: .2em }
 .cmd-plan details > summary { justify-content: center; background: var(--cmd-accent); color: #18205f; min-height: 48px }
 .cmd-plan summary:hover { background: #cbd2ff }
+.cmd-plan summary:active { background: white }
 .cmd-dialog {
   width: min(92vw, 22rem); padding: 1.35rem 1.35rem .7rem; border: 1px solid #ffffff44; border-radius: 1.25rem;
   color: #e6edf5; background: var(--cmd-ground); font-size: 1rem; line-height: 1.75;
@@ -1133,9 +1244,9 @@ td { color: var(--text) }
 .cmd-dialog b { display: block; font-size: .94rem; text-wrap: balance }
 .cmd-dialog div { margin-block: .7rem; color: #d7ddfe }
 .cmd-dialog button { display: block; margin-left: auto }
-.cmd-flight { position: relative; isolation: isolate; aspect-ratio: 276/159; width: 100%; margin-inline: auto; overflow: visible; pointer-events: none }
+.cmd-flight { position: relative; isolation: isolate; aspect-ratio: 276/159; width: min(100%,324px); margin-inline: auto; overflow: visible; pointer-events: none }
 .cmd-flight img { width: 100%; height: 100%; border-radius: 4px; outline: 1px solid #fff4; outline-offset: -1px }
-/* In midair a 40-unit photo grows to 48. At 3× this uses the full 144px crop. */
+/* Keep each 40-unit photo within its 144px crop, including at 3×. */
 @media (min-resolution: 2.5dppx) {
   .cmd-flight { max-width: 276px }
 }
@@ -1148,7 +1259,7 @@ td { color: var(--text) }
    re-laying out one SVG with nine embedded HTML documents on every frame. */
 .cmd-transfer {
   position: absolute; inset: 0; transform-origin: 80.8% 57.23%;
-  --settled: translate(-30.8%,-7.55%) scale(1.15);
+  --settled: translate(-30.8%,-7.55%);
 }
 .cmd-flight svg { display: block; position: absolute; width: 100%; height: 100%; inset: 0; overflow: visible }
 .cmd-pdf .cmd-transfer { --settled: none }
@@ -1166,37 +1277,11 @@ td { color: var(--text) }
 .cmd-plan:has([open]) .cmd-files > span {
   transform: translate(calc(var(--dock) * 100% / 40),calc(var(--depth) * 100% / 30)) rotate(var(--angle, 0deg));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .cmd-sentence > span { position: relative }
-  .cmd-tail { position: absolute; left: 0; overflow: hidden; pointer-events: none }
-  .cmd-tail:before {
-    content: ""; position: absolute; inset: 0; background: var(--cmd-panel); box-shadow: -2px 0 var(--cmd-accent);
-    animation: cmd-type var(--duration) steps(var(--letters)) var(--delay) forwards;
-  }
-  @keyframes cmd-type { to { transform: translateX(calc(100% + 2px)) } }
-  .cmd-plan { transition: opacity .32s ease, translate .42s var(--ease) }
-  .cmd-case:has(.cmd-tail) .cmd-plan:not(:focus-within) { opacity: 0; translate: 0 .6rem; transition: none; pointer-events: none }
-  .cmd-body:has(.cmd-tail):after {
-    content: attr(data-reading); position: absolute; inset: 36% 0 auto; padding: 1.5em .5em;
-    border-radius: 5cqw; background: var(--cmd-panel); text-align: center;
-  }
-  .cmd-sheet:has(.cmd-tail) .cmd-title:before { animation: cmd-think 1s ease-in-out alternate 2 }
-  @keyframes cmd-think { to { transform: rotate(150deg) scale(1.09) } }
-  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 36%) {
-    .cmd-sheet {
-      animation: open-sheet 1ms var(--ease) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 36%;
-    }
-    @keyframes open-sheet { from { translate: 0 9% } }
-  }
-}
 
 /* The picture editor uses one work surface and a native keyboard-selectable tool rail. */
 .edit-tools { container-type: inline-size }
-.edit-tools > svg { position: absolute }
 .edit-tools fieldset {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .6rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
   padding: 0; min-width: 0; border: 0; margin: 1.4rem 0 0;
 }
 .edit-tools legend { padding: 0; font-size: 1.08rem; font-weight: 570; margin-bottom: .6rem }
@@ -1207,9 +1292,19 @@ td { color: var(--text) }
   border-bottom: 2px solid var(--rule); padding: .5em .25em; font-size: .96rem; line-height: 1.26;
   color: var(--text); font-weight: 480; text-align: center; text-wrap: balance; hyphens: none;
 }
-.edit-tools fieldset > label :checked + span { background: var(--tint); color: var(--green); border-color: currentColor; font-weight: 590 }
+.edit-tools fieldset > label span {
+  flex-direction: column; gap: .38rem; min-height: 5.3rem; padding: .5rem .3rem;
+  border: 0; border-radius: .9rem; font-size: .89rem; font-weight: 540; background: var(--tint);
+}
+.edit-tools fieldset > label .icon { width: 1.45rem; height: 1.45rem; color: var(--green) }
+.edit-tools fieldset > label:hover span, .tap-steps label:hover span { box-shadow: inset 0 0 0 2px var(--green) }
+.edit-tools fieldset > label :checked + span, .tap-steps :checked + span { background: var(--green); color: var(--paper) }
+.edit-tools fieldset > label :checked + span .icon { color: inherit }
 .edit-tools input:focus-visible ~ span { outline: 3px solid var(--blue); outline-offset: 2px }
-.edit-tools label:hover span { text-decoration: underline; text-underline-offset: .2em }
+.edit-pair > label:hover span { box-shadow: inset 0 0 0 2px var(--ink) }
+@media (forced-colors: active) {
+  .edit-tools input:checked + span { outline: 2px solid Highlight; outline-offset: -4px }
+}
 .edit-panel { min-width: 0; grid-column: 1/-1; order: 1; margin-top: 1rem }
 .edit-panel p { margin-top: 1rem }
 .edit-panel small { font-size: .935rem; color: var(--quiet); hyphens: none; margin-top: .55rem; line-height: 1.5 }
@@ -1218,27 +1313,34 @@ td { color: var(--text) }
   /* Reserve the hint while the browser decodes the pair. */
   .edit-panel small[hidden] { display: block; visibility: hidden }
 }
-.edit-sketch { display: block; width: 100%; border-radius: 1rem }
 .edit-tools label:has([type="radio"]:not(:checked)) + .edit-panel { display: none }
 @container (min-width: 27rem) {
   .edit-tools fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 }
 @container (min-width: 39rem) {
   .edit-tools fieldset {
-    grid-template-columns: 31% minmax(0, 1fr); column-gap: 5%; align-items: start;
-    grid-template-rows: repeat(6, minmax(3.35rem, min-content)) 1fr;
+    grid-template-columns: 34% minmax(0, 1fr); column-gap: 5%; align-items: start;
+    grid-template-rows: repeat(6, min-content) 1fr;
   }
   .edit-tools fieldset > label { grid-column: 1 }
   .edit-tools fieldset > label span {
-    justify-content: start; text-align: left; padding-left: 1rem; border: 0; border-left: 3px solid var(--rule);
+    flex-direction: row; justify-content: start; text-align: left; padding-inline: .9rem; gap: .8rem;
+    min-height: 4rem; font-size: .96rem;
   }
   .edit-panel { grid-area: 1 / 2 / 8 / 3; margin-top: 0; min-height: 36rem }
   .edit-panel small { text-align: center }
   .edit-panel p { text-align: center; max-width: 48ch }
 }
 .edit-photos {
-  display: block; position: relative; width: min(100%, clamp(21rem, 34vw, 28rem) * var(--ratio)); margin-inline: auto; overflow: hidden;
+  --edit-height: clamp(21rem, max(34vw, 36svh), 28rem);
+  display: block; position: relative; width: min(100%, var(--edit-height) * var(--ratio)); margin-inline: auto; overflow: hidden;
   border-radius: 1rem; aspect-ratio: var(--ratio); background: repeating-conic-gradient(var(--tint) 0 25%, var(--rule) 0 50%) 0 0 / 24px 24px;
+}
+@media (min-resolution: 2dppx) {
+  .edit-photos { max-width: min(724px, calc(724px * var(--ratio))) }
+}
+@media (min-resolution: 2.01dppx) {
+  .edit-photos { max-width: min(482px, calc(482px * var(--ratio))) }
 }
 .edit-photos img, .edit-photos button, .edit-photos canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .edit-photos button { border: 0; padding: 0; background: none; cursor: crosshair; touch-action: pan-y pinch-zoom }
@@ -1261,9 +1363,71 @@ td { color: var(--text) }
 .edit-pair > label:not(.edit-photos) { display: block; margin: .7rem auto 0; width: fit-content }
 .edit-pair > label span { background: var(--green); color: var(--paper); border: 0; padding-inline: 1rem; border-radius: 2rem }
 .edit-pair [type="checkbox"]:not(:checked) ~ span:last-child, .edit-pair [type="checkbox"]:checked + span,
-.edit-pair:not([data-edit="subject"]):has(:checked) :is(button,img:first-child,small) { display: none }
-.edit-pair:not([data-edit="subject"]):not(:has(:checked)) img:nth-child(2) { visibility: hidden }
+.edit-pair:is([data-edit="object"],[data-edit="detail"],[data-edit="spots"]):has(:checked) :is(button,img:first-child,small) { display: none }
+.edit-pair:is([data-edit="object"],[data-edit="detail"],[data-edit="spots"]):not(:has(:checked)) img:nth-child(2) { visibility: hidden }
 .edit-pair small { text-align: center }
+
+/* The controls below the photo and the marks on it select the same steps. */
+.tap-steps {
+  display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 22rem);
+  margin: .7rem auto 0; background: var(--tint); border-radius: 2rem;
+}
+.tap-steps label span { border: 0; border-radius: 2rem; font-size: .9rem }
+.edit-photos .tap-spot {
+  display: none; position: absolute; translate: -50% -50%; width: max(56px, 24%); aspect-ratio: 1;
+  place-items: center; touch-action: manipulation;
+}
+.tap-spot::before {
+  content: ""; width: 1.6rem; height: 1.6rem; border: 2px solid white; border-radius: 50%;
+  background: radial-gradient(circle, white 22%, #07363880 25%);
+  box-shadow: 0 0 0 1px #07363888, 0 2px 6px #0005;
+}
+[data-edit="cutout"]:has(#tap-0:checked) [for="tap-1"],
+[data-edit="cutout"]:has(#tap-1:checked) [for="tap-2"] { display: grid }
+.tap-light, [data-edit="cutout"] .edit-photos::before {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+}
+/* The shadow follows the alpha of the whole subject. Only then do we
+   soften the light between the taps, so no artificial line can light up. */
+.tap-light { mask-image: var(--split) }
+.tap-light img { filter: drop-shadow(0 0 1px white) drop-shadow(0 0 4px #4effd9) }
+[data-edit="cutout"] .edit-photos::before { content: ""; background: #0e1422 }
+[data-edit="cutout"]:has(#tap-1:checked) .edit-photos::before,
+[data-edit="cutout"]:has(#tap-1:checked) .tap-light { opacity: 1 }
+[data-edit="cutout"]:has(#tap-1:checked) .edit-photos > img:first-child { opacity: .7 }
+[data-edit="cutout"]:not(:has(#tap-2:checked)) .edit-photos > img:nth-child(2) { opacity: 0 }
+[data-edit="cutout"]:has(#tap-2:checked) .edit-photos > img:first-child { opacity: 0 }
+
+/* Keep the Auto blend running underneath a momentary look at the original. */
+.edit-photos .edit-hold { cursor: pointer; -webkit-touch-callout: none; user-select: none }
+[data-edit="auto"]:not(:has(:checked)) img:nth-child(2) { opacity: 0 }
+[data-edit="auto"]:not(:has(:checked)) .edit-hold { visibility: hidden }
+[data-edit="auto"]:has(.edit-hold:is(:not([data-tracked]):active, .holding)) img:nth-child(2) { visibility: hidden }
+@media (prefers-reduced-motion: no-preference) {
+  .edit-tools fieldset > label span, .tap-steps label span {
+    transition: color var(--tempo-touch), background-color var(--tempo-touch);
+  }
+  [data-edit="auto"] img:nth-child(2) { transition: opacity var(--tempo-touch) }
+  [data-edit="auto"]:has(:checked) img:nth-child(2) { transition: opacity var(--tempo-auto) var(--ease-film) }
+  [data-edit="cutout"]:has(#tap-1:checked) .tap-light,
+  [data-edit="cutout"]:has(#tap-1:checked) .edit-photos > img:first-child,
+  [data-edit="cutout"]:has(#tap-2:checked) .edit-photos::before,
+  [data-edit="cutout"]:has(#tap-2:checked) .edit-photos > img:first-child {
+    transition: opacity var(--tempo-select) var(--ease-soft);
+  }
+  [data-edit="cutout"]:has(#tap-2:checked) .tap-light {
+    mask-image: none; animation: finish-outline var(--tempo-select) var(--ease-film) both;
+  }
+  [data-edit="cutout"]:has(#tap-2:checked) .edit-photos > img:nth-child(2) {
+    animation: lift-selection var(--tempo-select) var(--ease-film) both;
+    filter: drop-shadow(0 8px 8px #081e3640);
+  }
+  @keyframes finish-outline { 0%, 15% { opacity: 1 } 50%, 100% { opacity: 0 } }
+  @keyframes lift-selection {
+    0%, 42% { transform: none }
+    100% { transform: translateY(-10px) }
+  }
+}
 
 /* Two panes, one for the rim and one for the centre. Each clips two halves. */
 [data-edit="detail"] button { cursor: none }
@@ -1308,37 +1472,26 @@ td { color: var(--text) }
     radial-gradient(ellipse 37% 6% at 47% 80%, #381e1280, transparent);
 }
 [data-edit="subject"]:has([type="checkbox"]:checked):not(:has([value="clear"]:checked)) .edit-photos::before { opacity: 1 }
-[data-edit="subject"] img:first-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%) }
 [data-edit="subject"] img, [data-edit="subject"] .edit-photos::before { transform-origin: 20% 85% }
 [data-edit="subject"] img:nth-child(2) { visibility: hidden }
 [data-edit="subject"]:has([type="checkbox"]:checked) img:first-child {
-  visibility: hidden; opacity: 0; clip-path: polygon(15% 6%, 76% 1%, 78% 12%, 17% 17%);
+  opacity: 0;
 }
 [data-edit="subject"]:has([type="checkbox"]:checked) .edit-photos::before,
 [data-edit="subject"]:has([type="checkbox"]:checked) img:nth-child(2) {
-  visibility: visible; transform: translate(1%, 4%) scale(1.075);
+  visibility: visible;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Keep the cutout aligned until the edge clears the ears. */
-  [data-edit="subject"] img:first-child {
-    transition: clip-path .46s var(--ease) .22s, opacity .18s .18s, visibility 0s .18s;
-  }
-  [data-edit="subject"]:has([type="checkbox"]:checked) img:first-child {
-    transition: clip-path .58s cubic-bezier(.28,.65,.3,1), opacity .2s .33s, visibility 0s .53s;
-  }
-  [data-edit="subject"] img:nth-child(2), [data-edit="subject"] .edit-photos::before {
-    transition: transform .32s var(--ease), visibility 0s .68s, opacity .28s;
+  [data-edit="subject"]:has([type="checkbox"]:checked) img:first-child, [data-edit="subject"] .edit-photos::before {
+    transition: opacity var(--tempo-select) var(--ease-soft);
   }
   [data-edit="subject"]:has([type="checkbox"]:checked) .edit-photos::before,
   [data-edit="subject"]:has([type="checkbox"]:checked) img:nth-child(2) {
-    transition: transform .38s var(--ease) .36s, visibility 0s, opacity .28s;
+    animation: lift-subject var(--tempo-select) var(--ease-film) both;
   }
-  @supports (animation-timeline: view()) {
-    [data-edit="subject"] .edit-photos { view-timeline: --woodland }
-    [data-edit="subject"] img, [data-edit="subject"] .edit-photos::before {
-      animation: woodland auto linear both; animation-timeline: --woodland; animation-range: entry 0% entry 90%;
-    }
-    @keyframes woodland { from { scale: 1.14; translate: -2% 2% } }
+  @keyframes lift-subject {
+    0%, 40% { transform: none }
+    100% { transform: translateY(6px) scale(1.03) }
   }
 }
 .grounds { display: none; justify-content: center; flex-wrap: wrap; margin-top: .25rem; gap: .4rem }

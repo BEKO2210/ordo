@@ -208,6 +208,9 @@ class Page:
                 sizes = "(min-width: 1380px) 253px, (min-width: 760px) 18.4vw, (min-width: 470px) 191px, 40.5vw"
             else:
                 sizes = "(min-width: 1380px) 280px, (min-width: 760px) 20.3vw, 41vw"
+        # Large layouts and phones requesting desktop mode use wider slots.
+        # Eager images share the exact same candidate sizes as their preload.
+        sizes = "(min-width: 1500px) 432px, (pointer: coarse) and (min-width: 760px) and (max-aspect-ratio: 11/20) 432px, " + sizes
         sources = {fmt: ", ".join(f"{prefix}{w}.{fmt} {w}w" for w, _ in dims)
                    for fmt in pictures.FORMATS}
         w, h = dims[0]
@@ -218,6 +221,8 @@ class Page:
         if "inset" in style.split():
             sizes = "(min-width: 621px) 240px, (min-width: 377px) 288px, 77vw"
         src, candidates, sizes, w, h = self.image_data(name, sizes)
+        if not eager:
+            sizes = "auto, " + sizes
         alt = "" if decorative else escape(ALT[name][self.i])
         loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
         label = self.design_label(name) if "inset" in style.split() else ""

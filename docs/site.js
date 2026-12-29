@@ -1,5 +1,65 @@
 // The same file prepares two light masks and a depth plane off the main thread.
-let script, reduce;
+let script, reduce, currentArrival;
+const waiting = new Set();
+
+function tempo(name) {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tempo-' + name));
+}
+
+function easing(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue('--ease-' + name).trim();
+}
+
+// A second illustration stays still until the first has left or settled.
+// Check visibility again on handover. Never replay a scene that went past.
+function onArrival(scene, duration, start, finish) {
+  let timer, done = false;
+  function skip() {
+    if (done) return;
+    done = true;
+    waiting.delete(resume);
+    first.disconnect();
+    clearTimeout(timer);
+    reduce.removeEventListener('change', skip);
+    document.removeEventListener('visibilitychange', skip);
+    finish();
+    if (currentArrival === skip) {
+      currentArrival = null;
+      waiting.forEach(wake => wake());
+      waiting.clear();
+    }
+  }
+  function resume() {
+    if (done) return;
+    first.disconnect();
+    first.observe(scene);
+  }
+  const first = new IntersectionObserver(entries => {
+    const entry = entries.at(-1);
+    if (done) return;
+    if (!entry.isIntersecting) {
+      if (currentArrival === skip || entry.boundingClientRect.bottom <= 0) skip();
+      return;
+    }
+    if (currentArrival === skip || entry.intersectionRatio < .15) return;
+    if (document.hidden) return skip();
+    if (currentArrival) {
+      waiting.add(resume);
+      return;
+    }
+    currentArrival = skip;
+    document.addEventListener('visibilitychange', skip);
+    timer = setTimeout(skip, duration);
+    start();
+  }, {threshold: [0, .15]});
+  if (reduce.matches) skip();
+  else {
+    reduce.addEventListener('change', skip);
+    first.observe(scene);
+  }
+  return skip;
+}
+
 if (typeof document === 'undefined') {
   self.onmessage = async ({data}) => {
     try {
@@ -56,28 +116,6 @@ function setup() {
     sections.forEach(section => observer.observe(section));
   }
 
-  // An offscreen phone must never fly over the article during a page change.
-  for (const event of ['pageswap', 'pagereveal']) {
-    window.addEventListener(event, ({viewTransition}) => {
-      if (!viewTransition) return;
-      const phone = document.querySelector('.phone-window');
-      const next = document.querySelector('.onward .sample');
-      if (event === 'pageswap' && next && phone?.getBoundingClientRect().bottom < 0 &&
-          next.getBoundingClientRect().top < innerHeight && next.getBoundingClientRect().bottom > 0) {
-        next.style.viewTransitionName = 'phone';
-        viewTransition.finished.finally(() => next.style.removeProperty('view-transition-name'));
-      }
-      for (const element of document.querySelectorAll('header, .phone-window')) {
-        const box = element.getBoundingClientRect();
-        const visible = Math.min(innerHeight, box.bottom) - Math.max(box.top, 0);
-        if (visible < .65 * box.height) {
-          element.style.viewTransitionName = 'none';
-          viewTransition.finished.finally(() => element.style.removeProperty('view-transition-name'));
-        }
-      }
-    });
-  }
-
   // Wake interactive scenes once, just before arrival. Each controls its own
   // finite animation, which may run only while visible in the foreground.
   if (!('IntersectionObserver' in window)) {
@@ -101,36 +139,54 @@ function setup() {
     });
     function prepareScenes(entries, nearby) {
       for (const {target, isIntersecting} of entries) {
-        // Release the many scroll timelines of the stacks and folder when
-        // they are far away. CSS alone still drives both without scripting.
-        if (target.matches('.map, .stage')) {
-          target.classList.toggle('distant', !isIntersecting);
-          continue;
-        }
         if (!isIntersecting) continue;
         nearby.unobserve(target);
         target.querySelectorAll('source[data-defer]').forEach(el => el.remove());
-        if (target.hasAttribute('data-vault')) initVault(target);
         if (target.hasAttribute('data-portrait')) initPortrait(target);
         if (target.hasAttribute('data-commands')) initCommands(target);
         if (target.hasAttribute('data-tools')) initTools(target);
-        if (target.hasAttribute('data-cast')) initCast(target);
         if (target.hasAttribute('data-eq')) initEqualizer(target);
         observer.observe(target);
       }
     }
     const nearby = new IntersectionObserver(prepareScenes, {rootMargin: '320px 0px'});
-    document.querySelectorAll('.map, .stage, .photos .pair, [data-vault], [data-commands], [data-tools], [data-cast], [data-eq]').forEach(scene => nearby.observe(scene));
+    // Set the resting poses before a flick can bring them into view.
+    document.querySelectorAll('.map').forEach(initStorage);
+    for (const tv of document.querySelectorAll('[data-cast]')) {
+      initCast(tv);
+      observer.observe(tv);
+    }
+    for (const vault of document.querySelectorAll('[data-vault]')) {
+      initVault(vault);
+      observer.observe(vault);
+    }
+    for (const art of document.querySelectorAll('.pair, .inset, .onward .sample, .cmd-sheet')) {
+      art.classList.add('awaiting');
+      const finish = onArrival(art, tempo('enter'), () => art.classList.replace('awaiting', 'arriving'),
+        () => art.classList.remove('awaiting', 'arriving'));
+      art.addEventListener('focusin', finish, {once: true});
+      art.addEventListener('pointerdown', finish, {once: true});
+    }
+    document.querySelectorAll('.photos .pair, [data-commands], [data-tools], [data-eq]').forEach(scene => nearby.observe(scene));
     // Give the worker time to decode both photos before the print opens.
     const portrait = document.querySelector('[data-portrait]');
     if (portrait) new IntersectionObserver(prepareScenes, {rootMargin: '900px 0px'}).observe(portrait);
   }
 }
 
+function initStorage(scene) {
+  const stacks = scene.querySelectorAll('.tower');
+  scene.classList.add('raised');
+  onArrival(scene, tempo('enter') * stacks.length,
+    () => scene.classList.replace('raised', 'settling'),
+    () => scene.classList.remove('raised', 'settling'));
+}
+
 // The opening gesture is just a timer. No camera, biometrics or device APIs.
 function initVault(scene) {
   const field = scene.querySelector('.fingerprint');
   const names = scene.querySelector('.documents');
+  const hold = tempo('hold');
   field.disabled = false;
   let timer, press, closing;
   function cancel() {
@@ -145,26 +201,19 @@ function initVault(scene) {
     names.setAttribute('aria-hidden', !open);
   }
   // Shut once on arrival. Scrolling back cannot unlock the vault.
-  const first = new IntersectionObserver(([entry]) => {
-    if (entry.intersectionRatio >= .95) finishPreview();
-  }, {threshold: .95});
-  function finishPreview() {
-    first.disconnect();
-    scene.classList.remove('preview');
-  }
-  if (!reduce.matches) {
-    scene.classList.add('preview');
-    first.observe(field);
-    reduce.addEventListener('change', finishPreview, {once: true});
-  }
+  scene.classList.add('preview');
+  const finishPreview = onArrival(scene, tempo('vault'),
+    () => scene.classList.replace('preview', 'sealing'),
+    () => scene.classList.remove('preview', 'sealing'));
   function start(id) {
     if (press != null) return;
     finishPreview();
+    scene.classList.add('manual');
     press = id;
     closing = scene.classList.contains('unlocked');
     if (closing) return;
     scene.classList.add('holding');
-    timer = setTimeout(() => show(true), 700);
+    timer = setTimeout(() => show(true), hold);
   }
   function end(id) {
     if (press !== id) return;
@@ -210,7 +259,7 @@ async function lightLayers(images, limit) {
   const width = Math.min(images[0].width, limit);
   const height = Math.round(width * images[0].height / images[0].width);
   const canvas = new OffscreenCanvas(width, height);
-  const gl = canvas.getContext('webgl2', {antialias: false, depth: false});
+  const gl = canvas.getContext('webgl2', {antialias: false, depth: false, failIfMajorPerformanceCaveat: true});
   if (!gl) return;
   const program = gl.createProgram();
   function shader(type, source) {
@@ -290,14 +339,32 @@ async function lightLayers(images, limit) {
   self.postMessage({depth, masks}, [depth]);
 }
 
-// Exact solution of a critically damped unit spring. No frame-rate-dependent
-// easing, and no integration of a long pause after switching tabs.
-function spring(position, velocity, target, frequency, seconds) {
-  const offset = position - target;
-  const impulse = velocity + offset * frequency;
-  const decay = Math.exp(-frequency * seconds);
-  return [target + (offset + impulse * seconds) * decay,
-          (velocity - frequency * impulse * seconds) * decay];
+// Position is film time in ms. A millisecond of wall time can buy at most
+// one millisecond of film. Brake early enough to arrive at rest, including
+// when the scroll target changes direction. The beats ease separately.
+function follow(position, velocity, target, elapsed, ramp) {
+  // A new target can be inside the current braking distance, for example
+  // on a reversal. Decelerate first, without an instantaneous velocity reset.
+  if (Math.sign(target-position) === Math.sign(velocity) || position === target) {
+    const stop = position + velocity * Math.abs(velocity) * ramp / 2;
+    if ((stop - target) * velocity > 1e-8) {
+      const dt = Math.min(elapsed, Math.abs(velocity)*ramp);
+      const next = velocity - Math.sign(velocity) * dt/ramp;
+      return [position + (velocity + next)*dt/2, next];
+    }
+  }
+  const direction = Math.sign(target - position) || Math.sign(velocity);
+  const distance = Math.abs(target - position);
+  const speed = velocity * direction;
+  const acceleration = 1 / ramp;
+  const dv = acceleration * elapsed;
+  // Trapezoidal travel this frame + braking distance after this frame.
+  const safe = Math.sqrt(Math.max(0, dv*dv/4 + 2*acceleration*distance - dv*speed)) - dv/2;
+  const next = Math.max(speed - dv, Math.min(1, speed + dv, safe));
+  if (speed >= 0 && speed <= dv && distance <= dv*elapsed/2) return [target, 0];
+  const travel = (speed + next) * elapsed / 2;
+  if (travel >= distance && speed >= 0) return [target, 0];
+  return [position + direction * travel, direction * next];
 }
 
 function initPortrait(scene) {
@@ -311,15 +378,27 @@ function initPortrait(scene) {
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = (n, a, b) => { const x = clamp((n-a)/(b-a)); return x*x*(3-2*x); };
   const decimal = document.documentElement.lang === 'de' ? ',' : '.';
-  let layers = [], depth, pending, width, height, travel, start, active;
-  let p, v = 0, target, last, raf, idle, settling, manual, drag, held = false;
+  let layers = [], shade, depth, pending, width, height, travel, start, active;
+  let p, v = 0, target, last, raf, idle, manual, drag, held = false;
+  let opening, openSpeed = 0, openTarget, reverseOpen = 1;
   let value, amount = 0, step, breath = 0, previousY, press, lastOpen;
-  let forward = true, reverseScale = 1, lastGesture;
-  // The pin begins at .47/1.47. Reserve most of it for the light, with a
-  // minimum time even between the first and last rounded values on the dial.
-  const openEnd = .20, lightStart = .40, lightEnd = .94, seconds = 1.84;
+  let forward = true, reverseScale = 1, lastGesture, finishing = false;
+  const openEnd = tempo('open'), pause = tempo('breath');
+  const selectStart = tempo('select-start'), selectEnd = selectStart + tempo('select');
+  const fadeEnd = selectEnd + tempo('circle-fade');
+  const lightStart = tempo('light-start'), end = lightStart + tempo('light');
+  const ramp = tempo('touch'), reflection = tempo('reflection');
 
   async function prepare() {
+    // A soft patch of the original delays the eyes even without WebGL,
+    // a worker or a cached response. Do not fetch a third photograph.
+    const before = get('.before');
+    if (before.cloneNode && CSS.supports('mask-image', 'radial-gradient(black,transparent)')) {
+      shade = before.cloneNode();
+      shade.className = 'shade';
+      shade.alt = '';
+      circle.before(shade);
+    }
     if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap || !CSS.supports('mask-size','cover') ||
         location.protocol === 'file:' || !document.createElement('canvas').getContext('bitmaprenderer')) return;
     const images = [get('.before'), after];
@@ -337,6 +416,8 @@ function initPortrait(scene) {
   }
 
   function installLayers() {
+    shade?.remove();
+    shade = undefined;
     depth = document.createElement('canvas');
     depth.width = pending.depth.width;
     depth.height = pending.depth.height;
@@ -358,119 +439,118 @@ function initPortrait(scene) {
     height = frame.offsetHeight;
     width = frame.offsetWidth;
     lastGesture = undefined;
-    // The spacer and the sticky inset use the same small viewport units.
-    travel = parseFloat(getComputedStyle(scene, '::after').height) || innerHeight * .84;
-    const top = parseFloat(getComputedStyle(get('.exposure')).top) || 0;
+    const pin = parseFloat(getComputedStyle(scene, '::after').height);
+    const top = parseFloat(getComputedStyle(get('.exposure')).top);
+    // Begin opening as the print enters.
+    const approach = Math.min(innerHeight * .82, pin * .5);
     start = scene.getBoundingClientRect().top + scrollY + scene.clientTop +
-      parseFloat(getComputedStyle(scene).paddingTop) - top - travel * .47;
-    travel *= 1.47;
+      parseFloat(getComputedStyle(scene).paddingTop) - top - approach;
+    travel = pin + approach;
   }
 
   function request() {
-    if (active && !raf) raf = requestAnimationFrame(render);
+    if ((active || finishing) && !document.hidden && !raf) raf = requestAnimationFrame(render);
   }
 
   function scroll() {
-    if (!active || previousY === scrollY) return;
+    // Fractional momentum tails must not defer settling for seconds.
+    if (!active || Math.abs(previousY - scrollY) < .1) return;
     const raw = clamp((scrollY - start) / travel);
     const down = previousY == null ? forward : scrollY > previousY;
+    if (p == null) opening = p = raw === 1 ? end : 0;
     if (down !== forward) {
       forward = down;
-      // When the animation has run ahead during a pause, map the return
-      // journey from the displayed frame, not the old scroll position.
-      if (!down) reverseScale = (p ?? raw) / (clamp((previousY - start) / travel) || 1);
-      settling = false;
-      v = 0;
+      if (!down) {
+        const from = clamp((previousY - start) / travel) || 1;
+        reverseScale = p / from;
+        reverseOpen = opening / from;
+      }
     }
     previousY = scrollY;
-    if (manual != null && raw <= .01 && !drag && !held) {
-      // Rejoin the return journey at the exposure the visitor actually sees.
+    if (manual != null && !raw && !drag && !held) {
+      // Invert the light easing before handing the dial back to the film.
+      p = lightStart + (end-lightStart) * (.5 - Math.sin(Math.asin(1-2*amount)/3));
+      if (opening >= openEnd) {
+        opening = Math.max(openEnd, p);
+        openSpeed = 0;
+      }
       manual = undefined;
-      p = lightStart + amount * (lightEnd - lightStart);
       v = 0;
     }
     if (manual != null) return;
     clearTimeout(idle);
-    // At rest the print may be ahead of the scroll. Don't pay that distance
-    // back when the next swipe continues in the same direction.
-    if (p == null) p = raw >= lightEnd ? 1 : Math.min(raw, openEnd);
-    if (raw === p && (p === 0 || p === 1)) {
-      target = p;
-      return;
+    target = forward ? Math.max(p, raw*end) : Math.min(p, raw*reverseScale);
+    openTarget = forward ? Math.max(opening, raw*end) : Math.min(opening, raw*reverseOpen);
+    if (raw > 0 && raw < 1) {
+      idle = setTimeout(() => {
+        if (!active || manual != null) return;
+        // An early stop finishes the opening alone.
+        if (forward) target = raw < .2 && p <= selectStart ? selectStart : end;
+        else target = raw < .2 ? 0 : (p < lightStart ? selectStart : end);
+        openTarget = target === selectStart ? openEnd : target;
+        if (!forward) {
+          reverseScale = target / raw;
+          reverseOpen = openTarget / raw;
+        }
+        request();
+      }, pause);
     }
-    if (forward) target = Math.max(p, raw, settling ? target : 0);
-    else target = Math.min(p, raw * reverseScale);
-    settling = settling && forward && target === 1;
-    idle = setTimeout(() => {
-      if (!active || manual != null) return;
-      if (raw >= openEnd && (forward || p >= openEnd)) target = 1;
-      else target = forward && raw > .01 ? openEnd : 0;
-      if (!forward && raw) reverseScale = target / raw;
-      if ((target-p)*v < 0) v = 0;
-      settling = true;
-      request();
-    }, 140);
     request();
   }
 
   function render(now) {
     raf = 0;
-    if (!active) return;
-    const dt = Math.max(0, Math.min(.05, (now - (last || now - 16)) / 1000));
+    if ((!active && !finishing) || document.hidden) return;
+    const dt = Math.max(0, Math.min(34, last ? now-last : 1000/60));
     last = now;
     const interactive = manual != null || held;
-    if (!interactive) {
-      const rate = settling ? 12 : Math.abs(target-p) > .18 ? 17 : 35;
-      const [next, speed] = spring(p, v, target, rate, dt);
-      const pace = p < lightStart ? Math.min(lightStart, p + dt) :
-        p < lightEnd ? p + dt * (lightEnd-lightStart)/seconds : 1;
-      p = p <= target ? Math.min(next, pace, target) : Math.max(next, target);
-      v = p === next ? speed : (lightEnd-lightStart)/seconds;
-      if ((p >= lightEnd && target === 1) || (Math.abs(p-target) < .00025 && Math.abs(v) < .01)) {
-        p = target;
-        v = 0;
-      } else request();
+    if (!interactive && (p !== target || v)) {
+      [p,v] = follow(p, v, target, dt, ramp);
+      if (p !== target || v) request();
     }
-    const progress = interactive ? 1 : clamp(p);
-    const open = ease(progress, .01, openEnd);
-    const light = clamp((progress-lightStart)/(lightEnd-lightStart));
+    if ((!interactive || opening < openEnd) && (opening !== openTarget || openSpeed)) {
+      [opening,openSpeed] = follow(opening, openSpeed, openTarget, dt, ramp);
+      if (opening !== openTarget || openSpeed) request();
+    }
+    if (!raf) finishing = false;
+    const progress = manual != null && opening >= openEnd ? end : p;
+    const open = ease(opening, 0, openEnd);
+    const light = ease(progress, lightStart, end);
     const to = held ? 0 : (manual ?? light);
     const was = amount;
-    amount = interactive && !drag ? to + (amount-to)*Math.exp(-dt*24) : to;
-    if (Math.abs(to-amount) < .001) amount = to;
-    else request();
+    amount = to;
     if (lastOpen !== open) {
       lastOpen = open;
-      const approach = 'translateY(' + (-19*(1-open)) + '%) ';
-      frame.style.transform = approach + 'scale(' + (.39 + .61*open) + ')';
-      roll.style.transform = approach + 'scale(' + (.39 - .11*open) + ')';
-      roll.style.opacity = 1 - ease(open, .12, .9);
+      frame.style.transform = 'scale(' + (.70 + .30*open) + ')';
+      roll.style.transform = 'translateY(' + (-12*open) + 'px) scale(.78)';
+      roll.style.opacity = 1 - ease(open, 0, .58);
     }
-    const gesture = Math.max(.205, Math.min(.90, progress));
-    if (lastGesture !== gesture) {
+    const gesture = Math.max(selectStart, Math.min(end, progress));
+    if (lastGesture !== gesture || interactive) {
       lastGesture = gesture;
-      const select = ease(gesture, .235, .315);
-      circle.style.opacity = select * (1-ease(gesture,.41,.56));
-      circle.style.transform = 'scale(' + (.075 + .925*select) + ')';
-      const finger = ease(gesture,.205,.245) * (1-ease(gesture,.78,.90));
-      touch.style.opacity = finger;
-      const toScale = ease(gesture, .31, lightStart);
-      const x = width*.545 + toScale*(-width*.045 + 74 - 160*light) - 48*Math.sin(Math.PI*toScale);
-      const y = height*(.30+.7*toScale) + 68*toScale;
-      touch.style.transform = `translate3d(${x}px,${y}px,0) scale(${.64 + .36*finger})`;
+      const select = ease(gesture, selectStart, selectEnd);
+      circle.style.opacity = interactive ? 0 : select * (1-ease(gesture,selectEnd,fadeEnd));
+      // Keep the fingertip near the cheek.
+      circle.style.transform = 'scale(' + (.64 + .36*select) + ')';
+      const finger = ease(select,0,.17) * (1-ease(select,.68,1));
+      touch.style.opacity = interactive ? 0 : finger;
+      const x = width * (.545 + .158 * select);
+      const y = height * (.30 + .19 * select);
+      touch.style.transform = `translate3d(${x}px,${y}px,0)`;
     }
     // A worker that finishes late joins at the next exact endpoint.
     const install = pending && (amount === 0 || amount === 1);
     if (install) installLayers();
     if (install || value == null || amount !== was) {
+      if (shade) shade.style.opacity = .76 * ease(amount,0,.4) * (1-ease(amount,.48,1));
       const n = layers.length + 1;
       layers.forEach((layer,i) => { layer.style.opacity = amount === 1 ? 0 : clamp(amount*n-i); });
       after.style.opacity = clamp(amount*n-n+1);
       ticks.style.transform = 'translateX(' + (-160*amount) + 'px)';
     }
-    if (was < 1 && amount === 1 && !interactive) breath = now;
+    if (active && was < 1 && amount === 1 && !interactive) breath = now;
     if (depth && breath) {
-      const phase = clamp((now-breath)/1350);
+      const phase = clamp((now-breath)/reflection);
       const pulse = interactive || amount < 1 || phase === 1 ? 0 : Math.sin(Math.PI*phase)**2;
       depth.style.opacity = pulse;
       depth.style.transform = !pulse ? 'none' : `translateX(${Math.sin(phase*Math.PI*4)*.35}px) scale(${1+.006*pulse})`;
@@ -483,12 +563,12 @@ function initPortrait(scene) {
       label.textContent = (Number(value) ? '+' : '') + value.replace('.', decimal);
       ruler.setAttribute('aria-valuenow', value);
     }
-    const current = progress < .235 ? 0 : progress < lightStart ? 1 : 2;
+    const current = progress <= selectStart ? 0 : progress < lightStart ? 1 : 2;
     if (step !== current) {
       step = current;
       steps.forEach((el,i) => el.classList.toggle('lit', step === i));
     }
-    // Time spent looking at a still frame does not advance the next gesture.
+    // Ignore time spent at rest.
     if (!raf) last = 0;
   }
 
@@ -506,28 +586,29 @@ function initPortrait(scene) {
     if (!active) {
       if (depth) depth.style.opacity = 0;
       clearTimeout(press);
-      cancelAnimationFrame(raf);
       clearTimeout(idle);
+      cancelAnimationFrame(raf);
       raf = last = breath = 0;
       held = false;
       drag = undefined;
-      if (!document.hidden) {
-        p = undefined;
-        forward = true;
-        settling = false;
-        reverseScale = 1;
-      }
-      v = 0;
+      // Keep lighting the print as it leaves.
+      finishing = motion.matches && !document.hidden && manual == null &&
+        p != null && p !== end && scrollY >= start + travel;
+      if (finishing) { openTarget = target = end; request(); }
       return;
     }
+    finishing = false;
     measure();
-    previousY = undefined;
+    // Scrolling while out of view decides the direction as well.
+    if (Math.abs(previousY - scrollY) < .1) previousY = undefined;
     scroll();
     request();
   }
 
   function take(n) {
     clearTimeout(idle);
+    // The dial overrides only the light.
+    if (opening < openEnd) openTarget = openEnd;
     manual = clamp(n);
     request();
   }
@@ -561,12 +642,12 @@ function initPortrait(scene) {
     held = true;
     request();
   }
-  function release() { clearTimeout(press); held = false; request(); }
+  function release() { clearTimeout(press); held = false; lastGesture = undefined; request(); }
   frame.addEventListener('pointerdown', e => {
     if (e.isPrimary && !e.button && active && lastOpen === 1) {
       frame.setPointerCapture(e.pointerId);
       // A vertical swipe belongs to the page, including on the pinned photo.
-      if (e.pointerType === 'touch') press = setTimeout(hold, 125);
+      if (e.pointerType === 'touch') press = setTimeout(hold, ramp * .75);
       else hold();
     }
   });
@@ -597,136 +678,60 @@ function flyFiles(flight, forward) {
   const transfer = flight.querySelector('.cmd-transfer');
   const settled = getComputedStyle(transfer).getPropertyValue('--settled');
   info.setAttribute('aria-busy', 'true');
-  // Give the leading photo time to clear its row. The next row can launch
-  // sooner as it starts on the opposite side of the grid.
-  const startTime = i => Math.floor(i / 3) * 880 + i % 3 * 360;
-  const travel = 790, last = startTime(files.length - 1) + travel;
-  const duration = last + 340;
+  const duration = tempo('flight');
   const timing = {duration, direction: forward ? 'normal' : 'reverse'};
-  const back = [{offset: 0, transform: 'none'}];
-  const lip = [{offset: 0, transform: 'none'}, {offset: 310 / duration, transform: 'none', easing: 'ease-in-out'},
-    {offset: 670 / duration, transform: 'scale(1.05,.74)'}];
+  const ease = easing('film');
   files.forEach((file, i) => {
-    const start = startTime(i);
     const coord = name => Number(file.style.getPropertyValue('--' + name));
     const x = coord('x'), y = coord('y'), apex = coord('apex');
     const dock = coord('dock'), depth = coord('depth');
-    const bank = i % 3 - 1;
-    // The local coordinates are those of a 40 × 30 print. Percentages
-    // preserve its arc when the sheet resizes, without measuring layout.
-    const pose = (t, across, height, angle, scale = 1.2) => ({
-      offset: (start + t * travel) / duration,
-      transform: `translate(${(x+(dock-x)*across)*100/40}%,${height*100/30}%) rotate(${angle}deg) scale(${scale})`
+    const bank = i % 3 - 1, row = Math.floor(i / 3);
+    // Keep the grid legible at the crest. Each row has its own arc and
+    // the outer columns fan out a little before folding behind the lip.
+    // Sample in the print's 40 × 30 coordinates, so resizing needs no JS.
+    const height = (y + depth) / 2 - apex - row * 24;
+    const curve = Array.from({length: 21}, (_, k) => {
+      const t = k / 20, arc = 4 * t * (1 - t);
+      const left = x + (dock - x) * t + bank * 6 * arc;
+      const top = y + (depth - y) * t - height * arc;
+      return {offset: t, transform: `translate(${left*100/40}%,${top*100/30}%) rotate(${bank*12*t}deg)`};
     });
-    const up = y - apex, down = depth - apex;
-    const takeoff = pose(0, 0, y, 0, 1);
-    const landing = pose(1, 1, depth, bank * 12, 1);
-    file.animate([
-      {...takeoff, offset: 0}, takeoff,
-      pose(.12, .005, y-up*.22, -5, 1.1),
-      pose(.23, .01, y-up*.76, -8, 1.15),
-      pose(.31, .095, apex+up*.04, -9),
-      pose(.4, .26, apex, -5),
-      pose(.63, .73, apex, 7),
-      pose(.72, .87, apex+down*.05, 10),
-      pose(.8, .96, apex+down*.24, 10, 1.15),
-      pose(.9, .995, apex+down*.72, 6+bank*6, 1.07),
-      landing, {...landing, offset: 1}
-    ], timing);
-    const hit = start + travel;
-    back.push({offset: (hit - 100) / duration, transform: 'none', easing: 'ease-in'},
-      {offset: hit / duration, transform: `rotate(${bank * 2}deg) scale(1.02,.94)`, easing: 'ease-out'});
-    lip.push({offset: (hit - 100) / duration, transform: 'scale(1.05,.74)', easing: 'ease-in'},
-      {offset: hit / duration, transform: `rotate(${bank * 2}deg) scale(1.07,.6)`, easing: 'ease-out'});
+    file.animate(curve, {...timing, easing: ease});
   });
-  back.push({offset: 1, transform: 'none'});
-  lip.push({offset: (last + 200) / duration, transform: 'none'}, {offset: 1, transform: 'none'});
-  flight.querySelector('.cmd-back').animate(back, timing);
-  const cover = flight.querySelector('.cmd-lip').animate(lip, timing);
+  const cover = flight.querySelector('.cmd-lip').animate([
+    {transform: 'none', easing: ease},
+    {transform: 'translateY(3px)', offset: .62, easing: ease},
+    {transform: 'none'}
+  ], timing);
   transfer.animate([
     {offset: 0, transform: 'none'},
-    {offset: (last - 40) / duration, transform: 'none', easing: 'ease-in-out'},
+    {offset: 1 - tempo('enter') / duration, transform: 'none', easing: ease},
     {offset: 1, transform: settled}
   ], timing);
   flight.querySelector('.cmd-check').animate([
-    {offset: 0, opacity: 0}, {offset: (last + 150) / duration, opacity: 0}, {offset: 1, opacity: 1}
+    {offset: 0, opacity: 0}, {offset: .84, opacity: 0, easing: ease}, {offset: 1, opacity: 1}
   ], timing);
   cover.oncancel = cover.onfinish = () => info.removeAttribute('aria-busy');
 }
 
-// Measure the wrapped lines once. Reveal the original text without reflowing
-// the sheet or changing the accessible sentence for every keystroke.
 function initCommands(scene) {
-  if (!CSS.supports('selector(:has(*))')) return;
+  if (!CSS.supports('selector(:has(*))') || !Element.prototype.getAnimations || !Element.prototype.animate) return;
   const active = () => !reduce.matches && scene.classList.contains('is-active');
   const flights = scene.querySelectorAll('.cmd-flight');
   function cancelFlights() {
     for (const flight of flights) {
-      flight.getAnimations?.({subtree: true}).forEach(animation => animation.cancel());
+      flight.getAnimations({subtree: true}).forEach(animation => animation.cancel());
     }
   }
-  if (Element.prototype.getAnimations && Element.prototype.animate) {
-    for (const flight of flights) {
-      const details = flight.closest('.cmd-plan').querySelector('details');
-      details.querySelector('summary').addEventListener('click', () => {
-        if (!active()) return;
-        if (flight.getBoundingClientRect().top < 0) flight.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-        flyFiles(flight, !details.open);
-      });
-    }
-  }
-  let first = new IntersectionObserver(([entry]) => {
-    if (entry.intersectionRatio >= .18) type();
-  }, {threshold: .18});
-  let stop = () => {};
-  function type() {
-    stop();
-    first?.disconnect();
-    first = null;
-    if (!active()) return;
-    const selected = scene.querySelector('input:checked').value;
-    const panel = scene.querySelectorAll('.cmd-case')[selected];
-    if (panel.querySelector('details').open) return;
-    const text = panel.querySelector('.cmd-sentence span');
-    const range = document.createRange();
-    range.selectNodeContents(text);
-    const lines = [...range.getClientRects()];
-    const width = lines.reduce((sum, line) => sum + line.width, 0);
-    if (!width) return;
-    let delay = 0;
-    const covers = lines.map((line, i) => {
-      const count = Math.max(1, Math.round(text.textContent.length * line.width / width));
-      const cover = document.createElement('span');
-      cover.className = 'cmd-tail';
-      cover.style.cssText = `top:${100 * i / lines.length}%;height:${100 / lines.length}%;width:${line.width + 1}px;
-        --letters:${count};--duration:${count * 21}ms;--delay:${delay}ms`;
-      delay += count * 21;
-      return cover;
+  for (const flight of flights) {
+    const details = flight.closest('.cmd-plan').querySelector('details');
+    details.querySelector('summary').addEventListener('click', () => {
+      if (active()) flyFiles(flight, !details.open);
     });
-    stop = () => {
-      covers.forEach(cover => cover.remove());
-      stop = () => {};
-    };
-    covers.at(-1).addEventListener('animationend', stop, {once: true});
-    text.append(...covers);
-  }
-  function watch() {
-    if (active()) {
-      first?.observe(scene.querySelector('.cmd-body'));
-    } else {
-      first?.disconnect();
-      stop();
-      cancelFlights();
-    }
   }
   scene.addEventListener('change', cancelFlights);
-  scene.addEventListener('change', type);
-  scene.addEventListener('focusin', event => {
-    if (event.target.closest('.cmd-plan')) stop();
-  });
-  scene.addEventListener('scenechange', watch);
-  reduce.addEventListener('change', watch);
-  watch();
+  scene.addEventListener('scenechange', () => { if (!active()) cancelFlights(); });
+  reduce.addEventListener('change', cancelFlights);
 }
 
 // A short queue of round strokes changes from the app's selection tint to
@@ -738,7 +743,7 @@ function paintBrush(ctx, after, diameter, imageHeight, paint) {
   const sand = ctx.createPattern(ctx.canvas, 'no-repeat');
   ctx.clearRect(0, 0, width, height);
   ctx.lineCap = ctx.lineJoin = 'round';
-  const duration = 260;
+  const duration = tempo('breath');
   let strokes = [], path, frame;
 
   function draw(now, finish = false) {
@@ -810,9 +815,40 @@ function makeGlass(ring, before, after, d, w, h) {
   };
 }
 
-// The native switch still compares whole photographs without canvas or JS.
+// Touch browsers can drop :active during a long press. Track the physical
+// hold too, and release it if the gesture turns into a vertical scroll.
+function initAutoHold(button, scene) {
+  // Some touch browsers keep :active for a while after touchend.
+  button.dataset.tracked = '';
+  let heldKey;
+  const release = () => {
+    heldKey = undefined;
+    button.classList.remove('holding');
+  };
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button) return;
+    button.setPointerCapture(event.pointerId);
+    button.classList.add('holding');
+  });
+  button.addEventListener('contextmenu', event => event.preventDefault());
+  button.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    heldKey = event.key;
+    button.classList.add('holding');
+  });
+  button.addEventListener('keyup', event => { if (event.key === heldKey) release(); });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+    button.addEventListener(end, release);
+  }
+  scene.addEventListener('scenechange', release);
+}
+
+// The native switches still compare whole photographs without canvas or JS.
 function initTools(scene) {
-  for (const button of scene.querySelectorAll('.edit-photos button')) {
+  const hold = scene.querySelector('.edit-hold');
+  if (hold) initAutoHold(hold, scene);
+  for (const button of scene.querySelectorAll('.edit-photos button[hidden]')) {
     const pair = button.closest('[data-edit]');
     const lens = pair.dataset.edit === 'detail';
     const paint = pair.dataset.edit === 'object';
@@ -921,37 +957,47 @@ function initCast(scene) {
   const [seek, volume] = scene.querySelectorAll('input');
   if (!play.animate) return;
   const film = [];
+  const duration = tempo('film'), lightTime = tempo('tv'), displayTime = tempo('osd');
+  const ease = easing('film');
+  seek.max = duration / 1000;
   function track(selector, frames) {
-    const animation = find(selector).animate(frames, {duration: 12000, fill: 'both'});
+    const animation = find(selector).animate(frames, {duration, easing: ease, fill: 'both'});
     animation.pause();
     film.push(animation);
   }
-  track('.feature .lake', {transform: ['scale(1.09) translateX(3%)', 'scale(1.09) translateX(-3%)']});
-  track('.feature .pines', {transform: ['scale(1.25) translateX(-8%)', 'scale(1.25) translateX(8%)']});
-  track('.feature .sail', {transform: ['translateX(0)', 'translateX(-174%)']});
-  track('.feature i', {opacity: [0, .1, 1]});
-  track('.spill i', {opacity: [0, .3, 1]});
+  // Keep the landscape flat until Play or seek. The opening fade only
+  // needs the still frame, not five composited, paused movie tracks.
+  function prepareFilm() {
+    if (film.length) return;
+    track('.feature .lake', {transform: ['scale(1.09) translateX(3%)', 'scale(1.09) translateX(-3%)']});
+    track('.feature .pines', {transform: ['scale(1.25) translateX(-8%)', 'scale(1.25) translateX(8%)']});
+    track('.feature .sail', {transform: ['translateX(0)', 'translateX(-174%)']});
+    track('.feature i', {opacity: [0, .1, 1]});
+    track('.spill i', {opacity: [0, .3, 1]});
+    film[0].onfinish = () => {
+      seek.value = seek.max;
+      playing = false;
+      update();
+    };
+  }
   let playing = false, intro = [], timer, clock;
   function show(text) {
     clearTimeout(timer);
     osd.textContent = text;
-    timer = setTimeout(() => osd.textContent = '', 1250);
+    timer = setTimeout(() => osd.textContent = '', displayTime);
   }
   function update() {
     clearInterval(clock);
     const active = scene.classList.contains('is-active');
     const run = playing && active;
+    if (run) prepareFilm();
     play.setAttribute('aria-pressed', String(playing));
     play.setAttribute('aria-label', playing ? play.dataset.pause : play.dataset.play);
     for (const layer of film) run ? layer.play() : layer.pause();
-    if (run) clock = setInterval(() => seek.value = film[0].currentTime / 1000, 100);
+    if (run) clock = setInterval(() => seek.value = film[0].currentTime / 1000, seek.step * 1000);
   }
-  film[0].onfinish = () => {
-    seek.value = seek.max;
-    playing = false;
-    update();
-  };
   function position() {
+    if (+seek.value) prepareFilm();
     for (const layer of film) layer.currentTime = seek.value * 1000;
   }
   function endIntro() {
@@ -960,71 +1006,65 @@ function initCast(scene) {
       layer.cancel();
     }
     intro = [];
-    remote.style.pointerEvents = '';
   }
-  function cast(timeline) {
+  function cast(replay) {
     endIntro();
     seek.value = 0;
     position();
     playing = false;
     update();
     if (reduce.matches) return;
-    // Both screens hold the very same frame until the light fills the TV.
-    // Replay uses the document clock so it works without another scroll.
-    const timing = timeline
-      ? {timeline, rangeStart: 'entry 68%', rangeEnd: 'cover 46%'}
-      : {duration: 1680};
-    function light(selector, frames) {
-      intro.push(find(selector).animate(frames, {...timing, fill: 'both'}));
+    // Both screens hold one frame while its light spreads into the room.
+    // Keep the phone still so a touch can reach the controls at any time.
+    function light(selector, opacity) {
+      intro.push(find(selector).animate({opacity}, {duration: lightTime, easing: ease, fill: 'both'}));
     }
-    light('.mobile-film', {opacity: [1, 1, .9, 0, 0]});
-    remote.style.pointerEvents = 'none';
-    light('.remote', {opacity: [0, 0, 0, .25, 1]});
-    light('.beam', {
-      opacity: [0, .5, 1, .18, 0],
-      transform: ['scale(.05)', 'scale(.36)', 'scale(1)', 'scale(1)', 'scale(1)']
-    });
-    light('.feature', {opacity: [0, 0, .54, .96, 1]});
-    light('.glow', {
-      opacity: [0, 0, 1, .32, 0],
-      transform: ['scale(.1)', 'scale(.1)', 'scale(.86)', 'scale(1.7)', 'scale(2)']
-    });
-    light('.spill', {opacity: [0, 0, .13, .86, 1]});
-    light('.handset', {rotate: ['-6deg', '-4deg', '0deg']});
-    intro[0].onfinish = () => {
+    light('.mobile-film', [1, .75, .3, 0, 0]);
+    light('.remote', [0, 0, .36, .86, 1]);
+    light('.beam', [0, .18, .28, .09, 0]);
+    light('.feature', [0, 1]);
+    light('.glow', [0, .08, .22, .18, 0]);
+    light('.spill', [0, .1, .32, .78, 1]);
+    if (replay) intro[0].onfinish = () => {
       endIntro();
       playing = true;
       update();
     };
   }
+  scene.classList.add('ready', 'standby');
+  const finishPreview = onArrival(scene, lightTime, () => cast(false), () => {
+    scene.classList.remove('standby');
+    endIntro();
+  });
+  function interact() {
+    finishPreview();
+    endIntro();
+  }
   scene.addEventListener('scenechange', () => {
     if (!scene.classList.contains('is-active')) {
-      if (intro[0]?.timeline === document.timeline) endIntro();
+      playing = false;
+      endIntro();
       clearTimeout(timer);
       osd.textContent = '';
     }
     update();
   });
   reduce.addEventListener?.('change', () => { endIntro(); playing = false; update(); });
-  remote.addEventListener('focusin', endIntro);
-  find('.recast').onclick = () => { cast(); if (reduce.matches) show('0:00'); };
+  remote.addEventListener('focusin', interact);
+  find('.recast').onclick = () => { finishPreview(); cast(true); if (reduce.matches) show('0:00'); };
   play.onclick = () => {
-    endIntro();
-    if (+seek.value >= 12) { seek.value = 0; position(); }
+    interact();
+    if (+seek.value >= +seek.max) { seek.value = 0; position(); }
     playing = !playing;
     update();
     show(play.dataset[playing ? 'play' : 'pause']);
   };
   seek.oninput = () => {
-    endIntro();
+    interact();
     position();
     show('0:' + String(Math.floor(seek.value)).padStart(2, '0'));
   };
-  volume.oninput = () => { endIntro(); show(volume.value + ' %'); };
-  scene.classList.add('ready');
-  if (!reduce.matches && 'ViewTimeline' in window && CSS.supports('animation-range: entry 68% cover 46%')) {
-    cast(new ViewTimeline({subject: find('.room')}));
-  }
+  volume.oninput = () => { interact(); show(volume.value + ' %'); };
 }
 
 // Ten bands. Keep the same phases while changing the amplitude of each

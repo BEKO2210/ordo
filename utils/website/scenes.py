@@ -47,9 +47,9 @@ def portrait(p, media=MEDIA):
             "In the new design, look for Circle under “Only a part”.")
         preview = f"<p>{p.release_label()}{tool}</p>"
     exposure = t("Belichtung", "Exposure")
-    return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="exposure">
+    return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="print-track"><div class="exposure">
+<div class="neighbours" aria-hidden="true"><div class="album-strip"></div></div>
 <div class="lightbox">
-<div class="album-strip" aria-hidden="true"></div>
 <div class="frame" data-label="{t("Gedrückt halten für das Original", "Hold to see the original")}">
 {image("before", t("Porträt am Meer mit dem Gesicht im Schatten", "A seaside portrait with the face in shadow"))}
 {image("after", t("Dasselbe Porträt mit aufgehelltem Gesicht", "The same portrait with the face brightened"))}
@@ -58,22 +58,22 @@ def portrait(p, media=MEDIA):
 <ellipse rx="255" ry="413"/><ellipse rx="102" ry="165" stroke-dasharray="6 10" opacity=".42"/>
 </g></svg>
 </div>
+<i class="touchpoint" aria-hidden="true"></i>
+</div></div></div>
+<div class="recipe">
+<h2>{heading}</h2>
 <div class="meter">
 <div class="ruler" role="slider" aria-label="{exposure}" aria-valuemin="0" aria-valuemax="1.6" aria-valuenow="1.6" tabindex="0">
 <span>{exposure}</span><b>{t("+1,6","+1.6")}</b>
 <div aria-hidden="true"><i></i></div></div>
 <p class="compare-hint">{t("Skala ziehen · Foto zum Vergleich halten", "Drag the scale · Hold the photo to compare")}</p>
 </div>
-<i class="touchpoint" aria-hidden="true"></i>
-</div>
-<div class="recipe">
-<h2>{heading}</h2>
 <ol>{''.join(f"<li>{s}</li>" for s in steps)}</ol>
 <p>{brush}</p>
 <details><summary>{t("Alle Einstellungen", "Edit details")}{icon("down")}</summary>
 <p>{settings}</p>{preview}
 <p>{t("Fiktives Porträt. In Ordo von Hand bearbeitet, ohne KI.", "Fictional portrait. Edited by hand in Ordo, without AI.")}</p></details>
-</div></div></section>'''
+</div></section>'''
 
 
 def storage(p):
@@ -100,22 +100,14 @@ def storage(p):
 
     stacks = []
     for i, (kind, label, size, files) in enumerate(groups):
-        # Move small SVGs independently so a falling slab never repaints the
-        # whole tower. Vertical margins are relative to the 120-unit width,
-        # translations to each slab's own 70-unit height.
-        dx = (30, -15, 15, -30)[i]
-        slabs = []
-        for j in range(size):
-            top = (150 - 21*j) * 100 / 120
-            fall = (19*j - 168) * 100 / 70
-            slabs.append(f'<svg viewBox="0 150 120 70" aria-hidden="true" '
-                         f'style="margin-top:{top:g}%;--fall:{fall:.2f}%;--step:{len(groups)*j+i}%"><use href="#slab"/></svg>')
+        # A stack settles as one unit. The shadow stays on the ground.
+        slabs = "".join(f'<use href="#slab" y="{-21*j}"/>' for j in range(size))
         items = "".join(f'<li>{name} <span>{amount(mb)}</span></li>' for mb, name in sorted(files, reverse=True))
         stacks.append(f'''<input type="radio" name="stack" id="stack-{kind}" aria-describedby="top-{kind}"{" checked" if not i else ""}>
-<label class="tower {kind}" for="stack-{kind}" style="--x:{dx}%">
-<svg viewBox="0 0 120 242" aria-hidden="true" style="--step:{i}%">
+<label class="tower {kind}" for="stack-{kind}" style="--order:{i}">
+<svg viewBox="0 0 120 242" aria-hidden="true">
 <path d="M3 199 58 176 117 199 61 227Z" fill="#060d2d" filter="url(#ground)"/></svg>
-{"".join(slabs)}
+<svg viewBox="0 0 120 242" aria-hidden="true">{slabs}</svg>
 <b>{size} GB</b><span>{label}</span></label>
 <ol id="top-{kind}" aria-label="{label}">{items}</ol>''')
     return f'''<figure class="map">

@@ -84,6 +84,15 @@ class WebsiteExamplesTest(unittest.TestCase):
                 for i, section in enumerate(sections):
                     self.assertRegex(section, r"<(svg|img|table|figure)\b", (key, lang, i))
 
+    def test_gallery_uses_a_different_photo_for_the_editor_example(self):
+        for lang in site.LANGS:
+            page = site.Page("gallery", lang, [])
+            html = page.article()
+            self.assertEqual(html.count("data-portrait"), 1)
+            article = html.split('<article class="prose">')[1].split('</article>')[0]
+            self.assertNotIn("media/site/face-", article)
+            self.assertIn(page.shot("editor-local", "inset inset-editor-local"), article)
+
     def test_real_equalizer_presets_and_drawing(self):
         settings = site.DOCS.parent / "app/src/main/java/me/zhanghai/android/files/player/AudioSettings.kt"
         source = settings.read_text(encoding="utf-8")

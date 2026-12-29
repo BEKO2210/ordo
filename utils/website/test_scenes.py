@@ -102,18 +102,18 @@ class SceneTest(unittest.TestCase):
                 gb = int(re.search(r"<b>(\d+) GB</b>", col)[1])
                 self.assertEqual(gb, col.count('href="#slab"'))
 
-    def test_storage_builds_from_the_base_one_layer_at_a_time(self):
-        chart = scenes.storage(site.Page("home", "de", []))
-        slabs = re.findall(r'<svg viewBox="0 150 120 70" aria-hidden="true" '
-                           r'style="margin-top:([\d.]+)%;--fall:(-[\d.]+)%;--step:(\d+)%"><use href="#slab"/></svg>', chart)
-        self.assertEqual(len(slabs), chart.count('href="#slab"'))
-        self.assertEqual(len(slabs), len({step for _, _, step in slabs}))
-        order = sorted((int(step), float(y), float(fall)) for y, fall, step in slabs)
-        self.assertEqual([125 - 17.5*i for i in range(8)], sorted({y for _, y, _ in order}, reverse=True))
-        self.assertTrue(all(fall < 0 for _, _, fall in order))
-        for (_, y, fall), (_, next_y, next_fall) in zip(order, order[1:]):
-            self.assertLessEqual(next_y, y)
-            self.assertLessEqual(fall, next_fall)
+    def test_storage_settles_one_whole_stack_at_a_time(self):
+        for lang in site.LANGS:
+            chart = scenes.storage(site.Page("home", lang, []))
+            towers = re.findall(r'<label class="tower .*?</label>', chart, re.S)
+            self.assertEqual(4, len(towers))
+            for i, tower in enumerate(towers):
+                self.assertIn(f'style="--order:{i}"', tower)
+                shadow, stack = re.findall(r'<svg .*?</svg>', tower, re.S)
+                self.assertIn('filter="url(#ground)"', shadow)
+                offsets = re.findall(r'<use href="#slab" y="(-?\d+)"/>', stack)
+                size = int(re.search(r"<b>(\d+) GB</b>", tower)[1])
+                self.assertEqual(list(map(int, offsets)), [-21*j for j in range(size)])
 
     def test_stack_controls_point_to_their_three_largest_files(self):
         for lang in site.LANGS:
@@ -174,7 +174,7 @@ class SceneTest(unittest.TestCase):
             self.assertEqual(frame.count('<picture>'), 2)
             self.assertNotRegex(frame, r'<(button|input|path|line|text)\b|divider')
             self.assertIn('class="compare-hint"', page)
-            self.assertLess(page.index('</svg>\n</div>\n<div class="meter">'), page.index('class="ruler"'))
+            self.assertLess(page.index('<div class="recipe">'), page.index('class="ruler"'))
             self.assertIn('name="edit-tool"', page)
 
 
