@@ -119,7 +119,7 @@ sleep 3; guard
 # Samsung names the alias as the front screen, the emulator its target: both are the music start screen.
 music_screen() { on viewer.audio.MusicLauncherActivity || on launcher.MusicAlias; }
 check "the music icon opens its own screen" music_screen
-# The first tab: the last one (Folders) starts beyond a portrait phone's right edge (A15, 25.11.2026).
-check "the music library shows its tabs" eval 'ui has tabs && ui has "Titel|Songs"'
+# Its songs under the ways into the library (new design) or the first tab: the last one starts beyond a phone's edge.
+check "the music library shows its songs" eval '{ ui has areaAlbums || ui has tabs; } && ui has "Titel|Songs"'
 a shell am force-stop "$PKG"
 finish

@@ -30,7 +30,7 @@ for _ in $(seq 1 30); do
 done
 check "MediaStore knows all $COUNT files" test "$indexed" -ge "$COUNT"
 launch 7
-if ! scroll_to "Audio" || ! ui tap "Audio" >/dev/null || ! wait_on filelist.FileListActivity 8; then
+if ! open_audio_list; then
     fail "the Audio category opens"; finish
 fi
 guard
