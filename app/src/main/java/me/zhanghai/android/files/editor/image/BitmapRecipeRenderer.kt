@@ -12,6 +12,8 @@ import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -57,6 +59,12 @@ object BitmapRecipeRenderer {
         } finally {
             if (sourceBitmap !== bitmap) sourceBitmap.recycle()
         }
+    }
+
+    /** Ends with its coroutine: what was swiped away is not worth seconds of computing, and holds its screen that long. */
+    suspend fun renderWhileActive(bitmap: Bitmap, recipe: EditRecipe, lutResolver: LutResolver?): Bitmap {
+        val context = currentCoroutineContext()
+        return render(bitmap, recipe, shouldCancel = { !context.isActive }, lutResolver = lutResolver)
     }
 
     internal fun renderPixels(

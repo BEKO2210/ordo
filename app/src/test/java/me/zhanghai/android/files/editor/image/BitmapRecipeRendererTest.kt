@@ -9,12 +9,18 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.testing.NoJournal
 import me.zhanghai.android.files.testing.idleMainUntil
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -57,6 +63,22 @@ class BitmapRecipeRendererTest {
                 (linearToSrgbByte(output.pixels[offset]) shl 16) or
                 (linearToSrgbByte(output.pixels[offset + 1]) shl 8) or linearToSrgbByte(output.pixels[offset + 2])
         }
+    }
+
+    /** Leaving an edited picture in the viewer went on computing it for half a minute (Galaxy A15, 29.12.2026). */
+    @Test fun aPictureSwipedAwayIsNotComputedToItsEnd() = runBlocking {
+        val source = bitmap(8, 4000)
+        val recipe = EditRecipe(listOf(ExposureOperation(.3f)))
+        val left = launch(start = CoroutineStart.UNDISPATCHED) {
+            coroutineContext.job.cancel()
+            BitmapRecipeRenderer.renderWhileActive(source, recipe, null)
+            fail("computed to its end")
+        }
+        left.join()
+        assertTrue(left.isCancelled)
+        assertFalse(source.isRecycled)
+        val shown = BitmapRecipeRenderer.renderWhileActive(source, recipe, null)
+        assertArrayEquals(pixels(BitmapRecipeRenderer.render(source, recipe)), pixels(shown))
     }
 
     @Test fun quarterTurnIsClockwiseAndExact() {
