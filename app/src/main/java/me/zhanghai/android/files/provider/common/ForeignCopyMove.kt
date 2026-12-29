@@ -596,7 +596,7 @@ internal object ForeignCopyMove {
             fun publish() {
                 CopyPublication.publish(target.toString(), part) {
                     started = true
-                    replaceWithPart(movedSource, part, target, previous)
+                    replaceWithPart(movedSource, part, target, CopyPublication.confirmed(target) ?: previous)
                 }
             }
             try {

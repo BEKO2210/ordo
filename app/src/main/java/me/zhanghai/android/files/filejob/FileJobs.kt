@@ -3218,11 +3218,11 @@ internal fun writeForeignReplacing(
             CopyPublication(file) {
                 if (before == null || loadedContentDigest == null) {
                     if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
-                } else before.checkWritten(file) {
+                } else CopyPublication.confirm(before.checkWritten(file) {
                     if (!loadedContentDigest.contentEquals(file.newInputStream().use { it.writeDigest() })) {
                         throw FileInUseException(file.toString())
                     }
-                }
+                })
             }.run {
                 ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
                         part, _ ->

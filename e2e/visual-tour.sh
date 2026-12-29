@@ -199,7 +199,7 @@ s_analysis() { tool "Speicher analysieren|Analyse storage" analysis.AnalysisActi
 s_music_library() {
     a shell am force-stop "$PKG"
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.audio.MusicLauncherActivity" >/dev/null; guard
-    wait_on viewer.audio.MusicLauncherActivity 10 && ui see tabs
+    wait_on viewer.audio.MusicLauncherActivity 10 && { ui see areaAlbums || ui see tabs; }
 }
 s_music_player() {
     folder "$TOUR" tour-song.wav && ui tap tour-song.wav >/dev/null && wait_on viewer.audio.AudioPlayerActivity 8 &&

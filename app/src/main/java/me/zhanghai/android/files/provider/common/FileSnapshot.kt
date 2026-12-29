@@ -47,11 +47,13 @@ internal data class FileSnapshot private constructor(
         current != null && state == current.state && sameIdentity(path, current)
 
     // A provider can publish size or time after close. Only the bytes may confirm such a write.
-    fun checkWritten(path: Path, verifyContent: () -> Unit) {
+    // Returns the state the bytes were confirmed for: read before them, so a later write still differs from it.
+    fun checkWritten(path: Path, verifyContent: () -> Unit): FileSnapshot {
         val current = read(path)
         if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
         if (!path.isLinuxPath && state != current.state) verifyContent()
         else ForeignCopyMove.requireUnchanged(path, state, current.state)
+        return current
     }
 
     fun check(path: Path) {
@@ -69,6 +71,7 @@ internal class CopyPublication(
 ) {
     private var published = false
     private var result: FileSnapshot? = null
+    private var confirmed: FileSnapshot? = null
 
     fun run(copy: () -> Unit) {
         val previous = pending.get()
@@ -87,6 +90,13 @@ internal class CopyPublication(
 
     companion object {
         private val pending = ThreadLocal<CopyPublication>()
+
+        /** For the [check]: [state] is the old file as its bytes were just confirmed, whatever its first state said. */
+        fun confirm(state: FileSnapshot) {
+            pending.get()?.confirmed = state
+        }
+
+        fun confirmed(target: Path): FileSnapshot? = pending.get()?.takeIf { it.target == target }?.confirmed
 
         fun beforeLocalRename(target: Path) {
             pending.get()?.takeIf { !it.published && it.target == target }?.beforeLock?.invoke()
