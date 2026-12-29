@@ -173,7 +173,13 @@ fun Toolbar.roundButtons() {
         if (child is ActionMenuView) child.children.forEach {
             // A menu item is a text view: a word or an icon.
             if (it is ActionMenuItemView && it.text.isNotEmpty()) dressWord(it)
-            else if (it is ActionMenuItemView || it is ImageView) dress(it)
+            else if (it is ActionMenuItemView || it is ImageView) {
+                // The kit's "more" button is 40 dp wide: small to hit, and its pane 4 dp off the margin.
+                // Only once: setting it asks for a layout, and this runs after each one.
+                val width = context.dpToDimensionPixelSize(48)
+                if (it is ImageView && it.minimumWidth != width) it.minimumWidth = width
+                dress(it)
+            }
         }
     }
     dressAll()
