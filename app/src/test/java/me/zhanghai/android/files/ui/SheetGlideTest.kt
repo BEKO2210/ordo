@@ -30,6 +30,7 @@ class SheetGlideTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        setDurationScale(1f)
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java)
         activity.get().setTheme(R.style.Theme_MaterialFiles)
         activity.setup()
@@ -43,7 +44,7 @@ class SheetGlideTest {
     @After
     fun tearDown() = setDurationScale(1f)
 
-    // The system's switch, not Ordo's setting: that one reaches the next test late or, after a garbage collection, not at all.
+    // The system's switch; another test of the same process may have left it off.
     private fun setDurationScale(scale: Float) {
         ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, scale)
     }

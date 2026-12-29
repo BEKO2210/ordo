@@ -37,11 +37,14 @@ class FileListActivity : AppActivity() {
             val path = admitted.extraPath
             if (!isOwnStart && path != null && admitted.action == Intent.ACTION_VIEW &&
                 admitted.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT == 0 &&
-                admitted.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0 &&
-                admitted.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK) != 0) {
+                admitted.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0 && !admitted.hasExtra(ShortcutTasks.EXTRA_KEY)) {
                 routingShortcut = true
+                // A pinned folder brings its window back. Another app names the folder it wants to be seen: left as the
+                // root of its task, the same request would only bring that task forward, with whatever is on top of it.
+                val isPinned = admitted.flags and
+                    (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK) != 0
                 lifecycleScope.launch {
-                    ShortcutTasks.open(this@FileListActivity, "folder:${path.toUri()}") {
+                    ShortcutTasks.open(this@FileListActivity, "folder:${path.toUri()}", fresh = !isPinned) {
                         // Another app's intent is never started again as it came: only the folder goes on, and the
                         // right to read it, which ends with this activity.
                         FileListActivity::class.createIntent().setAction(Intent.ACTION_VIEW)

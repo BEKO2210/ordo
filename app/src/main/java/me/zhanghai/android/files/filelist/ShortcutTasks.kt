@@ -16,12 +16,13 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.util.startActivitySafe
 
 internal object ShortcutTasks {
-    private const val EXTRA_KEY = "me.zhanghai.android.files.extra.SHORTCUT_WINDOW"
+    const val EXTRA_KEY = "me.zhanghai.android.files.extra.SHORTCUT_WINDOW"
     private val launchMutex = Mutex()
 
-    suspend fun open(activity: Activity, key: String, createIntent: () -> Intent) {
+    /** The window of [key] comes back as it was; with [fresh] what was asked for is opened on top of it. */
+    suspend fun open(activity: Activity, key: String, fresh: Boolean = false, createIntent: () -> Intent) {
         launchMutex.withLock {
-            if (!resume(activity, key)) {
+            if (!resume(activity, key, if (fresh) createIntent().putExtra(EXTRA_KEY, key) else null)) {
                 activity.startActivitySafe(createIntent().apply {
                     putExtra(EXTRA_KEY, key)
                     if (data == null) setDataAndType(Uri.fromParts("ordo-shortcut", key, null), type)
@@ -33,14 +34,14 @@ internal object ShortcutTasks {
         }
     }
 
-    suspend fun resume(activity: Activity, key: String): Boolean = withContext(Dispatchers.IO) {
+    suspend fun resume(activity: Activity, key: String, onTop: Intent? = null): Boolean = withContext(Dispatchers.IO) {
         try {
             val existing = activity.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
                 val info = it.taskInfo ?: return@firstOrNull false
                 info.numActivities > 0 && info.baseIntent.getStringExtra(EXTRA_KEY) == key
             } ?: return@withContext false
             // Bringing the task forward keeps editors and selections above its root intact.
-            existing.moveToFront()
+            if (onTop == null) existing.moveToFront() else existing.startActivity(activity, onTop, null)
             true
         } catch (e: IllegalArgumentException) {
             // Its window closed meanwhile: opened anew.

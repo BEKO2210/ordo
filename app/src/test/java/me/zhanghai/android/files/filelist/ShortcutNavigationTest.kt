@@ -13,6 +13,7 @@ import android.net.Uri
 import android.content.pm.ActivityInfo
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import java8.nio.file.Paths
 import java.util.concurrent.CountDownLatch
@@ -141,6 +142,46 @@ class ShortcutNavigationTest {
             assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, started.flags and
                 (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             assertFalse(FileListOrigin.admit(started).second)
+        } finally {
+            controller.destroy()
+        }
+    }
+
+    /** Folder A, folder B and A again from another app: A must be seen, not B (Galaxy S21 and Tab S9, 29.12.2026). */
+    @Test
+    @Config(sdk = [28])
+    fun aFolderAnotherAppAsksForAgainIsShownAndNotOnlyItsOldWindow() {
+        fun ask(tasks: List<ActivityManager.AppTask>): Intent? {
+            shadowOf(context.getSystemService(ActivityManager::class.java)).setAppTasks(tasks)
+            val controller = Robolectric.buildActivity(FileListActivity::class.java,
+                Intent(context, FileListActivity::class.java).setAction(Intent.ACTION_VIEW)
+                    .setDataAndType(Uri.parse("file:///storage/emulated/0/Pictures"), "inode/directory")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).create()
+            try {
+                idleMainUntil { controller.get().isFinishing }
+                return shadowOf(controller.get()).nextStartedActivity
+            } finally {
+                controller.destroy()
+            }
+        }
+        val first = checkNotNull(ask(emptyList()))
+        assertTrue(first.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+        val task = mockk<ActivityManager.AppTask>(relaxed = true)
+        every { task.taskInfo } returns ActivityManager.RecentTaskInfo().apply {
+            baseIntent = first
+            numActivities = 2
+        }
+        assertNull(ask(listOf(task)))
+        val shown = slot<Intent>()
+        verify(exactly = 1) { task.startActivity(any(), capture(shown), null) }
+        verify(exactly = 0) { task.moveToFront() }
+        assertEquals(Paths.get("/storage/emulated/0/Pictures"), shown.captured.extraPath)
+        assertEquals(0, shown.captured.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
+        assertFalse(FileListOrigin.admit(shown.captured).second)
+        // What is started there is the folder itself, not another way round.
+        val controller = Robolectric.buildActivity(FileListActivity::class.java, shown.captured).create()
+        try {
+            assertFalse(controller.get().isFinishing)
         } finally {
             controller.destroy()
         }
