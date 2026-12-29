@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">被写体を切り抜きました</string>
     <string name="image_editor_enlarged">画像を拡大しました</string>
     <string name="image_editor_save_new_picture">新しい画像として保存します。元の画像はそのまま残ります。</string>
-    <string name="image_editor_picture_saved">画像を保存しました</string>
+    <string name="image_editor_picture_saved">新しい画像として保存しました。元の画像はそのまま残ります。</string>
+    <string name="image_editor_selection_empty">まだ何も選択されていません</string>
+    <string name="image_editor_selection_ready">範囲を選択しました</string>
     <string name="image_editor_ai_erasing">オブジェクトを削除中</string>
     <string name="image_editor_ai_upscaling">拡大中</string>
     <string name="image_editor_ai_unsupported">画像AIを利用するには、64ビットデバイスが必要です。</string>

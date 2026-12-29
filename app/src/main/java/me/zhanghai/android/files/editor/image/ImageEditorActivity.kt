@@ -35,6 +35,7 @@ class ImageEditorActivity : AppActivity(), NightModeHelper.OnNightModeChangedLis
     }
 
     companion object {
+        internal const val RETURN_TO_LIST = "return_to_list"
         internal const val SAVED_COPY = "saved_copy"
         fun createIntent(context: Context, path: Path) = Intent(context, ImageEditorActivity::class.java).apply { extraPath = path }
     }

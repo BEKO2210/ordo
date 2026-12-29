@@ -37,6 +37,7 @@ import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -153,6 +154,18 @@ open class ImageViewerScreenTest {
         activity.pager()!!.setCurrentItem(2, false)
         waitFor("the third title") { activity.title.toString() == "c.png" }
         assertEquals("3/3", activity.toolbar().subtitle.toString())
+    }
+
+    @Test
+    fun doneInTheEditorClosesTheViewerWithoutPagingToTheCopy() {
+        val activity = launchPictures(picture("a.png"), picture("b.png"), position = 1)
+        activity.findViewById<View>(R.id.editButton).performClick()
+        val editor = shadowOf(activity).nextStartedActivityForResult
+        shadowOf(activity).receiveResult(editor.intent, android.app.Activity.RESULT_OK,
+            Intent().putExtra(ImageEditorActivity.RETURN_TO_LIST, true))
+        waitFor("return to list") { activity.isFinishing }
+        assertEquals(1, activity.pager()!!.currentItem)
+        assertEquals(2, activity.pager()!!.adapter!!.itemCount)
     }
 
     @Test

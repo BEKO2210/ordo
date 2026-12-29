@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">Objeto recortado</string>
     <string name="image_editor_enlarged">Imagem ampliada</string>
     <string name="image_editor_save_new_picture">Uma nova imagem será salva. A original ficará intacta.</string>
-    <string name="image_editor_picture_saved">Imagem salva</string>
+    <string name="image_editor_picture_saved">Salva como uma nova imagem. A original continua intacta.</string>
+    <string name="image_editor_selection_empty">Nada selecionado ainda</string>
+    <string name="image_editor_selection_ready">Área selecionada</string>
     <string name="image_editor_ai_erasing">Removendo o objeto</string>
     <string name="image_editor_ai_upscaling">Ampliando</string>
     <string name="image_editor_ai_unsupported">A IA de imagens requer um dispositivo de 64 bits.</string>

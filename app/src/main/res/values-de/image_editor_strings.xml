@@ -149,7 +149,9 @@
     <string name="image_editor_cut_out">Motiv freigestellt</string>
     <string name="image_editor_enlarged">Bild vergrößert</string>
     <string name="image_editor_save_new_picture">Speichert ein neues Bild. Das Original bleibt.</string>
-    <string name="image_editor_picture_saved">Bild gespeichert</string>
+    <string name="image_editor_picture_saved">Als neues Bild gespeichert, dein Original bleibt.</string>
+    <string name="image_editor_selection_empty">Noch nichts markiert</string>
+    <string name="image_editor_selection_ready">Bereich markiert</string>
     <string name="image_editor_ai_erasing">Objekt wird entfernt</string>
     <string name="image_editor_ai_upscaling">Wird vergrößert</string>
     <string name="image_editor_ai_unsupported">Die Bild-KI braucht ein 64-Bit-Gerät.</string>

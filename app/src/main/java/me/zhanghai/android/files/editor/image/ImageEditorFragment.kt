@@ -30,6 +30,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -56,6 +57,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import coil.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
@@ -82,6 +84,7 @@ import me.zhanghai.android.files.editor.image.studio.fitItems
 import me.zhanghai.android.files.editor.image.studio.outline
 import me.zhanghai.android.files.editor.image.studio.plainName
 import me.zhanghai.android.files.editor.image.studio.showItem
+import me.zhanghai.android.files.editor.image.studio.showSelection
 import me.zhanghai.android.files.editor.image.studio.sign
 import me.zhanghai.android.files.editor.image.studio.strip
 import me.zhanghai.android.files.editor.image.studio.widerWithFont
@@ -133,7 +136,7 @@ class ImageEditorFragment : Fragment() {
     private var healBrushSize = .08f
     private var aiMode = AiMode.TAP
     private var aiBestQuality = false
-    private var aiSaveButton: View? = null
+    private var aiSelectionButton: View? = null
     // What the saved state brought, or the draft last written to a file (see ImageEditorDrafts).
     private var restoredDraft: String? = null
     private var draftFileName: String? = null
@@ -260,7 +263,6 @@ class ImageEditorFragment : Fragment() {
             }
         }
         outState.putBoolean(STATE_LEAVE_DIALOG, leaveDialogOpen)
-        outState.putBoolean(STATE_CONFIRM_COPY, confirmingCopy)
         (exportOptionsDialog as? AlertDialog)?.takeIf { it.isShowing }?.let {
             val options = imageExportOptions(it)
             outState.putBoolean(STATE_EXPORT_DIALOG, true)
@@ -282,8 +284,7 @@ class ImageEditorFragment : Fragment() {
             model.initialize(source, maxOf(1, preview.width, preview.height), restoredDraft, draftFileName)
         }
         // "Save changes?" was open before a rotation: ask again.
-        confirmingCopy = state?.getBoolean(STATE_CONFIRM_COPY) == true
-        if (!confirmingCopy && state?.getBoolean(STATE_LEAVE_DIALOG) == true &&
+        if (state?.getBoolean(STATE_LEAVE_DIALOG) == true &&
             (model.uiState.value.dirty || isWaitingForRestoredDraft())) leave()
         // No visible title: it would be cut short between the actions on phones; TalkBack still reads the window title.
         requireActivity().title = getString(R.string.image_editor_title)
@@ -303,7 +304,7 @@ class ImageEditorFragment : Fragment() {
                 R.id.action_compare -> setShowingOriginal(!showingOriginal)
                 R.id.action_undo -> model.undo()
                 R.id.action_redo -> model.redo()
-                R.id.action_save -> saveAndLeave()
+                R.id.action_save -> model.save()
                 R.id.action_reset -> model.reset()
                 R.id.action_share -> model.share(editedShareModel)
                 R.id.action_export -> {
@@ -908,7 +909,7 @@ class ImageEditorFragment : Fragment() {
         binding.specialControl.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         binding.rulerRow.isVisible = false
         binding.valueText.isVisible = false
-        aiSaveButton = null
+        aiSelectionButton = null
     }
 
     private fun buildAiControls(supported: Boolean, ramBytes: Long, downloaded: Long) {
@@ -962,21 +963,22 @@ class ImageEditorFragment : Fragment() {
                         hint(R.string.image_editor_ai_subject_small)
                     }
                 }
-                aiSaveButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
-                    .apply { isEnabled = model.hasCutout }
+                aiSelectionButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
+                    .apply { showSelection(model.hasCutout) }
                 button(R.string.image_editor_ai_clear) { model.clearCutout() }
             }
             AiMode.ERASE -> {
                 hint(R.string.image_editor_ai_erase_hint)
                 showAiBrush()
-                button(R.string.image_editor_ai_erase_run, filled = true) {
+                aiSelectionButton = button(R.string.image_editor_ai_erase_run, filled = true) {
                     val eraser = if (aiBestQuality) ImageAiModel.LAMA else ImageAiModel.MI_GAN
                     if (model.eraseStrokes.strokes.isNotEmpty()) {
                         withModel(eraser, R.string.image_editor_ai_erase) { model.erase(eraser) }
                     }
-                }
+                }.apply { showSelection(model.eraseStrokes.strokes.isNotEmpty()) }
                 button(R.string.image_editor_ai_clear) {
                     model.eraseStrokes = BrushMask()
+                    aiSelectionButton?.showSelection(false)
                     localOverlay.mask = model.eraseStrokes
                 }
                 if (ImageAiModel.LAMA.fits(ramBytes, true)) {
@@ -1058,12 +1060,15 @@ class ImageEditorFragment : Fragment() {
         localOverlay.onBrushStrokeLimitReached = { showToast(R.string.image_editor_heal_limit_reached) }
         localOverlay.brushPointBudget = MAX_BRUSH_POINTS_TOTAL
         localOverlay.contentDescription = getString(R.string.image_editor_ai_erase_hint)
-        localOverlay.onMaskChanged = { mask, _ -> model.eraseStrokes = mask as BrushMask }
+        localOverlay.onMaskChanged = { mask, _ ->
+            model.eraseStrokes = mask as BrushMask
+            aiSelectionButton?.showSelection(mask.strokes.isNotEmpty())
+        }
         updateValueText()
     }
 
     private fun confirmRemoveAiModels(bytes: Long) {
-        MaterialAlertDialogBuilder(requireContext())
+        imageDialog(requireContext())
             .setTitle(R.string.ai_remove_title)
             .setMessage(getString(R.string.ai_remove_text, android.text.format.Formatter.formatShortFileSize(requireContext(), bytes)))
             .setNegativeButton(R.string.image_editor_cancel, null)
@@ -1764,8 +1769,8 @@ class ImageEditorFragment : Fragment() {
         )
         localOverlay.onMaskChanged = { mask, final ->
             currentLocal()?.let { updateCurrentLocal(it.copy(mask = mask), final) }
-            // Once it was moved or painted, the finger has understood: now it can be changed.
-            if (final) binding.root.post { if (view != null) endPlacing() }
+            // A brush can take several strokes. Only Next should move its picture to make room for the dials.
+            if (final && mask !is BrushMask) binding.root.post { if (view != null) endPlacing() }
         }
     }
 
@@ -1934,7 +1939,7 @@ class ImageEditorFragment : Fragment() {
                         model.renameLook(look.id, name) { if (!it && isAdded) showToast(R.string.image_editor_look_save_error) }
                     }
                 } else {
-                    MaterialAlertDialogBuilder(requireContext())
+                    imageDialog(requireContext())
                         .setMessage(getString(R.string.image_editor_look_delete_confirm, look.name))
                         .setPositiveButton(R.string.delete) { _, _ ->
                             model.deleteLook(look.id) { if (!it && isAdded) showToast(R.string.image_editor_look_save_error) }
@@ -1949,17 +1954,18 @@ class ImageEditorFragment : Fragment() {
 
     /** Asks for a Look name; OK stays off while the name is blank. */
     private fun showLookNameDialog(title: Int, initial: String, onName: (String) -> Unit) {
-        val edit = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+        val builder = imageDialog(requireContext())
+        val edit = com.google.android.material.textfield.TextInputEditText(builder.context).apply {
             setText(initial)
             setSingleLine()
             filters = arrayOf(android.text.InputFilter.LengthFilter(MAX_LOOK_NAME_LENGTH))
         }
-        val layout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+        val layout = com.google.android.material.textfield.TextInputLayout(builder.context).apply {
             hint = getString(R.string.image_editor_look_name)
             addView(edit)
             setPadding(dp(24), dp(8), dp(24), 0)
         }
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = builder
             .setTitle(title)
             .setView(layout)
             .setPositiveButton(R.string.save) { _, _ -> onName(edit.text.toString().trim()) }
@@ -2860,10 +2866,6 @@ class ImageEditorFragment : Fragment() {
     }
 
     private fun render(state: ImageEditorUiState) {
-        if (confirmingCopy && !state.loading && leaveDialog == null) {
-            confirmingCopy = false
-            if (state.hasAi && !state.savedCopy && state.exportProgress == null) saveAndLeave()
-        }
         state.completedStep?.let {
             model.consumeStep()
             if (showingOriginal) setShowingOriginal(false)
@@ -2899,7 +2901,9 @@ class ImageEditorFragment : Fragment() {
         if (cutoutOverlay.overlay == null && state.cutoutOverlay != null) studio?.reveal(cutoutOverlay)
         cutoutOverlay.overlay = state.cutoutOverlay
         updateCutoutVisibility()
-        aiSaveButton?.isEnabled = state.cutoutOverlay != null
+        aiSelectionButton?.showSelection(
+            if (aiMode == AiMode.ERASE) model.eraseStrokes.strokes.isNotEmpty() else state.cutoutOverlay != null
+        )
         histogramView.histogram = state.histogram
         if (studio != null && tool == Tool.CURVES) curveView?.histogram = state.histogram
         updateHistogramDescription(state.histogram)
@@ -2992,28 +2996,41 @@ class ImageEditorFragment : Fragment() {
 
     private fun showExportProgress(progress: Float) {
         studio?.let { return it.showWork(model.uiState.value.exportTitle, progress, model::cancelExport) }
-        val bar = exportDialog?.findViewById<ProgressBar>(android.R.id.progress) ?: ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply { id = android.R.id.progress; max = 100 }
-        bar.progress = (progress * 100).toInt()
-        if (exportDialog == null) exportDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(model.uiState.value.exportTitle)
-            .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
-            .setCancelable(false).show()
+        if (exportDialog == null) {
+            val builder = imageDialog(requireContext())
+            val bar = ProgressBar(builder.context, null, android.R.attr.progressBarStyleHorizontal).apply {
+                id = android.R.id.progress
+                max = 100
+            }
+            exportDialog = builder.setTitle(model.uiState.value.exportTitle)
+                .setView(bar).setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancelExport() }
+                .setCancelable(false).show()
+        }
+        exportDialog?.findViewById<ProgressBar>(android.R.id.progress)?.progress = (progress * 100).toInt()
     }
 
     // Shown until it is closed: the result is cleared then, so a rotation brings the dialog back instead of losing it.
     private fun showExported(file: File, saved: Boolean) {
+        val place = savedPicturePlace(requireContext(), file)
         if (saved) {
-            fun showPicture() {
-                requireActivity().setResult(android.app.Activity.RESULT_OK,
-                    Intent().putExtra(ImageEditorActivity.SAVED_COPY, file.path))
+            fun finishWith(result: Intent) {
+                requireActivity().setResult(android.app.Activity.RESULT_OK, result)
                 requireActivity().finish()
             }
-            exportedDialog = MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.image_editor_picture_saved)
-                .setMessage(file.path)
-                .setPositiveButton(R.string.view) { _, _ -> showPicture() }
+            fun done() = finishWith(Intent().putExtra(ImageEditorActivity.RETURN_TO_LIST, true))
+            val builder = imageDialog(requireContext())
+            val content = LayoutInflater.from(builder.context).inflate(R.layout.image_editor_saved, null)
+            content.findViewById<TextView>(R.id.savedName).text = file.name
+            content.findViewById<TextView>(R.id.savedPlace).text = place
+            // The preview can still show the previous step, or be absent after process recreation.
+            content.findViewById<ImageView>(R.id.savedThumbnail).load(file) { size(dp(64)) }
+            exportedDialog = builder.setView(content)
+                .setPositiveButton(R.string.view) { _, _ ->
+                    finishWith(Intent().putExtra(ImageEditorActivity.SAVED_COPY, file.path))
+                }
+                .setNegativeButton(R.string.backup_done_action) { _, _ -> done() }
                 .setNeutralButton(R.string.share, null)
-                .setOnCancelListener { showPicture() }
+                .setOnCancelListener { done() }
                 .show().also { dialog ->
                     dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                         shareFiles(listOf(Paths.get(file.path)), listOf(MimeType.IMAGE_ANY))
@@ -3022,8 +3039,8 @@ class ImageEditorFragment : Fragment() {
             return
         }
         val open = { openCopy(file) }
-        studio?.let { return it.showDone(file.parent, open, model::consumeMessages) }
-        exportedDialog = MaterialAlertDialogBuilder(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + file.parent)
+        studio?.let { return it.showDone(place, open, model::consumeMessages) }
+        exportedDialog = imageDialog(requireContext()).setMessage(getString(R.string.image_editor_exported) + "\n" + place)
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.image_editor_open) { _, _ -> open() }
             .setOnDismissListener { exportedDialog = null; if (activity?.isChangingConfigurations != true) model.consumeMessages() }
             .show()
@@ -3066,17 +3083,6 @@ class ImageEditorFragment : Fragment() {
     private var unknownShown = false
     private var unreadableShown = false
     private var draftWarningShown = false
-
-    private fun saveAndLeave() {
-        if (!model.uiState.value.hasAi) return model.save()
-        if (leaveDialog?.isShowing == true) return
-        confirmingCopy = true
-        showLeaveDialog {
-            setMessage(R.string.image_editor_save_new_picture)
-            setPositiveButton(R.string.save) { _, _ -> model.save() }
-            setNegativeButton(R.string.image_editor_cancel, null)
-        }
-    }
 
     private fun updateCropBounds() {
         // Posted and layout callbacks can run after a configuration change detached this fragment.
@@ -3128,7 +3134,6 @@ class ImageEditorFragment : Fragment() {
 
     private var leaveDialog: Dialog? = null
     private var leaveDialogOpen = false
-    private var confirmingCopy = false
 
     private fun isWaitingForRestoredDraft(): Boolean =
         !model.isLoaded && !model.uiState.value.error && (restoredDraft != null || draftFileName != null)
@@ -3141,13 +3146,12 @@ class ImageEditorFragment : Fragment() {
 
     private fun showLeaveDialog(build: MaterialAlertDialogBuilder.() -> Unit) {
         leaveDialogOpen = true
-        leaveDialog = MaterialAlertDialogBuilder(requireContext()).apply(build).show().also { dialog ->
+        leaveDialog = imageDialog(requireContext()).apply(build).show().also { dialog ->
             dialog.setOnDismissListener {
                 leaveDialog = null
                 val host = activity
                 if (host == null || !host.isChangingConfigurations) {
                     leaveDialogOpen = false
-                    confirmingCopy = false
                 }
             }
         }
@@ -3193,7 +3197,6 @@ class ImageEditorFragment : Fragment() {
         private const val DOUBLE_TAP_ZOOM = 2.5f
         private const val STATE_DRAFT = "draft_recipe"
         private const val STATE_DRAFT_FILE = "draft_recipe_file"
-        private const val STATE_CONFIRM_COPY = "confirm_new_picture"
         private const val STATE_LEAVE_DIALOG = "leave_dialog"
         private const val STATE_EXPORT_DIALOG = "export_dialog"
         private const val STATE_EXPORT_FORMAT = "export_format"
