@@ -1017,7 +1017,7 @@
     <string name="analysis_delete">Удалить</string>
     <string name="analysis_select_all_but_newest">Выбрать лишние, оставить самую старую личную копию</string>
     <string name="duplicate_rule">Одна копия всегда остаётся.</string>
-    <string name="analysis_interrupted_deletion">Во время очистки Ordo закрылся. Некоторые файлы могли быть удалены навсегда. Проверьте папки и корзину. Отменить действие уже нельзя.</string>
+    <string name="analysis_interrupted_deletion">Ordo закрылся до того, как удалось показать результат очистки. Некоторые файлы могли быть удалены навсегда. Проверьте папки и корзину. Отменить действие уже нельзя.</string>
     <string name="duplicate_order">Сначала ваши папки, включая DCIM, затем папки приложений и мессенджеров, в конце — кеш и миниатюры. В каждой группе первой идёт самая старая копия. Быстрый выбор пропускает первую копию и Android/media. Чтобы удалить все копии, откройте папки.</string>
     <string name="duplicate_only">Единственная копия, остаётся</string>
     <string name="duplicate_kept">Останется</string>

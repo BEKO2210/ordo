@@ -1150,7 +1150,7 @@
     <string name="analysis_delete">Delete</string>
     <string name="analysis_select_all_but_newest">Select extras · keep oldest personal copy</string>
     <string name="duplicate_rule">One copy always stays.</string>
-    <string name="analysis_interrupted_deletion">Ordo closed during cleanup. Some files may have been permanently deleted. Check the folders and trash. Undo is no longer available.</string>
+    <string name="analysis_interrupted_deletion">Ordo closed before it could show the result of the cleanup. Some files may have been permanently deleted. Check the folders and trash. Undo is no longer available.</string>
     <string name="duplicate_order">Your folders such as DCIM come first, then app and messenger folders, then caches and thumbnails. Oldest first in each group. Quick selection skips the first copy and Android/media. To delete every copy, open the folders.</string>
     <string name="duplicate_only">Only copy, kept</string>
     <string name="duplicate_kept">Keep</string>

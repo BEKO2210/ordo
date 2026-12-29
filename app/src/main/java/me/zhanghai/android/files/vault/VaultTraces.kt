@@ -33,6 +33,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -92,7 +93,7 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
     }
 
     fun collectEdit() {
-        if (localPicture) synchronized(EditRecipeStore.operationLock) { readEdits() }
+        if (localPicture) readEdits()
     }
 
     /** The caller holds the name lock and has checked the picture. Keep the editor out until unlink. */
@@ -125,16 +126,17 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
         for ((ending, recipe) in files) {
             val key = "edit$ending"
             val file = recipe.toFile()
+            val stamp = DuplicateStamp.read(file) ?: throw FileInUseException(file.path)
             val bytes = try { readRecipeBytes(recipe) } catch (e: IllegalArgumentException) {
                 throw IOException("Cannot keep the whole edit", e)
             }
             if (!file.holds(bytes)) throw IOException("The edit changed")
             kept += vaultEditValues(mapOf(key to bytes))
             pendingEdits[file.path] = bytes.toByteString().sha256().hex()
-            editChecks += { file.holds(bytes) }
+            editChecks += { DuplicateStamp.read(file) == stamp }
             editRemovals += {
                 // Not with java.nio, which a cancelled job interrupts: the picture is gone by now.
-                if (!file.holds(bytes)) throw IOException("The edit was saved again meanwhile")
+                if (DuplicateStamp.read(file) != stamp) throw IOException("The edit was saved again meanwhile")
                 if (file.parentFile == picture.parentFile) {
                     java8.nio.file.Files.delete(path.resolveSibling(file.name))
                 } else if (!file.delete()) {
@@ -468,9 +470,8 @@ internal fun putBackTime(kept: Map<String, String>, part: Path) {
 
 /** After [file] came out of the vault; may run again after a failure. The vault's copy must stay until this is through. */
 @Throws(IOException::class)
-internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file: File) {
-    if (VAULT_EDIT_ENDINGS.keys.any { it in kept || "$it.raw" in kept }) synchronized(EditRecipeStore.operationLock) {
-        EditRecipeStore.invalidateLookup()
+internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file: File, check: () -> Unit) {
+    if (VAULT_EDIT_ENDINGS.keys.any { it in kept || "$it.raw" in kept }) {
         for ((key, edit) in editFiles(kept, file)) {
             val bytes = keptEditBytes(kept, key) ?: continue
             if (edit.holds(bytes)) continue
@@ -480,8 +481,12 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
                     it.write(bytes)
                     it.fd.sync()
                 }
-                if (edit.exists()) throw FileAlreadyExistsException(edit)
-                if (!part.renameTo(edit)) throw IOException("Cannot write the edit")
+                ImageFileUnits.withCheckedNames {
+                    check()
+                    if (edit.exists()) throw FileAlreadyExistsException(edit)
+                    if (!part.renameTo(edit)) throw IOException("Cannot write the edit")
+                    EditRecipeStore.invalidateLookup()
+                }
             }
             LinuxCopyMove.syncDirectoryOf(edit.path)
             LinuxCopyMove.syncDirectoryOf(edit.parentFile!!.path)

@@ -600,6 +600,23 @@ class TrashUndoTest : FileJobTestBase() {
     }
 
     @Test
+    fun anUnwritableMarkerDoesNotStopPermanentCleanup() {
+        file("DCIM/keep", "same")
+        val target = file("Android/media/app/extra", "same")
+        val job = duplicateJob(target, permanent = true)
+        val marker = java.io.File(controller.get().noBackupFilesDir, "running-jobs/delete-${job.id}")
+        assertTrue(marker.mkdirs())
+        try {
+            job.runJobOk()
+            assertEquals(setOf(target.path), job.removed)
+            assertFalse(target.exists())
+            assertTrue(job.failed.isEmpty())
+        } finally {
+            marker.delete()
+        }
+    }
+
+    @Test
     fun undoChecksBothNamesAgainAfterHashingTheTemporaryCopy() {
         val keep = file("DCIM/keep", "same")
         val target = file("Android/media/app/extra", "same")

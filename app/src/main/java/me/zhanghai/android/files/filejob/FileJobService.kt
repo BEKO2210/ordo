@@ -400,12 +400,6 @@ class FileJobService : Service() {
             startJob(job, context)
         }
 
-        fun deleteAsConfirmed(paths: List<Path>, trash: Set<Path>, context: Context) {
-            val job = DeleteFileJob(paths, confirmedTrash = trash)
-            startJob(job, context)
-            PendingDeletes.start(job, paths)
-        }
-
         fun restoreFromTrash(
             entries: List<TrashEntry>, context: Context, finished: ((List<Path>) -> Unit)? = null
         ) {

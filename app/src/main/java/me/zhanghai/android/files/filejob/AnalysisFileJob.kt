@@ -73,11 +73,9 @@ internal open class AnalysisFileJob(
 
     protected fun remove(file: ScannedFile, check: () -> Boolean): Boolean {
         var unsafe = false
-        fun valid(): Boolean {
+        val valid = (check as? DuplicateSelection.Check ?: DuplicateSelection.Check { check }).observing {
             if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-            unsafe = !check()
-            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
-            return !unsafe
+            unsafe = !it
         }
         try {
             val path = Paths.get(file.path)
@@ -87,8 +85,9 @@ internal open class AnalysisFileJob(
                     recorded = true
                 }
                 val video = !folders && hasVideoThumbnail(path)
+                val finalCheck = valid.prepare()
                 ImageFileUnits.withCheckedNames {
-                    if (!valid()) return false
+                    if (!finalCheck()) return false
                     if (folders) {
                         if (!StorageAnalysis.deleteIfStillEmpty(file.path)) throw IOException("Folder not removed")
                     } else path.delete()
@@ -96,7 +95,7 @@ internal open class AnalysisFileJob(
                 deletedFiles.deleted(path, video)
             } else {
                 if (!Trash.isEnabled || !Trash.canTrash(path)) throw IOException("Trash unavailable")
-                entries += Trash.moveToTrashEntry(path, ::valid).also { deletedFiles.trashed(it) }
+                entries += Trash.moveToTrashEntry(path, valid).also { deletedFiles.trashed(it) }
             }
             removed += file.path
             return true

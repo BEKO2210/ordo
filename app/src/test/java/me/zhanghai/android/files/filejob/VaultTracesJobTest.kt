@@ -206,6 +206,23 @@ class VaultTracesJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun restoringAnEditWritesItsPartWithoutTheGlobalLocks() {
+        val picture = editedPicture()
+        moveToVault(picture)
+        var wrote = false
+        DiskSteps.watch({ call ->
+            if (call.method.endsWith(".write") && picture.exists() &&
+                folder.root.list().orEmpty().any { it.startsWith(".ordo-part-") }) {
+                assertFalse(LinuxCopyMove.nameLock.isHeldByCurrentThread)
+                assertFalse(Thread.holdsLock(EditRecipeStore.operationLock))
+                wrote = true
+            }
+        }) { restoreAll() }
+        assertTrue(wrote)
+        assertTrue(File(picture.path + EditRecipeStore.SUFFIX).isFile)
+    }
+
+    @Test
     fun theEditOfAPictureGoesIntoTheVaultAndComesBackWithIt() {
         val picture = editedPicture()
         val other = file("other.jpg.ordo-edit.json", "{}")

@@ -1573,7 +1573,7 @@
     <string name="analysis_delete">डिलीट करें</string>
     <string name="analysis_select_all_but_newest">अतिरिक्त कॉपी चुनें · अपनी सबसे पुरानी कॉपी रखें</string>
     <string name="duplicate_rule">एक प्रति हमेशा रहती है।</string>
-    <string name="analysis_interrupted_deletion">सफ़ाई के दौरान Ordo बंद हो गया। हो सकता है कि कुछ फ़ाइलें हमेशा के लिए मिट गई हों। फ़ोल्डर और ट्रैश देखें। अब यह कार्रवाई पहले जैसी नहीं की जा सकती।</string>
+    <string name="analysis_interrupted_deletion">सफ़ाई का नतीजा दिखाने से पहले Ordo बंद हो गया। हो सकता है कि कुछ फ़ाइलें हमेशा के लिए मिट गई हों। फ़ोल्डर और ट्रैश देखें। अब यह कार्रवाई पहले जैसी नहीं की जा सकती।</string>
     <string name="duplicate_order">पहले DCIM जैसे आपके फ़ोल्डर आते हैं, फिर ऐप और मैसेजिंग के फ़ोल्डर और अंत में कैश और थंबनेल। हर समूह में सबसे पुरानी कॉपी पहले आती है। झटपट चयन में पहली कॉपी और Android/media छूट जाते हैं। सभी कॉपी हटाने के लिए फ़ोल्डर खोलें।</string>
     <string name="duplicate_only">इकलौती प्रति, रहेगी</string>
     <string name="duplicate_kept">रखी जाएगी</string>

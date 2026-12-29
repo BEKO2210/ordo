@@ -14,6 +14,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
@@ -46,7 +47,8 @@ internal object LinuxCopyMove {
     private val SLASH = '/'.code.toByte()
 
     @Throws(IOException::class)
-    fun copy(source: ByteString, target: ByteString, copyOptions: CopyOptions, sync: Boolean = false) {
+    fun copy(source: ByteString, target: ByteString, copyOptions: CopyOptions, sync: Boolean = false,
+             published: ((StructStat) -> Unit)? = null) {
         if (copyOptions.atomicMove) {
             throw UnsupportedOperationException(StandardCopyOption.ATOMIC_MOVE.toString())
         }
@@ -140,7 +142,14 @@ internal object LinuxCopyMove {
                     }
                 }
                 try {
-                    renamePartOverTarget(dest, target, copyOptions.replaceExisting)
+                    withNameLock {
+                        if (copyOptions.replaceExisting) requireSameName(target, targetStat)
+                        val part = if (published != null) statOf(dest) else null
+                        CopyPublication.publish(target.toString()) {
+                            renamePartLocked(dest, target, copyOptions.replaceExisting)
+                        }
+                        if (part != null) published?.invoke(part)
+                    }
                 } catch (e: IOException) {
                     // Waiting for the publishing lock can be cancelled after the part was synced.
                     // Keep its record if removal fails (for example after unplugging a card).
@@ -265,10 +274,38 @@ internal object LinuxCopyMove {
 
     @Throws(IOException::class)
     fun move(source: ByteString, target: ByteString, copyOptions: CopyOptions) {
-        withNameLock { moveLocked(source, target, copyOptions) }
+        val (original, previous) = withNameLock { tryRename(source, target, copyOptions) } ?: return
+        val options = CopyOptions(copyOptions.replaceExisting, true, false, true,
+            copyOptions.progressIntervalMillis, copyOptions.progressListener)
+        var published: StructStat? = null
+        copy(source, target, options, sync = true) { published = it }
+        syncDirectoryOf(target)
+        withNameLock {
+            published?.let {
+                val current = statOf(target)
+                if (it.st_dev != current.st_dev || it.st_ino != current.st_ino || it.st_size != current.st_size) {
+                    throw FileInUseException(target.toString())
+                }
+            }
+            finishMove(source, target, original, previous)
+        }
     }
 
-    private fun moveLocked(source: ByteString, target: ByteString, copyOptions: CopyOptions) {
+    private fun statOf(path: ByteString): StructStat = try {
+        Syscall.lstat(path)
+    } catch (e: SyscallException) {
+        throw e.toFileSystemException(path.toString())
+    }
+
+    private fun requireSameName(path: ByteString, expected: StructStat?) {
+        val current = try { statOf(path) } catch (_: java8.nio.file.NoSuchFileException) { null }
+        val changed = if (current == null || expected == null) current != expected else hasChanged(expected, current)
+        if (changed) {
+            throw FileInUseException(path.toString())
+        }
+    }
+
+    private fun tryRename(source: ByteString, target: ByteString, copyOptions: CopyOptions): Pair<StructStat, StructStat?>? {
         val sourceStat = try {
             Syscall.lstat(source)
         } catch (e: SyscallException) {
@@ -293,7 +330,7 @@ internal object LinuxCopyMove {
                     }
                 }
                 copyOptions.progressListener?.invoke(sourceStat.st_size)
-                return
+                return null
             }
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
@@ -324,24 +361,22 @@ internal object LinuxCopyMove {
         }
         if (renameSuccessful) {
             copyOptions.progressListener?.invoke(sourceStat.st_size)
-            return
+            return null
         }
         if (copyOptions.atomicMove) {
             throw AssertionError()
         }
-        var copyOptions = copyOptions
-        if (!copyOptions.copyAttributes || !copyOptions.noFollowLinks) {
-            copyOptions = CopyOptions(
-                copyOptions.replaceExisting, true, false, true, copyOptions.progressIntervalMillis,
-                copyOptions.progressListener
-            )
-        }
-        copy(source, target, copyOptions, sync = true)
-        syncDirectoryOf(target)
+        return sourceStat to targetStat
+    }
+
+    private fun finishMove(source: ByteString, target: ByteString, sourceStat: StructStat, targetStat: StructStat?) {
         // Last, right before the delete: the sync can take a while on a card.
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
-            val newSourceStat = runCatching { Syscall.lstat(source) }.getOrNull()
-            if (newSourceStat != null && hasChanged(sourceStat, newSourceStat)) {
+            val newSourceStat = statOf(source)
+            if (sourceStat.st_dev != newSourceStat.st_dev || sourceStat.st_ino != newSourceStat.st_ino) {
+                throw FileInUseException(source.toString())
+            }
+            if (hasChanged(sourceStat, newSourceStat)) {
                 val exception = FileInUseException(source.toString())
                 if (mayRemoveCopy(targetStat == null, true)) {
                     try {
@@ -371,7 +406,8 @@ internal object LinuxCopyMove {
 
     /** A recording or a download still writes to it: what comes after the copy would be lost with the source. */
     private fun hasChanged(old: StructStat, new: StructStat): Boolean =
-        old.st_size != new.st_size || old.st_mtim.tv_sec != new.st_mtim.tv_sec
+        old.st_dev != new.st_dev || old.st_ino != new.st_ino ||
+            old.st_size != new.st_size || old.st_mtim.tv_sec != new.st_mtim.tv_sec
             || old.st_mtim.tv_nsec != new.st_mtim.tv_nsec
 
     /** Whether [path] is on an SD card or a USB stick, which can be pulled out at any time. */

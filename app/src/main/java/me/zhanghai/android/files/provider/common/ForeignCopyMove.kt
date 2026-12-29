@@ -164,26 +164,25 @@ internal object ForeignCopyMove {
         // Only a clear "no": an error while looking counts as a file that was there.
         val targetWasFree = target.notExists(LinkOption.NOFOLLOW_LINKS)
         if (copyOptions.replaceExisting && !targetWasFree) requireOtherFile(source, target)
-        val sourceState = movedFileState(source)
+        val sourceState = FileSnapshot.read(source)
         copy(source, target, *optionsForCopy, sync = true)
-        if (target.isLinuxPath) {
-            LinuxCopyMove.syncDirectoryOf(target.toString())
-        }
-        // Last, right before the delete: the sync can take a while on a card.
-        try {
-            requireUnchanged(source, sourceState)
-        } catch (e: FileInUseException) {
-            removeCopyIfSafe(source, target, targetWasFree, e)
-            throw e
-        }
-        try {
-            source.delete()
-        } catch (e: IOException) {
-            removeCopyIfSafe(source, target, targetWasFree, e)
-            throw e
-        } catch (e: UnsupportedOperationException) {
-            removeCopyIfSafe(source, target, targetWasFree, e)
-            throw e
+        val published = FileSnapshot.read(target)
+        if (target.isLinuxPath) LinuxCopyMove.syncDirectoryOf(target.toString())
+        // A different inode at the source may mean the published copy is the last one.
+        LinuxCopyMove.withNameLock {
+            published.check(target)
+            val current = FileSnapshot.read(source)
+            if (current.key != sourceState.key) throw FileInUseException(source.toString())
+            try {
+                requireUnchanged(source, sourceState.state, current.state)
+                source.delete()
+            } catch (e: IOException) {
+                removeCopyIfSafe(source, target, targetWasFree, e)
+                throw e
+            } catch (e: UnsupportedOperationException) {
+                removeCopyIfSafe(source, target, targetWasFree, e)
+                throw e
+            }
         }
     }
 
@@ -546,7 +545,19 @@ internal object ForeignCopyMove {
     /** Gives the complete file [part] the name [target], see [replaceWithPart]; a clear "no" to that name is told apart. */
     private fun namePart(movedSource: Path?, part: Path, target: Path, replaceExisting: Boolean) {
         try {
-            replaceWithPart(movedSource, part, target, replaceExisting)
+            fun publish() {
+                var started = false
+                try {
+                    CopyPublication.publish(target.toString(), part) {
+                        started = true
+                        replaceWithPart(movedSource, part, target, replaceExisting)
+                    }
+                } catch (e: Exception) {
+                    if (!started) deleteQuietly(part, e)
+                    throw e
+                }
+            }
+            if (target.isLinuxPath) LinuxCopyMove.withNameLock { publish() } else publish()
         } catch (e: FileSystemException) {
             val isRefused = e is AccessDeniedException || (e.cause as? NegativeReplyCodeException)?.isRefusal == true
             val parent = target.parent
@@ -721,8 +732,12 @@ internal object ForeignCopyMove {
         try {
             source.moveTo(target, StandardCopyOption.ATOMIC_MOVE)
         } catch (e: AtomicMoveNotSupportedException) {
+            // A Linux part is already in its final directory. Falling back here could
+            // stream it a second time while namePart holds the publishing lock.
+            if (target.isLinuxPath) throw e
             source.moveTo(target)
         } catch (e: UnsupportedOperationException) {
+            if (target.isLinuxPath) throw e
             source.moveTo(target)
         }
     }

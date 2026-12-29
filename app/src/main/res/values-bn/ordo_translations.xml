@@ -1573,7 +1573,7 @@
     <string name="analysis_delete">মুছে ফেলুন</string>
     <string name="analysis_select_all_but_newest">বাড়তি কপি বাছুন · নিজের ফোল্ডারের সবচেয়ে পুরোনো কপি রাখুন</string>
     <string name="duplicate_rule">একটি কপি সব সময় থাকবে।</string>
-    <string name="analysis_interrupted_deletion">পরিষ্কারের সময় Ordo বন্ধ হয়ে গেছে। কিছু ফাইল স্থায়ীভাবে মুছে গিয়ে থাকতে পারে। ফোল্ডার ও ট্র্যাশ দেখুন। এখন আর এই কাজ বাতিল করা যাবে না।</string>
+    <string name="analysis_interrupted_deletion">পরিষ্কারের ফলাফল দেখানোর আগেই Ordo বন্ধ হয়ে গেছে। কিছু ফাইল স্থায়ীভাবে মুছে গিয়ে থাকতে পারে। ফোল্ডার ও ট্র্যাশ দেখুন। এখন আর এই কাজ বাতিল করা যাবে না।</string>
     <string name="duplicate_order">প্রথমে DCIM-এর মতো আপনার ফোল্ডার, তারপর অ্যাপ ও মেসেঞ্জারের ফোল্ডার, শেষে ক্যাশ ও থাম্বনেল। প্রতিটি দলে সবচেয়ে পুরোনো কপি আগে। দ্রুত বাছাইয়ে প্রথম কপি এবং Android/media বাদ থাকে। সব কপি মুছতে ফোল্ডার খুলুন।</string>
     <string name="duplicate_only">একমাত্র কপি, থাকবে</string>
     <string name="duplicate_kept">থাকবে</string>

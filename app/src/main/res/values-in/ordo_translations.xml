@@ -1019,7 +1019,7 @@
     <string name="analysis_delete">Hapus</string>
     <string name="analysis_select_all_but_newest">Pilih salinan ekstra, simpan salinan pribadi terlama</string>
     <string name="duplicate_rule">Satu salinan selalu disimpan.</string>
-    <string name="analysis_interrupted_deletion">Ordo ditutup saat pembersihan. Beberapa file mungkin telah dihapus secara permanen. Periksa folder dan sampah. Tindakan ini tidak dapat diurungkan lagi.</string>
+    <string name="analysis_interrupted_deletion">Ordo ditutup sebelum sempat menampilkan hasil pembersihan. Beberapa file mungkin telah dihapus secara permanen. Periksa folder dan sampah. Tindakan ini tidak dapat diurungkan lagi.</string>
     <string name="duplicate_order">Folder Anda seperti DCIM muncul lebih dulu, lalu folder aplikasi dan pesan, terakhir cache dan gambar mini. Salinan terlama muncul pertama di tiap kategori. Pilihan cepat melewati salinan pertama dan Android/media. Untuk menghapus semua salinan, buka foldernya.</string>
     <string name="duplicate_only">Satu-satunya salinan, disimpan</string>
     <string name="duplicate_kept">Disimpan</string>

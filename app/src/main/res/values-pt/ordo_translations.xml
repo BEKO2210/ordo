@@ -1017,7 +1017,7 @@
     <string name="analysis_delete">Excluir</string>
     <string name="analysis_select_all_but_newest">Selecionar extras e manter a cópia pessoal mais antiga</string>
     <string name="duplicate_rule">Uma cópia sempre fica.</string>
-    <string name="analysis_interrupted_deletion">O Ordo foi fechado durante a limpeza. Alguns arquivos podem ter sido excluídos permanentemente. Confira as pastas e a lixeira. Não é mais possível desfazer essa ação.</string>
+    <string name="analysis_interrupted_deletion">O Ordo foi fechado antes de mostrar o resultado da limpeza. Alguns arquivos podem ter sido excluídos permanentemente. Confira as pastas e a lixeira. Não é mais possível desfazer essa ação.</string>
     <string name="duplicate_order">Primeiro suas pastas, como DCIM, depois as de apps e mensagens e, por último, os caches e as miniaturas. A cópia mais antiga aparece primeiro em cada grupo. A seleção rápida ignora a primeira cópia e Android/media. Para excluir todas as cópias, abra as pastas.</string>
     <string name="duplicate_only">Única cópia, mantida</string>
     <string name="duplicate_kept">Manter</string>

@@ -8,12 +8,15 @@ import java.io.InterruptedIOException
 import java8.nio.file.LinkOption
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
+import java8.nio.file.StandardOpenOption
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 
@@ -48,15 +51,22 @@ internal class DuplicateFileJob(
             val target = File(file.path)
             withPartFile(target.parentFile!!) { part ->
                 val temp = Paths.get(part.path)
+                val mayOpen = selection.publishCheck(file, source, null, onBytes)
                 ImageFileUnits.withCheckedNames {
-                    if (!selection.canPublish(file, source, null, onBytes)) return@count false
-                    Paths.get(keeper.path).copyTo(temp, LinkOption.NOFOLLOW_LINKS)
+                    if (!mayOpen()) return@count false
+                    Paths.get(keeper.path).newInputStream(LinkOption.NOFOLLOW_LINKS)
+                }.use { input ->
+                    temp.newOutputStream(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use { output ->
+                        input.copyTo(output, 0L, null)
+                    }
                 }
+                part.setLastModified(File(keeper.path).lastModified().coerceAtLeast(0))
                 // Hash the completed temporary file outside both locks. Neither name is
                 // trusted across the gap, even if a replacement has the expected length.
                 val copy = selection.readCopy(file, part, onBytes) ?: return@count false
+                val mayPublish = selection.publishCheck(file, source, copy, onBytes)
                 ImageFileUnits.withCheckedNames {
-                    if (!selection.canPublish(file, source, copy, onBytes)) return@count false
+                    if (!mayPublish()) return@count false
                     temp.moveTo(Paths.get(file.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
                 }
             }

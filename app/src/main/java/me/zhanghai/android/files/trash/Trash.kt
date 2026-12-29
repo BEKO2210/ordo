@@ -19,6 +19,7 @@ import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
@@ -217,13 +218,17 @@ object Trash {
         FolderColors.duringFileOperation {
             try {
                 // Syncing the record can be slow on removable storage. Recheck before the actual rename.
-                fun move() {
-                    if (stillSafe?.invoke() == false) throw IOException("Duplicate changed before trash move")
-                    path.moveTo(trashPath, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
-                    if (ImageFileUnits.wasRetained(path)) throw IOException("Source retained")
+                val finalCheck = (stillSafe as? DuplicateSelection.Check)?.prepare() ?: stillSafe
+                val options = arrayOf<java8.nio.file.CopyOption>(LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                // Stage any private recipes without holding either global lock. The callback
+                // still checks the selection in the same critical section as the actual rename.
+                ImageFileUnits.transfer(path, trashPath, true, options) {
+                    ImageFileUnits.withCheckedNames {
+                        if (finalCheck?.invoke() == false) throw IOException("Duplicate changed before trash move")
+                        path.moveTo(trashPath, *options)
+                    }
                 }
-                if (stillSafe == null) LinuxCopyMove.withNameLock { move() }
-                else ImageFileUnits.withCheckedNames { move() }
+                if (ImageFileUnits.wasRetained(path)) throw IOException("Source retained")
             } catch (e: IOException) {
                 // Only a move that left nothing in the trash may drop the record; otherwise the file is stranded (#441).
                 if (!entry.file.exists()) {

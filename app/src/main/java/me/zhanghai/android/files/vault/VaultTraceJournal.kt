@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -74,20 +75,23 @@ internal object VaultTraceJournal {
 
     // A kill between unlinking the picture and its recipes must not strand a readable sidecar.
     // A replacement picture or a changed recipe belongs to someone else.
-    private fun recoverEdits(path: Path, edits: JSONObject) = LinuxCopyMove.withNameLock {
-        synchronized(EditRecipeStore.operationLock) {
-            if (!path.notExists(LinkOption.NOFOLLOW_LINKS)) throw IOException("Cannot confirm missing picture")
-            for (name in edits.keys()) {
-                val file = File(name).toPath()
-                val attributes = try {
-                    Files.readAttributes(file, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
-                } catch (_: NoSuchFileException) {
-                    continue
+    private fun recoverEdits(path: Path, edits: JSONObject) {
+        for (name in edits.keys()) {
+            val file = File(name)
+            val attributes = try {
+                Files.readAttributes(file.toPath(), BasicFileAttributes::class.java, NOFOLLOW_LINKS)
+            } catch (_: NoSuchFileException) {
+                continue
+            }
+            if (!attributes.isRegularFile || attributes.size() > MAX_RECIPE_FILE_BYTES) continue
+            val before = DuplicateStamp.read(file) ?: throw IOException("Cannot check recipe")
+            if (ImageFileUnits.store.contentHash(file.toPath()) != edits.getString(name)) continue
+            ImageFileUnits.withCheckedNames {
+                if (!path.notExists(LinkOption.NOFOLLOW_LINKS)) throw IOException("Cannot confirm missing picture")
+                if (DuplicateStamp.read(file) == before) {
+                    Files.delete(file.toPath())
+                    EditRecipeStore.invalidateLookup()
                 }
-                if (!attributes.isRegularFile || attributes.size() > MAX_RECIPE_FILE_BYTES) continue
-                if (ImageFileUnits.store.contentHash(file) != edits.getString(name)) continue
-                Files.delete(file)
-                EditRecipeStore.invalidateLookup()
             }
         }
     }

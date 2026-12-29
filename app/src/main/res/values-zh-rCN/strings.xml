@@ -954,7 +954,7 @@
     <string name="analysis_delete">删除</string>
     <string name="analysis_select_all_but_newest">选择多余副本，优先保留个人文件夹中最早的一份</string>
     <string name="duplicate_rule">始终保留一份。</string>
-    <string name="analysis_interrupted_deletion">清理时 Ordo 已关闭。部分文件可能已被永久删除。请检查文件夹和回收站。此操作已无法撤销。</string>
+    <string name="analysis_interrupted_deletion">Ordo 关闭前未能显示清理结果。部分文件可能已被永久删除。请检查文件夹和回收站。此操作已无法撤销。</string>
     <string name="duplicate_order">先列出 DCIM 等个人文件夹，再列出应用和聊天软件的文件夹，最后是缓存和缩略图。各组均按从旧到新排列。快速选择会跳过第一份和 Android/media 中的文件。如需删除所有副本，请打开相应文件夹。</string>
     <string name="duplicate_only">仅剩一份，保留</string>
     <string name="duplicate_kept">保留</string>

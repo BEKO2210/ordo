@@ -1017,7 +1017,7 @@
     <string name="analysis_delete">Löschen</string>
     <string name="analysis_select_all_but_newest">Extras wählen · älteste eigene Kopie behalten</string>
     <string name="duplicate_rule">Eine Kopie bleibt immer.</string>
-    <string name="analysis_interrupted_deletion">Ordo wurde beim Aufräumen beendet. Manche Dateien wurden möglicherweise endgültig gelöscht. Prüfe die Ordner und den Papierkorb. Rückgängig ist nicht mehr verfügbar.</string>
+    <string name="analysis_interrupted_deletion">Ordo wurde beendet, bevor das Ergebnis des Aufräumens zu sehen war. Manche Dateien wurden möglicherweise endgültig gelöscht. Prüfe die Ordner und den Papierkorb. Rückgängig ist nicht mehr verfügbar.</string>
     <string name="duplicate_order">Zuerst kommen eigene Ordner wie DCIM, dann App- und Messenger-Ordner, zuletzt Caches und Vorschaubilder. In jeder Gruppe steht die älteste Kopie zuerst. Die Schnellauswahl lässt die erste Kopie und Android/media aus. Alle Kopien kannst du im Ordner löschen.</string>
     <string name="duplicate_only">Einzige Kopie, bleibt</string>
     <string name="duplicate_kept">Bleibt</string>

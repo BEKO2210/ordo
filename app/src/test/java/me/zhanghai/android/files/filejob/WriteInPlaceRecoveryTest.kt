@@ -68,6 +68,19 @@ class WriteInPlaceRecoveryTest : FileJobTestBase() {
         if (::recovery.isInitialized) recovery.deleteRecursively()
     }
 
+    @Test
+    fun backupVerificationAndInPlaceWriteLeaveOtherNamesFree() {
+        val target = file("saved.txt", "original")
+        fs.beforeRead = { assertFalse(me.zhanghai.android.files.provider.linux.LinuxCopyMove.nameLock.isHeldByCurrentThread) }
+        fs.wrapOutput = { _, output ->
+            assertFalse(me.zhanghai.android.files.provider.linux.LinuxCopyMove.nameLock.isHeldByCurrentThread)
+            output
+        }
+        WriteFileJob(target.path(), "modified".toByteArray(), null).runJobOk()
+        assertEquals("modified", target.readText())
+        assertTrue(backups().isEmpty())
+    }
+
     private fun restart() = InPlaceWriteJournal(recovery).recover { fs.path(File(URI(it).path)) }
 
     private fun backups() = recovery.listFiles()!!.filter { it.name.endsWith(".old") }

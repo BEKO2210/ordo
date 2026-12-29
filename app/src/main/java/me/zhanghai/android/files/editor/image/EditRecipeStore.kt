@@ -72,6 +72,8 @@ class EditRecipeStore(private val privateDirectory: Path) {
         if (!Files.isRegularFile(original)) return emptyMap()
         val directory = replacementFolder(original)
         if (!Files.isDirectory(directory)) return emptyMap()
+        // An unresolved replacement must be recovered before a destructive operation can use it.
+        if (Thread.holdsLock(operationLock)) throw FileInUseException(original.toString())
         val hash = contentHash(original)
         return listOf("", ".bak").mapNotNull { ending ->
             val file = directory.resolve(hash + SUFFIX + ending)
@@ -128,37 +130,62 @@ class EditRecipeStore(private val privateDirectory: Path) {
      * Without any edit left in [recipe] the saved file goes. [keepBackup] keeps the file being replaced as
      * `<sidecar>.bak` (an edit this version could not read).
      */
-    fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path = synchronized(operationLock) {
-        if (replacing == original) throw FileInUseException(original.toString())
-        invalidateLookup()
-        try {
-            // A picture deleted while it was edited: no sidecar for nothing, and the caller learns why.
+    fun save(original: Path, recipe: EditRecipe, keepBackup: Boolean = false): Path {
+        fun identity(file: Path): Any? = try {
+            val attributes = Files.readAttributes(file, BasicFileAttributes::class.java)
+            Triple(attributes.fileKey(), attributes.size(), attributes.lastModifiedTime())
+        } catch (_: NoSuchFileException) {
+            null
+        }
+        val picture = synchronized(operationLock) {
+            if (original in replacing) throw FileInUseException(original.toString())
             if (!Files.isRegularFile(original)) throw NoSuchFileException(original.toString())
-            val sidecar = sidecarFor(original)
-            Files.createDirectories(sidecar.parent)
-            if (keepBackup && Files.isRegularFile(sidecar, LinkOption.NOFOLLOW_LINKS)) {
-                Files.copy(sidecar, sidecar.resolveSibling(sidecar.fileName.toString() + ".bak"),
-                    StandardCopyOption.REPLACE_EXISTING)
+            identity(original) ?: throw NoSuchFileException(original.toString())
+        }
+        val sidecar = sidecarFor(original)
+        Files.createDirectories(sidecar.parent)
+        val previous = identity(sidecar)
+        val empty = recipe.operations.isEmpty()
+        // Compute legacy content keys outside the lock, even when removing the final edit.
+        val legacy = if (empty && hasLegacyRecipes()) privateDirectory.resolve(contentHash(original.toRealPath()) + SUFFIX)
+            else null
+        fun publish(part: Path, target: Path) {
+            try {
+                Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+                Files.move(part, target, StandardCopyOption.REPLACE_EXISTING)
             }
-            if (recipe.operations.isEmpty()) {
-                // Every edit was taken back: no empty file stays beside the picture. A private one of an earlier version
-                // may turn up once the current one is gone, hence until none is found.
-                while (true) Files.delete(find(original) ?: return@synchronized sidecar)
+        }
+        fun commit(part: Path?, backup: Path?) = synchronized(operationLock) {
+            if (original in replacing || identity(original) != picture || identity(sidecar) != previous) {
+                throw FileInUseException(original.toString())
             }
-            // A name of its own, created new: a file that happens to have the temporary name is never written over.
-            withPartFile(sidecar.parent.toFile()) { part ->
-                val temporary = part.toPath()
-                Files.write(temporary, recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
-                part.sync()
-                try {
-                    Files.move(temporary, sidecar, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-                } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-                    Files.move(temporary, sidecar, StandardCopyOption.REPLACE_EXISTING)
-                }
-            }
-            sidecar
-        } finally {
             invalidateLookup()
+            try {
+                if (backup != null) publish(backup, sidecar.resolveSibling(sidecar.fileName.toString() + ".bak"))
+                if (part != null) publish(part, sidecar) else {
+                    // A shadowed private edit must not reappear after removing the adjacent one.
+                    while (true) Files.delete(find(original, readLegacy = false) ?: break)
+                    if (legacy != null && recipeExists(legacy)) Files.delete(legacy)
+                }
+                sidecar
+            } finally {
+                invalidateLookup()
+            }
+        }
+        fun saveWithBackup(part: Path?): Path {
+            if (!keepBackup || !Files.isRegularFile(sidecar, LinkOption.NOFOLLOW_LINKS)) return commit(part, null)
+            return withPartFile(sidecar.parent.toFile()) { backup ->
+                Files.copy(sidecar, backup.toPath(), LinkOption.NOFOLLOW_LINKS)
+                backup.sync()
+                commit(part, backup.toPath())
+            }
+        }
+        if (empty) return saveWithBackup(null)
+        return withPartFile(sidecar.parent.toFile()) { part ->
+            Files.write(part.toPath(), recipe.toJson().toByteArray(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW)
+            part.sync()
+            saveWithBackup(part.toPath())
         }
     }
 
@@ -244,7 +271,7 @@ class EditRecipeStore(private val privateDirectory: Path) {
         }
 
         internal val operationLock = Any()
-        @Volatile internal var replacing: Path? = null
+        internal val replacing = java.util.concurrent.ConcurrentHashMap.newKeySet<Path>()
         private val lookupVersion = java.util.concurrent.atomic.AtomicLong()
         private val lookupCache = ThreadLocal<MutableMap<Path, Pair<Long, Set<String>>>>()
 

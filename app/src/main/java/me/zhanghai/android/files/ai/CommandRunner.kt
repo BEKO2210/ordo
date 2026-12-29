@@ -14,6 +14,7 @@ import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.trash.isLink
 
 /**
@@ -33,7 +34,8 @@ class CommandRunner internal constructor(
     /** With the trash off, undoing a copy deletes it. */
     private val trashEnabled: () -> Boolean = { true },
     private val checkedTrash: (File, () -> Boolean) -> Trashed? = { file, check ->
-        ImageFileUnits.withCheckedNames { if (check()) trash(file) else null }
+        val finalCheck = (check as? DuplicateSelection.Check)?.prepare() ?: check
+        ImageFileUnits.withCheckedNames { if (finalCheck()) trash(file) else null }
     },
     private val fileKey: (File) -> Any? = CommandFiles::fileKey,
     private val transfer: ((File, File, Boolean, () -> Unit) -> Unit)? = null,
@@ -70,7 +72,7 @@ class CommandRunner internal constructor(
         var changed = 0
         val created = mutableListOf<File>()
         val sourceOk = isSafeDir(source)
-        fun perform(file: File, stillSafe: (() -> Boolean)? = null): Boolean {
+        fun perform(file: File, stillSafe: DuplicateSelection.Check? = null): Boolean {
             if (!sourceOk || !isSafeFile(file, source)) {
                 skipped++
                 return false
@@ -84,12 +86,11 @@ class CommandRunner internal constructor(
                 return false
             }
             var changedSinceHash = false
-            val check = stillSafe?.let { validate ->
-                { validate().also { valid -> changedSinceHash = !valid } }
-            }
+            val check = stillSafe?.observing { changedSinceHash = !it }
             val ok = try {
                 when (plan.action) {
-                    "delete" -> checkedTrash(file, check ?: { true })?.also { trashed += it } != null
+                    "delete" -> (if (check == null) trash(file) else checkedTrash(file, check))
+                        ?.also { trashed += it } != null
                     "move", "copy", "organize" -> {
                         val target = when (plan.action) {
                             "organize" -> File(source, CommandFiles.organizeFolder(file, plan.groupBy, kindNames))
@@ -209,35 +210,39 @@ class CommandRunner internal constructor(
         false
     }
 
-    private fun place(file: File, dir: File, copy: Boolean, stillSafe: (() -> Boolean)?): Placed? {
+    private fun place(file: File, dir: File, copy: Boolean, stillSafe: DuplicateSelection.Check?): Placed? {
         if (!dir.isDirectory && !dir.mkdirs() || !isSafeDir(dir)) return null
         val target = File(dir, file.name)
         // Never overwrite: an existing file of the same name is skipped and stays untouched.
         if (target.exists()) return null
         val length = file.length()
-        fun placeChecked(): Boolean {
-            if (stillSafe?.invoke() == false) return false
-            if (!copy) return moveTo(file, target)
+        val before = stillSafe?.prepare()
+        if (!copy) {
+            val moved = if (before == null) moveTo(file, target)
+                else ImageFileUnits.withCheckedNames { before() && moveTo(file, target) }
+            if (!moved) return null
+        } else {
+            if (before != null && !ImageFileUnits.withCheckedNames(before)) return null
+            val original = CommandFiles.Seen(length, file.lastModified(), fileKey(file))
             fun copyFile() {
-                // Under a name of its own until it is complete: a kill must not leave half a file under the real name.
                 val part = File(dir, ".ordo-part-${UUID.randomUUID()}")
                 partFiles?.record(part.path)
                 try {
                     file.copyTo(part)
-                    // A time before 1970 is negative, which setLastModified() refuses with an exception.
-                    part.setLastModified(file.lastModified().coerceAtLeast(0))
-                    // It may have appeared since the check above; it belongs to somebody else and must stay untouched.
-                    if (part.length() != length || !moveFile(part, target)) throw IOException("Cannot place $file")
+                    part.setLastModified(original.modified.coerceAtLeast(0))
+                    val publish = stillSafe?.prepare()
+                    ImageFileUnits.withCheckedNames {
+                        if (publish?.invoke() == false || !original.matches(file, fileKey) ||
+                            !isSafeDir(dir) || part.length() != length || !moveFile(part, target)) {
+                            throw IOException("Cannot place $file")
+                        }
+                    }
                 } finally {
-                    part.delete()
-                    partFiles?.forget(part.path)
+                    if (part.delete() || !part.exists()) partFiles?.forget(part.path) else partFiles?.release(part.path)
                 }
             }
             if (transfer == null) copyFile() else transfer.invoke(file, target, false, ::copyFile)
-            return true
         }
-        val placed = if (stillSafe == null) placeChecked() else ImageFileUnits.withCheckedNames { placeChecked() }
-        if (!placed) return null
         // The length from before it was placed: what somebody appends right after is theirs, and undo leaves it alone.
         return Placed(file, target, CommandFiles.Seen(length, target.lastModified(), fileKey(target)))
     }
@@ -246,7 +251,7 @@ class CommandRunner internal constructor(
      * Renames [from] to [target], never over a file that appeared there meanwhile: rename() replaces one, so the name is
      * taken first (O_EXCL). Shared storage has no hard links, which would do it in one step.
      */
-    private fun moveFile(from: File, target: File): Boolean =
+    private fun moveFile(from: File, target: File): Boolean = LinuxCopyMove.withNameLock {
         when {
             !target.createNewFile() -> false
             from.renameTo(target) -> true
@@ -255,6 +260,7 @@ class CommandRunner internal constructor(
                 false
             }
         }
+    }
 
     internal fun moveTo(from: File, target: File): Boolean = try {
         if (transfer == null) moveFile(from, target) else {

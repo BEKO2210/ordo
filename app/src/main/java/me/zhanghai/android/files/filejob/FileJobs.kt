@@ -151,6 +151,8 @@ import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.forgetIfGone
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.CopyPublication
+import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
@@ -3140,7 +3142,7 @@ internal fun writeLocalReplacing(file: Path, content: ByteArray, writeTo: (Path)
     val journalPath = temp.toJournalString()
     partFileJournal?.record(journalPath)
     try {
-        LinuxCopyMove.withNameLock {
+        inPlaceWrites.withTarget(target) {
             inPlaceWrites.recoverTarget(target)
             writeThrough(temp, target, content, writeTo)
         }
@@ -3151,6 +3153,7 @@ internal fun writeLocalReplacing(file: Path, content: ByteArray, writeTo: (Path)
 }
 
 private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: (Path) -> Unit) {
+    val before = FileSnapshot.existing(target)
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
@@ -3170,7 +3173,14 @@ private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: 
             }
         },
         {
-            temp.moveTo(target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            val options = arrayOf(StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            if (FileSnapshot.existing(target) != before) throw FileInUseException(target.toString())
+            ImageFileUnits.transfer(temp, target, true, options) {
+                LinuxCopyMove.withNameLock {
+                    if (FileSnapshot.existing(target) != before) throw FileInUseException(target.toString())
+                    temp.moveTo(target, *options)
+                }
+            }
             if (target is LinuxPath) LinuxCopyMove.syncDirectoryOf(target.toString())
         },
         { temp.deleteIfExists() }
@@ -3184,22 +3194,27 @@ private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: 
  */
 @Throws(IOException::class)
 internal fun writeForeignReplacing(file: Path, content: ByteArray, writeTo: (Path) -> Unit) =
-    LinuxCopyMove.withNameLock {
+    inPlaceWrites.withTarget(file) {
         inPlaceWrites.recoverTarget(file)
+        val before = FileSnapshot.existing(file)
         var partCreated = false
         try {
-            ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
-                    part, _ ->
-                part.createFile()
-                partCreated = true
-                // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
-                // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
-                try {
-                    file.getMode()?.let { part.setMode(it) }
-                } catch (e: IOException) {
-                } catch (e: UnsupportedOperationException) {
+            CopyPublication(file) {
+                if (FileSnapshot.existing(file) != before) throw FileInUseException(file.toString())
+            }.run {
+                ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
+                        part, _ ->
+                    part.createFile()
+                    partCreated = true
+                    // The original's mode before any byte is written: a private (0600) file on SFTP must not sit readable
+                    // under the server's default mode while it is written. SMB, WebDAV and SAF have no modes.
+                    try {
+                        file.getMode()?.let { part.setMode(it) }
+                    } catch (e: IOException) {
+                    } catch (e: UnsupportedOperationException) {
+                    }
+                    writeTo(part)
                 }
-                writeTo(part)
             }
         } catch (e: AccessDeniedException) {
             if (partCreated) throw e
@@ -3520,7 +3535,7 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
         while (true) {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
-                val state = ForeignCopyMove.movedFileState(path)
+                val state = FileSnapshot.read(path)
                 val traces = VaultTraces(path, snapshot)
                 var entry: VaultEntry? = null
                 try {
@@ -3530,11 +3545,11 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
                     batch.move(path, traces) { record ->
                         LinuxCopyMove.withNameLock {
-                            ForeignCopyMove.requireUnchanged(path, state)
+                            state.check(path)
                             traces.deleteOriginal {
                                 record()
                                 // Writing the record takes a moment, in which an app can write on.
-                                ForeignCopyMove.requireUnchanged(path, state)
+                                state.check(path)
                             }
                         }
                     }
@@ -3612,10 +3627,14 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                 val kept = Vault.store.kept(entry)
                 val (target, state) = restored?.takeIf { fileState(it.first) == it.second }
                     ?: copyOut(entry, kept).also { restored = it }
-                LinuxCopyMove.withNameLock {
+                fun checkTarget() {
                     if (fileState(target) != state) throw FileInUseException(target.toString())
-                    putBackTraces(kept, entry.originalPath, File(target.toString()))
-                    LinuxCopyMove.syncDirectoryOf(target.toString())
+                }
+                checkTarget()
+                putBackTraces(kept, entry.originalPath, File(target.toString()), ::checkTarget)
+                LinuxCopyMove.syncDirectoryOf(target.toString())
+                LinuxCopyMove.withNameLock {
+                    checkTarget()
                     published[entry.originalPath] = target
                     if (!Vault.store.delete(entry)) {
                         throw IOException("Cannot remove ${entry.name} from the vault")
@@ -3688,7 +3707,7 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                     File(it).exists() || isEditPlaceTaken(kept, it, File(part.toString()))
                 })
                 return LinuxCopyMove.withNameLock {
-                    part.moveTo(target)
+                    part.moveTo(target, StandardCopyOption.ATOMIC_MOVE)
                     target to (fileState(target) ?: throw NoSuchFileException(target.toString()))
                 }
             } catch (e: IOException) {

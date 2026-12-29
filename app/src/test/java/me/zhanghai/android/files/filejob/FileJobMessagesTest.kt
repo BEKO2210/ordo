@@ -109,6 +109,31 @@ class FileJobMessagesTest : FileJobTestBase() {
     }
 
     @Test
+    fun cleanupWarningAlsoCoversACompletedJobWithAnUnseenResult() {
+        val starts = mapOf(
+            "en" to "Ordo closed before it could show the result of the cleanup.",
+            "de" to "Ordo wurde beendet, bevor das Ergebnis des Aufräumens zu sehen war.",
+            "zh-CN" to "Ordo 关闭前未能显示清理结果。",
+            "zh-TW" to "Ordo 關閉前未能顯示清理結果。",
+            "ja" to "クリーンアップの結果を表示する前に Ordo が終了しました。",
+            "hi" to "सफ़ाई का नतीजा दिखाने से पहले Ordo बंद हो गया।",
+            "id" to "Ordo ditutup sebelum sempat menampilkan hasil pembersihan.",
+            "es" to "Ordo se cerró antes de mostrar el resultado de la limpieza.",
+            "ru" to "Ordo закрылся до того, как удалось показать результат очистки.",
+            "fr" to "Ordo s’est fermé avant de pouvoir afficher le résultat du nettoyage.",
+            "bn" to "পরিষ্কারের ফলাফল দেখানোর আগেই Ordo বন্ধ হয়ে গেছে।",
+            "pt" to "O Ordo foi fechado antes de mostrar o resultado da limpeza."
+        )
+        val app = controller.get()
+        for ((language, start) in starts) {
+            val config = android.content.res.Configuration(app.resources.configuration)
+            config.setLocale(java.util.Locale.forLanguageTag(language))
+            val text = app.createConfigurationContext(config).getString(R.string.analysis_interrupted_deletion)
+            assertTrue("$language: $text", text.startsWith(start) && text.length > start.length)
+        }
+    }
+
+    @Test
     fun interruptedDeletionIsNotAnInterruptedCopyAndOnlyUnreportedJobsLeaveAWarning() {
         val directory = File(folder.root, "running")
         val now = System.currentTimeMillis()

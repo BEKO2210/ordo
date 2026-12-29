@@ -37,7 +37,19 @@ internal class InPlaceWriteJournal(private val directory: File) {
     private val live = ConcurrentHashMap.newKeySet<String>()
     private val notified = ConcurrentHashMap.newKeySet<String>()
 
-    fun write(target: Path, content: ByteArray, writeTo: (Path) -> Unit) = LinuxCopyMove.withNameLock {
+    // Recovery and a new save must exclude each other for this name, even during long reads.
+    fun <T> withTarget(target: Path, action: () -> T): T {
+        val owner = LinuxCopyMove.withNameLock { writing.putIfAbsent(target, Thread.currentThread()) }
+        if (owner == Thread.currentThread()) return action()
+        if (owner != null) throw FileInUseException(target.toString())
+        try {
+            return action()
+        } finally {
+            writing.remove(target)
+        }
+    }
+
+    fun write(target: Path, content: ByteArray, writeTo: (Path) -> Unit) = withTarget(target) {
         recoverTarget(target)
         if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create $directory")
         LinuxCopyMove.syncDirectoryOf(directory.path, requireSync = true)
@@ -85,10 +97,18 @@ internal class InPlaceWriteJournal(private val directory: File) {
             }
             writeRecord(record, fields)
             prepared = true
+            LinuxCopyMove.withNameLock {
+                val current = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
+                if (before.fileKey() != current.fileKey() || before.size() != current.size() ||
+                    before.lastModifiedTime() != current.lastModifiedTime()) throw FileInUseException(target.toString())
+            }
             try {
                 writeTo(target)
-                verify(target, fields.getProperty("new"))
-                finish(record, backup)
+                val written = verify(target, fields.getProperty("new"))
+                LinuxCopyMove.withNameLock {
+                    written.check(target)
+                    finish(record, backup)
+                }
             } catch (e: Exception) {
                 val interrupted = Thread.interrupted()
                 try {
@@ -122,7 +142,8 @@ internal class InPlaceWriteJournal(private val directory: File) {
             try {
                 val fields = readRecord(record)
                 val target = resolve(fields.getProperty("target"))
-                LinuxCopyMove.withNameLock {
+                if (writing.containsKey(target)) continue
+                withTarget(target) {
                     if (backup.name !in live && record.exists()) {
                         synchronized(live) { live += backup.name }
                         try {
@@ -187,6 +208,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
         target: Path, record: File, backup: File, fields: Properties, written: ByteArray? = null
     ) {
         val limit = maxOf(fields.getProperty("size").toLong(), fields.getProperty("new").substringBefore(':').toLong())
+        val seen = FileSnapshot.existing(target)
         val current = try {
             target.newInputStream().use { fingerprint(it, limit) }
         } catch (_: java8.nio.file.NoSuchFileException) {
@@ -205,27 +227,40 @@ internal class InPlaceWriteJournal(private val directory: File) {
                 throw IOException("Cannot read the complete recovery copy: $backup")
             }
             FileInputStream(backup).use { input ->
-                target.newOutputStream().use { output ->
+                LinuxCopyMove.withNameLock {
+                    if (seen == null) throw FileInUseException(target.toString())
+                    seen.check(target)
+                    target.newOutputStream()
+                }.use { output ->
                     input.copyTo(output)
                     ForeignCopyMove.syncIfLocal(output)
                 }
             }
-            verify(target, fields.getProperty("old"))
-            try {
-                target.setLastModifiedTime(FileTime.fromMillis(fields.getProperty("time").toLong()))
-            } catch (_: UnsupportedOperationException) {
-                // Some document providers cannot set modification times.
+            val restored = verify(target, fields.getProperty("old"))
+            LinuxCopyMove.withNameLock {
+                restored.check(target)
+                try {
+                    target.setLastModifiedTime(FileTime.fromMillis(fields.getProperty("time").toLong()))
+                } catch (_: UnsupportedOperationException) {
+                    // Some document providers cannot set modification times.
+                }
+                finish(record, backup)
             }
         } else {
-            verify(target, checkNotNull(current))
+            val verified = verify(target, checkNotNull(current))
+            LinuxCopyMove.withNameLock {
+                verified.check(target)
+                finish(record, backup)
+            }
         }
-        finish(record, backup)
     }
 
-    private fun verify(target: Path, expected: String) {
+    private fun verify(target: Path, expected: String): FileSnapshot {
+        val before = FileSnapshot.read(target)
         val size = expected.substringBefore(':').toLong()
         if (target.newInputStream().use { fingerprint(it, size) } != expected) throw IOException("Incomplete write: $target")
         if (target is LinuxPath) LinuxCopyMove.syncFile(target.toByteString())
+        return before
     }
 
     private fun keep(record: File, backup: File, fields: Properties, cause: Exception) {
@@ -307,6 +342,13 @@ internal class InPlaceWriteJournal(private val directory: File) {
     private class JournalException(cause: Exception) : IOException(cause)
 
     companion object {
+        private val writing = ConcurrentHashMap<Path, Thread>()
+
+        fun requireAvailable(path: Path) {
+            val owner = writing[path]
+            if (owner != null && owner != Thread.currentThread()) throw FileInUseException(path.toString())
+        }
+
         private const val MAX_SIZE = 16L * 1024 * 1024
     }
 }

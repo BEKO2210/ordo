@@ -30,8 +30,13 @@ internal class RunningJobs(private val directory: File) {
     // No names and no success count. A kill between unlink and recording its result
     // cannot be distinguished from a kill just before unlink.
     fun deleting(id: Int) {
-        directory.mkdirs()
-        FileOutputStream(File(directory, "delete-$id")).use { it.fd.sync() }
+        try {
+            directory.mkdirs()
+            FileOutputStream(File(directory, "delete-$id")).use { it.fd.sync() }
+        } catch (e: IOException) {
+            // The cleanup itself may be what makes space for a marker again.
+            e.printStackTrace()
+        }
     }
 
     fun deletionReported(id: Int) {

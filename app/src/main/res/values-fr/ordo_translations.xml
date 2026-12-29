@@ -1017,7 +1017,7 @@
     <string name="analysis_delete">Supprimer</string>
     <string name="analysis_select_all_but_newest">Sélectionner les doublons et garder la copie personnelle la plus ancienne</string>
     <string name="duplicate_rule">Une copie est toujours conservée.</string>
-    <string name="analysis_interrupted_deletion">Ordo s’est fermé pendant le nettoyage. Certains fichiers ont peut-être été supprimés définitivement. Vérifiez les dossiers et la corbeille. Vous ne pouvez plus annuler cette action.</string>
+    <string name="analysis_interrupted_deletion">Ordo s’est fermé avant de pouvoir afficher le résultat du nettoyage. Certains fichiers ont peut-être été supprimés définitivement. Vérifiez les dossiers et la corbeille. Vous ne pouvez plus annuler cette action.</string>
     <string name="duplicate_order">Vos dossiers comme DCIM viennent en premier, puis ceux des applis et des messageries, enfin les caches et les miniatures. La copie la plus ancienne vient en tête de chaque groupe. La sélection rapide ignore la première copie et Android/media. Pour tout supprimer, ouvrez les dossiers.</string>
     <string name="duplicate_only">Seule copie, conservée</string>
     <string name="duplicate_kept">Conservé</string>

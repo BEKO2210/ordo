@@ -18,6 +18,27 @@ class StorageAnalysisTest {
     private fun f(path: String, size: Long, modified: Long = 1) = ScannedFile(path, size, modified)
 
     @Test
+    fun numberedOrphanEditsNeverEnterCleanupLists() {
+        val root = Files.createTempDirectory("ordo-orphans").toFile()
+        try {
+            val names = listOf("a.jpg.ordo-edit.json.bak.1", "b.jpg.ORDO-EDIT.JSON.BAK.28",
+                ".ordo-edit-12345678-1234-1234-1234-123456789abc.bak.1")
+            val files = names.map { name ->
+                val file = File(root, name).apply { writeText("same") }
+                f(file.path, file.length())
+            }
+            assertTrue(StorageAnalysis.duplicates(files).isEmpty())
+            assertTrue(StorageAnalysis.oldFiles(files, 1000 * day).isEmpty())
+            assertTrue(StorageAnalysis.largeFiles(files, 1).isEmpty())
+            assertTrue(files.all { it.isEditFile })
+            val ordinary = File(root, "notes.bak.1").apply { writeText("same") }
+            assertEquals(listOf(ordinary.path), StorageAnalysis.scan(root, { false }) {}.map { it.path })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun largeFiles_thresholdAndOrder() {
         val files = listOf(f("/r/a", 10), f("/r/b", 100), f("/r/c", 50))
         assertEquals(listOf("/r/b", "/r/c"), StorageAnalysis.largeFiles(files, 50).map { it.path })

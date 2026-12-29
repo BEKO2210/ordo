@@ -29,20 +29,19 @@ internal class DuplicateSelection(
         return DuplicateStamp.read(disk)?.takeIf { it.size == file.size && it.key.second != 0L }
     }
 
-    private fun edits(file: ScannedFile) =
-        if (ImageFileUnits.isPicture(file.name)) ImageFileUnits.editHashes(File(file.path)) else emptyMap()
+    // Even identical edits invalidate a preview of two unedited pictures. No need to hash them.
+    private fun unchangedEdits(target: ScannedFile, keeper: ScannedFile) =
+        !ImageFileUnits.hasEdit(File(target.path)) && !ImageFileUnits.hasEdit(File(keeper.path))
 
-    // The scan admits only unedited pictures. Even matching new edits would change the
-    // confirmed operation (and a permanent Undo would recreate only the original bytes).
-    private fun unchangedEdits(target: ScannedFile, keeper: ScannedFile): Boolean = try {
-        val original = edits(keeper)
-        edits(target) == original && original.isEmpty()
-    } catch (e: InterruptedIOException) {
-        throw e
-    } catch (_: IOException) {
-        false
-    } catch (_: SecurityException) {
-        false
+    /** Prepare any full reads before taking the name lock. Consume the stamps only inside it. */
+    class Check(val prepare: () -> (() -> Boolean)) : () -> Boolean {
+        override fun invoke() = prepare()()
+
+        fun observing(result: (Boolean) -> Unit) = Check {
+            val check = prepare()
+            val observed = { check().also(result) }
+            observed
+        }
     }
 
     internal class Read(val file: ScannedFile, val digest: String, val stamp: DuplicateStamp, val reliable: Boolean)
@@ -56,7 +55,7 @@ internal class DuplicateSelection(
         return Read(file, digest, before, before.changed > 0 && reliable(File(file.path)))
     }
 
-    /** Called under the name lock, immediately before the action. */
+    /** A changed or coarse stamp requires a fresh digest before the final comparison. */
     private fun recheck(read: Read, onBytes: (Long) -> Unit): Read? {
         if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
         val current = stamp(read.file) ?: return null
@@ -66,7 +65,7 @@ internal class DuplicateSelection(
     /** Serialize opposite selections, even across windows. Never search outside the preview. */
     fun run(
         onBytes: (Long) -> Unit = {},
-        change: (ScannedFile, ScannedFile, () -> Boolean) -> Boolean
+        change: (ScannedFile, ScannedFile, Check) -> Boolean
     ): Set<String> {
         val done = mutableSetOf<String>()
         if (outgoing.map { it.path }.toSet() != selected) return done
@@ -101,27 +100,30 @@ internal class DuplicateSelection(
                 for (file in remove) {
                     if (stamp(keeper) == null || stamp(file) == null) break
                     var unsafe = false
-                    fun finalCheck(): Boolean {
+                    fun prepare(): () -> Boolean {
                         unsafe = true
-                        // Before the first action, changes to a later target must stop the whole group.
-                        if (!started) {
-                            for ((candidate, read) in targets) {
-                                if (candidate == file) continue
-                                if (stamp(candidate) != read.stamp || !unchangedEdits(candidate, keeper)) return false
+                        val target = recheck(targets.getValue(file), onBytes) ?: return { false }
+                        other = recheck(other, onBytes) ?: return { false }
+                        return fun(): Boolean {
+                            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+                            // Before the first action, changes to a later target must stop the whole group.
+                            if (!started) {
+                                for ((candidate, read) in targets) {
+                                    if (candidate == file) continue
+                                    if (stamp(candidate) != read.stamp || !unchangedEdits(candidate, keeper)) return false
+                                }
                             }
+                            if (!unchangedEdits(file, keeper)) return false
+                            if (!started && targets.any { (candidate, read) ->
+                                    candidate != file && (read.stamp.key == target.stamp.key ||
+                                        read.stamp.key == other.stamp.key || stamp(candidate) != read.stamp)
+                                }) return false
+                            unsafe = other.stamp.key == target.stamp.key || stamp(file) != target.stamp ||
+                                stamp(keeper) != other.stamp
+                            return !unsafe
                         }
-                        val target = recheck(targets.getValue(file), onBytes) ?: return false
-                        other = recheck(other, onBytes) ?: return false
-                        if (!unchangedEdits(file, keeper)) return false
-                        if (!started && targets.any { (candidate, read) ->
-                                candidate != file && (read.stamp.key == target.stamp.key ||
-                                    read.stamp.key == other.stamp.key || stamp(candidate) != read.stamp)
-                            }) return false
-                        unsafe = other.stamp.key == target.stamp.key || stamp(file) != target.stamp ||
-                            stamp(keeper) != other.stamp
-                        return !unsafe
                     }
-                    if (change(file, keeper, ::finalCheck)) {
+                    if (change(file, keeper, Check(::prepare))) {
                         done += file.path
                         started = true
                     }
@@ -147,15 +149,16 @@ internal class DuplicateSelection(
         return verify(ScannedFile(part.path, file.size, 0), digest, onBytes)
     }
 
-    fun canPublish(file: ScannedFile, source: Read, copy: Read?, onBytes: (Long) -> Unit): Boolean {
+    fun publishCheck(file: ScannedFile, source: Read, copy: Read?, onBytes: (Long) -> Unit): () -> Boolean {
         val target = File(file.path)
-        val checked = recheck(source, onBytes) ?: return false
-        if (copy != null) {
-            val part = recheck(copy, onBytes) ?: return false
-            if (part.stamp.key == checked.stamp.key || stamp(part.file) != part.stamp) return false
+        val checked = recheck(source, onBytes) ?: return { false }
+        val part = if (copy == null) null else recheck(copy, onBytes) ?: return { false }
+        return {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            (part == null || part.stamp.key != checked.stamp.key && stamp(part.file) == part.stamp) &&
+                unchangedEdits(file, source.file) && stamp(source.file) == checked.stamp &&
+                inside(root, target) && !target.exists()
         }
-        return unchangedEdits(file, source.file) && stamp(source.file) == checked.stamp &&
-            inside(root, target) && !target.exists()
     }
 
     companion object {

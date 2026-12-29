@@ -48,11 +48,14 @@ fun Path.checkAccess(vararg modes: AccessMode) {
 
 // Can handle ProgressCopyOption.
 @Throws(IOException::class)
-fun Path.copyTo(target: Path, vararg options: CopyOption) =
+fun Path.copyTo(target: Path, vararg options: CopyOption) {
+    InPlaceWriteJournal.requireAvailable(this)
+    InPlaceWriteJournal.requireAvailable(target)
     ImageFileUnits.transfer(this, target, false, options) {
         if (provider == target.provider) provider.copy(this, target, *options)
         else ForeignCopyMove.copy(this, target, *options)
     }
+}
 
 @Throws(IOException::class)
 fun Path.createDirectory(vararg attributes: FileAttribute<*>): Path =
@@ -95,6 +98,7 @@ fun Path.createSymbolicLink(target: ByteString, vararg attributes: FileAttribute
 
 @Throws(IOException::class)
 fun Path.delete() {
+    InPlaceWriteJournal.requireAvailable(this)
     ImageFileUnits.delete(this) { Files.delete(this) }
 }
 
@@ -128,11 +132,14 @@ fun Path.getMode(vararg options: LinkOption): Set<PosixFileModeBit>? =
 fun Path.getOwner(vararg options: LinkOption): UserPrincipal = Files.getOwner(this, *options)
 
 @Throws(IOException::class)
-fun Path.moveTo(target: Path, vararg options: CopyOption) =
+fun Path.moveTo(target: Path, vararg options: CopyOption) {
+    InPlaceWriteJournal.requireAvailable(this)
+    InPlaceWriteJournal.requireAvailable(target)
     ImageFileUnits.transfer(this, target, true, options) {
         if (provider == target.provider) provider.move(this, target, *options)
         else ForeignCopyMove.move(this, target, *options)
     }
+}
 
 @Throws(IOException::class)
 fun Path.newBufferedReader(charset: Charset, vararg options: OpenOption): BufferedReader =
