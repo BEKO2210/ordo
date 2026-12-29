@@ -407,6 +407,7 @@ class EditorStudioTest {
             assertEquals(file.path, result.findViewById<TextView>(android.R.id.message)!!.text)
             assertEquals(2, temp.root.list()!!.size)
             result.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            settle()
             assertEquals(file.path, shadowOf(activity).resultIntent!!.getStringExtra(ImageEditorActivity.SAVED_COPY))
         } finally {
             unmockkObject(ImageAi)
