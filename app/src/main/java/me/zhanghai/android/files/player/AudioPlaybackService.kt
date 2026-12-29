@@ -52,6 +52,7 @@ import java.net.URI
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
 import androidx.media3.session.SessionCommands
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
@@ -1287,11 +1288,22 @@ class AudioPlaybackService : MediaSessionService() {
 
         /** Takes the file with this path URI, which went into the vault, out of the running queue and the saved one. */
         @WorkerThread
-        fun forget(context: Context, pathUris: Set<String>, fromPlayer: Boolean) {
+        fun forget(context: Context, pathUris: Set<String>, fromPlayer: Boolean, waitForQueue: Boolean = false) {
             // Read after any save triggered by taking the current item out, on the same thread.
-            Handler(Looper.getMainLooper()).post {
+            val remove = Runnable {
                 if (!fromPlayer) running?.takeOut(pathUris)
                 PlaybackStateStore(context).forget(pathUris)
+            }
+            val main = Looper.getMainLooper()
+            if (!waitForQueue) {
+                Handler(main).post(remove)
+            } else if (Looper.myLooper() == main) {
+                remove.run()
+            } else {
+                // A posted removal alone could be lost after the vault journal was cleared.
+                val task = FutureTask(remove, Unit)
+                check(Handler(main).post(task))
+                task.get(10, java.util.concurrent.TimeUnit.SECONDS)
             }
         }
 

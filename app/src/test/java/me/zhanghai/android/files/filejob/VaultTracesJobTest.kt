@@ -5,13 +5,12 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Environment
 import io.mockk.every
-import io.mockk.mockkConstructor
 import io.mockk.mockkObject
-import io.mockk.unmockkConstructor
 import io.mockk.unmockkObject
 import io.mockk.verify
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
@@ -36,6 +35,8 @@ import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.testing.DiskSteps
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
@@ -48,10 +49,42 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /** What still names a file once it is in the vault: its edit, playlists, remembered places, and logcat. */
 class VaultTracesJobTest : FileJobTestBase() {
+    // Count at the backing stores, including reads a store makes inside another method.
+    class CountingApplication : Application() {
+        val reads = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+        override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
+            val prefs = super.getSharedPreferences(name, mode)
+            return object : SharedPreferences by prefs {
+                override fun getString(key: String?, defValue: String?): String? {
+                    val id = "$name/$key"
+                    reads[id] = reads.getOrDefault(id, 0) + 1
+                    return prefs.getString(key, defValue)
+                }
+
+                override fun getAll(): MutableMap<String, *> {
+                    val id = "$name/all"
+                    reads[id] = reads.getOrDefault(id, 0) + 1
+                    return prefs.all
+                }
+            }
+        }
+    }
+
+    private class CountingDirectory(dir: File) : File(dir.path) {
+        var scans = 0
+
+        override fun listFiles(filter: java.io.FileFilter?): Array<File>? {
+            ++scans
+            return super.listFiles(filter)
+        }
+    }
+
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
     private val playlists by lazy {
@@ -395,6 +428,7 @@ class VaultTracesJobTest : FileJobTestBase() {
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
+    @Config(application = CountingApplication::class)
     fun deletingAThousandFilesReadsEachStoreOnceAndLeavesVideoThumbnailsAlone() {
         val files = List(1000) { file("many/$it.txt") }
         val list = File(playlists, "many.m3u8")
@@ -403,23 +437,38 @@ class VaultTracesJobTest : FileJobTestBase() {
         remember(files.last())
         val queue = PlaybackStateStore(context)
         queue.writeQueue(listOf(files.first().path().toUri().toString(), "file:///kept.mp3"))
-        mockkConstructor(PlaylistStore::class, PlayHistoryStore::class, LongFormPositionStore::class, PlaybackStateStore::class)
-        mockkObject(VideoThumbnailFetcher.Companion)
+        val music = CountingDirectory(playlists)
+        val movies = CountingDirectory(PlaylistStore.video().dir)
+        val cache = thumbnailCache()
+        val frame = byteArrayOf(3, 4)
+        cache.write("kept", true, frame)
+        assertArrayEquals(frame, cache.read("kept", true))
+        val reads = (context as CountingApplication).reads
+        mockkObject(PlaylistStore.Companion, VideoThumbnailFetcher.Companion)
         try {
+            every { PlaylistStore.music() } returns PlaylistStore(music)
+            every { PlaylistStore.video() } returns PlaylistStore(movies)
+            reads.clear()
             DeleteFileJob(listOf(files.first().parentFile!!.path()), permanently = true).runJobOk()
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
             assertTrue(files.none { it.exists() })
             assertEquals("/kept.mp3\n", list.readText())
+            assertEquals(1, music.scans)
+            assertEquals(1, movies.scans)
+            for (key in listOf(
+                "music_play_history/history", "audio_long_form_positions/positions", "audio_playback_state/queue",
+                "video_resume/all", "video_watched/all", "video_subtitles/all", "video_picture_adjust/all",
+                "pdf_pages/all", "audio_loudness/all"
+            )) assertEquals(key, 1, reads[key])
             assertTrue(remembered().values.none { "/many/" in it.toString() })
-            verify(exactly = 2) { anyConstructed<PlaylistStore>().names() }
-            verify(exactly = 1) { anyConstructed<PlayHistoryStore>().read() }
-            verify(exactly = 1) { anyConstructed<LongFormPositionStore>().read() }
-            verify(exactly = 1) { anyConstructed<PlaybackStateStore>().read() }
+            assertTrue(PlayHistoryStore(context).read().isEmpty())
+            assertTrue(LongFormPositionStore(context).read().isEmpty())
             assertEquals(listOf("file:///kept.mp3"), queue.read()!!.paths)
+            assertArrayEquals(frame, cache.read("kept", true))
             verify(exactly = 0) { VideoThumbnailFetcher.clearCache() }
         } finally {
-            unmockkObject(VideoThumbnailFetcher.Companion)
-            unmockkConstructor(PlaylistStore::class, PlayHistoryStore::class, LongFormPositionStore::class, PlaybackStateStore::class)
+            unmockkObject(PlaylistStore.Companion, VideoThumbnailFetcher.Companion)
+            cache.clear()
             queue.clearQueue()
         }
     }
@@ -502,17 +551,27 @@ class VaultTracesJobTest : FileJobTestBase() {
     }
 
     @Test
+    @Config(application = CountingApplication::class)
     fun aVaultBatchCleansOnceAndKeepsEachFilesOwnDetails() {
         val first = file("first.mp4").also(::remember)
         val second = file("second.mp4").also(::remember)
         val list = File(playlists, "both.m3u8")
         list.writeText("${first.path}\n${second.path}\n")
+        val cache = thumbnailCache()
+        val frame = byteArrayOf(7, 8)
+        cache.write(first.path, true, frame)
+        assertArrayEquals(frame, cache.read(first.path, true))
+        assertEquals(2, PlayHistoryStore(context).read().size)
+        val reads = (context as CountingApplication).reads
         mockkObject(VideoThumbnailFetcher.Companion)
-        mockkConstructor(PlayHistoryStore::class)
         try {
+            reads.clear()
             moveToVault(first, second)
+            assertEquals(1, reads["music_play_history/history"])
+            assertTrue(PlayHistoryStore(context).read().isEmpty())
+            assertTrue(LongFormPositionStore(context).read().isEmpty())
+            assertEquals(null, cache.read(first.path, true))
             verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
-            verify(exactly = 1) { anyConstructed<PlayHistoryStore>().read() }
             assertEquals("", list.readText())
             val entries = Vault.store.entries()
             assertEquals(2, entries.size)
@@ -526,8 +585,193 @@ class VaultTracesJobTest : FileJobTestBase() {
             assertEquals(setOf(first.path, second.path), list.readLines().toSet())
         } finally {
             unmockkObject(VideoThumbnailFetcher.Companion)
-            unmockkConstructor(PlayHistoryStore::class)
         }
+    }
+
+    private val traceDirectory get() = File(context.noBackupFilesDir, "vault-traces")
+
+    @Test
+    fun theTwentiethVaultFileIsCleanBeforeTheNextCopy() {
+        val files = List(21) { file("part-$it.mp3") }
+        val list = File(playlists, "batch.m3u8")
+        list.writeText(files.joinToString("\n") { it.path })
+        var checked = false
+        fs.beforeRead = {
+            if (it == files.last().path()) {
+                assertEquals(listOf(files.last().path), list.readLines())
+                checked = true
+            }
+        }
+        moveToVault(*files.toTypedArray())
+        assertTrue(checked)
+        assertTrue(list.readText().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun aSlowCopyCannotHoldThePreviousVaultFilesTraces() {
+        val first = file("quick.mp3").also(::remember)
+        val second = file("slow.mp3").also(::remember)
+        val list = File(playlists, "slow.m3u8")
+        list.writeText("${first.path}\n${second.path}\n")
+        var checked = false
+        fs.beforeRead = {
+            if (it == second.path()) {
+                // The worker is blocked in the next copy. No new file boundary can start a flush.
+                idleMainUntil {
+                    traceDirectory.list().isNullOrEmpty() && list.readLines() == listOf(second.path) &&
+                        PlayHistoryStore(context).read().size == 1
+                }
+                assertEquals(second.path().toUri().toString(), PlayHistoryStore(context).read().single().pathUri)
+                checked = true
+            }
+        }
+        moveToVault(first, second)
+        assertTrue(checked)
+        assertTrue(PlayHistoryStore(context).read().isEmpty())
+    }
+
+    @Test
+    fun aVaultQuestionWaitsOnlyAfterCleaningCompletedMoves() {
+        val first = file("finished.mp4").also(::remember)
+        val second = file("failed.mp4").also(::remember)
+        val list = File(playlists, "prompt.m3u8")
+        list.writeText("${first.path}\n${second.path}\n")
+        fs.beforeDelete = { if (it == second.path()) throw IOException("Read-only") }
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, _ ->
+                assertEquals(listOf(second.path), list.readLines())
+                assertEquals(second.path().toUri().toString(), PlayHistoryStore(context).read().single().pathUri)
+                assertTrue(traceDirectory.list().isNullOrEmpty())
+                ErrorResult(FileJobErrorAction.NEGATIVE, false)
+            }
+        }
+        moveToVault(first, second, prompts = prompts)
+        assertEquals(1, prompts.errors.size)
+        assertTrue(second.exists())
+        assertEquals(first.path, Vault.store.entries().single().originalPath)
+    }
+
+    @Test
+    fun restartAfterTheThirdOfThirtyVaultFilesCleansOnlyThoseThree() {
+        val files = List(30) { file("private-track-$it.mp4") }
+        val list = File(playlists, "interrupted.m3u8")
+        val queue = PlaybackStateStore(context)
+        val cache = thumbnailCache()
+        val frame = byteArrayOf(9, 8, 7)
+        fun seed() {
+            list.writeText(files.joinToString("\n") { it.path })
+            files.forEach(::remember)
+            queue.writeQueue(files.map { it.path().toUri().toString() })
+            cache.write(files.first().path, true, frame)
+        }
+        seed()
+        // Capture the disk immediately after unlink, before even the third delete has returned.
+        // Unwinding a Kotlin exception alone would still run the job's finally block.
+        class Killed : Error()
+        lateinit var disk: DiskSteps.State
+        fs.afterDelete = {
+            if (it == files[2].path()) {
+                disk = DiskSteps(listOf(context.noBackupFilesDir)).take()
+                throw Killed()
+            }
+        }
+        org.junit.Assert.assertThrows(Killed::class.java) { moveToVault(*files.toTypedArray()) }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        disk.putBack()
+        seed()
+        assertEquals(30, PlayHistoryStore(context).read().size)
+        assertArrayEquals(frame, cache.read(files.first().path, true))
+        assertEquals(3, Vault.store.entries().size)
+        assertEquals(files.drop(3), files.filter { it.exists() })
+        val records = traceDirectory.listFiles().orEmpty()
+        assertEquals(3, records.size)
+        for (record in records) {
+            assertFalse("private-track" in record.name)
+            assertFalse("private-track" in record.readBytes().decodeToString())
+        }
+
+        Vault.cleanUp()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        val remaining = files.drop(3).map { it.path().toUri().toString() }
+        assertEquals(files.drop(3).map { it.path }, list.readLines())
+        assertEquals(remaining.toSet(), PlayHistoryStore(context).read().map { it.pathUri }.toSet())
+        assertEquals(remaining.toSet(), LongFormPositionStore(context).read().map { it.pathUri }.toSet())
+        assertEquals(remaining, queue.read()!!.paths)
+        for (file in files.take(3)) assertTrue(remembered().values.none { file.name in it.toString() })
+        assertEquals(null, cache.read(files.first().path, true))
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+        // Replaying the same start cannot take anything from a new file under the old name.
+        val replacement = file(files.first().name).also(::remember)
+        Vault.cleanUp()
+        assertTrue(PlayHistoryStore(context).read().any { it.pathUri == replacement.path().toUri().toString() })
+    }
+
+    @Test
+    fun startupLeavesAnActiveMoveToItsJob() {
+        val song = file("playing.mp3").also(::remember)
+        var checked = false
+        fs.beforeDelete = {
+            Vault.cleanUp()
+            assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+            assertEquals(song.path().toUri().toString(), PlayHistoryStore(context).read().single().pathUri)
+            checked = true
+        }
+        moveToVault(song)
+        assertTrue(checked)
+        assertTrue(PlayHistoryStore(context).read().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun aFailedCleanupStaysInTheJournalUntilThePlaylistCanBeRead() {
+        val song = file("private.mp3").also(::remember)
+        val list = File(playlists, "retry.m3u8")
+        val content = "${song.path}\n/other.mp3\n"
+        list.writeText(content)
+        // The playlist becomes too large for the store after collecting the encrypted metadata.
+        fs.beforeDelete = { java.io.RandomAccessFile(list, "rw").use { it.setLength(9L * 1024 * 1024) } }
+        val log = logOf { moveToVault(song) }
+        assertTrue("VaultTraces" in log)
+        assertFalse(song.exists())
+        assertTrue(PlayHistoryStore(context).read().isEmpty())
+        assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+        list.writeText(content)
+        Vault.cleanUp()
+        assertEquals("/other.mp3\n", list.readText())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun aKillBeforeUnlinkLeavesTheOriginalsHistoryAlone() {
+        val source = file("still-here.mp3").also(::remember)
+        val before = remembered()
+        lateinit var disk: DiskSteps.State
+        fs.beforeDelete = {
+            disk = DiskSteps(listOf(context.noBackupFilesDir)).take()
+            throw IOException("No permission")
+        }
+        moveToVault(source, prompts = skipErrors())
+        disk.putBack()
+        assertTrue(source.exists())
+        assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+        Vault.cleanUp()
+        assertEquals(before, remembered())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun failureToRecordCleanupKeepsTheOriginalAndAsks() {
+        val source = file("cannot-record.mp3").also(::remember)
+        val before = remembered()
+        traceDirectory.writeText("occupied")
+        val prompts = skipErrors()
+        moveToVault(source, prompts = prompts)
+        assertEquals(1, prompts.errors.size)
+        assertTrue(source.exists())
+        assertTrue(Vault.store.entries().isEmpty())
+        assertEquals(before, remembered())
     }
 
     @Test

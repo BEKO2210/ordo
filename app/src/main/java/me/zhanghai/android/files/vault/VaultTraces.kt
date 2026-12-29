@@ -40,6 +40,7 @@ import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
+import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
 import me.zhanghai.android.files.provider.common.setLastModifiedTime
@@ -69,7 +70,7 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
     val removedFiles = mutableSetOf<Path>()
 
     private val removals = mutableListOf<() -> Unit>()
-    private val video = hasVideoThumbnail(path)
+    val video = hasVideoThumbnail(path)
 
     init {
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
@@ -121,7 +122,7 @@ internal class VaultTraceSnapshot(paths: List<Path>) {
         }
         attempt {
             val files = paths.associateBy { it.toString() } + paths.associateBy { it.toUri().toString() }
-            forEachFilePreference { name, key, file, value ->
+            TraceCleanup().forEachFilePreference { name, key, file, value ->
                 files[file]?.let { path ->
                     byPath.getOrPut(path) { mutableMapOf() }["$KEPT_PREFERENCE$name/$key"] =
                         (if (value is Long) "L" else "S") + value
@@ -164,7 +165,7 @@ private fun hasVideoThumbnail(file: File, original: String = file.path): Boolean
     }
 }
 
-/** One batch per job. Only successful operations are recorded, even when the next one is cancelled. */
+/** Only successful operations are recorded, even when the next one is cancelled. */
 internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.Closeable {
     private val gone = linkedSetOf<Path>()
     private val trashed = mutableListOf<TrashEntry>()
@@ -181,7 +182,18 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
     }
 
     override fun close() {
-        if (gone.isEmpty() && trashed.isEmpty()) return
+        clean(journaled = false)
+    }
+
+    fun cleanVaultFiles(): Boolean = try {
+        clean(journaled = true)
+    } catch (e: Exception) {
+        Log.w("VaultTraces", e.stackTraceWithoutMessages())
+        false
+    }
+
+    private fun clean(journaled: Boolean): Boolean = with(TraceCleanup()) {
+        if (gone.isEmpty() && trashed.isEmpty()) return true
         val interrupted = Thread.interrupted()
         try {
             val local = gone.filter { it.isLinuxPath }.mapTo(hashSetOf()) { it.toString() }
@@ -195,7 +207,7 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
             }
             if (gone.isNotEmpty()) {
                 disableShortcuts(gone)
-                attempt { forgetPreferences(gone, fromPlayer) }
+                attempt { forgetPreferences(gone, fromPlayer, journaled) }
             }
             // Trash can be undone. Only remove cached copies until the payload is permanently gone.
             for (entry in trashed) attempt {
@@ -215,6 +227,7 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
             if (local.isNotEmpty()) attempt { EditedShareViewModel.forget(application.cacheDir, local) }
             clearDecodedImages()
             if (videoRemoved) attempt { VideoThumbnailFetcher.clearCache() }
+            succeeded
         } finally {
             if (interrupted) Thread.currentThread().interrupt()
         }
@@ -232,7 +245,7 @@ private fun shortcutId(path: String) = "file-" + path.encodeUtf8().sha256().hex(
 // The launcher keeps its original ID even after a restore to a different name.
 private const val SHORTCUT_TARGET = "me.zhanghai.android.files.extra.SHORTCUT_TARGET"
 
-private fun disableShortcuts(paths: Set<Path>) {
+private fun TraceCleanup.disableShortcuts(paths: Set<Path>) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     attempt {
         val manager = application.getSystemService(ShortcutManager::class.java)
@@ -285,7 +298,7 @@ internal fun restoreShortcuts(targets: Map<String, Path>) {
     }
 }
 
-private fun forEachFilePreference(visit: (String, String, String, Any?) -> Unit) {
+private fun TraceCleanup.forEachFilePreference(visit: (String, String, String, Any?) -> Unit) {
     for ((name, fields) in FILE_PREFERENCES) attempt {
         val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
         for ((key, value) in preferences.all) {
@@ -301,7 +314,7 @@ private fun forEachFilePreference(visit: (String, String, String, Any?) -> Unit)
 }
 
 @OptIn(UnstableApi::class)
-private fun forgetPreferences(paths: Set<Path>, fromPlayer: Boolean) {
+private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean, journaled: Boolean) {
     val uris = paths.mapTo(hashSetOf()) { it.toUri().toString() }
     val names = paths.mapTo(hashSetOf()) { it.toString() }
     val keys = mutableMapOf<String, MutableList<String>>()
@@ -309,23 +322,46 @@ private fun forgetPreferences(paths: Set<Path>, fromPlayer: Boolean) {
         if (file in uris || file in names) keys.getOrPut(name) { mutableListOf() }.add(key)
     }
     for ((name, matches) in keys) attempt {
-        application.getSharedPreferences(name, Context.MODE_PRIVATE).edit { matches.forEach { remove(it) } }
+        val edit = application.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
+        matches.forEach { edit.remove(it) }
+        if (journaled) {
+            if (!edit.commit()) throw IOException("Cannot remove file preferences")
+        } else edit.apply()
     }
     attempt { PlayHistoryStore(application).forget(uris) }
     attempt { LongFormPositionStore(application).forget(uris) }
-    attempt { AudioPlaybackService.forget(application, uris, fromPlayer) }
+    attempt { AudioPlaybackService.forget(application, uris, fromPlayer, waitForQueue = journaled) }
     if (!fromPlayer) attempt { VideoPlayerActivity.forget(uris) }
     // A PDF open beside the file list can queue another page save during the move.
     attempt { PdfPageStore(application).forget(uris) }
-}
-
-private fun attempt(action: () -> Unit) {
-    try {
-        action()
-    } catch (e: Exception) {
-        Log.w("VaultTraces", "Not done for a file of the vault: ${e.stackTraceWithoutMessages()}")
+    // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
+    if (journaled) for (name in listOf(
+        PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
+        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME
+    )) attempt {
+        if (!application.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit()) {
+            throw IOException("Cannot flush playback state")
+        }
     }
 }
+
+/** Keep trying independent stores after an error, but retain the journal for a retry at the next start. */
+private class TraceCleanup {
+    var succeeded = true
+        private set
+
+    fun attempt(action: () -> Unit) {
+        try {
+            action()
+        } catch (e: Exception) {
+            succeeded = false
+            if (e is InterruptedException) Thread.currentThread().interrupt()
+            Log.w("VaultTraces", "Not done for a file of the vault: ${e.stackTraceWithoutMessages()}")
+        }
+    }
+}
+
+private fun attempt(action: () -> Unit) = TraceCleanup().attempt(action)
 
 /**
  * Where Ordo remembers something under a file's own key, always as a text or a time, and how many fields follow the

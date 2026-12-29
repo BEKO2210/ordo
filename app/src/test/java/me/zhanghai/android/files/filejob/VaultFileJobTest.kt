@@ -15,6 +15,7 @@ import java.io.File
 import java.io.IOException
 import java8.nio.file.Path
 import kotlin.random.Random
+import me.zhanghai.android.files.coil.VideoThumbnailCache
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.vault.Vault
@@ -26,6 +27,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+
+// Use the very same disk cache as the fetcher. Opening a second instance on its directory is unsafe.
+internal fun thumbnailCache(): VideoThumbnailCache {
+    val field = VideoThumbnailFetcher::class.java.getDeclaredField("cache\$delegate")
+    field.isAccessible = true
+    return (field.get(null) as Lazy<*>).value as VideoThumbnailCache
+}
 
 /** Moving into the vault: the file is there encrypted, and the original is gone only once the copy is safe. */
 class VaultFileJobTest : FileJobTestBase() {
@@ -65,13 +73,27 @@ class VaultFileJobTest : FileJobTestBase() {
 
     @Test
     fun aFilmLeavesNoThumbnailOutsideTheVault() {
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         mockkObject(VideoThumbnailFetcher.Companion)
         try {
-            // Named like source code, but a television recording to the thumbnails, which look at the content.
-            MoveToVaultJob(listOf(File(folder.root, "film.ts").apply { writeText("film") }.path())).runJobOk()
+            every { any<Path>().isLinuxPath } returns true
+            val film = file("film.ts").apply {
+                writeBytes(ByteArray(564) { if (it % 188 == 0) 0x47 else 0 })
+            }
+            val cache = thumbnailCache()
+            val frame = byteArrayOf(1, 2, 3)
+            cache.write(film.path, true, frame)
+            assertArrayEquals(frame, cache.read(film.path, true))
+
+            MoveToVaultJob(listOf(film.path())).runJobOk()
+
+            assertFalse(film.exists())
+            assertEquals(film.path, Vault.store.entries().single().originalPath)
+            assertEquals(null, cache.read(film.path, true))
             verify(exactly = 1) { VideoThumbnailFetcher.clearCache() }
         } finally {
             unmockkObject(VideoThumbnailFetcher.Companion)
+            unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
         }
     }
 

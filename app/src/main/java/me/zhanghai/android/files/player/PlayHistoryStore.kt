@@ -35,7 +35,7 @@ class PlayHistoryStore(context: Context) {
     data class Entry(val pathUri: String, val count: Int, val lastPlayedMs: Long)
 
     companion object {
-        private const val PREFERENCES_NAME = "music_play_history"
+        internal const val PREFERENCES_NAME = "music_play_history"
         private const val KEY_HISTORY = "history"
         // For all instances: the player and a move into the vault have one each.
         private val LOCK = Any()

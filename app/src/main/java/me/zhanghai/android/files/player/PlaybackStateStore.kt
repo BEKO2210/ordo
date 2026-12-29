@@ -80,7 +80,7 @@ class PlaybackStateStore(context: Context) {
     )
 
     companion object {
-        private const val PREFERENCES_NAME = "audio_playback_state"
+        internal const val PREFERENCES_NAME = "audio_playback_state"
         private const val KEY_QUEUE = "queue"
         private const val KEY_POSITION = "position"
         private const val KEY_MODES = "modes"

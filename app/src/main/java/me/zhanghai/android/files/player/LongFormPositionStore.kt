@@ -59,7 +59,7 @@ class LongFormPositionStore(context: Context) {
     data class Entry(val pathUri: String, val positionMs: Long, val durationMs: Long, val savedMs: Long)
 
     companion object {
-        private const val PREFERENCES_NAME = "audio_long_form_positions"
+        internal const val PREFERENCES_NAME = "audio_long_form_positions"
         private const val KEY_POSITIONS = "positions"
         // For all instances: the player and a move into the vault have one each.
         private val LOCK = Any()

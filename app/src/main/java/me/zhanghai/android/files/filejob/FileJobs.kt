@@ -186,6 +186,7 @@ import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.VaultEntry
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.vault.VaultTraceBatch
 import me.zhanghai.android.files.vault.VaultTraceSnapshot
 import me.zhanghai.android.files.vault.DeletedFiles
 import me.zhanghai.android.files.vault.hasVideoThumbnail
@@ -3437,7 +3438,7 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     override val namesVaultFiles: Boolean = true
 
     @Throws(IOException::class)
-    override fun run() = DeletedFiles().use { batch ->
+    override fun run() = VaultTraceBatch().use { batch ->
         val snapshot = VaultTraceSnapshot(paths)
         for ((index, path) in paths.withIndex()) {
             postNotification(
@@ -3452,7 +3453,7 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
     }
 
     @Throws(IOException::class)
-    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: DeletedFiles) {
+    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch) {
         while (true) {
             try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
@@ -3462,8 +3463,10 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                 try {
                     path.newInputStream().use { entry = Vault.store.add(path.toString(), it, kept = traces.kept) }
                     ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
-                    ForeignCopyMove.requireUnchanged(path, state)
-                    path.delete()
+                    batch.move(path, traces) {
+                        ForeignCopyMove.requireUnchanged(path, state)
+                        path.delete()
+                    }
                 } catch (e: IOException) {
                     // The original stays, so the copy must go or the file would exist twice. But a server may have
                     // deleted the original although its answer was lost: then this copy is the only one. A file that
@@ -3474,11 +3477,11 @@ class MoveToVaultJob(private val paths: List<Path>) : FileJob() {
                     }
                     throw e
                 }
-                traces.remove(batch)
                 movedAlong += traces.removedFiles
                 return
             } catch (e: IOException) {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
+                batch.flush()
                 logVaultError(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
