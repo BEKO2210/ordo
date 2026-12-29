@@ -13,10 +13,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Path
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.editor.image.imageDialog
 import me.zhanghai.android.files.editor.image.imageExportOptions
 import me.zhanghai.android.files.editor.image.showImageExportDialog
 import me.zhanghai.android.files.file.MimeType
@@ -56,7 +56,7 @@ internal fun Fragment.bindFileSharing() {
                     shown = state
                     when (state) {
                         EditedShareViewModel.State.Choice -> {
-                            dialog = MaterialAlertDialogBuilder(requireContext())
+                            dialog = imageDialog(requireContext())
                                 .setTitle(R.string.image_viewer_share_which)
                                 .setSingleChoiceItems(
                                     arrayOf(getString(R.string.image_editor_edited), getString(R.string.image_editor_original)),
@@ -75,9 +75,10 @@ internal fun Fragment.bindFileSharing() {
                                 }
                         }
                         is EditedShareViewModel.State.Rendering -> {
-                            val bar = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal)
+                            val builder = imageDialog(requireContext())
+                            val bar = ProgressBar(builder.context, null, android.R.attr.progressBarStyleHorizontal)
                                 .apply { id = android.R.id.progress; max = 100; progress = (state.progress * 100).toInt() }
-                            dialog = MaterialAlertDialogBuilder(requireContext())
+                            dialog = builder
                                 .setTitle(R.string.image_viewer_share_preparing)
                                 .setView(bar)
                                 .setNegativeButton(R.string.image_editor_cancel) { _, _ -> model.cancel() }

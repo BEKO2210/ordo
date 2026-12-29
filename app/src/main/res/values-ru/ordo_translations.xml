@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">Объект вырезан</string>
     <string name="image_editor_enlarged">Изображение увеличено</string>
     <string name="image_editor_save_new_picture">Сохранится новое изображение. Оригинал останется без изменений.</string>
-    <string name="image_editor_picture_saved">Изображение сохранено</string>
+    <string name="image_editor_picture_saved">Сохранено как новое изображение. Оригинал остался без изменений.</string>
+    <string name="image_editor_selection_empty">Пока ничего не выделено</string>
+    <string name="image_editor_selection_ready">Область выделена</string>
     <string name="image_editor_ai_erasing">Удаление объекта</string>
     <string name="image_editor_ai_upscaling">Увеличение</string>
     <string name="image_editor_ai_unsupported">Для ИИ обработки изображений требуется 64-разрядное устройство.</string>

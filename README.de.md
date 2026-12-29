@@ -173,6 +173,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 
 - Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
 - Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
+- Im neuen Design sind die Pinselregler unter „Nur ein Teil“ sofort verfügbar. Beim Malen bleibt das Bild an seinem Platz.
 - Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
 
 **Ordo Musik**
@@ -260,7 +261,7 @@ Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.
 
 KI-Befehle sind optional und funktionieren nach der Einrichtung offline. Du kannst das Modell im KI-Blatt wieder entfernen. [Befehle, Voraussetzungen und Tests im Detail](docs/KI-BEFEHLE.md).
 
-Auch der Bildeditor bietet lokale KI: Motiv freistellen, Objekte entfernen und ×4 hochskalieren auf 64-Bit-Geräten. Diese Werkzeuge laden beim ersten Einsatz eigene Modelle und speichern Ergebnisse als neue Kopien. [Details zur Bild-KI](docs/BILDER-BEARBEITUNG.md).
+Auch der Bildeditor bietet lokale KI: Motiv freistellen, Objekte entfernen und ×4 hochskalieren auf 64-Bit-Geräten. Diese Werkzeuge laden beim ersten Einsatz eigene Modelle. Nach einem KI-Schritt erstellt „Speichern“ sofort eine Kopie und zeigt Vorschau, Name und Ordner. Du kannst die Kopie teilen, zur bisherigen Stelle in der Liste zurückkehren oder die Kopie ansehen. [Details zur Bild-KI](docs/BILDER-BEARBEITUNG.md).
 
 ## Installation
 

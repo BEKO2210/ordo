@@ -5,8 +5,11 @@
 
 package me.zhanghai.android.files.editor.image.studio
 
+import android.view.Gravity
 import android.view.Menu
 import android.view.View
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -37,11 +40,12 @@ internal class AiStepFlow(
     }
 
     /** What the user sees; see the class. */
-    internal enum class State { MAKE, READY, WORKING }
+    internal enum class State { MAKE, FINDING, READY, WORKING }
 
     private val session get() = model.aiStepSession
     private val mode get() = session?.mode
     private var state: State? = null
+    private var removeButton: View? = null
     private var ramBytes = 0L
     private var bestQuality: Boolean
         get() = session?.bestQuality == true
@@ -73,6 +77,7 @@ internal class AiStepFlow(
     fun close() {
         if (mode == null) return
         if (state == State.WORKING && model.uiState.value.exportProgress != null) model.cancelExport()
+        removeButton = null
         model.aiStepSession = null
         state = null
         studio.endExample()
@@ -87,26 +92,30 @@ internal class AiStepFlow(
 
     fun onBack(): Boolean {
         if (mode == null) return false
-        if (state != State.WORKING) cancel()
-        else if (model.uiState.value.aiBusy) model.clearCutout() else model.cancelExport()
+        when (state) {
+            State.FINDING -> model.clearCutout()
+            State.WORKING -> model.cancelExport()
+            else -> cancel()
+        }
         return true
     }
 
     fun update(ui: ImageEditorUiState) {
         val mode = mode ?: return
         val now = when {
-            ui.exportProgress != null || ui.aiBusy -> State.WORKING
+            ui.exportProgress != null -> State.WORKING
+            ui.aiBusy -> State.FINDING
             mode == AiMode.UPSCALE -> State.READY
             mode == AiMode.ERASE -> if (model.eraseStrokes.strokes.isEmpty()) State.MAKE else State.READY
             else -> if (model.hasCutout) State.READY else State.MAKE
         }
         if (now != state) {
             state = now
-            studio.crossFade { show(mode, now) }
+            val button = removeButton
+            if (button != null && (now == State.MAKE || now == State.READY)) updateBrush(button)
+            else studio.crossFade { show(mode, now) }
         }
-        if (now == State.WORKING) studio.showProgress(
-            if (ui.exportProgress != null) ui.exportTitle else R.string.image_editor_ai_finding, ui.exportProgress
-        ) { if (ui.exportProgress != null) model.cancelExport() else model.clearCutout() }
+        if (now == State.WORKING) studio.showProgress(ui.exportTitle, ui.exportProgress, model::cancelExport)
     }
 
     /** The step is called as on its card; the classic design keeps its own names. */
@@ -117,56 +126,72 @@ internal class AiStepFlow(
     }
 
     private fun show(mode: AiMode, state: State) {
+        removeButton = null
         studio.clearStep()
-        studio.working(state == State.WORKING)
+        studio.working(state == State.WORKING, finding = state == State.FINDING)
+        studio.photoButton(null)
+        if (state == State.WORKING) {
+            host.stopPainting()
+            studio.endExample()
+            return
+        }
         val title = titleOf(mode)
-        when (state) {
-            State.MAKE -> {
-                studio.toolBar(title, ::cancel, null, menu(mode))
-                studio.photoButton(null)
-                if (mode == AiMode.ERASE) paint()
-                // A search that was cancelled or found nothing can be started again.
-                if (mode == AiMode.SUBJECT) studio.step(studio.mainButton(title, ::find))
-                else studio.hint(if (mode == AiMode.ERASE) R.string.image_editor_hint_erase else R.string.image_editor_hint_tap)
+        studio.toolBar(title, if (state == State.FINDING) model::clearCutout else ::cancel, null, menu(mode))
+        when (mode) {
+            AiMode.ERASE -> {
+                val button = studio.mainButton(R.string.image_editor_ai_erase_run, ::erase)
+                removeButton = button
+                studio.step(button)
+                updateBrush(button)
             }
-            State.READY -> {
-                studio.toolBar(title, ::cancel, null, menu(mode))
-                if (mode == AiMode.ERASE) paint()
-                when (mode) {
-                    AiMode.ERASE -> {
-                        studio.photoButton(R.string.image_editor_ai_clear) {
-                            model.eraseStrokes = BrushMask()
-                            update(model.uiState.value)
-                        }
-                        studio.step(studio.mainButton(R.string.image_editor_ai_erase_run, ::erase))
+            AiMode.TAP, AiMode.SUBJECT -> selection(mode, state)
+            AiMode.UPSCALE -> {
+                studio.showExample()
+                studio.step(studio.sentence(R.string.image_editor_ai_upscale_hint), studio.mainButton(R.string.image_editor_ai_upscale_run) {
+                    val requested = session
+                    host.withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) {
+                        if (session === requested) model.upscale()
                     }
-                    AiMode.UPSCALE -> {
-                        studio.showExample()
-                        studio.step(studio.sentence(R.string.image_editor_ai_upscale_hint), studio.mainButton(R.string.image_editor_ai_upscale_run) {
-                            val requested = session
-                            host.withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) {
-                                if (session === requested) model.upscale()
-                            }
-                        })
-                    }
-                    else -> {
-                        studio.photoButton(R.string.image_editor_ai_clear) { model.clearCutout() }
-                        studio.step(studio.mainButton(R.string.image_editor_ai_save_cutout) { model.saveCutout() })
-                    }
-                }
-            }
-            State.WORKING -> {
-                host.stopPainting()
-                studio.endExample()
-                studio.photoButton(null)
+                })
             }
         }
     }
 
-    /** The small dot, the ruler and the large dot, and a finger that paints. */
-    private fun paint() = host.paint(model.eraseStrokes) {
-        model.eraseStrokes = it
-        update(model.uiState.value)
+    /** Measure even the longer retry label and the search status in the same space as the cut-out button. */
+    private fun selection(mode: AiMode, state: State) {
+        val retry = mode == AiMode.SUBJECT && state == State.MAKE
+        val finding = state == State.FINDING
+        val ready = state == State.READY
+        if (ready) studio.photoButton(R.string.image_editor_ai_clear, model::clearCutout)
+        if (mode == AiMode.TAP && state == State.MAKE) studio.hint(R.string.image_editor_hint_tap)
+        val slot = FrameLayout(fragment.requireContext())
+        fun place(view: View, visible: Boolean) {
+            view.visibility = if (visible) View.VISIBLE else View.INVISIBLE
+            slot.addView(view, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
+            ))
+        }
+        if (mode == AiMode.SUBJECT) place(studio.mainButton(titleOf(mode), ::find), retry)
+        place(studio.sentence(R.string.image_editor_ai_finding), finding)
+        place(studio.mainButton(R.string.image_editor_ai_save_cutout, model::saveCutout).apply {
+            showSelection(ready)
+        }, !retry && !finding)
+        studio.step(slot)
+    }
+
+    /** Keep the ruler and button in place, including accessibility focus, across strokes and Clear. */
+    private fun updateBrush(button: View) {
+        val painted = model.eraseStrokes.strokes.isNotEmpty()
+        button.showSelection(painted)
+        host.paint(model.eraseStrokes) {
+            model.eraseStrokes = it
+            update(model.uiState.value)
+        }
+        studio.hint(if (painted) null else R.string.image_editor_hint_erase)
+        studio.photoButton(if (painted) R.string.image_editor_ai_clear else null) {
+            model.eraseStrokes = BrushMask()
+            update(model.uiState.value)
+        }
     }
 
     private fun erase() {
@@ -211,4 +236,11 @@ internal class AiStepFlow(
         }
         return { anchor -> studio.menu(anchor, fill) }
     }
+}
+
+internal fun View.showSelection(selected: Boolean) {
+    isEnabled = selected
+    ViewCompat.setStateDescription(this, context.getString(
+        if (selected) R.string.image_editor_selection_ready else R.string.image_editor_selection_empty
+    ))
 }

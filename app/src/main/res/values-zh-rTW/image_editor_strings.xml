@@ -83,7 +83,9 @@
     <string name="image_editor_cut_out">已剪下主體</string>
     <string name="image_editor_enlarged">已放大圖片</string>
     <string name="image_editor_save_new_picture">將儲存為新圖片。原圖保持不變。</string>
-    <string name="image_editor_picture_saved">圖片已儲存</string>
+    <string name="image_editor_picture_saved">已儲存為新圖片，原圖保持不變。</string>
+    <string name="image_editor_selection_empty">尚未選取區域</string>
+    <string name="image_editor_selection_ready">已選取區域</string>
     <string name="image_editor_ai_erasing">正在移除物體</string>
     <string name="image_editor_ai_upscaling">正在放大</string>
     <string name="image_editor_ai_unsupported">圖片 AI 需要 64 位元裝置。</string>

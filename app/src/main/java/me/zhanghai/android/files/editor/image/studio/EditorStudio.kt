@@ -445,7 +445,8 @@ internal class EditorStudio(
     }
 
     /** Says on the photo what the finger does there; the first touch takes it away. */
-    fun hint(text: Int) {
+    fun hint(text: Int?) {
+        if (text == null) return pill.hide()
         // About the curve: beside the photo there is a place for it under the curve itself.
         if (inColumn && tool == Tool.CURVES && sidePanelHasRoom(context.resources.configuration.screenHeightDp)) return step(sentence(text))
         pill.show(text)
@@ -634,7 +635,8 @@ internal class EditorStudio(
         action.isVisible = false
         binding.choiceRow.removeAllViews()
         binding.specialControl.removeAllViews()
-        binding.specialControl.isVisible = true
+        // The AI step uses the action slot and the hint on the photo. Even an empty frame has padding.
+        binding.specialControl.isVisible = tool != Tool.AI
         binding.specialControl.layoutParams.height = WRAP_CONTENT
         binding.rulerRow.isVisible = false
         binding.valueText.isVisible = false
@@ -657,11 +659,11 @@ internal class EditorStudio(
         action.isVisible = true
     }
 
-    /** While a model works only its light and the way to stop it are there. */
-    fun working(on: Boolean) {
+    /** A search keeps the toolbar and its cancel button in place while the light scans the picture. */
+    fun working(on: Boolean, finding: Boolean = false) {
         toolBar.visibility = if (on) View.INVISIBLE else View.VISIBLE
         compare.isVisible = false
-        scan.isVisible = on
+        scan.isVisible = on || finding
     }
 
     private var progress: Pair<TextView, com.google.android.material.progressindicator.LinearProgressIndicator>? = null
@@ -1121,7 +1123,8 @@ internal class EditorStudio(
         // A tall screen has the room; a phone on its side gives it to the photo.
         val hasRoom = sidePanelHasRoom(context.resources.configuration.screenHeightDp)
         // "Remove spots" hides the panel; its last height must not eat the photo before the next layout pass.
-        val panelGone = binding.controls.visibility != View.VISIBLE || floatStack != null
+        val underCard = tool == Tool.AI && !isAiStudioOpen && binding.controls.visibility == View.INVISIBLE
+        val panelGone = (!underCard && binding.controls.visibility != View.VISIBLE) || floatStack != null
         // Low window with Undo/Redo beside the photo: full height. Without a float stack, keep the bar clear of the photo.
         val top = when {
             inColumn && !hasRoom && floatStack != null -> 0

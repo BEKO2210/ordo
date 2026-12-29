@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">বিষয়টি কেটে নেওয়া হয়েছে</string>
     <string name="image_editor_enlarged">ছবি বড় করা হয়েছে</string>
     <string name="image_editor_save_new_picture">নতুন ছবি সেভ হবে। আসল ছবি অপরিবর্তিত থাকবে।</string>
-    <string name="image_editor_picture_saved">ছবি সেভ হয়েছে</string>
+    <string name="image_editor_picture_saved">নতুন ছবি হিসেবে সেভ হয়েছে। আপনার আসল ছবি অপরিবর্তিত আছে।</string>
+    <string name="image_editor_selection_empty">এখনও কিছু বাছাই করা হয়নি</string>
+    <string name="image_editor_selection_ready">অংশ বাছাই করা হয়েছে</string>
     <string name="image_editor_ai_erasing">অবজেক্ট সরানো হচ্ছে</string>
     <string name="image_editor_ai_upscaling">আপস্কেল করা হচ্ছে</string>
     <string name="image_editor_ai_unsupported">ছবির AI-এর জন্য একটি 64-bit ডিভাইস প্রয়োজন।</string>

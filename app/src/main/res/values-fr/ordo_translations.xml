@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">Sujet détouré</string>
     <string name="image_editor_enlarged">Image agrandie</string>
     <string name="image_editor_save_new_picture">Une nouvelle image sera enregistrée. L’original restera intact.</string>
-    <string name="image_editor_picture_saved">Image enregistrée</string>
+    <string name="image_editor_picture_saved">Nouvelle image enregistrée. L’original reste intact.</string>
+    <string name="image_editor_selection_empty">Aucune sélection pour le moment</string>
+    <string name="image_editor_selection_ready">Zone sélectionnée</string>
     <string name="image_editor_ai_erasing">Suppression de l’objet</string>
     <string name="image_editor_ai_upscaling">Agrandissement</string>
     <string name="image_editor_ai_unsupported">L’IA photo nécessite un appareil 64 bits.</string>

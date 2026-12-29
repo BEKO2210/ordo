@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">विषय को काटकर अलग किया गया</string>
     <string name="image_editor_enlarged">तस्वीर बड़ी कर दी गई</string>
     <string name="image_editor_save_new_picture">नई तस्वीर सेव होगी। मूल तस्वीर वैसी ही रहेगी।</string>
-    <string name="image_editor_picture_saved">तस्वीर सेव हो गई</string>
+    <string name="image_editor_picture_saved">नई तस्वीर के रूप में सेव हो गई। आपकी मूल तस्वीर वैसी ही है।</string>
+    <string name="image_editor_selection_empty">अभी कुछ नहीं चुना गया है</string>
+    <string name="image_editor_selection_ready">हिस्सा चुना गया है</string>
     <string name="image_editor_ai_erasing">ऑब्जेक्ट हटाया जा रहा है</string>
     <string name="image_editor_ai_upscaling">अपस्केल हो रहा है</string>
     <string name="image_editor_ai_unsupported">इमेज AI के लिए 64-bit डिवाइस ज़रूरी है।</string>

@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">Silueta recortada</string>
     <string name="image_editor_enlarged">Imagen ampliada</string>
     <string name="image_editor_save_new_picture">Se guardará una imagen nueva. La original no cambiará.</string>
-    <string name="image_editor_picture_saved">Imagen guardada</string>
+    <string name="image_editor_picture_saved">Se guardó como una imagen nueva. La original no ha cambiado.</string>
+    <string name="image_editor_selection_empty">Aún no hay nada seleccionado</string>
+    <string name="image_editor_selection_ready">Área seleccionada</string>
     <string name="image_editor_ai_erasing">Eliminando el objeto</string>
     <string name="image_editor_ai_upscaling">Ampliando</string>
     <string name="image_editor_ai_unsupported">La IA de imágenes requiere un dispositivo de 64 bits.</string>

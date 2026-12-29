@@ -149,7 +149,9 @@
     <string name="image_editor_cut_out">Subject cut out</string>
     <string name="image_editor_enlarged">Picture enlarged</string>
     <string name="image_editor_save_new_picture">Saves a new picture. The original stays unchanged.</string>
-    <string name="image_editor_picture_saved">Picture saved</string>
+    <string name="image_editor_picture_saved">Saved as a new picture. Your original stays unchanged.</string>
+    <string name="image_editor_selection_empty">Nothing selected yet</string>
+    <string name="image_editor_selection_ready">Area selected</string>
     <string name="image_editor_ai_erasing">Removing the object</string>
     <string name="image_editor_ai_upscaling">Upscaling</string>
     <string name="image_editor_ai_unsupported">The picture AI needs a 64-bit device.</string>

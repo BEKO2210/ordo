@@ -405,7 +405,9 @@
     <string name="image_editor_cut_out">Objek dipisahkan</string>
     <string name="image_editor_enlarged">Gambar diperbesar</string>
     <string name="image_editor_save_new_picture">Gambar baru akan disimpan. Gambar asli tetap utuh.</string>
-    <string name="image_editor_picture_saved">Gambar disimpan</string>
+    <string name="image_editor_picture_saved">Disimpan sebagai gambar baru. Gambar asli tetap utuh.</string>
+    <string name="image_editor_selection_empty">Belum ada yang dipilih</string>
+    <string name="image_editor_selection_ready">Area dipilih</string>
     <string name="image_editor_ai_erasing">Menghapus objek</string>
     <string name="image_editor_ai_upscaling">Memperbesar</string>
     <string name="image_editor_ai_unsupported">AI gambar memerlukan perangkat 64-bit.</string>
