@@ -323,15 +323,20 @@ its files. Save the output with the device model, Android version and date.
 2. Run `e2e/pdf-guard.sh SERIAL`. It checks a normal A4 page and explicitly requests a small preview in the debug
    activity. It then tries a page with a single stream of 64 MiB after decompression. No original stress file is used.
    After each input the activity immediately opens a good PDF, checks the ink and paper pixels and displays it.
-3. Review the log before using `e2e/pdf-guard.sh SERIAL --256`. That repeats the preceding stages and only then
-   creates a stream of exactly 256 MiB. Stop if the device disconnects, the app restarts or grows unusually, the
-   renderer lingers, or the next document is missing. Compare open, size, draw and release separately. A successful
-   small probe is possible. It does not demonstrate that the service can be killed during a large allocation.
-4. Repeat on the affected phone, API 24/25, API 26 and API 27 or later. Compare cold open and repeated page turns
-   on a demanding ordinary PDF with the published build before considering automatic previews.
+   The 64 MiB page may render correctly or stop the service. A blank page alone fails the check.
+3. Review the results before using `e2e/pdf-guard.sh SERIAL --256`. That repeats the preceding stages and only then
+   creates a stream of exactly 256 MiB. This stage must stop the service. A stop requires `PdfStopped` and a new
+   service PID for recovery. Stop testing if the device disconnects, the app restarts or grows unusually, the
+   renderer lingers, or the next document is missing.
+4. Repeat on the phone with 3.6 GB of RAM, API 24/25, API 26 and API 27 or later. Compare cold open and repeated
+   page turns on a large plan and a 20 MB photo PDF with the published build before considering automatic previews.
+   Check A4 in both orientations on the SM-X910, including the small preview after the full page.
 
-The service reports VmSize, VmPeak, VmRSS and VmHWM in KiB. VmPeak measures virtual address space. The last observed
-VmHWM can miss growth just before a kill. The time to disappearance includes polling delay and, on success, the idle
-unbind delay. The script checks app PID and sampled RSS. Its provisional stop conditions are four times the normal
-service high water (at most 256 MiB) and app growth more than 16 MiB above the normal run's growth. These are test
-conditions, not measured device capabilities.
+The final table shows each first attempt's service start RSS, highest observed RSS (including VmHWM), increase
+in KiB, elapsed milliseconds from appStart to appAfter and outcome. Recovery is measured separately. Set
+`PDF_GUARD_RAW=1` for the individual readings, requested pixel bytes and budgets. The last observed high water
+marks can miss growth just before a kill. Time to disappearance includes polling delay and, on success, idle unbind.
+
+For every service PID including recovery, the script checks RSS growth up to 224 MiB and virtual growth up to
+240 MiB (VmPeak against starting VmSize). The app must keep its PID and grow by at most 16 MiB more than on
+the normal run. See the [budget calculation](../docs/ARCHITECTURE.md).

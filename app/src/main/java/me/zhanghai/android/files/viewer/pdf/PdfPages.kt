@@ -4,7 +4,9 @@ package me.zhanghai.android.files.viewer.pdf
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import java.io.Closeable
+import me.zhanghai.android.files.BuildConfig
 
 internal class PdfPages(
     private val client: PdfClient, val file: ParcelFileDescriptor, val key: String?
@@ -23,7 +25,8 @@ internal class PdfPages(
                 client.render(this, index, false, Color.WHITE) { w, h ->
                     pdfRenderSize(w, h, 2 * pdfFitWidth(w, h, screenWidth, screenHeight))
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (BuildConfig.DEBUG && e is PdfStopped) Log.i("PdfGuard", "failure=PdfStopped")
                 failed += index
                 return null
             } catch (_: OutOfMemoryError) {

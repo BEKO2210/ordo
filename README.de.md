@@ -189,7 +189,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Ordner in eigenen Farben
 - Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
 - ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF und Text
-- PDFs zeigen in der Dateiliste nur ihr Symbol. Beim Antippen öffnet Ordo die Datei in einem getrennten Prozess. Falls der Schutz auf deinem Gerät nicht funktioniert, bleibt die Datei geschlossen und du siehst einen Hinweis. [Mehr zur PDF-Ansicht](docs/PDF.md)
+- PDFs zeigen in der Dateiliste nur ihr Symbol. Beim Antippen öffnet Ordo die Datei in einem getrennten Prozess. Wie viel Speicher die Seite zusätzlich belegen darf, hängt von der Zahl der gezeichneten Pixel ab. Falls der Schutz auf deinem Gerät nicht funktioniert, bleibt die Datei geschlossen und du siehst einen Hinweis. [Mehr zur PDF-Ansicht](docs/PDF.md)
 - Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
 - Papierkorb: 30 Tage wiederherstellbar
 - App-Verwaltung: APK sichern, deinstallieren

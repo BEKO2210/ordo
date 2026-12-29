@@ -462,13 +462,15 @@ class PdfGuardFixtures(unittest.TestCase):
             else:
                 self.assertLess(size, 1024)
 
-    def test_missing_probe_data_cannot_be_replaced_by_a_successful_recovery(self):
+    def run_probe(self, stage, success=True, failure="PdfStopped", omit=False, recovery=True,
+                  peak=277092, vm_peak=7571300, recovery_peak=310000, base="431", restart=True, app_growth=0):
         import contextlib
         import io
         from pathlib import Path
         from unittest.mock import Mock
+        from collections import namedtuple
         source = (Path(HERE) / "pdf-guard.sh").read_text()
-        # Feed only synthetic status rows to the parser, including the second open.
+        # Only the parser and synthetic device responses. No adb subprocess.
         def shell(query):
             if "wc -c" in query:
                 return "1"
@@ -481,22 +483,63 @@ class PdfGuardFixtures(unittest.TestCase):
             return ""
 
         env = dict(shell=shell, fixture=lambda stage: b"x", time=Mock(), pkg="test", run=1, files=[],
-                   re=re, sys=sys)
+                   re=re, sys=sys, os=os, namedtuple=namedtuple)
         env["time"].monotonic.return_value = 0
         exec(source[source.index("def check("):source.index('check("DEBUGGABLE"')], env)
-        rows = [("appStart-1-0", 431), ("openBegin", 432), ("start", 432), ("appAfter", 431),
-                ("openBegin", 433), ("start", 433), ("appEnd", 431)]
-        with contextlib.redirect_stdout(io.StringIO()):
-            for omit in (False, True):
-                log = "".join(f"{phase} pid={pid} t=50 VmSize=80 VmPeak=90 VmRSS=30 VmHWM=40\n"
-                              for phase, pid in rows if not omit or pid != 432)
-                log += "done-1-0 first=true recovered=true preview=true t=9400"
-                env["device"] = lambda command, *args, **kwargs: log if command == "logcat" else "device"
-                if omit:
-                    with self.assertRaisesRegex(SystemExit, "first input"):
-                        env["probe"](0)
-                else:
-                    self.assertEqual(("431", 40, 0), env["probe"](0))
+
+        def row(phase, pid, t=50, rss=152904, vm=7377168, hwm=None, vmax=None):
+            return (f"{phase} pid={pid} t={t} VmSize={vm} VmPeak={vmax or vm} "
+                    f"VmRSS={rss} VmHWM={hwm or rss}\n")
+
+        log = row(f"appStart-1-{stage}", 431)
+        if not omit:
+            log += row("start", 432) + row("openBegin", 432) + row("sizeEnd", 432, rss=165436)
+            log += row("drawBegin", 432) + row("draw", 432, rss=277092, vm=7571300, hwm=peak, vmax=vm_peak)
+        if not success:
+            log += f"failure={failure}\n"
+        log += row("appAfter", 431, t=1200, rss=152904 + app_growth)
+        child = 433 if restart else 432
+        if restart:
+            log += row("start", child)
+        log += row("openBegin", child) + row("drawEnd", child, hwm=recovery_peak) + row("appEnd", 431)
+        log += f"done-1-{stage} first={str(success).lower()} recovered={str(recovery).lower()} preview=true t=9400"
+        env["device"] = lambda command, *args, **kwargs: log if command == "logcat" else "device"
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(("431", 0), env["probe"](stage, base, 0))
+            env["print_summary"]()
+        return output.getvalue().splitlines()[-1].split()
+
+    def test_first_a4_measurements_exclude_recovery(self):
+        self.assertEqual(["A4", "152904", "277092", "124188", "1150", "gezeichnet"],
+                         self.run_probe(0, restart=False))
+        with self.assertRaisesRegex(SystemExit, "first input"):
+            self.run_probe(0, omit=True)
+        with self.assertRaisesRegex(SystemExit, "normal page failed"):
+            self.run_probe(0, success=False)
+
+    def test_both_64_outcomes_but_only_a_confirmed_stop_for_256(self):
+        self.assertEqual("gezeichnet", self.run_probe(64, restart=False)[-1])
+        for stage in (64, 256):
+            self.assertEqual("gestoppt", self.run_probe(stage, success=False)[-1])
+            with self.assertRaisesRegex(SystemExit, "confirmed service stop"):
+                self.run_probe(stage, success=False, failure="PdfInvalid")
+            with self.assertRaisesRegex(SystemExit, "confirmed service stop"):
+                self.run_probe(stage, success=False, restart=False)
+        with self.assertRaisesRegex(SystemExit, "must stop"):
+            self.run_probe(256)
+
+    def test_growth_ceilings_pid_and_recovery_are_mandatory(self):
+        for success in (True, False):
+            for args, reason in [
+                (dict(peak=152904 + 224 * 1024 + 1), "RSS growth"),
+                (dict(vm_peak=7377168 + 240 * 1024 + 1), "address growth"),
+                (dict(recovery_peak=152904 + 224 * 1024 + 1), "RSS growth"),
+                (dict(base="430"), "app restarted"),
+                (dict(app_growth=16 * 1024 + 1), "app RSS grew"),
+                (dict(recovery=False), "good file"),
+            ]:
+                with self.assertRaisesRegex(SystemExit, reason):
+                    self.run_probe(64, success=success, **args)
 
 
 class RunnerLists(unittest.TestCase):

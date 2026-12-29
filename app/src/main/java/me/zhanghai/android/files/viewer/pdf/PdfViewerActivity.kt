@@ -541,7 +541,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
  * megabytes at that width and end in an OutOfMemoryError, so the size is capped at [maxPixels].
  */
 internal fun pdfRenderSize(
-    pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = 16_000_000L
+    pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = PDF_MAX_PIXELS
 ): Pair<Int, Int> {
     var width = targetWidth.toLong().coerceAtLeast(1)
     var height = (width * pageHeight / pageWidth.coerceAtLeast(1)).coerceAtLeast(1)

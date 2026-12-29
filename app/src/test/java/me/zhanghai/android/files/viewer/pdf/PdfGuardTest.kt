@@ -136,27 +136,22 @@ class PdfGuardTest {
             override fun draw(bitmap: Bitmap) = Unit
             override fun close() = Unit
         }
-        val worker = PdfWorker(engine) { false }
-        assertEquals(PDF_UNAVAILABLE, worker.open(input()))
+        var available = false
+        val worker = PdfWorker(engine) { if (available) PdfLimits(PdfMemory(80, 30), it) else null }
+        fun open(file: ParcelFileDescriptor) = worker.run(0, file) { worker.open(file) }
+        assertEquals(PDF_UNAVAILABLE, open(input()))
         assertFalse(opened)
-        assertEquals(1, PdfWorker(engine) { true }.open(input()))
+        available = true
+        assertEquals(1, open(input()))
         assertTrue(opened)
     }
 
-    @Test fun pixelCountCannotWrapOrExceedTheLargestThumbnail() {
+    @Test fun pixelCountCannotWrapOrExceedSixteenMillion() {
         assertEquals(64_000_000, pixelBytes(4000, 4000))
         assertThrows(IllegalArgumentException::class.java) { pixelBytes(-1, -1) }
         assertThrows(IllegalArgumentException::class.java) { pixelBytes(Int.MAX_VALUE, Int.MAX_VALUE) }
-        assertThrows(IllegalArgumentException::class.java) { pixelBytes(4097, 4096) }
-    }
-
-    @Test fun limitsUseStartupReservationAndRejectInvalidMeasurements() {
-        val policy = PdfLimits(allowanceBytes = 1024, rssKiB = 100)
-        assertEquals(8192L + 1024, policy.addressLimit(8))
-        assertThrows(IllegalArgumentException::class.java) { policy.addressLimit(0) }
-        assertTrue(policy.exceeded(101, 2))
-        assertTrue(policy.exceeded(3, 101))
-        assertFalse(policy.exceeded(50, 30))
+        assertThrows(IllegalArgumentException::class.java) { pixelBytes(4001, 4000) }
+        assertThrows(IllegalArgumentException::class.java) { pixelBytes(4096, 4096) }
     }
 }
 

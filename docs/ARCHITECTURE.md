@@ -149,7 +149,18 @@ exported ACTION_VIEW
 
 Only the non-exported isolated `:pdf` service runs Android’s PDF renderer. The client serializes requests, passes a read-only descriptor and checks the requested pixel count before allocating shared memory. The service keeps one document and opens each page once for sizing and drawing. Pixel data travels through `SharedMemory` on API 27+ and a `MemoryFile` descriptor on API 24–26. The older transport requires the non-public descriptor accessor. The client releases the binding after the last viewer closes and the idle delay expires.
 
-Before opening a document, the service measures its own virtual address space. A small JNI helper sets and checks a hard `RLIMIT_AS`, unavailable through the public SDK. This limits new address space. Existing reservations can still become resident. Separate timers check resident memory and elapsed time. The service kills itself on overrun. The client also bounds its wait, requests abort and unbinds. No fallback invokes the renderer in the app. The limits are provisional pending the [manual device check](../e2e/README.md#pdf-memory-check).
+Before the first open, the service records one baseline from `/proc/self/status`. Page turns and subsequent documents in that process keep the same baseline. Both ends validate the actual output size before mapping pixels. For a draw, `B = 4 × width × height` bytes, with at most 16,000,000 pixels. Open, size and release use `B = 0`.
+
+| Growth from process start | Budget |
+| --- | --- |
+| Resident memory | `min(224 MiB, 96 MiB + 3 × B)` |
+| Virtual address space | `min(240 MiB, 160 MiB + 3 × B)` |
+
+On 2026-12-29 the Galaxy Tab S9 Ultra (SM-X910, Android 16, 1848 × 2960) started at 152,904 KiB RSS and 7,377,168 KiB VmSize. RSS after sizing was 165,436 KiB. Drawing A4 reached 277,092 KiB RSS and 7,571,300 KiB VmSize before interruption. The increases were 121.3 and 189.6 MiB. Using the reported estimate of 22 MB per pixel buffer, subtracting the bitmap and shared mapping leaves about 79 and 148 MiB. Rounding each up to a multiple of 32 MiB gives the two working allowances. A third buffer's worth allows for temporary allocations. The debug log records the actual requested bytes for the next measurement.
+
+The RSS ceiling leaves room for the working allowance plus two maximum buffers rounded up to 64 MiB each. The address ceiling stays 16 MiB below the 256 MiB test stream. Both growth ceilings are under 7% of 3.6 GB. These are provisional budgets. Available memory varies with other processes and the [manual device check](../e2e/README.md#pdf-memory-check) is still required.
+
+JNI pins the hard `RLIMIT_AS` to starting VmSize plus 240 MiB or a stricter inherited limit. Each call sets and verifies the soft limit within that ceiling. Existing reservations can still become resident. The service checks growth in `RssAnon + RssShmem` when both counters are available at both readings, otherwise growth in `VmRSS`. Total RSS growth also has the 224 MiB cutoff. Checks run before and after each call and at 50 ms intervals during it. A short RSS spike can escape sampling. An independent timer enforces the deadline. The service kills itself on overrun. The client also bounds its wait, requests abort and unbinds. No fallback invokes the renderer in the app.
 
 For paths eligible for page history, Ordo also reads file attributes. A separate `pdf_failures` preference uses a digest of the URI, size and modification time. A marker is committed before the operation and removed on success unless a past failure already marked the file. A process death may therefore suppress a future preview even for a good file. An explicit open still gets one attempt.
 

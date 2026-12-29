@@ -4,6 +4,7 @@
 set -eu
 exec python3 -I - "$@" <<'PY'
 import os, re, shutil, subprocess, sys, time, zlib
+from collections import namedtuple
 
 def fixture(stage):
     # A single A4 page. Pad a legal content stream with spaces, never build the expanded stream in memory.
@@ -49,7 +50,28 @@ def check(test, why):
     if not test:
         sys.exit("STOP " + why)
 
-def probe(stage):
+# Growth from each cold service's own baseline, in KiB. See PdfLimits.kt.
+MAX_RSS = 224 * 1024
+MAX_AS = 240 * 1024
+summary = []
+Reading = namedtuple("Reading", "phase pid time vm vm_peak rss hwm")
+
+def print_summary():
+    print("\nStufe    Start-RSS  Höchst-RSS    Zuwachs   Zeit  Ergebnis  (KiB, ms)")
+    for stage, start, peak, elapsed, result in summary:
+        growth = peak - start if start is not None else "-"
+        print(f"{stage:7} {start or '-':>10} {peak or '-':>11} {growth:>10} {elapsed:>6}  {result}")
+
+def readings(log):
+    pattern = r"(\S+) pid=(\d+) t=(\d+) VmSize=(\d+) VmPeak=(\d+) VmRSS=(\d+) VmHWM=(\d+)"
+    return [Reading(phase, pid, *map(int, counters))
+            for phase, pid, *counters in re.findall(pattern, log)]
+
+def peak_rss(rows):
+    return max(max(r.rss, r.hwm) for r in rows)
+
+def probe(stage, base=None, normal_growth=None):
+    summary.append([f"{stage} MiB" if stage else "A4", None, None, "-", "FEHLER"])
     name = f"cache/probe-{run}-{stage}.pdf"
     payload = fixture(stage)
     files.append(name)
@@ -67,40 +89,60 @@ def probe(stage):
         if start not in log:
             continue
         log = start + log.split(start, 1)[1]
-        rows = re.findall(r"(\S+) pid=(\d+) t=(\d+) VmSize=(\d+) VmPeak=(\d+) VmRSS=(\d+) VmHWM=(\d+)", log)
-        app = [r for r in rows if r[0].startswith("app")]
-        service = [r for r in rows if not r[0].startswith("app")]
+        rows = readings(log)
+        app = [r for r in rows if r.phase.startswith("app")]
+        service = [r for r in rows if not r.phase.startswith("app")]
         check(app, "missing app readings")
-        pid = app[0][1]
+        pid = app[0].pid
+        check((base is None or pid == base) and all(r.pid == pid for r in app), "app restarted")
         check(pid in shell(f"pidof {pkg}").split(), "app died")
         # Use the device's elapsed clock, like SystemClock.elapsedRealtime. Include poll latency.
         processes = shell("ps -A 2>/dev/null || ps")
         ids = {fields[1] for line in processes.splitlines() if len(fields := line.split()) >= 2}
         check(pid in ids, "cannot inspect processes")
         for r in service:
-            if r[1] not in ids and r[1] not in gone:
-                gone[r[1]] = int(float(shell("cat /proc/uptime").split()[0]) * 1000)
-        if done in log and all(r[1] in gone for r in service):
+            if r.pid not in ids and r.pid not in gone:
+                gone[r.pid] = int(float(shell("cat /proc/uptime").split()[0]) * 1000)
+        if done in log and all(r.pid in gone for r in service):
             break
-    print(f"\n{stage or 'A4'} (KiB, ms)\n{log}", flush=True)
-    # Do not mistake telemetry from the recovery PDF for telemetry from the probe.
-    first = log.split("appAfter pid=", 1)[0]
-    check("start pid=" in first and "openBegin pid=" in first, "first input did not reach a cold service")
-    check(all(r[1] != pid for r in service), "renderer in app process")
-    check("appAfter pid=" in log and "appEnd pid=" in log, "incomplete app measurements")
+    if os.getenv("PDF_GUARD_RAW"):
+        print(log, flush=True)
+    # Only the probe contributes to the table. Check every process, including recovery, below.
+    first, _, recovery = log.partition("appAfter pid=")
+    probe_rows = [r for r in readings(first) if not r.phase.startswith("app")]
+    initial = next((r for r in probe_rows if r.phase == "start"), None)
+    check(initial and any(r.phase == "openBegin" and r.pid == initial.pid for r in probe_rows),
+          "first input did not reach a cold service")
+    check(all(r.pid == initial.pid for r in probe_rows), "ambiguous first service")
+    after = next((r for r in app if r.phase == "appAfter"), None)
+    check(after and "appEnd pid=" in recovery, "incomplete app measurements")
+    peak = peak_rss(probe_rows)
+    elapsed = after.time - app[0].time
+    summary[-1][1:4] = initial.rss, peak, elapsed
+    check(all(r.pid != pid for r in service), "renderer in app process")
     for child in gone:
-        initial = next(r for r in service if r[1] == child)
-        print(f"pid={child} start to disappearance <= {gone[child] - int(initial[2])} ms (includes idle unbind)")
-    check("recovered=true preview=true" in log, "good file or preview missing")
-    if stage and "first=false" in log:
-        check("drawBegin pid=" in first or "failure=PdfStopped" in first, "input failed before drawing")
-    if not stage:
-        check("first=true" in log, "normal page failed")
+        samples = [r for r in service if r.pid == child]
+        cold = next((r for r in samples if r.phase == "start"), None)
+        check(cold and cold.vm > 0 and cold.rss > 0, "missing service baseline")
+        high = peak_rss(samples)
+        virtual = max(max(r.vm, r.vm_peak) for r in samples)
+        check(high - cold.rss <= MAX_RSS, "service RSS growth exceeds ceiling")
+        check(virtual - cold.vm <= MAX_AS, "service address growth exceeds ceiling")
+        print(f"pid={child} start to disappearance <= {gone[child] - cold.time} ms (includes idle unbind)")
+    result = re.search(rf"{done} first=(true|false) recovered=true preview=true\b", recovery)
+    check(result, "good file or preview missing")
+    success = result[1] == "true"
+    if not success:
+        check(stage != 0, "normal page failed")
+        rebound = any(r.phase == "start" and r.pid != initial.pid for r in readings(recovery))
+        check("failure=PdfStopped" in first and rebound, "no confirmed service stop")
+    check(stage != 256 or not success, "256 MiB stage must stop")
     check(device("get-state") == "device", "device lost")
-    rss = max(int(r[6]) for r in service)
-    growth = max(int(r[5]) for r in app) - int(app[0][5])
-    print(f"app pid={pid}, max RSS increase {growth} KiB, service high water {rss} KiB")
-    return pid, rss, growth
+    growth = max(r.rss for r in app) - app[0].rss
+    if normal_growth is not None:
+        check(growth <= normal_growth + 16 * 1024, "app RSS grew beyond normal plus 16 MiB")
+    summary[-1][-1] = "gezeichnet" if success else "gestoppt"
+    return pid, growth
 
 check("DEBUGGABLE" in shell(f"dumpsys package {pkg} | grep pkgFlags"), "install debug build")
 check("uid=" in shell(f"run-as {pkg} id"), "run-as unavailable")
@@ -108,15 +150,11 @@ print(shell("date; getprop ro.product.model; getprop ro.build.version.sdk"))
 files = []
 try:
     shell(f"run-as {pkg} mkdir -p cache")
-    base, normal, growth = probe(0)
-    ceiling = min(4 * normal, 256 * 1024)
-    check(0 < normal <= ceiling, "normal memory exceeds ceiling")
+    base, growth = probe(0)
     for stage in ([64, 256] if sys.argv[2:] else [64]):
-        pid, peak, delta = probe(stage)
-        check(pid == base, "app restarted")
-        check(0 < peak <= ceiling, "service RSS exceeds test ceiling")
-        check(delta <= growth + 16 * 1024, "app RSS grew beyond normal plus 16 MiB")
+        probe(stage, base, growth)
 finally:
+    print_summary()
     if files:
         shell(f"run-as {pkg} rm -f " + " ".join(files))
 PY

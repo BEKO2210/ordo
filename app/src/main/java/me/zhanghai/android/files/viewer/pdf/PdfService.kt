@@ -7,14 +7,11 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.Bundle
-import android.os.Debug
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.ResultReceiver
-import android.os.SystemClock
 import android.util.Log
 import java.io.Closeable
-import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import me.zhanghai.android.files.BuildConfig
@@ -62,42 +59,17 @@ internal class AndroidPdfEngine : PdfEngine {
     }
 }
 
-// Provisional test values. AS includes the runtime's existing reservations and the two pixel mappings.
-internal class PdfLimits(
-    private val allowanceBytes: Long = 192L * 1024 * 1024,
-    private val rssKiB: Long = 256L * 1024
-) {
-    fun addressLimit(vmKiB: Long): Long {
-        require(vmKiB > 0 && vmKiB <= (Long.MAX_VALUE - allowanceBytes) / 1024)
-        return vmKiB * 1024 + allowanceBytes
-    }
-
-    fun install(): Boolean {
-        val (vm, rss) = pdfMemory("start")
-        return !exceeded(rss, 0) && PdfNative.limit(addressLimit(vm))
-    }
-
-    fun exceeded(rss: Long, pss: Long) = rss <= 0 || rss > rssKiB || pss > rssKiB
-}
-
-internal fun pdfMemory(phase: String): Pair<Long, Long> {
-    val status = File("/proc/self/status").readText()
-    fun kib(field: String) = status.substringAfter("\n$field:").trimStart().takeWhile(Char::isDigit).toLong()
-    val vm = kib("VmSize")
-    val rss = kib("VmRSS")
-    if (BuildConfig.DEBUG) {
-        Log.i("PdfGuard", "$phase pid=${Process.myPid()} t=${SystemClock.elapsedRealtime()} " +
-            "VmSize=$vm VmPeak=${kib("VmPeak")} VmRSS=$rss VmHWM=${kib("VmHWM")}")
-    }
-    return vm to rss
-}
-
-internal class PdfWorker(val engine: PdfEngine, private val guarded: () -> Boolean) {
-    fun open(file: ParcelFileDescriptor): Int {
-        if (!guarded()) {
-            file.close()
+internal class PdfWorker(val engine: PdfEngine, private val guard: (Int) -> PdfLimits?) {
+    fun run(bytes: Int, file: ParcelFileDescriptor?, action: (PdfLimits) -> Int): Int {
+        val limits = guard(bytes)
+        if (limits == null) {
+            file?.close()
             return PDF_UNAVAILABLE
         }
+        return action(limits)
+    }
+
+    fun open(file: ParcelFileDescriptor): Int {
         engine.close()
         return try {
             engine.open(file)
@@ -111,40 +83,64 @@ internal class PdfWorker(val engine: PdfEngine, private val guarded: () -> Boole
 
 class PdfService : Service() {
     private val queue = Executors.newSingleThreadExecutor()
-    // Sampling (including getPss) must never hold up the deadline.
+    // Sampling must never hold up the deadline.
     private val timers = Executors.newScheduledThreadPool(2)
-    private val limits = PdfLimits()
-    private val ready by lazy {
+    private val start by lazy {
         try {
             val isolated = if (Build.VERSION.SDK_INT >= 28) Process.isIsolated()
                 else Process.myUid() % 100000 in 99000..99999
-            isolated && limits.install()
+            if (!isolated) null else pdfMemory("start").takeIf {
+                PdfNative.limit(it.vmKiB * 1024 + PDF_MAX_AS_BYTES, install = true)
+            }
         } catch (_: Exception) {
-            false
+            null
         } catch (_: LinkageError) {
-            false
+            null
         }
     }
-    private val worker = PdfWorker(AndroidPdfEngine()) { ready }
+    private val worker = PdfWorker(AndroidPdfEngine()) { bytes ->
+        start?.let { PdfLimits(it, bytes) }?.takeIf {
+            PdfNative.limit(it.addressLimit, install = false)
+        }
+    }
 
     private fun stopProcess() = Process.killProcess(Process.myPid())
 
-    private fun runJob(phase: String, preview: Boolean, reply: ResultReceiver, action: (Bundle) -> Int) {
+    private fun runJob(
+        phase: String, preview: Boolean, reply: ResultReceiver,
+        file: ParcelFileDescriptor? = null, bytes: Int = 0, action: (Bundle) -> Int
+    ) {
         queue.execute {
             val deadline = timers.schedule({ stopProcess() }, pdfTimeout(preview), MILLISECONDS)
-            val monitor = timers.scheduleWithFixedDelay({
-                try {
-                    if (limits.exceeded(pdfMemory(phase).second, Debug.getPss())) stopProcess()
-                } catch (_: Throwable) {
-                    stopProcess()
-                }
-            }, 50, 50, MILLISECONDS)
-            val data = Bundle()
             try {
-                if (BuildConfig.DEBUG) pdfMemory("${phase}Begin")
-                val result = action(data)
-                // A short call can finish between samples with resident allocations still held.
-                if (result != PDF_UNAVAILABLE && limits.exceeded(pdfMemory("${phase}End").second, 0)) stopProcess()
+                val data = Bundle()
+                val result = worker.run(bytes, file) { limits ->
+                    if (BuildConfig.DEBUG && phase == "draw") {
+                        Log.i("PdfGuard", "draw bytes=$bytes rssKiB=${limits.rssGrowthKiB} " +
+                            "asBytes=${limits.addressLimit}")
+                    }
+                    fun checkMemory(label: String) {
+                        try {
+                            if (limits.exceeded(pdfMemory(label))) stopProcess()
+                        } catch (_: Throwable) {
+                            stopProcess()
+                        }
+                    }
+                    checkMemory("${phase}Begin")
+                    // A late sample from size must never apply its smaller budget to draw.
+                    var active = true
+                    val monitor = timers.scheduleWithFixedDelay({
+                        synchronized(limits) { if (active) checkMemory(phase) }
+                    }, 50, 50, MILLISECONDS)
+                    try {
+                        action(data)
+                    } finally {
+                        monitor.cancel(false)
+                        synchronized(limits) { active = false }
+                        // Also check short calls that finish between samples.
+                        checkMemory("${phase}End")
+                    }
+                }
                 reply.send(result, data)
             } catch (_: LinkageError) {
                 reply.send(PDF_UNAVAILABLE, null)
@@ -153,7 +149,6 @@ class PdfService : Service() {
             } catch (_: Exception) {
                 reply.send(PDF_INVALID, null)
             } finally {
-                monitor.cancel(false)
                 deadline.cancel(false)
             }
         }
@@ -161,17 +156,17 @@ class PdfService : Service() {
 
     private val binder = object : IPdfService.Stub() {
         override fun open(file: ParcelFileDescriptor, preview: Boolean, reply: ResultReceiver) =
-            runJob("open", preview, reply) { worker.open(file) }
+            runJob("open", preview, reply, file) { worker.open(file) }
 
         override fun pageSize(index: Int, preview: Boolean, reply: ResultReceiver) =
-            runJob("size", preview, reply) {
+            runJob("size", preview, reply) { data ->
                 val (width, height) = worker.engine.pageSize(index)
-                it.putInt("height", height)
+                data.putInt("height", height)
                 width
             }
 
         override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) =
-            runJob("draw", preview, reply) {
+            runJob("draw", preview, reply, bytes = pixelBytes(width, height)) {
                 writePixels(pixels, width, height) { bitmap ->
                     bitmap.eraseColor(color)
                     worker.engine.draw(bitmap)

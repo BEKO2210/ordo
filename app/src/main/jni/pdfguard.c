@@ -5,15 +5,17 @@
 
 #define PDF(name) Java_me_zhanghai_android_files_viewer_pdf_PdfNative_##name
 
-// Android's public android.system.Os has no setrlimit. Never loosen an inherited limit.
-JNIEXPORT jboolean JNICALL PDF(limit)(JNIEnv *env, jobject self, jlong bytes) {
+// Pin the hard limit once, respecting even a stricter inherited soft limit. Subsequent
+// jobs can move the soft limit in either direction, always within that ceiling.
+JNIEXPORT jboolean JNICALL PDF(limit)(JNIEnv *env, jobject self, jlong bytes, jboolean install) {
     struct rlimit r;
     if (bytes <= 0 || (jlong)(rlim_t)bytes != bytes || (rlim_t)bytes == RLIM_INFINITY ||
         getrlimit(RLIMIT_AS, &r)) return JNI_FALSE;
-    if (r.rlim_cur > (rlim_t)bytes) r.rlim_cur = (rlim_t)bytes;
-    r.rlim_max = r.rlim_cur;
+    if (install) r.rlim_max = r.rlim_cur < (rlim_t)bytes ? r.rlim_cur : (rlim_t)bytes;
+    r.rlim_cur = r.rlim_max < (rlim_t)bytes ? r.rlim_max : (rlim_t)bytes;
+    const rlim_t hard = r.rlim_max, soft = r.rlim_cur;
     return !setrlimit(RLIMIT_AS, &r) && !getrlimit(RLIMIT_AS, &r) &&
-           r.rlim_max <= (rlim_t)bytes;
+           r.rlim_max == hard && r.rlim_cur == soft;
 }
 
 // API 24-26: MemoryFile's ashmem descriptor needs mmap, not streams or pwrite.

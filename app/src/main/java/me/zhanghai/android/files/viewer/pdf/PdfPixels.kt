@@ -12,14 +12,16 @@ import java.nio.ByteBuffer
 
 internal object PdfNative {
     init { System.loadLibrary("pdfguard") }
-    external fun limit(bytes: Long): Boolean
+    external fun limit(bytes: Long, install: Boolean): Boolean
     external fun map(fd: Int, bytes: Int, write: Boolean): ByteBuffer?
     external fun unmap(buffer: ByteBuffer)
 }
 
+internal const val PDF_MAX_PIXELS = 16_000_000L
+
 // Validate the allocation on both sides. A renderer result is never trusted as a byte count.
 internal fun pixelBytes(width: Int, height: Int): Int {
-    require(width > 0 && height > 0 && width.toLong() * height <= 4096L * 4096)
+    require(width > 0 && height > 0 && width.toLong() * height <= PDF_MAX_PIXELS)
     return width * height * 4
 }
 
