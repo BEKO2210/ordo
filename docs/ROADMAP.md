@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-28**.
+Stand der neuesten Quelldaten: **2026-12-29**.
 
 ## Aktuelle Version
 
@@ -287,6 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#604 Website: scroll journeys and motion remade](https://github.com/BEKO2210/ordo/pull/604)
 - [\#603 Website: no labels on pictures](https://github.com/BEKO2210/ordo/pull/603)
 - [\#602 Website: rebuilt from the ground up](https://github.com/BEKO2210/ordo/pull/602)
 
