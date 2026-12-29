@@ -755,11 +755,8 @@ class BackupFragmentTest {
         val running = BackupStatusLiveData.value as BackupStatus.Running
         assertNotNull(shadowOf(activity.application).nextStartedService)
 
-        // The screen shows the running backup: the button starts nothing new.
-        view<View>(R.id.startButton).performClick()
-        idleMainUntil { true }
-
-        assertNull(shadowOf(activity).nextStartedActivityForResult)
+        // The screen shows the running backup and offers no second one.
+        assertFalse(view<View>(R.id.startButton).run { isShown && isEnabled })
         assertEquals(running.jobId, (BackupStatusLiveData.value as BackupStatus.Running).jobId)
         assertNull(shadowOf(activity.application).nextStartedService)
     }
