@@ -430,7 +430,7 @@ class AudioPlayerSessionTest {
 
     @OptIn(UnstableApi::class)
     @Test
-    fun bitPerfectSaysWhyTheSpeedButtonCannotChangePlayback() {
+    fun bitPerfectShowsOneTimesDimmedAndExplainsWhySpeedIsOff() {
         val activity = launchShared()
         val session = AudioPlaybackService::class.java.getDeclaredField("mediaSession")
             .apply { isAccessible = true }.get(service.get()) as MediaSession
@@ -438,8 +438,13 @@ class AudioPlayerSessionTest {
             bundleOf(AudioPlayerCommands.EXTRA_SONG_BIT_PERFECT to true)
         )
         val button = activity.findViewById<MaterialButton>(R.id.speed)
-        idleMainUntil { button.text.toString() == activity.getString(R.string.audio_player_speed_bit_perfect) }
-        assertEquals(activity.getString(R.string.audio_sound_bypassed), button.contentDescription.toString())
+        idleMainUntil {
+            button.text.toString() == "1×" &&
+                button.contentDescription?.toString() == activity.getString(R.string.audio_player_speed_bit_perfect_off)
+        }
+        assertFalse(button.isActivated)
+        assertTrue(button.alpha < 1f)
+        assertEquals(activity.getString(R.string.audio_player_speed_bit_perfect_off), button.contentDescription.toString())
 
         button.performClick()
         idle()

@@ -1687,7 +1687,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%2$s में से %1$s</string>
-    <string name="audio_player_speed_bit_perfect">बिट-परफ़ेक्ट</string>
+    <string name="audio_player_speed_bit_perfect_off">बिट-परफ़ेक्ट प्लेबैक में गति बंद है</string>
     <string name="audio_player_external_refused">Ordo दूसरे ऐप्स से केवल शेयर किया गया ऑडियो ही चलाता है।</string>
     <string name="audio_player_error">यह गाना चलाया नहीं जा सका।</string>
     <string name="audio_player_connection_error">प्लेयर खोला नहीं जा सका।</string>

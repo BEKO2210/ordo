@@ -81,18 +81,18 @@
             android:text="0:00"
             android:textSize="@dimen/music_time_text" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/speed"
+            style="@style/Widget.Ordo.AudioPlayer.Speed"
+            android:text="1×"
+            app:icon="@drawable/audio_speed_icon_24dp" />
+
         <TextView
             android:id="@+id/remaining"
             style="@style/Widget.Ordo.AudioPlayer.Time"
             android:gravity="end"
             android:text="−0:00"
             android:textSize="@dimen/music_time_text" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/speed"
-            style="@style/Widget.Ordo.AudioPlayer.Speed"
-            android:text="1×"
-            app:icon="@drawable/audio_speed_icon_24dp" />
     </LinearLayout>
 
     <LinearLayout

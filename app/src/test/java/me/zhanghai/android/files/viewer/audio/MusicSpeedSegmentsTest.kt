@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.audio
 
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -61,30 +62,48 @@ class MusicSpeedSegmentsTest {
     }
 
     @Test
-    fun thePlayerSpeedRowKeepsTheBypassLabelAtTheLargestFont() {
+    fun thePlayerSpeedRowKeepsEveryValueReadableAtTheLargestFontInEveryLayout() {
         useRobolectricApplication()
-        for (language in listOf("en", "de", "bn", "ar", "ja")) {
-            RuntimeEnvironment.setQualifiers("$language-w320dp-h640dp-xhdpi")
-            RuntimeEnvironment.setFontScale(2f)
-            val controller = Robolectric.buildActivity(AppCompatActivity::class.java)
-            controller.get().setTheme(R.style.Theme_MaterialFiles_Material3)
-            val activity = controller.setup().get()
-            val root = LayoutInflater.from(activity)
-                .inflate(R.layout.audio_player_activity, null) as ViewGroup
-            val speed = root.findViewById<MaterialButton>(R.id.speed)
-            speed.text = activity.getString(R.string.audio_player_speed_bit_perfect)
-            speed.setIconResource(0)
-            val row = speed.parent as ViewGroup
-            val width = (288 * activity.resources.displayMetrics.density).toInt()
-            row.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-            )
-            row.layout(0, 0, width, row.measuredHeight)
+        val shapes = listOf(
+            "w320dp-h640dp-port-xhdpi",
+            "w600dp-h600dp-port-xhdpi",
+            "w600dp-h360dp-land-xhdpi",
+            "w840dp-h360dp-land-xhdpi"
+        )
+        for (shape in shapes) {
+            for (language in listOf("en", "de", "bn", "ar", "ja")) {
+                RuntimeEnvironment.setQualifiers("$language-$shape")
+                RuntimeEnvironment.setFontScale(2f)
+                val controller = Robolectric.buildActivity(AppCompatActivity::class.java)
+                controller.get().setTheme(R.style.Theme_MaterialFiles_Material3)
+                val activity = controller.setup().get()
+                for (layout in listOf(R.layout.audio_player_activity, R.layout.audio_player_studio)) {
+                    val root = LayoutInflater.from(activity).inflate(layout, null) as ViewGroup
+                    val speed = root.findViewById<MaterialButton>(R.id.speed)
+                    val row = speed.parent as ViewGroup
+                    val metrics = activity.resources.displayMetrics
+                    val width = (288 * metrics.density).toInt()
+                    val minimum = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 9f, metrics)
+                    val labels = KlangMath.SPEED_OPTIONS.map {
+                        activity.getString(R.string.video_player_speed_format, NumberFormat.getInstance().format(it.toDouble()))
+                    }
+                    for (label in labels) {
+                        speed.text = label
+                        row.measure(
+                            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                        )
+                        row.layout(0, 0, width, row.measuredHeight)
 
-            assertEquals(language, "", layoutProblems(row).joinToString("\n"))
-            assertTrue("$language: ${speed.width} x ${speed.height}",
-                minOf(speed.width, speed.height) >= 48 * activity.resources.displayMetrics.density)
+                        val name = "$language $shape layout $layout $label"
+                        assertEquals(name, "", layoutProblems(row).joinToString("\n"))
+                        assertTrue("$name: ${speed.textSize / metrics.scaledDensity}sp",
+                            speed.textSize + 0.01f >= minimum)
+                        assertTrue("$name: ${speed.width} x ${speed.height}",
+                            minOf(speed.width, speed.height) >= 48 * metrics.density)
+                    }
+                }
+            }
         }
     }
 }

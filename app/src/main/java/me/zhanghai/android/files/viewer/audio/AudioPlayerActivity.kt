@@ -1328,23 +1328,21 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     private fun updateSpeedButton() {
         val button = binding.speed
-        val speed = currentSpeed()
         val bypassed = songBitPerfect
+        val speed = if (bypassed) 1f else currentSpeed()
+        val value = formatSpeed(speed)
         val active = !bypassed && speed != 1f
-        if (bypassed) {
-            button.text = getString(R.string.audio_player_speed_bit_perfect)
-            button.setIconResource(0)
-            button.contentDescription = getString(R.string.audio_sound_bypassed)
+        button.text = value
+        button.setIconResource(R.drawable.audio_speed_icon_24dp)
+        button.contentDescription = if (bypassed) {
+            getString(R.string.audio_player_speed_bit_perfect_off)
         } else {
-            val value = formatSpeed(speed)
-            button.text = value
-            button.setIconResource(R.drawable.audio_speed_icon_24dp)
-            button.contentDescription = getString(
+            getString(
                 R.string.audio_sound_picture, getString(R.string.audio_sound_speed), value
             )
         }
         button.isActivated = active
-        button.alpha = if (active || bypassed) 1f else INACTIVE_CONTROL_ALPHA
+        button.alpha = if (active) 1f else INACTIVE_CONTROL_ALPHA
         val color = if (active) colors[0] else secondaryText.takeIf { it != 0 }
             ?: themeColor(android.R.attr.textColorSecondary)
         button.setTextColor(color)
