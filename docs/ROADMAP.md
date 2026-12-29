@@ -287,6 +287,7 @@ Issues:
 
 ## Änderungen seit v1\.3\.10
 
+- [\#611 Website: the page blurs and stands still behind the open phone menu](https://github.com/BEKO2210/ordo/pull/611)
 - [\#610 Website: the header stays and says where you are](https://github.com/BEKO2210/ordo/pull/610)
 - [\#608 Website: the open menu has an edge in the dark](https://github.com/BEKO2210/ordo/pull/608)
 - [\#607 Website: how Ordo is tested, and who makes it](https://github.com/BEKO2210/ordo/pull/607)
