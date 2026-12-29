@@ -19,6 +19,18 @@ internal class DuplicateSelection(
 
     val kept = affected.flatMap { it.files }.filterNot { it.path in selected }
     private val verified = mutableMapOf<DuplicateGroup, ScannedFile>()
+    val unavailable = mutableSetOf<String>()
+
+    // Mount lookups only. Keep the final stamp checks even for a supported volume.
+    fun canDeletePermanently(permanent: Set<String>): Boolean =
+        affected.all { unavailableIn(it, permanent).isEmpty() }
+
+    private fun unavailableIn(group: DuplicateGroup, permanent: Set<String>): List<ScannedFile> {
+        val targets = group.files.filter { it.path in selected && it.path in permanent }
+        if (targets.isEmpty()) return targets
+        if (group.files.none { it.path !in selected && reliable(File(it.path)) }) return targets
+        return targets.filterNot { reliable(File(it.path)) }
+    }
 
     fun keptFor(paths: Set<String>) = affected.filter { group -> group.files.any { it.path in paths } }
         .flatMap { group -> verified[group]?.let { listOf(it) } ?: group.files.filterNot { it.path in selected } }
@@ -86,9 +98,15 @@ internal class DuplicateSelection(
             throw InterruptedIOException().apply { initCause(e) }
         }
         try {
+            unavailable.clear()
             groups@ for (group in affected) {
+                if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
                 val digest = group.digest ?: continue
                 val remove = group.files.filter { it.path in selected }
+                if (permanent.isNotEmpty()) {
+                    unavailableIn(group, permanent).mapTo(unavailable) { it.path }
+                    if (remove.all { it.path in unavailable }) continue
+                }
                 val targets = mutableMapOf<ScannedFile, Read>()
                 val keys = hashSetOf<Any>()
                 // All selected files must pass before the first change. A missing spare
@@ -109,6 +127,7 @@ internal class DuplicateSelection(
                 verified[group] = keeper
                 var started = false
                 for (file in remove) {
+                    if (file.path in unavailable) continue
                     if (stamp(keeper) == null || stamp(file) == null) break
                     var unsafe = false
                     fun prepare(): () -> Boolean {
@@ -133,7 +152,11 @@ internal class DuplicateSelection(
                                 stamp(keeper) != other.stamp
                             // A rewrite during the other read can leave a coarse stamp unchanged.
                             // Skip only permanent unlinks. A trash rename preserves the bytes.
-                            return !unsafe && (file.path !in permanent || target.reliable && other.reliable)
+                            if (file.path in permanent && (!target.reliable || !other.reliable)) {
+                                unavailable += file.path
+                                return false
+                            }
+                            return !unsafe
                         }
                     }
                     if (change(file, keeper, Check(::prepare))) {

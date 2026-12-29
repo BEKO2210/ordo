@@ -34,6 +34,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
@@ -50,6 +51,9 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.pdf.PdfPlaceTest
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerScreenTest
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -724,6 +728,41 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals(listOf(picture.path(), edit.path(), backup.path()), removed)
         assertTrue(traceDirectory.list().isNullOrEmpty())
         assertTrue(tree(folder.root).isEmpty())
+    }
+
+    @Test
+    @Config(shadows = [PdfPlaceTest.EmptyPdf::class])
+    fun vaultMoveClosesAStoppedPdfOnlyAfterSuccessfulRemoval() {
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val pdf = file("private.pdf", "secret")
+        PdfViewerScreenTest.document = pdf
+        Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, "test.documents")
+        val intent = Intent(context, PdfViewerActivity::class.java).apply {
+            data = android.net.Uri.parse("content://test.documents/${pdf.name}")
+            extraPath = pdf.path()
+            FileListOrigin.stamp(this)
+        }
+        val screen = Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup()
+        val viewer = screen.get()
+        val pager = viewer.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.viewPager)!!
+        try {
+            idleMainUntil { pager.adapter != null }
+            fs.beforeDelete = { if (it == pdf.path()) throw IOException("Read-only") }
+            moveToVault(pdf, prompts = skipErrors())
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(pager.isShown)
+            assertFalse(viewer.isFinishing)
+            fs.beforeDelete = {}
+            screen.pause().stop()
+            moveToVault(pdf)
+            VaultSession.lock()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertFalse(pdf.exists())
+            assertFalse(pager.isShown)
+            assertTrue(viewer.isFinishing)
+        } finally {
+            screen.destroy()
+        }
     }
 
     @Test

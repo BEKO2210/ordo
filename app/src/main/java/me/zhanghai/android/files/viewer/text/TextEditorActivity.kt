@@ -59,6 +59,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 
 class TextEditorActivity : AppActivity(), PageActivity {
     private lateinit var fragment: TextEditorFragment
@@ -303,7 +304,17 @@ class TextEditorActivity : AppActivity(), PageActivity {
         private const val STATE_INTERNAL_LAUNCH = "internalLaunch"
 
         private val editors = ConcurrentHashMap<TextEditorActivity, TextEditorViewModel>()
+        private val pdfs = ConcurrentHashMap<PdfViewerActivity, URI>()
         private val moving = ConcurrentHashMap.newKeySet<URI>()
+
+        internal fun registerPdf(viewer: PdfViewerActivity, uri: URI) {
+            pdfs[viewer] = uri
+            if (uri in moving) viewer.coverForVault()
+        }
+
+        internal fun unregisterPdf(viewer: PdfViewerActivity) {
+            pdfs.remove(viewer)
+        }
 
         internal fun checkDraft(path: Path) {
             if (editors.values.any { it.isTextChanged.value && it.file.value.toUri() == path.toUri() }) {
@@ -317,10 +328,11 @@ class TextEditorActivity : AppActivity(), PageActivity {
             val uri = path.toUri()
             if (!moving.add(uri)) throw FileInUseException(path.toString())
             try {
-                if (editors.values.any { it.file.value.toUri() == uri }) {
+                if (pdfs.containsValue(uri) || editors.values.any { it.file.value.toUri() == uri }) {
                     runBlocking(Dispatchers.Main.immediate) {
                         checkDraft(path)
                         for ((editor, model) in editors) if (model.file.value.toUri() == uri) editor.cover(uri)
+                        for ((viewer, document) in pdfs) if (document == uri) viewer.coverForVault()
                     }
                 }
             } catch (e: Exception) {
@@ -332,8 +344,9 @@ class TextEditorActivity : AppActivity(), PageActivity {
         internal fun finishVaultMove(path: Path, moved: Boolean) {
             val uri = path.toUri()
             moving.remove(uri)
-            if (editors.isEmpty()) return
+            if (editors.isEmpty() && !pdfs.containsValue(uri)) return
             mainExecutor.execute {
+                for ((viewer, document) in pdfs) if (document == uri) viewer.finishVaultMove(moved)
                 for ((editor, model) in editors) {
                     if (editor.coveredFor != uri) continue
                     editor.coveredFor = null

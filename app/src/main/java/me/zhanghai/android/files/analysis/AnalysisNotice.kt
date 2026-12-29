@@ -26,7 +26,9 @@ internal fun analysisMessage(activity: Context, job: AnalysisFileJob): String = 
     if (job.cancelled) {
         add(activity.getString(R.string.analysis_cancelled))
     } else {
-        if (skipped.any { it in job.copyPaths }) add(activity.getString(R.string.duplicate_unsafe))
+        val unavailable = (job as? DuplicateFileJob)?.selection?.unavailable.orEmpty()
+        if (job.failures == 0 && skipped.any { it in unavailable }) add(activity.getString(R.string.duplicate_failed))
+        if (skipped.any { it in job.copyPaths && it !in unavailable }) add(activity.getString(R.string.duplicate_unsafe))
         if (skipped.any { it !in job.copyPaths }) add(activity.getString(R.string.analysis_skipped))
     }
     if (job.failures > 0) add(activity.getString(R.string.duplicate_failed))

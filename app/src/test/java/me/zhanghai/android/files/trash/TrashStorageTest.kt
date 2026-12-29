@@ -130,6 +130,30 @@ class TrashStorageTest {
     }
 
     @Test
+    fun aStagedEditIsAnOrphanOnlyAfterTheTrashMoveHasStopped() {
+        val entry = trashFile("photo.jpg", PLAUSIBLE)
+        assertTrue(entry.file.delete())
+        val edits = listOf(".ordo-edit.json", ".ordo-edit.json.bak").map {
+            File(entry.file.path + it).apply { writeText("edit") }
+        }
+        val expired = PLAUSIBLE + 31 * 86_400_000L
+        // ImageFileUnits.transfer holds this reservation from before staging through the rename.
+        assertTrue(EditRecipeStore.replacing.add(entry.file.toPath()))
+        try {
+            assertTrue(Trash.orphans().isEmpty())
+            Trash.purgeExpired(expired)
+            assertTrue(edits.all { it.exists() })
+        } finally {
+            EditRecipeStore.replacing.remove(entry.file.toPath())
+        }
+
+        assertTrue(Trash.entries().isEmpty())
+        assertEquals(edits.toSet(), Trash.orphans().toSet())
+        Trash.purgeExpired(expired)
+        assertTrue(edits.none { it.exists() })
+    }
+
+    @Test
     fun aRecordIsKnownToBelongToItsPayload() {
         val entry = trashFile("a.txt", 1_000)
         assertEquals(entry.file, Trash.payloadOf(java8.nio.file.Paths.get(entry.file.path)))

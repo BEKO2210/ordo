@@ -48,6 +48,7 @@ class DuplicatesLookTest : NewDesignScreens() {
                 assertTrue(sent.performLongClick())
                 settle(activity)
                 activity.findViewById<View>(R.id.deleteButton).performClick()
+                idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
                 val dialog = ShadowDialog.getLatestDialog()
                 try {
                     assertEquals(activity.getString(R.string.duplicate_permanent),

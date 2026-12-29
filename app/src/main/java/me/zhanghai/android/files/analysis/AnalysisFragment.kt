@@ -42,7 +42,10 @@ import coil.size.Scale
 import coil.size.ViewSizeResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.chrisbanes.insetter.applySystemWindowInsetsToPadding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
@@ -108,6 +111,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     private var boundResult: AnalysisResult? = null
 
     private var deleteDialog: androidx.appcompat.app.AlertDialog? = null
+    private var deleteQuestion: Job? = null
     private val duplicatesPage get() = page == AnalysisPage.Cleanup("duplicates")
 
     /** The open page, or null for the overview. */
@@ -191,7 +195,10 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         dashboard = dashboard()
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
         if (Settings.isNewDesign) dressActionBar() else binding.actionBar.applySystemWindowInsetsToPadding(bottom = true)
-        binding.deleteButton.setOnClickListener { confirmDelete() }
+        binding.deleteButton.setOnClickListener {
+            deleteQuestion?.cancel()
+            deleteQuestion = viewLifecycleOwner.lifecycleScope.launch { confirmDelete() }
+        }
         viewModel.state.observe(viewLifecycleOwner) { onStateChanged(it) }
         viewModel.deleteBusy.observe(viewLifecycleOwner) { busy ->
             binding.deleteButton.isEnabled = !busy
@@ -480,6 +487,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
     }
 
     override fun onStop() {
+        deleteQuestion?.cancel()
         deleteDialog?.dismiss()
         deleteDialog = null
         // Coming back from another task is a fresh visit. A rotation keeps the visible selection.
@@ -574,7 +582,7 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         viewModel.replaceSelection(StorageAnalysis.selectExtras(result?.duplicates.orEmpty()).map { it.path })
     }
 
-    private fun confirmDelete() {
+    private suspend fun confirmDelete() {
         val scan = result ?: return
         val origin = page ?: return
         val files = selectedFiles()
@@ -609,6 +617,17 @@ class AnalysisFragment : Fragment(), HomeNavigationGuard {
         }
         val builder = MaterialAlertDialogBuilder(context)
         if (copies != null) {
+            if (copyPaths.any { it in permanent }) {
+                val available = withContext(Dispatchers.IO) { copies.canDeletePermanently(permanent) }
+                if (page != origin || result !== scan || viewModel.selectedPaths != selected) return
+                if (!available) {
+                    deleteDialog = builder.setTitle(R.string.trash_delete_permanently_action)
+                        .setMessage(R.string.backup_folder_unavailable)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                    return
+                }
+            }
             val list = PermissionListDialogBinding.inflate(LayoutInflater.from(builder.context))
             list.recyclerView.layoutManager = LinearLayoutManager(builder.context)
             list.recyclerView.adapter = ConfirmationRows(scan.root, DuplicateText.rows(context, copies, permanent, others))

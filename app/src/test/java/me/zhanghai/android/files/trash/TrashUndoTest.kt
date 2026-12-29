@@ -280,6 +280,7 @@ class TrashUndoTest : FileJobTestBase() {
         select(chat.name)
         assertEquals(setOf(chat.path, download.path), vm.selectedPaths)
         fragment.requireView().findViewById<View>(R.id.deleteButton).performClick()
+        idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
         val dialog = ShadowDialog.getLatestDialog()
         assertEquals(activity.resources.getQuantityString(R.plurals.duplicate_mixed, 2, 2),
             dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString())
@@ -377,6 +378,8 @@ class TrashUndoTest : FileJobTestBase() {
         job.runJobOk()
         assertTrue(job.failed.isEmpty())
         assertEquals(setOf(permanent), job.skipped)
+        val message = me.zhanghai.android.files.analysis.analysisMessage(controller.get(), job)
+        assertFalse(message.contains(controller.get().getString(R.string.duplicate_unsafe)))
         assertEquals(paths - permanent, job.removed)
         assertEquals("same", java.io.File(permanent).readText())
         assertEquals("same", keep.readText())
