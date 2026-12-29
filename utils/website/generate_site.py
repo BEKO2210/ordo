@@ -335,7 +335,7 @@ class Page:
 {self.link(PLAY, t("Herunterladen", "Get Ordo"), "btn top-btn", after=icon("out"))}
 <details class="mobile"><summary aria-label="{t("Menü", "Menu")}">{icon("menu")}</summary>
 <nav class="tray" aria-label="{t("Navigation", "Navigation")}"><strong>{features}</strong>{feature_links}
-<strong>{guides}</strong>{guides_links}<div>{extra}{faq}</div></nav></details>
+<strong>{guides}</strong>{guides_links}<div>{extra}{faq}{self.link("about")}</div></nav></details>
 </div></header>'''
 
     def footer(self):
