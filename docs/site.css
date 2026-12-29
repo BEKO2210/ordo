@@ -120,8 +120,7 @@ summary::-webkit-details-marker { display: none }
 .skip:focus { top: 1rem }
 
 /* Navigation */
-/* The header stays. While the first 24 px scroll by, its empty margin slides out at the top, so nothing on the page jumps.
-   --slide follows the finger there, --name a little longer: the word Ordo makes room for the path to the part in view. */
+/* The header stays; see MOTION.md. */
 header {
   --slide: 0; --name: 0; --read: 0;
   position: sticky; top: calc(var(--slim) - var(--full)); z-index: 10; background: var(--paper);
@@ -145,7 +144,7 @@ header::after {
   opacity: var(--name); transform: translateX(calc((1 - var(--name)) * -.6rem));
 }
 .here > svg { width: .55em; height: 1em; flex: none; color: var(--quiet) }
-.here > span { position: relative; display: block; overflow: clip; height: 1.7em; min-width: 11em }
+.here > span { position: relative; display: block; overflow: clip; height: 1.7em; width: 11em }
 .here i { position: absolute; left: 0; max-width: 100%; overflow: clip; text-overflow: ellipsis; font-style: normal; transition: transform var(--tempo-breath) var(--ease-path), opacity var(--tempo-breath) var(--ease-path) }
 .here i.below { transform: translateY(75%); opacity: 0 }
 .here i.above { transform: translateY(-75%); opacity: 0 }
@@ -181,6 +180,7 @@ header a[aria-current]:not(.brand), footer a:hover, .reading nav a:is(:hover,[ar
   .tray a:hover { background: #2a3857 }
 }
 .tray a { padding: .45rem .85rem; gap: .9rem; border-radius: .6rem; line-height: 1.35 }
+@keyframes veil { from { opacity: 0 } }
 @media (prefers-color-scheme: light) { .tray a:hover { background: var(--tint) } }
 .tray strong { display: block; padding: 1rem .85rem .3rem; color: var(--quiet) }
 .tray > div { margin-block-start: .8rem; padding-top: .6rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between }
@@ -694,7 +694,12 @@ main:has(.about) + footer { border-top: 1px solid var(--rule) }
   .mobile { display: block }
   .mobile summary { justify-content: center; min-width: 48px }
   .mobile .icon.menu { width: 26px; height: 26px }
-  .tray { top: 100%; left: auto; right: 4%; width: min(92%, 23rem); max-height: calc(100dvh - 6rem) }
+  .tray { top: 100%; left: auto; right: 4%; width: min(92%, 23rem); max-height: calc(100dvh - 6rem); overscroll-behavior: contain }
+  html:has(header .mobile[open]) { overflow: hidden }
+  body:has(header .mobile[open])::before {
+    content: ""; position: fixed; inset: -3rem; z-index: 9; background: #10193333;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: veil var(--tempo-breath) var(--ease-path);
+  }
   .hero .actions { gap: .55rem }
   .hero .btn { min-height: 51px; padding-inline: .95rem; font-size: .95rem }
   .hero .pitch p { font-size: 1rem; margin-block: 1.25rem 1.6rem }

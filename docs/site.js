@@ -1381,8 +1381,6 @@ function initHeader(header) {
     // Beside a full menu there may be no room for a path.
     here.hidden = !phone && next.offsetLeft - left < 150;
     roll.style.maxWidth = Math.max(0, next.offsetLeft - left - 36) + 'px';
-    roll.style.minWidth = '0';
-    roll.style.width = '11em';
   }
   function say(name, down) {
     if (name === shown) return;
