@@ -15,17 +15,24 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.filejob.writeForeignReplacing
+import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -316,6 +323,31 @@ class DocumentMoveTest {
         }
         assertEquals("old", state()["b/song.txt"])
         assertEquals("all of it", source.readText())
+    }
+
+    @Test
+    fun savingTextRejectsAShortOrCorruptPartBeforeReplacingTheDocument() {
+        // createFile opens a channel through Android's hidden java.nio.NioUtils.
+        mockkObject(NioUtilsCompat)
+        try {
+            every { NioUtilsCompat.newFileChannel(any(), any(), any()) } answers {
+                ParcelFileDescriptor.AutoCloseOutputStream(firstArg<ParcelFileDescriptor>()).channel
+            }
+            val content = "new text".toByteArray()
+            val before = state()
+            for (stored in listOf("new", "bad text", "new text!")) {
+                provider.unknownSize = stored == "bad text"
+                assertThrows(FileInUseException::class.java) {
+                    writeForeignReplacing(path("b/song.txt"), content) { part ->
+                        part.newOutputStream().use { it.write(content) }
+                        File(root, "b/${part.fileName}").writeText(stored)
+                    }
+                }
+                assertEquals(before, state())
+            }
+        } finally {
+            unmockkObject(NioUtilsCompat)
+        }
     }
 
     @Test
