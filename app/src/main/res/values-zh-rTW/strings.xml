@@ -967,7 +967,6 @@
     <string name="duplicate_stays">保留：%1$s</string>
     <string name="duplicate_unsafe">已略過此組。檔案遺失、已變更或無法確認是獨立且內容相同的副本。請重新掃描。</string>
     <string name="duplicate_failed">部分檔案無法移除。</string>
-    <string name="duplicate_card_needs_trash">在這張記憶卡上，Ordo 無法確保檔案在最後一刻沒有變化。請在設定中開啟資源回收筒：副本會移到那裡，你可以隨時還原。</string>
     <string name="duplicate_which">標示「保留」的就是這一份。</string>
     <string name="duplicate_remove">移除</string>
     <string name="duplicate_permanent">永久刪除此副本？</string>
