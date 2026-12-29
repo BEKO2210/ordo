@@ -2003,7 +2003,7 @@ private fun FileJob.copyOrMove(
                 approved = null
                 val current = FileSnapshot.existing(target)
                 if (current != null) {
-                    if (!expected.matches(target, current)) throw FileAlreadyExistsException(target.toString())
+                    if (!FileSnapshot.unchanged(target, expected)) throw FileAlreadyExistsException(target.toString())
                     approved = expected
                     options += StandardCopyOption.REPLACE_EXISTING
                 }

@@ -67,6 +67,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
+import org.robolectric.shadows.ShadowToast
 
 /** What still names a file once it is in the vault: its edit, playlists, remembered places, and logcat. */
 class VaultTracesJobTest : FileJobTestBase() {
@@ -747,6 +748,9 @@ class VaultTracesJobTest : FileJobTestBase() {
         val pager = viewer.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.viewPager)!!
         try {
             idleMainUntil { pager.adapter != null }
+            // Robolectric cannot draw the page, and its message is not one of the job.
+            idleMainUntil { ShadowToast.shownToastCount() > 0 }
+            ShadowToast.reset()
             fs.beforeDelete = { if (it == pdf.path()) throw IOException("Read-only") }
             moveToVault(pdf, prompts = skipErrors())
             shadowOf(Looper.getMainLooper()).idle()
@@ -754,6 +758,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             assertFalse(viewer.isFinishing)
             fs.beforeDelete = {}
             screen.pause().stop()
+            ShadowToast.reset()
             moveToVault(pdf)
             VaultSession.lock()
             shadowOf(Looper.getMainLooper()).idle()

@@ -745,7 +745,7 @@ internal object ForeignCopyMove {
 
     private fun FileSnapshot.requireReplaceable(target: Path): Boolean {
         val current = FileSnapshot.existing(target) ?: return false
-        if (key == null && state == null || !matches(target, current)) throw FileInUseException(target.toString())
+        if (key == null && state == null || !FileSnapshot.unchanged(target, this)) throw FileInUseException(target.toString())
         return true
     }
 

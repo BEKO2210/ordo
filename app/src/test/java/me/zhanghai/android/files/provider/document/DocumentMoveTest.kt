@@ -161,8 +161,8 @@ class DocumentMoveTest {
         // The cache of document IDs is weak: a garbage collection costs one more look at the parents, but never one per file.
         assertTrue("listings: ${provider.listings}", provider.listings < count)
         assertEquals(2 * count, provider.rows)
-        // Target and part existence, then at most one extra query for the published file.
-        assertTrue("target stats: $targetStats", targetStats <= 3 * count)
+        // Target and part existence, the closed part's size and the published file: the source goes next.
+        assertTrue("target stats: $targetStats", targetStats <= 4 * count)
         assertEquals(3 * count, targetWrites)
         assertTrue(album.newDirectoryStream().use { it.none() })
     }

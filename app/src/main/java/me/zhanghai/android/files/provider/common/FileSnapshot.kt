@@ -25,9 +25,11 @@ internal data class FileSnapshot private constructor(
             FileSnapshot(attributes.fileKey(), ForeignCopyMove.movedFileState(path) { attributes },
                 attributes.isSymbolicLink, attributes.isDirectory)
 
+        /** For a target the user agreed to replace: a card may number the same file anew, see [mayHaveRecycledInode]. */
         fun unchanged(path: Path, previous: FileSnapshot?): Boolean {
             val current = existing(path)
-            return previous?.matches(path, current) ?: (current == null)
+            return previous?.let { it.matches(path, current) || current != null && it.mayHaveRecycledInode(path, current) }
+                ?: (current == null)
         }
 
         fun existing(path: Path): FileSnapshot? = try {
