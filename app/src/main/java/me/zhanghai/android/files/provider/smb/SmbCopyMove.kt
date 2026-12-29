@@ -14,7 +14,10 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.provider.smb.client.FileInformation
@@ -261,14 +264,19 @@ internal object SmbCopyMove {
         }
         val sourceState = if (!sourceInformation.fileAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value) &&
             !sourceInformation.fileAttributes.hasBits(FileAttributes.FILE_ATTRIBUTE_REPARSE_POINT.value)) {
-            ForeignCopyMove.movedFileState(source) { SmbFileAttributeView(source, true).readAttributes() }
+            FreshFileAttributes.read { FileSnapshot.from(source, SmbFileAttributeView(source, true).readAttributes()) }
         } else null
         copy(source, target, copyOptions)
-        val rollback = ForeignCopyMove.rollbackFor(source, target, sourceState?.first) {
+        val id = (sourceState?.key as? SmbFileKey)?.takeIf { it.hasFileId }
+        val rollback = ForeignCopyMove.rollbackFor(source, target, sourceState?.state?.first, {
+            id == null || id == SmbFileAttributeView(source, true).readAttributes().fileKey()
+        }) {
             SmbFileAttributeView(target, true).readAttributes()
         }
-        ForeignCopyMove.requireUnchanged(source, sourceState, rollback) {
-            SmbFileAttributeView(source, true).readAttributes()
+        if (sourceState != null) {
+            val current = FreshFileAttributes.read { SmbFileAttributeView(source, true).readAttributes() }
+            if (id != null && id != current.fileKey()) throw FileInUseException(source.toString())
+            ForeignCopyMove.requireUnchanged(source, sourceState.state, rollback) { current }
         }
         try {
             Client.delete(source)

@@ -17,6 +17,24 @@ import org.robolectric.RuntimeEnvironment
 
 class ForeignMoveChangedSourceTest : FileJobTestBase() {
     @Test
+    fun replacingTheTargetWhileSettingTimesKeepsBothFiles() {
+        for (other in listOf("x", "new")) {
+            val source = file("source-$other/file.zip", "old")
+            val destination = NioTestFileSystem()
+            val target = File(dir("archive-$other"), source.name)
+            destination.beforeSetTimes = {
+                assertEquals(destination.path(target), it)
+                assertTrue(file("replacement-$other", other).renameTo(target))
+            }
+            org.junit.Assert.assertThrows(java.io.IOException::class.java) {
+                me.zhanghai.android.files.provider.common.ForeignCopyMove.move(source.path(), destination.path(target))
+            }
+            assertEquals("old", source.readText())
+            assertEquals(other, target.readText())
+        }
+    }
+
+    @Test
     fun replacingTheSourceWithATwinAfterPublicationCannotDeleteIt() {
         val source = file("source/photo.jpg", "old").apply { setLastModified(1_500_000_000_000) }
         val destination = NioTestFileSystem()

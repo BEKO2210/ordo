@@ -198,6 +198,35 @@ class SmbCopyMoveTest {
     }
 
     @Test(timeout = 10_000)
+    fun aNewSourceIdWithTheSameSizeAndTimePreventsDelete() = checkSourceSwap(false)
+
+    @Test(timeout = 10_000)
+    fun aNewSourceIdAfterALostDeleteReplyPreventsRollback() = checkSourceSwap(true)
+
+    private fun checkSourceSwap(afterDelete: Boolean) {
+        sameShare("smb://server/share/a", "smb://server/share/b")
+        var id = 1L
+        every { Client.getPathInformation(source, true) } answers {
+            information(FileAttributes.FILE_ATTRIBUTE_NORMAL, id)
+        }
+        every { Client.getPathInformation(target, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.getPathInformation(part, true) } throws error(NtStatus.STATUS_OBJECT_NAME_NOT_FOUND)
+        every { Client.rename(source, target) } throws error(NtStatus.STATUS_NOT_SAME_DEVICE)
+        every { Client.copyFile(source, part, any(), any(), any(), any()) } answers {
+            if (!afterDelete) id = 3L
+        }
+        every { Client.delete(source) } answers {
+            id = 3L
+            throw error(NtStatus.STATUS_IO_TIMEOUT)
+        }
+
+        assertThrows(IOException::class.java) { SmbCopyMove.move(source, target, replace) }
+        verify(exactly = if (afterDelete) 1 else 0) { Client.delete(source) }
+        verify(exactly = 0) { Client.delete(target) }
+        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
+    }
+
+    @Test(timeout = 10_000)
     fun moveOverAFileDoesNotDeleteItFirst() {
         every { Client.getPathInformation(source, true) } returns
             information(FileAttributes.FILE_ATTRIBUTE_NORMAL, 1)

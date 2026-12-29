@@ -144,6 +144,23 @@ class ImageFileUnitJobTest : KillTestBase() {
     }
 
     @Test
+    fun aFailedServerRenameRestoresBothRecipesBeforeReturningTheOldPicture() {
+        val source = picture(dir("server", card))
+        val target = picture(dir("other", card), text = "old")
+        fs.beforeRead = { throw AssertionError("Downloaded $it") }
+        for (name in listOf(source.name + EditRecipeStore.SUFFIX + ".bak", source.name)) {
+            fs.beforeMove = { from, _ ->
+                if (from == fs.path(File(source.parentFile, name))) throw IOException("Disconnected")
+            }
+            org.junit.Assert.assertThrows(IOException::class.java) {
+                fs.path(source).moveTo(fs.path(target), StandardCopyOption.REPLACE_EXISTING)
+            }
+            assertUnit(source)
+            assertUnit(target, "old")
+        }
+    }
+
+    @Test
     fun serverReplacementAttachesTheEditEvenWhenRemovingTheOldFilesFails() {
         for (move in listOf(true, false)) {
             val source = picture(dir("server-source-$move", card))
