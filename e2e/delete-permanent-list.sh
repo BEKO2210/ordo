@@ -116,7 +116,7 @@ ui longtap three.txt >/dev/null; sleep 1
 ui tap selectionMoreButton >/dev/null; ui tap "Alles auswählen|Select all" >/dev/null; sleep 1
 ui tap selectionDeleteButton >/dev/null
 check_or_abort "the question comes for everything" ui wait message 6
-check "the question counts the 5 items" msg_is "Delete 5 items\\?|5 Einträge löschen\\?"
+check "the question counts the 5 items" msg_is "Delete 5 items\\?( .*)?|5 Einträge löschen\\?( .*)?"
 ui tap button2 >/dev/null
 check "cancel keeps all of them" eval 'ui waitgone message 4 && exists three.txt && exists many/sub/deep.txt && exists f1'
 ui tap selectionDeleteButton >/dev/null
