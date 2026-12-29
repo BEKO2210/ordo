@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # farm: timeout=600
-# PDF viewer, WRITES: creates /storage/emulated/0/ordo-e2e-pdf with a three-page PDF (three black-on-white pages made by
+# PDF viewer, WRITES: creates /storage/emulated/0/ordo-e2e-pdf-PID with a three-page PDF (three black-on-white pages made by
 # Pillow on the host) and a file that only calls itself a PDF, and removes it again. A tap in the folder list opens the
 # viewer with the file name as the title and "Page 1 of 3"; the page really renders (most of the screen is white paper);
 # a sideways swipe goes to page 2, page 3 and, past the end, stays on 3; swiping back returns to page 1. A tap on the page
@@ -10,7 +10,8 @@
 # goes to page 1, and left there it opens at page 1. "Dark" in the bar turns the paper black, also after opening again, and
 # a second tap turns it white; the switch is left off. The broken file shows the error text and no page count.
 . "$(dirname "$0")/lib.sh" "$@"
-DIR=/storage/emulated/0/ordo-e2e-pdf
+# A folder of its own for each run: Ordo remembers the page of a path, and a run that stopped on page 3 would start the next one there.
+DIR=/storage/emulated/0/ordo-e2e-pdf-$$
 tmp=$(mktemp -d)
 trap 'a shell am force-stop "$PKG"; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
 
