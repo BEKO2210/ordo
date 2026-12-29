@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,7 +31,9 @@ class SheetGlideTest {
     @Before
     fun setUp() {
         useRobolectricApplication()
+        // Another test of the same process may have left either switch off.
         setDurationScale(1f)
+        Settings.MOTION.putValue("full")
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java)
         activity.get().setTheme(R.style.Theme_MaterialFiles)
         activity.setup()
@@ -44,7 +47,6 @@ class SheetGlideTest {
     @After
     fun tearDown() = setDurationScale(1f)
 
-    // The system's switch; another test of the same process may have left it off.
     private fun setDurationScale(scale: Float) {
         ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, scale)
     }

@@ -147,8 +147,9 @@ seek_three_quarters() {
     local l t r b
     # MDC's slider can hide its own node from uiautomator (W90, Android 16): measured as in player-seek.sh, between
     # the artist line (or the pills under it) and the times, as wide as the times row.
-    t=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
+    # In the new design the pills stand below the times and do not count.
     read -r l b _ _ < <(ui bounds elapsed | head -1) || return 1
+    t=$(ui bounds "artist|lyricsChip|queueChip" | awk -v end="$b" '$4 <= end && $4 > m { m = $4 } END { print m }')
     read -r _ _ r _ < <(ui bounds remaining | head -1) || return 1
     # Hold 400 ms, then drag to 3/4, like player-seek.sh. A bare tap seeks too; this checks the hold.
     local y=$(((t + b) / 2)) xa=$((l + (r - l) / 4)) xb=$((l + (r - l) * 3 / 4))
