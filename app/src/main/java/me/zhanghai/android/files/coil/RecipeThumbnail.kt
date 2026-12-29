@@ -80,7 +80,7 @@ internal class RecipeThumbnailTransformation(
     override val cacheKey: String = "edit-recipe:${revision.jsonHash}:${revision.sidecarModifiedMs}"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap = try {
-        BitmapRecipeRenderer.render(input, recipe, lutResolver = lutResolver)
+        BitmapRecipeRenderer.renderWhileActive(input, recipe, lutResolver)
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (_: Exception) {

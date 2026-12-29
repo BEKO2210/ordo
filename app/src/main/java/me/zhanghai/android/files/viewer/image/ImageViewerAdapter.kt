@@ -256,7 +256,7 @@ class ImageViewerAdapter(
                 binding.root.context.applicationContext, file, editedDecodeEdge(recipe)
             )
             try {
-                BitmapRecipeRenderer.render(
+                BitmapRecipeRenderer.renderWhileActive(
                     // No size of the original here: a crop or a turn has another shape and would be stretched to it.
                     source, recipe,
                     lutResolver = LutStore(File(binding.root.context.applicationInfo.dataDir, "no_backup/image-edit-luts")) // noBackupFilesDir would touch the disk on the main thread
