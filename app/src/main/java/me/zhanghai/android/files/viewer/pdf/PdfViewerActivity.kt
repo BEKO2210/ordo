@@ -12,7 +12,6 @@ import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.ColorDrawable
-import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
 import me.zhanghai.android.files.vault.closeOnVaultLock
@@ -43,6 +42,7 @@ import java.io.File
 import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -62,9 +62,11 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.file.AppPrivateStorage
+import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -196,12 +198,17 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 // Covers missing data, unreadable files, encrypted and broken PDFs.
                 e.printStackTrace()
                 binding.viewPager.isVisible = false
+                binding.errorText.setText(when (e) {
+                    is PdfUnavailable -> R.string.pdf_viewer_unavailable
+                    is PdfStopped -> R.string.pdf_viewer_stopped
+                    else -> R.string.pdf_viewer_error
+                })
                 binding.errorText.isVisible = true
                 rememberedPath?.let {
                     withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).forgetIfGone(it) }
                 }
             } finally {
-                opened?.pages?.close()
+                opened?.pages?.let { closeInBackground(it) }
             }
         }
     }
@@ -308,13 +315,14 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         val title = displayName(uri)
         val fileDescriptor = contentResolver.openFileDescriptor(uri, "r")
             ?: throw IllegalArgumentException("Cannot open PDF URI")
-        val renderer = try {
-            PdfRenderer(fileDescriptor)
-        } catch (e: Exception) {
-            fileDescriptor.close()
-            throw e
+        // Match Coil's identity. Vault tokens, temporary archive copies and external shares leave no history.
+        val key = rememberedPath?.let { path ->
+            runCatching {
+                val attrs = Paths.get(URI.create(path)).readAttributes(BasicFileAttributes::class.java)
+                pdfKey(path, attrs.size(), attrs.lastModifiedInstant.toEpochMilli())
+            }.getOrNull()
         }
-        return OpenedPdf(title, PdfPages(renderer, fileDescriptor))
+        return OpenedPdf(title, PdfClient.get(this).open(fileDescriptor, key))
     }
 
     private fun displayName(uri: Uri): String {
@@ -455,11 +463,15 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     // Outlives the screen: closing waits for the page that is still being drawn.
     @OptIn(DelicateCoroutinesApi::class)
+    private fun closeInBackground(document: PdfPages) {
+        GlobalScope.launch(Dispatchers.IO) { document.close() }
+    }
+
     override fun onDestroy() {
         TextEditorActivity.unregisterPdf(this)
         super.onDestroy()
 
-        pages?.let { GlobalScope.launch(Dispatchers.IO) { it.close() } }
+        pages?.let(::closeInBackground)
     }
 
     // Strings only: building the path of a content: URI queries its app on the main thread (onCreate, onStart, onStop).
@@ -529,7 +541,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
  * megabytes at that width and end in an OutOfMemoryError, so the size is capped at [maxPixels].
  */
 internal fun pdfRenderSize(
-    pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = 16_000_000L
+    pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = PDF_MAX_PIXELS
 ): Pair<Int, Int> {
     var width = targetWidth.toLong().coerceAtLeast(1)
     var height = (width * pageHeight / pageWidth.coerceAtLeast(1)).coerceAtLeast(1)

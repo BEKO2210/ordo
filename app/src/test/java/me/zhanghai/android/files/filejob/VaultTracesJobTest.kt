@@ -735,6 +735,7 @@ class VaultTracesJobTest : FileJobTestBase() {
     @Test
     @Config(shadows = [PdfPlaceTest.EmptyPdf::class])
     fun vaultMoveClosesAStoppedPdfOnlyAfterSuccessfulRemoval() {
+        me.zhanghai.android.files.viewer.pdf.useShadowPdfService()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         val pdf = file("private.pdf", "secret")
         PdfViewerScreenTest.document = pdf
@@ -767,6 +768,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             assertFalse(pager.isShown)
             assertTrue(viewer.isFinishing)
         } finally {
+            me.zhanghai.android.files.viewer.pdf.resetShadowPdfService()
             screen.destroy()
         }
     }

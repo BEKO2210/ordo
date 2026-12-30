@@ -1078,6 +1078,8 @@
     <string name="batch_rename_default_pattern">Archivo_{n}</string>
     <string name="pdf_viewer_title">Visor de PDF</string>
     <string name="pdf_viewer_page_format">Página %1$d de %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo no puede abrir archivos PDF de forma segura en este dispositivo. El archivo sigue cerrado.</string>
+    <string name="pdf_viewer_stopped">Ordo ha dejado de abrir este PDF. Puede que necesite demasiada memoria o tiempo.</string>
     <string name="pdf_viewer_error">No se puede abrir este PDF. Puede estar dañado o protegido con contraseña.</string>
     <string name="pdf_viewer_page_error_format">No se puede mostrar la página %1$d. Puede estar dañada o ser demasiado grande.</string>
     <string name="pdf_viewer_go_to_page">Ir a la página</string>

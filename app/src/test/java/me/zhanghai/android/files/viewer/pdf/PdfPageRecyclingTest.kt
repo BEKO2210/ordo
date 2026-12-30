@@ -56,6 +56,7 @@ class PdfPageRecyclingTest {
 
     @Before
     fun setUp() {
+        useShadowPdfService()
         useRobolectricApplication()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         PdfViewerScreenTest.document = temp.newFile("Recycling.pdf")
@@ -65,6 +66,7 @@ class PdfPageRecyclingTest {
 
     @After
     fun tearDown() {
+        resetShadowPdfService()
         onOpenPage = null
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
     }

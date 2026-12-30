@@ -1046,6 +1046,8 @@
     <string name="batch_rename_default_pattern">文件_{n}</string>
     <string name="pdf_viewer_title">PDF 查看器</string>
     <string name="pdf_viewer_page_format">第 %1$d 页，共 %2$d 页</string>
+    <string name="pdf_viewer_unavailable">Ordo 无法在此设备上安全地打开 PDF。文件仍处于关闭状态。</string>
+    <string name="pdf_viewer_stopped">Ordo 已停止打开此 PDF。它可能需要过多内存或时间。</string>
     <string name="pdf_viewer_error">无法打开此 PDF。它可能已损坏或受密码保护。</string>
     <string name="pdf_viewer_page_error_format">无法显示第 %1$d 页。它可能已损坏或过大。</string>
     <string name="pdf_viewer_go_to_page">跳转到页面</string>

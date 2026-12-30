@@ -6,13 +6,12 @@
 package me.zhanghai.android.files.coil
 
 import android.graphics.Color
-import android.graphics.pdf.PdfRenderer
+import me.zhanghai.android.files.viewer.pdf.PdfClient
+import me.zhanghai.android.files.viewer.pdf.PDF_PREVIEWS
 import android.os.ParcelFileDescriptor
 import androidx.annotation.ColorInt
 import androidx.annotation.IntRange
-import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
-import coil.ImageLoader
 import coil.decode.DataSource
 import coil.decode.DecodeUtils
 import coil.fetch.DrawableResult
@@ -39,48 +38,26 @@ fun Parameters.pdfPageIndex(): Int? = value(PdfPageFetcher.PDF_PAGE_INDEX_KEY) a
 
 class PdfPageFetcher(
     private val options: Options,
+    private val key: String,
     private val openParcelFileDescriptor: () -> ParcelFileDescriptor
 ) : Fetcher {
-    override suspend fun fetch(): FetchResult =
-        openParcelFileDescriptor().use { pfd ->
-            PdfRenderer(pfd).use { renderer ->
-                val pageIndex = options.parameters.pdfPageIndex() ?: 0
-                renderer.openPage(pageIndex).use { page ->
-                    val srcWidth = page.width
-                    check(srcWidth > 0) {
-                        "PDF page $pageIndex width $srcWidth isn't greater than 0"
-                    }
-                    val srcHeight = page.height
-                    check(srcHeight > 0) {
-                        "PDF page $pageIndex height $srcHeight isn't greater than 0"
-                    }
-                    val dstWidth = options.size.widthPx(options.scale) { srcWidth }
-                    val dstHeight = options.size.heightPx(options.scale) { srcHeight }
-                    val rawScale = DecodeUtils.computeSizeMultiplier(
-                        srcWidth = srcWidth,
-                        srcHeight = srcHeight,
-                        dstWidth = dstWidth,
-                        dstHeight = dstHeight,
-                        scale = options.scale
-                    )
-                    val scale = renderScale(
-                        rawScale, options.allowInexactSize, srcWidth, srcHeight
-                    )
-                    val width = (scale * srcWidth).roundToInt().coerceAtLeast(1)
-                    val height = (scale * srcHeight).roundToInt().coerceAtLeast(1)
-                    val config = options.config.toSoftware()
-                    val bitmap = createBitmap(width, height, config)
-                    val backgroundColor = options.parameters.pdfBackgroundColor() ?: Color.WHITE
-                    bitmap.eraseColor(backgroundColor)
-                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    DrawableResult(
-                        drawable = bitmap.toDrawable(options.context.resources),
-                        isSampled = scale < 1.0,
-                        dataSource = DataSource.DISK
-                    )
-                }
-            }
-        }
+    override suspend fun fetch(): FetchResult? {
+        if (!PDF_PREVIEWS) return null
+        var sampled = false
+        val bitmap = PdfClient.get(options.context).preview(
+            key, options.parameters.pdfPageIndex() ?: 0,
+            options.parameters.pdfBackgroundColor() ?: Color.WHITE, openParcelFileDescriptor
+        ) { w, h ->
+            val raw = DecodeUtils.computeSizeMultiplier(
+                w, h, options.size.widthPx(options.scale) { w }, options.size.heightPx(options.scale) { h },
+                options.scale
+            )
+            val scale = renderScale(raw, options.allowInexactSize, w, h)
+            sampled = scale < 1.0
+            (scale * w).roundToInt().coerceAtLeast(1) to (scale * h).roundToInt().coerceAtLeast(1)
+        } ?: return null
+        return DrawableResult(bitmap.toDrawable(options.context.resources), sampled, DataSource.DISK)
+    }
 
     companion object {
         const val PDF_BACKGROUND_COLOR_KEY = "coil#pdf_background_color"
@@ -98,12 +75,5 @@ class PdfPageFetcher(
             val scale = if (allowInexactSize) rawScale.coerceAtMost(1.0) else rawScale
             return scale.coerceAtMost(MAX_RENDER_PX.toDouble() / maxOf(srcWidth, srcHeight))
         }
-    }
-
-    abstract class Factory<T : Any> : Fetcher.Factory<T> {
-        override fun create(data: T, options: Options, imageLoader: ImageLoader): Fetcher =
-            PdfPageFetcher(options) { openParcelFileDescriptor(data) }
-
-        protected abstract fun openParcelFileDescriptor(data: T): ParcelFileDescriptor
     }
 }

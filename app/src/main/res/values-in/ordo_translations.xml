@@ -1080,6 +1080,8 @@
     <string name="batch_rename_default_pattern">Berkas_{n}</string>
     <string name="pdf_viewer_title">Penampil PDF</string>
     <string name="pdf_viewer_page_format">Halaman %1$d dari %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo tidak dapat membuka PDF dengan aman di perangkat ini. File tetap tertutup.</string>
+    <string name="pdf_viewer_stopped">Ordo berhenti membuka PDF ini. File mungkin memerlukan terlalu banyak memori atau waktu.</string>
     <string name="pdf_viewer_error">PDF ini tidak dapat dibuka. Mungkin rusak atau dilindungi sandi.</string>
     <string name="pdf_viewer_page_error_format">Halaman %1$d tidak dapat ditampilkan. Mungkin rusak atau terlalu besar.</string>
     <string name="pdf_viewer_go_to_page">Buka halaman</string>

@@ -39,6 +39,8 @@ import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isMedia
 import me.zhanghai.android.files.file.isPdf
+import me.zhanghai.android.files.viewer.pdf.PDF_PREVIEWS
+import me.zhanghai.android.files.viewer.pdf.pdfKey
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.isRemotePath
@@ -135,8 +137,7 @@ class PathAttributesFetcher(
     private val data: Pair<Path, BasicFileAttributes>,
     private val options: Options,
     private val imageLoader: ImageLoader,
-    private val appIconFetcherFactory: AppIconFetcher.Factory<Path>,
-    private val pdfPageFetcherFactory: PdfPageFetcher.Factory<Path>
+    private val appIconFetcherFactory: AppIconFetcher.Factory<Path>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
         // A folder the list shows as one saved app (contentSize / savedAppFolder) has base.apk; only then use its sign.
@@ -151,6 +152,15 @@ class PathAttributesFetcher(
             data
         }
         val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
+        // Before even a SAF provider gets a thumbnail request.
+        if (mimeType.isPdf) {
+            if (!PDF_PREVIEWS || (!path.isLinuxPath && !path.isDocumentPath)) return null
+            val key = pdfKey(path.toUri().toString(), attributes.size(), attributes.lastModifiedInstant.toEpochMilli())
+            return PdfPageFetcher(options, key) {
+                if (path.isLinuxPath) ParcelFileDescriptor.open(path.toFile(), ParcelFileDescriptor.MODE_READ_ONLY)
+                else DocumentResolver.openParcelFileDescriptor(path as DocumentResolver.Path, "r")
+            }.fetch()
+        }
         if (mimeType.isVideo) {
             return VideoThumbnailFetcher(data, options).fetch()
         }
@@ -235,13 +245,6 @@ class PathAttributesFetcher(
                     )
                 }
             }
-            mimeType.isPdf && (path.isLinuxPath || path.isDocumentPath) -> {
-                try {
-                    return pdfPageFetcherFactory.create(path, options, imageLoader).fetch()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
         }
         return null
     }
@@ -263,24 +266,13 @@ class PathAttributesFetcher(
             }
         }
 
-        private val pdfPageFetcherFactory = object : PdfPageFetcher.Factory<Path>() {
-            override fun openParcelFileDescriptor(data: Path): ParcelFileDescriptor =
-                when {
-                    data.isLinuxPath ->
-                        ParcelFileDescriptor.open(data.toFile(), ParcelFileDescriptor.MODE_READ_ONLY)
-                    data.isDocumentPath ->
-                        DocumentResolver.openParcelFileDescriptor(data as DocumentResolver.Path, "r")
-                    else -> throw IllegalArgumentException(data.toString())
-                }
-        }
-
         override fun create(
             data: Pair<Path, BasicFileAttributes>,
             options: Options,
             imageLoader: ImageLoader
         ): Fetcher =
             PathAttributesFetcher(
-                data, options, imageLoader, appIconFetcherFactory, pdfPageFetcherFactory
+                data, options, imageLoader, appIconFetcherFactory
             )
     }
 }

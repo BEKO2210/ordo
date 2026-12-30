@@ -1121,6 +1121,8 @@
     <string name="batch_rename_default_pattern">Datei_{n}</string>
     <string name="pdf_viewer_title">PDF-Ansicht</string>
     <string name="pdf_viewer_page_format">Seite %1$d von %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo kann PDFs auf diesem Gerät nicht sicher öffnen. Die Datei bleibt geschlossen.</string>
+    <string name="pdf_viewer_stopped">Ordo hat das Öffnen dieser PDF abgebrochen. Sie braucht vielleicht zu viel Speicher oder Zeit.</string>
     <string name="pdf_viewer_error">Diese PDF lässt sich nicht öffnen. Sie ist vielleicht beschädigt oder mit Passwort geschützt.</string>
     <string name="pdf_viewer_page_error_format">Seite %1$d lässt sich nicht anzeigen. Sie ist vielleicht beschädigt oder zu groß.</string>
     <string name="pdf_viewer_go_to_page">Gehe zu Seite</string>

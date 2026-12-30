@@ -129,6 +129,8 @@ android {
             all {
                 // 2 GB ran out with the pictures of nearly 600 classes (27.12.2026).
                 maxHeapSize = "3g"
+                // Robolectric's SharedMemory.close() uses this JDK interface to invalidate its file descriptor.
+                jvmArgs '--add-exports=java.base/jdk.internal.access=ALL-UNNAMED'
                 // And 3 GB with the screens of the new design (28.12.2026): what the sandboxes keep goes with the process.
                 forkEvery = 120
                 // A failure in CI shows its message, not only the exception's class and line.

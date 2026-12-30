@@ -87,6 +87,7 @@ open class PdfPlaceTest {
 
     @Before
     fun setUp() {
+        useShadowPdfService()
         useRobolectricApplication()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, AUTHORITY)
@@ -100,6 +101,7 @@ open class PdfPlaceTest {
 
     @After
     fun tearDown() {
+        resetShadowPdfService()
         unmockkStatic(::pathUriExists)
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
     }

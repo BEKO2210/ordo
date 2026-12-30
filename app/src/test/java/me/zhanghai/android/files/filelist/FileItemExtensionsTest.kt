@@ -92,6 +92,7 @@ class FileItemExtensionsTest {
     fun imageMimeTypesSupportThumbnailsAndGenericFilesDoNot() {
         assertTrue(file("/pictures/photo.gif", MimeType.IMAGE_GIF).supportsThumbnail)
         assertFalse(file("/documents/readme.bin", MimeType.GENERIC).supportsThumbnail)
+        assertFalse(file("/documents/paper.pdf", MimeType.PDF).supportsThumbnail)
     }
 
     private fun file(

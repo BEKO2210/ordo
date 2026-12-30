@@ -26,7 +26,7 @@ One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
 - `app` — process startup, notification ids and upgrade steps.
 - `apps` — installed-apps list.
 - `backup` — backup and restore status, ZIP entry names and restore path rules.
-- `coil` — thumbnails, covers, PDF page previews and fallback image decoders.
+- `coil` — thumbnails, covers and fallback image decoders. Automatic PDF previews are disabled, including provider thumbnails.
 - `colorpicker` — colour preference UI.
 - `compat` — shims for Android APIs.
 - `documents` — `OrdoDocumentsProvider`, Ordo as a read-only documents source.
@@ -148,6 +148,23 @@ exported ACTION_VIEW
 `AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
 
 `PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It never opens a path extra. The page line in the bar ("Page 3 of 120") opens `GoToPageDialogFragment`: a number field, no slider, for PDFs of more than one page.
+
+Only the non-exported isolated `:pdf` service runs Android’s PDF renderer. The client serializes requests, passes a read-only descriptor and checks the requested pixel count before allocating shared memory. The service keeps one document and opens each page once for sizing and drawing. Pixel data travels through `SharedMemory` on API 27+ and a `MemoryFile` descriptor on API 24–26. The older transport requires the non-public descriptor accessor. The client releases the binding after the last viewer closes and the idle delay expires.
+
+Before the first open, the service records one baseline from `/proc/self/status`. Page turns and subsequent documents in that process keep the same baseline. Both ends validate the actual output size before mapping pixels. For a draw, `B = 4 × width × height` bytes, with at most 16,000,000 pixels. Open, size and release use `B = 0`.
+
+| Growth from process start | Budget |
+| --- | --- |
+| Resident memory | `min(280 MiB, 96 MiB + 3 × B)` |
+| Virtual address space | `344 MiB`, whatever the page: Android loads its PDF libraries at random distances |
+
+On 2026-12-29 the Galaxy Tab S9 Ultra (SM-X910, Android 16, 1848 × 2960) started at 152,904 KiB RSS and 7,377,168 KiB VmSize. RSS after sizing was 165,436 KiB. Drawing A4 reached 277,092 KiB RSS and 7,571,300 KiB VmSize before interruption. The increases were 121.3 and 189.6 MiB. Using the reported estimate of 22 MB per pixel buffer, subtracting the bitmap and shared mapping leaves about 79 and 148 MiB. Rounding each up to a multiple of 32 MiB gives the two working allowances. A third buffer's worth allows for temporary allocations. The debug log records the actual requested bytes for the next measurement.
+
+The RSS ceiling leaves room for the working allowance plus two maximum buffers rounded up to 64 MiB each. The address ceiling stays 16 MiB below the 256 MiB test stream. Both growth ceilings are under 7% of 3.6 GB. These are provisional budgets. Available memory varies with other processes and the [manual device check](../e2e/README.md#pdf-memory-check) is still required.
+
+JNI pins the hard `RLIMIT_AS` to starting VmSize plus 344 MiB or a stricter inherited limit. Each call sets and verifies the soft limit within that ceiling. Existing reservations can still become resident. The service checks growth in `RssAnon + RssShmem` when both counters are available at both readings, otherwise growth in `VmRSS`. Total RSS growth also has the 224 MiB cutoff. Checks run before and after each call and at 50 ms intervals during it. A short RSS spike can escape sampling. An independent timer enforces the deadline. The service kills itself on overrun. The client also bounds its wait, requests abort and unbinds. No fallback invokes the renderer in the app.
+
+For paths eligible for page history, Ordo also reads file attributes. A separate `pdf_failures` preference uses a digest of the URI, size and modification time. A marker is committed before the operation and removed on success unless a past failure already marked the file. A process death may therefore suppress a future preview even for a good file. An explicit open still gets one attempt.
 
 `PdfPageStore` (preferences `pdf_pages`, at most 300, the oldest go first) keeps the page a PDF was left at. The key is the URI of the path extra, taken only from an own start (`FileListOrigin`); so nothing is kept for `content://` items of other apps, whose URI may change, for the copy of an archive's entry, or for the vault. A PDF that goes into the vault takes its page along (`VaultTraces`), and a page saved during or after the move is dropped, because the file is looked for again after the write. The first page is no entry, a file that is gone loses its entry when it is opened or left, and a PDF that became shorter than the kept page opens at page 1. On opening, a snackbar says "Continues on page 57" for six seconds, with "From the beginning".
 
