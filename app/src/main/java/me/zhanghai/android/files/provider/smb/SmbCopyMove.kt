@@ -249,9 +249,9 @@ internal object SmbCopyMove {
         val state = before.state?.let { MoveSource(before) }
         copy(source, target, CopyOptions(false, true, false, true, copyOptions.progressIntervalMillis,
             copyOptions.progressListener), move = state)
-        val rollback = ForeignCopyMove.rollbackFor(source, target, state?.first, {
-            before.key == attributes().fileKey()
-        }) { SmbFileAttributeView(target, true).readAttributes() }
+        val rollback = ForeignCopyMove.rollbackFor(source, target, state?.first, { FileSnapshot.from(source, attributes()) }) {
+            SmbFileAttributeView(target, true).readAttributes()
+        }
         ForeignCopyMove.requireUnchanged(source, state, rollback, ::attributes)
         try {
             Client.delete(source)

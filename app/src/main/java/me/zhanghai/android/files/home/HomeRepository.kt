@@ -7,6 +7,7 @@ package me.zhanghai.android.files.home
 
 import java.io.IOException
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.navigation.findMessengerFolders
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.provider.common.readAttributes
 
@@ -259,6 +260,7 @@ class HomeRepository(private val context: Context) {
     }
 
     fun loadQuickAccess(): List<QuickAccessItem> {
+        findMessengerFolders()
         @Suppress("DEPRECATION")
         val external = Environment.getExternalStorageDirectory()
         // From the settings, not from the LiveData: that one stands still while nobody observes it.

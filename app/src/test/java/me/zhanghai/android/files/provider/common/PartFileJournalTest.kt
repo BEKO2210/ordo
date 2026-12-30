@@ -214,4 +214,41 @@ class PartFileJournalTest {
         assertTrue(records().isEmpty())
     }
 
+    /** Two cleanups start at once: the second one read the list before the first one was done with the record. */
+    @Test
+    fun aRecordThatIsDoneIsNotDoneAgain() {
+        val target = File(folder.root, "photo.jpg")
+        val backup = File(folder.root, ".photo.jpg.ordo-bak").apply { writeText("only copy") }
+        journalFile.writeText("${PartFileJournal.replaceRecord(target.path, backup.path)}\n")
+        val journal = afterKill()
+        val move = { from: String, to: String -> assertTrue(File(from).renameTo(File(to))) }
+        var isFirst = true
+        journal.putBack({
+            if (isFirst) {
+                isFirst = false
+                journal.putBack({ path -> File(path).exists() }, move = move)
+                assertTrue(target.delete())
+                backup.writeText("of a running replace")
+            }
+            File(it).exists()
+        }, move = move)
+        assertEquals("of a running replace", backup.readText())
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun aJournalThatCannotBeReadIsNotAnEmptyOne() {
+        val journal = PartFileJournal(journalFile)
+        fun record(name: String) = part(".$name.ordo-part").path
+        journal.record(record("a"))
+        journal.record(record("b"))
+        assertTrue(journalFile.setReadable(false))
+        org.junit.Assume.assumeFalse("root reads everything", journalFile.canRead())
+        journal.forget(record("b"))
+        journal.record(record("c"))
+        journal.putBack({ false }) { _, _ -> }
+        journal.cleanUpFiles()
+        journalFile.setReadable(true)
+        assertTrue("${records()}", record("a") in records())
+    }
 }

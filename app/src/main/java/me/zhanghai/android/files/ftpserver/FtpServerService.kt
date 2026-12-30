@@ -5,6 +5,10 @@
 
 package me.zhanghai.android.files.ftpserver
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.DelicateCoroutinesApi
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -14,6 +18,7 @@ import androidx.annotation.WorkerThread
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
@@ -92,6 +97,7 @@ class FtpServerService : Service() {
         mainExecutorCompat.execute { this.state = state }
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
     @WorkerThread
     private fun doStart() {
         if (server != null) {
@@ -120,6 +126,10 @@ class FtpServerService : Service() {
             connectivityManager.mobileAddresses()
         }
         this.server = server
+        if (writable) {
+            // An SD card on Android 7 to 10: the server reads it at once and writes as soon as the user allows it.
+            GlobalScope.launch(Dispatchers.IO) { runCatching { VolumeAccess.awaitWritablePath(homeDirectory) } }
+        }
         try {
             server.start()
         } catch (e: Exception) {

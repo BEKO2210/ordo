@@ -5,6 +5,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
 import java8.nio.file.Paths
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
@@ -49,6 +50,8 @@ internal open class AnalysisFileJob(
         try {
             deletedFiles.use {
                 if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+                // Asked once and before anything goes: the checks below hold the locks for file names.
+                outgoing.forEach { if (it.path in permanent) writable(Paths.get(it.path)) }
                 removeFiles()
             }
         } finally {
@@ -90,7 +93,7 @@ internal open class AnalysisFileJob(
                     if (!finalCheck()) return false
                     if (folders) {
                         if (!StorageAnalysis.deleteIfStillEmpty(file.path)) throw IOException("Folder not removed")
-                    } else path.delete()
+                    } else VolumeAccess.writablePath(path).delete()
                 }
                 deletedFiles.deleted(path, video)
             } else {

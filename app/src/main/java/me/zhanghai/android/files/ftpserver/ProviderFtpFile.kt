@@ -10,6 +10,7 @@ import java8.nio.file.Path
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.FileTime
 import java8.nio.file.attribute.PosixFileAttributeView
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.provider.common.createDirectory
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.exists
@@ -41,6 +42,10 @@ class ProviderFtpFile(
     private val relativePath: Path,
     private val user: User
 ) : Comparable<ProviderFtpFile>, FtpFile {
+    /** [path] as the server may change it; null on an SD card of Android 7 to 10 without the system's permission. */
+    private val writablePath: Path?
+        get() = if (VolumeAccess.volumeOf(path) == null) path else VolumeAccess.systemPath(path)
+
     override fun getAbsolutePath(): String {
         val path = relativePath.toString()
         return "/$path"
@@ -65,7 +70,8 @@ class ProviderFtpFile(
         if (user.authorize(WriteRequest(absolutePath)) == null) {
             return false
         }
-        return !path.exists() || path.isWritable
+        val writablePath = writablePath ?: return false
+        return !path.exists() || writablePath.isWritable
     }
 
     override fun isRemovable(): Boolean {
@@ -75,7 +81,7 @@ class ProviderFtpFile(
         if (user.authorize(WriteRequest(absolutePath)) == null) {
             return false
         }
-        return path.parent.isWritable
+        return writablePath?.parent?.isWritable == true
     }
 
     override fun getOwnerName(): String =
@@ -117,10 +123,13 @@ class ProviderFtpFile(
             false
         } else {
             try {
-                path.setLastModifiedTime(FileTime.fromMillis(time))
+                writablePath!!.setLastModifiedTime(FileTime.fromMillis(time))
                 true
             } catch (e: IOException) {
                 e.printStackTrace()
+                false
+            } catch (e: UnsupportedOperationException) {
+                // The system sets no dates on a card.
                 false
             }
         }
@@ -140,7 +149,7 @@ class ProviderFtpFile(
             false
         } else {
             try {
-                path.createDirectory()
+                writablePath!!.createDirectory()
                 true
             } catch (e: IOException) {
                 e.printStackTrace()
@@ -158,7 +167,7 @@ class ProviderFtpFile(
                     && path.newDirectoryStream().use { it.iterator().hasNext() }) {
                     return false
                 }
-                path.delete()
+                writablePath!!.delete()
                 TextMemory.deleted(path)
                 true
             } catch (e: IOException) {
@@ -173,7 +182,7 @@ class ProviderFtpFile(
         }
         val targetPath = (destination as ProviderFtpFile).path
         return try {
-            path.moveTo(targetPath)
+            writablePath!!.moveTo(destination.writablePath!!)
             TextMemory.moved(path, targetPath)
             true
         } catch (e: IOException) {
@@ -200,9 +209,9 @@ class ProviderFtpFile(
             throw IOException("Not writable: $absolutePath")
         }
         return if (offset == 0L) {
-            path.newOutputStream()
+            writablePath!!.newOutputStream()
         } else {
-            val channel = path.newByteChannel(StandardOpenOption.WRITE)
+            val channel = writablePath!!.newByteChannel(StandardOpenOption.WRITE)
             var successful = false
             try {
                 val size = channel.size()

@@ -8,6 +8,8 @@ package me.zhanghai.android.files.provider.document
 import android.os.Parcel
 import android.os.Parcelable
 import android.provider.DocumentsContract
+import java8.nio.file.NoSuchFileException
+import java8.nio.file.FileSystemException
 import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
@@ -29,7 +31,7 @@ internal class DocumentFileAttributeView(
         val uri = try {
             DocumentResolver.getDocumentUri(path)
         } catch (e: ResolverException) {
-            throw e.toFileSystemException(path.toString())
+            throw failure(e)
         }
         var lastModifiedTimeMillis: Long?
         var mimeType: String?
@@ -46,9 +48,17 @@ internal class DocumentFileAttributeView(
                 flags = cursor.getInt(DocumentsContract.Document.COLUMN_FLAGS) ?: 0
             }
         } catch (e: ResolverException) {
-            throw e.toFileSystemException(path.toString())
+            throw failure(e)
         }
         return DocumentFileAttributes.from(lastModifiedTimeMillis, mimeType, size, flags, uri)
+    }
+
+    // The system says "not found" also for a card that is out: only a listing without the name means it is gone.
+    private fun failure(e: ResolverException): IOException {
+        val failure = e.toFileSystemException(path.toString())
+        return if (failure is NoSuchFileException && DocumentResolver.isThere(path) != false) {
+            FileSystemException(path.toString(), null, e.message).apply { initCause(e) }
+        } else failure
     }
 
     override fun setTimes(
