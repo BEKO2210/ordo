@@ -10,14 +10,14 @@
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
             android:key="@string/pref_key_text_editor_note_line_numbers"
-            android:icon="@drawable/settings_port_icon_white_24dp"
+            android:icon="@drawable/settings_text_numbers_icon_white_24dp"
             android:title="@string/text_editor_line_numbers"
             android:defaultValue="@bool/pref_default_value_false" />
 
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
             android:key="@string/pref_key_text_editor_wrap"
-            android:icon="@drawable/settings_ellipsize_icon_white_24dp"
+            android:icon="@drawable/settings_text_wrap_icon_white_24dp"
             android:title="@string/text_editor_wrap"
             android:summary="@string/settings_text_wrap_summary"
             android:defaultValue="@bool/pref_default_value_true" />

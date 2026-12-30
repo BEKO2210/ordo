@@ -60,9 +60,9 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
-import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome

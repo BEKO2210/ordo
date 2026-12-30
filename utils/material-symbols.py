@@ -267,6 +267,8 @@ ICONS = {
     "settings_anonymous_icon_white_24dp": "person_off",
     "settings_key_icon_white_24dp": "key",
     "settings_port_icon_white_24dp": "pin",
+    "settings_text_numbers_icon_white_24dp": "format_list_numbered",
+    "settings_text_wrap_icon_white_24dp": "wrap_text",
     "settings_writable_icon_white_24dp": "edit",
     "play_icon_24dp": "play_arrow",
     "pause_icon_24dp": "pause",
