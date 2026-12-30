@@ -225,7 +225,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 - Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
 - Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
 - Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-- Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 10 GB RAM (Handys mit 12 GB), einen einmaligen Download von rund 2,6 GB über WLAN und rund 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
+- Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 8 GB RAM, einen einmaligen Download von 1,2 bis 2,6 GB über WLAN (Ordo wählt das Modell passend zum Arbeitsspeicher) und rund 3 bis 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
 
 **Dateien schützen**
 
@@ -272,11 +272,11 @@ Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.
 
 | KI-Befehle einrichten | Voraussetzung |
 | --- | --- |
-| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0 |
-| Download | rund 2,6 GB bei der Einrichtung; feste Modellrevision und SHA-256-Prüfung |
-| Gerät | 64-Bit-Arm mit Armv8.2-Dot-Product-Unterstützung; mindestens 10,0 GB RAM |
-| Platz bei der Einrichtung | rund 5,7 GB für Download, geprüfte private Kopie und Reserve |
-| Nach der Einrichtung | Modell plus Reserve: rund 3,1 GB freier Speicher als Platzbedarf; der vorübergehende Download wird entfernt |
+| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0; auf Handys mit weniger als 10 GB RAM Qwen3.5-2B mit Ordos eigenem Training, Apache-2.0 |
+| Download | rund 2,6 GB, beim kleineren Modell rund 1,2 GB, bei der Einrichtung; feste Modellrevision und SHA-256-Prüfung |
+| Gerät | 64-Bit-Arm mit Armv8.2-Dot-Product-Unterstützung; mindestens 8 GB RAM, wie auf der Verpackung |
+| Platz bei der Einrichtung | rund 5,7 GB (kleineres Modell: 3,0 GB) für Download, geprüfte private Kopie und Reserve |
+| Nach der Einrichtung | Modell plus Reserve: rund 3,1 GB freier Speicher als Platzbedarf (kleineres Modell: 1,7 GB); der vorübergehende Download wird entfernt |
 | Tempo | **Turbo**, **Ausgewogen** oder **Sanft** unter Einstellungen › KI-Assistent |
 
 KI-Befehle sind optional und funktionieren nach der Einrichtung offline. Du kannst das Modell im KI-Blatt wieder entfernen. [Befehle, Voraussetzungen und Tests im Detail](docs/KI-BEFEHLE.md).

@@ -811,8 +811,9 @@ class CommandSheetFragmentTest {
             .setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply { totalMem = 3_700_000_000L })
         open(CommandSheetFragment())
         waitFor("the setup") { shown(R.id.setupLayout) }
-        assertEquals("Your device has 4 GB of memory (RAM), but this needs at least 10 GB.", text(R.id.subtitleText).replace('\u00a0', ' '))
-        assertEquals("Memory: 4 GB (needs 10 GB)", text(R.id.checkRam).replace('\u00a0', ' '))
+        val least = DeviceMemory.boxGigabytes(CommandModel.minRam)
+        assertEquals("Your device has 4 GB of memory (RAM), but this needs at least $least GB.", text(R.id.subtitleText).replace('\u00a0', ' '))
+        assertEquals("Memory: 4 GB (needs $least GB)", text(R.id.checkRam).replace('\u00a0', ' '))
         assertTrue(text(R.id.checkSpace).startsWith("Free space:"))
     }
 

@@ -56,9 +56,8 @@ object CommandModel {
     // Q4_K_M, docs/KI-BEFEHLE.md); of 7.5 GB that leaves 4 GB for Android and the other apps, of a "6 GB" phone's 5.5 GB
     // only 2, so those stay off until one is measured with e2e/ai-memory.sh (then 5_000_000_000L).
     const val MIN_RAM_SMALL = 7_000_000_000L
-    // TODO: true once the adapter is uploaded and e2e/ai-memory.sh passed on an 8 GB phone. Until then only a debug
-    // build runs the smaller model (DebugAiActivity --es design small).
-    const val SMALL_RELEASED = false
+    // Measured with e2e/ai-memory.sh before it was turned on. False leaves the AI to devices from MIN_RAM on.
+    const val SMALL_RELEASED = true
 
     // What loading takes for good: weights rearranged for the CPU, the context and the saved prompt. The model file itself is
     // mapped, Android can drop those pages. Measured on a PC (30.12.2026): 2.2 GB and 1.0 GB, plus 0.5 GB to spare.

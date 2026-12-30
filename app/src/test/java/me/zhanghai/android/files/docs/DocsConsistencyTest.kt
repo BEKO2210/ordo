@@ -8,6 +8,7 @@ package me.zhanghai.android.files.docs
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.ai.CommandCheck
 import me.zhanghai.android.files.ai.CommandModel
+import me.zhanghai.android.files.ai.DeviceMemory
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,7 +44,7 @@ class DocsConsistencyTest {
 
     @Test
     fun readmeStatesTheRealRequirements() {
-        assertTrue("README must state min RAM", readme.contains("at least ${gigabytes(CommandModel.MIN_RAM)} RAM"))
+        assertTrue("README must state min RAM", readme.contains("at least ${DeviceMemory.boxGigabytes(CommandModel.minRam)} GB RAM"))
         assertTrue("README must state free space",
             readme.contains("about ${gigabytes(CommandModel.SIZE + CommandModel.SPARE_SPACE)} free space"))
     }
@@ -80,7 +81,7 @@ class DocsConsistencyTest {
         val quant = CommandModel.FILE_NAME.substringAfter("4b-").substringBefore(".gguf").uppercase(Locale.ROOT)
         assertTrue(readmeDe.contains("($quant)"))
         assertTrue(readmeDe.contains("rund ${gigabytesDe(CommandModel.SIZE)}"))
-        assertTrue(readmeDe.contains("mindestens ${gigabytesDe(CommandModel.MIN_RAM)} RAM"))
+        assertTrue(readmeDe.contains("mindestens ${DeviceMemory.boxGigabytes(CommandModel.minRam)} GB RAM"))
         assertTrue(readmeDe.contains("rund ${gigabytesDe(CommandModel.SIZE + CommandModel.SPARE_SPACE)} freier Speicher"))
         assertTrue(readmeDe.contains("Version ${BuildConfig.VERSION_NAME}"))
         listOf("verschieben", "kopieren", "aufräumen", "Papierkorb").forEach { assertTrue(it, readmeDe.contains(it)) }

@@ -281,7 +281,7 @@ it) and prints `first run: onboarding skipped`. A system dialog is never tapped,
 only ever cleared on an emulator (`first-run.sh`). To put an older build over a newer one, install it with `adb install -r -d`.
 
 The wand checks in `home-header.sh` and `header-position.sh` print `SKIP (not enough RAM for the model on this
-device)` instead of failing only when the device's MemTotal is below the model's 10 GB floor (`CommandModel.MIN_RAM`)
+device)` instead of failing only when the device's MemTotal is below the model's 7 GB floor (`CommandModel.MIN_RAM_SMALL`)
 and the sheet shows its setup page saying how much memory the AI needs. On a device with enough memory but no model yet,
 the setup page offering the download is a PASS (the sheet opened, as it should). Any other screen is a FAIL.
 

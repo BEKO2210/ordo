@@ -14,7 +14,7 @@ class ModelChoiceTest {
     @Test
     fun thresholdIsInclusive() {
         assertEquals(ModelChoice.QWEN_4B, ModelChoice.pick(CommandModel.MIN_RAM, true, true))
-        assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(CommandModel.MIN_RAM - 1, true, true))
+        assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(CommandModel.MIN_RAM - 1, true, true, small = false))
     }
 
     @Test

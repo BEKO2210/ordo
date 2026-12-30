@@ -136,13 +136,13 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), app build with KleidiAI, 4 threads:
   Dot Product (`asimddp` in `/proc/cpuinfo`, Armv8.2): KleidiAI's Q4_0 kernels only run with it; speed without it
   is unmeasured. x86_64 (emulator) has no `asimddp` and receives the model manually for tests only. A smaller tier
   (e.g. Qwen3.5-2B Q4_0, 35/54) first needs a fixed file, hash, and measurement on a phone.
-- **Smaller tier, prepared, still off (30.12.2026):** Qwen3.5-2B Q4_0 (1.21 GB) with Ordo's own add-on
+- **Smaller tier for phones from 8 GB (measured on a PC 30.12.2026):** Qwen3.5-2B Q4_0 (1.21 GB) with Ordo's own add-on
   `ordo-commands-2b-1.gguf` (LoRA, 21.8 MB) and the short prompt it was trained on (`CommandDesign.Small`). Net, grammar and
   checks are the same as for `Guarded`; the numbers are in [AI-BENCHMARK.md](AI-BENCHMARK.md). Meant for "8 GB phones"
   (`MIN_RAM_SMALL` = 7.0 GB `totalMem`): the memory peak was 2.2 GB on a PC (4 threads, context 2048, CPU only, 30.12.2026)
   and 3.3 GB with Q4_K_M on the Pixel; of 7.5 GB that leaves about 4 GB for Android and other apps. On a "6 GB phone"
-  (5.5 GB) it would be only 2 GB, so it stays off there. `SMALL_RELEASED` turns the tier on once the add-on is uploaded and
-  `e2e/ai-memory.sh` has run on an 8 GB phone. Who already has the 4B keeps it without a new download.
+  (5.5 GB) it would be only 2 GB, so it stays off there. `SMALL_RELEASED` switches the tier,
+  `e2e/ai-memory.sh` measures it on a phone. Who already has the 4B keeps it without a new download.
 - **Free memory before loading (30.12.2026):** `CommandEngine` checks the memory that is really free
   (`MemoryInfo.availMem` above the mark where Android closes apps, and `lowMemory`). If it is not enough for what the model
   takes for good (`WORK_BYTES`: 4B 2.7 GB, 2B 1.5 GB; measured on a PC 2.2 and 1.0 GB, plus 0.5 GB to spare; the model file

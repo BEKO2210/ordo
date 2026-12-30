@@ -224,7 +224,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 - Move, copy, sort into subfolders or move to the trash, in English or German
 - The AI runs only on your phone; commands and file names never leave it.
 - Deleting always means the trash. System folders are protected.
-- AI commands need an arm64 phone (Armv8.2 dot product), at least 10 GB of RAM (phones sold with 12 GB), a one-time 2.6 GB download over Wi-Fi and about 5.7 GB free; then they work offline, and everything else runs from Android 7.
+- AI commands need an arm64 phone (Armv8.2 dot product), at least 8 GB of RAM, a one-time 1.2 to 2.6 GB download over Wi-Fi (Ordo picks the model that fits your memory) and about 3 to 5.7 GB free; then they work offline, and everything else runs from Android 7.
 
 **Keep files safe**
 
@@ -277,11 +277,11 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 
 | AI command setup | Requirement |
 | --- | --- |
-| Model | Qwen3.5-4B, 4-bit (Q4_0), Apache-2.0 |
-| Download | about 2.6 GB, downloaded on setup; revision pinned and SHA-256 checked |
-| Device | 64-bit Arm with Armv8.2 dot-product support; at least 10.0 GB RAM |
-| Setup space | about 5.7 GB free for the download, verified private copy and reserve |
-| After setup | Model plus reserve: about 3.1 GB free space budget; the temporary download is removed |
+| Model | Qwen3.5-4B, 4-bit (Q4_0), Apache-2.0; on phones with less than 10 GB RAM Qwen3.5-2B with Ordo's own training, Apache-2.0 |
+| Download | about 2.6 GB, or about 1.2 GB for the smaller model, downloaded on setup; revision pinned and SHA-256 checked |
+| Device | 64-bit Arm with Armv8.2 dot-product support; at least 8 GB RAM, as on the box |
+| Setup space | about 5.7 GB (smaller model: 3.0 GB) free for the download, verified private copy and reserve |
+| After setup | Model plus reserve: about 3.1 GB free space budget (smaller model: 1.7 GB); the temporary download is removed |
 | Speed setting | **Turbo**, **Balanced** or **Gentle** in Settings › AI assistant |
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
