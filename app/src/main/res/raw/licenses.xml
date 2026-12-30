@@ -551,7 +551,7 @@
         <license>Apache Software License 2.0</license>
     </notice>
     <notice>
-        <name>LLVM libc and libunwind (bundled by PDFium), under Apache-2.0 with LLVM Exceptions</name>
+        <name>LLVM libc, libc++, libc++abi and libunwind (bundled by PDFium), under Apache-2.0 with LLVM Exceptions</name>
         <url>https://llvm.org</url>
         <copyright>Copyright the LLVM Project contributors</copyright>
         <license>Apache Software License 2.0</license>
