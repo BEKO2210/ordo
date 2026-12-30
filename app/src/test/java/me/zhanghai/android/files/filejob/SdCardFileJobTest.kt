@@ -627,7 +627,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         val content = "the same content ".repeat(100)
         file("DCIM/one.txt", content, card)
         file("DCIM/two.txt", content, card)
-        val group = StorageAnalysis.scan(card).duplicates.single()
+        val group = StorageAnalysis.duplicates(StorageAnalysis.scan(card, { false }) {}).single()
         val gone = File(card, "DCIM/two.txt")
         val job = DuplicateFileJob(DuplicateSelection(card.path, listOf(group), setOf(gone.path)), setOf(gone.path))
         job.runJobOk()
