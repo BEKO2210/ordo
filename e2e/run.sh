@@ -24,8 +24,9 @@ tests="first-run smoke settings-visual settings-search category-search back-navi
 #   pdf-guard            manual debug-only memory measurements, larger probe only after inspection
 #   pdf-real             needs a folder of real PDFs on the host; debug-only measurements, minutes long
 #   sd-card-old-android  only an emulator with Android 7 to 10 and an SD card; clears Ordo's data there
+#   old-android-open     the same emulators: a PDF and a text open there; clears Ordo's data
 #   sd-card-crash        the same, and kills Ordo in the middle of its jobs; needs adb root
-not_in_runner="pdf-guard pdf-real ai-guarded ai-real ai-memory image-ai monkey filejob-safety file-search-options settings-more real-files video-formats termux-open sd-card-old-android sd-card-crash"
+not_in_runner="pdf-guard pdf-real ai-guarded ai-real ai-memory image-ai monkey filejob-safety file-search-options settings-more real-files video-formats termux-open sd-card-old-android sd-card-crash old-android-open"
 failed=0
 for t in $tests; do
     echo "== $t"
