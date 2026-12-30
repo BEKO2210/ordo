@@ -19,7 +19,7 @@ internal const val PDF_TEXT_BYTES = PDF_MAX_CHARS * 10
 internal class PdfText(val chars: String, private val boxes: CharArray) {
     init { require(boxes.size == chars.length * 4) }
 
-    val isBlank = chars.all { it.isWhitespace() || it == JOINED }
+    val isBlank = chars.all { it.isWhitespace() || it == SOFT_HYPHEN }
 
     fun edges(index: Int): List<Float> {
         fun part(i: Int) = boxes[index * 4 + i].code / 65535f
@@ -86,9 +86,9 @@ internal class PdfText(val chars: String, private val boxes: CharArray) {
         return rows
     }
 
-    /** As it goes to the clipboard and to TalkBack: a word divided at the end of a line is whole again. */
+    /** As it goes to the clipboard and to TalkBack. */
     fun plain(start: Int = 0, end: Int = chars.length) =
-        chars.substring(start, end).filter { it != '\r' && it != JOINED }
+        chars.substring(start, end).filter { it != '\r' && it != SOFT_HYPHEN }
 
     /** What [query] matches: large and small letters, accents, ligatures and line breaks make no difference. */
     fun find(query: String, limit: Int): List<IntRange> {
@@ -105,8 +105,7 @@ internal class PdfText(val chars: String, private val boxes: CharArray) {
     }
 
     companion object {
-        /** Stands where a word was divided at the end of a line (ordopdf.c); also a soft hyphen of the document itself. */
-        const val JOINED = '­'
+        const val SOFT_HYPHEN = '­'
         private const val ROW_WEIGHT = 20
         private const val WORD_ROOM = 200
 
@@ -134,7 +133,7 @@ private class Folded(chars: String) {
             out.append(c)
         }
         for ((i, c) in chars.withIndex()) when {
-            c == PdfText.JOINED -> {}
+            c == PdfText.SOFT_HYPHEN -> {}
             c.isWhitespace() || c == ' ' -> if (out.isEmpty() || out.last() != ' ') add(' ', i)
             c.code < 0x80 -> add(c.lowercaseChar(), i)
             // Without its surroundings half a sign cannot be taken apart.

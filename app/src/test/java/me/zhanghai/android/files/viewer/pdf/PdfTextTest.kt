@@ -84,6 +84,7 @@ class PdfTextTest {
         assertEquals(listOf("ﬁnale"), text.found("FINALE"))
         assertEquals(listOf("Größe\r\nder"), text.found("größe  der"))
         assertEquals(listOf("Müller", "MÜLLER"), text.found("Müller"))
+        assertEquals(2, text.found("muller").size)
         assertEquals(listOf("wun­derbar"), text.found("wunderbar"))
         assertEquals(listOf("東京 ３５"), text.found("東京 35"))
         assertEquals(emptyList<String>(), text.found("  "))

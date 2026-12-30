@@ -131,9 +131,9 @@ JNIEXPORT jint JNICALL PDF(text)(JNIEnv *env, jobject self, jlong handle, jint i
     const int count = text ? FPDFText_CountChars(text) : -1;
     int used = count < 0 ? -1 : 0;
     for (int i = 0; i < count && used < room; i++) {
-        // A word divided at the end of a line comes as one, with this sign instead of the hyphen and the line break.
-        const unsigned c = FPDFText_IsHyphen(text, i) == 1 ? 0xAD : FPDFText_GetUnicode(text, i);
-        // A sign without a meaning cannot be copied or found.
+        const unsigned c = FPDFText_GetUnicode(text, i);
+        // A sign without a meaning cannot be copied or found. Without the 2 that PDFium puts in place of a hyphen and
+        // the line break behind it, a divided word is whole.
         if ((c < ' ' && c != '\t' && c != '\n' && c != '\r') || c > 0x10FFFF) continue;
         const int wide = c > 0xFFFF;
         if (used + wide >= room) break;

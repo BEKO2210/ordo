@@ -229,12 +229,12 @@ open class PdfReadingTest {
         page.longPress(page.place(chars, house + 1))
         page.touch(MotionEvent.ACTION_UP, page.place(chars, house + 1))
         val half = page.displayRect.width() * 0.01f
-        fun drag(from: Pair<Float, Float>, to: Pair<Float, Float>) {
+        fun drag(from: Pair<Float, Float>, vararg way: Pair<Float, Float>) {
             // A handle hangs below its letter.
             val down = page.displayRect.height() * 0.0175f + 12
             page.touch(MotionEvent.ACTION_DOWN, from.first to from.second + down)
-            page.touch(MotionEvent.ACTION_MOVE, to.first to to.second + down)
-            page.touch(MotionEvent.ACTION_UP, to.first to to.second + down)
+            for (to in way) page.touch(MotionEvent.ACTION_MOVE, to.first to to.second + down)
+            page.touch(MotionEvent.ACTION_UP, way.last().first to way.last().second + down)
         }
         val end = page.place(chars, house + 3).let { it.first + half to it.second }
         val see = page.place(chars, chars.indexOf("See") + 2).let { it.first + half / 2 to it.second }
@@ -244,7 +244,8 @@ open class PdfReadingTest {
 
         page.longPress(page.place(chars, house + 1))
         page.touch(MotionEvent.ACTION_UP, page.place(chars, house + 1))
-        drag(end, page.place(chars, chars.indexOf("Ein")).let { it.first - half / 2 to it.second })
+        // Past the other end and a bit further: the word under the first press stays the fixed end.
+        drag(end, page.place(chars, chars.indexOf("Ein") + 1), page.place(chars, chars.indexOf("Ein")).let { it.first - half / 2 to it.second })
         page.copySelection()
         assertEquals("Ein ", copied!!.getItemAt(0).text.toString())
     }
