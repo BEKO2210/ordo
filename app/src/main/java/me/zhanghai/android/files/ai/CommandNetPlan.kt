@@ -58,6 +58,26 @@ internal object CommandNetPlan {
 
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
+        val target = try {
+            typedTarget(text, raw, folders)
+        } catch (e: TargetUnclear) {
+            return e.ask
+        } ?: return intoNewFolder(text, guarded(text, text, raw, folders, now, count), folders)
+        // The net reads the path like any folder it knows, and leaves none of its words over as a filter.
+        val at = text.substring(0, target.at.first) + target.path + text.substring(target.at.last + 1)
+        val outcome = guarded(text, at, raw!! + ("destination" to target.path), (folders + target.path).distinct(), now, count)
+        fun elsewhere(plan: CommandPlan) = plan.action in setOf("move", "copy") && !plan.destination.equals(target.path, true)
+        return when {
+            outcome is NetOutcome.Plan && elsewhere(outcome.plan) -> NetOutcome.Ask("unknown_folder", listOf(target.typed))
+            outcome is NetOutcome.Ask && outcome.without?.let { elsewhere(it.plan) } == true -> outcome.copy(without = null)
+            else -> intoNewFolder(at, outcome, folders)
+        }
+    }
+
+    /** [typed]: the command as the user wrote it; [text]: the same with a target path as the storage has it. */
+    private fun guarded(
+        typed: String, text: String, raw: Map<String, Any?>?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int
+    ): NetOutcome {
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
         // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
         unknownTarget(text, raw, folders)?.let { return NetOutcome.Ask("unknown_folder", listOf(it)) }
@@ -65,8 +85,106 @@ internal object CommandNetPlan {
         val read = { t: String -> careful(t, outcome(CommandNetDecide.guarded(rolling(t, known), raw, known, now) { count(plan(it)) }), count) }
         val first = read(said)
         val outcome = respelt(said, first, known, read) ?: withoutFillers(said, first, known, read)
-        return offerWithout(text, said, outcome, known, read, count)
+        return offerWithout(typed, said, outcome, known, read, count)
     }
+
+    /**
+     * "in einen neuen Ordner unter Documents, nenn ihn Scans": the user wants a new folder, so a plan that goes into one that
+     * is there already, or not below the one named for it, lost its name or its place. Asked back, never carried out.
+     */
+    private fun intoNewFolder(text: String, outcome: NetOutcome, folders: List<String>): NetOutcome {
+        val new = NEW_WANTED.find(text) ?: return outcome
+        val after = text.substring(new.range.last + 1)
+        val parent = BELOW.find(after)?.groupValues?.get(1)
+            ?.let { CommandNet.resolveFolder(it.trimEnd('.', '/'), folders, CommandNet.prepare(text, folders).second).path }
+        fun lost(plan: CommandPlan): Boolean {
+            if (plan.action !in setOf("move", "copy")) return false
+            val name = Regex.escape(plan.destination.substringAfterLast('/'))
+            val path = Regex.escape(plan.destination)
+            // "a new folder Steuer 2025" may exist by now: then it is the one named
+            val named = Regex("^[\\s\"„“',:]*(?:(?:called|named|namens|genannt)\\s+[\"„“']?)?(?:$path|$name)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+                .containsMatchIn(after) || new.groupValues[1].trim().equals(plan.destination.substringAfterLast('/'), true) ||
+                new.groupValues[1].trim().equals(plan.destination, true)
+            return folders.any { it.equals(plan.destination, true) } && !named ||
+                // the net took the word itself for the name
+                plan.destination.substringAfterLast('/').lowercase() in setOf("unterordner", "subfolder") ||
+                parent != null && !plan.destination.startsWith("$parent/", true)
+        }
+        return when {
+            outcome is NetOutcome.Plan && lost(outcome.plan) -> NetOutcome.Ask("no_dest", emptyList())
+            outcome is NetOutcome.Ask && outcome.without?.let { lost(it.plan) } == true -> outcome.copy(without = null)
+            else -> outcome
+        }
+    }
+
+    // "a new folder", "nen neuen Unterordner", "a new Music/Downloaded folder"; not "aus dem neuen Ordner"
+    private val NEW_WANTED = Regex(
+        "(?<![\\p{L}\\p{N}])(?<!(?:aus|vom|von|from|im) )(?<!(?:aus|von|from|in) (?:dem|the|my) )(?<!(?:aus|von) (?:meinem) )" +
+            "(?:(?:neue[nrsm]?|new) +((?:[^\\s,;:]+ +)?)(?:(?:unter|sub)-?)?(?:ordner|folder|verzeichnis|directory)|" +
+            "(?<=(?:einen|nen|ein|a) )(?:unterordner|sub-?folder))(?![\\p{L}\\p{N}])",
+        RegexOption.IGNORE_CASE
+    )
+    // the folder it is to lie in, right behind it or behind its name: "2026 im Gehalt Ordner", "unter documents"
+    private val BELOW = Regex(
+        "^(?:\\s+[^\\s,;:]+){0,2}?\\s+(?:unter|unterhalb von|von|of|im|in|inside|under|within)\\s+(?:(?:dem|den|der|the|my|meinem)\\s+)?(?:(?:ordner|folder)\\s+)?([^\\s,;:]+)",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** Where a target typed as a path lies: [path] below the storage, [typed] by the user, [at] in the command. */
+    private class Target(val path: String, val typed: String, val at: IntRange)
+
+    private class TargetUnclear(val ask: NetOutcome.Ask) : Exception()
+
+    /**
+     * The target the user typed as a path ("nach music/flac", "to Dokumente/Bank"): the folder that is there, or a new one
+     * below the deepest folder that is. The words decide, not the model: it may shorten the path to "Music" or leave "musik"
+     * as a new folder next to "Music", and the right files would land where nobody meant them. Null without such a path;
+     * [TargetUnclear] when there are two targets, two folders of that name, or a name the path alone does not show whole.
+     */
+    private fun typedTarget(text: String, raw: Map<String, Any?>?, folders: List<String>): Target? {
+        if (raw?.get("action") !in setOf("move", "copy", "delete", "organize")) return null
+        val hits = TARGET_PATH.findAll(text).toList()
+        val hit = hits.firstOrNull() ?: return null
+        val quoted = hit.groups[1]
+        val group = quoted ?: hit.groups[2]!!
+        var typed = group.value.trimEnd('.', '/')
+        if (".." in typed.split('/') || '/' !in typed) return null
+        if (hits.size > 1) throw TargetUnclear(NetOutcome.Ask("ambiguous_folder", listOf(hits.joinToString(", ") { it.groups[1]?.value ?: it.groups[2]!!.value })))
+        // "nach Dokumente/Steuer 2026": the rest of the name as the model gives it, if the user wrote it there
+        val leaf = typed.substringAfterLast('/')
+        val leafAt = group.range.first + typed.length - leaf.length
+        val model = (raw?.get("destination") as? String)?.trim('/', ' ').orEmpty().substringAfterLast('/')
+        val whole = model.length > leaf.length && model.startsWith("$leaf ", true) && text.startsWith(model, leafAt, true)
+        if (whole) typed = typed.dropLast(leaf.length) + text.substring(leafAt, leafAt + model.length)
+        val at = group.range.first until group.range.first + typed.length
+        val next = Regex("^ +([\\p{L}\\p{N}]+)").find(text.substring(at.last + 1))?.groupValues?.get(1)?.lowercase()
+        if (quoted == null && !whole && next != null && !model.equals(leaf, true) && next !in CommandNetLexicon.STOP &&
+            next !in CommandNetLexicon.GENERIC && !CommandNet.isVerb(next)) {
+            throw TargetUnclear(NetOutcome.Ask("unknown_folder", listOf("$typed $next")))
+        }
+        val parts = typed.replace(STORAGE, "").trim('/').split('/').filter { it.isNotEmpty() }
+        val leaves = CommandNet.prepare(text, folders).second
+        for (n in parts.size downTo 1) {
+            val name = parts.take(n).joinToString("/")
+            val found = CommandNet.resolveFolder(name, folders, leaves)
+            val below = if (found.how == "missing") folders.filter { it.endsWith("/$name", true) } else found.paths
+            if (below.size > 1) throw TargetUnclear(NetOutcome.Ask("ambiguous_folder", listOf(below.joinToString(", "))))
+            // A name that is only similar may be a slip or a new folder's.
+            if (found.how == "fuzzy") throw TargetUnclear(NetOutcome.Ask("unknown_folder", listOf(name)))
+            val there = found.path ?: below.singleOrNull() ?: continue
+            return Target((listOf(there) + parts.drop(n)).joinToString("/"), typed, at)
+        }
+        return Target(parts.joinToString("/"), typed, at)
+    }
+
+    // "in" only with an article, as for NEW_FOLDER; the first step starts with a letter: "nach 12/2025" is a date.
+    private val TARGET_PATH = Regex(
+        "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|ins|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+" +
+            "(?:(?:den|die|das|the|einen|a|neuen|new|meinen|my)\\s+)*(?:(?:ordner|folder)\\s+)?" +
+            "(?:[\"„“'](/?\\p{L}[^\"„“”']*/[^\"„“”']+)[\"“”']|((?:(?:interner speicher|internal storage)/)?/?\\p{L}[^\\s,;:!?\"„“”/]*(?:/[^\\s,;:!?\"„“”/]+)+))",
+        RegexOption.IGNORE_CASE
+    )
+    private val STORAGE = Regex("^/?(?:storage/emulated/\\d+|mnt/sdcard|sdcard|interner speicher|internal storage)/", RegexOption.IGNORE_CASE)
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
