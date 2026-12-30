@@ -1050,6 +1050,66 @@ class SdCardFileJobTest : FileJobTestBase() {
         }
     }
 
+    @Test
+    @Config(sdk = [24])
+    fun acceptance4ANullMoveBackKeepsBothRecordsUntilRestart() {
+        prepareForKills()
+        startJournalsAgain()
+        val destination = File(card, "DCIM/b")
+        var refused = false
+        provider.beforeRename = { if (it.parentFile == destination) throw IllegalStateException("Rename failed") }
+        provider.returnNullOnMove = {
+            refused = it.parentFile == destination
+            refused
+        }
+        assertThrows(IOException::class.java) {
+            VolumeAccess.systemPath(direct("DCIM/a/x.txt"))!!
+                .moveTo(VolumeAccess.systemPath(direct("DCIM/b/both.txt"))!!)
+        }
+        assertTrue(refused)
+        val journal = File(context.noBackupFilesDir, "replaced-files")
+        assertEquals(2, journal.readLines().size)
+        provider.beforeRename = {}
+        provider.returnNullOnMove = { false }
+        recoverAsANewProcess()
+        assertEquals(mapOf("x.txt" to "the old content", "both.txt" to "the new content"), tree(destination))
+        assertTrue(journal.readText().isEmpty())
+    }
+
+    /** A second kill after the first recipe has its number must not split the picture and its edits. */
+    @Test
+    @Config(sdk = [28])
+    fun aReplacedPictureAndBothEditsRecoverUnderOneFreeName() {
+        prepareForKills()
+        startJournalsAgain()
+        val destination = File(card, "DCIM/b")
+        val edit = EditRecipeStore.SUFFIX
+        val journal = File(context.noBackupFilesDir, "replaced-files")
+        file("DCIM/a/photo.jpg", "incoming picture", card)
+        file("photo.jpg", "old picture", destination)
+        file("photo.jpg$edit", "old edit", destination)
+        file("photo.jpg$edit.bak", "older edit", destination)
+        provider.afterRename = { if (it.name == "photo.jpg$edit.bak") throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) {
+            VolumeAccess.systemPath(direct("DCIM/a/photo.jpg"))!!.copyTo(
+                VolumeAccess.systemPath(direct("DCIM/b/photo.jpg"))!!, java8.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+        assertFalse(File(destination, "photo.jpg").exists())
+        file("photo.jpg", "new occupant", destination)
+        file("photo (2).jpg$edit", "unrelated", destination)
+        provider.afterRename = { if (it.name.endsWith(edit)) throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { recoverAsANewProcess() }
+        assertTrue(journal.readText().isNotEmpty())
+        provider.afterRename = {}
+        repeat(2) { recoverAsANewProcess() }
+        assertEquals(mapOf(
+            "x.txt" to "the old content", "photo.jpg" to "new occupant", "photo (2).jpg$edit" to "unrelated",
+            "photo (3).jpg" to "old picture", "photo (3).jpg$edit" to "old edit", "photo (3).jpg$edit.bak" to "older edit"
+        ), tree(destination))
+        assertTrue(journal.readText().isEmpty())
+    }
+
     /** The user agreed to replace the file that was there, not the one that came while Ordo looked at the types. */
     @Test
     fun aFileThatComesBeforeTheCopyIsNotReplaced() {

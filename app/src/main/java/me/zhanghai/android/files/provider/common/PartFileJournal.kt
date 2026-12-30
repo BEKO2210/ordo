@@ -129,6 +129,15 @@ internal class PartFileJournal(
         live += record
     }
 
+    /** Save the chosen destination before moving the first file of an image and its edits. */
+    @Synchronized
+    internal fun redirectImage(record: String, updated: String) {
+        val index = live.indexOf(record)
+        if (index < 0) throw IOException("Image replacement no longer claimed")
+        write(withoutRecord(record) + updated)
+        live[index] = updated
+    }
+
     internal fun recoverRecords(prefix: String, recover: (String) -> Unit) {
         for (record in pending().filter { it.startsWith(prefix) }) {
             if (!claim(record)) continue
@@ -244,7 +253,7 @@ internal class PartFileJournal(
                 if (hasBackup && (!hasTarget || removeShortDocument(record, target!!) || isAway)) {
                     move(backup!!, target!!)
                 } else if (hasBackup && target!!.startsWith("document:")) {
-                    // Of a version before 1.5.2: the name does not prove whose file that is. Its owner decides, told once.
+                    // Of a version before 1.5.3: the name does not prove whose file that is. Its owner decides, told once.
                     if (markReported(record)) report(backup!!, target)
                     continue
                 }

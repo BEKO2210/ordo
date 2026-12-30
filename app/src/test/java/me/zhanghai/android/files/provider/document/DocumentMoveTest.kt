@@ -626,7 +626,9 @@ class DocumentMoveTest {
         assertThrows(ThreadDeath::class.java) { path("first").delete() }
         assertThrows(ThreadDeath::class.java) { path("empty").delete() }
         provider.afterRename = {}
-        val b = me.zhanghai.android.files.provider.common.PartFileJournal.replaceRecord("/b/x", "/b/.x.ordo-bak")
+        val b = me.zhanghai.android.files.provider.common.PartFileJournal.replaceRecord(
+            File(root, "b/x").path, File(root, "b/.x.ordo-bak").path
+        )
         journal.recordRequired(b)
         assertEquals(3, file.readLines().size)
         assertTrue(file.setReadable(false))
@@ -635,6 +637,10 @@ class DocumentMoveTest {
         assertThrows(IOException::class.java) { journal.recordRequired(b) }
         file.setReadable(true)
         assertEquals(3, file.readLines().size)
+        // Once the journal is readable, forgetting B in the same folder must really remove it.
+        journal.recordRequired(b)
+        journal.forget(b)
+        assertEquals(2, file.readLines().size)
         startJournalsAgain()
         provider.isOut = true
         putBackReplacedFiles()
@@ -661,7 +667,7 @@ class DocumentMoveTest {
         assertEquals("strange", File(root, "${strange[0]}/photo.jpg").readText())
     }
 
-    /** Of a version before 1.5.2: both names are taken, and nothing tells whose file that is. */
+    /** Of a version before 1.5.3: both names are taken, and nothing tells whose file that is. */
     @Test
     fun anUnclearOldRecordIsKeptAndToldOnce() {
         setUpJournals()
@@ -1280,6 +1286,7 @@ class DocumentMoveTest {
         var afterRename: (File) -> Unit = {}
         var beforeRename: (File) -> Unit = {}
         var canMove = false
+        var returnNullOnMove: (File) -> Boolean = { false }
         /** As the system's storage: names in upper and lower case are one, and a taken one becomes "name (1)". */
         var isStorage = false
         /** The card was pulled out: the system answers everything with "not found". */
@@ -1415,6 +1422,7 @@ class DocumentMoveTest {
                 }
                 "android:moveDocument" -> {
                     if (!canMove) throw UnsupportedOperationException(method)
+                    if (returnNullOnMove(file)) return Bundle()
                     @Suppress("DEPRECATION")
                     val parent = fileOf(extras.getParcelable("android.content.extra.TARGET_URI")!!)
                     File(parent, file.name).also {

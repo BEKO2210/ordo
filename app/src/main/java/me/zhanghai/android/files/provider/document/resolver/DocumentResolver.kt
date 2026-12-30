@@ -339,7 +339,7 @@ object DocumentResolver {
     private fun otherNameOf(uri: Uri, name: String, treeUri: Uri): OtherNameException? {
         val actualName = query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null).use {
             if (it.moveToFirst()) it.getString(DocumentsContract.Document.COLUMN_DISPLAY_NAME) else null
-        } ?: return null
+        } ?: throw ResolverException("Cannot verify the name of $uri")
         return if (isSameName(actualName, name, treeUri)) null else OtherNameException(actualName)
     }
 
@@ -560,8 +560,15 @@ object DocumentResolver {
             var isHome = true
             if (records.isNotEmpty()) try {
                 LinuxCopyMove.duringCleanup {
-                    findAway(targetAway)?.let { move(getDocumentUri(it as Path), targetParent, sourceParent) }
+                    findAway(targetAway)?.let {
+                        // Android 7 can report a failed move by returning null.
+                        if (move(getDocumentUri(it as Path), targetParent, sourceParent) == null ||
+                            findAway(targetAway) != null || findAway(sourceAway) == null) {
+                            throw ResolverException("Cannot confirm the move back to $sourceParent")
+                        }
+                    }
                     giveNameBack(sourcePath as java8.nio.file.Path, sourceAway as java8.nio.file.Path)
+                    isHome = exists(sourcePath) && findAway(sourceAway) == null
                 }
             } catch (e2: Exception) {
                 isHome = false

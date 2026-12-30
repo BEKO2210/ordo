@@ -28,7 +28,6 @@ import java.io.OutputStream
 import java.io.SyncFailedException
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ThreadLocalRandom
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import me.zhanghai.android.files.storage.VolumeAccess
 import java.security.SecureRandom
@@ -604,14 +603,14 @@ internal object ForeignCopyMove {
      */
     internal fun awayFile(target: Path): Path = target.resolveSibling(".ordo-bak-" + uniqueSidecarId())
 
-    /** [path] as in [isBackupFileName]. Versions before 1.5.2 had other names, which tell less. */
+    /** [path] as in [isBackupFileName]. Versions before 1.5.3 had other names, which tell less. */
     internal fun isAwayFile(path: Any): Boolean = AWAY_FILE.matches(path.toString().substringAfterLast('/'))
 
     private val AWAY_FILE = Regex("""\.ordo-bak-[0-9a-f]{16}""")
 
     private val random = SecureRandom()
 
-    private fun uniqueSidecarId(): String = "%016x".format(Locale.ROOT, random.nextLong())
+    internal fun uniqueSidecarId(): String = "%016x".format(Locale.ROOT, random.nextLong())
 
     private fun sidecarFile(target: Path, kind: String, id: String?): Path {
         val name = target.fileName?.toString()

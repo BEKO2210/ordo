@@ -1,8 +1,4 @@
-Ordo 1.5.0:
-• New: Ordo Text, an app of its own for notes, lists and code. Unsaved text is kept, even after a crash
-• Links: small files that open another folder or file
-• AI commands select more exactly and ask when a folder is unclear
-• One swipe back leads home from every category
-• Remove servers and storages right from the list
-• SD cards on Android 7 to 10 without root
-• A new picture for the speed in music and video
+Ordo 1.5.3
+• On Android 7 to 10, it’s safer to move and replace files on SD cards, choose “Keep both” or restore files from the trash.
+• If Ordo crashes or you remove the card, Ordo finds files it set aside the next time it starts with the card inserted. If a name is taken, the older file gets a number such as “(2)”.
+• When you move a file from a server and it’s unclear whether the original was deleted, Ordo keeps the copy.

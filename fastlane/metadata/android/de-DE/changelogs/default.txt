@@ -1,8 +1,4 @@
-Ordo 1.5.0:
-• Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Nicht gespeicherter Text bleibt erhalten, auch nach einem Absturz
-• Verweise: kleine Dateien, die einen anderen Ordner oder eine Datei öffnen
-• KI-Befehle wählen genauer aus und fragen bei unklaren Ordnern nach
-• Einmal zurückwischen führt aus jeder Kategorie zur Startseite
-• Server und Speicher direkt in der Liste entfernen
-• SD-Karten auf Android 7 bis 10 ohne Root
-• Neues Bild für das Tempo
+Ordo 1.5.3
+• Unter Android 7 bis 10 kannst du Dateien auf SD-Karten sicherer verschieben, ersetzen und aus dem Papierkorb holen. Das gilt auch für „Beide behalten“.
+• Nach einem Absturz oder dem Herausziehen der Karte findet Ordo beim nächsten Start mit Karte die beiseitegelegten Dateien wieder. Ist der Name schon belegt, bekommt die alte Datei einen Zusatz wie „(2)“.
+• Bleibt beim Verschieben von einem Server unklar, ob das Original gelöscht wurde, behält Ordo die Kopie.
