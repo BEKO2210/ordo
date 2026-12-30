@@ -20,6 +20,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit.MILLISECONDS
+import java.util.concurrent.atomic.AtomicInteger
 
 // Remains off until the limits and recovery have been measured on devices.
 internal const val PDF_PREVIEWS = false
@@ -68,9 +69,7 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
             }
         }
         try {
-            if (!context.bindService(Intent(context, PdfService::class.java), this, Context.BIND_AUTO_CREATE)) {
-                throw PdfUnavailable()
-            }
+            if (!bind()) throw PdfUnavailable()
             if (!connected.await(5_000, MILLISECONDS)) throw PdfUnavailable()
             val service = binder ?: throw PdfUnavailable()
             service.linkToDeath(this, 0)
@@ -78,6 +77,19 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
         } catch (_: Exception) {
             runCatching { close() }
             throw PdfUnavailable()
+        }
+    }
+
+    // A name of its own each time: Android delays the restart of a service that was just stopped, and the next, healthy
+    // document would wait for that.
+    private fun bind(): Boolean {
+        val intent = Intent(context, PdfService::class.java)
+        return if (Build.VERSION.SDK_INT >= 29) {
+            context.bindIsolatedService(
+                intent, Context.BIND_AUTO_CREATE, "r${readers.incrementAndGet()}", context.mainExecutor, this
+            )
+        } else {
+            context.bindService(intent, this, Context.BIND_AUTO_CREATE)
         }
     }
 
@@ -98,6 +110,10 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
     override fun close() {
         runCatching { binder?.unlinkToDeath(this, 0) }
         context.unbindService(this)
+    }
+
+    companion object {
+        private val readers = AtomicInteger()
     }
 }
 
