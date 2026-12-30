@@ -76,8 +76,7 @@ object CommandModel {
     /** Ordo's own training on top of [SMALL_MODEL] (Apache-2.0). */
     val SMALL_ADAPTER = Part(
         "ordo-commands-2b-1.gguf", 21_837_312L, "32f44ebe4ab98feb07e516c4efe8c8196618e39cd8fb77ae32f45da2f0e9e2be",
-        // TODO: not uploaded yet. The commit of the upload goes here, pinned like the picture models, before SMALL_RELEASED.
-        "https://huggingface.co/Beko2210/ordo-models/resolve/TODO/commands/ordo-commands-2b-1.gguf"
+        "https://huggingface.co/Beko2210/ordo-models/resolve/dca3840d922cef04c2c965b00625a6611ad7499f/commands/ordo-commands-2b-1.gguf"
     )
 
     /** The model first, then the design's adapter, if it has one. */
