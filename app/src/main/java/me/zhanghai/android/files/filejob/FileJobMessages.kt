@@ -24,6 +24,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 
@@ -38,6 +39,7 @@ internal fun Throwable.userMessageRes(): Int? {
     val causes = generateSequence(this) { it.cause }.take(10).toList()
     val errno = causes.firstNotNullOfOrNull { (it as? SyscallException)?.errno ?: (it as? ErrnoException)?.errno }
     return when {
+        causes.any { it is UnsavedTextException } -> R.string.file_job_reason_unsaved_text
         causes.any { it is FileInUseException } -> R.string.file_job_reason_in_use
         causes.any { it is RemoteFileSystemException } -> R.string.file_job_reason_root
         causes.any { it is InvalidFileNameException } -> R.string.file_job_reason_name

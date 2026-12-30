@@ -21,7 +21,9 @@ Dateiliste nach Ordner und Namen; eine vorhandene Datei wird nur geöffnet, nie 
 Ordo läuft dafür nicht noch einmal durch alle Ordner. Gelesen wird im Hintergrund.
 
 **Keine Spuren:** Dateien im Tresor, versteckte, fremde und solche auf Servern oder in Archiven merkt sich Ordo Text nicht (`mayRemember`). Zieht eine Datei in den
-Tresor, verschwindet ihr Eintrag; mit nicht gespeichertem Text wird sie dort nicht aufgenommen. Was die Dateiliste nicht zeigt, zeigt auch Ordo Text nicht
+Tresor, verschwindet ihr Eintrag; mit nicht gespeichertem Text wird sie dort nicht aufgenommen, und Ordo sagt, warum. Umbenennen, Verschieben, Papierkorb und
+Wiederherstellen in Ordo nehmen beides mit; endgültiges Löschen löscht beides. Nicht gespeicherter Text wird ohne Frist aufgehoben, bis er gespeichert, verworfen
+oder seine Datei gelöscht ist. Was die Dateiliste nicht zeigt, zeigt auch Ordo Text nicht
 (`TextLibrary.isShown`).
 
 **Mehrere Texte:** Jeder Text aus Ordo Text bekommt eine eigene Karte in der App-Übersicht; derselbe Text kommt auf seine Karte zurück. „Zurück“ führt zur

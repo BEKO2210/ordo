@@ -54,4 +54,7 @@
     <plurals name="text_home_count">
         <item quantity="other">%d 個文字</item>
     </plurals>
+    <string name="file_job_reason_unsaved_text">此文字在 Ordo Text 中有未儲存的變更。請先儲存或捨棄，然後重試。</string>
+    <string name="text_editor_link_unseen">此連結不會開啟：其中的隱形字元隱藏了它的去向。</string>
+    <string name="text_editor_link_host">前往 %1$s</string>
 </resources>

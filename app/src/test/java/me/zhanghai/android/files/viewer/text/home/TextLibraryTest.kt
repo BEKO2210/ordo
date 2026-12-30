@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.viewer.text.home
 
 import java.io.File
+import java.net.URI
 import java8.nio.file.Paths
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
 import me.zhanghai.android.files.settings.Settings
@@ -9,9 +10,12 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextDraft
 import me.zhanghai.android.files.viewer.text.TextDrafts
+import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import okio.ByteString.Companion.toByteString
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -36,6 +40,7 @@ class TextLibraryTest {
         useRobolectricApplication()
         Robolectric.buildContentProvider(FakeMedia::class.java).create("media")
         TextPlaceStore(context).clear()
+        TextDrafts.list().forEach { TextDrafts.forget(it.file) }
     }
 
     @After
@@ -129,6 +134,76 @@ class TextLibraryTest {
         TextDrafts.forget(path)
         assertNull(TextDrafts.read(path))
         assertTrue(!TextDrafts.holds(path) && TextLibrary.drafts().none { it.path == path.toString() })
+    }
+
+    private fun remember(file: File, text: String) {
+        val path = Paths.get(file.path)
+        TextPlaceStore.leave(path, 5, edited = true)
+        val bytes = file.readBytes()
+        TextDrafts.keep(path, TextDraft(text, "UTF-8", 5, file.lastModified(), bytes.size.toLong(), bytes.toByteString().sha256().toByteArray()))
+        FilePlaceStore.drain()
+        TextDrafts.drain()
+    }
+
+    private fun remembered(): Pair<Map<String, String>, Set<String>> {
+        FilePlaceStore.drain()
+        return TextDrafts.list().associate { it.file.toString() to TextDrafts.read(it.file)!!.text } to
+            TextPlaceStore(context).readAll().map { File(URI(it.pathUri)).path }.toSet()
+    }
+
+    /** Renamed, moved with its folder, into the trash and back, deleted for good. */
+    @Test
+    fun whatIsRememberedGoesWithTheFile() {
+        val a = file("alt/tief/a.txt")
+        val b = file("alt/b.txt")
+        val other = file("alt-2/c.txt")
+        for (file in listOf(a, b, other)) remember(file, file.name)
+        val before = remembered()
+        fun path(name: String) = Paths.get(File(temp.root, name).path)
+        TextMemory.moved(path("alt"), path("neu"))
+        val moved = listOf("neu/tief/a.txt" to "a.txt", "neu/b.txt" to "b.txt", "alt-2/c.txt" to "c.txt")
+            .associate { (name, text) -> File(temp.root, name).path to text }
+        assertEquals(moved to moved.keys, remembered())
+        val trash = "${temp.root}/.OrdoTrash/files/1-neu"
+        TextMemory.moved(path("neu"), Paths.get(trash))
+        assertEquals("nothing in the trash is listed", listOf("c.txt"), TextLibrary.drafts().map { it.name })
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
+        assertEquals("also with hidden files", listOf("c.txt"), TextLibrary.drafts().map { it.name })
+        TextMemory.moved(Paths.get(trash), path("alt"))
+        assertEquals(before, remembered())
+        TextMemory.deleted(path("alt"))
+        assertEquals(mapOf(other.path to "c.txt") to setOf(other.path), remembered())
+        TextMemory.deleted(path("alt-2/c.txt"))
+        assertEquals(emptyMap<String, String>() to emptySet<String>(), remembered())
+    }
+
+    /** A file that replaces another one brings its text along; the unsaved text of the replaced one is not thrown away for it. */
+    @Test
+    fun noUnsavedTextIsLostWhenAFileReplacesAnother() {
+        val (a, b) = file("a.txt") to file("b.txt", "anders")
+        remember(a, "von a")
+        remember(b, "von b")
+        TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        assertEquals(setOf("von a", "von b"), remembered().first.values.toSet())
+        listOf(a, b).forEach { TextDrafts.forget(Paths.get(it.path)) }
+    }
+
+    /** Renamed by another app, the file is still known by what it is; another file with the same text is not taken for it. */
+    @Test
+    fun aFileRenamedOutsideOfOrdoStillHasItsUnsavedText() {
+        val file = file("a.txt", "geheim")
+        val copy = file("copy.txt", "geheim")
+        val other = file("o.txt", "anders")
+        remember(file, "neu")
+        assertFalse(TextDrafts.holds(Paths.get(copy.path)))
+        val renamed = File(temp.root, "b.txt")
+        assertTrue(file.renameTo(renamed))
+        assertTrue("the same file", TextDrafts.holds(Paths.get(renamed.path)))
+        // Another number, as after a restart or a copy by another app: the text tells, and in doubt it is said to be it.
+        assertTrue(TextDrafts.holds(Paths.get(copy.path)))
+        assertFalse(TextDrafts.holds(Paths.get(other.path)))
+        TextDrafts.forget(Paths.get(file.path))
+        assertFalse(TextDrafts.holds(Paths.get(renamed.path)))
     }
 
     /** One pass over the index, however many other files it names; the number goes into the report, the bound is generous. */

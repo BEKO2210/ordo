@@ -7,18 +7,24 @@ package me.zhanghai.android.files.viewer.text
 
 import android.content.Context
 import android.util.Log
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.Renamed
+import okio.buffer
+import okio.source
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString
@@ -30,6 +36,24 @@ import org.json.JSONObject
  */
 internal fun mayRemember(file: Path, externalRoots: List<String>?): Boolean =
     externalRoots == null && file.isLinuxPath && "/." !in file.toString() && !application.isAppPrivatePath(file)
+
+/** What is remembered of texts goes with them when Ordo moves or deletes them, also with a folder they are in. */
+internal object TextMemory {
+    fun moved(source: Path, target: Path) {
+        if (!source.isLinuxPath) return
+        // On a server nothing is remembered of it; unsaved text stays where it was found last.
+        val to = target.takeIf { it.isLinuxPath }?.toString()
+        TextPlaceStore(application).scheduleRename { Renamed.of(it, source.toString(), to) }
+        if (to != null) TextDrafts.rename { Renamed.of(it, source.toString(), to) }
+    }
+
+    /** For good. Who deletes a text does not want to keep what was written in it either. */
+    fun deleted(path: Path) {
+        if (!path.isLinuxPath) return
+        TextPlaceStore(application).scheduleRename { Renamed.of(it, path.toString(), null) }
+        TextDrafts.rename { Renamed.of(it, path.toString(), null) }
+    }
+}
 
 /** The line (from 0) each text was left at after something was written into it: "Last edited" of Ordo Text. */
 internal class TextPlaceStore(context: Context) : FilePlaceStore(context, PREFERENCES_NAME, keepsStart = true) {
@@ -61,15 +85,17 @@ internal object TextDrafts {
 
     class Entry(val file: Path, val line: Int, val savedAtMs: Long)
 
-    private fun key(file: Path) = file.toUri().toString().encodeUtf8().sha256().hex()
+    private fun key(file: Path) = (FolderColors.key(file) ?: file.toUri().toString()).encodeUtf8().sha256().hex()
     private fun textName(key: String) = "$key.draft"
     // What is said about the text. Written after it: without this file there is no draft.
     private fun aboutName(key: String) = "$key-a.draft"
 
     fun keep(file: Path, draft: TextDraft, nowMs: Long = System.currentTimeMillis()) = worker.execute {
+        // On its way into the vault: no copy may stay behind.
+        if (TextEditorActivity.isMovingIntoVault(file)) return@execute
         val about = JSONObject().put("path", file.toString()).put("time", nowMs).put("encoding", draft.encoding).put("line", draft.line)
             .put("stampMillis", draft.stampMillis).put("stampSize", draft.stampSize)
-            .put("digest", draft.digest?.toByteString()?.base64())
+            .put("digest", draft.digest?.toByteString()?.base64()).put("node", nodeOf(file))
         try {
             files.replace(textName(key(file)), draft.text)
             files.replace(aboutName(key(file)), about.toString())
@@ -78,7 +104,9 @@ internal object TextDrafts {
         }
     }
 
-    fun forget(file: Path) = worker.execute {
+    fun forget(file: Path) = worker.execute { remove(file) }
+
+    private fun remove(file: Path) {
         files.delete(aboutName(key(file)))
         files.delete(textName(key(file)))
     }
@@ -93,12 +121,63 @@ internal object TextDrafts {
         )
     }
 
-    fun holds(file: Path): Boolean = onWorker { about(aboutName(key(file))) != null }
+    /**
+     * Whether there is unsaved text of this very file, also when it was renamed outside of Ordo since: then it is still the same file on the
+     * disk, or it holds what a file that is gone did.
+     */
+    fun holds(file: Path): Boolean = onWorker {
+        if (about(aboutName(key(file))) != null) return@onWorker true
+        if (!file.isLinuxPath) return@onWorker false
+        val local = File(file.toString())
+        val node = nodeOf(file)
+        // Read only when the size says that it could be it.
+        val digest = lazy {
+            try {
+                local.source().buffer().use { it.readByteString().sha256().base64() }
+            } catch (e: IOException) {
+                // In doubt it is this file: then it only stays where it is.
+                Log.w("TextDrafts", "Cannot tell whose unsaved text it is", e)
+                null
+            }
+        }
+        abouts().any { about ->
+            node != null && about.optString("node") == node ||
+                about.has("digest") && about.getLong("stampSize") == local.length() && !File(about.getString("path")).exists() &&
+                (digest.value ?: return@onWorker true) == about.getString("digest")
+        }
+    }
+
+    /** Device and number of a file: they stay when it is renamed. */
+    private fun nodeOf(file: Path): String? =
+        if (file.isLinuxPath) DuplicateStamp.read(File(file.toString()))?.key?.let { (device, node) -> "$device:$node" } else null
+
+    fun rename(renamed: (path: String) -> Renamed) = worker.execute {
+        for (about in abouts()) {
+            val from = Paths.get(about.getString("path"))
+            when (val to = renamed(from.toString())) {
+                Renamed.Same -> {}
+                Renamed.Gone -> remove(from)
+                is Renamed.To -> {
+                    val target = Paths.get(to.path)
+                    // Unsaved text of a file that was replaced is not thrown away for this one: both stay listed.
+                    if (about(aboutName(key(target))) != null) continue
+                    try {
+                        files.replace(textName(key(target)), files.read(textName(key(from))) ?: continue)
+                        files.replace(aboutName(key(target)), about.put("path", to.path).toString())
+                        remove(from)
+                    } catch (e: IOException) {
+                        Log.w("TextDrafts", "Could not move unsaved text", e)
+                    }
+                }
+            }
+        }
+    }
 
     fun list(): List<Entry> = onWorker {
-        files.names().filter { it.endsWith("-a.draft") }.mapNotNull(::about)
-            .map { Entry(Paths.get(it.getString("path")), it.getInt("line"), it.getLong("time")) }.sortedByDescending { it.savedAtMs }
+        abouts().map { Entry(Paths.get(it.getString("path")), it.getInt("line"), it.getLong("time")) }.sortedByDescending { it.savedAtMs }
     }
+
+    private fun abouts(): List<JSONObject> = files.names().filter { it.endsWith("-a.draft") }.mapNotNull(::about)
 
     private fun about(name: String): JSONObject? = files.read(name)?.let { text ->
         runCatching { JSONObject(text) }.getOrNull()

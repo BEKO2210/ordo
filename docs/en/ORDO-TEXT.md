@@ -20,7 +20,8 @@ Ordo’s file list; a file that exists is only opened, never replaced.
 walk through all folders again for it. It is read in the background.
 
 **No traces:** Ordo Text remembers nothing of files in the vault, hidden files, files of other apps, or files on servers and in archives (`mayRemember`). When a file
-moves into the vault, its entry goes; with unsaved text it is not taken in. What the file list does not show, Ordo Text does not show either
+moves into the vault, its entry goes; with unsaved text it is not taken in, and Ordo says why. Renaming, moving, the trash and restoring in Ordo take both along; deleting for
+good deletes both. Unsaved text is kept without a time limit until it is saved, thrown away, or its file is deleted. What the file list does not show, Ordo Text does not show either
 (`TextLibrary.isShown`).
 
 **Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo

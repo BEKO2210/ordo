@@ -449,8 +449,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var keptText: String? = null
 
     /** Unsaved text outlives its editor, whichever way that ends, until it is saved or thrown away. */
-    private fun keepDraft() {
-        if (!viewModel.isTextChanged.value || viewModel.isDiscarded) return
+    internal fun keepDraft() {
+        if (!viewModel.isTextChanged.value || viewModel.isDiscarded || args.readOnly || !mayRemember(argsFile, externalFileStorageRoots)) return
+        if (TextEditorActivity.isMovingIntoVault(argsFile)) return
         val text = binding.textEdit.text.toString()
         if (text == keptText) return
         keptText = text
@@ -1044,6 +1045,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 viewModel.finishWritingFile()
                 restoredText = null
                 if (state.argument.first != argsFile) {
+                    // The file it was typed into keeps nothing of it.
+                    if (viewModel.hasKeptDraft) forgetDraft()
                     argsFile = state.argument.first
                     externalFileStorageRoots = null
                     showView()

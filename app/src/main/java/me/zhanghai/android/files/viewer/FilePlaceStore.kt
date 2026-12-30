@@ -7,8 +7,11 @@ package me.zhanghai.android.files.viewer
 
 import android.content.Context
 import androidx.core.content.edit
+import java.io.File
+import java.net.URI
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java8.nio.file.Paths
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 
@@ -40,6 +43,21 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
     /** The same for an entry that is there; none is made. */
     fun scheduleMove(pathUri: String, place: Int, nowMs: Long = System.currentTimeMillis()) {
         executor.execute { if (pathUri in preferences) saveUnlocked(pathUri, place, nowMs) }
+    }
+
+    /** Takes the entries of a file or folder that was moved along, or away with it when it has no place here any more. */
+    fun scheduleRename(renamed: (path: String) -> Renamed) = executor.execute {
+        for ((uri, value) in preferences.all) {
+            val path = runCatching { File(URI(uri)).path }.getOrNull() ?: continue
+            when (val to = renamed(path)) {
+                Renamed.Same -> {}
+                Renamed.Gone -> preferences.edit { remove(uri) }
+                is Renamed.To -> preferences.edit {
+                    remove(uri)
+                    putString(Paths.get(to.path).toUri().toString(), value as? String)
+                }
+            }
+        }
     }
 
     fun clear() = onStoreThread { preferences.edit { clear() } }
@@ -105,6 +123,22 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         /** Waits until every queued save has finished; for tests that then read the preferences. */
         fun drain() {
             executor.submit<Unit> { }.get()
+        }
+    }
+}
+
+/** Where a remembered file is after something was moved or deleted. */
+internal sealed interface Renamed {
+    data object Same : Renamed
+    data object Gone : Renamed
+    data class To(val path: String) : Renamed
+
+    companion object {
+        /** For [path], after [source] went to [target], or away if that is null. */
+        fun of(path: String, source: String, target: String?): Renamed = when {
+            path != source && !path.startsWith("$source/") -> Same
+            target == null -> Gone
+            else -> To(target + path.removePrefix(source))
         }
     }
 }

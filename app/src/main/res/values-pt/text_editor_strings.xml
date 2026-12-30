@@ -56,4 +56,7 @@
         <item quantity="many">%d textos</item>
         <item quantity="other">%d textos</item>
     </plurals>
+    <string name="file_job_reason_unsaved_text">Este texto tem alterações não salvas no Ordo Text. Salve ou descarte e tente novamente.</string>
+    <string name="text_editor_link_unseen">Este link não será aberto: sinais invisíveis escondem para onde ele leva.</string>
+    <string name="text_editor_link_host">Leva a %1$s</string>
 </resources>

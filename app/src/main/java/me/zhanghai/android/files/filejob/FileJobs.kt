@@ -206,6 +206,7 @@ import me.zhanghai.android.files.vault.vaultEditValues
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
@@ -1612,6 +1613,7 @@ private fun FileJob.delete(
                 path.delete()
                 if (movedTo != null) FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
                 else FolderColors.delete(path)
+                if (movedTo != null) TextMemory.moved(path, movedTo) else TextMemory.deleted(path)
             }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
@@ -1875,6 +1877,7 @@ private fun FileJob.moveAtomically(source: Path, target: Path) {
     FolderColors.duringFileOperation {
         source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
         FolderColors.move(source, target)
+        TextMemory.moved(source, target)
     }
 }
 
@@ -2018,6 +2021,7 @@ private fun FileJob.copyOrMove(
                 FolderColors.duringFileOperation {
                     source.moveTo(target, *options.toTypedArray())
                     FolderColors.move(source, target)
+                    TextMemory.moved(source, target)
                 }
             }
             transferInfo.incrementTransferredFileCount()

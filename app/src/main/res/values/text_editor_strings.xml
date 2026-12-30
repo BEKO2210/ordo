@@ -55,4 +55,7 @@
         <item quantity="one">%d text</item>
         <item quantity="other">%d texts</item>
     </plurals>
+    <string name="file_job_reason_unsaved_text">This text has unsaved changes in Ordo Text. Save or discard them, then try again.</string>
+    <string name="text_editor_link_unseen">This link is not opened: signs in it that cannot be seen hide where it leads.</string>
+    <string name="text_editor_link_host">Leads to %1$s</string>
 </resources>

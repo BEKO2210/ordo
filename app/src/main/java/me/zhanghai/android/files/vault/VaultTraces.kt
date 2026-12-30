@@ -19,6 +19,7 @@ import me.zhanghai.android.files.file.MpegTsSniffer
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.isLink
 import me.zhanghai.android.files.util.extraPathUri
@@ -86,7 +87,7 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
     init {
         TextEditorActivity.checkDraft(path)
         // Its unsaved text would stay outside of the vault.
-        if (TextDrafts.holds(path)) throw FileInUseException(path.toString())
+        if (TextDrafts.holds(path)) throw UnsavedTextException(path.toString())
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         snapshot.collect(path, kept, removals)
     }

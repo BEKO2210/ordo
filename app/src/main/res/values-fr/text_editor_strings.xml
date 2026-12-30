@@ -56,4 +56,7 @@
         <item quantity="many">%d textes</item>
         <item quantity="other">%d textes</item>
     </plurals>
+    <string name="file_job_reason_unsaved_text">Ce texte contient des modifications non enregistrées dans Ordo Text. Enregistrez-les ou abandonnez-les, puis réessayez.</string>
+    <string name="text_editor_link_unseen">Ce lien n’est pas ouvert : des signes invisibles cachent où il mène.</string>
+    <string name="text_editor_link_host">Mène à %1$s</string>
 </resources>

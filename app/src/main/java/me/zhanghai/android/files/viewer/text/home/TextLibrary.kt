@@ -15,6 +15,7 @@ import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.filelist.ContentSearch
 import me.zhanghai.android.files.home.HomeRepository
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
@@ -65,7 +66,8 @@ class TextFile(
 /** Where Ordo Text knows its texts from: the phone's own index, and what the editor remembers. Nothing here walks through folders. */
 object TextLibrary {
     /** Like the file list: what is hidden there is not named here either. Every list and search of Ordo Text passes through here. */
-    private fun isShown(path: String, showHiddenFiles: Boolean): Boolean = showHiddenFiles || "/." !in path
+    private fun isShown(path: String, showHiddenFiles: Boolean): Boolean =
+        (showHiddenFiles || "/." !in path) && "/${Trash.DIRECTORY_NAME}/" !in path
 
     private val showHiddenFiles get() = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
 

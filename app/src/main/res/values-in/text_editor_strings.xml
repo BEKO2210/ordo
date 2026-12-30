@@ -54,4 +54,7 @@
     <plurals name="text_home_count">
         <item quantity="other">%d teks</item>
     </plurals>
+    <string name="file_job_reason_unsaved_text">Teks ini memiliki perubahan yang belum disimpan di Ordo Text. Simpan atau buang, lalu coba lagi.</string>
+    <string name="text_editor_link_unseen">Tautan ini tidak dibuka: tanda tak terlihat di dalamnya menyembunyikan tujuannya.</string>
+    <string name="text_editor_link_host">Menuju ke %1$s</string>
 </resources>

@@ -44,6 +44,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
@@ -344,9 +345,11 @@ class TextEditorActivity : AppActivity(), PageActivity {
 
         internal fun checkDraft(path: Path) {
             if (editors.values.any { it.isTextChanged.value && it.file.value.toUri() == path.toUri() }) {
-                throw FileInUseException(path.toString())
+                throw UnsavedTextException(path.toString())
             }
         }
+
+        internal fun isMovingIntoVault(path: Path): Boolean = path.toUri() in moving
 
         // Called after encryption, before taking the name lock. Stop typing between the last
         // draft check and unlink. A failed unlink must leave the editor usable.
@@ -366,6 +369,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
                         checkDraft(path)
                     }
                 }
+                // From here on none is kept any more (TextDrafts.keep), and one that was asked for before is there by now.
+                if (TextDrafts.holds(path)) throw UnsavedTextException(path.toString())
             } catch (e: Exception) {
                 finishVaultMove(path, false)
                 throw e
@@ -388,6 +393,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
                     } else {
                         editor.fragment.view?.visibility = View.VISIBLE
                         editor.findViewById<View>(R.id.textEdit)?.isEnabled = true
+                        // What was not kept during the move.
+                        editor.fragment.keepDraft()
                     }
                 }
             }

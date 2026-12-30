@@ -55,4 +55,7 @@
         <item quantity="one">%d Text</item>
         <item quantity="other">%d Texte</item>
     </plurals>
+    <string name="file_job_reason_unsaved_text">Dieser Text hat nicht gespeicherte Änderungen in Ordo Text. Speichere oder verwirf sie und versuche es dann erneut.</string>
+    <string name="text_editor_link_unseen">Dieser Link wird nicht geöffnet: Unsichtbare Zeichen darin verbergen, wohin er führt.</string>
+    <string name="text_editor_link_host">Führt zu %1$s</string>
 </resources>

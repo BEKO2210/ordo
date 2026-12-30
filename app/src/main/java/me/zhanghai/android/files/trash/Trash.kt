@@ -30,6 +30,7 @@ import me.zhanghai.android.files.util.withNameSuffix
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.DeletedFiles
 import me.zhanghai.android.files.vault.hasVideoThumbnail
+import me.zhanghai.android.files.viewer.text.TextMemory
 
 class TrashEntry(
     val id: String,
@@ -238,6 +239,8 @@ object Trash {
                 }
                 throw e
             }
+            // It can come back from there; until then it is not listed (TextLibrary).
+            TextMemory.moved(path, trashPath)
             // The file is in the trash now: a folder colour that fails to follow must not cost its restore record.
             try {
                 FolderColors.move(path, trashPath)
@@ -464,6 +467,7 @@ object Trash {
                     // Restored meanwhile: nothing of it is left here to delete.
                     if (entry.file.exists() && entry.file.deleteTree(entry, batch)) {
                         FolderColors.delete(Paths.get(entry.file.path))
+                        TextMemory.deleted(Paths.get(entry.file.path))
                         removeInfo(entry.infoFile)
                     }
                 }
@@ -479,6 +483,7 @@ object Trash {
                 withClaim(orphan) {
                     if (orphan.deleteTree()) {
                         FolderColors.delete(Paths.get(orphan.path))
+                        TextMemory.deleted(Paths.get(orphan.path))
                     }
                 }
             }
