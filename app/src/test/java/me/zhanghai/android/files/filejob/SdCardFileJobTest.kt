@@ -57,6 +57,7 @@ import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.document.DocumentMoveTest
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -995,6 +996,58 @@ class SdCardFileJobTest : FileJobTestBase() {
                 ".OrdoTrash/info", files, info),
             setOf("the new content", "the old content", "back")
         ) { RestoreTrashJob(listOf(entry)).runJobOk() }
+    }
+
+    /** A user's file with a name as Ordo's own on the way, and strangers with the same and similar names at the target. */
+    @Test
+    @Config(sdk = [28])
+    fun acceptance2AUserFileWithSuchANameTakesNoStrangerWithIt() {
+        prepareForKills()
+        val name = ".ordo-bak-0123456789abcdef"
+        assertTrue(File(card, "DCIM/b/x.txt").delete())
+        file("DCIM/a/$name", "mine", card)
+        val strangers = mapOf(
+            "DCIM/b/$name" to "/", "DCIM/b/$name/photo.jpg" to "photo", "DCIM/b/copy of $name.jpg" to "a copy",
+            "DCIM/a/copy of $name.jpg" to "another"
+        )
+        strangers.filterValues { it != "/" }.forEach { (path, text) -> file(path, text, card) }
+        killAtEveryChange(
+            folders + strangers.keys + setOf("DCIM/a/x.txt", "DCIM/a/$name", "DCIM/b/mine.txt"),
+            setOf("mine", "photo", "a copy", "another"),
+            { files -> strangers.filter { files[it.key] != it.value }.keys.takeIf { it.isNotEmpty() }?.let { "$it changed" } }
+        ) {
+            VolumeAccess.systemPath(direct("DCIM/a/$name"))!!.moveTo(VolumeAccess.systemPath(direct("DCIM/b/mine.txt"))!!)
+        }
+        assertEquals("mine", File(card, "DCIM/b/mine.txt").readText())
+    }
+
+    /** The provider gives another name than asked for, on the way or at the end, and the way back fails as well. */
+    @Test
+    @Config(sdk = [28])
+    fun acceptance4ANameTheProviderChangedHidesNothing() {
+        for (isAtTheEnd in listOf(false, true)) for (isUndone in listOf(true, false)) {
+            prepareForKills()
+            killAtEveryChange(
+                folders + setOf("DCIM/a/x.txt", "DCIM/b/x.txt", "DCIM/b/both.txt", "DCIM/b/both (1).txt"),
+                setOf("the new content", "the old content")
+            ) {
+                provider.nameOf = {
+                    if (isAtTheEnd) it.replace("both.txt", "both (1).txt")
+                    else if (it.startsWith(".ordo-bak") || it.startsWith("2 ")) "$it (1)" else it
+                }
+                provider.beforeRename = {
+                    if (!isUndone && "(1)" in it.name) throw IllegalStateException("Card trouble")
+                }
+                assertThrows(java.io.IOException::class.java) {
+                    VolumeAccess.systemPath(direct("DCIM/a/x.txt"))!!
+                        .moveTo(VolumeAccess.systemPath(direct("DCIM/b/both.txt"))!!)
+                }
+                provider.nameOf = { it }
+                provider.beforeRename = {}
+            }
+            File(card, "DCIM").listFiles()!!.forEach { it.deleteRecursively() }
+            file("DCIM/old.jpg", "old", card)
+        }
     }
 
     /** The user agreed to replace the file that was there, not the one that came while Ordo looked at the types. */

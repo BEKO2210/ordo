@@ -226,12 +226,12 @@ class PartFileJournalTest {
         journal.putBack({
             if (isFirst) {
                 isFirst = false
-                journal.putBack({ path -> File(path).exists() }, move)
+                journal.putBack({ path -> File(path).exists() }, move = move)
                 assertTrue(target.delete())
                 backup.writeText("of a running replace")
             }
             File(it).exists()
-        }, move)
+        }, move = move)
         assertEquals("of a running replace", backup.readText())
         assertFalse(target.exists())
     }

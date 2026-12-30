@@ -505,6 +505,152 @@ class DocumentMoveTest {
         assertEquals("a third one", source.readText())
     }
 
+    /**
+     * The source is exchanged after the copy, so that size or time tell, or the delete works and its answer is lost, with
+     * a file of the same size and time in its place: what was copied stays in every case.
+     */
+    @Test
+    fun acceptance1AnExchangedSourceCostsNoCopy() {
+        val source = File(root, "a/song.txt")
+        val inner = folder.newFolder("acceptance1")
+        for (isLost in listOf(false, true)) for (isCard in listOf(true, false)) {
+            source.writeText("new")
+            val time = source.lastModified()
+            val name = "$isLost-$isCard.txt"
+            fun exchange(text: String, at: Long) {
+                source.writeText(text)
+                assertTrue(source.setLastModified(at))
+            }
+            if (isLost) provider.afterDelete = {
+                provider.afterDelete = {}
+                exchange("NEW", time)
+                throw IllegalStateException("Card trouble")
+            }
+            val update = ProgressCopyOption(60_000) { if (!isLost) exchange("NEW", time + 10_000) }
+            val target = if (isCard) path("b/$name") else NioTestFileSystem().path(File(inner, name))
+            assertThrows(IOException::class.java) { path("a/song.txt").moveTo(target, update) }
+            provider.afterDelete = {}
+            assertEquals(name, "new", (if (isCard) File(root, "b/$name") else File(inner, name)).readText())
+            assertEquals(name, "NEW", source.readText())
+        }
+    }
+
+    /** An empty folder replaces another one; a kill at any step, a photo in what is hidden then, and two starts. */
+    @Test
+    fun acceptance3AFolderThatSteppedAsideHasOnlyOneWayBack() {
+        setUpJournals()
+        provider.canMove = true
+        var step = 0
+        do {
+            ++step
+            File(root, "a/empty").mkdirs()
+            File(root, "b/empty").mkdirs()
+            var count = 0
+            fun die() { if (++count == step) throw ThreadDeath() }
+            provider.onChange = { die() }
+            val isKilled = try {
+                path("a/empty").moveTo(path("b/empty"), StandardCopyOption.REPLACE_EXISTING)
+                false
+            } catch (e: ThreadDeath) {
+                true
+            }
+            provider.onChange = {}
+            val hidden = root.walk().filter { it.isDirectory && (".ordo-bak" in it.name || it.name.endsWith(".ORD")) }.toList()
+            hidden.forEach { File(it, "photo.jpg").writeText("photo") }
+            repeat(2) {
+                startJournalsAgain()
+                putBackReplacedFiles()
+            }
+            val names = root.walk().map { it.relativeTo(root).path }.toList()
+            assertEquals("$step: $names", hidden.size, names.count { it.endsWith("photo.jpg") })
+            assertTrue("$step: $names", names.none { ".ordo-bak" in it || ".ORD" in it })
+            root.walk().filter { "empty" in it.name }.toList().forEach { it.deleteRecursively() }
+        } while (isKilled)
+        assertTrue("$step", step > 4)
+    }
+
+    /**
+     * While the folder A is on its way, a record of B cannot be taken out for a read error; then a start without the card,
+     * and two cleanups that read the same list: A comes back once, and what has its places later is left alone.
+     */
+    @Test
+    fun acceptance5TheJournalSurvivesReadErrorsAndTwoCleanups() {
+        setUpJournals()
+        val journal = me.zhanghai.android.files.provider.common.replaceJournal!!
+        val file = File(org.robolectric.RuntimeEnvironment.getApplication().noBackupFilesDir, "replaced-files")
+        file.delete()
+        File(root, "first").mkdirs()
+        File(root, "empty").mkdirs()
+        provider.afterRename = { throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { path("first").delete() }
+        assertThrows(ThreadDeath::class.java) { path("empty").delete() }
+        provider.afterRename = {}
+        val b = me.zhanghai.android.files.provider.common.PartFileJournal.replaceRecord("/b/x", "/b/.x.ordo-bak")
+        journal.recordRequired(b)
+        assertEquals(3, file.readLines().size)
+        assertTrue(file.setReadable(false))
+        org.junit.Assume.assumeFalse("root reads everything", file.canRead())
+        journal.forget(b)
+        assertThrows(IOException::class.java) { journal.recordRequired(b) }
+        file.setReadable(true)
+        assertEquals(3, file.readLines().size)
+        startJournalsAgain()
+        provider.isOut = true
+        putBackReplacedFiles()
+        provider.isOut = false
+        val away = root.list()!!.filter { it !in listOf("a", "b") }
+        assertEquals(2, away.size)
+        var isFirst = true
+        provider.onChange = {
+            if (isFirst) {
+                isFirst = false
+                putBackReplacedFiles()
+                assertTrue(File(root, "empty").isDirectory)
+                // Later, others have the places of A.
+                assertTrue(File(root, "empty").delete())
+                away.filter { !File(root, it).exists() }.forEach { file("$it/photo.jpg", "strange") }
+            }
+        }
+        putBackReplacedFiles()
+        provider.onChange = {}
+        assertTrue(File(root, "first").isDirectory)
+        assertFalse(File(root, "empty").exists())
+        val strange = root.list()!!.filter { it !in listOf("a", "b", "first") }
+        assertEquals(1, strange.size)
+        assertEquals("strange", File(root, "${strange[0]}/photo.jpg").readText())
+    }
+
+    /** Of a version before 1.5.2: both names are taken, and nothing tells whose file that is. */
+    @Test
+    fun anUnclearOldRecordIsKeptAndToldOnce() {
+        setUpJournals()
+        val journal = me.zhanghai.android.files.provider.common.replaceJournal!!
+        file("b/.song.txt.ordo-bak", "older")
+        fun uri(name: String) = path(name).toUri().toString()
+        val record = me.zhanghai.android.files.provider.common.PartFileJournal
+            .replaceRecord(uri("b/song.txt"), uri("b/.song.txt.ordo-bak"))
+        journal.recordRequired(record)
+        val before = state()
+        val application = org.robolectric.RuntimeEnvironment.getApplication()
+        val notifications = org.robolectric.Shadows.shadowOf(
+            application.getSystemService(android.app.NotificationManager::class.java)
+        )
+        repeat(2) { start ->
+            startJournalsAgain()
+            putBackReplacedFiles()
+            assertEquals(before, state())
+            assertEquals(if (start == 0) 1 else 0, notifications.size())
+            application.getSystemService(android.app.NotificationManager::class.java).cancelAll()
+            assertTrue(record in File(application.noBackupFilesDir, "replaced-files").readLines())
+        }
+        // Its owner has decided.
+        assertTrue(File(root, "b/song.txt").delete())
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals("older", state()["b/song.txt"])
+        assertFalse(File(application.noBackupFilesDir, "replaced-files").readText().contains("song"))
+    }
+
     /** Nobody could tell after a kill where such a file belongs: then it stays where it is. */
     @Test
     fun withoutItsRecordNothingStepsAside() {
@@ -600,7 +746,7 @@ class DocumentMoveTest {
     }
 
     @Test
-    fun aChangedSourceDuringAReplacingMoveRemovesTheCopyAndRestoresTheOldTarget() {
+    fun aChangedSourceDuringAReplacingMoveKeepsAllThree() {
         val source = File(root, "a/song.txt")
         val oldTime = source.lastModified()
         // Rewrite after the transfer. Rewriting before the first read would copy the new bytes.
@@ -612,7 +758,8 @@ class DocumentMoveTest {
             path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING, update)
         }
 
-        assertEquals(mapOf("a/song.txt" to "now", "b/song.txt" to "old"), state())
+        // The copy may be the last one of what was there before.
+        assertEquals(mapOf("a/song.txt" to "now", "b/song.txt" to "new", "b/song (2).txt" to "old"), state())
     }
 
     /** Some cloud apps cannot rename: the old file is copied aside instead. */
