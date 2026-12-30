@@ -35,25 +35,21 @@ async () => {
   box.getBoundingClientRect();
   box.classList.replace('preview', 'sealing');
   const door = animated(box, '.door', 'vault');
-  const frame = find('.portrait.live');
+  const frame = find('.portrait');
   let portrait = 0;
   if (frame) {
     // Let the page's ordinary visibility observers prepare the print.
     const raf = window.requestAnimationFrame.bind(window);
     let queue = [];
     window.requestAnimationFrame = fn => queue.push(fn);
-    const top = frame.getBoundingClientRect().top + scrollY;
-    scrollTo(0, top - .8 * innerHeight);
+    frame.querySelector('.lightbox').scrollIntoView({block:'center'});
     for (let i=0; i<20 && !frame.classList.contains('is-active'); i++) await new Promise(raf);
-    const pin = parseFloat(getComputedStyle(frame, '::after').height);
-    scrollTo(0, top + pin);
-    dispatchEvent(new Event('scroll'));
     const parts = [...frame.querySelectorAll('.frame,.touchpoint,.selection ellipse:first-child,.ruler i')];
     portrait = peak(parts, t => {
       const current = queue;
       queue = [];
       current.forEach(fn => fn(100 + t));
-    }, 5000);
+    }, tempo('light-start') + tempo('light') + tempo('result') + tempo('return') - 20);
     window.requestAnimationFrame = raf;
   }
   return {files, door, portrait};

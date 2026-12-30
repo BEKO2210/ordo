@@ -25,7 +25,7 @@ def portrait(p, media=MEDIA):
         return ('<picture><source media="(scripting: enabled)" '
                 'srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'
                 f'<img class="{side}" src="{path}180.webp" srcset="{candidates}" '
-                f'sizes="(scripting: none) or (prefers-reduced-motion: reduce) or (max-height: 539px) 47vw, (min-width: 760px) 1086px, 94vw" '
+                f'sizes="(scripting: none) 47vw, (min-width: 760px) 1086px, 94vw" '
                 f'width="180" height="240" loading="lazy" decoding="async" draggable="false" alt="{alt}"></picture>')
 
     heading = t("Mehr Licht fürs Gesicht.", "Light up her face.")
@@ -47,7 +47,7 @@ def portrait(p, media=MEDIA):
             "In the new design, look for Circle under “Only a part”.")
         preview = f"<p>{p.release_label()}{tool}</p>"
     exposure = t("Belichtung", "Exposure")
-    return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="print-track"><div class="exposure">
+    return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="exposure">
 <div class="neighbours" aria-hidden="true"><div class="album-strip"></div></div>
 <div class="lightbox">
 <div class="frame" data-label="{t("Gedrückt halten für das Original", "Hold to see the original")}">
@@ -59,7 +59,9 @@ def portrait(p, media=MEDIA):
 </g></svg>
 </div>
 <i class="touchpoint" aria-hidden="true"></i>
-</div></div></div>
+</div>
+<button type="button" class="playback" data-play="{t('Abspielen','Play')}" data-pause="{t('Anhalten','Pause')}">{t('Abspielen','Play')}</button>
+</div>
 <div class="recipe">
 <h2>{heading}</h2>
 <div class="meter">
