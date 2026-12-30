@@ -1,4 +1,5 @@
-Ordo 1.4.1:
-• Hide files and folders without changing them: in the file's menu. “Show hidden files” brings them back
-• Music: a speed button right in the player, now up to 3x
-• Safer saving: if the same text is saved from two windows, Ordo asks instead of overwriting one version
+Ordo 1.4.2:
+• Categories: one swipe back leads home, whatever your default folder is
+• Remove servers and other storages right from the list, with Undo. Nothing on the server is deleted
+• A new picture for the speed in music and video
+• Search: the + button no longer covers the menu

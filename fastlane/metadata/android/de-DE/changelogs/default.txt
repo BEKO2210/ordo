@@ -1,4 +1,5 @@
-Ordo 1.4.1:
-• Dateien und Ordner ausblenden, ohne sie zu verändern: im Menü der Datei. „Versteckte Dateien anzeigen“ holt sie zurück
-• Musik: Tempo-Knopf direkt im Player, jetzt bis 3-fach
-• Sicherer speichern: Wird derselbe Text aus zwei Fenstern gespeichert, fragt Ordo nach, statt eine Fassung zu überschreiben
+Ordo 1.4.2:
+• Kategorien: Einmal zurückwischen führt zur Startseite, egal welcher Startordner eingestellt ist
+• Server und andere Speicher direkt in der Liste entfernen, mit Rückgängig. Auf dem Server wird nichts gelöscht
+• Neues Bild für das Tempo bei Musik und Video
+• Suche: Der +-Knopf verdeckt das Menü nicht mehr

@@ -449,8 +449,13 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
+            // PersistentBarLayout passes the keyboard on as a system bar. The button's frame already ends above it: counted
+            // twice, the button sat on the menu at the top. The window knows the bars alone.
+            val barBottom = ViewCompat.getRootWindowInsets(view)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())?.bottom
+                ?: insets.bottom
             binding.speedDialView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = speedDialInitialBottomMargin + insets.bottom
+                bottomMargin = speedDialInitialBottomMargin + barBottom
             }
             windowInsets
         }

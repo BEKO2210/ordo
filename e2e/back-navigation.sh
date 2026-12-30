@@ -89,4 +89,17 @@ for tile in "Bilder|Images" Videos Audio "Dokumente|Documents" Downloads APKs "A
     back 2
     check "one back from ${tile##*|} returns to home" on home.HomeActivity
 done
+# With the keyboard open the + button sat on the menu at the top: its height was taken off twice.
+launch
+if ui tap searchCard >/dev/null 2>&1; then
+    keyboard() { a shell dumpsys input_method | grep -q "mInputShown=true"; }
+    if eventually 6 keyboard; then
+        sleep 1; read -r _ H < <(screen_size)
+        plus_low() { [ "$(ui bounds sd_main_fab | awk 'NR == 1 { print $2 }')" -gt $((H / 4)) ]; }
+        check "with the keyboard open the + button stays right above it" eventually 4 plus_low
+    else
+        echo "SKIP + button above the keyboard (no keyboard on screen)"
+    fi
+    a shell am force-stop "$PKG"
+fi
 finish
