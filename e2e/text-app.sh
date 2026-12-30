@@ -110,7 +110,8 @@ check "and nothing as unsaved" not_listed "Nicht gespeichert|Not saved"
 
 ui tap "Neuer Text|New text" >/dev/null; sleep 1.5; guard
 check_or_abort "a new text asks for folder and name" ui wait action_create 8
-back; sleep 1; on_home || back
+# There back goes up folder by folder first (Tab S9 Ultra, 30.12.2026).
+for _ in 1 2 3 4 5 6; do back; sleep 1; on_home && break; done
 check "leaving that leads back" eventually 6 on_home
 ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
 check "the menu leads to Ordo" ui has "Startseite|Home"
