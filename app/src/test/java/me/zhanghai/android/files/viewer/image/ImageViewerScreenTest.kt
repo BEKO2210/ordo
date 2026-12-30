@@ -33,6 +33,7 @@ import java8.nio.file.spi.FileSystemProvider
 import com.github.chrisbanes.photoview.PhotoView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.rateHintSuccesses
+import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -643,6 +644,42 @@ open class ImageViewerScreenTest {
         assertTrue(first.isFinishing)
         assertTrue(second.isFinishing)
         assertFalse(replacement.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameBehindLayoutBarrierKeepsTheReplacementOpen() {
+        val (first, second, replacement) = renameBehindLayoutBarrier()
+        vault(File(temp.root, "b.png").renameInList("c.png"))
+        assertTrue(first.isFinishing)
+        assertTrue(second.isFinishing)
+        assertFalse("the replacement must stay open", replacement.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameBehindLayoutBarrierClosesTheRenamedReplacement() {
+        val (_, _, replacement) = renameBehindLayoutBarrier()
+        vault(File(temp.root, "a.png").renameInList("d.png"))
+        assertTrue("the replacement must close when D is vaulted", replacement.isFinishing)
+    }
+
+    private fun renameBehindLayoutBarrier(): List<ImageViewerActivity> {
+        val a = picture("a.png")
+        val second = launchPictures(a)
+        val first = launchPictures(a)
+        // Model a layout barrier: hold normal main messages but let Dispatchers.Main resume
+        // the rename. As soon as B is shown, open a different picture at A before releasing it.
+        val queued = java.util.concurrent.ConcurrentLinkedQueue<Runnable>()
+        mockkStatic(::mainExecutor)
+        try {
+            every { mainExecutor } returns java.util.concurrent.Executor { queued.add(it) }
+            first.renamePicture("b")
+        } finally {
+            unmockkStatic(::mainExecutor)
+        }
+        val replacement = launchPictures(picture("a.png"))
+        queued.forEach { it.run() }
+        assertFalse(replacement.isFinishing)
+        return listOf(first, second, replacement)
     }
 
     @Test
