@@ -38,7 +38,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -78,7 +77,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -1357,25 +1355,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
         val speeds = KlangMath.SPEED_OPTIONS
         val sheet = KlangSheet(this, R.drawable.audio_speed_icon_24dp, R.string.audio_sound_speed)
-        val card = sheet.card(R.drawable.audio_speed_icon_24dp, null)
-        val picture = KlangPictureView(this).apply { kind = KlangPictureView.Kind.SPEED }
-        card.addView(picture, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.klang_picture_height_tall)
-        ))
-        fun showSpeed(speed: Float) {
-            picture.tempo = speed
-            picture.setState(true, (speed - speeds.first()) / (speeds.last() - speeds.first()))
-            picture.contentDescription = formatSpeed(speed)
-        }
-        val current = AudioSettings.clampSpeed(player.playbackParameters.speed)
-        showSpeed(current)
-        val selected = speeds.indexOfFirst { abs(it - current) < 0.005f }
-        sheet.segments(card, speeds.map(::formatSpeed), selected, 3) { index ->
-            val speed = speeds[index]
+        // Stays open: a speed is chosen by ear.
+        sheet.speeds(speeds.toList(), AudioSettings.clampSpeed(player.playbackParameters.speed), ::formatSpeed) { speed ->
             AudioSettingsStore.write(AudioSettingsStore.read().copy(speed = speed))
             applySoundSettings(::updateSpeedButton)
-            showSpeed(speed)
-            sheet.dialog.dismiss()
         }
         sheet.show()
     }
