@@ -20,6 +20,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
+import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import java.time.Duration
@@ -577,9 +578,12 @@ open class PdfReadingTest {
         val sources = java.io.File("src/main/java/me/zhanghai/android/files/viewer/pdf").listFiles()!!.map { it.readText() }
         val declared = sources.flatMap { source -> Regex("class (\\w+)[^{]*DialogFragment\\(\\)").findAll(source).map { it.groupValues[1] } }
         assertEquals(declared.toSet(), opened.keys)
-        // One that is no fragment is not seen by PdfDialogSecrecy.
-        val loose = sources.sumOf { Regex("AlertDialogBuilder\\(").findAll(it).count() }
-        assertEquals("a dialog outside of onCreateDialog", sources.sumOf { Regex("fun onCreateDialog\\(").findAll(it).count() }, loose)
+        // A loose builder would bypass PdfDialogSecrecy. The page dialog delegates construction to NameDialogFragment.
+        val createsDialog = Regex("""(?:AlertDialogBuilder|AlertDialog\.Builder|super\.onCreateDialog)\(""")
+        for (source in sources) {
+            assertEquals("a dialog outside of onCreateDialog", Regex("fun onCreateDialog\\(").findAll(source).count(),
+                createsDialog.findAll(source).count())
+        }
 
         io.mockk.mockkStatic(::shouldSecureViewer)
         // As in a release build.
@@ -597,11 +601,15 @@ open class PdfReadingTest {
                 val before = org.robolectric.shadows.ShadowDialog.getLatestDialog()
                 show(activity)
                 waitFor(name) { org.robolectric.shadows.ShadowDialog.getLatestDialog() !== before }
-                for (window in listOf(activity.window, org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!)) {
+                val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+                val owner = activity.supportFragmentManager.fragments.filterIsInstance<DialogFragment>().single { it.dialog === dialog }
+                assertEquals(name, owner.javaClass.simpleName)
+                assertTrue(name, dialog.isShowing)
+                for (window in listOf(activity.window, dialog.window!!)) {
                     val isSecure = window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
                     assertEquals("$name, vault $vault", vault, isSecure)
                 }
-                if (!vault) saveScreenshot(activity, "pdf-lesen-$name-${Settings.DESIGN.valueCompat}", org.robolectric.shadows.ShadowDialog.getLatestDialog().window)
+                if (!vault) saveScreenshot(activity, "pdf-lesen-$name-${Settings.DESIGN.valueCompat}", dialog.window)
             }
         } finally {
             io.mockk.unmockkStatic(::shouldSecureViewer)
@@ -820,7 +828,11 @@ open class PdfReadingTest {
         assertEquals(null, activity.supportFragmentManager.findFragmentByTag("pdf_password"))
         controller.restart().start().resume()
         waitFor("the password dialog") { activity.supportFragmentManager.findFragmentByTag("pdf_password") != null }
+        // showNow adds the fragment during resume. The queued onShow installs the OK listener afterwards.
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(passwordDialog.isShowing)
         enter("open")
+        assertEquals("open", activity.memory.password)
         shown()
     }
 
