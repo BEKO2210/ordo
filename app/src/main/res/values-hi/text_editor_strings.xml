@@ -56,6 +56,6 @@
         <item quantity="other">%d टेक्स्ट</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">इस टेक्स्ट में Ordo Text के बिना सहेजे बदलाव हैं। उन्हें सहेजें या छोड़ें, फिर दोबारा कोशिश करें।</string>
-    <string name="text_editor_link_unseen">यह लिंक नहीं खोला जाएगा: इसमें छिपे चिह्न बताते नहीं कि यह कहाँ जाता है।</string>
+    <string name="text_editor_link_unseen">यह लिंक नहीं खोला जाएगा: इसका पता छिपाता है कि यह कहाँ जाता है।</string>
     <string name="text_editor_link_host">%1$s पर जाता है</string>
 </resources>

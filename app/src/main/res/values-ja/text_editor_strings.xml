@@ -55,6 +55,6 @@
         <item quantity="other">%d 件のテキスト</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">このテキストには Ordo Text で保存していない変更があります。保存するか破棄してから、もう一度お試しください。</string>
-    <string name="text_editor_link_unseen">このリンクは開きません。見えない文字が行き先を隠しています。</string>
+    <string name="text_editor_link_unseen">このリンクは開きません。アドレスが行き先を隠しています。</string>
     <string name="text_editor_link_host">行き先：%1$s</string>
 </resources>

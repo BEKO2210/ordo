@@ -106,7 +106,8 @@ Markdown, never in a file with a language of its own.
   64 million pixels, and something the phone reads as a PNG, JPEG, GIF, WebP, BMP or AVIF. Any other picture is shown as its description, and nothing is
   asked of the network.
 - Links: only `http`, `https`, `mailto` and places in the same text. A tap tells the app the address, the app asks first and names the host it truly leads to,
-  apart from the rest of the address; a host with letters beyond ASCII also by the name the network knows (`xn--…`). An address with signs that are not
+  apart from the rest of the address; a host with letters beyond ASCII also by the name the network knows (`xn--…`, by the rules browsers use, UTS 46). The
+  address opened is put together from that host. One with something before an `@` is not opened, for it looks like the host. An address with signs that are not
   seen, turn text around or are spaces, or with a `\`, is neither shown nor opened, in the page and again in the app; that is said. Nothing is followed by
   itself.
 - A tap on a task changes one character of the text, and only if the text has as many tasks as the preview and this one is as it was shown. It is a

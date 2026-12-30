@@ -56,6 +56,6 @@
         <item quantity="other">%dটি টেক্সট</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">এই টেক্সটে Ordo Text-এর অসংরক্ষিত পরিবর্তন আছে। সেগুলো সংরক্ষণ বা বাতিল করে আবার চেষ্টা করুন।</string>
-    <string name="text_editor_link_unseen">এই লিংকটি খোলা হবে না: অদৃশ্য চিহ্ন এর গন্তব্য আড়াল করছে।</string>
+    <string name="text_editor_link_unseen">এই লিংকটি খোলা হবে না: এর ঠিকানা গন্তব্য আড়াল করছে।</string>
     <string name="text_editor_link_host">গন্তব্য: %1$s</string>
 </resources>

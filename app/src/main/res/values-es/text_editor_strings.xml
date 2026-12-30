@@ -57,6 +57,6 @@
         <item quantity="other">%d textos</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">Este texto tiene cambios sin guardar en Ordo Text. Guárdalos o descártalos y vuelve a intentarlo.</string>
-    <string name="text_editor_link_unseen">Este enlace no se abre: contiene signos invisibles que ocultan adónde lleva.</string>
+    <string name="text_editor_link_unseen">Este enlace no se abre: su dirección oculta adónde lleva.</string>
     <string name="text_editor_link_host">Lleva a %1$s</string>
 </resources>

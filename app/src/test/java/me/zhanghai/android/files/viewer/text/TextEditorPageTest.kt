@@ -61,6 +61,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 import org.robolectric.fakes.RoboWebMessagePort
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
@@ -524,14 +525,14 @@ class TextEditorPageTest {
         assertNull("those are no addresses for a browser", ShadowToast.getLatestToast())
         // Signs that nobody sees and that make the address read like another one: neither shown nor opened, but said.
         val unseen = listOf("\u202e", "\u2066", "\u200b", "\u200e", "\u00ad", "\u2028", "\n", " ", "\\").map { "https://good.example.com$it@evil.example.com" }
-        for (address in unseen + "") {
+        for (address in unseen + "https://good.example.com@evil.example.com" + "") {
             ShadowToast.reset()
             link(address)
             assertNull(address, dialogText)
             assertEquals(address, activity.getString(R.string.text_editor_link_unseen), ShadowToast.getTextOfLatestToast())
         }
         link("HTTPS://example.org/x?y=1")
-        assertEquals("Leads to example.org\n\nHTTPS://example.org/x?y=1", dialogText)
+        assertEquals("Leads to example.org\n\nhttps://example.org/x?y=1", dialogText)
         val first = ShadowDialog.getLatestDialog()
         link("https://example.org/other")
         assertTrue("one question at a time", first === ShadowDialog.getLatestDialog())
@@ -545,15 +546,31 @@ class TextEditorPageTest {
         }
     }
 
-    /** What is written before an "@" is no host, and a letter of another script shows in the name the network knows. */
+    /** The host is the one a browser makes of it, and the address opened is put together from what was shown. */
     @Test
-    fun aLinkNamesTheHostItTrulyLeadsTo() {
-        assertEquals("evil.example.com", TextLink.of("https://good.example.com@evil.example.com/x")!!.host)
-        assertEquals("evil.example.com", TextLink.of("https://good.example.com:443@evil.example.com:8080")!!.host)
-        assertEquals("xn--pple-43d.com (\u0430pple.com)", TextLink.of("https://\u0430pple.com/login")!!.host)
-        assertEquals("xn--mller-kva.de (m\u00fcller.de)", TextLink.of("https://m\u00fcller.de")!!.host)
-        assertNull(TextLink.of("mailto:a@example.org")!!.host)
-        for (address in listOf("https:", "https:///x", "http://", "tel:1", "example.org")) assertNull(address, TextLink.of(address))
+    @Config(sdk = [34])
+    fun aLinkOpensExactlyTheHostItNames() {
+        fun link(address: String) = TextLink.of(address)?.let { it.host to it.uri.toString() }
+        for ((address, host, opened) in listOf(
+            Triple("https://example.org", "example.org", "https://example.org"),
+            Triple("HTTP://EXAMPLE.org:8080/A?b=C#d", "example.org:8080", "http://example.org:8080/A?b=C#d"),
+            // As browsers do since IDNA2008; the older rules would have made fass.de of it.
+            Triple("https://fa\u00df.de/x", "xn--fa-hia.de (fa\u00df.de)", "https://xn--fa-hia.de/x"),
+            Triple("https://\u03b2\u03cc\u03bb\u03bf\u03c2.com", "xn--nxasmm1c.com (\u03b2\u03cc\u03bb\u03bf\u03c2.com)", "https://xn--nxasmm1c.com"),
+            Triple("https://M\u00dcLLER.de", "xn--mller-kva.de (m\u00fcller.de)", "https://xn--mller-kva.de"),
+            Triple("https://\u0430pple.com/login", "xn--pple-43d.com (\u0430pple.com)", "https://xn--pple-43d.com/login"),
+            Triple("https://good\u3002example\uff0eorg/", "good.example.org", "https://good.example.org/"),
+            Triple("https://example.org?x=a@b.c", "example.org", "https://example.org?x=a@b.c"),
+            Triple("https://[2001:db8::1]:443/x", "[2001:db8::1]:443", "https://[2001:db8::1]:443/x"),
+            Triple("https://192.168.0.1/", "192.168.0.1", "https://192.168.0.1/")
+        )) assertEquals(address, host to opened, link(address))
+        assertEquals(null to "mailto:a@example.org", link("mailto:a@example.org"))
+        for (address in listOf(
+            "https://good.example.com@evil.example.com/x", "https://a:b@evil.example.com", "https://@evil.example.com", "https://good.example.com\\@evil.example.com",
+            "https://good.example.com @evil.example.com", "https:", "https:///x", "http://", "https:/example.org", "https:example.org", "tel:1", "example.org",
+            "https://example.org:80x/", "https://example.org:/", "https://[::1", "https://[evil.example.com]/", "https://a_b.\u200d.de", "https://-a.de", "https://a..b",
+            "https://xn--a.de", "https://good.example.com%2f@evil.example.com", "https://good%2eexample.com/", "https://a\u05d0.de", "http://2130706433/", "http://0x7f.1", "http://127.0.0.010"
+        )) assertNull(address, link(address))
     }
 
     @Test
@@ -1233,22 +1250,27 @@ class TextEditorPageTest {
         assertNull(draftOf(target))
     }
 
-    /** From the moment a file moves into the vault no copy of its text is made any more; if it stays, there is one again. */
+    /** From the moment a file moves into the vault no copy of its text is written; if it stays, nothing of the text is lost. */
     @Test
     fun noDraftIsKeptOnTheWayIntoTheVault() = remembering {
         val file = textFile("a.txt", "eins".toByteArray())
         val draft = TextDraft("zwei", "UTF-8", 0, null, 0, null)
-        TextEditorActivity.prepareVaultMove(nio(file))
-        TextDrafts.keep(nio(file), draft)
-        assertNull(draftOf(file))
-        TextEditorActivity.finishVaultMove(nio(file), false)
-        // Asked for just before: it is found, and the move is refused.
-        TextDrafts.keep(nio(file), draft)
-        val refused = runCatching { TextEditorActivity.prepareVaultMove(nio(file)) }.exceptionOrNull()
-        assertTrue("$refused", refused is UnsavedTextException)
-        assertFalse("and is over", TextEditorActivity.isMovingIntoVault(nio(file)))
-        TextDrafts.forget(nio(file))
-        TextDrafts.drain()
+        repeat(50) { round ->
+            TextEditorActivity.prepareVaultMove(nio(file))
+            // An editor that is left right now.
+            TextDrafts.keep(nio(file), draft)
+            assertNull(draftOf(file))
+            assertTrue("it is known all the same", TextDrafts.holds(nio(file)))
+            TextEditorActivity.finishVaultMove(nio(file), round % 2 == 0)
+            assertEquals(if (round % 2 == 0) null else "zwei", draftOf(file)?.text)
+            TextDrafts.forget(nio(file))
+            // Asked for just before: it is found, and the move is refused.
+            TextDrafts.keep(nio(file), draft)
+            val refused = runCatching { TextEditorActivity.prepareVaultMove(nio(file)) }.exceptionOrNull()
+            assertTrue("$round: $refused", refused is UnsavedTextException)
+            assertEquals("zwei", draftOf(file)!!.text)
+            TextDrafts.forget(nio(file))
+        }
     }
 
     @Test

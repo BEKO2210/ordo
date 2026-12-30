@@ -58,6 +58,6 @@
         <item quantity="other">%d текста</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">В этом тексте есть несохранённые изменения в Ordo Text. Сохраните или отмените их и повторите попытку.</string>
-    <string name="text_editor_link_unseen">Эта ссылка не открывается: невидимые знаки в ней скрывают, куда она ведёт.</string>
+    <string name="text_editor_link_unseen">Эта ссылка не открывается: её адрес скрывает, куда она ведёт.</string>
     <string name="text_editor_link_host">Ведёт на %1$s</string>
 </resources>

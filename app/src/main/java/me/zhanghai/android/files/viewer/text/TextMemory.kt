@@ -90,9 +90,25 @@ internal object TextDrafts {
     // What is said about the text. Written after it: without this file there is no draft.
     private fun aboutName(key: String) = "$key-a.draft"
 
-    fun keep(file: Path, draft: TextDraft, nowMs: Long = System.currentTimeMillis()) = worker.execute {
-        // On its way into the vault: no copy may stay behind.
-        if (TextEditorActivity.isMovingIntoVault(file)) return@execute
+    // Files on their way into the vault, with what was to be kept of them meanwhile.
+    private val leaving = HashMap<String, TextDraft?>()
+
+    /**
+     * [file] is about to move into the vault, and no copy of its text may stay behind. What was asked for before is written by the time [holds]
+     * answers; what comes from now on waits in memory, and [holds] says so too.
+     */
+    fun stopKeeping(file: Path) = synchronized(leaving) { leaving[key(file)] = null }
+
+    /** The end of that. If the file stays after all, so does its text. */
+    fun resumeKeeping(file: Path, hasMoved: Boolean) = synchronized(leaving) {
+        leaving.remove(key(file))?.let { if (!hasMoved) keep(file, it) }
+    }
+
+    fun keep(file: Path, draft: TextDraft, nowMs: Long = System.currentTimeMillis()) = synchronized(leaving) {
+        if (key(file) in leaving) leaving[key(file)] = draft else worker.execute { write(file, draft, nowMs) }
+    }
+
+    private fun write(file: Path, draft: TextDraft, nowMs: Long) {
         val about = JSONObject().put("path", file.toString()).put("time", nowMs).put("encoding", draft.encoding).put("line", draft.line)
             .put("stampMillis", draft.stampMillis).put("stampSize", draft.stampSize)
             .put("digest", draft.digest?.toByteString()?.base64()).put("node", nodeOf(file))
@@ -126,7 +142,7 @@ internal object TextDrafts {
      * disk, or it holds what a file that is gone did.
      */
     fun holds(file: Path): Boolean = onWorker {
-        if (about(aboutName(key(file))) != null) return@onWorker true
+        if (about(aboutName(key(file))) != null || synchronized(leaving) { leaving[key(file)] } != null) return@onWorker true
         if (!file.isLinuxPath) return@onWorker false
         val local = File(file.toString())
         val node = nodeOf(file)

@@ -453,9 +453,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var keptText: String? = null
 
     /** Unsaved text outlives its editor, whichever way that ends, until it is saved or thrown away. */
-    internal fun keepDraft() {
+    private fun keepDraft() {
         if (!viewModel.isTextChanged.value || viewModel.isDiscarded || args.readOnly || !mayRemember(argsFile, externalFileStorageRoots)) return
-        if (TextEditorActivity.isMovingIntoVault(argsFile)) return
         val text = binding.textEdit.text.toString()
         if (text == keptText) return
         keptText = text
@@ -854,7 +853,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (linkDialog?.isShowing == true || isStateSaved) return
         val link = TextLink.of(address)
         if (link == null) {
-            if (TextLink.isUnseen(address)) showToast(R.string.text_editor_link_unseen, Toast.LENGTH_LONG)
+            if (TextLink.isUnclear(address)) showToast(R.string.text_editor_link_unseen, Toast.LENGTH_LONG)
             return
         }
         val message = SpannableStringBuilder()
@@ -863,7 +862,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             message.setSpan(StyleSpan(Typeface.BOLD), 0, message.length, 0)
             message.setSpan(RelativeSizeSpan(1.2f), 0, message.length, 0)
         }
-        message.append(link.address)
+        message.append(link.uri.toString())
         linkDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.text_editor_open_link).setMessage(message)
             .setPositiveButton(R.string.apps_open) { _, _ ->
                 startActivitySafe(link.uri.createViewIntent().addCategory(Intent.CATEGORY_BROWSABLE))

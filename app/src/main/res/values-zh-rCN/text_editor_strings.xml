@@ -55,6 +55,6 @@
         <item quantity="other">%d 个文本</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">此文本在 Ordo Text 中有未保存的更改。请先保存或舍弃，然后重试。</string>
-    <string name="text_editor_link_unseen">此链接不会打开：其中的不可见字符隐藏了它的去向。</string>
+    <string name="text_editor_link_unseen">此链接不会打开：其地址隐藏了去向。</string>
     <string name="text_editor_link_host">前往 %1$s</string>
 </resources>

@@ -349,13 +349,12 @@ class TextEditorActivity : AppActivity(), PageActivity {
             }
         }
 
-        internal fun isMovingIntoVault(path: Path): Boolean = path.toUri() in moving
-
         // Called after encryption, before taking the name lock. Stop typing between the last
         // draft check and unlink. A failed unlink must leave the editor usable.
         internal fun prepareVaultMove(path: Path) {
             val uri = path.toUri()
             if (!moving.add(uri)) throw FileInUseException(path.toString())
+            TextDrafts.stopKeeping(path)
             try {
                 if (pdfs.containsValue(uri) || editors.values.any { it.file.value.toUri() == uri }) {
                     runBlocking(Dispatchers.Main.immediate) {
@@ -369,7 +368,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
                         checkDraft(path)
                     }
                 }
-                // From here on none is kept any more (TextDrafts.keep), and one that was asked for before is there by now.
+                // Also of an editor that was left since the move began.
                 if (TextDrafts.holds(path)) throw UnsavedTextException(path.toString())
             } catch (e: Exception) {
                 finishVaultMove(path, false)
@@ -380,6 +379,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
         internal fun finishVaultMove(path: Path, moved: Boolean) {
             val uri = path.toUri()
             moving.remove(uri)
+            TextDrafts.resumeKeeping(path, moved)
             if (editors.isEmpty() && !pdfs.containsValue(uri)) return
             mainExecutor.execute {
                 for ((viewer, document) in pdfs) if (document == uri) viewer.finishVaultMove(moved)
@@ -393,8 +393,6 @@ class TextEditorActivity : AppActivity(), PageActivity {
                     } else {
                         editor.fragment.view?.visibility = View.VISIBLE
                         editor.findViewById<View>(R.id.textEdit)?.isEnabled = true
-                        // What was not kept during the move.
-                        editor.fragment.keepDraft()
                     }
                 }
             }
