@@ -168,7 +168,7 @@ jobs:
         run: ./gradlew --build-cache testDebugUnitTest --test-dry-run --rerun :app:koverXmlReportDebug $SKIP_NATIVE
       - name: Split the tests
         run: |
-          python3 utils/test-shards.py plan app/build/test-results 6 handoff/plan
+          python3 utils/test-shards.py plan app/build/test-results 8 handoff/plan
           cp -r ~/.gradle/caches/build-cache-1 handoff/build-cache
       - name: Hand over the compiled classes and the plan
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -179,15 +179,15 @@ jobs:
           retention-days: 3
           overwrite: true
 
-  # One part of the unit tests. Six parts, so that three runs fit into the 20 jobs a free account runs at once; eight
-  # would save about a minute. The number of parts is also in "Split the tests" above; the check in `test` fails when
-  # the two differ.
+  # One part of the unit tests. Eight parts: two runs fit into the 20 jobs a free account runs at once, and with fewer
+  # a slow runner takes the whole over 15 minutes. The number is also in "Split the tests" above; the check in `test`
+  # fails when the two differ.
   tests:
     needs: compile
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
