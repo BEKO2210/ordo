@@ -1305,7 +1305,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         )
         binding.content.toolbar.contentInsetStartWithNavigation = if (tabletLayout) side else toolbarInsetWithNavigation
         binding.content.toolbar.titleMarginStart = if (tabletLayout) 0 else toolbarTitleMarginStart
-        look?.alignToolbar(titleSide)
         val mini = binding.content.miniPlayer.root
         val params = mini.layoutParams as ViewGroup.MarginLayoutParams
         // A pill over the middle of the list, not a bar with nothing between the title and the buttons.

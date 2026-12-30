@@ -18,6 +18,7 @@
     <style name="Platform.Theme.MaterialFiles" parent="Platform.V23.Theme.MaterialFiles" />
     <style name="Base.Theme.MaterialFiles" parent="Platform.Theme.MaterialFiles">
 
+        <item name="toolbarStyle">@style/Widget.Ordo.Toolbar</item>
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
         <item name="android:colorBackground">?colorSurface</item>
@@ -84,6 +85,7 @@
     <style name="Platform.Theme.MaterialFiles.Immersive" parent="Platform.V23.Theme.MaterialFiles.Immersive" />
     <style name="Base.Theme.MaterialFiles.Immersive" parent="Platform.Theme.MaterialFiles.Immersive">
 
+        <item name="toolbarStyle">@style/Widget.Ordo.Toolbar</item>
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
         <item name="android:colorBackground">?colorSurface</item>

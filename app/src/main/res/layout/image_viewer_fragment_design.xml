@@ -31,8 +31,6 @@
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
             android:minHeight="60dp"
-            android:paddingStart="@dimen/phi_5"
-            android:paddingEnd="9dp"
             android:layout_marginBottom="@dimen/phi_21"
             app:contentInsetStartWithNavigation="60dp"
             android:theme="?actionBarTheme"
@@ -71,25 +69,25 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+            <me.zhanghai.android.files.ui.BarActionButton
                 android:id="@+id/editButton"
                 style="@style/Widget.Ordo.ViewerAction"
                 android:text="@string/edit"
                 app:icon="@drawable/edit_line_icon_24dp" />
 
-            <com.google.android.material.button.MaterialButton
+            <me.zhanghai.android.files.ui.BarActionButton
                 android:id="@+id/shareButton"
                 style="@style/Widget.Ordo.ViewerAction"
                 android:text="@string/share"
                 app:icon="@drawable/share_line_icon_24dp" />
 
-            <com.google.android.material.button.MaterialButton
+            <me.zhanghai.android.files.ui.BarActionButton
                 android:id="@+id/infoButton"
                 style="@style/Widget.Ordo.ViewerAction"
                 android:text="@string/image_viewer_details"
                 app:icon="@drawable/information_line_icon_24dp" />
 
-            <com.google.android.material.button.MaterialButton
+            <me.zhanghai.android.files.ui.BarActionButton
                 android:id="@+id/deleteButton"
                 style="@style/Widget.Ordo.ViewerAction"
                 android:text="@string/delete"

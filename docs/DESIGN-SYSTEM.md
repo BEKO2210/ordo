@@ -36,6 +36,19 @@ und die Barrierefreiheit hängt an diesen Stufen. Ihr Verhältnis zueinander lie
 In jeder Zeile gibt es genau zwei Ebenen: Titel 16 sp (bodyLarge), Info-Text 12 sp (bodySmall, gedämpfte Farbe)
 direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentrennung ist aus; ein Wort wird nie geteilt.
 
+## Titelleisten in beiden Designs
+
+Zurück und das ⋮-Menü haben denselben Abstand zum jeweiligen Rand wie in der Dateiliste.
+Der Toolbar-Stil zentriert die Aktionen im Bereich unter der Statusleiste. Bei beschrifteten
+Auswahlknöpfen zählt die Mitte von Symbol und Wort zusammen. Die Tippfläche bleibt dabei stehen.
+Im PDF-Betrachter haben Dateiname und Seitenangabe je eine Zeile. Ein langer Dateiname wird gekürzt.
+Wenn der Platz für die ausgeschriebene Seitenangabe fehlt, trennt ein Schrägstrich die aktuelle Seite
+von der Gesamtzahl. Bei sehr großen Zahlen kann auch der Pfeil entfallen. Ein Tipp auf die
+Seitenangabe öffnet weiterhin die Seitenauswahl. TalkBack liest die vollständige Angabe vor.
+
+`ToolbarGeometryTest` prüft die gezeichneten Inhalte, die Tippflächen und die Ränder in beiden
+Designs mit Robolectric. Er gleicht die gemessenen Leisten mit den XML-Layouts ab.
+
 ## Das neue Design (1.3.0)
 
 Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schlicht und so angeordnet wie bis 1.2.3: Rand

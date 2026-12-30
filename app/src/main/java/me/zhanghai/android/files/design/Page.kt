@@ -31,7 +31,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePaddingRelative
 import com.google.android.material.appbar.AppBarLayout
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
@@ -99,8 +98,6 @@ fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 3
     toolbar.minimumHeight = dpToDimensionPixelSize(64)
     toolbar.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
     toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60)
-    // The panes of the buttons stand on the margin: they are 40 dp wide in a target of 56 and of 48 dp.
-    toolbar.updatePaddingRelative(start = margin - dpToDimensionPixelSize(8), end = margin - dpToDimensionPixelSize(4))
     toolbar.roundButtons()
     toolbar.keepHeadline(margin, titleSp, oneLine)
 
@@ -115,12 +112,6 @@ fun Toolbar.keepHeadline(margin: Int, sp: Float, oneLine: Boolean = false) {
     val density = resources.displayMetrics.density
     var last: Pair<CharSequence?, Int>? = null
     fun fit() {
-        // The kit stands its buttons at the top of a bar that is taller than they are; here all share one middle.
-        for (child in children) if (child is ImageButton || child is ActionMenuView) {
-            val gravity = (child.layoutParams as Toolbar.LayoutParams).gravity
-            val centred = (gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) or Gravity.CENTER_VERTICAL
-            if (gravity != centred) child.updateLayoutParams<Toolbar.LayoutParams> { this.gravity = centred }
-        }
         // The menu, and what a layout put into the bar.
         val buttons = children.filter { it !is TextView && it !is ImageButton }
             .flatMap { if (it is ActionMenuView) it.children else sequenceOf(it) }.filter { it.isVisible }.sumOf { it.measuredWidth }
@@ -129,7 +120,9 @@ fun Toolbar.keepHeadline(margin: Int, sp: Float, oneLine: Boolean = false) {
         last = now
         // Joined letters come apart with a spacing of their own.
         if (layoutDirection == View.LAYOUT_DIRECTION_RTL) children.filterIsInstance<TextView>().forEach { it.letterSpacing = 0f }
-        asHeadline(sp, sp * 1.2f, buttonsDp = ((2 * margin + buttons) / density).toInt() + 60, oneLine)
+        // The navigation inset may include extra space before a two-line heading.
+        val navigation = maxOf(60, (contentInsetStartWithNavigation / density).toInt())
+        asHeadline(sp, sp * 1.2f, buttonsDp = ((2 * margin + buttons) / density).toInt() + navigation, oneLine)
     }
     fit()
     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post(::fit) }

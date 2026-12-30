@@ -57,6 +57,10 @@
                         android:accessibilityLiveRegion="polite"
                         android:maxLines="1"
                         android:textAppearance="?textAppearanceHeadline6"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeMaxTextSize="20sp"
+                        app:autoSizeStepGranularity="1sp"
                         android:textColor="?colorOnSurface"
                         android:visibility="gone" />
                 </com.google.android.material.appbar.MaterialToolbar>

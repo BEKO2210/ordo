@@ -48,6 +48,7 @@ import me.zhanghai.android.files.design.hideCutNames
 import me.zhanghai.android.files.databinding.VideoLibraryItemBinding
 import me.zhanghai.android.files.databinding.VideoLibraryRowBinding
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.ProcessMemory
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
@@ -152,7 +153,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         musicPlaylistUi.restore(savedInstanceState?.getBundle("musicPlaylistUi"))
         if (Settings.isNewDesign) look = VideoLibraryLook(this, binding)
         val toolbarHeight = binding.toolbar.layoutParams.height
-        val toolbarPaddingTop = binding.toolbar.paddingTop
+        val toolbarPadding = BarPadding(binding.toolbar)
         val folderPaddingLeft = binding.folderScroller.paddingLeft
         val folderPaddingRight = binding.folderScroller.paddingRight
         val emptyPaddingLeft = binding.emptyGroup.paddingLeft
@@ -163,10 +164,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             )
             val bottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            // The new design's margins keep clear of the cutout for the whole screen (VideoLibraryLook.margin).
-            binding.toolbar.updatePadding(
-                left = if (look == null) top.left else 0, top = toolbarPaddingTop + top.top, right = if (look == null) top.right else 0
-            )
+            toolbarPadding.apply(top)
             binding.toolbar.updateLayoutParams { height = toolbarHeight + top.top }
             // In the new design the folders are a row of the list, which keeps clear of the cutout itself.
             if (look == null) binding.folderScroller.updatePadding(

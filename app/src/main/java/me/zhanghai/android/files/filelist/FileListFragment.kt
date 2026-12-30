@@ -478,6 +478,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 activity.getColorByAttr(com.google.android.material.R.attr.colorSurface), activity
             )
         }
+        val row = selectionBar.findViewById<View>(R.id.selectionMoveButton).parent as LinearLayout
+        row.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> row.post { row.fitLabels() } }
         // The bar reaches the screen edge; only its buttons stay clear of the system bars.
         val speedDialInitialBottomMargin =
             (binding.speedDialView.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
@@ -1152,7 +1154,6 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         val error = context.getColorByAttr(androidx.appcompat.R.attr.colorError)
         delete.setTextColor(error)
         delete.iconTint = ColorStateList.valueOf(error)
-        row.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> row.post { row.fitLabels() } }
     }
 
     /** One size for all labels, the largest up to theirs at which the longest one is not cut. */

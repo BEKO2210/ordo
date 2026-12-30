@@ -25,7 +25,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.annotation.ColorInt
-import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
@@ -314,9 +313,6 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         tabs.getChildAt(0).setPaddingRelative(side, 0, side, 0)
     }
 
-    /** The bar's buttons start and end where the page's [side] margins do. */
-    fun alignToolbar(side: Int) = binding.content.toolbar.alignButtons(side)
-
     fun styleRow(row: MusicLibraryRowBinding) = stylePlaylistRow(row)
 
     fun styleAlbum(album: MusicLibraryAlbumBinding) {
@@ -425,15 +421,6 @@ internal fun readable(@ColorInt color: Int, @ColorInt ground: Int): Int {
     val towards = if (ColorUtils.calculateLuminance(ground) < 0.5) Color.WHITE else Color.BLACK
     return generateSequence(color) { ColorUtils.blendARGB(it, towards, 0.1f) }.take(40)
         .firstOrNull { ColorUtils.calculateContrast(it, ground) >= 4.5 } ?: towards
-}
-
-/** Lets a toolbar's buttons begin and end [side] from the edges; around what is seen of them they carry some air themselves. */
-internal fun Toolbar.alignButtons(side: Int, startAirDp: Int = 8, endAirDp: Int = 4) {
-    setContentInsetsRelative(0, 0)
-    contentInsetStartWithNavigation = 0
-    val start = (side - context.dpToDimensionPixelSize(startAirDp)).coerceAtLeast(0)
-    val end = (side - context.dpToDimensionPixelSize(endAirDp)).coerceAtLeast(0)
-    if (paddingStart != start || paddingEnd != end) setPaddingRelative(start, 0, end, 0)
 }
 
 /** A flat panel with a hairline around it, the new design's card in Ordo Music. */

@@ -40,6 +40,7 @@ import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.editor.image.Adjustment
 import me.zhanghai.android.files.editor.image.Tool
+import me.zhanghai.android.files.ui.BarActionColumn
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -169,7 +170,7 @@ private fun ImageView.tint(colour: Int) = ImageViewCompat.setImageTintList(this,
 /** One tool family of the dock: a thin sign and its name; the active one stands in a filled field. [named] is off in the slim rail. */
 @SuppressLint("ViewConstructor")
 internal class StudioToolView(context: Context, name: String, icon: Drawable, private val accent: KindTone, private val named: Boolean = true) :
-    LinearLayout(context) {
+    BarActionColumn(context) {
     private val sign = ImageView(context).apply { setImageDrawable(icon) }
     private val field = View(context).apply {
         background = GradientDrawable().apply { cornerRadius = context.dpToDimension(12); setColor(accent.deep) }
