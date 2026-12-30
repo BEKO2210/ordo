@@ -288,6 +288,7 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#640 PDF viewer: copy, search, full screen, contents, links, passwords](https://github.com/BEKO2210/ordo/pull/640)
 - [\#638 SD cards and servers: files survive a crash or a pulled card](https://github.com/BEKO2210/ordo/pull/638)
 - [\#636 Ordo 1\.5\.2](https://github.com/BEKO2210/ordo/pull/636)
 - [\#637 Website: from which version 8 GB are enough](https://github.com/BEKO2210/ordo/pull/637)
