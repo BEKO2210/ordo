@@ -7,6 +7,7 @@ package me.zhanghai.android.files.player
 
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.AudioFormat
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -17,6 +18,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.PlayerTransferState
+import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
@@ -35,6 +37,8 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.player.cast.CastClient
 import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.cast.CastProtocol
+import me.zhanghai.android.files.player.output.MixerOption
+import me.zhanghai.android.files.player.output.OutputPlan
 import me.zhanghai.android.files.vault.VaultTraces
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -629,6 +633,69 @@ class AudioPlaybackServiceTest {
         val status = soundStatus(session)
         assertFalse(status.getBoolean(AudioPlayerCommands.EXTRA_SONG_BIT_PERFECT))
         assertFalse(status.getBoolean(AudioPlayerCommands.EXTRA_SLEEP_ACTIVE))
+    }
+
+    @Test
+    fun aControllerSpeedIsClampedRememberedAndRestored() {
+        val saved = AudioSettingsStore.read()
+        try {
+            AudioSettingsStore.write(saved.copy(speed = 1f))
+            val session = startService()
+            val callback = session.callback()
+            val other = controllerInfo("com.example.car", trusted = true)
+            assertTrue(
+                callback.onConnect(session, other).availablePlayerCommands
+                    .contains(Player.COMMAND_SET_SPEED_AND_PITCH)
+            )
+
+            session.player.setPlaybackSpeed(2.5f)
+            assertEquals(2.5f, session.player.playbackParameters.speed, 0f)
+            until { AudioSettingsStore.read().speed == 2.5f }
+            assertEquals(
+                AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED,
+                session.player.trackSelectionParameters.audioOffloadPreferences.audioOffloadMode
+            )
+
+            session.player.setPlaybackSpeed(4f)
+            assertEquals(3f, session.player.playbackParameters.speed, 0f)
+            until { AudioSettingsStore.read().speed == 3f }
+
+            session.player.setPlaybackSpeed(0.1f)
+            assertEquals(0.5f, session.player.playbackParameters.speed, 0f)
+            until { AudioSettingsStore.read().speed == 0.5f }
+
+            controller.destroy()
+            val restarted = startService()
+            assertEquals(0.5f, restarted.player.playbackParameters.speed, 0f)
+        } finally {
+            AudioSettingsStore.write(saved)
+        }
+    }
+
+    @Test
+    fun bitPerfectIgnoresASpeedChangeFromAController() {
+        val saved = AudioSettingsStore.read()
+        try {
+            AudioSettingsStore.write(saved.copy(speed = 2.5f, bitPerfectUsb = true))
+            val session = startService()
+            val service = controller.get()
+            val hiRes = AudioPlaybackService::class.java.getDeclaredField("hiRes")
+                .apply { isAccessible = true }.get(service)
+            hiRes.javaClass.getDeclaredField("plan").apply { isAccessible = true }.set(
+                hiRes,
+                OutputPlan.BitPerfect(MixerOption(48_000, AudioFormat.ENCODING_PCM_16BIT, 2, true))
+            )
+            AudioPlaybackService::class.java.getDeclaredMethod("publishOutput")
+                .apply { isAccessible = true }.invoke(service)
+            assertTrue(session.sessionExtras.getBoolean(AudioPlayerCommands.EXTRA_SONG_BIT_PERFECT))
+
+            session.player.setPlaybackSpeed(2f)
+
+            assertEquals(1f, session.player.playbackParameters.speed, 0f)
+            assertEquals(2.5f, AudioSettingsStore.read().speed, 0f)
+        } finally {
+            AudioSettingsStore.write(saved)
+        }
     }
 
     @Test

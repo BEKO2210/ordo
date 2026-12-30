@@ -1291,6 +1291,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s of %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Speed is off in bit-perfect playback</string>
     <string name="audio_player_external_refused">Ordo plays only shared audio from other apps.</string>
     <string name="audio_player_error">This song couldn’t be played.</string>
     <string name="audio_player_connection_error">The player couldn’t be opened.</string>

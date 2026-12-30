@@ -1077,6 +1077,7 @@
     <string name="audio_player_seek_back">−10 秒</string>
     <string name="audio_player_seek_forward">+10 秒</string>
     <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Bit-perfect 播放時速度已關閉</string>
     <string name="audio_player_external_refused">Ordo 只播放其他應用程式共享的音訊。</string>
     <string name="audio_player_error">無法播放這首歌曲。</string>
     <string name="audio_player_connection_error">無法開啟播放器。</string>

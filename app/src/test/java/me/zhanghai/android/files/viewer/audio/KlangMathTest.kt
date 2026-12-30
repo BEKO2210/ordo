@@ -27,9 +27,20 @@ class KlangMathTest {
 
     @Test
     fun speedOptionIsFoundOnlyForExactButtons() {
-        assertEquals(1, KlangMath.speedOptionIndex(1f))
-        assertEquals(0, KlangMath.speedOptionIndex(0.75f))
+        assertEquals(2, KlangMath.speedOptionIndex(1f))
+        assertEquals(1, KlangMath.speedOptionIndex(0.75f))
+        assertEquals(7, KlangMath.speedOptionIndex(3f))
         assertEquals(-1, KlangMath.speedOptionIndex(1.05f))
+    }
+
+    @Test
+    fun remainingPlaybackTimeFollowsTheSpeed() {
+        assertEquals(20_000L, KlangMath.remainingPlaybackMs(20_000L, 1f))
+        assertEquals(10_000L, KlangMath.remainingPlaybackMs(20_000L, 2f))
+        assertEquals(6_666L, KlangMath.remainingPlaybackMs(20_000L, 3f))
+        assertEquals(40_000L, KlangMath.remainingPlaybackMs(20_000L, 0.5f))
+        assertEquals(0L, KlangMath.remainingPlaybackMs(-1L, 2f))
+        assertEquals(20_000L, KlangMath.remainingPlaybackMs(20_000L, Float.NaN))
     }
 
     @Test
