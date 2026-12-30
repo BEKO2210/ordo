@@ -41,7 +41,9 @@ internal class InPlaceWriteJournal(private val directory: File) {
     // Recovery and a new save must exclude each other for this name, even during long reads.
     fun <T> withTarget(target: Path, action: () -> T): T = withReservation(target, action)
 
-    fun write(target: Path, content: ByteArray, writeTo: (Path) -> Unit) = withTarget(target) {
+    fun write(
+        target: Path, content: ByteArray, checkExpected: () -> Unit = {}, writeTo: (Path) -> Unit
+    ) = withTarget(target) {
         recoverTarget(target)
         if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create $directory")
         LinuxCopyMove.syncDirectoryOf(directory.path, requireSync = true)
@@ -94,13 +96,21 @@ internal class InPlaceWriteJournal(private val directory: File) {
             }
             writeRecord(record, fields)
             prepared = true
-            LinuxCopyMove.withLocalNameLock(target) {
-                val current = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
-                if (after.fileKey() != current.fileKey()) throw FileInUseException(target.toString())
-                if (after.size() != current.size() || after.lastModifiedTime() != current.lastModifiedTime()) {
-                    if (target.isLinuxPath) throw FileInUseException(target.toString())
-                    checkBackup()
+            try {
+                // The backup itself may already contain an edit made since the editor checked the file.
+                checkExpected()
+                LinuxCopyMove.withLocalNameLock(target) {
+                    val current = FreshFileAttributes.read { target.readAttributes(BasicFileAttributes::class.java) }
+                    if (after.fileKey() != current.fileKey()) throw FileInUseException(target.toString())
+                    if (after.size() != current.size() || after.lastModifiedTime() != current.lastModifiedTime()) {
+                        if (target.isLinuxPath) throw FileInUseException(target.toString())
+                        checkBackup()
+                    }
                 }
+            } catch (e: Exception) {
+                // We haven't opened the destination for writing. Never restore over this change.
+                LinuxCopyMove.duringCleanup { finish(record, backup) }
+                throw e
             }
             try {
                 writeTo(target)
@@ -135,7 +145,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
             try {
                 val fields = readRecord(record)
                 val target = resolve(fields.getProperty("target"))
-                if (writing.containsKey(target)) continue
+                if (writing.containsKey(target.reservationKey())) continue
                 withTarget(target) {
                     if (backup.name !in live && record.exists()) {
                         synchronized(live) { live += backup.name }
@@ -328,14 +338,18 @@ internal class InPlaceWriteJournal(private val directory: File) {
     companion object {
         private val writing = ConcurrentHashMap<Path, Thread>()
 
+        // Normalize only the reservation key. The provider still resolves the original path.
+        private fun Path.reservationKey() = if (this is ByteStringListPath<*>) normalize() else this
+
         fun <T> withReservation(target: Path, action: () -> T): T {
-            val owner = LinuxCopyMove.withNameLock { writing.putIfAbsent(target, Thread.currentThread()) }
+            val key = target.reservationKey()
+            val owner = LinuxCopyMove.withNameLock { writing.putIfAbsent(key, Thread.currentThread()) }
             if (owner == Thread.currentThread()) return action()
             if (owner != null) throw FileInUseException(target.toString())
             try {
                 return action()
             } finally {
-                writing.remove(target)
+                writing.remove(key)
             }
         }
 
@@ -346,7 +360,7 @@ internal class InPlaceWriteJournal(private val directory: File) {
         }
 
         fun requireAvailable(path: Path) {
-            val owner = writing[path]
+            val owner = writing[path.reservationKey()]
             if (owner != null && owner != Thread.currentThread()) throw FileInUseException(path.toString())
         }
 
