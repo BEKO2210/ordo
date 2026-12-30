@@ -18,6 +18,7 @@ import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
+import com.leinardi.android.speeddial.SpeedDialView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.ai.CommandPlan
@@ -34,6 +35,7 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.settings.BookmarkDirectoryListActivity
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.settings.StandardDirectoryListActivity
 import me.zhanghai.android.files.storage.EditSmbServerActivity
@@ -177,6 +179,34 @@ class WindowsLookTest : NewDesignScreens() {
             .findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerView).scrollToPosition(0)
         // It lies over the folder.
         shoot(activity, "drawer", look, sound = false)
+    }
+
+    /** What "+" offers, the link file (#617) with it, each with its whole name, in both designs. */
+    @Test
+    fun plus() {
+        for (design in listOf("golden", "classic")) {
+            Settings.DESIGN.putValue(design)
+            onEach { look ->
+                val folder = Environment.getExternalStorageDirectory().apply { mkdirs() }
+                val activity = launch<FileListActivity>(FileListActivity.createViewIntent(Paths.get(folder.path)))
+                settle(activity)
+                val dial = activity.findViewById<SpeedDialView>(R.id.speedDialView)
+                dial.visibility = android.view.View.VISIBLE
+                dial.open(false)
+                settle(activity)
+                shoot(activity, "plus-$design", look, sound = false)
+                val label = dial.findViewById<android.view.View>(R.id.action_create_link)
+                    .findViewById<android.widget.TextView>(com.leinardi.android.speeddial.R.id.sd_label)
+                assertEquals(activity.getString(R.string.file_list_action_create_link), label.text.toString())
+                val visible = android.graphics.Rect()
+                assertTrue("$design, $look", label.getGlobalVisibleRect(visible))
+                assertEquals("$design, $look", label.width, visible.width())
+                val layout = label.layout
+                assertEquals("$design, $look", label.text.length, layout.getLineEnd(layout.lineCount - 1))
+                assertEquals("$design, $look", 0, layout.getEllipsisCount(layout.lineCount - 1))
+                assertTrue("$design, $look", layout.height <= label.height - label.compoundPaddingTop - label.compoundPaddingBottom)
+            }
+        }
     }
 
     @Test

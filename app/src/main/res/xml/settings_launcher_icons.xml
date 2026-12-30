@@ -28,6 +28,13 @@
         android:summary="@string/launcher_images_summary"
         android:persistent="false" />
 
+    <SwitchPreferenceCompat
+        android:key="launcher_text"
+        android:icon="@drawable/text_file_icon_white_24dp"
+        android:title="@string/ordo_text_title"
+        android:summary="@string/launcher_text_summary"
+        android:persistent="false" />
+
     <!-- Independent of the launcher icons: an app can sit in the side menu without an icon of its own, and back. -->
     <MultiSelectListPreference
         android:key="@string/pref_key_navigation_apps"

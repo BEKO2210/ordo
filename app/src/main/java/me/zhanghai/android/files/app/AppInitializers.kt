@@ -54,6 +54,7 @@ val appInitializers = listOf(
     ::initializeCoil,
     ::initializeFileSystemProviders,
     ::upgradeApp,
+    ::showNewAppsInMenu,
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,

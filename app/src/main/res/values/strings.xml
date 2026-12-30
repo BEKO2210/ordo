@@ -273,6 +273,19 @@
     <string name="file_create_archive_password">Password (optional)</string>
     <string name="file_add_bookmark_success">Bookmark added</string>
     <string name="file_create_file_title">New file</string>
+    <string name="file_list_action_create_link">Link</string>
+    <string name="file_create_link_title">New link</string>
+    <string name="file_list_title_link_target">Link target</string>
+    <string name="link_target_not_allowed">A link cannot lead there.</string>
+    <string name="link_missing_title">Target not found</string>
+    <string name="link_missing_message">The folder or file this link leads to is not there. It may have been moved, renamed or deleted.</string>
+    <string name="link_unreachable_title">Server not reachable</string>
+    <string name="link_unreachable_message">The server this link leads to is not answering right now. Try again later or choose a new target.</string>
+    <string name="link_broken_title">Link cannot be opened</string>
+    <string name="link_broken_message">This link is damaged, or it leads to a place Ordo does not open through links.</string>
+    <string name="link_choose_target">Choose new target</string>
+    <string name="link_confirm_title">Open this file?</string>
+    <string name="link_confirm_message_format">This link leads to a file that opens in another app or in the installer.\n\nFile: %1$s\nLocation: %2$s</string>
     <string name="file_create_directory_title">New folder</string>
 
     <string name="file_list_title">Files</string>
@@ -767,7 +780,6 @@
     <string name="save_as_title">Save as</string>
     <string name="save_as_error">Error while saving file</string>
     <string name="save_as_success_format">“%1$s” has been saved to “%2$s”</string>
-    <string name="text_editor_title">Text editor</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo only opens shared storage files or content shared by another app.</string>

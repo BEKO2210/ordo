@@ -584,7 +584,6 @@
     <string name="save_as_title">Gardar como</string>
     <string name="save_as_error">Erro ao gardar o ficheiro</string>
     <string name="save_as_success_format">\"%1$s\" foi gardado en \"%2$s\"</string>
-    <string name="text_editor_title">Editor de texto</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Gardado</string>

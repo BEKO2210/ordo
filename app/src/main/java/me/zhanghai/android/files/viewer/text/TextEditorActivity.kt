@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.app.ActivityManager
 import android.app.Dialog
 import android.content.ComponentName
 import android.content.Context
@@ -18,6 +19,7 @@ import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.view.View
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
@@ -32,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -40,13 +43,18 @@ import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
@@ -59,7 +67,10 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 import me.zhanghai.android.files.viewer.image.debugVaultTimeoutOverride
 import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
+import me.zhanghai.android.files.viewer.Renamed
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 
 class TextEditorActivity : AppActivity(), PageActivity {
     private lateinit var fragment: TextEditorFragment
@@ -73,9 +84,12 @@ class TextEditorActivity : AppActivity(), PageActivity {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Until there is a file to name.
+        setTitle(R.string.ordo_text_title)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
 
+        intent.extraPath?.let(::describeCard)
         // Same as VaultActivity: screenshots and the recent-apps preview stay empty outside debug builds.
         if (shouldSecureViewer(BuildConfig.DEBUG, intent.extraPathUriStrings, packageName)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -145,6 +159,28 @@ class TextEditorActivity : AppActivity(), PageActivity {
         if (validationAccepted) addEditorFragment()
     }
 
+    /** This text was opened as a document from Ordo Text: it has a card of its own, and back leads there. */
+    val isDocument: Boolean
+        get() = internalLaunch && intent.getBooleanExtra(EXTRA_DOCUMENT, false)
+
+    /** The card of a document carries the name of its [file]; without one only that of Ordo Text. */
+    @Suppress("DEPRECATION")
+    fun describeCard(file: Path?) {
+        if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false)) return
+        setTaskDescription(ActivityManager.TaskDescription(
+            file?.fileName?.toString() ?: getString(R.string.ordo_text_title), getDrawable(R.mipmap.ic_launcher_text)!!.toBitmap(96, 96)
+        ))
+    }
+
+    fun leave() {
+        if (isDocument) {
+            startActivitySafe(Intent(this, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finishAndRemoveTask()
+        } else {
+            finish()
+        }
+    }
+
     private fun cover(uri: URI) {
         coveredFor = uri
         fragment.view?.visibility = View.INVISIBLE
@@ -181,6 +217,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
         intent.removeExtra(EXTRA_PATH_URI)
         intent.removeExtra(DocumentsContractCompat.EXTRA_INITIAL_URI)
         intent.removeExtra(EXTRA_ABSOLUTE_PATH)
+        intent.removeExtra(EXTRA_DRAFT)
         val uri = intent.data?.let(::normalizedUri)
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -296,6 +333,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
             return
         }
         fragment = TextEditorFragment().putArgs(validatedArgs ?: return)
+        // Taken out of the intents of others (validateLaunch).
+        fragment.requireArguments().putString(ARG_DRAFT, intent.getStringExtra(EXTRA_DRAFT))
         supportFragmentManager.commit { add(android.R.id.content, fragment) }
         validationAccepted = false
     }
@@ -316,50 +355,136 @@ class TextEditorActivity : AppActivity(), PageActivity {
             pdfs.remove(viewer)
         }
 
-        internal fun checkDraft(path: Path) {
-            if (editors.values.any { it.isTextChanged.value && it.file.value.toUri() == path.toUri() }) {
-                throw FileInUseException(path.toString())
-            }
+        /** Refuses if a window or a draft holds unsaved text that is, or may be, of [path], but for those said to be not its. Not on the main thread. */
+        internal fun requireNoDraft(path: Path, notIts: Set<String>) {
+            val place = TextPlace(path)
+            val typed = TextEditorViewModel.windows.filter { it.isTextChanged.value && it.known.mayBe(place) }.map { it.ownDraft }
+            val drafts = TextDrafts.holds(path, notIts) + (typed - notIts)
+            if (drafts.isNotEmpty()) throw UnsavedTextException(path.toString(), drafts)
         }
 
         // Called after encryption, before taking the name lock. Stop typing between the last
         // draft check and unlink. A failed unlink must leave the editor usable.
-        internal fun prepareVaultMove(path: Path) {
+        internal fun prepareVaultMove(path: Path, notIts: Set<String> = emptySet()) {
             val uri = path.toUri()
             if (!moving.add(uri)) throw FileInUseException(path.toString())
+            var isPrepared = false
             try {
-                if (pdfs.containsValue(uri) || editors.values.any { it.file.value.toUri() == uri }) {
+                TextDrafts.stopKeeping(path, notIts)
+                val place = TextPlace(path)
+                val open = editors.filterValues { it.ownDraft !in notIts && it.known.couldBe(place) }
+                if (pdfs.containsValue(uri) || open.isNotEmpty()) {
                     runBlocking(Dispatchers.Main.immediate) {
-                        checkDraft(path)
-                        for ((editor, model) in editors) if (model.file.value.toUri() == uri) editor.cover(uri)
+                        fun checkText() {
+                            val typed = open.values.filter { it.isTextChanged.value }.map { it.ownDraft }
+                            if (typed.isNotEmpty()) throw UnsavedTextException(path.toString(), typed.toSet())
+                        }
+                        checkText()
+                        for (editor in open.keys) editor.cover(uri)
                         for ((viewer, document) in pdfs) if (document == uri) viewer.coverForVault()
+                        // A letter typed right before may still be on its way from the page.
+                        for (editor in open.keys) if (!editor.fragment.settle()) throw FileInUseException(path.toString())
+                        checkText()
                     }
                 }
-            } catch (e: Exception) {
-                finishVaultMove(path, false)
-                throw e
+                // Also of an editor that was left since the move began.
+                requireNoDraft(path, notIts)
+                isPrepared = true
+            } finally {
+                if (!isPrepared) finishVaultMove(path, false)
             }
         }
 
         internal fun finishVaultMove(path: Path, moved: Boolean) {
             val uri = path.toUri()
             moving.remove(uri)
+            TextDrafts.resumeKeeping(path, moved)
+            if (moved) forgetInWindows(path)
             if (editors.isEmpty() && !pdfs.containsValue(uri)) return
             mainExecutor.execute {
                 for ((viewer, document) in pdfs) if (document == uri) viewer.finishVaultMove(moved)
-                for ((editor, model) in editors) {
+                for (editor in editors.keys) {
                     if (editor.coveredFor != uri) continue
                     editor.coveredFor = null
-                    if (moved && model.file.value.toUri() == uri) {
+                    if (moved) {
                         editor.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         editor.window.decorView.visibility = View.INVISIBLE
-                        editor.finish()
+                        editor.describeCard(null)
+                        if (editor.isDocument) editor.finishAndRemoveTask() else editor.finish()
                     } else {
                         editor.fragment.view?.visibility = View.VISIBLE
                         editor.findViewById<View>(R.id.textEdit)?.isEnabled = true
                     }
                 }
             }
+        }
+
+        /** What still shows or names a file that is in the vault now: lists, previews, and the cards of windows whose process has ended. */
+        private fun forgetInWindows(path: Path) {
+            val name = nameOf(path)
+            // Queued: the job may have been cancelled right after the file was moved.
+            TextPlaceStore(application).scheduleRename { Renamed.of(it, name, null) }
+            TextHomeViewModel.gone.update { it + 1 }
+            val type = MimeType.guessFromPath(path.toString())
+            if (type.isImage) mainExecutor.execute { for (editor in editors.keys) editor.fragment.forgetPictures() }
+            if (type.isTextEditorType()) removeOldCards(path)
+        }
+
+        /** The cards of [file] whose windows ended with their process. What was typed there is a draft, so nothing is lost with them. */
+        private fun removeOldCards(file: Path) {
+            for (task in application.getSystemService(ActivityManager::class.java).appTasks) try {
+                val info = task.taskInfo ?: continue
+                val intent = info.baseIntent
+                if (editors.keys.none { it.taskId == info.id } && intent.component?.className == TextEditorActivity::class.java.name &&
+                    intent.extraPath?.let(::nameOf) == nameOf(file)) task.finishAndRemoveTask()
+            } catch (e: IllegalArgumentException) {
+                // Gone meanwhile.
+            }
+        }
+
+        private fun fileOf(draft: String, near: Path): Path? = TextEditorViewModel.windows.find { it.ownDraft == draft }?.file?.value
+            ?: TextDrafts.find(near, draft).find { it.id == draft }?.file
+
+        /** What tells the [draft] that keeps [file] out of the vault from others: how it reads, its name and its place. */
+        internal fun describe(draft: String, file: Path): String {
+            val text = TextDrafts.read(draft)?.run { lineAt(text, line) }.orEmpty()
+            return listOfNotNull(text.takeIf { it.isNotEmpty() }?.let { "„$it“" }, fileOf(draft, file)?.let(::readable)).joinToString("\n")
+        }
+
+        /** Shows the [draft] that keeps [file] out of the vault: there it can be saved or thrown away. */
+        internal fun showUnsaved(context: Context, file: Path, draft: String) {
+            val its = fileOf(draft, file)
+            if (its != null) openDocument(context, its, draft)
+            else context.startActivitySafe(Intent(context, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+
+        private const val EXTRA_DOCUMENT = "me.zhanghai.android.files.viewer.text.extra.DOCUMENT"
+
+        private const val EXTRA_DRAFT = "me.zhanghai.android.files.viewer.text.extra.DRAFT"
+
+        /**
+         * Opens [file] beside whatever else is open. If it is open like this already, its card comes to the front as it is. With a [draft] it is
+         * the window of that one which comes, wherever it is, or a new one that takes it over.
+         */
+        internal fun openDocument(context: Context, file: Path, draft: String? = null) {
+            val window = draft?.let { editors.entries.find { (_, model) -> model.ownDraft == draft } }?.key
+            if (window != null) {
+                context.getSystemService(ActivityManager::class.java).appTasks.find { it.taskInfo?.id == window.taskId }?.let {
+                    it.moveToFront()
+                    return
+                }
+            }
+            val intent = file.createOpenIntent(MimeType.guessFromPath(file.toString()))
+                .setClass(context, TextEditorActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT).putExtra(EXTRA_DOCUMENT, true)
+            if (draft != null) {
+                removeOldCards(file)
+                // A window of the same file that is there stands for another draft.
+                intent.putExtra(EXTRA_DRAFT, draft).addFlags(Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+            }
+            intent.extraPath = file
+            markInternal(intent)
+            context.startActivitySafe(intent)
         }
 
         internal fun markInternal(intent: Intent) {

@@ -628,7 +628,6 @@
     <string name="navigation_app_subtitle">প্লেয়ার ও লাইব্রেরি</string>
     <string name="launcher_images_label">Ordo ছবি</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">নোটস</string>
     <string name="launcher_music_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার মিউজিক লাইব্রেরিতে</string>
     <string name="launcher_video_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার সব ভিডিওতে</string>
     <string name="launcher_images_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার ছবি ও এডিটরে</string>
@@ -776,6 +775,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">ক্র্যাশ রিপোর্টের অপশন</string>
     <string name="settings_offer_crash_reports_summary">Ordo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে, ইমেইলে রিপোর্ট পাঠাবেন কি না তা একবার জিজ্ঞাসা করবে। আপনার ট্যাপ ছাড়া কিছুই পাঠানো হয় না।</string>
@@ -953,6 +953,19 @@
     <string name="file_create_archive_password">পাসওয়ার্ড (ঐচ্ছিক)</string>
     <string name="file_add_bookmark_success">বুকমার্ক যোগ করা হয়েছে</string>
     <string name="file_create_file_title">নতুন ফাইল</string>
+    <string name="file_list_action_create_link">লিংক</string>
+    <string name="file_create_link_title">নতুন লিংক</string>
+    <string name="file_list_title_link_target">লিংকের গন্তব্য</string>
+    <string name="link_target_not_allowed">লিংক সেখানে নিয়ে যেতে পারে না।</string>
+    <string name="link_missing_title">গন্তব্য পাওয়া যায়নি</string>
+    <string name="link_missing_message">এই লিংক যে ফোল্ডার বা ফাইলে নিয়ে যায় সেটি সেখানে নেই। হয়তো সেটি সরানো, নাম বদলানো বা মুছে ফেলা হয়েছে।</string>
+    <string name="link_unreachable_title">সার্ভারে পৌঁছানো যাচ্ছে না</string>
+    <string name="link_unreachable_message">এই লিংক যে সার্ভারে নিয়ে যায় সেটি এখন সাড়া দিচ্ছে না। পরে আবার চেষ্টা করুন বা নতুন গন্তব্য বেছে নিন।</string>
+    <string name="link_broken_title">লিংকটি খোলা যাচ্ছে না</string>
+    <string name="link_broken_message">এই লিংকটি ক্ষতিগ্রস্ত, অথবা এমন জায়গায় নিয়ে যায় যা Ordo লিংক থেকে খোলে না।</string>
+    <string name="link_choose_target">নতুন গন্তব্য বেছে নিন</string>
+    <string name="link_confirm_title">এই ফাইলটি খুলবেন?</string>
+    <string name="link_confirm_message_format">এই লিংক এমন একটি ফাইলে নিয়ে যায় যা অন্য অ্যাপে বা ইনস্টলারে খোলে।\n\nফাইল: %1$s\nঅবস্থান: %2$s</string>
     <string name="file_create_directory_title">নতুন ফোল্ডার</string>
     <string name="file_list_title">ফাইল</string>
     <string name="file_list_title_create_file">ফাইল সেভ করুন</string>
@@ -1280,7 +1293,6 @@
     <string name="save_as_title">এই নামে সেভ করুন</string>
     <string name="save_as_error">ফাইল সেভ করতে সমস্যা হয়েছে</string>
     <string name="save_as_success_format">“%2$s”-এ “%1$s” সেভ করা হয়েছে</string>
-    <string name="text_editor_title">টেক্সট এডিটর</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo শুধু শেয়ার্ড স্টোরেজের ফাইল বা অন্য অ্যাপ থেকে শেয়ার করা কনটেন্ট খোলে।</string>

@@ -136,6 +136,18 @@ class LogCheck(unittest.TestCase):
         self.assertEqual([], logcheck.findings(text))
         self.assertEqual(1, len(logcheck.report(text)))
 
+    def test_a_context_the_webview_itself_misuses_is_info_only(self):
+        def text(caller):
+            return "\n".join("12-22 16:41:00.000  1  2 D StrictMode: " + line for line in (
+                "StrictMode policy violation: " + logcheck.CONTEXT + ": The API:ViewConfiguration needs a proper configuration.",
+                "\tat android.os.StrictMode.assertConfigurationContext(StrictMode.java:2296)",
+                "\tat android.view.ViewConfiguration.get(ViewConfiguration.java:526)", caller,
+                "\tat me.zhanghai.android.files.viewer.text.TextEditorPage$Companion.create(TextEditorPage.kt:348)"))
+        webview = text("\tat Ky0.<init>(chromium-TrichromeWebViewGoogle6432.apk-stable-541412334:8)")
+        self.assertEqual([], logcheck.findings(webview))
+        self.assertEqual(1, len(logcheck.report(webview)))
+        self.assertEqual(1, len(logcheck.findings(text("\tat com.other.View.<init>(View.kt:3)"))))
+
     def test_short_disk_read_or_write_is_info_only(self):
         for kind in ("DiskRead", "DiskWrite"):
             short = STRICT.replace("~duration=150 ms", "~duration=99 ms").replace("DiskRead", kind)
@@ -241,6 +253,48 @@ class UiFind(unittest.TestCase):
 
     def test_partial_line_does_not_match(self):
         self.assertFalse(self.has("com.example"))
+
+
+    def screen(self, xml, *command):
+        """ui.py on a device whose screen is [xml]."""
+        with tempfile.TemporaryDirectory() as home:
+            with open(os.path.join(home, "screen.xml"), "w") as f:
+                f.write(xml)
+            adb = os.path.join(home, "adb")
+            with open(adb, "w") as f:
+                f.write('#!/bin/sh\ncat "$(dirname "$0")/screen.xml"\n')
+            os.chmod(adb, 0o755)
+            return subprocess.run([sys.executable, os.path.join(HERE, "ui.py"), "SER", *command],
+                                  env=dict(os.environ, HOME=home, ADB=adb, E2E_HAND=""), capture_output=True, text=True)
+
+    def test_a_text_with_an_angle_bracket_does_not_end_its_node(self):
+        # As uiautomator writes a WebView: "<" and quotes escaped, ">" not (Ordo Text, Tab S9 Ultra, 29.12.2026).
+        def one(text, desc="", **state):
+            flags = {"checkable": "false", "checked": "false", "enabled": "true", **state}
+            return (f'<node index="0" text="{text}" resource-id="" class="v" package="p" content-desc="{desc}" ' +
+                    " ".join(f'{k}="{v}"' for k, v in flags.items()) + ' bounds="[0,0][100,100]"/>')
+        body = (one("&lt;h1>big&lt;/h1>\n&quot;x&quot; > 1") + one("", "Undo", enabled="false") + one("a > b", "Redo") +
+                one("Wrap > lines") + one("", checkable="true", checked="true"))
+        for name, xml in (("well-formed", f"<hierarchy>{body}</hierarchy>"), ("broken", f"<hierarchy>{body}<b></hierarchy>")):
+            with self.subTest(name):
+                for command, code in ((("disabled", "Undo"), 0), (("disabled", "Redo"), 1), (("disabled", "a > b"), 1),
+                                      (("checked", "Wrap > lines"), 0)):
+                    result = self.screen(xml, *command)
+                    self.assertEqual((code, ""), (result.returncode, result.stderr), command)
+
+
+class KeyboardWindow(unittest.TestCase):
+    def test_a_surface_left_over_is_no_keyboard(self):
+        def hidden(*flags):
+            script = ('eval "$(sed -n "/^ime_window_hidden()/,/^}/p" "$1/lib.sh")"; a() { printf "%s\\n" "  Window #1 Window{1 u0 InputMethod}:" "$FLAGS" '
+                      '"  Window #2 Window{2 u0 app}:" "isVisible=true mHasSurface=true"; }; ime_window_hidden')
+            return subprocess.run(["bash", "-c", script, "bash", HERE], capture_output=True,
+                                  env=dict(os.environ, ADB="true", FLAGS="\n".join(flags))).returncode == 0
+        self.assertTrue(hidden("mHasSurface=true", "isOnScreen=true", "isVisible=false"))
+        self.assertFalse(hidden("mHasSurface=true", "isVisible=true"))
+        self.assertTrue(hidden("mHasSurface=false"))
+        self.assertFalse(hidden("mHasSurface=true"))
+        self.assertFalse(hidden("nothing"))
 
 
 class CrashFilter(unittest.TestCase):

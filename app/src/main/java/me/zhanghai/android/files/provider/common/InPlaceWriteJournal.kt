@@ -207,6 +207,33 @@ internal class InPlaceWriteJournal(private val directory: File) {
         }
     }
 
+    /** The copies that a cut-off save left behind, each with its record. */
+    private fun kept(): List<Pair<File, Properties>> = directory.listFiles().orEmpty().filter { it.name.endsWith(".old.record") }
+        .map { it to readRecord(it) }.filter { (_, fields) -> fields.getProperty("kept") == "true" }
+
+    /** Hands every kept copy of [target], known by [isIt] under any name, to [take] and deletes it then: beside a file of the vault it would show what is in it. */
+    fun takeKept(target: Path, isIt: (Path) -> Boolean, take: (InputStream) -> Unit) = withTarget(target) {
+        recoverTarget(target)
+        for ((record, fields) in kept()) {
+            if (!isIt(fields.getProperty("target").toJournalPath())) continue
+            val backup = File(directory, record.name.removeSuffix(".record"))
+            if (backup.exists()) FileInputStream(backup).use(take)
+            finish(record, backup)
+            NotificationManagerCompat.from(application).cancel(backup.path, NotificationIds.FILE_JOB_INTERRUPTED)
+        }
+    }
+
+    /** The copies kept of what was moved belong to it under its new name, which [renamed] tells; null for what was not moved. */
+    fun renameKept(renamed: (Path) -> Path?) {
+        for ((record, fields) in kept()) try {
+            val target = renamed(fields.getProperty("target").toJournalPath()) ?: continue
+            fields.setProperty("target", target.toJournalString())
+            writeRecord(record, fields)
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+    }
+
     private fun restore(
         target: Path, record: File, backup: File, fields: Properties, written: ByteArray? = null
     ) {

@@ -628,7 +628,6 @@
     <string name="navigation_app_subtitle">प्लेयर और लाइब्रेरी</string>
     <string name="launcher_images_label">Ordo Images</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">नोट्स</string>
     <string name="launcher_music_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपकी म्यूज़िक लाइब्रेरी के लिए</string>
     <string name="launcher_video_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपके सभी वीडियो के लिए</string>
     <string name="launcher_images_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपकी तस्वीरों और एडिटर के लिए</string>
@@ -776,6 +775,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">क्रैश रिपोर्ट का विकल्प दें</string>
     <string name="settings_offer_crash_reports_summary">Ordo के अचानक बंद होने के बाद, एक बार पूछें कि क्या ईमेल से रिपोर्ट भेजनी है। आपके टैप किए बिना कुछ भी नहीं भेजा जाता।</string>
@@ -953,6 +953,19 @@
     <string name="file_create_archive_password">पासवर्ड (वैकल्पिक)</string>
     <string name="file_add_bookmark_success">बुकमार्क जोड़ा गया</string>
     <string name="file_create_file_title">नई फ़ाइल</string>
+    <string name="file_list_action_create_link">लिंक</string>
+    <string name="file_create_link_title">नया लिंक</string>
+    <string name="file_list_title_link_target">लिंक का लक्ष्य</string>
+    <string name="link_target_not_allowed">लिंक वहाँ नहीं ले जा सकता।</string>
+    <string name="link_missing_title">लक्ष्य नहीं मिला</string>
+    <string name="link_missing_message">जिस फ़ोल्डर या फ़ाइल पर यह लिंक ले जाता है, वह वहाँ नहीं है। हो सकता है उसे कहीं और ले जाया गया हो, उसका नाम बदला गया हो या उसे हटा दिया गया हो।</string>
+    <string name="link_unreachable_title">सर्वर तक पहुँच नहीं है</string>
+    <string name="link_unreachable_message">जिस सर्वर पर यह लिंक ले जाता है, वह अभी जवाब नहीं दे रहा है। बाद में फिर कोशिश करें या नया लक्ष्य चुनें।</string>
+    <string name="link_broken_title">लिंक नहीं खोला जा सकता</string>
+    <string name="link_broken_message">यह लिंक ख़राब है या ऐसी जगह ले जाता है जिसे Ordo लिंक से नहीं खोलता।</string>
+    <string name="link_choose_target">नया लक्ष्य चुनें</string>
+    <string name="link_confirm_title">यह फ़ाइल खोलें?</string>
+    <string name="link_confirm_message_format">यह लिंक ऐसी फ़ाइल पर ले जाता है जो किसी दूसरे ऐप या इंस्टॉलर में खुलती है।\n\nफ़ाइल: %1$s\nस्थान: %2$s</string>
     <string name="file_create_directory_title">नया फ़ोल्डर</string>
     <string name="file_list_title">फ़ाइलें</string>
     <string name="file_list_title_create_file">फ़ाइल सेव करें</string>
@@ -1280,7 +1293,6 @@
     <string name="save_as_title">इस रूप में सेव करें</string>
     <string name="save_as_error">फ़ाइल सेव करते समय गड़बड़ी हुई</string>
     <string name="save_as_success_format">“%1$s” को “%2$s” में सेव कर दिया गया है</string>
-    <string name="text_editor_title">टेक्स्ट एडिटर</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo केवल सामान्य स्टोरेज की फ़ाइलें या किसी दूसरे ऐप द्वारा शेयर की गई सामग्री ही खोलता है।</string>

@@ -1,7 +1,8 @@
-Ordo 1.4.2:
-• KI-Befehle wählen genauer aus („lösche 3 Dateien“ nahm den ganzen Ordner) und fragen bei unklaren Ordnern nach
-• Kategorien: Einmal zurückwischen führt zur Startseite, egal welcher Startordner eingestellt ist
-• Server und andere Speicher direkt in der Liste entfernen, mit Rückgängig
-• SD-Karten öffnen auf Android 7 bis 10 ohne Root. Für Änderungen fragt Ordo einmal
-• Neues Bild für das Tempo bei Musik und Video
-• Suche: Der +-Knopf verdeckt das Menü nicht mehr
+Ordo 1.5.0:
+• Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Nicht gespeicherter Text bleibt erhalten, auch nach einem Absturz
+• Verweise: kleine Dateien, die einen anderen Ordner oder eine Datei öffnen
+• KI-Befehle wählen genauer aus und fragen bei unklaren Ordnern nach
+• Einmal zurückwischen führt aus jeder Kategorie zur Startseite
+• Server und Speicher direkt in der Liste entfernen
+• SD-Karten auf Android 7 bis 10 ohne Root
+• Neues Bild für das Tempo

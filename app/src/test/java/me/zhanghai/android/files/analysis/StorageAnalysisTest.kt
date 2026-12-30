@@ -90,6 +90,19 @@ class StorageAnalysisTest {
     }
 
     @Test
+    fun aLinkFileCountsForItselfAndDoesNotHideItsTarget() {
+        val root = Files.createTempDirectory("ordo-link-file").toFile()
+        val big = root.resolve("heavy.bin").apply { writeBytes(ByteArray(50_000)) }
+        val link = root.resolve("heavy.ordolink").apply { writeText("ordo-link 1\n${big.toURI()}\n") }
+        try {
+            val scanned = StorageAnalysis.scan(root, { false }) {}
+            assertEquals(mapOf(big.path to 50_000L, link.path to link.length()), scanned.associate { it.path to it.size })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun scanSkipsFileAndDirectoryLinksWithoutCallingTheirParentEmpty() {
         val root = Files.createTempDirectory("ordo-links").toFile()
         val links = root.resolve("links").apply { mkdir() }

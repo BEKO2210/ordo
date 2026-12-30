@@ -103,6 +103,7 @@ import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.util.viewModels
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
 class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
@@ -814,7 +815,8 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
                 startActivity(
                     AnalysisActivity.createIntent(context, Environment.getExternalStorageDirectory().absolutePath)
                 )
-            }
+            },
+            tile(HomeTiles.TEXT, null) { startActivity(TextLauncherActivity::class.createIntent()) }
         )
     }
 

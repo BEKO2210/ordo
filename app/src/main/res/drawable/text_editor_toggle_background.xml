@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 34 dp high in a target of 48, like the other buttons of a bar. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?colorControlHighlight">
+    <item android:bottom="7dp" android:end="3dp" android:start="3dp" android:top="7dp">
+        <selector>
+            <item android:state_checked="true">
+                <shape>
+                    <corners android:radius="@dimen/phi_13" />
+                    <solid android:color="?colorPrimary" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="@dimen/phi_13" />
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask" android:bottom="7dp" android:end="3dp" android:start="3dp" android:top="7dp">
+        <shape>
+            <corners android:radius="@dimen/phi_13" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>

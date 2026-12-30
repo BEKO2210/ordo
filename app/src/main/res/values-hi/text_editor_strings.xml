@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">एडिटर ने जवाब देना बंद कर दिया। नीचे अपना टेक्स्ट जांचें, फिर दोबारा सेव करें।</string>
+    <string name="text_editor_find">ढूंढें और बदलें</string>
+    <string name="text_editor_find_hint">ढूंढें</string>
+    <string name="text_editor_replace_hint">इससे बदलें</string>
+    <string name="text_editor_replace_all">सभी बदलें</string>
+    <string name="text_editor_match_case">बड़े-छोटे अक्षर मिलाएं</string>
+    <string name="text_editor_whole_word">पूरा शब्द</string>
+    <string name="text_editor_next_match">अगला मिलान</string>
+    <string name="text_editor_previous_match">पिछला मिलान</string>
+    <string name="text_editor_no_match">कोई मिलान नहीं</string>
+    <string name="text_editor_bad_expression">यह एक्सप्रेशन मान्य नहीं है</string>
+    <string name="text_editor_go_to_line">लाइन पर जाएं</string>
+    <string name="text_editor_line">लाइन</string>
+    <string name="text_editor_line_numbers">लाइन नंबर</string>
+    <string name="text_editor_wrap">लाइन रैप करें</string>
+    <string name="text_editor_text_size">टेक्स्ट का साइज़</string>
+    <string name="text_editor_indent">इंडेंट बढ़ाएं</string>
+    <string name="text_editor_outdent">इंडेंट घटाएं</string>
+    <string name="text_editor_draft_lost">इस विंडो का बिना सहेजा टेक्स्ट अब नहीं है। वह किसी दूसरी विंडो में सहेजा या छोड़ा गया, या सुरक्षित नहीं रखा जा सका। आगे बढ़ने से पहले फ़ाइल जाँचें।</string>
+    <string name="text_editor_preview">पूर्वावलोकन</string>
+    <string name="text_editor_write">टेक्स्ट बदलें</string>
+    <string name="text_editor_beside">टेक्स्ट और पूर्वावलोकन साथ-साथ</string>
+    <string name="text_editor_bold">बोल्ड</string>
+    <string name="text_editor_heading">शीर्षक</string>
+    <string name="text_editor_list">सूची</string>
+    <string name="text_editor_task">कार्य</string>
+    <string name="text_editor_link">लिंक</string>
+    <string name="text_editor_table">टेबल</string>
+    <string name="text_editor_open_link">यह लिंक खोलें?</string>
+    <string name="text_editor_draft_back">आपके बिना सहेजे बदलाव वापस आ गए हैं</string>
+    <string name="text_editor_draft_ask">इस फ़ाइल का बिना सहेजा टेक्स्ट है, और फ़ाइल तब से बदली हो सकती है। आप जो भी चुनें, कुछ भी नहीं मिटेगा: टेक्स्ट Ordo Text में “सेव नहीं हुआ” के नीचे मिलेगा।</string>
+    <string name="text_editor_draft_show">टेक्स्ट देखें</string>
+    <string name="text_editor_draft_file">मौजूदा फ़ाइल</string>
+    <string name="text_editor_draft_more">इस फ़ाइल का और भी बिना सहेजा टेक्स्ट है। वह Ordo Text में “सेव नहीं हुआ” के नीचे मिलेगा।</string>
+    <string name="text_editor_draft_failed">आपका बिना सहेजा टेक्स्ट सुरक्षित नहीं रखा जा सका। बाहर जाने से पहले फ़ाइल सहेजें।</string>
+    <string name="text_editor_draft_older">आपने आख़िर में जो लिखा, वह सुरक्षित नहीं रखा जा सका: यह आपके बिना सहेजे टेक्स्ट का पुराना रूप है।</string>
+    <string name="text_editor_size_limit">Ordo Text 1 MB तक के टेक्स्ट सहेजता है, और यह लगभग उतना ही बड़ा या उससे बड़ा है। कुछ भी नहीं खोया है: इसे छोटा करें या इसका कुछ हिस्सा दूसरी फ़ाइल में ले जाएँ।</string>
+    <string name="text_editor_draft_not_its">इस फ़ाइल का नहीं</string>
+    <string name="text_editor_drafts_left">पूछने के लिए बाकी टेक्स्ट: %1$d</string>
+    <string name="text_editor_draft_undeleted">बिना सहेजा टेक्स्ट मिटाया नहीं जा सका। वह “सेव नहीं हुआ” के नीचे बना रहेगा।</string>
+    <string name="text_home_notes">नोट्स</string>
+    <string name="text_home_code">कोड और डेटा</string>
+    <string name="text_home_logs">लॉग</string>
+    <string name="text_home_all">सभी</string>
+    <string name="text_home_folders">फ़ोल्डर</string>
+    <string name="text_home_edited">हाल ही में बदले गए</string>
+    <string name="text_home_line">लाइन %1$s</string>
+    <string name="text_home_access">स्टोरेज का ऐक्सेस दें ताकि Ordo आपके टेक्स्ट ढूंढ सके।</string>
+    <string name="text_home_empty">इस डिवाइस पर अभी कोई टेक्स्ट नहीं है। लिखने के लिए प्लस पर टैप करें।</string>
+    <string name="text_home_search_hint">नाम और टेक्स्ट में खोजें</string>
+    <string name="text_home_new">नया टेक्स्ट</string>
+    <string name="text_home_new_name">नया नोट</string>
+    <string name="text_home_discard_message">आपने जो लिखा पर सहेजा नहीं, वह खो जाएगा। फ़ाइल जैसी है वैसी ही रहेगी।</string>
+    <string name="navigation_text_subtitle">नोट्स और कोड</string>
+    <string name="launcher_text_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपके टेक्स्ट तक</string>
+    <string name="settings_text_writing">लिखना</string>
+    <string name="settings_text_wrap_summary">बंद: लंबी लाइनें किनारे की ओर चलती रहती हैं</string>
+    <string name="settings_text_remember">बदले गए टेक्स्ट याद रखें</string>
+    <string name="settings_text_remember_summary">“हाल ही में बदले गए” आपको उसी लाइन पर वापस ले जाता है। छिपी हुई और वॉल्ट की फ़ाइलें यहाँ कभी नहीं दिखतीं।</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d टेक्स्ट</item>
+        <item quantity="other">%d टेक्स्ट</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text में बिना सहेजा टेक्स्ट है जो इस फ़ाइल का है या हो सकता है। उसे सहेजें या छोड़ें, फिर दोबारा कोशिश करें।</string>
+    <string name="text_editor_link_unseen">यह लिंक नहीं खोला जाएगा: इसका पता छिपाता है कि यह कहाँ जाता है।</string>
+    <string name="text_editor_link_host">%1$s पर जाता है</string>
+</resources>

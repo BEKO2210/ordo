@@ -269,6 +269,8 @@ class TextEditorScreenTest {
     @Test
     fun backWithoutChangesJustCloses() {
         val activity = open(textFile("a.txt", "x".toByteArray()))
+        // Not only after the first letter: that callback would lie above the keyboard's (Android 13 and newer).
+        assertTrue(activity.onBackPressedDispatcher.hasEnabledCallbacks())
         activity.onBackPressedDispatcher.onBackPressed()
         idle()
         assertTrue(activity.isFinishing)
@@ -374,7 +376,7 @@ class TextEditorScreenTest {
     /** Android ends the process in the background: only the saved state is left, and that holds no large text. */
     @Test
     fun typedTextSurvivesTheEndOfTheProcessWhateverItsSize() {
-        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val drafts = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "text-drafts")
         for ((name, typed) in listOf("small.txt" to "getippt", "large.txt" to "Zeile\n".repeat(50_000))) {
             val file = textFile(name, "eins".toByteArray())
             val activity = open(file)
@@ -393,8 +395,9 @@ class TextEditorScreenTest {
             assertEquals("*$name", next.title.toString())
             assertEquals("eins", file.readText())
 
-            next.finish()
+            (next.supportFragmentManager.fragments.first() as TextEditorFragment).finish()
             controllers.last().pause().stop().destroy()
+            TextDrafts.drain()
             assertEquals(emptyList<String>(), drafts.list().orEmpty().toList())
         }
     }
@@ -461,15 +464,16 @@ class TextEditorScreenTest {
     /** No room for a new draft: the one before is better than none, but not once the text was saved after it. */
     @Test
     fun aDraftOlderThanTheSavedTextNeverComesBack() {
-        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val drafts = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "text-drafts")
         val file = textFile("a.txt", "eins".toByteArray())
         val activity = open(file)
         activity.textEdit()!!.setText("alt\n".repeat(50_000))
         idle()
         controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
+        TextDrafts.drain()
         assertEquals(1, drafts.list().orEmpty().size)
 
-        controllers.last().start().resume()
+        controllers.last().restart().resume()
         activity.textEdit()!!.setText("gespeichert")
         idle()
         activity.action(R.id.action_save)
@@ -480,19 +484,24 @@ class TextEditorScreenTest {
         assertTrue(drafts.renameTo(aside))
         drafts.writeText("no folder, so nothing can be written into it")
         val state = android.os.Bundle()
-        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        controllers.last().pause().stop().saveInstanceState(state)
+        TextDrafts.drain()
+        idle()
+        assertEquals("it is said", activity.getString(R.string.text_editor_draft_failed), ShadowToast.getTextOfLatestToast())
+        controllers.last().destroy()
         drafts.delete()
         aside.renameTo(drafts)
+        TextDrafts.startAgain()
 
         val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
             .also { controllers += it }.setup(state).get()
         waitFor("the text") { next.textEdit()?.isShown == true }
         assertEquals("gespeichert", next.textEdit()!!.text.toString())
+        assertEquals(next.getString(R.string.text_editor_draft_lost), dialogMessage())
     }
 
     @Test
     fun aDraftWrittenWhileTheFileIsSavedStays() {
-        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
         val file = textFile("a.txt", "eins".toByteArray())
         val activity = open(file)
         activity.textEdit()!!.setText("gespeichert")
@@ -502,22 +511,72 @@ class TextEditorScreenTest {
         activity.textEdit()!!.setText("neu\n".repeat(50_000))
         idle()
         controllers.last().pause().stop().saveInstanceState(android.os.Bundle())
-        controllers.last().start().resume()
+        controllers.last().restart().resume()
 
         // The message comes in the same step as the clean-up of the drafts.
         runStartedJobs { ShadowToast.getTextOfLatestToast() == activity.getString(R.string.text_editor_save_success) }
         idle()
 
-        assertEquals("neu\n".repeat(50_000), drafts.listFiles().orEmpty().single().readText())
+        TextDrafts.drain()
+        assertEquals("neu\n".repeat(50_000), TextDrafts.read(TextDrafts.find(nio(file)).single().id)!!.text)
+    }
+
+    /** Half of an emoji: UTF-8 has no bytes for it. */
+    @Test
+    fun aLargeDraftKeepsEveryCharacter() {
+        val typed = "a".repeat(100_000) + "\uD83D"
+        val file = textFile("a.txt", "eins".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText(typed)
+        idle()
+        val state = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(state).get()
+        waitFor("the text") { next.textEdit()?.isShown == true }
+        assertTrue(next.textEdit()!!.text.toString() == typed)
     }
 
     @Test
+    fun aSaveKeepsTheByteOrderAndItsMark() {
+        val marks = mapOf("UTF-16LE" to byteArrayOf(-1, -2), "UTF-16BE" to byteArrayOf(-2, -1))
+        val files = marks.flatMap { (order, mark) -> listOf(order to mark, order to byteArrayOf()) }
+        for ((index, entry) in files.withIndex()) {
+            val (order, mark) = entry
+            // Without a mark generic UTF-16 is read as big endian.
+            if (mark.isEmpty() && order == "UTF-16LE") continue
+            fun bytes(text: String) = mark + text.toByteArray(charset(order))
+            val file = textFile("$index.txt", bytes("A\r\n"))
+            val activity = open(file)
+            val utf16 = activity.menu().findItem(R.id.action_encoding).subMenu!!.let { menu ->
+                (0 until menu.size()).map(menu::getItem).first { it.titleCondensed == "UTF-16" }
+            }
+            activity.supportFragmentManager.fragments.first().onOptionsItemSelected(utf16)
+            waitFor("the decoded text") { activity.textEdit()!!.text.toString() == "A\r\n" }
+            activity.textEdit()!!.append("ä")
+            idle()
+            activity.action(R.id.action_save)
+            runStartedJobs { !activity.title.startsWith("*") }
+            assertArrayEquals("$order ${mark.size}", bytes("A\r\nä"), file.readBytes())
+            activity.textEdit()!!.append("!")
+            idle()
+            activity.action(R.id.action_save)
+            runStartedJobs { !activity.title.startsWith("*") }
+            assertArrayEquals("again: $order ${mark.size}", bytes("A\r\nä!"), file.readBytes())
+        }
+    }
+
+    /** A window that shows text from the vault keeps none, whatever happens. */
+    @Test
     fun textFromTheVaultIsNeverKeptOutsideIt() {
-        fun path(value: String) = io.mockk.mockk<Path> { io.mockk.every { this@mockk.toString() } returns value }
-        val packageName = RuntimeEnvironment.getApplication().packageName
-        assertFalse(mayKeepUnsavedText(path("content://$packageName.vault/1")) )
-        assertTrue(mayKeepUnsavedText(path("content://com.example.documents/1")))
-        assertTrue(mayKeepUnsavedText(path("/storage/emulated/0/a.txt")))
+        val file = nio(textFile("a.txt", "eins".toByteArray()))
+        val model = TextEditorViewModel(file, null, keepsDrafts = false) { null }
+        waitFor("the text") { model.textState.value is me.zhanghai.android.files.util.DataState.Success }
+        model.isTextChanged.value = true
+        model.keep("eins zwei", 0)
+        TextDrafts.drain()
+        assertEquals(emptyList<String>(), TextDrafts.list().map { it.id })
+        TextEditorViewModel.windows -= model
     }
 
     @Test

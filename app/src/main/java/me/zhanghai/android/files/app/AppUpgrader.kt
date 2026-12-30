@@ -7,6 +7,7 @@ package me.zhanghai.android.files.app
 
 import androidx.core.content.edit
 import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.R
 
 private const val KEY_VERSION_CODE = "key_version_code"
 
@@ -37,3 +38,22 @@ fun upgradeApp() {
 // (0.7.0, "bad base-64"). They must never run for Ordo. Ordo's own migrations go here, keyed on Ordo's codes.
 @Suppress("UNUSED_PARAMETER")
 private fun upgradeAppFrom(lastVersionCode: Int) {}
+
+private const val KEY_KNOWN_APPS = "key_navigation_apps_known"
+
+/**
+ * The page "Built-in apps" stores the apps of the side menu as soon as it is opened, those of its time: an app that came later would never show up there.
+ * So each new one is added once; whoever takes it out then has it out.
+ */
+internal fun showNewAppsInMenu() {
+    val all = application.resources.getStringArray(R.array.pref_default_value_navigation_apps).toSet()
+    // Up to 1.4.0 there were these.
+    val new = all - defaultSharedPreferences.getStringSet(KEY_KNOWN_APPS, setOf("MUSIC", "VIDEO", "IMAGES"))!!
+    if (new.isEmpty()) return
+    val key = application.getString(R.string.pref_key_navigation_apps)
+    val chosen = defaultSharedPreferences.getStringSet(key, null)
+    defaultSharedPreferences.edit {
+        if (chosen != null) putStringSet(key, chosen + new)
+        putStringSet(KEY_KNOWN_APPS, all)
+    }
+}

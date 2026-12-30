@@ -598,7 +598,6 @@
     <string name="navigation_app_subtitle">Lecteur et bibliothèque</string>
     <string name="launcher_images_label">Ordo Images</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">Notes</string>
     <string name="launcher_music_summary">Sa propre icône dans votre liste d’applications, accès direct à votre bibliothèque musicale</string>
     <string name="launcher_video_summary">Sa propre icône dans votre liste d’applications, accès direct à toutes vos vidéos</string>
     <string name="launcher_images_summary">Sa propre icône dans votre liste d’applications, accès direct à vos images et à l’éditeur</string>
@@ -746,6 +745,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Proposer les rapports de plantage</string>
     <string name="settings_offer_crash_reports_summary">Si Ordo se ferme de manière inattendue, demander une fois s’il faut envoyer un rapport par e-mail. Rien n’est envoyé sans votre confirmation.</string>
@@ -2020,4 +2020,17 @@
     <string name="ftp_password_copied">Mot de passe copié</string>
     <string name="ftp_password_unavailable">Impossible de lire le mot de passe FTP. Réessayez plus tard ou définissez un nouveau mot de passe.</string>
     <string name="server_credentials_not_saved">Impossible d’enregistrer les paramètres du serveur de façon sécurisée. Les modifications risquent d’être perdues au redémarrage de l’application.</string>
+    <string name="file_list_action_create_link">Lien</string>
+    <string name="file_create_link_title">Nouveau lien</string>
+    <string name="file_list_title_link_target">Cible du lien</string>
+    <string name="link_target_not_allowed">Un lien ne peut pas mener là.</string>
+    <string name="link_missing_title">Cible introuvable</string>
+    <string name="link_missing_message">Le dossier ou le fichier vers lequel mène ce lien est absent. Il a peut-être été déplacé, renommé ou supprimé.</string>
+    <string name="link_unreachable_title">Serveur inaccessible</string>
+    <string name="link_unreachable_message">Le serveur vers lequel mène ce lien ne répond pas pour le moment. Réessayez plus tard ou choisissez une nouvelle cible.</string>
+    <string name="link_broken_title">Impossible d’ouvrir le lien</string>
+    <string name="link_broken_message">Ce lien est endommagé ou mène à un endroit qu’Ordo n’ouvre pas par un lien.</string>
+    <string name="link_choose_target">Choisir une nouvelle cible</string>
+    <string name="link_confirm_title">Ouvrir ce fichier ?</string>
+    <string name="link_confirm_message_format">Ce lien mène à un fichier qui s’ouvre dans une autre application ou dans le programme d’installation.\n\nFichier : %1$s\nEmplacement : %2$s</string>
 </resources>

@@ -704,7 +704,6 @@
     <string name="save_as_title">احفظ كـ</string>
     <string name="save_as_error">خطأ أثناء حفظ الملف</string>
     <string name="save_as_success_format">حُفظ ”%1$s“ إلى ”%2$s“</string>
-    <string name="text_editor_title">محرِّر النصوص</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">حُفظ</string>

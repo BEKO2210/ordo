@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Find and replace above the text (viewer/text/TextEditorBars.kt). The two halves of a row stand side by side on a wide screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/phi_13"
+    android:paddingTop="@dimen/phi_5"
+    android:paddingEnd="@dimen/phi_5"
+    android:paddingBottom="@dimen/phi_5"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/findRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <EditText
+                android:id="@+id/findEdit"
+                style="@style/Widget.Ordo.TextEditor.Field"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/text_editor_find_hint"
+                android:imeOptions="actionSearch|flagNoExtractUi" />
+
+            <ImageButton
+                android:id="@+id/findPreviousButton"
+                style="@style/Widget.Ordo.TextEditor.Icon"
+                android:contentDescription="@string/text_editor_previous_match"
+                app:srcCompat="@drawable/expand_less_icon_24dp" />
+
+            <ImageButton
+                android:id="@+id/findNextButton"
+                style="@style/Widget.Ordo.TextEditor.Icon"
+                android:contentDescription="@string/text_editor_next_match"
+                app:srcCompat="@drawable/expand_more_icon_24dp" />
+
+            <ImageButton
+                android:id="@+id/findCloseButton"
+                style="@style/Widget.Ordo.TextEditor.Icon"
+                android:contentDescription="@string/close"
+                app:srcCompat="@drawable/close_icon_control_normal_24dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <ToggleButton
+                android:id="@+id/findCaseButton"
+                style="@style/Widget.Ordo.TextEditor.Toggle"
+                android:contentDescription="@string/text_editor_match_case"
+                android:textOff="Aa"
+                android:textOn="Aa"
+                tools:ignore="HardcodedText" />
+
+            <ToggleButton
+                android:id="@+id/findWordButton"
+                style="@style/Widget.Ordo.TextEditor.Toggle"
+                android:contentDescription="@string/text_editor_whole_word"
+                android:textOff="“ab”"
+                android:textOn="“ab”"
+                tools:ignore="HardcodedText" />
+
+            <ToggleButton
+                android:id="@+id/findExpressionButton"
+                style="@style/Widget.Ordo.TextEditor.Toggle"
+                android:contentDescription="@string/file_list_action_search_regex"
+                android:textOff=".*"
+                android:textOn=".*"
+                tools:ignore="HardcodedText" />
+
+            <TextView
+                android:id="@+id/findCountText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="end"
+                android:paddingStart="@dimen/phi_8"
+                android:paddingEnd="@dimen/phi_8"
+                android:textAppearance="?textAppearanceListItemSecondary" />
+
+            <ImageButton
+                android:id="@+id/findReplaceButton"
+                style="@style/Widget.Ordo.TextEditor.Icon"
+                android:contentDescription="@string/replace"
+                app:srcCompat="@drawable/text_editor_replace_icon_24dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/replaceRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/replaceEdit"
+            style="@style/Widget.Ordo.TextEditor.Field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/text_editor_replace_hint"
+            android:imeOptions="actionNext|flagNoExtractUi" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false">
+
+            <Button
+                android:id="@+id/replaceButton"
+                style="?borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/replace" />
+
+            <Button
+                android:id="@+id/replaceAllButton"
+                style="?borderlessButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/text_editor_replace_all" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

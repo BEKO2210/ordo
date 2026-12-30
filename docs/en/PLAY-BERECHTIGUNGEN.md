@@ -78,7 +78,7 @@ As a `specialUse` service, `FtpServerService` has `android.app.PROPERTY_SPECIAL_
 | Component | Filter |
 | --- | --- |
 | `home.HomeActivity` | `MAIN` / `LEANBACK_LAUNCHER` |
-| `launcher.HomeAlias`, `launcher.MusicAlias`, `launcher.VideoAlias`, `launcher.ImagesAlias` and, per color, `HomeTeal`, `MusicTeal`, `VideoTeal`, `ImagesTeal`, `HomeGreen`, `MusicGreen`, `VideoGreen`, `ImagesGreen`, `HomeAmber`, `MusicAmber`, `VideoAmber`, `ImagesAmber`, `HomeRed`, `MusicRed`, `VideoRed`, `ImagesRed`, `HomePink`, `MusicPink`, `VideoPink`, `ImagesPink`, `HomeViolet`, `MusicViolet`, `VideoViolet`, `ImagesViolet`, `HomeGraphite`, `MusicGraphite`, `VideoGraphite`, `ImagesGraphite` (`activity-alias`) | `MAIN` / `LAUNCHER`. Only the chosen color is enabled. In the manifest `HomeAlias` is on; the other aliases are set with `android:enabled="false"` |
+| `launcher.HomeAlias`, `launcher.MusicAlias`, `launcher.VideoAlias`, `launcher.ImagesAlias`, `launcher.TextAlias` and, per color, `HomeTeal`, `MusicTeal`, `VideoTeal`, `ImagesTeal`, `TextTeal`, `HomeGreen`, `MusicGreen`, `VideoGreen`, `ImagesGreen`, `TextGreen`, `HomeAmber`, `MusicAmber`, `VideoAmber`, `ImagesAmber`, `TextAmber`, `HomeRed`, `MusicRed`, `VideoRed`, `ImagesRed`, `TextRed`, `HomePink`, `MusicPink`, `VideoPink`, `ImagesPink`, `TextPink`, `HomeViolet`, `MusicViolet`, `VideoViolet`, `ImagesViolet`, `TextViolet`, `HomeGraphite`, `MusicGraphite`, `VideoGraphite`, `ImagesGraphite`, `TextGraphite` (`activity-alias`) | `MAIN` / `LAUNCHER`. Only the chosen color is enabled. In the manifest `HomeAlias` is on; the other aliases are set with `android:enabled="false"` |
 | `filelist.FileListActivity` | `VIEW` for folder MIME types and archives, `GET_CONTENT`, `OPEN_DOCUMENT`, `CREATE_DOCUMENT`, `me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS`. Also `android:visibleToInstantApps="true"` |
 | `filelist.OpenFileActivity` | `me.zhanghai.android.files.intent.action.OPEN_FILE` |
 | `ftpserver.FtpServerActivity` | `me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER`, `android.service.quicksettings.action.QS_TILE_PREFERENCES` |
@@ -91,6 +91,7 @@ As a `specialUse` service, `FtpServerService` has `android.app.PROPERTY_SPECIAL_
 | `viewer.audio.AudioPlayerActivity` | `VIEW` `audio/*` |
 | `viewer.audio.MusicLauncherActivity` | no filter. Target of the music aliases; Ordo Music as its own entry |
 | `gallery.ImagesLauncherActivity` | no filter. Target of the image aliases; Ordo Images as its own entry with its own task |
+| `viewer.text.home.TextLauncherActivity` | not exported. Target of the text aliases; Ordo Text as its own entry with its own task |
 | `viewer.video.VideoLauncherActivity` | no filter. Target of the video aliases; Ordo Video as its own entry |
 | `player.AudioPlaybackService` | `androidx.media3.session.MediaSessionService`, type `mediaPlayback` |
 | `player.OrdoMediaButtonReceiver` | `MEDIA_BUTTON`, so that headset and media buttons reach the player |

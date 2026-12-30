@@ -514,4 +514,22 @@
         <copyright>Copyright 2011 The Roboto Flex Project Authors</copyright>
         <license>SIL Open Font License v1.1</license>
     </notice>
+    <notice>
+        <name>CodeMirror 6 and Lezer (writing surface of the text editor, with style-mod, w3c-keyname, crelt and find-cluster-break)</name>
+        <url>https://codemirror.net</url>
+        <copyright>Copyright (C) by Marijn Haverbeke and others</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>marked (Markdown preview of the text editor)</name>
+        <url>https://marked.js.org</url>
+        <copyright>Copyright (c) 2018+, MarkedJS; Copyright (c) 2011-2018, Christopher Jeffrey; Copyright (c) 2004, John Gruber</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>AndroidX WebKit</name>
+        <url>https://developer.android.com/jetpack/androidx/releases/webkit</url>
+        <copyright>Copyright The Android Open Source Project</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
 </notices>

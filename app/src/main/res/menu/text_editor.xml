@@ -18,6 +18,69 @@
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
 
+    <!-- Only for Markdown: its preview, and back to the text. -->
+    <item
+        android:id="@+id/action_preview"
+        android:icon="@drawable/image_editor_visibility_icon_24dp"
+        android:orderInCategory="90"
+        android:title="@string/text_editor_preview"
+        app:showAsAction="always"
+        tools:ignore="AlwaysShowAction" />
+
+    <item
+        android:id="@+id/action_beside"
+        android:checkable="true"
+        android:orderInCategory="100"
+        android:title="@string/text_editor_beside"
+        app:showAsAction="never" />
+
+    <!-- Only where there is no room for the bar that has them. -->
+    <item
+        android:id="@+id/action_undo"
+        android:orderInCategory="100"
+        android:title="@string/image_editor_undo"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_redo"
+        android:orderInCategory="100"
+        android:title="@string/image_editor_redo"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_find"
+        android:orderInCategory="100"
+        android:title="@string/text_editor_find"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_go_to_line"
+        android:orderInCategory="100"
+        android:title="@string/text_editor_go_to_line"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_line_numbers"
+        android:checkable="true"
+        android:orderInCategory="100"
+        android:title="@string/text_editor_line_numbers"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_wrap"
+        android:checkable="true"
+        android:orderInCategory="100"
+        android:title="@string/text_editor_wrap"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_text_size"
+        android:orderInCategory="100"
+        android:title="@string/text_editor_text_size"
+        app:showAsAction="never">
+        <menu />
+    </item>
+
     <item
         android:id="@+id/action_reload"
         android:orderInCategory="100"

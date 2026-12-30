@@ -332,6 +332,21 @@ class SdCardFileJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun aLinkFileIsMadeAndGetsANewTargetThroughTheSystem() {
+        allow()
+        val link = direct("DCIM/a.ordolink")
+        WriteLinkJob(link, direct("DCIM/old.jpg"), false).runJobOk()
+        // The address of the card itself, not that of the provider it was written through.
+        assertEquals("ordo-link 1\n${direct("DCIM/old.jpg").toUri()}\n", File(card, "DCIM/a.ordolink").readText())
+        assertTrue("$written", written.isNotEmpty())
+        written.clear()
+        WriteLinkJob(link, direct("DCIM"), true).runJobOk()
+        assertEquals(direct("DCIM"), me.zhanghai.android.files.filelist.OrdoLink.read(link))
+        assertEquals(setOf("old.jpg", "a.ordolink"), File(card, "DCIM").list()!!.toSet())
+        assertTrue("$written", written.isNotEmpty() && "a.ordolink" !in written)
+    }
+
+    @Test
     fun savingATextReplacesItThroughTheSystem() {
         allow()
         val note = file("DCIM/note.txt", "before", card)

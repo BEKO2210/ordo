@@ -584,7 +584,6 @@
     <string name="save_as_title">Opslaan als</string>
     <string name="save_as_error">Fout tijdens opslaan van bestand</string>
     <string name="save_as_success_format">“%1$s” is opgeslagen in ‘%2$s’</string>
-    <string name="text_editor_title">Tekstbewerker</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Opgeslagen</string>

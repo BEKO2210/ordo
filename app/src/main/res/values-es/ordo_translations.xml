@@ -598,7 +598,6 @@
     <string name="navigation_app_subtitle">Reproductor y biblioteca</string>
     <string name="launcher_images_label">Ordo Imágenes</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">Notas</string>
     <string name="launcher_music_summary">Icono propio en tu lista de apps, directo a tu biblioteca de música</string>
     <string name="launcher_video_summary">Icono propio en tu lista de apps, directo a todos tus vídeos</string>
     <string name="launcher_images_summary">Icono propio en tu lista de apps, directo a tus imágenes y al editor</string>
@@ -746,6 +745,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Ofrecer informes de fallos</string>
     <string name="settings_offer_crash_reports_summary">Si Ordo se cierra inesperadamente, preguntar una vez si quieres enviar un informe por correo. No se envía nada sin que toques para enviarlo.</string>
@@ -2020,4 +2020,17 @@
     <string name="ftp_password_copied">Contraseña copiada</string>
     <string name="ftp_password_unavailable">No se puede leer la contraseña de FTP. Vuelve a intentarlo más tarde o establece una contraseña nueva.</string>
     <string name="server_credentials_not_saved">No se han podido guardar los ajustes del servidor de forma segura. Los cambios podrían perderse al reiniciar la aplicación.</string>
+    <string name="file_list_action_create_link">Enlace</string>
+    <string name="file_create_link_title">Nuevo enlace</string>
+    <string name="file_list_title_link_target">Destino del enlace</string>
+    <string name="link_target_not_allowed">Un enlace no puede llevar ahí.</string>
+    <string name="link_missing_title">Destino no encontrado</string>
+    <string name="link_missing_message">La carpeta o el archivo al que lleva este enlace no está. Puede que se haya movido, renombrado o eliminado.</string>
+    <string name="link_unreachable_title">Servidor no accesible</string>
+    <string name="link_unreachable_message">El servidor al que lleva este enlace no responde ahora. Inténtalo más tarde o elige un nuevo destino.</string>
+    <string name="link_broken_title">No se puede abrir el enlace</string>
+    <string name="link_broken_message">Este enlace está dañado o lleva a un lugar que Ordo no abre mediante enlaces.</string>
+    <string name="link_choose_target">Elegir nuevo destino</string>
+    <string name="link_confirm_title">¿Abrir este archivo?</string>
+    <string name="link_confirm_message_format">Este enlace lleva a un archivo que se abre en otra aplicación o en el instalador.\n\nArchivo: %1$s\nUbicación: %2$s</string>
 </resources>

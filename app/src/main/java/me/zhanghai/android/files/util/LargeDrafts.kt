@@ -76,8 +76,10 @@ internal class LargeDrafts(private val directoryName: String) {
         StrictMode::class.withDiskAccessAllowed { file.delete() }
     }
 
-    private fun file(name: String?): File? =
+    // Android looks at the disk to name the cache.
+    private fun file(name: String?): File? = StrictMode::class.withDiskAccessAllowed {
         if (name != null && NAME.matches(name)) File(File(application.cacheDir, directoryName), name) else null
+    }
 
     private companion object {
         private val NAME = Regex("[0-9a-f-]+\\.draft")

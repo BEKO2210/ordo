@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">The editor stopped responding. Check your text below, then save again.</string>
+    <string name="text_editor_find">Find and replace</string>
+    <string name="text_editor_find_hint">Find</string>
+    <string name="text_editor_replace_hint">Replace with</string>
+    <string name="text_editor_replace_all">Replace all</string>
+    <string name="text_editor_match_case">Match case</string>
+    <string name="text_editor_whole_word">Whole word</string>
+    <string name="text_editor_next_match">Next match</string>
+    <string name="text_editor_previous_match">Previous match</string>
+    <string name="text_editor_no_match">No match</string>
+    <string name="text_editor_bad_expression">This expression isn’t valid</string>
+    <string name="text_editor_go_to_line">Go to line</string>
+    <string name="text_editor_line">Line</string>
+    <string name="text_editor_line_numbers">Line numbers</string>
+    <string name="text_editor_wrap">Wrap lines</string>
+    <string name="text_editor_text_size">Text size</string>
+    <string name="text_editor_indent">Indent</string>
+    <string name="text_editor_outdent">Unindent</string>
+    <string name="text_editor_draft_lost">The unsaved text of this window is gone. It was saved or discarded in another window, or could not be kept. Check the file before you go on.</string>
+    <string name="text_editor_preview">Preview</string>
+    <string name="text_editor_write">Edit text</string>
+    <string name="text_editor_beside">Text and preview side by side</string>
+    <string name="text_editor_bold">Bold</string>
+    <string name="text_editor_heading">Heading</string>
+    <string name="text_editor_list">List</string>
+    <string name="text_editor_task">Task</string>
+    <string name="text_editor_link">Link</string>
+    <string name="text_editor_table">Table</string>
+    <string name="text_editor_open_link">Open this link?</string>
+    <string name="text_editor_draft_back">Your unsaved changes are back</string>
+    <string name="text_editor_draft_ask">There is unsaved text for this file, and the file may have changed since. Whatever you choose, nothing is deleted: you find the text in Ordo Text under “Not saved”.</string>
+    <string name="text_editor_draft_show">Show unsaved text</string>
+    <string name="text_editor_draft_file">Current file</string>
+    <string name="text_editor_draft_more">There is more unsaved text for this file. You find it in Ordo Text under “Not saved”.</string>
+    <string name="text_editor_draft_failed">Your unsaved text could not be kept safe. Save the file before you leave.</string>
+    <string name="text_editor_draft_older">The last thing you typed could not be kept: this is an older version of your unsaved text.</string>
+    <string name="text_editor_size_limit">Ordo Text saves texts of up to 1 MB, and this one is almost as large or larger. Nothing is lost: shorten it or move a part of it into another file.</string>
+    <string name="text_editor_draft_not_its">Belongs elsewhere</string>
+    <string name="text_editor_drafts_left">Other texts to be asked about: %1$d</string>
+    <string name="text_editor_draft_undeleted">The unsaved text could not be deleted. It stays under “Not saved”.</string>
+    <string name="text_home_notes">Notes</string>
+    <string name="text_home_code">Code and data</string>
+    <string name="text_home_logs">Logs</string>
+    <string name="text_home_all">All</string>
+    <string name="text_home_folders">Folders</string>
+    <string name="text_home_edited">Last edited</string>
+    <string name="text_home_line">Line %1$s</string>
+    <string name="text_home_access">Allow storage access so Ordo can find your texts.</string>
+    <string name="text_home_empty">No texts on this device yet. Tap the plus to write one.</string>
+    <string name="text_home_search_hint">Search names and texts</string>
+    <string name="text_home_new">New text</string>
+    <string name="text_home_new_name">New note</string>
+    <string name="text_home_discard_message">What you wrote but did not save will be lost. The file itself stays as it is.</string>
+    <string name="navigation_text_subtitle">Notes and code</string>
+    <string name="launcher_text_summary">Its own icon in your app list, straight to your texts</string>
+    <string name="settings_text_writing">Writing</string>
+    <string name="settings_text_wrap_summary">Off: long lines run on to the side</string>
+    <string name="settings_text_remember">Remember edited texts</string>
+    <string name="settings_text_remember_summary">“Last edited” leads you back to the line you left. Hidden files and files in the vault are never listed.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d text</item>
+        <item quantity="other">%d texts</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text holds unsaved text that belongs to this file, or could. Save or discard it, then try again.</string>
+    <string name="text_editor_link_unseen">This link is not opened: its address hides where it leads.</string>
+    <string name="text_editor_link_host">Leads to %1$s</string>
+</resources>

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # Settings > Built-in apps: the "Ordo Musik" switch really enables and disables the launcher alias (checked with
-# `cmd package query-activities`, not only on the screen), so does "Ordo Video" for its own alias, the other three
-# apps are listed under "Coming soon",
+# `cmd package query-activities`, not only on the screen), so do "Ordo Video" and "Ordo Text" for their own
+# aliases, PDF is listed under "Coming soon",
 # a calm explanation appears, the switch shows the real component state when the page is opened again, and the
 # aliases are put back to exactly the state they had before the test (also on Ctrl-C). Needs Android 11 or newer.
 # Where the shell may not change app components (real phones, newer Android), the page's own switch sets and restores it.
@@ -12,7 +12,9 @@ export E2E_FAST=0
 SETTINGS=me.zhanghai.android.files.settings.SettingsActivity
 ALIAS=me.zhanghai.android.files.launcher.MusicAlias
 VIDEO_ALIAS=me.zhanghai.android.files.launcher.VideoAlias
+TEXT_ALIAS=me.zhanghai.android.files.launcher.TextAlias
 VIDEO="Ordo Video"
+TEXT="Ordo Text"
 SECTION="Eingebaute Apps|Built-in apps"
 MUSIC="Ordo Musik|Ordo Music"
 MUSIC_SUMMARY="Eigenes Symbol in deiner App-Liste, direkt zu deiner Musiksammlung|Its own icon in your app list, straight to your music library"
@@ -25,6 +27,8 @@ alias_on() { a shell "cmd package query-activities --brief -a android.intent.act
 alias_off() { ! alias_on; }
 video_on() { a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" | grep -q "launcher\.Video"; }
 video_off() { ! video_on; }
+text_on() { a shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $PKG" | grep -q "launcher\.Text"; }
+text_off() { ! text_on; }
 not() { ! "$@"; }
 wait_alias() { local want=$1 end=$((SECONDS + 8)); until "alias_$want"; do [ $SECONDS -ge "$end" ] && return 1; sleep 0.5; done; }
 # Newer Android (real phones, the API 36 emulator) refuses to let the shell switch an app component (a no-op is
@@ -37,17 +41,20 @@ set_alias() {
 
 if alias_on; then initial=enable; else initial=disable; fi
 if video_on; then initial_video=on; else initial_video=off; fi
-# The Ordo Video switch, set to a state through the page (the shell may not change components on newer Android).
-set_video() {
-    "video_$1" && return 0
+if text_on; then initial_text=on; else initial_text=off; fi
+# The switch of Ordo Video or Ordo Text, set to a state through the page (the shell may not change components on newer Android).
+set_video() { set_app video "$VIDEO" "$1"; }
+set_text() { set_app text "$TEXT" "$1"; }
+set_app() {
+    "$1_$3" && return 0
     open_page
     # Its switch row: on screen at once on a portrait phone, where a blind swipe carried it above the window (A15).
-    for _ in 1 2 3 4; do ui has "$VIDEO" title && break; swipe_up; done
-    ui tap "$VIDEO" title >/dev/null
-    local end=$((SECONDS + 8)); until "video_$1"; do [ $SECONDS -ge "$end" ] && break; sleep 0.5; done
-    back; sleep 1; "video_$1"
+    for _ in 1 2 3 4; do ui has "$2" title && break; swipe_up; done
+    ui tap "$2" title >/dev/null
+    local end=$((SECONDS + 8)); until "$1_$3"; do [ $SECONDS -ge "$end" ] && break; sleep 0.5; done
+    back; sleep 1; "$1_$3"
 }
-restore() { set_alias "$initial"; set_video "$initial_video"; }
+restore() { set_alias "$initial"; set_video "$initial_video"; set_text "$initial_text"; }
 trap restore EXIT
 
 open_page() {
@@ -65,7 +72,7 @@ check "the page lists Ordo Bilder" ui has "Ordo Bilder|Ordo Images"
 check "the Ordo Musik switch starts off" not ui checked "$MUSIC"
 # The apps still to come sit at the end of the page, under "Coming soon".
 # A landscape phone needs more than three swipes to get there (A15, 25.11.2026): scrolled to, not swiped blind.
-for app in "PDF" "Notizen|Notes"; do
+for app in "PDF"; do
     check "$app is listed" scroll_to "$app"
 done
 check "the apps still to come are grouped" ui has "Bald verfügbar|Coming soon"
@@ -110,6 +117,16 @@ video_screen() { on viewer.video.VideoLauncherActivity || on launcher.VideoAlias
 check "the video icon opens its own screen" video_screen
 back; sleep 1
 check "the Ordo Video switch turns its alias off again" set_video off
+
+# Ordo Text the same way.
+set_text off
+check "the Ordo Text icon is off before its switch is used" text_off
+check "the Ordo Text switch turns its alias on" set_text on
+a shell am start -W -n "$PKG/$TEXT_ALIAS" >/dev/null; sleep 3; guard
+text_screen() { on viewer.text.home.TextLauncherActivity || on launcher.TextAlias; }
+check "the text icon opens its own screen" text_screen
+back; sleep 1
+check "the Ordo Text switch turns its alias off again" set_text off
 
 # The icon's own entry: enabled once more, it opens Ordo's music library (also with a saved queue), with its tabs.
 set_alias enable

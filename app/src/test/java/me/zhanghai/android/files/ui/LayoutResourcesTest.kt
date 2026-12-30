@@ -131,8 +131,8 @@ class LayoutResourcesTest {
         }
         // The storage scan is not among them: it has its own picture, ScanProgressView, which ends as a chart.
         // The picture editor has one in each of its two layouts (phone, tablet landscape) while the preview renders, and one on
-        // the stage of its new design.
-        assertEquals(14, loadingIndicators)
+        // the stage of its new design. The first page of Ordo Text has one while it looks for the texts.
+        assertEquals(15, loadingIndicators)
     }
 
     // Before Android 10 a selector colour is no drawable: a view that takes one as its background or foreground

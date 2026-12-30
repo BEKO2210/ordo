@@ -72,12 +72,21 @@ Umschaltbar unter Einstellungen > Aussehen > Design; „Klassisch“ bleibt schl
 - **Tablets** (ab 600 dp kleinster Breite, `values-sw600dp`): alles eine Stufe größer statt eines Handys in der Mitte. Zeilen 18/16 sp,
   Überschriften 22 sp, Zeichen 48 dp, Dateibilder und Kacheln 1,25-fach, Videokarten ab 280 dp. Karten stehen ab 840 dp zu zweit, ab 1200 dp
   zu dritt nebeneinander (`pageColumns`), und jede Reihe ist voll (`pageCardSpan`). Hat eine Seite der Einstellungen mehrere Abschnitte,
-  stehen diese als ganze Karten nebeneinander (`SectionColumns`). Text hat eine lesbare Breite (Texteditor 720 dp),
+  stehen diese als ganze Karten nebeneinander (`SectionColumns`).
   Bedienelemente bleiben beisammen (Mini-Player 640 dp, Videoleiste höchstens 960 dp und nie breiter als der Film).
 - **Auswählen**: Kästchen stehen in Listen (Papierkorb, Tresor) nur beim Auswählen. „Auswählen“, langes Drücken oder im Papierkorb ein Tipp
   beginnt damit; Zurück beendet zuerst die Auswahl.
 - **Seitenmenü**: über jeder Gruppe steht klein, was sie ist (`NavigationItem.groupTitleRes`), statt einer Linie.
-- **Texteditor**: der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ steht als
+- **Ordo Text** (der Texteditor): Suchen und Ersetzen steht oben auf dem Blatt, ab 600 dp Breite in halb so vielen Zeilen; unten eine Leiste mit
+  Rückgängig, Wiederholen, Einrücken und Zeichen, die auf der Tastatur fehlen (Tasten 48 dp). Unter 480 dp Höhe entfällt sie, Rückgängig und Wiederholen
+  stehen dann unter den drei Punkten. Auf breiten Schirmen steht die Leiste mittig und zeigt nur ganze Tasten. Das Blatt nimmt die ganze Breite ein;
+  Text und Knöpfe beginnen erst hinter dem Bereich der Zurück-Geste (`systemGestures`, Text plus 13 dp), nur die Zeilennummern liegen darin.
+  Bei Markdown steht ein Auge für die Vorschau in der Kopfleiste (dort ein Stift zurück zum Text; unter 360 dp Breite unter den drei Punkten); ab 600 dp Breite gibt es unter den drei Punkten
+  beides nebeneinander. Fett, Überschrift, Liste, Aufgabe, Link und Tabelle stehen dann vorn in der Leiste. In der Vorschau hakt ein Tipp auf die Zeile
+  eine Aufgabe ab (48 dp hoch).
+  Code hat sechs Farben (Schlüsselwort, Zeichenkette, Zahl, Kommentar, Art, Name), zur Akzentfarbe hin gezogen und so weit aufgehellt oder
+  abgedunkelt, dass sie auf dem Papier mindestens 4,5:1 erreichen (`CodeColors.kt`).
+  Der Text liegt auf einem Blatt, unter dem Dateinamen steht „Gespeichert“ oder „Nicht gespeichert“, „Speichern“ steht als
   gefülltes Wort daneben, sobald es etwas zu speichern gibt, sonst unter den drei Punkten.
 - **Fenster** (`ThemeOverlay.Ordo.NewDesign.Windows`): Dialoge, Blätter und Menüs liegen überall auf derselben neutralen Fläche.
   Die Hauptaktion ist eine Pille, der Ausweg steht als Text daneben; Löschen für immer ist rot.

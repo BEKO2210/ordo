@@ -147,7 +147,7 @@ Ordo 会在自带的播放器中打开普通文件列表里的音频，只要 Ex
 
 ## 独立应用图标
 
-内置应用可启用独立主屏幕图标（“解耦”）。统一机制：`launcher/BuiltInApp.kt` 以各 `activity-alias` 名称前缀识别内置应用（每种图标颜色一个）；目前有音乐（`MusicAlias` 蓝色、`MusicTeal` … `MusicGraphite`，“Ordo Music”）、视频（`VideoAlias` …，“Ordo Video”，见 `VIDEO-PLAYER.md`）与图片（`ImagesAlias` …，“Ordo Images”，目标 `gallery.ImagesLauncherActivity` 独立任务，见 `BILDER-BEARBEITUNG.md`）。PDF 与笔记在设置 ›“内置应用”末尾“即将推出”：着色圆内图标、全色名称、无开关，文案“应用准备好后即将推出”。页顶有小主屏幕预览，展示 Ordo 与各内置应用真实图标及所选颜色；音乐开关自身带音乐图标。文件管理器侧边菜单顶部有 Ordo Music、Ordo Video、Ordo Images（“图库和编辑器”），与其主屏幕图标是否开启无关；同页“在侧边菜单中”选择显示哪些（默认三者，键 `key_navigation_apps`，摘要列所选或“无”）。
+内置应用可启用独立主屏幕图标（“解耦”）。统一机制：`launcher/BuiltInApp.kt` 以各 `activity-alias` 名称前缀识别内置应用（每种图标颜色一个）；目前有音乐（`MusicAlias` 蓝色、`MusicTeal` … `MusicGraphite`，“Ordo Music”）、视频（`VideoAlias` …，“Ordo Video”，见 `VIDEO-PLAYER.md`）与图片（`ImagesAlias` …，“Ordo Images”，目标 `gallery.ImagesLauncherActivity` 独立任务，见 `BILDER-BEARBEITUNG.md`）以及文本（`TextAlias` …，“Ordo Text”，见 `ORDO-TEXT.md`）。PDF 在设置 ›“内置应用”末尾“即将推出”：着色圆内图标、全色名称、无开关，文案“应用准备好后即将推出”。页顶有小主屏幕预览，展示 Ordo 与各内置应用真实图标及所选颜色；音乐开关自身带音乐图标。文件管理器侧边菜单顶部有 Ordo Music、Ordo Video、Ordo Images（“图库和编辑器”）与 Ordo Text（“笔记和代码”），与其主屏幕图标是否开启无关；同页“在侧边菜单中”选择显示哪些（默认四者，键 `key_navigation_apps`，摘要列所选或“无”）。
 
 - **开关：** 别名在清单中 `android:enabled="false"`。开关通过 `PackageManager.getComponentEnabledSetting` 读真实状态（打开页面时，非设置项），故重装或启动器重启后仍正确。开：`setComponentEnabledSetting(…, ENABLED, DONT_KILL_APP)` 及平静提示主屏幕可能需要片刻。关：`DISABLED`，图标消失。Ordo 主图标始终保留。
 - **Play 政策：** 从不自动开启；仅用户开关，且同一开关可立即撤销。符合“欺骗性行为”：“不允许应用在用户不知情且未同意的情况下更改用户设备设置或功能”（含图标与主屏幕应用展示），且易于撤销（第 2.2.1 节）。

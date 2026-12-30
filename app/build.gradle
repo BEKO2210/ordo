@@ -36,8 +36,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // CI passes -PversionCodeOverride so every Play upload gets a higher number (docs/PLAY-AUTO-UPLOAD.md).
-        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 69
-        versionName '1.4.2'
+        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 70
+        versionName '1.5.0'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         // Ordo's Custom Web Receiver (docs/cast/index.html) in the Cast console; casting falls back to Google's
         // Default Media Receiver when it does not start.
@@ -275,6 +275,8 @@ dependencies {
     implementation 'androidx.preference:preference-ktx:1.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+    // The text editor's page serves its two files from the assets (viewer/text/TextEditorPage.kt).
+    implementation 'androidx.webkit:webkit:1.18.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
     implementation 'com.google.crypto.tink:tink-android:1.24.0'

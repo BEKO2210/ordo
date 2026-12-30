@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">L’éditeur ne répondait plus. Vérifiez votre texte, puis enregistrez à nouveau.</string>
+    <string name="text_editor_find">Rechercher et remplacer</string>
+    <string name="text_editor_find_hint">Rechercher</string>
+    <string name="text_editor_replace_hint">Remplacer par</string>
+    <string name="text_editor_replace_all">Tout remplacer</string>
+    <string name="text_editor_match_case">Respecter la casse</string>
+    <string name="text_editor_whole_word">Mot entier</string>
+    <string name="text_editor_next_match">Résultat suivant</string>
+    <string name="text_editor_previous_match">Résultat précédent</string>
+    <string name="text_editor_no_match">Aucun résultat</string>
+    <string name="text_editor_bad_expression">Cette expression n’est pas valide</string>
+    <string name="text_editor_go_to_line">Aller à la ligne</string>
+    <string name="text_editor_line">Ligne</string>
+    <string name="text_editor_line_numbers">Numéros de ligne</string>
+    <string name="text_editor_wrap">Retour à la ligne automatique</string>
+    <string name="text_editor_text_size">Taille du texte</string>
+    <string name="text_editor_indent">Augmenter le retrait</string>
+    <string name="text_editor_outdent">Diminuer le retrait</string>
+    <string name="text_editor_draft_lost">Le texte non enregistré de cette fenêtre n’est plus là. Il a été enregistré ou abandonné dans une autre fenêtre, ou n’a pas pu être conservé. Vérifiez le fichier avant de continuer.</string>
+    <string name="text_editor_preview">Aperçu</string>
+    <string name="text_editor_write">Modifier le texte</string>
+    <string name="text_editor_beside">Texte et aperçu côte à côte</string>
+    <string name="text_editor_bold">Gras</string>
+    <string name="text_editor_heading">Titre</string>
+    <string name="text_editor_list">Liste</string>
+    <string name="text_editor_task">Tâche</string>
+    <string name="text_editor_link">Lien</string>
+    <string name="text_editor_table">Tableau</string>
+    <string name="text_editor_open_link">Ouvrir ce lien ?</string>
+    <string name="text_editor_draft_back">Vos modifications non enregistrées sont de retour</string>
+    <string name="text_editor_draft_ask">Il existe un texte non enregistré pour ce fichier, et le fichier a peut-être changé depuis. Quel que soit votre choix, rien n’est supprimé : vous trouverez le texte dans Ordo Text sous « Non enregistré ».</string>
+    <string name="text_editor_draft_show">Voir le texte</string>
+    <string name="text_editor_draft_file">Fichier actuel</string>
+    <string name="text_editor_draft_more">Il existe un autre texte non enregistré pour ce fichier. Vous le trouverez dans Ordo Text sous « Non enregistré ».</string>
+    <string name="text_editor_draft_failed">Votre texte non enregistré n’a pas pu être conservé. Enregistrez le fichier avant de le quitter.</string>
+    <string name="text_editor_draft_older">Ce que vous avez écrit en dernier n’a pas pu être conservé : voici une version plus ancienne de votre texte non enregistré.</string>
+    <string name="text_editor_size_limit">Ordo Text enregistre des textes de 1 Mo maximum, et celui-ci est presque aussi grand ou plus grand. Rien n’est perdu : raccourcissez-le ou déplacez-en une partie dans un autre fichier.</string>
+    <string name="text_editor_draft_not_its">Autre fichier</string>
+    <string name="text_editor_drafts_left">Autres textes à vérifier : %1$d</string>
+    <string name="text_editor_draft_undeleted">Le texte non enregistré n’a pas pu être supprimé. Il reste sous « Non enregistré ».</string>
+    <string name="text_home_notes">Notes</string>
+    <string name="text_home_code">Code et données</string>
+    <string name="text_home_logs">Journaux</string>
+    <string name="text_home_all">Tous</string>
+    <string name="text_home_folders">Dossiers</string>
+    <string name="text_home_edited">Modifiés récemment</string>
+    <string name="text_home_line">Ligne %1$s</string>
+    <string name="text_home_access">Autorisez l’accès au stockage pour qu’Ordo trouve vos textes.</string>
+    <string name="text_home_empty">Aucun texte sur cet appareil pour l’instant. Touchez le plus pour en écrire un.</string>
+    <string name="text_home_search_hint">Rechercher dans les noms et les textes</string>
+    <string name="text_home_new">Nouveau texte</string>
+    <string name="text_home_new_name">Nouvelle note</string>
+    <string name="text_home_discard_message">Ce que vous avez écrit sans l’enregistrer sera perdu. Le fichier reste tel quel.</string>
+    <string name="navigation_text_subtitle">Notes et code</string>
+    <string name="launcher_text_summary">Sa propre icône dans votre liste d’applications, accès direct à vos textes</string>
+    <string name="settings_text_writing">Écriture</string>
+    <string name="settings_text_wrap_summary">Désactivé : les longues lignes continuent sur le côté</string>
+    <string name="settings_text_remember">Mémoriser les textes modifiés</string>
+    <string name="settings_text_remember_summary">« Modifiés récemment » vous ramène à la ligne où vous étiez. Les fichiers masqués et ceux du coffre-fort n’y figurent jamais.</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%d texte</item>
+        <item quantity="many">%d textes</item>
+        <item quantity="other">%d textes</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text contient un texte non enregistré qui appartient à ce fichier, ou pourrait lui appartenir. Enregistrez-le ou abandonnez-le, puis réessayez.</string>
+    <string name="text_editor_link_unseen">Ce lien n’est pas ouvert : son adresse cache où il mène.</string>
+    <string name="text_editor_link_host">Mène à %1$s</string>
+</resources>

@@ -29,6 +29,12 @@
         <item>turquoise</item>
     </string-array>
     <!-- Ordo Video's settings page (settings_video.xml); meanings in viewer/video/VideoPrefs.kt. -->
+    <!-- The text editor (viewer/text), set in its own menu. A size of 0 is the one of the design. -->
+    <string name="pref_key_text_editor_line_numbers">key_text_editor_line_numbers</string>
+    <string name="pref_key_text_remember_edited">key_text_remember_edited</string>
+    <string name="pref_key_text_editor_wrap">key_text_editor_wrap</string>
+    <string name="pref_key_text_editor_text_size">key_text_editor_text_size</string>
+    <integer name="pref_default_value_text_editor_text_size">0</integer>
     <string name="pref_key_pdf_dark_pages">key_pdf_dark_pages</string>
     <string name="pref_key_video_end">key_video_end</string>
     <string name="pref_default_value_video_end">STOP</string>
@@ -182,11 +188,13 @@
         <item>MUSIC</item>
         <item>VIDEO</item>
         <item>IMAGES</item>
+        <item>TEXT</item>
     </string-array>
     <string-array name="pref_entry_values_navigation_apps">
         <item>MUSIC</item>
         <item>VIDEO</item>
         <item>IMAGES</item>
+        <item>TEXT</item>
     </string-array>
     <string name="pref_key_design">key_design</string>
     <string name="pref_default_value_design">classic</string>

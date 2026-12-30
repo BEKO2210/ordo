@@ -437,14 +437,17 @@ media_wait() {
 # own button must still be there afterwards, else the dialog is gone and that is said on stderr. Where the OK button is
 # visible above the keyboard (a tablet), tapping it straight away needs no ime_off at all.
 # ime_window_hidden: the input method window is known to be gone (mInputShown can stay true after the keyboard went,
-# and the Back then cancelled the dialog: rename-file, Tab S9 Ultra). Unknown (no such window, no flag) counts as shown.
+# and the Back then cancelled the dialog: rename-file, Tab S9 Ultra). Its surface can outlive it, so that says something only
+# where there is no isVisible. Unknown (no such window, no flag) counts as shown.
 ime_window_hidden() {
     a shell dumpsys window windows | tr -d '\r' | awk '
         /Window #[0-9]+ .*InputMethod/ { inime = 1; next }
         /Window #[0-9]+ / { inime = 0 }
-        inime && /isVisible=true|mHasSurface=true/ { vis = 1 }
-        inime && /isVisible=false|mHasSurface=false/ { hid = 1 }
-        END { exit !(hid && !vis) }'
+        inime && /isVisible=true/ { vis = 1 }
+        inime && /isVisible=false/ { hid = 1 }
+        inime && /mHasSurface=true/ { surface = 1 }
+        inime && /mHasSurface=false/ { none = 1 }
+        END { if (!vis && !hid) { vis = surface; hid = none } exit !(hid && !vis) }'
 }
 ime_off() {
     a shell dumpsys input_method | grep -q "mInputShown=true" || return 0
@@ -459,6 +462,17 @@ open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
+}
+# hidden_files [on|off]: whether the file list shows hidden files, or sets that. The list of a folder is opened for it. What a test sets it puts back in its
+# trap: a test that stops half-way must not leave the device changed.
+HIDDEN_FILES="Versteckte Dateien anzeigen|Show hidden files"
+hidden_files() {
+    local is=off
+    open_dir /storage/emulated/0
+    ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$HIDDEN_FILES" 6 >/dev/null || { echo unknown; return 1; }
+    ui checked "$HIDDEN_FILES" && is=on
+    [ -z "${1:-}" ] && { back; echo $is; return 0; }
+    if [ "$is" = "$1" ]; then back; else ui tap "$HIDDEN_FILES" >/dev/null; sleep 1; fi
 }
 # find_row NAME: the row on screen, scrolled to in either direction (the sort order is whatever the device has).
 find_row() {

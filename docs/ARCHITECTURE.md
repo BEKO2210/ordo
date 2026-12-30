@@ -143,7 +143,7 @@ exported ACTION_VIEW
 
 `ImageViewerLaunches.register` runs only when the intent's component is `ImageViewerActivity`. An implicit view or a chooser does not get the token. Without a live token the two path extras are removed, including when the system restores the original intent. `externalImageUriRejected` closes a `file://` URI under the app data directories (canonical path, so `/proc/self/root/...` counts) and a `content://<package>.file_provider/...` URI whose embedded path is there.
 
-`TextEditorPathGuard.allowExternalTextEditorTarget` accepts a `content://` URI with a read grant whose authority is not Ordo's, or a canonical `file://` path on a mounted shared-storage volume outside the trash. `file://` from outside is read-only. Anything else is refused. The in-app editor is `TextEditorInternalActivity` (`exported=false`).
+`TextEditorPathGuard.allowExternalTextEditorTarget` accepts a `content://` URI with a read grant whose authority is not Ordo's, or a canonical `file://` path on a mounted shared-storage volume outside the trash. `file://` from outside is read-only. Anything else is refused. The in-app editor is `TextEditorInternalActivity` (`exported=false`). Its writing surface is a page without network in a WebView (`TextEditorPage`); the text itself stays in the app, see [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.md).
 
 `AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
 

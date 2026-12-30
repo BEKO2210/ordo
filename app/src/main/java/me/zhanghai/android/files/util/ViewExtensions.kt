@@ -217,6 +217,22 @@ fun View.showSoftInput() {
     inputMethodManager.showSoftInput(this, 0)
 }
 
+/** Runs [block] as soon as the window has the focus, as after a dialog above it: the keyboard listens to no other window. */
+fun View.onWindowFocus(block: () -> Unit) {
+    if (hasWindowFocus()) {
+        block()
+        return
+    }
+    viewTreeObserver.addOnWindowFocusChangeListener(object : ViewTreeObserver.OnWindowFocusChangeListener {
+        override fun onWindowFocusChanged(hasFocus: Boolean) {
+            if (!hasFocus) return
+            viewTreeObserver.removeOnWindowFocusChangeListener(this)
+            // Only after this message is the keyboard connected to the window.
+            post(block)
+        }
+    })
+}
+
 fun View.hideSoftInput() {
     inputMethodManager.hideSoftInputFromWindow(windowToken, InputMethodManager.HIDE_NOT_ALWAYS)
 }

@@ -42,7 +42,7 @@ GROUPS = (
     ("ai", "#ff9fce", ("KI-Befehle", "AI commands"),
      ("Ein leeres Eingabefeld darf nie als Befehl zum Löschen gelten.",
       "Ordo must never treat an empty message as a request to delete files.")),
-    ("about apps compat crash design docs launcher legal settings terminal testing theme ui util viewer",
+    ("about app apps compat crash design docs launcher legal settings terminal testing theme ui util viewer",
      "#beacff", ("Bedienung", "Using Ordo"),
      ("Wir prüfen, ob du Einstellungen über die Suche findest.",
       "We check that you can find settings by searching for them.")),
