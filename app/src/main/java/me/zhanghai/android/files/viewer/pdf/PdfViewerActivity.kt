@@ -128,7 +128,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private var search: PdfSearch? = null
 
-    /** Back first brings the bar back, then ends the search, then leaves. */
+    /** Back ends the selection, then the search, then the full screen, then leaves. */
+    private val selectionBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = pageViews.forEach { it.clearSelection() }
+    }
     private val fullscreenBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = setFullscreen(false)
     }
@@ -200,8 +203,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         setUpDarkPages()
         binding.searchButton.setOnClickListener { openSearch() }
         // The last one added is asked first.
-        onBackPressedDispatcher.addCallback(this, searchBack)
-        onBackPressedDispatcher.addCallback(this, fullscreenBack)
+        for (back in listOf(fullscreenBack, searchBack, selectionBack)) onBackPressedDispatcher.addCallback(this, back)
         WindowCompat.getInsetsController(window, binding.root).systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (savedInstanceState?.getBoolean(STATE_FULLSCREEN) == true) setFullscreen(true)
@@ -391,8 +393,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_F -> openSearch()
             event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_A -> shownPage?.selectAll()
             event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_C -> if (shownPage?.copySelection() != true) return super.onKeyDown(keyCode, event)
-            keyCode == KeyEvent.KEYCODE_ESCAPE && (shownPage?.hasSelection == true || onBackPressedDispatcher.hasEnabledCallbacks()) ->
-                shownPage?.takeIf { it.hasSelection }?.clearSelection() ?: onBackPressedDispatcher.onBackPressed()
+            keyCode == KeyEvent.KEYCODE_ESCAPE && onBackPressedDispatcher.hasEnabledCallbacks() -> onBackPressedDispatcher.onBackPressed()
             else -> return super.onKeyDown(keyCode, event)
         }
         return true
@@ -413,6 +414,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     else -> use(text)
                 }
             }
+        }
+
+        override fun onSelectionChange(isSelected: Boolean) {
+            selectionBack.isEnabled = isSelected
         }
 
         override fun copy(text: String) {

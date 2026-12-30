@@ -186,6 +186,26 @@ open class PdfReadingTest {
         assertTrue(activity.isFinishing)
     }
 
+    @Test fun backTakesOneThingAfterTheOther() {
+        val activity = open()
+        activity.search("Haus")
+        activity.page().performClick()
+        val page = activity.page()
+        page.selectAll()
+        waitFor("the selection") { page.hasSelection }
+        fun back() = activity.onBackPressedDispatcher.onBackPressed()
+        fun state() = listOf(page.hasSelection, activity.findBar.visibility == View.VISIBLE, !activity.bars.isShown, activity.isFinishing)
+        assertEquals(listOf(true, true, true, false), state())
+        back()
+        assertEquals(listOf(false, true, true, false), state())
+        back()
+        assertEquals(listOf(false, false, true, false), state())
+        back()
+        assertEquals(listOf(false, false, false, false), state())
+        back()
+        assertEquals(listOf(false, false, false, true), state())
+    }
+
     @Test fun theFullScreenOutlivesARotation() {
         open().page().performClick()
         assertFalse(recreate().bars.isShown)

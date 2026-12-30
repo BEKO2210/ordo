@@ -37,6 +37,9 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
         fun askForText(view: PdfPageView, use: (PdfText) -> Unit)
 
         fun copy(text: String)
+
+        /** Whether a page has something selected now. */
+        fun onSelectionChange(isSelected: Boolean)
     }
 
     /** The part of the text between two places, and where the finger holds a handle: [grab] is from there to the middle of the row. */
@@ -47,6 +50,11 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     private class Drag(val isStart: Boolean, val grab: PointF)
 
     private var selection: Selection? = null
+        set(value) {
+            val hadSelection = field != null
+            field = value
+            if (hadSelection != (value != null)) host.onSelectionChange(value != null)
+        }
     private var drag: Drag? = null
     /** The word under a finger that has not left the screen since: moving on takes whole words. */
     private var firstWord: IntRange? = null
