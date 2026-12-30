@@ -2000,7 +2000,9 @@
     <string name="file_list_action_unhide_from_view">Снова показать в списке</string>
     <plurals name="file_list_hide_from_view_message_format">
         <item quantity="one">%1$,d элемент скрыт в списке</item>
-        <item quantity="other">%1$,d элементов скрыто в списке</item>
+        <item quantity="few">%1$,d элемента скрыто в списке</item>
+        <item quantity="many">%1$,d элементов скрыто в списке</item>
+        <item quantity="other">%1$,d элемента скрыто в списке</item>
     </plurals>
     <string name="file_list_hide_from_view_limit_message">Список скрытых заполнен (5 000 записей). Ничего не скрыто.</string>
     <string name="music_tag_discard">Отменить несохранённые изменения в сведениях о песне?</string>

@@ -1999,6 +1999,7 @@
     <string name="file_list_action_unhide_from_view">Afficher à nouveau dans la liste</string>
     <plurals name="file_list_hide_from_view_message_format">
         <item quantity="one">%1$,d élément masqué dans la liste</item>
+        <item quantity="many">%1$,d éléments masqués dans la liste</item>
         <item quantity="other">%1$,d éléments masqués dans la liste</item>
     </plurals>
     <string name="file_list_hide_from_view_limit_message">La liste des masquages est pleine (5 000 entrées). Rien n’a été masqué.</string>

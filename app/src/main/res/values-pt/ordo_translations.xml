@@ -1999,6 +1999,7 @@
     <string name="file_list_action_unhide_from_view">Mostrar de novo na lista</string>
     <plurals name="file_list_hide_from_view_message_format">
         <item quantity="one">%1$,d item oculto da lista</item>
+        <item quantity="many">%1$,d itens ocultos da lista</item>
         <item quantity="other">%1$,d itens ocultos da lista</item>
     </plurals>
     <string name="file_list_hide_from_view_limit_message">A lista de ocultos está cheia (5.000 entradas). Nada foi ocultado.</string>
