@@ -72,8 +72,10 @@ else
 fi
 # The search bar floats over the bottom of the page: a tile below it is on screen, but a tap there opens the search.
 above_search() {
-    local bar i
-    bar=$(ui bounds searchCard | awk 'NR == 1 { print $2 }')
+    local bar i h
+    read -r _ h < <(screen_size)
+    # In the classic design the bar is at the top and covers nothing.
+    bar=$(ui bounds searchCard | awk -v h="$h" 'NR == 1 && $2 > h / 2 { print $2 }')
     for i in 1 2 3; do
         [ "$(ui bounds "$1" nameText | awk 'NR == 1 { print $4 }')" -lt "${bar:-99999}" ] && return 0
         swipe_up; sleep 1
