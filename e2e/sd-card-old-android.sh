@@ -124,7 +124,8 @@ tap action_paste
 check_or_abort "a file of that name is there: Ordo asks" ui wait targetNameText 15
 tap button1
 check "the old file is replaced by the new one" eventually 20 on_card old.txt new
-check "no part or backup file is left" eval '! a shell "ls -A $CARD" | grep -q ordo-'
+# The backup goes right after the new file is there: a moment, not never.
+check "no part or backup file is left" eventually 10 eval '! a shell "ls -A $CARD" | grep -q ordo-'
 [ "$FAILS" = 0 ] || { echo "INFO left on the card:"; a shell "cd $CARD && ls -lA && for f in .[!.]* *; do [ -f \"\$f\" ] && echo \"\$f: \$(cat \"\$f\")\"; done"; }
 check "the source is still there" eval '[ "$(a shell "cat $INNER/old.txt" | tr -d "\r")" = new ]'
 finish
