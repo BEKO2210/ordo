@@ -786,7 +786,9 @@ internal object LinuxCopyMove {
             Syscall.remove(aside)
         } catch (e: SyscallException) {
             if (e.errno != OsConstants.ENOENT) {
+                replaceJournal?.keepBackup(journalRecord)
                 e.printStackTrace()
+                return
             }
         }
         replaceJournal?.forget(journalRecord)

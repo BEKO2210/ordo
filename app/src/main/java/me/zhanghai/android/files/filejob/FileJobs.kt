@@ -163,6 +163,8 @@ import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.inPlaceWrites
+import me.zhanghai.android.files.provider.common.PendingReplacementException
+import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -3770,35 +3772,16 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
         while (true) {
             try {
                 val traces = VaultTraces(path, snapshot, notIts)
-                // First, so that nothing of it is left outside whenever the process ends.
-                inPlaceWrites.takeKept(path, { nameOf(it) == nameOf(path) }) { Vault.store.add(recoveredName(path), it) }
-                val size = path.readAttributes(BasicFileAttributes::class.java).size()
-                val state = FileSnapshot.read(path)
-                var entry: VaultEntry? = null
-                try {
-                    path.newInputStream().use {
-                        entry = Vault.store.add(path.toString(), it, kept = traces.kept, beforeInfo = traces::collectEdit)
+                val writable = VolumeAccess.writablePath(path)
+                inPlaceWrites.withTarget(writable) {
+                    val journal = replaceJournal ?: throw PendingReplacementException()
+                    journal.withVaultTarget(path, writable, keep = { backup ->
+                        vaultFile(backup, recoveredName(path), VaultTraces(backup, notIts = notIts), batch)
+                    }) {
+                        // A save through the card's tree and a direct read use different journal keys.
+                        if (writable != path) inPlaceWrites.recoverTarget(writable)
+                        vaultFile(path, path.toString(), traces, batch)
                     }
-                    ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
-                    batch.move(path, traces) { record ->
-                        LinuxCopyMove.withNameLock {
-                            state.check(path)
-                            traces.deleteOriginal {
-                                record()
-                                // Writing the record takes a moment, in which an app can write on.
-                                state.check(path)
-                            }
-                        }
-                    }
-                } catch (e: IOException) {
-                    // The original stays, so the copy must go or the file would exist twice. But a server may have
-                    // deleted the original although its answer was lost: then this copy is the only one. A file that
-                    // changed meanwhile is not the one that was copied, and the old version is only here.
-                    if (e !is NoSuchFileException && (e !is FileInUseException || e is UnsavedTextException)
-                        && path.exists(LinkOption.NOFOLLOW_LINKS)) {
-                        entry?.let { Vault.store.delete(it) }
-                    }
-                    throw e
                 }
                 return
             } catch (e: IOException) {
@@ -3843,6 +3826,39 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     else -> throw AssertionError(result.action)
                 }
             }
+        }
+    }
+
+    private fun vaultFile(path: Path, entryName: String, traces: VaultTraces, batch: VaultTraceBatch) {
+        // First, so that nothing of it is left outside whenever the process ends.
+        inPlaceWrites.takeKept(path, { nameOf(it) == nameOf(path) }) { Vault.store.add(recoveredName(path), it) }
+        val size = path.readAttributes(BasicFileAttributes::class.java).size()
+        val state = FileSnapshot.read(path)
+        var entry: VaultEntry? = null
+        try {
+            path.newInputStream().use {
+                entry = Vault.store.add(entryName, it, kept = traces.kept, beforeInfo = traces::collectEdit)
+            }
+            ForeignCopyMove.requireWholeFile(path, size, entry!!.size)
+            batch.move(path, traces) { record ->
+                LinuxCopyMove.withNameLock {
+                    state.check(path)
+                    traces.deleteOriginal {
+                        record()
+                        // Writing the record takes a moment, in which an app can write on.
+                        state.check(path)
+                    }
+                }
+            }
+        } catch (e: IOException) {
+            // The original stays, so the copy must go or the file would exist twice. But a server may have
+            // deleted the original although its answer was lost: then this copy is the only one. A file that
+            // changed meanwhile is not the one that was copied, and the old version is only here.
+            if (e !is NoSuchFileException && (e !is FileInUseException || e is UnsavedTextException)
+                && path.exists(LinkOption.NOFOLLOW_LINKS)) {
+                entry?.let { Vault.store.delete(it) }
+            }
+            throw e
         }
     }
 }

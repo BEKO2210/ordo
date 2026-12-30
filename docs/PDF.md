@@ -1,5 +1,7 @@
 # PDFs in Ordo lesen
 
+Die Titelleiste zeigt den Dateinamen über der Seitenangabe. Lange Namen werden mit „…“ gekürzt. Beim Umbenennen und Verschieben in Ordo folgen alle geöffneten PDF-Fenster der Datei. Zieht sie in den Tresor, schließen sich diese Fenster.
+
 In der Liste siehst du das PDF-Symbol. Die automatische Vorschau ist vorerst ausgeschaltet, denn schon beim Zeichnen einer kleinen Datei kann der Speicher knapp werden. Tippe auf die Datei, um sie zu lesen.
 
 Ordo bringt dafür PDFium mit, die PDF-Technik aus Chrome, ohne JavaScript. So sehen Seiten auf jeder Android-Version gleich aus. Ordo zeichnet die Seiten in einem getrennten Prozess. Ordo misst beim Start dieses Prozesses den Speicherverbrauch. Je mehr Pixel Ordo für eine Seite zeichnet, desto mehr zusätzlicher Speicher ist bis zu einer festen Obergrenze erlaubt. Kann Ordo den Schutz auf deinem Gerät nicht einrichten, bleibt das Dokument geschlossen. Bei einem Abbruch können Zeit oder Speicher knapp geworden sein. Ist nur eine Seite betroffen, kannst du weiterblättern. Bei einer beschädigten PDF erscheint ein Hinweis. Ist eine PDF mit einem Passwort geschützt, fragt Ordo danach und speichert es nicht.

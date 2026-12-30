@@ -1295,7 +1295,6 @@
     <string name="save_as_title">इस रूप में सेव करें</string>
     <string name="save_as_error">फ़ाइल सेव करते समय गड़बड़ी हुई</string>
     <string name="save_as_success_format">“%1$s” को “%2$s” में सेव कर दिया गया है</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo केवल सामान्य स्टोरेज की फ़ाइलें या किसी दूसरे ऐप द्वारा शेयर की गई सामग्री ही खोलता है।</string>
     <string name="text_editor_save_success">सेव किया गया</string>

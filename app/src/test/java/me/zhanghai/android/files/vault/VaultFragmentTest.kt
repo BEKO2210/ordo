@@ -263,6 +263,36 @@ class VaultFragmentTest {
     }
 
     @Test
+    fun foreignViewerRequiresConfirmationAndAnAppChoice() {
+        val entry = add("data.bin", 1)
+        launch()
+        unlock(1)
+        viewModel.open(entry)
+        assertNull(shadowOf(activity).nextStartedActivity)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(shadowOf(activity).nextStartedActivity)
+        viewModel.open(entry)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(Intent.ACTION_CHOOSER, shadowOf(activity).nextStartedActivity.action)
+    }
+
+    @Test
+    fun everyTextEndingStaysInsideTheVault() {
+        val entry = add("notes.txt", 1)
+        launch()
+        unlock(1)
+        for (ending in me.zhanghai.android.files.viewer.text.home.TextKind.endings) {
+            val name = "notes.$ending"
+            viewModel.open(VaultEntry(entry.id, name, entry.size, entry.addedAt))
+            val intent = shadowOf(activity).nextStartedActivity
+            assertEquals(name, me.zhanghai.android.files.viewer.text.TextEditorInternalActivity::class.java.name,
+                intent?.component?.className)
+        }
+    }
+
+    @Test
     fun tapOpensATextFileInOrdosEditorThroughTheVaultProvider() {
         val entry = add("notes.txt", 1)
         launch()

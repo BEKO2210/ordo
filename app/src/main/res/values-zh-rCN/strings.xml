@@ -616,7 +616,6 @@
     <string name="file_list_folder_gone">此文件夹已不存在</string>
     <string name="file_open_unavailable">此文件已不存在</string>
     <string name="save_as_success_format">已将“%1$s”保存到“%2$s”</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo 只能打开共享存储中的文件，或由其他应用共享给 Ordo 的内容。</string>
     <string name="text_editor_save_success">已保存</string>
@@ -1320,6 +1319,8 @@
     <string name="file_job_older_version_title_format">“%1$s”还有一个旧版本</string>
     <string name="file_job_older_version_message_format">操作中断后，它以“%1$s”的名称留在同一文件夹中。以点开头的文件只有在显示隐藏文件时才可见。请比较两个文件，删除不需要的那个。</string>
     <string name="file_job_reason_root">此文件夹属于 Android 系统，只能在具有 root 权限的设备上打开。</string>
+    <string name="file_job_reason_pending_replacement">Ordo 无法安全完成文件替换。请先检查两个版本，再将文件移入保险库。</string>
+    <string name="vault_open_other_app">允许其他应用读取保险库中的此文件吗？</string>
     <string name="file_job_reason_in_use">另一个应用仍在写入此文件。请等待其完成后重试。</string>
     <string name="file_job_reason_name">该位置不允许使用此名称。请重命名文件后重试。</string>
     <string name="file_job_reason_full">存储空间已满。请释放一些空间后重试。</string>

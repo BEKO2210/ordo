@@ -616,7 +616,6 @@
     <string name="save_as_title">Enregistrer sous</string>
     <string name="save_as_error">Erreur lors de l\'enregistrement du fichier</string>
     <string name="save_as_success_format">\"%1$s\" a été enregistré dans \"%2$s\"</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Enregistré</string>
     <string name="text_editor_reload_message">Êtes-vous sûr de vouloir recharger ? Les modifications non enregistrées apportées à ce document seront perdues.</string>

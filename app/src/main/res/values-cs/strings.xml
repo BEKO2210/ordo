@@ -638,7 +638,6 @@
     <string name="save_as_title">Uložit jako</string>
     <string name="save_as_error">Chyba při ukládání souboru</string>
     <string name="save_as_success_format">„%1$s“ byl uložen do „%2$s“</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Uloženo</string>
     <string name="text_editor_reload_message">Jste si jisti, že chcete dokument znovu načíst? Neuložené změny budou ztraceny.</string>

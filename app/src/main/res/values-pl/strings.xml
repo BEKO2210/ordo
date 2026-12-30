@@ -644,7 +644,6 @@
     <string name="save_as_title">Zapisz jako</string>
     <string name="save_as_error">Błąd podczas zapisywania pliku</string>
     <string name="save_as_success_format">„%1$s” zostało zapisane w „%2$s”</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Zapisano</string>
     <string name="text_editor_reload_message">Czy na pewno chcesz załadować ponownie? Niezapisane zmiany w tym dokumencie zostaną utracone.</string>

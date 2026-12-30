@@ -3,5 +3,5 @@ Ordo 1.6.0:
 • Ordo Text: a tidier home, “Text | Formatted”, code in colour with mistakes marked, a colour of its own
 • Music: play only the songs you selected, clear the queue
 • Several videos in a row, with repeat
-• Shortcuts open the app you chose
-• SD cards (Android 7–10) and servers: files survive an interruption
+• On Android 8 and later, new shortcuts open the app you chose
+• After an interruption on SD cards (Android 7–10) or servers, Ordo keeps both files when in doubt

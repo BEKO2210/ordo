@@ -586,7 +586,6 @@
     <string name="save_as_title">Vista sem</string>
     <string name="save_as_error">Villa kom upp við að vista skrá</string>
     <string name="save_as_success_format">“%1$s” hefur verið vistuð í “%2$s”</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Vistað</string>
     <string name="text_editor_reload_message">Ertu viss um að þú viljir endurhlaða? Óvistaðar breytingar á þessu skjali munu tapast.</string>

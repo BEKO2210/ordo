@@ -28,7 +28,8 @@
         app:iconTint="?colorControlNormal"
         app:showAsAction="ifRoom" />
 
-    <!-- While songs are selected (long press): what to do with all of them. -->
+    <!-- fitSelectionActions keeps the leading icons that fit. AppCompat rolls back the entire
+         group, including Play, if even one ifRoom item misses its half-screen budget. -->
     <group android:id="@+id/groupSelection" android:visible="false">
         <item
             android:id="@+id/actionSelectionPlay"
@@ -41,19 +42,19 @@
             android:icon="@drawable/skip_next_icon_24dp"
             android:title="@string/music_play_next"
             app:iconTint="?colorControlNormal"
-            app:showAsAction="ifRoom" />
+            app:showAsAction="always" />
         <item
             android:id="@+id/actionSelectionQueue"
             android:icon="@drawable/queue_music_icon_white_24dp"
             android:title="@string/music_add_to_queue"
             app:iconTint="?colorControlNormal"
-            app:showAsAction="ifRoom" />
+            app:showAsAction="always" />
         <item
             android:id="@+id/actionSelectionPlaylist"
             android:icon="@drawable/playlist_add_icon_white_24dp"
             android:title="@string/music_playlist_add"
             app:iconTint="?colorControlNormal"
-            app:showAsAction="ifRoom" />
+            app:showAsAction="always" />
         <item
             android:id="@+id/actionSelectionFavorite"
             android:icon="@drawable/favorite_icon_white_24dp"

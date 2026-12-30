@@ -616,7 +616,6 @@
     <string name="save_as_title">שמירה בשם</string>
     <string name="save_as_error">שגיאה בשמירת הקובץ</string>
     <string name="save_as_success_format">„%1$s” נשמר אל „%2$s”</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">נשמר</string>
     <string name="text_editor_reload_message">האם בוודאות ברצונך לטעון מחדש? שינויים שלא נשמרו במסמך זה יאבדו.</string>

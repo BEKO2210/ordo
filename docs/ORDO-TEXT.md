@@ -12,6 +12,8 @@ Bei einem Tipp auf eine Webseite (`.html`, `.htm`, `.xhtml`) in der Dateiliste �
 
 Unter „Code“ findest du auch E-Mails (`.eml`), Untertitel, Konfigurationsdateien, Kalender (`.ics`, `.ical`) und Kontakte (`.vcf`). Bei Kalendern und Kontakten überlässt die Dateiliste Android die App-Auswahl. Über „Öffnen mit“ kannst du Ordo Text wählen.
 
+Ordo übernimmt beim Update ausdrücklich eingeschaltete Zeilennummern und Zeilenumbrüche, wenn sie sich vom früheren Standard unterscheiden lassen. Auch beim Umbenennen auf SD-Karten bleiben Ansicht und Zeile erhalten. Im Tresor erkennt Ordo Textdateien wie in der Dateiliste am Namen und am Dateityp. Für andere Apps fragt Ordo vor der App-Auswahl nach. Bei einem offenen Ersetzungsauftrag nimmt Ordo eindeutig zugeordnete Sicherungen als eigene Dateien in den Tresor mit. Bei unklarer Zuordnung stoppt der Vorgang.
+
 Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
 
 **Startseite, von oben nach unten:**

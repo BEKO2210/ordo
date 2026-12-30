@@ -1295,7 +1295,6 @@
     <string name="save_as_title">এই নামে সেভ করুন</string>
     <string name="save_as_error">ফাইল সেভ করতে সমস্যা হয়েছে</string>
     <string name="save_as_success_format">“%2$s”-এ “%1$s” সেভ করা হয়েছে</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo শুধু শেয়ার্ড স্টোরেজের ফাইল বা অন্য অ্যাপ থেকে শেয়ার করা কনটেন্ট খোলে।</string>
     <string name="text_editor_save_success">সেভ হয়েছে</string>

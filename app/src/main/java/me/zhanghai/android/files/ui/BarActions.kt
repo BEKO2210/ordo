@@ -3,19 +3,24 @@ package me.zhanghai.android.files.ui
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.view.MenuItem
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
+import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.Insets
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.withTranslation
 import androidx.core.view.descendants
+import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
+import me.zhanghai.android.files.R
 import kotlin.math.roundToInt
 
 /** Keep the styled margins when applying window insets, even on repeated dispatch. */
@@ -28,6 +33,35 @@ internal class BarPadding(private val bar: View) {
     fun apply(insets: Insets, above: Int = insets.top, below: Int = 0) {
         bar.setPadding(left + insets.left, top + above, right + insets.right, bottom + below)
     }
+}
+
+/** Keep the leading visible actions, independent of AppCompat's half-screen ifRoom budget.
+ * A single ifRoom failure can send the entire group to More, including an always item. */
+internal fun Toolbar.showBarIcons(ids: IntArray, slots: Int) {
+    var remaining = slots
+    for (id in ids) {
+        val item = menu.findItem(id) ?: continue
+        if (!item.isVisible) continue
+        item.setShowAsAction(if (remaining-- > 0) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
+    }
+}
+
+/** Reserve Close, More and the selection count. Keep the primary action even in a narrow window. */
+internal fun Toolbar.fitSelectionActions(count: TextView, label: String, number: Int, vararg ids: Int) {
+    val density = resources.displayMetrics.density
+    val icon = resources.getDimensionPixelSize(R.dimen.touch_target_size)
+    val navigation = maxOf(currentContentInsetStart, (56 * density).roundToInt())
+    val room = width - paddingLeft - paddingRight - navigation - icon
+    val digits = String.format(resources.configuration.locales[0], "%d", number)
+    val paint = Paint(count.paint).apply { textSize = TextViewCompat.getAutoSizeMinTextSize(count).toFloat() }
+    // A centred 24 dp drawable and its two paddings may round up by one pixel.
+    val slot = icon + 1
+    val minimum = paint.measureText(digits) + 4 * density
+    val slots = ((room - minimum) / slot).toInt().coerceAtLeast(1)
+    showBarIcons(ids, slots)
+    val visible = minOf(slots, ids.count { menu.findItem(it).isVisible })
+    count.contentDescription = label
+    count.text = if (paint.measureText(label) <= room - visible * slot) label else digits
 }
 
 /** Transparent space above the drawing differs for every sign. Read only the small icon,

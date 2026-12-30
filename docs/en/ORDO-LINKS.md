@@ -5,7 +5,7 @@
 - Copy, move, delete, share, archives, backup, search and storage analysis treat the link as the file it is, never its target.
 - A linked folder opens as a screen of its own; Back leads to the folder of the link.
 - If the target is missing or the server does not answer, Ordo says so; for links on this device you can choose a new target. Only a file that is still an intact link is replaced.
-- Recent files and the storage analysis follow the link too. Other apps and home screen shortcuts do not open it.
+- Recent files and storage analysis also follow links. On Android 8 and later, pinned shortcuts check the target just as the file list does. Other apps cannot follow links through Ordo.
 - Links are only made in this device’s file system, not on servers, in shared document folders or in archives. They may lead to servers you have set up.
 
 **Known limit:** If another app changes the link while you choose a new target, Ordo stops and leaves the file alone. On cards and USB drives with FAT or exFAT it cannot tell when the new file has the same size and the same modification time; it is replaced then.

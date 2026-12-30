@@ -350,13 +350,19 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
         private const val STATE_INTERNAL_LAUNCH = "internalLaunch"
 
         private val editors = ConcurrentHashMap<TextEditorActivity, TextEditorViewModel>()
-        private val pdfs = ConcurrentHashMap<PdfViewerActivity, URI>()
+        private val pdfs = ConcurrentHashMap.newKeySet<PdfViewerActivity>()
         private val moving = ConcurrentHashMap.newKeySet<URI>()
 
-        internal fun registerPdf(viewer: PdfViewerActivity, uri: URI) {
-            pdfs[viewer] = uri
-            if (uri in moving) viewer.coverForVault()
+        internal fun registerPdf(viewer: PdfViewerActivity) {
+            pdfs.add(viewer)
+            if (viewer.documentUri?.let(moving::contains) == true) viewer.coverForVault()
         }
+
+        internal fun followPdfs(from: String, to: String) {
+            for (viewer in pdfs) viewer.follow(from, to)
+        }
+
+        private fun hasPdf(uri: URI) = pdfs.any { it.documentUri == uri }
 
         internal fun unregisterPdf(viewer: PdfViewerActivity) {
             pdfs.remove(viewer)
@@ -380,7 +386,7 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
                 TextDrafts.stopKeeping(path, notIts)
                 val place = TextPlace(path)
                 val open = editors.filterValues { it.ownDraft !in notIts && it.known.couldBe(place) }
-                if (pdfs.containsValue(uri) || open.isNotEmpty()) {
+                if (hasPdf(uri) || open.isNotEmpty()) {
                     runBlocking(Dispatchers.Main.immediate) {
                         fun checkText() {
                             val typed = open.values.filter { it.isTextChanged.value }.map { it.ownDraft }
@@ -388,7 +394,7 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
                         }
                         checkText()
                         for (editor in open.keys) editor.cover(uri)
-                        for ((viewer, document) in pdfs) if (document == uri) viewer.coverForVault()
+                        for (viewer in pdfs) if (viewer.documentUri == uri) viewer.coverForVault()
                         // A letter typed right before may still be on its way from the page.
                         for (editor in open.keys) if (!editor.fragment.settle()) throw FileInUseException(path.toString())
                         checkText()
@@ -407,9 +413,9 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
             moving.remove(uri)
             TextDrafts.resumeKeeping(path, moved)
             if (moved) forgetInWindows(path)
-            if (editors.isEmpty() && !pdfs.containsValue(uri)) return
+            if (editors.isEmpty() && !hasPdf(uri)) return
             mainExecutor.execute {
-                for ((viewer, document) in pdfs) if (document == uri) viewer.finishVaultMove(moved)
+                for (viewer in pdfs) if (viewer.documentUri == uri) viewer.finishVaultMove(moved)
                 for (editor in editors.keys) {
                     if (editor.coveredFor != uri) continue
                     editor.coveredFor = null

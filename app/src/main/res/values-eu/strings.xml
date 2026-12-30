@@ -306,7 +306,6 @@
     <string name="navigation_edit_bookmark_directory_path">Bidea</string>
     <string name="image_viewer_title">Irudi ikuslea</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Gordeta</string>
     <string name="text_editor_reload_message">Ziur birkargatu nahi duzula? Dokumentu honi egindako gorde gabeko aldaketak galduko dira.</string>

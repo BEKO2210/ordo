@@ -525,7 +525,6 @@
     <string name="archive_viewer_title">Visor d\'arxius</string>
     <string name="image_viewer_title">Visor d\'imatges</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">S\'ha desat</string>
     <string name="text_editor_reload_message">Esteu segur que voleu tornar-ho a carregar? Es perdran els canvis no desats en aquest document.</string>

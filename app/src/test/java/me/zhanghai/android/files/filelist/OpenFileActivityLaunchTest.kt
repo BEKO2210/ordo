@@ -434,6 +434,17 @@ class OpenFileActivityLaunchTest {
         assertTrue(unavailableToastShown())
     }
 
+    @Test
+    @Config(sdk = [33])
+    fun aPinnedLinkUsesTheSameChecksAsTheFileList() {
+        val link = shared("Download/a.ordolink")
+        pin(link)
+        tapPin(link)
+        val opened = started()!!
+        assertEquals(FileListActivity::class.java.name, opened.component!!.className)
+        assertTrue(opened.hasExtra(FileListActivity.EXTRA_OPEN_LINK))
+    }
+
     /** "Recent" and the storage analysis: a link file went to other apps as an unknown type. */
     @Test
     fun aLinkFileOpensInTheListWhichKnowsHowOnlyForOrdoItself() {
