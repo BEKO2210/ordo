@@ -55,10 +55,12 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
@@ -135,6 +137,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private val password by viewModels<PasswordModel>()
 
     private var hasOutline = false
+    private val firstPage = CompletableDeferred<Unit>()
 
     /** With the largest fonts the page line on a phone needs the room of the button. */
     private val isSearchInMenu get() = resources.configuration.run { fontScale > 1.3f && screenWidthDp < 600 }
@@ -265,6 +268,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 // A document that has become shorter starts at its first page.
                 if (leftAt != null && leftAt in 1 until result.pages.count) continueAt(leftAt)
                 opened = null
+                // A long one takes a while, and the isolated process does one thing at a time.
+                firstPage.await()
+                while (result.pages.isDrawing) delay(20)
                 hasOutline = withContext(Dispatchers.IO) { result.pages.outline }.isNotEmpty()
                 invalidateOptionsMenu()
             } catch (e: CancellationException) {
@@ -840,6 +846,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 val bitmap = withContext(Dispatchers.IO) {
                     pages.render(position, metrics.widthPixels, metrics.heightPixels, isInFlow) { renderJob.isActive }
                 }
+                firstPage.complete(Unit)
                 if (renderJob.isActive && view.tag == position) {
                     view.setImageBitmap(bitmap)
                     if (bitmap != null) onDrawn(view, position)

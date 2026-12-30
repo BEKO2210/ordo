@@ -427,6 +427,14 @@ open class PdfReadingTest {
         assertTrue(Intent.CATEGORY_BROWSABLE in started.categories)
     }
 
+    /** The contents of a law with 2925 headings took 370 ms on a S21, and the first page waited for them (a3). */
+    @Test fun theFirstPageDoesNotWaitForTheContents() {
+        val activity = open()
+        waitFor("the contents") { document.drawnBeforeOutline >= 0 }
+        assertTrue(document.drawnBeforeOutline > 0)
+        assertTrue(activity.page().drawable != null)
+    }
+
     @Test fun theContentsShowWhereOneIsAndGoThere() {
         document.outline = listOf(listOf(0, 1, 5, "Erste"), listOf(1, 3, 6, "Zweite"), listOf(0, 0, 4, "Ohne"), listOf(0, 5, 6, "Dritte"))
         val activity = open()

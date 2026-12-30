@@ -220,7 +220,10 @@ internal fun useFakePdfService(
             reply.send(entries.size + 1, null)
         }
         override fun links(memory: Bundle, reply: ResultReceiver) = list(memory, reply, more.links[index].orEmpty())
-        override fun outline(memory: Bundle, reply: ResultReceiver) = list(memory, reply, more.outline)
+        override fun outline(memory: Bundle, reply: ResultReceiver) {
+            more.drawnBeforeOutline = more.parts.size
+            list(memory, reply, more.outline)
+        }
         override fun sizes(memory: Bundle, reply: ResultReceiver) = list(memory, reply, List(count()) { listOf(1190, 1684) })
         override fun pageSize(index: Int, preview: Boolean, reply: ResultReceiver) {
             onPage(index)
@@ -258,6 +261,7 @@ internal class FakePdf {
     var password: String? = null
     var links = emptyMap<Int, List<List<Any>>>()
     var outline = emptyList<List<Any>>()
+    @Volatile var drawnBeforeOutline = -1
     /** What was drawn. */
     val parts: MutableList<PdfPart> = java.util.Collections.synchronizedList(mutableListOf())
 }
