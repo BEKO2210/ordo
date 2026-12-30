@@ -844,8 +844,22 @@ internal object ForeignCopyMove {
                 lastExists = e
                 continue
             } catch (e: Exception) {
-                // Its answer may be lost while the file did step aside: then the record brings it back.
-                if (attempted) replaceJournal?.release(journalRecord) else replaceJournal?.forget(journalRecord)
+                // Its answer may be lost while the file did step aside: then the record brings it back. A document is
+                // looked for at once: until the next start its owner would see no file at all.
+                var isBack = false
+                if (attempted && target.isDocumentPath) try {
+                    LinuxCopyMove.duringCleanup {
+                        if (target.notExists() && backup.exists()) {
+                            moveWithoutReplace(backup, target)
+                            isBack = true
+                        }
+                    }
+                } catch (e2: Exception) {
+                    replaceJournal?.release(journalRecord)
+                    throw OldFileKeptException(target, backup, e).apply { addSuppressed(e2) }
+                }
+                if (attempted && !isBack) replaceJournal?.release(journalRecord)
+                else replaceJournal?.forget(journalRecord)
                 throw e
             }
             if (!attempted) {

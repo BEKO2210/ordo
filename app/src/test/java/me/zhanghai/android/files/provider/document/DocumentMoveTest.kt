@@ -280,8 +280,10 @@ class DocumentMoveTest {
     fun aMoveThatThrowsAfterwardsIsDone() {
         provider.canMove = true
         provider.afterRename = ::androidNine
-        path("a/song.txt").moveTo(path("b/other.txt"))
-        assertEquals(mapOf("b/other.txt" to "new", "b/song.txt" to "old"), state().toSortedMap())
+        file("a/only.txt", "only")
+        path("a/only.txt").moveTo(path("b/other.txt"))
+        path("a").moveTo(path("b/a"), StandardCopyOption.ATOMIC_MOVE)
+        assertEquals(mapOf("b/a/song.txt" to "new", "b/other.txt" to "only", "b/song.txt" to "old"), state())
     }
 
     @Test

@@ -220,7 +220,7 @@ object DocumentResolver {
             return CopyResult(copiedTargetUri)
         }
         val renamedTargetUri = try {
-            rename(copiedTargetUri, targetDisplayName!!)
+            rename(copiedTargetUri, targetPath.requireParent(), targetDisplayName!!)
         } catch (e: ResolverException) {
             try {
                 remove(copiedTargetUri, targetParentUri)
@@ -442,26 +442,24 @@ object DocumentResolver {
         val targetParentUri = getDocumentUri(targetPath.requireParent())
         val movedTargetUri = try {
             // This doesn't support progress interval millis and interruption.
-            DocumentsContract.moveDocument(
-                contentResolver, sourceUri, sourceParentUri, targetParentUri
-            )
-        } catch (e: UnsupportedOperationException) {
-            if (moveOnly) {
-                throw ResolverException(e)
+            changingPlace(
+                sourceUri, sourcePath.requireParent(), targetPath.requireParent(), sourcePath.displayName!!
+            ) {
+                DocumentsContract.moveDocument(
+                    contentResolver, sourceUri, sourceParentUri, targetParentUri
+                )
             }
+        } catch (e: ResolverException) {
+            if (moveOnly || e.cause !is UnsupportedOperationException) throw e
             return moveByCopy(sourcePath, targetPath, intervalMillis, listener)
-        } catch (e: Exception) {
-            throw ResolverException(e)
-        } ?: throw ResolverException(
-            "DocumentsContract.moveDocument() with $sourceUri and $targetParentUri returned null"
-        )
+        }
         val sourceDisplayName = sourcePath.displayName
         val targetDisplayName = targetPath.displayName
         if (sourceDisplayName == targetDisplayName) {
             listener?.invokeWithSize(movedTargetUri)
             return movedTargetUri
         }
-        val renamedTargetUri = rename(movedTargetUri, targetDisplayName!!)
+        val renamedTargetUri = rename(movedTargetUri, targetPath.requireParent(), targetDisplayName!!)
         listener?.invokeWithSize(renamedTargetUri)
         return renamedTargetUri
     }
@@ -678,18 +676,71 @@ object DocumentResolver {
         // being thrown.
         pathDocumentIdCache -= path
         directoryCursorCache -= path
-        return rename(uri, displayName)
+        return rename(uri, path.requireParent(), displayName)
     }
 
     @Throws(ResolverException::class)
-    fun rename(uri: Uri, displayName: String): Uri =
-        try {
+    private fun rename(uri: Uri, parent: Path, displayName: String): Uri =
+        changingPlace(uri, parent, parent, displayName) {
             DocumentsContract.renameDocument(contentResolver, uri, displayName)
+        }
+
+    /**
+     * Runs [change], which gives the document [uri] in [parent] the name [newName] in [newParent]. A failure is only
+     * believed after a look at both folders: Android 9 renames the file and then throws, because it asks for the old
+     * name once more (FileSystemProvider.renameDocument, onDocIdChanged), and a replaced file would stay hidden.
+     */
+    @Throws(ResolverException::class)
+    private fun changingPlace(uri: Uri, parent: Path, newParent: Path, newName: String, change: () -> Uri?): Uri {
+        val before = try {
+            query(uri, null, null).use { if (it.moveToFirst()) Row(it) else null }
+        } catch (e: ResolverException) {
+            null
+        }
+        val failure = try {
+            change()?.let { return it }
+            ResolverException("Changing $uri to $newName returned null")
         } catch (e: Exception) {
-            throw ResolverException(e)
-        } ?: throw ResolverException(
-            "DocumentsContract.renameDocument() with $uri and $displayName returned null"
-        )
+            ResolverException(e)
+        }
+        if (before == null || failure.cause is UnsupportedOperationException) throw failure
+        val changed = try {
+            val rows = queryRows(newParent)
+            rows.find { it.name == newName }?.takeIf { row ->
+                row.id == before.id || before.isSameFile(row) &&
+                    (if (parent == newParent) rows else queryRows(parent)).none { it.id == before.id }
+            }
+        } catch (e: ResolverException) {
+            failure.addSuppressed(e)
+            null
+        } ?: throw failure
+        return DocumentsContract.buildDocumentUriUsingTree(uri, changed.id)
+    }
+
+    /** What stays with a file that gets another name. The type does not: it follows the extension. */
+    private class Row(cursor: Cursor) {
+        val id = cursor.requireString(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+        val name = cursor.getString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+        private val isDirectory =
+            cursor.getString(DocumentsContract.Document.COLUMN_MIME_TYPE) == MimeType.DIRECTORY.value
+        private val size = cursor.getLong(DocumentsContract.Document.COLUMN_SIZE)
+        private val lastModified = cursor.getLong(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+
+        fun isSameFile(other: Row): Boolean =
+            if (isDirectory) other.isDirectory
+            else !other.isDirectory && size != null && size == other.size && lastModified == other.lastModified
+    }
+
+    @Throws(ResolverException::class)
+    private fun queryRows(parent: Path): List<Row> {
+        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(parent.treeUri, queryDocumentId(parent))
+        return query(uri, null, null).use { cursor ->
+            val rows = mutableListOf<Row>()
+            while (cursor.moveToNext()) rows += Row(cursor)
+            cursor.throwIfFailed()
+            rows
+        }
+    }
 
     @Throws(ResolverException::class)
     fun getDocumentUri(path: Path): Uri {
