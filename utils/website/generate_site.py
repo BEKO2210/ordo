@@ -15,10 +15,10 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
     __package__ = "website"
 
-from . import about, legal, pictures, quality
+from . import about, legal, pictures, quality, releases
 from .areas import AREAS
 from .content import (ALT, BASE, FEATURES, FRAGMENTS, GITHUB, HOME_FAQ, LABELS,
-                      LANGS, LASTMOD, NewIn140, PLAY, PORTRAIT_ALT, READING, ROUTES, SHORT, SHOTS, VERSION)
+                      LANGS, PLAY, PORTRAIT_ALT, READING, ROUTES, SHORT, SHOTS)
 from .guides import GUIDES
 from .home import home
 from .commands import commands
@@ -37,11 +37,8 @@ PATH_NAMES = {
     "privacy": ("Datenschutz", "Privacy"), "imprint": ("Impressum", "Legal"), "tests": ("Tests", "Tests"),
     "about": ("Über mich", "About me"), "news": ("Was ist neu?", "What’s new"), "proof": ("In Aktion", "In action"),
 }
-# Set to "1.4.0" when the update reaches Google Play.
-RELEASED = "1.4.0"
 # Both files must also exist for an entry to appear.
 SHOW_PROOF_VIDEOS = True
-NEW_CLIPS = {"crop", "show-in-folder", "home-from-anywhere", "gallery-bento", "video-playlist", "pdf"}
 
 
 def available_videos(docs):
@@ -67,21 +64,22 @@ def alternates(key):
     return {lang: url(key, lang if lang in LANGS else "en") for lang in (*LANGS, "x-default")}
 
 
-def sitemap(keys):
+def sitemap(keys, lastmod):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for key in keys:
         for lang in LANGS:
-            lines += ["  <url>", f"    <loc>{url(key, lang)}</loc>", f"    <lastmod>{LASTMOD}</lastmod>"]
+            lines += ["  <url>", f"    <loc>{url(key, lang)}</loc>", f"    <lastmod>{lastmod}</lastmod>"]
             lines += [f'    <xhtml:link rel="alternate" hreflang="{locale}" href="{target}"/>'
                       for locale, target in alternates(key).items()]
             lines.append("  </url>")
     return "\n".join(lines + ["</urlset>", ""])
 
 
-def llms(keys):
+def llms(keys, version):
+    summary, notes, _ = releases.news("en", version)
     intro = (HERE / "llms.md").read_text(encoding="utf-8").format(
-        released=RELEASED, updates="New in" if RELEASED == VERSION else "Coming with")
+        released=version, summary=summary, updates="\n".join(f"- {note}" for note in notes))
     links = [f"- Google Play: {PLAY}", f"- GitHub: {GITHUB}"]
     for key in keys:
         for i, lang in enumerate(LANGS):
@@ -97,11 +95,12 @@ def plain(text):
 
 
 class Page:
-    def __init__(self, key, lang, videos, *, test_counts=None, films=None):
+    def __init__(self, key, lang, videos, *, test_counts=None, films=None, publication=None):
         self.test_counts = test_counts
         self.films = films if key == "tests" and films else {}
-        self.released = RELEASED
-        self.preview = self.released != VERSION
+        publication = publication or releases.publication()
+        self.released = publication["version"]
+        self.lastmod = publication["lastmod"]
         self.key = key
         self.lang = lang
         self.i = LANGS.index(lang)
@@ -119,35 +118,13 @@ class Page:
             article = ARTICLES[key][lang]
             self.title, self.desc, self.heading, self.faq = (
                 article[k] for k in ("title", "description", "heading", "faq"))
-        self.title = self.copy(self.title)
-        self.desc = self.copy(self.desc)
-        self.faq = [(q, answer) for q, a in self.faq if (answer := self.copy(a))]
+        if key == "news":
+            summary, _, self.history = releases.news(lang, self.released)
+            self.title = self.title.format(version=self.released)
+            self.desc = self.desc.format(version=self.released, summary=summary)
+        elif key == "home":
+            self.desc = self.desc.format(version=self.released)
         self.skip = "log" if key == "news" else self.t("inhalt", "content")
-
-    def copy(self, value):
-        if isinstance(value, NewIn140):
-            return value.earlier if self.preview else value.text
-        return value
-
-    def release_note(self, design=False):
-        if not self.preview:
-            return ""
-        feature = self.t(f"Mit {VERSION}", f"Coming with {VERSION}")
-        return ("Design · " if design else "") + feature
-
-    def release_label(self):
-        return f'<small class="release-label">{self.release_note()}</small> ' if self.preview else ""
-
-    def preview_design(self, shot):
-        # These Home captures match v1.3.10, before the larger recent-file previews.
-        return self.preview and shot not in ("home", "home-dark")
-
-    def design_label(self, shot=None):
-        if not self.preview_design(shot):
-            return ""
-        # Told once in the footer, never on a picture.
-        self.shows_new_design = True
-        return ""
 
     def t(self, de, en):
         return (de, en)[self.i]
@@ -203,18 +180,16 @@ class Page:
                  "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in self.faq]})
         for video in self.videos:
             name, desc = video[self.lang]
-            if self.preview:
-                desc = self.release_note(design=video["slug"] not in NEW_CLIPS) + ". " + desc
             path = BASE + "media/proof/" + video["slug"]
             graph.append({"@type": "VideoObject", "name": name, "description": desc,
                           "thumbnailUrl": path + ".webp", "contentUrl": path + ".mp4",
-                          "uploadDate": video.get("date", LASTMOD)})
+                          "uploadDate": video.get("date", self.lastmod)})
         for slug, steps in self.films.items():
             path = BASE + "media/tests/" + slug
             name = self.heading + " – " + quality.DEVICES[slug]
             graph.append({"@type": "VideoObject", "name": name,
                           "description": " ".join(line[self.lang] for line in steps) or self.desc,
-                          "thumbnailUrl": path + ".webp", "contentUrl": path + ".mp4", "uploadDate": LASTMOD})
+                          "thumbnailUrl": path + ".webp", "contentUrl": path + ".mp4", "uploadDate": self.lastmod})
         return json.dumps({"@context": "https://schema.org", "@graph": graph},
                           ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 
@@ -242,7 +217,6 @@ class Page:
             sizes = "auto, " + sizes
         alt = "" if decorative else escape(ALT[name][self.i])
         loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-        label = self.design_label(name) if "inset" in style.split() else ""
         # Chromium may fetch lazy images thousands of pixels ahead on a tablet.
         postpone = self.key == "home" and not eager and not decorative
         placeholder = ('<source media="(scripting: enabled)" data-defer '
@@ -252,7 +226,7 @@ class Page:
         return (f'<span class="screen {style}" style="--native:{native}px"><picture>{placeholder}'
                 f'<source type="image/avif" srcset="{candidates["avif"]}" sizes="{sizes}">'
                 f'<img src="{src}.webp" srcset="{candidates["webp"]}" sizes="{sizes}" '
-                f'width="{w}" height="{h}" alt="{alt}" {loading}{ratio}></picture>{label}</span>')
+                f'width="{w}" height="{h}" alt="{alt}" {loading}{ratio}></picture></span>')
 
     def head(self):
         title = escape(self.title)
@@ -260,15 +234,12 @@ class Page:
         alt = "\n".join(f'<link rel="alternate" hreflang="{lang}" href="{target}">'
                         for lang, target in alternates(self.key).items())
         preview = f"{BASE}media/site/{self.lang}-{self.key}.jpg"
-        # Social cards are separate artwork. Only the Home captures match v1.3.10.
         preview_alt = f"Ordo – {self.heading}"
         image = None
         if self.key == "about":
             preview_alt = PORTRAIT_ALT[self.i]
             image = about.image_data(self)
         elif self.key in SHOTS:
-            if self.preview and self.key not in ("home", "alternative"):
-                preview_alt += f" ({self.release_note(design=True)})"
             if self.key != "ai":
                 image = self.image_data(SHOTS[self.key])
         preload = ""
@@ -315,6 +286,7 @@ class Page:
             return {"": t(*PATH_NAMES[self.key])}
         return {
             t("analyse", "analysis"): t("Speicher", "Storage"),
+            "pdf-text": t("Dokumente", "Documents"),
             t("ki", "ai"): t("KI-Befehle", "AI commands"),
             t("bilder", "photos"): t("Fotos", "Photos"),
             t("musik", "music"): t("Musik", "Music"),
@@ -367,14 +339,9 @@ class Page:
 
     def footer(self):
         t = self.t
-        note = ""
-        if getattr(self, "shows_new_design", False):
-            note = t(f"Ein Teil der Bilder zeigt schon das neue Design aus Version {VERSION}. Sie erscheint in Kürze.",
-                     f"Some pictures already show the new design of version {VERSION}, coming soon.")
-            note = f'<p class="preview-note">{note}</p>'
         return f'''<footer><div class="wrap footer">
 <div>{self.brand()}<p>{t("Von Belkis Aslani, auf Basis von Material Files von Hai Zhang.", "By Belkis Aslani, based on Material Files by Hai Zhang.")}</p>
-{self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}{note}</div>
+{self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}</div>
 <nav aria-label="{t("Funktionen", "Features")}">{self.topics(FEATURES, False)}</nav>
 <nav aria-label="{t("Ratgeber", "Guides")}">{self.topics((*READING, "tests"), False)}</nav>
 <nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link("about")}{self.link(GITHUB + "/discussions", t("Fragen und Wünsche", "Questions and wishes"))}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
@@ -398,19 +365,18 @@ class Page:
         clips = []
         for v in self.videos:
             title, desc = v[self.lang]
-            label = self.release_label() if v["slug"] in NEW_CLIPS else self.design_label()
             base = f'{self.root}media/proof/{v["slug"]}'
             title_tag = "h2" if self.key == "proof" else "h3"
             link = self.more(v["area"]) if self.key == "proof" else ""
             clips.append(f'''<article id="{v["slug"]}"><video controls playsinline muted preload="none" width="540" height="1170" poster="{base}.webp" src="{base}.mp4" aria-label="{escape(title)}"></video>
-<{title_tag}>{escape(title)}</{title_tag}>{label}<p>{escape(desc)}</p>{link}</article>''')
+<{title_tag}>{escape(title)}</{title_tag}><p>{escape(desc)}</p>{link}</article>''')
         return f'<section class="clips wrap">{heading}<div>{"".join(clips)}</div></section>'
 
     def comparison(self, rows):
         head = "".join(f'<th scope="col">{escape(h)}</th>' for h in rows[0])
         body = []
         for first, *rest in rows[1:]:
-            cols = "".join(f'<td data-label="{escape(h)}">{self.inline(self.copy(text))}</td>'
+            cols = "".join(f'<td data-label="{escape(h)}">{self.inline(text)}</td>'
                            for h, text in zip(rows[0][1:], rest))
             body.append(f'<tr><th scope="row">{self.inline(first)}</th>{cols}</tr>')
         return f'<table><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table>'
@@ -421,9 +387,8 @@ class Page:
         ids = FRAGMENTS.get(self.key, ("", ""))[self.i].split()
         for i, (title, paragraphs) in enumerate(data["sections"]):
             anchor = ids[i] if i < len(ids) else f"part-{i+1}"
-            label = self.release_label() if i in data.get("new_sections", ()) else ""
-            toc.append(self.link("#" + anchor, title, after=" " + label if label else ""))
-            body = "\n".join(f"<p>{self.inline(text)}</p>" for p in paragraphs if (text := self.copy(p)))
+            toc.append(self.link("#" + anchor, title))
+            body = "\n".join(f"<p>{self.inline(text)}</p>" for text in paragraphs)
             if i == 0 and data.get("table"):
                 body += self.comparison(data["table"])
             if self.key == "alternative" and i == 1:
@@ -431,19 +396,18 @@ class Page:
             if self.key == "offline" and i == 3:
                 body = f'<span id="{self.t("grenzen","limits")}"></span>' + body
             body = section_visual(self, i, body)
-            blocks.append(f'<section id="{anchor}">{label}<h2>{escape(title)}</h2>\n{body}</section>')
+            blocks.append(f'<section id="{anchor}"><h2>{escape(title)}</h2>\n{body}</section>')
         toc.append(self.link(self.t("#fragen", "#faq"), self.t("Häufige Fragen", "Common questions")))
         if self.key == "ai":
-            hero = f'<div class="simulation">{commands(bool(self.i))}{self.design_label()}</div>'
+            hero = f'<div class="simulation">{commands(bool(self.i))}</div>'
         else:
-            hero = (f'<div class="sample"><div class="phone-window">{self.shot(SHOTS[self.key], eager=True)}</div>'
-                    f'{self.design_label(SHOTS[self.key])}</div>')
+            hero = f'<div class="sample"><div class="phone-window">{self.shot(SHOTS[self.key], eager=True)}</div></div>'
         studio = ""
         if self.key == "gallery":
             target = self.t("werkzeuge", "tools")
             heading = self.t("KI und Retusche auf dem Handy", "AI and touch-ups on your phone")
             studio = (portrait(self) + f'<section class="workbench wrap" id="{target}"><h2>{heading}</h2>'
-                      f'{edit_tools(bool(self.i), self.preview)}</section>')
+                      f'{edit_tools(bool(self.i))}</section>')
             toc.insert(0, self.link("#" + target, heading))
         next_keys = FEATURES if self.key in FEATURES else READING
         more = "".join(self.more(k) for k in next_keys if k not in (self.key, NEXT[self.key][0]))
@@ -470,21 +434,10 @@ class Page:
         if self.key == "proof":
             return self.clips()
         if self.key == "news":
-            history = (HERE / f"releases-{self.lang}.html").read_text(encoding="utf-8")
-            start, latest = history.split("<!-- 1.4.0 -->")
-            latest, earlier = latest.split("<!-- 1.3.10 -->")
-            if self.preview:
-                lead = self.t("In Version 1.3.10 entscheidest du, ob du das bearbeitete Foto oder das Original teilst. Auch bei mehreren Bildern reicht eine Auswahl.",
-                              "In version 1.3.10 you choose whether to share edited photos or originals. One choice covers the whole selection.")
-            else:
-                earlier = latest + earlier
-                lead = self.t("Version 1.4.0 bringt größere Vorschaubilder, einen beweglichen Rahmen für den Zuschnitt und Video-Playlists. Das neue Design findest du unter Einstellungen › Aussehen › Design.",
-                              "Version 1.4.0 adds larger previews, a crop frame you can move and video playlists. Switch to the new design in Settings › Appearance › Design.")
-            history = start + earlier.replace("<li>", '<li class="now">', 1)
             return f'''<section class="article-top news"><div class="wrap">
-<div><h1>{self.heading}</h1><p>{lead}</p>{self.more("gallery")}</div>
-<div class="sample"><div class="phone-window">{self.shot("appearance", eager=True)}</div>{self.design_label()}</div></div></section>
-<div class="wrap releases">{history}</div>'''
+<div><h1>{self.heading}</h1><p>{escape(self.desc)}</p>{self.more("media")}</div>
+<div class="sample"><div class="phone-window">{self.shot(SHOTS["news"], eager=True)}</div></div></div></section>
+<div class="wrap releases">{self.history}</div>'''
         return self.article()
 
     def render(self):
@@ -502,6 +455,7 @@ class Page:
 
 
 def outputs(docs, legal_only=False):
+    publication = releases.publication()
     videos = available_videos(docs)
     sizes = None if legal_only else quality.counts()
     films = {} if legal_only else quality.available_films(docs)
@@ -509,12 +463,12 @@ def outputs(docs, legal_only=False):
     files = {}
     for key in (("privacy", "imprint") if legal_only else keys):
         for lang in LANGS:
-            page = Page(key, lang, videos, test_counts=sizes, films=films)
+            page = Page(key, lang, videos, test_counts=sizes, films=films, publication=publication)
             path = page.path if page.path.endswith(".html") else page.path + "index.html"
             files[path] = page.render()
     if not legal_only:
-        files["sitemap.xml"] = sitemap(keys)
-        files["llms.txt"] = llms(keys)
+        files["sitemap.xml"] = sitemap(keys, publication["lastmod"])
+        files["llms.txt"] = llms(keys, publication["version"])
         if not videos:
             for path in ROUTES["proof"]:
                 files[path] = None  # Remove stale output when the last clip is withdrawn.
@@ -547,8 +501,19 @@ def write_site(check=False, legal_only=False, docs=DOCS):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail without writing if generated files differ")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="fail without writing if generated files differ")
+    mode.add_argument("--prepare", nargs=2, metavar=("DE", "EN"), help="archive Play notes with two short summaries")
+    mode.add_argument("--publish", metavar="VERSION", help="select an archived public Play release and regenerate")
     args = parser.parse_args()
+    try:
+        if args.prepare:
+            releases.prepare(args.prepare)
+            sys.exit(0)
+        if args.publish:
+            releases.publish(args.publish)
+    except ValueError as error:
+        parser.error(str(error))
     if args.check and pictures.export(check=True):
         sys.exit(1)
     sys.exit(write_site(check=args.check))

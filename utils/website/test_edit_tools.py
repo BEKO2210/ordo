@@ -41,17 +41,15 @@ class EditorTest(unittest.TestCase):
         for en in (False, True):
             folder = "values" if en else "values-de"
             resources = ET.parse(APP / "res" / folder / "image_editor_strings.xml")
-            for preview in (False, True):
-                names = ("ai_subject", "ai_tap", "ai_erase", "ai_upscale", "auto", "heal") if preview else (
-                    "ai_card_cutout", "ai_card_tap", "ai_erase", "ai_upscale", "ai_card_auto", "tool_spots")
-                html = editor.edit_tools(en, preview)
-                labels = [resources.find(f"string[@name='image_editor_{key}']").text for key in names]
-                controls = re.findall(r'name="edit-tool" value="(\w+)"[^>]*><span><svg class="icon (\w+)".*?</svg>(.*?)</span>', html)
-                self.assertEqual([(key, key, label) for key, label in zip(editor.FILES, labels)], controls)
-                self.assertNotRegex(html, "edit-sketch|edit-bird|<img")
-                self.assertEqual(1, html.count(" checked"))
-                self.assertNotIn("media/edit/", html)
-                self.assertNotIn("<canvas", html)
+            names = ("ai_card_cutout", "ai_card_tap", "ai_erase", "ai_upscale", "ai_card_auto", "tool_spots")
+            html = editor.edit_tools(en)
+            labels = [resources.find(f"string[@name='image_editor_{key}']").text for key in names]
+            controls = re.findall(r'name="edit-tool" value="(\w+)"[^>]*><span><svg class="icon (\w+)".*?</svg>(.*?)</span>', html)
+            self.assertEqual([(key, key, label) for key, label in zip(editor.FILES, labels)], controls)
+            self.assertNotRegex(html, "edit-sketch|edit-bird|<img")
+            self.assertEqual(1, html.count(" checked"))
+            self.assertNotIn("media/edit/", html)
+            self.assertNotIn("<canvas", html)
 
     def test_downloads_correspond_to_model_parts(self):
         source = (APP / "java/me/zhanghai/android/files/editor/image/ai/ImageAiModel.kt").read_text()
