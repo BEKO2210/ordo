@@ -15,7 +15,7 @@ GUIDES = {
             "sections": [
                 ("Was dein Handy braucht", [
                     "Für KI-Befehle brauchst du einen 64-Bit-Arm-Prozessor (arm64) mit Armv8.2-Dot-Product-Unterstützung, "
-                    "mindestens 8 GB RAM und rund 3 bis 5,7 GB freien Speicher. Ordo prüft das bei der Einrichtung, "
+                    "mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) und rund 3 bis 5,7 GB freien Speicher. Ordo prüft das bei der Einrichtung, "
                     "nennt dir die Zahlen für dein Handy und wählt das Sprachmodell, das hineinpasst.",
                     "Ordo selbst läuft ab Android 7.0. [Dateien, Bilder, Musik und Videos](media), Speicheranalyse, "
                     "Tresor und Sicherung kannst du auch ohne das Sprachmodell nutzen.",
@@ -78,7 +78,7 @@ GUIDES = {
             "sections": [
                 ("Check your phone", [
                     "AI commands need a 64-bit Arm processor (arm64) with Armv8.2 dot-product support, at least "
-                    "8 GB of RAM and about 3 to 5.7 GB of free storage. Ordo checks all three during setup, shows "
+                    "8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB) and about 3 to 5.7 GB of free storage. Ordo checks all three during setup, shows "
                     "you the numbers for your phone and picks the language model that fits.",
                     "Ordo itself runs on Android 7.0 and up. You can [manage files, edit photos and play music "
                     "and videos](media), check storage, use the vault and make backups without the language model.",
@@ -378,7 +378,7 @@ GUIDES = {
                  "Sicherer Ordner mit eigener PIN oder eigenem Muster. Für seinen Inhalt ist die Sicherung in Google Drive gesperrt."],
                 ["Netzwerk und TV", "FTP, SFTP, SMB und WebDAV, eingebauter FTP-Server, Chromecast und Google TV.",
                  "Quick Share für Android-Geräte und Chromebooks in der Nähe. FTP, SFTP, SMB und WebDAV werden auf den geprüften Seiten nicht erwähnt."],
-                ["Voraussetzungen", "Ab Android 7.0. Nur für KI-Befehle brauchst du arm64 mit Armv8.2-Dot-Product und mindestens 8 GB RAM.",
+                ["Voraussetzungen", "Ab Android 7.0. Nur für KI-Befehle brauchst du arm64 mit Armv8.2-Dot-Product und mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB).",
                  "[Ab Android 8.0](https://support.google.com/files/answer/9848742?hl=de)."],
                 ["Sprachen", "Deutsch, Englisch, Chinesisch (vereinfacht und traditionell), Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch, Russisch und Spanisch.",
                  "Auf den geprüften Seiten fehlt eine vollständige Sprachliste."],
@@ -458,7 +458,7 @@ GUIDES = {
                  "Safe folder has its own PIN or pattern. You can’t back up its contents to Google Drive."],
                 ["Network and TV", "FTP, SFTP, SMB and WebDAV, a built-in FTP server, Chromecast and Google TV.",
                  "Quick Share with nearby Android devices and Chromebooks. The pages reviewed don’t mention FTP, SFTP, SMB or WebDAV."],
-                ["Requirements", "Android 7.0 and up. AI commands need arm64 with Armv8.2 dot-product support and at least 8 GB of RAM.",
+                ["Requirements", "Android 7.0 and up. AI commands need arm64 with Armv8.2 dot-product support and at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB).",
                  "[Android 8.0 and up](https://support.google.com/files/answer/9848742?hl=en)."],
                 ["Languages", "English, German, Chinese (Simplified and Traditional), Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian and Spanish.",
                  "The pages reviewed don’t list all supported languages."],

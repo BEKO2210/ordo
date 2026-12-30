@@ -9,7 +9,11 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
 import android.net.Uri
+import android.os.Build
+import androidx.annotation.WorkerThread
 import java.util.UUID
 import java8.nio.file.Path
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +21,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.startActivitySafe
 import okio.ByteString.Companion.encodeUtf8
 
@@ -41,6 +48,34 @@ internal object ShortcutTasks {
     fun isLegacyPin(intent: Intent, path: Path): Boolean {
         val token = intent.getStringExtra(EXTRA_PIN) ?: return false
         return token == pins.getString(pinKey(path), null)
+    }
+
+    /** Held while pinned shortcuts are read and changed: a file going into the vault must not get its old name back. */
+    val pinnedLock = Any()
+
+    /**
+     * Older shortcuts point to the exported activity. Until Android accepts the update (it may throttle
+     * background updates) they still open in Ordo. Never change a disabled shortcut.
+     */
+    @WorkerThread
+    fun migrateFilePins(context: Context): Unit = synchronized(pinnedLock) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        try {
+            val manager = context.getSystemService(ShortcutManager::class.java)
+            val updates = manager.pinnedShortcuts.mapNotNull { pin ->
+                val intent = pin.intent?.takeIf { it.component?.className == OpenFileActivity::class.java.name }
+                val path = intent?.extraPath
+                if (!pin.isEnabled || path == null) return@mapNotNull null
+                ShortcutInfo.Builder(context, pin.id).setShortLabel(pin.shortLabel ?: path.fileName.toString())
+                    .setIntent(OpenFileActivity.createShortcutIntent(path, MimeType.guessFromPath(path.toString()))).build()
+            }
+            if (updates.isNotEmpty()) manager.updateShortcuts(updates)
+        } catch (e: IllegalStateException) {
+            // The user has not unlocked the device yet.
+            e.printStackTrace()
+        } catch (e: IllegalArgumentException) {
+            e.printStackTrace()
+        }
     }
 
     /** The window of [key] comes back as it was; with [fresh] what was asked for is opened on top of it. */

@@ -1154,6 +1154,9 @@
     <string name="music_queue_move_up">上へ移動</string>
     <string name="music_queue_move_down">下へ移動</string>
     <string name="music_queue_remove">再生キューから削除</string>
+    <string name="music_queue_limit">選択した曲のうち、最初の%1$d曲だけを再生します。</string>
+    <string name="music_queue_clear">再生キューを空にする</string>
+    <string name="music_queue_cleared">再生キューを空にしました</string>
     <string name="music_lyrics">歌詞</string>
     <string name="music_lyrics_close">歌詞を閉じる</string>
     <string name="music_lyrics_jump">ここへ移動</string>

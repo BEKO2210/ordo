@@ -214,6 +214,15 @@
             </intent-filter>
         </activity>
 
+        <!-- File shortcuts from Android 8 on. The exported target above still accepts old shortcuts. -->
+        <activity
+            android:name="me.zhanghai.android.files.filelist.OpenFileLaunchActivity"
+            android:taskAffinity=""
+            android:documentLaunchMode="always"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+
         <!-- Target of folder shortcuts: not exported, it starts FileListActivity with a one-time stamp. -->
         <activity
             android:name="me.zhanghai.android.files.filelist.FileListLaunchActivity"

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
@@ -53,8 +54,12 @@ import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
-class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
+/** Android 8 and later launch the pinned intent as Ordo. Only this private target may hand a shortcut on. */
+class OpenFileLaunchActivity : OpenFileActivity()
+
+open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
     private var isOwnStart = false
+    private val isPinned get() = this is OpenFileLaunchActivity
     private var pendingArchive: Path? = null
     private var openingArchive: Path? = null
     private var isArchiveDialogVisible = false
@@ -90,10 +95,6 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             return
         }
         lifecycleScope.launch {
-            if (!isOwnStart && ShortcutTasks.resume(this@OpenFileActivity, "file:${path.toUri()}")) {
-                finish()
-                return@launch
-            }
             // The type comes from the file, never from the intent: this activity is exported, and a type
             // another app names would choose which app gets the file (and whether the installer opens).
             // Everything below works on the resolved name, so a symlink swapped in afterwards changes nothing, and a
@@ -103,6 +104,14 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                     val isFile = File(canonical).isFile
                     Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
                 }
+            }
+            // The same type decides whether to resume the old window and which viewer to open (notably for .ts).
+            // A missing file may still have an editor with unsaved changes.
+            val handedOver = isPinned && shared?.third?.isHandedToOtherApps == true
+            if (!isOwnStart && !handedOver &&
+                ShortcutTasks.resume(this@OpenFileActivity, "file:${path.toUri()}")) {
+                finish()
+                return@launch
             }
             if (shared == null) {
                 // Never close silently: a tap that does nothing looks like a broken app.
@@ -161,13 +170,15 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             }
             return
         }
-        // Only for a start from Ordo itself (#497).
-        val other = isOwnStart && !intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false) &&
+        // Only for a start from Ordo itself (#497) or from its shortcut of this file.
+        val isTrusted = isOwnStart || isPinned
+        val other = isTrusted && !intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false) &&
             OpenWith.handsOver(this, path, mimeType)
         val intent = if (mimeType.isTextEditorType() && !other) {
             Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
                 .setClass(this, TextEditorActivity::class.java)
         } else {
+            // Only Ordo's own screens hand on the right to write.
             val view = if (isOwnStart) path.createOpenIntent(mimeType) else path.fileProviderUri.createViewIntent(mimeType)
             view.apply {
                 // Handed to other apps: the intent stays open and Android picks the app.
@@ -189,7 +200,7 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                 if (component != null) extraPath = path
             }
         }
-        if (intent.component == null && !isOwnStart) {
+        if (intent.component == null && !isTrusted) {
             // Another app could register as the viewer of this type and so get a read grant to any file it names.
             showToast(R.string.file_open_unavailable)
             return
@@ -200,6 +211,9 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
     private suspend fun startFileActivity(target: Intent) {
         if (isOwnStart) {
             startActivitySafe(target)
+        } else if (target.component == null) {
+            // Another app gets a window of its own, as from the launcher; this task is not in Recents.
+            startActivitySafe(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else {
             val path = intent.extraPath ?: return
             ShortcutTasks.open(this, "file:${path.toUri()}") { target }
@@ -289,6 +303,10 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                 .setAction(ACTION_OPEN_FILE)
                 .setType(mimeType.value)
                 .apply { extraPath = path }
+
+        fun createShortcutIntent(path: Path, mimeType: MimeType): Intent = createIntent(path, mimeType).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setClass(application, OpenFileLaunchActivity::class.java)
+        }
 
         /** For Ordo's own screens: stamped, so that an APK may be installed from it, see [FileListOrigin]. */
         fun createOwnIntent(path: Path, mimeType: MimeType): Intent =

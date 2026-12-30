@@ -1179,8 +1179,8 @@
     <string name="audio_player_artist_album_format">%1$s · %2$s</string>
     <string name="audio_player_play">Abspielen</string>
     <string name="audio_player_pause">Pause</string>
-    <string name="audio_player_previous">Zurück</string>
-    <string name="audio_player_next">Weiter</string>
+    <string name="audio_player_previous">Vorheriger Titel</string>
+    <string name="audio_player_next">Nächster Titel</string>
     <string name="audio_player_shuffle">Zufällige Reihenfolge</string>
     <string name="audio_player_shuffle_on">Zufällige Reihenfolge an</string>
     <string name="audio_player_shuffle_off">Zufällige Reihenfolge aus</string>
@@ -1194,6 +1194,9 @@
     <string name="music_queue_move_up">Nach oben</string>
     <string name="music_queue_move_down">Nach unten</string>
     <string name="music_queue_remove">Aus der Warteschlange entfernen</string>
+    <string name="music_queue_limit">Nur die ersten %1$d ausgewählten Titel werden abgespielt.</string>
+    <string name="music_queue_clear">Warteschlange leeren</string>
+    <string name="music_queue_cleared">Warteschlange geleert</string>
     <string name="music_lyrics">Liedtext</string>
     <string name="music_lyrics_close">Liedtext schließen</string>
     <string name="music_lyrics_jump">Hierhin springen</string>

@@ -260,7 +260,7 @@ check "a tap adds a second song" eval 'row_shown "Ordoe2e Beta" title && ui tap 
 # picked the keyboard's suggestion "Liste" instead (W90, a15g-6). Escape hides it (as in backup-restore.sh); a back
 # press could close the dialog too.
 kb_hidden() { a shell input keyevent 111; sleep 0.8; }
-check_or_abort "the selection goes into a new playlist" eval 'ui tap actionSelectionPlaylist && ui wait "Neue Wiedergabeliste|New playlist" 5 \
+check_or_abort "the selection goes into a new playlist" eval '{ ui tap actionSelectionPlaylist || { ui tap "Weitere Optionen|More options" && ui tap "Zur Wiedergabeliste …|Add to playlist…"; }; } && ui wait "Neue Wiedergabeliste|New playlist" 5 \
     && ui tap "Neue Wiedergabeliste|New playlist" && sleep 1 && a shell input text Ordoe2eList && kb_hidden \
     && ui has "Neue Wiedergabeliste|New playlist" alertTitle && ui tap button1'
 in_playlist() { a shell cat "\"$PLAYLISTS/Ordoe2eList.m3u8\"" | grep -q "OrdoE2E-Rock/rock-1.mp3"; }

@@ -1,3 +1,5 @@
-Ordo 1.5.1:
-• AI commands now also work on phones with 8 GB of memory, with a smaller model that Ordo trained itself. It is quicker and takes half the space
-• Before a download Ordo says how much memory a function needs and how much your phone has
+Ordo 1.5.2:
+• On Android 8 and later, home screen shortcuts open files in the app you chose for that file type.
+• In Ordo Music, play just the songs you selected. Clear the whole queue and tap Undo to pick up where you left off.
+• The down arrow takes you back to the list while the music keeps playing.
+• Select several videos to play them in sequence. Repeat one or all of them.

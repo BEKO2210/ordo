@@ -1721,6 +1721,9 @@
     <string name="music_queue_move_up">ऊपर ले जाएं</string>
     <string name="music_queue_move_down">नीचे ले जाएं</string>
     <string name="music_queue_remove">कतार से हटाएं</string>
+    <string name="music_queue_limit">चुने गए गानों में से सिर्फ़ पहले %1$d गाने चलेंगे।</string>
+    <string name="music_queue_clear">कतार खाली करें</string>
+    <string name="music_queue_cleared">कतार खाली कर दी गई</string>
     <string name="music_lyrics">लिरिक्स</string>
     <string name="music_lyrics_close">लिरिक्स बंद करें</string>
     <string name="music_lyrics_jump">यहां जाएं</string>

@@ -28,6 +28,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.PlayerTransferState
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
@@ -35,6 +36,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.ShuffleOrder
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -58,6 +60,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.player.cast.CastPlayback
 import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
 import me.zhanghai.android.files.player.output.HiResOutput
@@ -239,6 +242,7 @@ class AudioPlaybackService : MediaSessionService() {
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) missingInARow = 0
+            if (activePlayer !is CastPlayer) persistReplacementQueue(timeline)
         }
 
         /** A song that was deleted, moved or renamed since it was queued does not end the music: on with the next. */
@@ -279,7 +283,8 @@ class AudioPlaybackService : MediaSessionService() {
             newPosition: Player.PositionInfo,
             reason: Int
         ) {
-            saveLeftLongForm(oldPosition, newPosition, reason)
+            // The phone still holds the chapter it handed to the TV, at the old position.
+            if (activePlayer !is CastPlayer) saveLeftLongForm(oldPosition, newPosition, reason)
         }
 
         override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
@@ -300,7 +305,6 @@ class AudioPlaybackService : MediaSessionService() {
 
         override fun onEvents(player: Player, events: Player.Events) {
             if (events.contains(Player.EVENT_TIMELINE_CHANGED)) {
-                hasItemData.value = player.mediaItemCount > 0
                 persistQueue()
             }
             if (events.containsAny(
@@ -577,12 +581,16 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
     private val castPersistenceListener = object : Player.Listener {
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            if (activePlayer is CastPlayer) persistReplacementQueue(timeline)
+        }
+
         override fun onPositionDiscontinuity(
             oldPosition: Player.PositionInfo,
             newPosition: Player.PositionInfo,
             reason: Int
         ) {
-            saveLeftLongForm(oldPosition, newPosition, reason)
+            if (activePlayer is CastPlayer) saveLeftLongForm(oldPosition, newPosition, reason)
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
@@ -836,10 +844,19 @@ class AudioPlaybackService : MediaSessionService() {
         return scheme != null && scheme != ContentResolver.SCHEME_CONTENT
     }
 
+    // A new queue ends Undo even if stopped again before Media3 delivers the batched onEvents.
+    private fun persistReplacementQueue(timeline: Timeline) {
+        if (clearedQueue == null || timeline.isEmpty) return
+        persistQueue()
+        persistPosition()
+    }
+
     private fun persistQueue() {
         if (!::player.isInitialized) return
         val state = persistedState()
+        hasItemData.value = state.items.isNotEmpty()
         if (state.items.isEmpty()) return
+        if (clearedQueue != null) clearedQueue = null
         val count = state.items.size
         val indices = IntArray(count)
         val paths = ArrayList<String>(count)
@@ -1126,6 +1143,7 @@ class AudioPlaybackService : MediaSessionService() {
                         .add(AudioPlayerCommands.GET_SOUND_STATUS)
                         .add(AudioPlayerCommands.SLEEP_TIMER)
                         .add(AudioPlayerCommands.CLOSE)
+                        .add(AudioPlayerCommands.UNDO_CLEAR)
                         .add(AudioPlayerCommands.RESTART_FROM_BEGINNING)
                         .build()
                 )
@@ -1193,7 +1211,12 @@ class AudioPlaybackService : MediaSessionService() {
                     )
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
-                AudioPlayerCommands.ACTION_CLOSE -> closePlayback()
+                AudioPlayerCommands.ACTION_CLOSE ->
+                    closePlayback(args.getBoolean(AudioPlayerCommands.EXTRA_CLEAR_QUEUE))
+                AudioPlayerCommands.ACTION_UNDO_CLEAR -> {
+                    undoClear()
+                    Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
                 AudioPlayerCommands.ACTION_RESTART_FROM_BEGINNING -> {
                     args.getString(AudioPlayerCommands.EXTRA_MEDIA_ID)?.let(::restartFromBeginning)
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -1203,13 +1226,24 @@ class AudioPlaybackService : MediaSessionService() {
         }
 
         // After the fade-out the session is emptied and the service ends, so the notification goes with it. The saved
-        // queue stays, as after a stop from the notification.
-        private fun closePlayback(): ListenableFuture<SessionResult> {
+        // queue stays, as after a stop from the notification, unless the user clears it; the places in audiobooks stay.
+        private fun closePlayback(clearQueue: Boolean): ListenableFuture<SessionResult> {
             val result = SettableFuture.create<SessionResult>()
+            val generation = clearGeneration
             val close = {
+                val before = if (clearQueue && generation == clearGeneration && activePlayer.mediaItemCount > 0) {
+                    rememberQueue()
+                } else null
                 persistLongFormPosition()
                 player.stop()
                 player.clearMediaItems()
+                if (clearQueue) {
+                    // While casting, the TV has a queue of its own.
+                    mediaSession.player.clearMediaItems()
+                    lastQueue = null
+                    stateStore.clearQueue()
+                    clearedQueue = before
+                }
                 cancelSleepTimer()
                 result.set(SessionResult(SessionResult.RESULT_SUCCESS))
                 stopSelf()
@@ -1300,7 +1334,79 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
 
+    // Cast exposes the play order in its timeline. handBack also knows the original list and its current index.
+    private fun rememberQueue(): ClearedQueue {
+        val cast = activePlayer as? CastPlayer
+        if (cast != null) {
+            val (state, order) = cast.handBack()
+            return ClearedQueue(state.buildUpon().setPlayWhenReady(cast.playWhenReady).build(), order)
+        }
+        val timeline = player.currentTimeline
+        val order = if (player.shuffleModeEnabled) {
+            CastPlayback.traversal(timeline.getFirstWindowIndex(true)) {
+                timeline.getNextWindowIndex(it, Player.REPEAT_MODE_OFF, true)
+            }
+        } else null
+        return ClearedQueue(PlayerTransferState.fromPlayer(player), order)
+    }
+
+    private fun undoClear() {
+        val before = clearedQueue ?: return
+        if (activePlayer.mediaItemCount != 0) return
+        clearedQueue = null
+        val state = before.state
+        val cast = activePlayer as? CastPlayer
+        if (cast != null) {
+            cast.start(state, state.mediaItems[state.currentMediaItemIndex].mediaMetadata, null, null, before.order)
+        } else {
+            // Set the position directly, including zero. A controller start at zero resumes an audiobook.
+            player.shuffleModeEnabled = state.shuffleModeEnabled
+            player.repeatMode = state.repeatMode
+            player.setMediaItems(state.mediaItems, state.currentMediaItemIndex, state.currentPosition)
+            before.order?.let { player.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(it, System.nanoTime())) }
+            player.prepare()
+            activePlayer.playWhenReady = state.playWhenReady
+        }
+    }
+
+    private class ClearedQueue(val state: PlayerTransferState, val order: IntArray?) {
+        fun without(removed: Set<String>): ClearedQueue? {
+            val items = state.mediaItems
+            val kept = items.indices.filter { items[it].mediaId !in removed }
+            if (kept.size == items.size) return this
+            if (kept.isEmpty()) return null
+            val old = state.currentMediaItemIndex
+            val newIndex = IntArray(items.size) { -1 }
+            kept.forEachIndexed { i, previous -> newIndex[previous] = i }
+            // If the current song went into the vault, continue with the next one in play order.
+            val playOrder = order ?: IntArray(items.size) { it }
+            val next = playOrder.drop(playOrder.indexOf(old)).firstOrNull { newIndex[it] >= 0 }
+                ?: playOrder.last { newIndex[it] >= 0 }
+            val remaining = state.buildUpon().setMediaItems(kept.map { items[it] })
+                .setCurrentMediaItemIndex(newIndex[next])
+                .setCurrentPosition(if (next == old) state.currentPosition else 0L)
+                .build()
+            return ClearedQueue(remaining, order?.map { newIndex[it] }?.filter { it >= 0 }?.toIntArray())
+        }
+    }
+
     companion object {
+        // Main thread only. The last controller can unbind during rotation, taking the service with it.
+        private val undoAvailable = MutableLiveData(false)
+        internal val canUndoClear: LiveData<Boolean> get() = undoAvailable
+        private var clearedQueue: ClearedQueue? = null
+            set(value) {
+                field = value
+                undoAvailable.value = value != null
+            }
+
+        // The user can dismiss the sheet while its clear command is still fading out.
+        private var clearGeneration = 0
+        internal fun discardClearedQueue() {
+            ++clearGeneration
+            clearedQueue = null
+        }
+
         private val hasItemData = MutableLiveData(false)
 
         /**
@@ -1319,6 +1425,7 @@ class AudioPlaybackService : MediaSessionService() {
         fun forget(context: Context, pathUris: Set<String>, fromPlayer: Boolean, waitForQueue: Boolean = false) {
             // Read after any save triggered by taking the current item out, on the same thread.
             val remove = Runnable {
+                clearedQueue?.let { clearedQueue = it.without(pathUris) }
                 if (!fromPlayer) running?.takeOut(pathUris)
                 PlaybackStateStore(context).forget(pathUris)
             }
