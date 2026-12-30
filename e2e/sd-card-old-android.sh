@@ -66,7 +66,7 @@ a shell pm clear "$PKG" >/dev/null
 a shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE
 a shell pm grant "$PKG" android.permission.WRITE_EXTERNAL_STORAGE
 # After cleared data the welcome pages come a moment after the home screen.
-open_app; eventually 15 on home.OnboardingActivity; skip_onboarding; guard
+open_app; eventually 15 on home.OnboardingActivity; ui wait skipButton 20 >/dev/null; skip_onboarding || exit 1; guard
 
 # 1. Opening and reading: no root, no question.
 # The storage card names it in one line with its size: "of 536 MB · SD card".
