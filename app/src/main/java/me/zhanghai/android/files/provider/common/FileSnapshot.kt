@@ -42,6 +42,23 @@ internal data class FileSnapshot private constructor(
     fun sameIdentity(path: Path, current: FileSnapshot): Boolean =
         link == current.link && directory == current.directory && key == current.key
 
+    /** Whether the key belongs to the file. A path or the URI of a document is any file at that place. */
+    private val hasStableKey: Boolean
+        get() = when (key) {
+            is SmbFileKey -> key.hasFileId
+            is LinuxFileKey -> true
+            null, is Path, is android.os.Parcelable -> false
+            else -> true
+        }
+
+    /**
+     * Whether [current] is certainly the file that was copied, so that its copy is one too many. After an attempt to
+     * delete it that did not end with a clear "no" ([mayBeDeleted]), only the file's own key can tell.
+     */
+    fun isStill(path: Path, current: FileSnapshot, mayBeDeleted: Boolean): Boolean =
+        if (hasStableKey) sameIdentity(path, current)
+        else !mayBeDeleted && state?.first != null && state.second != null && matches(path, current)
+
     fun checkIdentity(path: Path, current: FileSnapshot) {
         if (!sameIdentity(path, current)) throw FileInUseException(path.toString())
     }
@@ -62,13 +79,7 @@ internal data class FileSnapshot private constructor(
         path: Path, current: FileSnapshot, written: Long? = verifiedSize,
         verify: ((Long) -> Unit)? = null
     ) {
-        val stable = when (key) {
-            is SmbFileKey -> key.hasFileId
-            is LinuxFileKey -> true
-            null, is Path, is android.os.Parcelable -> false
-            else -> true
-        }
-        if (directory != current.directory || link != current.link || stable && key != current.key) {
+        if (directory != current.directory || link != current.link || hasStableKey && key != current.key) {
             throw FileInUseException(path.toString())
         }
         val expected = written ?: state?.first ?: return

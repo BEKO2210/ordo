@@ -1323,6 +1323,8 @@
     <string name="file_job_space_try">Essayer quand même</string>
     <string name="file_job_interrupted_title_format">La copie vers « %1$s » a été interrompue</string>
     <string name="file_job_interrupted_message">Des fichiers manquent à destination. Conservez les originaux et recommencez.</string>
+    <string name="file_job_older_version_title_format">Il existe une ancienne version de « %1$s »</string>
+    <string name="file_job_older_version_message_format">Après une interruption, elle est restée dans le même dossier sous le nom « %1$s ». Les fichiers commençant par un point ne sont visibles que si les fichiers cachés sont affichés. Comparez les deux et supprimez celui dont vous n’avez pas besoin.</string>
     <string name="file_job_reason_root">Ce dossier appartient au système Android. Il ne peut être ouvert que sur un appareil disposant d\'un accès root.</string>
     <string name="file_job_reason_in_use">Une autre application écrit encore dans ce fichier. Patientez jusqu\'à la fin de l\'opération, puis réessayez.</string>
     <string name="file_job_reason_name">Ce nom n\'est pas autorisé à cet emplacement. Renommez le fichier, puis réessayez.</string>

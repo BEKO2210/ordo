@@ -11,6 +11,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.StandardOpenOption
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
@@ -60,7 +61,7 @@ internal class DuplicateFileJob(
                     try {
                         val path = Paths.get(file.path)
                         val video = hasVideoThumbnail(path)
-                        if (!removeAside(path, file, keeper, check, digest, report)) return false
+                        if (!removeAside(VolumeAccess.writablePath(path), file, keeper, check, digest, report)) return false
                         deleted.deleted(path, video)
                         removed += file.path
                         recreate[file] = keeper
@@ -95,6 +96,8 @@ internal class DuplicateFileJob(
             from.moveTo(to, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
         }
         val aside = ForeignCopyMove.duplicateBackup(path)
+        // What the checks read; the same as [path] nearly always, see VolumeAccess.
+        val direct = VolumeAccess.directPath(path)
         if (!aside.notExists(LinkOption.NOFOLLOW_LINKS)) return false
         val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
         val journal = try {
@@ -106,7 +109,7 @@ internal class DuplicateFileJob(
         var moved = false
         try {
             ImageFileUnits.withCheckedNames {
-                ImageFileUnits.requireFolderAvailable(path.toFile())
+                ImageFileUnits.requireFolderAvailable(direct.toFile())
                 if (!check()) return false
                 if (journal != null) try {
                     rename(path, aside)
@@ -120,9 +123,9 @@ internal class DuplicateFileJob(
                 }
             }
             val candidate = if (moved) aside else path
-            val safe = selection.checkAside(file, candidate.toFile(), keeper, digest, onBytes)
+            val safe = selection.checkAside(file, VolumeAccess.directPath(candidate).toFile(), keeper, digest, onBytes)
             ImageFileUnits.withCheckedNames {
-                ImageFileUnits.requireFolderAvailable(path.toFile())
+                ImageFileUnits.requireFolderAvailable(direct.toFile())
                 if (moved && !path.notExists(LinkOption.NOFOLLOW_LINKS) || !safe()) return false
                 ImageFileUnits.withoutRecipes { candidate.delete() }
                 moved = false
@@ -155,7 +158,7 @@ internal class DuplicateFileJob(
                 ?: return@count failedUndo("keeper unavailable or destination occupied")
             val target = File(file.path)
             withPartFile(target.parentFile!!) { part ->
-                val temp = Paths.get(part.path)
+                val temp = VolumeAccess.writablePath(Paths.get(part.path))
                 val mayOpen = selection.publishCheck(file, source, null, onBytes)
                 ImageFileUnits.withCheckedNames {
                     if (!mayOpen()) return@count failedUndo("source or destination changed before opening")
@@ -173,7 +176,10 @@ internal class DuplicateFileJob(
                 val mayPublish = selection.publishCheck(file, source, copy, onBytes)
                 ImageFileUnits.withCheckedNames {
                     if (!mayPublish()) return@count failedUndo("source, copy or destination changed before rename")
-                    temp.moveTo(Paths.get(file.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+                    temp.moveTo(
+                        VolumeAccess.writablePath(Paths.get(file.path)),
+                        LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE
+                    )
                 }
             }
             restored()

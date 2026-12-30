@@ -574,6 +574,21 @@ class LinuxCopyMoveFilesTest {
         assertOnlyTheTarget()
     }
 
+    @Test
+    fun bothTemporaryNamesUseFullLengthRandomIds() {
+        target.writeText("old")
+        val occupied = File(folder, ".photo.jpg.ordo-part").apply { writeText("keep") }
+        on("rename $occupied-") { fail(OsConstants.EEXIST) }
+        copy(replace = true)
+        val calls = SyscallLog.calls
+        val id = Regex("[0-9a-f]{16}")
+        assertTrue(calls.any { it.startsWith("open exclusively $occupied-") && id.matches(it.substringAfterLast('-')) })
+        assertTrue(calls.any { it.startsWith("rename $target -> ${folder.path}/.photo.jpg.ordo-bak-") &&
+            id.matches(it.substringAfterLast('-')) })
+        assertEquals("keep", occupied.readText())
+        assertEquals("content", target.readText())
+    }
+
     /** Some drives do not rename over a file: the old one steps aside. */
     @Test
     fun aReplaceWorksWhereRenameDoesNotReplace() {

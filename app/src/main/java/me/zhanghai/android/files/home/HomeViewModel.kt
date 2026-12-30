@@ -170,8 +170,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             // Device tests count reloads in the log; release builds stay quiet.
             if (BuildConfig.DEBUG) Log.d(TAG, "reload")
             _state.value = _state.value?.copy(isLoading = true)
-            val quickAccess = repository.loadQuickAccess()
-            val storages = withContext(Dispatchers.IO) { repository.loadStorages() }
+            val (quickAccess, storages) = withContext(Dispatchers.IO) {
+                repository.loadQuickAccess() to repository.loadStorages()
+            }
             // The storage card needs only statfs: on a cold start it shows at once, not after the media scan.
             // Later reloads keep the old card until the sections arrive, so held bars grow in together (HomeFragment.onResume).
             if (_state.value?.storages.isNullOrEmpty()) _state.value = _state.value?.copy(storages = storages)

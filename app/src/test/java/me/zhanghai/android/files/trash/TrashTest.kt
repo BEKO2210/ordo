@@ -44,7 +44,7 @@ class TrashTest {
             if (!leaf.isValidNewFileName) return@draws
             val used = mutableSetOf("/d/$leaf")
             repeat(4) {
-                val next = Trash.restoreTarget("/d/$leaf", used::contains)
+                val next = Trash.restoreTarget("/d/$leaf", exists = used::contains)
                 check(next.startsWith("/d/") && next.removePrefix("/d/").isValidNewFileName && used.add(next))
             }
         }

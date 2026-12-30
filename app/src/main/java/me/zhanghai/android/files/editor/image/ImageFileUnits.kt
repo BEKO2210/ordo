@@ -969,7 +969,7 @@ internal object ImageFileUnits {
 
     private class Replacement(
         val target: Path, val backup: Path, val pairs: List<Pair<Path, Path>>, val record: JSONObject,
-        val journalRecord: String = JOURNAL_PREFIX + record.toString()
+        var journalRecord: String = JOURNAL_PREFIX + record.toString()
     ) {
         var keys: Map<Path, FileSnapshot> = emptyMap()
 
@@ -983,6 +983,31 @@ internal object ImageFileUnits {
                 // The volume may be absent or read-only. Keep the bytes outside the pending folder.
                 setAside(saved, backup.resolveSibling(saved.fileName))
             }
+        }
+
+        /** Move the picture last so its presence under the backup name means recovery is still pending. */
+        private fun restoreDocument() {
+            val originalName = target.fileName.toString()
+            val edits = pairs.filter { (_, saved) -> exists(saved) }.map { (original, saved) ->
+                original.fileName.toString().removePrefix(originalName) to saved
+            }
+            val name = record.optString("restore", originalName)
+            val free = Trash.restoreTarget("/$name", 2) { candidate ->
+                val leaf = candidate.drop(1)
+                // At a new name even an unrelated backup recipe must not be attached to this picture.
+                val suffixes = if (leaf == name) edits.map { it.first } else endings
+                exists(target.resolveSibling(leaf)) || suffixes.any { exists(target.resolveSibling(leaf + it)) }
+            }.drop(1)
+            if (free != name) {
+                // A restart between two renames must use the same number even though an edit now has that name.
+                val updated = JOURNAL_PREFIX + record.put("restore", free).toString()
+                checkNotNull(replaceJournal).redirectImage(journalRecord, updated)
+                journalRecord = updated
+            }
+            for ((ending, saved) in edits) {
+                saved.provider.move(saved, target.resolveSibling(free + ending))
+            }
+            backup.provider.move(backup, target.resolveSibling(free))
         }
 
         fun complete(success: Boolean?) = LinuxCopyMove.duringCleanup {
@@ -1034,6 +1059,11 @@ internal object ImageFileUnits {
                         }
                         backup.delete()
                         EditRecipeStore.invalidateLookup()
+                    } else if (target is DocumentResolver.Path && success != true) {
+                        if (success == null && exists(target)) {
+                            replaceJournal?.removeShortDocument(journalRecord, target.toJournalString())
+                        }
+                        restoreDocument()
                     } else if (!exists(target) || success == null &&
                         replaceJournal?.removeShortDocument(journalRecord, target.toJournalString()) == true) {
                         for ((original, saved) in pairs) if (exists(saved)) {

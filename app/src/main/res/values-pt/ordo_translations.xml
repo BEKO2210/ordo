@@ -1323,6 +1323,8 @@
     <string name="file_job_space_try">Tentar mesmo assim</string>
     <string name="file_job_interrupted_title_format">A cópia para “%1$s” foi interrompida</string>
     <string name="file_job_interrupted_message">Faltam alguns arquivos lá. Mantenha os originais e comece novamente.</string>
+    <string name="file_job_older_version_title_format">Há uma versão mais antiga de “%1$s”</string>
+    <string name="file_job_older_version_message_format">Após uma interrupção, ela ficou na mesma pasta como “%1$s”. Arquivos que começam com um ponto só aparecem quando os arquivos ocultos são exibidos. Compare os dois e exclua o que você não precisa.</string>
     <string name="file_job_reason_root">Esta pasta pertence ao próprio Android. Ela só pode ser aberta em um dispositivo com acesso root.</string>
     <string name="file_job_reason_in_use">Outro app ainda está gravando neste arquivo. Aguarde ele terminar e tente novamente.</string>
     <string name="file_job_reason_name">Esse nome não é permitido lá. Renomeie o arquivo e tente novamente.</string>

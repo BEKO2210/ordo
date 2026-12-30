@@ -1296,6 +1296,8 @@
     <string name="file_job_space_try">仍然尝试</string>
     <string name="file_job_interrupted_title_format">复制到“%1$s”时中断</string>
     <string name="file_job_interrupted_message">那里还缺少一些文件。请保留原文件并重新开始。</string>
+    <string name="file_job_older_version_title_format">“%1$s”还有一个旧版本</string>
+    <string name="file_job_older_version_message_format">操作中断后，它以“%1$s”的名称留在同一文件夹中。以点开头的文件只有在显示隐藏文件时才可见。请比较两个文件，删除不需要的那个。</string>
     <string name="file_job_reason_root">此文件夹属于 Android 系统，只能在具有 root 权限的设备上打开。</string>
     <string name="file_job_reason_in_use">另一个应用仍在写入此文件。请等待其完成后重试。</string>
     <string name="file_job_reason_name">该位置不允许使用此名称。请重命名文件后重试。</string>

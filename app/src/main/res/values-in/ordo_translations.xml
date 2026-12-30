@@ -1325,6 +1325,8 @@
     <string name="file_job_space_try">Tetap coba</string>
     <string name="file_job_interrupted_title_format">Penyalinan ke “%1$s” terhenti</string>
     <string name="file_job_interrupted_message">Beberapa berkas belum ada di sana. Pertahankan berkas aslinya dan mulai lagi.</string>
+    <string name="file_job_older_version_title_format">Ada versi lama dari “%1$s”</string>
+    <string name="file_job_older_version_message_format">Setelah terhenti, versi itu tertinggal di folder yang sama sebagai “%1$s”. Berkas yang diawali titik hanya terlihat jika berkas tersembunyi ditampilkan. Bandingkan keduanya dan hapus yang tidak Anda perlukan.</string>
     <string name="file_job_reason_root">Folder ini milik Android sendiri. Hanya dapat dibuka di perangkat dengan akses root.</string>
     <string name="file_job_reason_in_use">Aplikasi lain masih menulis ke berkas ini. Tunggu hingga selesai, lalu coba lagi.</string>
     <string name="file_job_reason_name">Nama ini tidak diizinkan di sana. Ganti nama berkas, lalu coba lagi.</string>

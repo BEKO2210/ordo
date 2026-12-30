@@ -1506,6 +1506,8 @@
     <string name="file_job_space_try">Try anyway</string>
     <string name="file_job_interrupted_title_format">Copying to “%1$s” was interrupted</string>
     <string name="file_job_interrupted_message">Some files are missing there. Keep the originals and start again.</string>
+    <string name="file_job_older_version_title_format">There is an older version of “%1$s”</string>
+    <string name="file_job_older_version_message_format">An interruption left it in the same folder as “%1$s”. Files that start with a dot only show with hidden files on. Compare both and delete the one you do not need.</string>
     <string name="file_job_reason_root">This folder belongs to Android itself. It can only be opened on a device with root access.</string>
     <string name="file_job_reason_in_use">Another app is still writing to this file. Wait until it is done, then try again.</string>
     <string name="file_job_reason_name">This name isn’t allowed there. Rename the file, then try again.</string>

@@ -1,5 +1,7 @@
-Ordo 1.5.2:
-• On Android 8 and later, home screen shortcuts open files in the app you chose for that file type.
-• In Ordo Music, play just the songs you selected. Clear the whole queue and tap Undo to pick up where you left off.
-• The down arrow takes you back to the list while the music keeps playing.
-• Select several videos to play them in sequence. Repeat one or all of them.
+Ordo 1.6.0:
+• PDFs: copy text, search, full screen, contents, links and passwords
+• Ordo Text: a tidier home, “Text | Formatted”, code in colour with mistakes marked, a colour of its own
+• Music: play only the songs you selected, clear the queue
+• Several videos in a row, with repeat
+• Shortcuts open the app you chose
+• SD cards (Android 7–10) and servers: files survive an interruption

@@ -1891,6 +1891,8 @@
     <string name="file_job_space_try">फिर भी कोशिश करें</string>
     <string name="file_job_interrupted_title_format">“%1$s” में कॉपी करना रुक गया</string>
     <string name="file_job_interrupted_message">वहाँ कुछ फ़ाइलें छूट गई हैं। मूल फ़ाइलें सुरक्षित रखें और फिर से शुरू करें।</string>
+    <string name="file_job_older_version_title_format">“%1$s” का एक पुराना संस्करण मौजूद है</string>
+    <string name="file_job_older_version_message_format">रुकावट के बाद वह उसी फ़ोल्डर में “%1$s” नाम से रह गया। बिंदु से शुरू होने वाली फ़ाइलें तभी दिखती हैं जब छिपी फ़ाइलें दिखाई जाती हैं। दोनों की तुलना करें और जिसकी ज़रूरत नहीं है उसे हटा दें।</string>
     <string name="file_job_reason_root">यह फ़ोल्डर Android सिस्टम का है। इसे सिर्फ़ रूट एक्सेस वाले डिवाइस पर ही खोला जा सकता है।</string>
     <string name="file_job_reason_in_use">कोई दूसरा ऐप अभी इस फ़ाइल में डेटा लिख रहा है। उसके पूरा होने का इंतज़ार करें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_name">वहाँ यह नाम मान्य नहीं है। फ़ाइल का नाम बदलें, फिर दोबारा कोशिश करें।</string>

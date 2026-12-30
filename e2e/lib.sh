@@ -200,6 +200,20 @@ still_muted() {
     fail "a swipe raised the media volume to $v (muted again)"
 }
 
+# above_search TEXT [ID]: moves a row of the home screen above the floating search bar and the system's buttons. Below them
+# the row is on screen, but a tap there opens the search or leaves Ordo.
+above_search() {
+    local bar i h
+    read -r _ h < <(screen_size)
+    # In the classic design the bar is at the top; the system's buttons cover the bottom either way.
+    bar=$(ui bounds searchCard | awk -v h="$h" 'NR == 1 && $2 > h / 2 { print $2 }')
+    for i in 1 2 3; do
+        [ "$(ui bounds "$1" "${2:-nameText}" | awk 'NR == 1 { print $4 }')" -lt "${bar:-$((h - h / 12))}" ] && return 0
+        swipe_up; sleep 1
+    done
+    return 1
+}
+
 # The setup page is one NestedScrollView. On a landscape phone (~410 dp) the download button starts below the
 # window; the sheet has opened once setupLayout is there, and the button still has to be on screen.
 setup_button() {
