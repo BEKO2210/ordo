@@ -1108,6 +1108,8 @@
     <string name="pdf_viewer_password_message">PDF ini dilindungi kata sandi. Ordo tidak menyimpan kata sandinya.</string>
     <string name="pdf_viewer_password_wrong">Kata sandi salah. Coba lagi.</string>
     <string name="pdf_viewer_find_gave_up">Pencarian dihentikan. Ordo tidak dapat membaca beberapa halaman.</string>
+    <string name="pdf_viewer_replaced">PDF berubah dan sedang dimuat ulang.</string>
+    <string name="pdf_viewer_limit">Hanya %1$,d halaman pertama yang tersedia.</string>
     <string name="pdf_viewer_no_access">Ordo tidak lagi dapat membaca file ini. Buka lagi dari aplikasi asalnya.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d hasil</item>

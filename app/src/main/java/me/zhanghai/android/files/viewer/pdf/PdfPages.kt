@@ -10,13 +10,35 @@ import java.io.Closeable
 import java.util.concurrent.atomic.AtomicInteger
 import me.zhanghai.android.files.BuildConfig
 
+/** Compared in memory only. A missing file may still be readable through the open descriptor. */
+internal data class PdfVersion(val size: Long, val modified: Long, val fileKey: Any?)
+
 internal class PdfPages(
-    private val client: PdfClient, val file: ParcelFileDescriptor, val key: String?, val password: ByteArray?
+    private val client: PdfClient, val file: ParcelFileDescriptor, val password: ByteArray?,
+    private val version: () -> PdfVersion? = { null }, val original: PdfVersion? = null
 ) : Closeable {
     var count = 0
+    var truncated = false
+    @Volatile var isReplaced = false
+        private set
+
+    // Called on IO, before a cached text can be returned as well as before drawing.
+    @Synchronized
+    fun stillCurrent(): Boolean {
+        if (closed || isReplaced) return false
+        if (original != null && version()?.let { it != original } == true) replaced()
+        return !isReplaced
+    }
+
+    internal fun replaced() {
+        if (isReplaced) return
+        isReplaced = true
+        onReplaced?.invoke()
+    }
+
     /** The file has other contents now, told on a worker. */
     @Volatile var onReplaced: (() -> Unit)? = null
-    /** How often reading text ended the isolated process, and how often in a row. */
+    /** How often reading text lost the service, and how often in a row. */
     @Volatile var stops = 0
         private set
     @Volatile var stopsInARow = 0
@@ -36,8 +58,12 @@ internal class PdfPages(
 
     /** The whole page as large as it fits the screen, or as wide as the screen if it [fillsWidth]. */
     fun render(
-        index: Int, screenWidth: Int, screenHeight: Int, fillsWidth: Boolean = false, isActive: () -> Boolean = { true }
-    ): Bitmap? = draw(index, { index in failed }, { failed += index }, isActive) { w, h ->
+        index: Int, screenWidth: Int, screenHeight: Int, fillsWidth: Boolean = false, retry: Boolean = false,
+        isActive: () -> Boolean = { true }
+    ): Bitmap? = draw(index, {
+        if (retry) failed.remove(index)
+        index in failed
+    }, { failed += index }, isActive) { w, h ->
         // What is finer than the screen is drawn as a part. As wide as a tablet on its side, a page would take 50 MB.
         val most = minOf(PDF_MAX_PIXELS, screenWidth.toLong() * screenHeight).coerceAtLeast(1)
         PdfPart.whole(pdfRenderSize(w, h, if (fillsWidth) screenWidth else pdfFitWidth(w, h, screenWidth, screenHeight), most))
@@ -59,9 +85,9 @@ internal class PdfPages(
         waiting.incrementAndGet()
         try {
             synchronized(this) {
-                if (closed || isGivenUp() || !isActive()) return null
+                if (!isActive() || !stillCurrent() || isGivenUp()) return null
                 val bitmap = try {
-                    client.render(this, index, false, Color.WHITE, { synchronized(links) { links.put(index, it) } }, part)
+                    client.render(this, index, Color.WHITE, { synchronized(links) { links.put(index, it) } }, part)
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG && e is PdfStopped) Log.i("PdfGuard", "failure=PdfStopped")
                     onFailure()
@@ -70,7 +96,7 @@ internal class PdfPages(
                     onFailure()
                     return null
                 }
-                if (isActive()) return bitmap
+                if (isActive() && stillCurrent()) return bitmap
                 bitmap.recycle()
                 return null
             }
@@ -87,7 +113,7 @@ internal class PdfPages(
     val outline: List<PdfHeading> by lazy { orNull { client.outline(this) }.orEmpty() }
 
     private fun <T> orNull(read: () -> T): T? = synchronized(this) {
-        if (closed) return null
+        if (!stillCurrent()) return null
         try {
             read()
         } catch (e: Exception) {
@@ -100,15 +126,15 @@ internal class PdfPages(
 
     /** Null when the page or the document cannot be read. */
     fun text(index: Int): PdfText? = synchronized(this) {
-        if (closed || failedText.isUsedUp(index)) return null
+        if (!stillCurrent() || failedText.isUsedUp(index)) return null
         texts[index] ?: try {
-            client.text(this, index).also {
+            client.text(this, index).takeIf { stillCurrent() }?.also {
                 texts.put(index, it)
                 stopsInARow = 0
             }
         } catch (e: Exception) {
             if (BuildConfig.DEBUG && e is PdfStopped) Log.i("PdfGuard", "failure=PdfStopped")
-            if (e is PdfStopped) {
+            if (e is PdfStopped || e is PdfUnavailable) {
                 stops++
                 stopsInARow++
             }

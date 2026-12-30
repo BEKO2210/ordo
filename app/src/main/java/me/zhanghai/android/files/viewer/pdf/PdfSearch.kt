@@ -146,6 +146,7 @@ internal class PdfSearch(
             delay(waitMs)
             val stops = pages.stops
             for (step in 0 until pages.count) {
+                if (pages.isReplaced) return@launch
                 val page = (fromPage + step) % pages.count
                 val found = withContext(Dispatchers.IO) {
                     while (pages.isDrawing) delay(DRAWING_MS)

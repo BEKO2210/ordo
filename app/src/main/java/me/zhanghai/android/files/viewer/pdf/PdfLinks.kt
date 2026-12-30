@@ -53,7 +53,7 @@ internal class PdfPageLink(val place: RectF, val page: Int?, val address: String
             // Subject, copies and attachments are not the document's to choose. Whom it goes to is read as a mail app does.
             val recipients = Uri.decode(mail.substring("mailto:".length).substringBefore('?')).split(',')
             if (recipients.size > MAX_RECIPIENTS || !recipients.all(MAIL::matches)) return null
-            return "mailto:" + recipients.joinToString(",")
+            return "mailto:" + recipients.joinToString(",") { Uri.encode(it, "@") }
         }
 
         /** Letters of other scripts as the "xn--" that is really asked for; no name that is a number in disguise. */

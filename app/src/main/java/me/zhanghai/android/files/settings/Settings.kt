@@ -469,11 +469,6 @@ object Settings {
     val PDF_CONTINUOUS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_pdf_continuous, R.bool.pref_default_value_false)
 
-    val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
-        R.string.pref_key_show_pdf_thumbnail_pre_28,
-        R.bool.pref_default_value_show_pdf_thumbnail_pre_28
-    )
-
     val READ_REMOTE_FILES_FOR_THUMBNAIL: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_read_remote_files_for_thumbnail,

@@ -32,8 +32,11 @@ internal class PdfiumEngine : PdfEngine {
             throw PdfPasswordNeeded()
         }
         require(document != 0L)
-        count = PdfiumNative.pageCount(document).coerceAtMost(PDF_MAX_PAGES)
-        return count.also { require(it > 0) }
+        val total = PdfiumNative.pageCount(document)
+        require(total > 0)
+        count = minOf(total, PDF_MAX_PAGES)
+        // Signal a longer document without propagating an unbounded page count over Binder.
+        return minOf(total, PDF_MAX_PAGES + 1)
     }
 
     override fun pageSize(index: Int): Pair<Int, Int> {

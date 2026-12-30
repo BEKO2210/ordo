@@ -1106,6 +1106,8 @@
     <string name="pdf_viewer_password_message">この PDF はパスワードで保護されています。Ordo はパスワードを保存しません。</string>
     <string name="pdf_viewer_password_wrong">パスワードが違います。もう一度お試しください。</string>
     <string name="pdf_viewer_find_gave_up">検索を中止しました。複数のページを読み取れませんでした。</string>
+    <string name="pdf_viewer_replaced">PDF が変更されたため、再読み込みしています。</string>
+    <string name="pdf_viewer_limit">最初の %1$,d ページのみ表示できます。</string>
     <string name="pdf_viewer_no_access">Ordo はこのファイルを読み取れなくなりました。元のアプリからもう一度開いてください。</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 件の一致</item>

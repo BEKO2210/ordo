@@ -722,8 +722,6 @@
         <item>Wyświetl zawartość</item>
         <item>Zapytaj, co zrobić</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Pokaż miniaturę dokumentów PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Może spowodować niestabilność aplikacji w starszych wersjach systemu Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Odczytaj zdalne pliki w celu uzyskania miniatury</string>
 
     <string name="about_title">O aplikacji</string>

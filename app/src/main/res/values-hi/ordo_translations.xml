@@ -1371,8 +1371,6 @@
         <item>सामग्री देखें</item>
         <item>पूछें कि क्या करना है</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">PDF दस्तावेज़ों के लिए थंबनेल दिखाएं</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Android के पुराने वर्ज़न पर ऐप अस्थिर हो सकता है</string>
     <string name="settings_read_remote_files_for_thumbnail_title">थंबनेल के लिए रिमोट फ़ाइलें पढ़ें</string>
     <string name="home_title">होम</string>
     <string name="home_recent">हाल की फ़ाइलें</string>
@@ -1674,6 +1672,8 @@
     <string name="pdf_viewer_password_message">यह PDF पासवर्ड से सुरक्षित है। Ordo पासवर्ड सेव नहीं करता।</string>
     <string name="pdf_viewer_password_wrong">गलत पासवर्ड। फिर से कोशिश करें।</string>
     <string name="pdf_viewer_find_gave_up">खोज रुक गई। Ordo कई पेज नहीं पढ़ सका।</string>
+    <string name="pdf_viewer_replaced">PDF बदल गई है। इसे फिर से लोड किया जा रहा है।</string>
+    <string name="pdf_viewer_limit">केवल पहले %1$,d पेज उपलब्ध हैं।</string>
     <string name="pdf_viewer_no_access">Ordo अब यह फ़ाइल नहीं पढ़ सकता। जिस ऐप से यह आई थी, उससे इसे फिर से खोलें।</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d मिलान</item>

@@ -571,7 +571,7 @@ class PdfGuardFixtures(unittest.TestCase):
         if restart:
             log += row("start", child)
         log += row("openBegin", child) + row("drawEnd", child, hwm=recovery_peak) + row("appEnd", 431)
-        log += f"done-1-{stage} first={str(success).lower()} recovered={str(recovery).lower()} preview=true t=9400"
+        log += f"done-1-{stage} first={str(success).lower()} recovered={str(recovery).lower()} t=9400"
         env["device"] = lambda command, *args, **kwargs: log if command == "logcat" else "device"
         with contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(("431", 0), env["probe"](stage, base, 0))

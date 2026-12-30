@@ -45,6 +45,8 @@ class PdfLinksTest {
     @Test fun aMailGoesOnlyToThoseWhoAreShown() {
         for ((address, wanted) in listOf(
             "mailto:a@ordo.example?subject=x&attach=/sdcard/a&bcc=b@evil.example" to "mailto:a@ordo.example",
+            "mailto:a%23b@ordo.example" to "mailto:a%23b@ordo.example",
+            "mailto:a+b@ordo.example" to "mailto:a%2Bb@ordo.example",
             "MAILTO:a@ordo.example,b@ordo.example" to "mailto:a@ordo.example,b@ordo.example",
             "mailto:a@ordo.example%2Cb@evil.example" to "mailto:a@ordo.example,b@evil.example"
         )) assertEquals(address, wanted, safe(address))

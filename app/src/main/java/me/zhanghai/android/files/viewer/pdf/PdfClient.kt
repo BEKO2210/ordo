@@ -10,11 +10,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
-import android.util.Base64
 import java.io.Closeable
 import java.io.IOException
 import java.nio.ByteBuffer
-import java.security.MessageDigest
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -22,40 +20,10 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import java.util.concurrent.atomic.AtomicInteger
 
-// Remains off until the limits and recovery have been measured on devices.
-internal const val PDF_PREVIEWS = false
-
 internal class PdfInvalid : IOException()
 internal class PdfPasswordNeeded : IOException()
 internal class PdfUnavailable : IOException()
 internal class PdfStopped : IOException()
-
-internal fun pdfKey(uri: String, size: Long, modified: Long): String =
-    Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(
-        "$uri|$size|$modified".toByteArray()
-    ), Base64.NO_WRAP)
-
-internal class PdfMarks(context: Context) {
-    private val prefs = context.getSharedPreferences("pdf_failures", Context.MODE_PRIVATE)
-
-    fun blocked(key: String) = prefs.contains(key)
-
-    // Serialized by PdfClient. Persist before handing off, so even process death leaves a marker.
-    // Success on a neighbouring page must never clear a previous failure.
-    fun <T> run(key: String?, action: () -> T): T {
-        if (key == null || blocked(key)) return action()
-        if (!prefs.edit().putBoolean(key, true).commit()) throw PdfUnavailable()
-        return try {
-            action().also { clear(key) }
-        } catch (e: PdfPasswordNeeded) {
-            // Locked is not broken.
-            clear(key)
-            throw e
-        }
-    }
-
-    fun clear(key: String) = prefs.edit().remove(key).apply()
-}
 
 internal interface PdfLink : Closeable {
     val remote: IPdfService
@@ -129,8 +97,7 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
 
 // Only IO workers take this lock. The Binder callbacks never wait for the worker they wake up.
 internal class PdfClient(
-    private val marks: PdfMarks,
-    private val timeoutMs: Long = pdfTimeout(false) + 500,
+    private val timeoutMs: Long = PDF_TIMEOUT_MS + 500,
     private val connect: () -> PdfLink
 ) {
     private var link: PdfLink? = null
@@ -146,7 +113,7 @@ internal class PdfClient(
         runCatching { old?.close() }
     }
 
-    private fun request(preview: Boolean, send: IPdfService.(IPdfReply) -> Unit): Pair<Int, Int> {
+    private fun request(send: IPdfService.(IPdfReply) -> Unit): Pair<Int, Int> {
         val service = link ?: try {
             connect().also { link = it }
         } catch (_: Exception) {
@@ -161,7 +128,7 @@ internal class PdfClient(
         service.died = { result.offer(PDF_STOPPED to 0) }
         val answer = try {
             service.remote.send(reply)
-            result.poll(if (preview) pdfTimeout(true) + 500 else timeoutMs, MILLISECONDS)
+            result.poll(timeoutMs, MILLISECONDS)
         } catch (_: Exception) {
             null
         } finally {
@@ -186,27 +153,29 @@ internal class PdfClient(
         }
     }
 
-    private fun select(pages: PdfPages, preview: Boolean): Int {
+    private fun select(pages: PdfPages): Int {
         if (link?.remote?.asBinder()?.isBinderAlive == false) disconnect(false)
         if (current === pages) return pages.count
         current = null
-        val count = request(preview) { open(pages.file, pages.password, preview, it) }.first.coerceAtMost(PDF_MAX_PAGES)
+        val count = request { open(pages.file, pages.password, it) }.first
         // After the process was started again: somebody has written another document into the file.
-        if (pages.count != 0 && pages.count != count) {
-            pages.onReplaced?.invoke()
+        if (pages.count != 0 && (pages.count != minOf(count, PDF_MAX_PAGES) || pages.truncated != (count > PDF_MAX_PAGES))) {
+            pages.replaced()
             throw PdfInvalid()
         }
         current = pages
-        return count
+        pages.truncated = count > PDF_MAX_PAGES
+        return minOf(count, PDF_MAX_PAGES)
     }
 
     @Synchronized
-    fun open(file: ParcelFileDescriptor, key: String?, password: String? = null): PdfPages {
-        val pages = PdfPages(this, file, key, password?.toByteArray())
+    fun open(
+        file: ParcelFileDescriptor, password: String? = null, version: () -> PdfVersion? = { null },
+        original: PdfVersion? = version()
+    ): PdfPages {
+        val pages = PdfPages(this, file, password?.toByteArray(), version, original)
         try {
-            pages.count = marks.run(key) { select(pages, false) }
-            // From an attempt without the password, or from before Ordo asked for one.
-            if (password != null) key?.let(marks::clear)
+            pages.count = select(pages)
             viewers += pages
             return pages
         } catch (e: Throwable) {
@@ -218,33 +187,32 @@ internal class PdfClient(
 
     @Synchronized
     fun render(
-        pages: PdfPages, index: Int, preview: Boolean, color: Int, onLinks: ((List<PdfPageLink>) -> Unit)? = null,
+        pages: PdfPages, index: Int, color: Int, onLinks: ((List<PdfPageLink>) -> Unit)? = null,
         part: (Int, Int) -> PdfPart
-    ): Bitmap = marks.run(pages.key) {
-        select(pages, preview)
-        val (w, h) = request(preview) { pageSize(index, preview, it) }
+    ): Bitmap {
+        select(pages)
+        val (w, h) = request { pageSize(index, it) }
         require(w > 0 && h > 0)
         // While the page is open: opening a large plan once more takes as long as drawing it.
         onLinks?.invoke(readList(PDF_LINK_BYTES, { memory, reply -> links(memory, reply) }) { count, data ->
             PdfPageLink.read(count, data, pages.count)
         })
-        part(w, h).run {
+        return part(w, h).run {
             readPixels(width, height) { pixels ->
-                request(preview) { draw(pixels, width, height, x, y, fullWidth, fullHeight, color, preview, it) }
+                request { draw(pixels, width, height, x, y, fullWidth, fullHeight, color, it) }
             }
         }
     }
 
-    /** Without a mark: those are for previews, which only draw. */
     @Synchronized
     fun text(pages: PdfPages, index: Int): PdfText {
-        select(pages, false)
+        select(pages)
         return readList(PDF_TEXT_BYTES, { memory, reply -> text(index, memory, reply) }, PdfText::read)
     }
 
     @Synchronized
     fun outline(pages: PdfPages): List<PdfHeading> {
-        select(pages, false)
+        select(pages)
         return readList(PDF_TEXT_BYTES, { memory, reply -> outline(memory, reply) }) { count, data ->
             PdfHeading.read(count, data, pages.count)
         }
@@ -253,26 +221,13 @@ internal class PdfClient(
     /** Height by width of every page. */
     @Synchronized
     fun shapes(pages: PdfPages): FloatArray {
-        select(pages, false)
-        return readShared(pages.count * 4, { memory -> request(false) { sizes(memory, it) } }) { pdfShapes(it) }
+        select(pages)
+        return readShared(pages.count * 4, { memory -> request { sizes(memory, it) } }) { pdfShapes(it) }
     }
 
     private fun <T> readList(bytes: Int, send: IPdfService.(Bundle, IPdfReply) -> Unit, read: (Int, ByteBuffer) -> T): T {
         var count = 0
-        return readShared(bytes, { memory -> count = request(false) { send(memory, it) }.first - 1 }) { read(count, it) }
-    }
-
-    @Synchronized
-    fun preview(
-        key: String, index: Int, color: Int, input: () -> ParcelFileDescriptor,
-        size: (Int, Int) -> Pair<Int, Int>
-    ): Bitmap? {
-        if (marks.blocked(key)) return null
-        if (viewers.isNotEmpty()) {
-            val pages = current?.takeIf { it.key == key } ?: return null
-            return render(pages, index, true, color) { w, h -> PdfPart.whole(size(w, h)) }
-        }
-        return PdfPages(this, input(), key, null).use { render(it, index, true, color) { w, h -> PdfPart.whole(size(w, h)) } }
+        return readShared(bytes, { memory -> count = request { send(memory, it) }.first - 1 }) { read(count, it) }
     }
 
     @Synchronized
@@ -281,7 +236,7 @@ internal class PdfClient(
         if (current === pages) {
             current = null
             try {
-                request(false) { release(it) }
+                request { release(it) }
             } catch (_: Exception) {
                 disconnect(true)
             }
@@ -296,7 +251,7 @@ internal class PdfClient(
         @Synchronized
         fun get(context: Context): PdfClient {
             val app = context.applicationContext
-            return instance ?: PdfClient(PdfMarks(app)) { Binding(app) }.also { instance = it }
+            return instance ?: PdfClient { Binding(app) }.also { instance = it }
         }
     }
 }

@@ -698,8 +698,6 @@
         <item>查看內容</item>
         <item>詢問操作</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">顯示 PDF 文件縮圖</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">可能導致應用程式在舊版 Android 上不穩定</string>
     <string name="settings_read_remote_files_for_thumbnail_title">讀取遠端檔案以顯示縮圖</string>
 
     <string name="about_title">關於</string>
@@ -1072,6 +1070,8 @@
     <string name="pdf_viewer_password_message">此 PDF 受密碼保護。Ordo 不會儲存密碼。</string>
     <string name="pdf_viewer_password_wrong">密碼錯誤，請再試一次。</string>
     <string name="pdf_viewer_find_gave_up">搜尋已停止。Ordo 無法讀取多個頁面。</string>
+    <string name="pdf_viewer_replaced">PDF 已變更，正在重新載入。</string>
+    <string name="pdf_viewer_limit">僅可查看前 %1$,d 頁。</string>
     <string name="pdf_viewer_no_access">Ordo 已無權讀取此檔案。請從原本的應用程式重新開啟。</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 個相符項目</item>

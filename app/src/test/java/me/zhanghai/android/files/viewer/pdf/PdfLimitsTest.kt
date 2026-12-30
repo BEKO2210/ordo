@@ -23,14 +23,14 @@ class PdfLimitsTest {
         assertFalse(PdfLimits(start, pixelBytes(w, h)).exceeded(drawing))
     }
 
-    @Test fun previewAfterLargePageHasItsOwnBudgetAndTheOriginalBaseline() {
+    @Test fun smallPageAfterLargePageHasItsOwnBudgetAndTheOriginalBaseline() {
         val big = PdfLimits(start, pixelBytes(4000, 4000))
-        val preview = PdfLimits(start, pixelBytes(120, 170))
-        assertEquals(96 * 1024 + 81_600L * 3 / 1024, preview.rssGrowthKiB)
-        assertEquals(big.addressLimit, preview.addressLimit)
+        val smallPage = PdfLimits(start, pixelBytes(120, 170))
+        assertEquals(96 * 1024 + 81_600L * 3 / 1024, smallPage.rssGrowthKiB)
+        assertEquals(big.addressLimit, smallPage.addressLimit)
         val now = start.copy(rssKiB = 277_092)
         assertFalse(big.exceeded(now))
-        assertTrue(preview.exceeded(now))
+        assertTrue(smallPage.exceeded(now))
         for (size in listOf(50, 75)) {
             assertFalse(PdfLimits(start, 0).exceeded(start.copy(rssKiB = start.rssKiB + size * 1024)))
         }

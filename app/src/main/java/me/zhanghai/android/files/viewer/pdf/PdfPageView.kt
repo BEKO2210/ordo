@@ -63,6 +63,27 @@ internal class PdfPageView(
 
     private class Drag(val isStart: Boolean, val grab: PointF)
 
+    private var retry: (() -> Unit)? = null
+    val canRetry get() = retry != null
+    private val retryLabel by lazy {
+        android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE // The empty page has the same gray background in both themes.
+            textSize = 16 * resources.displayMetrics.scaledDensity
+            isUnderlineText = true
+        }
+    }
+
+    /** The entire failed page is the retry target, including for a keyboard and TalkBack. */
+    fun offerRetry(message: String, action: () -> Unit) {
+        retry = action
+        contentDescription = message
+        ViewCompat.replaceAccessibilityAction(
+            this, androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            context.getString(R.string.retry), null
+        )
+        invalidate()
+    }
+
     private var selection: Selection? = null
         set(value) {
             val hadSelection = field != null
@@ -146,6 +167,8 @@ internal class PdfPageView(
     /** The page was moved or enlarged. */
     fun placeChanged() {
         mode?.invalidateContentRect()
+        if (retry != null) invalidate()
+        if (selection != null) update()
         // Only once it stands still.
         removeCallbacks(partRequest)
         postDelayed(partRequest, PART_DELAY_MS)
@@ -180,7 +203,12 @@ internal class PdfPageView(
     /** Also what TalkBack and a keyboard do; the view has no listener of its own. */
     override fun performClick(): Boolean {
         super.performClick()
-        if (selection != null) clearSelection() else host.onPageTap()
+        val action = retry
+        if (action != null) {
+            retry = null
+            invalidate()
+            action()
+        } else if (selection != null) clearSelection() else host.onPageTap()
         return true
     }
 
@@ -306,21 +334,26 @@ internal class PdfPageView(
     private fun isRightToLeft(selected: Selection, isStart: Boolean) =
         selected.part.run { if (isStart) startsRightToLeft else endsRightToLeft }
 
-    private fun handle(isStart: Boolean): Pair<Drawable, Rect>? {
+    private class Handle(val drawable: Drawable, val bounds: Rect, val above: Boolean)
+
+    private fun handle(isStart: Boolean): Handle? {
         val edge = edge(isStart) ?: return null
         val isLeft = isStart != isRightToLeft(selection!!, isStart)
         val handle = if (isLeft) startHandle else endHandle
         // The tip of Android's handles is at three quarters of the left one and at one quarter of the right one.
         val left = (edge.left - handle.intrinsicWidth * if (isLeft) 0.75f else 0.25f).roundToInt()
-        val top = edge.bottom.roundToInt()
-        return handle to Rect(left, top, left + handle.intrinsicWidth, top + handle.intrinsicHeight)
+        val bottom = flow?.let { minOf(height, it.height - top).toFloat() } ?: minOf(height.toFloat(), shown?.bottom ?: height.toFloat())
+        val above = edge.bottom + handle.intrinsicHeight > bottom
+        val y = if (above) edge.top.roundToInt() - handle.intrinsicHeight else edge.bottom.roundToInt()
+        return Handle(handle, Rect(left, y, left + handle.intrinsicWidth, y + handle.intrinsicHeight), above)
     }
 
-    private fun handleArea(isStart: Boolean): RectF? = handle(isStart)?.let { (_, bounds) ->
-        RectF(bounds).apply { inset(-maxOf(0f, dp(48) - width()) / 2, -maxOf(0f, dp(48) - height()) / 2) }
+    private fun handleArea(isStart: Boolean): RectF? = handle(isStart)?.let { handle ->
+        RectF(handle.bounds).apply { inset(-maxOf(0f, dp(48) - width()) / 2, -maxOf(0f, dp(48) - height()) / 2) }
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (retry != null) return onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 finger.set(event.x, event.y)
@@ -467,6 +500,7 @@ internal class PdfPageView(
 
     override fun setImageDrawable(drawable: Drawable?) {
         // Another page comes into this view.
+        retry = null
         if (drawable == null) {
             if (selection != null) clearSelection()
             part = null
@@ -483,6 +517,18 @@ internal class PdfPageView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (retry != null) {
+            val area = Rect()
+            if (!getLocalVisibleRect(area)) return
+            val label = context.getString(R.string.retry)
+            val layout = android.text.StaticLayout.Builder.obtain(label, 0, label.length, retryLabel, area.width())
+                .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).build()
+            canvas.save()
+            canvas.translate(area.left.toFloat(), area.exactCenterY() - layout.height / 2f)
+            layout.draw(canvas)
+            canvas.restore()
+            return
+        }
         val shown = shown ?: return
         part?.let { (part, picture) ->
             partPaint.colorFilter = colorFilter
@@ -495,9 +541,12 @@ internal class PdfPageView(
         current?.rows?.forEach { canvas.drawRect(shown.at(it), currentPaint) }
         val selected = selection ?: return
         selected.part.draw(canvas, selectionPaint, shown, seen)
-        for (isStart in listOf(true, false)) handle(isStart)?.let { (drawable, bounds) ->
-            drawable.bounds = bounds
-            drawable.draw(canvas)
+        for (isStart in listOf(true, false)) handle(isStart)?.let { handle ->
+            canvas.save()
+            if (handle.above) canvas.scale(1f, -1f, handle.bounds.exactCenterX(), handle.bounds.exactCenterY())
+            handle.drawable.bounds = handle.bounds
+            handle.drawable.draw(canvas)
+            canvas.restore()
         }
     }
 

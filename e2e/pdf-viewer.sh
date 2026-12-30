@@ -251,7 +251,11 @@ menu() { ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$1" 4 >/dev
 menu "Inhalt|Contents"
 # A title of the document stands between two signs that keep its reading direction to itself (String.undisguised).
 check "the contents list the chapter" ui wait $'\xe2\x81\xa6Third chapter\xe2\x81\xa9' 4
+mv_rotate
+check "the contents stay open after rotation" ui wait $'\xe2\x81\xa6Third chapter\xe2\x81\xa9' 8
 back 1
+mv_unrotate
+ui wait darkButton 5 >/dev/null
 menu "Fortlaufend scrollen|Scroll continuously"
 check "all pages lie below each other, still on page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
 for _ in 1 2 3 4 5 6; do a shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2)) $((H * 8 / 10)) 200; sleep 0.6; done

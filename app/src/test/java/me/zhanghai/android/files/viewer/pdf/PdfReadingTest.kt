@@ -23,6 +23,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.settings.Settings
@@ -61,11 +63,12 @@ open class PdfReadingTest {
     private val controllers = mutableListOf<ActivityController<PdfViewerActivity>>()
     private val application: Application get() = RuntimeEnvironment.getApplication()
     private val document = FakePdf()
+    @Volatile private var brokenPage = -1
     /** By page; null is one that cannot be read. */
     private var texts: (Int) -> String? = { "Seite ${it + 1}\nEin Haus am See\nund noch ein Haus" }
 
     @Before fun setUp() {
-        useFakePdfService(text = { texts(it) }, picture = ::picture, more = document) { 5 }
+        useFakePdfService(text = { texts(it) }, picture = { if (it == brokenPage) null else picture(it) }, more = document) { 5 }
         useRobolectricApplication()
         NightModeHelper.initialize(application)
         for (authority in listOf(AUTHORITY, application.packageName + ".vault")) {
@@ -175,6 +178,19 @@ open class PdfReadingTest {
     }
 
     // The page alone
+
+    @Test fun aFailedPageCanBeRetriedWithoutLeavingIt() {
+        brokenPage = 0
+        val activity = open()
+        val recycler = activity.pager.getChildAt(0) as RecyclerView
+        val view = recycler.findViewHolderForAdapterPosition(0)!!.itemView as PdfPageView
+        val message = activity.getString(R.string.pdf_viewer_page_error_format, 1)
+        waitFor("retry") { view.contentDescription == message }
+        brokenPage = -1
+        view.tap(view.width / 2f to view.height / 2f)
+        waitFor("the new picture") { view.drawable != null }
+        assertTrue(activity.bars.isShown)
+    }
 
     @Test fun aTapOnThePageTakesTheBarAwayAndTheNextBringsItBack() {
         val activity = open()
@@ -378,6 +394,25 @@ open class PdfReadingTest {
         assertEquals((next.flow.width * 3f).toInt(), next.page().width)
     }
 
+    @Test fun aCachedPageIsMeasuredAgainAtTheNewZoom() {
+        val activity = openFlow()
+        val flow = activity.flow
+        flow.setItemViewCacheSize(10)
+        val first = activity.page()
+        val originalWidth = first.width
+        val originalHeight = first.height
+        activity.goToPage(4)
+        settleLayout(activity)
+        assertFalse(first.isAttachedToWindow)
+        flow.goTo(PdfPlace(3, 2f, 0.5f, 0.5f))
+        settleLayout(activity)
+        activity.goToPage(1)
+        settleLayout(activity)
+        assertTrue(first === activity.page())
+        assertEquals(2 * originalWidth, first.width)
+        assertEquals(2 * originalHeight, first.height, 1)
+    }
+
     @Test fun aDoubleTapEnlargesAllPagesAroundTheFinger() {
         val activity = openFlow()
         val before = activity.page().run { width to (100 - top) / height.toFloat() }
@@ -468,6 +503,24 @@ open class PdfReadingTest {
         assertTrue(Intent.CATEGORY_BROWSABLE in started.categories)
     }
 
+    @Test fun theFullAddressIncludesTheMiddleAndMailHasNoFragment() {
+        val address = "https://ordo.example/" + "a".repeat(300) + "/middle/" + "b".repeat(300)
+        linkTo(address)
+        val activity = open()
+        assertTrue(address in activity.askAbout(address))
+        passwordDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        idle()
+        assertEquals(address, shadowOf(activity).nextStartedActivity.dataString)
+        linkTo("mailto:a%23b@ordo.example")
+        val mail = open()
+        assertTrue("a#b@ordo.example" in mail.askAbout("mail"))
+        passwordDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        idle()
+        val target = shadowOf(mail).nextStartedActivity.data!!
+        assertEquals("a#b@ordo.example", target.schemeSpecificPart)
+        assertEquals(null, target.fragment)
+    }
+
     @Test fun aMailNamesEveryoneItGoesTo() {
         val everyone = (1..10).map { "empfaenger.nummer$it@ordo.example" }
         linkTo("mailto:" + everyone.joinToString("%2C") + "?bcc=heimlich@evil.example")
@@ -482,6 +535,21 @@ open class PdfReadingTest {
         waitFor("the contents") { document.drawnBeforeOutline >= 0 }
         assertTrue(document.drawnBeforeOutline > 0)
         assertTrue(activity.page().drawable != null)
+    }
+
+    @Test fun theOpenContentsAreFilledAgainAfterRotation() {
+        document.outline = listOf(listOf(0, 3, 5, "Three"))
+        val activity = open()
+        waitFor("the contents") { activity.outline != null }
+        activity.choose(R.id.action_outline)
+        val next = recreate()
+        waitFor("the contents again") { next.outline != null }
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertTrue(dialog.isShowing)
+        assertEquals(1, dialog.listView.adapter.count)
+        dialog.listView.performItemClick(dialog.listView.adapter.getView(0, null, dialog.listView), 0, 0L)
+        idle()
+        assertEquals(2, next.pager.currentItem)
     }
 
     @Test fun theContentsShowWhereOneIsAndGoThere() {
@@ -563,6 +631,22 @@ open class PdfReadingTest {
         val parcel = android.os.Parcel.obtain().apply { writeBundle(this@holds) }
         val bytes = parcel.marshall().also { parcel.recycle() }
         return listOf(Charsets.UTF_8, Charsets.UTF_16LE).any { text in String(bytes, it) }
+    }
+
+    @Test fun aVaultPageDialogDoesNotSaveItsNumbersOrInput() {
+        val activity = open(vault = true)
+        activity.goToPage(4)
+        activity.findViewById<View>(R.id.toolbar).performClick()
+        val dialog = activity.supportFragmentManager.findFragmentByTag("go_to_page") as GoToPageDialogFragment
+        val input = dialog.requireDialog().findViewById<EditText>(R.id.nameEdit)!!
+        assertEquals("4", input.text.toString())
+        input.setText("123456789")
+        val saved = state(controllers.last())
+        assertFalse(saved.holds("123456789"))
+        assertEquals(null, dialog.arguments)
+        val next = recreate()
+        val again = next.supportFragmentManager.findFragmentByTag("go_to_page") as GoToPageDialogFragment
+        assertEquals("4", again.requireDialog().findViewById<EditText>(R.id.nameEdit)!!.text.toString())
     }
 
     /** The saved state goes to the system and is kept there: nothing of a PDF in the vault, and of a locked one not what it says. */
@@ -716,6 +800,30 @@ open class PdfReadingTest {
         idle()
     }
 
+    @Test fun aPasswordRequestedInTheBackgroundWaitsForTheReturn() {
+        document.password = "open"
+        val release = CountDownLatch(1)
+        val reading = CountDownLatch(1)
+        document.beforeOpen = { reading.countDown(); release.await(10, TimeUnit.SECONDS) }
+        val activity = launch()
+        val controller = controllers.last()
+        try {
+            assertTrue(reading.await(5, TimeUnit.SECONDS))
+            controller.pause().stop()
+            state(controller)
+            assertTrue(activity.supportFragmentManager.isStateSaved)
+        } finally {
+            release.countDown()
+        }
+        // Wait until the response was processed on the main thread while stopped.
+        waitFor("the password request") { activity.waitingForPassword }
+        assertEquals(null, activity.supportFragmentManager.findFragmentByTag("pdf_password"))
+        controller.restart().start().resume()
+        waitFor("the password dialog") { activity.supportFragmentManager.findFragmentByTag("pdf_password") != null }
+        enter("open")
+        shown()
+    }
+
     @Test fun aLockedDocumentAsksUntilThePasswordFitsAndKeepsItToItself() {
         document.password = "geheim"
         val controller = Robolectric.buildActivity(PdfViewerActivity::class.java, Intent(application, PdfViewerActivity::class.java)
@@ -789,6 +897,20 @@ open class PdfReadingTest {
         assertTrue(page.copySelection())
         assertEquals("Haus am See\nund noch", copied!!.getItemAt(0).text.toString())
         assertFalse("still selected", page.hasSelection)
+    }
+
+    @Test fun handlesAtTheBottomPointDownToTheSelection() {
+        texts = { "\n".repeat(21) + "Bottom" }
+        val activity = openFlow()
+        activity.flow.goTo(PdfPlace(0, 1f, 0.5f, 1f))
+        settleLayout(activity)
+        val page = activity.flow.findViewHolderForAdapterPosition(0)!!.itemView as PdfPageView
+        page.select(21, 27)
+        waitFor("the bottom row") { page.hasSelection }
+        val top = fakeBox(texts(0)!!, 21)[1] * page.height
+        val handles = page.systemGestureExclusionRects
+        assertEquals(2, handles.size)
+        assertTrue(handles.all { it.centerY() < top })
     }
 
     @Test fun theHandlesMoveBothEndsAndMayPassEachOther() {
@@ -939,6 +1061,15 @@ open class PdfReadingTest {
         assertEquals("1/1+\n" + next.getString(R.string.pdf_viewer_find_gave_up), next.count)
     }
 
+    @Test fun repeatedServiceUnavailabilityEndsTheSearch() {
+        val asked = java.util.Collections.synchronizedList(mutableListOf<Int>())
+        document.textFailure = { asked += it; PDF_UNAVAILABLE }
+        val activity = open()
+        activity.search("Haus")
+        assertEquals(activity.getString(R.string.pdf_viewer_find_gave_up), activity.count)
+        assertEquals(listOf(0, 1, 2), asked.toList())
+    }
+
     @Test fun aPageThatCannotBeReadDoesNotEndTheSearch() {
         texts = { if (it == 1) null else "Haus" }
         val activity = open()
@@ -965,6 +1096,25 @@ open class PdfReadingTest {
         // Opened again it still knows the word.
         activity.findViewById<View>(R.id.searchButton).performClick()
         waitFor("the search") { activity.count == "1/10" }
+    }
+
+    @Test fun anotherPageShowsOnlyItsOwnMarks() {
+        val activity = open()
+        activity.search("Haus")
+        fun firstMark(): Int {
+            val page = activity.page()
+            val image = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+            page.draw(Canvas(image))
+            val chars = texts(activity.shownPage)!!
+            val (x, y) = fakeBox(chars, chars.indexOf("Haus") + 1)
+            val rect = page.displayRect
+            return image.getPixel((rect.left + x * rect.width() + 1).toInt(), (rect.top + y * rect.height() + 2).toInt())
+        }
+        val current = firstMark()
+        activity.goToPage(2)
+        settleLayout(activity)
+        val ordinary = firstMark()
+        assertTrue(current != Color.WHITE && ordinary != Color.WHITE && ordinary != current)
     }
 
     @Test fun theMarksLieOnTheWords() {

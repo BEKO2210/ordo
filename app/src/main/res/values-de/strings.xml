@@ -742,8 +742,6 @@
         <item>Inhalt anzeigen</item>
         <item>Nachfragen</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Miniaturansicht für PDF-Dateien anzeigen</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Kann die App auf älteren Versionen von Android instabil machen</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Remote-Dateien für Miniaturansichten lesen</string>
 
     <string name="home_title">Startseite</string>
@@ -1147,6 +1145,8 @@
     <string name="pdf_viewer_password_message">Diese PDF ist mit einem Passwort geschützt. Ordo speichert das Passwort nicht.</string>
     <string name="pdf_viewer_password_wrong">Falsches Passwort. Versuche es noch einmal.</string>
     <string name="pdf_viewer_find_gave_up">Suche abgebrochen. Ordo konnte mehrere Seiten nicht lesen.</string>
+    <string name="pdf_viewer_replaced">Die PDF wurde geändert und wird neu geladen.</string>
+    <string name="pdf_viewer_limit">Nur die ersten %1$,d Seiten sind verfügbar.</string>
     <string name="pdf_viewer_no_access">Ordo darf diese Datei nicht mehr lesen. Öffne sie noch einmal aus der App, aus der sie kam.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d Treffer</item>

@@ -18,7 +18,17 @@ import me.zhanghai.android.files.util.putArgs
 
 /** Asks for a page of the open PDF, counted from 1 as the page line shows it. */
 class GoToPageDialogFragment : NameDialogFragment() {
-    private val args by args<Args>()
+    private val savedArgs by args<Args>()
+    private val privateArgs get() = (requireActivity() as PdfViewerActivity).memory.pageDialog
+    private val args get() = if (arguments != null) savedArgs else privateArgs ?: Args(1, 1)
+
+    override fun onStart() {
+        super.onStart()
+        if (arguments == null && privateArgs == null) dismiss()
+    }
+
+    override fun onCreateDialog(savedInstanceState: android.os.Bundle?) =
+        super.onCreateDialog(if (arguments == null) null else savedInstanceState)
 
     override val listener: Listener
         get() = requireActivity() as Listener
@@ -31,6 +41,8 @@ class GoToPageDialogFragment : NameDialogFragment() {
 
     override fun onInflateBinding(inflater: LayoutInflater): Binding =
         super.onInflateBinding(inflater).also {
+            // The input, its suffix and any range error would also save the page numbers.
+            if (arguments == null) it.root.isSaveFromParentEnabled = false
             it.nameEdit.inputType = InputType.TYPE_CLASS_NUMBER
             it.nameLayout.hint = getString(R.string.pdf_viewer_page_label)
             it.nameLayout.suffixText = getString(R.string.pdf_viewer_page_count_format, args.count)
@@ -61,7 +73,11 @@ class GoToPageDialogFragment : NameDialogFragment() {
             if (manager.isStateSaved) return
             // A double tap must not open two.
             if (manager.findFragmentByTag(TAG) == null) {
-                GoToPageDialogFragment().putArgs(Args(page, count)).showNow(manager, TAG)
+                val dialog = GoToPageDialogFragment()
+                val numbers = Args(page, count)
+                if (activity is PdfViewerActivity && activity.isVaultDocument()) activity.memory.pageDialog = numbers
+                else dialog.putArgs(numbers)
+                dialog.showNow(manager, TAG)
             }
         }
 
@@ -69,7 +85,7 @@ class GoToPageDialogFragment : NameDialogFragment() {
     }
 
     @Parcelize
-    class Args(val page: Int, val count: Int) : ParcelableArgs
+    internal class Args(val page: Int, val count: Int) : ParcelableArgs
 
     interface Listener : NameDialogFragment.Listener {
         fun goToPage(page: Int)

@@ -31,7 +31,7 @@ class PdfGuardActivity : Activity() {
                 bitmap.getPixel(bitmap.width / 2, bitmap.height / 2) == Color.BLACK &&
                 bitmap.getPixel(2, 2) == Color.WHITE
             fun render(n: Int): Bitmap? = try {
-                client.open(fd(n), null).use { it.render(0, metrics.widthPixels, metrics.heightPixels) }
+                client.open(fd(n)).use { it.render(0, metrics.widthPixels, metrics.heightPixels) }
             } catch (e: Exception) {
                 Log.i("PdfGuard", "failure=${e.javaClass.simpleName}")
                 null
@@ -53,17 +53,13 @@ class PdfGuardActivity : Activity() {
                 // No grace period for ActivityManager after a kill.
                 val good = render(0)
                 val recovered = valid(good)
-                val preview = stage != 0 || runCatching {
-                    val small = client.preview("probe-$run", 0, Color.WHITE, { fd(0) }) { _, _ -> 120 to 170 }
-                    valid(small).also { small?.recycle() }
-                }.getOrDefault(false)
                 pdfMemory("appEnd")
                 runOnUiThread {
                     image.setImageBitmap(good)
                     image.postOnAnimation {
                         image.postOnAnimation {
                             Log.i("PdfGuard", "done-$run-$stage first=$success recovered=$recovered " +
-                                "preview=$preview t=${SystemClock.elapsedRealtime()}")
+                                "t=${SystemClock.elapsedRealtime()}")
                         }
                     }
                 }

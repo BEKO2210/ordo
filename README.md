@@ -184,7 +184,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Search by name or text inside files
 - Copy, move, rename and share with speed and time remaining; rename many at once
 - Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text
-- PDFs show a file icon in the list. Tap to open a PDF in a separate process. The memory allowance depends on the number of pixels drawn for each page. If the safeguards are unavailable on your device, Ordo keeps the file closed and tells you why. Read in full screen, page by page or scrolling continuously, select and copy text, search the whole document, follow its contents and links, and open password-protected files. [PDF viewer](docs/en/PDF.md)
+- PDFs show a file icon in the list. Tap to open a PDF in a separate process. The memory allowance depends on the number of pixels drawn for each page. If the safeguards are unavailable on your device, Ordo keeps the file closed and tells you why. Read in full screen, page by page or scrolling continuously, select and copy text, search the whole document, follow its contents and links, and open password-protected files. Retry a failed page with a tap. Ordo reloads the document when it detects a replacement and shows up to 65,000 pages. [PDF viewer](docs/en/PDF.md)
 - Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
 - Trash: deleted files can be restored for 30 days
 - App manager: save an APK, uninstall

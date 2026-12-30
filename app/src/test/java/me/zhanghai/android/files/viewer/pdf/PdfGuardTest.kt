@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.pdf
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -16,65 +15,36 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class PdfGuardTest {
     @get:Rule val folder = TemporaryFolder()
-    private val context: Context get() = RuntimeEnvironment.getApplication()
-    private val key = pdfKey("file:///private.pdf", 42, 123)
     private fun input() = ParcelFileDescriptor.open(folder.newFile(), ParcelFileDescriptor.MODE_READ_ONLY)
-
-    @Test fun interruptedDrawSurvivesRestartButNotAChangedFile() {
-        val marks = PdfMarks(context)
-        marks.run(key) {
-            assertTrue(PdfMarks(context).blocked(key))
-            assertFalse(marks.blocked(pdfKey("file:///private.pdf", 43, 123)))
-            assertFalse(marks.blocked(pdfKey("file:///private.pdf", 42, 124)))
-            assertFalse(key.contains("private"))
-        }
-        assertFalse(marks.blocked(key))
-        assertThrows(IllegalStateException::class.java) { marks.run(key) { error("died") } }
-        marks.run(key) { /* a different page succeeded */ }
-        assertTrue(PdfMarks(context).blocked(key))
-    }
-
-    @Test fun passwordIsAnOrdinaryErrorAndOnlyBlocksAutomaticOpens() {
-        val fake = FakePdfLink()
-        fake.onOpen = { it.done(PDF_INVALID, 0) }
-        val client = PdfClient(PdfMarks(context)) { fake }
-        assertThrows(PdfInvalid::class.java) { client.open(input(), key) }
-        assertTrue(PdfMarks(context).blocked(key))
-        assertNull(client.preview(key, 0, 0, { error("should not open") }) { _, _ -> 1 to 1 })
-        fake.onOpen = { it.done(3, 0) }
-        client.open(input(), key).use { assertEquals(3, it.count) }
-    }
 
     @Test fun deathOrTimeoutDropsBindingAndNextGoodFileCanOpen() {
         for (death in listOf(true, false)) {
             var fake = FakePdfLink()
             val old = fake
             fake.onOpen = { if (death) old.died() }
-            val client = PdfClient(PdfMarks(context), 80) { fake }
-            assertThrows(PdfStopped::class.java) { client.open(input(), key) }
+            val client = PdfClient(80) { fake }
+            assertThrows(PdfStopped::class.java) { client.open(input()) }
             assertTrue(old.closed)
             assertTrue(old.aborted)
             fake = FakePdfLink()
-            client.open(input(), "good").use { assertEquals(2, it.count) }
+            client.open(input()).use { assertEquals(2, it.count) }
         }
     }
 
-    @Test fun otherPreviewsNeverOpenAndOnlyOneViewerRunsAtATime() {
+    @Test fun onlyOneViewerRunsAtATime() {
         val fake = FakePdfLink()
-        val client = PdfClient(PdfMarks(context)) { fake }
-        val first = client.open(input(), key)
-        assertNull(client.preview("other", 0, 0, { error("should not open") }) { _, _ -> 1 to 1 })
+        val client = PdfClient { fake }
+        val first = client.open(input())
         val inside = CountDownLatch(1)
         val leave = CountDownLatch(1)
         fake.onSize = { inside.countDown(); leave.await(); it.done(PDF_INVALID, 0) }
         val drawing = thread { first.render(0, 40, 50) }
         assertTrue(inside.await(5, TimeUnit.SECONDS))
-        val next = thread { client.open(input(), "other").close() }
+        val next = thread { client.open(input()).close() }
         try {
             Thread.sleep(100)
             assertEquals(1, fake.opens)
@@ -88,11 +58,11 @@ class PdfGuardTest {
     }
 
     @Suppress("DEPRECATION")
-    @Test fun pagingAndPreviewOfTheSameFileReuseTheOpenDocument() {
+    @Test fun pagingReusesTheOpenDocument() {
         val link = object : FakePdfLink() {
             override fun draw(
                 pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
-        preview: Boolean, reply: IPdfReply
+                reply: IPdfReply
             ) {
                 // In-process test Binder shares the sender's handle. Only unmap our own view.
                 val memory = checkNotNull(pixels.getParcelable<SharedMemory>("memory"))
@@ -107,13 +77,11 @@ class PdfGuardTest {
             }
         }
         link.onSize = { it.done(60, 80) }
-        val client = PdfClient(PdfMarks(context)) { link }
-        client.open(input(), key).use { pages ->
-            val first = client.render(pages, 0, false, -1) { w, h -> PdfPart.whole(w * 2 to h * 2) }
+        val client = PdfClient { link }
+        client.open(input()).use { pages ->
+            val first = client.render(pages, 0, -1) { w, h -> PdfPart.whole(w * 2 to h * 2) }
             assertEquals(120, first.width)
             assertEquals(160, first.height)
-            val small = client.preview(key, 0, 0, { error("already open") }) { _, _ -> 12 to 16 }
-            assertEquals(12, small?.width)
             assertNotNull(pages.render(1, 60, 80))
             assertEquals(1, link.opens)
         }
@@ -121,8 +89,8 @@ class PdfGuardTest {
 
     @Test fun failedPageIsNotRetriedButItsNeighbourStillOpens() {
         val fake = FakePdfLink()
-        val client = PdfClient(PdfMarks(context)) { fake }
-        client.open(input(), key).use {
+        val client = PdfClient { fake }
+        client.open(input()).use {
             repeat(2) { _ -> assertNull(it.render(0, 40, 50)) }
             assertNull(it.render(1, 40, 50))
             assertEquals(listOf(0, 1), fake.sizes)
@@ -174,7 +142,7 @@ class PdfGuardTest {
             runCatching { reply.asBinder().transact(android.os.IBinder.FIRST_CALL_TRANSACTION, data, null, android.os.IBinder.FLAG_ONEWAY) }
             reply.done(3, 0)
         }
-        PdfClient(PdfMarks(context)) { fake }.open(input(), key).use { assertEquals(3, it.count) }
+        PdfClient { fake }.open(input()).use { assertEquals(3, it.count) }
         assertFalse(Trap.isSprung)
         // Nobody adds a parcel to it by the way.
         val methods = IPdfReply::class.java.declaredMethods.filterNot { it.isSynthetic }
@@ -183,32 +151,44 @@ class PdfGuardTest {
 
     @Test fun aNumberThatNothingRealHasIsAnError() {
         val fake = FakePdfLink()
-        val client = PdfClient(PdfMarks(context)) { fake }
+        val client = PdfClient { fake }
         for ((result, height) in listOf(0 to 0, -99 to 0, Int.MIN_VALUE to 0, Int.MAX_VALUE to 0, 3 to -1, 3 to Int.MAX_VALUE)) {
             fake.onOpen = { it.done(result, height) }
-            assertThrows("$result, $height", PdfInvalid::class.java) { client.open(input(), null) }
+            assertThrows("$result, $height", PdfInvalid::class.java) { client.open(input()) }
         }
         fake.onOpen = { it.done(PDF_MAX_REPLY, 0) }
-        client.open(input(), null).use { assertEquals(PDF_MAX_PAGES, it.count) }
+        client.open(input()).use {
+            assertEquals(PDF_MAX_PAGES, it.count)
+            assertTrue(it.truncated)
+        }
+        fake.onOpen = { it.done(PDF_MAX_PAGES, 0) }
+        client.open(input()).use { assertFalse(it.truncated) }
     }
 
-    @Test fun aLockedFileIsNoBrokenOneAndItsPasswordClearsAnOldMark() {
-        val fake = FakePdfLink()
-        val client = PdfClient(PdfMarks(context)) { fake }
-        fake.onOpen = { it.done(PDF_PASSWORD, 0) }
-        assertThrows(PdfPasswordNeeded::class.java) { client.open(input(), key) }
-        assertFalse(PdfMarks(context).blocked(key))
-        // Left by a version that could not ask for one.
-        assertThrows(IllegalStateException::class.java) { PdfMarks(context).run(key) { error("died") } }
-        fake.onOpen = { it.done(3, 0) }
-        client.open(input(), key, "geheim").close()
-        assertFalse(PdfMarks(context).blocked(key))
+    @Test fun aReplacementWithTheSamePageCountInvalidatesCachedText() {
+        val original = PdfVersion(100, 123L, "a")
+        for (replacement in listOf(original.copy(size = 101), original.copy(modified = 124L), original.copy(fileKey = "b"))) {
+            var version = original
+            val fake = object : FakePdfLink() {
+                override fun text(index: Int, memory: Bundle, reply: IPdfReply) = reply.done(1, 0)
+            }
+            PdfClient { fake }.open(input(), version = { version }).use { pages ->
+                var told = 0
+                pages.onReplaced = { told++ }
+                assertNotNull(pages.text(0))
+                version = replacement
+                assertNull(pages.text(0))
+                assertNull(pages.render(0, 40, 50))
+                assertTrue(fake.sizes.isEmpty())
+                assertEquals(1, told)
+            }
+        }
     }
 
     @Test fun aFileWithOtherPagesAfterARestartIsNotMixedWithTheOldOne() {
         var fake = FakePdfLink()
-        val client = PdfClient(PdfMarks(context)) { fake }
-        val pages = client.open(input(), null)
+        val client = PdfClient { fake }
+        val pages = client.open(input())
         var told = 0
         pages.onReplaced = { told++ }
         fake.onSize = { it.done(PDF_STOPPED, 0) }
@@ -229,7 +209,7 @@ class PdfGuardTest {
                 reply.done(PDF_STOPPED, 0)
             }
         }
-        PdfClient(PdfMarks(context)) { fake }.open(input(), null).use { pages ->
+        PdfClient { fake }.open(input()).use { pages ->
             repeat(9) { assertNull(pages.text(0)) }
             assertEquals(3, asked)
             assertEquals(3, pages.stopsInARow)
@@ -254,16 +234,16 @@ internal open class FakePdfLink : IPdfService.Stub(), PdfLink {
     val sizes = mutableListOf<Int>()
     var onOpen: (IPdfReply) -> Unit = { it.done(2, 0) }
     var onSize: (IPdfReply) -> Unit = { it.done(PDF_INVALID, 0) }
-    override fun open(file: ParcelFileDescriptor, password: ByteArray?, preview: Boolean, reply: IPdfReply) {
+    override fun open(file: ParcelFileDescriptor, password: ByteArray?, reply: IPdfReply) {
         ++opens
         onOpen(reply)
     }
-    override fun pageSize(index: Int, preview: Boolean, reply: IPdfReply) {
+    override fun pageSize(index: Int, reply: IPdfReply) {
         sizes += index
         onSize(reply)
     }
     override fun draw(pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
-        preview: Boolean, reply: IPdfReply) {
+        reply: IPdfReply) {
         error("no pixels expected")
     }
     override fun links(memory: Bundle, reply: IPdfReply) = reply.done(1, 0)
@@ -296,8 +276,10 @@ internal fun useFakePdfService(
 ) {
     val link = object : FakePdfLink() {
         private var page: Bitmap? = null
-        override fun open(file: ParcelFileDescriptor, password: ByteArray?, preview: Boolean, reply: IPdfReply) =
+        override fun open(file: ParcelFileDescriptor, password: ByteArray?, reply: IPdfReply) {
+            more.beforeOpen()
             reply.done(if (more.password == password?.decodeToString()) count() else PDF_PASSWORD, 0)
+        }
         private var index = 0
         private fun list(memory: Bundle, reply: IPdfReply, entries: List<List<Any>>) {
             @Suppress("DEPRECATION") val data = checkNotNull(memory.getParcelable<SharedMemory>("memory")).mapReadWrite()
@@ -312,7 +294,7 @@ internal fun useFakePdfService(
             list(memory, reply, more.outline)
         }
         override fun sizes(memory: Bundle, reply: IPdfReply) = list(memory, reply, List(count()) { listOf(1190, 1684) })
-        override fun pageSize(index: Int, preview: Boolean, reply: IPdfReply) {
+        override fun pageSize(index: Int, reply: IPdfReply) {
             onPage(index)
             this.index = index
             page = picture(index) ?: return reply.done(PDF_INVALID, 0)
@@ -320,7 +302,7 @@ internal fun useFakePdfService(
         }
         @Suppress("DEPRECATION")
         override fun draw(pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
-        preview: Boolean, reply: IPdfReply) {
+        reply: IPdfReply) {
             val data = checkNotNull(pixels.getParcelable<SharedMemory>("memory")).mapReadWrite()
             more.parts += PdfPart(width, height, x, y, fullWidth, fullHeight)
             val whole = Bitmap.createScaledBitmap(page!!, fullWidth, fullHeight, true)
@@ -330,6 +312,7 @@ internal fun useFakePdfService(
         }
         @Suppress("DEPRECATION")
         override fun text(index: Int, memory: Bundle, reply: IPdfReply) {
+            more.textFailure(index)?.let { return reply.done(it, 0) }
             val chars = text(index) ?: return reply.done(PDF_INVALID, 0)
             if (chars == STOPS_THE_PROCESS) return reply.done(PDF_STOPPED, 0)
             // In-process the memory is the client's own: only the view of it goes.
@@ -339,7 +322,7 @@ internal fun useFakePdfService(
             reply.done(chars.length + 1, 0)
         }
     }
-    val client = PdfClient(PdfMarks(RuntimeEnvironment.getApplication())) { link }
+    val client = PdfClient { link }
     io.mockk.mockkObject(PdfClient.Companion)
     io.mockk.every { PdfClient.get(any()) } returns client
 }
@@ -349,6 +332,8 @@ internal const val STOPS_THE_PROCESS = "\u0000stop"
 
 /** What else a document of the tests has; the lists as ordopdf.c writes them. */
 internal class FakePdf {
+    var beforeOpen: () -> Unit = {}
+    var textFailure: (Int) -> Int? = { null }
     var password: String? = null
     var links = emptyMap<Int, List<List<Any>>>()
     var outline = emptyList<List<Any>>()

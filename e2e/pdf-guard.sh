@@ -134,8 +134,8 @@ def probe(stage, base=None, normal_growth=None):
         check(high - cold.rss <= MAX_RSS, "service RSS growth exceeds ceiling")
         check(virtual - cold.vm <= MAX_AS, "service address growth exceeds ceiling")
         print(f"pid={child} start to disappearance <= {gone[child] - cold.time} ms (includes idle unbind)")
-    result = re.search(rf"{done} first=(true|false) recovered=true preview=true\b", recovery)
-    check(result, "good file or preview missing")
+    result = re.search(rf"{done} first=(true|false) recovered=true\b", recovery)
+    check(result, "good file missing")
     success = result[1] == "true"
     if not success:
         check(stage != 0, "normal page failed")

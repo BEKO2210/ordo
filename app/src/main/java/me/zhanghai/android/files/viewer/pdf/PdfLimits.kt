@@ -41,7 +41,7 @@ internal fun pdfMemory(phase: String): PdfMemory {
     return memory
 }
 
-// One immutable baseline per process, including across page turns, recovery and preview requests.
+// One immutable baseline per process, including across page turns and document changes.
 internal class PdfLimits(private val start: PdfMemory, pixelBytes: Int) {
     init { require(pixelBytes in 0..PDF_MAX_PIXELS * 4) }
 

@@ -336,8 +336,7 @@ its files. Save the output with the device model, Android version and date.
    document through SAF, an archive, an external read grant and the vault (from API 26). Rotate on a later page,
    go back during rendering, check the password error and look for SELinux denials for the isolated process. Verify
    the folder, selection preview and copy-conflict dialog only show the PDF icon.
-2. Run `e2e/pdf-guard.sh SERIAL`. It checks a normal A4 page and explicitly requests a small preview in the debug
-   activity. It then tries a page with a single stream of 64 MiB after decompression. No original stress file is used.
+2. Run `e2e/pdf-guard.sh SERIAL`. It checks a normal A4 page in the debug activity. It then tries a page with a single stream of 64 MiB after decompression. No original stress file is used.
    After each input the activity immediately opens a good PDF, checks the ink and paper pixels and displays it.
    The 64 MiB page may render correctly or stop the service. A blank page alone fails the check.
 3. Review the results before using `e2e/pdf-guard.sh SERIAL --256`. That repeats the preceding stages and only then
@@ -346,7 +345,7 @@ its files. Save the output with the device model, Android version and date.
    renderer lingers, or the next document is missing.
 4. Repeat on the phone with 3.6 GB of RAM, API 24/25, API 26 and API 27 or later. Compare cold open and repeated
    page turns on a large plan and a 20 MB photo PDF with the published build before considering automatic previews.
-   Check A4 in both orientations on the SM-X910, including the small preview after the full page.
+   Check A4 in both orientations on the SM-X910, including the contents dialog across a rotation.
 
 The final table shows each first attempt's service start RSS, highest observed RSS (including VmHWM), increase
 in KiB, elapsed milliseconds from appStart to appAfter and outcome. Recovery is measured separately. Set

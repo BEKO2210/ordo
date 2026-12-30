@@ -1106,6 +1106,8 @@
     <string name="pdf_viewer_password_message">Ce PDF est protégé par un mot de passe. Ordo n’enregistre pas le mot de passe.</string>
     <string name="pdf_viewer_password_wrong">Mot de passe incorrect. Réessayez.</string>
     <string name="pdf_viewer_find_gave_up">Recherche arrêtée. Ordo n’a pas pu lire plusieurs pages.</string>
+    <string name="pdf_viewer_replaced">Le PDF a changé. Rechargement en cours.</string>
+    <string name="pdf_viewer_limit">Seules les %1$,d premières pages sont disponibles.</string>
     <string name="pdf_viewer_no_access">Ordo ne peut plus lire ce fichier. Ouvrez-le de nouveau depuis l’application d’origine.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d résultat</item>

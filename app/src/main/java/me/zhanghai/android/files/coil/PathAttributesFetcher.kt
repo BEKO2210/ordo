@@ -16,7 +16,6 @@ import me.zhanghai.android.files.vault.VaultProvider
 import okio.BufferedSource
 import android.content.pm.ApplicationInfo
 import android.media.MediaMetadataRetriever
-import android.os.ParcelFileDescriptor
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
 import coil.decode.ImageSource
@@ -39,8 +38,6 @@ import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isMedia
 import me.zhanghai.android.files.file.isPdf
-import me.zhanghai.android.files.viewer.pdf.PDF_PREVIEWS
-import me.zhanghai.android.files.viewer.pdf.pdfKey
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.isRemotePath
@@ -153,14 +150,7 @@ class PathAttributesFetcher(
         }
         val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
         // Before even a SAF provider gets a thumbnail request.
-        if (mimeType.isPdf) {
-            if (!PDF_PREVIEWS || (!path.isLinuxPath && !path.isDocumentPath)) return null
-            val key = pdfKey(path.toUri().toString(), attributes.size(), attributes.lastModifiedInstant.toEpochMilli())
-            return PdfPageFetcher(options, key) {
-                if (path.isLinuxPath) ParcelFileDescriptor.open(path.toFile(), ParcelFileDescriptor.MODE_READ_ONLY)
-                else DocumentResolver.openParcelFileDescriptor(path as DocumentResolver.Path, "r")
-            }.fetch()
-        }
+        if (mimeType.isPdf) return null
         if (mimeType.isVideo) {
             return VideoThumbnailFetcher(data, options).fetch()
         }

@@ -11,7 +11,6 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import androidx.core.view.children
-import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.roundToInt
@@ -44,6 +43,17 @@ internal class PdfFlow(context: Context, attrs: AttributeSet?) : RecyclerView(co
     private var isPinching = false
     private var zooming: ValueAnimator? = null
     private val pages = object : LinearLayoutManager(context) {
+        // RecyclerView can bring a cached, already bound page back at an earlier zoom.
+        // LinearLayoutManager measures every page here, including those without a new bind.
+        override fun measureChildWithMargins(child: View, widthUsed: Int, heightUsed: Int) {
+            val page = getPosition(child)
+            if (page in shapes.indices) {
+                child.layoutParams.width = fullWidth
+                child.layoutParams.height = heightOf(page)
+            }
+            super.measureChildWithMargins(child, widthUsed, heightUsed)
+        }
+
         override fun canScrollHorizontally() = zoom > 1f
 
         override fun scrollHorizontallyBy(dx: Int, recycler: Recycler, state: State): Int {
@@ -187,14 +197,7 @@ internal class PdfFlow(context: Context, attrs: AttributeSet?) : RecyclerView(co
 
     private fun put(page: Int, partX: Float, partY: Float, x: Float, y: Float) {
         shift = (partX * fullWidth - x).roundToInt().coerceIn(0, maxShift)
-        for (child in children) getChildAdapterPosition(child).let { if (it >= 0) fit(child, it) }
         pages.scrollToPositionWithOffset(page, (y - partY * heightOf(page)).roundToInt())
-    }
-
-    /** Gives a page's view its size. */
-    fun fit(view: View, page: Int) = view.updateLayoutParams {
-        width = fullWidth
-        height = heightOf(page)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -203,7 +206,6 @@ internal class PdfFlow(context: Context, attrs: AttributeSet?) : RecyclerView(co
         val before = place.takeIf { room != 0 || pending != null }
         val atTop = pending != null && isPendingAtTop
         room = w
-        for (child in children) getChildAdapterPosition(child).let { if (it >= 0) fit(child, it) }
         // Not while the sizes are being given out.
         if (before != null) post { if (atTop) goToPage(before.page) else goTo(before) }
     }

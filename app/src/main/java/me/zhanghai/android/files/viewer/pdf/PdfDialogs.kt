@@ -72,8 +72,8 @@ class PdfLinkDialogFragment : AppCompatDialogFragment() {
         val uri = Uri.parse(address)
         val isMail = uri.scheme == "mailto"
         // The host always stands there whole, the longest has 253 letters.
-        val message = if (isMail) getString(R.string.pdf_viewer_link_mail_format, address.removePrefix("mailto:").replace(",", ",\n"))
-            else getString(R.string.pdf_viewer_link_message_format, uri.host.orEmpty(), address.undisguised(300))
+        val message = if (isMail) getString(R.string.pdf_viewer_link_mail_format, uri.schemeSpecificPart.orEmpty().replace(",", ",\n"))
+            else getString(R.string.pdf_viewer_link_message_format, uri.host.orEmpty(), address.undisguised(address.length))
         return MaterialAlertDialogBuilder(requireContext(), theme)
             .setTitle(R.string.pdf_viewer_link_title)
             .setMessage(message)
@@ -173,23 +173,33 @@ class PdfPasswordDialogFragment : AppCompatDialogFragment(), SecretDialog {
 
 /** The contents of a PDF; a tap on a heading goes there. */
 class PdfOutlineDialogFragment : AppCompatDialogFragment() {
+    private lateinit var headings: Headings
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val activity = requireActivity() as PdfViewerActivity
-        val headings = activity.outline.orEmpty()
-        val now = activity.headingNow(headings)
+        val entries = activity.outline.orEmpty()
+        val now = activity.headingNow(entries)
+        headings = Headings(entries, now)
         val dialog = MaterialAlertDialogBuilder(activity, theme)
             .setTitle(R.string.pdf_viewer_outline)
-            .setAdapter(Headings(headings, now)) { _, which -> headings[which].page?.let(activity::jumpTo) }
+            .setAdapter(headings) { _, which -> headings.getItem(which).page?.let(activity::jumpTo) }
             .setNegativeButton(R.string.close, null)
             .create()
         dialog.setOnShowListener { dialog.listView.setSelection((now - 2).coerceAtLeast(0)) }
         return dialog
     }
 
-    override fun onStart() {
-        super.onStart()
-        // After a rotation the document is still being opened.
-        if ((requireActivity() as PdfViewerActivity).outline == null) dismiss()
+    // Android recreates an open dialog before the new reader has loaded its outline.
+    internal fun loaded(entries: List<PdfHeading>, now: Int) {
+        if (entries.isEmpty()) {
+            dismissAllowingStateLoss()
+            return
+        }
+        headings = Headings(entries, now)
+        (dialog as? AlertDialog)?.listView?.apply {
+            adapter = headings
+            setSelection((now - 2).coerceAtLeast(0))
+        }
     }
 
     private class Headings(private val headings: List<PdfHeading>, private val now: Int) : BaseAdapter() {

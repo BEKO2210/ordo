@@ -55,7 +55,7 @@ class PdfViewerScreenTest {
         Robolectric.setupContentProvider(DocumentProvider::class.java, ownAuthority())
         opens = 0
         link.onOpen = { it.done(PDF_INVALID, 0) }
-        val client = PdfClient(PdfMarks(RuntimeEnvironment.getApplication())) { link }
+        val client = PdfClient { link }
         io.mockk.mockkObject(PdfClient.Companion)
         io.mockk.every { PdfClient.get(any()) } returns client
     }
