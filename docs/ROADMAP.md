@@ -288,6 +288,8 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#639 Ordo Text: a new look, code view and colours](https://github.com/BEKO2210/ordo/pull/639)
+- [\#643 Toolbars: one centre line, everywhere](https://github.com/BEKO2210/ordo/pull/643)
 - [\#640 PDF viewer: copy, search, full screen, contents, links, passwords](https://github.com/BEKO2210/ordo/pull/640)
 - [\#638 SD cards and servers: files survive a crash or a pulled card](https://github.com/BEKO2210/ordo/pull/638)
 - [\#636 Ordo 1\.5\.2](https://github.com/BEKO2210/ordo/pull/636)
