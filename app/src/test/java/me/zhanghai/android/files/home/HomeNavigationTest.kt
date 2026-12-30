@@ -18,8 +18,6 @@ import androidx.core.widget.NestedScrollView
 import androidx.appcompat.widget.PopupMenu
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkObject
-import io.mockk.unmockkObject
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.design.PageActivity
@@ -28,9 +26,6 @@ import me.zhanghai.android.files.databinding.NavigationItemBinding
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationListAdapter
 import me.zhanghai.android.files.navigation.navigationItems
-import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
-import me.zhanghai.android.files.navigation.standardDirectories
-import me.zhanghai.android.files.file.JavaFile
 import java8.nio.file.Path
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
@@ -66,31 +61,6 @@ class HomeNavigationTest {
     fun tearDown() {
         Settings.SHOW_HOME_ON_START.putValue(true)
         resetHomeSettings()
-    }
-
-    /** On Android 7 to 10 the menu and the home screen list the folders of messengers that are there: a disk look. */
-    @Test
-    @Config(sdk = [28])
-    fun messengerFoldersAreNeverLookedForOnTheMainThread() {
-        val looks = java.util.Collections.synchronizedList(mutableListOf<Boolean>())
-        mockkObject(JavaFile)
-        try {
-            every { JavaFile.isDirectory(any()) } answers {
-                looks += Looper.myLooper() == Looper.getMainLooper()
-                firstArg<String>().endsWith("/MicroMsg/Download")
-            }
-            fun folders(): List<String> = standardDirectories.map { it.relativePath }.filter { "MicroMsg" in it }
-            navigationItems.size
-            folders()
-            kotlin.concurrent.thread { HomeRepository(context).loadQuickAccess() }.join()
-            assertTrue(looks.isNotEmpty())
-            assertEquals(emptyList<Boolean>(), looks.filter { it })
-            assertEquals(listOf("Android/data/com.tencent.mm/MicroMsg/Download"), folders())
-            // The menu follows, and the next start knows it from the beginning.
-            idleMainUntil { StandardDirectoriesLiveData.value!!.any { "MicroMsg" in it.relativePath } }
-        } finally {
-            unmockkObject(JavaFile)
-        }
     }
 
     @Test

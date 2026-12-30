@@ -49,7 +49,11 @@ import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.file.JavaFile
+import me.zhanghai.android.files.home.HomeRepository
+import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.navigation.navigationItems
+import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.document.DocumentMoveTest
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -621,7 +625,9 @@ class SdCardFileJobTest : FileJobTestBase() {
         assertEquals(listOf("big.bin", "empty"), deleted)
     }
 
+    // Robolectric's lstat for Android 7 knows no inodes, by which the analysis tells copies from links.
     @Test
+    @Config(sdk = [28, 29])
     fun aCopyOnTheCardGoesAndComesBackThroughTheSystem() {
         allow()
         val content = "the same content ".repeat(100)
@@ -711,6 +717,30 @@ class SdCardFileJobTest : FileJobTestBase() {
         assertEquals(recipe, editStore.load(picture)!!.recipe)
         assertTrue(folder.setWritable(true))
         assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+    }
+
+    /** On Android 7 to 10 the menu and the home screen list the folders of messengers that are there: a disk look. */
+    @Test
+    fun messengerFoldersAreNeverLookedForOnTheMainThread() {
+        val looks = java.util.Collections.synchronizedList(mutableListOf<Boolean>())
+        mockkObject(JavaFile)
+        try {
+            every { JavaFile.isDirectory(any()) } answers {
+                looks += Looper.myLooper() == Looper.getMainLooper()
+                firstArg<String>().endsWith("/MicroMsg/Download")
+            }
+            fun folders(): List<String> = standardDirectories.map { it.relativePath }.filter { "MicroMsg" in it }
+            navigationItems.size
+            folders()
+            kotlin.concurrent.thread { HomeRepository(context).loadQuickAccess() }.join()
+            assertTrue(looks.isNotEmpty())
+            assertEquals(emptyList<Boolean>(), looks.filter { it })
+            assertEquals(listOf("Android/data/com.tencent.mm/MicroMsg/Download"), folders())
+            // The menu follows, and the next start knows it from the beginning.
+            idleMainUntil { StandardDirectoriesLiveData.value!!.any { "MicroMsg" in it.relativePath } }
+        } finally {
+            unmockkObject(JavaFile)
+        }
     }
 
     @Test
