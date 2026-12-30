@@ -39,7 +39,7 @@
     <string name="ai_filter_name">नाम में “%s” शामिल है</string>
     <string name="ai_filter_larger">%1$d %2$s से बड़ी</string>
     <string name="ai_filter_duplicates">सिर्फ़ अतिरिक्त कॉपियां (असली फ़ाइल बनी रहेगी)</string>
-    <string name="ai_large_delete_text">%1$s से, कुल %2$s। इसमें काफ़ी फ़ाइलें डिलीट होंगी, इसलिए कृपया जांच लें कि आप यही करना चाहते हैं।</string>
+    <string name="ai_large_delete_text">%1$s से कुल %2$s। कई फ़ाइलें ट्रैश में भेजी जाएँगी। एक बार जाँच लें कि आपने सही फ़ाइलें चुनी हैं।</string>
     <string name="ai_kind_audio">ऑडियो</string>
     <string name="ai_kind_video">वीडियो</string>
     <string name="ai_kind_image">तस्वीरें</string>
@@ -104,7 +104,7 @@
     <string name="ai_show_extension">%s फ़ाइलें</string>
     <string name="ai_show_larger">%1$d %2$s से बड़ी</string>
     <string name="ai_show_today">आज की</string>
-    <string name="ai_show_named">“%s” नाम वाली</string>
+    <string name="ai_show_named">जिनके नाम में “%s” है</string>
     <string name="ai_show_word">“%s” के साथ</string>
     <string name="ai_show_in">%s में</string>
     <string name="ai_show_largest_first">सबसे बड़ी पहले</string>
@@ -124,23 +124,23 @@
     <string name="ai_net_ask_title">एक छोटा सवाल</string>
     <string name="ai_net_ask_refine">ऊपर अपना कमांड बदलें और फिर से भेजें।</string>
     <string name="ai_net_ask_model">आप किन फ़ाइलों की बात कर रहे हैं? जैसे, फ़ोल्डर या समय अवधि बताएं।</string>
-    <string name="ai_net_ask_no_source">मुझे किस फ़ोल्डर का इस्तेमाल करना है? उसका नाम बताएं, जैसे “Download से”।</string>
-    <string name="ai_net_ask_no_dest">फ़ाइलें कहां रखनी हैं? मुझे फ़ोल्डर बताएं, जैसे “Documents में”।</string>
+    <string name="ai_net_ask_no_source">मुझे किस फ़ोल्डर का इस्तेमाल करना है? उसका नाम बताएं, जैसे “from Download”।</string>
+    <string name="ai_net_ask_no_dest">फ़ाइलें कहां रखनी हैं? मुझे फ़ोल्डर बताएं, जैसे “to Documents”।</string>
     <string name="ai_net_ask_ambiguous_folder">कई फ़ोल्डर मेल खाते हैं: %1$s। आप किस फ़ोल्डर की बात कर रहे हैं?</string>
     <string name="ai_net_ask_unknown_folder">मुझे “%1$s” नाम का कोई फ़ोल्डर नहीं मिला। उसका सही नाम क्या है?</string>
-    <string name="ai_net_ask_uncovered">“%1$s” से आपका क्या मतलब है? अगर यह फ़ाइल के नाम में है, तो कहें “नाम में %1$s के साथ”।</string>
+    <string name="ai_net_ask_uncovered">“%1$s” से आपका क्या मतलब है? अगर यह फ़ाइल के नाम में है, तो कहें “with %1$s in the name”।</string>
     <string name="ai_net_ask_no_reading">मुझे “%1$s” के लिए कोई फ़ाइल नहीं मिली। क्या यह फ़ाइल के नाम में है? वरना मुझे फ़ोल्डर या समय अवधि बताएं।</string>
     <string name="ai_net_ask_without">%1$s के बिना जारी रखें</string>
     <string name="ai_net_left_out">मैंने %1$s को छोड़ दिया है। कृपया फ़ाइलें ध्यान से देखें।</string>
     <string name="ai_net_ask_exception">क्या कुछ फ़ाइलें जैसी हैं वैसी ही रहनी चाहिए? मुझे यह सिर्फ़ “except” से समझ आता है, जैसे “Delete all PDFs in Download except Invoice”।</string>
-    <string name="ai_net_ask_vague_time">आपके लिए “%1$s” का क्या मतलब है? थोड़ा और स्पष्ट बताएं, जैसे “एक साल से पुरानी”।</string>
-    <string name="ai_net_ask_vague_size">आपके लिए “%1$s” कितना बड़ा है? जैसे “100 MB से बड़ी”।</string>
+    <string name="ai_net_ask_vague_time">आपके लिए “%1$s” का क्या मतलब है? थोड़ा और स्पष्ट बताएं, जैसे “older than a year”।</string>
+    <string name="ai_net_ask_vague_size">आपके लिए “%1$s” कितना बड़ा है? जैसे “larger than 100 MB”।</string>
     <string name="ai_net_refuse_memory">मुझे पिछले कमांड या खोज याद नहीं रहते। कृपया साफ़ बताएं कि आप किन फ़ाइलों की बात कर रहे हैं।</string>
     <string name="ai_net_refuse_archive">मैं अभी फ़ाइलों को ZIP या अनज़िप नहीं कर सकता।</string>
     <string name="ai_net_refuse_convert">मैं फ़ाइलों को कन्वर्ट या मर्ज नहीं कर सकता।</string>
     <string name="ai_net_refuse_rename">मैं अभी कमांड से नाम नहीं बदल सकता। फ़ाइल को दबाकर रखें और “नाम बदलें” चुनें।</string>
-    <string name="ai_net_refuse_share">मैं कमांड से शेयर या भेज नहीं सकता। फ़ाइल को दबाकर रखें और “शेयर” चुनें।</string>
-    <string name="ai_net_refuse_open">मैं कमांड से खोल, चला या प्रिंट नहीं कर सकता। मैं आपको फ़ाइल दिखा सकता हूँ, फिर बस उस पर टैप करें।</string>
+    <string name="ai_net_refuse_share">मैं कमांड से शेयर या भेज नहीं सकता। फ़ाइल को दबाकर रखें और “शेयर करें” चुनें।</string>
+    <string name="ai_net_refuse_open">मैं कमांड से फ़ाइलें खोल, चला या प्रिंट नहीं कर सकता। मैं आपको फ़ाइल दिखा सकता हूँ, फिर बस उस पर टैप करें।</string>
     <string name="ai_net_refuse_restore">मैं कमांड से फ़ाइलें रीस्टोर नहीं कर सकता। आपने जो भी डिलीट किया है वह ट्रैश में है, और आप उसे वहाँ से रीस्टोर कर सकते हैं।</string>
     <string name="ai_net_refuse_edit">मैं फ़ाइलें एडिट नहीं कर सकता।</string>
     <string name="ai_show_between">%1$s से %2$s</string>
@@ -153,9 +153,9 @@
     <string name="ai_show_oldest_first">सबसे पुरानी पहले</string>
     <string name="ai_show_smallest_first">सबसे छोटी पहले</string>
     <string name="ai_download_not_published">AI कमांड के लिए ऐड-ऑन अभी उपलब्ध नहीं है। यह अगले किसी अपडेट में आएगा।</string>
-    <string name="ai_net_none">Ordo फ़ाइलें ढूँढ और दिखा सकता है, उन्हें मूव, कॉपी, व्यवस्थित कर सकता है और ट्रैश में डाल सकता है।</string>
+    <string name="ai_net_none">Ordo फ़ाइलें ढूँढ और दिखा सकता है, उन्हें मूव, कॉपी, व्यवस्थित कर सकता है और ट्रैश में भेज सकता है।</string>
     <string name="ai_net_quoted">“%1$s”</string>
-    <string name="ai_net_dropped">%1$s के साथ मिलाकर कुछ नहीं मिला, इसलिए मैंने सिर्फ़ %2$s खोजा।</string>
+    <string name="ai_net_dropped">%1$s को एक साथ खोजने पर कुछ नहीं मिला, इसलिए मैंने सिर्फ़ %2$s खोजा।</string>
     <string name="ai_net_dropped_all">%1$s के लिए कुछ नहीं मिला, इसलिए मैं बाकी मेल खाने वाली सभी चीज़ें दिखा रहा हूँ।</string>
     <string name="ai_net_count_warning">आपने %1$d कहा था, लेकिन मुझे %2$d मिलीं। कृपया लिस्ट ध्यान से जांच लें।</string>
     <string-array name="ai_examples_preview">
@@ -174,7 +174,7 @@
     <string name="analysis_kind_other">अन्य फ़ाइलें</string>
     <string name="analysis_kind_system">सिस्टम और ऐप डेटा</string>
     <string name="analysis_kind_free">खाली</string>
-    <string name="analysis_cleanup_title">सफ़ाई की संभावना</string>
+    <string name="analysis_cleanup_title">खाली की जा सकने वाली जगह</string>
     <string name="analysis_cleanup_headline">%s सुरक्षित रूप से खाली करें</string>
     <string name="analysis_cleanup_none">साफ़ करने के लिए कुछ नहीं – सब व्यवस्थित है।</string>
     <string name="analysis_cleanup_duplicates">डुप्लिकेट</string>
@@ -210,7 +210,7 @@
     <string name="analysis_share_of_files">आपकी फ़ाइलों का %s</string>
     <string name="analysis_share_of_folder">%2$s का %1$s</string>
     <string name="analysis_files_subtitle">विवरण के लिए रिंग, फ़ाइलों के लिए पंक्ति</string>
-    <string name="analysis_scan_walking">आपका स्टोरेज पढ़ा जा रहा है</string>
+    <string name="analysis_scan_walking">आपका स्टोरेज स्कैन किया जा रहा है</string>
     <string name="analysis_scan_comparing">डुप्लिकेट खोजे जा रहे हैं</string>
     <string name="analysis_chart_show_each">अलग-अलग दिखाएं</string>
     <string name="analysis_chart_all_types">सभी प्रकार</string>
@@ -232,7 +232,7 @@
     <string name="cast_error_connect">%1$s से संपर्क नहीं हो सका।</string>
     <string name="cast_error_identity">%1$s यह साबित नहीं कर सका कि वह असली Cast डिवाइस है, इसलिए Ordo ने कनेक्ट नहीं किया।</string>
     <string name="cast_changed_title">क्या यह सच में %1$s है?</string>
-    <string name="cast_changed_message">%1$s पिछली बार की तुलना में एक अलग डिवाइस के रूप में दिख रहा है। तभी कनेक्ट करें जब आपने इसे बदला या रीसेट किया हो।</string>
+    <string name="cast_changed_message">%1$s पिछली बार से अलग डिवाइस दिख रहा है। तभी कनेक्ट करें जब आपने इसे बदला या रीसेट किया हो।</string>
     <string name="cast_changed_connect">फिर भी कनेक्ट करें</string>
     <string name="cast_unfamiliar">पहले से अलग डिवाइस</string>
     <string name="cast_error_lost">%1$s से कनेक्शन टूट गया। आपका म्यूज़िक यहाँ पॉज़ हो गया है।</string>
@@ -241,7 +241,7 @@
     <string name="headphones_open">हेडफ़ोन सेटिंग खोलें</string>
     <string name="headphones_virtual_surround">वर्चुअल सराउंड</string>
     <string name="headphones_virtual_surround_summary">हेडफ़ोन पर चारों ओर 5.1 और 7.1 ध्वनि</string>
-    <string name="headphones_virtual_surround_format">वर्चुअल सराउंड: %1$s साउंड आपके चारों ओर लगे स्पीकर जैसा चलता है</string>
+    <string name="headphones_virtual_surround_format">वर्चुअल सराउंड: %1$s साउंड आपके चारों ओर लगे स्पीकर जैसा सुनाई देता है</string>
     <string name="headphones_calibration_title">आपके हेडफ़ोन कितनी तेज़ आवाज़ देते हैं?</string>
     <string name="headphones_calibration_summary">कम वॉल्यूम में भी तेज़ सुनाई दे तो “ज़्यादा तेज़” चुनें</string>
     <string name="headphones_calibration_quieter">धीमा</string>
@@ -303,7 +303,7 @@
     <string name="image_editor_original">मूल</string>
     <string name="image_editor_compare">पहले और बाद की तुलना करें</string>
     <string name="image_editor_edited">एडिट की गई</string>
-    <string name="image_editor_undo">अनडू</string>
+    <string name="image_editor_undo">पहले जैसा करें</string>
     <string name="image_editor_redo">रीडू</string>
     <string name="image_editor_reset_all">सभी रीसेट करें</string>
     <string name="image_editor_panel_bottom">पैनल नीचे</string>
@@ -358,7 +358,7 @@
     <string name="image_editor_sharpen">शार्प करें</string>
     <string name="image_editor_vignette_midpoint">मध्य बिंदु</string>
     <string name="image_editor_vignette_feather">फ़ेदर</string>
-    <string name="image_editor_grain_size">ग्रेन साइज़</string>
+    <string name="image_editor_grain_size">ग्रेन का आकार</string>
     <string name="image_editor_sharpen_radius">रेडियस</string>
     <string name="image_editor_sharpen_masking">मास्किंग</string>
     <string name="image_editor_detail">डीटेल</string>
@@ -392,7 +392,7 @@
     <string name="image_editor_ai_upscale">अपस्केल ×4</string>
     <string name="image_editor_ai_tap_hint">जिसे रखना है, उस पर टैप करें। हर टैप से सिलेक्शन में और हिस्सा जुड़ता है।</string>
     <string name="image_editor_ai_subject_hint">तस्वीर का मुख्य सब्जेक्ट ढूंढता है।</string>
-    <string name="image_editor_ai_quick_instead">इसकी जगह यहाँ तेज़ वर्शन चलता है।</string>
+    <string name="image_editor_ai_quick_instead">इसकी जगह यहाँ तेज़ वर्ज़न चलता है।</string>
     <string name="image_editor_ai_erase_hint">जिसे हटाना है, उस पर पेंट करें।</string>
     <string name="image_editor_ai_quality">बेहतरीन क्वालिटी</string>
     <string name="image_editor_ai_upscale_hint">तस्वीर को चार गुना बड़ा करता है, अधिकतम 32 मेगापिक्सल तक।</string>
@@ -401,10 +401,10 @@
     <string name="image_editor_ai_erase_run">हटाएं</string>
     <string name="image_editor_ai_upscale_run">अपस्केल करें</string>
     <string name="image_editor_ai_saving_cutout">काटकर अलग किया जा रहा है</string>
-    <string name="image_editor_ai_failed">एआई टूल काम पूरा नहीं कर सका। आपकी तस्वीर में कोई बदलाव नहीं हुआ।</string>
+    <string name="image_editor_ai_failed">AI टूल काम पूरा नहीं कर सका। आपकी तस्वीर में कोई बदलाव नहीं हुआ।</string>
     <string name="image_editor_object_removed">वस्तु हटा दी गई</string>
     <string name="image_editor_background_removed">बैकग्राउंड हटा दिया गया</string>
-    <string name="image_editor_cut_out">विषय को काटकर अलग किया गया</string>
+    <string name="image_editor_cut_out">सब्जेक्ट को काटकर अलग किया गया</string>
     <string name="image_editor_enlarged">तस्वीर बड़ी कर दी गई</string>
     <string name="image_editor_save_new_picture">नई तस्वीर सेव होगी। मूल तस्वीर वैसी ही रहेगी।</string>
     <string name="image_editor_picture_saved">नई तस्वीर के रूप में सेव हो गई। आपकी मूल तस्वीर वैसी ही है।</string>
@@ -422,7 +422,7 @@
     <string name="image_viewer_details_lens">लेंस</string>
     <string name="image_viewer_details_exposure">एक्सपोज़र</string>
     <string name="image_viewer_details_show_on_map">मैप पर दिखाएं</string>
-    <string name="image_export_too_large">तस्वीर अपने मूल साइज़ में एक्सपोर्ट करने के लिए बहुत बड़ी है। कोई छोटा साइज़ चुनें।</string>
+    <string name="image_export_too_large">तस्वीर अपने मूल आकार में एक्सपोर्ट करने के लिए बहुत बड़ी है। कोई छोटा आकार चुनें।</string>
     <string name="legal_title">कानूनी सूचना और गोपनीयता</string>
     <string name="legal_imprint_title">कानूनी सूचना</string>
     <string name="legal_privacy_title">गोपनीयता नीति</string>
@@ -460,15 +460,15 @@
         <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nजर्मनी\nईमेल: belkis.aslani@gmail.com</item>
         <item>Ordo केवल वही अनुमतियां मांगता है जो एक फ़ाइल मैनेजर के लिए ज़रूरी हैं:\n\n• सभी फ़ाइलों तक पहुंच: फ़ाइलें दिखाने, कॉपी करने, ले जाने, नाम बदलने और हटाने के लिए।\n• इंस्टॉल किए गए ऐप देखना: ऐप ओवरव्यू दिखाने और फ़ाइलों को सही ऐप से खोलने के लिए।\n• ऐप इंस्टॉल और हटाना: केवल तब जब आप इसे Ordo में शुरू करते हैं।\n• इंटरनेट और Wi-Fi की स्थिति: आपके सेट अप किए गए सर्वर, बिल्ट-इन FTP सर्वर, आपके Wi-Fi पर कंप्यूटर खोजने, “TV पर चलाएं”, AI मॉडल के एक बार डाउनलोड, और वीडियो प्लेयर में वैकल्पिक स्पीच मॉडल के लिए।\n• नोटिफ़िकेशन और बैकग्राउंड सेवा: लंबे काम चलते रहते हैं और अपनी प्रगति दिखाते हैं। यही सेवा संगीत को चालू रखती है, वीडियो छोड़ने पर भी उसकी आवाज़ चलाती रहती है और FTP सर्वर को चालू रखती है।\n• ऑडियो सेटिंग: ताकि संगीत बिना बदलाव के USB साउंड डिवाइस तक जा सके।\n• फ़िंगरप्रिंट या स्क्रीन लॉक: जांच Android करता है। Ordo को केवल यह पता चलता है कि यह सफल रहा या नहीं।\n• शॉर्टकट: केवल तब जब आप कोई शॉर्टकट अपनी होम स्क्रीन पर जोड़ते हैं।</item>
         <item>Ordo डेटा केवल आपके डिवाइस पर सहेजता है: आपकी सेटिंग, बुकमार्क और आपके सेट अप किए गए सर्वर के साइन-इन विवरण। हटाई गई फ़ाइलें उसी स्टोरेज पर “.OrdoTrash” फ़ोल्डर में रहती हैं, आम तौर पर 30 दिनों तक।\n\nOrdo इसमें से कुछ भी मुझे या किसी और को नहीं भेजता। Ordo को Android बैकअप से बाहर रखा गया है: सेटिंग, साइन-इन विवरण और वॉल्ट कभी भी आपके Google खाते में या ट्रांसफ़र के दौरान नए फ़ोन में नहीं जाते।\n\nजब आप Ordo अनइंस्टॉल करते हैं, तो Android डिवाइस से ऐप का डेटा हटा देता है।\n\nलोकेशन वाली किसी फ़ोटो या वीडियो के गुणों में, Ordo पहले केवल निर्देशांक दिखाता है। यह पता केवल तभी खोजता है जब आप “पता दिखाएं” पर टैप करते हैं। तब Ordo आपके डिवाइस की एड्रेस सेवा से पूछता है, जो आम तौर पर निर्देशांक Google को भेजती है। Ordo स्वयं इन्हें न सहेजता है और न ही भेजता है।</item>
-        <item>Ordo वॉल्ट में मौजूद फ़ाइलों को AES-256 से एन्क्रिप्ट करता है और उन्हें ऐप के सुरक्षित स्टोरेज में रखता है। इसकी कुंजी आपके डिवाइस के कीस्टोर में रहती है और कभी उससे बाहर नहीं जाती।\n\nमहत्वपूर्ण: अगर आप Ordo अनइंस्टॉल करते हैं या इसका ऐप डेटा साफ़ करते हैं, तो वॉल्ट की फ़ाइलें खो जाएंगी। पहले उन्हें बाहर निकाल लें या उनका बैकअप ले लें।</item>
+        <item>Ordo वॉल्ट में मौजूद फ़ाइलों को AES-256 से एन्क्रिप्ट करता है और उन्हें ऐप के सुरक्षित स्टोरेज में रखता है। इसकी कुंजी आपके डिवाइस के कीस्टोर में रहती है और कभी उससे बाहर नहीं जाती।\n\nजब आप कोई फ़ाइल वॉल्ट में ले जाते हैं, तो Ordo उसकी पुरानी जगह को एन्क्रिप्टेड रूप में तब तक याद रखता है जब तक वह बाहर के निशान नहीं हटा देता: प्लेबैक हिस्ट्री, प्लेलिस्ट एंट्री और कैश किए गए प्रीव्यू। अगर इस बीच ऐप बंद हो जाए, तो अगली बार शुरू होने पर यह काम जारी रहता है।\n\nमहत्वपूर्ण: अगर आप Ordo अनइंस्टॉल करते हैं या इसका ऐप डेटा साफ़ करते हैं, तो वॉल्ट की फ़ाइलें खो जाएंगी। पहले उन्हें बाहर निकाल लें या उनका बैकअप ले लें।</item>
         <item>बैकअप आपकी चुनी हुई जगह पर एक ZIP फ़ाइल होता है, उदाहरण के लिए किसी USB ड्राइव पर। अगर आप चाहें, तो Ordo इसे आपके पासवर्ड (AES-256) से एन्क्रिप्ट कर देता है। Ordo पासवर्ड नहीं सहेजता।\n\nअगर आप Google Drive जैसा क्लाउड स्टोरेज चुनते हैं, तो उस प्रदाता का ऐप फ़ाइल ट्रांसफ़र करता है। इस पर प्रदाता की गोपनीयता नीति लागू होती है।</item>
         <item>जब आप कोई सर्वर (FTP, SFTP, SMB या WebDAV) सेट अप करते हैं, तो Ordo उससे सीधे कनेक्ट होता है। सर्वर के संचालक को आपका IP पता और आपके द्वारा ट्रांसफ़र की गई फ़ाइलें दिखती हैं। FTP, सामान्य वेब पते के रूप में दर्ज किया गया WebDAV सर्वर, और SMB बिना एन्क्रिप्शन के चल सकते हैं। इसमें कोई और शामिल नहीं होता।\n\nबिल्ट-इन FTP सर्वर केवल तभी चलता है जब आपने इसे चालू किया हो। इसके चालू रहने के दौरान, आपके नेटवर्क का कोई दूसरा डिवाइस फ़ाइलें ले सकता है, और वह ट्रांसफ़र एन्क्रिप्टेड नहीं होता।\n\nअगर आप अपने Wi-Fi पर कंप्यूटर खोजते हैं, तो Ordo आपके होम नेटवर्क के हर पते से पूछता है कि क्या वहां कोई शेयर किया गया फ़ोल्डर है। इस खोज में कोई फ़ाइल नहीं भेजी जाती। इसमें से कुछ भी मुझे नहीं भेजा जाता।\n\nजब आप “TV पर चलाएं” खोलते हैं, तो Ordo आपके Wi-Fi पर TV खोजता है और अभी किसी से कनेक्ट नहीं होता। आपके द्वारा एक TV चुनने के बाद, उस TV को चल रहा गाना या वीडियो, उसका कवर या सबटाइटल, और शीर्षक मिलता है। गाने के लिए उसे कलाकार, एल्बम और ट्रैक नंबर भी मिलते हैं, अगर फ़ाइल में मौजूद हों। अगर फ़ाइल में शीर्षक न हो, तो फ़ाइल का नाम ही शीर्षक होता है। कोई अन्य फ़ाइल नहीं, केवल वही TV, और केवल तब तक जब तक वह चल रहा हो। जब आप वॉल्यूम बदलते हैं, तो वह भी TV को भेजा जाता है। फ़ाइल ट्रांसफ़र आपके होम नेटवर्क में ही रहता है और एन्क्रिप्टेड नहीं होता। इसमें से कुछ भी मुझे नहीं भेजा जाता।</item>
         <item>AI कमांड तब तक बंद रहते हैं जब तक आप उन्हें सेट अप न करें। इसके बाद Ordo एक बार Android की डाउनलोड सेवा से Hugging Face (Hugging Face, Inc., USA) से Qwen3.5-4B लैंग्वेज मॉडल (लगभग 2.6 GB) या कम मेमोरी वाले फ़ोन पर Ordo की अपनी ट्रेनिंग वाला छोटा Qwen3.5-2B (लगभग 1.2 GB) डाउनलोड करने को कहता है। फ़ाइल डिलीवर करने के लिए Hugging Face को आपका IP पता दिखता है (Art. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo स्वयं उस निश्चित फ़ाइल का नाम, डाउनलोड शीर्षक “Ordo KI”, मोबाइल डेटा की अनुमति है या नहीं, और आपके डिवाइस का फ़ोल्डर बताता है। यह आपकी फ़ाइलों के नाम, आपके कमांड या कोई खाता नहीं जोड़ता। Android की डाउनलोड सेवा अपने कनेक्शन विवरण जोड़ती है; Ordo उन्हें सेट नहीं करता। इसके बाद AI केवल आपके डिवाइस पर चलता है। आपके कमांड और फ़ाइलों के नाम कभी डिवाइस से बाहर नहीं जाते। आप AI शीट में जाकर मॉडल को कभी भी हटा सकते हैं।\n\nपिक्चर एडिटर का AI टूल भी इसी तरह काम करता है और आपके इस्तेमाल करने तक बंद रहता है: जब आप टूल के उस हिस्से का पहली बार इस्तेमाल करते हैं और पुष्टि करते हैं, तो उसका हर मॉडल Hugging Face पर Ordo की अपनी मॉडल रिपॉज़िटरी से एक बार डाउनलोड होता है। आपकी तस्वीरें कभी अपलोड नहीं होतीं; मॉडल केवल आपके डिवाइस पर चलते हैं। आप AI टूल में जाकर उन्हें कभी भी हटा सकते हैं।\n\nवीडियो प्लेयर में डायलॉग आइसोलेशन प्लस तब तक बंद रहता है जब तक आप “लोड करें” पर टैप करके पुष्टि न करें। इसके बाद Ordo एक बार GitHub (GitHub, Inc., USA) से एक छोटा स्पीच मॉडल (लगभग 8 MB) डाउनलोड करता है। फ़ाइल डिलीवर करने के लिए GitHub को आपका IP पता दिखता है (Art. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo उस निश्चित फ़ाइल का अनुरोध करता है। यह आपकी फ़ाइलों के नाम, आपके कमांड या कोई खाता नहीं जोड़ता। Android अपने सामान्य कनेक्शन विवरण जोड़ता है, जिनमें Android वर्ज़न और फ़ोन का मॉडल शामिल है। GitHub इस अनुरोध को आगे भेज सकता है, और Ordo उसका पालन करता है। तब कौन सा सर्वर जवाब देता है, इसे मापा नहीं गया है। इसके बाद मॉडल केवल आपके डिवाइस पर चलता है।</item>
         <item>जब आप Google Play से Ordo डाउनलोड करते हैं, तो Google अपने नियमों के तहत डेटा प्रोसेस करता है: https://policies.google.com/privacy\n\nGoogle मुझे केवल सारांश आंकड़े देता है, जैसे इंस्टॉल की संख्या और क्रैश रिपोर्ट (अगर आपने Android में इसकी अनुमति दी हो)। इनसे मैं किसी की पहचान नहीं कर सकता।</item>
         <item>Ordo की वेबसाइट GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA) पर होस्ट की गई है। जब आप इसे खोलते हैं, तो साइट को डिलीवर और सुरक्षित रखने के लिए GitHub आपका IP पता जैसा तकनीकी डेटा प्रोसेस करता है। इसका क़ानूनी आधार Art. 6(1)(f) GDPR है। GitHub USA में भी डेटा प्रोसेस करता है और इसके लिए EU-US Data Privacy Framework तथा मानक संविदात्मक शर्तों पर निर्भर करता है।\n\nयह साइट कोई कुकी सेट नहीं करती और किसी अन्य प्रदाता से कुछ भी लोड नहीं करती।\n\nअधिक जानकारी: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>जब आप मुझे ईमेल करते हैं, तो उत्तर देने के लिए मैं आपका पता और संदेश प्रोसेस करता हूं (Art. 6(1)(f) GDPR)। आपका अनुरोध हल हो जाने पर मैं उन्हें हटा देता हूं। मेरा ईमेल प्रदाता स्विट्ज़रलैंड की Proton AG है।\n\nअगर Ordo अचानक बंद हो जाए, तो अगली बार शुरू होने पर यह एक बार पूछता है कि क्या क्रैश रिपोर्ट भेजनी है। केवल “भेजें” पर टैप करने पर ही आपका ईमेल ऐप रिपोर्ट के साथ खुलता है: ऐप वर्ज़न, फ़ोन मॉडल, Android वर्ज़न, समय और तकनीकी त्रुटि विवरण, लेकिन कोई फ़ाइल नहीं। आप पहले रिपोर्ट पढ़ सकते हैं, और सेटिंग में जाकर यह सवाल बंद कर सकते हैं।</item>
+        <item>जब आप मुझे ईमेल करते हैं, तो उत्तर देने के लिए मैं आपका पता और संदेश प्रोसेस करता हूं (Art. 6(1)(f) GDPR)। आपका अनुरोध हल हो जाने पर मैं उन्हें हटा देता हूं। मेरा ईमेल प्रदाता स्विट्ज़रलैंड की Proton AG है।\n\nअगर Ordo अचानक बंद हो जाए, तो अगली बार शुरू होने पर यह एक बार पूछता है कि क्या क्रैश रिपोर्ट भेजनी है। केवल “भेजें” पर टैप करने पर ही आपका ईमेल ऐप रिपोर्ट के साथ खुलता है: ऐप वर्ज़न, फ़ोन मॉडल, Android वर्ज़न, समय और तकनीकी त्रुटि विवरण, लेकिन कोई फ़ाइल नहीं। आप पहले रिपोर्ट पढ़ सकते हैं। त्रुटि संदेश, जिनमें फ़ाइलों के नाम हो सकते हैं, शामिल नहीं किए जाते, और आपके फ़ैसले के बाद Ordo रिपोर्ट हटा देता है। अगर आप सेटिंग में यह सवाल बंद कर देते हैं, तो Ordo लंबित रिपोर्ट हटा देता है और कोई नई रिपोर्ट सेव नहीं करता।</item>
         <item>आपको डेटा तक पहुंच (Art. 15 GDPR), सुधार (Art. 16), मिटाने (Art. 17), प्रोसेसिंग सीमित करने (Art. 18), डेटा पोर्टेबिलिटी (Art. 20) और आपत्ति (Art. 21) का अधिकार है। इनका उपयोग करने के लिए मुझे ईमेल करें।\n\nआप किसी पर्यवेक्षी प्राधिकरण से भी शिकायत कर सकते हैं (Art. 77 GDPR)। मेरे लिए ज़िम्मेदार प्राधिकरण State Commissioner for Data Protection and Freedom of Information of Baden-Württemberg है: https://www.baden-wuerttemberg.datenschutz.de\n\nचूंकि Ordo मुझे कोई डेटा नहीं भेजता, इसलिए मेरे पास ऐप से जुड़ा आपका कोई डेटा नहीं है।</item>
-        <item>6 दिसंबर 2026। ऐप में बदलाव होने पर मैं यह टेक्स्ट अपडेट करता हूं। जर्मन संस्करण ही मान्य है।</item>
+        <item>6 दिसंबर 2026। ऐप में बदलाव होने पर मैं यह टेक्स्ट अपडेट करता हूं। जर्मन वर्ज़न ही मान्य है।</item>
     </string-array>
     <string name="file_type_name_unknown">फ़ाइल</string>
     <string name="file_type_name_apk">Android पैकेज</string>
@@ -506,11 +506,11 @@
     <string name="onboarding_allow">एक्सेस की अनुमति दें</string>
     <string name="onboarding_page">%2$d में से पेज %1$d</string>
     <string name="onboarding_welcome_title">Ordo में आपका स्वागत है</string>
-    <string name="onboarding_ai_example">Download से सभी MP3 फ़ाइलें Music में ले जाएं</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
     <string name="onboarding_access_title">आपकी फ़ाइलों का एक्सेस</string>
     <string name="onboarding_access_done">एक्सेस मिल गया। अब आप तैयार हैं।</string>
     <string name="tour_welcome_text">आपकी फ़ाइलें, सलीके से।</string>
-    <string name="tour_look_title">अपना रूप चुनें</string>
+    <string name="tour_look_title">अपना लुक चुनें</string>
     <string name="tour_look_text">इसे सेटिंग में कभी भी बदला जा सकता है।</string>
     <string name="tour_pictures_title">चमकती तस्वीरें</string>
     <string name="tour_pictures_text">एक टैप में रोशनी, रंग और लुक। मूल फ़ोटो वैसी ही रहती है।</string>
@@ -547,7 +547,7 @@
     <string name="settings_section_storage_summary">स्टोरेज सूची, स्टैंडर्ड फ़ोल्डर, बुकमार्क</string>
     <string name="settings_section_trash_summary">डिलीट की गई फ़ाइलें कुछ समय तक रखें</string>
     <string name="settings_link_ftp_server_summary">अपने Wi-Fi पर फ़ाइलें शेयर करें</string>
-    <string name="settings_link_legal_summary">प्राइवेसी पॉलिसी और लाइसेंस</string>
+    <string name="settings_link_legal_summary">गोपनीयता नीति और लाइसेंस</string>
     <string name="settings_about_summary">वर्ज़न %1$s</string>
     <string name="settings_wallpaper_colors_title">वॉलपेपर के रंग</string>
     <string name="settings_wallpaper_colors_summary">Ordo के रंगों के बजाय अपने वॉलपेपर के रंग इस्तेमाल करें</string>
@@ -574,7 +574,7 @@
     <string name="settings_accent_custom_hex_error">छह कैरेक्टर दर्ज करें (0–9, A–F)</string>
     <string name="settings_accent_custom_apply">रंग इस्तेमाल करें</string>
     <string name="settings_accent_custom_swatch">%1$s, %3$d में से जोड़ी %2$d</string>
-    <string name="settings_accent_custom_source">Combo Studio के रंग जोड़े</string>
+    <string name="settings_accent_custom_source">Combo Studio के रंगों के जोड़े</string>
     <string-array name="settings_accent_custom_hues">
         <item>लाल</item>
         <item>नारंगी</item>
@@ -747,7 +747,7 @@
     <string name="settings_music_cover_colors_title">कवर के रंग</string>
     <string name="settings_music_cover_colors_on">प्लेयर और मिनी प्लेयर में चल रहे गाने के कवर का रंग दिखता है</string>
     <string name="settings_music_cover_colors_off">प्लेयर नीचे चुना गया एक्सेंट रंग इस्तेमाल करता है</string>
-    <string name="settings_music_preview_cover">चल रहे कवर के रंगों में मिनी प्लेयर</string>
+    <string name="settings_music_preview_cover">चल रहे गाने के कवर के रंगों में मिनी प्लेयर</string>
     <string name="settings_music_preview_accent">चुने गए एक्सेंट रंग में मिनी प्लेयर</string>
     <string name="settings_music_icon_colors_title">Ordo Music के आइकन का रंग</string>
     <string name="settings_music_icon_colors_summary">इसके होम स्क्रीन आइकन का रंग</string>
@@ -948,7 +948,7 @@
     <string name="file_name_error_already_exists">इस नाम की फ़ाइल पहले से मौजूद है</string>
     <string name="file_replace_message_format">“%1$s” को रिप्लेस करें?</string>
     <string name="file_delete_message_file_format">“%1$s” को डिलीट करें?</string>
-    <string name="file_delete_message_directory_format">फ़ोल्डर “%1$s” और इसकी सामग्री को डिलीट करें?</string>
+    <string name="file_delete_message_directory_format">फ़ोल्डर “%1$s” और इसकी सामग्री को डिलीट करें? इस फ़ोल्डर की छिपी हुई फ़ाइलें भी डिलीट हो जाएँगी।</string>
     <string name="file_create_archive_title">आर्काइव बनाएं</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>
@@ -1016,8 +1016,8 @@
     <string name="colour_world_number_description">रंगों की दुनिया %1$s, नंबर दर्ज करने के लिए टैप करें</string>
     <string name="file_list_view_title">व्यू</string>
     <string name="file_list_sort_title">इसके अनुसार सॉर्ट करें</string>
-    <string name="file_list_sort_chip_format">क्रम: %1$s</string>
-    <string name="file_list_view_chip_format">दृश्य: %1$s</string>
+    <string name="file_list_sort_chip_format">सॉर्ट: %1$s</string>
+    <string name="file_list_view_chip_format">व्यू: %1$s</string>
     <string name="file_list_error_title">यह फ़ोल्डर नहीं दिखाया जा सकता</string>
     <string name="file_list_empty_title">कुछ नए के लिए जगह है</string>
     <string name="file_list_empty_text">यहां कुछ बनाएं या इस फ़ोल्डर में फ़ाइलें मूव करें।</string>
@@ -1073,11 +1073,11 @@
         <item>GID सेट करें</item>
         <item>स्टिकी बिट</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">अंदर की फ़ाइलों के लिए “एक्ज़ीक्यूट” न जोड़ें</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">अंदर की फ़ाइलों के लिए “चलाएं” न जोड़ें</string>
     <string name="file_properties_permission_selinux_context">SELinux कॉन्टेक्स्ट</string>
     <string name="file_properties_permission_set_selinux_context_title">SELinux कॉन्टेक्स्ट बदलें</string>
     <string name="file_properties_permission_set_selinux_context_restore">रीस्टोर करें</string>
-    <string name="file_properties_permission_recursive">शामिल फ़ाइलों पर लागू करें</string>
+    <string name="file_properties_permission_recursive">अंदर की फ़ाइलों पर लागू करें</string>
     <string name="file_properties_image">इमेज</string>
     <string name="file_properties_media_dimensions">आयाम</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -1086,10 +1086,10 @@
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">लोकेशन</string>
     <string name="file_properties_media_address_show">पता दिखाएँ</string>
-    <string name="file_properties_media_address_hint">आपके डिवाइस की पता सेवा का इस्तेमाल करता है, जो आमतौर पर Google की होती है। निर्देशांक तभी भेजे जाते हैं जब आप टैप करते हैं।</string>
+    <string name="file_properties_media_address_hint">आपके डिवाइस की एड्रेस सर्विस का इस्तेमाल करता है, जो आमतौर पर Google की होती है। निर्देशांक तभी भेजे जाते हैं जब आप टैप करते हैं।</string>
     <string name="file_properties_media_address_loading">पता खोजा जा रहा है…</string>
     <string name="file_properties_media_address_failed">अभी कोई पता नहीं मिला। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
-    <string name="file_properties_media_address_unavailable">इस डिवाइस में कोई पता सेवा नहीं है।</string>
+    <string name="file_properties_media_address_unavailable">इस डिवाइस में कोई एड्रेस सर्विस नहीं है।</string>
     <string name="file_properties_image_gps_altitude">ऊँचाई</string>
     <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
     <string name="file_properties_image_equipment">कैमरा</string>
@@ -1126,7 +1126,7 @@
     <string name="file_properties_apk_version">वर्ज़न</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
     <string name="file_properties_apk_min_sdk_version">न्यूनतम सिस्टम वर्ज़न</string>
-    <string name="file_properties_apk_target_sdk_version">लक्ष्य सिस्टम वर्ज़न</string>
+    <string name="file_properties_apk_target_sdk_version">टारगेट सिस्टम वर्ज़न</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
     <string name="file_properties_apk_requested_permissions">अनुमतियाँ</string>
     <string name="file_properties_apk_requested_permissions_zero">कोई अनुमति नहीं माँगी गई</string>
@@ -1201,10 +1201,10 @@
     <string name="storage_edit_sftp_server_path_placeholder">खाली छोड़ा जा सकता है</string>
     <string name="storage_edit_sftp_server_name">नाम</string>
     <string name="storage_edit_sftp_server_name_placeholder">होस्टनेम इस्तेमाल करें</string>
-    <string name="storage_edit_sftp_server_authentication_type">प्रमाणीकरण</string>
+    <string name="storage_edit_sftp_server_authentication_type">ऑथेंटिकेशन</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>पासवर्ड</item>
-        <item>सार्वजनिक कुंजी</item>
+        <item>पब्लिक की</item>
     </string-array>
     <string name="storage_edit_sftp_server_username">यूज़रनेम</string>
     <string name="storage_edit_sftp_server_username_error_empty">यूज़रनेम दर्ज करें</string>
@@ -1231,7 +1231,7 @@
     <string name="storage_edit_smb_server_path_placeholder">खाली छोड़ा जा सकता है</string>
     <string name="storage_edit_smb_server_name">नाम</string>
     <string name="storage_edit_smb_server_name_placeholder">होस्टनेम इस्तेमाल करें</string>
-    <string name="storage_edit_smb_server_authentication_type">प्रमाणीकरण</string>
+    <string name="storage_edit_smb_server_authentication_type">ऑथेंटिकेशन</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>पासवर्ड</item>
         <item>अतिथि</item>
@@ -1255,7 +1255,7 @@
     <string name="storage_edit_webdav_server_name">नाम</string>
     <string name="storage_edit_webdav_server_name_placeholder">होस्टनेम इस्तेमाल करें</string>
     <string name="storage_edit_webdav_server_protocol">प्रोटोकॉल</string>
-    <string name="storage_edit_webdav_server_authentication_type">प्रमाणीकरण</string>
+    <string name="storage_edit_webdav_server_authentication_type">ऑथेंटिकेशन</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>पासवर्ड</item>
         <item>एक्सेस टोकन</item>
@@ -1274,7 +1274,7 @@
     <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">दस्तावेज़</string>
     <string name="navigation_standard_directory_downloads">डाउनलोड</string>
-    <string name="navigation_standard_directory_movies">वीडियो</string>
+    <string name="navigation_standard_directory_movies">फ़िल्में</string>
     <string name="navigation_standard_directory_music">संगीत</string>
     <string name="navigation_standard_directory_notifications">सूचनाएं</string>
     <string name="navigation_standard_directory_pictures">तस्वीरें</string>
@@ -1383,7 +1383,7 @@
     <string name="home_categories">श्रेणियां</string>
     <string name="home_storage">स्टोरेज</string>
     <string name="home_quick_access">क्विक एक्सेस</string>
-    <string name="home_quick_access_actions">%1$s के लिए क्विक एक्सेस क्रियाएँ</string>
+    <string name="home_quick_access_actions">%1$s के लिए क्विक एक्सेस एक्शन</string>
     <string name="home_quick_access_remove">क्विक एक्सेस से हटाएँ</string>
     <string name="home_quick_access_removed">%1$s को क्विक एक्सेस से हटाया गया। फ़ोल्डर और उसकी फ़ाइलें जैसी हैं वैसी ही रहेंगी।</string>
     <string name="home_permission_message">अपनी फ़ाइलें, श्रेणियां और स्टोरेज उपयोग देखने के लिए स्टोरेज एक्सेस की अनुमति दें।</string>
@@ -1436,11 +1436,11 @@
     <string name="vault_empty">वॉल्ट में अभी कोई फ़ाइल नहीं है।\nफ़ाइलों को सुरक्षित रखने के लिए उन्हें चुनें और “वॉल्ट में ले जाएं” पर टैप करें।</string>
     <string name="vault_notice">वॉल्ट की फ़ाइलें केवल इसी डिवाइस पर रहती हैं। Ordo को अनइंस्टॉल करने या इसका डेटा मिटाने से पहले उन्हें रीस्टोर कर लें, वरना वे खो जाएंगी।</string>
     <string name="vault_item_description_format">जोड़ा गया %1$s · %2$s\n%3$s से</string>
-    <string name="vault_recovered_file_name">पुनर्प्राप्त फ़ाइल</string>
-    <string name="vault_item_recovered_description_format">जोड़ा गया %1$s · %2$s\nनाम और फ़ोल्डर खो गए हैं। पुनर्स्थापित करने पर यह Download में जाती है।</string>
-    <string name="vault_damaged_file_name">क्षतिग्रस्त फ़ाइल</string>
+    <string name="vault_recovered_file_name">रिकवर की गई फ़ाइल</string>
+    <string name="vault_item_recovered_description_format">जोड़ा गया %1$s · %2$s\nनाम और फ़ोल्डर गायब हैं। रीस्टोर करने पर यह Download में जाएगी।</string>
+    <string name="vault_damaged_file_name">खराब फ़ाइल</string>
     <string name="vault_item_damaged_description_format">जोड़ा गया %1$s · %2$s\nरीस्टोर नहीं हो सकती। आप इस फ़ाइल को केवल डिलीट कर सकते हैं।</string>
-    <string name="vault_restore_damaged_skipped">बाकी फ़ाइलें पुनर्स्थापित हो रही हैं। क्षतिग्रस्त फ़ाइलें वॉल्ट में रहती हैं।</string>
+    <string name="vault_restore_damaged_skipped">बाकी फ़ाइलें रीस्टोर हो रही हैं। खराब फ़ाइलें वॉल्ट में ही रहेंगी।</string>
     <string name="vault_move_action">वॉल्ट में ले जाएं</string>
     <string name="vault_move_title">वॉल्ट में ले जाएं?</string>
     <string name="vault_move_confirm_action">ले जाएं</string>
@@ -1507,7 +1507,7 @@
     <string name="backup_failed_name_taken">इस नाम से पहले से ही कोई बैकअप या दूसरी फ़ाइल मौजूद है। कृपया फ़ाइल का नया नाम चुनें।</string>
     <string name="backup_failed_message">जांचें कि USB ड्राइव अभी भी कनेक्टेड है और उसमें पर्याप्त जगह है। फिर दोबारा कोशिश करें।</string>
     <string name="backup_failed_space_format">पर्याप्त जगह नहीं है। बैकअप के लिए %1$s चाहिए, लेकिन सिर्फ़ %2$s खाली है। कम फ़ोल्डर या कोई और जगह चुनें।</string>
-    <string name="backup_failed_read_format">“%1$s” को पूरी तरह पढ़ा नहीं जा सका, इसलिए बैकअप रोक दिया गया। फ़ाइल जांचें या उसका फ़ोल्डर हटा दें, फिर दोबारा कोशिश करें।</string>
+    <string name="backup_failed_read_format">“%1$s” को पूरा नहीं पढ़ा जा सका, इसलिए बैकअप रोक दिया गया। फ़ाइल जाँचें या उसके फ़ोल्डर को बैकअप में शामिल न करें, फिर दोबारा कोशिश करें।</string>
     <string name="backup_retry_action">दोबारा कोशिश करें</string>
     <string name="file_job_timeout_title">टास्क रोक दिया गया</string>
     <string name="file_job_timeout_message">बैकग्राउंड में 6 घंटे बाद Android ने यह टास्क रोक दिया। इसे दोबारा शुरू करें और इस दौरान Ordo को खुला रखें।</string>
@@ -1549,7 +1549,7 @@
     <string name="navigation_trash">ट्रैश</string>
     <string name="trash_title">ट्रैश</string>
     <string name="trash_empty">ट्रैश खाली है</string>
-    <string name="trash_empty_retention_days">डिलीट की गई फ़ाइलें यहां %1$d दिनों तक रहती हैं, उसके बाद वे हमेशा के लिए हटा दी जाती हैं।</string>
+    <string name="trash_empty_retention_days">डिलीट की गई फ़ाइलें यहां %1$d दिनों तक रहती हैं, उसके बाद वे हमेशा के लिए डिलीट हो जाती हैं।</string>
     <string name="trash_empty_retention_never">डिलीट की गई फ़ाइलें तब तक यहां रहती हैं जब तक आप ट्रैश खाली नहीं करते।</string>
     <string name="trash_selected_format">%1$d चयनित</string>
     <string name="trash_item_description_format">डिलीट %1$s · %2$s\n%3$s से</string>
@@ -1584,33 +1584,33 @@
     <string name="analysis_selection_format">%1$d चुने गए · %2$s</string>
     <string name="analysis_delete">डिलीट करें</string>
     <string name="analysis_select_all_but_newest">अतिरिक्त कॉपी चुनें</string>
-    <string name="duplicate_rule">एक प्रति हमेशा रहती है।</string>
-    <string name="analysis_interrupted_deletion">सफ़ाई का नतीजा दिखाने से पहले Ordo बंद हो गया। हो सकता है कि कुछ फ़ाइलें हमेशा के लिए मिट गई हों। फ़ोल्डर और ट्रैश देखें। अब यह कार्रवाई पहले जैसी नहीं की जा सकती।</string>
-    <string name="duplicate_only">इकलौती प्रति, रहेगी</string>
+    <string name="duplicate_rule">एक कॉपी हमेशा रहती है।</string>
+    <string name="analysis_interrupted_deletion">सफ़ाई का नतीजा दिखाने से पहले Ordo बंद हो गया। हो सकता है कि कुछ फ़ाइलें हमेशा के लिए डिलीट हो गई हों। फ़ोल्डर और ट्रैश देखें। अब यह कार्रवाई पहले जैसी नहीं की जा सकती।</string>
+    <string name="duplicate_only">इकलौती कॉपी रखी जाएगी</string>
     <string name="duplicate_kept">रखी जाएगी</string>
-    <string name="analysis_installed_apks">ऐसी APK जिनका यही या नया वर्शन इंस्टॉल है</string>
-    <string name="analysis_permanent">हमेशा के लिए हटाएँ</string>
-    <string name="analysis_removed">हमेशा के लिए हटाए गए आइटम: %1$d</string>
-    <string name="analysis_skipped">आइटम छोड़ दिया गया। इसमें बदलाव हुआ है या इसकी जाँच नहीं हो सकी। फिर से विश्लेषण करें।</string>
+    <string name="analysis_installed_apks">ऐसी APK जिनका यही या नया वर्ज़न इंस्टॉल है</string>
+    <string name="analysis_permanent">हमेशा के लिए</string>
+    <string name="analysis_removed">हमेशा के लिए डिलीट किए गए आइटम: %1$d</string>
+    <string name="analysis_skipped">आइटम छोड़ दिया गया। इसमें बदलाव हुआ है या इसकी जाँच नहीं हो सकी। फिर से स्कैन करें।</string>
     <string name="analysis_trash_space">ट्रैश खाली करने पर ही जगह खाली होगी। सफ़ाई की संभावना › ट्रैश खोलें।</string>
     <string name="duplicate_in">%2$s में %1$s</string>
     <string name="duplicate_away">हटाएँ: %1$s</string>
     <string name="duplicate_stays">रखें: %1$s</string>
-    <string name="duplicate_unsafe">समूह छोड़ दिया गया। कोई फ़ाइल गायब है, बदल गई है या उसके अलग और एक जैसी प्रति होने की पुष्टि नहीं हुई। फिर से स्कैन करें।</string>
+    <string name="duplicate_unsafe">समूह छोड़ दिया गया। कोई फ़ाइल गायब है, बदल गई है या उसके अलग और एक जैसी कॉपी होने की पुष्टि नहीं हुई। फिर से स्कैन करें।</string>
     <string name="duplicate_failed">कुछ फ़ाइलें नहीं हटाई जा सकीं।</string>
     <string name="duplicate_which">उस पर “रखी जाएगी” लिखा है।</string>
     <string name="duplicate_remove">हटाएँ</string>
-    <string name="duplicate_permanent">कॉपी हमेशा के लिए हटाएँ?</string>
-    <string name="duplicate_trash">कॉपी ट्रैश में डालें?</string>
+    <string name="duplicate_permanent">कॉपी हमेशा के लिए डिलीट करें?</string>
+    <string name="duplicate_trash">कॉपी ट्रैश में भेजें?</string>
     <string name="duplicate_undo_brief">सिर्फ़ थोड़ी देर तक ही पहले जैसा कर सकते हैं।</string>
     <string name="duplicate_space">ट्रैश खाली करने पर ही जगह खाली होगी।</string>
-    <string name="duplicate_deleted">कॉपी हटा दी गई। %1$s अब भी %2$s में है।</string>
+    <string name="duplicate_deleted">कॉपी डिलीट की गई। %1$s अब भी %2$s में है।</string>
     <string name="analysis_trash_undo">ट्रैश से फ़ाइलें वापस लाने के लिए “पहले जैसा करें” थोड़ी देर के लिए दिखेगा।</string>
     <string name="duplicate_last_warning">आपने आखिरी कॉपी समेत मिली हुई सभी कॉपियाँ चुनी हैं। %1$s</string>
     <string name="duplicate_checking">डुप्लिकेट फ़ाइलों की जाँच हो रही है…</string>
     <string name="analysis_cancelled">कार्रवाई रद्द कर दी गई।</string>
     <string name="analysis_deleting">फ़ाइलें हटाई जा रही हैं…</string>
-    <string name="duplicate_undo_failed">कुछ प्रतियाँ वापस नहीं लाई जा सकीं। फ़ोल्डर देखें।</string>
+    <string name="duplicate_undo_failed">कुछ कॉपियाँ रीस्टोर नहीं की जा सकीं। फ़ोल्डर देखें।</string>
     <string name="analysis_scan_failed">विश्लेषण रुक गया: स्टोरेज अब पढ़ा नहीं जा सकता।</string>
     <string name="analysis_choose_storage">स्टोरेज चुनें</string>
     <string name="analysis_rescan">फिर से स्कैन करें</string>
@@ -1668,7 +1668,7 @@
     <string name="pdf_viewer_back_to_page_format">पेज %1$d पर वापस जाएँ</string>
     <string name="pdf_viewer_link_title">यह लिंक खोलें?</string>
     <string name="pdf_viewer_link_message_format">यह %1$s पर ले जाता है।\n\nपूरा पता: %2$s</string>
-    <string name="pdf_viewer_link_mail_format">यह %1$s के लिए संदेश के साथ आपका ईमेल ऐप खोलता है।</string>
+    <string name="pdf_viewer_link_mail_format">इससे %1$s को संदेश लिखने के लिए आपका ईमेल ऐप खुलेगा।</string>
     <string name="pdf_viewer_password_message">यह PDF पासवर्ड से सुरक्षित है। Ordo पासवर्ड सेव नहीं करता।</string>
     <string name="pdf_viewer_password_wrong">गलत पासवर्ड। फिर से कोशिश करें।</string>
     <string name="pdf_viewer_find_gave_up">खोज रुक गई। Ordo कई पेज नहीं पढ़ सका।</string>
@@ -1720,10 +1720,10 @@
     <string name="music_queue_next">इसके बाद · %1$d</string>
     <string name="music_queue_move_up">ऊपर ले जाएं</string>
     <string name="music_queue_move_down">नीचे ले जाएं</string>
-    <string name="music_queue_remove">कतार से हटाएं</string>
+    <string name="music_queue_remove">क्यू से हटाएं</string>
     <string name="music_queue_limit">चुने गए गानों में से सिर्फ़ पहले %1$d गाने चलेंगे।</string>
-    <string name="music_queue_clear">कतार खाली करें</string>
-    <string name="music_queue_cleared">कतार खाली कर दी गई</string>
+    <string name="music_queue_clear">क्यू खाली करें</string>
+    <string name="music_queue_cleared">क्यू खाली कर दी गई</string>
     <string name="music_lyrics">लिरिक्स</string>
     <string name="music_lyrics_close">लिरिक्स बंद करें</string>
     <string name="music_lyrics_jump">यहां जाएं</string>
@@ -1769,7 +1769,7 @@
     <string name="audio_sound_balance_left">बाएँ %1$d %%</string>
     <string name="audio_sound_balance_right">दाएँ %1$d %%</string>
     <string name="audio_sound_focus_title">जब दूसरे ऐप ऑडियो चलाएँ</string>
-    <string name="audio_sound_focus_summary">चुनें कि दूसरा ऐप चलने पर क्या हो</string>
+    <string name="audio_sound_focus_summary">चुनें कि जब दूसरा ऐप ऑडियो चलाए तो क्या हो</string>
     <string name="audio_sound_focus_duck">Ordo का वॉल्यूम कम करें</string>
     <string name="audio_sound_focus_pause">Ordo को पॉज़ करें</string>
     <string name="audio_sound_resume_headphones">हेडफ़ोन कनेक्ट होने पर फिर से चलाएँ</string>
@@ -1841,7 +1841,7 @@
     <string name="audio_sound_mono_greyed">मोनो ऑडियो चालू होने पर बंद रहता है</string>
     <string name="audio_sound_picture">%1$s: %2$s</string>
     <string name="audio_sound_percent">%1$d %%</string>
-    <string name="audio_sleep_end_track_short">ट्रैक अंत</string>
+    <string name="audio_sleep_end_track_short">ट्रैक का अंत</string>
     <string name="audio_sound_highs">गायब हाई फ़्रीक्वेंसी जोड़ें</string>
     <string name="audio_sound_highs_summary">ज़्यादा कंप्रेस की गई फ़ाइलों में गायब हाई फ़्रीक्वेंसी को हल्के से और सिर्फ़ उनकी कट-ऑफ़ सीमा के ऊपर जोड़ता है</string>
     <string name="audio_sound_highs_found">%1$.1f kHz से ऊपर जोड़ा</string>
@@ -1913,14 +1913,14 @@
     <string name="file_job_space_try">फिर भी कोशिश करें</string>
     <string name="file_job_interrupted_title_format">“%1$s” में कॉपी करना रुक गया</string>
     <string name="file_job_interrupted_message">वहाँ कुछ फ़ाइलें छूट गई हैं। मूल फ़ाइलें सुरक्षित रखें और फिर से शुरू करें।</string>
-    <string name="file_job_older_version_title_format">“%1$s” का एक पुराना संस्करण मौजूद है</string>
-    <string name="file_job_older_version_message_format">रुकावट के बाद वह उसी फ़ोल्डर में “%1$s” नाम से रह गया। बिंदु से शुरू होने वाली फ़ाइलें तभी दिखती हैं जब छिपी फ़ाइलें दिखाई जाती हैं। दोनों की तुलना करें और जिसकी ज़रूरत नहीं है उसे हटा दें।</string>
+    <string name="file_job_older_version_title_format">“%1$s” का एक पुराना वर्ज़न मौजूद है</string>
+    <string name="file_job_older_version_message_format">काम बीच में रुकने की वजह से पुराना वर्ज़न उसी फ़ोल्डर में “%1$s” नाम से रह गया। डॉट से शुरू होने वाली फ़ाइलें तभी दिखती हैं जब छिपी फ़ाइलें दिखाने का विकल्प चालू हो। दोनों की तुलना करें और जिसकी ज़रूरत नहीं है उसे डिलीट करें।</string>
     <string name="file_job_reason_root">यह फ़ोल्डर Android सिस्टम का है। इसे सिर्फ़ रूट एक्सेस वाले डिवाइस पर ही खोला जा सकता है।</string>
     <string name="file_job_reason_in_use">कोई दूसरा ऐप अभी इस फ़ाइल में डेटा लिख रहा है। उसके पूरा होने का इंतज़ार करें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_name">वहाँ यह नाम मान्य नहीं है। फ़ाइल का नाम बदलें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_full">स्टोरेज भर गया है। थोड़ी जगह खाली करें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_too_big">यह फ़ाइल 4 GB से बड़ी है। इस ड्राइव में इतनी बड़ी फ़ाइलें नहीं आ सकतीं, क्योंकि यह FAT32 में फ़ॉर्मेट की गई है।</string>
-    <string name="file_job_reason_drive">ड्राइव से कोई जवाब नहीं मिल रहा। जाँचें कि यह अभी भी जुड़ा हुआ है, फिर दोबारा कोशिश करें।</string>
+    <string name="file_job_reason_drive">ड्राइव से कोई जवाब नहीं मिल रहा। जाँचें कि यह अभी भी जुड़ी हुई है, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_read_only">यहाँ कुछ भी सेव नहीं किया जा सकता, यह जगह केवल पढ़ने के लिए है। कोई दूसरी जगह चुनें।</string>
     <string name="file_job_reason_access">यहाँ एक्सेस की अनुमति नहीं है। कोई दूसरी जगह चुनें, या ऐप या सर्वर की अनुमतियाँ जाँचें।</string>
     <string name="file_job_reason_gone">यह अब वहाँ नहीं है। इस बीच फ़ाइल या फ़ोल्डर को हटा दिया गया या कहीं और ले जाया गया।</string>
@@ -1955,7 +1955,7 @@
     <string name="video_sleep_remaining_format">%1$d मिनट में रुकेगा</string>
     <string name="video_sleep_remaining_end">इस वीडियो के अंत में रुकेगा</string>
     <string name="video_sleep_set_format">वीडियो %1$d मिनट में रुक जाएगा।</string>
-    <string name="video_sleep_set_end">यह वीडियो अपने अंत में रुक जाएगा।</string>
+    <string name="video_sleep_set_end">वीडियो पूरा होने पर रुक जाएगा।</string>
     <string name="video_sleep_cancelled">स्लीप टाइमर बंद।</string>
     <string name="video_library_series">सीरीज़</string>
     <string name="video_library_films">फ़िल्में</string>
@@ -1979,8 +1979,8 @@
     <string name="video_library_selected">चुना गया</string>
     <string name="video_library_close_selection">चयन बंद करें</string>
     <string name="video_library_play_selection">चलाएँ</string>
-    <string name="video_library_mark_watched">देखा गया के रूप में मार्क करें</string>
-    <string name="video_library_mark_unwatched">न देखा गया मार्क करें</string>
+    <string name="video_library_mark_watched">“देखा गया” मार्क करें</string>
+    <string name="video_library_mark_unwatched">“नहीं देखा” मार्क करें</string>
     <string name="video_library_share">शेयर करें</string>
     <string name="video_library_trash">ट्रैश में भेजें</string>
     <string name="video_library_delete">डिलीट करें</string>
@@ -2131,8 +2131,8 @@
     <string name="video_settings_upscaler">अपस्केलिंग</string>
     <string-array name="video_settings_upscaler_entries">
         <item>स्टैंडर्ड (Lanczos)</item>
-        <item>डिटेल प्लस: फ़िल्म</item>
-        <item>डिटेल प्लस: कार्टून</item>
+        <item>Detail plus: फ़िल्म</item>
+        <item>Detail plus: कार्टून</item>
         <item>ऑटोमैटिक</item>
     </string-array>
     <string name="video_settings_upscaler_info">Detail plus सिर्फ़ डिवाइस पर चलता है और 1.5× या उससे ज़्यादा बड़ा करने पर काम करता है। अगर यह बहुत धीमा हो जाए, तो Lanczos इसकी जगह ले लेता है।</string>
@@ -2140,9 +2140,9 @@
         <item>Lanczos 3 हर डिवाइस पर तेज़ी और स्पष्टता के साथ बड़ा करता है।</item>
         <item>एक छोटा नेटवर्क फ़िल्मों और सीरीज़ की बारीक डिटेल्स वापस लाता है। ज़्यादा बैटरी खर्च होती है।</item>
         <item>साफ़ लाइनों और सपाट रंगों के लिए एक नेटवर्क। ज़्यादा बैटरी खर्च होती है।</item>
-        <item>हर वीडियो के लिए अपने-आप चुनता है: डिवाइस पर्याप्त तेज़ होने पर डिटेल प्लस, एनीमे के लिए कार्टून, वरना Lanczos।</item>
+        <item>हर वीडियो के लिए अपने-आप चुनता है: डिवाइस पर्याप्त तेज़ होने पर Detail plus, एनीमे के लिए कार्टून, वरना Lanczos।</item>
     </string-array>
-    <string name="video_detail_plus_slow_notice">Detail plus रोका गया: यह डिवाइस इस वीडियो की रफ़्तार के साथ तालमेल नहीं बिठा पा रहा है। इसकी जगह Lanczos अपस्केल कर रहा है।</string>
+    <string name="video_detail_plus_slow_notice">Detail plus रोक दिया गया है। यह डिवाइस इस वीडियो को उतनी तेज़ी से प्रोसेस नहीं कर पा रहा है। इसकी जगह Lanczos का इस्तेमाल हो रहा है।</string>
     <string name="video_signal_upscaler">अपस्केलिंग</string>
     <string name="video_signal_upscaler_detail_format">Detail plus %1$s, फिर Lanczos 3</string>
     <string name="video_signal_upscaler_film">फ़िल्म (FSRCNNX x2)</string>
@@ -2232,7 +2232,7 @@
     <string name="video_player_watch_again">फिर से देखें</string>
     <string name="video_player_error_device_format">यह डिवाइस इस वीडियो फ़ॉर्मेट (%1$s) को नहीं चला सकता।</string>
     <string name="video_player_ten_bit_format">%1$s 10-bit</string>
-    <string name="video_player_audio_unsupported_format">इस डिवाइस पर %1$s साउंड ट्रैक समर्थित नहीं है।</string>
+    <string name="video_player_audio_unsupported_format">इस डिवाइस पर %1$s ऑडियो ट्रैक समर्थित नहीं है।</string>
     <string name="video_player_audio_switched_format">%1$s ऑडियो ट्रैक इस डिवाइस पर समर्थित नहीं है। दूसरा ऑडियो ट्रैक चल रहा है।</string>
     <string name="video_settings_cat_playback">प्लेबैक</string>
     <string name="video_settings_cat_gestures">जेस्चर</string>
@@ -2256,7 +2256,7 @@
     <string name="video_settings_g_double_tap">स्किप करने के लिए डबल-टैप करें</string>
     <string name="video_settings_g_double_tap_summary">बाईं ओर पीछे, दाईं ओर आगे</string>
     <string name="video_settings_g_hold">तेज़ प्लेबैक के लिए दबाए रखें</string>
-    <string name="video_settings_g_hold_summary">वीडियो पर उँगली रखने तक तेज़ चलेगा</string>
+    <string name="video_settings_g_hold_summary">वीडियो पर उँगली रखे रहने तक तेज़ चलेगा</string>
     <string name="video_settings_hold_speed">दबाए रखने पर स्पीड</string>
     <string name="video_settings_remember_brightness">ब्राइटनेस याद रखें</string>
     <string name="video_settings_remember_brightness_summary">अगला वीडियो पिछली सेट की गई ब्राइटनेस पर शुरू होगा</string>
@@ -2297,10 +2297,10 @@
         <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
+        <item>5 सेकंड</item>
+        <item>10 सेकंड</item>
+        <item>15 सेकंड</item>
+        <item>30 सेकंड</item>
     </string-array>
     <string-array name="video_settings_resize_entries">
         <item>फ़िट</item>
@@ -2345,7 +2345,7 @@
     <string name="video_info_bitrate">बिटरेट</string>
     <string name="video_info_audio">ऑडियो ट्रैक</string>
     <string name="video_info_subtitles">सबटाइटल</string>
-    <string name="video_info_size">साइज़</string>
+    <string name="video_info_size">आकार</string>
     <string name="video_info_folder">फ़ोल्डर</string>
     <string name="video_info_recorded">रिकॉर्ड किया गया</string>
     <string name="video_info_yes">हाँ</string>
@@ -2362,7 +2362,7 @@
     <string name="video_library_empty">अभी तक कोई वीडियो नहीं मिला। Movies, DCIM या Download जैसे किसी फ़ोल्डर में वीडियो रखें, वे यहाँ दिखेंगे।</string>
     <string name="video_library_access_message">स्टोरेज की अनुमति दें ताकि Ordo आपके वीडियो खोज सके।</string>
     <string name="video_more_button">और विकल्प</string>
-    <string name="video_more_title">और</string>
+    <string name="video_more_title">अधिक</string>
     <string name="video_more_picture_sound">पिक्चर और साउंड</string>
     <string name="video_more_playback">प्लेबैक</string>
     <string name="video_more_file">फ़ाइल</string>
@@ -2520,26 +2520,26 @@
     <string name="image_editor_ai_studio">AI टूल</string>
     <string name="image_editor_ai_studio_text">सब कुछ आपके डिवाइस पर ही होता है</string>
     <string name="image_editor_ai_card_cutout">बैकग्राउंड हटाएं</string>
-    <string name="image_editor_ai_card_cutout_text">सिर्फ़ विषय रहता है</string>
+    <string name="image_editor_ai_card_cutout_text">सिर्फ़ सब्जेक्ट बचता है</string>
     <string name="image_editor_ai_card_erase_text">बस उस पर पेंट करें</string>
     <string name="image_editor_ai_card_upscale_text">ज़्यादा पिक्सेल, ज़्यादा बारीकी</string>
     <string name="image_editor_ai_card_auto">अपने आप बेहतर करें</string>
-    <string name="image_editor_ai_card_auto_text">रोशनी और कंट्रास्ट</string>
+    <string name="image_editor_ai_card_auto_text">रोशनी और कॉन्ट्रास्ट</string>
     <string name="image_editor_ai_card_heal_text">एक टैप काफ़ी है</string>
     <string name="image_editor_ai_card_download">एक बार %1$s डाउनलोड होगा</string>
     <string name="image_editor_reset_value">मान रीसेट करें</string>
-    <string name="image_editor_ai_card_tap">काटकर निकालें</string>
+    <string name="image_editor_ai_card_tap">काटकर अलग करें</string>
     <string name="image_editor_ai_mobile_data">मोबाइल डेटा से डाउनलोड करें</string>
     <string name="image_editor_ai_card_tap_text">जो रखना है, उसे टैप करें</string>
-    <string name="image_editor_show_clipping">कटे हुए टोन दिखाएं</string>
+    <string name="image_editor_show_clipping">क्लिपिंग दिखाएं</string>
     <string name="image_editor_crop_corner_top_left">क्रॉप का ऊपरी बायाँ कोना</string>
     <string name="image_editor_crop_corner_top_right">क्रॉप का ऊपरी दायाँ कोना</string>
     <string name="image_editor_crop_corner_bottom_right">क्रॉप का निचला दायाँ कोना</string>
     <string name="image_editor_crop_corner_bottom_left">क्रॉप का निचला बायाँ कोना</string>
-    <string name="image_editor_crop_edge_top">क्रॉप की ऊपरी धार</string>
-    <string name="image_editor_crop_edge_right">क्रॉप की दाईं धार</string>
-    <string name="image_editor_crop_edge_bottom">क्रॉप की निचली धार</string>
-    <string name="image_editor_crop_edge_left">क्रॉप की बाईं धार</string>
+    <string name="image_editor_crop_edge_top">क्रॉप का ऊपरी किनारा</string>
+    <string name="image_editor_crop_edge_right">क्रॉप का दायाँ किनारा</string>
+    <string name="image_editor_crop_edge_bottom">क्रॉप का निचला किनारा</string>
+    <string name="image_editor_crop_edge_left">क्रॉप का बायाँ किनारा</string>
     <string name="image_editor_crop_move">क्रॉप फ़्रेम खिसकाएँ</string>
     <string name="image_editor_before">पहले</string>
     <string name="image_editor_after">बाद में</string>
@@ -2559,11 +2559,11 @@
     <string name="image_editor_hint_erase">जो हटाना है उस पर पेंट करें</string>
     <string name="image_editor_hint_tap">जो रखना है उस पर टैप करें</string>
     <string name="image_editor_hint_heal">दाग पर टैप करें</string>
-    <string name="image_editor_hint_curves">रेखा खींचें: ऊपर चमकीला, नीचे गहरा</string>
-    <string name="image_editor_hint_area">खिसकाने के लिए खींचें, आकार के लिए बिंदु</string>
+    <string name="image_editor_hint_curves">लाइन को ऊपर खींचने से तस्वीर ज़्यादा रोशन और नीचे खींचने से गहरी होती है</string>
+    <string name="image_editor_hint_area">खिसकाने के लिए ड्रैग करें, आकार बदलने के लिए बिंदु खींचें</string>
     <string name="image_editor_hint_area_brush">जिस हिस्से को बदलना है उस पर पेंट करें</string>
     <string name="image_editor_ai_quality_slow">सबसे अच्छी क्वालिटी (ज़्यादा समय)</string>
-    <string name="image_editor_ai_finding">विषय खोजा जा रहा है …</string>
+    <string name="image_editor_ai_finding">सब्जेक्ट खोजा जा रहा है…</string>
     <string name="image_editor_area_title">आप कौन सा हिस्सा बदलना चाहते हैं?</string>
     <string name="image_editor_area_gradient">ग्रेडिएंट</string>
     <string name="image_editor_area_gradient_example">जैसे आसमान</string>
@@ -2579,17 +2579,17 @@
     <string name="restore_without_vault_message">वॉल्ट फ़ाइलों के बिना बाकी फ़ाइलें रीस्टोर करें?</string>
     <string name="restore_without_vault_action">वॉल्ट फ़ाइलों के बिना रीस्टोर करें</string>
     <string name="ai_interrupted_title">पिछला कमांड बीच में रुक गया</string>
-    <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही ले जाई या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
+    <string name="ai_interrupted_text">हो सकता है कि कुछ फ़ाइलें पहले ही मूव या कॉपी की जा चुकी हों। कमांड दोबारा चलाने से पहले फ़ोल्डर जाँच लें।</string>
     <string name="file_job_write_recovery_kept_format">मूल फ़ाइल %1$s पर सुरक्षित है। Ordo उसे पूरी तरह बहाल नहीं कर सका। कॉपी वापस पाने के लिए यह फ़ोल्डर खोलें।</string>
-    <string name="vault_pdf_android7_unsupported">इस Android संस्करण में वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
-    <string name="image_unit_incomplete">कुछ तस्वीरों के संपादन स्थानांतरित या हटाए नहीं जा सके। मूल फ़ाइलें रखी गई हो सकती हैं। कुछ भी हटाने से पहले स्रोत और गंतव्य जाँचें।</string>
-    <string name="image_unit_replace_failed">मौजूदा तस्वीर और उसके संपादन को सुरक्षित नहीं रखा जा सका। बदलना रोक दिया गया।</string>
+    <string name="vault_pdf_android7_unsupported">इस Android वर्ज़न पर वॉल्ट की PDF नहीं खोली जा सकतीं।</string>
+    <string name="image_unit_incomplete">तस्वीरों के कुछ एडिट ट्रांसफ़र या हटाए नहीं जा सके। मूल फ़ाइलें रखी गई हो सकती हैं। कुछ भी हटाने से पहले सोर्स और टारगेट जाँचें।</string>
+    <string name="image_unit_replace_failed">मौजूदा तस्वीर और उसके एडिट को सुरक्षित नहीं रखा जा सका। तस्वीर बदलना रोक दिया गया।</string>
     <string name="navigation_home">होम</string>
     <string name="playlist_reorder">प्लेलिस्ट का क्रम बदलें</string>
-    <string name="playlist_saved">प्लेलिस्ट सहेजी गई</string>
-    <string name="playlist_deleted">प्लेलिस्ट मिटाई गई</string>
+    <string name="playlist_saved">प्लेलिस्ट सेव की गई</string>
+    <string name="playlist_deleted">प्लेलिस्ट डिलीट की गई</string>
     <string name="playlist_removed">प्लेलिस्ट से हटाया गया</string>
-    <string name="playlist_delete_confirm">“%1$s” मिटाएँ? फ़ाइलें सुरक्षित रहेंगी।</string>
+    <string name="playlist_delete_confirm">“%1$s” को डिलीट करें? फ़ाइलें सुरक्षित रहेंगी।</string>
     <string name="playlist_empty">अभी कोई प्लेलिस्ट नहीं है।</string>
     <string name="video_play_as_music">संगीत की तरह चलाएँ</string>
     <string name="video_add_to_music_playlist">संगीत की प्लेलिस्ट में जोड़ें…</string>
@@ -2607,7 +2607,7 @@
         <item quantity="other">%1$,d आइटम सूची से छिपाए गए</item>
     </plurals>
     <string name="file_list_hide_from_view_limit_message">छिपाने की सूची भर चुकी है (5,000 प्रविष्टियाँ)। कुछ नहीं छिपाया गया।</string>
-    <string name="music_tag_discard">गाने की जानकारी में किए गए बिना सेव किए बदलाव हटा दें?</string>
+    <string name="music_tag_discard">गाने की जानकारी में सेव न किए गए बदलाव हटा दें?</string>
     <string name="music_tag_changed">एक गाने में बदलाव हुआ है। अपने बदलाव कॉपी करें, फिर गाना दोबारा खोलें और फिर से कोशिश करें।</string>
     <string name="backup_failed_target_gone">बैकअप फ़ाइल नहीं मिली, खाली है या बदल गई है। जहाँ बैकअप सेव किया था, वहाँ जाँचें और फिर से कोशिश करें।</string>
     <string name="trash_move_message_directory_hidden_format">क्या फ़ोल्डर “%1$s” को छिपी हुई फ़ाइलों समेत ट्रैश में भेजें?</string>
@@ -2615,7 +2615,7 @@
     <string name="ftp_password_copied">पासवर्ड कॉपी हो गया</string>
     <string name="ftp_password_unavailable">FTP पासवर्ड पढ़ा नहीं जा सका। बाद में फिर से कोशिश करें या नया पासवर्ड सेट करें।</string>
     <string name="server_credentials_not_saved">सर्वर की सेटिंग सुरक्षित रूप से सेव नहीं हो सकीं। ऐप को फिर से शुरू करने पर बदलाव खो सकते हैं।</string>
-    <string name="file_job_reason_pending_replacement">Ordo इस फ़ाइल को सुरक्षित रूप से बदलने की प्रक्रिया पूरी नहीं कर सकता। इसे वॉल्ट में ले जाने से पहले दोनों संस्करण जाँच लें।</string>
+    <string name="file_job_reason_pending_replacement">Ordo इस फ़ाइल को सुरक्षित रूप से बदलने की प्रक्रिया पूरी नहीं कर सकता। इसे वॉल्ट में ले जाने से पहले दोनों वर्ज़न जाँच लें।</string>
     <string name="vault_open_other_app">क्या किसी दूसरे ऐप को वॉल्ट से यह फ़ाइल पढ़ने की अनुमति दें?</string>
     <string name="document_offer_icon">होम स्क्रीन पर %1$s</string>
     <string name="launcher_pdf_summary">ऐप्लिकेशन सूची से सीधे PDF खोलें</string>

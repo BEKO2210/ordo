@@ -10,8 +10,8 @@
         <item quantity="other">সব %1$dটি ফাইল দেখান</item>
     </plurals>
     <plurals name="ai_preview_files_title">
-        <item quantity="one">প্রভাবিত ফাইল (%1$d)</item>
-        <item quantity="other">প্রভাবিত ফাইল (%1$d)</item>
+        <item quantity="one">সংশ্লিষ্ট ফাইল (%1$d)</item>
+        <item quantity="other">সংশ্লিষ্ট ফাইল (%1$d)</item>
     </plurals>
     <plurals name="ai_filter_older_days">
         <item quantity="one">%d দিনের চেয়ে পুরোনো</item>
@@ -134,8 +134,8 @@
         <item quantity="other">শুধু সবচেয়ে নতুন %dটি</item>
     </plurals>
     <plurals name="ai_changed">
-        <item quantity="one">প্রিভিউয়ের পর %dটি বদলে গেছে, তাই ছোঁয়া হয়নি</item>
-        <item quantity="other">প্রিভিউয়ের পর %dটি বদলে গেছে, তাই ছোঁয়া হয়নি</item>
+        <item quantity="one">প্রিভিউয়ের পর %dটি ফাইল বদলে গেছে, তাই সেগুলো বাদ দেওয়া হয়েছে</item>
+        <item quantity="other">প্রিভিউয়ের পর %dটি ফাইল বদলে গেছে, তাই সেগুলো বাদ দেওয়া হয়েছে</item>
     </plurals>
     <plurals name="analysis_suggestion_detail">
         <item quantity="one">%1$,dটি ফাইল · %2$s</item>
@@ -258,24 +258,24 @@
         <item quantity="other">%1$,dটি ফাইলের SELinux কনটেক্সট বদলানো হচ্ছে</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
-        <item quantity="one">%1$,dটি ফাইলের SELinux কনটেক্সট পুনরুদ্ধারের প্রস্তুতি চলছে</item>
-        <item quantity="other">%1$,dটি ফাইলের SELinux কনটেক্সট পুনরুদ্ধারের প্রস্তুতি চলছে</item>
+        <item quantity="one">%1$,dটি ফাইলের SELinux কনটেক্সট রিস্টোর করার প্রস্তুতি চলছে</item>
+        <item quantity="other">%1$,dটি ফাইলের SELinux কনটেক্সট রিস্টোর করার প্রস্তুতি চলছে</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
-        <item quantity="one">%1$,dটি ফাইলের SELinux কনটেক্সট পুনরুদ্ধার করা হচ্ছে</item>
-        <item quantity="other">%1$,dটি ফাইলের SELinux কনটেক্সট পুনরুদ্ধার করা হচ্ছে</item>
+        <item quantity="one">%1$,dটি ফাইলের SELinux কনটেক্সট রিস্টোর করা হচ্ছে</item>
+        <item quantity="other">%1$,dটি ফাইলের SELinux কনটেক্সট রিস্টোর করা হচ্ছে</item>
     </plurals>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="one">%1$,dটি ফাইল মুছবেন?</item>
         <item quantity="other">%1$,dটি ফাইল মুছবেন?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">%1$,dটি ফোল্ডার ও এর কন্টেন্ট মুছবেন?</item>
-        <item quantity="other">%1$,dটি ফোল্ডার ও এগুলোর কন্টেন্ট মুছবেন?</item>
+        <item quantity="one">%1$,dটি ফোল্ডার ও এর ভেতরের সবকিছু মুছবেন? এই ফোল্ডারের লুকানো ফাইলগুলোও মুছে যাবে।</item>
+        <item quantity="other">%1$,dটি ফোল্ডার ও এগুলোর ভেতরের সবকিছু মুছবেন? এই ফোল্ডারগুলোর লুকানো ফাইলও মুছে যাবে।</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">%1$,dটি আইটেম মুছবেন?</item>
-        <item quantity="other">%1$,dটি আইটেম মুছবেন?</item>
+        <item quantity="one">%1$,dটি আইটেম মুছবেন? এই ফোল্ডারগুলোর লুকানো ফাইলগুলোও মুছে যাবে।</item>
+        <item quantity="other">%1$,dটি আইটেম মুছবেন? এই ফোল্ডারগুলোর লুকানো ফাইলগুলোও মুছে যাবে।</item>
     </plurals>
     <plurals name="file_list_title_open_file">
         <item quantity="one">একটি ফাইল বেছে নিন</item>
@@ -322,8 +322,8 @@
         <item quantity="other">%1$d · %2$s</item>
     </plurals>
     <plurals name="vault_move_message_format">
-        <item quantity="one">%1$dটি ফাইল এনক্রিপ্ট করে তার ফোল্ডার থেকে সরানো হবে। এরপর এটি শুধু এই ডিভাইসের ভল্টে থাকবে। Ordo আনইনস্টল করার আগে এটি ফিরিয়ে আনুন।</item>
-        <item quantity="other">%1$dটি ফাইল এনক্রিপ্ট করে তাদের ফোল্ডার থেকে সরানো হবে। এরপর সেগুলো শুধু এই ডিভাইসের ভল্টে থাকবে। Ordo আনইনস্টল করার আগে সেগুলো ফিরিয়ে আনুন।</item>
+        <item quantity="one">%1$dটি ফাইল এনক্রিপ্ট করে এর ফোল্ডার থেকে সরানো হবে। এরপর এটি শুধু এই ডিভাইসের ভল্টে থাকবে। Ordo আনইনস্টল করার আগে এটি পুনরুদ্ধার করুন।</item>
+        <item quantity="other">%1$dটি ফাইল এনক্রিপ্ট করে এগুলোর ফোল্ডার থেকে সরানো হবে। এরপর সেগুলো শুধু এই ডিভাইসের ভল্টে থাকবে। Ordo আনইনস্টল করার আগে সেগুলো পুনরুদ্ধার করুন।</item>
     </plurals>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$dটি ফাইল, শুধু পাসওয়ার্ড দিয়ে</item>
@@ -342,12 +342,12 @@
         <item quantity="other">%1$dটি ফাইল · %2$s</item>
     </plurals>
     <plurals name="restore_vault_not_supported_format">
-        <item quantity="one">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। ভল্ট আনলক করা না থাকায় এটি বাদ দেওয়া হয়েছে। ফিরিয়ে আনতে ব্যাকআপটি আবার রিস্টোর করুন এবং ভল্ট আনলক করুন।</item>
-        <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। ভল্ট আনলক করা না থাকায় সেগুলো বাদ দেওয়া হয়েছে। ফিরিয়ে আনতে ব্যাকআপটি আবার রিস্টোর করুন এবং ভল্ট আনলক করুন।</item>
+        <item quantity="one">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। ভল্ট আনলক করা না থাকায় এটি বাদ দেওয়া হয়েছে। ফিরিয়ে আনতে ব্যাকআপটি আবার পুনরুদ্ধার করুন এবং ভল্ট আনলক করুন।</item>
+        <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। ভল্ট আনলক করা না থাকায় সেগুলো বাদ দেওয়া হয়েছে। ফিরিয়ে আনতে ব্যাকআপটি আবার পুনরুদ্ধার করুন এবং ভল্ট আনলক করুন।</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। এটি এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। আপনি চাইলে শুধু বাকি ফাইলগুলোও রিস্টোর করতে পারেন।</item>
-        <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। সেগুলো এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। আপনি চাইলে শুধু বাকি ফাইলগুলোও রিস্টোর করতে পারেন।</item>
+        <item quantity="one">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। এটি এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। আপনি চাইলে শুধু বাকি ফাইলগুলোও পুনরুদ্ধার করতে পারেন।</item>
+        <item quantity="other">ব্যাকআপে %1$dটি ভল্ট ফাইলও আছে। সেগুলো এই ডিভাইসের জন্য এনক্রিপ্ট হয়ে ভল্টে ফিরে যাবে। Ordo প্রথমে আপনাকে ভল্ট আনলক করতে বলবে। আপনি চাইলে শুধু বাকি ফাইলগুলোও পুনরুদ্ধার করতে পারেন।</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$dটি ফাইল ভল্টে ফিরে এসেছে।</item>
@@ -366,8 +366,8 @@
         <item quantity="other">ট্র্যাশের সব %1$dটি আইটেম স্থায়ীভাবে মুছবেন? এটি আর ফেরানো যাবে না।</item>
     </plurals>
     <plurals name="file_job_restore_renamed_count">
-        <item quantity="one">নাম আগে থেকেই নেওয়া থাকায় %1$dটি ফাইল নতুন নামে পুনরুদ্ধার করা হয়েছে।</item>
-        <item quantity="other">নাম আগে থেকেই নেওয়া থাকায় %1$dটি ফাইল নতুন নামে পুনরুদ্ধার করা হয়েছে।</item>
+        <item quantity="one">একই নাম আগে থেকেই থাকায় %1$dটি ফাইল নতুন নামে পুনরুদ্ধার করা হয়েছে।</item>
+        <item quantity="other">একই নাম আগে থেকেই থাকায় %1$dটি ফাইল নতুন নামে পুনরুদ্ধার করা হয়েছে।</item>
     </plurals>
     <plurals name="analysis_duplicate_header_format">
         <item quantity="one">%1$dটি কপি · %2$s খালি করা যাবে</item>
@@ -442,31 +442,31 @@
         <item quantity="other">%2$s Hz-এ %1$s: %3$s সুষম (প্রতি ফ্রেমে %4$d vsyncs, %5$dটি ফ্রেম)</item>
     </plurals>
     <plurals name="video_meter_audio_format">
-        <item quantity="one">%1$s ms · %2$s ms, শেষ সেকেন্ডে %3$dটি বাফার</item>
-        <item quantity="other">%1$s ms · %2$s ms, শেষ সেকেন্ডে %3$dটি বাফার</item>
+        <item quantity="one">%1$s ms · %2$s ms, গত ১ সেকেন্ডে %3$dটি বাফার</item>
+        <item quantity="other">%1$s ms · %2$s ms, গত ১ সেকেন্ডে %3$dটি বাফার</item>
     </plurals>
     <plurals name="duplicate_permanent_many">
         <item quantity="one">%1$dটি কপি স্থায়ীভাবে মুছবেন?</item>
         <item quantity="other">%1$dটি কপি স্থায়ীভাবে মুছবেন?</item>
     </plurals>
     <plurals name="duplicate_trash_many">
-        <item quantity="one">%1$dটি কপি ট্র্যাশে পাঠাবেন?</item>
-        <item quantity="other">%1$dটি কপি ট্র্যাশে পাঠাবেন?</item>
+        <item quantity="one">%1$dটি কপি ট্র্যাশে সরাবেন?</item>
+        <item quantity="other">%1$dটি কপি ট্র্যাশে সরাবেন?</item>
     </plurals>
     <plurals name="duplicate_mixed">
         <item quantity="one">%1$dটি কপি মুছবেন?</item>
         <item quantity="other">%1$dটি কপি মুছবেন?</item>
     </plurals>
     <plurals name="duplicate_more">
-        <item quantity="one">আরও %1$dটি দল</item>
-        <item quantity="other">আরও %1$dটি দল</item>
+        <item quantity="one">এবং আরও %1$dটি</item>
+        <item quantity="other">এবং আরও %1$dটি</item>
     </plurals>
     <plurals name="duplicate_deleted_many">
-        <item quantity="one">%1$dটি কপি মুছে ফেলা হয়েছে। প্রতি দলে একটি থাকবে।</item>
-        <item quantity="other">%1$dটি কপি মুছে ফেলা হয়েছে। প্রতি দলে একটি থাকবে।</item>
+        <item quantity="one">%1$dটি কপি মুছে ফেলা হয়েছে। প্রতি গ্রুপে একটি থাকবে।</item>
+        <item quantity="other">%1$dটি কপি মুছে ফেলা হয়েছে। প্রতি গ্রুপে একটি থাকবে।</item>
     </plurals>
     <plurals name="duplicate_deleted_mixed">
-        <item quantity="one">%1$dটি কপি মুছে ফেলা হয়েছে, এর মধ্যে %2$dটি স্থায়ীভাবে। প্রতি দলে একটি থাকবে।</item>
-        <item quantity="other">%1$dটি কপি মুছে ফেলা হয়েছে, এর মধ্যে %2$dটি স্থায়ীভাবে। প্রতি দলে একটি থাকবে।</item>
+        <item quantity="one">%1$dটি কপি মুছে ফেলা হয়েছে, এর মধ্যে %2$dটি স্থায়ীভাবে। প্রতি গ্রুপে একটি থাকবে।</item>
+        <item quantity="other">%1$dটি কপি মুছে ফেলা হয়েছে, এর মধ্যে %2$dটি স্থায়ীভাবে। প্রতি গ্রুপে একটি থাকবে।</item>
     </plurals>
 </resources>

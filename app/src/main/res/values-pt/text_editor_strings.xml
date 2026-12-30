@@ -2,12 +2,12 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
-    <string name="text_editor_page_lost">O editor parou de responder. Confira seu texto e salve novamente.</string>
+    <string name="text_editor_page_lost">O editor parou de responder. Confira seu texto abaixo e salve novamente.</string>
     <string name="text_editor_find">Localizar e substituir</string>
     <string name="text_editor_find_hint">Localizar</string>
     <string name="text_editor_replace_hint">Substituir por</string>
     <string name="text_editor_replace_all">Substituir tudo</string>
-    <string name="text_editor_match_case">Diferenciar maiúsculas</string>
+    <string name="text_editor_match_case">Diferenciar maiúsculas e minúsculas</string>
     <string name="text_editor_whole_word">Palavra inteira</string>
     <string name="text_editor_next_match">Próxima ocorrência</string>
     <string name="text_editor_previous_match">Ocorrência anterior</string>
@@ -30,12 +30,12 @@
     <string name="text_editor_code_block">Bloco de código</string>
     <string name="text_editor_brackets">Colchetes</string>
     <string name="text_editor_comment">Comentar</string>
-    <string name="text_editor_signs">Sinais</string>
+    <string name="text_editor_signs">Caracteres</string>
     <string name="text_editor_bigger">Maior</string>
     <string name="text_editor_smaller">Menor</string>
     <string name="text_editor_wrong">Algo não está certo aqui</string>
-    <string name="text_editor_bracket_open">Falta o parêntese que fecha este</string>
-    <string name="text_editor_bracket_close">Este parêntese não cabe aqui</string>
+    <string name="text_editor_bracket_open">Falta o símbolo de fechamento correspondente</string>
+    <string name="text_editor_bracket_close">Este símbolo não corresponde ao de abertura</string>
     <string name="text_editor_tag_open">Falta a tag final &lt;/%1$s&gt;</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; não tem tag inicial</string>
     <string name="text_editor_rows_more">2.000 linhas iniciais · Todas em “Texto”</string>
@@ -48,12 +48,12 @@
     <string name="text_editor_open_link">Abrir este link?</string>
     <string name="text_editor_draft_back">Suas alterações não salvas estão de volta</string>
     <string name="text_editor_draft_ask">Há texto não salvo deste arquivo, e o arquivo pode ter mudado desde então. Seja qual for a sua escolha, nada é excluído: você encontra o texto no Ordo Text em “Não salvo”.</string>
-    <string name="text_editor_draft_show">Ver o texto</string>
+    <string name="text_editor_draft_show">Ver texto não salvo</string>
     <string name="text_editor_draft_file">Arquivo atual</string>
     <string name="text_editor_draft_more">Há mais texto não salvo deste arquivo. Você o encontra no Ordo Text em “Não salvo”.</string>
     <string name="text_editor_draft_failed">Não foi possível guardar seu texto não salvo. Salve o arquivo antes de sair.</string>
     <string name="text_editor_draft_older">O que você escreveu por último não pôde ser guardado: esta é uma versão mais antiga do seu texto não salvo.</string>
-    <string name="text_editor_size_limit">O Ordo Text salva textos de até 1 MB, e este é quase tão grande ou maior. Nada se perde: encurte-o ou mova uma parte para outro arquivo.</string>
+    <string name="text_editor_size_limit">O Ordo Text salva textos de até 1 MB, e este está próximo desse limite ou já o ultrapassou. Nada será perdido: reduza o texto ou mova uma parte para outro arquivo.</string>
     <string name="text_editor_draft_not_its">Não é deste arquivo</string>
     <string name="text_editor_drafts_left">Outros textos a verificar: %1$d</string>
     <string name="text_editor_draft_undeleted">Não foi possível excluir o texto não salvo. Ele continua em “Não salvo”.</string>
@@ -80,7 +80,7 @@
     <string name="text_home_discard_message">O que você escreveu sem salvar será perdido. O arquivo em si fica como está.</string>
     <string name="navigation_text_subtitle">Notas e código</string>
     <string name="launcher_text_summary">Ícone próprio na sua lista de apps, direto para seus textos</string>
-    <string name="settings_text_wrap_summary">Desativado: linhas longas continuam para o lado</string>
+    <string name="settings_text_wrap_summary">Desativado: linhas longas continuam além da largura da tela</string>
     <string name="settings_text_remember">Lembrar textos editados</string>
     <string name="settings_text_remember_summary">“Editados recentemente” leva você de volta à linha em que estava. Arquivos ocultos e do cofre nunca aparecem.</string>
     <plurals name="text_home_count">

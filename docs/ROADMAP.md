@@ -289,6 +289,8 @@ Issues:
 
 ## Änderungen seit v1\.6\.0
 
+- [\#647 Website: Ordo 1\.6\.0](https://github.com/BEKO2210/ordo/pull/647)
+- [\#649 AccentPageTest: no drawing left over from the night run](https://github.com/BEKO2210/ordo/pull/649)
 - [\#646 Ordo 1\.6\.1](https://github.com/BEKO2210/ordo/pull/646)
 
 ## Testabdeckung auf dem Weg zu 2.0

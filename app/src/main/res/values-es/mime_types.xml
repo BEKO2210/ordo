@@ -26,7 +26,7 @@
     <string name="file_type_name_spreadsheet">Hoja de cálculo %1$s</string>
     <string name="file_type_name_text">Documento %1$s</string>
     <string name="file_type_name_text_plain">Documento de texto sin formato</string>
-    <string name="file_type_name_video">Video %1$s</string>
+    <string name="file_type_name_video">Vídeo %1$s</string>
     <string name="file_type_name_word">Documento de Word</string>
     <string name="file_type_name_powerpoint">Presentación de PowerPoint</string>
     <string name="file_type_name_excel">Hoja de cálculo de Excel</string>

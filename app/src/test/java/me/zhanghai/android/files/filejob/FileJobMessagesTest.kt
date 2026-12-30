@@ -125,7 +125,7 @@ class FileJobMessagesTest : FileJobTestBase() {
             "es" to "Ordo se cerró antes de mostrar el resultado de la limpieza.",
             "ru" to "Ordo закрылся до того, как удалось показать результат очистки.",
             "fr" to "Ordo s’est fermé avant de pouvoir afficher le résultat du nettoyage.",
-            "bn" to "পরিষ্কারের ফলাফল দেখানোর আগেই Ordo বন্ধ হয়ে গেছে।",
+            "bn" to "ক্লিনআপের ফলাফল দেখানোর আগেই Ordo বন্ধ হয়ে গেছে।",
             "pt" to "O Ordo foi fechado antes de mostrar o resultado da limpeza."
         )
         val app = controller.get()

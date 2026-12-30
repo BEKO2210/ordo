@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -127,8 +128,15 @@ class AccentPageTest : NewDesignScreens() {
             val activity = open()
             val row = SwatchRowsLayout(activity)
             fun folder(seed: Int?) = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888).also {
-                val drawable = if (design == "golden") FolderDrawable(activity, FolderLook.of(activity, seed), null)
-                    else requireNotNull(activity.getDrawable(R.drawable.file_directory_icon)).mutate()
+                val drawable = if (design == "golden") {
+                    FolderDrawable(activity, FolderLook.of(activity, seed), null)
+                } else {
+                    // Across Robolectric qualifier changes getDrawable can reuse the previous mode's vector.
+                    // Resolve the real folder XML against this activity's theme on every pass.
+                    activity.resources.getXml(R.drawable.file_directory_icon).use { xml ->
+                        Drawable.createFromXml(activity.resources, xml, activity.theme)
+                    }
+                }
                 drawable.setBounds(0, 0, 100, 100)
                 drawable.draw(Canvas(it))
             }

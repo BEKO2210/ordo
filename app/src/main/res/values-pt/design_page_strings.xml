@@ -5,7 +5,7 @@
     <string name="page_settings_appearance">Cores, modo escuro, idioma</string>
     <string name="page_settings_launcher_icons">Ícones dos apps e suas cores</string>
     <string name="page_settings_storage">Locais e favoritos</string>
-    <string name="page_settings_trash">Por quanto tempo fica o excluído</string>
+    <string name="page_settings_trash">Quanto tempo os arquivos ficam na lixeira</string>
     <string name="page_form_address">Endereço</string>
     <string name="page_form_host">Endereço do servidor</string>
     <string name="page_form_sign_in_with">Entrar com</string>

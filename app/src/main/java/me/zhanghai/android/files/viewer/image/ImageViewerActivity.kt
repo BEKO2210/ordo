@@ -13,9 +13,7 @@ import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import androidx.activity.viewModels
 import androidx.fragment.app.commitNow
-import me.zhanghai.android.files.viewer.MediaWindow
 import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
 import java.util.UUID
@@ -32,9 +30,8 @@ import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 
 class ImageViewerActivity : AppActivity() {
-    private val mediaWindow by viewModels<MediaWindow>()
-    private val pictures get() = supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>()
-        .firstOrNull()?.openPictures ?: intent.extraPathUriStrings.asSequence()
+    private val model get() = supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>()
+        .firstOrNull()?.pathsModel
 
     private var externalValidationPending = false
     private var externalValidationAccepted = false
@@ -74,6 +71,7 @@ class ImageViewerActivity : AppActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
         if (vaultUris().any { isVaultContentUri(it, packageName) }) closeOnVaultLock()
+        if (model?.vaulted == true) return closeForVault()
         viewers += this
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
@@ -191,20 +189,19 @@ class ImageViewerActivity : AppActivity() {
     // Strings only: building the paths of content: URIs queries their app on the main thread.
     private fun vaultUris(): List<String?> = intent.extraPathUriStrings
 
+    private fun closeForVault() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        window.decorView.visibility = View.INVISIBLE
+        finish()
+    }
+
     companion object {
         private val viewers = mutableSetOf<ImageViewerActivity>()
 
-        internal fun follow(from: String, to: String) {
-            for (viewer in viewers) viewer.mediaWindow.names.follow(viewer.pictures, from, to)
-        }
-
         internal fun forget(paths: Set<String>) {
             for (viewer in viewers.toList()) {
-                val ids = viewer.mediaWindow.names.matching(paths)
-                if (viewer.pictures.none { it in ids }) continue
-                viewer.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                viewer.window.decorView.visibility = View.INVISIBLE
-                viewer.finish()
+                val hit = viewer.model?.containsAny(paths) ?: viewer.intent.extraPathUriStrings.any { it in paths }
+                if (hit) viewer.closeForVault()
             }
         }
 

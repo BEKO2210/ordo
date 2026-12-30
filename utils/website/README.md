@@ -10,20 +10,26 @@ Fünf bebilderte Links führen zu den Funktionen, die vier Ratgeber folgen weite
 Am Meer wächst ein Foto aus der Galerie, die Sonne erreicht die Wange und zuletzt leuchten die Augen auf.
 Jede weitere Bewegung folgt einer Handlung in Ordo, während die Anleitung an ihrem Platz bleibt.
 
-## Stand vom 29. Dezember 2026
+## Veröffentlichte Version
 
-**Die erzeugten Seiten beschreiben die Play-Version 1.3.10.** Grundlage ist der vorgegebene Veröffentlichungsstand. Die App auf diesem Branch steht in [app/build.gradle](../../app/build.gradle) auf 1.4.0. Abgeglichen wurde mit dem Code von v1.3.10 (`cbc3cf9e7`). Der bestehende Home-Screenshot zeigt bereits das dort verfügbare neue Design mit den kleineren Vorschauen. Die zwölf App-Sprachen ergeben sich aus den Ressourcen und [Übersetzungstests](../translations/README.md). KI-Befehle verstehen Deutsch und Englisch. Sie setzen mindestens 10 GB RAM, einen 64-Bit-Arm-Prozessor mit Dot Product und einen einmaligen Download von etwa 2,6 GB voraus.
+Die Website zeigt die bei Google Play für alle freigegebene Version aus [published.json](published.json).
+Die App in [app/build.gradle](../../app/build.gradle) kann im offenen Test schon weiter sein.
+Den Wechsel beschreibt [Pflege](#pflege).
+
+Die zwölf App-Sprachen ergeben sich aus den Ressourcen und [Übersetzungstests](../translations/README.md).
+KI-Befehle verstehen Deutsch und Englisch. Sie brauchen mindestens 8 GB RAM, einen 64-Bit-Arm-Prozessor mit Armv8.2 und Dot Product und einen einmaligen Download von etwa 1,2 bis 2,6 GB.
 
 ### Änderungen an den bestehenden Seiten
 
 - **Startseite** bietet direkt nach dem Download eine kurze Liste der fünf Bereiche. Die vier Ratgeber stehen zwischen Datenschutz und häufigen Fragen. Die Speicheranalyse sortiert Beispieldateien nach Typ. Jeder Stapel zeigt auf Wunsch die drei größten Dateien. Neue Abschnitte zeigen den Weg vom Satz zum Dateiplan und die Bearbeitung eines Gegenlichtporträts. Links führen direkt zu den Werkzeugen und den Systemanforderungen.
-- **Galerie und Bildeditor** zeigen das Porträt neben der Anleitung oder auf hohen Fenstern darüber. Ein Satz erklärt die Pinselstriche. Die genauen Werte und der abweichende Name des Werkzeugs stehen unter „Alle Einstellungen“. Unter dem Foto lassen sich sechs Werkzeuge auf einer gemeinsamen Fläche ausprobieren oder nachlesen. Jedes nennt den Download und erklärt, was auf dem Handy passiert. Beim Teilen eines oder mehrerer bearbeiteter Bilder gilt die Wahl zwischen bearbeiteter Fassung und Original für die ganze Auswahl. Das gilt seit 1.3.10 für Galerie, Dateiliste, zuletzt verwendete Dateien und Bildbetrachter.
+- **Galerie und Bildeditor** zeigen das Porträt neben der Anleitung oder auf hohen Fenstern darüber. Ein Satz erklärt die Pinselstriche. Die genauen Werte stehen unter „Alle Einstellungen“. Unter dem Foto lassen sich sechs Werkzeuge auf einer gemeinsamen Fläche ausprobieren oder nachlesen. Jedes nennt den Download und erklärt, was auf dem Handy passiert. Beim Teilen eines oder mehrerer bearbeiteter Bilder gilt die Wahl zwischen bearbeiteter Fassung und Original für die ganze Auswahl. Das gilt seit 1.3.10 für Galerie, Dateiliste, zuletzt verwendete Dateien und Bildbetrachter.
 - **KI-Befehle** ersetzen die frühere Abbildung und den Testclip durch eine ausdrücklich gekennzeichnete Demo. Auf der Startseite und in der Anleitung kannst du Fotos oder MP3-Dateien verschieben und PDFs kopieren. Der Plan zeigt die Dateinamen vor der Bestätigung. Neun Fotos stehen in drei Reihen neben dem Ordner. Sie fliegen gemeinsam auf neun Bögen in 2,5 Sekunden hinter die Ordnerklappe. Beim Kopieren bleiben die Originale liegen. Rückgängig führt die Bewegung zurück. Die Vorschaubilder für geteilte Links zur Demo und zum Offline-Ratgeber sind ebenfalls aktualisiert.
-- **Musik** verbindet drei echte Equalizer-Kurven aus `AudioSettings.kt` mit einem veränderbaren Zehn-Band-Equalizer. Die Welle betont tiefe oder hohe Anteile desselben Signals. Die Hörprobe entsteht mit Web Audio erst auf Wunsch.
-- **Video** führt das Licht vom Handy auf den Fernseher im Abendzimmer. Ein selbst gezeichneter, stummer Film läuft auf mehreren Ebenen. Das Handy wird zur Fernbedienung. Wiedergabe und Position ändern den Film, die Lautstärke erscheint auf dem Bildschirm. Die Video-Playlists und „Als Musik abspielen“ sind für 1.4.0 gekennzeichnet.
+- **Dokumente** führt von der Textauswahl im Betrachter Ordo PDF zu einer Notiz in Ordo Text. Die Anleitung erklärt die Entwürfe und die formatierte Ansicht.
+- **Musik** erklärt die Wiedergabe der ausgewählten Titel und das Leeren und Wiederherstellen der Warteschlange. Die Demo verbindet drei echte Equalizer-Kurven aus `AudioSettings.kt` mit einem veränderbaren Zehn-Band-Equalizer. Die Welle betont tiefe oder hohe Anteile desselben Signals. Die Hörprobe entsteht mit Web Audio erst auf Wunsch.
+- **Video** führt das Licht vom Handy auf den Fernseher im Abendzimmer. Ein selbst gezeichneter, stummer Film läuft auf mehreren Ebenen. Das Handy wird zur Fernbedienung. Wiedergabe und Position ändern den Film, die Lautstärke erscheint auf dem Bildschirm. Die Anleitung zeigt, wie mehrere Videos nacheinander laufen, wie die Wiederholung funktioniert und wie du eine Playlist als Musik hörst.
 - **Tresor und Sicherung** zeigen beim Schließen der Tür, wie die Namen gleichzeitig unlesbar werden. Zum Öffnen hältst du das Fingerabdruckfeld kurz gedrückt. Die Demo misst nur die Dauer. Die Anleitung führt von der Sicherung mit Passwort auf USB bis zur Wiederherstellung.
 - **Vier Ratgeber** behalten ihre acht Adressen. Die Datei- und Medienübersicht zeigt Speicheranalyse, Bildauswahl, Klang, TV und Archivinhalt. Der Offline-KI-Ratgeber behandelt Geräteprüfung, Speicherbedarf und Download. Der Datenschutzratgeber zeigt, wer je nach Aktion den Aufnahmeort eines Fotos erhält. Der Vergleich mit Files by Google behält Quellen, Prüftag und Einschränkungen. Alle neun Anleitungen empfehlen vor den Fragen ein nächstes Thema mit Bild und konkreter Aufgabe.
-- **Versionsgeschichte** beginnt mit 1.3.10 und erklärt die Auswahl der Bildfassung und die Korrektur bei gedrehten und zugeschnittenen Fotos. Der eigene Eintrag für 1.4.0 erscheint mit dem Versionswechsel. Die älteren Einträge bleiben erhalten.
+- **Versionsgeschichte** beginnt mit der öffentlichen Version. Der kurze Vorspann erscheint auch in der Seitenbeschreibung. Die englischen Neuerungen stehen zusätzlich in `llms.txt`.
 - **Rechtstexte** kommen weiterhin aus den Android-Ressourcen über [legal-pages.py](../legal-pages.py) und [legal.py](legal.py). Die Rechtstexte sind unverändert. Im Menü und in der Fußzeile der vier Seiten steht nun auch der Link zu den Tests.
 - **Suche und Vorschauen** behalten die bisherigen Adressen und ergänzen die beiden Testseiten. Titel, Beschreibungen, Vorschaubilder, kanonische URLs und wechselseitige Sprachverweise gehören jeweils zur Seite. Englisch bleibt `x-default`. Die Sitemap und `llms.txt` verwenden dieselbe Seitenliste. Die Verifikationsdateien, Microsoft-Metadaten, das Logo und der Cast-Empfänger bleiben erhalten.
 
@@ -59,8 +65,8 @@ Alle Pfade beziehen sich auf `https://beko2210.github.io/ordo/`. Die Suchphrasen
 | `en/tests.html` | How we test Ordo – From a bug fix to Google Play | How is Ordo tested? |
 | `ueber.html` | Wer hinter Ordo steht – Belkis Aslani | Wer macht Ordo? |
 | `en/about.html` | The person behind Ordo – Belkis Aslani | Who makes Ordo? |
-| `neu.html` | Ordo – Was ist neu? Alle Versionen bis 1.3.10 | Ordo 1.3.10 Neuerungen |
-| `en/whats-new.html` | What’s new in Ordo – Android releases through 1.3.10 | Ordo 1.3.10 release notes |
+| `neu.html` | Was ist neu in Ordo {Version}? | Ordo Neuerungen |
+| `en/whats-new.html` | What’s new in Ordo {version}? | Ordo release notes |
 | `datenschutz.html` | Datenschutzerklärung für Ordo auf Android | Ordo Datenschutzerklärung |
 | `privacy.html` | Ordo privacy policy for Android | Ordo privacy policy |
 | `impressum.html` | Impressum – Ordo für Android | Ordo Impressum Kontakt |
@@ -75,7 +81,25 @@ Diese beiden Seiten entstehen erst mit der ersten vollständigen Aufnahme.
 
 ## Pflege
 
-**Zum Start von 1.4.0** in [generate_site.py](generate_site.py) einzig `RELEASED = "1.3.10"` auf `RELEASED = "1.4.0"` setzen und die Befehle unten ausführen. Bis dahin bleiben neue Funktionen und Ansichten ausgeblendet oder tragen „Mit 1.4.0“ bzw. „Coming with 1.4.0“. Der Schalter steuert auch Werkzeugnamen, Versionsgeschichte, Navigation, Metadaten, FAQ, SoftwareApplication, Videoangaben und `llms.txt`. Bei der Freigabe verschwinden die Hinweise. Die Versionsnummer der App in den Projekt-READMEs folgt weiterhin dem Android-Code.
+Sobald **1.6.1 für alle bei Google Play verfügbar ist**, aktualisierst du die Website mit diesem Befehl im Projektstamm.
+
+```sh
+python3 utils/website/generate_site.py --publish 1.6.1
+```
+
+Der Befehl prüft beide Einträge, trägt das Tagesdatum ein, setzt `version` und `lastmod` in [published.json](published.json) und erzeugt die Seiten in `docs/` einschließlich Metadaten, JSON-LD, Sitemap und `llms.txt`. Er ändert nur lokale Dateien. GitHub Pages zeigt die Änderung nach der Auslieferung von `docs/`.
+
+**Weitere Versionen vorbereiten.** Sobald die neuen Play-Texte in [Fastlane](../../fastlane/metadata/android) stehen, vor dem nächsten Upload zwei kurze Sätze für den Vorspann angeben, je höchstens 125 Zeichen. Die Platzhalter durch die tatsächlichen Neuerungen ersetzen.
+
+```sh
+python3 utils/website/generate_site.py --prepare "Kurzer deutscher Vorspann." "Short English introduction."
+```
+
+[releases.py](releases.py) liest `versionName` aus dem App-Code und übernimmt die Aufzählungen aus `de-DE/changelogs/default.txt` und `en-US/changelogs/default.txt` in [releases-de.html](releases-de.html) und [releases-en.html](releases-en.html). Die Dateien bewahren die Texte auch nach dem nächsten Upload. Bereits vorhandene Einträge werden nicht überschrieben. Ändert sich der Play-Text noch, die Aufzählung im betreffenden Eintrag angleichen. [test_releases.py](test_releases.py) schlägt fehl, wenn eine Sprache für den App-Stand fehlt oder vom Play-Text abweicht.
+
+Die normalen Generatorläufe lassen vorbereitete Einträge bis zur Freigabe aus. Nach der Freigabe `--publish` mit der entsprechenden Versionsnummer ausführen. Für 1.6.0 stammen die Play-Texte aus `1b8d1ecf1`, für 1.5.1 und 1.5.0 die Kurzfassungen aus `4047d5e21` und `62def5735`.
+
+### Prüfen
 
 Generator, Prüfer und Python-Tests brauchen nur die Standardbibliothek. Die Bewegungstests verwenden die in Node.js enthaltenen Module. Alle Befehle laufen vom Projektstamm aus. Nur zum Konvertieren neuer PNG-Dateien wird zusätzlich FFmpeg benötigt.
 
@@ -89,7 +113,7 @@ node --check docs/site.js
 node --test --test-isolation=none utils/website/test_*.mjs
 ```
 
-[content.py](content.py) enthält Pfade, Beschriftungen, Alternativtexte, Zielversion und Änderungsdatum. Bei Inhaltsänderungen `LASTMOD` auf das tatsächliche Änderungsdatum setzen. Neue Versionshinweise stehen in [releases-de.html](releases-de.html) und [releases-en.html](releases-en.html). Dazu [llms.md](llms.md) abgleichen. [home.py](home.py), [areas.py](areas.py) und [guides.py](guides.py) verwenden Querverweise wie `[Wortlaut](gallery)`. [examples.py](examples.py) ordnet Abschnitten über Seitenschlüssel und Position eine Abbildung zu. Nach Umstellungen beide Sprachen kontrollieren.
+[content.py](content.py) enthält Pfade, Beschriftungen und Alternativtexte. Bei Inhaltsänderungen ohne Versionswechsel `lastmod` in [published.json](published.json) auf das tatsächliche Änderungsdatum setzen. Die Funktionsübersicht in [llms.md](llms.md) bei Bedarf mitpflegen. [home.py](home.py), [areas.py](areas.py) und [guides.py](guides.py) verwenden Querverweise wie `[Wortlaut](gallery)`. [examples.py](examples.py) ordnet Abschnitten über Seitenschlüssel und Position eine Abbildung zu. Nach Umstellungen beide Sprachen kontrollieren.
 
 Der Generator schreibt HTML, Sitemap und Linkliste. Bei `--check` beendet er sich mit Fehlerstatus, sobald eine Ausgabe fehlt oder abweicht. [check.py](check.py) führt die 30 bestehenden Adressen unabhängig vom Generator. Die Tests prüfen unter anderem beide Versionsstände, die neun Einstiege, die Verweise zum Weiterlesen, die Klangkurven, die Befehlssätze und die Größen der KI-Modelle gegen den App-Code. Sie prüfen Bildmaße, verfügbare Ausgabebreiten und unvollständige Medienpaare.
 
@@ -101,7 +125,7 @@ Die App-Aufnahmen liegen in [de/new](../../docs/screenshots/de/new) und [en/new]
 
 Die Ausgangsbilder der Fotowerkzeuge sind generiert, alle abgebildeten Personen erfunden. Die Ergebnisse stammen aus Ordo 1.4.0 auf einem Handy. [MATERIAL.md](MATERIAL.md) dokumentiert die Schritte und Abmessungen. Die Website zeigt nur die gelieferten Aufnahmen und daraus erzeugte WebP-Dateien. Kein CSS-Filter erzeugt ein Bearbeitungsergebnis. [Bildnachweise](../../docs/screenshots/CREDITS.md)
 
-- [scenes.py](scenes.py) prüft das Porträtpaar und die WebP-Größen 180, 360, 720 und 1086 Pixel. Für den Vergleich das Bild gedrückt halten, auf der Tastatur die Leertaste oder Eingabetaste. Die Skala unterstützt Ziehen, Tippen, Pfeiltasten, Bild auf und ab, Pos1 und Ende. Der Wert zeigt die Belichtung des ersten Kreises. Im fertigen Bild stecken beide Kreise (+1,6 mit etwas Wärme und +0,75) und der Pinsel für Hals und Hemd (+0,95) sowie Haare (+0,55). In 1.3.10 heißen die Werkzeuge „Bereich“ und „Radialer Verlauf“. Mit 1.4.0 wechseln die Anweisungen zu „Nur ein Teil“ und „Kreis“. Die Skala vergleicht die gelieferten Fassungen und rechnet keine neuen Belichtungen aus. Ohne JavaScript stehen beide Fassungen nebeneinander mit Kreis auf dem Ergebnis. Bei reduzierter Bewegung erscheint das fertige Bild mit „Abspielen“.
+- [scenes.py](scenes.py) prüft das Porträtpaar und die WebP-Größen 180, 360, 720 und 1086 Pixel. Für den Vergleich das Bild gedrückt halten, auf der Tastatur die Leertaste oder Eingabetaste. Die Skala unterstützt Ziehen, Tippen, Pfeiltasten, Bild auf und ab, Pos1 und Ende. Der Wert zeigt die Belichtung des ersten Kreises. Im fertigen Bild stecken beide Kreise (+1,6 mit etwas Wärme und +0,75) und der Pinsel für Hals und Hemd (+0,95) sowie Haare (+0,55). Die Anleitung führt über „Nur ein Teil“ zu „Kreis“. Die Skala vergleicht die gelieferten Fassungen und rechnet keine neuen Belichtungen aus. Ohne JavaScript stehen beide Fassungen nebeneinander mit Kreis auf dem Ergebnis. Bei reduzierter Bewegung erscheint das fertige Bild mit „Abspielen“.
 - [edit_tools.py](edit_tools.py) erkennt vollständige Paare unter `docs/media/edit/`. Beim Hund kannst du zwischen Sand, Petrol und Transparenz wechseln. Am Strand gibt der Pinsel innerhalb von `object-mask.png` das echte Ergebnis frei. Die Lupe zeigt links das glatt vergrößerte kleine Foto und rechts Ordos vierfach vergrößerten Eisvogel. Im Himmel lassen sich sechs gesetzte Flecken antippen. Die Pfeiltasten bewegen Pinsel und Lupe. Die Leertaste wendet den Pinsel an oder zentriert die Lupe. Bei „Antippen“ folgen die beiden Markierungen den in Ordo gespeicherten Tipps auf Kopf und Schwanz des Hundes. Das Licht nutzt den Alphakanal des freigestellten Bildes. „Auto“ zeigt das Ergebnis für den Eisvogel. Halten zeigt das Original. Jedes Werkzeug hat ein eigenes Symbol und eine farbig markierte Auswahl. Ohne vollständiges Bildpaar bleibt die Anleitung sichtbar.
 - Neue Bildpaare für „Antippen“ und „Auto“ kommen in `utils/website/material/`. [import_edits.py](import_edits.py) prüft Maße, Dateiende und Tippdaten und übernimmt die Originaldateien nach `docs/media/edit/`. Danach die Seiten neu erzeugen. Die Dateinamen und die Herkunft der Aufnahmen stehen in [MATERIAL.md](MATERIAL.md).
 - [commands.py](commands.py) folgt den Referenzen `docs/media/edit/ai-sheet-de.png` und `ai-sheet-en.png`. Für die Demo kommen die Dateivorschau und der Zielordner hinzu. Die Systemschrift kann vom Android-Original abweichen. Ohne JavaScript funktionieren in aktuellen Browsern die Wahl des Beispiels, der Plan, die Bestätigung, Rückgängig, die Speicherstapel, Klangkurven und Fotoumschaltung. Fernseher und Tresor bleiben als beschriftete Illustrationen sichtbar.
@@ -119,7 +143,7 @@ Die [Entwürfe pro Szene](MOTION.md) halten Zweck und entscheidenden Moment fest
 
 [quality.py](quality.py) baut den Ring aus Punkten auf den Startseiten und auf beiden Testseiten aus derselben Zählung wie [die READMEs](../readme/generate.py). Jeder Punkt entspricht einer von `test_numbers` erfassten `@Test`-Annotation. Die Geräteskripte zählen separat. Die Zuordnung in `GROUPS` folgt den Paketordnern unter `me/zhanghai/android/files`, bei `viewer` auch dem nächsten Unterordner. Bei einem neuen Paket den passenden Eintrag ergänzen. Unbekannte oder doppelt zugeordnete Pakete und abweichende Summen stoppen den Generator. Bei geänderten Zahlen alle vier Seiten neu erzeugen.
 
-Die drei stummen Aufnahmen kommen als `a15.mp4`, `s21.mp4` und `tab.mp4` mit jeweils gleichnamigem WebP-Startbild in `docs/media/tests/`. In [test-films.json](test-films.json) pro Gerät die tatsächlichen Schritte in zeitlicher Reihenfolge eintragen. Jeder Eintrag enthält `start` in Sekunden ab Filmbeginn sowie `de` und `en` für die Texte. Die Listen bleiben bis zur Aufnahme leer. Erst mit sechs vollständigen, nicht leeren Dateien erzeugt der Generator den Abschnitt und die VideoObject-Einträge. Dann auch `LASTMOD` auf das Veröffentlichungsdatum setzen. [test_quality.py](test_quality.py) prüft fehlende und leere Dateien sowie die Beschriftung mit Testdaten. [test_quality.mjs](test_quality.mjs) prüft die Wiedergabe und die Zeitmarken.
+Die drei stummen Aufnahmen kommen als `a15.mp4`, `s21.mp4` und `tab.mp4` mit jeweils gleichnamigem WebP-Startbild in `docs/media/tests/`. In [test-films.json](test-films.json) pro Gerät die tatsächlichen Schritte in zeitlicher Reihenfolge eintragen. Jeder Eintrag enthält `start` in Sekunden ab Filmbeginn sowie `de` und `en` für die Texte. Die Listen bleiben bis zur Aufnahme leer. Erst mit sechs vollständigen, nicht leeren Dateien erzeugt der Generator den Abschnitt und die VideoObject-Einträge. Dann auch `lastmod` in [published.json](published.json) auf das Veröffentlichungsdatum setzen. [test_quality.py](test_quality.py) prüft fehlende und leere Dateien sowie die Beschriftung mit Testdaten. [test_quality.mjs](test_quality.mjs) prüft die Wiedergabe und die Zeitmarken.
 
 ## Eine Aufnahme veröffentlichen
 
@@ -128,11 +152,11 @@ In [proof.json](proof.json) sind alle 15 gewünschten Slugs samt Bereich, Titel 
 1. Im Verzeichnis `docs/media/proof/` das stumme H.264-Video als `<slug>.mp4` und sein erstes Bild als `<slug>.webp` ablegen. Beide sind 540 × 1170 Pixel groß. Die Laufzeit beträgt 5 bis 30 Sekunden.
 2. Im betreffenden JSON-Eintrag das tatsächliche Erstveröffentlichungsdatum als `"date": "JJJJ-MM-TT"` angeben. Ohne diese Angabe verwendet der Generator das Änderungsdatum der Website. Den Bereich über `area` wählen. Für Dateiabläufe ist das `media`.
 3. Der einzige Schalter ist `SHOW_PROOF_VIDEOS` in [generate_site.py](generate_site.py). Er steht auf `True`. Solange kein vollständiges, nicht leeres Paar vorliegt, entstehen weder Videoseiten noch Verweise, Sitemap-Einträge oder VideoObject-Daten. Mit dem ersten Paar erscheinen beide Seiten, die Navigation, die Einträge in Sitemap und llms.txt sowie das Video auf der jeweiligen Bereichsseite. `False` blendet alles aus. Entfernt man die letzte Aufnahme, räumt der Generator auch die beiden HTML-Ausgaben auf.
-4. Die Befehle unter „Pflege“ ausführen. Die Tests simulieren fehlende, leere und vollständige Paare in einem temporären Verzeichnis. Sie prüfen keine Codecs oder Bildinhalte. Videos laden erst beim Abspielen. Das Poster ist vorher sichtbar.
+4. Die Befehle unter „Prüfen“ ausführen. Die Tests simulieren fehlende, leere und vollständige Paare in einem temporären Verzeichnis. Sie prüfen keine Codecs oder Bildinhalte. Videos laden erst beim Abspielen. Das Poster ist vorher sichtbar.
 
 ## Gewünschte Bilder für Claude
 
-Die Funktionen sind in 1.4.0 enthalten. Einige vorhandene Aufnahmen zeigen die genaue Bedienung noch nicht. Für jedes Motiv ist je ein PNG mit **1080 × 2340 Pixeln in Echtfarbe** und Beispieldaten unter `docs/screenshots/de/new/` und `docs/screenshots/en/new/` vorgesehen.
+Einige vorhandene Aufnahmen zeigen die genaue Bedienung noch nicht. Für jedes Motiv ist je ein PNG mit **1080 × 2340 Pixeln in Echtfarbe** und Beispieldaten unter `docs/screenshots/de/new/` und `docs/screenshots/en/new/` vorgesehen.
 
 | Dateiname | Was zu sehen sein soll | Aktuell |
 | --- | --- | --- |

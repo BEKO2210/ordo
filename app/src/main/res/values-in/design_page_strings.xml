@@ -4,12 +4,12 @@
 <resources>
     <string name="page_settings_appearance">Warna, mode gelap, bahasa</string>
     <string name="page_settings_launcher_icons">Ikon aplikasi dan warnanya</string>
-    <string name="page_settings_storage">Lokasi dan markah</string>
-    <string name="page_settings_trash">Berapa lama file dihapus disimpan</string>
+    <string name="page_settings_storage">Lokasi dan bookmark</string>
+    <string name="page_settings_trash">Lama penyimpanan berkas di Sampah</string>
     <string name="page_form_address">Alamat</string>
     <string name="page_form_host">Alamat server</string>
     <string name="page_form_sign_in_with">Masuk dengan</string>
-    <string name="page_form_login">Login</string>
+    <string name="page_form_login">Masuk</string>
     <string name="page_form_more">Lainnya</string>
     <string name="page_form_connect">Hubungkan</string>
     <string name="page_form_save_unchecked">Simpan tanpa memeriksa</string>

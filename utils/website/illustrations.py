@@ -146,10 +146,8 @@ NEXT = {
 
 def read_next(p):
     target, de, en = NEXT[p.key]
-    if p.key == "music" and p.preview:
-        de, en = "Konzertvideos auf dem Fernseher ansehen", "Watch concert videos on your TV"
     label = p.t("KI-Anforderungen", "AI requirements") if target == "offline" else LABELS[target][p.i]
     return f'''<aside class="onward {target}" aria-label="{p.t("Weiterlesen", "Read next")}">
 <a class="wrap" href="{p.href(target)}"><div><h2>{p.t(de, en)}</h2>
 <span class="more">{label}{icon("arrow")}</span></div>
-<div class="sample">{p.shot(SHOTS[target], decorative=True)}{p.design_label(SHOTS[target])}</div></a></aside>'''
+<div class="sample">{p.shot(SHOTS[target], decorative=True)}</div></a></aside>'''

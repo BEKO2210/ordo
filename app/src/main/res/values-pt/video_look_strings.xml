@@ -2,13 +2,13 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
 <resources>
-    <string name="video_look_also_started">Também começados</string>
+    <string name="video_look_also_started">Também em andamento</string>
     <string name="video_look_lock">Bloquear</string>
     <string name="video_look_rotate">Girar</string>
     <string name="video_look_voices_summary">Deixa as vozes mais altas que a música e os ruídos</string>
     <string name="video_look_voices_state">Agora as vozes estão mais fáceis de ouvir</string>
-    <string name="video_look_understand_summary">Destaca as vozes e suaviza as cenas altas. As legendas também ajudam.</string>
-    <string name="video_look_level_measured">Este filme já foi medido e o volume é nivelado</string>
+    <string name="video_look_understand_summary">Destaca as vozes e reduz o volume das cenas mais barulhentas. As legendas também ajudam.</string>
+    <string name="video_look_level_measured">O volume deste filme já foi analisado e está sendo nivelado</string>
     <string name="video_look_curve_hint">Segure e suba ou desça</string>
     <string name="video_look_isolate_summary">Atenua o fundo para ouvir as falas em filmes</string>
 </resources>

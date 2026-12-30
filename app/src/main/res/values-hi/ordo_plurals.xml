@@ -30,12 +30,12 @@
         <item quantity="other">%d साल से पुरानी</item>
     </plurals>
     <plurals name="ai_large_delete_title">
-        <item quantity="one">क्या %d फ़ाइल को ट्रैश में भेजें?</item>
-        <item quantity="other">क्या %d फ़ाइलों को ट्रैश में भेजें?</item>
+        <item quantity="one">क्या वाकई %d फ़ाइल को ट्रैश में भेजें?</item>
+        <item quantity="other">क्या वाकई %d फ़ाइलों को ट्रैश में भेजें?</item>
     </plurals>
     <plurals name="ai_done_move">
-        <item quantity="one">%d फ़ाइल ले जाई गई</item>
-        <item quantity="other">%d फ़ाइलें ले जाई गईं</item>
+        <item quantity="one">%d फ़ाइल मूव की गई</item>
+        <item quantity="other">%d फ़ाइलें मूव की गईं</item>
     </plurals>
     <plurals name="ai_done_copy">
         <item quantity="one">%d फ़ाइल कॉपी की गई</item>
@@ -46,8 +46,8 @@
         <item quantity="other">%d फ़ाइलें ट्रैश में भेजी गईं</item>
     </plurals>
     <plurals name="ai_done_organize">
-        <item quantity="one">%d फ़ाइल क्रमबद्ध की गई</item>
-        <item quantity="other">%d फ़ाइलें क्रमबद्ध की गईं</item>
+        <item quantity="one">%d फ़ाइल व्यवस्थित की गई</item>
+        <item quantity="other">%d फ़ाइलें व्यवस्थित की गईं</item>
     </plurals>
     <plurals name="ai_eta_minutes">
         <item quantity="one">%d मिनट</item>
@@ -102,7 +102,7 @@
         <item quantity="other">पहली %d</item>
     </plurals>
     <plurals name="ai_filter_newer_days">
-        <item quantity="one">पिछले दिन में बदली गई</item>
+        <item quantity="one">पिछले एक दिन में बदली गई</item>
         <item quantity="other">पिछले %d दिनों में बदली गई</item>
     </plurals>
     <plurals name="ai_filter_newer_weeks">
@@ -134,8 +134,8 @@
         <item quantity="other">सिर्फ़ %d सबसे नई</item>
     </plurals>
     <plurals name="ai_changed">
-        <item quantity="one">%d फ़ाइल पूर्वावलोकन के बाद बदल गई, इसलिए छोड़ दी गई</item>
-        <item quantity="other">%d फ़ाइलें पूर्वावलोकन के बाद बदल गईं, इसलिए छोड़ दी गईं</item>
+        <item quantity="one">%d फ़ाइल प्रीव्यू के बाद बदल गई, इसलिए छोड़ दी गई</item>
+        <item quantity="other">%d फ़ाइलें प्रीव्यू के बाद बदल गईं, इसलिए छोड़ दी गईं</item>
     </plurals>
     <plurals name="analysis_suggestion_detail">
         <item quantity="one">%1$,d फ़ाइल · %2$s</item>
@@ -163,11 +163,11 @@
     </plurals>
     <plurals name="analysis_trash_folders_message_format">
         <item quantity="one">%1$d खाली फ़ोल्डर को ट्रैश में भेजें?</item>
-        <item quantity="other">%1$d खाली फ़ोल्डर को ट्रैश में भेजें?</item>
+        <item quantity="other">%1$d खाली फ़ोल्डरों को ट्रैश में भेजें?</item>
     </plurals>
     <plurals name="analysis_delete_folders_message_format">
-        <item quantity="one">%1$d खाली फ़ोल्डर हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
-        <item quantity="other">%1$d खाली फ़ोल्डर हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="one">%1$d खाली फ़ोल्डर हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d खाली फ़ोल्डर हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
     </plurals>
     <plurals name="music_song_count">
         <item quantity="one">%d गाना</item>
@@ -210,36 +210,36 @@
         <item quantity="other">%1$,d फ़ाइलें “%2$s” में एक्सट्रैक्ट की जा रही हैं</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
-        <item quantity="one">%1$,d फ़ाइल (%2$s) ले जाने की तैयारी</item>
-        <item quantity="other">%1$,d फ़ाइलें (%2$s) ले जाने की तैयारी</item>
+        <item quantity="one">%1$,d फ़ाइल (%2$s) मूव करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें (%2$s) मूव करने की तैयारी</item>
     </plurals>
     <plurals name="file_job_move_notification_title_multiple_format">
-        <item quantity="one">%1$,d फ़ाइल “%2$s” में ले जाई जा रही है</item>
-        <item quantity="other">%1$,d फ़ाइलें “%2$s” में ले जाई जा रही हैं</item>
+        <item quantity="one">%1$,d फ़ाइल “%2$s” में मूव की जा रही है</item>
+        <item quantity="other">%1$,d फ़ाइलें “%2$s” में मूव की जा रही हैं</item>
     </plurals>
     <plurals name="file_job_delete_scan_notification_title_format">
-        <item quantity="one">%1$,d फ़ाइल मिटाने की तैयारी</item>
-        <item quantity="other">%1$,d फ़ाइलें मिटाने की तैयारी</item>
+        <item quantity="one">%1$,d फ़ाइल डिलीट करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलें डिलीट करने की तैयारी</item>
     </plurals>
     <plurals name="file_job_delete_notification_title_multiple_format">
-        <item quantity="one">%1$,d फ़ाइल मिटाई जा रही है</item>
-        <item quantity="other">%1$,d फ़ाइलें मिटाई जा रही हैं</item>
+        <item quantity="one">%1$,d फ़ाइल डिलीट की जा रही है</item>
+        <item quantity="other">%1$,d फ़ाइलें डिलीट की जा रही हैं</item>
     </plurals>
     <plurals name="file_job_set_owner_scan_notification_title_format">
-        <item quantity="one">%1$,d फ़ाइल का मालिक बदलने की तैयारी</item>
-        <item quantity="other">%1$,d फ़ाइलों का मालिक बदलने की तैयारी</item>
+        <item quantity="one">%1$,d फ़ाइल का ओनर बदलने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का ओनर बदलने की तैयारी</item>
     </plurals>
     <plurals name="file_job_set_owner_notification_title_multiple_format">
-        <item quantity="one">%1$,d फ़ाइल का मालिक बदला जा रहा है</item>
-        <item quantity="other">%1$,d फ़ाइलों का मालिक बदला जा रहा है</item>
+        <item quantity="one">%1$,d फ़ाइल का ओनर बदला जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का ओनर बदला जा रहा है</item>
     </plurals>
     <plurals name="file_job_set_group_scan_notification_title_format">
-        <item quantity="one">%1$,d फ़ाइल का समूह बदलने की तैयारी</item>
-        <item quantity="other">%1$,d फ़ाइलों का समूह बदलने की तैयारी</item>
+        <item quantity="one">%1$,d फ़ाइल का ग्रुप बदलने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का ग्रुप बदलने की तैयारी</item>
     </plurals>
     <plurals name="file_job_set_group_notification_title_multiple_format">
-        <item quantity="one">%1$,d फ़ाइल का समूह बदला जा रहा है</item>
-        <item quantity="other">%1$,d फ़ाइलों का समूह बदला जा रहा है</item>
+        <item quantity="one">%1$,d फ़ाइल का ग्रुप बदला जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का ग्रुप बदला जा रहा है</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
         <item quantity="one">%1$,d फ़ाइल का मोड बदलने की तैयारी</item>
@@ -258,24 +258,24 @@
         <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बदला जा रहा है</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
-        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट बहाल करने की तैयारी</item>
-        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बहाल करने की तैयारी</item>
+        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट रीस्टोर करने की तैयारी</item>
+        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट रीस्टोर करने की तैयारी</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
-        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट बहाल किया जा रहा है</item>
-        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट बहाल किया जा रहा है</item>
+        <item quantity="one">%1$,d फ़ाइल का SELinux कॉन्टेक्स्ट रीस्टोर किया जा रहा है</item>
+        <item quantity="other">%1$,d फ़ाइलों का SELinux कॉन्टेक्स्ट रीस्टोर किया जा रहा है</item>
     </plurals>
     <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">%1$,d फ़ाइल मिटाएँ?</item>
-        <item quantity="other">%1$,d फ़ाइलें मिटाएँ?</item>
+        <item quantity="one">%1$,d फ़ाइल डिलीट करें?</item>
+        <item quantity="other">%1$,d फ़ाइलें डिलीट करें?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">%1$,d फ़ोल्डर और उसकी सामग्री मिटाएँ?</item>
-        <item quantity="other">%1$,d फ़ोल्डर और उनकी सामग्री मिटाएँ?</item>
+        <item quantity="one">%1$,d फ़ोल्डर और उसकी सामग्री डिलीट करें? इस फ़ोल्डर की छिपी हुई फ़ाइलें भी डिलीट हो जाएँगी।</item>
+        <item quantity="other">%1$,d फ़ोल्डर और उनकी सामग्री डिलीट करें? इन फ़ोल्डरों की छिपी हुई फ़ाइलें भी डिलीट हो जाएँगी।</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">%1$,d आइटम मिटाएँ?</item>
-        <item quantity="other">%1$,d आइटम मिटाएँ?</item>
+        <item quantity="one">%1$,d आइटम डिलीट करें? इन फ़ोल्डरों की छिपी हुई फ़ाइलें भी डिलीट हो जाएँगी।</item>
+        <item quantity="other">%1$,d आइटम डिलीट करें? इन फ़ोल्डरों की छिपी हुई फ़ाइलें भी डिलीट हो जाएँगी।</item>
     </plurals>
     <plurals name="file_list_title_open_file">
         <item quantity="one">फ़ाइल चुनें</item>
@@ -310,8 +310,8 @@
         <item quantity="other">%1$,d आइटम</item>
     </plurals>
     <plurals name="gallery_album_count">
-        <item quantity="one">%1$d फ़ोटो</item>
-        <item quantity="other">%1$d फ़ोटो</item>
+        <item quantity="one">%1$d तस्वीर</item>
+        <item quantity="other">%1$d तस्वीरें</item>
     </plurals>
     <plurals name="gallery_years_ago">
         <item quantity="one">%1$d साल पहले</item>
@@ -322,8 +322,8 @@
         <item quantity="other">%1$d · %2$s</item>
     </plurals>
     <plurals name="vault_move_message_format">
-        <item quantity="one">%1$d फ़ाइल एन्क्रिप्ट होगी और उसके फ़ोल्डर से हटा दी जाएगी। फिर वह सिर्फ़ इस डिवाइस के वॉल्ट में रहेगी। Ordo अनइंस्टॉल करने से पहले उसे वापस लाएँ।</item>
-        <item quantity="other">%1$d फ़ाइलें एन्क्रिप्ट होंगी और उनके फ़ोल्डर से हटा दी जाएँगी। फिर वे सिर्फ़ इस डिवाइस के वॉल्ट में रहेंगी। Ordo अनइंस्टॉल करने से पहले उन्हें वापस लाएँ।</item>
+        <item quantity="one">%1$d फ़ाइल एन्क्रिप्ट होगी और उसके फ़ोल्डर से हटा दी जाएगी। फिर वह सिर्फ़ इस डिवाइस के वॉल्ट में रहेगी। Ordo अनइंस्टॉल करने से पहले उसे रीस्टोर कर लें।</item>
+        <item quantity="other">%1$d फ़ाइलें एन्क्रिप्ट होंगी और उनके फ़ोल्डर से हटा दी जाएंगी। फिर वे सिर्फ़ इस डिवाइस के वॉल्ट में रहेंगी। Ordo अनइंस्टॉल करने से पहले उन्हें रीस्टोर कर लें।</item>
     </plurals>
     <plurals name="backup_vault_summary_format">
         <item quantity="one">%1$d फ़ाइल, सिर्फ़ पासवर्ड से</item>
@@ -358,16 +358,16 @@
         <item quantity="other">%1$d आइटम को ट्रैश में भेजें?</item>
     </plurals>
     <plurals name="trash_delete_message_format">
-        <item quantity="one">%1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
-        <item quantity="other">%1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="one">%1$d आइटम हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d आइटम हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
     </plurals>
     <plurals name="trash_empty_message_format">
-        <item quantity="one">ट्रैश का %1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
-        <item quantity="other">ट्रैश के सभी %1$d आइटम हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="one">ट्रैश का %1$d आइटम हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">ट्रैश के सभी %1$d आइटम हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
     </plurals>
     <plurals name="file_job_restore_renamed_count">
-        <item quantity="one">%1$d फ़ाइल नए नाम से बहाल की गई, क्योंकि उसका नाम पहले से मौजूद था।</item>
-        <item quantity="other">%1$d फ़ाइलें नए नामों से बहाल की गईं, क्योंकि उनके नाम पहले से मौजूद थे।</item>
+        <item quantity="one">%1$d फ़ाइल नए नाम से रीस्टोर की गई, क्योंकि उसका नाम पहले से मौजूद था।</item>
+        <item quantity="other">%1$d फ़ाइलें नए नामों से रीस्टोर की गईं, क्योंकि उनके नाम पहले से मौजूद थे।</item>
     </plurals>
     <plurals name="analysis_duplicate_header_format">
         <item quantity="one">%1$d कॉपी · %2$s जगह खाली हो सकती है</item>
@@ -378,8 +378,8 @@
         <item quantity="other">%1$d फ़ाइलें (%2$s) ट्रैश में भेजें?</item>
     </plurals>
     <plurals name="analysis_delete_message_format">
-        <item quantity="one">%1$d फ़ाइल (%2$s) हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
-        <item quantity="other">%1$d फ़ाइलें (%2$s) हमेशा के लिए मिटाएँ? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="one">%1$d फ़ाइल (%2$s) हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
+        <item quantity="other">%1$d फ़ाइलें (%2$s) हमेशा के लिए डिलीट करें? यह पहले जैसा नहीं किया जा सकता।</item>
     </plurals>
     <plurals name="home_apps_summary">
         <item quantity="one">%1$d ऐप</item>
@@ -406,8 +406,8 @@
         <item quantity="other">%1$,d छोड़ी गईं।</item>
     </plurals>
     <plurals name="file_job_done_renamed_format">
-        <item quantity="one">%1$,d नाम बदला गया, क्योंकि कुछ वर्ण वहाँ मान्य नहीं हैं।</item>
-        <item quantity="other">%1$,d नाम बदले गए, क्योंकि कुछ वर्ण वहाँ मान्य नहीं हैं।</item>
+        <item quantity="one">%1$,d नाम बदला गया, क्योंकि कुछ कैरेक्टर वहाँ मान्य नहीं हैं।</item>
+        <item quantity="other">%1$,d नाम बदले गए, क्योंकि कुछ कैरेक्टर वहाँ मान्य नहीं हैं।</item>
     </plurals>
     <plurals name="trash_undo_message">
         <item quantity="one">%1$d आइटम ट्रैश में भेजा गया</item>
@@ -430,8 +430,8 @@
         <item quantity="other">%1$d वीडियो ट्रैश में भेजें?</item>
     </plurals>
     <plurals name="video_library_delete_title_format">
-        <item quantity="one">%1$d वीडियो मिटाएँ?</item>
-        <item quantity="other">%1$d वीडियो मिटाएँ?</item>
+        <item quantity="one">%1$d वीडियो डिलीट करें?</item>
+        <item quantity="other">%1$d वीडियो डिलीट करें?</item>
     </plurals>
     <plurals name="video_signal_channels_downmix_format">
         <item quantity="one">%1$s → Android %2$d चैनल में डाउनमिक्स करता है</item>
@@ -446,27 +446,27 @@
         <item quantity="other">%1$s ms · %2$s ms, पिछले सेकंड में %3$d बफ़र</item>
     </plurals>
     <plurals name="duplicate_permanent_many">
-        <item quantity="one">%1$d कॉपी हमेशा के लिए हटाएँ?</item>
-        <item quantity="other">%1$d कॉपी हमेशा के लिए हटाएँ?</item>
+        <item quantity="one">%1$d कॉपी हमेशा के लिए डिलीट करें?</item>
+        <item quantity="other">%1$d कॉपियाँ हमेशा के लिए डिलीट करें?</item>
     </plurals>
     <plurals name="duplicate_trash_many">
-        <item quantity="one">%1$d कॉपी ट्रैश में डालें?</item>
-        <item quantity="other">%1$d कॉपी ट्रैश में डालें?</item>
+        <item quantity="one">%1$d कॉपी ट्रैश में भेजें?</item>
+        <item quantity="other">%1$d कॉपियाँ ट्रैश में भेजें?</item>
     </plurals>
     <plurals name="duplicate_mixed">
-        <item quantity="one">%1$d कॉपी हटाएँ?</item>
-        <item quantity="other">%1$d कॉपी हटाएँ?</item>
+        <item quantity="one">%1$d कॉपी डिलीट करें?</item>
+        <item quantity="other">%1$d कॉपियाँ डिलीट करें?</item>
     </plurals>
     <plurals name="duplicate_more">
-        <item quantity="one">और %1$d समूह</item>
-        <item quantity="other">और %1$d समूह</item>
+        <item quantity="one">और %1$d</item>
+        <item quantity="other">और %1$d</item>
     </plurals>
     <plurals name="duplicate_deleted_many">
-        <item quantity="one">%1$d कॉपी हटा दी गईं। हर समूह में एक रहेगी।</item>
-        <item quantity="other">%1$d कॉपी हटा दी गईं। हर समूह में एक रहेगी।</item>
+        <item quantity="one">%1$d कॉपी डिलीट की गई। हर समूह में एक रहेगी।</item>
+        <item quantity="other">%1$d कॉपियाँ डिलीट की गईं। हर समूह में एक रहेगी।</item>
     </plurals>
     <plurals name="duplicate_deleted_mixed">
-        <item quantity="one">%1$d कॉपी हटा दी गईं, जिनमें से %2$d हमेशा के लिए। हर समूह में एक रहेगी।</item>
-        <item quantity="other">%1$d कॉपी हटा दी गईं, जिनमें से %2$d हमेशा के लिए। हर समूह में एक रहेगी।</item>
+        <item quantity="one">%1$d कॉपी डिलीट की गई, %2$d हमेशा के लिए। हर समूह में एक रहेगी।</item>
+        <item quantity="other">%1$d कॉपियाँ डिलीट की गईं, जिनमें से %2$d हमेशा के लिए। हर समूह में एक रहेगी।</item>
     </plurals>
 </resources>

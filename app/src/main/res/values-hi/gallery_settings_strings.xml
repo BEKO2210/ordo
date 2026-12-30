@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Ordo Images' settings (settings_pictures.xml); the names of the sections and of the export choices are in their own files. -->
 <resources>
-    <string name="settings_pictures_start">शुरुआत करें</string>
+    <string name="settings_pictures_start">इससे शुरू करें</string>
     <string name="settings_pictures_start_last">जहां छोड़ा था</string>
     <string name="settings_pictures_size">तस्वीरों का आकार</string>
     <string name="settings_pictures_size_small">छोटा</string>
@@ -16,6 +16,6 @@
     <string name="settings_pictures_hide_hint">टिक किए गए एल्बम टाइमलाइन और एल्बम सूची में नहीं दिखते। कुछ भी मिटाया नहीं जाता: खोज, फ़ाइल मैनेजर और दूसरे ऐप तस्वीरें अब भी ढूंढ लेते हैं।</string>
     <string name="gallery_all_hidden">सभी एल्बम छिपे हुए हैं। आप उन्हें सेटिंग में फिर से दिखा सकते हैं।</string>
     <string name="settings_pictures_export">एक्सपोर्ट की गई कॉपी</string>
-    <string name="settings_pictures_strip_on">कॉपी नहीं बताती कि तस्वीर कहां और किससे ली गई</string>
+    <string name="settings_pictures_strip_on">कॉपी में यह जानकारी नहीं होती कि तस्वीर कहाँ और किस डिवाइस से ली गई</string>
     <string name="settings_pictures_strip_off">कॉपी में लोकेशन और कैमरा विवरण बने रहते हैं</string>
 </resources>

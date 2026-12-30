@@ -4,8 +4,8 @@
 <resources>
     <string name="page_settings_appearance">Цвета, тёмная тема, язык</string>
     <string name="page_settings_launcher_icons">Значки приложений и их цвета</string>
-    <string name="page_settings_storage">Хранилища и закладки</string>
-    <string name="page_settings_trash">Сколько хранится удалённое</string>
+    <string name="page_settings_storage">Места хранения и закладки</string>
+    <string name="page_settings_trash">Срок хранения удалённых файлов</string>
     <string name="page_form_address">Адрес</string>
     <string name="page_form_host">Адрес сервера</string>
     <string name="page_form_sign_in_with">Способ входа</string>

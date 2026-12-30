@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">文字サイズ</string>
     <string name="text_editor_indent">インデント</string>
     <string name="text_editor_outdent">インデント解除</string>
-    <string name="text_editor_draft_lost">このウィンドウの保存していないテキストはもうありません。別のウィンドウで保存または破棄されたか、控えておけませんでした。続ける前にファイルを確認してください。</string>
+    <string name="text_editor_draft_lost">このウィンドウの保存していないテキストはもうありません。別のウィンドウで保存または破棄されたか、保持できませんでした。続ける前にファイルを確認してください。</string>
     <string name="text_editor_plain">テキスト</string>
     <string name="text_editor_formatted">整形表示</string>
     <string name="text_editor_beside">テキストと整形表示を並べて表示</string>
@@ -35,7 +35,7 @@
     <string name="text_editor_smaller">小さく</string>
     <string name="text_editor_wrong">ここに誤りがあります</string>
     <string name="text_editor_bracket_open">このかっこに対応する閉じかっこがありません</string>
-    <string name="text_editor_bracket_close">このかっこはここに合いません</string>
+    <string name="text_editor_bracket_close">このかっこに対応する開きかっこがありません</string>
     <string name="text_editor_tag_open">終了タグ &lt;/%1$s&gt; がありません</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; の開始タグがありません</string>
     <string name="text_editor_rows_more">先頭2,000行のみ・全行は「テキスト」へ</string>
@@ -48,14 +48,14 @@
     <string name="text_editor_open_link">このリンクを開きますか？</string>
     <string name="text_editor_draft_back">保存していない変更が戻りました</string>
     <string name="text_editor_draft_ask">このファイルには保存していないテキストがあり、その後ファイルが変更された可能性があります。どちらを選んでも何も削除されません。テキストは Ordo Text の「未保存」にあります。</string>
-    <string name="text_editor_draft_show">テキストを表示</string>
+    <string name="text_editor_draft_show">未保存のテキストを表示</string>
     <string name="text_editor_draft_file">現在のファイル</string>
     <string name="text_editor_draft_more">このファイルには、保存していないテキストがほかにもあります。Ordo Text の「未保存」にあります。</string>
-    <string name="text_editor_draft_failed">保存していないテキストを控えておけませんでした。閉じる前にファイルを保存してください。</string>
-    <string name="text_editor_draft_older">最後に入力した内容を控えておけませんでした。これは保存していないテキストの古い版です。</string>
+    <string name="text_editor_draft_failed">未保存のテキストを保持できませんでした。閉じる前にファイルを保存してください。</string>
+    <string name="text_editor_draft_older">最後に入力した内容を保持できませんでした。これは保存していないテキストの古いバージョンです。</string>
     <string name="text_editor_size_limit">Ordo Text が保存できるテキストは 1 MB までです。このテキストはそれに近いか、すでに超えています。失われたものはありません。短くするか、一部を別のファイルに移してください。</string>
-    <string name="text_editor_draft_not_its">このファイルではない</string>
-    <string name="text_editor_drafts_left">このほかに確認するテキスト: %1$d</string>
+    <string name="text_editor_draft_not_its">別のファイルのもの</string>
+    <string name="text_editor_drafts_left">このほかに確認するテキスト：%1$d</string>
     <string name="text_editor_draft_undeleted">保存していないテキストを削除できませんでした。「未保存」に残ります。</string>
     <string name="text_home_notes">メモ</string>
     <string name="text_home_code">コード</string>
@@ -63,17 +63,17 @@
     <string name="text_open_ordo">Ordo を開く</string>
     <string name="text_home_no_notes">メモはまだありません</string>
     <string name="text_home_no_code">コード、データ、ログのファイルはありません</string>
-    <string name="text_home_no_folders">テキストを含むフォルダーはありません</string>
+    <string name="text_home_no_folders">テキストを含むフォルダはありません</string>
     <string name="text_home_all">すべて</string>
     <string name="text_home_all_texts">すべてのテキスト</string>
     <string name="text_home_show_all">すべて表示</string>
     <string name="text_home_less">表示を減らす</string>
     <string name="text_home_descending">降順</string>
-    <string name="text_home_folders">フォルダー</string>
+    <string name="text_home_folders">フォルダ</string>
     <string name="text_home_edited">最近編集したもの</string>
     <string name="text_home_line">%1$s 行目</string>
     <string name="text_home_access">Ordo がテキストを見つけられるように、ストレージへのアクセスを許可してください。</string>
-    <string name="text_home_empty">この端末にはまだテキストがありません。プラスをタップして書き始めましょう。</string>
+    <string name="text_home_empty">この端末にはまだテキストがありません。＋ボタンをタップして書き始めましょう。</string>
     <string name="text_home_search_hint">名前と本文を検索</string>
     <string name="text_home_new">新しいテキスト</string>
     <string name="text_home_new_name">新しいメモ</string>
@@ -86,7 +86,7 @@
     <plurals name="text_home_count">
         <item quantity="other">%d 件のテキスト</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Ordo Text に、このファイルのもの、またはその可能性がある保存していないテキストがあります。保存するか破棄してから、もう一度お試しください。</string>
-    <string name="text_editor_link_unseen">このリンクは開きません。アドレスが行き先を隠しています。</string>
-    <string name="text_editor_link_host">行き先：%1$s</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text に、このファイルの未保存テキスト、またはその可能性があるテキストがあります。保存するか破棄してから、もう一度お試しください。</string>
+    <string name="text_editor_link_unseen">アドレスからリンク先を確認できないため、このリンクは開きません。</string>
+    <string name="text_editor_link_host">リンク先：%1$s</string>
 </resources>

@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
 <resources>
-    <string name="video_look_also_started">Aussi commencés</string>
+    <string name="video_look_also_started">Déjà commencés</string>
     <string name="video_look_lock">Verrouiller</string>
     <string name="video_look_rotate">Pivoter</string>
     <string name="video_look_voices_summary">Rend les voix plus fortes que la musique et les bruits</string>

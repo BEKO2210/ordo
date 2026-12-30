@@ -7,7 +7,6 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from website import commands, generate_site as site, scenes
@@ -141,23 +140,19 @@ class SceneTest(unittest.TestCase):
                 self.assertEqual(len(name), len(masked))
 
     def test_portrait_has_three_steps_one_hint_and_the_actual_edit_values(self):
-        for release in ("1.3.10", "1.4.0"):
-            for i, lang in enumerate(site.LANGS):
-                with patch.object(site, "RELEASED", release):
-                    page = scenes.portrait(site.Page("gallery", lang, []))
-                    self.assertEqual(page, scenes.portrait(site.Page("home", lang, [])))
-                steps, details = page.split("<details>")
-                self.assertEqual(steps.count("<li>"), 3)
-                self.assertEqual(steps.count('class="compare-hint"'), 1)
-                self.assertNotIn('class="cue"', page)
-                self.assertIn(("Hals, Hemd und Haare", "neck, shirt and hair")[i], steps)
-                self.assertIn(("+1,6", "+1.6")[i], steps.split("<ol>")[1])
-                for n in ("+0.75", "+0.95", "+0.55"):
-                    self.assertIn(n if i else n.replace(".", ","), details)
-                preview = release == "1.3.10"
-                self.assertEqual(preview, ("Radialer Verlauf", "Radial gradient")[i] in steps)
-                self.assertIn(("Nur ein Teil", "Only a part")[i], details if preview else steps)
-                self.assertEqual(preview, ("Mit 1.4.0", "Coming with 1.4.0")[i] in details)
+        for i, lang in enumerate(site.LANGS):
+            page = scenes.portrait(site.Page("gallery", lang, []))
+            self.assertEqual(page, scenes.portrait(site.Page("home", lang, [])))
+            steps, details = page.split("<details>")
+            self.assertEqual(steps.count("<li>"), 3)
+            self.assertEqual(steps.count('class="compare-hint"'), 1)
+            self.assertNotIn('class="cue"', page)
+            self.assertIn(("Hals, Hemd und Haare", "neck, shirt and hair")[i], steps)
+            self.assertIn(("+1,6", "+1.6")[i], steps.split("<ol>")[1])
+            for n in ("+0.75", "+0.95", "+0.55"):
+                self.assertIn(n if i else n.replace(".", ","), details)
+            self.assertNotIn(("Radialer Verlauf", "Radial gradient")[i], steps)
+            self.assertIn(("Nur ein Teil", "Only a part")[i], steps)
 
     def test_masks_and_sliders_have_a_static_fallback(self):
         for lang in site.LANGS:

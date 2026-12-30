@@ -29,8 +29,8 @@
     <string name="text_editor_rule">Séparateur</string>
     <string name="text_editor_code_block">Bloc de code</string>
     <string name="text_editor_brackets">Crochets</string>
-    <string name="text_editor_comment">Note</string>
-    <string name="text_editor_signs">Signes</string>
+    <string name="text_editor_comment">Commentaire</string>
+    <string name="text_editor_signs">Caractères</string>
     <string name="text_editor_bigger">Plus grand</string>
     <string name="text_editor_smaller">Plus petit</string>
     <string name="text_editor_wrong">Quelque chose ne va pas ici</string>
@@ -53,7 +53,7 @@
     <string name="text_editor_draft_more">Il existe un autre texte non enregistré pour ce fichier. Vous le trouverez dans Ordo Text sous « Non enregistré ».</string>
     <string name="text_editor_draft_failed">Votre texte non enregistré n’a pas pu être conservé. Enregistrez le fichier avant de le quitter.</string>
     <string name="text_editor_draft_older">Ce que vous avez écrit en dernier n’a pas pu être conservé : voici une version plus ancienne de votre texte non enregistré.</string>
-    <string name="text_editor_size_limit">Ordo Text enregistre des textes de 1 Mo maximum, et celui-ci est presque aussi grand ou plus grand. Rien n’est perdu : raccourcissez-le ou déplacez-en une partie dans un autre fichier.</string>
+    <string name="text_editor_size_limit">Ordo Text enregistre des textes de 1 Mo maximum, et celui-ci atteint presque cette limite ou la dépasse. Rien n’est perdu : raccourcissez-le ou déplacez-en une partie dans un autre fichier.</string>
     <string name="text_editor_draft_not_its">Autre fichier</string>
     <string name="text_editor_drafts_left">Autres textes à vérifier : %1$d</string>
     <string name="text_editor_draft_undeleted">Le texte non enregistré n’a pas pu être supprimé. Il reste sous « Non enregistré ».</string>
@@ -73,22 +73,22 @@
     <string name="text_home_edited">Modifiés récemment</string>
     <string name="text_home_line">Ligne %1$s</string>
     <string name="text_home_access">Autorisez l’accès au stockage pour qu’Ordo trouve vos textes.</string>
-    <string name="text_home_empty">Aucun texte sur cet appareil pour l’instant. Touchez le plus pour en écrire un.</string>
+    <string name="text_home_empty">Aucun texte sur cet appareil pour l’instant. Appuyez sur le bouton + pour en écrire un.</string>
     <string name="text_home_search_hint">Rechercher dans les noms et les textes</string>
     <string name="text_home_new">Nouveau texte</string>
     <string name="text_home_new_name">Nouvelle note</string>
     <string name="text_home_discard_message">Ce que vous avez écrit sans l’enregistrer sera perdu. Le fichier reste tel quel.</string>
     <string name="navigation_text_subtitle">Notes et code</string>
     <string name="launcher_text_summary">Icône pour ouvrir les textes</string>
-    <string name="settings_text_wrap_summary">Désactivé : les longues lignes continuent sur le côté</string>
+    <string name="settings_text_wrap_summary">Désactivé : les longues lignes défilent horizontalement</string>
     <string name="settings_text_remember">Mémoriser les textes modifiés</string>
-    <string name="settings_text_remember_summary">« Modifiés récemment » vous ramène à la ligne où vous étiez. Les fichiers masqués et ceux du coffre-fort n’y figurent jamais.</string>
+    <string name="settings_text_remember_summary">« Modifiés récemment » vous ramène à la ligne où vous étiez. Les fichiers cachés et ceux du coffre-fort n’y figurent jamais.</string>
     <plurals name="text_home_count">
         <item quantity="one">%d texte</item>
         <item quantity="many">%d textes</item>
         <item quantity="other">%d textes</item>
     </plurals>
     <string name="file_job_reason_unsaved_text">Ordo Text contient un texte non enregistré qui appartient à ce fichier, ou pourrait lui appartenir. Enregistrez-le ou abandonnez-le, puis réessayez.</string>
-    <string name="text_editor_link_unseen">Ce lien n’est pas ouvert : son adresse cache où il mène.</string>
+    <string name="text_editor_link_unseen">Ce lien n’a pas été ouvert : son adresse masque sa destination.</string>
     <string name="text_editor_link_host">Mène à %1$s</string>
 </resources>

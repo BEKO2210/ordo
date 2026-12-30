@@ -5,7 +5,7 @@
     <string name="page_settings_appearance">रंग, डार्क मोड, भाषा</string>
     <string name="page_settings_launcher_icons">ऐप आइकन और उनके रंग</string>
     <string name="page_settings_storage">जगहें और बुकमार्क</string>
-    <string name="page_settings_trash">मिटाई फ़ाइलें कब तक रहती हैं</string>
+    <string name="page_settings_trash">डिलीट की गई फ़ाइलें कितने समय तक रहती हैं</string>
     <string name="page_form_address">पता</string>
     <string name="page_form_host">सर्वर का पता</string>
     <string name="page_form_sign_in_with">साइन-इन का तरीका</string>
