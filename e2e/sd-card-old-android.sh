@@ -55,7 +55,8 @@ gone() { ! a shell "ls -A $CARD" | tr -d '\r' | grep -Fxq "$1"; }
 a shell pm clear "$PKG" >/dev/null
 a shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE
 a shell pm grant "$PKG" android.permission.WRITE_EXTERNAL_STORAGE
-launch
+# After cleared data the welcome pages come a moment after the home screen.
+open_app; eventually 15 on home.OnboardingActivity; skip_onboarding; guard
 
 # 1. Opening and reading: no root, no question.
 for _ in 1 2 3 4 5 6; do ui has "$SD" && break; swipe_up; done
