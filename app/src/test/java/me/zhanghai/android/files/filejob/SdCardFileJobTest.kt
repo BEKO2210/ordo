@@ -883,6 +883,24 @@ class SdCardFileJobTest : FileJobTestBase() {
         }
     }
 
+    /** As from another app's folder or a second card: the system cannot move there, the bytes are copied. */
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileMovingByCopyLeavesNoHalfFile() {
+        prepareForKills()
+        provider.canMove = false
+        for (name in listOf("x.txt", "new.txt")) {
+            file("DCIM/a/$name", "the new content", card)
+            killAtEveryChange(
+                folders + setOf("DCIM/a/x.txt", "DCIM/a/new.txt", "DCIM/b/x.txt", "DCIM/b/new.txt"),
+                setOf("the new content"),
+                { files ->
+                    "a half file".takeIf { (files - folders).values.any { it !in listOf("the new content", "the old content") } }
+                }
+            ) { MoveFileJob(listOf(direct("DCIM/a/$name")), direct("DCIM/b")).runJobOk(replace()) }
+        }
+    }
+
     @Test
     @Config(sdk = [28])
     fun aKillWhileMovingOverAFileLosesNeither() {
