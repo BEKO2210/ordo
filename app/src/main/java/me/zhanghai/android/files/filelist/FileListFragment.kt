@@ -49,6 +49,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.ActionMenuView
@@ -111,10 +112,13 @@ import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
@@ -157,6 +161,7 @@ import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
+import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -202,6 +207,7 @@ import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.createOpenIntent
+import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
@@ -219,6 +225,8 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.takeIfNotEmpty
+import me.zhanghai.android.files.util.undisguised
+import me.zhanghai.android.files.util.utf8Prefix
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withChooser
@@ -242,7 +250,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     OpenArchiveDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
     BatchRenameDialogFragment.Listener,
-    RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
+    RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener, CreateLinkDialogFragment.Listener,
     CreateDirectoryDialogFragment.Listener, NavigateToPathDialogFragment.Listener,
     NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionRationaleDialogFragment.Listener,
@@ -253,6 +261,14 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     private val pickTransferTargetLauncher = registerForActivityResult(
         FileListActivity.OpenDirectoryContract(), this::onTransferTargetPicked
+    )
+
+    /** While its target is picked: a new target for the link file (true), or a new link file in the folder. */
+    private var pendingLink: Pair<Boolean, Path>? = null
+    private var linkJob: Job? = null
+
+    private val pickLinkTargetLauncher = registerForActivityResult(
+        FileListActivity.PickLinkTargetContract(), this::onLinkTargetPicked
     )
 
     private val requestAllFilesAccessLauncher = registerForActivityResult(
@@ -367,6 +383,9 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             @Suppress("UNCHECKED_CAST")
             pendingTransfer = ProcessMemory.get(token) as Pair<Boolean, List<Path>>?
         }
+        savedInstanceState?.getString(STATE_LINK_PATH)?.let {
+            pendingLink = savedInstanceState.getBoolean(STATE_LINK_REPLACE) to Paths.get(URI.create(it))
+        }
         // A rotation must not scroll back to and reselect the file the user already moved on from.
         focusHandled = savedInstanceState?.getBoolean(STATE_FOCUS_HANDLED) ?: false
     }
@@ -382,6 +401,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             outState.putString(STATE_CURRENT_PATH, viewModel.currentPath.toUri().toString())
             viewModel.searchState.takeIf { it.isSearching }
                 ?.let { outState.putString(STATE_SEARCH_QUERY, it.query) }
+        }
+        pendingLink?.let { (replace, path) ->
+            outState.putBoolean(STATE_LINK_REPLACE, replace)
+            outState.putString(STATE_LINK_PATH, path.toUri().toString())
         }
         pendingTransfer?.let { transfer ->
             val (copy, paths) = transfer
@@ -547,6 +570,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             when (it.id) {
                 R.id.action_create_file -> showCreateFileDialog()
                 R.id.action_create_directory -> showCreateDirectoryDialog()
+                R.id.action_create_link -> pickLinkTarget(false, viewModel.currentPath)
             }
             // Returning false causes the speed dial to close without animation.
             //return false
@@ -632,6 +656,9 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         label
                     )
                 }
+                FileListActivity.ACTION_PICK_LINK_TARGET -> if (isOwnStart) {
+                    pickOptions = PickOptions(PickOptions.Mode.LINK_TARGET, null, false, emptyList(), false, false)
+                }
                 ACTION_VIEW_DOWNLOADS ->
                     path = Paths.get(
                         Environment.getExternalStoragePublicDirectory(
@@ -672,6 +699,9 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             }
         }
         viewModel.currentPathLiveData.observe(viewLifecycleOwner) { onCurrentPathChanged(it) }
+        if (savedInstanceState == null && isOwnStart && args.intent.hasExtra(FileListActivity.EXTRA_OPEN_LINK)) {
+            focusPath?.let(::openLink)
+        }
         viewModel.searchViewExpandedLiveData.observe(viewLifecycleOwner) {
             onSearchViewExpandedChanged(it)
         }
@@ -1079,7 +1109,15 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     private val canCreateHere: Boolean
         get() = !isVirtualList && viewModel.currentPathLiveData.value?.fileSystem?.isReadOnly != true
 
+    /** Link files are written by the local file system only. */
+    private val canCreateLinkHere: Boolean
+        get() = canCreateHere && viewModel.pickOptions == null && viewModel.currentPathLiveData.value?.isLinuxPath == true
+
     private fun updateSpeedDial() {
+        if (!canCreateLinkHere) binding.speedDialView.removeActionItemById(R.id.action_create_link)
+        else if (binding.speedDialView.actionItems.none { it.id == R.id.action_create_link }) {
+            binding.speedDialView.inflate(R.menu.file_list_speed_dial)
+        }
         binding.speedDialView.isVisible = canCreateHere && !emptyHidesSpeedDial &&
             !requireView().findViewById<View>(R.id.selectionBar).isVisible
     }
@@ -1191,8 +1229,13 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             }
             PopupMenu(button.context, button).apply {
                 inflate(R.menu.file_list_speed_dial)
+                menu.findItem(R.id.action_create_link).isVisible = canCreateLinkHere
                 setOnMenuItemClickListener {
-                    if (it.itemId == R.id.action_create_file) showCreateFileDialog() else showCreateDirectoryDialog()
+                    when (it.itemId) {
+                        R.id.action_create_file -> showCreateFileDialog()
+                        R.id.action_create_link -> pickLinkTarget(false, viewModel.currentPath)
+                        else -> showCreateDirectoryDialog()
+                    }
                     true
                 }
             }.show()
@@ -1843,6 +1886,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 PickOptions.Mode.CREATE_FILE -> getString(R.string.file_list_title_create_file)
                 PickOptions.Mode.OPEN_DIRECTORY ->
                     getQuantityString(R.plurals.file_list_title_open_directory, count)
+                PickOptions.Mode.LINK_TARGET -> getString(R.string.file_list_title_link_target)
             }
         }
         requireActivity().title = title
@@ -1959,7 +2003,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             overlayActionMode.setMenuResource(R.menu.file_list_pick)
             val menu = overlayActionMode.menu
             val isOpen = when (pickOptions.mode) {
-                PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_DIRECTORY -> true
+                PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_DIRECTORY, PickOptions.Mode.LINK_TARGET -> true
                 PickOptions.Mode.CREATE_FILE -> false
             }
             menu.findItem(R.id.action_open).isVisible = isOpen
@@ -2414,7 +2458,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     menu.findItem(R.id.action_open).isVisible = false
                     createMenuItem.isVisible = true
                 }
-                PickOptions.Mode.OPEN_DIRECTORY -> {
+                PickOptions.Mode.OPEN_DIRECTORY, PickOptions.Mode.LINK_TARGET -> {
                     val path = viewModel.currentPath
                     val navigationRoot = NavigationRootMapLiveData.valueCompat[path]
                     val name = navigationRoot?.getName(requireContext()) ?: path.name
@@ -2593,11 +2637,15 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 navigateTo(file.path)
             } else {
                 when (pickOptions.mode) {
-                    PickOptions.Mode.OPEN_FILE -> pickFiles(fileItemSetOf(file))
+                    PickOptions.Mode.OPEN_FILE, PickOptions.Mode.LINK_TARGET -> pickFiles(fileItemSetOf(file))
                     PickOptions.Mode.CREATE_FILE -> confirmReplaceFile(file)
                     PickOptions.Mode.OPEN_DIRECTORY -> {}
                 }
             }
+            return
+        }
+        if (file.isOrdoLink) {
+            openLink(file.path)
             return
         }
         if (file.mimeType.isApk) {
@@ -2665,7 +2713,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         openFileWithIntent(file, true)
     }
 
-    private fun openFileWithIntent(file: FileItem, withChooser: Boolean) {
+    private fun openFileWithIntent(file: FileItem, withChooser: Boolean, isReadOnly: Boolean = false) {
         val path = file.path
         val mimeType = file.mimeType
         if (path.isArchivePath) {
@@ -2673,7 +2721,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         } else {
             // A kind the user handed to other apps opens like a type Ordo has no viewer for (#497).
             val own = !withChooser && !OpenWith.handsOver(requireContext(), path, mimeType)
-            val intent = path.createOpenIntent(mimeType)
+            val intent = (if (isReadOnly) path.fileProviderUri.createViewIntent(mimeType) else path.createOpenIntent(mimeType))
                 .apply {
                     // Token only after the intent is explicit. The chooser and other image apps must not see it.
                     if (own && mimeType.isImage) {
@@ -2932,6 +2980,106 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         FileJobService.create(path, false, requireContext())
     }
 
+    private fun pickLinkTarget(replace: Boolean, path: Path) {
+        pendingLink = replace to path
+        pickLinkTargetLauncher.launch(viewModel.currentPath)
+    }
+
+    private fun onLinkTargetPicked(target: Path?) {
+        val (replace, path) = pendingLink ?: return
+        pendingLink = null
+        target ?: return
+        val context = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val isAllowed = runInterruptible(Dispatchers.IO) {
+                OrdoLink.isAllowed(target, context) && OrdoLink.format(target).size <= OrdoLink.MAX_BYTES
+            }
+            viewLifecycleOwner.lifecycle.withStarted {
+                if (!isAllowed) {
+                    showToast(R.string.link_target_not_allowed)
+                } else if (replace) {
+                    FileJobService.writeLink(path, target, true, context)
+                } else {
+                    val name = NavigationRootMapLiveData.valueCompat[target]?.getName(context) ?: target.name
+                    val ending = OrdoLink.EXTENSION
+                    CreateLinkDialogFragment.show(
+                        path, target, name.replace("/", "").utf8Prefix(255 - ending.length) + ending, this@FileListFragment
+                    )
+                }
+            }
+        }
+    }
+
+    override fun createLink(link: Path, target: Path) = FileJobService.writeLink(link, target, false, requireContext())
+
+    private fun openLink(link: Path) {
+        // A server may take its time: a second tap must not open the target twice.
+        if (linkJob?.isActive == true) return
+        val context = requireContext()
+        linkJob = viewLifecycleOwner.lifecycleScope.launch {
+            val result = runInterruptible(Dispatchers.IO) { OrdoLink.resolve(link, context) }
+            viewLifecycleOwner.lifecycle.withStarted {
+                when (result) {
+                    is OrdoLink.Result.Found -> openLinkTarget(result.file)
+                    OrdoLink.Result.Missing ->
+                        showLinkDialog(R.string.link_missing_title, R.string.link_missing_message, link)
+                    OrdoLink.Result.ServerUnreachable ->
+                        showLinkDialog(R.string.link_unreachable_title, R.string.link_unreachable_message, link)
+                    OrdoLink.Result.NotAllowed -> showLinkDialog(R.string.link_broken_title, R.string.link_broken_message)
+                }
+            }
+        }
+    }
+
+    private fun openLinkTarget(file: FileItem) {
+        // A folder gets a screen of its own: back leads to the folder the link lies in.
+        if (file.attributes.isDirectory) {
+            startActivity(FileListActivity.createViewIntent(file.path))
+            return
+        }
+        if (!leavesOrdo(file)) {
+            openFile(file)
+            return
+        }
+        // The link may be a stranger's: first say what another app or the installer is about to get.
+        val place = if (file.path.isArchivePath) file.path.archiveFile else file.path.parent
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.link_confirm_title)
+            .setMessage(
+                getString(
+                    R.string.link_confirm_message_format, file.name.undisguised(),
+                    place?.toUserFriendlyString().orEmpty().undisguised()
+                )
+            )
+            .setPositiveButton(R.string.apps_open) { _, _ ->
+                if (file.mimeType.isApk) openApk(file) else openFileWithIntent(file, false, isReadOnly = true)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Whether a tap on [file] ends in another app or the installer, not in one of Ordo's own screens. */
+    private fun leavesOrdo(file: FileItem): Boolean = when {
+        file.mimeType.isApk ->
+            !file.isListable || Settings.OPEN_APK_DEFAULT_ACTION.valueCompat != OpenApkDefaultAction.VIEW
+        file.isListable -> false
+        else -> OpenWith.kindOf(file.mimeType) == null ||
+            !file.path.isArchivePath && OpenWith.handsOver(requireContext(), file.path, file.mimeType)
+    }
+
+    private fun showLinkDialog(@StringRes title: Int, @StringRes message: Int, link: Path? = null) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setMessage(message)
+            .apply {
+                if (link?.isLinuxPath == true) {
+                    setPositiveButton(R.string.link_choose_target) { _, _ -> pickLinkTarget(true, link) }
+                    setNegativeButton(android.R.string.cancel, null)
+                } else setPositiveButton(android.R.string.ok, null)
+            }
+            .show()
+    }
+
     private fun showCreateDirectoryDialog() {
         CreateDirectoryDialogFragment.show(this)
     }
@@ -3151,6 +3299,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         private const val STATE_CURRENT_PATH = "current_path"
         private const val STATE_SEARCH_QUERY = "search_query"
         private const val STATE_FOCUS_HANDLED = "focus_handled"
+        private const val STATE_LINK_REPLACE = "link_replace"
+        private const val STATE_LINK_PATH = "link_path"
         private const val STATE_TRANSFER_PATHS = "transfer_paths"
         private const val STATE_TRANSFER_TOKEN = "transfer_token"
         private val SELECTION_BAR_ACTIONS = listOf(

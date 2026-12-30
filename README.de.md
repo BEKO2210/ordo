@@ -239,6 +239,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 
 - FTP, SFTP, SMB, WebDAV und ein eingebauter FTP-Server
 - Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
+- Verweise auf Ordner und Dateien: „+“ legt eine kleine `.ordolink`-Datei an, die einen anderen Ordner oder eine andere Datei öffnet; das Ziel wählst du durch Blättern. Kopieren, Verschieben, Löschen, Teilen und Sichern betreffen nur den Verweis. [Wie Verweise funktionieren](docs/ORDO-LINKS.md)
 <!-- /AUTO:features -->
 
 </details>

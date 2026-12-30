@@ -113,6 +113,7 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -1385,21 +1386,59 @@ private fun FileJob.copy(
 class CreateFileJob(private val path: Path, private val createDirectory: Boolean) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        create(writable(path), createDirectory)
+        val path = writable(path)
+        create(path) { if (createDirectory) path.createDirectory() else path.createFile() }
+    }
+}
+
+/** Makes the link file [link] to [target], or with [replace] gives an intact one a new target. */
+class WriteLinkJob(private val link: Path, private val target: Path, private val replace: Boolean) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val file = writable(link)
+        val (title, message) = if (replace) {
+            R.string.file_job_write_error_title to R.string.file_job_write_error_message_format
+        } else R.string.file_job_create_error_title to R.string.file_job_create_error_message_format
+        create(file, title, message) {
+            val before = if (replace) FileSnapshot.existing(file) else null
+            // For the user it is gone: what has this name now is not the link any more.
+            if (replace && OrdoLink.read(link) == null) throw NoSuchFileException(link.toString())
+            val content = File.createTempFile("link", null, service.cacheDir)
+            try {
+                content.writeBytes(OrdoLink.format(target))
+                // Takes the name only with the whole content on the disk, and without [replace] only when it is free. Under
+                // the name lock once more: another app may have put a file of its own there since it was read.
+                CopyPublication(file) {
+                    if (replace && !FileSnapshot.unchanged(file, before)) throw NoSuchFileException(link.toString())
+                }.run {
+                    if (file is LinuxPath) {
+                        LinuxCopyMove.copy(
+                            content.path.toByteString(), file.toByteString(),
+                            CopyOptions(replace, false, false, true, PROGRESS_INTERVAL_MILLIS, null), sync = true
+                        )
+                    } else {
+                        val options = if (replace) arrayOf(StandardCopyOption.REPLACE_EXISTING) else emptyArray()
+                        ForeignCopyMove.copy(Paths.get(content.path), file, *options, sync = true)
+                    }
+                }
+            } finally {
+                content.delete()
+            }
+            if (file is LinuxPath) LinuxCopyMove.syncDirectoryOf(file.toString())
+        }
     }
 }
 
 @Throws(IOException::class)
-private fun FileJob.create(path: Path, createDirectory: Boolean) {
+private fun FileJob.create(
+    path: Path, @StringRes title: Int = R.string.file_job_create_error_title,
+    @StringRes message: Int = R.string.file_job_create_error_message_format, make: () -> Unit
+) {
     var retry: Boolean
     do {
         retry = false
         try {
-            if (createDirectory) {
-                path.createDirectory()
-            } else {
-                path.createFile()
-            }
+            make()
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
@@ -1411,9 +1450,9 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
                 }
             }
             val result = showErrorDialog(
-                getString(R.string.file_job_create_error_title),
+                getString(title),
                 getString(
-                    R.string.file_job_create_error_message_format, getFileName(path), e.toUserMessage(service)
+                    message, getFileName(path), e.toUserMessage(service)
                 ),
                 getReadOnlyFileStore(path, e),
                 false,

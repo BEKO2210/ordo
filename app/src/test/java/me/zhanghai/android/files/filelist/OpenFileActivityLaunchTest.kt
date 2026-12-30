@@ -249,6 +249,20 @@ class OpenFileActivityLaunchTest {
         assertTrue(unavailableToastShown())
     }
 
+    /** "Recent" and the storage analysis: a link file went to other apps as an unknown type. */
+    @Test
+    fun aLinkFileOpensInTheListWhichKnowsHowOnlyForOrdoItself() {
+        val link = shared("Download/a.ordolink")
+        openAndWait(link, own = true)
+        val opened = started()!!
+        assertEquals(FileListActivity::class.java.name, opened.component!!.className)
+        assertEquals(Paths.get(link.canonicalPath).parent, opened.extraPath)
+        assertTrue(opened.hasExtra(FileListActivity.EXTRA_OPEN_LINK))
+        openAndWait(link)
+        assertNull(started())
+        assertTrue(unavailableToastShown())
+    }
+
     @Test
     fun recentAndShortcutArchivesAskInBothDesignsAndOpenOnlyAfterTheChoice() = withArchiveFiles {
         val file = shared("Download/pack.zip")

@@ -103,6 +103,9 @@ class FileListActivity : AppActivity() {
             createViewIntent(path.parent ?: path)
                 .putExtra(EXTRA_FOCUS_PATH, path.toUri().toString())
 
+        /** Opens the link file [link] from outside of a list, as a tap in its folder does. */
+        fun createOpenLinkIntent(link: Path): Intent = createShowInFolderIntent(link).putExtra(EXTRA_OPEN_LINK, true)
+
         fun createCategoryIntent(category: HomeCategory): Intent =
             own(FileListActivity::class.createIntent())
                 .putExtra(EXTRA_HOME_CATEGORY, category.name)
@@ -123,6 +126,10 @@ class FileListActivity : AppActivity() {
         const val EXTRA_SHOW_TOKEN = "me.zhanghai.android.files.extra.SHOW_TOKEN"
 
         const val EXTRA_HOME_CATEGORY = "me.zhanghai.android.files.extra.HOME_CATEGORY"
+
+        const val ACTION_PICK_LINK_TARGET = "me.zhanghai.android.files.intent.action.PICK_LINK_TARGET"
+
+        const val EXTRA_OPEN_LINK = "me.zhanghai.android.files.extra.OPEN_LINK"
 
         const val EXTRA_FOCUS_PATH = "me.zhanghai.android.files.extra.FOCUS_PATH"
     }
@@ -152,6 +159,14 @@ class FileListActivity : AppActivity() {
                     input.second?.let { putExtra(Intent.EXTRA_TITLE, it) }
                     input.third?.let { extraPath = it }
                 }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Path? =
+            if (resultCode == RESULT_OK) intent?.extraPath else null
+    }
+
+    class PickLinkTargetContract : ActivityResultContract<Path, Path?>() {
+        override fun createIntent(context: Context, input: Path): Intent =
+            own(FileListActivity::class.createIntent()).setAction(ACTION_PICK_LINK_TARGET).apply { extraPath = input }
 
         override fun parseResult(resultCode: Int, intent: Intent?): Path? =
             if (resultCode == RESULT_OK) intent?.extraPath else null

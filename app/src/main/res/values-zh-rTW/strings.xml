@@ -240,6 +240,19 @@
     <string name="file_create_archive_password">密碼（選填）</string>
     <string name="file_add_bookmark_success">已加入書籤</string>
     <string name="file_create_file_title">新檔案</string>
+    <string name="file_list_action_create_link">連結</string>
+    <string name="file_create_link_title">新連結</string>
+    <string name="file_list_title_link_target">連結目標</string>
+    <string name="link_target_not_allowed">連結不能指向那裡。</string>
+    <string name="link_missing_title">找不到目標</string>
+    <string name="link_missing_message">此連結指向的資料夾或檔案不在那裡。它可能已被移動、重新命名或刪除。</string>
+    <string name="link_unreachable_title">無法連線到伺服器</string>
+    <string name="link_unreachable_message">此連結指向的伺服器目前沒有回應。請稍後再試，或選擇新目標。</string>
+    <string name="link_broken_title">無法開啟連結</string>
+    <string name="link_broken_message">此連結已損壞，或指向 Ordo 不透過連結開啟的位置。</string>
+    <string name="link_choose_target">選擇新目標</string>
+    <string name="link_confirm_title">開啟此檔案？</string>
+    <string name="link_confirm_message_format">此連結指向的檔案會在其他應用程式或安裝程式中開啟。\n\n檔案：%1$s\n位置：%2$s</string>
     <string name="file_create_directory_title">新資料夾</string>
 
     <string name="file_list_title">檔案</string>

@@ -238,6 +238,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 
 - FTP, SFTP, SMB and WebDAV, plus a built-in FTP server
 - Root and Shizuku access, Linux permissions, symbolic links and SELinux context
+- Links to folders and files: “+” makes a small `.ordolink` file that opens another folder or file you pick by browsing. Copy, move, delete, share and backup only touch the link. [How links work](docs/en/ORDO-LINKS.md)
 
 **Make it yours**
 

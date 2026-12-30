@@ -138,6 +138,10 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             showToast(R.string.file_open_unavailable)
             return
         }
+        if (isOwnStart && path.name.endsWith(OrdoLink.EXTENSION, ignoreCase = true)) {
+            startActivitySafe(FileListActivity.createOpenLinkIntent(path))
+            return
+        }
         if (mimeType.isApk) {
             openApk(path)
             return

@@ -2020,4 +2020,17 @@
     <string name="ftp_password_copied">Contraseña copiada</string>
     <string name="ftp_password_unavailable">No se puede leer la contraseña de FTP. Vuelve a intentarlo más tarde o establece una contraseña nueva.</string>
     <string name="server_credentials_not_saved">No se han podido guardar los ajustes del servidor de forma segura. Los cambios podrían perderse al reiniciar la aplicación.</string>
+    <string name="file_list_action_create_link">Enlace</string>
+    <string name="file_create_link_title">Nuevo enlace</string>
+    <string name="file_list_title_link_target">Destino del enlace</string>
+    <string name="link_target_not_allowed">Un enlace no puede llevar ahí.</string>
+    <string name="link_missing_title">Destino no encontrado</string>
+    <string name="link_missing_message">La carpeta o el archivo al que lleva este enlace no está. Puede que se haya movido, renombrado o eliminado.</string>
+    <string name="link_unreachable_title">Servidor no accesible</string>
+    <string name="link_unreachable_message">El servidor al que lleva este enlace no responde ahora. Inténtalo más tarde o elige un nuevo destino.</string>
+    <string name="link_broken_title">No se puede abrir el enlace</string>
+    <string name="link_broken_message">Este enlace está dañado o lleva a un lugar que Ordo no abre mediante enlaces.</string>
+    <string name="link_choose_target">Elegir nuevo destino</string>
+    <string name="link_confirm_title">¿Abrir este archivo?</string>
+    <string name="link_confirm_message_format">Este enlace lleva a un archivo que se abre en otra aplicación o en el instalador.\n\nArchivo: %1$s\nUbicación: %2$s</string>
 </resources>

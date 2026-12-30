@@ -358,6 +358,10 @@ class FileJobService : Service() {
             startJob(CreateFileJob(path, createDirectory), context)
         }
 
+        fun writeLink(link: Path, target: Path, replace: Boolean, context: Context) {
+            startJob(WriteLinkJob(link, target, replace), context)
+        }
+
         fun delete(
             paths: List<Path>, context: Context, permanently: Boolean = false,
             finished: ((CommandRunner.Journal) -> Unit)? = null

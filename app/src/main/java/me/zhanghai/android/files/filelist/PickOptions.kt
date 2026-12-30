@@ -19,6 +19,8 @@ class PickOptions(
     enum class Mode {
         OPEN_FILE,
         CREATE_FILE,
-        OPEN_DIRECTORY
+        OPEN_DIRECTORY,
+        /** A file by a tap, or the folder that is open. */
+        LINK_TARGET
     }
 }
