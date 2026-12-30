@@ -7,10 +7,13 @@ import java.nio.ByteBuffer
 /** app/src/main/jni/ordopdf.c. Touched by the isolated process only: loading it into the app would load PDFium there. */
 internal object PdfiumNative {
     init { System.loadLibrary("ordopdf") }
-    external fun open(fd: Int): Long
+    external fun open(fd: Int, password: ByteArray?): Long
     external fun pageCount(document: Long): Int
     external fun openPage(document: Long, index: Int): Long
-    external fun draw(document: Long, pixels: ByteBuffer, width: Int, height: Int, color: Int): Boolean
+    external fun draw(document: Long, pixels: ByteBuffer, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int): Boolean
+    external fun links(document: Long, out: ByteBuffer): Int
+    external fun sizes(document: Long, out: ByteBuffer, count: Int): Boolean
+    external fun outline(document: Long, out: ByteBuffer): Int
     external fun text(document: Long, index: Int, out: ByteBuffer, room: Int): Int
     external fun close(document: Long)
 }
@@ -18,12 +21,19 @@ internal object PdfiumNative {
 internal class PdfiumEngine : PdfEngine {
     private var file: ParcelFileDescriptor? = null
     private var document = 0L
+    override var count = 0
+        private set
 
-    override fun open(file: ParcelFileDescriptor): Int {
+    override fun open(file: ParcelFileDescriptor, password: ByteArray?): Int {
         this.file = file
-        document = PdfiumNative.open(file.fd)
+        document = PdfiumNative.open(file.fd, password)
+        if (document == -1L) {
+            document = 0
+            throw PdfPasswordNeeded()
+        }
         require(document != 0L)
-        return PdfiumNative.pageCount(document).also { require(it > 0) }
+        count = PdfiumNative.pageCount(document).coerceAtMost(PDF_MAX_PAGES)
+        return count.also { require(it > 0) }
     }
 
     override fun pageSize(index: Int): Pair<Int, Int> {
@@ -33,8 +43,20 @@ internal class PdfiumEngine : PdfEngine {
         return (size ushr 32).toInt() to size.toInt()
     }
 
-    override fun draw(pixels: ByteBuffer, width: Int, height: Int, color: Int) {
-        check(document != 0L && PdfiumNative.draw(document, pixels, width, height, color))
+    override fun links(out: ByteBuffer): Int {
+        check(document != 0L)
+        return PdfiumNative.links(document, out)
+    }
+
+    override fun draw(pixels: ByteBuffer, part: PdfPart, color: Int) {
+        check(document != 0L && part.run { PdfiumNative.draw(document, pixels, width, height, x, y, fullWidth, fullHeight, color) })
+    }
+
+    override fun sizes(out: ByteBuffer) = check(document != 0L && PdfiumNative.sizes(document, out, count))
+
+    override fun outline(out: ByteBuffer): Int {
+        check(document != 0L)
+        return PdfiumNative.outline(document, out)
     }
 
     override fun text(index: Int, out: ByteBuffer): Int {

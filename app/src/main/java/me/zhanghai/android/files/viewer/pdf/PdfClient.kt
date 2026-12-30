@@ -14,6 +14,7 @@ import android.os.ResultReceiver
 import android.util.Base64
 import java.io.Closeable
 import java.io.IOException
+import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
@@ -26,6 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger
 internal const val PDF_PREVIEWS = false
 
 internal class PdfInvalid : IOException()
+internal class PdfPasswordNeeded : IOException()
 internal class PdfUnavailable : IOException()
 internal class PdfStopped : IOException()
 
@@ -159,6 +161,7 @@ internal class PdfClient(
         }
         return when (answer?.first) {
             PDF_INVALID -> throw PdfInvalid()
+            PDF_PASSWORD -> throw PdfPasswordNeeded()
             PDF_UNAVAILABLE -> { disconnect(false); throw PdfUnavailable() }
             PDF_STOPPED, null -> { disconnect(true); throw PdfStopped() }
             else -> answer.also { if (it.first <= 0) throw PdfInvalid() }
@@ -178,16 +181,16 @@ internal class PdfClient(
         if (link?.remote?.asBinder()?.isBinderAlive == false) disconnect(false)
         if (current === pages) return pages.count
         current = null
-        val count = request(preview) { open(pages.file, preview, it) }.first
+        val count = request(preview) { open(pages.file, pages.password, preview, it) }.first
         current = pages
         return count
     }
 
     @Synchronized
-    fun open(file: ParcelFileDescriptor, key: String?): PdfPages {
-        val pages = PdfPages(this, file, key)
+    fun open(file: ParcelFileDescriptor, key: String?, password: String? = null): PdfPages {
+        val pages = PdfPages(this, file, key, password?.toByteArray())
         try {
-            pages.count = marks.run(key) { select(pages, false) }
+            pages.count = marks.run(key) { select(pages, false) }.coerceAtMost(PDF_MAX_PAGES)
             viewers += pages
             return pages
         } catch (e: Throwable) {
@@ -199,15 +202,20 @@ internal class PdfClient(
 
     @Synchronized
     fun render(
-        pages: PdfPages, index: Int, preview: Boolean, color: Int,
-        size: (Int, Int) -> Pair<Int, Int>
+        pages: PdfPages, index: Int, preview: Boolean, color: Int, onLinks: ((List<PdfPageLink>) -> Unit)? = null,
+        part: (Int, Int) -> PdfPart
     ): Bitmap = marks.run(pages.key) {
         select(pages, preview)
         val (w, h) = request(preview) { pageSize(index, preview, it) }
         require(w > 0 && h > 0)
-        val (width, height) = size(w, h)
-        readPixels(width, height) { pixels ->
-            request(preview) { draw(pixels, width, height, color, preview, it) }
+        // While the page is open: opening a large plan once more takes as long as drawing it.
+        onLinks?.invoke(readList(PDF_LINK_BYTES, { memory, reply -> links(memory, reply) }) { count, data ->
+            PdfPageLink.read(count, data, pages.count)
+        })
+        part(w, h).run {
+            readPixels(width, height) { pixels ->
+                request(preview) { draw(pixels, width, height, x, y, fullWidth, fullHeight, color, preview, it) }
+            }
         }
     }
 
@@ -215,10 +223,27 @@ internal class PdfClient(
     @Synchronized
     fun text(pages: PdfPages, index: Int): PdfText {
         select(pages, false)
-        var count = 0
-        return readShared(PDF_TEXT_BYTES, { memory -> count = request(false) { text(index, memory, it) }.first - 1 }) {
-            PdfText.read(count, it)
+        return readList(PDF_TEXT_BYTES, { memory, reply -> text(index, memory, reply) }, PdfText::read)
+    }
+
+    @Synchronized
+    fun outline(pages: PdfPages): List<PdfHeading> {
+        select(pages, false)
+        return readList(PDF_TEXT_BYTES, { memory, reply -> outline(memory, reply) }) { count, data ->
+            PdfHeading.read(count, data, pages.count)
         }
+    }
+
+    /** Height by width of every page. */
+    @Synchronized
+    fun shapes(pages: PdfPages): FloatArray {
+        select(pages, false)
+        return readShared(pages.count * 4, { memory -> request(false) { sizes(memory, it) } }) { pdfShapes(it) }
+    }
+
+    private fun <T> readList(bytes: Int, send: IPdfService.(Bundle, ResultReceiver) -> Unit, read: (Int, ByteBuffer) -> T): T {
+        var count = 0
+        return readShared(bytes, { memory -> count = request(false) { send(memory, it) }.first - 1 }) { read(count, it) }
     }
 
     @Synchronized
@@ -229,9 +254,9 @@ internal class PdfClient(
         if (marks.blocked(key)) return null
         if (viewers.isNotEmpty()) {
             val pages = current?.takeIf { it.key == key } ?: return null
-            return render(pages, index, true, color, size)
+            return render(pages, index, true, color) { w, h -> PdfPart.whole(size(w, h)) }
         }
-        return PdfPages(this, input(), key).use { render(it, index, true, color, size) }
+        return PdfPages(this, input(), key, null).use { render(it, index, true, color) { w, h -> PdfPart.whole(size(w, h)) } }
     }
 
     @Synchronized

@@ -7,9 +7,11 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "fpdf_doc.h"
 #include "fpdf_formfill.h"
 #include "fpdf_text.h"
 #include "fpdfview.h"
@@ -58,8 +60,8 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
     return JNI_VERSION_1_6;
 }
 
-// 0 when the file is damaged or needs a password. The caller keeps the descriptor open until close().
-JNIEXPORT jlong JNICALL PDF(open)(JNIEnv *env, jobject self, jint fd) {
+// 0 when the file is damaged, -1 when it needs another password. The caller keeps the descriptor open until close().
+JNIEXPORT jlong JNICALL PDF(open)(JNIEnv *env, jobject self, jint fd, jbyteArray password) {
     struct stat status;
     // PDFium counts in unsigned long, 32 bits on 32-bit devices.
     if (fstat(fd, &status) || status.st_size <= 0 || (unsigned long long) status.st_size > ULONG_MAX) return 0;
@@ -69,10 +71,17 @@ JNIEXPORT jlong JNICALL PDF(open)(JNIEnv *env, jobject self, jint fd) {
     d->access.m_FileLen = (unsigned long) status.st_size;
     d->access.m_GetBlock = readBlock;
     d->access.m_Param = d;
-    d->document = FPDF_LoadCustomDocument(&d->access, NULL);
+    char *secret = NULL;
+    if (password) {
+        const jsize length = (*env)->GetArrayLength(env, password);
+        secret = calloc(1, (size_t) length + 1);
+        if (secret) (*env)->GetByteArrayRegion(env, password, 0, length, (jbyte *) secret);
+    }
+    d->document = FPDF_LoadCustomDocument(&d->access, secret);
+    free(secret);
     if (!d->document) {
         free(d);
-        return 0;
+        return FPDF_GetLastError() == FPDF_ERR_PASSWORD ? -1 : 0;
     }
     // Only to draw what fields hold. No callbacks: a document cannot reach anything outside.
     d->info.version = 1;
@@ -95,12 +104,12 @@ JNIEXPORT jlong JNICALL PDF(openPage)(JNIEnv *env, jobject self, jlong handle, j
     return points(FPDF_GetPageWidthF(d->page)) << 32 | points(FPDF_GetPageHeightF(d->page));
 }
 
-// Draws the open page into RGBA pixels and closes it.
+// Draws the open page into RGBA pixels and closes it: the part at x, y of the page at its full size.
 JNIEXPORT jboolean JNICALL PDF(draw)(JNIEnv *env, jobject self, jlong handle, jobject pixels, jint width, jint height,
-                                     jint color) {
+                                     jint x, jint y, jint fullWidth, jint fullHeight, jint color) {
     Doc *d = doc(handle);
     void *data = (*env)->GetDirectBufferAddress(env, pixels);
-    if (!d->page || !data || width <= 0 || height <= 0 ||
+    if (!d->page || !data || width <= 0 || height <= 0 || x < 0 || y < 0 || fullWidth <= 0 || fullHeight <= 0 ||
         (*env)->GetDirectBufferCapacity(env, pixels) / 4 / width < height) return JNI_FALSE;
     FPDF_BITMAP bitmap = FPDFBitmap_CreateEx(width, height, FPDFBitmap_BGRA, data, width * 4);
     if (!bitmap) return JNI_FALSE;
@@ -108,8 +117,8 @@ JNIEXPORT jboolean JNICALL PDF(draw)(JNIEnv *env, jobject self, jlong handle, jo
     const unsigned c = (unsigned) color;
     FPDFBitmap_FillRect(bitmap, 0, 0, width, height, (c & 0xFF00FF00) | (c >> 16 & 0xFF) | (c & 0xFF) << 16);
     const int flags = FPDF_ANNOT | FPDF_REVERSE_BYTE_ORDER;
-    FPDF_RenderPageBitmap(bitmap, d->page, 0, 0, width, height, 0, flags);
-    if (d->form) FPDF_FFLDraw(d->form, bitmap, d->page, 0, 0, width, height, 0, flags);
+    FPDF_RenderPageBitmap(bitmap, d->page, -x, -y, fullWidth, fullHeight, 0, flags);
+    if (d->form) FPDF_FFLDraw(d->form, bitmap, d->page, -x, -y, fullWidth, fullHeight, 0, flags);
     FPDFBitmap_Destroy(bitmap);
     closePage(d);
     return JNI_TRUE;
@@ -153,6 +162,100 @@ JNIEXPORT jint JNICALL PDF(text)(JNIEnv *env, jobject self, jlong handle, jint i
     if (text) FPDFText_ClosePage(text);
     FPDF_ClosePage(page);
     return used;
+}
+
+// Width and height of every page as shown, in parts of the longer side; 0 for one that cannot be read.
+JNIEXPORT jboolean JNICALL PDF(sizes)(JNIEnv *env, jobject self, jlong handle, jobject out, jint count) {
+    uint16_t *side = (*env)->GetDirectBufferAddress(env, out);
+    if (!side || count <= 0 || (*env)->GetDirectBufferCapacity(env, out) / 4 < count) return JNI_FALSE;
+    for (int i = 0; i < count; i++) {
+        FS_SIZEF size = {0, 0};
+        FPDF_GetPageSizeByIndexF(doc(handle)->document, i, &size);
+        const float longer = fmaxf(size.width, size.height);
+        side[2 * i] = longer > 0 ? clamp((int) (size.width / longer * UINT16_MAX)) : 0;
+        side[2 * i + 1] = longer > 0 ? clamp((int) (size.height / longer * UINT16_MAX)) : 0;
+    }
+    return JNI_TRUE;
+}
+
+typedef struct {
+    uint16_t *units;
+    int used, room, count;
+} Out;
+
+static int pageUnit(FPDF_DOCUMENT document, FPDF_DEST dest) {
+    const int page = dest ? FPDFDest_GetDestPageIndex(document, dest) : -1;
+    return page >= 0 && page < UINT16_MAX ? page + 1 : 0;
+}
+
+// The links of the open page, each as left, top, right, bottom (see text), page + 1 or 0, length of the address, address.
+// Files, scripts and other documents that a link can also name are left out. Returns how many there are.
+JNIEXPORT jint JNICALL PDF(links)(JNIEnv *env, jobject self, jlong handle, jobject buffer) {
+    Doc *d = doc(handle);
+    Out out = {(*env)->GetDirectBufferAddress(env, buffer), 0, (int) ((*env)->GetDirectBufferCapacity(env, buffer) / 2), 0};
+    if (!d->page || !out.units) return 0;
+    int position = 0;
+    FPDF_LINK link;
+    while (FPDFLink_Enumerate(d->page, &position, &link)) {
+        FS_RECTF r;
+        int x0, y0, x1, y1;
+        if (!FPDFLink_GetAnnotRect(link, &r) ||
+            !FPDF_PageToDevice(d->page, 0, 0, UINT16_MAX, UINT16_MAX, 0, r.left, r.top, &x0, &y0) ||
+            !FPDF_PageToDevice(d->page, 0, 0, UINT16_MAX, UINT16_MAX, 0, r.right, r.bottom, &x1, &y1)) continue;
+        FPDF_ACTION action = FPDFLink_GetAction(link);
+        const unsigned long type = action ? FPDFAction_GetType(action) : PDFACTION_GOTO;
+        // One to another document names a page too, but of that one.
+        const int page = type == PDFACTION_GOTO ? pageUnit(d->document, FPDFLink_GetDest(d->document, link)) : 0;
+        char address[2048] = "";
+        if (type == PDFACTION_URI &&
+            FPDFAction_GetURIPath(d->document, action, address, sizeof address) > sizeof address) continue;
+        const int length = (int) strnlen(address, sizeof address);
+        if (!page && !length) continue;
+        if (out.used + 6 + length > out.room) break;
+        uint16_t *u = out.units + out.used;
+        u[0] = clamp(x0 < x1 ? x0 : x1);
+        u[1] = clamp(y0 < y1 ? y0 : y1);
+        u[2] = clamp(x0 < x1 ? x1 : x0);
+        u[3] = clamp(y0 < y1 ? y1 : y0);
+        u[4] = page;
+        u[5] = length;
+        for (int i = 0; i < length; i++) u[6 + i] = (unsigned char) address[i];
+        out.used += 6 + length;
+        out.count++;
+    }
+    return out.count;
+}
+
+// Damaged files can link bookmarks in a circle: depth and room end that.
+static void addBookmarks(Out *out, FPDF_DOCUMENT document, FPDF_BOOKMARK parent, int level) {
+    for (FPDF_BOOKMARK b = FPDFBookmark_GetFirstChild(document, parent); b; b = FPDFBookmark_GetNextSibling(document, b)) {
+        FPDF_DEST dest = FPDFBookmark_GetDest(document, b);
+        FPDF_ACTION action = dest ? NULL : FPDFBookmark_GetAction(b);
+        if (action && FPDFAction_GetType(action) == PDFACTION_GOTO) dest = FPDFAction_GetDest(document, action);
+        uint16_t title[512];
+        const unsigned long bytes = FPDFBookmark_GetTitle(b, title, sizeof title);
+        const int length = bytes >= 2 && bytes <= sizeof title ? (int) (bytes / 2 - 1) : 0;
+        if (out->used + 3 + length > out->room) {
+            out->room = 0;
+            return;
+        }
+        uint16_t *u = out->units + out->used;
+        u[0] = level;
+        u[1] = pageUnit(document, dest);
+        u[2] = length;
+        memcpy(u + 3, title, length * sizeof *u);
+        out->used += 3 + length;
+        out->count++;
+        if (level < 15) addBookmarks(out, document, b, level + 1);
+        if (!out->room) return;
+    }
+}
+
+// The bookmarks in reading order, each as level, page + 1 or 0, length of the title, title. Returns how many there are.
+JNIEXPORT jint JNICALL PDF(outline)(JNIEnv *env, jobject self, jlong handle, jobject buffer) {
+    Out out = {(*env)->GetDirectBufferAddress(env, buffer), 0, (int) ((*env)->GetDirectBufferCapacity(env, buffer) / 2), 0};
+    if (out.units) addBookmarks(&out, doc(handle)->document, NULL, 0);
+    return out.count;
 }
 
 JNIEXPORT void JNICALL PDF(close)(JNIEnv *env, jobject self, jlong handle) {

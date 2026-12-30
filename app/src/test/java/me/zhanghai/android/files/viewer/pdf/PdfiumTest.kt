@@ -16,11 +16,11 @@ import org.junit.rules.TemporaryFolder
 class PdfiumTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private fun <T> open(bytes: ByteArray, use: (Long) -> T): T {
+    private fun <T> open(bytes: ByteArray, password: String? = null, use: (Long) -> T): T {
         val file = folder.newFile().apply { writeBytes(bytes) }
         return RandomAccessFile(file, "r").use { input ->
-            val document = PdfiumNative.open(input.fd.number())
-            try { use(document) } finally { if (document != 0L) PdfiumNative.close(document) }
+            val document = PdfiumNative.open(input.fd.number(), password?.toByteArray())
+            try { use(document) } finally { if (document > 0L) PdfiumNative.close(document) }
         }
     }
 
@@ -30,7 +30,7 @@ class PdfiumTest {
     /** The page's pixels as 0xRRGGBBAA by x and y. */
     private fun draw(document: Long, width: Int, height: Int, color: Int = -1): (Int, Int) -> String {
         val pixels = ByteBuffer.allocateDirect(width * height * 4)
-        assertTrue(PdfiumNative.draw(document, pixels, width, height, color))
+        assertTrue(PdfiumNative.draw(document, pixels, width, height, 0, 0, width, height, color))
         return { x, y -> "%08x".format(pixels.getInt((y * width + x) * 4)) }
     }
 
@@ -68,22 +68,22 @@ class PdfiumTest {
 
     @Test fun aPageIsDrawnOnceAndOnlyIntoEnoughMemory() = open(pdf(page(""))) {
         val pixels = ByteBuffer.allocateDirect(10 * 20 * 4 - 1)
-        assertFalse(PdfiumNative.draw(it, pixels, 10, 20, -1))
+        assertFalse(PdfiumNative.draw(it, pixels, 10, 20, 0, 0, 10, 20, -1))
         size(it, 0)
         for ((width, height) in listOf(10 to 20, 0 to 5, 5 to -1, Int.MAX_VALUE to Int.MAX_VALUE)) {
-            assertFalse(PdfiumNative.draw(it, pixels, width, height, -1))
+            assertFalse(PdfiumNative.draw(it, pixels, width, height, 0, 0, width, height, -1))
         }
         draw(it, 10, 20)
-        assertFalse(PdfiumNative.draw(it, ByteBuffer.allocateDirect(800), 10, 20, -1))
+        assertFalse(PdfiumNative.draw(it, ByteBuffer.allocateDirect(800), 10, 20, 0, 0, 10, 20, -1))
     }
 
-    @Test fun damagedAndEncryptedFilesDoNotOpen() {
+    @Test fun damagedFilesDoNotOpen() {
         val good = pdf(page(RED_TOP_LEFT))
         open(good) { assertNotEquals(0L, it) }
-        for (bytes in listOf(ByteArray(0), "%PDF-1.4\nnot a pdf".toByteArray(), good.copyOf(40), ENCRYPTED)) {
+        for (bytes in listOf(ByteArray(0), "%PDF-1.4\nnot a pdf".toByteArray(), good.copyOf(40))) {
             open(bytes) { assertEquals(0L, it) }
         }
-        assertEquals(0L, PdfiumNative.open(-1))
+        assertEquals(0L, PdfiumNative.open(-1, null))
     }
 
     private fun text(document: Long, page: Int): PdfText {
@@ -126,7 +126,7 @@ class PdfiumTest {
         // Reading the text of a page leaves none open to draw.
         size(it, 0)
         text(it, 1)
-        assertFalse(PdfiumNative.draw(it, ByteBuffer.allocateDirect(800), 10, 20, -1))
+        assertFalse(PdfiumNative.draw(it, ByteBuffer.allocateDirect(800), 10, 20, 0, 0, 10, 20, -1))
     }
 
     /** Boxes without RectF, which plain Java does not have. */
@@ -136,6 +136,78 @@ class PdfiumTest {
         private fun edges(i: Int) = text.edges(i).let { (l, t, r, b) ->
             listOf((l * width).toInt() - 1, (t * height).toInt() - 1, (r * width).toInt() + 1, (b * height).toInt() + 1)
                 .mapIndexed { k, v -> v.coerceIn(0, (if (k % 2 == 0) width else height) - 1) }
+        }
+    }
+
+    @Test fun aLockedFileOpensWithItsPasswordOnly() {
+        val locked = locked("geheim", page(""))
+        for (password in listOf(null, "", "Geheim", "geheim ")) open(locked, password) { assertEquals("$password", -1L, it) }
+        open(locked, "geheim") { assertEquals(100 to 200, size(it, 0)) }
+    }
+
+    @Test fun aPartOfAnEnlargedPageIsWhatTheWholePageShowsThere() = open(FORM) {
+        size(it, 0)
+        val whole = draw(it, 400, 800)
+        size(it, 0)
+        val pixels = ByteBuffer.allocateDirect(120 * 100 * 4)
+        assertTrue(PdfiumNative.draw(it, pixels, 120, 100, 60, 640, 400, 800, -1))
+        for (y in 0 until 100) for (x in 0 until 120) {
+            val (wanted, found) = listOf(whole(60 + x, 640 + y), "%08x".format(pixels.getInt((y * 120 + x) * 4))).map { it.take(2).toInt(16) }
+            assertTrue("$x, $y: $found, not $wanted", Math.abs(found - wanted) < 8)
+        }
+        for ((x, y, full) in listOf(Triple(-1, 0, 400), Triple(0, -1, 400), Triple(0, 0, 0))) {
+            size(it, 0)
+            assertFalse(PdfiumNative.draw(it, pixels, 120, 100, x, y, full, full, -1))
+        }
+    }
+
+    @Test fun theShapesOfAllPagesComeAtOnce() = open(pdf(page(""), page("", "/Rotate 90"), page("", "/MediaBox [0 0 0 0]"))) {
+        val out = ByteBuffer.allocateDirect(3 * 4)
+        assertTrue(PdfiumNative.sizes(it, out, 3))
+        val shapes = pdfShapes(out)
+        assertEquals(2f, shapes[0], 0.001f)
+        assertEquals(0.5f, shapes[1], 0.001f)
+        assertTrue(shapes[2] > 0)
+        assertFalse(PdfiumNative.sizes(it, out, 4))
+    }
+
+    private fun units(size: Int, fill: (ByteBuffer) -> Int): Pair<Int, java.nio.CharBuffer> {
+        val out = ByteBuffer.allocateDirect(size)
+        return fill(out) to out.order(java.nio.ByteOrder.nativeOrder()).asCharBuffer()
+    }
+
+    @Test fun onlyLinksToPagesAndAddressesAreReported() {
+        fun link(action: String) = "<< /Type /Annot /Subtype /Link /Rect [10 100 50 120] $action >>"
+        val links = link("/A << /S /URI /URI (https://ordo.example/a) >>") + link("/Dest [5 0 R /Fit]") +
+            link("/A << /S /Launch /F (C:/evil.exe) >>") + link("/A << /S /JavaScript /JS (app.alert\\(1\\)) >>") +
+            link("/A << /S /GoToR /F (other.pdf) /D [0 /Fit] >>") + link("/A << /S /URI /URI (${"x".repeat(3000)}) >>") + link("/A << /S /GoToE /D [0 /Fit] >>")
+        open(pdf(page("", "/Annots [$links]"), page(""))) {
+            size(it, 0)
+            val (count, units) = units(PDF_LINK_BYTES) { out -> PdfiumNative.links(it, out) }
+            assertEquals(2, count)
+            val box = List(4) { units.get().code / 65535f }
+            listOf(0.1f, 0.4f, 0.5f, 0.5f).zip(box).forEach { (wanted, found) -> assertEquals(wanted, found, 0.001f) }
+            assertEquals(0, units.get().code)
+            assertEquals("https://ordo.example/a", CharArray(units.get().code).also(units::get).concatToString())
+            repeat(4) { units.get() }
+            assertEquals(2 to 0, units.get().code to units.get().code)
+            // No room for the second one, and none at all.
+            assertEquals(1, units(2 * (6 + 22 + 5)) { out -> PdfiumNative.links(it, out) }.first)
+            assertEquals(0, units(10) { out -> PdfiumNative.links(it, out) }.first)
+        }
+    }
+
+    @Test fun theContentsComeInOrderAndACircleEnds() {
+        // 1 "Eins" with a child "Kind", then 2, whose next one is itself.
+        val extra = arrayOf(
+            "<< /First 8 0 R /Last 10 0 R >>", "<< /Title (Eins) /Parent 7 0 R /Dest [3 0 R /Fit] /First 9 0 R /Last 9 0 R /Next 10 0 R >>",
+            "<< /Title (Kind) /Parent 8 0 R /Dest [5 0 R /Fit] >>", "<< /Title (Zwei) /Parent 7 0 R /Next 10 0 R >>"
+        )
+        open(pdf(page(""), page(""), root = "/Outlines 7 0 R", extra = extra)) {
+            val (count, units) = units(2000) { out -> PdfiumNative.outline(it, out) }
+            assertTrue("$count", count in 3..1000 / 3)
+            val found = List(3) { Triple(units.get().code, units.get().code, CharArray(units.get().code).also(units::get).concatToString()) }
+            assertEquals(listOf(Triple(0, 1, "Eins"), Triple(1, 2, "Kind"), Triple(0, 0, "Zwei")), found)
         }
     }
 
@@ -149,10 +221,20 @@ class PdfiumTest {
             root = "/AcroForm << /Fields [] /NeedAppearances true /DR << /Font << /Helv << /Type /Font /Subtype /Type1 " +
                 "/BaseFont /Helvetica >> >> >> /DA (/Helv 24 Tf 0 g) >>"
         )
-        val ENCRYPTED = pdf(
-            page(""), trailer = "/Encrypt << /Filter /Standard /V 1 /R 2 /P -4 /O <${"41".repeat(32)}> /U <${"42".repeat(32)}> >> " +
-                "/ID [<00> <00>]"
-        )
+
+        /** Locked with 40 bits as PDF 1.4 describes it (7.6.3), enough for a page without contents. */
+        fun locked(password: String, vararg pages: Pair<String, String>): ByteArray {
+            val padding = ("28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+            fun md5(vararg parts: ByteArray) =
+                java.security.MessageDigest.getInstance("MD5").digest(parts.reduce(ByteArray::plus)).copyOf(5)
+            fun rc4(key: ByteArray, data: ByteArray) = javax.crypto.Cipher.getInstance("ARCFOUR")
+                .apply { init(javax.crypto.Cipher.ENCRYPT_MODE, javax.crypto.spec.SecretKeySpec(key, "ARCFOUR")) }.doFinal(data)
+            fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
+            val padded = (password.toByteArray() + padding).copyOf(32)
+            val owner = rc4(md5(padded), padded)
+            val user = rc4(md5(padded, owner, byteArrayOf(-4, -1, -1, -1), byteArrayOf(0)), padding)
+            return pdf(*pages, trailer = "/Encrypt << /Filter /Standard /V 1 /R 2 /P -4 /O <${hex(owner)}> /U <${hex(user)}> >> /ID [<00> <00>]")
+        }
     }
 }
 
@@ -168,7 +250,7 @@ internal fun page(contents: String, entries: String = ""): Pair<String, String> 
     (if ("/MediaBox" in entries) entries else "/MediaBox [0 0 100 200] $entries") to contents
 
 /** A small valid PDF. */
-internal fun pdf(vararg pages: Pair<String, String>, root: String = "", trailer: String = ""): ByteArray {
+internal fun pdf(vararg pages: Pair<String, String>, root: String = "", trailer: String = "", extra: Array<String> = emptyArray()): ByteArray {
     val kids = pages.indices.joinToString(" ") { "${3 + 2 * it} 0 R" }
     val objects = listOf("<< /Type /Catalog /Pages 2 0 R $root >>", "<< /Type /Pages /Count ${pages.size} /Kids [$kids] >>") +
         pages.flatMapIndexed { i, (entries, contents) ->
@@ -176,7 +258,7 @@ internal fun pdf(vararg pages: Pair<String, String>, root: String = "", trailer:
                 "<< /Type /Page /Parent 2 0 R /Contents ${4 + 2 * i} 0 R $entries >>",
                 "<< /Length ${contents.length} >>\nstream\n$contents\nendstream"
             )
-        }
+        } + extra
     val text = StringBuilder("%PDF-1.7\n")
     val offsets = objects.mapIndexed { i, body -> text.length.also { text.append("${i + 1} 0 obj\n$body\nendobj\n") } }
     val start = text.length

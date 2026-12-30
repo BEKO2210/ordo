@@ -92,7 +92,8 @@ class PdfGuardTest {
     @Test fun pagingAndPreviewOfTheSameFileReuseTheOpenDocument() {
         val link = object : FakePdfLink() {
             override fun draw(
-                pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver
+                pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
+        preview: Boolean, reply: ResultReceiver
             ) {
                 // In-process test Binder shares the sender's handle. Only unmap our own view.
                 val memory = checkNotNull(pixels.getParcelable<SharedMemory>("memory"))
@@ -109,7 +110,7 @@ class PdfGuardTest {
         link.onSize = { it.send(60, Bundle().apply { putInt("height", 80) }) }
         val client = PdfClient(PdfMarks(context)) { link }
         client.open(input(), key).use { pages ->
-            val first = client.render(pages, 0, false, -1) { w, h -> w * 2 to h * 2 }
+            val first = client.render(pages, 0, false, -1) { w, h -> PdfPart.whole(w * 2 to h * 2) }
             assertEquals(120, first.width)
             assertEquals(160, first.height)
             val small = client.preview(key, 0, 0, { error("already open") }) { _, _ -> 12 to 16 }
@@ -133,7 +134,7 @@ class PdfGuardTest {
         val engine = FakePdfEngine()
         var available = false
         val worker = PdfWorker(engine) { if (available) PdfLimits(PdfMemory(80, 30), it) else null }
-        fun open(file: ParcelFileDescriptor) = worker.run(0, file) { worker.open(file) }
+        fun open(file: ParcelFileDescriptor) = worker.run(0, file) { worker.open(file, null) }
         assertEquals(PDF_UNAVAILABLE, open(input()))
         assertFalse(engine.opened)
         available = true
@@ -166,7 +167,7 @@ internal open class FakePdfLink : IPdfService.Stub(), PdfLink {
     val sizes = mutableListOf<Int>()
     var onOpen: (ResultReceiver) -> Unit = { it.send(2, null) }
     var onSize: (ResultReceiver) -> Unit = { it.send(PDF_INVALID, null) }
-    override fun open(file: ParcelFileDescriptor, preview: Boolean, reply: ResultReceiver) {
+    override fun open(file: ParcelFileDescriptor, password: ByteArray?, preview: Boolean, reply: ResultReceiver) {
         ++opens
         onOpen(reply)
     }
@@ -174,9 +175,13 @@ internal open class FakePdfLink : IPdfService.Stub(), PdfLink {
         sizes += index
         onSize(reply)
     }
-    override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) {
+    override fun draw(pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
+        preview: Boolean, reply: ResultReceiver) {
         error("no pixels expected")
     }
+    override fun links(memory: Bundle, reply: ResultReceiver) = reply.send(1, null)
+    override fun sizes(memory: Bundle, reply: ResultReceiver) = reply.send(PDF_INVALID, null)
+    override fun outline(memory: Bundle, reply: ResultReceiver) = reply.send(1, null)
     override fun text(index: Int, memory: Bundle, reply: ResultReceiver) = reply.send(PDF_INVALID, null)
     override fun release(reply: ResultReceiver) = reply.send(1, null)
     override fun abort() { aborted = true }
@@ -185,9 +190,13 @@ internal open class FakePdfLink : IPdfService.Stub(), PdfLink {
 
 private class FakePdfEngine : PdfEngine {
     var opened = false
-    override fun open(file: ParcelFileDescriptor): Int { opened = true; return 1 }
+    override fun open(file: ParcelFileDescriptor, password: ByteArray?): Int { opened = true; return 1 }
     override fun pageSize(index: Int) = 10 to 20
-    override fun draw(pixels: ByteBuffer, width: Int, height: Int, color: Int) = Unit
+    override val count = 1
+    override fun links(out: ByteBuffer) = 0
+    override fun draw(pixels: ByteBuffer, part: PdfPart, color: Int) = Unit
+    override fun sizes(out: ByteBuffer) = Unit
+    override fun outline(out: ByteBuffer) = 0
     override fun text(index: Int, out: ByteBuffer) = 0
     override fun close() = Unit
 }
@@ -195,20 +204,37 @@ private class FakePdfEngine : PdfEngine {
 // Robolectric cannot start an isolated service: a document of [count] pages behind the same protocol. Those with a [picture] are
 // drawn, and those with a [text] can be read.
 internal fun useFakePdfService(
-    onPage: (Int) -> Unit = {}, text: (Int) -> String? = { null }, picture: (Int) -> Bitmap? = { null }, count: () -> Int = { 120 }
+    onPage: (Int) -> Unit = {}, text: (Int) -> String? = { null }, picture: (Int) -> Bitmap? = { null },
+    more: FakePdf = FakePdf(), count: () -> Int = { 120 }
 ) {
     val link = object : FakePdfLink() {
         private var page: Bitmap? = null
-        override fun open(file: ParcelFileDescriptor, preview: Boolean, reply: ResultReceiver) = reply.send(count(), null)
+        override fun open(file: ParcelFileDescriptor, password: ByteArray?, preview: Boolean, reply: ResultReceiver) =
+            reply.send(if (more.password == password?.decodeToString()) count() else PDF_PASSWORD, null)
+        private var index = 0
+        private fun list(memory: Bundle, reply: ResultReceiver, entries: List<List<Any>>) {
+            @Suppress("DEPRECATION") val data = checkNotNull(memory.getParcelable<SharedMemory>("memory")).mapReadWrite()
+            val units = data.order(java.nio.ByteOrder.nativeOrder()).asCharBuffer()
+            for (value in entries.flatten()) if (value is String) units.put(value) else units.put((value as Int).toChar())
+            SharedMemory.unmap(data)
+            reply.send(entries.size + 1, null)
+        }
+        override fun links(memory: Bundle, reply: ResultReceiver) = list(memory, reply, more.links[index].orEmpty())
+        override fun outline(memory: Bundle, reply: ResultReceiver) = list(memory, reply, more.outline)
+        override fun sizes(memory: Bundle, reply: ResultReceiver) = list(memory, reply, List(count()) { listOf(1190, 1684) })
         override fun pageSize(index: Int, preview: Boolean, reply: ResultReceiver) {
             onPage(index)
+            this.index = index
             page = picture(index) ?: return reply.send(PDF_INVALID, null)
             reply.send(page!!.width, Bundle().apply { putInt("height", page!!.height) })
         }
         @Suppress("DEPRECATION")
-        override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) {
+        override fun draw(pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
+        preview: Boolean, reply: ResultReceiver) {
             val data = checkNotNull(pixels.getParcelable<SharedMemory>("memory")).mapReadWrite()
-            Bitmap.createScaledBitmap(page!!, width, height, true).copyPixelsToBuffer(data)
+            more.parts += PdfPart(width, height, x, y, fullWidth, fullHeight)
+            val whole = Bitmap.createScaledBitmap(page!!, fullWidth, fullHeight, true)
+            (if (width == fullWidth && height == fullHeight) whole else Bitmap.createBitmap(whole, x, y, width, height)).copyPixelsToBuffer(data)
             SharedMemory.unmap(data)
             reply.send(1, null)
         }
@@ -225,6 +251,15 @@ internal fun useFakePdfService(
     val client = PdfClient(PdfMarks(RuntimeEnvironment.getApplication())) { link }
     io.mockk.mockkObject(PdfClient.Companion)
     io.mockk.every { PdfClient.get(any()) } returns client
+}
+
+/** What else a document of the tests has; the lists as ordopdf.c writes them. */
+internal class FakePdf {
+    var password: String? = null
+    var links = emptyMap<Int, List<List<Any>>>()
+    var outline = emptyList<List<Any>>()
+    /** What was drawn. */
+    val parts: MutableList<PdfPart> = java.util.Collections.synchronizedList(mutableListOf())
 }
 
 /** What ordopdf.c writes: every line of [chars] on a row of its own, see [fakeBox]. */
