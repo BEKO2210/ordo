@@ -299,22 +299,32 @@ class FileJobService : Service() {
                 val title = context.getString(
                     R.string.file_job_interrupted_title_format, target.fileName?.toString() ?: target.toString()
                 )
-                val message = context.getString(R.string.file_job_interrupted_message)
-                val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
-                    .setOngoing(false)
-                    .setContentTitle(title)
-                    .setContentText(message)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-                    .setContentIntent(
-                        PendingIntent.getActivity(
-                            context, target.hashCode(), FileListActivity.createLaunchIntent(target),
-                            PendingIntent.FLAG_IMMUTABLE
-                        )
-                    )
-                    .build()
-                NotificationManagerCompat.from(context)
-                    .notify(target.toString(), NotificationIds.FILE_JOB_INTERRUPTED, notification)
+                notify(context, target, target, title, context.getString(R.string.file_job_interrupted_message))
             }
+        }
+
+        /** Two files, and nobody but their owner can tell which one to keep: [target] and [backup], an older one of it. */
+        fun notifyOlderVersion(context: Context, target: Path, backup: Path) = notify(
+            context, target, target.parent, context.getString(R.string.file_job_older_version_title_format, target.fileName),
+            context.getString(R.string.file_job_older_version_message_format, backup.fileName)
+        )
+
+        @SuppressLint("MissingPermission")
+        private fun notify(context: Context, about: Path, folder: Path, title: String, message: String) {
+            val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
+                .setOngoing(false)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        context, about.hashCode(), FileListActivity.createLaunchIntent(folder),
+                        PendingIntent.FLAG_IMMUTABLE
+                    )
+                )
+                .build()
+            NotificationManagerCompat.from(context)
+                .notify(about.toString(), NotificationIds.FILE_JOB_INTERRUPTED, notification)
         }
 
         val runningJobCount: Int

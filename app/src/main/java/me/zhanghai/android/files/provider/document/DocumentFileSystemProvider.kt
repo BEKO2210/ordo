@@ -328,6 +328,8 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
     internal fun deleteDirectory(path: Path) {
         path as DocumentPath
         if (DocumentResolver.queryChildren(path).isNotEmpty()) throw DirectoryNotEmptyException(path.toString())
+        // It stepped aside for another folder: a second name would lead back to the first one only.
+        if (replaceJournal?.isAway(path.toJournalString()) == true) return DocumentResolver.remove(path)
         val aside = ForeignCopyMove.awayFile(path) as DocumentPath
         val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
         replaceJournal?.recordRequired(record)

@@ -1318,6 +1318,8 @@
     <string name="file_job_space_try">Всё равно попробовать</string>
     <string name="file_job_interrupted_title_format">Копирование в «%1$s» прервано</string>
     <string name="file_job_interrupted_message">Некоторых файлов там не хватает. Сохраните оригиналы и начните заново.</string>
+    <string name="file_job_older_version_title_format">Осталась старая версия «%1$s»</string>
+    <string name="file_job_older_version_message_format">После прерывания она осталась в той же папке под именем «%1$s». Файлы, имя которых начинается с точки, видны только при показе скрытых файлов. Сравните оба и удалите ненужный.</string>
     <string name="file_job_reason_root">Эта папка принадлежит самой системе Android. Открыть её можно только на устройстве с root-доступом.</string>
     <string name="file_job_reason_in_use">Другое приложение ещё записывает данные в этот файл. Подождите, пока оно закончит, и попробуйте снова.</string>
     <string name="file_job_reason_name">Такое имя там недопустимо. Переименуйте файл и попробуйте снова.</string>

@@ -1886,6 +1886,8 @@
     <string name="file_job_space_try">তবুও চেষ্টা করুন</string>
     <string name="file_job_interrupted_title_format">“%1$s”-এ কপি করা মাঝপথে থেমে গেছে</string>
     <string name="file_job_interrupted_message">সেখানে কিছু ফাইল বাদ পড়েছে। মূল ফাইলগুলো রেখে দিন এবং আবার শুরু করুন।</string>
+    <string name="file_job_older_version_title_format">“%1$s”-এর একটি পুরোনো সংস্করণ রয়ে গেছে</string>
+    <string name="file_job_older_version_message_format">মাঝপথে থেমে যাওয়ার পর সেটি একই ফোল্ডারে “%1$s” নামে রয়ে গেছে। ডট দিয়ে শুরু হওয়া ফাইল শুধু লুকানো ফাইল দেখানো থাকলেই দেখা যায়। দুটি মিলিয়ে দেখে যেটি দরকার নেই সেটি মুছে ফেলুন।</string>
     <string name="file_job_reason_root">এই ফোল্ডারটি Android-এর নিজস্ব। এটি শুধু রুট অ্যাক্সেস থাকা ডিভাইসেই খোলা যাবে।</string>
     <string name="file_job_reason_in_use">অন্য একটি অ্যাপ এখনো এই ফাইলে ডেটা লিখছে। কাজটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="file_job_reason_name">এই নামটি সেখানে ব্যবহার করা যাবে না। ফাইলের নাম পরিবর্তন করুন, তারপর আবার চেষ্টা করুন।</string>

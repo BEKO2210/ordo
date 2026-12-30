@@ -1318,6 +1318,8 @@
     <string name="file_job_space_try">このまま試す</string>
     <string name="file_job_interrupted_title_format">「%1$s」へのコピーが中断されました</string>
     <string name="file_job_interrupted_message">コピー先に一部のファイルが不足しています。元のファイルを残したまま、最初からやり直してください。</string>
+    <string name="file_job_older_version_title_format">「%1$s」の古いバージョンが残っています</string>
+    <string name="file_job_older_version_message_format">中断により、同じフォルダーに「%1$s」という名前で残っています。ドットで始まるファイルは、隠しファイルを表示しているときだけ見えます。両方を比べて、不要なほうを削除してください。</string>
     <string name="file_job_reason_root">このフォルダはAndroidシステム専用のものです。root権限のあるデバイスでのみ開けます。</string>
     <string name="file_job_reason_in_use">別のアプリがこのファイルに書き込み中です。完了するまで待ってから、もう一度お試しください。</string>
     <string name="file_job_reason_name">この名前は保存先で使用できません。ファイルの名前を変更してから、もう一度お試しください。</string>

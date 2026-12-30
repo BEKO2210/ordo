@@ -177,7 +177,6 @@ internal object ForeignCopyMove {
             }
             InPlaceWriteJournal.withReservation(source) {
                 var canRollBack = false
-                var mayBeDeleted = false
                 try {
                     val recycled = LinuxCopyMove.withLocalNameLock(source) {
                         val current = FileSnapshot.read(source)
@@ -190,7 +189,6 @@ internal object ForeignCopyMove {
                             else matchesMoveSource(source, sourceState, current, target, published, staged.verifiedSize)
                         canRollBack = true
                         if (!unchanged) throw FileInUseException(source.toString())
-                        mayBeDeleted = true
                         source.delete()
                         null
                     }
@@ -206,8 +204,7 @@ internal object ForeignCopyMove {
                 } catch (e: Exception) {
                     if (canRollBack && targetWasFree && (e is IOException || e is UnsupportedOperationException)) {
                         removeCopyIfSafe(source, target, published, e, sourceUnchanged = {
-                            val current = FileSnapshot.read(source)
-                            if (mayBeDeleted) sourceState.isStill(source, current) else sourceState.sameIdentity(source, current)
+                            sourceState.sameIdentity(source, FileSnapshot.read(source))
                         })
                     }
                     throw e
@@ -377,8 +374,9 @@ internal object ForeignCopyMove {
         source: Path, target: Path, published: FileSnapshot, cause: Exception,
         sourceUnchanged: () -> Boolean = { true }, read: () -> FileSnapshot = { FileSnapshot.read(target) }
     ) {
-        // What was copied is gone, even if another file has taken its name since.
-        if (cause is NoSuchFileException || published.key == null ||
+        // What was copied is gone, even if another file has taken its name since. The URI of a document does not tell
+        // whether that happened: then both files stay.
+        if (source.isDocumentPath || cause is NoSuchFileException || published.key == null ||
             published.key is Path && published.state == null) return
         try {
             if (!FreshFileAttributes.read { source.exists(LinkOption.NOFOLLOW_LINKS) && sourceUnchanged() }) return

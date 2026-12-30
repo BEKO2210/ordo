@@ -57,13 +57,6 @@ internal data class FileSnapshot private constructor(
     fun matches(path: Path, current: FileSnapshot?): Boolean =
         current != null && state == current.state && sameIdentity(path, current)
 
-    /**
-     * Whether [current] is certainly this file, for deleting its copy after a delete with a lost answer. The URI of a
-     * document is its path: another file there has the same one, and a folder has nothing else that tells it apart.
-     */
-    fun isStill(path: Path, current: FileSnapshot): Boolean =
-        matches(path, current) && (key !is android.os.Parcelable || state?.first != null && state.second != null)
-
     // The part has a different name, and setTimes may have changed its timestamp.
     fun checkPublished(
         path: Path, current: FileSnapshot, written: Long? = verifiedSize,

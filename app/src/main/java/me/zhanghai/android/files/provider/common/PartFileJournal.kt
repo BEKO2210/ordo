@@ -19,6 +19,7 @@ import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -94,8 +95,16 @@ internal class PartFileJournal(
 
     private fun withoutRecord(record: String): Set<String> {
         val prefix = SHORT_DOCUMENT + record + SEPARATOR
-        return read().filterNotTo(linkedSetOf()) { it == record || it.startsWith(prefix) }
+        return read().filterNotTo(linkedSetOf()) { it == record || it == REPORTED + record || it.startsWith(prefix) }
     }
+
+    @Synchronized
+    private fun markReported(record: String): Boolean =
+        (REPORTED + record !in read()).also { if (it) write(read() + (REPORTED + record)) }
+
+    /** Whether [path] is where a file or folder of this process stepped aside to: its way home is recorded already. */
+    @Synchronized
+    fun isAway(path: String): Boolean = live.any { it.endsWith(SEPARATOR + path) }
 
     /** Call before the part file is created. */
     @Synchronized
@@ -215,9 +224,12 @@ internal class PartFileJournal(
      * tell now: that record stays for a later run, as does one whose [move] fails. With both files there the target
      * stays unless it still matches a recorded short document.
      */
-    fun putBack(isThere: (String) -> Boolean?, move: (backup: String, target: String) -> Unit) {
+    fun putBack(
+        isThere: (String) -> Boolean?, report: (backup: String, target: String) -> Unit = { _, _ -> },
+        move: (backup: String, target: String) -> Unit
+    ) {
         for (record in pending()) {
-            if (record.startsWith(SHORT_DOCUMENT) ||
+            if (record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) ||
                 record.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX)) continue
             val (target, backup) = record.split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
             val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
@@ -231,6 +243,10 @@ internal class PartFileJournal(
             try {
                 if (hasBackup && (!hasTarget || removeShortDocument(record, target!!) || isAway)) {
                     move(backup!!, target!!)
+                } else if (hasBackup && target!!.startsWith("document:")) {
+                    // Of a version before 1.5.2: the name does not prove whose file that is. Its owner decides, told once.
+                    if (markReported(record)) report(backup!!, target)
+                    continue
                 }
                 restored = true
             } catch (e: Exception) {
@@ -257,7 +273,8 @@ internal class PartFileJournal(
         try {
             file.readLines().filterTo(linkedSetOf()) { it.isNotEmpty() }
         } catch (e: java.io.FileNotFoundException) {
-            if (file.exists()) throw e
+            // Only a list of the folder without it means there is none; exists() is false for every error as well.
+            if (file.parentFile?.list()?.contains(file.name) != false) throw e
             emptySet()
         }
 
@@ -295,6 +312,7 @@ internal class PartFileJournal(
 
     companion object {
         private const val SHORT_DOCUMENT = "short-document:"
+        private const val REPORTED = "reported:"
 
         // Cannot be part of a path.
         private const val SEPARATOR = '\u0000'
@@ -392,7 +410,9 @@ internal fun putBackReplacedFiles() {
         me.zhanghai.android.files.editor.image.ImageFileUnits.recoverReplacements()
         inPlaceWrites.recover()
     } finally {
-        replaceJournal?.putBack(::isThereOrNull) { backup, target ->
+        replaceJournal?.putBack(::isThereOrNull, { backup, target ->
+            FileJobService.notifyOlderVersion(application, target.toJournalPath(), backup.toJournalPath())
+        }) { backup, target ->
             // No REPLACE_EXISTING: a file that appeared meanwhile is never touched.
             val home = target.toJournalPath()
             val away = backup.toJournalPath()
@@ -404,20 +424,17 @@ internal fun putBackReplacedFiles() {
 
 /**
  * Gives the document at [away] the name [home], or one beside it as "Name (2)" when that is taken by now. [away] is a name
- * of [ForeignCopyMove.awayFile]: whatever has it is Ordo's, also when it was edited or the provider added something to the
- * name. Nothing happens when it is not there; when nobody can tell, this throws.
+ * of [ForeignCopyMove.awayFile] from a record: whatever has it is Ordo's, also when it was edited or the provider changed
+ * the end of the name. Nothing happens when it is not there; when nobody can tell, this throws.
  */
 @Throws(IOException::class)
 internal fun giveNameBack(home: Path, away: Path) = LinuxCopyMove.duringCleanup {
     try {
-        val itsFolder: Path = away.parent
-        val found = DocumentResolver.find(away as DocumentResolver.Path) ?: return@duringCleanup
-        // The folder it came from may be deleted meanwhile: then it keeps its place and only gets its name.
-        val folder: Path = if (DocumentResolver.exists(home.parent as DocumentResolver.Path)) home.parent else itsFolder
+        val found = DocumentResolver.findAway(away as DocumentResolver.Path) ?: return@duringCleanup
         val free = Trash.restoreTarget("/${home.fileName}", 2) {
-            DocumentResolver.exists(folder.resolve(it.drop(1)) as DocumentResolver.Path)
+            DocumentResolver.exists(found.resolveSibling(it.drop(1)) as DocumentResolver.Path)
         }
-        (found as Path).moveTo(folder.resolve(free.drop(1)))
+        found.moveTo(found.resolveSibling(free.drop(1)))
     } catch (e: ResolverException) {
         throw e.toFileSystemException(away.toString())
     }
