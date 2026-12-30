@@ -28,6 +28,7 @@ import java8.nio.file.Files
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
@@ -109,7 +110,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         activity.dressPage(binding.toolbar)
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeOnBack)
         adapter = TextHomeAdapter(
-            onOpen = { TextEditorActivity.openDocument(requireContext(), Paths.get(it.path)) }, onShowInFolder = ::showInFolder,
+            onOpen = { TextEditorActivity.openDocument(requireContext(), it.file, it.draft) }, onShowInFolder = ::showInFolder,
             onDiscard = ::discard, onOpenFolder = ::openFolder, onFilter = ::setFilter
         )
         val columns = pageColumns(activity)
@@ -143,10 +144,21 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         viewModel.load()
     }
 
-    private fun show() {
+    private var showJob: Job? = null
+
+    private fun show(fromTop: Boolean = false) {
+        showJob?.cancel()
         val library = viewModel.library.value
-        val folder = viewModel.folder
-        val rows = buildRows(viewModel, resources)
+        val (results, query) = viewModel.results.value to viewModel.query
+        val (folder, filter) = viewModel.folder to viewModel.filter
+        showJob = viewLifecycleOwner.lifecycleScope.launch {
+            val rows = withContext(Dispatchers.Default) { buildRows(library, results, query, folder, filter) }
+            show(rows, library, folder)
+            if (fromTop) binding.recyclerView.scrollToPosition(0)
+        }
+    }
+
+    private fun show(rows: List<TextHomeRow>, library: TextHomeViewModel.Library?, folder: String?) {
         adapter.submit(rows)
         closeOnBack.isEnabled = folder != null || searchItem?.isActionViewExpanded == true
         val activity = requireActivity() as AppCompatActivity
@@ -178,19 +190,18 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
 
     private fun openFolder(folder: String?) {
         viewModel.folder = folder
-        show()
-        binding.recyclerView.scrollToPosition(0)
+        show(fromTop = true)
     }
 
     private fun showInFolder(text: TextFile) {
-        startActivitySafe(FileListActivity.createShowInFolderIntent(Paths.get(text.path)))
+        startActivitySafe(FileListActivity.createShowInFolderIntent(text.file))
     }
 
     private fun discard(text: TextFile) {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle(text.name).setMessage(R.string.text_home_discard_message)
             .setPositiveButton(R.string.discard) { _, _ ->
-                TextDrafts.forget(Paths.get(text.path))
+                TextDrafts.forget(text.draft!!)
                 viewModel.load()
             }
             .setNegativeButton(android.R.string.cancel, null).show()

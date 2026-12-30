@@ -27,6 +27,7 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.setLastModifiedTime
 import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.viewer.text.TextMemory
 import org.apache.ftpserver.ftplet.FtpFile
 import org.apache.ftpserver.ftplet.User
 import org.apache.ftpserver.usermanager.impl.WriteRequest
@@ -172,6 +173,7 @@ class ProviderFtpFile(
         val targetPath = (destination as ProviderFtpFile).path
         return try {
             path.moveTo(targetPath)
+            TextMemory.moved(path, targetPath)
             true
         } catch (e: IOException) {
             e.printStackTrace()

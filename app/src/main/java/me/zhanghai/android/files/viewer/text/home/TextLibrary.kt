@@ -8,6 +8,8 @@ package me.zhanghai.android.files.viewer.text.home
 import android.content.Context
 import androidx.annotation.StringRes
 import java.io.File
+import java8.nio.file.Path
+import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
@@ -55,9 +57,11 @@ enum class TextKind(@StringRes val labelRes: Int) {
     }
 }
 
-/** A text of the phone. With a [line] (from 0) it is one that was written on; [isDraft] if what was written is not saved. */
+/** A text of the phone. With a [line] (from 0) it is one that was written on; [draft] names what was written if it is not saved. */
 class TextFile(
-    val path: String, val kind: TextKind, val size: Long, val timeMs: Long, val line: Int? = null, val isDraft: Boolean = false
+    val path: String, val kind: TextKind, val size: Long, val timeMs: Long, val line: Int? = null, val draft: String? = null,
+    /** Where it is for the editor: also a text on a server can have a draft. */
+    val file: Path = Paths.get(path)
 ) {
     val name: String get() = path.substringAfterLast('/')
     val folder: String get() = path.substringBeforeLast('/')
@@ -92,7 +96,7 @@ object TextLibrary {
     fun drafts(): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
         return TextDrafts.list().filter { isShown(it.file.toString(), showHiddenFiles) }.map {
-            TextFile(it.file.toString(), kindOf(it.file.fileName.toString()), 0, it.savedAtMs, it.line, isDraft = true)
+            TextFile(it.file.toString(), kindOf(it.file.fileName.toString()), 0, it.savedAtMs, it.line, it.id, it.file)
         }
     }
 

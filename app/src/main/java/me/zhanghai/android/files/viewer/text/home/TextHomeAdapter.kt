@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.viewer.text.home
 
 import android.content.Context
-import android.content.res.Resources
 import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
@@ -40,6 +39,7 @@ import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
+import me.zhanghai.android.files.viewer.text.TextEditorViewModel
 
 sealed interface TextHomeRow {
     /** The kinds to choose from; [selected] is a [TextKind], [TextHomeViewModel.FOLDERS] or null for all. */
@@ -49,11 +49,13 @@ sealed interface TextHomeRow {
     class Folder(val path: String, val count: Int) : TextHomeRow
 }
 
-/** What the page shows for what is known and chosen. */
-internal fun buildRows(state: TextHomeViewModel, resources: Resources): List<TextHomeRow> = buildList {
-    val library = state.library.value ?: return@buildList
-    if (state.query.isNotBlank()) {
-        state.results.value?.texts?.mapTo(this) { TextHomeRow.Text(it) }
+/** What the page shows for what is known and chosen. A phone can have a hundred thousand texts: not on the main thread. */
+internal fun buildRows(
+    library: TextHomeViewModel.Library?, results: TextHomeViewModel.Results?, query: String, folder: String?, filter: Any?
+): List<TextHomeRow> = buildList {
+    if (library == null) return@buildList
+    if (query.isNotBlank()) {
+        results?.texts?.mapTo(this) { TextHomeRow.Text(it) }
         return@buildList
     }
     fun section(@StringRes title: Int, texts: List<TextFile>) {
@@ -62,14 +64,12 @@ internal fun buildRows(state: TextHomeViewModel, resources: Resources): List<Tex
         texts.mapTo(this) { TextHomeRow.Text(it) }
     }
     val texts = library.texts.orEmpty()
-    val folder = state.folder
     if (folder != null) {
         texts.filter { it.folder == folder }.mapTo(this) { TextHomeRow.Text(it) }
         return@buildList
     }
     // What is not saved stays in sight whatever is chosen below.
     section(R.string.text_editor_unsaved, library.drafts)
-    val filter = state.filter
     if (filter == null) {
         val unsaved = library.drafts.mapTo(HashSet()) { it.path }
         section(R.string.text_home_edited, library.edited.filter { it.path !in unsaved })
@@ -162,7 +162,7 @@ internal class TextHomeAdapter(
             val context = itemView.context
             val type = MimeType.guessFromPath(text.path)
             binding.iconImage.setImageResource(type.iconRes)
-            binding.iconImage.bindFolderIcon(Paths.get(text.path), false, tile = type.icon.takeIf { Settings.isNewDesign })
+            binding.iconImage.bindFolderIcon(text.file, false, tile = type.icon.takeIf { Settings.isNewDesign })
             binding.nameText.text = text.name
             val time = Instant.ofEpochMilli(text.timeMs).formatShort(context)
             binding.descriptionText.text = listOfNotNull(
@@ -170,7 +170,7 @@ internal class TextHomeAdapter(
                     ?: text.size.asFileSize().formatHumanReadable(context),
                 time, folderLabel(context, text.folder)
             ).joinToString(" · ")
-            if (text.isDraft) binding.descriptionText.setTextColor(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
+            if (text.draft != null) binding.descriptionText.setTextColor(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
             else binding.descriptionText.setTextColor(infoColor)
             itemView.setOnClickListener { onOpen(text) }
             itemView.setOnLongClickListener {
@@ -188,7 +188,8 @@ internal class TextHomeAdapter(
                 onShowInFolder(text)
                 true
             }
-            if (text.isDraft) menu.add(R.string.discard).setOnMenuItemClickListener {
+            // An open window decides itself about what is typed in it.
+            if (text.draft != null && !TextEditorViewModel.isOpen(text.draft)) menu.add(R.string.discard).setOnMenuItemClickListener {
                 onDiscard(text)
                 true
             }

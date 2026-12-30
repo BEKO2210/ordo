@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">Tamaño del texto</string>
     <string name="text_editor_indent">Aumentar sangría</string>
     <string name="text_editor_outdent">Reducir sangría</string>
-    <string name="text_editor_draft_lost">No se pudieron recuperar algunos cambios sin guardar. Revisa el texto antes de guardarlo.</string>
+    <string name="text_editor_draft_lost">El texto sin guardar de esta ventana ya no está. Se guardó o se descartó en otra ventana, o no se pudo conservar. Revisa el archivo antes de seguir.</string>
     <string name="text_editor_preview">Vista previa</string>
     <string name="text_editor_write">Editar texto</string>
     <string name="text_editor_beside">Texto y vista previa en paralelo</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">Tabla</string>
     <string name="text_editor_open_link">¿Abrir este enlace?</string>
     <string name="text_editor_draft_back">Tus cambios sin guardar están de vuelta</string>
+    <string name="text_editor_draft_ask">Hay texto sin guardar de este archivo, y es posible que el archivo haya cambiado desde entonces. Elijas lo que elijas, no se elimina nada: encuentras el texto en Ordo Text, en «Sin guardar».</string>
+    <string name="text_editor_draft_show">Ver el texto</string>
+    <string name="text_editor_draft_file">Archivo actual</string>
+    <string name="text_editor_draft_more">Hay más texto sin guardar de este archivo. Lo encuentras en Ordo Text, en «Sin guardar».</string>
+    <string name="text_editor_draft_failed">No se pudo conservar tu texto sin guardar. Guarda el archivo antes de salir.</string>
     <string name="text_home_notes">Notas</string>
     <string name="text_home_code">Código y datos</string>
     <string name="text_home_logs">Registros</string>
@@ -56,7 +61,7 @@
         <item quantity="many">%d textos</item>
         <item quantity="other">%d textos</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Este texto tiene cambios sin guardar en Ordo Text. Guárdalos o descártalos y vuelve a intentarlo.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text tiene texto sin guardar que pertenece a este archivo, o podría pertenecerle. Guárdalo o descártalo y vuelve a intentarlo.</string>
     <string name="text_editor_link_unseen">Este enlace no se abre: su dirección oculta adónde lleva.</string>
     <string name="text_editor_link_host">Lleva a %1$s</string>
 </resources>

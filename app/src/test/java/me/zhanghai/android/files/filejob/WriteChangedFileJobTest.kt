@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filejob
 import android.os.Looper
 import io.mockk.every
 import io.mockk.mockkObject
+import java.io.File
 import java.io.InterruptedIOException
 import java.security.MessageDigest
 import java.util.concurrent.FutureTask
@@ -28,6 +29,30 @@ class WriteChangedFileJobTest : FileJobTestBase() {
         val done = FutureTask(action)
         Thread(done).start()
         done.get(20, TimeUnit.SECONDS)
+    }
+
+    /** "Save as": only what the user saw under the name is replaced without another question. */
+    @Test
+    fun saveAsAsksAboutAnythingButWhatWasChosen() {
+        val path = file("a.txt", "alt").path()
+        val time = 1_700_000_000_000L
+        fun put(text: String) = file("a.txt", text).setLastModified(time)
+        put("alt")
+        val seen = path.writeStamp()
+        // None was there; the one that was seen; the same with another text of the same length and time; seen, but older; gone.
+        val cases = listOf<Triple<WriteVersion, String?, Boolean>>(
+            Triple(WriteVersion.chosen(path, null), "alt", true), Triple(WriteVersion.chosen(path, seen), "alt", false),
+            Triple(WriteVersion.chosen(path, seen), "neu", true), Triple(WriteVersion.chosen(path, java8.nio.file.attribute.FileTime.fromMillis(1) to 3), "alt", true),
+            Triple(WriteVersion.chosen(path, null), null, false)
+        )
+        for ((i, case) in cases.withIndex()) {
+            val (chosen, now, asks) = case
+            if (now == null) assertTrue(File(folder.root, "a.txt").delete()) else put(now)
+            val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+            WriteFileJob(path, "meins".toByteArray(), null, chosen = chosen).runJobOk(prompts)
+            assertEquals("$i", if (asks) 1 else 0, prompts.errors.size)
+            assertEquals("$i", if (asks) now else "meins", File(folder.root, "a.txt").readText())
+        }
     }
 
     @Test(timeout = 60_000)

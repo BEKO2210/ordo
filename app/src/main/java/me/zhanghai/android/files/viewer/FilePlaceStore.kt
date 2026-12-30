@@ -7,11 +7,8 @@ package me.zhanghai.android.files.viewer
 
 import android.content.Context
 import androidx.core.content.edit
-import java.io.File
-import java.net.URI
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
-import java8.nio.file.Paths
 import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 
@@ -40,27 +37,20 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
 
     class Entry(val pathUri: String, val place: Int, val savedAtMs: Long)
 
-    /** The same for an entry that is there; none is made. */
-    fun scheduleMove(pathUri: String, place: Int, nowMs: Long = System.currentTimeMillis()) {
-        executor.execute { if (pathUri in preferences) saveUnlocked(pathUri, place, nowMs) }
-    }
-
     /** Takes the entries of a file or folder that was moved along, or away with it when it has no place here any more. */
-    fun scheduleRename(renamed: (path: String) -> Renamed) = executor.execute {
-        for ((uri, value) in preferences.all) {
-            val path = runCatching { File(URI(uri)).path }.getOrNull() ?: continue
-            when (val to = renamed(path)) {
-                Renamed.Same -> {}
-                Renamed.Gone -> preferences.edit { remove(uri) }
-                is Renamed.To -> preferences.edit {
-                    remove(uri)
-                    putString(Paths.get(to.path).toUri().toString(), value as? String)
-                }
+    fun scheduleRename(renamed: (pathUri: String) -> Renamed) = executor.execute {
+        for ((uri, value) in preferences.all) when (val to = renamed(uri)) {
+            Renamed.Same -> {}
+            Renamed.Gone -> preferences.edit { remove(uri) }
+            is Renamed.To -> preferences.edit {
+                remove(uri)
+                putString(to.name, value as? String)
             }
         }
     }
 
-    fun clear() = onStoreThread { preferences.edit { clear() } }
+    /** Only enqueues, too: whoever asks next hears of it. */
+    fun clear() = executor.execute { preferences.edit { clear() } }
 
     /** Looks for the file, so not on the main thread. */
     fun save(pathUri: String, place: Int, nowMs: Long = System.currentTimeMillis()) {
@@ -69,7 +59,12 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
 
     /** Queues a save on the store thread; call from onStop so several stops keep their order without blocking. */
     fun scheduleSave(pathUri: String, place: Int, nowMs: Long = System.currentTimeMillis()) {
-        executor.execute { saveUnlocked(pathUri, place, nowMs) }
+        scheduleSave(pathUri, nowMs) { place }
+    }
+
+    /** The same with a [place] that is counted on the store thread; without [isNew] only an entry that is there is changed. */
+    fun scheduleSave(pathUri: String, nowMs: Long = System.currentTimeMillis(), isNew: Boolean = true, place: () -> Int) {
+        executor.execute { if (isNew || pathUri in preferences) saveUnlocked(pathUri, place(), nowMs) }
     }
 
     fun forgetIfGone(pathUri: String) {
@@ -91,12 +86,13 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         if (place == 0 && !keepsStart) {
             preferences.edit { remove(pathUri) }
         } else if (pathUriExists(pathUri)) {
+            val others = (preferences.all - pathUri).mapValues { VideoResumeStore.decode(it.value as? String) ?: (0L to 0L) }
             preferences.edit {
-                VideoResumeStore.keysToEvict(
-                    (preferences.all - pathUri)
-                        .mapValues { VideoResumeStore.decode(it.value as? String)?.second ?: 0L },
-                    VideoResumeStore.MAX_ENTRIES - 1
-                ).forEach(::remove)
+                // The clock was set back: what was left before stays before, in its order.
+                others.filterValues { (_, time) -> time >= nowMs }.entries.sortedByDescending { it.value.second }.forEachIndexed { i, (key, value) ->
+                    putString(key, VideoResumeStore.encode(value.first, nowMs - 1 - i))
+                }
+                VideoResumeStore.keysToEvict(others.mapValues { it.value.second }, VideoResumeStore.MAX_ENTRIES - 1).forEach(::remove)
                 putString(pathUri, VideoResumeStore.encode(place.toLong(), nowMs))
             }
         }
@@ -127,18 +123,18 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
     }
 }
 
-/** Where a remembered file is after something was moved or deleted. */
+/** What a remembered file is called after something was moved or deleted, all by the URIs of their paths. */
 internal sealed interface Renamed {
     data object Same : Renamed
     data object Gone : Renamed
-    data class To(val path: String) : Renamed
+    data class To(val name: String) : Renamed
 
     companion object {
-        /** For [path], after [source] went to [target], or away if that is null. */
-        fun of(path: String, source: String, target: String?): Renamed = when {
-            path != source && !path.startsWith("$source/") -> Same
+        /** For [name], after [source] went to [target], or away if that is null. */
+        fun of(name: String, source: String, target: String?): Renamed = when {
+            !name.startsWith(source) || name.length > source.length && name[source.length] != '/' -> Same
             target == null -> Gone
-            else -> To(target + path.removePrefix(source))
+            else -> To(target + name.substring(source.length))
         }
     }
 }

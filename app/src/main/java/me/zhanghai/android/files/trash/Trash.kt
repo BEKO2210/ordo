@@ -251,6 +251,17 @@ object Trash {
         return entry
     }
 
+    /** Undoes [moveToTrash] where nothing has the old name; false when something else is at work on [trashed]. */
+    fun putBack(trashed: File, original: File): Boolean {
+        val root = rootOf(original.path) ?: return false
+        return withClaim(trashed) {
+            Paths.get(trashed.path).moveTo(Paths.get(original.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+            if (trashed.exists()) throw IOException("Cannot restore $trashed")
+            TextMemory.moved(Paths.get(trashed.path), Paths.get(original.path))
+            removeInfo(File(infoDir(root), trashed.name + INFO_SUFFIX))
+        }
+    }
+
     /** Trashed files with no record or an invalid one; emptying the trash removes them too. */
     fun orphans(): List<File> = scan().orphans
 

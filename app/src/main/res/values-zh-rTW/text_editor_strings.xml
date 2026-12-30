@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">文字大小</string>
     <string name="text_editor_indent">增加縮排</string>
     <string name="text_editor_outdent">減少縮排</string>
-    <string name="text_editor_draft_lost">部分未儲存的變更無法復原。請在儲存前檢查文字。</string>
+    <string name="text_editor_draft_lost">此視窗中未儲存的文字已不在。它已在另一個視窗中儲存或捨棄，或者無法保留。請先檢查檔案再繼續。</string>
     <string name="text_editor_preview">預覽</string>
     <string name="text_editor_write">編輯文字</string>
     <string name="text_editor_beside">文字與預覽並排顯示</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">表格</string>
     <string name="text_editor_open_link">要開啟此連結嗎？</string>
     <string name="text_editor_draft_back">未儲存的變更已還原</string>
+    <string name="text_editor_draft_ask">此檔案有未儲存的文字，檔案在那之後可能已變更。無論選擇哪一項，都不會刪除任何內容：文字可在 Ordo Text 的「未儲存」中找到。</string>
+    <string name="text_editor_draft_show">檢視文字</string>
+    <string name="text_editor_draft_file">目前的檔案</string>
+    <string name="text_editor_draft_more">此檔案還有其他未儲存的文字，可在 Ordo Text 的「未儲存」中找到。</string>
+    <string name="text_editor_draft_failed">無法保留你尚未儲存的文字。請在離開前儲存檔案。</string>
     <string name="text_home_notes">筆記</string>
     <string name="text_home_code">程式碼和資料</string>
     <string name="text_home_logs">記錄檔</string>
@@ -54,7 +59,7 @@
     <plurals name="text_home_count">
         <item quantity="other">%d 個文字</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">此文字在 Ordo Text 中有未儲存的變更。請先儲存或捨棄，然後重試。</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text 中有屬於或可能屬於此檔案的未儲存文字。請先儲存或捨棄，然後重試。</string>
     <string name="text_editor_link_unseen">此連結不會開啟：其位址隱藏了去向。</string>
     <string name="text_editor_link_host">前往 %1$s</string>
 </resources>

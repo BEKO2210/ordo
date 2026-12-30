@@ -13,7 +13,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Environment
-import android.os.StrictMode
 import android.text.Selection
 import android.text.SpannableStringBuilder
 import android.text.style.RelativeSizeSpan
@@ -28,6 +27,8 @@ import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -55,11 +56,11 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.filejob.toUserMessage
-import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.provider.common.isRegularFile
@@ -94,27 +95,24 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
-import me.zhanghai.android.files.util.withDiskAccessAllowed
 import me.zhanghai.android.files.vault.VaultProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.io.IOException
 import java.io.InputStream
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 import kotlin.coroutines.resume
 import kotlin.math.abs
+import okio.ByteString.Companion.toByteString
 import org.json.JSONObject
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     ConfirmCloseDialogFragment.Listener, ConfirmLossySaveDialogFragment.Listener, GoToLineDialogFragment.Listener,
     HomeNavigationGuard {
     private val args by args<Args>()
-    private lateinit var argsFile: Path
-    private var externalFileStorageRoots: List<String>? = null
+    private val file: Path get() = viewModel.file.value
+    private var fileState: FileState? = null
 
-    private val createFileLauncher = registerForActivityResult(
-        FileListActivity.CreateFileContract(), ::onCreateFileResult
-    )
+    private val createFileLauncher = registerForActivityResult(FileListActivity.SaveAsContract(), ::onCreateFileResult)
 
     private lateinit var binding: TextEditorFragmentBinding
 
@@ -122,7 +120,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private val viewModel by viewModels {
         {
-            TextEditorViewModel(argsFile, externalFileStorageRoots)
+            val state = fileState
+            val file = state?.file ?: args.file
+            // The vault takes no changes, and its text stays in it.
+            TextEditorViewModel(
+                file, if (state != null) state.externalFileStorageRoots else args.externalFileStorageRoots,
+                keepsDrafts = !args.readOnly && !VaultProvider.isVault(file), findDraft = findDraft(oldState, args.draft, file)
+            )
         }
     }
 
@@ -133,20 +137,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     /** New design: whether "Save" is a button of its own at the moment; null for a menu that was just made. */
     private var savesFromBar: Boolean? = null
 
-    /** Unsaved text kept over process death, shown instead of the file once it is read again. */
-    private var restoredText: String? = null
-    // Where unsaved text is kept that is too large for the saved state.
-    private var draftFileName: String? = null
-    private var draftBeforeSave: String? = null
-    private var saveAsTarget: Path? = null
-    private var saveAsStamp: Pair<FileTime, Long>? = null
+    // Until the window has looked for its draft, what it was told of it stands here.
+    private var oldState: Bundle? = null
+
+    private var saveAsTarget: FileListActivity.NewFile? = null
     // Waits for the answer to the question about lost characters.
-    private var lossyTarget: Path? = null
+    private var lossyTarget: FileListActivity.NewFile? = null
     // The text that may be saved although characters are lost. Another one is asked about again.
     private var lossyText: String? = null
 
-    // What the page tells after the state was saved goes into this file: named there, but written only if there is something.
-    private var lateDraftName: String? = null
     private var isHomeAllowed = false
 
     /** The surface to write on; null where only the plain field works. That field holds the text either way. */
@@ -164,27 +163,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreate(savedInstanceState)
 
         setHasOptionsMenu(true)
-        val fileState = savedInstanceState?.getStateOrNull<FileState>()
-        argsFile = fileState?.file ?: args.file
-        externalFileStorageRoots = if (fileState != null) {
-            fileState.externalFileStorageRoots
-        } else {
-            args.externalFileStorageRoots
-        }
-        // Before the ViewModel's first load runs: the draft stamp must win over the file's new stamp.
-        if (savedInstanceState != null) {
-            lateDraftName = savedInstanceState.getString(STATE_LATE_TEXT_FILE)
-            restoredText = TextEditorDrafts.read(lateDraftName)
-        }
-        if (savedInstanceState != null && (restoredText != null || savedInstanceState.containsKey(STATE_UNSAVED_TEXT) ||
-                savedInstanceState.containsKey(STATE_UNSAVED_TEXT_FILE))) {
-            viewModel.restoreDraftStamp(
-                savedInstanceState.getLong(STATE_DRAFT_STAMP_MILLIS)
-                    .takeIf { savedInstanceState.containsKey(STATE_DRAFT_STAMP_MILLIS) },
-                savedInstanceState.getLong(STATE_DRAFT_STAMP_SIZE),
-                savedInstanceState.getByteArray(STATE_DRAFT_DIGEST)
-            )
-        }
+        fileState = savedInstanceState?.getStateOrNull()
+        oldState = savedInstanceState
 
         lifecycleScope.launchWhenStarted {
             // Registered from the start and decided when it is used: one that came only with the first letter would lie above
@@ -198,9 +178,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             addOnBackPressedCallback(onBackPressedCallback)
 
             launch { viewModel.encoding.collect { onEncodingChanged(it) } }
+            launch { viewModel.file.collect { onFileChanged() } }
             launch { viewModel.isPageLeaving.collect { if (!it) onPageLeft() } }
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
+            launch { viewModel.takenDraft.collect { takeDraft() } }
+            launch { viewModel.offeredDrafts.collect { offerDrafts(it) } }
+            launch {
+                viewModel.draftNotice.collect { notice ->
+                    if (notice == R.string.text_editor_draft_lost) {
+                        MaterialAlertDialogBuilder(requireContext()).setMessage(notice).setPositiveButton(android.R.string.ok, null).show()
+                    } else if (notice != null) showToast(notice, Toast.LENGTH_LONG)
+                    viewModel.draftNotice.value = null
+                }
+            }
             launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
         }
     }
@@ -275,7 +266,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
         }
         // The vault's text goes into no other process.
-        if (mayKeepUnsavedText(argsFile)) {
+        if (!VaultProvider.isVault(file)) {
             savedInstanceState?.getString(STATE_VIEW)?.let { viewModel.view = it }
             page = TextEditorPage.create(activity, { binding.textEdit.text!! }, pageListener, ::openPicture)?.also {
                 binding.scrollView.isVisible = false
@@ -294,20 +285,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (savedInstanceState != null) {
             savedInstanceState.getString(STATE_ENCODING)
                 ?.let { viewModel.encoding.value = Charset.forName(it) }
-            // A changed text is still in the view model unless the process died.
-            if (!viewModel.isTextChanged.value) {
-                draftFileName = savedInstanceState.getString(STATE_UNSAVED_TEXT_FILE)
-                val draft = savedInstanceState.getString(STATE_UNSAVED_TEXT) ?: TextEditorDrafts.read(draftFileName)
-                if (restoredText == null) {
-                    restoredText = draft
-                    if (draft == null && draftFileName != null || savedInstanceState.getBoolean(STATE_UNSAVED_TEXT_LOST)) {
-                        MaterialAlertDialogBuilder(activity).setMessage(R.string.text_editor_draft_lost)
-                            .setPositiveButton(android.R.string.ok, null).show()
-                    }
-                }
-            } else {
-                restoredText = null
-            }
         }
         binding.textEdit.doAfterTextChanged {
             if (isSettingText) {
@@ -327,59 +304,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putState(FileState(argsFile, externalFileStorageRoots))
+        if (!viewModel.hasLooked) oldState?.let(outState::putAll)
+        outState.putState(FileState(file, viewModel.externalFileStorageRoots))
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
         outState.putString(STATE_VIEW, viewModel.view)
-        if (!mayKeepUnsavedText(argsFile)) return
-        // When the phone is turned the page stays until it has told everything.
-        val hasLateDraft = isPageWritable && !requireActivity().isChangingConfigurations
-        if (hasLateDraft) outState.putString(STATE_LATE_TEXT_FILE, awaitLateText())
-        // What is in the field, also where the file could not be read again; else the draft that waits for its file.
-        val text = binding.textEdit.text.toString().takeIf { viewModel.isTextChanged.value }
-            ?: restoredText
-        if (text == null && !hasLateDraft) return
-        outState.putByteArray(STATE_DRAFT_DIGEST, viewModel.digestForDraft())
-        viewModel.stampForDraft()?.let { stamp ->
-            outState.putLong(STATE_DRAFT_STAMP_MILLIS, stamp.first.toMillis())
-            outState.putLong(STATE_DRAFT_STAMP_SIZE, stamp.second)
-        }
-        if (text == null) return
-        if (text.length <= MAX_KEPT_UNSAVED_TEXT_LENGTH) {
-            outState.putString(STATE_UNSAVED_TEXT, text)
-        } else {
-            val before = draftFileName
-            draftFileName = TextEditorDrafts.write(text, before)
-            outState.putString(STATE_UNSAVED_TEXT_FILE, draftFileName)
-            outState.putBoolean(STATE_UNSAVED_TEXT_LOST, draftFileName == before)
-        }
+        // Only its name: a text in here would be a copy that nobody can take back. What the page tells later goes into the same draft.
+        if (viewModel.hasLooked) outState.putString(STATE_DRAFT, viewModel.draftId)
     }
 
     private val isPageWritable: Boolean
         get() = page?.isOpen == true && !args.readOnly
 
-    /** This state cannot wait for the page. What it had not told yet follows in a file of the name returned. */
-    private fun awaitLateText(): String {
-        // The one before belongs to the state that this one replaces.
-        TextEditorDrafts.delete(lateDraftName)
-        val name = TextEditorDrafts.newName()
-        lateDraftName = name
-        val kept = binding.textEdit.text.toString()
-        page!!.read(patient = true) { done ->
-            val text = binding.textEdit.text.toString()
-            if (!done || lateDraftName != name || text == kept) return@read
-            try {
-                StrictMode::class.withDiskAccessAllowed { TextEditorDrafts.replace(name, text) }
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
-        }
-        return name
-    }
-
     override fun onPause() {
-        // Asked now, the page has mostly told everything before the state is saved.
-        if (isPageWritable) page!!.read(patient = true) {}
+        keepDraft()
         super.onPause()
     }
 
@@ -405,10 +343,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private val isProse: Boolean
-        get() = MimeType.guessFromPath(argsFile.fileName?.toString().orEmpty()).value in PROSE_TYPES
+        get() = MimeType.guessFromPath(file.fileName?.toString().orEmpty()).value in PROSE_TYPES
 
     private val isMarkdown: Boolean
-        get() = argsFile.fileName?.toString().orEmpty().substringAfterLast('.', "").lowercase() in MARKDOWN_ENDINGS
+        get() = file.fileName?.toString().orEmpty().substringAfterLast('.', "").lowercase() in MARKDOWN_ENDINGS
 
     private val isWide: Boolean
         get() = resources.configuration.screenWidthDp >= 600
@@ -434,7 +372,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     /** A picture that the text names, only from the folder of the file. Not for a file of another app: it was given that file alone. */
     private fun openPicture(name: String): InputStream? =
-        if (externalFileStorageRoots != null) null else pictureBeside(argsFile, name)
+        if (viewModel.externalFileStorageRoots != null) null else pictureBeside(file, name)
+
+    internal fun forgetPictures() {
+        page?.forgetPictures()
+    }
 
     private val hasKeyBar: Boolean
         get() = !args.readOnly && resources.configuration.screenHeightDp >= KEY_BAR_MIN_HEIGHT_DP
@@ -442,42 +384,37 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onStop() {
         super.onStop()
 
-        if (requireActivity().isChangingConfigurations || args.readOnly || !mayRemember(argsFile, externalFileStorageRoots)) return
         keepDraft()
-        // A letter still on its way from the page follows.
-        if (isPageWritable) page!!.read(patient = true) { keepDraft() }
+        if (requireActivity().isChangingConfigurations || args.readOnly || !mayRemember(file, viewModel.externalFileStorageRoots)) return
         // Before the text was read there is no place in it.
-        if (viewModel.textState.value is DataState.Success) TextPlaceStore.leave(argsFile, currentLine(), edited = viewModel.isTextChanged.value)
+        if (viewModel.textState.value is DataState.Success) leavePlace(edited = viewModel.isTextChanged.value)
     }
 
-    private var keptText: String? = null
-
-    /** Unsaved text outlives its editor, whichever way that ends, until it is saved or thrown away. */
+    /** What the field holds, and once the page has told its last letters, those too. */
     private fun keepDraft() {
-        if (!viewModel.isTextChanged.value || viewModel.isDiscarded || args.readOnly || !mayRemember(argsFile, externalFileStorageRoots)) return
-        val text = binding.textEdit.text.toString()
-        if (text == keptText) return
-        keptText = text
-        viewModel.hasKeptDraft = true
-        val stamp = viewModel.stampForDraft()
-        TextDrafts.keep(argsFile, TextDraft(
-            text, viewModel.encoding.value.name(), currentLine(), stamp?.first?.toMillis(), stamp?.second ?: 0, viewModel.digestForDraft()
-        ))
+        fun keep() = binding.textEdit.run { viewModel.keep(text.toString(), selectionEnd) }
+        keep()
+        if (isPageWritable && !requireActivity().isChangingConfigurations) page!!.read(patient = true) { keep() }
     }
 
-    private fun forgetDraft() {
-        keptText = null
-        viewModel.hasKeptDraft = false
-        if (mayRemember(argsFile, externalFileStorageRoots)) TextDrafts.forget(argsFile)
+    private fun leavePlace(edited: Boolean) {
+        val (text, cursor) = binding.textEdit.run { text.toString() to selectionEnd }
+        TextPlaceStore.leave(file, edited) { lineOf(text, cursor) }
     }
 
-    /** Counted from 0. */
-    private fun currentLine(): Int = binding.textEdit.run {
-        lineCount(text!!.substring(0, selectionEnd.coerceIn(0, text!!.length))) - 1
+    override fun onStart() {
+        super.onStart()
+
+        // It was said at once, too, but then one was just leaving.
+        if (viewModel.isDraftFailed) {
+            MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.text_editor_draft_failed)
+                .setPositiveButton(android.R.string.ok, null).show()
+        }
     }
 
     override fun onDestroyView() {
         linkDialog?.dismiss()
+        draftDialog?.dismiss()
         val page = page
         this.page = null
         if (page != null && page.isOpen && !args.readOnly && requireActivity().isChangingConfigurations) {
@@ -490,15 +427,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             page?.close()
         }
         super.onDestroyView()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-
-        if (requireActivity().isFinishing) {
-            TextEditorDrafts.delete(draftFileName)
-            TextEditorDrafts.delete(lateDraftName)
-        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -524,7 +452,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         updateSaveMenuItem()
         updateEncodingMenuItems()
         menu.findItem(R.id.action_show_in_folder)?.isVisible =
-            !VaultProvider.isVault(argsFile) && !argsFile.isArchivePath
+            !VaultProvider.isVault(file) && !file.isArchivePath
         updatePageMenuItems()
     }
 
@@ -539,7 +467,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 true
             }
             R.id.action_show_in_folder -> {
-                startActivitySafe(FileListActivity.createShowInFolderIntent(argsFile))
+                startActivitySafe(FileListActivity.createShowInFolderIntent(file))
                 true
             }
             R.id.action_undo, R.id.action_redo -> {
@@ -597,7 +525,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     /** The text is saved, or it is thrown away. */
     override fun finish() {
-        if (viewModel.isTextChanged.value || viewModel.hasKeptDraft) forgetDraft()
+        // Without a change nobody was asked, and a draft may only be on its way to the screen.
+        if (viewModel.isTextChanged.value) viewModel.forget()
         viewModel.isDiscarded = true
         if (viewModel.isGoingHome) goHomeNow() else (requireActivity() as TextEditorActivity).leave()
     }
@@ -728,14 +657,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is DataState.Success -> {
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
-                if (!viewModel.isTextChanged.value) {
-                    val restored = restoredText ?: takeKeptDraft()
-                    restoredText = null
-                    setText(restored ?: state.data)
-                    if (restored != null) {
-                        viewModel.isTextChanged.value = true
-                    }
-                }
+                if (!viewModel.isTextChanged.value && viewModel.takenDraft.value == null) setText(state.data)
+                takeDraft()
                 showText(true)
                 trySaveAsTarget()
             }
@@ -744,26 +667,60 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
                 binding.errorText.text = state.throwable.toUserMessage(requireContext())
-                val restored = restoredText ?: takeKeptDraft()
-                val changed = viewModel.isTextChanged.value
-                if (restored != null || changed) {
-                    if (restored != null && !changed) putText(restored)
-                    showText(true)
-                    viewModel.isTextChanged.value = true
-                } else {
-                    showText(false)
-                }
+                takeDraft()
+                showText(viewModel.isTextChanged.value)
                 trySaveAsTarget()
             }
         }
     }
 
-    /** What was typed before and left without saving (TextDrafts). It is said, for the text is not what the file holds. */
-    private fun takeKeptDraft(): String? {
-        val draft = viewModel.keptDraft ?: return null
-        viewModel.keptDraft = null
+    /** Shows what was typed before and left without saving. It is said, for the text is not what the file holds. */
+    private fun takeDraft() {
+        if (viewModel.textState.value is DataState.Loading) return
+        val draft = viewModel.takenDraft.value ?: return
+        viewModel.takenDraft.value = null
+        putText(draft.text)
+        viewModel.isTextChanged.value = true
         showToast(R.string.text_editor_draft_back)
-        return draft.text
+        // Without its file nothing was shown yet.
+        if (!isTextShown) showText(true)
+    }
+
+    private var draftDialog: Dialog? = null
+
+    private fun offerDrafts(drafts: List<TextDrafts.Entry>) {
+        draftDialog?.dismiss()
+        draftDialog = null
+        if (drafts.isEmpty()) return
+        val context = requireContext()
+        val choices = RadioGroup(context).apply {
+            val padding = context.dpToDimensionPixelSize(21)
+            setPadding(padding, padding / 2, padding, 0)
+            drafts.forEachIndexed { i, draft ->
+                addView(RadioButton(context).apply {
+                    id = i + 1
+                    minHeight = context.dpToDimensionPixelSize(48)
+                    text = listOf(
+                        java.time.Instant.ofEpochMilli(draft.savedAtMs).formatShort(context),
+                        getString(R.string.text_home_line, java.text.NumberFormat.getIntegerInstance().format(draft.line + 1))
+                    ).joinToString(" · ")
+                })
+            }
+            check(1)
+        }
+        // Neither is lost, whatever the answer.
+        draftDialog = MaterialAlertDialogBuilder(context).setTitle(R.string.text_editor_unsaved).setMessage(R.string.text_editor_draft_ask)
+            .setView(choices).setCancelable(false)
+            .setPositiveButton(R.string.text_editor_draft_show) { _, _ -> viewModel.choose(drafts[choices.checkedRadioButtonId - 1]) }
+            .setNegativeButton(R.string.text_editor_draft_file) { _, _ -> viewModel.choose(null) }.show()
+    }
+
+    /** It was moved or renamed, or saved under another name. */
+    private fun onFileChanged() {
+        updateTitle()
+        showView()
+        onLookChanged()
+        (requireActivity() as TextEditorActivity).describeCard(file)
     }
 
     private fun setText(text: String?) {
@@ -888,7 +845,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             "line" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x40),
             "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper)
         ) + codeColors(paper, accent, mark)).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
-        val fileName = argsFile.fileName?.toString().orEmpty()
+        val fileName = file.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
             .put("prose", isProse)
             .put("readOnly", args.readOnly).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
@@ -964,7 +921,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     override fun reload() {
-        if (viewModel.isTextChanged.value || viewModel.hasKeptDraft) forgetDraft()
+        viewModel.forget()
         viewModel.isTextChanged.value = false
         viewModel.reload()
     }
@@ -974,29 +931,30 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         settled(::saveSettled)
     }
 
-    /** True when saving [text] would lose characters and nobody has agreed yet: then that is asked. */
-    private fun asksAboutLoss(text: String): Boolean {
-        if (text == lossyText || !viewModel.savingLosesText(text)) return false
-        if (!isStateSaved) ConfirmLossySaveDialogFragment.show(this)
-        return true
+    /** Runs [block] unless saving [text] would lose characters and nobody has agreed to that yet: then it is asked. */
+    private fun unlessLossy(text: String, block: () -> Unit) {
+        lifecycleScope.launch {
+            // A long text would hold up the screen.
+            val loses = text != lossyText && if (text.length < 50_000) viewModel.savingLosesText(text)
+                else withContext(Dispatchers.Default) { viewModel.savingLosesText(text) }
+            if (loses) {
+                if (!isStateSaved) ConfirmLossySaveDialogFragment.show(this@TextEditorFragment)
+            } else block()
+        }
     }
 
     private fun saveSettled() {
         val text = binding.textEdit.text.toString()
-        if (canSaveAs(
-                args.readOnly, viewModel.textState.value, viewModel.writeFileState.value,
-                viewModel.isTextChanged.value
-            )
-        ) {
-            if (asksAboutLoss(text)) return
-            chooseSaveAsFile()
-            return
+        fun mayWrite() = canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
+        fun mayChoose() = canSaveAs(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value, viewModel.isTextChanged.value)
+        if (!mayWrite() && !mayChoose()) return
+        unlessLossy(text) {
+            // Once more: "Save" may have been tapped twice.
+            if (mayChoose()) chooseSaveAsFile() else if (mayWrite()) {
+                lossyText = null
+                viewModel.writeFile(text, requireContext())
+            }
         }
-        if (!canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)) return
-        if (asksAboutLoss(text)) return
-        lossyText = null
-        draftBeforeSave = draftFileName
-        viewModel.writeFile(argsFile, text, requireContext())
     }
 
     private fun chooseSaveAsFile() {
@@ -1008,13 +966,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         createFileLauncher.launch(Triple(MimeType.TEXT_PLAIN, fileName, initialPath))
     }
 
-    private fun onCreateFileResult(path: Path?) {
-        if (path == null) return
-        lifecycleScope.launch {
-            saveAsStamp = withContext(Dispatchers.IO) { path.writeStamp() }
-            saveAsTarget = path
-            trySaveAsTarget()
-        }
+    private fun onCreateFileResult(target: FileListActivity.NewFile?) {
+        saveAsTarget = target ?: return
+        trySaveAsTarget()
     }
 
     private fun trySaveAsTarget() {
@@ -1022,7 +976,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun saveToTarget() {
-        val path = saveAsTarget ?: return
+        val target = saveAsTarget ?: return
         if (!this::binding.isInitialized || viewModel.textState.value is DataState.Loading ||
             !viewModel.isTextChanged.value || !viewModel.writeFileState.value.isReady) {
             return
@@ -1030,13 +984,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         saveAsTarget = null
         val text = binding.textEdit.text.toString()
         // More may have been typed since the name was asked for.
-        if (asksAboutLoss(text)) {
-            lossyTarget = path
-            return
+        lossyTarget = target
+        unlessLossy(text) {
+            lossyTarget = null
+            lossyText = null
+            if (viewModel.writeFileState.value.isReady) viewModel.writeFileAs(target.path, text, requireContext(), target.replaced)
         }
-        lossyText = null
-        draftBeforeSave = draftFileName
-        viewModel.writeFileAs(path, text, requireContext(), saveAsStamp)
     }
 
     override fun saveAnyway() {
@@ -1057,27 +1010,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is ActionState.Success -> {
                 showToast(R.string.text_editor_save_success)
                 viewModel.finishWritingFile()
-                restoredText = null
-                if (state.argument.first != argsFile) {
-                    // The file it was typed into keeps nothing of it.
-                    if (viewModel.hasKeptDraft) forgetDraft()
-                    argsFile = state.argument.first
-                    externalFileStorageRoots = null
-                    showView()
-                    onLookChanged()
-                }
-                // Older than the file now: it must not come back if the next draft cannot be written. One written while
-                // the file was being saved holds newer text and stays.
-                if (draftFileName == draftBeforeSave) {
-                    TextEditorDrafts.delete(draftFileName)
-                    draftFileName = null
-                }
                 // Keystrokes after the snapshot must stay dirty, or the saved bytes replace them.
                 if (savedTextIsCurrent(binding.textEdit.text.toString(), state.argument.second)) {
                     showWritten(state.argument.second, state.result)
-                    forgetDraft()
-                }
-                if (mayRemember(argsFile, externalFileStorageRoots)) TextPlaceStore.leave(argsFile, currentLine(), edited = true)
+                    viewModel.forget()
+                } else keepDraft()
+                if (mayRemember(file, viewModel.externalFileStorageRoots)) leavePlace(edited = true)
                 updateSaveMenuItem()
                 updateTitle()
             }
@@ -1087,11 +1025,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     showToast(R.string.text_editor_encode_failed)
                 }
                 viewModel.finishWritingFile()
-                if (state.throwable is TargetChangedException) {
-                    // The list there asks before it replaces a file.
-                    showToast(R.string.file_job_write_changed_title)
-                    chooseSaveAsFile()
-                }
             }
         }
     }
@@ -1131,7 +1064,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     class Args(
         val file: @WriteWith<ParcelableParceler> Path,
         val externalFileStorageRoots: List<String>?,
-        val readOnly: Boolean = false
+        val readOnly: Boolean = false,
+        /** The draft that was asked for (TextDrafts). */
+        val draft: String? = null
     ) : ParcelableArgs
 
     private class MenuBinding private constructor(
@@ -1176,21 +1111,29 @@ private val MARKDOWN_ENDINGS = setOf("md", "markdown", "mkd", "mdown")
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_VIEW = "view"
+private const val STATE_DRAFT = "draft"
+
+// Of Ordo 1.4.0, which kept the text itself in the state, or in a file if it was large. Only read.
 private const val STATE_UNSAVED_TEXT = "unsaved_text"
 private const val STATE_UNSAVED_TEXT_FILE = "unsaved_text_file"
-private const val STATE_UNSAVED_TEXT_LOST = "unsaved_text_lost"
-private const val STATE_LATE_TEXT_FILE = "late_text_file"
 private const val STATE_DRAFT_DIGEST = "draft_digest"
 private const val STATE_DRAFT_STAMP_MILLIS = "draft_stamp_millis"
 private const val STATE_DRAFT_STAMP_SIZE = "draft_stamp_size"
 
-// A saved state is limited (about 1 MB for everything); a string takes 2 bytes per character.
-private const val MAX_KEPT_UNSAVED_TEXT_LENGTH = 100_000
-
-internal val TextEditorDrafts = LargeDrafts("text-editor-drafts")
-
-/** Text from the vault leaves it neither into the cache nor into the saved state. */
-internal fun mayKeepUnsavedText(file: Path): Boolean = !VaultProvider.isVault(file)
+/**
+ * How to find the draft a window shall go on with, by its [state] or else the one that was [asked] for; also what Ordo 1.4.0 left in the state.
+ * To be called where the disk may be looked at.
+ */
+private fun findDraft(state: Bundle?, asked: String?, file: Path): () -> String? = find@{
+    if (state == null) return@find asked
+    val (text, name) = state.getString(STATE_UNSAVED_TEXT) to state.getString(STATE_UNSAVED_TEXT_FILE)
+    if (text == null && name == null) return@find state.getString(STATE_DRAFT)
+    val time = if (state.containsKey(STATE_DRAFT_STAMP_MILLIS)) FileTime.fromMillis(state.getLong(STATE_DRAFT_STAMP_MILLIS)) else null
+    val size = state.getLong(STATE_DRAFT_STAMP_SIZE)
+    val origin = TextOrigin(nameOf(file), null, time?.let { it to size }, size, state.getByteArray(STATE_DRAFT_DIGEST)?.toByteString())
+    // One that is not found all the same is said to be gone.
+    TextDrafts.adopt(name, text) { TextDraft(origin, state.getString(STATE_ENCODING) ?: "UTF-8", 0, it) } ?: name ?: ""
+}
 
 /**
  * Save writes only text that was read: while loading or after a failed read the field holds no file

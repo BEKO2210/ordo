@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">Tamanho do texto</string>
     <string name="text_editor_indent">Aumentar recuo</string>
     <string name="text_editor_outdent">Diminuir recuo</string>
-    <string name="text_editor_draft_lost">Algumas alterações não salvas não puderam ser restauradas. Confira o texto antes de salvar.</string>
+    <string name="text_editor_draft_lost">O texto não salvo desta janela não está mais aqui. Ele foi salvo ou descartado em outra janela, ou não pôde ser guardado. Confira o arquivo antes de continuar.</string>
     <string name="text_editor_preview">Prévia</string>
     <string name="text_editor_write">Editar texto</string>
     <string name="text_editor_beside">Texto e prévia lado a lado</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">Tabela</string>
     <string name="text_editor_open_link">Abrir este link?</string>
     <string name="text_editor_draft_back">Suas alterações não salvas estão de volta</string>
+    <string name="text_editor_draft_ask">Há texto não salvo deste arquivo, e o arquivo pode ter mudado desde então. Seja qual for a sua escolha, nada é excluído: você encontra o texto no Ordo Text em “Não salvo”.</string>
+    <string name="text_editor_draft_show">Ver o texto</string>
+    <string name="text_editor_draft_file">Arquivo atual</string>
+    <string name="text_editor_draft_more">Há mais texto não salvo deste arquivo. Você o encontra no Ordo Text em “Não salvo”.</string>
+    <string name="text_editor_draft_failed">Não foi possível guardar seu texto não salvo. Salve o arquivo antes de sair.</string>
     <string name="text_home_notes">Notas</string>
     <string name="text_home_code">Código e dados</string>
     <string name="text_home_logs">Registros</string>
@@ -56,7 +61,7 @@
         <item quantity="many">%d textos</item>
         <item quantity="other">%d textos</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Este texto tem alterações não salvas no Ordo Text. Salve ou descarte e tente novamente.</string>
+    <string name="file_job_reason_unsaved_text">O Ordo Text tem texto não salvo que pertence a este arquivo, ou pode pertencer. Salve ou descarte e tente novamente.</string>
     <string name="text_editor_link_unseen">Este link não será aberto: o endereço esconde para onde ele leva.</string>
     <string name="text_editor_link_host">Leva a %1$s</string>
 </resources>

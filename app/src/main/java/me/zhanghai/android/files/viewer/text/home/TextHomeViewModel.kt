@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.app.application
@@ -36,6 +38,17 @@ class TextHomeViewModel : ViewModel() {
             field = value
             search(wait = true)
         }
+
+    init {
+        viewModelScope.launch {
+            // Its name is not shown for a moment longer.
+            gone.drop(1).collect {
+                library.value = null
+                results.value = null
+                load()
+            }
+        }
+    }
 
     private var loadJob: Job? = null
     private var searchJob: Job? = null
@@ -74,5 +87,8 @@ class TextHomeViewModel : ViewModel() {
 
     companion object {
         const val FOLDERS = "folders"
+
+        /** Counts the files that went into the vault. */
+        internal val gone = MutableStateFlow(0)
     }
 }

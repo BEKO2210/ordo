@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">টেক্সটের আকার</string>
     <string name="text_editor_indent">ইনডেন্ট বাড়ান</string>
     <string name="text_editor_outdent">ইনডেন্ট কমান</string>
-    <string name="text_editor_draft_lost">কিছু অসংরক্ষিত পরিবর্তন ফিরিয়ে আনা যায়নি। সেভ করার আগে টেক্সটটি দেখে নিন।</string>
+    <string name="text_editor_draft_lost">এই উইন্ডোর অসংরক্ষিত টেক্সট আর নেই। সেটি অন্য উইন্ডোতে সংরক্ষণ বা বাতিল করা হয়েছে, অথবা রাখা যায়নি। এগোনোর আগে ফাইলটি দেখে নিন।</string>
     <string name="text_editor_preview">প্রিভিউ</string>
     <string name="text_editor_write">টেক্সট সম্পাদনা করুন</string>
     <string name="text_editor_beside">টেক্সট ও প্রিভিউ পাশাপাশি</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">টেবিল</string>
     <string name="text_editor_open_link">এই লিংকটি খুলবেন?</string>
     <string name="text_editor_draft_back">আপনার অসংরক্ষিত পরিবর্তনগুলো ফিরে এসেছে</string>
+    <string name="text_editor_draft_ask">এই ফাইলের অসংরক্ষিত টেক্সট আছে, আর ফাইলটি তারপর বদলে গিয়ে থাকতে পারে। আপনি যা-ই বেছে নিন, কিছুই মোছা হবে না: টেক্সটটি Ordo Text-এ “সংরক্ষিত হয়নি”-এর নিচে পাবেন।</string>
+    <string name="text_editor_draft_show">টেক্সট দেখুন</string>
+    <string name="text_editor_draft_file">বর্তমান ফাইল</string>
+    <string name="text_editor_draft_more">এই ফাইলের আরও অসংরক্ষিত টেক্সট আছে। সেটি Ordo Text-এ “সংরক্ষিত হয়নি”-এর নিচে পাবেন।</string>
+    <string name="text_editor_draft_failed">আপনার অসংরক্ষিত টেক্সট নিরাপদে রাখা যায়নি। বের হওয়ার আগে ফাইলটি সংরক্ষণ করুন।</string>
     <string name="text_home_notes">নোট</string>
     <string name="text_home_code">কোড ও ডেটা</string>
     <string name="text_home_logs">লগ</string>
@@ -55,7 +60,7 @@
         <item quantity="one">%dটি টেক্সট</item>
         <item quantity="other">%dটি টেক্সট</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">এই টেক্সটে Ordo Text-এর অসংরক্ষিত পরিবর্তন আছে। সেগুলো সংরক্ষণ বা বাতিল করে আবার চেষ্টা করুন।</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text-এ অসংরক্ষিত টেক্সট আছে যা এই ফাইলের বা এই ফাইলের হতে পারে। সেটি সংরক্ষণ বা বাতিল করে আবার চেষ্টা করুন।</string>
     <string name="text_editor_link_unseen">এই লিংকটি খোলা হবে না: এর ঠিকানা গন্তব্য আড়াল করছে।</string>
     <string name="text_editor_link_host">গন্তব্য: %1$s</string>
 </resources>

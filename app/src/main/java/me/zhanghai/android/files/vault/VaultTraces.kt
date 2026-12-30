@@ -19,7 +19,7 @@ import me.zhanghai.android.files.file.MpegTsSniffer
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filelist.OpenFileActivity
-import me.zhanghai.android.files.provider.common.UnsavedTextException
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.isLink
 import me.zhanghai.android.files.util.extraPathUri
@@ -53,10 +53,10 @@ import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
-import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
@@ -85,9 +85,8 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
     val video = hasVideoThumbnail(path)
 
     init {
-        TextEditorActivity.checkDraft(path)
         // Its unsaved text would stay outside of the vault.
-        if (TextDrafts.holds(path)) throw UnsavedTextException(path.toString())
+        TextEditorActivity.requireNoDraft(path)
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         snapshot.collect(path, kept, removals)
     }
@@ -513,6 +512,7 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
             attempt { store.putBack(key.removePrefix(prefix), file.path, entries) }
         } else if (key.startsWith(KEPT_PREFERENCE) && file.path == originalPath) {
             val (name, preferenceKey) = key.removePrefix(KEPT_PREFERENCE).split('/', limit = 2)
+            if (name == TextPlaceStore.PREFERENCES_NAME && !Settings.TEXT_REMEMBER_EDITED.valueCompat) continue
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
             if (preferenceKey in preferences) continue
             preferences.edit {

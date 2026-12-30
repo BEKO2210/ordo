@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">Text size</string>
     <string name="text_editor_indent">Indent</string>
     <string name="text_editor_outdent">Unindent</string>
-    <string name="text_editor_draft_lost">Some unsaved changes could not be restored. Check the text before you save it.</string>
+    <string name="text_editor_draft_lost">The unsaved text of this window is gone. It was saved or discarded in another window, or could not be kept. Check the file before you go on.</string>
     <string name="text_editor_preview">Preview</string>
     <string name="text_editor_write">Edit text</string>
     <string name="text_editor_beside">Text and preview side by side</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">Table</string>
     <string name="text_editor_open_link">Open this link?</string>
     <string name="text_editor_draft_back">Your unsaved changes are back</string>
+    <string name="text_editor_draft_ask">There is unsaved text for this file, and the file may have changed since. Whatever you choose, nothing is deleted: you find the text in Ordo Text under “Not saved”.</string>
+    <string name="text_editor_draft_show">Show unsaved text</string>
+    <string name="text_editor_draft_file">Current file</string>
+    <string name="text_editor_draft_more">There is more unsaved text for this file. You find it in Ordo Text under “Not saved”.</string>
+    <string name="text_editor_draft_failed">Your unsaved text could not be kept safe. Save the file before you leave.</string>
     <string name="text_home_notes">Notes</string>
     <string name="text_home_code">Code and data</string>
     <string name="text_home_logs">Logs</string>
@@ -55,7 +60,7 @@
         <item quantity="one">%d text</item>
         <item quantity="other">%d texts</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">This text has unsaved changes in Ordo Text. Save or discard them, then try again.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text holds unsaved text that belongs to this file, or could. Save or discard it, then try again.</string>
     <string name="text_editor_link_unseen">This link is not opened: its address hides where it leads.</string>
     <string name="text_editor_link_host">Leads to %1$s</string>
 </resources>

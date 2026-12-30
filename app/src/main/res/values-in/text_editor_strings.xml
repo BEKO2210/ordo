@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">Ukuran teks</string>
     <string name="text_editor_indent">Tambah indentasi</string>
     <string name="text_editor_outdent">Kurangi indentasi</string>
-    <string name="text_editor_draft_lost">Beberapa perubahan yang belum disimpan tidak dapat dipulihkan. Periksa teks sebelum menyimpannya.</string>
+    <string name="text_editor_draft_lost">Teks yang belum disimpan dari jendela ini sudah tidak ada. Teks itu disimpan atau dibuang di jendela lain, atau tidak dapat diamankan. Periksa file sebelum melanjutkan.</string>
     <string name="text_editor_preview">Pratinjau</string>
     <string name="text_editor_write">Edit teks</string>
     <string name="text_editor_beside">Teks dan pratinjau berdampingan</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">Tabel</string>
     <string name="text_editor_open_link">Buka tautan ini?</string>
     <string name="text_editor_draft_back">Perubahan Anda yang belum disimpan telah kembali</string>
+    <string name="text_editor_draft_ask">Ada teks yang belum disimpan untuk file ini, dan file mungkin telah berubah sejak itu. Apa pun pilihan Anda, tidak ada yang dihapus: teksnya ada di Ordo Text pada “Belum disimpan”.</string>
+    <string name="text_editor_draft_show">Lihat teks</string>
+    <string name="text_editor_draft_file">File saat ini</string>
+    <string name="text_editor_draft_more">Ada teks lain yang belum disimpan untuk file ini. Anda dapat menemukannya di Ordo Text pada “Belum disimpan”.</string>
+    <string name="text_editor_draft_failed">Teks Anda yang belum disimpan tidak dapat diamankan. Simpan file sebelum keluar.</string>
     <string name="text_home_notes">Catatan</string>
     <string name="text_home_code">Kode dan data</string>
     <string name="text_home_logs">Log</string>
@@ -54,7 +59,7 @@
     <plurals name="text_home_count">
         <item quantity="other">%d teks</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Teks ini memiliki perubahan yang belum disimpan di Ordo Text. Simpan atau buang, lalu coba lagi.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text menyimpan teks yang belum disimpan milik file ini, atau mungkin miliknya. Simpan atau buang, lalu coba lagi.</string>
     <string name="text_editor_link_unseen">Tautan ini tidak dibuka: alamatnya menyembunyikan tujuannya.</string>
     <string name="text_editor_link_host">Menuju ke %1$s</string>
 </resources>

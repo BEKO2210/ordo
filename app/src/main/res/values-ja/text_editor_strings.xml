@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">文字サイズ</string>
     <string name="text_editor_indent">インデント</string>
     <string name="text_editor_outdent">インデント解除</string>
-    <string name="text_editor_draft_lost">保存していない変更の一部を復元できませんでした。保存する前にテキストを確認してください。</string>
+    <string name="text_editor_draft_lost">このウィンドウの保存していないテキストはもうありません。別のウィンドウで保存または破棄されたか、控えておけませんでした。続ける前にファイルを確認してください。</string>
     <string name="text_editor_preview">プレビュー</string>
     <string name="text_editor_write">テキストを編集</string>
     <string name="text_editor_beside">テキストとプレビューを並べて表示</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">表</string>
     <string name="text_editor_open_link">このリンクを開きますか？</string>
     <string name="text_editor_draft_back">保存していない変更が戻りました</string>
+    <string name="text_editor_draft_ask">このファイルには保存していないテキストがあり、その後ファイルが変更された可能性があります。どちらを選んでも何も削除されません。テキストは Ordo Text の「未保存」にあります。</string>
+    <string name="text_editor_draft_show">テキストを表示</string>
+    <string name="text_editor_draft_file">現在のファイル</string>
+    <string name="text_editor_draft_more">このファイルには、保存していないテキストがほかにもあります。Ordo Text の「未保存」にあります。</string>
+    <string name="text_editor_draft_failed">保存していないテキストを控えておけませんでした。閉じる前にファイルを保存してください。</string>
     <string name="text_home_notes">メモ</string>
     <string name="text_home_code">コードとデータ</string>
     <string name="text_home_logs">ログ</string>
@@ -54,7 +59,7 @@
     <plurals name="text_home_count">
         <item quantity="other">%d 件のテキスト</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">このテキストには Ordo Text で保存していない変更があります。保存するか破棄してから、もう一度お試しください。</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text に、このファイルのもの、またはその可能性がある保存していないテキストがあります。保存するか破棄してから、もう一度お試しください。</string>
     <string name="text_editor_link_unseen">このリンクは開きません。アドレスが行き先を隠しています。</string>
     <string name="text_editor_link_host">行き先：%1$s</string>
 </resources>

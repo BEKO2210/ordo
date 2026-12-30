@@ -15,7 +15,9 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
@@ -118,6 +120,10 @@ class FileListActivity : AppActivity() {
         /** Marks an intent as Ordo's own start; see [FileListOrigin]. */
         fun own(intent: Intent): Intent = FileListOrigin.stamp(intent)
 
+        // Only to Ordo itself.
+        internal const val EXTRA_REPLACED_TIME = "me.zhanghai.android.files.extra.REPLACED_TIME"
+        internal const val EXTRA_REPLACED_SIZE = "me.zhanghai.android.files.extra.REPLACED_SIZE"
+
         const val EXTRA_SEARCH = "me.zhanghai.android.files.extra.SEARCH"
 
         const val EXTRA_SHOW_TOKEN = "me.zhanghai.android.files.extra.SHOW_TOKEN"
@@ -155,6 +161,21 @@ class FileListActivity : AppActivity() {
 
         override fun parseResult(resultCode: Int, intent: Intent?): Path? =
             if (resultCode == RESULT_OK) intent?.extraPath else null
+    }
+
+    /** The name chosen for a file, and what the file there was when its replacement was agreed to: null if there was none in the list. */
+    class NewFile(val path: Path, val replaced: Pair<FileTime, Long>?)
+
+    class SaveAsContract : ActivityResultContract<Triple<MimeType, String?, Path?>, NewFile?>() {
+        private val base = CreateFileContract()
+
+        override fun createIntent(context: Context, input: Triple<MimeType, String?, Path?>): Intent = base.createIntent(context, input)
+
+        override fun parseResult(resultCode: Int, intent: Intent?): NewFile? = base.parseResult(resultCode, intent)?.let { path ->
+            NewFile(path, intent!!.getStringExtra(EXTRA_REPLACED_TIME)?.let {
+                FileTime.from(Instant.parse(it)) to intent.getLongExtra(EXTRA_REPLACED_SIZE, 0)
+            })
+        }
     }
 
     class OpenDirectoryContract : ActivityResultContract<Path?, Path?>() {

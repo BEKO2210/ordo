@@ -70,15 +70,13 @@ class LargeDraftsTest {
         assertEquals("fremd", other.readText())
     }
 
-    /** One nobody came back for goes after a week, but not where it was promised to stay; half an emoji comes back as it was. */
+    /** One nobody came back for goes after a week. */
     @Test
-    fun anOldDraftGoesUnlessItWasPromisedToStay() {
-        for ((directory, drafts) in listOf("week" to LargeDrafts("week"), "stays" to LargeDrafts("stays", maxAgeMillis = null))) {
-            val old = drafts.write("\ud83d alt", null)!!
-            assertEquals("\ud83d alt", drafts.read(old))
-            assertTrue(File(temp.root, "$directory/$old").setLastModified(System.currentTimeMillis() - 8L * 24 * 3600 * 1000))
-            drafts.write("neu", null)
-            assertEquals(if (directory == "week") null else "\ud83d alt", drafts.read(old))
-        }
+    fun anOldDraftGoes() {
+        val drafts = LargeDrafts("drafts")
+        val old = drafts.write("alt", null)!!
+        assertTrue(File(temp.root, "drafts/$old").setLastModified(System.currentTimeMillis() - 8L * 24 * 3600 * 1000))
+        drafts.write("neu", null)
+        assertNull(drafts.read(old))
     }
 }

@@ -70,19 +70,28 @@ and the check for a file changed elsewhere work on it as they do without a page.
 - Before anything that could leave text behind (back, home, reload, another encoding, the vault), the page is asked for all it
   shows. CodeMirror handles some Android keys one frame late: the page finishes them before it answers, also out of sight.
 - When the phone is turned, the old page tells its last letters before the new one is opened. When the app goes to the background, the
-  page is asked at once; what it tells after the state was saved goes into a draft file named in that state. What remains: letters
-  that are still on their way when Android ends the process within these few milliseconds.
-- Unsaved text also outlives its editor. Whenever the editor goes to the background, the text goes into `text-drafts` in the app's own folder
-  that no backup takes along (`TextDrafts`, one per file, written beside the old one and put in its place). It comes back when the file is opened again,
-  from anywhere, says so, and goes only when it is saved or thrown away. It keeps what the file was then, so that saving asks if the file is another one
-  by now. A file with unsaved text does not move into the vault: the text would stay outside. That is checked before the copy and again once
-  the move has begun, from when on none is kept any more. A file renamed outside of Ordo is still known by its number on the disk or, if the old name is
-  gone, by its content.
-- Unsaved text and the last line go along when Ordo renames or moves the file or a folder above it, also into the trash and back; in the trash they are not
-  listed. Deleted for good, they go too. A file replaced by another app keeps its unsaved text, and saving asks first. Unsaved text has no end of its own: it
-  stays until it is saved, thrown away, or its file is deleted. Neither is part of an Android backup or a move to a new phone (`data_extraction_rules.xml`).
-- Nothing is remembered of a file in the vault, a hidden one, one on a server or in an archive, or one that another app handed over (`mayRemember`).
-- A draft that cannot be restored is said.
+  page is asked at once, and what it tells goes into the draft. What remains: letters that are still on their way when Android ends the process within these few
+  milliseconds.
+- Unsaved text outlives its window as a **draft** (`TextDrafts`, tests: `UnsavedTextTest`).
+  - One draft is one file in `text-drafts` in the app's own folder that no backup takes along: a line with the file's name, device and number, time, size and SHA-256 of what
+    was read, encoding and line, then the text as it is, with its line endings and byte order mark. It is written beside the old one, synced, and renamed over it. The
+    saved state of a window has only the draft's name, never text.
+  - A draft belongs to the window it was typed in. Only that window writes it, and saving or discarding there removes that draft and no other. A window that takes over a draft gives
+    it a name of its own, so two never write the same one.
+  - It is shown by itself only when the file still holds exactly what it was typed into, or cannot be read at all. Otherwise, or when there are several, Ordo asks; whatever the answer,
+    nothing is deleted. A draft that does not say what its file held (from Ordo 1.4.0) is asked about, and again before it replaces anything.
+  - A draft that could not be written does not count as kept: it is said at once and when one comes back, the last good one stays, and the next time it is tried again.
+  - Renaming, moving, the trash, restoring and the undo of a command go through one place (`TextMemory`), which takes open windows, drafts, "Last edited" and recovery copies along, in
+    the order of the file operations. If the process ends in between, or another app moves the file, the draft finds it by device and number or by size and SHA-256. A draft whose file is
+    nowhere stands under "Not saved" with its last name. In the trash it is not listed; deleted for good, it goes too.
+  - Drafts have no end of their own. None is part of an Android backup or a move to a new phone (`data_extraction_rules.xml`).
+- **The vault** takes no file while text of it would stay outside: unsaved text in a window or a draft, under whatever name it knows the file, and large text left by Ordo 1.4.0, of which
+  nobody knows any more whose it is (then only for texts up to 1 MB, which that editor could open). That is checked before the copy and again once the move has begun, from when on no draft is written
+  any more. The message says why and leads to the text. With the file go its entry in "Last edited", its window and its card in the overview, whose name is taken away first; the first page of Ordo Text
+  reads its lists anew, and an open preview drops its pictures and asks for them again. The copy that a cut-off save left behind (`in-place-writes`) goes into the vault as a file of its own
+  before the file itself does. What Ordo cannot reach: a small text in the saved state of a window of Ordo 1.4.0 that has not been opened since the update; Android drops it with the next restart.
+- "Last edited" names no file in the vault, no hidden one, none on a server or in an archive, and none that another app handed over (`mayRemember`).
+- "Save as" replaces only what was agreed to: the file as the list showed it, or none. Anything else under that name is asked about while the name is reserved, as for any save.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,
   or when its process ends. Text from the vault always uses it, so that it goes into no other process.
@@ -116,7 +125,7 @@ Markdown, never in a file with a language of its own.
   address opened is put together from that host. One with something before an `@` is not opened, for it looks like the host. An address with signs that are not
   seen, turn text around or are spaces, or with a `\`, is neither shown nor opened, in the page and again in the app; that is said. Nothing is followed by
   itself.
-- A tap on a task changes one character of the text, and only if the text has as many tasks as the preview and this one is as it was shown. It is a
+- A tap on a task changes one character of the text, and only if the preview was made of the text as it is now, has as many tasks, and this one is as it was shown. It is a
   change like one that was typed: it is reported, can be undone and has to be saved.
 - The text stays open behind the preview, with its cursor and what can be undone.
 

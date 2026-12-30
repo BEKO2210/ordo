@@ -1135,11 +1135,16 @@ class TextEditorPageTest {
         idle()
         target.writeText("fremd")
         page.listen()
-        idleMainUntil { shadowOf(activity).peekNextStartedActivityForResult() != null }
-        assertNothingIsWritten(target, "fremd".toByteArray())
-        assertEquals("the name is asked for again", Intent.ACTION_CREATE_DOCUMENT,
-            shadowOf(activity).nextStartedActivityForResult.intent.action)
+        val service = Robolectric.buildService(FileJobService::class.java).create()
+        idleMainUntil { FileJobService.runningJobCount == 1 }
+        repeat(20) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            Thread.sleep(5)
+        }
+        assertEquals("it waits for an answer", 1, FileJobService.runningJobCount)
+        assertEquals("fremd", target.readText())
         assertEquals("Preis 10", field.text.toString())
+        service.destroy()
     }
 
     @Test
@@ -1161,11 +1166,12 @@ class TextEditorPageTest {
 
     @Test
     fun aLostDraftIsSaid() {
-        val drafts = File(RuntimeEnvironment.getApplication().cacheDir, "text-editor-drafts")
+        val drafts = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "text-drafts")
         val file = textFile("a.txt", "eins".toByteArray())
         open(file).type(0, 4, "Zeile\n".repeat(50_000))
         val state = Bundle()
         controllers.last().pause().stop().saveInstanceState(state).destroy()
+        TextDrafts.startAgain()
         assertTrue(drafts.listFiles()!!.isNotEmpty())
         drafts.listFiles()!!.forEach { assertTrue(it.delete()) }
         launch(file, state)
@@ -1198,9 +1204,9 @@ class TextEditorPageTest {
         controllers.last().setup()
     }
 
-    private fun draftOf(file: File) = TextDrafts.read(nio(file))
+    private fun draftOf(file: File) = TextDrafts.find(nio(file)).singleOrNull()?.let { TextDrafts.read(it.id) }
 
-    private fun lineOf(file: File): Int? = TextPlaceStore(RuntimeEnvironment.getApplication()).read(nio(file).toUri().toString())
+    private fun lineOf(file: File): Int? = TextPlaceStore(RuntimeEnvironment.getApplication()).read(nameOf(nio(file)))
 
     /** Swiped away with unsaved text: opened again, by whichever way, it is there, says so, and can be saved. */
     @Test
@@ -1254,22 +1260,67 @@ class TextEditorPageTest {
     @Test
     fun noDraftIsKeptOnTheWayIntoTheVault() = remembering {
         val file = textFile("a.txt", "eins".toByteArray())
-        val draft = TextDraft("zwei", "UTF-8", 0, null, 0, null)
+        val draft = TextDraft(TextOrigin(nameOf(nio(file)), null, null, 0, null), "UTF-8", 0, "zwei")
         repeat(50) { round ->
             TextEditorActivity.prepareVaultMove(nio(file))
             // An editor that is left right now.
-            TextDrafts.keep(nio(file), draft)
+            TextDrafts.keep("a") { draft }
             assertNull(draftOf(file))
             assertTrue("it is known all the same", TextDrafts.holds(nio(file)))
             TextEditorActivity.finishVaultMove(nio(file), round % 2 == 0)
             assertEquals(if (round % 2 == 0) null else "zwei", draftOf(file)?.text)
-            TextDrafts.forget(nio(file))
+            TextDrafts.forget("a")
             // Asked for just before: it is found, and the move is refused.
-            TextDrafts.keep(nio(file), draft)
+            TextDrafts.keep("a") { draft }
             val refused = runCatching { TextEditorActivity.prepareVaultMove(nio(file)) }.exceptionOrNull()
             assertTrue("$round: $refused", refused is UnsavedTextException)
             assertEquals("zwei", draftOf(file)!!.text)
-            TextDrafts.forget(nio(file))
+            TextDrafts.forget("a")
+        }
+    }
+
+    /** A picture that has gone into the vault is not shown any longer; one that stayed out is no reason to load them all again. */
+    @Test
+    fun thePreviewLetsGoOfAPictureThatWentIntoTheVault() {
+        val page = open(textFile("bericht.md", "![Befund](befund.jpg)".toByteArray()))
+        val picture = nio(textFile("befund.jpg", byteArrayOf(1)))
+        for (moves in listOf(false, true)) {
+            TextEditorActivity.prepareVaultMove(picture)
+            TextEditorActivity.finishVaultMove(picture, moves)
+            idle()
+            assertEquals("$moves", if (moves) 1 else 0, page.taken("pictures").size)
+        }
+        assertFalse(activity.isFinishing)
+    }
+
+    /** Text that was typed into another version of the file is asked about, and stays whatever the answer is. */
+    @Test
+    fun aDraftOfAnotherVersionIsOnlyShownWhenItIsWanted() = remembering {
+        for (wanted in listOf(false, true)) {
+            val file = textFile("$wanted.txt", "eins".toByteArray())
+            launchLocal(file)
+            page().listen().type(4, 4, " zwei")
+            controllers.last().pause().stop().destroy()
+            file.writeText("ganz neu")
+            launchLocal(file)
+            val page = page().listen()
+            assertEquals("ganz neu", page.text)
+            assertEquals(activity.getString(R.string.text_editor_draft_ask), dialogText)
+            // Turned meanwhile, it asks again.
+            controllers.last().recreate()
+            page.listen()
+            val again = page().listen()
+            idle()
+            assertEquals(activity.getString(R.string.text_editor_draft_ask), dialogText)
+            (ShadowDialog.getLatestDialog() as AlertDialog).getButton(if (wanted) AlertDialog.BUTTON_POSITIVE else AlertDialog.BUTTON_NEGATIVE).performClick()
+            idleMainUntil { again.listen().text == if (wanted) "eins zwei" else "ganz neu" }
+            assertEquals("eins zwei", draftOf(file)!!.text)
+            // What is typed into the file is a draft of its own.
+            if (!wanted) again.type(0, 0, "x")
+            controllers.last().pause().stop().destroy()
+            TextDrafts.drain()
+            assertEquals(if (wanted) listOf("eins zwei") else listOf("eins zwei", "xganz neu"),
+                TextDrafts.find(nio(file)).map { TextDrafts.read(it.id)!!.text }.sorted())
         }
     }
 

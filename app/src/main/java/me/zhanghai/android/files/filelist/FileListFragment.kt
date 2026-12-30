@@ -1835,7 +1835,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         }
     }
 
-    private fun pickPaths(paths: LinkedHashSet<Path>) {
+    private fun pickPaths(paths: LinkedHashSet<Path>, replaced: FileItem? = null) {
         // The user can browse anywhere from a start folder: never hand private storage to another app.
         if (!isOwnStart && paths.any { requireContext().isAppPrivatePath(it) }) {
             showToast(R.string.file_list_pick_private)
@@ -1860,6 +1860,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             }
             addFlags(flags)
+            if (replaced != null && isOwnStart) {
+                putExtra(FileListActivity.EXTRA_REPLACED_TIME, "${replaced.attributes.lastModifiedTime()}")
+                putExtra(FileListActivity.EXTRA_REPLACED_SIZE, replaced.attributes.size())
+            }
         }
         requireActivity().run {
             setResult(Activity.RESULT_OK, intent)
@@ -2180,7 +2184,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     }
 
     override fun replaceFile(file: FileItem) {
-        pickFiles(fileItemSetOf(file))
+        pickPaths(linkedSetOf(file.path), file)
     }
 
     private fun cutFiles(files: FileItemSet) {

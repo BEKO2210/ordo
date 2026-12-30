@@ -9,7 +9,8 @@ default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target
 **First page, from top to bottom:**
 
 - **Not saved:** texts whose editor was left without saving, also when their card was swiped away. A tap brings them back with their line, a long press offers
-  “Discard”.
+  “Discard”. If several windows have written into the same file, each text stands there by itself; none replaces or deletes that of another. If the file has changed
+  since, Ordo asks whether to show the text or the file; both stay.
 - **Last edited:** up to eight texts that were written on, with the line one was in. It can be switched off in Ordo Text’s settings; that clears the list.
 - **All texts**, newest first, by notes, code and data, logs, or by folder.
 
@@ -19,12 +20,12 @@ Ordo’s file list; a file that exists is only opened, never replaced.
 **Where the list comes from:** the index that Android keeps anyway (MediaStore), read in one pass as for the home screen (`HomeRepository.loadFiles`). Ordo does not
 walk through all folders again for it. It is read in the background.
 
-**No traces:** Ordo Text remembers nothing of files in the vault, hidden files, files of other apps, or files on servers and in archives (`mayRemember`). When a file
-moves into the vault, its entry goes; with unsaved text it is not taken in, and Ordo says why. Renaming, moving, the trash and restoring in Ordo take both along; deleting for
-good deletes both. Unsaved text is kept without a time limit until it is saved, thrown away, or its file is deleted. What the file list does not show, Ordo Text does not show either
+**No traces:** “Last edited” names no files in the vault, no hidden ones, none of other apps, and none on servers or in archives (`mayRemember`). Unsaved text is kept of
+every file outside the vault, without a time limit, until it is saved, thrown away, or its file is deleted. When a file moves into the vault, its entry goes; with unsaved
+text it is not taken in, Ordo says why and leads to the text. Renaming, moving, the trash and restoring in Ordo take both along, open windows too; deleting for good deletes both. What the file list does not show, Ordo Text does not show either
 (`TextLibrary.isShown`).
 
 **Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo
 Text, “Home” in the menu to Ordo.
 
-**Tests:** `TextLibraryTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; device: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.
+**Tests:** `TextLibraryTest`, `UnsavedTextTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; device: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

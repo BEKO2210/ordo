@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">टेक्स्ट का साइज़</string>
     <string name="text_editor_indent">इंडेंट बढ़ाएं</string>
     <string name="text_editor_outdent">इंडेंट घटाएं</string>
-    <string name="text_editor_draft_lost">सेव नहीं किए गए कुछ बदलाव वापस नहीं लाए जा सके। सेव करने से पहले टेक्स्ट जांच लें।</string>
+    <string name="text_editor_draft_lost">इस विंडो का बिना सहेजा टेक्स्ट अब नहीं है। वह किसी दूसरी विंडो में सहेजा या छोड़ा गया, या सुरक्षित नहीं रखा जा सका। आगे बढ़ने से पहले फ़ाइल जाँचें।</string>
     <string name="text_editor_preview">पूर्वावलोकन</string>
     <string name="text_editor_write">टेक्स्ट बदलें</string>
     <string name="text_editor_beside">टेक्स्ट और पूर्वावलोकन साथ-साथ</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">टेबल</string>
     <string name="text_editor_open_link">यह लिंक खोलें?</string>
     <string name="text_editor_draft_back">आपके बिना सहेजे बदलाव वापस आ गए हैं</string>
+    <string name="text_editor_draft_ask">इस फ़ाइल का बिना सहेजा टेक्स्ट है, और फ़ाइल तब से बदली हो सकती है। आप जो भी चुनें, कुछ भी नहीं मिटेगा: टेक्स्ट Ordo Text में “सेव नहीं हुआ” के नीचे मिलेगा।</string>
+    <string name="text_editor_draft_show">टेक्स्ट देखें</string>
+    <string name="text_editor_draft_file">मौजूदा फ़ाइल</string>
+    <string name="text_editor_draft_more">इस फ़ाइल का और भी बिना सहेजा टेक्स्ट है। वह Ordo Text में “सेव नहीं हुआ” के नीचे मिलेगा।</string>
+    <string name="text_editor_draft_failed">आपका बिना सहेजा टेक्स्ट सुरक्षित नहीं रखा जा सका। बाहर जाने से पहले फ़ाइल सहेजें।</string>
     <string name="text_home_notes">नोट्स</string>
     <string name="text_home_code">कोड और डेटा</string>
     <string name="text_home_logs">लॉग</string>
@@ -55,7 +60,7 @@
         <item quantity="one">%d टेक्स्ट</item>
         <item quantity="other">%d टेक्स्ट</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">इस टेक्स्ट में Ordo Text के बिना सहेजे बदलाव हैं। उन्हें सहेजें या छोड़ें, फिर दोबारा कोशिश करें।</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text में बिना सहेजा टेक्स्ट है जो इस फ़ाइल का है या हो सकता है। उसे सहेजें या छोड़ें, फिर दोबारा कोशिश करें।</string>
     <string name="text_editor_link_unseen">यह लिंक नहीं खोला जाएगा: इसका पता छिपाता है कि यह कहाँ जाता है।</string>
     <string name="text_editor_link_host">%1$s पर जाता है</string>
 </resources>

@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">Taille du texte</string>
     <string name="text_editor_indent">Augmenter le retrait</string>
     <string name="text_editor_outdent">Diminuer le retrait</string>
-    <string name="text_editor_draft_lost">Certaines modifications non enregistrées n’ont pas pu être restaurées. Vérifiez le texte avant de l’enregistrer.</string>
+    <string name="text_editor_draft_lost">Le texte non enregistré de cette fenêtre n’est plus là. Il a été enregistré ou abandonné dans une autre fenêtre, ou n’a pas pu être conservé. Vérifiez le fichier avant de continuer.</string>
     <string name="text_editor_preview">Aperçu</string>
     <string name="text_editor_write">Modifier le texte</string>
     <string name="text_editor_beside">Texte et aperçu côte à côte</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">Tableau</string>
     <string name="text_editor_open_link">Ouvrir ce lien ?</string>
     <string name="text_editor_draft_back">Vos modifications non enregistrées sont de retour</string>
+    <string name="text_editor_draft_ask">Il existe un texte non enregistré pour ce fichier, et le fichier a peut-être changé depuis. Quel que soit votre choix, rien n’est supprimé : vous trouverez le texte dans Ordo Text sous « Non enregistré ».</string>
+    <string name="text_editor_draft_show">Voir le texte</string>
+    <string name="text_editor_draft_file">Fichier actuel</string>
+    <string name="text_editor_draft_more">Il existe un autre texte non enregistré pour ce fichier. Vous le trouverez dans Ordo Text sous « Non enregistré ».</string>
+    <string name="text_editor_draft_failed">Votre texte non enregistré n’a pas pu être conservé. Enregistrez le fichier avant de le quitter.</string>
     <string name="text_home_notes">Notes</string>
     <string name="text_home_code">Code et données</string>
     <string name="text_home_logs">Journaux</string>
@@ -56,7 +61,7 @@
         <item quantity="many">%d textes</item>
         <item quantity="other">%d textes</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Ce texte contient des modifications non enregistrées dans Ordo Text. Enregistrez-les ou abandonnez-les, puis réessayez.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text contient un texte non enregistré qui appartient à ce fichier, ou pourrait lui appartenir. Enregistrez-le ou abandonnez-le, puis réessayez.</string>
     <string name="text_editor_link_unseen">Ce lien n’est pas ouvert : son adresse cache où il mène.</string>
     <string name="text_editor_link_host">Mène à %1$s</string>
 </resources>

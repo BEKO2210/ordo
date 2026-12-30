@@ -42,6 +42,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileProviderUri
@@ -1581,6 +1582,23 @@ class FileListFragmentTest {
         assertTrue(activity.isFinishing)
         assertEquals(nio(File(rootDir, "report.txt")), shadowOf(activity).resultIntent.extraPath)
         assertNotNull(shadowOf(activity).resultIntent.data)
+        val chosen = FileListActivity.SaveAsContract().parseResult(Activity.RESULT_OK, shadowOf(activity).resultIntent)!!
+        assertEquals("there was none in the list", null, chosen.replaced)
+    }
+
+    /** "Save as" gets to know which version the user agreed to replace, whatever has become of the file since. */
+    @Test
+    fun aReplacedFileIsHandedOverAsItWasInTheList() {
+        val file = file("a.txt")
+        val seen = nio(file).writeStamp()
+        launch(pickIntent(Intent.ACTION_CREATE_DOCUMENT, "text/plain").putExtra(Intent.EXTRA_TITLE, "a.txt"))
+        bottomAction(R.id.action_create)
+        file.appendText("newer")
+        (childDialogs().single().requireDialog() as androidx.appcompat.app.AlertDialog)
+            .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val chosen = FileListActivity.SaveAsContract().parseResult(Activity.RESULT_OK, shadowOf(activity).resultIntent)!!
+        assertEquals(nio(file) to seen, chosen.path to chosen.replaced)
     }
 
     companion object {

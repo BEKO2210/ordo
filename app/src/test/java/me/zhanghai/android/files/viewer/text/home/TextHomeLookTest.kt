@@ -29,7 +29,9 @@ import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextDraft
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.TextOrigin
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.nameOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,14 +60,14 @@ class TextHomeLookTest : NewDesignScreens() {
         draft = texts[0]
         edited = texts[1]
         TextPlaceStore(RuntimeEnvironment.getApplication()).clear()
-        TextPlaceStore.leave(Paths.get(edited.path), 41, edited = true)
-        TextPlaceStore.leave(Paths.get(draft.path), 1, edited = true)
-        TextDrafts.keep(Paths.get(draft.path), TextDraft("Milch\nMehl\nEier", "UTF-8", 2, null, 0, null))
+        TextPlaceStore.leave(Paths.get(edited.path), edited = true) { 41 }
+        TextPlaceStore.leave(Paths.get(draft.path), edited = true) { 1 }
+        TextDrafts.keep("d") { TextDraft(TextOrigin(nameOf(Paths.get(draft.path)), null, null, 0, null), "UTF-8", 2, "Milch\nMehl\nEier") }
         FilePlaceStore.drain()
     }
 
     @After
-    fun tearDown() = TextDrafts.forget(Paths.get(draft.path))
+    fun tearDown() = TextDrafts.forget("d")
 
     private fun open(): TextLauncherActivity = launch<TextLauncherActivity>().also { await(it) { texts(it).any { "geraet.log" in it } } }
 
@@ -118,16 +120,19 @@ class TextHomeLookTest : NewDesignScreens() {
         assertTrue(rows[3], rows[3].startsWith("Bericht Quartal vier.txt | Zeile 42 · ") && rows[3].endsWith(" · Download"))
         assertEquals("the draft is named once above, then the kinds, then every text", 5 + 6, rows.size)
 
+        // The rows are put together in the background.
+        fun shows(expected: List<String>, headings: Int = 3) {
+            await(activity) { texts(activity).drop(headings).map { it.substringBefore(" | ") }.sorted() == expected }
+        }
         choose(activity, R.string.text_home_logs)
-        assertEquals(listOf("geraet.log"), texts(activity).drop(3).map { it.substringBefore(" | ") })
+        shows(listOf("geraet.log"))
         choose(activity, R.string.text_home_folders)
-        assertEquals(listOf("Documents", "Download", "Interner Speicher", "Projekt"), texts(activity).drop(3).map { it.substringBefore(" | ") }.sorted())
+        shows(listOf("Documents", "Download", "Interner Speicher", "Projekt"))
         row(activity, "Projekt").performClick()
-        settleLayout(activity)
+        shows(listOf("build.gradle", "main.kt"), headings = 0)
         assertEquals("Projekt", activity.title.toString())
-        assertEquals(listOf("build.gradle", "main.kt"), texts(activity).map { it.substringBefore(" | ") })
         activity.onBackPressedDispatcher.onBackPressed()
-        settleLayout(activity)
+        shows(listOf("Documents", "Download", "Interner Speicher", "Projekt"))
         assertEquals("Ordo Text", activity.title.toString())
         assertFalse(activity.isFinishing)
         activity.onBackPressedDispatcher.onBackPressed()
@@ -170,7 +175,7 @@ class TextHomeLookTest : NewDesignScreens() {
         shadowOf(application.getSystemService(AppOpsManager::class.java)).setMode(
             "android:manage_external_storage", application.applicationInfo.uid, application.packageName, AppOpsManager.MODE_ERRORED
         )
-        TextDrafts.forget(Paths.get(draft.path))
+        TextDrafts.forget("d")
         TextPlaceStore(application).clear()
         FakeMedia.rows = emptyList()
         val activity = launch<TextLauncherActivity>()

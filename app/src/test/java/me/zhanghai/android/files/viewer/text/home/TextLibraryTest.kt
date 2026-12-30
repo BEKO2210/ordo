@@ -4,6 +4,7 @@ package me.zhanghai.android.files.viewer.text.home
 import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
+import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -11,8 +12,11 @@ import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextDraft
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextMemory
+import me.zhanghai.android.files.viewer.text.TextOrigin
+import me.zhanghai.android.files.viewer.text.TextPlace
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
-import okio.ByteString.Companion.toByteString
+import me.zhanghai.android.files.viewer.text.nameOf
+import okio.ByteString.Companion.encodeUtf8
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,7 +44,7 @@ class TextLibraryTest {
         useRobolectricApplication()
         Robolectric.buildContentProvider(FakeMedia::class.java).create("media")
         TextPlaceStore(context).clear()
-        TextDrafts.list().forEach { TextDrafts.forget(it.file) }
+        TextDrafts.startAgain()
     }
 
     @After
@@ -96,21 +100,21 @@ class TextLibraryTest {
         val (one, two) = file("eins.txt") to file("zwei.txt")
         val hidden = file(".versteckt.txt")
         for ((file, line) in listOf(one to 4, two to 0, hidden to 1)) {
-            TextPlaceStore.leave(Paths.get(file.path), line, edited = true)
+            TextPlaceStore.leave(Paths.get(file.path), edited = true) { line }
             Thread.sleep(2)
         }
         FilePlaceStore.drain()
         assertEquals(listOf("zwei.txt" to 0, "eins.txt" to 4), TextLibrary.edited().map { it.name to it.line })
         // Only read: the place moves, but nothing new is remembered.
-        TextPlaceStore.leave(Paths.get(one.path), 7, edited = false)
-        TextPlaceStore.leave(Paths.get(file("gelesen.txt").path), 3, edited = false)
+        TextPlaceStore.leave(Paths.get(one.path), edited = false) { 7 }
+        TextPlaceStore.leave(Paths.get(file("gelesen.txt").path), edited = false) { 3 }
         FilePlaceStore.drain()
         assertEquals(listOf("eins.txt" to 7, "zwei.txt" to 0), TextLibrary.edited().map { it.name to it.line })
         assertTrue(one.delete())
         assertEquals(listOf("zwei.txt"), TextLibrary.edited().map { it.name })
         try {
             Settings.TEXT_REMEMBER_EDITED.putValue(false)
-            TextPlaceStore.leave(Paths.get(file("neu.txt").path), 3, edited = true)
+            TextPlaceStore.leave(Paths.get(file("neu.txt").path), edited = true) { 3 }
             FilePlaceStore.drain()
             assertEquals(listOf("zwei.txt"), TextLibrary.edited().map { it.name })
         } finally {
@@ -118,36 +122,46 @@ class TextLibraryTest {
         }
     }
 
-    /** Every character comes back, half of an emoji included, also for a file that is gone. */
+    /** Every character comes back, half of an emoji included, also for a file that is gone, and in a new process. */
     @Test
     fun aDraftStaysUntilItIsForgotten() {
         val path = Paths.get(File(temp.root, "weg.txt").path)
-        val text = "Zeile\r\n\ud83d Ende\ufeff"
-        TextDrafts.keep(path, TextDraft(text, "UTF-16LE", 3, 1234L, 56L, byteArrayOf(1, -2)))
-        TextDrafts.read(path)!!.run {
-            assertEquals(listOf(text, "UTF-16LE", 3, 1234L, 56L, listOf<Byte>(1, -2)),
-                listOf(this.text, encoding, line, stampMillis, stampSize, digest!!.toList()))
+        fun keep(draft: TextDraft) = TextDrafts.keep("a-1") { draft }
+        for (text in listOf("Zeile\r\n\ud83d Ende\ufeff", "\n{Zeile}\r\nEnde\ufeff ä \ud83d\ude00", "", "\ud83d")) {
+            keep(TextDraft(TextOrigin(nameOf(path), "1:2", FileTime.fromMillis(1234) to 56, 56, "x".encodeUtf8()), "UTF-16LE", 3, text))
+            repeat(2) {
+                TextDrafts.read("a-1")!!.run {
+                    assertEquals(listOf(text, "UTF-16LE", 3, FileTime.fromMillis(1234) to 56L, 56L, "x".encodeUtf8(), "1:2", nameOf(path)),
+                        listOf(this.text, encoding, line, origin.stamp, origin.size, origin.digest, origin.node, origin.name))
+                }
+                TextDrafts.startAgain()
+            }
         }
-        assertEquals(listOf(true to 3), TextLibrary.drafts().filter { it.path == path.toString() }.map { it.isDraft to it.line })
-        TextDrafts.keep(path, TextDraft("neu", "UTF-8", 0, null, 0, null))
-        TextDrafts.read(path)!!.run { assertEquals(listOf("neu", null, null), listOf(this.text, stampMillis, digest)) }
-        TextDrafts.forget(path)
-        assertNull(TextDrafts.read(path))
-        assertTrue(!TextDrafts.holds(path) && TextLibrary.drafts().none { it.path == path.toString() })
+        assertEquals(listOf("a-1" to 3), TextLibrary.drafts().filter { it.path == path.toString() }.map { it.draft to it.line })
+        keep(TextDraft(TextOrigin(nameOf(path), null, null, 0, null), "UTF-8", 0, "neu"))
+        TextDrafts.startAgain()
+        TextDrafts.read("a-1")!!.run { assertEquals(listOf("neu", null, null, null), listOf(this.text, origin.stamp, origin.digest, origin.node)) }
+        TextDrafts.forget("a-1")
+        assertNull(TextDrafts.read("a-1"))
+        assertTrue(!TextDrafts.holds(path) && TextLibrary.drafts().isEmpty())
     }
 
     private fun remember(file: File, text: String) {
         val path = Paths.get(file.path)
-        TextPlaceStore.leave(path, 5, edited = true)
-        val bytes = file.readBytes()
-        TextDrafts.keep(path, TextDraft(text, "UTF-8", 5, file.lastModified(), bytes.size.toLong(), bytes.toByteString().sha256().toByteArray()))
+        TextPlaceStore.leave(path, edited = true) { 5 }
+        val place = TextPlace(path)
+        TextDrafts.keep(idOf(file)) { TextDraft(TextOrigin(place.name, place.node, null, place.size, place.digest), "UTF-8", 5, text) }
         FilePlaceStore.drain()
         TextDrafts.drain()
     }
 
+    private fun idOf(file: File) = file.path.encodeUtf8().sha256().hex()
+
+    private fun forget(file: File) = TextDrafts.forget(idOf(file))
+
     private fun remembered(): Pair<Map<String, String>, Set<String>> {
         FilePlaceStore.drain()
-        return TextDrafts.list().associate { it.file.toString() to TextDrafts.read(it.file)!!.text } to
+        return TextDrafts.list().associate { it.file.toString() to TextDrafts.read(it.id)!!.text } to
             TextPlaceStore(context).readAll().map { File(URI(it.pathUri)).path }.toSet()
     }
 
@@ -160,16 +174,21 @@ class TextLibraryTest {
         for (file in listOf(a, b, other)) remember(file, file.name)
         val before = remembered()
         fun path(name: String) = Paths.get(File(temp.root, name).path)
-        TextMemory.moved(path("alt"), path("neu"))
+        fun move(source: java8.nio.file.Path, target: java8.nio.file.Path) {
+            File(target.toString()).parentFile!!.mkdirs()
+            assertTrue(File(source.toString()).renameTo(File(target.toString())))
+            TextMemory.moved(source, target)
+        }
+        move(path("alt"), path("neu"))
         val moved = listOf("neu/tief/a.txt" to "a.txt", "neu/b.txt" to "b.txt", "alt-2/c.txt" to "c.txt")
             .associate { (name, text) -> File(temp.root, name).path to text }
         assertEquals(moved to moved.keys, remembered())
         val trash = "${temp.root}/.OrdoTrash/files/1-neu"
-        TextMemory.moved(path("neu"), Paths.get(trash))
+        move(path("neu"), Paths.get(trash))
         assertEquals("nothing in the trash is listed", listOf("c.txt"), TextLibrary.drafts().map { it.name })
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
         assertEquals("also with hidden files", listOf("c.txt"), TextLibrary.drafts().map { it.name })
-        TextMemory.moved(Paths.get(trash), path("alt"))
+        move(Paths.get(trash), path("alt"))
         assertEquals(before, remembered())
         TextMemory.deleted(path("alt"))
         assertEquals(mapOf(other.path to "c.txt") to setOf(other.path), remembered())
@@ -184,8 +203,8 @@ class TextLibraryTest {
         remember(a, "von a")
         remember(b, "von b")
         TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
-        assertEquals(setOf("von a", "von b"), remembered().first.values.toSet())
-        listOf(a, b).forEach { TextDrafts.forget(Paths.get(it.path)) }
+        assertEquals(listOf(b.path to "von a", b.path to "von b"),
+            TextDrafts.find(Paths.get(b.path)).map { it.file.toString() to TextDrafts.read(it.id)!!.text }.sortedBy { it.second })
     }
 
     /** Renamed by another app, the file is still known by what it is; another file with the same text is not taken for it. */
@@ -202,7 +221,7 @@ class TextLibraryTest {
         // Another number, as after a restart or a copy by another app: the text tells, and in doubt it is said to be it.
         assertTrue(TextDrafts.holds(Paths.get(copy.path)))
         assertFalse(TextDrafts.holds(Paths.get(other.path)))
-        TextDrafts.forget(Paths.get(file.path))
+        forget(file)
         assertFalse(TextDrafts.holds(Paths.get(renamed.path)))
     }
 

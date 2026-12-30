@@ -131,6 +131,7 @@ import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.provider.common.UserActionRequiredException
 import me.zhanghai.android.files.provider.common.asByteStringListPath
 import me.zhanghai.android.files.provider.common.copyTo
@@ -207,6 +208,7 @@ import me.zhanghai.android.files.vault.vaultEditValues
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
@@ -3081,7 +3083,9 @@ class WriteFileJob(
     /** [writeStamp] of the file when it was read; another one means it changed since. */
     private val loadedStamp: Pair<FileTime, Long>? = null,
     /** When mtime is missing or unreliable, same-length edits are caught by comparing bytes. */
-    private val loadedContentDigest: ByteArray? = null
+    private val loadedContentDigest: ByteArray? = null,
+    /** "Save as": what stood under the name when it was chosen. */
+    private val chosen: WriteVersion? = null
 ) : FileJob() {
     override val namesVaultFiles: Boolean
         get() = VaultProvider.isVault(file)
@@ -3094,7 +3098,10 @@ class WriteFileJob(
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content, externalFileStorageRoots, loadedStamp, loadedContentDigest)
+            successful = write(
+                file, content, externalFileStorageRoots, chosen ?: WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
+                    .takeIf { loadedStamp != null || loadedContentDigest != null }
+            )
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
@@ -3102,10 +3109,19 @@ class WriteFileJob(
 }
 
 /** A confirmation authorizes only the version we saw. Unwind the reservation before asking. */
-internal data class WriteVersion(
+data class WriteVersion(
     val stamp: Pair<FileTime, Long>?, val digest: ByteString?, val missing: Boolean = false
 ) {
     class Changed(val current: WriteVersion) : IOException()
+
+    companion object {
+        /** What the user agreed to replace: the file as it was [seen] in the list, or none. Not on the main thread. */
+        fun chosen(file: Path, seen: Pair<FileTime, Long>?): WriteVersion = when {
+            seen == null -> WriteVersion(null, null, missing = true)
+            file.writeStamp() != seen -> WriteVersion(seen, null)
+            else -> WriteVersion(seen, file.newInputStream().use { it.writeDigest() })
+        }
+    }
 
     fun check(file: Path, allowLateMetadata: Boolean = false) {
         val current = try {
@@ -3344,11 +3360,9 @@ private fun FileJob.write(
     file: Path,
     content: ByteArray,
     externalFileStorageRoots: List<String>?,
-    loadedStamp: Pair<FileTime, Long>?,
-    loadedContentDigest: ByteArray?
+    expectedVersion: WriteVersion?
 ): Boolean {
-    var expected = if (loadedStamp == null && loadedContentDigest == null) null
-        else WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
+    var expected = expectedVersion
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
         addToSize(content.size.toLong())
@@ -3670,9 +3684,11 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
     private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch) {
         while (true) {
             try {
+                val traces = VaultTraces(path, snapshot)
+                // First, so that nothing of it is left outside whenever the process ends.
+                inPlaceWrites.takeKept(path) { Vault.store.add(recoveredName(path), it) }
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val state = FileSnapshot.read(path)
-                val traces = VaultTraces(path, snapshot)
                 var entry: VaultEntry? = null
                 try {
                     path.newInputStream().use {
@@ -3704,6 +3720,7 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
                 batch.flush()
                 logVaultError(e)
+                val isUnsaved = e is UnsavedTextException
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
                     getString(
@@ -3712,13 +3729,17 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     ),
                     null,
                     false,
-                    getString(R.string.retry),
+                    getString(if (isUnsaved) R.string.text_editor_draft_show else R.string.retry),
                     getString(R.string.skip),
                     getString(android.R.string.cancel),
                     vaultErrorNotificationText(e)
                 )
                 when (result.action) {
-                    FileJobErrorAction.POSITIVE -> continue
+                    FileJobErrorAction.POSITIVE -> {
+                        if (!isUnsaved) continue
+                        TextEditorActivity.showUnsaved(service, path)
+                        return
+                    }
                     FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED -> return
                     FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
                     else -> throw AssertionError(result.action)
@@ -3726,6 +3747,13 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
             }
         }
     }
+}
+
+/** Beside [path] once it is taken out again: "note (Original).txt". */
+private fun recoveredName(path: Path): String {
+    val name = path.fileName.toString()
+    val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+    return path.resolveSibling(name.substring(0, dot) + " (Original)" + name.substring(dot)).toString()
 }
 
 class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>) : FileJob() {

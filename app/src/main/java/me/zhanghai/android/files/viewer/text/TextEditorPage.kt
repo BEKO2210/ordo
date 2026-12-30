@@ -103,6 +103,11 @@ internal class TextEditorPage private constructor(
         if (isOpen) post(JSONObject().put("type", "look").put("look", look))
     }
 
+    /** A picture that the preview shows may be gone by now: all of them are asked for anew. */
+    fun forgetPictures() {
+        if (isOpen) post(JSONObject().put("type", "pictures"))
+    }
+
     /** Looks for [query], or for nothing any more; with [jump] the next match is selected. */
     fun find(query: JSONObject?, jump: Boolean) {
         if (isOpen) post(JSONObject().put("type", "find").put("query", query ?: JSONObject.NULL).put("jump", jump))

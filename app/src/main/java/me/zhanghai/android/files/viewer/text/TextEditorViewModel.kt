@@ -8,9 +8,11 @@ package me.zhanghai.android.files.viewer.text
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import android.os.Parcelable
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -21,12 +23,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.size
@@ -35,35 +38,61 @@ import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.isFinished
 import me.zhanghai.android.files.util.isReady
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.toError
 import me.zhanghai.android.files.util.toLoading
+import me.zhanghai.android.files.viewer.Renamed
 import java.io.IOException
 import java.io.File
+import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.Charset
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
-import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
 
+/** [findDraft] tells the name of the draft that this window shall go on with, if any. It may look at the disk. */
 class TextEditorViewModel(
-    file: Path,
-    private var externalFileStorageRoots: List<String>?
+    file: Path, internal var externalFileStorageRoots: List<String>?, private val keepsDrafts: Boolean, private var findDraft: (() -> String?)?
 ) : ViewModel() {
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
-    private var skipLoadFile: Path? = null
 
-    /** What was left unsaved in this file, to be shown instead of it; and the line to begin at. */
-    internal var keptDraft: TextDraft? = null
+    /** What this window calls its draft. No other one ever does: whoever takes over a draft gives it a name of its own. */
+    internal val ownDraft = UUID.randomUUID().toString()
+
+    /** The draft to come back to after the process has ended; null for none. Before [hasLooked] that is not known. */
+    var draftId: String? = null
+        private set
+    var hasLooked = false
+        private set
+
+    // What is on the disk of this text, and how often that was changed.
+    private var keptText: String? = null
+    private var rounds = 0
+
+    /** The text could not be kept: it is nowhere but in this window. */
+    var isDraftFailed = false
+        private set
+
+    /** Text that was left unsaved before, to be shown instead of the file. */
+    internal val takenDraft = MutableStateFlow<TextDraft?>(null)
+
+    /** Text that was left unsaved but belongs to another version of the file: which one is wanted? */
+    internal val offeredDrafts = MutableStateFlow<List<TextDrafts.Entry>>(emptyList())
+
+    /** What else there is to say about drafts, once. */
+    internal val draftNotice = MutableStateFlow<Int?>(null)
+
+    /** The line to begin at. */
     private var place: Int? = null
 
     fun takePlace(): Int? = place.also { place = null }
-    private var isMemoryRead = false
-
-    /** Whether a draft of this file is kept (TextDrafts) that this editor stands for. */
-    var hasKeptDraft = false
 
     /** The text was thrown away: leaving the screen does not keep it. */
     var isDiscarded = false
@@ -76,66 +105,38 @@ class TextEditorViewModel(
     private val _bytesState = MutableStateFlow<DataState<TextSource>>(DataState.Loading())
 
     private var loadJob: Job? = null
-    private var reloadJob: Job? = null
-
-    init {
-        viewModelScope.launch {
-            _file.collectLatest {
-                loadJob?.cancel()?.also { loadJob = null }
-                reloadJob?.cancel()?.also { reloadJob = null }
-                if (skipLoadFile == it) {
-                    skipLoadFile = null
-                    return@collectLatest
-                }
-                loadJob = launch {
-                    mapFileToBytesState(it)
-                    if (isActive) {
-                        loadJob = null
-                    }
-                }
-            }
-        }
-    }
 
     fun reload() {
-        viewModelScope.launch {
-            loadJob?.cancel()?.also { loadJob = null }
-            reloadJob?.cancel()?.also { reloadJob = null }
-            reloadJob = launch {
-                mapFileToBytesState(_file.value)
-                if (isActive) {
-                    reloadJob = null
-                }
-            }
-        }
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch { load() }
     }
 
-    private suspend fun readMemory(file: Path) {
-        if (isMemoryRead || !mayRemember(file, externalFileStorageRoots)) return
-        isMemoryRead = true
-        // The saved state of this very editor knows better.
-        val isRestored = draftStamp != null || draftDigest != null
-        val (draft, line) = runInterruptible(Dispatchers.IO) {
-            val draft = if (isRestored) null else TextDrafts.read(file)
-            draft to (draft?.line ?: TextPlaceStore(application).read(file.toUri().toString()))
-        }
-        place = line
-        if (draft == null) return
-        draftStamp = draft.stampMillis?.let { FileTime.fromMillis(it) to draft.stampSize }
-        draftDigest = draft.digest
-        if (Charset.isSupported(draft.encoding)) encoding.value = Charset.forName(draft.encoding)
-        keptDraft = draft
-        hasKeptDraft = true
+    /** What the file was when the text on the screen was read, or the draft's: saving asks if it is another one by now. */
+    private var origin: TextOrigin? = null
+
+    /** Whether this window shows [place], under whatever name. Not on the main thread. */
+    internal fun isOf(place: TextPlace): Boolean {
+        val name = nameOf(file.value)
+        return origin?.named(name)?.isOf(place) ?: (name == place.name)
     }
 
-    private suspend fun mapFileToBytesState(file: Path) {
+    /** The file went from [source] to [target], or a folder it is in. In the trash it would have no name to show. */
+    internal fun follow(source: String, target: String) {
+        val to = Renamed.of(nameOf(_file.value), source, target)
+        if (to is Renamed.To && "/${Trash.DIRECTORY_NAME}/" !in to.name) _file.value = Paths.get(URI(to.name))
+    }
+
+    private suspend fun load() {
         _bytesState.value = _bytesState.value.toLoading()
-        try {
-            readMemory(file)
-            var stamp: Pair<FileTime, Long>? = null
-            val (bytes, digest) = runInterruptible(Dispatchers.IO) {
+        val drafts = if (keepsDrafts && !hasLooked) runInterruptible(Dispatchers.IO) { lookForDrafts() } else emptyList()
+        hasLooked = true
+        findDraft = null
+        val file = _file.value
+        val result = try {
+            runInterruptible(Dispatchers.IO) {
                 // Before reading: a change during the read then shows as a change, never as none.
-                stamp = file.writeStamp()
+                val stamp = file.writeStamp()
+                val node = TextPlace(file).node
                 val roots = externalFileStorageRoots
                 val data = if (roots != null) {
                     readExternalFile(file, roots)
@@ -146,38 +147,103 @@ class TextEditorViewModel(
                     }
                     file.newInputStream().use { readTextBytes(it) }
                 }
-                data to sha256(data)
+                Result.success(data to TextOrigin(nameOf(file), node, stamp, data.size.toLong(), sha256(data)))
             }
-            currentCoroutineContext().ensureActive()
-            // A restored draft must keep the stamp it was typed against, not the file's new stamp.
-            loadedStamp = draftStamp ?: stamp
-            draftStamp = null
-            loadedContentDigest = draftDigest ?: digest
-            draftDigest = null
-            _bytesState.value = DataState.Success(TextSource(bytes))
         } catch (e: CancellationException) {
-            e.printStackTrace()
+            throw e
         } catch (e: Exception) {
-            _bytesState.value = _bytesState.value.toError(e)
+            Result.failure(e)
         }
+        currentCoroutineContext().ensureActive()
+        origin = result.getOrNull()?.second
+        offer(drafts, result.getOrNull()?.first)
+        _bytesState.value = result.fold({ DataState.Success(TextSource(it.first)) }, { _bytesState.value.toError(it) })
     }
 
-    private var loadedStamp: Pair<FileTime, Long>? = null
-    private var loadedContentDigest: ByteArray? = null
-    /** Stamp the unsaved draft was based on; restored after process death so Save still detects a conflict. */
-    private var draftStamp: Pair<FileTime, Long>? = null
+    private fun lookForDrafts(): List<TextDrafts.Entry> {
+        val wanted = findDraft?.invoke()
+        val found = TextDrafts.find(_file.value, wanted)
+        val (open, free) = found.partition { isOpen(it.id) }
+        val own = free.find { it.id == wanted }
+        // It has followed its file, which a window that was not running could not.
+        if (own != null) _file.value = own.file
+        draftId = own?.id
+        val file = _file.value
+        if (mayRemember(file, externalFileStorageRoots)) place = TextPlaceStore(application).read(nameOf(file))
+        if (wanted != null && found.isEmpty()) draftNotice.value = R.string.text_editor_draft_lost
+        else if (open.isNotEmpty()) draftNotice.value = R.string.text_editor_draft_more
+        return free
+    }
 
-    /** Stamp to keep with an unsaved draft across process death. */
-    fun stampForDraft(): Pair<FileTime, Long>? = loadedStamp ?: draftStamp
+    /** One that was typed into exactly what the file holds now is shown at once, others only when they are asked for: nothing is chosen by itself. */
+    private suspend fun offer(drafts: List<TextDrafts.Entry>, bytes: ByteArray?) {
+        // Saved, but the window was gone before it heard of it.
+        val saved = if (bytes == null) emptySet() else withContext(Dispatchers.IO) {
+            drafts.filter { it.origin.digest != origin?.digest && TextDrafts.read(it.id)?.isWhat(bytes) == true }.toSet()
+        }
+        saved.forEach { TextDrafts.forget(it.id) }
+        val left = drafts - saved
+        val draft = left.find { it.id == draftId } ?: left.singleOrNull()
+        if (draft != null && !draft.isDoubtful && (bytes == null || draft.origin.digest == origin?.digest)) {
+            take(draft)
+            if (left.size > 1) draftNotice.value = R.string.text_editor_draft_more
+        } else if (left.isEmpty()) {
+            if (draftId != ownDraft) draftId = null
+        } else offeredDrafts.value = left
+    }
 
-    private var draftDigest: ByteArray? = null
+    private fun TextDraft.isWhat(bytes: ByteArray): Boolean = text == String(bytes, charsetOf(this))
 
-    fun digestForDraft(): ByteArray? = loadedContentDigest ?: draftDigest
+    private fun charsetOf(draft: TextDraft) = if (Charset.isSupported(draft.encoding)) Charset.forName(draft.encoding) else StandardCharsets.UTF_8
 
-    fun restoreDraftStamp(millis: Long?, size: Long, digest: ByteArray?) {
-        if (loadedContentDigest != null) return // Rotation keeps the live editor and its original stamp.
-        draftStamp = millis?.let { FileTime.fromMillis(it) to size }
-        draftDigest = digest
+    private suspend fun take(entry: TextDrafts.Entry) {
+        val draft = withContext(Dispatchers.IO) { TextDrafts.claim(entry.id, ownDraft) }
+        if (draft == null) {
+            draftId = null
+            draftNotice.value = R.string.text_editor_draft_lost
+            return
+        }
+        draftId = ownDraft
+        // Else it is written again before long, with the name the file has now.
+        keptText = draft.text.takeIf { draft.origin.name == nameOf(_file.value) }
+        if (origin?.digest == null || draft.origin.digest != origin?.digest) origin = draft.origin
+        encoding.value = charsetOf(draft)
+        place = draft.line
+        takenDraft.value = draft
+    }
+
+    /** The answer to [offeredDrafts]: this one, or for null the file as it is. The others stay. */
+    internal fun choose(entry: TextDrafts.Entry?) {
+        offeredDrafts.value = emptyList()
+        draftId = null
+        if (entry != null && !isTextChanged.value) viewModelScope.launch { take(entry) }
+    }
+
+    /** Unsaved text outlives its window, whichever way that ends, until it is saved or thrown away. [cursor]: where one is in the [text]. */
+    fun keep(text: String, cursor: Int) {
+        val origin = origin
+        if (!keepsDrafts || !isTextChanged.value || isDiscarded || text == keptText || origin == null) return
+        draftId = ownDraft
+        val round = ++rounds
+        val (name, encoding) = nameOf(file.value) to encoding.value.name()
+        TextDrafts.keep(ownDraft, { isKept ->
+            if (round == rounds) {
+                if (isKept) keptText = text
+                isDraftFailed = !isKept
+                if (!isKept) application.showToast(R.string.text_editor_draft_failed, Toast.LENGTH_LONG)
+            }
+        }) { TextDraft(origin.named(name), encoding, lineOf(text, cursor), text) }
+    }
+
+    /** The text is saved or thrown away. Only this window's: another one's is not its business. */
+    fun forget() {
+        rounds++
+        keptText = null
+        isDraftFailed = false
+        if (draftId == ownDraft) {
+            TextDrafts.forget(ownDraft)
+            draftId = null
+        }
     }
 
     val encoding = MutableStateFlow(StandardCharsets.UTF_8)
@@ -237,18 +303,14 @@ class TextEditorViewModel(
         MutableStateFlow<ActionState<Pair<Path, String>, String>>(ActionState.Ready())
     val writeFileState = _writeFileState.asStateFlow()
 
-    fun writeFile(path: Path, text: String, context: Context) {
-        writeFile(path, text, context, saveAs = false)
+    fun writeFile(text: String, context: Context) = writeFile(file.value, text, context, saveAs = false)
+
+    /** [seen] is what stood under this name when it was chosen, null for nothing: anything else there by now is asked about. */
+    fun writeFileAs(path: Path, text: String, context: Context, seen: Pair<FileTime, Long>?) {
+        writeFile(path, text, context, saveAs = true, seen)
     }
 
-    /** [chosenStamp] is what stood under this name when it was chosen; anything else there since is not replaced. */
-    fun writeFileAs(path: Path, text: String, context: Context, chosenStamp: Pair<FileTime, Long>?) {
-        writeFile(path, text, context, saveAs = true, chosenStamp)
-    }
-
-    private fun writeFile(
-        path: Path, text: String, context: Context, saveAs: Boolean, chosenStamp: Pair<FileTime, Long>? = null
-    ) {
+    private fun writeFile(path: Path, text: String, context: Context, saveAs: Boolean, seen: Pair<FileTime, Long>? = null) {
         viewModelScope.launch {
             check(_writeFileState.value.isReady)
             val argument = path to text
@@ -269,29 +331,28 @@ class TextEditorViewModel(
                 _writeFileState.value = ActionState.Error(argument, e)
                 return@launch
             }
-            if (saveAs && withContext(Dispatchers.IO) { path.writeStamp() } != chosenStamp) {
-                _writeFileState.value = ActionState.Error(argument, TargetChangedException())
-                return@launch
+            val chosen = try {
+                if (saveAs) withContext(Dispatchers.IO) { WriteVersion.chosen(path, seen) } else null
+            } catch (e: IOException) {
+                // It cannot be read: whether it is what was agreed to is asked by the job.
+                WriteVersion(seen, null)
             }
             val bytes = source.bytes
             val listener: (Boolean) -> Unit = { successful ->
                 viewModelScope.launch {
                     if (successful) {
-                        loadedStamp = withContext(Dispatchers.IO) { path.writeStamp() }
-                        loadedContentDigest = digest
-                        loadJob?.cancel()?.also { loadJob = null }
-                        reloadJob?.cancel()?.also { reloadJob = null }
+                        loadJob?.cancel()
+                        if (saveAs) {
+                            externalFileStorageRoots = null
+                            _file.value = path
+                        }
+                        // It may have been moved since.
+                        val file = _file.value
+                        origin = withContext(Dispatchers.IO) {
+                            TextOrigin(nameOf(file), TextPlace(file).node, file.writeStamp(), bytes.size.toLong(), digest)
+                        }
                         // Only the field knows whether the user kept typing after this snapshot.
                         _bytesState.value = DataState.Success(source)
-                        if (saveAs) {
-                            draftStamp = null
-                            draftDigest = null
-                            externalFileStorageRoots = null
-                            if (_file.value != path) {
-                                skipLoadFile = path
-                                _file.value = path
-                            }
-                        }
                     }
                     _writeFileState.value = if (successful) {
                         ActionState.Success(argument, checkNotNull(source.savedText))
@@ -303,14 +364,15 @@ class TextEditorViewModel(
                 }
             }
             val roots = externalFileStorageRoots
+            // Of a draft that does not say what its file was: no file is that one, so it is asked.
+            val expectedDigest = (origin?.digest ?: ByteString.EMPTY).toByteArray()
             if (!saveAs && roots != null) {
                 FileJobService.writeExternalText(
-                    path, bytes, roots, context, loadedStamp, loadedContentDigest, listener
+                    path, bytes, roots, context, origin?.stamp, expectedDigest, listener
                 )
             } else {
                 FileJobService.write(
-                    path, bytes, context, if (saveAs) null else loadedStamp,
-                    if (saveAs) null else loadedContentDigest, listener
+                    path, bytes, context, origin?.stamp, expectedDigest, chosen, listener
                 )
             }
         }
@@ -323,8 +385,7 @@ class TextEditorViewModel(
         }
     }
 
-    private fun sha256(bytes: ByteArray): ByteArray =
-        MessageDigest.getInstance("SHA-256").digest(bytes)
+    private fun sha256(bytes: ByteArray): ByteString = bytes.toByteString().sha256()
 
     /** True while the page of the screen before this one, turned away, still tells its last letters; then they are in [lateText]. */
     val isPageLeaving = MutableStateFlow(false)
@@ -351,8 +412,24 @@ class TextEditorViewModel(
         return savedState
     }
 
+    // At the end: others look at a window from their own threads.
+    init {
+        windows += this
+        reload()
+    }
+
+    override fun onCleared() {
+        windows -= this
+    }
+
     companion object {
-        private const val MAX_FILE_SIZE = 1024 * 1024.toLong()
+        internal const val MAX_FILE_SIZE = 1024 * 1024.toLong()
+
+        /** Every window there is, also one that is turned or in the background. */
+        internal val windows: MutableSet<TextEditorViewModel> = ConcurrentHashMap.newKeySet()
+
+        /** Whether the draft [id] belongs to a window that is there. */
+        internal fun isOpen(id: String) = windows.any { it.ownDraft == id }
     }
 
     private fun readExternalFile(file: Path, storageRoots: List<String>): ByteArray {
@@ -411,8 +488,8 @@ internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolea
         throw CharacterCodingException().apply { initCause(e) }
     }
 
-/** Another file has taken the name chosen in "Save as". */
-internal class TargetChangedException : IOException()
+/** Counted from 0. */
+internal fun lineOf(text: String, cursor: Int): Int = lineCount(text.substring(0, cursor.coerceIn(0, text.length))) - 1
 
 /** The bytes of a text in the encoding [chosen]: with the byte order, and the mark for it, that the file had. */
 internal class ByteForm(

@@ -517,9 +517,10 @@ class FileJobService : Service() {
             context: Context,
             loadedStamp: Pair<FileTime, Long>? = null,
             loadedContentDigest: ByteArray? = null,
+            chosen: WriteVersion? = null,
             listener: ((Boolean) -> Unit)? = null
         ) {
-            startJob(WriteFileJob(file, content, listener, null, loadedStamp, loadedContentDigest), context)
+            startJob(WriteFileJob(file, content, listener, null, loadedStamp, loadedContentDigest, chosen), context)
         }
 
         fun writeExternalText(

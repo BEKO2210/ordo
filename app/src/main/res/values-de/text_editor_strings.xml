@@ -20,7 +20,7 @@
     <string name="text_editor_text_size">Textgröße</string>
     <string name="text_editor_indent">Einrücken</string>
     <string name="text_editor_outdent">Ausrücken</string>
-    <string name="text_editor_draft_lost">Einige nicht gespeicherte Änderungen ließen sich nicht wiederherstellen. Prüfe den Text, bevor du ihn speicherst.</string>
+    <string name="text_editor_draft_lost">Der nicht gespeicherte Text dieses Fensters ist nicht mehr da. Er wurde in einem anderen Fenster gespeichert oder verworfen, oder er ließ sich nicht sichern. Prüfe die Datei, bevor du weiterschreibst.</string>
     <string name="text_editor_preview">Vorschau</string>
     <string name="text_editor_write">Text bearbeiten</string>
     <string name="text_editor_beside">Text und Vorschau nebeneinander</string>
@@ -32,6 +32,11 @@
     <string name="text_editor_table">Tabelle</string>
     <string name="text_editor_open_link">Diesen Link öffnen?</string>
     <string name="text_editor_draft_back">Deine ungespeicherten Änderungen sind wieder da</string>
+    <string name="text_editor_draft_ask">Zu dieser Datei gibt es nicht gespeicherten Text, und die Datei kann sich seitdem geändert haben. Egal, was du wählst: Es wird nichts gelöscht. Du findest den Text in Ordo Text unter „Nicht gespeichert“.</string>
+    <string name="text_editor_draft_show">Text ansehen</string>
+    <string name="text_editor_draft_file">Aktuelle Datei</string>
+    <string name="text_editor_draft_more">Zu dieser Datei gibt es weiteren nicht gespeicherten Text. Du findest ihn in Ordo Text unter „Nicht gespeichert“.</string>
+    <string name="text_editor_draft_failed">Dein nicht gespeicherter Text ließ sich nicht sichern. Speichere die Datei, bevor du sie verlässt.</string>
     <string name="text_home_notes">Notizen</string>
     <string name="text_home_code">Code und Daten</string>
     <string name="text_home_logs">Protokolle</string>
@@ -55,7 +60,7 @@
         <item quantity="one">%d Text</item>
         <item quantity="other">%d Texte</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Dieser Text hat nicht gespeicherte Änderungen in Ordo Text. Speichere oder verwirf sie und versuche es dann erneut.</string>
+    <string name="file_job_reason_unsaved_text">In Ordo Text gibt es nicht gespeicherten Text, der zu dieser Datei gehört oder gehören könnte. Speichere oder verwirf ihn und versuche es dann erneut.</string>
     <string name="text_editor_link_unseen">Dieser Link wird nicht geöffnet: Seine Adresse verbirgt, wohin er führt.</string>
     <string name="text_editor_link_host">Führt zu %1$s</string>
 </resources>
