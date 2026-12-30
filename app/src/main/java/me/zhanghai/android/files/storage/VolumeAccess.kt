@@ -46,6 +46,9 @@ import me.zhanghai.android.files.util.valueCompat
  * [writablePath]. From Android 11 on, all-files access covers every volume.
  */
 object VolumeAccess {
+    /** Tests look at the thread it runs on. */
+    internal var canWrite: (File) -> Boolean = File::canWrite
+
     /** The volume [path] lies on when Ordo can only change it through the system; null for every other path. */
     fun volumeOf(path: Path): StorageVolume? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || !path.isLinuxPath ||
@@ -55,7 +58,7 @@ object VolumeAccess {
             .find { !it.isPrimaryCompat && file.startsWith(it.pathFileCompat) } ?: return null
         val directory = volume.pathFileCompat
         return volume.takeIf {
-            it.uuidCompat != null && it.stateCompat == Environment.MEDIA_MOUNTED && !directory.canWrite() &&
+            it.uuidCompat != null && it.stateCompat == Environment.MEDIA_MOUNTED && !canWrite(directory) &&
                 OWN_DIRECTORIES.none { own -> file.startsWith(File(directory, "$own/${application.packageName}")) }
         }
     }
