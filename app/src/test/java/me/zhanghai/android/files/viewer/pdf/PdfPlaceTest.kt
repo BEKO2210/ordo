@@ -552,6 +552,7 @@ open class PdfPlaceTest {
             assertTrue(where, line.layout.lineCount <= line.maxLines && line.bottom <= activity.toolbar.height)
             val button = activity.darkButton
             assertEquals(where, scale > 1.3f, button.text.isEmpty())
+            assertEquals(where, scale > 1.3f, activity.findViewById<MaterialButton>(R.id.searchButton).text.isEmpty())
             assertEquals(where, activity.getString(R.string.pdf_viewer_dark_pages), button.contentDescription)
             assertEquals(where, "", layoutProblems(button.parent as ViewGroup).joinToString("\n"))
             assertTrue(where, minOf(button.width, button.height) >= 48 * activity.resources.displayMetrics.density)

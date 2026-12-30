@@ -1091,7 +1091,13 @@
     <string name="pdf_viewer_dark_pages">ページをダーク表示</string>
     <string name="pdf_viewer_no_text">このページには選択できるテキストがありません。スキャン画像の可能性があります。</string>
     <string name="pdf_viewer_text_error">このページのテキストを読み取れません。</string>
+    <string name="pdf_viewer_find_no_text">この PDF にはテキストがありません。スキャン画像の可能性があります。</string>
+    <string name="pdf_viewer_find_gaps">見つかりません。一部のページは検索できません。</string>
+    <string name="pdf_viewer_match_format">%2$d 件中 %1$d 件目</string>
     <string name="pdf_viewer_toggle_bars">バーを表示または非表示</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="other">%1$d 件の一致</item>
+    </plurals>
     <string name="home_customize_recent">最近のファイル</string>
     <string name="home_recent_view_grid">グリッド</string>
     <string name="home_recent_view_row">横並び</string>

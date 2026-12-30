@@ -1659,7 +1659,14 @@
     <string name="pdf_viewer_dark_pages">ডার্ক পৃষ্ঠা</string>
     <string name="pdf_viewer_no_text">এই পৃষ্ঠায় বাছাই করার মতো লেখা নেই। এটি হয়তো স্ক্যান করা।</string>
     <string name="pdf_viewer_text_error">এই পৃষ্ঠার লেখা পড়া যাচ্ছে না।</string>
+    <string name="pdf_viewer_find_no_text">এই PDF-এ কোনো লেখা নেই। এটি হয়তো স্ক্যান করা।</string>
+    <string name="pdf_viewer_find_gaps">পাওয়া যায়নি। কিছু পৃষ্ঠায় খোঁজা যায় না।</string>
+    <string name="pdf_viewer_match_format">%2$dটির মধ্যে %1$d নম্বর মিল</string>
     <string name="pdf_viewer_toggle_bars">বার দেখান বা লুকান</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$dটি মিল</item>
+        <item quantity="other">%1$dটি মিল</item>
+    </plurals>
     <string name="home_customize_recent">সাম্প্রতিক ফাইল</string>
     <string name="home_recent_view_grid">গ্রিড</string>
     <string name="home_recent_view_row">অনুভূমিক</string>

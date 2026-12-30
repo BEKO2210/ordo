@@ -1091,7 +1091,16 @@
     <string name="pdf_viewer_dark_pages">Тёмные страницы</string>
     <string name="pdf_viewer_no_text">На этой странице нет текста для выделения. Возможно, это скан.</string>
     <string name="pdf_viewer_text_error">Не удалось прочитать текст этой страницы.</string>
+    <string name="pdf_viewer_find_no_text">В этом PDF нет текста. Возможно, это скан.</string>
+    <string name="pdf_viewer_find_gaps">Не найдено. На некоторых страницах поиск невозможен.</string>
+    <string name="pdf_viewer_match_format">Совпадение %1$d из %2$d</string>
     <string name="pdf_viewer_toggle_bars">показать или скрыть панель</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d совпадение</item>
+        <item quantity="few">%1$d совпадения</item>
+        <item quantity="many">%1$d совпадений</item>
+        <item quantity="other">%1$d совпадения</item>
+    </plurals>
     <string name="home_customize_recent">Недавние файлы</string>
     <string name="home_recent_view_grid">Сетка</string>
     <string name="home_recent_view_row">Горизонтально</string>

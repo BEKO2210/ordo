@@ -1267,7 +1267,14 @@
     <string name="pdf_viewer_dark_pages">Dark pages</string>
     <string name="pdf_viewer_no_text">This page has no text to select. It may be a scan.</string>
     <string name="pdf_viewer_text_error">The text of this page can’t be read.</string>
+    <string name="pdf_viewer_find_no_text">No text in this PDF. It may be a scan.</string>
+    <string name="pdf_viewer_find_gaps">Not found. Some pages can’t be searched.</string>
+    <string name="pdf_viewer_match_format">Match %1$d of %2$d</string>
     <string name="pdf_viewer_toggle_bars">show or hide the bar</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
     <string name="home_customize_recent">Recent files</string>
     <string name="home_recent_view_grid">Grid</string>
     <string name="home_recent_view_row">Horizontal</string>

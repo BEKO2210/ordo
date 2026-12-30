@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Under the title bar of a PDF (viewer/pdf/PdfSearch.kt), like the one of Ordo Text. The count can be a sentence: it has its own line, or its own half of a wide screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/phi_8"
+    android:paddingEnd="@dimen/phi_8"
+    android:paddingBottom="@dimen/phi_5"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/findRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <EditText
+            android:id="@+id/findEdit"
+            style="@style/Widget.Ordo.TextEditor.Field"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/text_editor_find_hint"
+            android:imeOptions="actionSearch|flagNoExtractUi|flagNoPersonalizedLearning"
+            android:saveEnabled="false" />
+
+        <ImageButton
+            android:id="@+id/findPreviousButton"
+            style="@style/Widget.Ordo.TextEditor.Icon"
+            android:contentDescription="@string/text_editor_previous_match"
+            app:srcCompat="@drawable/expand_less_icon_24dp" />
+
+        <ImageButton
+            android:id="@+id/findNextButton"
+            style="@style/Widget.Ordo.TextEditor.Icon"
+            android:contentDescription="@string/text_editor_next_match"
+            app:srcCompat="@drawable/expand_more_icon_24dp" />
+
+        <ImageButton
+            android:id="@+id/findCloseButton"
+            style="@style/Widget.Ordo.TextEditor.Icon"
+            android:contentDescription="@string/close"
+            app:srcCompat="@drawable/close_icon_control_normal_24dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/findCountText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:paddingStart="@dimen/phi_8"
+        android:paddingEnd="@dimen/phi_8"
+        android:textAppearance="?textAppearanceListItemSecondary" />
+</LinearLayout>

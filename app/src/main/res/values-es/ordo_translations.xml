@@ -1091,7 +1091,15 @@
     <string name="pdf_viewer_dark_pages">Páginas en oscuro</string>
     <string name="pdf_viewer_no_text">Esta página no tiene texto para seleccionar. Puede que esté escaneada.</string>
     <string name="pdf_viewer_text_error">No se puede leer el texto de esta página.</string>
+    <string name="pdf_viewer_find_no_text">Este PDF no tiene texto. Puede que esté escaneado.</string>
+    <string name="pdf_viewer_find_gaps">No se ha encontrado. No se puede buscar en algunas páginas.</string>
+    <string name="pdf_viewer_match_format">Coincidencia %1$d de %2$d</string>
     <string name="pdf_viewer_toggle_bars">mostrar u ocultar la barra</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d coincidencia</item>
+        <item quantity="many">%1$d de coincidencias</item>
+        <item quantity="other">%1$d coincidencias</item>
+    </plurals>
     <string name="home_customize_recent">Archivos recientes</string>
     <string name="home_recent_view_grid">Cuadrícula</string>
     <string name="home_recent_view_row">Horizontal</string>

@@ -1091,7 +1091,15 @@
     <string name="pdf_viewer_dark_pages">Pages sombres</string>
     <string name="pdf_viewer_no_text">Cette page ne contient pas de texte à sélectionner. Elle est peut-être numérisée.</string>
     <string name="pdf_viewer_text_error">Impossible de lire le texte de cette page.</string>
+    <string name="pdf_viewer_find_no_text">Aucun texte dans ce PDF. Il est peut-être numérisé.</string>
+    <string name="pdf_viewer_find_gaps">Introuvable. Certaines pages ne peuvent pas être parcourues.</string>
+    <string name="pdf_viewer_match_format">Résultat %1$d sur %2$d</string>
     <string name="pdf_viewer_toggle_bars">afficher ou masquer la barre</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d résultat</item>
+        <item quantity="many">%1$d de résultats</item>
+        <item quantity="other">%1$d résultats</item>
+    </plurals>
     <string name="home_customize_recent">Fichiers récents</string>
     <string name="home_recent_view_grid">Grille</string>
     <string name="home_recent_view_row">Horizontal</string>

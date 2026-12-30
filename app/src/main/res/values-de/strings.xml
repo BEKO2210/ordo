@@ -1134,7 +1134,14 @@
     <string name="pdf_viewer_dark_pages">Seiten dunkel</string>
     <string name="pdf_viewer_no_text">Diese Seite hat keinen Text zum Auswählen. Sie ist vielleicht gescannt.</string>
     <string name="pdf_viewer_text_error">Der Text dieser Seite lässt sich nicht lesen.</string>
+    <string name="pdf_viewer_find_no_text">Kein Text in dieser PDF. Sie ist vielleicht gescannt.</string>
+    <string name="pdf_viewer_find_gaps">Nicht gefunden. Einige Seiten lassen sich nicht durchsuchen.</string>
+    <string name="pdf_viewer_match_format">Treffer %1$d von %2$d</string>
     <string name="pdf_viewer_toggle_bars">Leiste ein- oder ausblenden</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
     <string name="home_customize_recent">Zuletzt verwendet</string>
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Waagerecht</string>

@@ -32,6 +32,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -77,6 +78,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.IconLabelButton
+import me.zhanghai.android.files.ui.gestureEdges
 import me.zhanghai.android.files.util.copyText
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPathUri
@@ -124,9 +126,16 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
      */
     private var pagesShown = false
 
-    /** Back first brings the bar back, then leaves. */
+    private var search: PdfSearch? = null
+
+    /** Back first brings the bar back, then ends the search, then leaves. */
     private val fullscreenBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = setFullscreen(false)
+    }
+    private val searchBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            search?.close()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -161,6 +170,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         val toolbarHeight = binding.toolbar.minimumHeight
         val toolbarPaddingTop = binding.toolbar.paddingTop
         val errorPadding = binding.errorText.paddingTop
+        val findPadding = binding.findBar.root.paddingLeft
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
@@ -169,6 +179,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
             )
             binding.toolbar.minimumHeight = toolbarHeight + bars.top
+            // Its buttons keep clear of the back gesture.
+            windowInsets.gestureEdges().let { binding.findBar.root.updatePadding(left = maxOf(it.left, findPadding), right = maxOf(it.right, findPadding)) }
             // Pages and the error line end above the navigation bar and the keyboard; the pager's gray still runs behind it.
             val navigation = windowInsets.getInsets(
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
@@ -186,6 +198,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         ViewCompat.requestApplyInsets(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
         setUpDarkPages()
+        binding.searchButton.setOnClickListener { openSearch() }
+        // The last one added is asked first.
+        onBackPressedDispatcher.addCallback(this, searchBack)
         onBackPressedDispatcher.addCallback(this, fullscreenBack)
         WindowCompat.getInsetsController(window, binding.root).systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -204,6 +219,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 pagesShown = true
                 binding.viewPager.adapter = PageAdapter(result.pages)
                 binding.darkButton.isVisible = true
+                binding.searchButton.isVisible = true
+                setUpSearch(result.pages, savedInstanceState)
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                     override fun onPageSelected(position: Int) = showPageLine(position, result.pages.count)
                 })
@@ -246,7 +263,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         // On a ground like the way out; switched on it is filled with the colour of the app.
         fun colors(on: Int, off: Int) =
             ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(on, off))
-        binding.darkButton.apply {
+        for (button in listOf(binding.searchButton, binding.darkButton)) button.run {
             backgroundTintList = colors(getColorByAttr(androidx.appcompat.R.attr.colorPrimary), neutralRaised(context))
             val sign = colors(
                 getColorByAttr(com.google.android.material.R.attr.colorOnPrimary), getColorByAttr(android.R.attr.textColorPrimary)
@@ -259,10 +276,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     /** Before the document is there, so that the screen does not start light. */
     private fun setUpDarkPages() {
         val button = binding.darkButton
-        // With a large font the page line needs the room of the label.
-        if (resources.configuration.fontScale > 1.3f) {
-            button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            IconLabelButton(button).showLabel(false)
+        // With a large font the page line needs the room of the labels.
+        if (resources.configuration.fontScale > 1.3f) for (bare in listOf(binding.searchButton, button)) {
+            bare.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            IconLabelButton(bare).showLabel(false)
         }
         button.contentDescription = getString(R.string.pdf_viewer_dark_pages)
         button.setOnClickListener { Settings.PDF_DARK_PAGES.putValue(!Settings.PDF_DARK_PAGES.valueCompat) }
@@ -323,12 +340,40 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         ViewCompat.requestApplyInsets(binding.root)
     }
 
+    private fun openSearch() {
+        setFullscreen(false)
+        search?.open()
+    }
+
+    private fun setUpSearch(pages: PdfPages, state: Bundle?) {
+        val search = PdfSearch(
+            binding.findBar, lifecycleScope, pages, { binding.viewPager.currentItem }, ::showFound, { searchBack.isEnabled = it }
+        )
+        this.search = search
+        state?.let { BundleCompat.getParcelable(it, STATE_SEARCH, PdfSearch.State::class.java) }?.let(search::restore)
+    }
+
+    /** Marks what is found on the pages that are there, and goes to [hit]. */
+    private fun showFound(hit: PdfHit?) {
+        if (hit != null && hit.page != binding.viewPager.currentItem) goToPage(hit.page + 1)
+        for (view in pageViews) {
+            showFound(view)
+            if (hit != null && view.tag == hit.page) hit.rows.firstOrNull()?.let(view::reveal)
+        }
+    }
+
+    private fun showFound(view: PdfPageView) {
+        val search = search ?: return
+        val page = view.tag as? Int ?: return
+        view.showFound(search.hitsOn(page), search.current)
+    }
+
     private val shownPage get() = pageViews.find { it.tag == binding.viewPager.currentItem }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val count = pages?.count ?: return super.onKeyDown(keyCode, event)
         // The bars keep their own keys: a field its cursor, a row of buttons its arrows.
-        if (binding.bars.hasFocus()) return super.onKeyDown(keyCode, event)
+        if (binding.bars.hasFocus() && !(event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_F)) return super.onKeyDown(keyCode, event)
         val page = binding.viewPager.currentItem
         val isMirrored = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val target = when (keyCode) {
@@ -343,6 +388,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         when {
             target != null -> goToPage(target.coerceIn(0, count - 1) + 1)
             keyCode == KeyEvent.KEYCODE_F11 -> setFullscreen(binding.bars.isVisible)
+            event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_F -> openSearch()
             event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_A -> shownPage?.selectAll()
             event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_C -> if (shownPage?.copySelection() != true) return super.onKeyDown(keyCode, event)
             keyCode == KeyEvent.KEYCODE_ESCAPE && (shownPage?.hasSelection == true || onBackPressedDispatcher.hasEnabledCallbacks()) ->
@@ -487,6 +533,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
         outState.putBoolean(STATE_FULLSCREEN, fullscreenBack.isEnabled)
+        search?.state?.let { outState.putParcelable(STATE_SEARCH, it) }
         // Keep true across a recreation that begins before openPdf finishes (pages still null).
         outState.putBoolean(STATE_PAGES_SHOWN, pagesShown || pages != null)
     }
@@ -605,6 +652,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             view.tag = position
             view.colorFilter = pageFilter
             pageViews += view
+            showFound(view)
             describe(view, position)
             val metrics = resources.displayMetrics
             holder.renderJob = lifecycleScope.launch {
@@ -667,6 +715,7 @@ internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, scre
 private const val STATE_OWN_START = "own_start"
 private const val STATE_PAGES_SHOWN = "pages_shown"
 private const val STATE_FULLSCREEN = "fullscreen"
+private const val STATE_SEARCH = "search"
 
 private val INVERTED = floatArrayOf(
     -1f, 0f, 0f, 0f, 255f,

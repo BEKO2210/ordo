@@ -1091,7 +1091,15 @@
     <string name="pdf_viewer_dark_pages">Páginas em escuro</string>
     <string name="pdf_viewer_no_text">Esta página não tem texto para selecionar. Talvez seja uma digitalização.</string>
     <string name="pdf_viewer_text_error">Não é possível ler o texto desta página.</string>
+    <string name="pdf_viewer_find_no_text">Este PDF não tem texto. Talvez seja uma digitalização.</string>
+    <string name="pdf_viewer_find_gaps">Não encontrado. Não é possível pesquisar em algumas páginas.</string>
+    <string name="pdf_viewer_match_format">Ocorrência %1$d de %2$d</string>
     <string name="pdf_viewer_toggle_bars">mostrar ou ocultar a barra</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d ocorrência</item>
+        <item quantity="many">%1$d de ocorrências</item>
+        <item quantity="other">%1$d ocorrências</item>
+    </plurals>
     <string name="home_customize_recent">Arquivos recentes</string>
     <string name="home_recent_view_grid">Grade</string>
     <string name="home_recent_view_row">Horizontal</string>

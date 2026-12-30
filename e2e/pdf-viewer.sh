@@ -8,7 +8,9 @@
 # line asks for a page: 9 is refused with the range, 3 typed over it goes there, and 1 goes back. The toolbar's back arrow
 # ends the viewer and the folder list is back. Left on page 3, the PDF opens there again and says so; "From the beginning"
 # goes to page 1, and left there it opens at page 1. "Dark" in the bar turns the paper black, also after opening again, and
-# a second tap turns it white; the switch is left off. The broken file shows the error text and no page count.
+# a second tap turns it white; the switch is left off. A PDF with real text: a tap takes the bar away, another tap and Back bring
+# it back; a long press selects a word, Ctrl+C copies it, and pasted into the search it is found on all three pages, forward
+# and back. The broken file shows the error text and no page count.
 . "$(dirname "$0")/lib.sh" "$@"
 # A folder of its own for each run: Ordo remembers the page of a path, and a run that stopped on page 3 would start the next one there.
 DIR=/storage/emulated/0/ordo-e2e-pdf-$$
@@ -26,10 +28,26 @@ for number in (1, 2, 3):
     ImageDraw.Draw(page).text((80, 300), f"Ordo E2E page {number}", fill="black")
     pages.append(page)
 pages[0].save(f"{root}/e2e-pages.pdf", "PDF", save_all=True, append_images=pages[1:], resolution=72.0)
+
+# The word lies in the middle of the page, so that a finger in the middle of the screen meets it.
+objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Count 3 /Kids [3 0 R 5 0 R 7 0 R] >>"]
+for number in (1, 2, 3):
+    words = b"BT /F 60 Tf 165 400 Td (wonderful) Tj ET BT /F 20 Tf 60 780 Td (Ordo page %d) Tj ET" % number
+    objects += [
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents %d 0 R /Resources << /Font << /F << /Type /Font "
+        b"/Subtype /Type1 /BaseFont /Helvetica >> >> >> >>" % (2 + 2 * number),
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(words), words),
+    ]
+pdf, table = b"%PDF-1.4\n", b"0000000000 65535 f \n"
+for i, body in enumerate(objects, 1):
+    table += b"%010d 00000 n \n" % len(pdf)
+    pdf += b"%d 0 obj\n%s\nendobj\n" % (i, body)
+pdf += b"xref\n0 9\n" + table + b"trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
+open(f"{root}/e2e-text.pdf", "wb").write(pdf)
 open(f"{root}/e2e-broken.pdf", "wb").write(b"%PDF-1.4\nthis is not a pdf\n")
 PY
 a shell "rm -rf $DIR; mkdir -p $DIR"
-for f in e2e-pages.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
+for f in e2e-pages.pdf e2e-text.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
@@ -131,6 +149,43 @@ ui tap e2e-pages.pdf >/dev/null
 check "opened again it is still dark" eventually 8 dark_share
 ui tap darkButton >/dev/null
 check "a second tap makes it white again" eventually 6 white_share
+ui tap "Schließen|Close" >/dev/null
+ui wait e2e-broken.pdf 5 >/dev/null
+ui tap e2e-text.pdf >/dev/null
+check_or_abort "a PDF with text opens" ui wait "Seite 1 von 3|Page 1 of 3" 6
+sleep 2
+bar_gone() { ! ui has darkButton; }
+a shell input tap $((W / 2)) $((H * 3 / 4))
+check_or_abort "a tap on the page takes the bar away" eventually 4 bar_gone
+a shell input tap $((W / 2)) $((H * 3 / 4))
+check "another tap brings it back" ui wait darkButton 4
+a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone
+back 1
+check_or_abort "and so does Back, without leaving" ui wait darkButton 4
+a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone; sleep 1
+a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2)) 900; sleep 1
+if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 31 ]; then
+    a shell input keycombination 113 31; sleep 1 # Ctrl+C
+    back 1; ui wait darkButton 4 >/dev/null
+    ui tap searchButton >/dev/null
+    check_or_abort "the search opens" ui wait findEdit 4
+    a shell input keyevent 279; # paste
+    check_or_abort "the word that was held is copied" ui wait wonderful 4
+else
+    echo "SKIP copying (no key combinations before Android 12)"
+    back 1; ui wait darkButton 4 >/dev/null
+    ui tap searchButton >/dev/null
+    check_or_abort "the search opens" ui wait findEdit 4
+    type_text wonderful
+fi
+check_or_abort "it is found on all three pages" ui wait "1/3" 6
+ui tap findNextButton >/dev/null
+check "the next one is on page 2" eval 'ui wait "2/3" 4 && ui wait "Seite 2 von 3|Page 2 of 3" 4'
+ui tap findPreviousButton >/dev/null; ui wait "1/3" 4 >/dev/null
+ui tap findPreviousButton >/dev/null
+check "before the first one comes the last" eval 'ui wait "3/3" 4 && ui wait "Seite 3 von 3|Page 3 of 3" 4'
+ui tap findCloseButton >/dev/null
+check "the search closes" eventually 4 eval '! ui has findEdit'
 ui tap "Schließen|Close" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-broken.pdf >/dev/null

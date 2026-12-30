@@ -1659,7 +1659,14 @@
     <string name="pdf_viewer_dark_pages">डार्क पेज</string>
     <string name="pdf_viewer_no_text">इस पेज पर चुनने के लिए कोई टेक्स्ट नहीं है। हो सकता है यह स्कैन किया गया हो।</string>
     <string name="pdf_viewer_text_error">इस पेज का टेक्स्ट नहीं पढ़ा जा सकता।</string>
+    <string name="pdf_viewer_find_no_text">इस PDF में कोई टेक्स्ट नहीं है। हो सकता है यह स्कैन की गई हो।</string>
+    <string name="pdf_viewer_find_gaps">नहीं मिला। कुछ पेजों में खोजा नहीं जा सकता।</string>
+    <string name="pdf_viewer_match_format">%2$d में से मिलान %1$d</string>
     <string name="pdf_viewer_toggle_bars">बार दिखाएँ या छिपाएँ</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d मिलान</item>
+        <item quantity="other">%1$d मिलान</item>
+    </plurals>
     <string name="home_customize_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
     <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>

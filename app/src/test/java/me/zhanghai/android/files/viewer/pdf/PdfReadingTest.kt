@@ -18,6 +18,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.EditText
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import java.time.Duration
@@ -49,7 +51,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 
-/** The page alone on the screen, selecting and copying its text (#618). */
+/** The page alone on the screen, selecting and copying its text, and searching the document (#618). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 open class PdfReadingTest {
@@ -107,6 +109,8 @@ open class PdfReadingTest {
 
     private val PdfViewerActivity.pager: ViewPager2 get() = findViewById(R.id.viewPager)
     private val PdfViewerActivity.bars: View get() = findViewById(R.id.bars)
+    private val PdfViewerActivity.findBar: View get() = findViewById(R.id.findBar)
+    private val PdfViewerActivity.count: String get() = findViewById<TextView>(R.id.findCountText).text.toString()
 
     private fun picture(page: Int): Bitmap {
         val chars = texts(page).orEmpty()
@@ -300,9 +304,100 @@ open class PdfReadingTest {
         waitFor("the selection") { page.hasSelection }
     }
 
+    // Search
+
+    private fun PdfViewerActivity.search(query: String) {
+        findViewById<View>(R.id.searchButton).performClick()
+        findViewById<EditText>(R.id.findEdit).setText(query)
+        waitFor("the search for $query") { count.isNotEmpty() && "…" !in count }
+    }
+
+    @Test fun theSearchStartsAtThePageThatIsReadAndGoesRound() {
+        val activity = open()
+        activity.goToPage(3)
+        activity.search("HAUS")
+        assertEquals("5/10", activity.count)
+        assertEquals(2, activity.pager.currentItem)
+        val next = activity.findViewById<View>(R.id.findNextButton)
+        next.performClick()
+        assertEquals("6/10" to 2, activity.count to activity.pager.currentItem)
+        next.performClick()
+        assertEquals("7/10" to 3, activity.count to activity.pager.currentItem)
+        repeat(4) { next.performClick() }
+        assertEquals("1/10" to 0, activity.count to activity.pager.currentItem)
+        activity.findViewById<View>(R.id.findPreviousButton).performClick()
+        assertEquals("10/10" to 4, activity.count to activity.pager.currentItem)
+        assertEquals("Match 10 of 10", activity.findViewById<View>(R.id.findCountText).contentDescription)
+    }
+
+    @Test fun whatIsOnlyBeforeThePageIsFoundToo() {
+        val activity = open()
+        activity.goToPage(5)
+        activity.search("seite 2")
+        assertEquals("1/1" to 1, activity.count to activity.pager.currentItem)
+    }
+
+    @Test fun nothingFoundAndNothingToSearchAreSaidApart() {
+        for ((source, message) in listOf<Pair<(Int) -> String?, Int>>(
+            texts to R.string.text_editor_no_match,
+            { _: Int -> " " } to R.string.pdf_viewer_find_no_text,
+            { i: Int -> if (i == 2) null else "Text" } to R.string.pdf_viewer_find_gaps
+        )) {
+            texts = source
+            val activity = open()
+            activity.search("Zebra")
+            assertEquals(activity.getString(message), activity.count)
+            assertFalse(activity.findViewById<View>(R.id.findNextButton).isEnabled)
+        }
+    }
+
+    @Test fun aPageThatCannotBeReadDoesNotEndTheSearch() {
+        texts = { if (it == 1) null else "Haus" }
+        val activity = open()
+        activity.search("Haus")
+        assertEquals("1/4+", activity.count)
+    }
+
+    @Test fun theSearchGoesOnAfterARotationWhereItWas() {
+        val activity = open()
+        activity.search("Haus")
+        repeat(3) { activity.findViewById<View>(R.id.findNextButton).performClick() }
+        assertEquals("4/10", activity.count)
+        val next = recreate()
+        waitFor("the search") { "/" in next.count }
+        assertEquals("4/10" to 1, next.count to next.pager.currentItem)
+        assertTrue(next.findBar.isShown)
+    }
+
+    @Test fun backEndsTheSearchAndItsMarks() {
+        val activity = open()
+        activity.search("Haus")
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertFalse(activity.findBar.isShown || activity.isFinishing)
+        // Opened again it still knows the word.
+        activity.findViewById<View>(R.id.searchButton).performClick()
+        waitFor("the search") { activity.count == "1/10" }
+    }
+
+    @Test fun theMarksLieOnTheWords() {
+        val activity = open()
+        val page = activity.page()
+        activity.search("Haus")
+        val picture = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).also { page.draw(Canvas(it)) }
+        val chars = texts(0)!!
+        fun color(index: Int) = page.displayRect.run {
+            // The corner of a character's box, where no letter is.
+            fakeBox(chars, index).let { (l, t) -> picture.getPixel((left + l * width() + 1).toInt(), (top + t * height() + 2).toInt()) }
+        }
+        val first = color(chars.indexOf("Haus") + 1)
+        val second = color(chars.lastIndexOf("Haus") + 1)
+        assertEquals(Color.WHITE, color(0))
+        assertTrue(first != Color.WHITE && second != Color.WHITE && first != second)
+    }
+
     // Keys
 
-    @Test fun aKeyboardTurnsPagesAndCopies() {
+    @Test fun aKeyboardTurnsPagesSearchesAndCopies() {
         val activity = open()
         activity.press(KeyEvent.KEYCODE_PAGE_DOWN)
         activity.press(KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -320,6 +415,11 @@ open class PdfReadingTest {
         assertFalse(activity.bars.isShown)
         activity.press(KeyEvent.KEYCODE_ESCAPE)
         assertTrue(activity.bars.isShown)
+        activity.press(KeyEvent.KEYCODE_F, KeyEvent.META_CTRL_ON)
+        assertTrue(activity.findBar.isShown)
+        // In the field an arrow moves the cursor.
+        activity.press(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertEquals(3, activity.pager.currentItem)
     }
 
     /** Nothing cut on any screen; with ORDO_SHOTS also pictures of them. */
@@ -333,12 +433,13 @@ open class PdfReadingTest {
             Settings.PDF_DARK_PAGES.putValue("night" in screen)
             val activity = open()
             activity.page()
+            activity.search("Haus")
             val page = activity.page()
             page.longPress(page.place(texts(0)!!, 2))
             page.touch(MotionEvent.ACTION_UP, page.place(texts(0)!!, 2))
             settleLayout(activity)
             val where = "$screen, font $scale"
-            for (part in listOf(activity.findViewById<View>(R.id.darkButton).parent)) {
+            for (part in listOf(activity.findBar, activity.findViewById<View>(R.id.searchButton).parent)) {
                 assertEquals(where, "", layoutProblems(part as ViewGroup).joinToString("\n"))
             }
             assertNotNull(where, page.displayRect)

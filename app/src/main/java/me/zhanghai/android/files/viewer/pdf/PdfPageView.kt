@@ -27,7 +27,7 @@ import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getDrawableByAttr
 
-/** A page: its picture and what is selected on it. */
+/** A page: its picture, and over it what is selected and what the search has found. */
 @SuppressLint("ViewConstructor")
 internal class PdfPageView(context: Context, private val host: Host) : PhotoView(context) {
     interface Host {
@@ -51,12 +51,16 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     /** The word under a finger that has not left the screen since: moving on takes whole words. */
     private var firstWord: IntRange? = null
     private var mode: ActionMode? = null
+    private var found = emptyList<PdfHit>()
+    private var current: PdfHit? = null
     private val finger = PointF()
     private var isFingerDown = false
 
     private val selectionPaint = Paint().apply {
         color = ColorUtils.setAlphaComponent(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary), 0x60)
     }
+    private val foundPaint = Paint().apply { color = 0x70FFD500 }
+    private val currentPaint = Paint().apply { color = 0xA0FF7A00.toInt() }
     private val startHandle by lazy { context.getDrawableByAttr(android.R.attr.textSelectHandleLeft) }
     private val endHandle by lazy { context.getDrawableByAttr(android.R.attr.textSelectHandleRight) }
 
@@ -107,6 +111,20 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
         mode?.finish()
         mode = null
         update()
+    }
+
+    fun showFound(hits: List<PdfHit>, current: PdfHit?) {
+        found = hits
+        this.current = current
+        invalidate()
+    }
+
+    /** Moves an enlarged page so that this part of it can be seen. */
+    fun reveal(place: RectF) {
+        val shown = displayRect ?: return
+        val target = shown.at(place)
+        if (scale <= 1f || RectF(0f, 0f, width.toFloat(), height.toFloat()).contains(target)) return
+        moveBy(width / 2f - target.centerX(), height / 2f - target.centerY())
     }
 
     private fun moveBy(x: Float, y: Float) {
@@ -319,6 +337,10 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val shown = displayRect ?: return
+        for (hit in found) {
+            val paint = if (hit === current) currentPaint else foundPaint
+            for (row in hit.rows) canvas.drawRect(shown.at(row), paint)
+        }
         val selected = selection ?: return
         for (row in selected.rows) canvas.drawRect(shown.at(row), selectionPaint)
         for (isStart in listOf(true, false)) handle(isStart)?.let { (drawable, bounds) ->

@@ -1059,7 +1059,13 @@
     <string name="pdf_viewer_dark_pages">深色页面</string>
     <string name="pdf_viewer_no_text">此页没有可选择的文字，可能是扫描件。</string>
     <string name="pdf_viewer_text_error">无法读取此页的文字。</string>
+    <string name="pdf_viewer_find_no_text">此 PDF 中没有文字，可能是扫描件。</string>
+    <string name="pdf_viewer_find_gaps">未找到。部分页面无法搜索。</string>
+    <string name="pdf_viewer_match_format">第 %1$d 个匹配项，共 %2$d 个</string>
     <string name="pdf_viewer_toggle_bars">显示或隐藏工具栏</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="other">%1$d 个匹配项</item>
+    </plurals>
     <string name="home_customize_recent">最近的文件</string>
     <string name="home_recent_view_grid">网格</string>
     <string name="home_recent_view_row">横向</string>

@@ -39,6 +39,31 @@
                 android:layout_marginEnd="4dp">
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/searchButton"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/text_editor_find_hint"
+                    android:textColor="?android:textColorPrimary"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/klang_segment_background"
+                    app:icon="@drawable/search_icon_control_normal_24dp"
+                    app:iconGravity="top"
+                    app:iconPadding="0dp"
+                    app:iconTint="?android:textColorPrimary" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/darkButton"
                     style="@style/Widget.Material3.Button.TextButton.Icon"
                     android:layout_width="wrap_content"
@@ -64,6 +89,10 @@
                     app:iconTint="?android:textColorPrimary" />
             </LinearLayout>
         </com.google.android.material.appbar.MaterialToolbar>
+
+        <include
+            android:id="@+id/findBar"
+            layout="@layout/pdf_find_bar" />
     </LinearLayout>
 
     <androidx.viewpager2.widget.ViewPager2
