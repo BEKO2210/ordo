@@ -80,10 +80,12 @@ open_dir() {
 }
 # The row's own menu button: the one whose centre lies inside the row of the file name.
 row_menu() {
-    local y1 y2 bx1 by1 bx2 by2
-    read -r _ y1 _ y2 < <(ui bounds "$1" nameText | head -1)
+    local x1 y1 y2 bx1 by1 bx2 by2
+    read -r x1 y1 _ y2 < <(ui bounds "$1" nameText | head -1)
     [ -n "${y2:-}" ] || return 1
     while read -r bx1 by1 bx2 by2; do
+        # A tablet shows two files side by side: the button right of the name, not the neighbour's on the left.
+        [ "$bx1" -gt "$x1" ] || continue
         if [ $(((by1 + by2) / 2)) -ge "$y1" ] && [ $(((by1 + by2) / 2)) -le "$y2" ]; then
             a shell input tap $(((bx1 + bx2) / 2)) $(((by1 + by2) / 2)); sleep 1
             return 0
