@@ -2017,4 +2017,17 @@
     <string name="ftp_password_copied">パスワードをコピーしました</string>
     <string name="ftp_password_unavailable">FTP パスワードを読み取れません。後でもう一度試すか、新しいパスワードを設定してください。</string>
     <string name="server_credentials_not_saved">サーバー設定を安全に保存できませんでした。アプリを再起動すると変更が失われる可能性があります。</string>
+    <string name="file_list_action_create_link">リンク</string>
+    <string name="file_create_link_title">新しいリンク</string>
+    <string name="file_list_title_link_target">リンク先</string>
+    <string name="link_target_not_allowed">そこへはリンクできません。</string>
+    <string name="link_missing_title">リンク先が見つかりません</string>
+    <string name="link_missing_message">このリンク先のフォルダーまたはファイルがありません。移動、名前の変更、または削除された可能性があります。</string>
+    <string name="link_unreachable_title">サーバーに接続できません</string>
+    <string name="link_unreachable_message">このリンク先のサーバーは現在応答していません。後でもう一度試すか、新しいリンク先を選んでください。</string>
+    <string name="link_broken_title">リンクを開けません</string>
+    <string name="link_broken_message">このリンクは破損しているか、Ordo がリンクからは開かない場所を指しています。</string>
+    <string name="link_choose_target">新しいリンク先を選択</string>
+    <string name="link_confirm_title">このファイルを開きますか？</string>
+    <string name="link_confirm_message_format">このリンク先のファイルは、別のアプリまたはインストーラーで開きます。\n\nファイル：%1$s\n場所：%2$s</string>
 </resources>

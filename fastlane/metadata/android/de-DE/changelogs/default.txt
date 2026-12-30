@@ -2,3 +2,4 @@ Ordo 1.5.0:
 • Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Suche in deinen Texten, Markdown mit Vorschau, Zeilennummern und Farben für Code
 • Nicht gespeicherter Text geht nicht verloren: Ordo sichert ihn beim Tippen, auch bei einem Absturz, und zeigt ihn unter „Nicht gespeichert“
 • Vor dem Verschieben in den Tresor fragt Ordo nach solchem Text
+• Verweise: eine kleine Datei, die einen anderen Ordner oder eine Datei öffnet, über das +

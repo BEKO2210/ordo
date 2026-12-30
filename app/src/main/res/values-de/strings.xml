@@ -271,6 +271,19 @@
     <string name="file_create_archive_password">Passwort (optional)</string>
     <string name="file_add_bookmark_success">Lesezeichen hinzugefügt</string>
     <string name="file_create_file_title">Neue Datei</string>
+    <string name="file_list_action_create_link">Verweis</string>
+    <string name="file_create_link_title">Neuer Verweis</string>
+    <string name="file_list_title_link_target">Ziel des Verweises</string>
+    <string name="link_target_not_allowed">Dorthin kann kein Verweis führen.</string>
+    <string name="link_missing_title">Ziel nicht gefunden</string>
+    <string name="link_missing_message">Der Ordner oder die Datei, auf die dieser Verweis führt, ist nicht da. Vielleicht wurde das Ziel verschoben, umbenannt oder gelöscht.</string>
+    <string name="link_unreachable_title">Server nicht erreichbar</string>
+    <string name="link_unreachable_message">Der Server, auf den dieser Verweis führt, antwortet gerade nicht. Versuche es später noch einmal oder wähle ein neues Ziel.</string>
+    <string name="link_broken_title">Verweis lässt sich nicht öffnen</string>
+    <string name="link_broken_message">Dieser Verweis ist beschädigt oder führt an einen Ort, den Ordo über Verweise nicht öffnet.</string>
+    <string name="link_choose_target">Neues Ziel wählen</string>
+    <string name="link_confirm_title">Diese Datei öffnen?</string>
+    <string name="link_confirm_message_format">Dieser Verweis führt zu einer Datei, die sich in einer anderen App oder im Installationsprogramm öffnet.\n\nDatei: %1$s\nOrt: %2$s</string>
     <string name="file_create_directory_title">Neuer Ordner</string>
 
     <string name="file_list_title">Dateien</string>

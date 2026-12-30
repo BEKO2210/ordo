@@ -29,6 +29,10 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -40,6 +44,7 @@ import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
 import me.zhanghai.android.files.provider.linux.ShadowFolderSync
 import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.provider.linux.SyscallLog
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.provider.root.RootablePath
 import me.zhanghai.android.files.settings.FolderColors
@@ -56,6 +61,7 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.deleteViewerFile
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -284,6 +290,21 @@ class SdCardFileJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun aLinkFileIsMadeAndGetsANewTargetThroughTheSystem() {
+        allow()
+        val link = direct("DCIM/a.ordolink")
+        WriteLinkJob(link, direct("DCIM/old.jpg"), false).runJobOk()
+        // The address of the card itself, not that of the provider it was written through.
+        assertEquals("ordo-link 1\n${direct("DCIM/old.jpg").toUri()}\n", File(card, "DCIM/a.ordolink").readText())
+        assertTrue("$written", written.isNotEmpty())
+        written.clear()
+        WriteLinkJob(link, direct("DCIM"), true).runJobOk()
+        assertEquals(direct("DCIM"), me.zhanghai.android.files.filelist.OrdoLink.read(link))
+        assertEquals(setOf("old.jpg", "a.ordolink"), File(card, "DCIM").list()!!.toSet())
+        assertTrue("$written", written.isNotEmpty() && "a.ordolink" !in written)
+    }
+
+    @Test
     fun savingATextReplacesItThroughTheSystem() {
         allow()
         val note = file("DCIM/note.txt", "before", card)
@@ -406,6 +427,39 @@ class SdCardFileJobTest : FileJobTestBase() {
         assertFalse(edit.exists())
         assertEquals(EDIT, editStore.filesFor(File(card, "DCIM/new/photo.jpg").toPath()).values.single().toFile().readText())
         assertTrue("${card.path}/DCIM/new" in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    /** A stick only the system reaches: the direct path names the edits, but nothing may be read through it. */
+    @Test
+    fun aFolderIsRenamedWhereOnlyTheSystemReachesTheFiles() {
+        allow()
+        // Any edit in Ordo's folder makes a folder rename look for those that must follow it.
+        val edit = edited("DCIM/photo.jpg")
+        file("DCIM/sub/a.jpg", "a", card)
+        SyscallLog.before = { call ->
+            if (card.path in call) throw SyscallException(call, OsConstants.EACCES)
+        }
+        RenameFileJob(direct("DCIM/sub"), "new").runJobOk()
+        assertEquals("a", File(card, "DCIM/new/a.jpg").readText())
+        assertFalse(File(card, "DCIM/sub").exists())
+        assertTrue(edit.exists())
+    }
+
+    /** Another job can get the permission while the question of this one is still open. */
+    @Test
+    fun cancelKeepsTheFileAlthoughThePermissionCameFromElsewhere() {
+        val result = CoroutineScope(Dispatchers.IO).async {
+            runCatching { deleteViewerFile(direct("DCIM/old.jpg"), true) }
+        }
+        val intent = question()
+        allow()
+        Robolectric.buildActivity(VolumeAccessDialogActivity::class.java, intent).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { result.isCompleted }
+        assertTrue(runBlocking { result.await() }.exceptionOrNull() is VolumeAccessRequiredException)
+        assertEquals("old", File(card, "DCIM/old.jpg").readText())
+        assertEquals(emptyList<String>(), deleted)
     }
 
     @Test

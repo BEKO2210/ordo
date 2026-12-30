@@ -2019,4 +2019,17 @@
     <string name="ftp_password_copied">Sandi disalin</string>
     <string name="ftp_password_unavailable">Sandi FTP tidak dapat dibaca. Coba lagi nanti atau tetapkan sandi baru.</string>
     <string name="server_credentials_not_saved">Setelan server tidak dapat disimpan dengan aman. Perubahan mungkin hilang saat aplikasi dimulai ulang.</string>
+    <string name="file_list_action_create_link">Tautan</string>
+    <string name="file_create_link_title">Tautan baru</string>
+    <string name="file_list_title_link_target">Tujuan tautan</string>
+    <string name="link_target_not_allowed">Tautan tidak dapat menuju ke sana.</string>
+    <string name="link_missing_title">Tujuan tidak ditemukan</string>
+    <string name="link_missing_message">Folder atau berkas yang dituju tautan ini tidak ada. Mungkin sudah dipindahkan, diganti namanya, atau dihapus.</string>
+    <string name="link_unreachable_title">Server tidak dapat dijangkau</string>
+    <string name="link_unreachable_message">Server yang dituju tautan ini sedang tidak merespons. Coba lagi nanti atau pilih tujuan baru.</string>
+    <string name="link_broken_title">Tautan tidak dapat dibuka</string>
+    <string name="link_broken_message">Tautan ini rusak atau menuju ke tempat yang tidak dibuka Ordo melalui tautan.</string>
+    <string name="link_choose_target">Pilih tujuan baru</string>
+    <string name="link_confirm_title">Buka berkas ini?</string>
+    <string name="link_confirm_message_format">Tautan ini menuju ke berkas yang dibuka di aplikasi lain atau di penginstal.\n\nBerkas: %1$s\nLokasi: %2$s</string>
 </resources>

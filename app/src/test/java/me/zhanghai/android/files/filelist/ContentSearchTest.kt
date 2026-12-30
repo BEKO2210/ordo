@@ -94,6 +94,19 @@ class ContentSearchTest {
     }
 
     @Test
+    fun aLinkFileIsSearchedItselfNotItsTarget() {
+        val outside = temporary.newFolder("outside")
+        File(outside, "note.txt").writeText("treasure")
+        val root = temporary.newFolder("root")
+        File(root, "jump.ordolink").writeText("ordo-link 1\n${outside.toURI()}\n")
+        val found = mutableListOf<String>()
+        for (word in listOf("treasure", "ordo-link")) {
+            ContentSearch(word, false, true).search(fs.path(root), 0L) { paths -> found += paths.map { "${it.fileName}" } }
+        }
+        assertEquals(listOf("jump.ordolink"), found)
+    }
+
+    @Test
     fun anUnreadableSubfolderIsSkipped() {
         val root = temporary.newFolder("root")
         File(root, "needle.txt").writeText("x")
