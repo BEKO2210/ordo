@@ -26,6 +26,7 @@ import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextDraft
 import me.zhanghai.android.files.viewer.text.TextDrafts
@@ -43,6 +44,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowEnvironment
 
 /** The first page of Ordo Text on every device, with a draft, a text written on, and texts of every kind. */
 class TextHomeLookTest : NewDesignScreens() {
@@ -112,9 +114,10 @@ class TextHomeLookTest : NewDesignScreens() {
                 shoot(activity, "text-home-$design", look, floating = "newButton")
                 val dp = activity.resources.displayMetrics.density
                 val kinds = activity.findViewById<ViewGroup>(R.id.kinds)
-                assertEquals(5, kinds.childCount)
+                assertEquals(4, kinds.childCount)
                 fun bounds(view: View) = Rect().also { view.getGlobalVisibleRect(it) }
                 val before = kinds.children.map { bounds(it) }.toList()
+                assertEquals(1, before.map { it.centerY() }.distinct().size)
                 for (chip in kinds.children.filterIsInstance<Chip>()) {
                     val visible = bounds(chip)
                     assertEquals("$look: ${chip.text}", chip.width to chip.height, visible.width() to visible.height())
@@ -129,9 +132,104 @@ class TextHomeLookTest : NewDesignScreens() {
                 assertTrue(bounds(kinds).bottom <= bounds(list(activity)).top)
                 if (look == Look.PHONE_360) {
                     assertTrue(list(activity).canScrollVertically(-1))
+                    val create = activity.findViewById<TextView>(R.id.newButton)
+                    assertTrue(create.text.isEmpty())
+                    assertEquals(48 * dp, create.width.toFloat(), 1f)
+                    assertEquals(activity.getString(R.string.text_home_new), create.contentDescription)
                     shoot(activity, "text-home-scrolled-$design", look, sound = false)
+                    list(activity).scrollBy(0, 10000)
+                    settleLayout(activity)
+                    val last = list(activity).findViewHolderForAdapterPosition(list(activity).adapter!!.itemCount - 1)!!.itemView
+                    assertTrue(bounds(last).bottom <= bounds(create).top)
+                    list(activity).scrollBy(0, -10000)
+                    settleLayout(activity)
+                    assertTrue(create.text.isNotEmpty())
                 }
             }
+        }
+    }
+
+    @Test
+    fun homeInBothDesignsAndColours() {
+        ShadowEnvironment.setExternalStoragePublicDirectory(storage.toPath())
+        val folder = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "text-drafts").apply { mkdirs() }
+        TextDrafts.drain()
+        File(folder, "trip.draft").writeText("Am Freitag nach Hamburg")
+        File(folder, "list.draft").writeText("Brot und Milch besorgen")
+        TextDrafts.startAgain()
+        try {
+            for (design in listOf("classic", "golden")) {
+                Settings.DESIGN.putValue(design)
+                for ((size, look) in listOf("360" to Look.PHONE_360, "412" to Look.DARK, "tablet" to Look.TABLET)) {
+                    for (mode in listOf("light", "dark")) {
+                        RuntimeEnvironment.setQualifiers(if (mode == "dark") look.qualifiers else look.qualifiers.replace("-night-", "-notnight-"))
+                        val activity = open()
+                        settle(activity)
+                        assertTrue(texts(activity).any { it.startsWith("Am Freitag") })
+                        saveScreenshot(activity, "text-home-$design-$size-$mode")
+                        closeAll()
+                    }
+                }
+            }
+        } finally {
+            TextDrafts.forget("trip")
+            TextDrafts.forget("list")
+        }
+    }
+
+    @Test
+    fun allLanguagesFitAtLargerType() {
+        val path = "Documents/Ordo/Projekte/Unterlagen/Dateien/Berichte/Archiv"
+        val file = File(storage, "$path/test.txt").apply { parentFile!!.mkdirs(); writeText("x".repeat(123456)) }
+        FakeMedia.rows.first().apply { this[1] = file.path; this[2] = file.name; this[4] = file.length() }
+        for (locale in listOf("de", "en", "fr", "es", "pt", "ru", "in", "ja", "bn", "hi", "zh-rCN", "zh-rTW")) {
+            RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers.replaceFirst("de-", "$locale-"))
+            RuntimeEnvironment.setFontScale(1.3f)
+            val activity = open()
+            settle(activity)
+            val kinds = activity.findViewById<ViewGroup>(R.id.kinds)
+            val chips = kinds.children.filterIsInstance<Chip>().toList()
+            val rows = listOf(1, 3, 5).map { list(activity).findViewHolderForAdapterPosition(it)!!.itemView }
+            assertEquals("$locale ${rows.map { it.height }}", 1, rows.map { it.height }.distinct().size)
+            val info = rows.last().findViewById<TextView>(R.id.descriptionText)
+            val full = info.contentDescription.toString()
+            assertTrue(full, full.endsWith(path))
+            assertTrue(info.text.toString(), info.text.startsWith(full.removeSuffix(path)))
+            assertTrue(info.text.toString(), '…' in info.text && info.text.endsWith("v"))
+            val room = info.width - info.compoundPaddingLeft - info.compoundPaddingRight
+            assertTrue("$locale ${info.text}", android.text.Layout.getDesiredWidth(info.text, info.paint) <= room)
+            if (locale == "de") {
+                saveScreenshot(activity, "text-home-360-130")
+                val title = list(activity).findViewHolderForAdapterPosition(4)!!.itemView.findViewById<TextView>(R.id.headerTitle)
+                assertEquals(1, title.lineCount)
+            }
+            assertEquals(locale, 4, chips.size)
+            assertEquals(locale, 1, chips.map { it.textSize }.distinct().size)
+            for (chip in chips) {
+                assertTrue("$locale ${chip.text}: ${chip.right} / ${kinds.width}", chip.right <= kinds.width && chip.left >= 0)
+                assertEquals(locale, 1, chip.lineCount)
+                assertEquals("$locale ${chip.text}", 0, chip.layout.getEllipsisCount(0))
+            }
+            closeAll()
+        }
+    }
+
+    @Test
+    fun emptyCategoriesKeepTheirFilters() {
+        RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers)
+        FakeMedia.rows = emptyList()
+        TextDrafts.forget("d")
+        TextPlaceStore(RuntimeEnvironment.getApplication()).clear()
+        val activity = launch<TextLauncherActivity>()
+        val empty = activity.findViewById<TextView>(R.id.emptyText)
+        await(activity) { empty.isShown && empty.text == activity.getString(R.string.text_home_empty) }
+        for ((key, message) in listOf(R.string.text_home_notes to R.string.text_home_no_notes,
+            R.string.text_home_code to R.string.text_home_no_code, R.string.text_home_folders to R.string.text_home_no_folders,
+            R.string.text_home_all to R.string.text_home_empty)) {
+            choose(activity, key)
+            await(activity) { empty.isShown && empty.text == activity.getString(message) }
+            assertTrue(activity.findViewById<View>(R.id.kinds).isShown)
+            assertTrue(texts(activity).isEmpty())
         }
     }
 
@@ -141,18 +239,18 @@ class TextHomeLookTest : NewDesignScreens() {
         val activity = open()
         val rows = texts(activity)
         assertEquals("# " + activity.getString(R.string.text_editor_unsaved), rows[0])
-        assertTrue(rows[1], rows[1].startsWith("Einkaufszettel.md | Zeile 3 · "))
+        assertTrue(rows[1], rows[1].startsWith("Einkaufszettel.md | ") && rows[1].endsWith(" · Documents"))
         assertEquals("# " + activity.getString(R.string.text_home_edited), rows[2])
         assertTrue(rows[3], rows[3].startsWith("Bericht Quartal vier.txt | Zeile 42 · ") && rows[3].endsWith(" · Download"))
         assertEquals("# Alle Texte · 7", rows[4])
         assertEquals("two shortcuts, three headings and all seven files", 5 + 7, rows.size)
 
         // The rows are put together in the background.
-        fun shows(expected: List<String>, headings: Int = 3) {
+        fun shows(expected: List<String>, headings: Int = 1) {
             await(activity) { texts(activity).drop(headings).map { it.substringBefore(" | ") }.sorted() == expected }
         }
-        choose(activity, R.string.text_home_logs)
-        shows(listOf("geraet.log"))
+        choose(activity, R.string.text_home_code)
+        shows(listOf("build.gradle", "geraet.log", "main.kt"))
         choose(activity, R.string.text_home_folders)
         shows(listOf("Documents", "Download", "Interner Speicher", "Projekt", "Urlaub"))
         row(activity, "Projekt").performClick()
@@ -269,9 +367,14 @@ class TextHomeLookTest : NewDesignScreens() {
             val margin = (16 * dp).toInt()
             val title = activity.findViewById<Toolbar>(R.id.toolbar).children.filterIsInstance<TextView>().first()
             assertEquals("$design: the title", margin.toFloat(), (bounds(title).left + title.paddingLeft).toFloat(), 1f)
-            for (position in listOf(1, 5)) {
+            assertEquals(activity.getString(R.string.text_open_ordo), activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home).title)
+            val first = list(activity).findViewHolderForAdapterPosition(1)!!.itemView
+            for (position in listOf(1, 3, 5)) {
                 val row = list(activity).findViewHolderForAdapterPosition(position)!!.itemView
                 assertEquals("$design: the row", 0 to width, bounds(row).let { it.left to it.right })
+                assertEquals(first.height, row.height)
+                assertEquals(bounds(first.findViewById(R.id.nameText)).left, bounds(row.findViewById(R.id.nameText)).left)
+                assertEquals(1, row.findViewById<TextView>(R.id.descriptionText).lineCount)
                 val icon = row.findViewById<View>(R.id.iconImage)
                 val inside = if (position == 5 && design == "golden") (5 * dp).toInt() else icon.paddingLeft
                 assertEquals("$design: the sign", margin.toFloat(), (bounds(icon).left + inside).toFloat(), 1f)

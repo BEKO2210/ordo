@@ -10,13 +10,15 @@ The file list recognises the same text extensions as Ordo Text, including `.kt`,
 
 When you tap a web page (`.html`, `.htm`, `.xhtml`) in the file list, Android opens the browser or asks you to pick an app. If no other app can open the file, Ordo Text shows the source. You can also view the source by choosing Ordo Text via “Open with” or opening the file directly in Ordo Text.
 
-“Code and data” also includes emails (`.eml`), subtitles, configuration files, calendars (`.ics`, `.ical`) and contacts (`.vcf`). For calendars and contacts, the file list lets Android pick the app. You can select Ordo Text via “Open with”.
+“Code” also includes emails (`.eml`), subtitles, configuration files, calendars (`.ics`, `.ical`) and contacts (`.vcf`). For calendars and contacts, the file list lets Android pick the app. You can select Ordo Text via “Open with”.
 
 In Classic, “Save” appears below the disk icon or on its own with large fonts. In both cases the button lines up with the other toolbar controls. For editable files, both designs show “Saved” or “Not saved” under the name. The two equal halves of the “Text | Formatted” switch sit below the title on phones and beside it on tablets. The switch stays visible while reading. With motion reduced or off, the selection changes instantly.
 
 **First page, from top to bottom:**
 
-The filters for all texts, notes, code and data, logs and folders stay below the title as you scroll. They wrap on narrow screens.
+“All”, “Notes”, “Code” and “Folders” stay in one row below the title as you scroll. “Code” includes data files and logs.
+Each entry takes two lines. Long folder paths are shortened in the middle. Drafts without a file name show their opening words above the time and folder.
+As you scroll down, “New text” shrinks to a plus. The list leaves room for it below the last entry.
 “Not saved” and “Last edited” each show up to three entries at first. “Show all” expands that section. Unsaved texts only appear in the first of these two sections.
 “All texts” shows the file count and can be sorted by name, last modified date, type or size in either direction.
 
@@ -28,7 +30,7 @@ The colour also applies to the caret, selection and “Text | Formatted” switc
   since, or if it is not certain which file a text belongs to, Ordo asks; both stay. Text is also kept while one writes: three seconds after the last letter, at the latest
   about every 15 seconds.
 - **Last edited:** up to eight texts that were written on, with the line one was in. It can be switched off in Ordo Text’s settings; that clears the list.
-- **All texts**, newest first, by notes, code and data, logs, or by folder. Ordo’s own files that go with others (`*.ordo-edit.json`, `*.ordolink`) are not listed here, but in the file
+- **All texts**, newest first, by notes, code or folder. Ordo’s own files that go with others (`*.ordo-edit.json`, `*.ordolink`) are not listed here, but in the file
   list they are.
 
 The search looks at the names first, then into the texts (`ContentSearch`, the same as in the file list, files up to 20 MB). The plus asks for folder and name in
@@ -60,6 +62,6 @@ is unsaved text that is or could be its own, Ordo asks first and leads to the te
 **Size:** Ordo Text opens and saves texts of up to 1 MB and warns before that. A larger one is not cut off but stays under “Not saved”.
 
 **Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo
-Text, “Home” in the menu to Ordo.
+Text. “Home” in the editor leads there too. “Open Ordo” takes you to Ordo from both the editor and the first page of Ordo Text.
 
 **Tests:** `TextLibraryTest`, `UnsavedTextTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; device: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

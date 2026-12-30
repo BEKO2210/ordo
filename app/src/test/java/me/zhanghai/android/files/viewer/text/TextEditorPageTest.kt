@@ -1149,6 +1149,23 @@ class TextEditorPageTest {
         assertEquals(activity.getString(R.string.text_editor_close_message), dialogText)
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(me.zhanghai.android.files.viewer.text.home.TextLauncherActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity.component!!.className)
+    }
+
+    @Test
+    fun homeAndOpenOrdoAreSeparateDestinations() {
+        val page = open(textFile("a.txt", "alt".toByteArray()))
+        val items = menu.children.toList()
+        assertEquals(items.indexOf(menu.findItem(R.id.action_home)) + 1, items.indexOf(menu.findItem(R.id.action_open_ordo)))
+        assertEquals(activity.getString(R.string.text_open_ordo), menu.findItem(R.id.action_open_ordo).title)
+        page.type(0, 3, "wichtig")
+        choose(R.id.action_open_ordo)
+        page.listen()
+        idleMainUntil { dialogText != null }
+        assertNull(shadowOf(activity).peekNextStartedActivity())
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
         assertTrue(shadowOf(activity).nextStartedActivity.component!!.className.startsWith("me.zhanghai.android.files.home."))
     }
 

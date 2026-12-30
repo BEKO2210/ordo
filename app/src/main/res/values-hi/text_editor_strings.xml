@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">पूछने के लिए बाकी टेक्स्ट: %1$d</string>
     <string name="text_editor_draft_undeleted">बिना सहेजा टेक्स्ट मिटाया नहीं जा सका। वह “सेव नहीं हुआ” के नीचे बना रहेगा।</string>
     <string name="text_home_notes">नोट्स</string>
-    <string name="text_home_code">कोड और डेटा</string>
-    <string name="text_home_logs">लॉग</string>
+    <string name="text_home_code">कोड</string>
+    <string name="text_home_code_contents">कोड, डेटा और लॉग</string>
+    <string name="text_open_ordo">Ordo खोलें</string>
+    <string name="text_home_no_notes">अभी कोई नोट नहीं है</string>
+    <string name="text_home_no_code">कोड, डेटा या लॉग की कोई फ़ाइल नहीं है</string>
+    <string name="text_home_no_folders">टेक्स्ट वाला कोई फ़ोल्डर नहीं है</string>
     <string name="text_home_all">सभी</string>
     <string name="text_home_all_texts">सभी टेक्स्ट</string>
     <string name="text_home_show_all">सभी दिखाएँ</string>

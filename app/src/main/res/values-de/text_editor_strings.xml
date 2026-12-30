@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Weitere Texte, nach denen Ordo fragt: %1$d</string>
     <string name="text_editor_draft_undeleted">Der nicht gespeicherte Text ließ sich nicht löschen. Er bleibt unter „Nicht gespeichert“.</string>
     <string name="text_home_notes">Notizen</string>
-    <string name="text_home_code">Code und Daten</string>
-    <string name="text_home_logs">Protokolle</string>
+    <string name="text_home_code">Code</string>
+    <string name="text_home_code_contents">Code, Daten und Protokolle</string>
+    <string name="text_open_ordo">Ordo öffnen</string>
+    <string name="text_home_no_notes">Noch keine Notizen</string>
+    <string name="text_home_no_code">Kein Code, keine Daten oder Protokolle</string>
+    <string name="text_home_no_folders">Keine Ordner mit Texten</string>
     <string name="text_home_all">Alle</string>
     <string name="text_home_all_texts">Alle Texte</string>
     <string name="text_home_show_all">Alle anzeigen</string>

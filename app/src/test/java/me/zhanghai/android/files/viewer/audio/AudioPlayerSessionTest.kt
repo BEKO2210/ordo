@@ -63,6 +63,7 @@ import org.robolectric.shadows.ShadowDialog
  * the session, and the queue sheet lists the songs and plays the one tapped.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [AudioPlayerSessionTest.ClockedAudioTrack::class])
 class AudioPlayerSessionTest {
     class SongProvider : ContentProvider() {
         override fun onCreate() = true
@@ -271,8 +272,8 @@ class AudioPlayerSessionTest {
         }
     }
 
-    // ShadowAudioTrack counts every frame written as already played. ExoPlayer can then reach the next
-    // song during the 120 ms fade or while Undo prepares. Limit the 44.1 kHz WAV to the test clock.
+    // ShadowAudioTrack counts every frame written as already played. Even launchShared can miss
+    // playback before it pauses, seeks or changes the queue. Limit the 44.1 kHz WAV to the test clock.
     @Implements(AudioTrack::class)
     class ClockedAudioTrack : ShadowAudioTrack() {
         private var startMs = SystemClock.elapsedRealtime()
@@ -292,7 +293,6 @@ class AudioPlayerSessionTest {
 
     /** #632: the playing song could not be taken out, so the queue was never empty. */
     @Test
-    @Config(shadows = [ClockedAudioTrack::class])
     fun clearingTheQueueTakesThePlayingSongTooAndUndoBringsAllBack() {
         val design = Settings.DESIGN.valueCompat
         val player = service.get().onGetSession(mockk(relaxed = true)).player

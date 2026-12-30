@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Otros textos por revisar: %1$d</string>
     <string name="text_editor_draft_undeleted">El texto sin guardar no se pudo eliminar. Sigue en «Sin guardar».</string>
     <string name="text_home_notes">Notas</string>
-    <string name="text_home_code">Código y datos</string>
-    <string name="text_home_logs">Registros</string>
+    <string name="text_home_code">Código</string>
+    <string name="text_home_code_contents">Código, datos y registros</string>
+    <string name="text_open_ordo">Abrir Ordo</string>
+    <string name="text_home_no_notes">Aún no hay notas</string>
+    <string name="text_home_no_code">No hay archivos de código, datos ni registros</string>
+    <string name="text_home_no_folders">No hay carpetas con textos</string>
     <string name="text_home_all">Todos</string>
     <string name="text_home_all_texts">Todos los textos</string>
     <string name="text_home_show_all">Ver todo</string>

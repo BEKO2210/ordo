@@ -65,7 +65,7 @@ class TextLibraryTest {
     fun aNameTellsWhatKindOfTextItIs() {
         val kinds = mapOf(
             "a.txt" to TextKind.NOTES, "README.MD" to TextKind.NOTES, "a.kt" to TextKind.CODE, "a.json" to TextKind.CODE,
-            "a.html" to TextKind.CODE, "a.csv" to TextKind.CODE, "a.log" to TextKind.LOGS, "syslog.log.3" to TextKind.LOGS,
+            "a.html" to TextKind.CODE, "a.csv" to TextKind.CODE, "a.log" to TextKind.CODE, "syslog.log.3" to TextKind.CODE,
             "a.pdf" to null, "a.docx" to null, "a.jpg" to null, "a.zip" to null, "Makefile" to null, "a" to null, "" to null
         )
         for ((name, kind) in kinds) assertEquals(name, kind, TextKind.of(name, null))
@@ -124,6 +124,28 @@ class TextLibraryTest {
             assertEquals(listOf(own[0].path), TextLibrary.drafts().map { it.path })
         } finally {
             forget(own[0])
+        }
+    }
+
+    @Test
+    fun onlyNamelessDraftsShowTheirFirstWords() {
+        val folder = File(context.noBackupFilesDir, "text-drafts").apply { mkdirs() }
+        File(folder, "one.draft").writeText("  First   day\nShopping")
+        File(folder, "two.draft").writeText("Second day\n" + "more ".repeat(5000))
+        TextDrafts.startAgain()
+        val named = file("notes.txt")
+        remember(named, "Private contents")
+        try {
+            val drafts = TextLibrary.drafts().associateBy { it.draft }
+            assertEquals("First day Shopping", drafts.getValue("one").title)
+            assertTrue(drafts.getValue("two").title.startsWith("Second day "))
+            assertTrue(drafts.getValue("two").title.length <= 160)
+            assertEquals(drafts.getValue("one").path, drafts.getValue("two").path)
+            assertEquals("notes.txt", drafts.getValue(idOf(named)).title)
+        } finally {
+            TextDrafts.forget("one")
+            TextDrafts.forget("two")
+            forget(named)
         }
     }
 

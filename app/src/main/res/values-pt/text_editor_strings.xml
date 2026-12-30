@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Outros textos a verificar: %1$d</string>
     <string name="text_editor_draft_undeleted">Não foi possível excluir o texto não salvo. Ele continua em “Não salvo”.</string>
     <string name="text_home_notes">Notas</string>
-    <string name="text_home_code">Código e dados</string>
-    <string name="text_home_logs">Registros</string>
+    <string name="text_home_code">Código</string>
+    <string name="text_home_code_contents">Código, dados e registros</string>
+    <string name="text_open_ordo">Abrir Ordo</string>
+    <string name="text_home_no_notes">Ainda não há notas</string>
+    <string name="text_home_no_code">Nenhum arquivo de código, dados ou registros</string>
+    <string name="text_home_no_folders">Nenhuma pasta com textos</string>
     <string name="text_home_all">Todos</string>
     <string name="text_home_all_texts">Todos os textos</string>
     <string name="text_home_show_all">Mostrar tudo</string>

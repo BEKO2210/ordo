@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">還需確認的其他文字：%1$d</string>
     <string name="text_editor_draft_undeleted">無法刪除未儲存的文字。它仍在「未儲存」中。</string>
     <string name="text_home_notes">筆記</string>
-    <string name="text_home_code">程式碼和資料</string>
-    <string name="text_home_logs">記錄檔</string>
+    <string name="text_home_code">程式碼</string>
+    <string name="text_home_code_contents">程式碼、資料和記錄檔</string>
+    <string name="text_open_ordo">開啟 Ordo</string>
+    <string name="text_home_no_notes">尚無筆記</string>
+    <string name="text_home_no_code">沒有程式碼、資料或記錄檔</string>
+    <string name="text_home_no_folders">沒有包含文字的資料夾</string>
     <string name="text_home_all">全部</string>
     <string name="text_home_all_texts">所有文字</string>
     <string name="text_home_show_all">顯示全部</string>

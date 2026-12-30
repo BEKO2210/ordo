@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.text.home
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Environment
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -18,11 +19,13 @@ import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import java.io.File
 import java8.nio.file.FileAlreadyExistsException
@@ -50,6 +53,7 @@ import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.launchSafe
@@ -94,7 +98,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
             sort = savedInstanceState.getParcelable<FileSortOptions>(STATE_SORT) ?: sort
             expanded = savedInstanceState.getIntArray(STATE_EXPANDED)?.toSet().orEmpty()
             filter = savedInstanceState.getString(STATE_FILTER)?.let { name ->
-                TextKind.entries.find { it.name == name } ?: TextHomeViewModel.FOLDERS
+                if (name == "LOGS") TextKind.CODE else TextKind.entries.find { it.name == name } ?: TextHomeViewModel.FOLDERS
             }
         }
     }
@@ -128,7 +132,12 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
                 isCheckable = true
                 isCheckedIconVisible = false
                 chipBackgroundColor = palette.fills
-                setTextColor(palette.labels)
+                setTextColor(palette.ink)
+                if (kind == TextKind.CODE) contentDescription = getString(R.string.text_home_code_contents)
+                textStartPadding = 0f
+                textEndPadding = 0f
+                chipStartPadding = activity.dpToDimensionPixelSize(10).toFloat()
+                chipEndPadding = chipStartPadding
                 setEnsureMinTouchTargetSize(true)
                 ensureAccessibleTouchTarget(activity.dpToDimensionPixelSize(48))
                 isChecked = kind == viewModel.filter
@@ -138,6 +147,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
                 }
             })
         }
+        fitFilters()
         adapter = TextHomeAdapter(
             palette,
             onOpen = { TextEditorActivity.openDocument(requireContext(), it.file, it.draft) }, onShowInFolder = ::showInFolder,
@@ -162,11 +172,45 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         binding.newButton.backgroundTintList = ColorStateList.valueOf(palette.accent)
         binding.newButton.setTextColor(palette.onAccent)
         binding.newButton.iconTint = ColorStateList.valueOf(palette.onAccent)
+        val create = IconLabelButton(binding.newButton)
+        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(list: RecyclerView, dx: Int, dy: Int) {
+                if (dy != 0 || !list.canScrollVertically(-1)) create.showLabel(dy < 0 || !list.canScrollVertically(-1))
+            }
+        })
         binding.accessButton.setOnClickListener { storageAccess.request() }
         binding.newButton.setOnClickListener { chooseNew() }
         viewModel.library.observe(viewLifecycleOwner) { show() }
         viewModel.results.observe(viewLifecycleOwner) { show() }
         show()
+    }
+
+    /** Measure all labels at the same size, keeping the 48 dp touch targets even for short words. */
+    private fun fitFilters() = with(binding.kinds) {
+        val chips = children.filterIsInstance<Chip>().toList()
+        val preferred = chips.first().textSize
+        val density = resources.displayMetrics.density
+        addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
+            val room = right - left - chipSpacingHorizontal * (chips.size - 1)
+            chips.forEach { it.maxWidth = room.coerceAtLeast(0) }
+            var size = preferred
+            while (true) {
+                chips.forEach {
+                    it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+                    it.ensureAccessibleTouchTarget(context.dpToDimensionPixelSize(48))
+                    it.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                }
+                val needed = chips.sumOf { it.measuredWidth }
+                if (needed <= room) break
+                if (size <= 12 * density) {
+                    val limit = maxOf(context.dpToDimensionPixelSize(48), room / chips.size)
+                    chips.forEach { it.maxWidth = limit }
+                    break
+                }
+                size = maxOf(12 * density, size - 1)
+            }
+        }
     }
 
     // Again on every return: a text may have been written meanwhile.
@@ -191,7 +235,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     }
 
     private fun show(rows: List<TextHomeRow>, library: TextHomeViewModel.Library?, folder: String?) {
-        binding.kinds.isVisible = viewModel.query.isBlank() && !library?.texts.isNullOrEmpty()
+        binding.kinds.isVisible = viewModel.query.isBlank() && library?.texts != null && storageAccess.hasAccess()
         adapter.submit(rows)
         closeOnBack.isEnabled = folder != null || searchItem?.isActionViewExpanded == true
         val activity = requireActivity() as AppCompatActivity
@@ -205,8 +249,12 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         binding.newButton.isVisible = hasAccess
         binding.emptyText.setText(when {
             !hasAccess -> R.string.text_home_access
-            viewModel.query.isBlank() && viewModel.filter == null -> R.string.text_home_empty
-            else -> R.string.text_editor_no_match
+            viewModel.query.isNotBlank() -> R.string.text_editor_no_match
+            folder != null -> R.string.file_list_empty
+            viewModel.filter == TextKind.NOTES -> R.string.text_home_no_notes
+            viewModel.filter == TextKind.CODE -> R.string.text_home_no_code
+            viewModel.filter == TextHomeViewModel.FOLDERS -> R.string.text_home_no_folders
+            else -> R.string.text_home_empty
         })
     }
 
@@ -255,7 +303,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
 
     private fun discard(text: TextFile) {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-            .setTitle(text.name).setMessage(R.string.text_home_discard_message)
+            .setTitle(text.title).setMessage(R.string.text_home_discard_message)
             .setPositiveButton(R.string.discard) { _, _ ->
                 TextDrafts.forget(text.draft!!)
                 viewModel.load()
@@ -292,6 +340,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.text_home, menu)
+        menu.findItem(R.id.action_home)?.setTitle(R.string.text_open_ordo)
         val item = menu.findItem(R.id.action_search)
         searchItem = item
         val searchView = item.actionView as FixQueryChangeSearchView

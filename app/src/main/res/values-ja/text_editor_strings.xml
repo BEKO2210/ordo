@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">このほかに確認するテキスト: %1$d</string>
     <string name="text_editor_draft_undeleted">保存していないテキストを削除できませんでした。「未保存」に残ります。</string>
     <string name="text_home_notes">メモ</string>
-    <string name="text_home_code">コードとデータ</string>
-    <string name="text_home_logs">ログ</string>
+    <string name="text_home_code">コード</string>
+    <string name="text_home_code_contents">コード、データ、ログ</string>
+    <string name="text_open_ordo">Ordo を開く</string>
+    <string name="text_home_no_notes">メモはまだありません</string>
+    <string name="text_home_no_code">コード、データ、ログのファイルはありません</string>
+    <string name="text_home_no_folders">テキストを含むフォルダーはありません</string>
     <string name="text_home_all">すべて</string>
     <string name="text_home_all_texts">すべてのテキスト</string>
     <string name="text_home_show_all">すべて表示</string>

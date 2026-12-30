@@ -31,8 +31,7 @@ import me.zhanghai.android.files.viewer.video.subtitles.SubtitleFiles
 
 enum class TextKind(@StringRes val labelRes: Int) {
     NOTES(R.string.text_home_notes),
-    CODE(R.string.text_home_code),
-    LOGS(R.string.text_home_logs);
+    CODE(R.string.text_home_code);
 
     companion object {
         private val NOTE_ENDINGS = setOf("txt", "text", "md", "markdown", "mkd", "mdown")
@@ -55,7 +54,7 @@ enum class TextKind(@StringRes val labelRes: Int) {
             val lower = name.lowercase()
             val ending = lower.substringAfterLast('.', "")
             return when {
-                ending == LOG_ENDING || OLD_LOG.containsMatchIn(lower) -> LOGS
+                ending == LOG_ENDING || OLD_LOG.containsMatchIn(lower) -> CODE
                 ending in NOTE_ENDINGS -> NOTES
                 ending in CODE_ENDINGS -> CODE
                 ending.isEmpty() -> null
@@ -70,9 +69,10 @@ enum class TextKind(@StringRes val labelRes: Int) {
 class TextFile(
     val path: String, val kind: TextKind, val size: Long, val timeMs: Long, val line: Int? = null, val draft: String? = null,
     /** Where it is for the editor: also a text on a server can have a draft. */
-    val file: Path = Paths.get(path)
+    val file: Path = Paths.get(path), private val preview: String? = null
 ) {
     val name: String get() = path.substringAfterLast('/')
+    val title: String get() = preview ?: name
     val folder: String get() = path.substringBeforeLast('/')
 }
 
@@ -114,7 +114,7 @@ object TextLibrary {
         val showHiddenFiles = showHiddenFiles
         return TextDrafts.list().filter { isShown(readable(it.file), showHiddenFiles) }.map {
             val path = readable(it.file)
-            TextFile(path, kindOf(path.substringAfterLast('/')), 0, it.savedAtMs, it.line, it.id, it.file)
+            TextFile(path, kindOf(path.substringAfterLast('/')), 0, it.savedAtMs, it.line, it.id, it.file, it.preview)
         }
     }
 

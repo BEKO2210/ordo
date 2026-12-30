@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">জিজ্ঞাসা করার মতো আরও টেক্সট: %1$d</string>
     <string name="text_editor_draft_undeleted">অসংরক্ষিত টেক্সট মোছা যায়নি। এটি “সংরক্ষিত হয়নি”-এর নিচে থাকবে।</string>
     <string name="text_home_notes">নোট</string>
-    <string name="text_home_code">কোড ও ডেটা</string>
-    <string name="text_home_logs">লগ</string>
+    <string name="text_home_code">কোড</string>
+    <string name="text_home_code_contents">কোড, ডেটা ও লগ</string>
+    <string name="text_open_ordo">Ordo খুলুন</string>
+    <string name="text_home_no_notes">এখনও কোনো নোট নেই</string>
+    <string name="text_home_no_code">কোড, ডেটা বা লগ ফাইল নেই</string>
+    <string name="text_home_no_folders">লেখা আছে এমন কোনো ফোল্ডার নেই</string>
     <string name="text_home_all">সব</string>
     <string name="text_home_all_texts">সব লেখা</string>
     <string name="text_home_show_all">সব দেখান</string>

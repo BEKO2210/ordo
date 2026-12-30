@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Других текстов для проверки: %1$d</string>
     <string name="text_editor_draft_undeleted">Не удалось удалить несохранённый текст. Он остаётся в разделе «Не сохранено».</string>
     <string name="text_home_notes">Заметки</string>
-    <string name="text_home_code">Код и данные</string>
-    <string name="text_home_logs">Журналы</string>
+    <string name="text_home_code">Код</string>
+    <string name="text_home_code_contents">Код, данные и журналы</string>
+    <string name="text_open_ordo">Открыть Ordo</string>
+    <string name="text_home_no_notes">Заметок пока нет</string>
+    <string name="text_home_no_code">Нет файлов с кодом, данными или журналами</string>
+    <string name="text_home_no_folders">Нет папок с текстами</string>
     <string name="text_home_all">Все</string>
     <string name="text_home_all_texts">Все тексты</string>
     <string name="text_home_show_all">Показать все</string>

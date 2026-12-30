@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Other texts to be asked about: %1$d</string>
     <string name="text_editor_draft_undeleted">The unsaved text could not be deleted. It stays under “Not saved”.</string>
     <string name="text_home_notes">Notes</string>
-    <string name="text_home_code">Code and data</string>
-    <string name="text_home_logs">Logs</string>
+    <string name="text_home_code">Code</string>
+    <string name="text_home_code_contents">Code, data and logs</string>
+    <string name="text_open_ordo">Open Ordo</string>
+    <string name="text_home_no_notes">No notes yet</string>
+    <string name="text_home_no_code">No code, data files or logs</string>
+    <string name="text_home_no_folders">No folders with texts</string>
     <string name="text_home_all">All</string>
     <string name="text_home_all_texts">All texts</string>
     <string name="text_home_show_all">Show all</string>

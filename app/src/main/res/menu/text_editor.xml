@@ -11,6 +11,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <item
+        android:id="@+id/action_open_ordo"
+        android:orderInCategory="1"
+        android:title="@string/text_open_ordo"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_save"
         android:orderInCategory="100"
         android:title="@string/save"

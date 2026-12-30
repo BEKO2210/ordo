@@ -6,7 +6,7 @@
 # Starts Ordo Text through its icon: every text of the folder is listed, the hidden one is not; the kinds and the folders sort them;
 # the search finds a word inside a text; a text opens on a card of its own, a second one beside it, and the first one again on the
 # card it has; unsaved text stays under "Not saved" when its card is closed, comes back with the text and is thrown away; what was
-# saved is listed as last edited with its line; the plus asks for folder and name; Back leads to the first page, Home to Ordo.
+# saved is listed as last edited with its line; the plus asks for folder and name; Back and Home lead to Ordo Text, Open Ordo to Ordo.
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/Documents/ordo-e2e-textapp
 WORD=5318008
@@ -69,9 +69,16 @@ kind() { ui tap "$1" >/dev/null; sleep 1; guard; }
 swipe_up
 check "folders stay in sight after scrolling" ui has "Ordner|Folders"
 check "so does the first filter" ui has "Alle|All"
-kind "Protokolle|Logs"
-check "the logs have the log" ui has e2e-geraet.log
-check "and not the program" not_listed e2e-programm.kt
+check "Code stays in sight" ui has Code
+check "Notes stays in sight" ui has "Notizen|Notes"
+check "no separate filter for logs" not_listed "Protokolle|Logs"
+kind Code
+check "Code includes logs" ui has e2e-geraet.log
+check "and programs" ui has e2e-programm.kt
+check "but no notes" not_listed e2e-notiz.md
+kind "Notizen|Notes"
+check "Notes includes Markdown" ui has e2e-notiz.md
+check "but no logs" not_listed e2e-geraet.log
 kind "Alle|All"
 
 ui tap action_search >/dev/null; sleep 1
@@ -89,8 +96,11 @@ open_row e2e-notiz.md
 ui tap textEdit >/dev/null; sleep 1.5; type_text "$WORD"; sleep 1
 unsaved() { ui has "Nicht gespeichert|Not saved|*e2e-notiz.md"; }
 check "typed text is unsaved" unsaved
-start; sleep 1.5
-check "the icon leads to the first page while the text stays open" eventually 6 on_home
+ime_off
+ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
+check "the editor offers Open Ordo too" ui has "Ordo öffnen|Open Ordo"
+check_or_abort "the editor has Home" ui tap "Startseite|Home"
+check "Home leads to Ordo Text while the document stays open" eventually 6 on_home
 check "it says that the text is not saved" eventually 8 ui has "Nicht gespeichert|Not saved"
 open_row e2e-programm.kt
 check "a second text is open beside it" ui has "e2e-programm.kt|*e2e-programm.kt"
@@ -122,7 +132,7 @@ check_or_abort "a new text asks for folder and name" ui wait action_create 8
 for _ in 1 2 3 4 5 6; do back; sleep 1; on_home && break; done
 check "leaving that leads back" eventually 6 on_home
 ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
-check "the menu leads to Ordo" ui has "Startseite|Home"
-ui tap "Startseite|Home" >/dev/null
+check "the first page has no ambiguous Home item" not_listed "Startseite|Home"
+check_or_abort "the menu leads to Ordo" ui tap "Ordo öffnen|Open Ordo"
 check "and Ordo opens" eventually 8 on home.HomeActivity
 finish

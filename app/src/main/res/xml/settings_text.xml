@@ -23,7 +23,7 @@
             android:defaultValue="@bool/pref_default_value_true" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/text_home_code">
+    <PreferenceCategory android:title="@string/text_home_code_contents">
 
         <SwitchPreferenceCompat
             app:singleLineTitle="false"

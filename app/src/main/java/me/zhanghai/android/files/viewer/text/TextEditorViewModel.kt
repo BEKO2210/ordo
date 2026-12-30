@@ -477,8 +477,9 @@ class TextEditorViewModel(
     val isPageLeaving = MutableStateFlow(false)
     var lateText: String? = null
 
-    /** The question about unsaved text came up on the way to Ordo's home screen. */
-    var isGoingHome = false
+    /** Which page to open after the question about unsaved text, also after rotation. */
+    enum class Home { TEXT, ORDO }
+    var homeTarget: Home? = null
 
     /** Whether the bar for finding is open; it stays so when the phone is turned. */
     var isFinding = false

@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Teks lain yang akan ditanyakan: %1$d</string>
     <string name="text_editor_draft_undeleted">Teks yang belum disimpan tidak dapat dihapus. Teks itu tetap ada di “Belum disimpan”.</string>
     <string name="text_home_notes">Catatan</string>
-    <string name="text_home_code">Kode dan data</string>
-    <string name="text_home_logs">Log</string>
+    <string name="text_home_code">Kode</string>
+    <string name="text_home_code_contents">Kode, data, dan log</string>
+    <string name="text_open_ordo">Buka Ordo</string>
+    <string name="text_home_no_notes">Belum ada catatan</string>
+    <string name="text_home_no_code">Tidak ada berkas kode, data, atau log</string>
+    <string name="text_home_no_folders">Tidak ada folder berisi teks</string>
     <string name="text_home_all">Semua</string>
     <string name="text_home_all_texts">Semua teks</string>
     <string name="text_home_show_all">Tampilkan semua</string>

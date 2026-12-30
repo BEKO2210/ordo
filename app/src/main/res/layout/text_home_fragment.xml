@@ -24,7 +24,7 @@
             android:layout_height="?actionBarSize"
             app:popupTheme="?actionBarPopupTheme" />
 
-        <!-- The video folder chips in the gallery's fixed app bar. Wrap instead of scrolling sideways. -->
+        <!-- The video folder chips in the gallery's fixed app bar. Keep all four within reach. -->
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/kinds"
             android:layout_width="match_parent"
@@ -33,7 +33,8 @@
             android:layout_marginEnd="@dimen/page_margin"
             android:paddingBottom="@dimen/phi_5"
             android:visibility="gone"
-            app:chipSpacingVertical="0dp"
+            app:singleLine="true"
+            app:chipSpacingHorizontal="6dp"
             app:selectionRequired="true"
             app:singleSelection="true" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
@@ -47,7 +48,7 @@
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingBottom="@dimen/list_bottom_padding_with_fab"
+            android:paddingBottom="104dp"
             android:clipToPadding="false"
             android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical" />
@@ -96,11 +97,13 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/newButton"
                 android:text="@string/text_home_new"
+                android:minWidth="48dp"
                 android:textAllCaps="false"
                 android:minHeight="48dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/screen_edge_margin"
+                app:iconGravity="textStart"
                 app:icon="@drawable/add_icon_white_24dp" />
         </FrameLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>

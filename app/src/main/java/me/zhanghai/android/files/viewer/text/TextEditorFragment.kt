@@ -74,6 +74,8 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
+import me.zhanghai.android.files.viewer.text.TextEditorViewModel.Home
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.size
@@ -193,7 +195,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             // the keyboard's own, and back would ask about the text instead of closing the keyboard (Android 13 and newer).
             onBackPressedCallback = object : OnBackPressedCallback(!args.readOnly) {
                 override fun handleOnBackPressed() = beforeLeaving {
-                    viewModel.isGoingHome = false
+                    viewModel.homeTarget = null
                     if (viewModel.isTextChanged.value) showCloseQuestion() else finish()
                 }
             }
@@ -585,6 +587,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
+        menu.findItem(R.id.action_home)?.setOnMenuItemClickListener {
+            if (!guardHome(Home.TEXT)) openTextHome()
+            true
+        }
         menuBinding.saveItem.isVisible = !args.readOnly
         if (Settings.isNewDesign) {
             savesFromBar = null
@@ -613,6 +619,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.action_open_ordo -> {
+                goHome(requireActivity())
+                true
+            }
             R.id.action_save -> {
                 save()
                 true
@@ -680,7 +690,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         // Without a change nobody was asked, and a draft may only be on its way to the screen.
         if (viewModel.isTextChanged.value) viewModel.forget()
         viewModel.isDiscarded = true
-        if (viewModel.isGoingHome) goHomeNow() else (requireActivity() as TextEditorActivity).leave()
+        if (viewModel.homeTarget != null) goHomeNow() else (requireActivity() as TextEditorActivity).leave()
     }
 
     /** Home ends the screens above it, this one too. */
@@ -689,20 +699,33 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             isHomeAllowed = false
             return false
         }
+        return guardHome(Home.ORDO)
+    }
+
+    private fun guardHome(target: Home): Boolean {
         // A card of its own stays where it is, with all that is typed in it.
         if ((requireActivity() as TextEditorActivity).isDocument) return false
         if (!viewModel.isTextChanged.value && !isPageWritable) return false
         beforeLeaving {
-            viewModel.isGoingHome = true
+            viewModel.homeTarget = target
             if (viewModel.isTextChanged.value) showCloseQuestion() else goHomeNow()
         }
         return true
     }
 
     private fun goHomeNow() {
-        viewModel.isGoingHome = false
-        isHomeAllowed = true
-        goHome(requireActivity())
+        val target = viewModel.homeTarget
+        viewModel.homeTarget = null
+        if (target == Home.TEXT) openTextHome() else {
+            isHomeAllowed = true
+            goHome(requireActivity())
+        }
+    }
+
+    private fun openTextHome() {
+        val activity = requireActivity() as TextEditorActivity
+        startActivitySafe(Intent(activity, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (!activity.isDocument) activity.finish()
     }
 
     private fun onLookChanged() {

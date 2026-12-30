@@ -19,8 +19,7 @@ internal class TextPalette(context: Context, val paper: Int) {
     val mark = ColorUtils.blendARGB(paper, accent, 0.25f)
     val ink = readableOn(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), paper, mark)
     val onAccent = readableOn(context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary), accent)
-    val fills = checkedColors(accent, paper)
-    val labels = checkedColors(onAccent, ink)
+    val fills = checkedColors(mark, paper)
 
     private fun checkedColors(checked: Int, normal: Int) = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(checked, normal)

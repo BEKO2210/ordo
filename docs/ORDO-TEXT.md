@@ -10,13 +10,15 @@ Die Dateiliste erkennt dieselben Textendungen wie Ordo Text, etwa `.kt`, `.csv` 
 
 Bei einem Tipp auf eine Webseite (`.html`, `.htm`, `.xhtml`) in der Dateiliste öffnet Android den Browser oder fragt nach einer App. Wenn keine andere App die Datei öffnen kann, zeigt Ordo Text den Quelltext. Den siehst du auch, wenn du über „Öffnen mit“ Ordo Text wählst oder die Datei direkt in Ordo Text öffnest.
 
-Unter „Code und Daten“ findest du auch E-Mails (`.eml`), Untertitel, Konfigurationsdateien, Kalender (`.ics`, `.ical`) und Kontakte (`.vcf`). Bei Kalendern und Kontakten überlässt die Dateiliste Android die App-Auswahl. Über „Öffnen mit“ kannst du Ordo Text wählen.
+Unter „Code“ findest du auch E-Mails (`.eml`), Untertitel, Konfigurationsdateien, Kalender (`.ics`, `.ical`) und Kontakte (`.vcf`). Bei Kalendern und Kontakten überlässt die Dateiliste Android die App-Auswahl. Über „Öffnen mit“ kannst du Ordo Text wählen.
 
 Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
 
 **Startseite, von oben nach unten:**
 
-Die Auswahl für alle Texte, Notizen, Code und Daten, Protokolle und Ordner bleibt beim Scrollen unter dem Titel. Bei wenig Platz verteilt sie sich auf mehrere Zeilen.
+„Alle“, „Notizen“, „Code“ und „Ordner“ bleiben beim Scrollen in einer Reihe unter dem Titel. „Code“ enthält auch Daten und Protokolle.
+Jeder Eintrag hat zwei Zeilen. Lange Ordnerpfade werden in der Mitte gekürzt. Bei Entwürfen ohne Dateinamen stehen die ersten Worte über Zeit und Ordner.
+Beim Scrollen nach unten wird „Neuer Text“ zum Plus. Am Listenende bleibt Platz für den Knopf.
 „Nicht gespeichert“ und „Zuletzt bearbeitet“ zeigen zunächst je drei Einträge. „Alle anzeigen“ klappt den jeweiligen Abschnitt auf. Ungespeicherte Texte erscheinen nur im ersten der beiden Abschnitte.
 „Alle Texte“ zählt die Dateien und lässt sich nach Name, Änderungsdatum, Typ oder Größe auf- und absteigend sortieren.
 
@@ -29,7 +31,7 @@ Die Farbe gilt auch für die Schreibmarke, die Auswahl und den Umschalter „Tex
   drei Sekunden nach dem letzten Buchstaben, spätestens etwa alle 15 Sekunden.
 - **Zuletzt bearbeitet:** bis zu acht Texte, in die etwas geschrieben wurde, mit der Zeile, in der man war. Abschaltbar in den Einstellungen von Ordo Text;
   Abschalten löscht die Liste.
-- **Alle Texte**, neueste zuerst, nach Notizen, Code und Daten, Protokollen oder nach Ordnern. Die Begleitdateien von Ordo selbst (`*.ordo-edit.json`,
+- **Alle Texte**, neueste zuerst, nach Notizen, Code oder Ordnern. Die Begleitdateien von Ordo selbst (`*.ordo-edit.json`,
   `*.ordolink`) stehen hier nicht, in der Dateiliste schon.
 
 Die Suche schaut zuerst in die Namen, dann in den Inhalt (`ContentSearch`, dieselbe wie in der Dateiliste, Dateien bis 20 MB). Das Plus fragt über Ordos
@@ -65,6 +67,6 @@ Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch off
 **Größe:** Ordo Text öffnet und speichert Texte bis 1 MB und warnt vorher. Ein größerer wird nicht gekürzt, sondern bleibt unter „Nicht gespeichert“.
 
 **Mehrere Texte:** Jeder Text aus Ordo Text bekommt eine eigene Karte in der App-Übersicht; derselbe Text kommt auf seine Karte zurück. „Zurück“ führt zur
-Startseite von Ordo Text, „Startseite“ im Menü zu Ordo.
+Startseite von Ordo Text. Dorthin führt auch „Startseite“ im Editor. „Ordo öffnen“ führt im Editor und auf der Startseite von Ordo Text zu Ordo.
 
 **Tests:** `TextLibraryTest`, `UnsavedTextTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; Gerät: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

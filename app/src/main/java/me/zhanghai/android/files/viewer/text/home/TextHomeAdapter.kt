@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Environment
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,7 +34,7 @@ import me.zhanghai.android.files.databinding.CheckableFileItemBinding
 import me.zhanghai.android.files.databinding.PageListHeaderBinding
 import me.zhanghai.android.files.design.dressRow
 import me.zhanghai.android.files.design.pageMargin
-import me.zhanghai.android.files.design.rowLines
+import me.zhanghai.android.files.design.shrinkInto
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.bindFolderIcon
@@ -105,7 +106,9 @@ internal fun buildRows(
         texts.filter { it.folder == folder }.sortedWith(sort.textComparator()).mapTo(this) { TextHomeRow.Text(it) }
         return@buildList
     }
-    preview(R.string.text_editor_unsaved, library.drafts)
+    if (filter != TextHomeViewModel.FOLDERS) {
+        preview(R.string.text_editor_unsaved, library.drafts.filter { filter == null || it.kind == filter })
+    }
     if (filter == null) {
         val unsaved = library.drafts.mapTo(HashSet()) { it.path }
         preview(R.string.text_home_edited, library.edited.filter { it.path !in unsaved })
@@ -118,6 +121,7 @@ internal fun buildRows(
             .mapTo(this) { TextHomeRow.Folder(it.key, it.value) }
     } else {
         val shown = if (filter == null) texts else texts.filter { it.kind == filter }
+        if (shown.isEmpty()) return@buildList
         add(TextHomeRow.Heading((filter as? TextKind)?.labelRes ?: R.string.text_home_all_texts, shown.size, sort = sort))
         shown.sortedWith(sort.textComparator()).mapTo(this) { TextHomeRow.Text(it) }
     }
@@ -155,14 +159,20 @@ internal class TextHomeAdapter(
                 // From edge to edge, with what is in it on the line of the title. The sign of the classic design has an edge of its own.
                 val margin = pageMargin(root.context)
                 if (Settings.isNewDesign) dressRow()
-                root.updatePaddingRelative(start = if (Settings.isNewDesign || viewType == TYPE_PREVIEW) margin else margin - iconImage.paddingStart, end = margin)
+                root.updatePaddingRelative(start = if (Settings.isNewDesign) margin else margin - iconImage.paddingStart, end = margin)
+                root.minimumHeight = root.context.dpToDimensionPixelSize(64)
                 if (viewType == TYPE_PREVIEW) {
-                    root.minimumHeight = root.context.dpToDimensionPixelSize(56)
-                    iconImage.setPaddingRelative(0, 0, root.context.dpToDimensionPixelSize(16), 0)
+                    if (Settings.isNewDesign) iconImage.setPaddingRelative(0, 0, root.context.dpToDimensionPixelSize(16), 0)
                     iconImage.clipToOutline = false
                     iconImage.imageTintList = ColorStateList.valueOf(palette.accent)
                 }
-                descriptionText.maxLines = rowLines(root.context)
+                // Reserve the same two lines for fallback fonts and for dates that need smaller type.
+                for (line in listOf(nameText, descriptionText)) {
+                    line.minHeight = kotlin.math.ceil(line.textSize * 1.6f).toInt()
+                    line.gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                }
+                descriptionText.maxLines = 1
+                descriptionText.ellipsize = TextUtils.TruncateAt.END
             })
         }
     }
@@ -194,6 +204,7 @@ internal class TextHomeAdapter(
                 val direction = context.getString(if (ascending) R.string.file_list_action_sort_order_ascending else R.string.text_home_descending)
                 val by = context.getString(SORT_ITEMS.getValue(row.sort.by).second)
                 headerButton.text = by
+                headerButton.iconTint = headerButton.textColors
                 headerButton.setIconResource(if (ascending) R.drawable.design_ascending_icon_24dp else R.drawable.design_descending_icon_24dp)
                 headerButton.contentDescription = context.getString(R.string.file_list_sort_chip_format, by) + ", " + direction
                 headerButton.setOnClickListener { onSort(it) }
@@ -207,9 +218,13 @@ internal class TextHomeAdapter(
             val available = (binding.root.parent as? View)?.width?.takeIf { it > 0 } ?: root.resources.displayMetrics.widthPixels
             val stacked = headerButton.isVisible && run {
                 headerButton.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-                headerTitle.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-                headerButton.measuredWidth + headerTitle.measuredWidth + context.dpToDimensionPixelSize(8) >
-                    available - root.paddingLeft - root.paddingRight
+                // Before attachment the button's start drawable may not yet count towards its measured width.
+                val buttonWidth = with(headerButton) {
+                    val iconWidth = icon?.let { (iconSize.takeIf { it > 0 } ?: it.intrinsicWidth) + iconPadding } ?: 0
+                    maxOf(measuredWidth.toFloat(), paint.measureText(text.toString()) + paddingStart + paddingEnd + iconWidth)
+                }
+                buttonWidth + headerTitle.paint.measureText(headerTitle.text.toString()) + context.dpToDimensionPixelSize(8) >
+                    available - 2 * pageMargin(context)
             }
             headerRow.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             headerTitle.updateLayoutParams<LinearLayout.LayoutParams> {
@@ -221,6 +236,40 @@ internal class TextHomeAdapter(
 
     private inner class RowHolder(private val binding: CheckableFileItemBinding) : RecyclerView.ViewHolder(binding.root) {
         private val infoColor = binding.descriptionText.textColors
+        private val infoSize = binding.descriptionText.textSize
+        private var details = ""
+        private var folder = ""
+
+        init {
+            binding.descriptionText.addOnLayoutChangeListener { _, l, _, r, _, oldL, _, oldR, _ ->
+                if (r - l != oldR - oldL) fitDetails()
+            }
+        }
+
+        private fun describe(info: String, path: String) {
+            details = info
+            folder = folderLabel(itemView.context, path)
+            binding.descriptionText.contentDescription = "$details · $folder"
+            fitDetails()
+        }
+
+        /** Keep date and size intact. Only the folder gives up its middle, never its first and last parts. */
+        private fun fitDetails() = with(binding.descriptionText) {
+            if (width <= 0) {
+                text = contentDescription
+                return@with
+            }
+            val room = width - compoundPaddingLeft - compoundPaddingRight
+            val prefix = "$details · "
+            val reserve = context.dpToDimensionPixelSize(40)
+            if (textSize != infoSize) setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, infoSize)
+            if (paint.measureText(prefix) > room - reserve) {
+                text = prefix
+                shrinkInto(room - reserve, infoSize)
+            }
+            val space = room - paint.measureText(prefix) - 1
+            text = prefix + TextUtils.ellipsize(folder, paint, space.coerceAtLeast(0f), TextUtils.TruncateAt.MIDDLE)
+        }
 
         fun bind(text: TextFile) {
             val context = itemView.context
@@ -233,13 +282,15 @@ internal class TextHomeAdapter(
                 // The page is drawn narrower than its picture (FilePageDrawable): it is the page that stands on the line of the title.
                 if (Settings.isNewDesign) binding.iconImage.translationX = context.dpToDimension(if (itemView.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) 5 else -5)
             }
-            binding.nameText.text = text.name
+            binding.nameText.text = text.title
+            binding.nameText.ellipsize = if (text.title != text.name) TextUtils.TruncateAt.END else TextUtils.TruncateAt.MIDDLE
             val time = Instant.ofEpochMilli(text.timeMs).formatShort(context)
-            binding.descriptionText.text = listOfNotNull(
-                text.line?.let { context.getString(R.string.text_home_line, NumberFormat.getIntegerInstance().format(it + 1)) }
-                    ?: text.size.asFileSize().formatHumanReadable(context),
-                time, folderLabel(context, text.folder)
-            ).joinToString(" · ")
+            val info = when {
+                text.draft != null -> time
+                text.line != null -> context.getString(R.string.text_home_line, NumberFormat.getIntegerInstance().format(text.line + 1)) + " · " + time
+                else -> text.size.asFileSize().formatHumanReadable(context) + " · " + time
+            }
+            describe(info, text.folder)
             if (text.draft != null) binding.descriptionText.setTextColor(palette.accent)
             else binding.descriptionText.setTextColor(infoColor)
             itemView.setOnClickListener { onOpen(text) }
@@ -249,7 +300,7 @@ internal class TextHomeAdapter(
             }
             ViewCompat.replaceAccessibilityAction(
                 itemView, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
-                context.getString(R.string.home_recent_file_actions, text.name), null
+                context.getString(R.string.home_recent_file_actions, text.title), null
             )
         }
 
@@ -272,9 +323,7 @@ internal class TextHomeAdapter(
             binding.iconImage.bindFolderIcon(Paths.get(row.path), true)
             binding.iconImage.translationX = 0f
             binding.nameText.text = folderLabel(context, row.path).substringAfterLast('/')
-            binding.descriptionText.text = listOf(
-                context.getQuantityString(R.plurals.text_home_count, row.count, row.count), folderLabel(context, row.path)
-            ).joinToString(" · ")
+            describe(context.getQuantityString(R.plurals.text_home_count, row.count, row.count), row.path)
             binding.descriptionText.setTextColor(infoColor)
             itemView.setOnClickListener { onOpenFolder(row.path) }
             itemView.setOnLongClickListener(null)

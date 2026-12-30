@@ -58,8 +58,12 @@
     <string name="text_editor_drafts_left">Autres textes à vérifier : %1$d</string>
     <string name="text_editor_draft_undeleted">Le texte non enregistré n’a pas pu être supprimé. Il reste sous « Non enregistré ».</string>
     <string name="text_home_notes">Notes</string>
-    <string name="text_home_code">Code et données</string>
-    <string name="text_home_logs">Journaux</string>
+    <string name="text_home_code">Code</string>
+    <string name="text_home_code_contents">Code, données et journaux</string>
+    <string name="text_open_ordo">Ouvrir Ordo</string>
+    <string name="text_home_no_notes">Aucune note pour le moment</string>
+    <string name="text_home_no_code">Aucun fichier de code, de données ou de journal</string>
+    <string name="text_home_no_folders">Aucun dossier contenant des textes</string>
     <string name="text_home_all">Tous</string>
     <string name="text_home_all_texts">Tous les textes</string>
     <string name="text_home_show_all">Tout afficher</string>
