@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filejob
 
 import android.app.Activity
 import android.app.NotificationManager
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.ProviderInfo
@@ -30,6 +31,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.NioUtilsCompat
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.navigation.navigationItems
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.document.DocumentMoveTest
@@ -40,6 +42,8 @@ import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.provider.linux.SyscallLog
 import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.provider.root.RootablePath
+import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.DocumentTree
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
@@ -48,6 +52,11 @@ import me.zhanghai.android.files.storage.VolumeAccessDialogActivity
 import me.zhanghai.android.files.storage.VolumeAccessRequiredException
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
+import me.zhanghai.android.files.vault.clearVault
+import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +72,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowMediaScannerConnection
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.shadows.StorageVolumeBuilder
 
@@ -341,6 +351,118 @@ class SdCardFileJobTest : FileJobTestBase() {
         assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
     }
 
+    /** A film in a folder of the card with everything Ordo remembers about both under the direct path. */
+    private fun rememberedFilm(name: String = "film.mp4"): File {
+        val film = file("DCIM/sub/$name", "film", card)
+        FolderColors.set(listOf(direct("DCIM/sub")), "blue")
+        HiddenFromView.add(listOf(direct("DCIM/sub/$name")))
+        idleMainUntil { FolderColors.get(direct("DCIM/sub")) != null && HiddenFromView.contains(direct("DCIM/sub/$name")) }
+        PlaylistStore.video().write(LIST, listOf(film.path))
+        resumePlaces.edit().clear().putString("${direct("DCIM/sub/$name").toUri()}|4|0", "1:2").commit()
+        return film
+    }
+
+    private val resumePlaces get() = context.getSharedPreferences(VideoResumeStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+
+    private val editStore by lazy { EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath()) }
+
+    /** The editor cannot write beside a picture on the card, so the edit is in Ordo's own folder. */
+    private fun edited(path: String): File {
+        val picture = file(path, "picture", card)
+        val edit = editStore.privateSidecarFor(picture.toPath()).toFile()
+        edit.parentFile!!.mkdirs()
+        edit.writeText(EDIT)
+        EditRecipeStore.invalidateLookup()
+        return edit
+    }
+
+    private fun assertForgotten(film: File) {
+        assertEquals(emptyList<String>(), PlaylistStore.video().read(LIST))
+        assertEquals(emptyMap<String, Any>(), resumePlaces.all)
+        assertTrue(film.path in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    @Test
+    fun deletingAFolderForgetsEverythingAboutTheFilesInIt() {
+        allow()
+        val film = rememberedFilm()
+        val edit = edited("DCIM/sub/photo.jpg")
+        DeleteFileJob(listOf(direct("DCIM/sub")), true).runJobOk()
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+        assertForgotten(film)
+        assertFalse("the edit of the deleted picture", edit.exists())
+        idleMainUntil { FolderColors.get(direct("DCIM/sub")) == null && !HiddenFromView.contains(direct("DCIM/sub/film.mp4")) }
+    }
+
+    @Test
+    fun renamingAFolderTakesItsColourTheHiddenFilesAndTheEditsAlong() {
+        allow()
+        rememberedFilm()
+        val edit = edited("DCIM/sub/photo.jpg")
+        RenameFileJob(direct("DCIM/sub"), "new").runJobOk()
+        idleMainUntil { FolderColors.get(direct("DCIM/new")) != null && HiddenFromView.contains(direct("DCIM/new/film.mp4")) }
+        assertNull(FolderColors.get(direct("DCIM/sub")))
+        assertFalse(HiddenFromView.contains(direct("DCIM/sub/film.mp4")))
+        assertFalse(edit.exists())
+        assertEquals(EDIT, editStore.filesFor(File(card, "DCIM/new/photo.jpg").toPath()).values.single().toFile().readText())
+        assertTrue("${card.path}/DCIM/new" in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    @Test
+    fun movingAndRenamingAPictureTakeItsEditAlong() {
+        allow()
+        val edit = edited("DCIM/photo.jpg")
+        RenameFileJob(direct("DCIM/photo.jpg"), "renamed.jpg").runJobOk()
+        assertFalse(edit.exists())
+        val renamed = File(card, "DCIM/renamed.jpg")
+        assertEquals(EDIT, editStore.filesFor(renamed.toPath()).values.single().toFile().readText())
+        val target = File(context.filesDir, "moved").apply { deleteRecursively(); mkdirs() }
+        MoveFileJob(listOf(direct("DCIM/renamed.jpg")), Paths.get(target.path)).runJobOk()
+        assertEquals(EDIT, editStore.filesFor(File(target, "renamed.jpg").toPath()).values.single().toFile().readText())
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+        assertTrue(renamed.path in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    @Test
+    fun theVaultTakesAFileFromTheCardWithAllTracesAndGivesItBack() {
+        allow()
+        clearVault()
+        VaultSession.unlock {}
+        try {
+            val film = rememberedFilm()
+            val edit = edited("DCIM/photo.jpg")
+            MoveToVaultJob(listOf(direct("DCIM/sub/film.mp4"), direct("DCIM/photo.jpg"))).runJobOk()
+            assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old", "DCIM/sub" to "/"), tree(card))
+            // Here the folder itself would let Ordo delete; on a card only the system may.
+            assertEquals(listOf("film.mp4", "photo.jpg"), deleted)
+            assertForgotten(film)
+            assertFalse("the edit of the hidden picture", edit.exists())
+            RestoreVaultJob(Vault.store.entries()).runJobOk()
+            assertEquals(emptyList<Any>(), Vault.store.entries())
+            assertEquals("film", film.readText())
+            assertEquals("picture", File(card, "DCIM/photo.jpg").readText())
+            assertEquals(listOf(film.path), PlaylistStore.video().read(LIST))
+            assertEquals(
+                EDIT, editStore.filesFor(File(card, "DCIM/photo.jpg").toPath()).values.single().toFile().readText()
+            )
+        } finally {
+            VaultSession.lock()
+            clearVault()
+        }
+    }
+
+    @Test
+    fun aRefusedPermissionLeavesTheFileOutOfTheVault() {
+        clearVault()
+        FileJobService.moveToVault(listOf(direct("DCIM/old.jpg")), context)
+        Robolectric.buildActivity(VolumeAccessDialogActivity::class.java, question()).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { FileJobService.runningJobCount == 0 }
+        assertEquals("old", File(card, "DCIM/old.jpg").readText())
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
     @Test
     fun theSideMenuShowsTheCardOnce() {
         fun cards() = navigationItems.count { it?.getTitle(context) == context.getString(R.string.storage_volume_sd) }
@@ -356,6 +478,8 @@ class SdCardFileJobTest : FileJobTestBase() {
 
     companion object {
         private const val AUTHORITY = "com.android.externalstorage.documents"
+        private const val LIST = "sd-card-test.m3u8"
+        private const val EDIT = "{\"version\":1,\"operations\":[]}"
         private const val UUID = "1234-5678"
         private const val ROOT_ID = "$UUID:"
         private val TREE: Uri = DocumentsContract.buildTreeDocumentUri(AUTHORITY, ROOT_ID)

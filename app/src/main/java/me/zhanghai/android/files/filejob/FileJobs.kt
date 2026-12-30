@@ -1478,13 +1478,13 @@ class DeleteFileJob(
         val transferInfo = TransferInfo(scanInfo, null)
         this.transferInfo = transferInfo
         for (path in deletePaths) {
-            val payload = Trash.payloadOf(path)
+            val payload = Trash.payloadOf(VolumeAccess.directPath(path))
             if (payload == null) {
                 deleteRecursively(path, transferInfo, actionAllInfo)
             } else {
                 val claimed = Trash.withClaim(payload) {
                     when {
-                        payload.path == path.toString() -> {
+                        payload.path == VolumeAccess.directPath(path).toString() -> {
                             if (path.exists(LinkOption.NOFOLLOW_LINKS)) {
                                 deleteRecursively(path, transferInfo, actionAllInfo, Trash.entryForDeletion(payload))
                             }
@@ -1556,9 +1556,9 @@ class DeleteFileJob(
         entry: TrashEntry? = null
     ) {
         fun remove(item: Path, regularFile: Boolean, checkEmpty: Boolean = false): Boolean {
-            val original = if (entry == null) item else entry.originalForDeletion(File(item.toString()))
-            val video = regularFile && original != null &&
-                hasVideoThumbnail(original, if (entry == null) null else File(item.toString()))
+            val file = File(VolumeAccess.directPath(item).toString())
+            val original = if (entry == null) item else entry.originalForDeletion(file)
+            val video = regularFile && original != null && hasVideoThumbnail(original, if (entry == null) null else file)
             if (!delete(item, transferInfo, actionAllInfo, checkEmpty = checkEmpty)) return false
             if (original != null) deletedFiles.deleted(original, video)
             return true
@@ -3687,6 +3687,8 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
 
     @Throws(IOException::class)
     override fun run() = VaultTraceBatch().use { batch ->
+        // Asked before anything is copied; the traces belong to the direct path, so only the delete takes the other.
+        paths.forEach { writable(it) }
         val snapshot = VaultTraceSnapshot(paths)
         for ((index, path) in paths.withIndex()) {
             postNotification(
@@ -3848,9 +3850,9 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
         var target = Paths.get(
             Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
         )
-        target.parent?.createDirectories()
+        target.parent?.let { writable(it).createDirectories() }
         // A kill during the copy must not leave a half file under the real name.
-        val part = ForeignCopyMove.partFile(target)
+        val part = writable(ForeignCopyMove.partFile(target))
         // A file or symlink already under that name is not ours: never cut, write through or delete it,
         // and never record it, or the cleanup after a kill would delete it.
         if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -3872,10 +3874,10 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                 // Before it gets its name, with which Android reads the date for the gallery.
                 putBackTime(kept, part)
                 target = Paths.get(Trash.restoreTarget(entry.originalPath) {
-                    File(it).exists() || isEditPlaceTaken(kept, it, File(part.toString()))
+                    File(it).exists() || isEditPlaceTaken(kept, it, File(VolumeAccess.directPath(part).toString()))
                 })
                 return LinuxCopyMove.withNameLock {
-                    part.moveTo(target, StandardCopyOption.ATOMIC_MOVE)
+                    part.moveTo(VolumeAccess.writablePath(target), StandardCopyOption.ATOMIC_MOVE)
                     target to (fileState(target) ?: throw NoSuchFileException(target.toString()))
                 }
             } catch (e: IOException) {

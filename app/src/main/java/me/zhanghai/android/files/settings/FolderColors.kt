@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.MutableLiveData
 import java8.nio.file.Path
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.PreferenceManagerCompat
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -46,7 +47,7 @@ object FolderColors {
         }
     }
 
-    fun key(path: Path?): String? = path?.takeIf { it.isLinuxPath }?.normalize()?.toString()?.let {
+    fun key(path: Path?): String? = path?.let(VolumeAccess::directPath)?.takeIf { it.isLinuxPath }?.normalize()?.toString()?.let {
         // Android's public aliases, without realpath() or any disk access while binding a row.
         FolderColorMap.normalizePath(it, android.os.Environment.getExternalStorageDirectory().path)
     }

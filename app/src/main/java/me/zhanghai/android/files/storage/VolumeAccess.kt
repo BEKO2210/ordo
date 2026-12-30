@@ -12,6 +12,7 @@ import android.os.storage.StorageVolume
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.suspendCoroutine
 import me.zhanghai.android.files.R
@@ -23,10 +24,14 @@ import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.compat.stateCompat
 import me.zhanghai.android.files.compat.uuidCompat
+import me.zhanghai.android.files.file.asDocumentTreeUriOrNull
 import me.zhanghai.android.files.file.documentTreeUri
+import me.zhanghai.android.files.file.storageVolume
 import me.zhanghai.android.files.provider.common.UserAction
 import me.zhanghai.android.files.provider.common.UserActionRequiredException
 import me.zhanghai.android.files.provider.document.createDocumentTreeRootPath
+import me.zhanghai.android.files.provider.document.documentTreeUri
+import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.settings.Settings
@@ -63,6 +68,17 @@ object VolumeAccess {
         val root = treeUri.createDocumentTreeRootPath()
         val relative = path.toFile().normalize().toRelativeString(volume.pathFileCompat)
         return if (relative.isEmpty()) root else root.resolve(relative)
+    }
+
+    /**
+     * The way back from [systemPath]. Everything Ordo remembers about a file (colours, hidden, playlists, places, edits,
+     * thumbnails, MediaStore) is under the direct path, so whoever changes a file through the system looks it up here.
+     */
+    fun directPath(path: Path): Path {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || !path.isDocumentPath || !path.isAbsolute) return path
+        val volume = path.documentTreeUri.asDocumentTreeUriOrNull()?.storageVolume
+            ?.takeIf { !it.isPrimaryCompat && it.uuidCompat != null } ?: return path
+        return Paths.get(File(volume.pathFileCompat, path.toString()).path)
     }
 
     /** [path] in the form Ordo can change: [path] itself nearly always. */

@@ -19,6 +19,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.mainExecutor
@@ -282,13 +283,22 @@ internal object ImageFileUnits {
             }.mapKeys { EditRecipeStore.SUFFIX + it.key }.mapValues { path.fileSystem.getPath(it.value.toString()) }
         }
         val siblings = siblings(path)
-        return endings.mapNotNull { ending ->
+        return (if (includeShadowed) emptyMap() else volumeRecipes(path)) + endings.mapNotNull { ending ->
             val name = path.fileName.toString() + ending
             if (siblings != null && name !in siblings && job.get()?.selected?.contains(path.resolveSibling(name)) != true) {
                 return@mapNotNull null
             }
             recipeBeside(path, ending)?.let { ending to it }
         }.toMap()
+    }
+
+    /** The edits of a picture on an SD card that is changed through the system: in Ordo's folder, by the direct path. */
+    private fun volumeRecipes(path: Path): Map<String, Path> {
+        val directPath = VolumeAccess.directPath(path)
+        if (directPath === path || appOrNull() == null) return emptyMap()
+        val picture = directPath.toFile().toPath()
+        return store.privateFilesFor(picture, picture).mapKeys { EditRecipeStore.SUFFIX + it.key }
+            .mapValues { Paths.get(it.value.toString()) }
     }
 
     fun companionOf(path: Path): Path? {
@@ -469,6 +479,14 @@ internal object ImageFileUnits {
             }
             val local = if (move && source.isLinuxPath && target.isLinuxPath) attributes(source) else null
             if (local?.isDirectory == true) return@withoutRecipes moveFolder(source, target, action)
+            if (move) {
+                val directSource = VolumeAccess.directPath(source)
+                val directTarget = VolumeAccess.directPath(target)
+                // Both on SD cards: the edits in Ordo's folder follow the direct path of a folder renamed by the system.
+                if (directSource !== source && directTarget !== target && attributes(source).isDirectory) {
+                    return@withoutRecipes moveFolder(directSource, directTarget, action)
+                }
+            }
             val image = isPicture(pictureName(source))
             val targetImage = isPicture(pictureName(target))
             if (!image && !targetImage) return@withoutRecipes action()
@@ -926,8 +944,10 @@ internal object ImageFileUnits {
             if (hasRawName(path) || !isPicture(pictureName(path))) return action()
             locked(path.isLinuxPath) {
                 requireAvailable(path)
-                val edits = try { FreshFileAttributes.read { recipes(path, true) } }
-                catch (e: IOException) {
+                val edits = try {
+                    FreshFileAttributes.read { recipes(path, true) } +
+                        volumeRecipes(path).mapKeys { "${it.key}.shadowed" }
+                } catch (e: IOException) {
                     if (e is FileInUseException) throw e
                     report(path, e)
                     emptyMap()
