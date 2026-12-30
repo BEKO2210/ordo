@@ -663,6 +663,30 @@ class SdCardFileJobTest : FileJobTestBase() {
         assertEquals(listOf("${entry.id}.info"), deleted)
     }
 
+    /** Emptied folders are the clean-up, a photo that arrives meanwhile is not. */
+    @Test
+    fun aFolderOnTheCardThatFillsUpMeanwhileStays() {
+        allow()
+        val user = BaseUser().apply { name = "u"; authorities = listOf(WritePermission()) }
+        val folder = dir("DCIM/empty", card)
+        fun analysis() = scanned("DCIM/empty").let { AnalysisFileJob(card.path, listOf(it), setOf(it.path), folders = true) }
+        provider.beforeRename = { throw FileNotFoundException("Card trouble") }
+        assertEquals(1, analysis().apply { runJob() }.failures)
+        assertFalse(ProviderFtpFile(direct("DCIM/empty"), Paths.get("DCIM/empty"), user).delete())
+        assertTrue(folder.isDirectory)
+        provider.beforeRename = { File(folder, "photo.jpg").writeText("photo") }
+        val job = analysis()
+        job.runJob()
+        assertEquals(emptySet<String>(), job.removed)
+        assertEquals(mapOf("photo.jpg" to "photo"), tree(folder))
+        assertTrue(File(folder, "photo.jpg").delete())
+        assertFalse(ProviderFtpFile(direct("DCIM/empty"), Paths.get("DCIM/empty"), user).delete())
+        assertEquals(mapOf("photo.jpg" to "photo"), tree(folder))
+        assertTrue(File(folder, "photo.jpg").delete())
+        DeleteFileJob(listOf(direct("DCIM/empty")), true).runJob()
+        assertEquals(mapOf("photo.jpg" to "photo"), tree(folder))
+    }
+
     @Test
     @Config(sdk = [28, 29])
     fun songInfoOnTheCardIsSavedAndUndoneThroughTheSystem() {

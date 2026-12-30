@@ -22,6 +22,7 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.MessageDigest
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.compat.NioUtilsCompat
@@ -327,6 +328,68 @@ class DocumentMoveTest {
         assertThrows(IOException::class.java) {
             path("a/song.txt").moveTo(path("a/renamed.txt"), StandardCopyOption.ATOMIC_MOVE)
         }
+    }
+
+    /** The provider deletes a folder with all it holds; whoever deletes one here has seen that it is empty. */
+    @Test
+    fun aFileThatComesIntoAnEmptyFolderSurvivesItsDelete() {
+        val folder = File(root, "empty").apply { mkdirs() }
+        // Another app is quicker than the rename, or has the folder open still.
+        for (after in listOf(false, true)) {
+            provider.beforeRename = { if (!after && it == folder) file("empty/photo-$after.jpg", "photo") }
+            provider.afterRename = { if (after && it == folder) File(root, folderBeside()).resolve("photo-$after.jpg").writeText("photo") }
+            assertThrows(DirectoryNotEmptyException::class.java) { path("empty").delete() }
+            assertEquals("photo", File(folder, "photo-$after.jpg").readText())
+            assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
+            assertTrue(File(folder, "photo-$after.jpg").delete())
+        }
+        provider.beforeRename = {}
+        // It made the folder anew meanwhile: neither of the two is lost or hidden.
+        provider.afterRename = {
+            if (it == folder) {
+                File(root, folderBeside()).resolve("one.jpg").writeText("one")
+                file("empty/two.jpg", "two")
+            }
+        }
+        assertThrows(IOException::class.java) { path("empty").delete() }
+        assertEquals("two", File(folder, "two.jpg").readText())
+        assertEquals("one", File(root, "empty (2)/one.jpg").readText())
+    }
+
+    private fun folderBeside() = root.list()!!.single { it.endsWith(".ORD") }
+
+    @Test
+    fun anEmptyFolderIsDeletedAlsoWhenTheRenameThrowsAfterwards() {
+        provider.afterRename = ::androidNine
+        File(root, "empty").mkdirs()
+        path("empty").delete()
+        assertEquals(setOf("a", "b"), root.list()!!.toSet())
+        assertThrows(DirectoryNotEmptyException::class.java) { path("a").delete() }
+        assertEquals("new", File(root, "a/song.txt").readText())
+    }
+
+    @Test
+    fun aFolderThatCannotStepAsideStays() {
+        File(root, "empty").mkdirs()
+        provider.beforeRename = { throw IllegalStateException("Card trouble") }
+        assertThrows(IOException::class.java) { path("empty").delete() }
+        assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
+    }
+
+    /** Ordo ends between the rename and the delete: the next start gives the folder its name back. */
+    @Test
+    fun aFolderHasItsNameBackAfterAKill() {
+        runCatching { java8.nio.file.spi.FileSystemProvider.installProvider(DocumentFileSystemProvider) }
+        startJournalsAgain()
+        File(root, "empty").mkdirs()
+        provider.afterRename = { throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { path("empty").delete() }
+        provider.afterRename = {}
+        File(root, folderBeside()).resolve("photo.jpg").writeText("photo")
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals("photo", File(root, "empty/photo.jpg").readText())
+        assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
     }
 
     @Test
