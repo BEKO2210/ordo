@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
-// Markdown as it reads. A file may come from anyone, so what it asks for is not trusted. The HTML made of it is parsed in a document
+// Markdown as it reads, JSON and XML with their indents, tables as tables (formatted.js). A file may come from anyone, so what it asks for is not trusted. The HTML made of it is parsed in a document
 // without a window, where nothing runs and nothing loads. From there only the elements and attributes named below are made anew, one
 // by one and never again as HTML, in a frame in which no script runs. Pictures are asked of the app, which only gives those beside
 // the file; a link is only told to the app when it is tapped.
+import { highlightCode } from "@lezer/highlight"
 import { Marked } from "marked"
+import { prettyJson, prettyXml, rowsOf } from "./formatted.js"
+import { byWord, codeStyle, formatOf, languageOf } from "./languages.js"
 
 const marked = new Marked({ gfm: true, async: false })
 marked.use({ renderer: { checkbox: ({ checked }) => `<input type="checkbox" data-task${checked ? " checked" : ""}> ` } })
@@ -14,10 +17,15 @@ const ATTRIBUTES = new Set("align alt checked colspan data-task height open rows
 const BLOCKS = new Set("dd dt h1 h2 h3 h4 h5 h6 li p summary td th".split(" "))
 const GONE = new Set("iframe math noscript object script style svg template title".split(" "))
 
+// Above this the colours and the rows would keep a phone busy for seconds.
+const MAX_COLORED = 200000
+const MAX_ROWS = 2000
+
 const STYLE = `
 html { background: var(--paper); color: var(--text); font: var(--size)/1.6 sans-serif; -webkit-text-size-adjust: none }
 body { box-sizing: border-box; margin: 0; padding: var(--top) var(--right) calc(var(--top) * 2) var(--left);
   overflow-wrap: anywhere }
+::selection { color: var(--text); background-color: var(--mark) }
 body > :first-child { margin-top: 0 }
 h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.4em 0 .5em }
 h1 { font-size: 1.7em } h2 { font-size: 1.4em } h3 { font-size: 1.2em } h4, h5, h6 { font-size: 1em }
@@ -27,12 +35,16 @@ ul, ol { padding-inline-start: 1.6em }
 a[href], a[data-unseen] { color: var(--name); text-decoration: underline }
 code, pre, kbd, samp { font-family: monospace; font-size: .92em }
 code, kbd { background: var(--shade); border-radius: 5px; padding: .1em .3em; -webkit-box-decoration-break: clone }
-pre { background: var(--shade); border-radius: 13px; overflow-x: auto; padding: 13px; direction: ltr; text-align: left }
+pre { background: var(--shade); border-radius: 13px; overflow-x: auto; padding: 13px; direction: ltr; tab-size: 4; text-align: left }
 pre code { background: none; padding: 0; overflow-wrap: normal }
 blockquote { border-inline-start: 3px solid var(--accent); margin-inline: 0; padding-inline-start: 13px }
 blockquote > :last-child { margin-bottom: 0 }
-table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; overflow-wrap: normal }
-td, th { border: 1px solid var(--line); min-width: 2em; padding: 5px 8px }
+.table { margin: 0 0 1em; overflow-x: auto }
+table { border-collapse: collapse; line-height: 1.4; margin: 0 }
+td, th { border: 1px solid var(--line); font-size: .93em; hyphens: auto; min-width: 2em; padding: 5px 6px; vertical-align: top }
+th { background: var(--shade); text-align: start }
+/* A file that is code or a table all through: a line stays a line, and the whole page is moved instead. */
+.source { background: none; border-radius: 0; line-height: 1.5; margin: 0; overflow: visible; padding: 0 var(--right) 0 0; width: max-content }
 hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0 }
 img { height: auto; max-width: 100% }
 mark { background: var(--mark); color: inherit }
@@ -57,6 +69,35 @@ export const anchorOf = text => text.trim().toLowerCase().replace(/[^\p{L}\p{N}\
 
 // Same as in TextEditorLinks.kt.
 const UNSEEN = /[\p{C}\p{Z}\\]/u
+
+/** Puts [code] into [parent], with the colours of its [language] if it has one. */
+function putCode(parent, code, language) {
+  const { ownerDocument } = parent
+  if (!language || code.length > MAX_COLORED) return parent.append(code)
+  highlightCode(code, language.parser.parse(code), codeStyle, (text, classes) => {
+    if (!classes) return parent.append(text)
+    const span = ownerDocument.createElement("span")
+    span.className = classes
+    span.textContent = text
+    parent.append(span)
+  }, () => parent.append("\n"))
+}
+
+/**
+ * Up to four columns share the width of the page, and what is in them wraps between words where it can. More columns, or a page that is
+ * moved sideways anyway, get the room that their words need.
+ */
+function fitColumns(table) {
+  const rows = [...table.querySelectorAll("tr")], heads = [...(rows[0]?.children ?? [])]
+  // Bound the rectangular scan even for a very wide first row followed by short rows.
+  if (heads.length * rows.length > 50000) return
+  heads.forEach((head, i) => {
+    let longest = 2
+    for (const { children } of rows) for (const word of (children[i]?.textContent ?? "").split(/\s+/)) longest = Math.max(longest, word.length)
+    const most = heads.length > 4 ? "9em" : `((100vw - var(--left) - var(--right)) / ${heads.length} - 14px)`
+    head.style.minWidth = `min(${Math.ceil(longest * 6.5 + 3) / 10}em, ${most})`
+  })
+}
 
 /** Makes anew in [parent] what may be there of [nodes]. */
 function copyInto(parent, nodes) {
@@ -84,8 +125,18 @@ function copyInto(parent, nodes) {
     }
     // Each runs the way its own letters do.
     if (BLOCKS.has(name)) element.dir = "auto"
-    copyInto(element, node.childNodes)
-    parent.append(element)
+    const language = name == "code" && parent.localName == "pre" && /(?:^|\s)language-(\S+)/.exec(node.className)
+    if (language) putCode(element, node.textContent, byWord(language[1]))
+    else copyInto(element, node.childNodes)
+    if (name != "table") parent.append(element)
+    else {
+      fitColumns(element)
+      // What does not fit is moved in a frame of its own, and the page around it stays.
+      const box = ownerDocument.createElement("div")
+      box.className = "table"
+      box.append(element)
+      parent.append(box)
+    }
   }
 }
 
@@ -106,7 +157,7 @@ export function createPreview({ parent, nonce, toggle, follow }) {
   const inside = frame.contentDocument
   const style = inside.createElement("style")
   style.setAttribute("nonce", nonce)
-  style.textContent = STYLE
+  style.textContent = STYLE + codeStyle.module.getRules()
   inside.head.append(style)
   let canToggle = false, working = 0, asked = ""
 
@@ -131,6 +182,35 @@ export function createPreview({ parent, nonce, toggle, follow }) {
   })
   inside.addEventListener("error", event => { if (event.target.tagName == "IMG") missing(event.target) }, true)
 
+  function putRows(page, text, { label, words }) {
+    const parsed = rowsOf(text, label, MAX_ROWS)
+    if (!parsed) {
+      const source = inside.createElement("pre")
+      source.className = "source"
+      source.textContent = text
+      page.append(source)
+      return
+    }
+    const table = inside.createElement("table"), { rows, isAll } = parsed
+    rows.forEach((cells, i) => {
+      const row = inside.createElement("tr")
+      table.append(row)
+      for (const cell of cells) {
+        const element = inside.createElement(i ? "td" : "th")
+        element.dir = "auto"
+        element.textContent = cell
+        row.append(element)
+      }
+    })
+    fitColumns(table)
+    page.append(table)
+    if (isAll) return
+    const note = inside.createElement("p")
+    note.className = "missing"
+    note.textContent = words.more
+    page.append(note)
+  }
+
   function put(page, { readOnly, label }) {
     canToggle = !readOnly
     for (const input of page.querySelectorAll("input")) {
@@ -151,6 +231,8 @@ export function createPreview({ parent, nonce, toggle, follow }) {
       } else pictures.push(() => { img.src = location.origin + "/picture/" + encodeURIComponent(name) + asked })
     }
     inside.documentElement.dir = document.documentElement.dir
+    // Where a long word may be parted in a narrow column.
+    inside.documentElement.lang = navigator.language
     frame.title = label
     inside.body.replaceChildren(page)
     for (const load of pictures) load()
@@ -164,7 +246,21 @@ export function createPreview({ parent, nonce, toggle, follow }) {
     /** Shows [text], at once or, if it is long, in slices, so that the app gets its answers in between; [then] runs when it is there. */
     show(text, looks, then) {
       clearTimeout(working)
-      const page = inside.createDocumentFragment()
+      const page = inside.createDocumentFragment(), format = formatOf(looks.label)
+      if (format != "markdown") {
+        if (format == "table") putRows(page, text, looks)
+        else {
+          const source = inside.createElement("pre")
+          source.className = "source"
+          let pretty = null
+          // Too deep is as good as written wrongly: it is shown as it stands there.
+          try { pretty = format == "json" ? prettyJson(text) : prettyXml(text) } catch (e) { /* as it is */ }
+          putCode(source, pretty ?? text, languageOf(looks.label))
+          page.append(source)
+        }
+        put(page, looks)
+        return then()
+      }
       let nodes
       try {
         nodes = [...new DOMParser().parseFromString(marked.parse(text), "text/html").body.childNodes]

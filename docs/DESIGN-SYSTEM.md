@@ -47,7 +47,59 @@ von der Gesamtzahl. Bei sehr großen Zahlen kann auch der Pfeil entfallen. Ein T
 Seitenangabe öffnet weiterhin die Seitenauswahl. TalkBack liest die vollständige Angabe vor.
 
 `ToolbarGeometryTest` prüft die gezeichneten Inhalte, die Tippflächen und die Ränder in beiden
-Designs mit Robolectric. Er gleicht die gemessenen Leisten mit den XML-Layouts ab.
+Designs mit Robolectric. Er gleicht die gemessenen Leisten mit den XML-Layouts ab und prüft, welche
+Aktionen auf der Leiste selbst sichtbar sind.
+
+### Direkt erreichbare Aktionen in 1.5.1 und 1.6.0
+
+Vergleich vom 30.12.2026 mit `ToolbarGeometryTest` und Robolectric (native Grafik, Deutsch).
+Die Leisten und Menüs aus `0b4762a48` wurden zum Vergleich mit demselben Messverfahren geladen.
+Geprüft wurden beide Designs bei **360 × 740 dp**, **412 × 915 dp** und auf dem
+**Tablet mit 1280 × 800 dp**, jeweils mit 100 und 130 Prozent Schriftgröße.
+Die Tabelle gilt für beide Versionen und alle drei Breiten, soweit nichts anderes angegeben ist.
+Zurück, Schließen und das allgemeine ⋮ sind nicht einzeln aufgeführt. Die Einträge bezeichnen
+die vorhandenen Knöpfe, auch wenn sie erst nach einer Änderung aktiv werden.
+
+| Leiste oder Zustand | Klassisch | Neues Design |
+| --- | --- | --- |
+| Startseite | Seitenmenü, Assistent, Mehr | ebenso |
+| Dateiliste | Suche, Anzeigen und Sortieren | Suche |
+| Dateiauswahl oben | keine weitere Aktion | Alle auswählen |
+| Dateiauswahl unten | Verschieben, Kopieren, Teilen, Löschen, Mehr | ebenso |
+| Dateidialog und Einfügen | je nach Auftrag Auswählen, Speichern oder Hierher verschieben | ebenso |
+| Apps, Einstellungen, Ordo Text auf der Startseite | Suche | ebenso |
+| Speicheranalyse | im Ordner Öffnen, bei Auswahl Löschen | ebenso |
+| Papierkorb mit Inhalt | keine weitere Aktion | Auswählen |
+| Entsperrter Tresor | Tresor sperren | ebenso |
+| Auswahl im Papierkorb oder Tresor | Wiederherstellen, Endgültig löschen | ebenso |
+| Galerie | Suche | Auswählen, Suche |
+| Galerieauswahl oben | Suche | Alle auswählen |
+| Galerieauswahl unten | Teilen, Löschen, Mehr | Teilen, Verschieben, Löschen |
+| Bildbetrachter unten | Teilen, Löschen | Teilen, Info, Löschen |
+| Bildeditor | Rückgängig, Wiederholen, Als Kopie exportieren, Speichern. Bei 412 dp und auf dem Tablet auch Vergleichen | Rückgängig, Wiederholen, Speichern, Mehr |
+| Bildwerkzeuge | auf dem Handy zwölf Werkzeuge in der verschiebbaren Reihe | ebenso, im geöffneten Werkzeug Abbrechen, Fertig und Mehr |
+| PDF | Dunkelmodus, ab 1.6.0 auch Suche | ebenso |
+| Texteditor bei bearbeitbarer Datei | Speichern | Speichern bei Änderungen |
+| Textsuche und ab 1.6.0 PDF-Suche | voriger Treffer, nächster Treffer, Schließen | ebenso |
+| Musikbibliothek | Suche, auf Albumseiten zusätzlich Alle bearbeiten, bei eigenen Wiedergabelisten Liste löschen | ebenso |
+| Musikauswahl ohne Warteschlange | Zur Wiedergabeliste, ab 1.6.0 zusätzlich Abspielen | ebenso |
+| Musikauswahl mit Warteschlange | Als Nächstes spielen, Zur Warteschlange, Zur Wiedergabeliste, ab 1.6.0 zusätzlich Abspielen | ebenso |
+| Musikinformationen | Speichern | ebenso |
+| Musikplayer | Fernseher, Ausgabegerät, Klang, bei lokaler Datei auch Favorit | unten Klang, Warteschlange, Fernseher |
+| Videobibliothek | Suche, Einstellungen | ebenso |
+| Videoauswahl | Abspielen, Teilen, auf dem Tablet zusätzlich Papierkorb | ebenso |
+| Videoplayer oben | Fernseher, Untertitel, Mehr | ebenso |
+| Videowerkzeuge | Tempo, Bildgröße, Wiederholen, Sperren, auf dem Handy Drehen, außerdem Zurück und Weiter | Tempo, Bildgröße, Wiederholen, Sperren, auf dem Handy Drehen |
+
+Ohne weitere Direktaktion blieben in den untersuchten Zuständen die Kopfzeilen von Info,
+Sicherung, Lesezeichen, Standardordnern, Speicherorten, Serversuche und Serverformularen
+(SMB, WebDAV, FTP, SFTP), FTP-Server, Rechtlichem und Bildbetrachter sowie dem gesperrten Tresor.
+Für Markdown ersetzt in Ordo Text der Umschalter „Text | Formatiert“ die bisherige Vorschau.
+Er steht auf dem Handy unter dem Titel und auf dem Tablet daneben.
+
+Die Musikauswahl verwendet den Platz zwischen Schließen und ⋮. Bei Platzmangel steht dort
+nur die Anzahl, TalkBack liest weiterhin „2 ausgewählt“ vor. Im neuen Design bei 320 dp
+und vorhandener Warteschlange bleibt „Zur Wiedergabeliste“ über ⋮ erreichbar.
 
 ## Das neue Design (1.3.0)
 

@@ -25,7 +25,6 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -95,6 +94,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.BarActionButton
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.centreBarLabel
+import me.zhanghai.android.files.ui.showBarIcons
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
@@ -647,6 +647,14 @@ class ImageEditorFragment : Fragment() {
     private fun fitToolbarActions() {
         val toolbar = binding.toolbar
         val save = toolbar.findViewById<TextView>(R.id.action_save) ?: return
+        // An ActionMenuItemView reused from an icon retains its 12 dp start padding.
+        // Set both sides on the actual text item, leaving the 48 dp minimum untouched.
+        val inset = dp(4)
+        if (save.paddingLeft != inset || save.paddingRight != inset) {
+            save.setPadding(inset, save.paddingTop, inset, save.paddingBottom)
+            toolbar.post { toolbar.requestLayout() }
+            return
+        }
         save.centreBarLabel()
         val width = toolbar.width - toolbar.paddingLeft - toolbar.paddingRight
         if (width <= 0) return
@@ -683,13 +691,10 @@ class ImageEditorFragment : Fragment() {
         val toolbar = binding.toolbar
         if (icons == toolbarIcons) return
         toolbarIcons = icons
-        TOOLBAR_ICONS.forEachIndexed { index, id ->
-            toolbar.menu.findItem(id)?.setShowAsAction(
-                if (index < icons) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER
-            )
-        }
-        // A changed menu does not always lay the toolbar out again: check the result once it is drawn.
-        toolbar.post { if (isAdded) fitToolbarActions() }
+        toolbar.showBarIcons(TOOLBAR_ICONS, icons)
+        // Recheck only after layout. A posted measurement can still see the previous,
+        // squeezed menu and needlessly drop another icon.
+        toolbar.post { toolbar.requestLayout() }
     }
 
     /** Centres the value over the ruler while it fits between Auto and Auto's mirror image; else it takes the room. */

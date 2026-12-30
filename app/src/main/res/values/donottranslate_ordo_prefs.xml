@@ -34,6 +34,10 @@
     <string name="pref_key_text_remember_edited">key_text_remember_edited</string>
     <string name="pref_key_text_editor_wrap">key_text_editor_wrap</string>
     <string name="pref_key_text_editor_text_size">key_text_editor_text_size</string>
+    <string name="pref_key_text_editor_note_line_numbers">key_text_editor_note_line_numbers</string>
+    <string name="pref_key_text_editor_code_wrap">key_text_editor_code_wrap</string>
+    <string name="pref_key_text_editor_note_text_size">key_text_editor_note_text_size</string>
+    <string name="pref_key_text_editor_code_text_size">key_text_editor_code_text_size</string>
     <integer name="pref_default_value_text_editor_text_size">0</integer>
     <string name="pref_key_pdf_dark_pages">key_pdf_dark_pages</string>
     <string name="pref_key_pdf_continuous">key_pdf_continuous</string>
@@ -157,7 +161,9 @@
     <string name="pref_key_video_no_history">key_video_no_history</string>
     <bool name="pref_default_value_true">true</bool>
     <bool name="pref_default_value_false">false</bool>
-    <!-- Ordo Musik's and Ordo Video's own accent: "ordo" follows Ordo (its accent or the wallpaper's colours). -->
+    <!-- Each built-in app's accent: "ordo" follows Ordo (its accent or the wallpaper's colours). -->
+    <string name="pref_key_text_accent">key_text_accent</string>
+    <string name="pref_key_text_accent_custom_color">key_text_accent_custom_color</string>
     <string name="pref_key_music_accent">key_music_accent</string>
     <string name="pref_key_video_accent">key_video_accent</string>
     <string name="pref_default_value_app_accent">ordo</string>

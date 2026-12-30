@@ -1295,7 +1295,6 @@
     <string name="save_as_title">এই নামে সেভ করুন</string>
     <string name="save_as_error">ফাইল সেভ করতে সমস্যা হয়েছে</string>
     <string name="save_as_success_format">“%2$s”-এ “%1$s” সেভ করা হয়েছে</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo শুধু শেয়ার্ড স্টোরেজের ফাইল বা অন্য অ্যাপ থেকে শেয়ার করা কনটেন্ট খোলে।</string>
     <string name="text_editor_save_success">সেভ হয়েছে</string>
@@ -2615,4 +2614,6 @@
     <string name="ftp_password_copied">পাসওয়ার্ড কপি করা হয়েছে</string>
     <string name="ftp_password_unavailable">FTP পাসওয়ার্ড পড়া যাচ্ছে না। পরে আবার চেষ্টা করুন বা নতুন পাসওয়ার্ড সেট করুন।</string>
     <string name="server_credentials_not_saved">সার্ভারের সেটিংস নিরাপদে সেভ করা যায়নি। অ্যাপ আবার চালু করলে পরিবর্তনগুলো হারিয়ে যেতে পারে।</string>
+    <string name="file_job_reason_pending_replacement">Ordo নিরাপদে এই ফাইলটি প্রতিস্থাপন করতে পারছে না। ফাইলটি ভল্টে সরানোর আগে দুটো সংস্করণই দেখে নিন।</string>
+    <string name="vault_open_other_app">অন্য একটি অ্যাপকে ভল্ট থেকে এই ফাইলটি পড়ার অনুমতি দেবেন?</string>
 </resources>

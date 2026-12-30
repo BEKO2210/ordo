@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE konto [
+  <!ELEMENT konto (buchung*)>
+]>
+<!-- Ein kleines Konto <mit Zeichen> -->
+<konto name="Haushalt > Küche">
+  <buchung cent="-119"
+      tag='30'>Milch &amp; <b>Brot</b></buchung>
+  <notiz><![CDATA[a < b </konto>]]></notiz>
+  <leer/>
+</konto>

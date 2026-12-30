@@ -77,6 +77,7 @@ import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.databinding.MusicLibraryActionsBinding
 import me.zhanghai.android.files.ui.fitActionRow
+import me.zhanghai.android.files.ui.fitSelectionActions
 import me.zhanghai.android.files.databinding.MusicArtBinding
 import me.zhanghai.android.files.databinding.MusicLibraryAlbumBinding
 import me.zhanghai.android.files.databinding.MusicLibraryHeaderBinding
@@ -309,6 +310,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
 
             override fun onTabReselected(tab: TabLayout.Tab) = binding.content.recyclerView.scrollToPosition(0)
         })
+        binding.content.toolbar.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft && selection.isNotEmpty()) fitSelection()
+        }
         binding.content.toolbar.setNavigationOnClickListener {
             when {
                 selection.isNotEmpty() -> clearSelection()
@@ -635,7 +639,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         if (selection.isNotEmpty()) {
             collapsing.isTitleEnabled = false
             binding.content.toolbar.title = null
-            count.text = resources.getQuantityString(R.plurals.music_selected, selection.size, selection.size)
             return
         }
         if (group == null && look != null) {
@@ -1089,7 +1092,16 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             val queued = (controller?.mediaItemCount ?: 0) > 0
             menu.findItem(R.id.actionSelectionPlayNext).isVisible = queued
             menu.findItem(R.id.actionSelectionQueue).isVisible = queued
+            fitSelection()
         }
+    }
+
+    private fun fitSelection() {
+        val size = selection.size
+        binding.content.toolbar.fitSelectionActions(
+            binding.content.selectionCount, resources.getQuantityString(R.plurals.music_selected, size, size), size,
+            R.id.actionSelectionPlay, R.id.actionSelectionPlayNext, R.id.actionSelectionQueue, R.id.actionSelectionPlaylist
+        )
     }
 
     private fun onToolbarItem(itemId: Int): Boolean {

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import androidx.annotation.ColorRes
@@ -17,6 +18,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.file.prefersExternalViewer
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
@@ -41,16 +43,17 @@ object OpenWith {
     )
 
     /** The kind of a type Ordo has a viewer for, as stored in the setting, or null. */
-    fun kindOf(mimeType: MimeType): String? = when {
+    fun kindOf(mimeType: MimeType, name: String? = null): String? = when {
         mimeType.isImage -> "IMAGES"
         mimeType.isPlayableAudio -> "AUDIO"
         mimeType.isVideo -> "VIDEO"
         mimeType == MimeType.PDF -> "PDF"
-        mimeType.isTextEditorType() -> "TEXT"
+        mimeType.isTextEditorType(name) -> "TEXT"
         else -> null
     }
 
-    fun isHandedToOtherApps(mimeType: MimeType, otherApps: Set<String>): Boolean = kindOf(mimeType) in otherApps
+    fun isHandedToOtherApps(mimeType: MimeType, otherApps: Set<String>, name: String? = null): Boolean =
+        kindOf(mimeType, name) in otherApps
 
     /** Set on a start of [OpenFileActivity] that must end in Ordo's own viewer whatever the setting says. */
     const val EXTRA_IN_ORDO = "me.zhanghai.android.files.extra.OPEN_IN_ORDO"
@@ -67,16 +70,20 @@ object OpenWith {
      * not when nothing else can open the type or Ordo is the app Android would start anyway.
      */
     fun handsOver(context: Context, path: Path, mimeType: MimeType): Boolean {
-        if (!mimeType.isHandedToOtherApps || Trash.isSharedMedia(path.toString())) return false
+        if (!mimeType.prefersExternalViewer && !mimeType.isHandedToOtherApps(path.name)) return false
+        if (Trash.isSharedMedia(path.toString())) return false
         val uri = path.fileProviderUri
-        val target = context.packageManager
-            .resolveActivity(uri.createViewIntent(mimeType), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
-        if (target == null || target.packageName == context.packageName) return false
+        if (!hasOtherViewer(context, uri.createViewIntent(mimeType))) return false
         synchronized(handedOver) {
             handedOver[uri.toString()] = Triple(path, mimeType, SystemClock.elapsedRealtime())
             while (handedOver.size > 16) handedOver.remove(handedOver.keys.first())
         }
         return true
+    }
+
+    internal fun hasOtherViewer(context: Context, intent: Intent): Boolean {
+        val target = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        return target != null && target.packageName != context.packageName
     }
 
     /**
@@ -95,5 +102,5 @@ object OpenWith {
     internal fun isFresh(handedOverAt: Long, now: Long): Boolean = now - handedOverAt in 0..TAKE_BACK_MILLIS
 }
 
-internal val MimeType.isHandedToOtherApps: Boolean
-    get() = OpenWith.isHandedToOtherApps(this, Settings.OPEN_IN_OTHER_APPS.valueCompat)
+internal fun MimeType.isHandedToOtherApps(name: String): Boolean =
+    OpenWith.isHandedToOtherApps(this, Settings.OPEN_IN_OTHER_APPS.valueCompat, name)

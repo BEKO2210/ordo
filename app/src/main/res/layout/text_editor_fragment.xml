@@ -23,7 +23,9 @@
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?actionBarSize"
+            android:layout_height="wrap_content"
+            android:minHeight="?actionBarSize"
+            app:maxButtonHeight="56dp"
             app:popupTheme="?actionBarPopupTheme" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
@@ -61,6 +63,7 @@
 
             <me.zhanghai.android.files.ui.ScrollingChildEditText
                 android:id="@+id/textEdit"
+                android:theme="@style/ThemeOverlay.Ordo.TextEditor.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="@dimen/screen_edge_margin"
@@ -80,6 +83,31 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <!-- On a wide screen it stands in the title bar. -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/viewSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginStart="@dimen/page_margin"
+                android:layout_marginTop="@dimen/phi_8"
+                android:layout_marginEnd="@dimen/page_margin"
+                android:layout_marginBottom="@dimen/phi_8"
+                android:background="@drawable/music_tab_indicator"
+                android:padding="0dp"
+                android:visibility="gone"
+                app:tabGravity="fill"
+                app:tabIndicator="@drawable/music_tab_indicator"
+                app:tabIndicatorAnimationMode="elastic"
+                app:tabIndicatorFullWidth="true"
+                app:tabIndicatorGravity="stretch"
+                app:tabMinWidth="0dp"
+                app:tabMode="fixed"
+                app:tabPaddingEnd="@dimen/phi_8"
+                app:tabPaddingStart="@dimen/phi_8"
+                app:tabRippleColor="@null"
+                app:tabSelectedTextAppearance="@style/TextAppearance.Ordo.GallerySwitch.Selected"
+                app:tabTextAppearance="@style/TextAppearance.Ordo.GallerySwitch" />
+
             <include
                 android:id="@+id/findBar"
                 layout="@layout/text_editor_find_bar" />
@@ -90,23 +118,30 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
-            <!-- Code reads from left to right, and a bracket would turn around otherwise. -->
-            <HorizontalScrollView
-                android:id="@+id/keyBar"
+            <!-- The tools (TextEditorToolBar): all the others in the panel, the most needed ones in the bar. -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/toolPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fillViewport="true"
-                android:layoutDirection="ltr"
-                android:scrollbars="none"
-                android:textDirection="ltr">
+                android:background="@drawable/text_editor_tools_background"
+                android:fadeScrollbars="false"
+                android:scrollbars="vertical"
+                android:visibility="gone">
 
                 <LinearLayout
-                    android:id="@+id/keyRow"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:minHeight="@dimen/text_editor_key" />
-            </HorizontalScrollView>
+                    android:orientation="vertical"
+                    android:padding="@dimen/phi_8" />
+            </androidx.core.widget.NestedScrollView>
+
+            <LinearLayout
+                android:id="@+id/toolBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/text_editor_tools_background"
+                android:minHeight="56dp"
+                android:visibility="gone" />
         </LinearLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

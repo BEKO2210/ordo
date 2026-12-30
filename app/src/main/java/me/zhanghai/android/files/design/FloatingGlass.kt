@@ -37,6 +37,7 @@ import androidx.core.view.children
 import eightbitlab.com.blurview.BlurTarget
 import eightbitlab.com.blurview.BlurView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.ui.setUpGlass
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -172,8 +173,13 @@ fun Toolbar.roundButtons() {
         if (child is android.widget.ImageButton) dress(child)
         if (child is ActionMenuView) child.children.forEach {
             // A menu item is a text view: a word or an icon.
-            if (it is ActionMenuItemView && it.text.isNotEmpty()) dressWord(it)
-            else if (it is ActionMenuItemView || it is ImageView) {
+            if (it is ActionMenuItemView && it.text.isNotEmpty()) {
+                dressWord(it)
+                it.centreBarLabel()
+            } else if (it is ActionMenuItemView || it is ImageView) {
+                if (it is ActionMenuItemView && (it.paddingTop != 0 || it.paddingBottom != 0)) {
+                    it.setPaddingRelative(it.paddingStart, 0, it.paddingEnd, 0)
+                }
                 dress(it)
             }
         }

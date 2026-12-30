@@ -12,9 +12,12 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.externalTextTypes
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.filelist.ContentSearch
+import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.home.HomeRepository
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
@@ -24,21 +27,24 @@ import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.readable
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleFiles
 
 enum class TextKind(@StringRes val labelRes: Int) {
     NOTES(R.string.text_home_notes),
-    CODE(R.string.text_home_code),
-    LOGS(R.string.text_home_logs);
+    CODE(R.string.text_home_code);
 
     companion object {
         private val NOTE_ENDINGS = setOf("txt", "text", "md", "markdown", "mkd", "mdown")
-        // What Ordo Text colours (utils/text-editor/src/languages.js) or shows as a table of plain text; of the others Android's type decides.
+        // Code, structured text and configuration files. For other endings Android’s type decides.
         private val CODE_ENDINGS = (
-            "bash bat c cc cfg cmake conf cpp cs csproj css csv cxx dart diff editorconfig env geojson go gpx gradle groovy h hh hpp htm " +
-                "html hxx ini ino ipynb java js json json5 jsonc jsx ksh kt kts less lua mjs opml patch php phtml plist prop properties " +
-                "ps1 psm1 py pyi pyw rake rb rs sass scss service sh sql srt svelte swift tex toml ts tsv tsx vtt vue xhtml xml xsd " +
-                "xslt yaml yml zsh"
-            ).split(' ').toSet()
+            "atom bash bat c cc cfg cmake conf cpp cs csproj css csv cxx dart dic diff dockerignore editorconfig eml env geojson " +
+                "gitattributes gitconfig gitignore gitmodules go gpx gradle groovy h har hh hpp " +
+                "hxx ini ino ipynb java js json json5 jsonc jsonl jsx kml ksh kt kts less lst lua mjs ndjson nfo opml patch php phtml plist pom prop properties " +
+                "ps1 psm1 py pyi pyw rake rb rs rss rst sass scss service sh sql svelte swift tex toml ts tsv tsx vue webmanifest " +
+                "xaml xml xsd xsl xslt yaml yml zsh"
+            ).split(' ').toSet() + externalTextTypes.keys + SubtitleFiles.MIME_TYPES.keys
+        private const val LOG_ENDING = "log"
+        internal val endings get() = NOTE_ENDINGS + CODE_ENDINGS + LOG_ENDING
         private val OLD_LOG = Regex("""\.log\.\d+$""")
 
         /** Null for a file that is no text to write on. [mimeType] is what the phone's index says. */
@@ -48,7 +54,7 @@ enum class TextKind(@StringRes val labelRes: Int) {
             val lower = name.lowercase()
             val ending = lower.substringAfterLast('.', "")
             return when {
-                ending == "log" || OLD_LOG.containsMatchIn(lower) -> LOGS
+                ending == LOG_ENDING || OLD_LOG.containsMatchIn(lower) -> CODE
                 ending in NOTE_ENDINGS -> NOTES
                 ending in CODE_ENDINGS -> CODE
                 ending.isEmpty() -> null
@@ -63,9 +69,10 @@ enum class TextKind(@StringRes val labelRes: Int) {
 class TextFile(
     val path: String, val kind: TextKind, val size: Long, val timeMs: Long, val line: Int? = null, val draft: String? = null,
     /** Where it is for the editor: also a text on a server can have a draft. */
-    val file: Path = Paths.get(path)
+    val file: Path = Paths.get(path), private val preview: String? = null
 ) {
     val name: String get() = path.substringAfterLast('/')
+    val title: String get() = preview ?: name
     val folder: String get() = path.substringBeforeLast('/')
 }
 
@@ -79,11 +86,15 @@ object TextLibrary {
     private fun isHiddenFromView(path: String): Boolean = path.startsWith('/') &&
         generateSequence(path) { it.substringBeforeLast('/').ifEmpty { null } }.any { HiddenFromView.contains(Paths.get(it)) }
 
+    /** What Ordo itself puts beside a file or in its place. The file list shows it, but nobody writes on it. */
+    private fun isOwn(name: String): Boolean =
+        name.endsWith(OrdoLink.EXTENSION, ignoreCase = true) || "$name.".contains(EditRecipeStore.SUFFIX + ".", ignoreCase = true)
+
     private val showHiddenFiles get() = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
 
     fun texts(context: Context): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
-        return HomeRepository(context).loadFiles { name, mimeType -> TextKind.of(name, mimeType) != null }.mapNotNull {
+        return HomeRepository(context).loadFiles { name, mimeType -> !isOwn(name) && TextKind.of(name, mimeType) != null }.mapNotNull {
             if (!isShown(it.path, showHiddenFiles)) null
             else TextFile(it.path, TextKind.of(it.name, it.mimeType)!!, it.size, it.modifiedMs)
         }
@@ -93,17 +104,17 @@ object TextLibrary {
         val showHiddenFiles = showHiddenFiles
         return TextPlaceStore(application).readAll().asSequence().mapNotNull { entry ->
             val file = runCatching { File(java.net.URI(entry.pathUri)) }.getOrNull() ?: return@mapNotNull null
-            if (!isShown(file.path, showHiddenFiles) || !file.isFile) return@mapNotNull null
+            if (isOwn(file.name) || !isShown(file.path, showHiddenFiles) || !file.isFile) return@mapNotNull null
             TextFile(file.path, kindOf(file.name), file.length(), entry.savedAtMs, entry.place)
         }.take(MAX_EDITED).toList()
     }
 
-    /** Also of a file that is gone: what was typed is still there. */
+    /** Also of a file that is gone or that no list names: what was typed is still there. */
     fun drafts(): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
         return TextDrafts.list().filter { isShown(readable(it.file), showHiddenFiles) }.map {
             val path = readable(it.file)
-            TextFile(path, kindOf(path.substringAfterLast('/')), 0, it.savedAtMs, it.line, it.id, it.file)
+            TextFile(path, kindOf(path.substringAfterLast('/')), 0, it.savedAtMs, it.line, it.id, it.file, it.preview)
         }
     }
 

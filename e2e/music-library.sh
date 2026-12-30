@@ -256,6 +256,7 @@ check "a long press selects a song" eval 'search Ordoe2e && row_shown "Ordoe2e A
 ui has "1 ausgewählt|1 selected" || { echo "DIAG selection:"; ui texts | head -20 | sed 's/^/  /'; }
 # Scrolled into sight first: on the W90 the selection showed the whole library, Beta below the window (a15g-5).
 check "a tap adds a second song" eval 'row_shown "Ordoe2e Beta" title && ui tap "Ordoe2e Beta" title && ui wait "2 ausgewählt|2 selected" 5'
+check "Play stays on the selection bar with a queue" ui visible actionSelectionPlay
 # The keyboard is hidden before Save: on a landscape tablet it covered the dialog's buttons, and the tap on Save
 # picked the keyboard's suggestion "Liste" instead (W90, a15g-6). Escape hides it (as in backup-restore.sh); a back
 # press could close the dialog too.

@@ -1,0 +1,11 @@
+/* Ein kleines Konto (ohne Klammer. */
+@import url("schrift.css");
+:root { --rand: calc(16px + 2%); }
+.konto > .stand:not(:first-child)::after {
+  background: rgba(0, 0, 0, .5) url(data:image/png;base64,AAAA) no-repeat;
+  content: "(";
+  color: #1a2b3c !important;
+}
+@media (min-width: 600px) and (prefers-color-scheme: dark) {
+  .konto { padding: var(--rand) }
+}

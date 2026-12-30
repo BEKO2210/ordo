@@ -61,6 +61,7 @@ import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.TextViewStore
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
@@ -388,10 +389,12 @@ private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean
     // A PDF open beside the file list can queue another page save during the move.
     attempt { PdfPageStore(application).forget(uris) }
     attempt { TextPlaceStore(application).forget(uris) }
+    attempt { TextViewStore(application).forget(uris) }
     // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
     if (journaled) for (name in listOf(
         PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
-        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, TextPlaceStore.PREFERENCES_NAME
+        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, TextPlaceStore.PREFERENCES_NAME,
+        TextViewStore.PREFERENCES_NAME
     )) attempt {
         if (!application.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit()) {
             throw IOException("Cannot flush playback state")
@@ -424,7 +427,7 @@ private fun attempt(action: () -> Unit) = TraceCleanup().attempt(action)
 private val FILE_PREFERENCES = mapOf(
     VideoResumeStore.PREFERENCES_NAME to 2, VideoWatchedStore.PREFERENCES_NAME to 1,
     SubtitleStore.PREFERENCES_NAME to 0, PictureAdjustStore.PREFERENCES_NAME to 0, LoudnessAnalysis.CACHE_NAME to 2,
-    PdfPageStore.PREFERENCES_NAME to 0, TextPlaceStore.PREFERENCES_NAME to 0
+    PdfPageStore.PREFERENCES_NAME to 0, TextPlaceStore.PREFERENCES_NAME to 0, TextViewStore.PREFERENCES_NAME to 0
 )
 
 /** Counted from the end: the name of a file may have a "|" too. */
@@ -519,7 +522,7 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
             attempt { store.putBack(key.removePrefix(prefix), file.path, entries) }
         } else if (key.startsWith(KEPT_PREFERENCE) && file.path == originalPath) {
             val (name, preferenceKey) = key.removePrefix(KEPT_PREFERENCE).split('/', limit = 2)
-            if (name == TextPlaceStore.PREFERENCES_NAME && !Settings.TEXT_REMEMBER_EDITED.valueCompat) continue
+            if ((name == TextPlaceStore.PREFERENCES_NAME || name == TextViewStore.PREFERENCES_NAME) && !Settings.TEXT_REMEMBER_EDITED.valueCompat) continue
             val preferences = application.getSharedPreferences(name, Context.MODE_PRIVATE)
             if (preferenceKey in preferences) continue
             preferences.edit {

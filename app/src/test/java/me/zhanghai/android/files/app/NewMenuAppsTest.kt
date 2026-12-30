@@ -13,6 +13,38 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class NewMenuAppsTest {
     @Test
+    fun updateKeepsExplicitTextChoicesAndSplitsTheDefaultsOnlyOnce() {
+        useRobolectricApplication()
+        val prefs = defaultSharedPreferences
+        prefs.edit().clear().putInt("key_version_code", 72)
+            .putBoolean("key_text_editor_line_numbers", true)
+            .putBoolean("key_text_editor_wrap", true).commit()
+        upgradeApp()
+        assertEquals(true, prefs.getBoolean("key_text_editor_note_line_numbers", false))
+        assertEquals(true, prefs.getBoolean("key_text_editor_code_wrap", false))
+        prefs.edit().remove("key_text_editor_code_wrap").putInt("key_version_code", 72).commit()
+        upgradeApp()
+        assertEquals(false, prefs.contains("key_text_editor_code_wrap"))
+        prefs.edit().clear().putInt("key_version_code", 71).commit()
+        upgradeApp()
+        assertEquals(false, prefs.contains("key_text_editor_note_line_numbers"))
+        assertEquals(false, prefs.contains("key_text_editor_code_wrap"))
+    }
+
+    @Test
+    fun merelyVisitingTheOldTextSettingsDoesNotOverrideTheNewDefaults() {
+        useRobolectricApplication()
+        val prefs = defaultSharedPreferences
+        prefs.edit().clear().putInt("key_version_code", 72)
+            .putBoolean("key_text_editor_line_numbers", true)
+            .putBoolean("key_text_editor_wrap", true)
+            .putBoolean("key_text_remember_edited", true).commit()
+        upgradeApp()
+        assertEquals(false, prefs.contains("key_text_editor_note_line_numbers"))
+        assertEquals(false, prefs.contains("key_text_editor_code_wrap"))
+    }
+
+    @Test
     fun aNewAppIsAddedOnceToAChoiceMadeBeforeIt() {
         useRobolectricApplication()
         Settings.NAVIGATION_APPS.putValue(setOf("MUSIC", "IMAGES"))

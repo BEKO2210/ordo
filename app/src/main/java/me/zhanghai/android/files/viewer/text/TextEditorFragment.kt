@@ -11,6 +11,7 @@ import android.content.res.ColorStateList
 import android.graphics.Outline
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
@@ -21,6 +22,7 @@ import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.util.Log
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -35,6 +37,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -58,13 +61,21 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.keepHeadline
+import me.zhanghai.android.files.design.neutralRaised
+import me.zhanghai.android.files.design.pageMargin
+import me.zhanghai.android.files.design.wordTextSize
+import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.applyPillColors
+import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
+import me.zhanghai.android.files.viewer.text.TextEditorViewModel.Home
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.size
@@ -98,13 +109,17 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.vault.VaultProvider
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.InputStream
 import java.nio.charset.CoderMalfunctionError
 import java.nio.charset.Charset
 import kotlin.coroutines.resume
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import okio.ByteString.Companion.toByteString
+import org.json.JSONArray
 import org.json.JSONObject
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
@@ -155,8 +170,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var isTextShown = false
     private var gestureLeft = 0
     private var gestureRight = 0
+    private lateinit var palette: TextPalette
     private lateinit var findBar: TextEditorFindBar
-    private lateinit var keyBar: TextEditorKeyBar
+    private lateinit var toolBar: TextEditorToolBar
+    private var hasComments = false
+
+    /** The keyboard is there, or the cursor was set: only then the tools take room from the text. */
+    private var isWriting = false
+    private var isKeyboardShown = false
+    private var toolsBackCallback: OnBackPressedCallback? = null
     private var findBackCallback: OnBackPressedCallback? = null
     // Whether the keyboard belongs on the screen after "Go to line": a line was chosen, or it was there before.
     private var writesOn = false
@@ -173,7 +195,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             // the keyboard's own, and back would ask about the text instead of closing the keyboard (Android 13 and newer).
             onBackPressedCallback = object : OnBackPressedCallback(!args.readOnly) {
                 override fun handleOnBackPressed() = beforeLeaving {
-                    viewModel.isGoingHome = false
+                    viewModel.homeTarget = null
                     if (viewModel.isTextChanged.value) showCloseQuestion() else finish()
                 }
             }
@@ -216,11 +238,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
             activity.dressPage(binding.toolbar, titleSp = if (resources.configuration.smallestScreenWidthDp >= 600) 22f else 17f, oneLine = true)
+            binding.toolbar.setSubtitleTextAppearance(activity, R.style.TextAppearance_Ordo_Page_Info)
+            binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
             if (Settings.isNewDesign) {
                 activity.findViewById<View>(R.id.pageBottomFade).isVisible = false
-                binding.toolbar.setSubtitleTextAppearance(activity, R.style.TextAppearance_Ordo_Page_Info)
-                binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
                 binding.toolbar.addOnLayoutChangeListener { toolbar, _, _, _, _, _, _, _, _ -> toolbar.post { showSaveButton() } }
+            } else {
+                binding.toolbar.keepHeadline(pageMargin(activity), 20f, oneLine = true)
             }
         }
         if (Settings.isNewDesign) {
@@ -249,9 +273,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
         }
 
-        Settings.TEXT_EDITOR_TEXT_SIZE.valueCompat.let { if (it > 0) binding.textEdit.textSize = it.toFloat() }
+        palette = TextPalette(activity, activity.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground))
+        // Also the native field used for vault files and without WebView.
+        binding.textEdit.run {
+            setTextColor(palette.ink)
+            highlightColor = palette.mark
+            if (Build.VERSION.SDK_INT >= 29) {
+                textCursorDrawable?.mutate()?.let { cursor ->
+                    cursor.setTint(palette.accent)
+                    setTextCursorDrawable(cursor)
+                }
+            }
+        }
+        kind.textSize.let { if (it > 0) binding.textEdit.textSize = it.toFloat() }
         ViewCompat.setOnApplyWindowInsetsListener(binding.pagePane) { _, insets ->
             onGestureEdges(insets)
+            onKeyboard(insets.isVisible(WindowInsetsCompat.Type.ime()))
             insets
         }
 
@@ -280,9 +317,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         findBar = TextEditorFindBar(
             binding.findBar, args.readOnly, wide = resources.configuration.screenWidthDp >= 600, { page }, ::onFindClosed
         )
-        keyBar = TextEditorKeyBar(binding.keyRow, wide = resources.configuration.screenWidthDp >= 600) { command, argument ->
-            page?.act(command, argument)
+        toolBar = TextEditorToolBar(binding.toolBar, binding.toolPanel, isWide, { command, argument ->
+            when (command) {
+                TextEditorToolBar.LARGER -> changeTextSize { size -> TEXT_SIZES.firstOrNull { it > size } }
+                TextEditorToolBar.SMALLER -> changeTextSize { size -> TEXT_SIZES.lastOrNull { it < size } }
+                else -> page?.act(command, argument)
+            }
+        }, ::onToolPanel, onWriteOn = {
+            page?.webView?.run {
+                requestFocus()
+                showSoftInput()
+            }
+        })
+        binding.pagePane.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) binding.pagePane.post { toolBar.fitPanel() }
         }
+        setUpViewSwitch()
         showView()
         if (viewModel.isFinding) findBar.restore()
         if (savedInstanceState != null) {
@@ -329,8 +379,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     /**
-     * The sheet takes the whole width. What can be touched keeps out of where the system's back gesture starts, so that marking
-     * text never leaves the editor: where the gesture is off, that is nothing but a small edge.
+     * The sheet takes the whole width. Notes begin on the line of the title, as in any other app. Code is moved sideways with the finger, so it
+     * keeps out of where the system's back gesture starts.
      */
     private fun onGestureEdges(insets: WindowInsetsCompat) {
         // Bars at the side are left out by the frame around the sheet already.
@@ -339,33 +389,73 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             gestureRight = it.right
         }
         val edge = binding.root.context.dpToDimensionPixelSize(TEXT_EDGE_DP)
-        binding.textEdit.run { setPadding(gestureLeft + edge, paddingTop, gestureRight + edge, paddingBottom) }
+        // Same as sidesOf in utils/text-editor/src/main.js.
+        val (left, right) = if (kind.isProse) edge to edge else maxOf(gestureLeft, edge) to maxOf(gestureRight, edge)
+        binding.textEdit.run { setPadding(left, paddingTop, right, paddingBottom) }
         binding.findBar.root.run {
             val narrow = context.dpToDimensionPixelSize(5)
             setPadding(maxOf(gestureLeft, narrow), paddingTop, maxOf(gestureRight, narrow), paddingBottom)
         }
-        // Not only inside: what scrolls stays out of the edge as well.
-        binding.keyBar.setPadding(gestureLeft, 0, gestureRight, 0)
         page?.setLook(pageLook())
     }
 
-    private val isProse: Boolean
-        get() = MimeType.guessFromPath(file.fileName?.toString().orEmpty()).value in PROSE_TYPES
-
-    private val isMarkdown: Boolean
-        get() = file.fileName?.toString().orEmpty().substringAfterLast('.', "").lowercase() in MARKDOWN_ENDINGS
+    private var knownKind: Pair<Path, TextEditorKind>? = null
+    private val kind: TextEditorKind
+        get() = knownKind?.takeIf { it.first == file }?.second
+            ?: TextEditorKind(file.fileName?.toString().orEmpty()).also { knownKind = file to it }
 
     private val isWide: Boolean
         get() = resources.configuration.screenWidthDp >= 600
 
-    /** What is shown of the file: two panes only where both have room, and a preview only of Markdown. */
+    /** What is shown of the file: two panes only where both have room, and "Formatted" only of what has such a view. */
     private val shownView: String
-        get() = if (!isMarkdown || !isWide && viewModel.view == "both") "write" else viewModel.view
+        get() = viewModel.view.takeIf { kind.hasFormat && (isWide || it != "both") } ?: "write"
+
+    private fun setUpViewSwitch() = binding.viewSwitch.run {
+        if (isWide) {
+            binding.pagePane.removeView(this)
+            val width = context.dpToDimensionPixelSize(minOf(320, resources.configuration.screenWidthDp - 360))
+            binding.toolbar.addView(this, Toolbar.LayoutParams(width, layoutParams.height, Gravity.END or Gravity.CENTER_VERTICAL).apply {
+                marginEnd = context.dpToDimensionPixelSize(8)
+            })
+        }
+        addTab(newTab().setId(R.id.textViewButton).setText(R.string.text_editor_plain))
+        addTab(newTab().setId(R.id.formattedViewButton).setText(R.string.text_editor_formatted))
+        applyPillColors()
+        // The gallery's pill on a solid track, in the chosen editor colour.
+        val track = neutralRaised(context)
+        val fill = ColorUtils.blendARGB(track, palette.accent, 0.24f)
+        backgroundTintList = ColorStateList.valueOf(track)
+        setSelectedTabIndicatorColor(fill)
+        setTabTextColors(readableOn(palette.ink, track), readableOn(palette.ink, fill))
+        addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (!Motion.full) setScrollPosition(tab.position, 0f, true)
+                // A restored view or a change to side-by-side already selected the right tab.
+                if (tab.position != shownTab) chooseView(if (tab.position == 1) "read" else "write")
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) {
+                if (shownView == "both") chooseView("write")
+            }
+        })
+    }
+
+    private val shownTab get() = if (shownView == "read") 1 else 0
+
+    /** What was chosen is what the file is opened in next time. */
+    private fun chooseView(view: String) {
+        if (view != shownView) switchTo(view)
+        showView()
+        if (!args.readOnly && mayRemember(file, viewModel.externalFileStorageRoots)) TextViewStore.leave(nameOf(file), view)
+    }
 
     private fun switchTo(view: String) {
         viewModel.view = view
         if (view == "read") {
             if (findBar.isOpen) findBar.close()
+            isWriting = false
             page?.webView?.hideSoftInput()
         }
         showView()
@@ -373,8 +463,46 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun showView() {
-        binding.keyBar.isVisible = hasKeyBar && shownView != "read"
-        keyBar.showFormats(isMarkdown)
+        // What one looks for needs its room on a phone, beside the keyboard.
+        binding.viewSwitch.isVisible = kind.hasFormat && page?.isOpen == true && (isWide || !viewModel.isFinding)
+        // Side by side the text is the one that is written on.
+        if (binding.viewSwitch.selectedTabPosition != shownTab) binding.viewSwitch.getTabAt(shownTab)?.select()
+        toolBar.show(kind, hasComments)
+        val hasTools = isWriting && hasToolBar && shownView != "read" && !viewModel.isFinding
+        if (!hasTools) toolBar.closePanel()
+        binding.toolBar.isVisible = hasTools
+    }
+
+    private fun onWriting(writes: Boolean) {
+        if (writes == isWriting) return
+        isWriting = writes
+        showView()
+    }
+
+    private fun onKeyboard(shown: Boolean) {
+        if (shown == isKeyboardShown) return
+        isKeyboardShown = shown
+        // The panel takes the place of the keyboard.
+        if (shown) toolBar.closePanel() else if (toolBar.isPanelOpen) return
+        onWriting(shown)
+    }
+
+    private fun onToolPanel(isOpen: Boolean) {
+        toolsBackCallback?.remove()
+        toolsBackCallback = null
+        if (!isOpen) return
+        page?.webView?.hideSoftInput()
+        toolsBackCallback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = toolBar.closePanel()
+        }.also { requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, it) }
+    }
+
+    /** To the size that [next] makes of the present one, in sp; nothing where that has no answer. */
+    private fun changeTextSize(next: (Int) -> Int?) {
+        val size = next((binding.textEdit.textSize / resources.displayMetrics.density / resources.configuration.fontScale).roundToInt()) ?: return
+        kind.textSize = size
+        binding.textEdit.textSize = size.toFloat()
+        onLookChanged()
     }
 
     /** A picture that the text names, only from the folder of the file. Not for a file of another app: it was given that file alone. */
@@ -385,8 +513,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         page?.forgetPictures()
     }
 
-    private val hasKeyBar: Boolean
-        get() = !args.readOnly && resources.configuration.screenHeightDp >= KEY_BAR_MIN_HEIGHT_DP
+    private val hasToolBar: Boolean
+        get() = !args.readOnly && resources.configuration.screenHeightDp >= TOOL_BAR_MIN_HEIGHT_DP
 
     override fun onStop() {
         super.onStop()
@@ -459,16 +587,23 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
-        menuBinding.saveItem.isVisible = !args.readOnly
-        // Beside "Save" the narrowest phones have no room for the name of the file.
-        if (resources.configuration.screenWidthDp < 360) {
-            menu.findItem(R.id.action_preview).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        menu.findItem(R.id.action_home)?.setOnMenuItemClickListener {
+            if (!guardHome(Home.TEXT)) openTextHome()
+            true
         }
-        // A disk is a riddle to who never had one.
+        menuBinding.saveItem.isVisible = !args.readOnly
         if (Settings.isNewDesign) {
-            menuBinding.saveItem.icon = null
             savesFromBar = null
             showSaveButton()
+        } else if (!args.readOnly) {
+            val button = menuBinding.saveItem.setActionView(R.layout.text_editor_save).actionView as MaterialButton
+            // Like the PDF viewer, but keep the word when the two lines no longer fit.
+            if (resources.configuration.fontScale > 1.15f) {
+                button.icon = null
+                button.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> button.centreBarLabel() }
+                button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, wordTextSize(button.context)))
+            }
+            button.setOnClickListener { menu.performIdentifierAction(R.id.action_save, 0) }
         }
     }
 
@@ -484,6 +619,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.action_open_ordo -> {
+                goHome(requireActivity())
+                true
+            }
             R.id.action_save -> {
                 save()
                 true
@@ -508,21 +647,18 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 openGoToLine()
                 true
             }
-            R.id.action_preview, R.id.action_beside -> {
-                val view = if (item.itemId == R.id.action_beside) "both" else "read"
-                switchTo(if (shownView == view) "write" else view)
+            R.id.action_beside -> {
+                chooseView(if (shownView == "both") "write" else "both")
                 true
             }
             R.id.action_line_numbers, R.id.action_wrap -> {
-                val setting = if (item.itemId == R.id.action_wrap) Settings.TEXT_EDITOR_WRAP else Settings.TEXT_EDITOR_LINE_NUMBERS
+                val setting = if (item.itemId == R.id.action_wrap) kind.wrap else kind.lineNumbers
                 setting.putValue(!setting.valueCompat)
                 onLookChanged()
                 true
             }
             TEXT_SIZE_ITEM -> {
-                Settings.TEXT_EDITOR_TEXT_SIZE.putValue(item.order)
-                binding.textEdit.textSize = item.order.toFloat()
-                onLookChanged()
+                changeTextSize { item.order }
                 true
             }
             Menu.FIRST -> {
@@ -554,7 +690,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         // Without a change nobody was asked, and a draft may only be on its way to the screen.
         if (viewModel.isTextChanged.value) viewModel.forget()
         viewModel.isDiscarded = true
-        if (viewModel.isGoingHome) goHomeNow() else (requireActivity() as TextEditorActivity).leave()
+        if (viewModel.homeTarget != null) goHomeNow() else (requireActivity() as TextEditorActivity).leave()
     }
 
     /** Home ends the screens above it, this one too. */
@@ -563,20 +699,33 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             isHomeAllowed = false
             return false
         }
+        return guardHome(Home.ORDO)
+    }
+
+    private fun guardHome(target: Home): Boolean {
         // A card of its own stays where it is, with all that is typed in it.
         if ((requireActivity() as TextEditorActivity).isDocument) return false
         if (!viewModel.isTextChanged.value && !isPageWritable) return false
         beforeLeaving {
-            viewModel.isGoingHome = true
+            viewModel.homeTarget = target
             if (viewModel.isTextChanged.value) showCloseQuestion() else goHomeNow()
         }
         return true
     }
 
     private fun goHomeNow() {
-        viewModel.isGoingHome = false
-        isHomeAllowed = true
-        goHome(requireActivity())
+        val target = viewModel.homeTarget
+        viewModel.homeTarget = null
+        if (target == Home.TEXT) openTextHome() else {
+            isHomeAllowed = true
+            goHome(requireActivity())
+        }
+    }
+
+    private fun openTextHome() {
+        val activity = requireActivity() as TextEditorActivity
+        startActivitySafe(Intent(activity, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (!activity.isDocument) activity.finish()
     }
 
     private fun onLookChanged() {
@@ -590,21 +739,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val menu = menuBinding.menu
         val hasPage = page?.isOpen == true
         val isReading = shownView == "read"
-        menu.findItem(R.id.action_preview).run {
-            isVisible = hasPage && isMarkdown
-            setTitle(if (isReading) R.string.text_editor_write else R.string.text_editor_preview)
-            setIcon(if (isReading) R.drawable.action_rename_icon_24dp else R.drawable.image_editor_visibility_icon_24dp)
-        }
         menu.findItem(R.id.action_beside).run {
-            isVisible = hasPage && isMarkdown && isWide
+            isVisible = hasPage && kind.hasFormat && isWide
             isChecked = shownView == "both"
         }
         for (id in intArrayOf(R.id.action_find, R.id.action_go_to_line, R.id.action_line_numbers, R.id.action_wrap)) {
             menu.findItem(id).isVisible = hasPage && !isReading
         }
-        for (id in intArrayOf(R.id.action_undo, R.id.action_redo)) menu.findItem(id).isVisible = hasPage && !args.readOnly && !binding.keyBar.isVisible
-        menu.findItem(R.id.action_line_numbers).isChecked = Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat
-        menu.findItem(R.id.action_wrap).isChecked = Settings.TEXT_EDITOR_WRAP.valueCompat
+        for (id in intArrayOf(R.id.action_undo, R.id.action_redo)) menu.findItem(id).isVisible = hasPage && !args.readOnly && !isReading
+        menu.findItem(R.id.action_line_numbers).isChecked = kind.lineNumbers.valueCompat
+        menu.findItem(R.id.action_wrap).isChecked = kind.wrap.valueCompat
         val size = binding.textEdit.textSize
         menuBinding.textSizeSubMenu.children.find {
             abs(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, it.order.toFloat(), resources.displayMetrics) - size) < 0.5f
@@ -622,6 +766,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     /** Back closes the bar first, before it asks about unsaved text. */
     private fun onFindOpened() {
         viewModel.isFinding = true
+        showView()
         findBackCallback?.remove()
         findBackCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = findBar.close()
@@ -630,6 +775,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun onFindClosed() {
         viewModel.isFinding = false
+        showView()
         findBackCallback?.remove()
         findBackCallback = null
         page?.webView?.requestFocus()
@@ -704,6 +850,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun takeDraft() {
         if (viewModel.textState.value is DataState.Loading) return
         val draft = viewModel.takenDraft.value ?: return
+        // One goes on writing.
+        if (viewModel.view == null) viewModel.view = "write"
         // First: the page is opened with the text as it may be written on from now.
         viewModel.onDraftTaken()
         putText(draft.text)
@@ -765,6 +913,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     /** It was moved or renamed, or saved under another name. */
     private fun onFileChanged() {
         updateTitle()
+        kind.textSize.let { if (it > 0) binding.textEdit.textSize = it.toFloat() }
         showView()
         onLookChanged()
         (requireActivity() as TextEditorActivity).describeCard(file)
@@ -782,6 +931,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         isSettingText = true
         binding.textEdit.setText(text)
         isSettingText = false
+        if (viewModel.view == null) {
+            viewModel.view = viewModel.lastView ?: kind.firstView(text.orEmpty())
+            showView()
+        }
         viewModel.takePlace()?.let { line -> Selection.setSelection(binding.textEdit.text!!, lineStart(text.orEmpty(), line)) }
         if (!viewModel.isPageLeaving.value) page?.open(pageLook())
     }
@@ -818,8 +971,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             if (!isTextShown) return
             binding.progress.fadeOutUnsafe()
             showText(true)
+            showView()
             updatePageMenuItems()
-            keyBar.setHistory(canUndo = false, canRedo = false)
+            toolBar.setHistory(canUndo = false, canRedo = false)
             findBar.resume()
             if (findBar.isOpen) onFindOpened() else page?.webView?.requestFocus()
         }
@@ -828,6 +982,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             page = null
             binding.pagePane.isVisible = false
             binding.scrollView.isVisible = true
+            showView()
             if (isTextShown) binding.progress.fadeOutUnsafe()
             showText(isTextShown)
             updatePageMenuItems()
@@ -847,7 +1002,19 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         override fun onPageLink(address: String) = askToOpen(address)
 
-        override fun onPageHistory(canUndo: Boolean, canRedo: Boolean) = keyBar.setHistory(canUndo, canRedo)
+        override fun onPageHistory(canUndo: Boolean, canRedo: Boolean) {
+            toolBar.setHistory(canUndo, canRedo)
+            // A task that is ticked in the formatted view is not written.
+            if (shownView != "read") onWriting(true)
+        }
+
+        override fun onPageKind(hasComments: Boolean) {
+            this@TextEditorFragment.hasComments = hasComments
+            showView()
+        }
+
+        override fun onPageTextSize(size: Float) =
+            changeTextSize { (size / resources.configuration.fontScale).roundToInt().coerceIn(MIN_TEXT_SIZE, MAX_TEXT_SIZE) }
     }
 
     private var linkDialog: Dialog? = null
@@ -879,28 +1046,30 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val context = binding.root.context
         val field = binding.textEdit
         val density = resources.displayMetrics.density
-        val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        val paper = context.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground)
-        val mark = ColorUtils.setAlphaComponent(accent, 0x40)
+        val accent = palette.accent
+        val paper = palette.paper
+        val mark = palette.mark
         val colors = (mapOf(
             "text" to field.currentTextColor,
             "paper" to paper,
-            "muted" to context.getColorByAttr(android.R.attr.textColorSecondary),
+            "muted" to readableOn(context.getColorByAttr(android.R.attr.textColorSecondary), paper, mark),
             "accent" to accent,
             "mark" to mark,
             "shade" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x14),
             "line" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x40),
-            "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper)
+            "guide" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x26),
+            "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper, mark)
         ) + codeColors(paper, accent, mark)).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
         val fileName = file.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
-            .put("prose", isProse)
+            .put("prose", kind.isProse)
             .put("readOnly", args.readOnly || viewModel.isTaking.value).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
-            .put("numbers", Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat).put("wrap", Settings.TEXT_EDITOR_WRAP.valueCompat)
+            .put("numbers", kind.lineNumbers.valueCompat).put("wrap", kind.wrap.valueCompat)
+            .put("sizes", JSONArray(listOf(MIN_TEXT_SIZE, MAX_TEXT_SIZE).map { (it * resources.configuration.fontScale).toDouble() }))
             .put("size", (field.textSize / density).toDouble()).put("top", (field.paddingTop / density).toDouble())
             .put("edge", TEXT_EDGE_DP).put("left", (gestureLeft / density).toDouble()).put("right", (gestureRight / density).toDouble())
             .put("rtl", resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
-            .put("colors", JSONObject(colors))
+            .put("colors", JSONObject(colors)).put("words", JSONObject(PAGE_WORDS.mapValues { (_, word) -> getString(word, "{name}") }))
     }
 
     /** Whether the field now holds exactly what is shown; false when the page did not answer and is gone. */
@@ -922,21 +1091,24 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun updateTitle() {
         val fileName = viewModel.file.value.fileName.toString()
         val changed = viewModel.isTextChanged.value
-        if (Settings.isNewDesign) {
-            requireActivity().title = fileName
-            // Nothing is said while the file is read, or when it cannot be.
-            binding.toolbar.subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
+        // Keep the classic window title for the task. The toolbar has its own line for the state.
+        requireActivity().title = if (changed && !Settings.isNewDesign) getString(R.string.text_editor_title_changed_format, fileName) else fileName
+        binding.toolbar.run {
+            title = fileName
+            subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
             else getString(if (changed) R.string.text_editor_unsaved else R.string.text_editor_save_success)
-            showSaveButton()
-            return
+            // Keep the state smaller than the name, even beside Save with a large system font.
+            children.filterIsInstance<TextView>().lastOrNull { it.text == subtitle }?.let { label ->
+                val max = wordTextSize(context).roundToInt()
+                val min = context.dpToDimensionPixelSize(11)
+                if (max > min && TextViewCompat.getAutoSizeTextType(label) == TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
+                    label.setTextSize(TypedValue.COMPLEX_UNIT_PX, max.toFloat())
+                    label.setHorizontallyScrolling(false)
+                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(label, min, max, 1, TypedValue.COMPLEX_UNIT_PX)
+                }
+            }
         }
-        requireActivity().title = getString(
-            if (changed) {
-                R.string.text_editor_title_changed_format
-            } else {
-                R.string.text_editor_title_format
-            }, fileName
-        )
+        if (Settings.isNewDesign) showSaveButton()
     }
 
     /** "Save" stands beside the name once there is something to save; until then it is among the other actions. */
@@ -948,6 +1120,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             menuBinding.saveItem.setShowAsAction(if (unsaved) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
         }
         val button = binding.toolbar.findViewById<TextView>(R.id.action_save) ?: return
+        button.centreBarLabel()
         val context = button.context
         val changed = viewModel.isTextChanged.value && button.isEnabled
         button.backgroundTintList =
@@ -1105,6 +1278,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         menuBinding.saveItem.setTitle(if (saveAs) R.string.save_as_title else R.string.save)
         menuBinding.saveItem.isEnabled =
             saveAs || canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
+        (menuBinding.saveItem.actionView as? MaterialButton)?.apply {
+            text = menuBinding.saveItem.title
+            isEnabled = menuBinding.saveItem.isEnabled
+        }
     }
 
     @Parcelize
@@ -1146,23 +1323,26 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 }
 
-/** Beside the text, and the middle of a handle at the start of a line that marks it. */
-private const val TEXT_EDGE_DP = 13
+/** Beside the text: the line that the title begins on. */
+private const val TEXT_EDGE_DP = 16
 
 /** Below, as on a phone held sideways, the keyboard would leave no line of text beside the bar. */
-private const val KEY_BAR_MIN_HEIGHT_DP = 480
+private const val TOOL_BAR_MIN_HEIGHT_DP = 480
 
 private const val KEEP_AFTER_MILLIS = 3_000L
 private const val KEEP_AT_LEAST_MILLIS = 15_000L
 
 private const val TEXT_SIZE_ITEM = Menu.FIRST + 1
-private val TEXT_SIZES = intArrayOf(12, 14, 16, 18, 20, 24, 28)
+private val TEXT_SIZES = intArrayOf(10, 12, 14, 16, 18, 20, 24, 28)
+/** With two fingers. */
+private const val MIN_TEXT_SIZE = 8
+private const val MAX_TEXT_SIZE = 40
 
-/** Written for people: letters of their own width, the keyboard's suggestions, no brackets that close by themselves. */
-private val PROSE_TYPES = setOf("text/plain", "text/markdown")
-
-/** Same as in utils/text-editor/src/languages.js. */
-private val MARKDOWN_ENDINGS = setOf("md", "markdown", "mkd", "mdown")
+/** What the page says itself (preview.js, checks.js); "{name}" is put in there. */
+private val PAGE_WORDS = mapOf(
+    "wrong" to R.string.text_editor_wrong, "bracketOpen" to R.string.text_editor_bracket_open, "bracketClose" to R.string.text_editor_bracket_close,
+    "tagOpen" to R.string.text_editor_tag_open, "tagClose" to R.string.text_editor_tag_close, "more" to R.string.text_editor_rows_more
+)
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_VIEW = "view"

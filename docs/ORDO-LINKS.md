@@ -5,7 +5,7 @@
 - Kopieren, Verschieben, Löschen, Teilen, Archive, Sicherung, Suche und Speicheranalyse behandeln den Verweis als die Datei, die er ist, nie sein Ziel.
 - Ein verlinkter Ordner öffnet sich als eigener Bildschirm; Zurück führt zum Ordner des Verweises.
 - Fehlt das Ziel oder antwortet der Server nicht, sagt Ordo das; bei Verweisen auf diesem Gerät kannst du ein neues Ziel wählen. Ersetzt wird nur eine Datei, die noch ein gültiger Verweis ist.
-- Auch „Zuletzt verwendet“ und die Speicheranalyse folgen dem Verweis. Andere Apps und Startbildschirm-Symbole öffnen ihn nicht.
+- Auch „Zuletzt verwendet“ und die Speicheranalyse folgen dem Verweis. Ab Android 8 prüfen angeheftete Verknüpfungen das Ziel wie die Dateiliste. Andere Apps können dem Verweis nicht über Ordo folgen.
 - Angelegt werden Verweise nur im Dateisystem dieses Geräts, nicht auf Servern, in freigegebenen Dokumentordnern oder in Archiven. Sie dürfen aber auf eingerichtete Server zeigen.
 
 **Bekannte Grenze:** Ändert eine andere App den Verweis, während du ein neues Ziel wählst, bricht Ordo ab und lässt die Datei stehen. Auf Karten und USB-Sticks mit FAT oder exFAT erkennt Ordo das nicht, wenn die neue Datei gleich groß ist und dieselbe Änderungszeit hat; sie wird dann ersetzt.

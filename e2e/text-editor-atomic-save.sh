@@ -52,7 +52,7 @@ ui tap textEdit >/dev/null; sleep 1; guard
 a shell input text "$WORD"; sleep 1
 a shell input keyevent 111; sleep 1 # the keyboard away (Escape)
 guard
-check "the editor marks the text as changed (*name)" ui has "*ordo-e2e-note.txt"
+check "the editor marks the text as changed" ui has "Nicht gespeichert|Not saved"
 # Where Save is, read now: with the storage full even a screen read (it writes to /data/local/tmp) fails.
 read -r sx1 sy1 sx2 sy2 < <(ui bounds action_save | head -1)
 

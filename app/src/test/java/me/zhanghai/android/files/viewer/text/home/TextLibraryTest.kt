@@ -5,6 +5,10 @@ import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileSortOptions
+import me.zhanghai.android.files.filelist.FileSortOptions.By
+import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -15,6 +19,7 @@ import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.text.TextOrigin
 import me.zhanghai.android.files.viewer.text.TextPlace
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.TextViewStore
 import me.zhanghai.android.files.viewer.text.nameOf
 import okio.ByteString.Companion.encodeUtf8
 import org.junit.After
@@ -60,10 +65,14 @@ class TextLibraryTest {
     fun aNameTellsWhatKindOfTextItIs() {
         val kinds = mapOf(
             "a.txt" to TextKind.NOTES, "README.MD" to TextKind.NOTES, "a.kt" to TextKind.CODE, "a.json" to TextKind.CODE,
-            "a.html" to TextKind.CODE, "a.csv" to TextKind.CODE, "a.log" to TextKind.LOGS, "syslog.log.3" to TextKind.LOGS,
+            "a.html" to TextKind.CODE, "a.csv" to TextKind.CODE, "a.log" to TextKind.CODE, "syslog.log.3" to TextKind.CODE,
             "a.pdf" to null, "a.docx" to null, "a.jpg" to null, "a.zip" to null, "Makefile" to null, "a" to null, "" to null
         )
         for ((name, kind) in kinds) assertEquals(name, kind, TextKind.of(name, null))
+        for (name in listOf(
+            "a.ics", "a.ical", "a.vcf", "a.eml", "a.srt", "a.vtt", "a.ass", "a.ssa", "a.nfo", "a.lst", "a.dic",
+            "a.properties", ".gitignore", ".editorconfig", "a.ICALENDAR", "a.vcard", "a.vcs", "a.ifb"
+        )) assertEquals(name, TextKind.CODE, TextKind.of(name, null))
         assertEquals(TextKind.CODE, TextKind.of("a.ts", "application/typescript"))
         assertNull("a film", TextKind.of("a.ts", "video/mp2ts"))
     }
@@ -99,6 +108,64 @@ class TextLibraryTest {
         } finally {
             me.zhanghai.android.files.settings.HiddenFromView.remove(hidden)
         }
+    }
+
+    /** What Ordo itself puts beside pictures and for links is no text of anybody; one that was typed into and not saved stays in sight. */
+    @Test
+    fun ordosOwnFilesAreNoTexts() {
+        val own = listOf("a.jpg.ordo-edit.json", "a.jpg.ordo-edit.json.bak", "b.jpg.ORDO-EDIT.JSON", "Ziel.ordolink", "ZIEL.ORDOLINK").map { file(it) }
+        val texts = listOf("ordo-edit.json", "ordolink.txt", "a.json").map { file(it) }
+        FakeMedia.rows = (own + texts).map { row(it, "text/plain") }
+        assertEquals(texts.map { it.name }.toSet(), TextLibrary.texts(context).map { it.name }.toSet())
+        for (file in own + texts) TextPlaceStore.leave(Paths.get(file.path), edited = true) { 1 }
+        assertEquals(texts.map { it.name }.toSet(), TextLibrary.edited().map { it.name }.toSet())
+        remember(own[0], "getippt")
+        try {
+            assertEquals(listOf(own[0].path), TextLibrary.drafts().map { it.path })
+        } finally {
+            forget(own[0])
+        }
+    }
+
+    @Test
+    fun onlyNamelessDraftsShowTheirFirstWords() {
+        val folder = File(context.noBackupFilesDir, "text-drafts").apply { mkdirs() }
+        File(folder, "one.draft").writeText("  First   day\nShopping")
+        File(folder, "two.draft").writeText("Second day\n" + "more ".repeat(5000))
+        TextDrafts.startAgain()
+        val named = file("notes.txt")
+        remember(named, "Private contents")
+        try {
+            val drafts = TextLibrary.drafts().associateBy { it.draft }
+            assertEquals("First day Shopping", drafts.getValue("one").title)
+            assertTrue(drafts.getValue("two").title.startsWith("Second day "))
+            assertTrue(drafts.getValue("two").title.length <= 160)
+            assertEquals(drafts.getValue("one").path, drafts.getValue("two").path)
+            assertEquals("notes.txt", drafts.getValue(idOf(named)).title)
+        } finally {
+            TextDrafts.forget("one")
+            TextDrafts.forget("two")
+            forget(named)
+        }
+    }
+
+    @Test
+    fun thePreviewsKeepEveryDraftAndLeaveTheIndexSortable() {
+        val files = listOf("a10.txt", "a2.txt", "z.kt").mapIndexed { i, name ->
+            TextFile("/docs/$name", TextKind.of(name, null)!!, 3L - i, i.toLong())
+        }
+        val drafts = (1..5).map { TextFile(files[0].path, TextKind.NOTES, 0, 0, it, "draft$it") }
+        val edited = (0..5).map { TextFile(if (it == 0) files[0].path else "/docs/$it.txt", TextKind.NOTES, 0, 0, it) }
+        val library = TextHomeViewModel.Library(files, edited, drafts)
+        fun rows(by: By = By.NAME, vararg expanded: Int) = buildRows(
+            library, null, "", null, null, FileSortOptions(by, Order.ASCENDING, false), expanded.toSet()
+        ).filterIsInstance<TextHomeRow.Text>().map { it.file }
+        val first = drafts.take(3) + edited.drop(1).take(3)
+        assertEquals(first + listOf(files[1], files[0], files[2]), rows())
+        assertEquals(first + files.reversed(), rows(By.SIZE))
+        assertEquals(first + listOf(files[2], files[1], files[0]), rows(By.TYPE))
+        assertEquals(drafts + edited.drop(1).take(3) + files, rows(By.LAST_MODIFIED, R.string.text_editor_unsaved))
+        assertEquals(drafts.take(3) + edited.drop(1) + files, rows(By.LAST_MODIFIED, R.string.text_home_edited))
     }
 
     @Test
@@ -190,6 +257,8 @@ class TextLibraryTest {
         val b = file("alt/b.txt")
         val other = file("alt-2/c.txt")
         for (file in listOf(a, b, other)) remember(file, file.name)
+        TextViewStore.leave(nameOf(Paths.get(b.path)), "read")
+        fun viewOf(file: File) = TextViewStore.viewOf(nameOf(Paths.get(file.path)))
         val before = remembered()
         fun path(name: String) = Paths.get(File(temp.root, name).path)
         fun move(source: java8.nio.file.Path, target: java8.nio.file.Path) {
@@ -201,6 +270,7 @@ class TextLibraryTest {
         val moved = listOf("neu/tief/a.txt" to "a.txt", "neu/b.txt" to "b.txt", "alt-2/c.txt" to "c.txt")
             .associate { (name, text) -> File(temp.root, name).path to text }
         assertEquals(moved to moved.keys, remembered())
+        assertEquals("read" to null, viewOf(File(temp.root, "neu/b.txt")) to viewOf(b))
         val trash = "${temp.root}/.OrdoTrash/files/1-neu"
         move(path("neu"), Paths.get(trash))
         assertEquals("nothing in the trash is listed", listOf("c.txt"), TextLibrary.drafts().map { it.name })

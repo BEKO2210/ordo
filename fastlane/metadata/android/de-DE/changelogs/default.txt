@@ -3,5 +3,5 @@ Ordo 1.6.0:
 • Ordo Text: aufgeräumte Startseite, „Text | Formatiert“, Code in Farbe mit Fehleranzeige, eigene Farbe
 • Musik: nur ausgewählte Titel spielen, Warteschlange leeren
 • Mehrere Videos nacheinander, mit Wiederholen
-• Verknüpfungen öffnen die App, die du gewählt hast
-• SD-Karten (Android 7–10) und Server: Dateien bleiben auch nach einem Abbruch erhalten
+• Ab Android 8 öffnen neue Verknüpfungen die gewählte App
+• Nach Abbruch auf SD-Karten (Android 7–10) oder Servern behält Ordo im Zweifel beide Dateien

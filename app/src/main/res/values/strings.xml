@@ -780,7 +780,6 @@
     <string name="save_as_title">Save as</string>
     <string name="save_as_error">Error while saving file</string>
     <string name="save_as_success_format">“%1$s” has been saved to “%2$s”</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo only opens shared storage files or content shared by another app.</string>
     <string name="text_editor_save_success">Saved</string>
@@ -1531,6 +1530,8 @@
     <string name="file_job_older_version_title_format">There is an older version of “%1$s”</string>
     <string name="file_job_older_version_message_format">An interruption left it in the same folder as “%1$s”. Files that start with a dot only show with hidden files on. Compare both and delete the one you do not need.</string>
     <string name="file_job_reason_root">This folder belongs to Android itself. It can only be opened on a device with root access.</string>
+    <string name="file_job_reason_pending_replacement">Ordo cannot safely finish replacing this file. Check both versions before moving it to the vault.</string>
+    <string name="vault_open_other_app">Allow another app to read this file from the vault?</string>
     <string name="file_job_reason_in_use">Another app is still writing to this file. Wait until it is done, then try again.</string>
     <string name="file_job_reason_name">This name isn’t allowed there. Rename the file, then try again.</string>
     <string name="file_job_reason_full">The storage is full. Free up some space, then try again.</string>

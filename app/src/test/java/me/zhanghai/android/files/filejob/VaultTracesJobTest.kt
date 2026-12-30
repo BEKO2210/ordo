@@ -43,6 +43,11 @@ import me.zhanghai.android.files.player.pathUriExists
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.replaceJournal
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.viewer.text.TextMemory
+import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.TextViewStore
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.testing.DiskSteps
@@ -485,6 +490,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         preferences("video_picture_adjust").edit().putString("film|$uri", "bright").commit()
         preferences("pdf_pages").edit().putString(uri, "56:1").commit()
         preferences("text_places").edit().putString(uri, "7:1").commit()
+        preferences("text_views").edit().putString(uri, "1:1").commit()
         preferences("audio_loudness").edit().putString("${file.path}|${file.length()}|$time", "-3.0;1.0").commit()
         PlayHistoryStore(context).record(uri, 1L)
         LongFormPositionStore(context).save(uri, 600_000L, 3_600_000L, 1L)
@@ -492,7 +498,7 @@ class VaultTracesJobTest : FileJobTestBase() {
 
     private fun remembered(): Map<String, Map<String, *>> = listOf(
         "video_resume", "video_watched", "video_subtitles", "video_picture_adjust", "audio_loudness",
-        "music_play_history", "audio_long_form_positions", "pdf_pages", "text_places"
+        "music_play_history", "audio_long_form_positions", "pdf_pages", "text_places", "text_views"
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
@@ -614,7 +620,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertFalse(copy.exists())
         assertEquals(kept.path + "\n", list.readText())
         val left = remembered()
-        assertEquals(9, left.values.count { "private.mp4-2" in "$it" })
+        assertEquals(10, left.values.count { "private.mp4-2" in "$it" })
         assertTrue(left.values.none { "/docs/private.mp4" in "$it" })
     }
 
@@ -731,6 +737,150 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals(listOf(picture.path(), edit.path(), backup.path()), removed)
         assertTrue(traceDirectory.list().isNullOrEmpty())
         assertTrue(tree(folder.root).isEmpty())
+    }
+
+    @Test
+    fun vaultMoveClosesBothPdfWindowsAfterRename() {
+        me.zhanghai.android.files.viewer.pdf.useFakePdfService()
+        NightModeHelper.initialize(RuntimeEnvironment.getApplication())
+        val pdf = file("private.pdf", "secret")
+        PdfViewerScreenTest.document = pdf
+        Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, "test.documents")
+        val screens = List(2) {
+            val intent = Intent(context, PdfViewerActivity::class.java).apply {
+                data = android.net.Uri.parse("content://test.documents/${pdf.name}")
+                extraPath = pdf.path()
+                FileListOrigin.stamp(this)
+            }
+            Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup()
+        }
+        try {
+            idleMainUntil { screens.all { it.get().findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.viewPager).adapter != null } }
+            screens.forEach { it.pause().stop() }
+            val renamed = File(pdf.parent, "renamed.pdf")
+            ShadowToast.reset()
+            RenameFileJob(pdf.path(), renamed.name).runJobOk()
+            assertTrue(renamed.exists())
+            moveToVault(renamed)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertFalse(renamed.exists())
+            assertEquals(2, screens.count { it.get().isFinishing })
+        } finally {
+            me.zhanghai.android.files.viewer.pdf.resetFakePdfService()
+            screens.forEach { it.destroy() }
+        }
+    }
+
+    @Test
+    fun cardRenameKeepsBothTextMemoriesUnderTheDirectName() {
+        val old = file("notes.md", "old").path()
+        val document = file("document.md", "tree").path()
+        val direct = file("new.md", "new").path()
+        val lines = TextPlaceStore(context)
+        val views = TextViewStore(context)
+        mockkObject(VolumeAccess)
+        mockkStatic(::pathUriExists)
+        try {
+            every { pathUriExists(any()) } returns true
+            every { document.isLinuxPath } returns false
+            every { VolumeAccess.directPath(document) } returns direct
+            lines.save(old.toUri().toString(), 12)
+            views.save(old.toUri().toString(), 2)
+            TextMemory.moved(old, document)
+            assertEquals(12, lines.read(direct.toUri().toString()))
+            assertEquals(2, views.read(direct.toUri().toString()))
+        } finally {
+            unmockkStatic(::pathUriExists)
+            unmockkObject(VolumeAccess)
+        }
+    }
+
+    @Test
+    fun vaultMoveTakesTheRecordedBackupAndLeavesNothingToPutBack() = moveWithBackup(false)
+
+    @Test
+    fun vaultMoveAlsoTakesTheBackupAfterStartupFoundBothFiles() = moveWithBackup(true)
+
+    private fun moveWithBackup(afterStartup: Boolean) {
+        val current = file("notes.txt", "new")
+        val old = file(".notes.txt.ordo-bak-0123456789abcdef", "older")
+        val journal = checkNotNull(replaceJournal)
+        val record = PartFileJournal.replaceRecord(current.path, old.path)
+        journal.recordRequired(record)
+        journal.release(record)
+        if (afterStartup) {
+            // Startup found both files. It must keep the association without resurrecting anything.
+            journal.putBack({ File(it).exists() }) { _, _ -> error("both versions exist") }
+            journal.putBack({ it == old.path }) { _, _ -> error("detached backup") }
+        }
+        moveToVault(current)
+        assertFalse(current.exists())
+        assertFalse(old.exists())
+        assertEquals(2, Vault.store.entries().size)
+        journal.putBack({ it == old.path }) { _, _ -> error("stale replacement") }
+        restoreAll()
+        assertEquals("new", current.readText())
+        assertEquals("older", File(current.parent, "notes (Original).txt").readText())
+    }
+
+    @Test
+    fun vaultMoveWithMissingBackupRetiresTheRecordBeforeUnlink() {
+        val current = file("notes.txt", "new")
+        val backup = File(current.parent, ".ordo-bak-0123456789abcdef")
+        val journal = checkNotNull(replaceJournal)
+        val record = PartFileJournal.replaceRecord(current.path, backup.path)
+        journal.recordRequired(record)
+        journal.release(record)
+        moveToVault(current)
+        assertFalse(current.exists())
+        assertEquals(1, Vault.store.entries().size)
+        journal.putBack({ it == backup.path }) { _, _ -> error("stale replacement") }
+    }
+
+    @Test
+    fun vaultMoveCannotRaceALiveReplacement() {
+        val current = file("notes.txt", "new")
+        val old = file(".ordo-bak-0123456789abcdef", "older")
+        val journal = checkNotNull(replaceJournal)
+        val record = PartFileJournal.replaceRecord(current.path, old.path)
+        journal.recordRequired(record)
+        try {
+            val prompts = skipErrors()
+            moveToVault(current, prompts = prompts)
+            assertEquals(1, prompts.errors.size)
+            assertEquals("new", current.readText())
+            assertEquals("older", old.readText())
+            assertTrue(Vault.store.entries().isEmpty())
+        } finally {
+            journal.forget(record)
+        }
+    }
+
+    @Test
+    fun vaultMoveRefusesAmbiguousOldReplacementWithoutTouchingEitherFile() {
+        val current = file("notes.txt", "new")
+        val old = file(".notes.txt.ordo-bak", "older")
+        val journal = checkNotNull(replaceJournal)
+        val record = PartFileJournal.replaceRecord(current.path, old.path)
+        journal.recordRequired(record)
+        journal.release(record)
+        val prompts = ScriptedPrompts().apply {
+            onError = { _, message ->
+                assertTrue(message, context.getString(R.string.file_job_reason_pending_replacement) in message)
+                ErrorResult(FileJobErrorAction.NEGATIVE, false)
+            }
+        }
+        try {
+            moveToVault(current, prompts = prompts)
+            assertEquals(1, prompts.errors.size)
+            assertEquals("new", current.readText())
+            assertEquals("older", old.readText())
+            assertTrue(Vault.store.entries().isEmpty())
+        } finally {
+            // The refused move deliberately leaves this job pending. Do not leak it into the next test's startup.
+            journal.recordRequired(record)
+            journal.forget(record)
+        }
     }
 
     @Test
@@ -1072,7 +1222,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         val left = remembered()
         assertEquals("$left", emptyList<String>(), left.values.flatMap { it.toList() }.map { "$it" }
             .filter { "film.mp4" in it.replace("film.mp4-2", "") })
-        assertEquals("$left", 9, left.values.count { "film.mp4-2" in "$it" })
+        assertEquals("$left", 10, left.values.count { "film.mp4-2" in "$it" })
 
         restoreAll()
 

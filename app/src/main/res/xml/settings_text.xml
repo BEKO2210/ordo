@@ -5,7 +5,25 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory android:title="@string/settings_text_writing">
+    <PreferenceCategory android:title="@string/text_home_notes">
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_editor_note_line_numbers"
+            android:icon="@drawable/settings_text_numbers_icon_white_24dp"
+            android:title="@string/text_editor_line_numbers"
+            android:defaultValue="@bool/pref_default_value_false" />
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_editor_wrap"
+            android:icon="@drawable/settings_text_wrap_icon_white_24dp"
+            android:title="@string/text_editor_wrap"
+            android:summary="@string/settings_text_wrap_summary"
+            android:defaultValue="@bool/pref_default_value_true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/text_home_code_contents">
 
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
@@ -16,11 +34,11 @@
 
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
-            android:key="@string/pref_key_text_editor_wrap"
+            android:key="@string/pref_key_text_editor_code_wrap"
             android:icon="@drawable/settings_ellipsize_icon_white_24dp"
             android:title="@string/text_editor_wrap"
             android:summary="@string/settings_text_wrap_summary"
-            android:defaultValue="@bool/pref_default_value_true" />
+            android:defaultValue="@bool/pref_default_value_false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/ordo_text_title">
@@ -32,5 +50,20 @@
             android:title="@string/settings_text_remember"
             android:summary="@string/settings_text_remember_summary"
             android:defaultValue="@bool/pref_default_value_true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_section_appearance">
+
+        <me.zhanghai.android.files.settings.AppAccentPreference
+            android:key="@string/pref_key_text_accent"
+            android:icon="@drawable/palette_icon_white_24dp"
+            android:title="@string/settings_app_accent_title"
+            android:defaultValue="@string/pref_default_value_app_accent" />
+
+        <me.zhanghai.android.files.settings.CustomAccentPreference
+            android:key="@string/pref_key_text_accent_custom_color"
+            android:icon="@drawable/settings_colorize_icon_white_24dp"
+            android:title="@string/settings_accent_custom_title"
+            android:defaultValue="@string/pref_default_value_accent_custom_color" />
     </PreferenceCategory>
 </PreferenceScreen>

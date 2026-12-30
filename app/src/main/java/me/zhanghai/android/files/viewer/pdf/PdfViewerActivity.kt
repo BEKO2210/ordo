@@ -80,6 +80,7 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.file.AppPrivateStorage
+import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -103,6 +104,7 @@ import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import me.zhanghai.android.files.viewer.image.vaultLeaveOnStop
 import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
+import me.zhanghai.android.files.viewer.Renamed
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
 // Built-in PDF viewer; PDFium draws in a process of its own (PdfService): swipe between pages, pinch to zoom.
@@ -127,7 +129,23 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private var isOwnStart = false
 
     /** The document's own path, by which its page is remembered; null for one that leaves nothing behind. */
-    private var rememberedPath: String? = null
+    private var rememberedPath: String?
+        get() = memory.path
+        set(value) { memory.path = value }
+
+    internal val documentUri get() = rememberedPath?.let(URI::create)
+    private val movedPath get() = rememberedPath?.takeIf { it != intent.extraPathUri }
+    private val movedTitle get() = movedPath?.let { URI.create(it).path?.substringAfterLast('/') }
+
+    /** Called with the text windows on the file worker, before a following vault move can start. */
+    internal fun follow(from: String, to: String) {
+        val old = rememberedPath ?: return
+        val moved = Renamed.of(old, from, to) as? Renamed.To ?: return
+        rememberedPath = moved.name
+        runOnUiThread {
+            if (!isDestroyed && rememberedPath == moved.name) movedTitle?.let { supportActionBar?.title = it }
+        }
+    }
 
     /**
      * True once the pages were shown (or a prior recreation already said so). Survives a second recreation while
@@ -187,9 +205,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         // Only Ordo's own start needs them: a stranger's are never looked at again.
         if (isOwnStart) intent.removeExtra(FileListOrigin.EXTRA) else intent.replaceExtras(null as Bundle?)
         pagesShown = savedInstanceState?.getBoolean(STATE_PAGES_SHOWN) == true
-        rememberedPath = intent.extraPathUri?.takeIf { pathUri ->
-            // The copy of an archive's entry has a new name each time: it would only leave that name behind.
-            isOwnStart && !isVaultDocument() && !isOwnOpenCachePath(pathUri)
+        if (isOwnStart && !isVaultDocument() && rememberedPath == null) {
+            // An archive entry gets a different temporary name every time.
+            rememberedPath = (savedInstanceState?.getString(STATE_PATH) ?: intent.extraPathUri)
+                ?.takeUnless(::isOwnOpenCachePath)
         }
 
         // Same as VaultActivity: screenshots stay empty outside debug builds. Set before the open,
@@ -202,7 +221,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Register before opening the descriptor, including a recreation during the move.
-        rememberedPath?.let { TextEditorActivity.registerPdf(this, URI.create(it)) }
+        if (rememberedPath != null) TextEditorActivity.registerPdf(this)
         setSupportActionBar(binding.toolbar)
         if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
@@ -259,7 +278,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     ?: throw IllegalArgumentException("Missing or refused PDF URI")
                 val isContinuous = Settings.PDF_CONTINUOUS.valueCompat
                 val result = withContext(Dispatchers.IO) {
-                    openPdf(uri).also {
+                    openPdf(movedPath?.let { Paths.get(URI.create(it)).fileProviderUri } ?: uri).also {
                         opened = it
                         if (isContinuous) it.pages.shapes
                     }
@@ -267,7 +286,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 // Once: after a rotation the pager itself knows its page.
                 val leftAt = rememberedPath?.takeIf { !pagesShown }
                     ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
-                binding.toolbar.title = result.title
+                // A fast open can finish before onPostCreate reapplies the window label.
+                // AppCompat preserves an explicit action bar title across that callback.
+                supportActionBar?.title = movedTitle ?: result.title
                 pages = result.pages
                 memory.version = result.pages.original
                 pagesShown = true
@@ -697,10 +718,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private fun openPdf(uri: Uri): OpenedPdf {
         val title = displayName(uri)
-        val path = rememberedPath?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
-        fun pathVersion() = path?.let {
+        fun pathVersion() = rememberedPath?.let { name ->
             runCatching {
-                val attrs = it.readAttributes(BasicFileAttributes::class.java)
+                val attrs = Paths.get(URI.create(name)).readAttributes(BasicFileAttributes::class.java)
                 PdfVersion(attrs.size(), attrs.lastModifiedTime().to(java.util.concurrent.TimeUnit.NANOSECONDS), attrs.fileKey())
             }.getOrNull()
         }
@@ -786,6 +806,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
+        movedPath?.let { outState.putString(STATE_PATH, it) }
         outState.putBoolean(STATE_FULLSCREEN, fullscreenBack.isEnabled)
         outState.putBoolean(STATE_PAGES_SHOWN, pagesShown || pages != null)
         if (reloading) return
@@ -928,6 +949,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     /** What a rotation keeps and the end of the process forgets. Nothing writes it down. */
     internal class Memory : ViewModel() {
+        @Volatile var path: String? = null
         var password: String? = null
         var place: PdfPlace? = null
         var selection: PdfSelection? = null
@@ -1035,6 +1057,7 @@ internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, scre
 
 private const val PDF_MAX_SIDE = 8192
 
+private const val STATE_PATH = "pdf_path"
 private const val STATE_OWN_START = "own_start"
 private const val STATE_PAGES_SHOWN = "pages_shown"
 private const val STATE_FULLSCREEN = "fullscreen"

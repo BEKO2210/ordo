@@ -228,15 +228,20 @@ object Settings {
         R.string.pref_key_video_accent_custom_color, R.string.pref_default_value_accent_custom_color
     )
 
-    /** The colour setting that belongs to ACCENT, MUSIC_ACCENT or VIDEO_ACCENT. */
+    val TEXT_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
+        R.string.pref_key_text_accent_custom_color, R.string.pref_default_value_accent_custom_color
+    )
+
+    /** The colour setting that belongs to Ordo or a built-in app. */
     fun customColorOf(accent: SettingLiveData<String>): SettingLiveData<String> = when (accent) {
         MUSIC_ACCENT -> MUSIC_ACCENT_CUSTOM_COLOR
         VIDEO_ACCENT -> VIDEO_ACCENT_CUSTOM_COLOR
+        TEXT_ACCENT -> TEXT_ACCENT_CUSTOM_COLOR
         else -> ACCENT_CUSTOM_COLOR
     }
 
     /**
-     * Ordo Musik's and Ordo Video's own accent: "ordo" (same as Ordo, the default), one of ACCENT's presets, or
+     * Each app's own accent: "ordo" (same as Ordo, the default), one of ACCENT's presets, or
      * CustomAccent.VALUE with the app's own colour.
      */
     val MUSIC_ACCENT: SettingLiveData<String> =
@@ -244,6 +249,9 @@ object Settings {
 
     val VIDEO_ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_video_accent, R.string.pref_default_value_app_accent)
+
+    val TEXT_ACCENT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_text_accent, R.string.pref_default_value_app_accent)
 
     /** Ordo Video's settings page (settings_video.xml); what the values mean: viewer/video/VideoPrefs.kt. */
     val VIDEO_END: SettingLiveData<String> =
@@ -453,14 +461,27 @@ object Settings {
     val TEXT_EDITOR_LINE_NUMBERS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_text_editor_line_numbers, R.bool.pref_default_value_true)
 
+    // Notes and code have their own. The two above and below are as old as the editor; what was turned off in them is also off in the new ones.
+    val TEXT_EDITOR_NOTE_LINE_NUMBERS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_text_editor_note_line_numbers, R.bool.pref_default_value_false)
+
     val TEXT_EDITOR_WRAP: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_text_editor_wrap, R.bool.pref_default_value_true)
+
+    val TEXT_EDITOR_CODE_WRAP: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_text_editor_code_wrap, R.bool.pref_default_value_false)
 
     val TEXT_REMEMBER_EDITED: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_text_remember_edited, R.bool.pref_default_value_true)
 
     val TEXT_EDITOR_TEXT_SIZE: SettingLiveData<Int> =
         IntegerSettingLiveData(R.string.pref_key_text_editor_text_size, R.integer.pref_default_value_text_editor_text_size)
+
+    val TEXT_EDITOR_NOTE_TEXT_SIZE: SettingLiveData<Int> =
+        IntegerSettingLiveData(R.string.pref_key_text_editor_note_text_size, R.integer.pref_default_value_text_editor_text_size)
+
+    val TEXT_EDITOR_CODE_TEXT_SIZE: SettingLiveData<Int> =
+        IntegerSettingLiveData(R.string.pref_key_text_editor_code_text_size, R.integer.pref_default_value_text_editor_text_size)
 
     val PDF_DARK_PAGES: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_pdf_dark_pages, R.bool.pref_default_value_false)

@@ -23,27 +23,35 @@
             android:layout_width="match_parent"
             android:layout_height="?actionBarSize"
             app:popupTheme="?actionBarPopupTheme" />
+
+        <!-- The video folder chips in the gallery's fixed app bar. Keep all four within reach. -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/kinds"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:paddingBottom="@dimen/phi_5"
+            android:visibility="gone"
+            app:singleLine="true"
+            app:chipSpacingHorizontal="6dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
     <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
+        android:id="@+id/listFrame"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Keeps the rows out of where the back gesture starts. -->
-        <FrameLayout
-            android:id="@+id/listFrame"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:paddingBottom="@dimen/list_bottom_padding_with_fab"
-                android:clipToPadding="false"
-                android:scrollbarStyle="outsideOverlay"
-                android:scrollbars="vertical" />
-        </FrameLayout>
+            android:layout_height="match_parent"
+            android:paddingBottom="104dp"
+            android:clipToPadding="false"
+            android:scrollbarStyle="outsideOverlay"
+            android:scrollbars="vertical" />
 
         <com.google.android.material.loadingindicator.LoadingIndicator
             android:id="@+id/progress"
@@ -86,14 +94,17 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom">
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/newButton"
-                android:contentDescription="@string/text_home_new"
+                android:text="@string/text_home_new"
+                android:minWidth="48dp"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/screen_edge_margin"
-                android:src="@drawable/add_icon_white_24dp"
-                android:theme="?actionBarTheme" />
+                app:iconGravity="textStart"
+                app:icon="@drawable/add_icon_white_24dp" />
         </FrameLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

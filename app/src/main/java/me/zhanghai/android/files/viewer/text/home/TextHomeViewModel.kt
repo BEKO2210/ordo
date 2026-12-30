@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.filelist.FileSortOptions
 
 class TextHomeViewModel : ViewModel() {
     /** Null until the index has been read once. */
@@ -31,6 +32,8 @@ class TextHomeViewModel : ViewModel() {
     /** What the row of kinds stands on: null for all, a [TextKind], or [FOLDERS]. */
     var filter: Any? = null
     var folder: String? = null
+    var sort = FileSortOptions(FileSortOptions.By.LAST_MODIFIED, FileSortOptions.Order.DESCENDING, false)
+    var expanded = emptySet<Int>()
 
     var query = ""
         set(value) {

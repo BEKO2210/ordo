@@ -51,6 +51,7 @@ import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.canOpenAsText
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
@@ -107,7 +108,7 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
             }
             // The same type decides whether to resume the old window and which viewer to open (notably for .ts).
             // A missing file may still have an editor with unsaved changes.
-            val handedOver = isPinned && shared?.third?.isHandedToOtherApps == true
+            val handedOver = isPinned && shared?.let { it.third?.isHandedToOtherApps(it.second.name) } == true
             if (!isOwnStart && !handedOver &&
                 ShortcutTasks.resume(this@OpenFileActivity, "file:${path.toUri()}")) {
                 finish()
@@ -147,7 +148,7 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
             showToast(R.string.file_open_unavailable)
             return
         }
-        if (isOwnStart && path.name.endsWith(OrdoLink.EXTENSION, ignoreCase = true)) {
+        if ((isOwnStart || isPinned) && path.name.endsWith(OrdoLink.EXTENSION, ignoreCase = true)) {
             startActivitySafe(FileListActivity.createOpenLinkIntent(path))
             return
         }
@@ -172,9 +173,10 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
         }
         // Only for a start from Ordo itself (#497) or from its shortcut of this file.
         val isTrusted = isOwnStart || isPinned
-        val other = isTrusted && !intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false) &&
-            OpenWith.handsOver(this, path, mimeType)
-        val intent = if (mimeType.isTextEditorType() && !other) {
+        val pickedOrdo = isOwnStart && intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false)
+        val other = isTrusted && !pickedOrdo && OpenWith.handsOver(this, path, mimeType)
+        val asText = if (isTrusted) mimeType.canOpenAsText(path.name) else mimeType.isTextEditorType(null)
+        val intent = if (asText && !other) {
             Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
                 .setClass(this, TextEditorActivity::class.java)
         } else {

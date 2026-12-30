@@ -39,6 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
@@ -51,8 +53,10 @@ import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.externalTextTypes
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.prefersExternalViewer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.extraPath
@@ -70,9 +74,12 @@ import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.Renamed
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
+import me.zhanghai.android.files.viewer.text.home.TextKind
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 
-class TextEditorActivity : AppActivity(), PageActivity {
+class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
+    override val appAccent get() = Settings.TEXT_ACCENT
+
     private lateinit var fragment: TextEditorFragment
     private var internalLaunch = false
     private var validationAccepted = false
@@ -343,13 +350,19 @@ class TextEditorActivity : AppActivity(), PageActivity {
         private const val STATE_INTERNAL_LAUNCH = "internalLaunch"
 
         private val editors = ConcurrentHashMap<TextEditorActivity, TextEditorViewModel>()
-        private val pdfs = ConcurrentHashMap<PdfViewerActivity, URI>()
+        private val pdfs = ConcurrentHashMap.newKeySet<PdfViewerActivity>()
         private val moving = ConcurrentHashMap.newKeySet<URI>()
 
-        internal fun registerPdf(viewer: PdfViewerActivity, uri: URI) {
-            pdfs[viewer] = uri
-            if (uri in moving) viewer.coverForVault()
+        internal fun registerPdf(viewer: PdfViewerActivity) {
+            pdfs.add(viewer)
+            if (viewer.documentUri?.let(moving::contains) == true) viewer.coverForVault()
         }
+
+        internal fun followPdfs(from: String, to: String) {
+            for (viewer in pdfs) viewer.follow(from, to)
+        }
+
+        private fun hasPdf(uri: URI) = pdfs.any { it.documentUri == uri }
 
         internal fun unregisterPdf(viewer: PdfViewerActivity) {
             pdfs.remove(viewer)
@@ -373,7 +386,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
                 TextDrafts.stopKeeping(path, notIts)
                 val place = TextPlace(path)
                 val open = editors.filterValues { it.ownDraft !in notIts && it.known.couldBe(place) }
-                if (pdfs.containsValue(uri) || open.isNotEmpty()) {
+                if (hasPdf(uri) || open.isNotEmpty()) {
                     runBlocking(Dispatchers.Main.immediate) {
                         fun checkText() {
                             val typed = open.values.filter { it.isTextChanged.value }.map { it.ownDraft }
@@ -381,7 +394,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
                         }
                         checkText()
                         for (editor in open.keys) editor.cover(uri)
-                        for ((viewer, document) in pdfs) if (document == uri) viewer.coverForVault()
+                        for (viewer in pdfs) if (viewer.documentUri == uri) viewer.coverForVault()
                         // A letter typed right before may still be on its way from the page.
                         for (editor in open.keys) if (!editor.fragment.settle()) throw FileInUseException(path.toString())
                         checkText()
@@ -400,9 +413,9 @@ class TextEditorActivity : AppActivity(), PageActivity {
             moving.remove(uri)
             TextDrafts.resumeKeeping(path, moved)
             if (moved) forgetInWindows(path)
-            if (editors.isEmpty() && !pdfs.containsValue(uri)) return
+            if (editors.isEmpty() && !hasPdf(uri)) return
             mainExecutor.execute {
-                for ((viewer, document) in pdfs) if (document == uri) viewer.finishVaultMove(moved)
+                for (viewer in pdfs) if (viewer.documentUri == uri) viewer.finishVaultMove(moved)
                 for (editor in editors.keys) {
                     if (editor.coveredFor != uri) continue
                     editor.coveredFor = null
@@ -427,7 +440,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
             TextHomeViewModel.gone.update { it + 1 }
             val type = MimeType.guessFromPath(path.toString())
             if (type.isImage) mainExecutor.execute { for (editor in editors.keys) editor.fragment.forgetPictures() }
-            if (type.isTextEditorType()) removeOldCards(path)
+            if (type.canOpenAsText(path.fileName?.toString())) removeOldCards(path)
         }
 
         /** The cards of [file] whose windows ended with their process. What was typed there is a draft, so nothing is lost with them. */
@@ -515,6 +528,17 @@ internal fun Intent.withoutExportedTextEditor(context: Context): Intent =
     putExtra(
         Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, TextEditorActivity::class.java))
     )
+
+/** The text preference covers only files that open in Ordo Text by default. */
+internal fun MimeType.isTextEditorType(name: String?): Boolean =
+    name.orEmpty().substringAfterLast('.', "").lowercase() !in externalTextTypes &&
+        !prefersExternalViewer && canOpenAsText(name)
+
+/** “Open with” also offers the editor for those files. A conflicting binary type (e.g. a sniffed .ts film) wins. */
+internal fun MimeType.canOpenAsText(name: String?): Boolean =
+    isTextEditorType() || prefersExternalViewer ||
+        name != null && TextKind.of(name, value) != null &&
+        (this == MimeType.GENERIC || type == "text" || this == MimeType.guessFromPath(name))
 
 internal fun MimeType.isTextEditorType(): Boolean =
     value == "text/plain" || value == "text/xml" || value == "text/javascript" ||

@@ -47,6 +47,7 @@ import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
@@ -68,6 +69,7 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.home.TextKind
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -1478,6 +1480,67 @@ class FileListFragmentTest {
         assertEquals(TextEditorInternalActivity::class.java.name, intent.component!!.className)
         assertEquals(nio(File(rootDir, "notes.txt")).fileProviderUri, intent.data)
         assertEquals(nio(File(rootDir, "notes.txt")), intent.extraPath)
+    }
+
+    @Test
+    fun everyOrdoTextEndingOpensInTheEditorAndHonoursTheTextPreference() {
+        val otherApps = mapOf(
+            "html" to "text/html", "htm" to "text/html", "xhtml" to "application/xhtml+xml",
+            "ics" to "text/calendar", "ical" to "text/calendar", "icalendar" to "text/calendar", "ifb" to "text/calendar",
+            "vcs" to "text/x-vcalendar", "vcf" to "text/x-vcard", "vcard" to "text/vcard"
+        )
+        val texts = TextKind.endings.map { "example.$it" } + listOf("Kartenspiel.KT", "server.log.3", "Seite.HTML", "Termin.ICS")
+        texts.forEach { file(it) }
+        launch()
+
+        for (name in texts) {
+            val entry = item(name)
+            assertTrue(name, TextKind.of(name, null) != null)
+            val externalType = otherApps[name.substringAfterLast('.').lowercase()]
+            if (externalType != null) {
+                assertEquals(name, null, OpenWith.kindOf(entry.mimeType, name))
+                fragment.openFile(entry)
+                val fallback = startedActivity()
+                assertEquals(name, TextEditorInternalActivity::class.java.name, fallback.component?.className)
+                assertEquals(name, entry.path, fallback.extraPath)
+
+                installViewerFor(entry.path.fileProviderUri, externalType)
+                if (name == "Seite.HTML") {
+                    for (type in listOf("application/octet-stream", "text/plain")) {
+                        fragment.openFile(entry.copy(mimeType = type.asMimeType()))
+                        val page = startedActivity()
+                        assertEquals(type, null, page.component)
+                        assertEquals(type, "text/html", page.type)
+                    }
+                }
+                fragment.openFile(entry)
+                val direct = startedActivity()
+                assertEquals(name, Intent.ACTION_VIEW, direct.action)
+                assertEquals(name, externalType, direct.type)
+                assertEquals(name, null, direct.component)
+                assertEquals(name, null, direct.extraPathUri)
+
+                fragment.openFileWith(entry)
+                val chooser = startedActivity()
+                assertEquals(name, Intent.ACTION_CHOOSER, chooser.action)
+                assertEquals(name, externalType, chooser.target().type)
+                val editor = chooser.getParcelableArrayExtra(Intent.EXTRA_INITIAL_INTENTS)!!.first() as Intent
+                assertEquals(name, TextEditorInternalActivity::class.java.name, editor.component?.className)
+                assertEquals(name, entry.path, editor.extraPath)
+                continue
+            }
+            assertTrue(name, OpenWith.isHandedToOtherApps(entry.mimeType, setOf("TEXT"), name))
+            fragment.openFile(entry)
+            val intent = startedActivity()
+            assertEquals("$name (${entry.mimeType.value})", TextEditorInternalActivity::class.java.name, intent.component?.className)
+            assertEquals(name, entry.path, intent.extraPath)
+        }
+
+        for (type in listOf("application/zip", "application/pdf", "application/vnd.android.package-archive", "image/jpeg", "audio/mpeg")) {
+            assertFalse(type, OpenWith.isHandedToOtherApps(type.asMimeType(), setOf("TEXT"), "fake.kt"))
+        }
+        assertEquals("VIDEO", OpenWith.kindOf("video/mp2t".asMimeType(), "film.ts"))
+        assertEquals(null, OpenWith.kindOf("application/octet-stream".asMimeType(), "data.bin"))
     }
 
     @Test

@@ -100,7 +100,7 @@ internal class TextDraft(val origin: TextOrigin, val encoding: String, val line:
  */
 internal object TextDrafts {
     /** A draft for a list. [file] is where it belongs, for one from the trash where it was before. */
-    class Entry(val id: String, val file: Path, val line: Int, val savedAtMs: Long, val origin: TextOrigin)
+    class Entry(val id: String, val file: Path, val line: Int, val savedAtMs: Long, val origin: TextOrigin, val preview: String?)
 
     private class Head(
         val origin: TextOrigin, val encoding: String, val line: Int, val savedAtMs: Long, val trashedFrom: String? = null,
@@ -305,17 +305,33 @@ internal object TextDrafts {
     /** The drafts that could be of [file] and the one called [wanted], that one first, then the latest. */
     fun find(file: Path, wanted: String? = null): List<Entry> = onWorker {
         val place = TextPlace(file)
-        heads().filter { (id, head) -> id == wanted || head.couldBe(place) }.map(::entry)
+        heads().filter { (id, head) -> id == wanted || head.couldBe(place) }.map { entry(it) }
             .sortedWith(compareBy({ it.id != wanted }, { -it.savedAtMs }))
     }
 
     /** All of them but those of files that lie in the trash. */
     fun list(): List<Entry> = onWorker {
-        heads().filter { (_, head) -> !isTrash(head.origin.name) || head.origin.isGone }.map(::entry).sortedByDescending { it.savedAtMs }
+        heads().filter { (_, head) -> !isTrash(head.origin.name) || head.origin.isGone }
+            .map { entry(it, if (it.value.isNameless) preview(it.key) else null) }.sortedByDescending { it.savedAtMs }
     }
 
-    private fun entry(draft: Map.Entry<String, Head>) = draft.value.run {
-        Entry(draft.key, Paths.get(URI(trashedFrom ?: origin.name)), line, savedAtMs, origin)
+    private fun entry(draft: Map.Entry<String, Head>, preview: String? = null) = draft.value.run {
+        Entry(draft.key, Paths.get(URI(trashedFrom ?: origin.name)), line, savedAtMs, origin, preview)
+    }
+
+    /** Only legacy drafts without a file have a placeholder name. Read a bounded prefix for the list. */
+    private fun preview(id: String): String? {
+        val prefix = unwritten[id]?.text?.take(160) ?: try {
+            (file(id).takeIf { it.exists() } ?: File(cache, id + ENDING)).bufferedReader().use { reader ->
+                val chars = CharArray(160)
+                val count = reader.read(chars)
+                if (count <= 0 || chars[0] == '\u0000') return null
+                String(chars, 0, count)
+            }
+        } catch (_: IOException) {
+            return null
+        }
+        return prefix.trim().replace(Regex("""[\s\p{Z}]+"""), " ").takeIf { it.isNotEmpty() }
     }
 
     fun read(id: String): TextDraft? = onWorker {

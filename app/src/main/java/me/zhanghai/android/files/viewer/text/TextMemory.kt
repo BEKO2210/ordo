@@ -15,6 +15,8 @@ import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.viewer.pdf.PdfPageStore
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.Renamed
@@ -42,10 +44,15 @@ internal object TextMemory {
         // Windows first: what they keep from now on is kept under the new name.
         if (to != null) {
             TextEditorViewModel.windows.forEach { it.follow(from, to) }
+            TextEditorActivity.followPdfs(from, to)
             TextDrafts.rename { Renamed.of(it, from, to) }
+            PdfPageStore(application).scheduleRename { Renamed.of(it, from, to) }
         }
-        // On a server nothing is remembered.
-        TextPlaceStore(application).scheduleRename { Renamed.of(it, from, to?.takeIf { target.isLinuxPath }) }
+        // On Android 7–10, even a local card may have been renamed through its document tree.
+        val local = to?.takeIf { VolumeAccess.directPath(target).isLinuxPath }
+        for (store in listOf(TextPlaceStore(application), TextViewStore(application))) {
+            store.scheduleRename { Renamed.of(it, from, local) }
+        }
         if (to != null) inPlaceWrites.renameKept { (Renamed.of(nameOf(it), from, to) as? Renamed.To)?.let { moved -> Paths.get(URI(moved.name)) } }
     }
 }

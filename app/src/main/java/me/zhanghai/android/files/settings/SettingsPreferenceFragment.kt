@@ -66,6 +66,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.TextViewStore
 
 open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private var localePreference: LocalePreference? = null
@@ -106,7 +107,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         if (section == SettingsActivity.SECTION_TEXT) {
             preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_text_remember_edited))
                 ?.setOnPreferenceChangeListener { _, remembers ->
-                    if (remembers == false) TextPlaceStore(requireContext()).clear()
+                    if (remembers == false) for (store in listOf(TextPlaceStore(requireContext()), TextViewStore(requireContext()))) store.clear()
                     true
                 }
         }
@@ -493,9 +494,11 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.MUSIC_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.VIDEO_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.TEXT_ACCENT_CUSTOM_COLOR.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.WALLPAPER_COLORS.observe(viewLifecycleOwner, this::onWallpaperColorsChanged)
         Settings.MUSIC_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.VIDEO_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
+        Settings.TEXT_ACCENT.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.DESIGN.observe(viewLifecycleOwner, this::onAccentChanged)
         Settings.MUSIC_COVER_COLORS.observe(viewLifecycleOwner, this::onMusicCoverColorsChanged)
     }

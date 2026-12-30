@@ -45,7 +45,8 @@ const next = type => new Promise(done => waiting.push({ type, done }))
 const equal = (what, actual, expected) => {
   if (JSON.stringify(actual) != JSON.stringify(expected)) failures.push(`${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`)
 }
-const look = { label: "a.txt", prose: false, readOnly: false, numbers: true, wrap: false, size: 14, top: 13, edge: 13, left: 30, right: 24, rtl: false,
+const look = { label: "a.txt", prose: false, readOnly: false, numbers: true, wrap: false, size: 14, sizes: [8, 40], top: 13, edge: 16, left: 30, right: 24, rtl: false,
+  words: { wrong: "wrong", bracketOpen: "open", bracketClose: "close", tagOpen: "<{name}> has no end", tagClose: "</{name}> has no start", more: "more" },
   colors: { text: "#000000ff" } }
 let generation = 0
 async function open(text, more = {}, at = [0, 0]) {
@@ -148,7 +149,10 @@ async function run() {
     return span && getComputedStyle(span).color
   }
   const inks = { keyword: "rgb(1, 2, 3)", string: "rgb(4, 5, 6)", comment: "rgb(7, 8, 9)" }
-  await open("val a = \"x\" // y\n", { label: "a.kt", colors: inks })
+  const accent = "rgb(0, 100, 77)", mark = "rgb(190, 218, 210)"
+  await open("val a = \"x\" // y\n", { label: "a.kt", colors: { ...inks, accent, mark } })
+  equal("caret", getComputedStyle(document.getElementById("textEdit")).caretColor, accent)
+  equal("selection on code", getComputedStyle(document.querySelector(".cm-line span"), "::selection").backgroundColor, mark)
   equal("Kotlin", ["val", "\"x\"", "// y"].map(color), Object.values(inks))
   await open("<b", { label: "a.html" }, [2, 2])
   act("insert", ">")
@@ -173,7 +177,7 @@ async function run() {
   const frame = document.querySelector("iframe")
   equal("no script runs in the preview", frame.getAttribute("sandbox"), "allow-same-origin")
   const sides = () => ["--left", "--right"].map(name => frame.contentDocument.documentElement.style.getPropertyValue(name))
-  equal("the preview keeps out of the back gesture", sides(), ["43px", "37px"])
+  equal("the preview begins where the text does", sides(), ["16px", "16px"])
   equal("the text is away", document.querySelector(".cm-editor").parentNode.style.display, "none")
   equal("the preview", inside("li.task strong").map(e => e.textContent), ["Brot"])
   tap(inside("li.task strong")[0])
@@ -192,12 +196,12 @@ async function run() {
   act("heading")
   await read("# Milch\r\nBrot\r\n")
   await new Promise(done => setTimeout(done, 700))
-  equal("beside the text", sides(), ["13px", "37px"])
+  equal("beside the text", sides(), ["16px", "16px"])
   equal("the preview beside follows", inside("h1").map(e => e.textContent), ["Milch"])
   // Another name: no Markdown any more.
   post({ type: "look", look: { ...look, label: "a.txt", prose: true, view: "both" } })
   await read("# Milch\r\nBrot\r\n")
-  equal("only Markdown has a preview", frame.style.display, "none")
+  equal("plain text has no other view", frame.style.display, "none")
   await open("- [ ] a\n- [x] b\n", { ...md, view: "read", readOnly: true })
   tap(inside("li.task")[0])
   await read("- [ ] a\n- [x] b\n")
@@ -299,14 +303,64 @@ async function run() {
     if (middle > 100) failures.push(`a key in ${label} takes ${middle} ms`)
   }
 
+  // JSON, XML and tables as they are easier to read. The file stays as it is, and is never HTML here either.
+  const json = '{"a":[1.50,"<img src=x onerror=top.failures.push(1)>"]}'
+  await open(json, { label: "a.json", view: "read" })
+  equal("JSON has its lines", inside("pre")[0].textContent, '{\n  "a": [\n    1.50,\n    "<img src=x onerror=top.failures.push(1)>"\n  ]\n}')
+  equal("and its colours", inside("pre span").length > 2, true)
+  equal("code keeps out of the back gesture", sides(), ["30px", "24px"])
+  await read(json)
+  await open('{"a":', { label: "a.json", view: "read" })
+  equal("what is no JSON is shown as it is", inside("pre")[0].textContent, '{"a":')
+  await open("<a><b>x</b></a>", { label: "a.xml", view: "read" })
+  equal("XML has its lines", inside("pre")[0].textContent, "<a>\n  <b>x</b>\n</a>")
+  await open("a;b\n<b>1</b>;2\n", { label: "a.csv", view: "read" })
+  equal("a table", inside("tr").map(row => [...row.children].map(cell => cell.localName + cell.textContent)), [["tha", "thb"], ["td<b>1</b>", "td2"]])
+  equal("all of it is there", inside(".missing").length, 0)
+  const wide = ",".repeat(60000)
+  await open(wide, { label: "a.csv", view: "read" })
+  equal("a very wide table stays text", inside("pre")[0].textContent, wide)
+  await read(wide)
+  await open("a\n".repeat(3000), { label: "a.csv", view: "read" })
+  equal("a long one says that it goes on", [inside("tr").length, inside(".missing")[0].textContent], [2000, "more"])
+
+  // What cannot be right is marked after a pause, and said when it is tapped.
+  await open('{\n  "a": 1,\n}\n', { label: "a.json" })
+  await new Promise(done => setTimeout(done, 1600))
+  equal("a mark in the line", document.querySelectorAll(".cm-lintRange-error").length, 1)
+  equal("a point beside it", [...document.querySelectorAll(".cm-problem")].map(e => e.textContent), ["3"])
+  await open("fun f() {\n", { label: "a.kt" })
+  await new Promise(done => setTimeout(done, 1600))
+  equal("nothing is said of what is not surely read", document.querySelectorAll(".cm-problem").length, 0)
+  messages.length = 0
+  await open("a", { label: "a.kt" })
+  await open("a", { label: "a.json" })
+  await read("a")
+  equal("which files have comments", messages.filter(m => m.type == "kind").map(m => m.comments), [true, false])
+
+  // Two fingers.
+  const touch = (type, apart) => {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+    Object.defineProperty(event, "touches", { value: apart ? [{ clientX: 0, clientY: 0 }, { clientX: apart, clientY: 0 }] : [] })
+    document.querySelector(".cm-content").dispatchEvent(event)
+  }
+  touch("touchstart", 100)
+  touch("touchmove", 200)
+  equal("larger at once", document.documentElement.style.getPropertyValue("--size"), "28px")
+  touch("touchmove", 900)
+  touch("touchend")
+  equal("told once", (await next("size")).size, 40)
+
   // Left and right of the text is where the back gesture starts; the numbers lie in it.
   const edges = () => ["--gutter", "--left", "--right"].map(name => document.documentElement.style.getPropertyValue(name))
   await open("a", { numbers: true })
-  equal("beside numbers", edges(), ["30px", "13px", "37px"])
+  equal("beside numbers", edges(), ["30px", "10px", "24px"])
   await open("a", { numbers: false })
-  equal("without numbers", edges(), ["30px", "43px", "37px"])
+  equal("without numbers", edges(), ["30px", "30px", "24px"])
+  await open("a", { numbers: false, prose: true })
+  equal("notes begin on the line of the title", edges(), ["0px", "16px", "16px"])
   await open("a", { numbers: true, prose: true, rtl: true })
-  equal("numbers on the right", edges(), ["24px", "43px", "13px"])
+  equal("numbers on the right", edges(), ["0px", "16px", "10px"])
 
   // The text is never HTML, and what may not be changed is not.
   const nasty = "<img src=x onerror=\"failures.push('ran')\"><script>failures.push('ran')<\/script>\r\n</pre>"
@@ -365,7 +419,7 @@ async function runAndroid() {
   await read("a")
 }
 (location.search.startsWith("?android") ? runAndroid() : run()).catch(e => failures.push("" + e)).then(() => { document.body.dataset.times = JSON.stringify(messages.filter(m => m.type == "time")); document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
-setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 30000)
+setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 44000)
 
 const connect = new Event("message")
 Object.defineProperty(connect, "ports", { value: [channel.port2] })

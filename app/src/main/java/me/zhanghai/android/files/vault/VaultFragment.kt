@@ -87,7 +87,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
-import me.zhanghai.android.files.viewer.text.isTextEditorType
+import me.zhanghai.android.files.viewer.text.canOpenAsText
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 
 class VaultFragment : Fragment(), HomeNavigationGuard {
@@ -121,6 +121,7 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
     }
 
     private var wasUnlocked: Boolean? = null
+    private var openDialog: AlertDialog? = null
     private var deleteDialog: AlertDialog? = null
 
     private val isDeviceSecure: Boolean
@@ -242,6 +243,8 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
     }
 
     override fun onDestroyView() {
+        openDialog?.dismiss()
+        openDialog = null
         deleteDialog?.dismiss()
         deleteDialog = null
         super.onDestroyView()
@@ -298,6 +301,8 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
     private fun updateState() {
         val isUnlocked = viewModel.isUnlocked.value == true
         if (!isUnlocked) {
+            openDialog?.dismiss()
+            openDialog = null
             deleteDialog?.dismiss()
             deleteDialog = null
         }
@@ -419,19 +424,31 @@ class VaultFragment : Fragment(), HomeNavigationGuard {
             return
         }
         val intent = uri.createViewIntent(mimeType).apply {
-            // Images and PDFs stay inside Ordo; other types need an app that can show them.
             if (mimeType.isImage) {
                 setClass(requireContext(), ImageViewerActivity::class.java)
                 ImageViewerActivity.putExtras(this, listOf(Paths.get(URI.create(uri.toString()))), 0)
             } else if (mimeType.isPdf) {
                 setClass(requireContext(), PdfViewerActivity::class.java)
                 FileListOrigin.stamp(this)
-            } else if (mimeType.isTextEditorType()) {
+            } else if (mimeType.canOpenAsText(entry.name)) {
                 setClass(requireContext(), TextEditorInternalActivity::class.java)
             }
         }
-        // Only after a real start: a toast for "no app" must not keep the vault unlocked in the background.
-        if (startActivitySafe(intent)) viewModel.onViewerStarted(isForeign = intent.component == null)
+        if (intent.component != null) {
+            if (startActivitySafe(intent)) viewModel.onViewerStarted()
+            return
+        }
+        val session = viewModel.activeSession ?: return
+        openDialog?.dismiss()
+        openDialog = MaterialAlertDialogBuilder(requireContext())
+            .setMessage(R.string.vault_open_other_app)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.file_item_action_open_with) { _, _ ->
+                if (viewModel.activeSession == session && startActivitySafe(Intent.createChooser(intent, null))) {
+                    viewModel.onViewerStarted(isForeign = true)
+                }
+            }
+            .show()
     }
 
     private fun toggleSelection(entry: VaultEntry, position: Int) {

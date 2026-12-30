@@ -33,11 +33,12 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 
 class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, OnNightModeChangedListener, AppAccentActivity {
-    // Ordo Musik's and Ordo Video's pages are drawn in that app's colour, so its choice shows at once.
+    // Each app's settings show its own accent as soon as it is chosen.
     override val appAccent: SettingLiveData<String>?
         get() = when (section) {
             SECTION_MUSIC -> Settings.MUSIC_ACCENT
             SECTION_VIDEO -> Settings.VIDEO_ACCENT
+            SECTION_TEXT -> Settings.TEXT_ACCENT
             else -> null
         }
 

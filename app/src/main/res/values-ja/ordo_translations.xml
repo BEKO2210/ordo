@@ -2060,4 +2060,6 @@
     <string name="link_choose_target">新しいリンク先を選択</string>
     <string name="link_confirm_title">このファイルを開きますか？</string>
     <string name="link_confirm_message_format">このリンク先のファイルは、別のアプリまたはインストーラーで開きます。\n\nファイル：%1$s\n場所：%2$s</string>
+    <string name="file_job_reason_pending_replacement">このファイルの置き換えを安全に完了できません。保管庫に移動する前に、両方のバージョンを確認してください。</string>
+    <string name="vault_open_other_app">保管庫内のこのファイルを他のアプリが読み取ることを許可しますか？</string>
 </resources>

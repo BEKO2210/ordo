@@ -30,6 +30,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URI
 import java.util.UUID
+import me.zhanghai.android.files.editor.image.ImageFileUnits
+import org.json.JSONObject
 
 /**
  * Remembers the part files of copies in progress, so the ones a killed process left behind can be
@@ -43,6 +45,97 @@ internal class PartFileJournal(
 ) {
     // What copies of this process are writing now; the cleanup never touches these.
     private val live = mutableListOf<String>()
+
+    // A card can be read by its local name and replaced through its document tree.
+    // Hold both names until unlink. Never wait for the provider or encryption under the monitor.
+    private val vaultTargets = mutableSetOf<String>()
+
+    private fun targetOf(record: String): String? = when {
+        record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) -> null
+        record.startsWith(ImageFileUnits.JOURNAL_PREFIX) -> try {
+            JSONObject(record.substringAfter(':')).getString("target")
+        } catch (e: org.json.JSONException) {
+            throw PendingReplacementException(e)
+        }
+        else -> record.removePrefix(KEPT).substringBefore(SEPARATOR)
+    }
+
+    private fun checkVault(record: String) {
+        if (vaultTargets.isNotEmpty() && targetOf(record)?.lowercase() in vaultTargets) {
+            throw FileInUseException(record.substringBefore(SEPARATOR))
+        }
+    }
+
+    /** Claim before inspecting a backup. A legacy name could belong to the user: never guess or delete it. */
+    fun withVaultTarget(path: Path, writable: Path, keep: (Path) -> Unit, move: () -> Unit) {
+        val names = setOf(path.toJournalString(), path.toUri().toString(), writable.toJournalString())
+        val keys = names.mapTo(mutableSetOf()) { it.lowercase() }
+        val records = synchronized(this) {
+            fun matches(record: String) = targetOf(record)?.lowercase() in keys
+            if (keys.any { it in vaultTargets } || live.any(::matches)) throw FileInUseException(path.toString())
+            val found = try {
+                read().filter(::matches)
+            } catch (e: IOException) {
+                throw PendingReplacementException(e)
+            }
+            vaultTargets.addAll(keys)
+            live.addAll(found)
+            found
+        }
+        try {
+            // Validate all associations before touching any file. Only ImageFileUnits can settle
+            // an image and its edits together. A different case can mean a different file.
+            val backups = records.mapNotNull { record ->
+                if (targetOf(record) !in names || record.startsWith(ImageFileUnits.JOURNAL_PREFIX)) {
+                    throw PendingReplacementException()
+                }
+                vaultBackup(path, record)
+            }
+            for (backup in backups.distinct()) keep(backup)
+            // A failed journal write must stop us before the original goes away.
+            synchronized(this) {
+                for (record in records) write(withoutRecord(record))
+            }
+            move()
+        } finally {
+            synchronized(this) {
+                records.forEach { live.remove(it) }
+                vaultTargets.removeAll(keys)
+            }
+        }
+    }
+
+    private fun vaultBackup(path: Path, record: String): Path? {
+        val name = record.substringAfter(SEPARATOR, "")
+        if (!ForeignCopyMove.isBackupFileName(name)) throw PendingReplacementException()
+        val away = try {
+            name.toJournalPath()
+        } catch (e: RuntimeException) {
+            throw PendingReplacementException(e)
+        }
+        val found = if (away.isDocumentPath && ForeignCopyMove.isAwayFile(away)) {
+            try {
+                DocumentResolver.findAway(away as DocumentResolver.Path) ?: return null
+            } catch (e: ResolverException) {
+                throw PendingReplacementException(e)
+            }
+        } else when (isThereOrNull(name)) {
+            false -> return null
+            true -> away
+            null -> throw PendingReplacementException()
+        }
+        val local = VolumeAccess.directPath(found)
+        if (!local.isLinuxPath || local.parent != path.parent || local == path ||
+            !uniqueBackup(path.fileName.toString(), away.fileName.toString()) ||
+            !local.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).isRegularFile) {
+            throw PendingReplacementException()
+        }
+        return local
+    }
+
+    // Linux keeps the original name before the random suffix when it fits. On cards only the suffix remains.
+    private fun uniqueBackup(target: String, backup: String) =
+        ForeignCopyMove.isAwayFile(backup) || ForeignCopyMove.isAwayFile(backup.removePrefix(".$target"))
 
     // Only a failed transfer needs this extra record. Tie it to the active backup, since
     // a path-based document URI can be reused by an entirely different file on restart.
@@ -109,6 +202,7 @@ internal class PartFileJournal(
     /** Call before the part file is created. */
     @Synchronized
     fun record(path: String) {
+        checkVault(path)
         // A line break would split the record into two other paths, and a name that is not valid text comes back
         // from the record as another name: such a part file gets no record and is not cleaned up.
         if ('\n' in path || '\r' in path || '\uFFFD' in path) {
@@ -124,6 +218,7 @@ internal class PartFileJournal(
 
     @Synchronized
     internal fun recordRequired(record: String) {
+        checkVault(record)
         require(record.none { it == '\n' || it == '\r' })
         write(read() + record)
         live += record
@@ -157,7 +252,12 @@ internal class PartFileJournal(
      * Call when the part file is gone: renamed over its target, or deleted. On a card that was pulled out nothing is
      * there, not even the folder: that record stays, for the part file is there again with the card.
      */
-    fun forget(path: String) {
+    fun forget(path: String) = finish(path, false)
+
+    /** Remember a local leftover for the vault, without ever restoring it over a later deletion. */
+    fun keepBackup(record: String) = finish(record, true)
+
+    private fun finish(path: String, keep: Boolean) {
         // Outside the lock: this may ask the root process.
         val isFolderGone = isFolderGone(path.substringAfter(SEPARATOR))
         synchronized(this) {
@@ -165,7 +265,8 @@ internal class PartFileJournal(
                 return
             }
             try {
-                write(if (isSynced) withoutRecord(path) else read() - path)
+                val remaining = if (isSynced) withoutRecord(path) else read() - path
+                write(if (keep) remaining + (KEPT + path) else remaining)
             } catch (e: IOException) {
                 e.printStackTrace()
             }
@@ -240,14 +341,20 @@ internal class PartFileJournal(
         for (record in pending()) {
             if (record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) ||
                 record.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX)) continue
-            val (target, backup) = record.split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
+            val (target, backup) = record.removePrefix(KEPT).split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
             val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
             // Nobody else uses such a name: whatever has it goes home, see giveNameBack.
             val isAway = isBackup && target!!.startsWith("document:") && ForeignCopyMove.isAwayFile(backup!!)
             // Outside the lock: this may wait for a network timeout.
             val hasBackup = if (isBackup) isAway || isThere(backup!!) ?: continue else false
+            if (hasBackup && record.startsWith(KEPT)) continue
             val hasTarget = if (hasBackup) isAway || isThere(target!!) ?: continue else false
             if (!claim(record)) continue
+            if (hasBackup && hasTarget && (target!!.startsWith("/") || target.startsWith("file:")) &&
+                uniqueBackup(target.substringAfterLast('/'), backup!!.substringAfterLast('/'))) {
+                keepBackup(record)
+                continue
+            }
             var restored = false
             try {
                 if (hasBackup && (!hasTarget || removeShortDocument(record, target!!) || isAway)) {
@@ -320,6 +427,7 @@ internal class PartFileJournal(
     }
 
     companion object {
+        private const val KEPT = "kept-backup:"
         private const val SHORT_DOCUMENT = "short-document:"
         private const val REPORTED = "reported:"
 
@@ -329,6 +437,8 @@ internal class PartFileJournal(
         fun replaceRecord(target: String, backup: String): String = target + SEPARATOR + backup
     }
 }
+
+internal class PendingReplacementException(cause: Throwable? = null) : IOException(cause)
 
 /** Null in the root process, which has no app storage: its copies are not recorded. */
 internal val partFileJournal: PartFileJournal? by lazy {

@@ -113,14 +113,15 @@ open class PdfPlaceTest {
         }
     }
 
-    private fun open(change: Intent.() -> Unit = {}): PdfViewerActivity {
+    private fun viewer(change: Intent.() -> Unit = {}): ActivityController<PdfViewerActivity> {
         val intent = Intent(RuntimeEnvironment.getApplication(), PdfViewerActivity::class.java)
             .setData(Uri.parse("content://$AUTHORITY/${file.name}")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .apply(change)
-        val controller = Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup()
-        controllers += controller
-        return controller.get().also { it.waitForPages() }
+        return Robolectric.buildActivity(PdfViewerActivity::class.java, intent).also { controllers += it }
     }
+
+    private fun open(change: Intent.() -> Unit = {}): PdfViewerActivity =
+        viewer(change).setup().get().also { it.waitForPages() }
 
     private fun PdfViewerActivity.waitForPages() = waitFor("the pages") { toolbar.subtitle != null }
 
@@ -536,6 +537,16 @@ open class PdfPlaceTest {
         assertFalse(stored, "Roman" in stored)
     }
 
+    @Test
+    fun aFastOpenKeepsTheFileNameWhenAndroidSetsTheWindowTitle() {
+        val controller = viewer().create().start()
+        val activity = controller.get()
+        activity.waitForPages()
+        assertEquals(file.name, activity.toolbar.title.toString())
+        controller.postCreate(null).resume().visible()
+        assertEquals(file.name, activity.toolbar.title.toString())
+    }
+
     /** A15: the last number wrapped on its own. Only the file name may be shortened. */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -548,8 +559,10 @@ open class PdfPlaceTest {
         settleLayout(phone)
         val bar = phone.toolbar
         val (title, page) = bar.children.filterIsInstance<TextView>().toList()
+        assertEquals(file.name, title.text.toString())
         assertEquals(1, title.layout.lineCount)
         assertTrue("long file name", title.layout.getEllipsisCount(0) > 0)
+        assertTrue("file name before the buttons", title.right <= (phone.darkButton.parent as ViewGroup).left)
         assertEquals("Seite 1 von 15", page.text.toString())
         assertEquals(1, page.layout.lineCount)
         assertEquals(0, page.layout.getEllipsisCount(0))

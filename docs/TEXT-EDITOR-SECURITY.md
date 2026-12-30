@@ -130,11 +130,17 @@ colours, not the text; the simple grammars and Markdown leave lines over 10,000 
 language). The keyboard corrects words only in notes and
 Markdown, never in a file with a language of its own.
 
-**Markdown preview** (`src/preview.js`). A Markdown file may come from anyone, HTML in it included.
+**Marks for mistakes** (`src/checks.js`, `@codemirror/lint`). They tell of the way a file is written, never whether the program works, and a correct file must have none. JSON is asked of
+`JSON.parse`, XML of its tags. The grammars that colour a language are too simple for some correct lines, so in Java, JavaScript, Python, Go and CSS only a bracket without its other half
+counts, and in all other languages nothing is said: there some of up to 800 real files each had a false mark (30.12.2026; `checks.test.js`).
+
+**Formatted view** (`src/preview.js`, `src/formatted.js`). It shows Markdown as it reads, JSON and XML with their indents, CSV and TSV as a table, and never changes the file. JSON, XML and the cells of a table are only
+put in as text, never read as HTML; the values keep the very signs they have in the file. Indentation is limited to 4,000,000 characters of output and the table preview to 50,000 cells. Beyond either limit the preview shows the source as text.
+The XML check searches from the most recent opening tag and stops after 20 errors. A Markdown file may come from anyone, HTML in it included.
 
 - marked makes HTML of it, which is parsed in a document without a window: nothing in it runs or loads. From there only a fixed list of elements and
   attributes is made anew, node by node and never again as HTML. Scripts, styles, frames, forms, SVG and MathML go with all that is in them; no event
-  handler, style, id or class of the file stays.
+  handler, style, id or class of the file stays. The class of a block of code only names the language it is coloured in.
 - The result stands in a frame of its own with `sandbox="allow-same-origin"` and without `allow-scripts`, under the same policy.
 - Pictures: only a relative name without `..`, only for a file of the phone itself, never for one of another app. The app opens it, then looks where the opened
   file truly lies (`/proc/self/fd`): that must be the folder of the text or below it, so a link leads nowhere else (`TextEditorPictures.kt`). At most 32 MB,

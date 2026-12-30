@@ -646,7 +646,6 @@
     <string name="save_as_title">Зберегти як</string>
     <string name="save_as_error">Помилка при збереженні файлу</string>
     <string name="save_as_success_format">“%1$s” збережено у “%2$s”</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Збережено</string>
     <string name="text_editor_reload_message">Ви впевнені, що хочете перезавантажити? Незбережені зміни в цьому документі буде втрачено.</string>

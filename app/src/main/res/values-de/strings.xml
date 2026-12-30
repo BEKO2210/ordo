@@ -659,7 +659,6 @@
     <string name="save_as_title">Speichern als</string>
     <string name="save_as_error">Fehler beim Speichern der Datei</string>
     <string name="save_as_success_format">\"%1$s\" wurde in \"%2$s\" gespeichert</string>
-    <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_external_refused">Ordo öffnet für andere Apps nur Dateien im gemeinsamen Speicher oder von einer anderen App freigegebene Inhalte.</string>
     <string name="text_editor_save_success">Gespeichert</string>
@@ -1391,6 +1390,8 @@
     <string name="file_job_older_version_title_format">Von „%1$s“ gibt es noch eine ältere Fassung</string>
     <string name="file_job_older_version_message_format">Sie liegt nach einer Unterbrechung im selben Ordner als „%1$s“. Dateien mit einem Punkt am Anfang siehst du nur, wenn versteckte Dateien angezeigt werden. Vergleiche beide und lösche die, die du nicht brauchst.</string>
     <string name="file_job_reason_root">Dieser Ordner gehört zu Android selbst. Er lässt sich nur auf einem Gerät mit Root-Zugriff öffnen.</string>
+    <string name="file_job_reason_pending_replacement">Ordo kann das Ersetzen dieser Datei nicht sicher abschließen. Prüfe beide Fassungen, bevor du die Datei in den Tresor verschiebst.</string>
+    <string name="vault_open_other_app">Darf eine andere App diese Datei aus dem Tresor lesen?</string>
     <string name="file_job_reason_in_use">Eine andere App schreibt noch in diese Datei. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
     <string name="file_job_reason_name">Dieser Name ist dort nicht erlaubt. Benenne die Datei um und versuche es dann erneut.</string>
     <string name="file_job_reason_full">Der Speicher ist voll. Schaffe etwas Platz und versuche es dann erneut.</string>

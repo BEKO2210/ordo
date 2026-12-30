@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.os.Binder
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -23,9 +24,11 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
 import androidx.core.view.descendants
 import androidx.core.view.isVisible
+import androidx.media3.session.MediaController
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import java.io.File
@@ -71,6 +74,7 @@ import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.audio.MiniPlayer
 import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.viewer.audio.MusicLauncherScreenTest.FakeMediaStore
 import me.zhanghai.android.files.viewer.audio.MusicTagEditorActivity
@@ -100,6 +104,7 @@ class ToolbarGeometryTest : NewDesignScreens() {
     private val seen = mutableSetOf<String>()
     private var start = 0f
     private var end = 0f
+    private var widthDp = 0
     private lateinit var configuration: String
 
     @Test fun classic360() = checkBars("classic", Look.PHONE_360)
@@ -109,11 +114,49 @@ class ToolbarGeometryTest : NewDesignScreens() {
     @Test fun new412() = checkBars("golden", Look.LIGHT)
     @Test fun newTablet() = checkBars("golden", Look.TABLET)
 
-    private fun checkBars(design: String, look: Look) = onEach(look) {
+    // Galaxy S21, 1080 px at 450 dpi. At this width changing just More from 40 to
+    // 48 dp used to cost the whole selection group. Also check a narrower window.
+    @Test fun musicSelectionOnNarrowPhones() {
+        start = 36f
+        end = 32f
+        for (qualifiers in listOf(Look.PHONE_320.qualifiers, "de-w384dp-h854dp-port-night-450dpi")) {
+            RuntimeEnvironment.setQualifiers(qualifiers)
+            prepare("golden")
+            for (scale in listOf(1f, 1.3f)) {
+                RuntimeEnvironment.setFontScale(scale)
+                configuration = "golden ${widthDp}dp $scale"
+                checkMusic()
+            }
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    private fun checkMusic() {
+        Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+        FakeMediaStore.songs = listOf("Lied", "Lied2").map { title ->
+            mapOf(MediaStore.Audio.Media.DATA to "/storage/emulated/0/$title.mp3", MediaStore.Audio.Media.TITLE to title,
+                MediaStore.Audio.Media.MIME_TYPE to "audio/mpeg", MediaStore.Audio.Media.DURATION to 180000L)
+        }
+        try {
+            screen<MusicLauncherActivity> {
+                idleMainUntil { findViewById<Toolbar>(R.id.toolbar).navigationIcon != null }
+            }
+        } finally {
+            FakeMediaStore.songs = emptyList()
+        }
+    }
+
+    private fun prepare(design: String) {
         Settings.DESIGN.putValue(design)
         val app = RuntimeEnvironment.getApplication()
+        widthDp = app.resources.configuration.screenWidthDp
         app.getSharedPreferences("onboarding", Context.MODE_PRIVATE).edit().putBoolean("done", true).commit()
         shadowOf(app).setComponentNameAndServiceForBindService(ComponentName(app, AudioPlaybackService::class.java), Binder())
+    }
+
+    private fun checkBars(design: String, look: Look) = onEach(look) {
+        prepare(design)
+        val app = RuntimeEnvironment.getApplication()
         if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
         }
@@ -194,17 +237,7 @@ class ToolbarGeometryTest : NewDesignScreens() {
             screen<MusicTagEditorActivity>(MusicTagEditorActivity.createIntent(app, listOf(File(root, "Lied.mp3").path))) {
                 findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSave).isVisible = true
             }
-            Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
-            FakeMediaStore.songs = listOf(mapOf(MediaStore.Audio.Media.DATA to "/storage/emulated/0/Lied.mp3",
-                MediaStore.Audio.Media.TITLE to "Lied", MediaStore.Audio.Media.MIME_TYPE to "audio/mpeg",
-                MediaStore.Audio.Media.DURATION to 180000L))
-            try {
-                screen<MusicLauncherActivity> {
-                    idleMainUntil { findViewById<Toolbar>(R.id.toolbar).navigationIcon != null }
-                }
-            } finally {
-                FakeMediaStore.songs = emptyList()
-            }
+            checkMusic()
             screen<AudioPlayerActivity>(AudioPlayerActivity.createSessionIntent(app))
             screen<VideoLauncherActivity> {
                 idleMainUntil { library != null }
@@ -271,6 +304,39 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 inspect("$name/dialog", it.window!!.decorView as ViewGroup, false)
             }
             val root = activity.window.decorView as ViewGroup
+            // Exercise the menus also with a folder, a playable local file or a non-empty list.
+            // No vault contents or real files are needed to lay out the conditional actions.
+            fun withAction(state: String, id: Int) {
+                val bar = activity.findViewById<Toolbar>(R.id.toolbar)
+                val item = bar.menu.findItem(id)
+                val previous = item.isVisible
+                item.isVisible = true
+                settle(activity)
+                measure("$name/$state", bar)
+                item.isVisible = previous
+            }
+            when (activity) {
+                is MusicLauncherActivity -> {
+                    withAction("album", R.id.actionEditAll)
+                    withAction("playlist", R.id.actionDeletePlaylist)
+                }
+                is AudioPlayerActivity -> if (!Settings.isNewDesign) withAction("local", R.id.actionFavorite)
+                is AnalysisActivity -> withAction("folder", R.id.action_open_folder)
+                is VaultActivity -> withAction("unlocked", R.id.action_lock)
+                is TrashActivity -> if (Settings.isNewDesign) withAction("nonempty", R.id.action_select)
+                is FileListActivity -> if (activity.intent.action == Intent.ACTION_OPEN_DOCUMENT_TREE) {
+                    val bar = activity.findViewById<Toolbar>(R.id.bottomToolbar)
+                    bar.menu.findItem(R.id.action_open).isVisible = false
+                    bar.menu.findItem(R.id.action_create).isVisible = true
+                    settle(activity)
+                    measure("$name/create", bar)
+                    bar.menu.clear()
+                    bar.inflateMenu(R.menu.file_list_paste)
+                    bar.menu.findItem(R.id.action_paste).setTitle(R.string.file_list_paste_action_move_here)
+                    settle(activity)
+                    measure("$name/paste", bar)
+                }
+            }
             if (activity is ImageEditorActivity) {
                 val row = activity.findViewById<LinearLayout>(R.id.toolRow)
                 if (row.orientation == LinearLayout.HORIZONTAL) measure("$name/toolRow", row, scrollable = true)
@@ -296,6 +362,14 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 val tools = if (Settings.isNewDesign) speed.parent.parent else speed.parent
                 measure("$name/tools", tools as ViewGroup)
             }
+            if (activity is TextEditorActivity && Settings.isNewDesign) {
+                // In the new design Save moves from the menu into the bar when the text changes.
+                val bar = activity.findViewById<Toolbar>(R.id.toolbar)
+                bar.menu.findItem(R.id.action_save).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                settle(activity)
+                check(bar.findViewById<View>(R.id.action_save)?.isShown == true)
+                measure("$name/withSave", bar)
+            }
             if (activity is TextEditorActivity || activity is PdfViewerActivity) {
                 activity.findViewById<View>(R.id.findBar)?.let {
                     activity.findViewById<View>(R.id.pagePane)?.isVisible = true
@@ -318,6 +392,26 @@ class ToolbarGeometryTest : NewDesignScreens() {
             }
             settle(activity)
             inspect("${name}Selection", activity.window.decorView as ViewGroup)
+            if (activity is MusicLauncherActivity) {
+                // With a live queue two more items compete for room in the same menu group.
+                val player = mockk<MediaController>(relaxed = true)
+                every { player.mediaItemCount } returns 1
+                val mini = activity.javaClass.getDeclaredMethod("getMiniPlayer").apply { isAccessible = true }.invoke(activity)
+                val controller = MiniPlayer::class.java.getDeclaredField("controller").apply { isAccessible = true }
+                controller.set(mini, player)
+                try {
+                    activity.toggleSelection("/storage/emulated/0/Lied2.mp3")
+                } finally {
+                    controller.set(mini, null)
+                }
+                settle(activity)
+                inspect("MusicQueued", root)
+                val menu = activity.findViewById<Toolbar>(R.id.toolbar).menu
+                check(menu.findItem(R.id.actionSelectionPlaylist).isVisible)
+                val count = activity.findViewById<TextView>(R.id.selectionCount)
+                assertEquals("2 ausgewählt", (count.contentDescription ?: count.text).toString())
+                check(count.isShown && count.width > 0 && count.layout.getLineEnd(0) == count.text.length)
+            }
         } finally {
             closeAll()
         }
@@ -351,6 +445,72 @@ class ToolbarGeometryTest : NewDesignScreens() {
     private fun View.isBarAction() = this is ImageButton || isOverflow() ||
         this is TextView && this !is EditText && (isClickable || parent is ActionMenuView)
 
+    // Direct controls in 0b4762a48, plus Play in Music and Search in PDF. A visible
+    // MenuItem can still be in the overflow. Only count views in the measured row.
+    private fun directActions(name: String): List<String> {
+        val modern = Settings.isNewDesign
+        val tablet = widthDp >= 600
+        return when (name) {
+            "FileList/toolbar", "FileListSelection/toolbar" -> if (modern) listOf("action_search")
+                else listOf("action_search", "action_view_sort")
+            "FileList/create" -> listOf("action_create")
+            "FileList/paste" -> listOf("action_paste")
+            "Analysis/folder" -> listOf("action_open_folder")
+            "Vault/unlocked" -> listOf("action_lock")
+            "Trash/nonempty" -> listOf("action_select")
+            "MusicLauncher/album", "MusicLauncher/playlist" -> buildList {
+                add("actionSearch")
+                if (widthDp >= 360) add(if (name.endsWith("/album")) "actionEditAll" else "actionDeletePlaylist")
+            }
+            "AudioPlayer/local" -> listOf("actionCast", "actionOutput", "actionSound", "actionFavorite")
+            "FileList/bottomToolbar" -> listOf("action_open")
+            "FileListSelection/overlayToolbar" -> if (modern) listOf("action_select_all") else emptyList()
+            "FileListSelection/selectionBar" -> listOf("selectionMoveButton", "selectionCopyButton",
+                "selectionShareButton", "selectionMoreButton", "selectionDeleteButton")
+            "PdfViewer/toolbar" -> listOf("darkButton", "searchButton")
+            "PdfViewer/find", "TextEditor/find" -> listOf("findPreviousButton", "findNextButton", "findCloseButton")
+            "Apps/toolbar", "Settings/toolbar", "TextLauncher/toolbar" -> listOf("action_search")
+            "TextEditor/toolbar" -> if (modern) emptyList() else listOf("action_save")
+            "TextEditor/withSave" -> listOf("action_save")
+            "Analysis/selection" -> listOf("deleteButton")
+            "TrashSelection/restoreDeleteBar", "VaultSelection/restoreDeleteBar" ->
+                listOf("restoreButton", "deletePermanentlyButton")
+            "Gallery/toolbar" -> if (modern) listOf("action_select_pictures", "action_search") else listOf("action_search")
+            "GallerySelection/toolbar" -> listOf(if (modern) "action_select_all" else "action_search")
+            "GallerySelection/selectionBar" -> listOf("selectionShareButton", "selectionDeleteButton",
+                if (modern) "selectionMoveButton" else "selectionMoreButton")
+            "ImageViewer/bottomBar" -> listOf("shareButton", "deleteButton") + if (modern) listOf("infoButton") else emptyList()
+            "ImageEditor/toolbar" -> listOf("action_undo", "action_redo", "action_export", "action_save") +
+                if (widthDp == 360) emptyList() else listOf("action_compare")
+            "ImageEditor/studioBar" -> listOf("studioClose", "studioUndo", "studioRedo", "studioSave", "studioMore")
+            "ImageEditor/tool" -> listOf("ImageButton", "BarLabel", "ImageButton")
+            "ImageEditor/toolRow" -> List(12) { if (modern) "StudioToolView" else "BarActionButton" }
+            "MusicTagEditor/toolbar" -> listOf("actionSave")
+            "MusicLauncher/toolbar" -> listOf("actionSearch")
+            "MusicLauncherSelection/toolbar" -> listOf("actionSelectionPlay", "actionSelectionPlaylist")
+            "MusicQueued/toolbar" -> listOf("actionSelectionPlay", "actionSelectionPlayNext",
+                "actionSelectionQueue") + if (widthDp == 320) emptyList() else listOf("actionSelectionPlaylist")
+            "AudioPlayer/toolbar" -> if (modern) emptyList() else listOf("actionCast", "actionOutput", "actionSound")
+            "AudioPlayer/dock" -> listOf("actionSound", "queueChip", "actionCast")
+            "VideoLauncher/toolbar" -> listOf("actionSearch", "actionSettings")
+            "VideoLauncherSelection/toolbar" -> listOf("actionPlaySelection", "actionShareSelection") +
+                if (tablet) listOf("actionTrashSelection") else emptyList()
+            "VideoPlayer/toolbar" -> listOf("actionCast", "actionSubtitles", "actionMore")
+            "VideoPlayer/tools" -> buildList {
+                addAll(listOf("speed", "resize", "repeat", "lock"))
+                if (!tablet) add("rotate")
+                if (!modern) addAll(listOf("previous", "next"))
+            }
+            "Home/searchCard" -> listOf("menuButton", "assistantButton", "moreButton")
+            "About/toolbar", "Analysis/toolbar", "Backup/toolbar", "BookmarkDirectoryList/toolbar",
+            "StandardDirectoryList/toolbar", "StorageList/toolbar", "AddLanSmbServer/toolbar",
+            "EditSmbServer/toolbar", "EditWebDavServer/toolbar", "EditFtpServer/toolbar", "EditSftpServer/toolbar",
+            "FtpServer/toolbar", "Legal/toolbar", "Trash/toolbar", "TrashSelection/toolbar", "Vault/toolbar",
+            "VaultSelection/toolbar", "ImageViewer/toolbar" -> emptyList()
+            else -> error("Missing direct actions for $name")
+        }
+    }
+
     private fun measure(name: String, bar: ViewGroup, scrollable: Boolean = false) {
         val source = if (bar.sourceLayoutResId > 0) bar.resources.getResourceEntryName(bar.sourceLayoutResId) else bar.javaClass.simpleName
         seen += "$source/${bar.label}"
@@ -366,6 +526,15 @@ class ToolbarGeometryTest : NewDesignScreens() {
         // Some tools wrap an ImageButton and a separate label in a single clickable column.
         val actions = if (scrollable || name == "VideoPlayer/tools") bar.children.filter { it.isShown }.toList()
             else bar.descendants.filter { it.isShown && it.isBarAction() }.toList()
+        val direct = actions.map { it.label }.toMutableList()
+        if (name == "VideoPlayer/tools") {
+            actions.filterIsInstance<ViewGroup>().forEach { column ->
+                direct += column.descendants.filter { it.isShown }.map { it.label }
+            }
+        }
+        for (expected in directActions(name)) {
+            if (!direct.remove(expected)) issues += "$expected missing from bar"
+        }
         if (name == "PdfViewer/toolbar") {
             check(actions.any { it.id == R.id.darkButton } && actions.any { it.isOverflow() } &&
                 actions.any { it is ImageButton && it.parent == bar })

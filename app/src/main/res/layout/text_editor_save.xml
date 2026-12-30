@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<me.zhanghai.android.files.ui.BarActionButton
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@id/action_save"
+    style="@style/Widget.Material3.Button.TextButton.Icon"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:maxLines="1"
+    android:minWidth="48dp"
+    android:minHeight="48dp"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="4dp"
+    android:text="@string/save"
+    android:textColor="?android:textColorPrimary"
+    android:textSize="12sp"
+    app:backgroundTint="@color/klang_segment_background"
+    app:icon="@drawable/save_icon_control_normal_24dp"
+    app:iconGravity="top"
+    app:iconPadding="0dp"
+    app:iconTint="?android:textColorPrimary" />
