@@ -31,7 +31,7 @@ class PdfPagesTest {
     @After
     fun tearDown() = unmockkAll()
 
-    /** Leaving the viewer while a page is drawn: PdfRenderer refuses to close then, which ended the app. */
+    /** Leaving the viewer while a page is drawn: closing the document under it ended the app. */
     @Test(timeout = 20_000)
     fun closingWaitsForThePageThatIsBeingDrawn() {
         val drawing = CountDownLatch(1)

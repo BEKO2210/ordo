@@ -2,11 +2,11 @@
 package me.zhanghai.android.files.viewer.pdf
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.ResultReceiver
 import android.os.SharedMemory
+import java.nio.ByteBuffer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -129,26 +129,20 @@ class PdfGuardTest {
     }
 
     @Test fun unavailableGuardNeverOpensTheEngine() {
-        var opened = false
-        val engine = object : PdfEngine {
-            override fun open(file: ParcelFileDescriptor): Int { opened = true; return 1 }
-            override fun pageSize(index: Int) = 10 to 20
-            override fun draw(bitmap: Bitmap) = Unit
-            override fun close() = Unit
-        }
+        val engine = FakePdfEngine()
         var available = false
         val worker = PdfWorker(engine) { if (available) PdfLimits(PdfMemory(80, 30), it) else null }
         fun open(file: ParcelFileDescriptor) = worker.run(0, file) { worker.open(file) }
         assertEquals(PDF_UNAVAILABLE, open(input()))
-        assertFalse(opened)
+        assertFalse(engine.opened)
         available = true
         assertEquals(1, open(input()))
-        assertTrue(opened)
+        assertTrue(engine.opened)
     }
 
     @Test fun measuringTheNextPageKeepsTheBudgetOfTheDrawnOne() {
         val asked = mutableListOf<Int>()
-        val worker = PdfWorker(AndroidPdfEngine()) { asked += it; PdfLimits(PdfMemory(80, 30), it) }
+        val worker = PdfWorker(FakePdfEngine()) { asked += it; PdfLimits(PdfMemory(80, 30), it) }
         listOf(0, 1000, 0, 400).forEach { worker.run(it, null) { 1 } }
         assertEquals(listOf(0, 1000, 1000, 1000), asked)
     }
@@ -187,31 +181,26 @@ internal open class FakePdfLink : IPdfService.Stub(), PdfLink {
     override fun close() { closed = true }
 }
 
-// Robolectric cannot start an isolated service. Keep the existing renderer shadows behind the same protocol.
-internal fun useShadowPdfService() {
-    val context = RuntimeEnvironment.getApplication()
-    val engine = AndroidPdfEngine()
+private class FakePdfEngine : PdfEngine {
+    var opened = false
+    override fun open(file: ParcelFileDescriptor): Int { opened = true; return 1 }
+    override fun pageSize(index: Int) = 10 to 20
+    override fun draw(pixels: ByteBuffer, width: Int, height: Int, color: Int) = Unit
+    override fun close() = Unit
+}
+
+// Robolectric cannot start an isolated service: a document of [count] pages behind the same protocol, none of them drawn.
+internal fun useFakePdfService(onPage: (Int) -> Unit = {}, count: () -> Int = { 120 }) {
     val link = object : FakePdfLink() {
-        override fun open(file: ParcelFileDescriptor, preview: Boolean, reply: ResultReceiver) {
-            engine.close()
-            reply.send(engine.open(file), null)
-        }
+        override fun open(file: ParcelFileDescriptor, preview: Boolean, reply: ResultReceiver) = reply.send(count(), null)
         override fun pageSize(index: Int, preview: Boolean, reply: ResultReceiver) {
-            try {
-                val (width, height) = engine.pageSize(index)
-                reply.send(width, Bundle().apply { putInt("height", height) })
-            } catch (_: IllegalStateException) {
-                reply.send(PDF_INVALID, null)
-            }
-        }
-        override fun release(reply: ResultReceiver) {
-            engine.close()
-            reply.send(1, null)
+            onPage(index)
+            reply.send(PDF_INVALID, null)
         }
     }
-    val client = PdfClient(PdfMarks(context)) { link }
+    val client = PdfClient(PdfMarks(RuntimeEnvironment.getApplication())) { link }
     io.mockk.mockkObject(PdfClient.Companion)
     io.mockk.every { PdfClient.get(any()) } returns client
 }
 
-internal fun resetShadowPdfService() = io.mockk.unmockkObject(PdfClient.Companion)
+internal fun resetFakePdfService() = io.mockk.unmockkObject(PdfClient.Companion)

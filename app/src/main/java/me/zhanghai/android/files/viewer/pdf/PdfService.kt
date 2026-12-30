@@ -3,8 +3,6 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.app.Service
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -12,6 +10,7 @@ import android.os.Process
 import android.os.ResultReceiver
 import android.util.Log
 import java.io.Closeable
+import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import me.zhanghai.android.files.BuildConfig
@@ -24,39 +23,8 @@ internal fun pdfTimeout(preview: Boolean) = if (preview) 2_000L else 5_000L
 internal interface PdfEngine : Closeable {
     fun open(file: ParcelFileDescriptor): Int
     fun pageSize(index: Int): Pair<Int, Int>
-    fun draw(bitmap: Bitmap)
-}
-
-internal class AndroidPdfEngine : PdfEngine {
-    private var document: PdfRenderer? = null
-    private var page: PdfRenderer.Page? = null
-
-    override fun open(file: ParcelFileDescriptor): Int {
-        val renderer = PdfRenderer(file)
-        document = renderer
-        return renderer.pageCount.also { require(it > 0) }
-    }
-
-    override fun pageSize(index: Int): Pair<Int, Int> {
-        page?.close()
-        page = null
-        val current = checkNotNull(document).openPage(index)
-        page = current
-        return current.width to current.height
-    }
-
-    override fun draw(bitmap: Bitmap) {
-        val current = checkNotNull(page)
-        page = null
-        current.use { it.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
-    }
-
-    override fun close() {
-        page?.close()
-        page = null
-        document?.close()
-        document = null
-    }
+    /** RGBA; the page measured last. */
+    fun draw(pixels: ByteBuffer, width: Int, height: Int, color: Int)
 }
 
 internal class PdfWorker(val engine: PdfEngine, private val guard: (Int) -> PdfLimits?) {
@@ -103,7 +71,7 @@ class PdfService : Service() {
             null
         }
     }
-    private val worker = PdfWorker(AndroidPdfEngine()) { bytes ->
+    private val worker = PdfWorker(PdfiumEngine()) { bytes ->
         start?.let { PdfLimits(it, bytes) }?.takeIf {
             PdfNative.limit(it.addressLimit, install = false)
         }
@@ -172,10 +140,7 @@ class PdfService : Service() {
 
         override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) =
             runJob("draw", preview, reply, bytes = pixelBytes(width, height)) {
-                writePixels(pixels, width, height) { bitmap ->
-                    bitmap.eraseColor(color)
-                    worker.engine.draw(bitmap)
-                }
+                writePixels(pixels, width, height) { worker.engine.draw(it, width, height, color) }
                 1
             }
 

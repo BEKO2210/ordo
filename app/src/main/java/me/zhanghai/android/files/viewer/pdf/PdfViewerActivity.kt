@@ -85,7 +85,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimedOut
 import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
-// Built-in PDF viewer on the platform PdfRenderer: swipe between pages, pinch to zoom.
+// Built-in PDF viewer; PDFium draws in a process of its own (PdfService): swipe between pages, pinch to zoom.
 class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener {
     private lateinit var binding: PdfViewerActivityBinding
 

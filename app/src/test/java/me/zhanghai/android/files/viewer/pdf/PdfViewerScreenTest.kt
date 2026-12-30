@@ -62,7 +62,7 @@ class PdfViewerScreenTest {
 
     @After
     fun tearDown() {
-        resetShadowPdfService()
+        resetFakePdfService()
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
     }
 

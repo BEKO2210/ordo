@@ -51,26 +51,17 @@ internal fun readPixels(width: Int, height: Int, draw: (Bundle) -> Unit): Bitmap
 }
 
 @Suppress("DEPRECATION")
-internal fun writePixels(pixels: Bundle, width: Int, height: Int, draw: (Bitmap) -> Unit) {
+internal fun writePixels(pixels: Bundle, width: Int, height: Int, draw: (ByteBuffer) -> Unit) {
     val bytes = pixelBytes(width, height)
-    fun write(buffer: ByteBuffer) {
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        try {
-            draw(bitmap)
-            bitmap.copyPixelsToBuffer(buffer)
-        } finally {
-            bitmap.recycle()
-        }
-    }
     if (Build.VERSION.SDK_INT >= 27) {
         checkNotNull(pixels.getParcelable<SharedMemory>("memory")).use {
             check(it.size == bytes)
             val buffer = it.mapReadWrite()
-            try { write(buffer) } finally { SharedMemory.unmap(buffer) }
+            try { draw(buffer) } finally { SharedMemory.unmap(buffer) }
         }
     } else {
         checkNotNull(pixels.getParcelable<ParcelFileDescriptor>("fd")).use {
-            mapped(it, bytes, true, ::write)
+            mapped(it, bytes, true, draw)
         }
     }
 }
