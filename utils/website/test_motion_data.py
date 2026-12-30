@@ -25,31 +25,20 @@ class MotionTest(unittest.TestCase):
         self.assertEqual(200, report["speed"])
         self.assertEqual(1000, report["frameSpeed"])
         with self.assertRaisesRegex(AssertionError, "exceeds 900"):
-            motion.check_trace(390, "gallery", trace)
+            motion.check_trace("gallery", trace)
 
-    def test_face_must_be_lit_before_exit_and_the_third_flick_must_pass(self):
-        def frame(t, width, top, light):
-            return [t, 0, 0, 0, [[0, 0, width, width, 1]],
-                    [top, top+width, round(light*1.6, 1), top+.30*width, light]]
+    def test_one_swipe_passes_the_photo_and_stops_playback(self):
+        def frame(t, y, top, playing):
+            return [t, y, 0, 0, [[0, 0, 300, 400, 1]], [top, top+400, 0, playing, 0]]
 
-        frames = [frame(0, 200, 600, 0), frame(50, 201, 500, 0),
-                  frame(1250, 300, 30, .02), frame(2550, 300, 30, .72),
-                  frame(2600, 300, -80, .75), frame(2620, 300, -110, .76),
-                  frame(3850, 300, -350, 1), frame(4900, 300, -1500, 1)]
+        frames = [frame(0, 0, 100, True), frame(50, 400, -300, True),
+                  frame(100, 800, -700, False)]
         trace = dict(names=["frame"], frames=frames)
         motion.summary(trace)
-        motion.check_trace(390, "pass", trace)
-        frames[3] = frame(2550, 300, 30, .599)
-        with self.assertRaisesRegex(AssertionError, "after two flicks"):
-            motion.check_trace(390, "pass", trace)
-        frames[4] = frame(2600, 300, -80, .599)
-        with self.assertRaisesRegex(AssertionError, "Face still dark"):
-            motion.check_trace(390, "pass", trace)
-        frames[3] = frame(2550, 300, 30, .72)
-        frames[4] = frame(2600, 300, -80, .75)
-        frames[6] = frame(3850, 300, -290, 1)
-        with self.assertRaisesRegex(AssertionError, "Third flick"):
-            motion.check_trace(390, "pass", trace)
-        frames[1][0] = 100
-        with self.assertRaisesRegex(AssertionError, "Late first movement"):
-            motion.check_trace(390, "pass", trace)
+        motion.check_trace("pass", trace)
+        frames[-1][-1][3] = True
+        with self.assertRaisesRegex(AssertionError, "still running"):
+            motion.check_trace("pass", trace)
+        frames[1] = frame(50, 400, 100, True)
+        with self.assertRaisesRegex(AssertionError, "stuck"):
+            motion.check_trace("pass", trace)

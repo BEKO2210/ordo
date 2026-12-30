@@ -19,13 +19,26 @@ def check(browser, lang, width, script, reduced):
     page.goto(BASE + ('bilder.html' if lang == 'de' else 'en/photos.html'))
     page.evaluate('document.fonts.ready')
     root = page.locator('.portrait')
-    if not script or reduced:
-        root.scroll_into_view_if_needed()
-        assert 'live' not in root.get_attribute('class').split()
+    root.locator('.lightbox').scroll_into_view_if_needed()
+    button = root.locator('.playback')
+    if not script:
+        assert not button.is_visible()
         assert not root.locator('.ruler').is_visible()
         for photo in ('.before', '.after'):
             root.locator(photo).evaluate('img => img.decode()')
             assert root.locator(photo).evaluate("img => getComputedStyle(img).opacity === '1'")
+    else:
+        button.wait_for()
+        play, pause = ('Abspielen', 'Anhalten') if lang == 'de' else ('Play', 'Pause')
+        assert button.bounding_box()['height'] >= 48
+        assert button.inner_text() == (play if reduced else pause)
+        if reduced:
+            assert root.locator('.after').evaluate("img => getComputedStyle(img).opacity === '1'")
+            assert 'is-active' not in root.get_attribute('class')
+        button.press('Space')
+        assert button.inner_text() == (pause if reduced else play)
+        button.press('Enter')
+        assert button.inner_text() == (play if reduced else pause)
     tools = page.locator('.edit-tools fieldset')
     tools.scroll_into_view_if_needed()
     labels = tools.locator(':scope > label')
