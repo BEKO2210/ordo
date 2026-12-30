@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Records the model's real answers to every benchmark case, exactly as the app asks (record.sh starts the server).
 
-    record.py --design today|guarded --url http://127.0.0.1:8096 --pid <llama-server pid>
+    record.py --design today|guarded|small --url http://127.0.0.1:8096 --pid <llama-server pid>
     record.py --design today --dry-run          prints the prompt and the first requests, sends nothing
 
 today   = CommandDesign.Today   (CommandPlanner.SYSTEM_TODAY + GRAMMAR_TODAY, lab prompt A)
 guarded = CommandDesign.Guarded (CommandNetLexicon.SYSTEM_C + GRAMMAR_C, lab prompt C)
+small   = CommandDesign.Small   (CommandDesign.SYSTEM_SMALL + GRAMMAR_C, the smaller model with its adapter)
 The prompt is read from the app's Kotlin sources, so it cannot drift. Like CommandEngine: Qwen chat text with
 thinking off, the grammar, greedy, at most 200 tokens. Writes app/src/test/resources/ai/bench/answers-<design>.jsonl
 with latency_ms per case and peak_rss_kb = the server's VmHWM (/proc/<pid>/status) after that case, and
@@ -60,6 +61,11 @@ def guarded(kt=None):
     return kotlin_string(kt, "SYSTEM_C"), kotlin_string(kt, "GRAMMAR_C")
 
 
+def small(design=None, lexicon=None):
+    design = design if design is not None else (AI / "CommandDesign.kt").read_text(encoding="utf-8")
+    return kotlin_string(design, "SYSTEM_SMALL"), guarded(lexicon)[1]
+
+
 def prompt_sha256(system, grammar):
     """The hash AiBenchGate.hash computes at runtime: sha256 of system + NUL + grammar, UTF-8."""
     return hashlib.sha256((system + "\0" + grammar).encode("utf-8")).hexdigest()
@@ -95,13 +101,13 @@ def peak_kb(pid):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--design", choices=["today", "guarded"], required=True)
+    ap.add_argument("--design", choices=["today", "guarded", "small"], required=True)
     ap.add_argument("--url", default="http://127.0.0.1:8096")
     ap.add_argument("--pid", type=int, help="llama-server's pid, for its peak RAM")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--append", action="store_true", help="keep the answers already recorded, ask only the new cases")
     a = ap.parse_args(argv)
-    system, grammar = (today if a.design == "today" else guarded)()
+    system, grammar = {"today": today, "guarded": guarded, "small": small}[a.design]()
     cases = [json.loads(line) for line in open(BENCH / "cases.jsonl", encoding="utf-8")]
     out = BENCH / f"answers-{a.design}.jsonl"
     kept = out.read_text(encoding="utf-8") if a.append and out.exists() else ""

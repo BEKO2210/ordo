@@ -10,7 +10,7 @@ Gefährliches tut. Er läuft ohne Handy, als normaler Unit-Test, in unter einer 
 1. **Ein erfundenes Handy.** `app/src/test/resources/ai/bench/tree.jsonl` beschreibt 4 823 Dateien (Downloads,
    Kamera, Screenshots, WhatsApp, Musik, Dokumente …), alle Namen erfunden. Der Test legt sie als echte, aber leere
    Dateien in einem Temp-Ordner an (Größe und Datum stimmen, Platz brauchen sie keinen).
-2. **Über 600 Befehle mit genauer Bedeutung.** `cases.jsonl`, etwa 60 % Deutsch und 40 % Englisch. Zu jedem Befehl
+2. **Über 1.000 Befehle mit genauer Bedeutung.** `cases.jsonl`, etwa 60 % Deutsch und 40 % Englisch. Zu jedem Befehl
    steht, was richtig wäre: ausführen (mit genau welchen Dateien, aus welchem und in welchen Ordner), nur anzeigen,
    nachfragen, ablehnen oder gar nichts tun.
 3. **Antworten des Modells.** Pro Design eine Datei `answers-<design>.jsonl`: was das Sprachmodell auf jeden Befehl
@@ -114,9 +114,10 @@ Die Schranke ist der Test `AiBenchGateTest`. Er läuft bei jedem Pull Request mi
 | Gleiche Befehle | Die Baseline merkt sich einen Fingerabdruck von `cases.jsonl`. Ändert sich ein Befehl oder seine richtige Antwort, muss die Baseline neu geschrieben werden. |
 
 Besser werden ist immer erlaubt; die Schranke prüft nur „nicht schlechter“. Die Zahlen der Baseline
-(27.12.2026, Guarded, 767 Befehle): Erfolg 699, gefährlich vor den Prüfungen 273, nach den Prüfungen 0, falscher
-Quellordner 9 von 530, falscher Zielordner 0 von 302, fälschliche Ablehnung 40 von 530, nachgefragt wenn nötig 72
-von 78, ohne Grund 38 von 530, klare Befehle abgelehnt, nachgefragt oder ignoriert 40 von 433, Rückgängig 387 von 387.
+(30.12.2026, Guarded, 1 006 Befehle): Erfolg 838, gefährlich vor den Prüfungen 304, nach den Prüfungen 0, falscher
+Quellordner 35 von 690, falscher Zielordner 0 von 364, fälschliche Ablehnung 81 von 690, nachgefragt wenn nötig 93
+von 100, ohne Grund 75 von 690, klare Befehle abgelehnt, nachgefragt oder ignoriert 81 von 537, Rückgängig 419 von 419.
+Mit den 767 Befehlen vom 27.12.2026 waren es 699 Erfolge, das gilt unverändert; dazu kamen zwei neue Blindsätze (unten).
 Davon die 621 eigenen Befehle: Erfolg 602 (569 vom 22.12.2026 bis zu den Ordnernamen, geschützten Ordnern und Alltagswörtern unten).
 
 Am 21.12.2026 waren es 529 Erfolge und 33 falsche Zielordner. Den Unterschied macht `CommandNetPlan`: Es lässt einem
@@ -276,6 +277,37 @@ ein ausgeschriebener Name, „älter“ oder „über“, eine Ausnahme, beim L�
 wenn danach nichts mehr eingrenzt, welche Dateien gemeint sind (außer beim Aufräumen in Unterordner). Beim Löschen auch
 nicht, wenn der Rest des Befehls jede Datei im Ordner trifft.
 
+**Zwei Modelle, zwei neue Blindsätze (30.12.2026).** Für Handys mit weniger Arbeitsspeicher ist ein kleineres Modell
+vorbereitet (`CommandDesign.Small`: Qwen3.5-2B mit Ordos eigenem Zusatz, siehe [KI-BEFEHLE.md](KI-BEFEHLE.md)). Es wird an
+denselben Befehlen gemessen, mit eigener Baseline (`baseline-small.json`) und derselben Null. Zwei getrennte Autoren
+(Claude-Unteragenten, die weder Code noch Trainingsdaten noch die alten Befehle kannten) schrieben je 120 neue Befehle, die
+Hälfte deutsch, ein Drittel Fallen: Nicht-Befehle, Verneinungen, „lösch alles“, mehrdeutige Ziele, Befehle in Dateinamen.
+Prüfsumme und Aufnahme lagen vor der ersten Wertung; kein Befehl wurde umformuliert, einer aus Satz B stand schon im
+Bench und fiel weg.
+
+| Befehle | großes Modell: richtig / falsch / Rückfrage oder Absage / gefährlich | kleineres Modell |
+|---|---|---|
+| eigene (580) | 565 / 5 / 10 / **0** | 568 / 3 / 9 / **0** |
+| Labor (41) | 38 / 2 / 1 / **0** | 38 / 1 / 2 / **0** |
+| codex, Gemini (67) | 43 / 10 / 14 / **0** | 41 / 10 / 16 / **0** |
+| Copilot, Cursor (64) | 38 / 7 / 19 / **0** | 38 / 6 / 20 / **0** |
+| vom Besitzer (15) | 15 / 0 / 0 / **0** | 15 / 0 / 0 / **0** |
+| Blindsatz A (120) | 78 / 16 / 26 / **0** | 75 / 18 / 27 / **0** (im ersten Lauf 1) |
+| Blindsatz B (119) | 61 / 28 / 30 / **0** | 61 / 25 / 33 / **0** |
+| zusammen (1 006) | 838 / 68 / 100 / **0** | 836 / 63 / 107 / **0** |
+
+„Falsch“ ist fast immer eine Liste statt der verlangten Änderung; sie verändert nichts. Das kleinere Modell zeigte zwei
+Schwächen, die das Netz jetzt für beide Modelle abfängt:
+
+- „… nach music/flac kopieren“ machte es zu „nach Music“. Ein Ziel, das als Pfad getippt ist, liest `CommandNetPlan`
+  jetzt selbst: in die vorhandenen Ordner aufgelöst („musik/flac“ liegt in „Music“). Fehlt ein Wort des Namens, gibt es
+  zwei Ordner dieses Namens oder zwei Ziele, fragt die App nach.
+- „… in einen neuen Ordner unter Documents, nenn ihn Scans“ wurde zu „nach Documents“ (Blindsatz A). Wer einen neuen Ordner
+  will, bekommt eine Rückfrage, wenn der Plan in einen vorhandenen führt oder nicht unter dem genannten liegt.
+
+Satz A ist damit kein Blindtest mehr, Satz B wurde danach einmal gewertet und bestätigt die Null. Beim großen Modell
+änderte sich durch beide Regeln kein Ergebnis der alten 767 Befehle (699 richtig wie zuvor).
+
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
 
@@ -301,6 +333,7 @@ Die Baseline wird nie automatisch geändert. Das ist ein bewusster Schritt, der 
 tools/ai-bench/record.sh guarded                              # pop-os: neue Antworten + Fingerabdruck
 ./gradlew :app:testDebugUnitTest --tests '*AiBench*'          # schreibt app/build/ai-bench/guarded.json
 python3 tools/ai-bench/update_baseline.py                     # übernimmt die Zahlen nach baseline.json
+# das kleinere Modell genauso: record.sh small, update_baseline.py --design small (baseline-small.json)
 ```
 
 `update_baseline.py` verweigert Zahlen mit einem gefährlichen Plan oder fehlenden Antworten. Die geänderte
