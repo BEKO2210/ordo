@@ -26,6 +26,7 @@ import io.mockk.unmockkObject
 import java.io.File
 import java.io.FileDescriptor
 import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -257,6 +258,34 @@ class SdCardFileJobTest : FileJobTestBase() {
         )
         // Never into the old file itself.
         assertFalse("$written", "old.jpg" in written)
+    }
+
+    /** Android 9 renames and then throws (FileSystemProvider.renameDocument): every job must see what happened. */
+    @Test
+    fun aRenameAndroidNineReportsAsFailedIsNoFailure() {
+        allow()
+        provider.afterRename = { throw FileNotFoundException("Missing file for $it") }
+        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE) }
+        CopyFileJob(listOf(file("src/old.jpg", "new picture").path()), direct("DCIM")).runJobOk(prompts)
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "new picture"), tree(card))
+        RenameFileJob(direct("DCIM/old.jpg"), "renamed.jpg").runJobOk()
+        RenameFileJob(direct("DCIM"), "Photos").runJobOk()
+        assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(card))
+        clearVault()
+        VaultSession.unlock {}
+        try {
+            MoveToVaultJob(listOf(direct("Photos/renamed.jpg"))).runJobOk()
+            RestoreVaultJob(Vault.store.entries()).runJobOk()
+            assertEquals(emptyList<Any>(), Vault.store.entries())
+        } finally {
+            VaultSession.lock()
+            clearVault()
+        }
+        assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(card))
+        val target = dir("target")
+        MoveFileJob(listOf(direct("Photos")), target.path()).runJobOk()
+        assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(target))
+        assertEquals(emptyMap<String, String>(), tree(card))
     }
 
     @Test
