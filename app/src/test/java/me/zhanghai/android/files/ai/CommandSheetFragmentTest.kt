@@ -830,7 +830,7 @@ class CommandSheetFragmentTest {
         }
         waitForMessage(R.string.ai_start_failed_title)
         val message = text(R.id.messageText)
-        assertTrue(message, "1.8" in message && "2.7" in message)
+        assertTrue(message, "1.8" in message && "3.2" in message)
         assertTrue(shown(R.id.retryButton))
     }
 

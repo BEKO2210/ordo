@@ -196,10 +196,20 @@ object CommandEngine {
     }
 
     private fun close() {
-        if (engine != null) Log.i(TAG, "model unloaded")
-        engine?.close()
+        val loaded = engine ?: return
         engine = null
+        // Only a debug build reads the numbers: e2e/ai-memory.sh checks that the memory really comes back.
+        val before = if (BuildConfig.DEBUG) memory() else ""
+        val started = SystemClock.elapsedRealtime()
+        loaded.close()
+        Log.i(TAG, "model unloaded in ${SystemClock.elapsedRealtime() - started} ms" + if (BuildConfig.DEBUG) ", $before -> ${memory()}" else "")
     }
+
+    /** This process' own memory and the file pages it has in, as the kernel counts them. */
+    private fun memory(): String = runCatching {
+        File("/proc/self/status").readLines().filter { it.startsWith("RssAnon") || it.startsWith("RssFile") }
+            .joinToString(" ") { line -> line.substringBefore(':') + " " + line.filter(Char::isDigit).toLong() / 1024 + " MB" }
+    }.getOrDefault("")
 
     private const val TAG = "CommandEngine"
     private const val CONTEXT_SIZE = 2048

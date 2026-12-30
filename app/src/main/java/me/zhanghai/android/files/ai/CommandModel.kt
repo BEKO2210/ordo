@@ -52,16 +52,17 @@ object CommandModel {
     // above 10 GB, of "8 GB" phones below, so smaller phones stay off until one is measured (docs/KI-BEFEHLE.md).
     const val MIN_RAM = 10_000_000_000L
 
-    // The smaller model: "8 GB" phones (totalMem about 7.5 GB). Its peak was 2.2 GB on a PC and 3.3 GB on a Pixel (as
-    // Q4_K_M, docs/KI-BEFEHLE.md); of 7.5 GB that leaves 4 GB for Android and the other apps, of a "6 GB" phone's 5.5 GB
+    // The smaller model: "8 GB" phones (totalMem about 7.5 GB). Its peak was 2.9 GB of PSS for the whole app on the Tab
+    // S9 Ultra (docs/KI-BEFEHLE.md); of 7.5 GB that leaves more than 4 GB for Android and the other apps, of a "6 GB" phone's 5.5 GB
     // only 2, so those stay off until one is measured with e2e/ai-memory.sh (then 5_000_000_000L).
     const val MIN_RAM_SMALL = 7_000_000_000L
     // Measured with e2e/ai-memory.sh before it was turned on. False leaves the AI to devices from MIN_RAM on.
     const val SMALL_RELEASED = true
 
     // What loading takes for good: weights rearranged for the CPU, the context and the saved prompt. The model file itself is
-    // mapped, Android can drop those pages. Measured on a PC (30.12.2026): 2.2 GB and 1.0 GB, plus 0.5 GB to spare.
-    internal const val WORK_BYTES = 2_700_000_000L
+    // mapped, Android can drop those pages. Tab S9 Ultra, 30.12.2026 (e2e/ai-memory.sh): 2.9 GB and 1.1 GB of the app's own
+    // memory on top of the 0.4 GB it has without a model, plus 0.3 to 0.4 GB to spare.
+    internal const val WORK_BYTES = 3_200_000_000L
     internal const val WORK_BYTES_SMALL = 1_500_000_000L
 
     const val SPARE_SPACE = 500_000_000L

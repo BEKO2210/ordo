@@ -95,7 +95,14 @@ measure() {
     # Android asks for memory back: the model goes, the app stays, and the next command loads it again.
     a logcat -c; a shell am send-trim-memory "$PKG" RUNNING_CRITICAL
     check "$label: the model is unloaded when memory gets short" wait_log "model unloaded" 60
-    sleep 2; echo "  PSS after unloading: $(mb "$(pss)") MB"
+    echo "  $(log | grep -oE 'model unloaded.*' | tail -1); process $(pid)"
+    # Some screens load pictures meanwhile: look for half a minute before calling it a leak, and say what it is made of.
+    local gone=; for i in 3 6 9 12 15 18 21 24 27 30; do
+        sleep 3; echo "  after about $i s: PSS $(mb "$(pss)") MB, anonymous $(mb "$(status_kb RssAnon)") MB, file pages $(mb "$(status_kb RssFile)") MB"
+        [ "$(status_kb RssAnon)" -lt 1000000 ] && { gone=1; break; }
+    done
+    check "$label: its memory comes back" test -n "$gone"
+    [ -n "$gone" ] || { a shell dumpsys meminfo "$PKG" | sed -n '/App Summary/,/TOTAL/p'; log | tail -5; echo "  in front: $(top)"; }
     if [ "$design" = small ]; then
         a shell am force-stop "$PKG"; a logcat -c; open_sheet; wait_log "prompt (read|state restored)" 300
         a shell input keyevent HOME
