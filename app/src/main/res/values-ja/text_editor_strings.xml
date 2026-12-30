@@ -61,6 +61,10 @@
     <string name="text_home_code">コードとデータ</string>
     <string name="text_home_logs">ログ</string>
     <string name="text_home_all">すべて</string>
+    <string name="text_home_all_texts">すべてのテキスト</string>
+    <string name="text_home_show_all">すべて表示</string>
+    <string name="text_home_less">表示を減らす</string>
+    <string name="text_home_descending">降順</string>
     <string name="text_home_folders">フォルダー</string>
     <string name="text_home_edited">最近編集したもの</string>
     <string name="text_home_line">%1$s 行目</string>

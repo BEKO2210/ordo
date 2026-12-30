@@ -61,6 +61,10 @@
     <string name="text_home_code">代码和数据</string>
     <string name="text_home_logs">日志</string>
     <string name="text_home_all">全部</string>
+    <string name="text_home_all_texts">所有文本</string>
+    <string name="text_home_show_all">显示全部</string>
+    <string name="text_home_less">收起</string>
+    <string name="text_home_descending">降序</string>
     <string name="text_home_folders">文件夹</string>
     <string name="text_home_edited">最近编辑</string>
     <string name="text_home_line">第 %1$s 行</string>

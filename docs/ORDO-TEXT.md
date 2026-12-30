@@ -8,6 +8,13 @@ Editor selbst arbeitet, steht in [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.
 
 **Startseite, von oben nach unten:**
 
+Die Auswahl für alle Texte, Notizen, Code und Daten, Protokolle und Ordner bleibt beim Scrollen unter dem Titel. Bei wenig Platz verteilt sie sich auf mehrere Zeilen.
+„Nicht gespeichert“ und „Zuletzt bearbeitet“ zeigen zunächst je drei Einträge. „Alle anzeigen“ klappt den jeweiligen Abschnitt auf. Ungespeicherte Texte erscheinen nur im ersten der beiden Abschnitte.
+„Alle Texte“ zählt die Dateien und lässt sich nach Name, Änderungsdatum, Typ oder Größe auf- und absteigend sortieren.
+
+Ordo Text übernimmt Design und Farbe von Ordo. In den Einstellungen von Ordo Text lässt sich eine eigene Farbe wählen und mit „Wie Ordo“ zurücksetzen.
+Die Farbe gilt auch für die Schreibmarke, die Auswahl und den Umschalter „Text | Formatiert“.
+
 - **Nicht gespeichert:** Texte, deren Editor ohne Speichern verlassen wurde, auch wenn ihre Karte weggewischt wurde. Ein Tipp holt sie samt Zeile zurück, langes
   Drücken bietet „Verwerfen“. Haben mehrere Fenster in dieselbe Datei geschrieben, steht jeder Text für sich da; keins ersetzt oder löscht den eines anderen.
   Hat sich die Datei seitdem geändert oder ist nicht sicher, zu welcher Datei ein Text gehört, fragt Ordo; beide bleiben. Gesichert wird auch während des Schreibens:
@@ -30,7 +37,7 @@ Dateiliste nach Ordner und Namen; eine vorhandene Datei wird nur geöffnet, nie 
   zwei Finger, „Größer“ und „Kleiner“ unter „Mehr“ oder das Menü.
 - **„Text | Formatiert“** steht oben bei Dateien, die eine zweite Ansicht haben: Markdown gelesen, JSON und XML eingerückt und farbig, CSV und TSV als Tabelle. „Formatiert“ ändert
   die Datei nie; nur ein angetippter Haken in Markdown ist eine Änderung wie eine getippte. JSON und XML mit Fehlern erscheinen, wie sie sind. Von einer Tabelle stehen dort die ersten 2.000
-  Zeilen. Ordo merkt sich je Datei, was zuletzt offen war. Eine neue Markdown-Datei mit mehr als 1.500 Zeichen öffnet „Formatiert“: So lange Texte tippt man meist an, um sie zu lesen. Kurze
+  Zeilen. Bei zu vielen Tabellenzellen oder zu großen Einrückungen zeigt Ordo den Quelltext. Ordo merkt sich je Datei, was zuletzt offen war. Eine neue Markdown-Datei mit mehr als 1.500 Zeichen öffnet „Formatiert“: So lange Texte tippt man meist an, um sie zu lesen. Kurze
   Notizen, Code und Daten öffnen als Text.
 - **Unten** erscheint beim Schreiben eine feste Leiste mit höchstens fünf Plätzen, jeder mit Zeichen und Wort (auf großen Bildschirmen dazu Rückgängig und Wiederholen). Alles Übrige öffnet „Mehr“ als
   Feld darüber.

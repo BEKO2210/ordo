@@ -228,15 +228,20 @@ object Settings {
         R.string.pref_key_video_accent_custom_color, R.string.pref_default_value_accent_custom_color
     )
 
-    /** The colour setting that belongs to ACCENT, MUSIC_ACCENT or VIDEO_ACCENT. */
+    val TEXT_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
+        R.string.pref_key_text_accent_custom_color, R.string.pref_default_value_accent_custom_color
+    )
+
+    /** The colour setting that belongs to Ordo or a built-in app. */
     fun customColorOf(accent: SettingLiveData<String>): SettingLiveData<String> = when (accent) {
         MUSIC_ACCENT -> MUSIC_ACCENT_CUSTOM_COLOR
         VIDEO_ACCENT -> VIDEO_ACCENT_CUSTOM_COLOR
+        TEXT_ACCENT -> TEXT_ACCENT_CUSTOM_COLOR
         else -> ACCENT_CUSTOM_COLOR
     }
 
     /**
-     * Ordo Musik's and Ordo Video's own accent: "ordo" (same as Ordo, the default), one of ACCENT's presets, or
+     * Each app's own accent: "ordo" (same as Ordo, the default), one of ACCENT's presets, or
      * CustomAccent.VALUE with the app's own colour.
      */
     val MUSIC_ACCENT: SettingLiveData<String> =
@@ -244,6 +249,9 @@ object Settings {
 
     val VIDEO_ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_video_accent, R.string.pref_default_value_app_accent)
+
+    val TEXT_ACCENT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_text_accent, R.string.pref_default_value_app_accent)
 
     /** Ordo Video's settings page (settings_video.xml); what the values mean: viewer/video/VideoPrefs.kt. */
     val VIDEO_END: SettingLiveData<String> =

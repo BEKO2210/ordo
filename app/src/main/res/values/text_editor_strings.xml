@@ -61,6 +61,10 @@
     <string name="text_home_code">Code and data</string>
     <string name="text_home_logs">Logs</string>
     <string name="text_home_all">All</string>
+    <string name="text_home_all_texts">All texts</string>
+    <string name="text_home_show_all">Show all</string>
+    <string name="text_home_less">Show less</string>
+    <string name="text_home_descending">Descending</string>
     <string name="text_home_folders">Folders</string>
     <string name="text_home_edited">Last edited</string>
     <string name="text_home_line">Line %1$s</string>

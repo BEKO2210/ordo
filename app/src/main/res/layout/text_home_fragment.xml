@@ -23,9 +23,23 @@
             android:layout_width="match_parent"
             android:layout_height="?actionBarSize"
             app:popupTheme="?actionBarPopupTheme" />
+
+        <!-- The video folder chips in the gallery's fixed app bar. Wrap instead of scrolling sideways. -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/kinds"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:paddingBottom="@dimen/phi_5"
+            android:visibility="gone"
+            app:chipSpacingVertical="0dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
     <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
+        android:id="@+id/listFrame"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -79,14 +93,15 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom">
 
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/newButton"
-                android:contentDescription="@string/text_home_new"
+                android:text="@string/text_home_new"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/screen_edge_margin"
-                android:src="@drawable/add_icon_white_24dp"
-                android:theme="?actionBarTheme" />
+                app:icon="@drawable/add_icon_white_24dp" />
         </FrameLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

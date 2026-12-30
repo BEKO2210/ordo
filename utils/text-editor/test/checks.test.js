@@ -59,6 +59,8 @@ test("XML: tags that do not end or never began", () => {
 })
 
 test("a file made to be slow, or a very large one, is let be", () => {
+  assert.deepEqual(problems("a.xml", "<a>".repeat(30000) + "</a>".repeat(30000)), [])
+  assert.equal(problems("a.xml", "<a>".repeat(30000) + "</b>".repeat(30000)).length, 20)
   for (const [name, text] of [["a.json", "[".repeat(290000)], ["a.xml", "<a>".repeat(90000)], ["a.java", "(".repeat(290000)], ["a.xml", "<!--".repeat(70000)],
     ["a.json", " ".repeat(400000) + "x"]]) {
     const start = performance.now()

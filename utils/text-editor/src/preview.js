@@ -25,6 +25,7 @@ const STYLE = `
 html { background: var(--paper); color: var(--text); font: var(--size)/1.6 sans-serif; -webkit-text-size-adjust: none }
 body { box-sizing: border-box; margin: 0; padding: var(--top) var(--right) calc(var(--top) * 2) var(--left);
   overflow-wrap: anywhere }
+::selection { color: var(--text); background-color: var(--mark) }
 body > :first-child { margin-top: 0 }
 h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.4em 0 .5em }
 h1 { font-size: 1.7em } h2 { font-size: 1.4em } h3 { font-size: 1.2em } h4, h5, h6 { font-size: 1em }
@@ -88,6 +89,8 @@ function putCode(parent, code, language) {
  */
 function fitColumns(table) {
   const rows = [...table.querySelectorAll("tr")], heads = [...(rows[0]?.children ?? [])]
+  // Bound the rectangular scan even for a very wide first row followed by short rows.
+  if (heads.length * rows.length > 50000) return
   heads.forEach((head, i) => {
     let longest = 2
     for (const { children } of rows) for (const word of (children[i]?.textContent ?? "").split(/\s+/)) longest = Math.max(longest, word.length)
@@ -180,7 +183,15 @@ export function createPreview({ parent, nonce, toggle, follow }) {
   inside.addEventListener("error", event => { if (event.target.tagName == "IMG") missing(event.target) }, true)
 
   function putRows(page, text, { label, words }) {
-    const table = inside.createElement("table"), { rows, isAll } = rowsOf(text, label, MAX_ROWS)
+    const parsed = rowsOf(text, label, MAX_ROWS)
+    if (!parsed) {
+      const source = inside.createElement("pre")
+      source.className = "source"
+      source.textContent = text
+      page.append(source)
+      return
+    }
+    const table = inside.createElement("table"), { rows, isAll } = parsed
     rows.forEach((cells, i) => {
       const row = inside.createElement("tr")
       table.append(row)

@@ -39,6 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
@@ -72,7 +74,9 @@ import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 
-class TextEditorActivity : AppActivity(), PageActivity {
+class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
+    override val appAccent get() = Settings.TEXT_ACCENT
+
     private lateinit var fragment: TextEditorFragment
     private var internalLaunch = false
     private var validationAccepted = false

@@ -5,6 +5,10 @@ import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileSortOptions
+import me.zhanghai.android.files.filelist.FileSortOptions.By
+import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -105,7 +109,7 @@ class TextLibraryTest {
     /** What Ordo itself puts beside pictures and for links is no text of anybody; one that was typed into and not saved stays in sight. */
     @Test
     fun ordosOwnFilesAreNoTexts() {
-        val own = listOf("a.jpg.ordo-edit.json", "a.jpg.ordo-edit.json.bak", "Ziel.ordolink", "ZIEL.ORDOLINK").map { file(it) }
+        val own = listOf("a.jpg.ordo-edit.json", "a.jpg.ordo-edit.json.bak", "b.jpg.ORDO-EDIT.JSON", "Ziel.ordolink", "ZIEL.ORDOLINK").map { file(it) }
         val texts = listOf("ordo-edit.json", "ordolink.txt", "a.json").map { file(it) }
         FakeMedia.rows = (own + texts).map { row(it, "text/plain") }
         assertEquals(texts.map { it.name }.toSet(), TextLibrary.texts(context).map { it.name }.toSet())
@@ -117,6 +121,25 @@ class TextLibraryTest {
         } finally {
             forget(own[0])
         }
+    }
+
+    @Test
+    fun thePreviewsKeepEveryDraftAndLeaveTheIndexSortable() {
+        val files = listOf("a10.txt", "a2.txt", "z.kt").mapIndexed { i, name ->
+            TextFile("/docs/$name", TextKind.of(name, null)!!, 3L - i, i.toLong())
+        }
+        val drafts = (1..5).map { TextFile(files[0].path, TextKind.NOTES, 0, 0, it, "draft$it") }
+        val edited = (0..5).map { TextFile(if (it == 0) files[0].path else "/docs/$it.txt", TextKind.NOTES, 0, 0, it) }
+        val library = TextHomeViewModel.Library(files, edited, drafts)
+        fun rows(by: By = By.NAME, vararg expanded: Int) = buildRows(
+            library, null, "", null, null, FileSortOptions(by, Order.ASCENDING, false), expanded.toSet()
+        ).filterIsInstance<TextHomeRow.Text>().map { it.file }
+        val first = drafts.take(3) + edited.drop(1).take(3)
+        assertEquals(first + listOf(files[1], files[0], files[2]), rows())
+        assertEquals(first + files.reversed(), rows(By.SIZE))
+        assertEquals(first + listOf(files[2], files[1], files[0]), rows(By.TYPE))
+        assertEquals(drafts + edited.drop(1).take(3) + files, rows(By.LAST_MODIFIED, R.string.text_editor_unsaved))
+        assertEquals(drafts.take(3) + edited.drop(1) + files, rows(By.LAST_MODIFIED, R.string.text_home_edited))
     }
 
     @Test

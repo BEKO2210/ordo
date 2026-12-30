@@ -66,6 +66,9 @@ not_listed() { ! ui has "$1"; }
 check "a hidden text is not" not_listed .e2e-geheim.txt
 
 kind() { ui tap "$1" >/dev/null; sleep 1; guard; }
+swipe_up
+check "folders stay in sight after scrolling" ui has "Ordner|Folders"
+check "so does the first filter" ui has "Alle|All"
 kind "Protokolle|Logs"
 check "the logs have the log" ui has e2e-geraet.log
 check "and not the program" not_listed e2e-programm.kt

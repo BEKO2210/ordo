@@ -83,7 +83,7 @@ object TextLibrary {
 
     /** What Ordo itself puts beside a file or in its place. The file list shows it, but nobody writes on it. */
     private fun isOwn(name: String): Boolean =
-        name.endsWith(OrdoLink.EXTENSION, ignoreCase = true) || EditRecipeStore.SUFFIX + "." in "$name."
+        name.endsWith(OrdoLink.EXTENSION, ignoreCase = true) || "$name.".contains(EditRecipeStore.SUFFIX + ".", ignoreCase = true)
 
     private val showHiddenFiles get() = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
 

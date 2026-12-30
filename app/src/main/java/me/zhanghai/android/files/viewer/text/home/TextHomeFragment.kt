@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.viewer.text.home
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Environment
 import android.view.LayoutInflater
@@ -13,6 +14,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
@@ -21,6 +23,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import com.google.android.material.chip.Chip
 import java.io.File
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.Files
@@ -32,12 +35,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextHomeFragmentBinding
-import me.zhanghai.android.files.design.asMainAction
+import me.zhanghai.android.files.design.ViewSortSheet
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.pageColumns
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.FileSortOptions
+import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.gallery.GalleryStorageAccess
@@ -45,11 +50,14 @@ import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.launchSafe
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.TextPalette
 
 /** The first page of Ordo Text: what is not saved, what was written on last, every text of the phone by kind or folder, and a search in them. */
 class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
@@ -82,6 +90,9 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         if (savedInstanceState != null) viewModel.run {
             query = savedInstanceState.getString(STATE_QUERY).orEmpty()
             folder = savedInstanceState.getString(STATE_FOLDER)
+            @Suppress("DEPRECATION")
+            sort = savedInstanceState.getParcelable<FileSortOptions>(STATE_SORT) ?: sort
+            expanded = savedInstanceState.getIntArray(STATE_EXPANDED)?.toSet().orEmpty()
             filter = savedInstanceState.getString(STATE_FILTER)?.let { name ->
                 TextKind.entries.find { it.name == name } ?: TextHomeViewModel.FOLDERS
             }
@@ -92,6 +103,8 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         super.onSaveInstanceState(outState)
         outState.putString(STATE_QUERY, viewModel.query)
         outState.putString(STATE_FOLDER, viewModel.folder)
+        outState.putParcelable(STATE_SORT, viewModel.sort)
+        outState.putIntArray(STATE_EXPANDED, viewModel.expanded.toIntArray())
         outState.putString(STATE_FILTER, viewModel.filter?.toString())
     }
 
@@ -105,9 +118,34 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         activity.setSupportActionBar(binding.toolbar)
         activity.dressPage(binding.toolbar)
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeOnBack)
+        val palette = TextPalette(activity, activity.getColorByAttr(android.R.attr.colorBackground))
+        val choices: List<Pair<Any?, Int>> = listOf(null to R.string.text_home_all) + TextKind.entries.map { it to it.labelRes } +
+            (TextHomeViewModel.FOLDERS to R.string.text_home_folders)
+        for ((kind, label) in choices) {
+            binding.kinds.addView(Chip(activity, null, com.google.android.material.R.attr.chipStyle).apply {
+                id = View.generateViewId()
+                setText(label)
+                isCheckable = true
+                isCheckedIconVisible = false
+                chipBackgroundColor = palette.fills
+                setTextColor(palette.labels)
+                setEnsureMinTouchTargetSize(true)
+                ensureAccessibleTouchTarget(activity.dpToDimensionPixelSize(48))
+                isChecked = kind == viewModel.filter
+                setOnClickListener {
+                    viewModel.filter = kind
+                    openFolder(null)
+                }
+            })
+        }
         adapter = TextHomeAdapter(
+            palette,
             onOpen = { TextEditorActivity.openDocument(requireContext(), it.file, it.draft) }, onShowInFolder = ::showInFolder,
-            onDiscard = ::discard, onOpenFolder = ::openFolder, onFilter = ::setFilter
+            onDiscard = ::discard, onOpenFolder = ::openFolder, onSort = ::showSort, onExpand = { title ->
+                val expanded = viewModel.expanded
+                viewModel.expanded = if (title in expanded) expanded - title else expanded + title
+                show()
+            }
         )
         val columns = pageColumns(activity)
         binding.recyclerView.adapter = adapter
@@ -118,8 +156,12 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         }
         if (Settings.isNewDesign) {
             binding.recyclerView.addItemDecoration(TextHomeLines(activity, columns, adapter::isRow))
-            binding.newButton.asMainAction()
+            binding.listFrame.foreground = null
+            binding.root.findViewById<View>(R.id.pageBottomFade).isVisible = false
         }
+        binding.newButton.backgroundTintList = ColorStateList.valueOf(palette.accent)
+        binding.newButton.setTextColor(palette.onAccent)
+        binding.newButton.iconTint = ColorStateList.valueOf(palette.onAccent)
         binding.accessButton.setOnClickListener { storageAccess.request() }
         binding.newButton.setOnClickListener { chooseNew() }
         viewModel.library.observe(viewLifecycleOwner) { show() }
@@ -140,14 +182,16 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         val library = viewModel.library.value
         val (results, query) = viewModel.results.value to viewModel.query
         val (folder, filter) = viewModel.folder to viewModel.filter
+        val (sort, expanded) = viewModel.sort to viewModel.expanded
         showJob = viewLifecycleOwner.lifecycleScope.launch {
-            val rows = withContext(Dispatchers.Default) { buildRows(library, results, query, folder, filter) }
+            val rows = withContext(Dispatchers.Default) { buildRows(library, results, query, folder, filter, sort, expanded) }
             show(rows, library, folder)
             if (fromTop) binding.recyclerView.scrollToPosition(0)
         }
     }
 
     private fun show(rows: List<TextHomeRow>, library: TextHomeViewModel.Library?, folder: String?) {
+        binding.kinds.isVisible = viewModel.query.isBlank() && !library?.texts.isNullOrEmpty()
         adapter.submit(rows)
         closeOnBack.isEnabled = folder != null || searchItem?.isActionViewExpanded == true
         val activity = requireActivity() as AppCompatActivity
@@ -161,7 +205,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         binding.newButton.isVisible = hasAccess
         binding.emptyText.setText(when {
             !hasAccess -> R.string.text_home_access
-            viewModel.query.isBlank() -> R.string.text_home_empty
+            viewModel.query.isBlank() && viewModel.filter == null -> R.string.text_home_empty
             else -> R.string.text_editor_no_match
         })
     }
@@ -172,9 +216,32 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) =
         storageAccess.onShowRequestStoragePermissionRationaleResult(shouldRequest)
 
-    private fun setFilter(filter: Any?) {
-        viewModel.filter = filter
-        show()
+    private fun showSort(anchor: View) {
+        val popup = PopupMenu(requireContext(), anchor)
+        val menu = popup.menu
+        val choices = SORT_ITEMS.mapValues { (_, item) ->
+            menu.add(R.id.group_sort, item.first, Menu.NONE, item.second)
+        }
+        menu.setGroupCheckable(R.id.group_sort, true, true)
+        val ascending = menu.add(Menu.NONE, R.id.action_sort_order_ascending, Menu.NONE, R.string.file_list_action_sort_order_ascending)
+        ascending.isCheckable = true
+        fun bind() {
+            choices.getValue(viewModel.sort.by).isChecked = true
+            ascending.isChecked = viewModel.sort.order == Order.ASCENDING
+        }
+        fun choose(item: MenuItem) {
+            viewModel.sort = if (item.itemId == ascending.itemId) {
+                viewModel.sort.copy(order = if (ascending.isChecked) Order.DESCENDING else Order.ASCENDING)
+            } else viewModel.sort.copy(by = choices.entries.first { it.value.itemId == item.itemId }.key)
+            bind()
+            show()
+        }
+        bind()
+        if (Settings.isNewDesign) ViewSortSheet.show(requireContext(), menu, ::choose)
+        else {
+            popup.setOnMenuItemClickListener { choose(it); true }
+            popup.show()
+        }
     }
 
     private fun openFolder(folder: String?) {
@@ -280,6 +347,8 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     }
 
     private companion object {
+        const val STATE_SORT = "sort"
+        const val STATE_EXPANDED = "expanded"
         const val STATE_QUERY = "query"
         const val STATE_FOLDER = "folder"
         const val STATE_FILTER = "filter"

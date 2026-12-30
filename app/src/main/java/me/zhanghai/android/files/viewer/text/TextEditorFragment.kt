@@ -11,6 +11,7 @@ import android.content.res.ColorStateList
 import android.graphics.Outline
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
@@ -158,6 +159,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var isTextShown = false
     private var gestureLeft = 0
     private var gestureRight = 0
+    private lateinit var palette: TextPalette
     private lateinit var findBar: TextEditorFindBar
     private lateinit var toolBar: TextEditorToolBar
     private var hasComments = false
@@ -258,6 +260,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
         }
 
+        palette = TextPalette(activity, activity.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground))
+        for (button in listOf(binding.textViewButton, binding.formattedViewButton)) {
+            button.backgroundTintList = palette.fills
+            button.setTextColor(palette.labels)
+        }
+        // Also the native field used for vault files and without WebView.
+        binding.textEdit.run {
+            setTextColor(palette.ink)
+            highlightColor = palette.mark
+            if (Build.VERSION.SDK_INT >= 29) {
+                textCursorDrawable?.mutate()?.let { cursor ->
+                    cursor.setTint(palette.accent)
+                    setTextCursorDrawable(cursor)
+                }
+            }
+        }
         kind.textSize.let { if (it > 0) binding.textEdit.textSize = it.toFloat() }
         ViewCompat.setOnApplyWindowInsetsListener(binding.pagePane) { _, insets ->
             onGestureEdges(insets)
@@ -965,19 +983,19 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val context = binding.root.context
         val field = binding.textEdit
         val density = resources.displayMetrics.density
-        val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        val paper = context.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground)
-        val mark = ColorUtils.setAlphaComponent(accent, 0x40)
+        val accent = palette.accent
+        val paper = palette.paper
+        val mark = palette.mark
         val colors = (mapOf(
             "text" to field.currentTextColor,
             "paper" to paper,
-            "muted" to context.getColorByAttr(android.R.attr.textColorSecondary),
+            "muted" to readableOn(context.getColorByAttr(android.R.attr.textColorSecondary), paper, mark),
             "accent" to accent,
             "mark" to mark,
             "shade" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x14),
             "line" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x40),
             "guide" to ColorUtils.setAlphaComponent(field.currentTextColor, 0x26),
-            "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper)
+            "error" to readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorError), paper, mark)
         ) + codeColors(paper, accent, mark)).mapValues { (_, color) -> "#%06x%02x".format(color and 0xFFFFFF, color ushr 24) }
         val fileName = file.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)

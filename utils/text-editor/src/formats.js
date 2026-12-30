@@ -47,6 +47,7 @@ function startLines(view, pattern, startOf) {
   let lines = []
   for (let number = first; number <= last; number++) lines.push(state.doc.line(number))
   if (lines.length > 1) lines = lines.filter(line => line.text.trim())
+  if (!lines.length) return
   const starts = lines.map(line => pattern.exec(line.text)[0])
   const next = startOf(starts)
   const changes = state.changes(lines.map((line, i) => ({ from: line.from, to: line.from + starts[i].length, insert: next(starts[i]) })))
@@ -88,7 +89,9 @@ export function codeBlock(view) {
   if (main.empty) return insertBelow(view, "```\n\n```\n", 4)
   const from = state.doc.lineAt(main.from).from, to = state.doc.lineAt(main.to).to
   // A fence in the lines needs a longer one around them.
-  const fence = "`".repeat(Math.max(3, ...(state.sliceDoc(from, to).match(/^ *`{3,}/gm) ?? []).map(run => run.trim().length + 1)))
+  let length = 3
+  for (const [run] of state.sliceDoc(from, to).matchAll(/^ *`{3,}/gm)) length = Math.max(length, run.trim().length + 1)
+  const fence = "`".repeat(length)
   write(view, { changes: [{ from, insert: state.toText(fence + "\n") }, { from: to, insert: state.toText("\n" + fence) }] })
 }
 

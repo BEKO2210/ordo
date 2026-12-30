@@ -61,6 +61,10 @@
     <string name="text_home_code">कोड और डेटा</string>
     <string name="text_home_logs">लॉग</string>
     <string name="text_home_all">सभी</string>
+    <string name="text_home_all_texts">सभी टेक्स्ट</string>
+    <string name="text_home_show_all">सभी दिखाएँ</string>
+    <string name="text_home_less">कम दिखाएँ</string>
+    <string name="text_home_descending">अवरोही क्रम</string>
     <string name="text_home_folders">फ़ोल्डर</string>
     <string name="text_home_edited">हाल ही में बदले गए</string>
     <string name="text_home_line">लाइन %1$s</string>

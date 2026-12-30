@@ -11,9 +11,13 @@ import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.design.PageActivity
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.theme.custom.AppAccentActivity
 
 /** Ordo Text as its own app on the home screen, like Ordo Music, Video and Images: the launcher aliases point here. */
-class TextLauncherActivity : AppActivity(), PageActivity {
+class TextLauncherActivity : AppActivity(), PageActivity, AppAccentActivity {
+    override val appAccent get() = Settings.TEXT_ACCENT
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Calls ensureSubDecor().

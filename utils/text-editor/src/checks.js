@@ -48,11 +48,17 @@ function xmlProblems(state) {
   for (const { kind, from, to, name } of parts) {
     if (kind == "open") open.push({ from, to, name })
     if (kind != "close") continue
-    const at = open.map(tag => tag.name).lastIndexOf(name)
+    // A matching end tag usually closes the top entry. Only unmatched ends scan the whole stack.
+    let at = open.length - 1
+    while (at >= 0 && open[at].name != name) at--
     if (at < 0) problems.push({ from, to, kind: "tagClose", name })
-    else for (const tag of open.splice(at).slice(1)) problems.push({ ...tag, kind: "tagOpen" })
+    else {
+      for (let i = at + 1; i < open.length && problems.length < MAX_MARKS; i++) problems.push({ ...open[i], kind: "tagOpen" })
+      open.length = at
+    }
+    if (problems.length >= MAX_MARKS) return problems
   }
-  return [...problems, ...open.map(tag => ({ ...tag, kind: "tagOpen" }))]
+  return [...problems, ...open.slice(0, MAX_MARKS - problems.length).map(tag => ({ ...tag, kind: "tagOpen" }))]
 }
 
 /** Brackets by the grammar, so none in a text or a comment. Only what is sure: one that is left over at the end. */
@@ -83,7 +89,7 @@ export function problemsOf(state, label) {
   const ending = label.slice(label.lastIndexOf(".") + 1).toLowerCase(), { length } = state.doc
   const isXml = XML_ENDINGS.includes(ending), isJson = JSON_ENDINGS.includes(ending)
   if (length > MAX_LENGTH || !isXml && !isJson && !TREE_ENDINGS.includes(ending)) return []
-  if (isXml) return xmlProblems(state).slice(0, MAX_MARKS).map(problem => ({ ...problem, ...widened(state, problem.from, problem.to) }))
+  if (isXml) return xmlProblems(state).map(problem => ({ ...problem, ...widened(state, problem.from, problem.to) }))
   const tree = ensureSyntaxTree(state, length, 300)
   // The guard of languages.js gives an empty tree where a grammar broke.
   if (!tree || tree.length < length) return []

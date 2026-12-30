@@ -104,6 +104,10 @@ class SettingsLookTest : NewDesignScreens() {
         for (section in SettingsActivity.ALL_SECTIONS) {
             val activity = launch<SettingsActivity>(SettingsActivity.createIntent(section))
             shoot(activity, "settings-$section", look)
+            if (section == SettingsActivity.SECTION_TEXT) {
+                activity.list().scrollBy(0, 5000)
+                shoot(activity, "settings-text-colours", look, sound = false)
+            }
         }
     }
 

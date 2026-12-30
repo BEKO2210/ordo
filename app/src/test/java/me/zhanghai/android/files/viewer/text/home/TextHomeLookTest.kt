@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -41,6 +42,7 @@ import org.junit.Test
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 
 /** The first page of Ordo Text on every device, with a draft, a text written on, and texts of every kind. */
 class TextHomeLookTest : NewDesignScreens() {
@@ -85,10 +87,9 @@ class TextHomeLookTest : NewDesignScreens() {
         (0 until adapter.itemCount).map { i ->
             val holder = adapter.createViewHolder(this, adapter.getItemViewType(i))
             adapter.bindViewHolder(holder, i)
-            when (val view = holder.itemView) {
-                is TextView -> "# ${view.text}"
-                else -> listOf(R.id.nameText, R.id.descriptionText).mapNotNull { view.findViewById<TextView>(it)?.text }.joinToString(" | ")
-            }
+            val view = holder.itemView
+            view.findViewById<TextView>(R.id.headerTitle)?.let { "# ${it.text}" }
+                ?: listOf(R.id.nameText, R.id.descriptionText).joinToString(" | ") { view.findViewById<TextView>(it).text }
         }
     }
 
@@ -97,7 +98,7 @@ class TextHomeLookTest : NewDesignScreens() {
     }
 
     private fun choose(activity: TextLauncherActivity, label: Int) {
-        list(activity).children.firstNotNullOf { it.findViewById<ViewGroup>(R.id.kinds) }.children
+        activity.findViewById<ViewGroup>(R.id.kinds).children
             .first { (it as Chip).text == activity.getString(label) }.performClick()
         settleLayout(activity)
     }
@@ -106,7 +107,31 @@ class TextHomeLookTest : NewDesignScreens() {
     fun thePageFitsEveryDevice() {
         for (design in listOf("golden", "classic")) {
             Settings.DESIGN.putValue(design)
-            onEach { look -> shoot(open(), "text-home-$design", look, floating = "newButton") }
+            onEach { look ->
+                val activity = open()
+                shoot(activity, "text-home-$design", look, floating = "newButton")
+                val dp = activity.resources.displayMetrics.density
+                val kinds = activity.findViewById<ViewGroup>(R.id.kinds)
+                assertEquals(5, kinds.childCount)
+                fun bounds(view: View) = Rect().also { view.getGlobalVisibleRect(it) }
+                val before = kinds.children.map { bounds(it) }.toList()
+                for (chip in kinds.children.filterIsInstance<Chip>()) {
+                    val visible = bounds(chip)
+                    assertEquals("$look: ${chip.text}", chip.width to chip.height, visible.width() to visible.height())
+                    assertTrue("$look: ${chip.text}", chip.width >= 48 * dp - 1 && chip.height >= 48 * dp - 1)
+                    assertEquals(0, chip.layout.getEllipsisCount(0))
+                    val fill = chip.chipBackgroundColor!!.getColorForState(chip.drawableState, 0)
+                    assertTrue(ColorUtils.calculateContrast(chip.currentTextColor, fill) >= 4.5)
+                }
+                list(activity).scrollBy(0, (200 * dp).toInt())
+                settleLayout(activity)
+                assertEquals(before, kinds.children.map { bounds(it) }.toList())
+                assertTrue(bounds(kinds).bottom <= bounds(list(activity)).top)
+                if (look == Look.PHONE_360) {
+                    assertTrue(list(activity).canScrollVertically(-1))
+                    shoot(activity, "text-home-scrolled-$design", look, sound = false)
+                }
+            }
         }
     }
 
@@ -119,7 +144,8 @@ class TextHomeLookTest : NewDesignScreens() {
         assertTrue(rows[1], rows[1].startsWith("Einkaufszettel.md | Zeile 3 · "))
         assertEquals("# " + activity.getString(R.string.text_home_edited), rows[2])
         assertTrue(rows[3], rows[3].startsWith("Bericht Quartal vier.txt | Zeile 42 · ") && rows[3].endsWith(" · Download"))
-        assertEquals("the draft is named once above, then the kinds, then every text", 5 + 7, rows.size)
+        assertEquals("# Alle Texte · 7", rows[4])
+        assertEquals("two shortcuts, three headings and all seven files", 5 + 7, rows.size)
 
         // The rows are put together in the background.
         fun shows(expected: List<String>, headings: Int = 3) {
@@ -138,6 +164,37 @@ class TextHomeLookTest : NewDesignScreens() {
         assertFalse(activity.isFinishing)
         activity.onBackPressedDispatcher.onBackPressed()
         assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun showAllAndSortOnlyChangeTheirOwnSection() {
+        RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers)
+        for (i in 1..4) {
+            val file = File(storage, "new$i.txt").apply { writeText("x") }
+            TextPlaceStore.leave(Paths.get(file.path), edited = true) { i }
+        }
+        FilePlaceStore.drain()
+        val activity = open()
+        fun button(title: Int) = list(activity).children.first {
+            it.findViewById<TextView>(R.id.headerTitle)?.text?.startsWith(activity.getString(title)) == true
+        }.findViewById<TextView>(R.id.headerButton)
+        fun allAt() = texts(activity).indexOf("# Alle Texte · 7")
+        assertEquals(6, allAt())
+        button(R.string.text_home_edited).performClick()
+        await(activity) { allAt() == 8 }
+        button(R.string.text_home_edited).performClick()
+        await(activity) { allAt() == 6 }
+        val shortcuts = texts(activity).take(6)
+        button(R.string.text_home_all_texts).performClick()
+        val dialog = ShadowDialog.getLatestDialog()
+        assertTrue(dialog.isShowing)
+        assertFalse(dialog.findViewById<View>(R.id.sheetViewTitle).isShown)
+        dialog.findViewById<View>(R.id.action_sort_by_size).performClick()
+        await(activity) { texts(activity)[7].startsWith("geraet.log |") }
+        dialog.findViewById<View>(R.id.action_sort_order_ascending).performClick()
+        await(activity) { texts(activity).last().startsWith("geraet.log |") }
+        assertEquals(shortcuts, texts(activity).take(6))
+        dialog.dismiss()
     }
 
     @Test
@@ -201,13 +258,15 @@ class TextHomeLookTest : NewDesignScreens() {
             val margin = (16 * dp).toInt()
             val title = activity.findViewById<Toolbar>(R.id.toolbar).children.filterIsInstance<TextView>().first()
             assertEquals("$design: the title", margin.toFloat(), (bounds(title).left + title.paddingLeft).toFloat(), 1f)
-            val row = row(activity, draft.name)
-            assertEquals("$design: the row", 0 to width, bounds(row).let { it.left to it.right })
-            val icon = row.findViewById<View>(R.id.iconImage)
-            val inside = if (design == "golden") (5 * dp).toInt() else icon.paddingLeft
-            assertEquals("$design: the sign", margin.toFloat(), (bounds(icon).left + inside).toFloat(), 1f)
-            assertEquals("$design: the names", (width - margin).toFloat(), bounds(row.findViewById<View>(R.id.nameText)).right.toFloat(), 1f)
-            val kinds = list(activity).children.firstNotNullOf { it.findViewById<ViewGroup>(R.id.kinds) }
+            for (position in listOf(1, 5)) {
+                val row = list(activity).findViewHolderForAdapterPosition(position)!!.itemView
+                assertEquals("$design: the row", 0 to width, bounds(row).let { it.left to it.right })
+                val icon = row.findViewById<View>(R.id.iconImage)
+                val inside = if (position == 5 && design == "golden") (5 * dp).toInt() else icon.paddingLeft
+                assertEquals("$design: the sign", margin.toFloat(), (bounds(icon).left + inside).toFloat(), 1f)
+                assertEquals("$design: the names", (width - margin).toFloat(), bounds(row.findViewById<View>(R.id.nameText)).right.toFloat(), 1f)
+            }
+            val kinds = activity.findViewById<ViewGroup>(R.id.kinds)
             assertEquals("$design: the kinds", margin.toFloat(), bounds(kinds.children.first()).left.toFloat(), 1f)
             closeAll()
         }

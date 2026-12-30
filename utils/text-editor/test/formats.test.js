@@ -26,13 +26,15 @@ test("slanted beside bold", () => {
 })
 
 test("quotes, a rule and a block of code", () => {
+  const fences = ("```\n").repeat(150000)
+  assert.equal(after(codeBlock, "<" + fences + ">"), "````\n<" + fences + ">\n````")
   all(quote, [["mi|lk", "> mi|lk"], ["mi|lk", "mi|lk", 2], ["<a\n\nb>", "> <a\n\n> b>"]])
   all(rule, [["|", "---\n|"], ["te|xt", "text\n\n---\n|"]])
   all(codeBlock, [["|", "```\n|\n```\n"], ["te|xt", "text\n\n```\n|\n```\n"], ["<a\nb>", "```\n<a\nb>\n```"]])
 })
 
 test("headings go round", () => all(heading, [
-  ["mi|lk", "# mi|lk"], ["mi|lk", "### mi|lk", 3], ["mi|lk", "mi|lk", 4], ["|", "# |"], ["##### a|", "a|"], ["<a\n\nb>", "# <a\n\n# b>"]
+  ["mi|lk", "# mi|lk"], ["mi|lk", "### mi|lk", 3], ["mi|lk", "mi|lk", 4], ["|", "# |"], ["##### a|", "a|"], ["<  \n  >", "<  \n  >"], ["<a\n\nb>", "# <a\n\n# b>"]
 ]))
 
 test("points and tasks", () => {

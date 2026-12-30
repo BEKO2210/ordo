@@ -8,6 +8,13 @@ default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target
 
 **First page, from top to bottom:**
 
+The filters for all texts, notes, code and data, logs and folders stay below the title as you scroll. They wrap on narrow screens.
+“Not saved” and “Last edited” each show up to three entries at first. “Show all” expands that section. Unsaved texts only appear in the first of these two sections.
+“All texts” shows the file count and can be sorted by name, last modified date, type or size in either direction.
+
+Ordo Text uses Ordo’s design and colour. Choose a separate colour in Ordo Text’s settings or select “Same as Ordo” to reset it.
+The colour also applies to the caret, selection and “Text | Formatted” switch.
+
 - **Not saved:** texts whose editor was left without saving, also when their card was swiped away. A tap brings them back with their line, a long press offers
   “Discard”. If several windows have written into the same file, each text stands there by itself; none replaces or deletes that of another. If the file has changed
   since, or if it is not certain which file a text belongs to, Ordo asks; both stay. Text is also kept while one writes: three seconds after the last letter, at the latest
@@ -27,7 +34,7 @@ Ordo’s file list; a file that exists is only opened, never replaced.
 - Ordo remembers numbers, wrapping and text size for notes and for code apart from each other. What was turned off before they were parted stays off for both. Two fingers, “Larger” and “Smaller”
   under “More”, or the menu change the size.
 - **“Text | Formatted”** stands on top for files with a second view: Markdown as it reads, JSON and XML indented and coloured, CSV and TSV as a table. “Formatted” never changes the file; only a
-  task ticked in Markdown is a change like one that was typed. JSON and XML with mistakes are shown as they are. Of a table the first 2,000 rows are shown there. Ordo remembers for each file what was
+  task ticked in Markdown is a change like one that was typed. JSON and XML with mistakes are shown as they are. Of a table the first 2,000 rows are shown there. If there are too many cells or indentation would make the preview too large, Ordo shows the source text. Ordo remembers for each file what was
   open last. A new Markdown file of more than 1,500 characters opens as “Formatted”: a text that long is mostly tapped to be read. Short notes, code and data open as text.
 - **Below,** while one writes, there is a fixed bar of at most five places, each a sign with its word (on large screens also undo and redo). “More” opens all the others in a panel above it.
 - **A red wavy line and a red point beside the line number:** the way it is written cannot be right there. A tap says what is missing. Ordo checks JSON, XML and, only for brackets without their

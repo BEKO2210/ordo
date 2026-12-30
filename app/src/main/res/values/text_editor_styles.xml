@@ -6,6 +6,11 @@
     <!-- A sign with its word: as wide as it has to be in the panel, and at most in the bar. -->
     <dimen name="text_editor_tool">84dp</dimen>
     <dimen name="text_editor_tool_most">96dp</dimen>
+    <!-- The platform cursor and selection handles, including Android versions before setTextCursorDrawable. -->
+    <style name="ThemeOverlay.Ordo.TextEditor.Field" parent="">
+        <item name="android:colorAccent">?colorPrimary</item>
+        <item name="android:colorControlActivated">?colorPrimary</item>
+    </style>
     <style name="Widget.Ordo.TextEditor.Field" parent="">
         <item name="android:background">@null</item>
         <item name="android:inputType">text|textNoSuggestions</item>
@@ -61,6 +66,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minWidth">72dp</item>
+        <item name="android:maxLines">2</item>
         <item name="android:paddingStart">@dimen/phi_13</item>
         <item name="android:paddingEnd">@dimen/phi_13</item>
         <item name="autoSizeTextType">none</item>

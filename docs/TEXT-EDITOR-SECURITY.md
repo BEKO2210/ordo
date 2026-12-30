@@ -135,7 +135,8 @@ Markdown, never in a file with a language of its own.
 counts, and in all other languages nothing is said: there some of up to 800 real files each had a false mark (30.12.2026; `checks.test.js`).
 
 **Formatted view** (`src/preview.js`, `src/formatted.js`). It shows Markdown as it reads, JSON and XML with their indents, CSV and TSV as a table, and never changes the file. JSON, XML and the cells of a table are only
-put in as text, never read as HTML; the values keep the very signs they have in the file. A Markdown file may come from anyone, HTML in it included.
+put in as text, never read as HTML; the values keep the very signs they have in the file. Indentation is limited to 4,000,000 characters of output and the table preview to 50,000 cells. Beyond either limit the preview shows the source as text.
+The XML check searches from the most recent opening tag and stops after 20 errors. A Markdown file may come from anyone, HTML in it included.
 
 - marked makes HTML of it, which is parsed in a document without a window: nothing in it runs or loads. From there only a fixed list of elements and
   attributes is made anew, node by node and never again as HTML. Scripts, styles, frames, forms, SVG and MathML go with all that is in them; no event

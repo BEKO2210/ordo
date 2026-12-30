@@ -149,7 +149,10 @@ async function run() {
     return span && getComputedStyle(span).color
   }
   const inks = { keyword: "rgb(1, 2, 3)", string: "rgb(4, 5, 6)", comment: "rgb(7, 8, 9)" }
-  await open("val a = \"x\" // y\n", { label: "a.kt", colors: inks })
+  const accent = "rgb(0, 100, 77)", mark = "rgb(190, 218, 210)"
+  await open("val a = \"x\" // y\n", { label: "a.kt", colors: { ...inks, accent, mark } })
+  equal("caret", getComputedStyle(document.getElementById("textEdit")).caretColor, accent)
+  equal("selection on code", getComputedStyle(document.querySelector(".cm-line span"), "::selection").backgroundColor, mark)
   equal("Kotlin", ["val", "\"x\"", "// y"].map(color), Object.values(inks))
   await open("<b", { label: "a.html" }, [2, 2])
   act("insert", ">")
@@ -314,6 +317,10 @@ async function run() {
   await open("a;b\n<b>1</b>;2\n", { label: "a.csv", view: "read" })
   equal("a table", inside("tr").map(row => [...row.children].map(cell => cell.localName + cell.textContent)), [["tha", "thb"], ["td<b>1</b>", "td2"]])
   equal("all of it is there", inside(".missing").length, 0)
+  const wide = ",".repeat(60000)
+  await open(wide, { label: "a.csv", view: "read" })
+  equal("a very wide table stays text", inside("pre")[0].textContent, wide)
+  await read(wide)
   await open("a\n".repeat(3000), { label: "a.csv", view: "read" })
   equal("a long one says that it goes on", [inside("tr").length, inside(".missing")[0].textContent], [2000, "more"])
 

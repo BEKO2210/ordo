@@ -61,6 +61,10 @@
     <string name="text_home_code">Kode dan data</string>
     <string name="text_home_logs">Log</string>
     <string name="text_home_all">Semua</string>
+    <string name="text_home_all_texts">Semua teks</string>
+    <string name="text_home_show_all">Tampilkan semua</string>
+    <string name="text_home_less">Tampilkan lebih sedikit</string>
+    <string name="text_home_descending">Menurun</string>
     <string name="text_home_folders">Folder</string>
     <string name="text_home_edited">Terakhir diedit</string>
     <string name="text_home_line">Baris %1$s</string>

@@ -5,10 +5,27 @@
 
 package me.zhanghai.android.files.viewer.text
 
+import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
+import me.zhanghai.android.files.util.getColorByAttr
+
+/** The same checked colours on the home page and the editor's view switch, on their respective surfaces. */
+internal class TextPalette(context: Context, val paper: Int) {
+    val accent = readableOn(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary), paper)
+    val mark = ColorUtils.blendARGB(paper, accent, 0.25f)
+    val ink = readableOn(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface), paper, mark)
+    val onAccent = readableOn(context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary), accent)
+    val fills = checkedColors(accent, paper)
+    val labels = checkedColors(onAccent, ink)
+
+    private fun checkedColors(checked: Int, normal: Int) = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(checked, normal)
+    )
+}
 
 /** What utils/text-editor/src/languages.js colours. A comment steps back, everything else has a hue of its own. */
 private val CODE_COLORS = mapOf(

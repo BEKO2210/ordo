@@ -61,6 +61,10 @@
     <string name="text_home_code">Code und Daten</string>
     <string name="text_home_logs">Protokolle</string>
     <string name="text_home_all">Alle</string>
+    <string name="text_home_all_texts">Alle Texte</string>
+    <string name="text_home_show_all">Alle anzeigen</string>
+    <string name="text_home_less">Weniger anzeigen</string>
+    <string name="text_home_descending">Absteigend</string>
     <string name="text_home_folders">Ordner</string>
     <string name="text_home_edited">Zuletzt bearbeitet</string>
     <string name="text_home_line">Zeile %1$s</string>

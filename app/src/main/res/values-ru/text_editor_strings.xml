@@ -61,6 +61,10 @@
     <string name="text_home_code">Код и данные</string>
     <string name="text_home_logs">Журналы</string>
     <string name="text_home_all">Все</string>
+    <string name="text_home_all_texts">Все тексты</string>
+    <string name="text_home_show_all">Показать все</string>
+    <string name="text_home_less">Свернуть</string>
+    <string name="text_home_descending">По убыванию</string>
     <string name="text_home_folders">Папки</string>
     <string name="text_home_edited">Недавно изменённые</string>
     <string name="text_home_line">Строка %1$s</string>

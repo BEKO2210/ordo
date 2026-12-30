@@ -100,8 +100,9 @@ const theme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "var(--font)", lineHeight: "1.5", overflow: "auto" },
   // At least the whole page: a tap below a short text starts to write.
-  ".cm-content": { boxSizing: "border-box", minHeight: "100vh", caretColor: "var(--accent)",
+  ".cm-content": { boxSizing: "border-box", minHeight: "100vh", caretColor: "var(--accent) !important",
     padding: "var(--top) 0 calc(var(--top) * 2)" },
+  ".cm-content ::selection, .cm-content::selection": { color: "var(--text)", backgroundColor: "var(--mark)" },
   ".cm-line": { padding: "0 var(--right) 0 var(--left)" },
   ".cm-indented": { position: "relative" },
   ".cm-indented::before": { content: "''", position: "absolute", top: "0", bottom: "0", left: "var(--left)", width: "var(--indent)",
@@ -123,7 +124,7 @@ const theme = EditorView.theme({
   "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--mark)", color: "inherit" },
   "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "transparent", color: "var(--error)" },
   ".cm-searchMatch": { backgroundColor: "var(--mark)" },
-  ".cm-searchMatch-selected": { backgroundColor: "var(--accent)", color: "var(--paper)" },
+  ".cm-searchMatch-selected, .cm-searchMatch-selected *": { backgroundColor: "var(--accent)", color: "var(--paper)" },
   ".cm-specialChar": { color: "var(--error)" },
   // The app shows the search itself, and says the number of matches in the user's language.
   ".cm-panels, .cm-announced": { display: "none" }

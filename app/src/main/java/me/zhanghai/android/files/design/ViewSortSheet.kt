@@ -40,6 +40,11 @@ object ViewSortSheet {
         val inflater = dialog.context.layoutInflater
         val sheet = inflater.inflate(R.layout.view_sort_sheet, null)
         val updates = mutableListOf<() -> Unit>()
+        // Ordo Text has a list only. The empty choice groups measure zero.
+        if (menu.findItem(R.id.action_view_list) == null) {
+            sheet.findViewById<View>(R.id.sheetViewTitle).visibility = View.GONE
+            sheet.findViewById<View>(R.id.sheetSizeGap).visibility = View.GONE
+        }
 
         fun choice(parent: Int, layout: Int, id: Int, bind: (ImageView, Boolean) -> Unit) {
             val item = menu.findItem(id) ?: return

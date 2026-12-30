@@ -61,6 +61,7 @@
 
             <me.zhanghai.android.files.ui.ScrollingChildEditText
                 android:id="@+id/textEdit"
+                android:theme="@style/ThemeOverlay.Ordo.TextEditor.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="@dimen/screen_edge_margin"

@@ -61,6 +61,10 @@
     <string name="text_home_code">কোড ও ডেটা</string>
     <string name="text_home_logs">লগ</string>
     <string name="text_home_all">সব</string>
+    <string name="text_home_all_texts">সব লেখা</string>
+    <string name="text_home_show_all">সব দেখান</string>
+    <string name="text_home_less">কম দেখান</string>
+    <string name="text_home_descending">অবরোহ ক্রম</string>
     <string name="text_home_folders">ফোল্ডার</string>
     <string name="text_home_edited">সম্প্রতি সম্পাদিত</string>
     <string name="text_home_line">লাইন %1$s</string>

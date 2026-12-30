@@ -36,6 +36,8 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.valueCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -230,6 +232,44 @@ class TextEditorBarsLookTest : NewDesignScreens() {
             .createdPorts.single()[1].receivedMessages.map(::JSONObject)
 
     @Test
+    fun textFollowsOrdoOrUsesItsOwnAccentForBothViews() {
+        val original = Settings.TEXT_ACCENT.valueCompat
+        val ordo = Settings.ACCENT.valueCompat
+        val wallpaper = Settings.WALLPAPER_COLORS.valueCompat
+        try {
+            Settings.WALLPAPER_COLORS.putValue(false)
+            Settings.ACCENT.putValue("blue")
+            for (choice in listOf("ordo", "mint")) {
+                Settings.TEXT_ACCENT.putValue(choice)
+                onEach(Look.LIGHT, Look.DARK) { look ->
+                    val activity = open(File(temp.newFolder(), "a.md"), find = false)
+                    settle(activity)
+                    val primary = activity.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+                    assertEquals(activity.getColor(if (choice == "ordo") R.color.accent_blue_primary else R.color.accent_mint_primary), primary)
+                    val palette = TextPalette(activity, activity.getColorByAttr(R.attr.ordoCardColor))
+                    val colors = received(activity).last { it.has("look") }.getJSONObject("look").getJSONObject("colors")
+                    for ((key, color) in mapOf("accent" to palette.accent, "mark" to palette.mark)) {
+                        assertEquals("#%06xff".format(color and 0xffffff), colors.getString(key))
+                    }
+                    assertEquals(palette.mark, activity.findViewById<EditText>(R.id.textEdit).highlightColor)
+                    for (id in listOf(R.id.textViewButton, R.id.formattedViewButton)) {
+                        val button = activity.findViewById<TextView>(id)
+                        button.performClick()
+                        val fill = button.backgroundTintList!!.getColorForState(button.drawableState, 0)
+                        assertEquals(palette.accent, fill)
+                        assertTrue(ColorUtils.calculateContrast(button.currentTextColor, fill) >= 4.5)
+                    }
+                    shoot(activity, "text-accent-$choice", look, sound = false)
+                }
+            }
+        } finally {
+            Settings.TEXT_ACCENT.putValue(original)
+            Settings.ACCENT.putValue(ordo)
+            Settings.WALLPAPER_COLORS.putValue(wallpaper)
+        }
+    }
+
+    @Test
     fun theBarsFitTheClassicDesign() {
         Settings.DESIGN.putValue("classic")
         onEach(Look.DARK, Look.LIGHT, Look.PHONE_360, Look.LARGE, Look.RTL) { look ->
@@ -252,7 +292,7 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         assertTrue("$look: ${count.lineCount} lines", count.lineCount == 1)
         val colors = received(activity).last { it.has("look") }.getJSONObject("look").getJSONObject("colors")
         fun color(name: String) = Color.parseColor(colors.getString(name).replace(Regex("#(.{6})(..)"), "#$2$1"))
-        for (name in listOf("text", "muted", "error", "keyword", "string", "number", "comment", "type", "name")) {
+        for (name in listOf("text", "accent", "muted", "error", "keyword", "string", "number", "comment", "type", "name")) {
             val contrast = ColorUtils.calculateContrast(ColorUtils.compositeColors(color(name), color("paper")), color("paper"))
             assertTrue("$look: $name on the paper has $contrast", contrast >= 4.5)
         }

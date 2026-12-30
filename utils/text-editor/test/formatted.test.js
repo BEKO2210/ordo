@@ -37,7 +37,9 @@ test("a table finds its own sign", () => {
 
 test("a file made to be slow is not", () => {
   const start = performance.now()
-  prettyJson("[".repeat(4000) + "]".repeat(4000))
+  assert.equal(prettyJson("[".repeat(4000) + "]".repeat(4000)), null)
+  assert.equal(prettyXml("<a>".repeat(4000) + "</a>".repeat(4000)), null)
+  assert.equal(rowsOf(",".repeat(100000), "a.csv", 2000), null)
   for (const text of ["<!--".repeat(250000), "<a>".repeat(300000), "<a b='".repeat(150000), "<".repeat(1e6)]) prettyXml(text)
   for (const text of ['"'.repeat(1e6), ",".repeat(1e6), '"a'.repeat(5e5)]) rowsOf(text, "a.csv", 2000)
   assert.ok(performance.now() - start < 5000, `${performance.now() - start} ms`)
