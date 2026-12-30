@@ -157,7 +157,7 @@ Der Tresor schützt Dateien mit **AES-256-GCM** und deiner Gerätesperre. Sicher
 
 Ordo hat zwei Stile: **Neu**, farbig und klar, mit einer Million Farbwelten, und **Klassisch**, ruhig und schlicht. Beide gibt es hell, dunkel oder tiefschwarz. Du wählst einen beim ersten Start (vorgeschlagen ist **Neu**, nach einem Update bleibt dein Stil), in einer Tour aus fünf kurzen Schritten, die **Einstellungen › Aussehen › Tour ansehen** wieder öffnet. Dazu wählst du Akzentfarben und zehn Ordnerfarben (einschließlich Designfarbe und Limette), Animationen **Voll**, **Dezent** oder **Aus** und die Suchleiste **Oben** oder **Unten**. Musik, Video und Bilder können eigene App-Symbole erhalten.
 
-In beiden Designs stehen Zurück und das ⋮-Menü auf einer Höhe mit den Aktionen daneben, auch wenn unter einem Symbol ein Wort steht.
+In beiden Designs stehen Zurück und das ⋮-Menü auf einer Höhe mit den Aktionen daneben, auch wenn unter einem Symbol ein Wort steht. Im PDF-Betrachter haben Dateiname und Seitenangabe je eine Zeile. Lange Dateinamen werden gekürzt, beide Seitenzahlen bleiben sichtbar.
 
 <p align="center">
   <img src="docs/screenshots/de/pairs/settings.webp" width="49%" alt="Einstellungen, neu und klassisch">

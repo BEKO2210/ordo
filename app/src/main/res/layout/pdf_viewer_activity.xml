@@ -20,6 +20,7 @@
         android:background="?colorAppBarSurface"
         android:orientation="vertical">
 
+        <!-- The toolbar already pads Close. Reserve its full width without taking extra room from the page line. -->
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
@@ -28,17 +29,19 @@
             android:background="?colorAppBarSurface"
             android:foreground="?selectableItemBackground"
             android:theme="?actionBarTheme"
+            app:contentInsetStartWithNavigation="56dp"
             app:navigationContentDescription="@string/close"
             app:navigationIcon="@drawable/close_icon_control_normal_24dp"
-            app:popupTheme="?actionBarPopupTheme">
+            app:popupTheme="?actionBarPopupTheme"
+            app:titleMarginTop="0dp"
+            app:titleMarginBottom="0dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:baselineAligned="false"
-                android:gravity="center_vertical"
-                android:layout_marginEnd="4dp">
+                android:gravity="center_vertical">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/searchButton"
@@ -51,8 +54,8 @@
                     android:maxLines="1"
                     android:minWidth="48dp"
                     android:minHeight="48dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
                     android:paddingTop="6dp"
                     android:paddingBottom="4dp"
                     android:text="@string/text_editor_find_hint"
@@ -76,8 +79,8 @@
                     android:maxLines="1"
                     android:minWidth="48dp"
                     android:minHeight="48dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
                     android:paddingTop="6dp"
                     android:paddingBottom="4dp"
                     android:text="@string/pdf_viewer_dark"

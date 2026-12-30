@@ -157,7 +157,7 @@ The vault protects files with **AES-256-GCM** and your device screen lock. Back 
 
 Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
 
-In both designs, Back and the ⋮ menu line up with the actions beside them, including icons with labels below them.
+In both designs, Back and the ⋮ menu line up with the actions beside them, including icons with labels below them. The PDF viewer gives the file name and page count one line each. Long names are shortened so both page numbers stay visible.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/settings.webp" width="49%" alt="Settings, new and classic">
