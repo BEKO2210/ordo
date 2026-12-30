@@ -95,7 +95,7 @@ object VolumeAccess {
             return writablePath(path)
         } catch (e: VolumeAccessRequiredException) {
             var userAction: UserAction? = null
-            suspendCoroutine<Boolean> { continuation ->
+            val isGranted = suspendCoroutine<Boolean> { continuation ->
                 // A question can be on screen twice, see BackgroundActivityStarter.
                 val answered = AtomicBoolean()
                 val action = e.getUserAction(object : Continuation<Boolean> {
@@ -111,6 +111,8 @@ object VolumeAccess {
                 )
             }
             userAction?.let { BackgroundActivityStarter.cancel(it.intent) }
+            // "Cancel" is about this change, even if another job got the permission meanwhile.
+            if (!isGranted) throw e
             return writablePath(path)
         }
     }
