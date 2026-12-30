@@ -241,8 +241,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             }
             if (events.contains(Player.EVENT_PLAYBACK_PARAMETERS_CHANGED)) {
                 binding.root.post {
+                    // Without effects the player stays at 1× while the chosen speed is kept.
+                    val speed = if (songBitPerfect) AudioSettingsStore.read().speed else currentSpeed()
                     (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG)
-                        as? AudioSoundSettingsSheet)?.refreshSettings()
+                        as? AudioSoundSettingsSheet)?.refreshSettings(speed)
                 }
             }
         }

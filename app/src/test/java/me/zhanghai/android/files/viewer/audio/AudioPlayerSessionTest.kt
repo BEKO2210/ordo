@@ -411,8 +411,12 @@ class AudioPlayerSessionTest {
             idle()
             val sheet = activity.supportFragmentManager
                 .findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
-            player.setPlaybackSpeed(2.5f)
             val option6 = sheet.requireView().findViewById<MaterialButton>(R.id.speedOption6)
+            // The player tells of a change before the service has stored it: the sheet must not read the old one.
+            sheet.refreshSettings(2.5f)
+            assertTrue(option6.isChecked)
+            assertEquals(3f, me.zhanghai.android.files.player.AudioSettingsStore.read().speed, 0f)
+            player.setPlaybackSpeed(2.5f)
             idleMainUntil { option6.isChecked && button.text.toString() == "2.5×" &&
                 remaining.text.toString() == "−0:08" }
             sheet.requireView().findViewById<View>(R.id.speedOption4).performClick()
