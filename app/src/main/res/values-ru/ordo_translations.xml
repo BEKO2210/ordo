@@ -1068,6 +1068,10 @@
     <string name="home_storage_internal">Внутренняя память</string>
     <string name="storage_volume_usb">USB-накопитель</string>
     <string name="storage_volume_sd">SD-карта</string>
+    <string name="storage_access_title">Разрешите доступ к этому хранилищу</string>
+    <string name="storage_access_message_format">Android защищает «%1$s», поэтому Ordo один раз нужно ваше разрешение. На следующем экране выберите «%1$s» и нажмите «Выбрать» или «Разрешить».</string>
+    <string name="storage_access_continue">Продолжить</string>
+    <string name="storage_access_wrong_format">Это не «%1$s». Выберите в меню само хранилище «%1$s», а не папку в нём.</string>
     <string name="file_action_copy_to">Копировать в…</string>
     <string name="file_action_move_to">Переместить в…</string>
     <string name="file_list_selection_more">Ещё</string>
@@ -1325,6 +1329,11 @@
     <string name="file_job_reason_read_only">Здесь нельзя ничего сохранить: доступно только чтение. Выберите другое место.</string>
     <string name="file_job_reason_access">Доступ сюда запрещён. Выберите другое место или проверьте разрешения приложения либо сервера.</string>
     <string name="file_job_reason_gone">Этого больше нет. Файл или папка были перемещены либо удалены.</string>
+    <string name="file_job_reason_server_removed">Этого сервера больше нет в Ordo. Добавьте его снова, чтобы открыть.</string>
+    <string name="storage_remove_title_format">Убрать «%1$s» из Ordo?</string>
+    <string name="storage_remove_server_message">Ordo забудет адрес и данные для входа. На сервере ничего не удаляется.</string>
+    <string name="storage_remove_folder_message">Ordo забудет эту папку. Папка и её файлы останутся на месте.</string>
+    <string name="storage_removed_format">«%1$s» больше нет в Ordo</string>
     <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
     <string name="file_job_reason_unknown">Не получилось. Попробуйте ещё раз.</string>
     <string name="archive_open_text">Посмотреть содержимое без извлечения</string>

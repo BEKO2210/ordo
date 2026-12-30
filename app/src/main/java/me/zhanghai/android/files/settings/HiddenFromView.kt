@@ -61,23 +61,15 @@ object HiddenFromView {
         return key(path)?.let(snapshot::contains) == true
     }
 
-    fun add(paths: Collection<Path>, onComplete: (rejected: List<Path>) -> Unit = {}) {
+    /** Hides all of [paths], or none of them when the list has no room for all. */
+    fun add(paths: Collection<Path>, onComplete: (hidden: Boolean) -> Unit = {}) {
         worker.execute {
-            var changed = false
-            val rejected = mutableListOf<Path>()
-            for (path in paths) {
-                val storageKey = key(path) ?: continue
-                if (map.add(storageKey)) {
-                    changed = true
-                } else {
-                    rejected.add(path)
-                }
-            }
-            if (changed) {
+            val hidden = map.addAll(paths.mapNotNull(::key).distinct())
+            if (hidden) {
                 preferences.edit().putString(KEY, JSONArray(map.snapshot().toList()).toString()).apply()
                 publish()
             }
-            main.post { onComplete(rejected) }
+            main.post { onComplete(hidden) }
         }
     }
 

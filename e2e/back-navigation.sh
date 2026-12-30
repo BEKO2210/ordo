@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # farm: needs=shots
 # Regression (0.3.2): back from a folder opened elsewhere returns to the caller, not up the folder path. Read-only.
+# Regression (#621): exactly one back leads home from every tile. It showed only with a default folder (Settings > File
+# list) below the storage, e.g. DCIM/Camera: set one by hand to see it; the script leaves the setting alone.
 . "$(dirname "$0")/lib.sh" "$@"
 launch
 read -r W H < <(screen_size)
@@ -67,5 +69,39 @@ if scroll_to analyzeButton 8 scrollView && ui tap analyzeButton >/dev/null 2>&1 
     check "back from the analysis returns to home" on home.HomeActivity
 else
     fail "analysis opens"
+fi
+# The search bar floats over the bottom of the page: a tile below it is on screen, but a tap there opens the search.
+above_search() {
+    local bar i h
+    read -r _ h < <(screen_size)
+    # In the classic design the bar is at the top and covers nothing.
+    bar=$(ui bounds searchCard | awk -v h="$h" 'NR == 1 && $2 > h / 2 { print $2 }')
+    for i in 1 2 3; do
+        [ "$(ui bounds "$1" nameText | awk 'NR == 1 { print $4 }')" -lt "${bar:-99999}" ] && return 0
+        swipe_up; sleep 1
+    done
+    return 1
+}
+for tile in "Bilder|Images" Videos Audio "Dokumente|Documents" Downloads APKs "Archive|Archives" Apps "Papierkorb|Trash"; do
+    launch
+    scroll_to "$tile" 8 scrollView && above_search "$tile" && ui tap "$tile" nameText >/dev/null 2>&1 ||
+        { echo "SKIP ${tile##*|}: no such tile (hidden in the settings?)"; continue; }
+    eventually 6 eval '! on home.HomeActivity' || { fail "${tile##*|} opens"; continue; }
+    sleep 3; guard # deliberate: the page loads, which must not cost another back
+    back 2
+    check "one back from ${tile##*|} returns to home" on home.HomeActivity
+done
+# With the keyboard open the + button sat on the menu at the top: its height was taken off twice.
+launch
+if ui tap searchCard >/dev/null 2>&1; then
+    keyboard() { a shell dumpsys input_method | grep -q "mInputShown=true"; }
+    if eventually 6 keyboard; then
+        sleep 1; read -r _ H < <(screen_size)
+        plus_low() { [ "$(ui bounds sd_main_fab | awk 'NR == 1 { print $2 }')" -gt $((H / 4)) ]; }
+        check "with the keyboard open the + button stays right above it" eventually 4 plus_low
+    else
+        echo "SKIP + button above the keyboard (no keyboard on screen)"
+    fi
+    a shell am force-stop "$PKG"
 fi
 finish

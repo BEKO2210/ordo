@@ -1070,6 +1070,10 @@
     <string name="home_storage_internal">Penyimpanan internal</string>
     <string name="storage_volume_usb">Drive USB</string>
     <string name="storage_volume_sd">Kartu SD</string>
+    <string name="storage_access_title">Izinkan akses ke penyimpanan ini</string>
+    <string name="storage_access_message_format">Android melindungi “%1$s”, jadi Ordo memerlukan izin Anda satu kali. Di layar berikutnya, pilih “%1$s”, lalu ketuk “Pilih” atau “Izinkan”.</string>
+    <string name="storage_access_continue">Lanjutkan</string>
+    <string name="storage_access_wrong_format">Itu bukan “%1$s”. Pilih “%1$s” itu sendiri dari menu, bukan folder di dalamnya.</string>
     <string name="file_action_copy_to">Salin ke…</string>
     <string name="file_action_move_to">Pindahkan ke…</string>
     <string name="file_list_selection_more">Lainnya</string>
@@ -1327,6 +1331,11 @@
     <string name="file_job_reason_read_only">Tidak ada yang dapat disimpan di sini, lokasi ini hanya baca. Pilih lokasi lain.</string>
     <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
     <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
+    <string name="file_job_reason_server_removed">Server ini sudah tidak ada di Ordo. Tambahkan lagi untuk membukanya.</string>
+    <string name="storage_remove_title_format">Hapus “%1$s” dari Ordo?</string>
+    <string name="storage_remove_server_message">Ordo melupakan alamat dan data masuk. Tidak ada yang dihapus di server.</string>
+    <string name="storage_remove_folder_message">Ordo melupakan folder ini. Folder dan berkas di dalamnya tetap di tempatnya.</string>
+    <string name="storage_removed_format">“%1$s” dihapus dari Ordo</string>
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
     <string name="file_job_reason_unknown">Tidak berhasil. Coba lagi.</string>
     <string name="archive_open_text">Lihat isinya tanpa mengekstrak</string>

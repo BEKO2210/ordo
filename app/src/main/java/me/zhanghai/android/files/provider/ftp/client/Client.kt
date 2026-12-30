@@ -158,7 +158,8 @@ object Client {
             return
         }
         // FIXME: Disconnect clients based on time.
-        if (false) {
+        // In use while its server was removed: kept, it would open the server without a password.
+        if (authenticator.getPassword(authority) == null) {
             closeClient(client)
             return
         }

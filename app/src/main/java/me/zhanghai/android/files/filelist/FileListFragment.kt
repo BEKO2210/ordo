@@ -57,6 +57,12 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import me.zhanghai.android.files.app.mainExecutor
+import me.zhanghai.android.files.file.documentTreeUri
+import me.zhanghai.android.files.storage.DocumentTree
+import me.zhanghai.android.files.storage.Storages
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.storage.VolumeAccessRequiredException
 import me.zhanghai.android.files.vault.fileShortcutId
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -95,11 +101,14 @@ import me.zhanghai.android.files.trash.UNDO_DURATION_MILLIS
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
 import java.io.IOException
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.Files
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java.net.URI
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -449,8 +458,13 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
+            // PersistentBarLayout passes the keyboard on as a system bar. The button's frame already ends above it: counted
+            // twice, the button sat on the menu at the top. The window knows the bars alone.
+            val barBottom = ViewCompat.getRootWindowInsets(view)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())?.bottom
+                ?: insets.bottom
             binding.speedDialView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = speedDialInitialBottomMargin + insets.bottom
+                bottomMargin = speedDialInitialBottomMargin + barBottom
             }
             windowInsets
         }
@@ -558,7 +572,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         if (backStopPath == null && argsPath != null && args.intent.action == Intent.ACTION_VIEW) {
                             backStopPath = viewModel.currentPath
                         }
-                        callback.isEnabled = shouldBackNavigateUp(
+                        // A category or AI list only lies on the default folder: walking up there reloaded it (#621).
+                        callback.isEnabled = !isVirtualList && shouldBackNavigateUp(
                             viewModel.canNavigateUpBreadcrumb, viewModel.currentPath, backStopPath
                         )
                     }
@@ -689,7 +704,11 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
         }
+        var hideRevision = HiddenFromView.changes.value
         HiddenFromView.changes.observe(viewLifecycleOwner) {
+            // What lies in a folder just hidden leaves the results only with a new search; not after turning the phone.
+            if (it != hideRevision) viewModel.refreshSearch()
+            hideRevision = it
             onFileListChanged(viewModel.fileListStateful)
             if (adapter.itemCount > 0) adapter.notifyItemRangeChanged(0, adapter.itemCount)
         }
@@ -1292,6 +1311,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             }
             backStopPath = backStop
         }
+        if (stateful is Failure && openThroughSystem(currentPath, stateful.throwable)) return
         val files = stateful.value
         val visibleFiles = files?.let(::visibleFiles)
         val isSearching = viewModel.searchState.isSearching
@@ -1366,6 +1386,34 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 }
             }
         }
+    }
+
+    /**
+     * Some USB sticks cannot even be read directly on Android 7 to 10 (VolumeAccess): they open through the system, which
+     * asks once. True when another folder is loading instead.
+     */
+    private fun openThroughSystem(path: Path, throwable: Throwable): Boolean {
+        if (throwable !is AccessDeniedException || isVirtualList ||
+            checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) return false
+        val volume = VolumeAccess.volumeOf(path) ?: return false
+        val systemPath = VolumeAccess.systemPath(path)
+        if (systemPath == null) {
+            if (viewModel.askedForVolume != volume) {
+                viewModel.askedForVolume = volume
+                val error = VolumeAccessRequiredException(path, volume)
+                startActivitySafe(error.getUserAction(Continuation(EmptyCoroutineContext) {
+                    if (it.getOrDefault(false)) mainExecutor.execute { if (view != null) refresh() }
+                }, requireContext()).intent)
+            }
+            return false
+        }
+        // The side menu and the title know the volume by this entry.
+        if (Settings.STORAGES.valueCompat.none { it is DocumentTree && it.uri == volume.documentTreeUri }) {
+            Storages.addOrReplace(DocumentTree(null, null, volume.documentTreeUri))
+        }
+        viewModel.resetTo(systemPath)
+        return true
     }
 
     private fun getSubtitle(files: List<FileItem>): String {
@@ -1491,6 +1539,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     }
 
     private fun refresh() {
+        viewModel.askedForVolume = null
         viewModel.reload()
     }
 
@@ -2183,14 +2232,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         // Undo brings back only what this step hid.
         val paths = files.map { it.path }.filterNot(HiddenFromView::contains)
         if (paths.isEmpty()) return
-        HiddenFromView.add(paths) { rejected ->
+        HiddenFromView.add(paths) { hidden ->
             if (view == null) return@add
-            val rejectedSet = rejected.toSet()
-            val newlyHidden = paths.filterNot { it in rejectedSet }
-            if (rejected.isNotEmpty()) {
+            if (!hidden) {
                 showToast(R.string.file_list_hide_from_view_limit_message)
-            }
-            if (newlyHidden.isEmpty()) {
                 return@add
             }
             viewModel.selectFiles(files, false)
@@ -2198,11 +2243,11 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             hideFromViewSnackbar = Snackbar.make(
                 binding.contentLayout,
                 getQuantityString(
-                    R.plurals.file_list_hide_from_view_message_format, newlyHidden.size, newlyHidden.size
+                    R.plurals.file_list_hide_from_view_message_format, paths.size, paths.size
                 ),
                 UNDO_DURATION_MILLIS
             ).setAction(R.string.trash_undo_action) {
-                HiddenFromView.remove(newlyHidden)
+                HiddenFromView.remove(paths)
             }.apply {
                 // Like the trash's Undo: clear of the floating button.
                 if (binding.speedDialView.isShown) anchorView = binding.speedDialView

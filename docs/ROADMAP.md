@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-29**.
+Stand der neuesten Quelldaten: **2026-12-30**.
 
 ## Aktuelle Version
 
@@ -288,6 +288,7 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#622 Ordo 1\.4\.1: hide files, a speed button for music, safer saving](https://github.com/BEKO2210/ordo/pull/622)
 - [\#614 Website and README: Ordo 1\.4\.0 is out](https://github.com/BEKO2210/ordo/pull/614)
 
 ## Testabdeckung auf dem Weg zu 2.0

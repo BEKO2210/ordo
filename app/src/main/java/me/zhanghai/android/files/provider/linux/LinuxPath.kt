@@ -26,7 +26,6 @@ import me.zhanghai.android.files.app.appOpsManager
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.AppOpsManagerCompat
 import me.zhanghai.android.files.compat.checkOpRawNoThrowCompat
-import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.opPackageNameCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.provider.common.ByteString
@@ -34,6 +33,7 @@ import me.zhanghai.android.files.provider.common.ByteStringListPath
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.root.RootablePath
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.util.readParcelable
 import me.zhanghai.android.files.util.valueCompat
 
@@ -97,7 +97,8 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
     override fun isRootRequired(isAttributeAccess: Boolean, noFollowLinks: Boolean): Boolean {
         if (losesPathBytes()) return false
         return rootCheckMemoized(toFile(), noFollowLinks, isAttributeAccess, { isRootRequired(it, isAttributeAccess) }) ==
-            RootCheck.ROOT
+            // The walk to a stick that Android hides from apps (/mnt/media_rw) fails, but the system opens it without root.
+            RootCheck.ROOT && VolumeAccess.volumeOf(this) == null
     }
 
     override fun followsSharedSymlink(noFollowLinks: Boolean): Boolean {
@@ -115,10 +116,8 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
         if (isOnRemovedVolume(file.path, volumes.map { it.pathFileCompat.path })) {
             return false
         }
+        // Also an SD card before Android 11: the app reads it itself and changes it through the system (VolumeAccess).
         return volumes.none {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && !it.isPrimaryCompat) {
-                return@none false
-            }
             val storageVolumeDirectory = it.pathFileCompat
             if (!file.startsWith(storageVolumeDirectory)) {
                 return@none false

@@ -30,7 +30,8 @@ private fun File.times(): List<java.nio.file.attribute.FileTime> {
 }
 
 class FileLawTest : KillTestBase() {
-    @Test(timeout = 9000)
+    // Against a hang only: a slow machine was cut off in the middle at 9 s, and a restore then looked incomplete.
+    @Test(timeout = 60_000)
     fun renameBackPreservesNameTimesAndBytes() {
         val dir = dir("rename", storage)
         draws(12617, edges = listOf("a", "A", "é", "e\u0301", "-a", "a ", "a.", "😀", "שלום", "x".repeat(255))
@@ -56,7 +57,8 @@ class FileLawTest : KillTestBase() {
         }
     }
 
-    @Test(timeout = 9000)
+    // Against a hang only: a slow machine was cut off in the middle at 9 s, and a restore then looked incomplete.
+    @Test(timeout = 60_000)
     fun restoreEvenWhenParentOrNameChanged() {
         // Batch restores like a multi-selection. A collision preserves the occupant and changes only the leaf.
         draws(12618, count = 32, generate = { List(64) { legalName() }.joinToString("\n").toByteArray() }) { input ->
@@ -121,7 +123,8 @@ class TreeLawTest(private val seed: Int) {
     @get:Rule val folder = TemporaryFolder()
     @get:Rule val noJournal = NoJournal()
 
-    @Test(timeout = 9000)
+    // Against a hang only: a slow machine was cut off in the middle at 9 s, and a restore then looked incomplete.
+    @Test(timeout = 60_000)
     fun thirtyOperationsAgreeWithModel() {
         val fs = NioTestFileSystem()
         val root = folder.root

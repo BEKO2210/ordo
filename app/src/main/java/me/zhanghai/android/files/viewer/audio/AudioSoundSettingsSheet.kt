@@ -1071,9 +1071,10 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         if (_binding != null) (activity as? AudioPlayerActivity)?.querySoundStatus(::showStatus)
     }
 
-    internal fun refreshSettings() {
+    /** The player plays at [speed] now; the service may store it only after this. */
+    internal fun refreshSettings(speed: Float) {
         if (_binding == null) return
-        val stored = AudioSettingsStore.read()
+        val stored = AudioSettingsStore.read().copy(speed = speed)
         if (stored == settings) return
         settings = stored
         render()

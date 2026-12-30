@@ -7,6 +7,13 @@ internal class HiddenFromViewMap(private val limit: Int = 5000) {
 
     fun snapshot(): Set<String> = LinkedHashSet(paths)
 
+    /** All of [paths] or, when they do not all fit, none. */
+    fun addAll(paths: Collection<String>): Boolean {
+        if (paths.any { !it.startsWith('/') } || paths.count { it !in this.paths } > limit - this.paths.size) return false
+        paths.forEach(::add)
+        return true
+    }
+
     /** Returns false when the list is full and [path] is not already stored. */
     fun add(path: String): Boolean {
         if (!path.startsWith('/')) return false
