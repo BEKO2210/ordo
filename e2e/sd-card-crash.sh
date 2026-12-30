@@ -90,7 +90,7 @@ NEW=$(mv_sum $INNER/src/x.bin); OLD=$(mv_sum $INNER/old.bin); BY=$(mv_sum $INNER
 # tree: "md5 path" of every file and "dir path" of every folder of the test, the trash entry included.
 tree() {
     a shell "cd $CARD && { find . -type d | sed 's/^/dir /'; find . -type f -exec md5sum {} \;; cd $INNER/src && find . -type f -exec md5sum {} \; | sed 's,\./,inner/,'
-        cd $W/.OrdoTrash/files 2>/dev/null && find . -type f -exec md5sum {} \; | sed 's,\./,trash/,'; }" | tr -d '\r' | tr -s ' ' | sed 's/ $//' | sort
+        cd $W/.OrdoTrash/files 2>/dev/null && find . -type f -exec md5sum {} \; | sed 's,\./,trash/,'; true; }" | tr -d '\r' | tr -s ' ' | sed 's/ $//' | sort
 }
 # prepare: the card as before every single case.
 prepare() {
@@ -98,7 +98,7 @@ prepare() {
     a shell "rm -rf $CARD $W/.OrdoTrash/files/$ID $W/.OrdoTrash/info/$ID.info; mkdir -p $CARD/a $CARD/b
         [ -e $INNER/src/x.bin ] || mv $INNER/spare.bin $INNER/src/x.bin; rm -f $INNER/spare.bin; cp $INNER/by.txt $CARD/b/by.txt"
 }
-leftovers() { tree | grep -E '\.ordo-'; }
+leftovers() { local all; all=$(tree); [ -z "$all" ] || grep -E '\.ordo-' <<<"$all"; } # nothing at all is no good sign
 is_dead_quiet() { [ "$(crashes)" = 0 ]; }
 
 # The five jobs, up to the last tap, which $LAST does.
@@ -217,7 +217,7 @@ pull_card() {
         a shell sm mount "$VOLUME"
         check_or_abort "$name: the card is back" eventually 30 eval '[ -n "$(card_id)" ]'
         a shell "ls -lA $CARD/b" | tr -d '\r' | sed 's/^/    on the card: /'
-        if leftovers > /dev/null; then
+        if tree | grep -E '\.ordo-' >/dev/null; then
             pass "$name: it was in the middle (try $try)"
             sleep 3; start_ordo "$name"; settle "$name" replace
             return
