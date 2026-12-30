@@ -88,6 +88,7 @@ open class PdfPlaceTest {
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, AUTHORITY)
         PdfViewerScreenTest.document = temp.newFile("Roman.pdf")
+        Settings.DESIGN.putValue("classic")
         Settings.PDF_DARK_PAGES.putValue(false)
         // A path asks through native Linux calls, which a test does not have.
         mockkStatic(::pathUriExists)
@@ -535,10 +536,27 @@ open class PdfPlaceTest {
         assertFalse(stored, "Roman" in stored)
     }
 
-    /** With the largest font the label gives way, and the page line takes a second line before it loses a number. */
+    /** A15: the last number wrapped on its own. Only the file name may be shortened. */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun thePageLineStaysWholeBesideTheSwitch() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-xxhdpi")
+        RuntimeEnvironment.setFontScale(1f)
+        pageCount = 15
+        PdfViewerScreenTest.document = temp.newFile("arxiv-attention-is-all-you-need.pdf")
+        val phone = open()
+        settleLayout(phone)
+        val bar = phone.toolbar
+        val (title, page) = bar.children.filterIsInstance<TextView>().toList()
+        assertEquals(1, title.layout.lineCount)
+        assertTrue("long file name", title.layout.getEllipsisCount(0) > 0)
+        assertEquals("Seite 1 von 15", page.text.toString())
+        assertEquals(1, page.layout.lineCount)
+        assertEquals(0, page.layout.getEllipsisCount(0))
+        assertEquals("height with a title and page line", bar.minimumHeight, bar.height)
+        leave()
+
+        pageCount = 120
         for (language in listOf("de", "ru")) for (scale in listOf(1f, 1.3f, 2f)) {
             RuntimeEnvironment.setQualifiers("$language-w360dp-h740dp-xhdpi")
             RuntimeEnvironment.setFontScale(scale)
@@ -546,20 +564,44 @@ open class PdfPlaceTest {
             activity.goToPage(120)
             settleLayout(activity)
             val where = "$language, font $scale"
-            val line = activity.toolbar.children.last { it is TextView } as TextView
+            val (name, line) = activity.toolbar.children.filterIsInstance<TextView>().toList()
+            assertEquals(where, 1, name.layout.lineCount)
             assertEquals(where, listOf(120, 120), line.text.numbers())
-            assertEquals(where, 0, (0 until line.layout.lineCount).sumOf { line.layout.getEllipsisCount(it) })
-            assertTrue(where, line.layout.lineCount <= line.maxLines && line.bottom <= activity.toolbar.height)
+            assertEquals(where, activity.getString(R.string.pdf_viewer_page_format, 120, 120), line.contentDescription)
+            assertEquals(where, 1, line.layout.lineCount)
+            assertEquals(where, 0, line.layout.getEllipsisCount(0))
+            assertTrue(where, line.bottom <= activity.toolbar.height)
             val button = activity.darkButton
             assertEquals(where, scale > 1.15f, button.text.isEmpty())
-            assertEquals(where, scale > 1.15f, activity.findViewById<MaterialButton>(R.id.searchButton).text.isEmpty())
+            val search = activity.findViewById<MaterialButton>(R.id.searchButton)
+            assertEquals(where, scale > 1.15f, search.text.isEmpty())
             // Then the menu has it.
-            assertEquals(where, scale <= 1.3f, activity.findViewById<View>(R.id.searchButton).isShown)
+            assertEquals(where, scale <= 1.3f, search.isShown)
             assertEquals(where, scale > 1.3f, activity.toolbar.menu.findItem(R.id.action_find).isVisible)
             assertEquals(where, activity.getString(R.string.pdf_viewer_dark_pages), button.contentDescription)
             assertEquals(where, "", layoutProblems(button.parent as ViewGroup).joinToString("\n"))
-            assertTrue(where, minOf(button.width, button.height) >= 48 * activity.resources.displayMetrics.density)
+            for (action in listOf(button, search)) if (action.isShown) {
+                assertTrue(where, minOf(action.width, action.height) >= 48 * activity.resources.displayMetrics.density)
+            }
             saveScreenshot(activity, "pdf-${Settings.DESIGN.valueCompat}-$language-$scale")
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun bothPageNumbersFitEvenAtThePageLimit() {
+        pageCount = PDF_MAX_PAGES
+        RuntimeEnvironment.setQualifiers("ru-w360dp-h740dp-xhdpi")
+        for (scale in listOf(1f, 1.3f, 2f)) {
+            RuntimeEnvironment.setFontScale(scale)
+            val activity = open()
+            activity.goToPage(pageCount)
+            settleLayout(activity)
+            val line = activity.toolbar.children.filterIsInstance<TextView>().last()
+            assertEquals(listOf(pageCount, pageCount), line.text.numbers())
+            assertEquals(1, line.layout.lineCount)
+            assertEquals("font $scale, ${line.text} in ${line.width} px", 0, line.layout.getEllipsisCount(0))
+            leave()
         }
     }
 

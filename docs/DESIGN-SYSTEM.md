@@ -41,6 +41,10 @@ direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentr
 Zurück und das ⋮-Menü haben denselben Abstand zum jeweiligen Rand wie in der Dateiliste.
 Der Toolbar-Stil zentriert die Aktionen im Bereich unter der Statusleiste. Bei beschrifteten
 Auswahlknöpfen zählt die Mitte von Symbol und Wort zusammen. Die Tippfläche bleibt dabei stehen.
+Im PDF-Betrachter haben Dateiname und Seitenangabe je eine Zeile. Ein langer Dateiname wird gekürzt.
+Wenn der Platz für die ausgeschriebene Seitenangabe fehlt, trennt ein Schrägstrich die aktuelle Seite
+von der Gesamtzahl. Bei sehr großen Zahlen kann auch der Pfeil entfallen. Ein Tipp auf die
+Seitenangabe öffnet weiterhin die Seitenauswahl. TalkBack liest die vollständige Angabe vor.
 
 `ToolbarGeometryTest` prüft die gezeichneten Inhalte, die Tippflächen und die Ränder in beiden
 Designs mit Robolectric. Er gleicht die gemessenen Leisten mit den XML-Layouts ab.

@@ -8,7 +8,8 @@
 # line asks for a page: 9 is refused with the range, 3 typed over it goes there, and 1 goes back. The toolbar's back arrow
 # ends the viewer and the folder list is back. Left on page 3, the PDF opens there again and says so; "From the beginning"
 # goes to page 1, and left there it opens at page 1. "Dark" in the bar turns the paper black, also after opening again, and
-# a second tap turns it white; the switch is left off. A PDF with real text: a tap takes the bar away, another tap and Back bring
+# a second tap turns it white; the switch is left off. Even a long name and a two-digit page count take just two lines.
+# A PDF with real text: a tap takes the bar away, another tap and Back bring
 # it back; Back ends a selection, the search, then the full screen, and only then leaves; a long press selects a word, Ctrl+C copies it, and pasted into the search it is found on all three pages, forward
 # and back. The menu lays the pages below each other and back again, its contents lead to page 3, a link in the document leads to
 # page 2 and offers the way back, and a web link asks first and is cancelled. A locked PDF asks again after a wrong password, opens
@@ -30,6 +31,8 @@ for number in (1, 2, 3):
     ImageDraw.Draw(page).text((80, 300), f"Ordo E2E page {number}", fill="black")
     pages.append(page)
 pages[0].save(f"{root}/e2e-pages.pdf", "PDF", save_all=True, append_images=pages[1:], resolution=72.0)
+
+pages[0].save(f"{root}/e2e-long-document-name.pdf", "PDF", save_all=True, append_images=(pages * 5)[1:], resolution=72.0)
 
 # The word lies in the middle of the page, so that a finger in the middle of the screen meets it.
 objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Count 3 /Kids [3 0 R 5 0 R 7 0 R] >>"]
@@ -84,7 +87,7 @@ open(f"{root}/e2e-locked.pdf", "wb").write(pdf)
 open(f"{root}/e2e-broken.pdf", "wb").write(b"%PDF-1.4\nthis is not a pdf\n")
 PY
 a shell "rm -rf $DIR; mkdir -p $DIR"
-for f in e2e-pages.pdf e2e-text.pdf e2e-locked.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
+for f in e2e-pages.pdf e2e-long-document-name.pdf e2e-text.pdf e2e-locked.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
@@ -186,6 +189,19 @@ ui tap e2e-pages.pdf >/dev/null
 check "opened again it is still dark" eventually 8 dark_share
 ui tap darkButton >/dev/null
 check "a second tap makes it white again" eventually 6 white_share
+ui tap "Schließen|Close" >/dev/null
+ui wait e2e-broken.pdf 5 >/dev/null
+# On the A15 the 15 fell on a third line. The paper has the same description, so take the shorter box.
+page_line_fits() {
+    local title_height page_height
+    title_height=$(ui bounds e2e-long-document-name.pdf | awk 'NR == 1 {print $4-$2}')
+    page_height=$(ui bounds "Seite 1 von 15|Page 1 of 15" | awk 'NR == 1 || $4-$2 < h {h=$4-$2} END {print h}')
+    # Allow for differences between the title and subtitle fonts, but not a second line.
+    (( title_height > 0 && page_height > 0 && 4 * page_height <= 5 * title_height ))
+}
+ui tap e2e-long-document-name.pdf >/dev/null
+check_or_abort "the 15-page PDF opens" ui wait "Seite 1 von 15|Page 1 of 15" 6
+check "the page count stays on one line beside the PDF actions" page_line_fits
 ui tap "Schließen|Close" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-text.pdf >/dev/null

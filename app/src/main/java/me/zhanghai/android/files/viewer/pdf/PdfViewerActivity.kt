@@ -43,6 +43,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModel
@@ -424,9 +425,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         drawToTheEdge()
         val margin = pageMargin(this)
         binding.toolbar.minimumHeight = dpToDimensionPixelSize(64)
-        binding.toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60 + 8)
         binding.toolbar.roundButtons()
-        binding.toolbar.keepHeadline(margin, 17f)
+        binding.toolbar.keepHeadline(margin, 17f, oneLine = true)
         // On a ground like the way out; switched on it is filled with the colour of the app.
         fun colors(on: Int, off: Int) =
             ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(on, off))
@@ -469,23 +469,37 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     }
 
     private fun showPageLine(position: Int, count: Int) {
-        binding.toolbar.subtitle = getString(R.string.pdf_viewer_page_format, position + 1, count)
+        val full = getString(R.string.pdf_viewer_page_format, position + 1, count)
+        if (binding.toolbar.subtitle == full) return
+        binding.toolbar.subtitle = full
+        val line = binding.toolbar.children.last { it is TextView } as TextView
+        line.contentDescription = full
+        if (count > 1 && line.compoundDrawablesRelative[2] == null) {
+            val arrow = AppCompatResources.getDrawable(this, R.drawable.expand_more_icon_24dp)!!.mutate().apply {
+                setBounds(0, 0, line.lineHeight, line.lineHeight)
+                setTintList(line.textColors)
+            }
+            line.setCompoundDrawablesRelative(null, null, arrow, null)
+        }
+        // Keep the spoken line. Only the visible text needs a shorter notation when both numbers
+        // do not fit with the words, the arrow and the actions in the available width.
+        line.doOnNextLayout {
+            if (line.text.toString() == full && (line.layout?.getEllipsisCount(0) ?: 0) > 0) {
+                val numbers = String.format(resources.configuration.locales[0], "%d/%d", position + 1, count)
+                // With two five-digit numbers at large type even the arrow may have to give way.
+                if (line.paint.measureText(numbers) > line.width - line.compoundPaddingLeft - line.compoundPaddingRight) {
+                    line.setCompoundDrawablesRelative(null, null, null, null)
+                }
+                line.text = numbers
+            }
+        }
+        line.requestLayout()
     }
 
     /** The page line is a thin line of text, so the whole bar beside the close button takes the tap. */
     private fun offerGoToPage(count: Int) {
         // The bar makes its line of text only with the first text.
         showPageLine(pageNow, count)
-        val line = binding.toolbar.children.last { it is TextView } as TextView
-        // A long one wraps with a large font: "120 of…" would hide how many pages there are.
-        line.isSingleLine = false
-        line.maxLines = 2
-        // The arrow tells that the line can be tapped.
-        val arrow = AppCompatResources.getDrawable(this, R.drawable.expand_more_icon_24dp)!!.mutate().apply {
-            setBounds(0, 0, line.lineHeight, line.lineHeight)
-            setTintList(line.textColors)
-        }
-        line.setCompoundDrawablesRelative(null, null, arrow, null)
         // FOCUSABLE_AUTO for clickable views is API 26+; on 24–25 the bar must be focusable for D-pad/keyboard.
         binding.toolbar.isFocusable = true
         binding.toolbar.setOnClickListener {
