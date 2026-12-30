@@ -1133,6 +1133,7 @@
     <string name="music_queue_move_up">Pindah ke atas</string>
     <string name="music_queue_move_down">Pindah ke bawah</string>
     <string name="music_queue_remove">Hapus dari antrean</string>
+    <string name="music_queue_limit">Hanya %1$d lagu pertama dari pilihan Anda yang akan diputar.</string>
     <string name="music_queue_clear">Kosongkan antrean</string>
     <string name="music_queue_cleared">Antrean dikosongkan</string>
     <string name="music_lyrics">Lirik</string>

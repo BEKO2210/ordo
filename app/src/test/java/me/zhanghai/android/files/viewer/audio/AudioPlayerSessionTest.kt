@@ -5,9 +5,11 @@ import android.content.ComponentName
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
+import android.media.AudioTrack
 import android.net.Uri
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.OptIn
@@ -50,6 +52,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowAudioTrack
 import org.robolectric.shadows.ShadowDialog
 
 /**
@@ -265,21 +271,58 @@ class AudioPlayerSessionTest {
         }
     }
 
+    // ShadowAudioTrack counts every frame written as already played. ExoPlayer can then reach the next
+    // song during the 120 ms fade or while Undo prepares. Limit the 44.1 kHz WAV to the test clock.
+    @Implements(AudioTrack::class)
+    class ClockedAudioTrack : ShadowAudioTrack() {
+        private var startMs = SystemClock.elapsedRealtime()
+
+        @Implementation
+        override fun flush() {
+            super.flush()
+            startMs = SystemClock.elapsedRealtime()
+        }
+
+        @Implementation
+        override fun getPlaybackHeadPosition(): Int {
+            val frames = (SystemClock.elapsedRealtime() - startMs) * 44_100 / 1_000
+            return minOf(super.getPlaybackHeadPosition(), frames.toInt())
+        }
+    }
+
     /** #632: the playing song could not be taken out, so the queue was never empty. */
     @Test
+    @Config(shadows = [ClockedAudioTrack::class])
     fun clearingTheQueueTakesThePlayingSongTooAndUndoBringsAllBack() {
         val design = Settings.DESIGN.valueCompat
+        val player = service.get().onGetSession(mockk(relaxed = true)).player
+        val second = song("Zwei").toString()
         try {
             for (name in listOf("classic", "golden")) {
                 Settings.DESIGN.putValue(name)
                 val activity = launchShared("Eins")
                 activity.addSongs("Zwei", "Drei")
                 activity.player().seekTo(1, 5_000L)
-                waitFor("the second song") { activity.player().run { currentMediaItemIndex == 1 && isPlaying } }
+                waitFor("the second song on screen and in the service") {
+                    activity.player().run { currentMediaItemIndex == 1 && isPlaying } &&
+                        player.currentMediaItem?.mediaId == second && player.isPlaying && player.currentPosition >= 5_000L
+                }
                 val list = activity.openQueue()
 
+                // Check which song the service actually removed after the fade, separately from Undo.
+                var removed: Player.PositionInfo? = null
+                val listener = object : Player.Listener {
+                    override fun onPositionDiscontinuity(
+                        oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int
+                    ) {
+                        if (reason == Player.DISCONTINUITY_REASON_REMOVE) removed = oldPosition
+                    }
+                }
+                player.addListener(listener)
                 clickInSheet(context.getString(R.string.music_queue_clear))
                 waitFor("an empty queue") { activity.player().mediaItemCount == 0 }
+                player.removeListener(listener)
+                assertEquals("$name at clear", second, removed?.mediaItem?.mediaId)
                 val undo = context.getString(R.string.trash_undo_action)
                 waitFor("the way back") { sheetTexts().containsAll(listOf(context.getString(R.string.music_queue_cleared), undo)) }
                 assertEquals(0, list.adapter!!.itemCount)
@@ -287,7 +330,8 @@ class AudioPlayerSessionTest {
 
                 clickInSheet(undo)
                 waitFor("the queue again") { activity.player().run { mediaItemCount == 3 && isPlaying } }
-                assertEquals(1, activity.player().currentMediaItemIndex)
+                assertEquals(name, second, player.currentMediaItem?.mediaId)
+                assertEquals(name, 1, activity.player().currentMediaItemIndex)
                 assertTrue(activity.player().currentPosition >= 5_000L)
                 assertEquals(listOf("Eins.wav", "Zwei.wav", "Drei.wav"), list.titles())
 

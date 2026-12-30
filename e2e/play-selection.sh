@@ -115,7 +115,7 @@ if [ "$music" = 1 ]; then
     check_or_abort "a tap adds another" eval 'ui tap ordoesel-three title && ui wait "2 ausgewählt|2 selected" 5'
     check_or_abort "Play is offered and opens the player" eval 'ui tap actionSelectionPlay && wait_on $PLAYER 8'
     check "the selection plays" playing
-    open_queue() { scroll_to queueChip 3 && E2E_FAST=0 ui tap queueChip && ui wait queueClear 6; }
+    open_queue() { ui tap queueChip && ui wait queueClear 6; }
     check_or_abort "the queue opens" open_queue
     check_or_abort "it offers Clear queue" ui see "Warteschlange leeren|Clear queue" queueClear
     check "both songs are in it" eval 'ui has ordoesel-one title && ui has ordoesel-three title'

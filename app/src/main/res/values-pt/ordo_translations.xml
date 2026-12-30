@@ -1131,6 +1131,7 @@
     <string name="music_queue_move_up">Mover para cima</string>
     <string name="music_queue_move_down">Mover para baixo</string>
     <string name="music_queue_remove">Remover da fila</string>
+    <string name="music_queue_limit">Só serão reproduzidas as primeiras %1$d músicas selecionadas.</string>
     <string name="music_queue_clear">Limpar fila</string>
     <string name="music_queue_cleared">Fila limpa</string>
     <string name="music_lyrics">Letra</string>
