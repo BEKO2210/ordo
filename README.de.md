@@ -115,7 +115,7 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
   <img src="docs/screenshots/de/new/editor-ai.png" width="30%" alt="Editor: KI-Werkzeuge auf dem Gerät">
 </p>
 
-[Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md)
+[Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md) · [Demo zur Bearbeitung eines Gegenlichtporträts](https://beko2210.github.io/ordo/bilder.html#gegenlicht)
 
 ### Sehen, wo der Platz bleibt.
 
@@ -134,7 +134,7 @@ Nur APKs mit gleicher oder neuerer installierter Version zählen zum sicheren Au
 
 ### Jedes Album. Jeder Film.
 
-**Ordo Musik** ordnet Titel, Alben, Interpreten, Ordner, Playlists und Favoriten; Hörbücher und Podcasts merken sich deine Position. Der Player übernimmt die Farben des Covers und hält Liedtexte und Warteschlange griffbereit, während 10-Band-Equalizer, Voreinstellungen, ReplayGain und Einschlaftimer den Klang prägen. Eine Tempo-Taste im Player zeigt die aktuelle Geschwindigkeit und öffnet die Auswahl; bei Bit-perfect-Wiedergabe steht sie gedimmt auf 1× und erklärt beim Antippen, warum. **Ordo Video** spielt lokale Dateien und Netzwerkfreigaben, merkt sich deine Position, gruppiert Serienfolgen und unterstützt Untertitel, mehrere Tonspuren, Bild-in-Bild, Chromecast und Google TV.
+**Ordo Musik** ordnet Titel, Alben, Interpreten, Ordner, Playlists und Favoriten; Hörbücher und Podcasts merken sich deine Position. Tippst du bei mehr als 1000 ausgewählten Titeln auf „Abspielen“, weist Ordo darauf hin, dass nur die ersten 1000 laufen. Der Player übernimmt die Farben des Covers und hält Liedtexte und Warteschlange griffbereit, während 10-Band-Equalizer, Voreinstellungen, ReplayGain und Einschlaftimer den Klang prägen. Eine Tempo-Taste im Player zeigt die aktuelle Geschwindigkeit und öffnet die Auswahl; bei Bit-perfect-Wiedergabe steht sie gedimmt auf 1× und erklärt beim Antippen, warum. **Ordo Video** spielt lokale Dateien und Netzwerkfreigaben, merkt sich deine Position, gruppiert Serienfolgen und unterstützt Untertitel, mehrere Tonspuren, Bild-in-Bild, Chromecast und Google TV.
 
 <p align="center">
   <img src="docs/screenshots/de/pairs/library-albums.webp" width="49%" alt="Musikbibliothek mit Albumcovern, neu und klassisch">
