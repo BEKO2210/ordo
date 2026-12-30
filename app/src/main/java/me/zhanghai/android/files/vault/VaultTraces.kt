@@ -11,6 +11,7 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.os.Build
 import coil.Coil
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.VideoThumbnailFetcher
 import me.zhanghai.android.files.home.HomeActivity
@@ -109,7 +110,7 @@ internal class VaultTraces(
         fun unlink() {
             record()
             // The checked recipes are removed below, never by the generic delete hook as well.
-            ImageFileUnits.withoutRecipes { path.delete() }
+            ImageFileUnits.withoutRecipes { VolumeAccess.writablePath(path).delete() }
         }
         if (!localPicture) return unlink()
         synchronized(EditRecipeStore.operationLock) {
@@ -146,7 +147,7 @@ internal class VaultTraces(
                 // Not with java.nio, which a cancelled job interrupts: the picture is gone by now.
                 if (DuplicateStamp.read(file) != stamp) throw IOException("The edit was saved again meanwhile")
                 if (file.parentFile == picture.parentFile) {
-                    java8.nio.file.Files.delete(path.resolveSibling(file.name))
+                    java8.nio.file.Files.delete(VolumeAccess.writablePath(path.resolveSibling(file.name)))
                 } else if (!file.delete()) {
                     throw IOException("Cannot delete the edit")
                 }
@@ -200,8 +201,10 @@ internal class VaultTraceSnapshot(paths: List<Path>) {
 }
 
 /** As in AndroidFileTypeDetector, a local .ts file needs a look at the bytes before they go. */
-internal fun hasVideoThumbnail(path: Path, payload: File? = null): Boolean =
-    path.isLinuxPath && hasVideoThumbnail(payload ?: File(path.toString()), path.toString())
+internal fun hasVideoThumbnail(path: Path, payload: File? = null): Boolean {
+    val direct = VolumeAccess.directPath(path)
+    return direct.isLinuxPath && hasVideoThumbnail(payload ?: File(direct.toString()), direct.toString())
+}
 
 private fun hasVideoThumbnail(file: File, original: String = file.path): Boolean {
     if (!original.endsWith(".ts", ignoreCase = true)) return MimeType.guessFromPath(original).isVideo
@@ -222,6 +225,7 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
 
     fun deleted(path: Path, video: Boolean) {
         gone.add(path)
+        gone.add(VolumeAccess.directPath(path))
         if (video) videoRemoved = true
     }
 

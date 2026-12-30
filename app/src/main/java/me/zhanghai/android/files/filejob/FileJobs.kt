@@ -174,7 +174,10 @@ import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.ftp.isFtpPath
 import me.zhanghai.android.files.provider.sftp.isSftpPath
 import me.zhanghai.android.files.provider.smb.isSmbPath
+import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.storage.VolumeAccessRequiredException
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.util.asFileName
@@ -725,6 +728,18 @@ private fun FileJob.showUserAction(exception: UserActionRequiredException): Bool
     }
 }
 
+/** [path] as this job can change it: asks the user when Android wants to give an SD card to Ordo itself first. */
+@Throws(InterruptedIOException::class)
+private fun FileJob.writable(path: Path): Path {
+    while (true) {
+        try {
+            return VolumeAccess.writablePath(path)
+        } catch (e: VolumeAccessRequiredException) {
+            if (!showUserAction(e)) throw InterruptedIOException()
+        }
+    }
+}
+
 @Throws(InterruptedIOException::class)
 private fun FileJob.showErrorDialog(
     title: CharSequence,
@@ -962,6 +977,7 @@ class ArchiveFileJob(
 
     @Throws(IOException::class)
     override fun run() {
+        val archiveFile = writable(archiveFile)
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
         // A killed process must not leave a cut archive under the real name.
         ForeignCopyMove.createThroughPart(archiveFile) { part ->
@@ -1127,7 +1143,12 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
 }
 
 class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : FileJob() {
-    private val sources by lazy { ImageFileUnits.withoutCompanions(sources, targetDirectory) }
+    private val destination by lazy { writable(targetDirectory) }
+    private val sources by lazy {
+        // Both ends in the same form, or a folder copied into itself would not be recognised.
+        val readable = if (destination.isDocumentPath) sources.map { VolumeAccess.systemPath(it) ?: it } else sources
+        ImageFileUnits.withoutCompanions(readable, destination)
+    }
     override val unfinishedTarget: Path?
         get() = targetDirectory
 
@@ -1157,10 +1178,10 @@ class CopyFileJob(sources: List<Path>, private val targetDirectory: Path) : File
         this.transferInfo = transferInfo
         val actionAllInfo = ActionAllInfo()
         for (source in sources) {
-            val target = if (source.parent == targetDirectory) {
+            val target = if (source.parent == destination) {
                 getTargetPathForDuplicate(source)
             } else {
-                targetDirectory.resolveForeign(getTargetFileName(source))
+                destination.resolveForeign(getTargetFileName(source))
             }
             copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
             throwIfInterrupted()
@@ -1368,7 +1389,7 @@ private fun FileJob.copy(
 class CreateFileJob(private val path: Path, private val createDirectory: Boolean) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        create(path, createDirectory)
+        create(writable(path), createDirectory)
     }
 }
 
@@ -1447,7 +1468,7 @@ class DeleteFileJob(
             emptyList<Path>() to paths
         }
         val actionAllInfo = ActionAllInfo()
-        val deletePaths = permanentPaths.toMutableList()
+        val deletePaths = permanentPaths.mapTo(mutableListOf()) { writable(it) }
         for (path in trashPaths) {
             if (!moveToTrash(path, actionAllInfo)) {
                 deletePaths.add(path)
@@ -1461,13 +1482,13 @@ class DeleteFileJob(
         val transferInfo = TransferInfo(scanInfo, null)
         this.transferInfo = transferInfo
         for (path in deletePaths) {
-            val payload = Trash.payloadOf(path)
+            val payload = Trash.payloadOf(VolumeAccess.directPath(path))
             if (payload == null) {
                 deleteRecursively(path, transferInfo, actionAllInfo)
             } else {
                 val claimed = Trash.withClaim(payload) {
                     when {
-                        payload.path == path.toString() -> {
+                        payload.path == VolumeAccess.directPath(path).toString() -> {
                             if (path.exists(LinkOption.NOFOLLOW_LINKS)) {
                                 deleteRecursively(path, transferInfo, actionAllInfo, Trash.entryForDeletion(payload))
                             }
@@ -1539,9 +1560,9 @@ class DeleteFileJob(
         entry: TrashEntry? = null
     ) {
         fun remove(item: Path, regularFile: Boolean, checkEmpty: Boolean = false): Boolean {
-            val original = if (entry == null) item else entry.originalForDeletion(File(item.toString()))
-            val video = regularFile && original != null &&
-                hasVideoThumbnail(original, if (entry == null) null else File(item.toString()))
+            val file = File(VolumeAccess.directPath(item).toString())
+            val original = if (entry == null) item else entry.originalForDeletion(file)
+            val video = regularFile && original != null && hasVideoThumbnail(original, if (entry == null) null else file)
             if (!delete(item, transferInfo, actionAllInfo, checkEmpty = checkEmpty)) return false
             if (original != null) deletedFiles.deleted(original, video)
             return true
@@ -1697,7 +1718,8 @@ private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPa
 }
 
 class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : FileJob() {
-    private val sources by lazy { ImageFileUnits.withoutCompanions(sources, targetDirectory) }
+    private val destination by lazy { writable(targetDirectory) }
+    private val sources by lazy { ImageFileUnits.withoutCompanions(sources.map { writable(it) }, destination) }
     override val unfinishedTarget: Path?
         get() = targetDirectory
 
@@ -1709,7 +1731,7 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
     override fun run() {
         val sourcesToMove = mutableListOf<Path>()
         for (source in sources) {
-            val target = targetDirectory.resolveForeign(source.fileName)
+            val target = destination.resolveForeign(source.fileName)
             try {
                 moveAtomically(source, target)
             } catch (e: IOException) {
@@ -1720,12 +1742,15 @@ class MoveFileJob(sources: List<Path>, private val targetDirectory: Path) : File
         }
         val scanInfo = scan(sourcesToMove, R.plurals.file_job_move_scan_notification_title_format)
         if (sourcesToMove.isEmpty()) return
-        askIfSpaceIsShort(scanInfo, sourcesToMove, targetDirectory, true)
+        // A move within one SD card takes no space there either.
+        val isWithinCard = destination !== targetDirectory &&
+            sourcesToMove.any { it.fileSystem == destination.fileSystem }
+        if (!isWithinCard) askIfSpaceIsShort(scanInfo, sourcesToMove, targetDirectory, true)
         val transferInfo = TransferInfo(scanInfo, targetDirectory)
         this.transferInfo = transferInfo
         val actionAllInfo = ActionAllInfo()
         for (source in sourcesToMove) {
-            val target = targetDirectory.resolveForeign(source.fileName)
+            val target = destination.resolveForeign(source.fileName)
             moveRecursively(source, target, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
@@ -2374,8 +2399,8 @@ class ShareFileJob(
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val newPath = path.resolveSibling(newName)
-        rename(path, newPath)
+        val path = writable(path)
+        rename(path, path.resolveSibling(newName))
     }
 }
 
@@ -2550,7 +2575,7 @@ class SaveFileJob(private val source: Path, private val target: Path) : FileJob(
         if (service.isAppPrivatePath(source)) {
             throw java8.nio.file.AccessDeniedException(source.toString())
         }
-        save(source, target)
+        save(source, writable(target))
     }
 }
 
@@ -3108,10 +3133,12 @@ class WriteFileJob(
     override fun run() {
         var successful = false
         try {
-            successful = write(
-                file, content, externalFileStorageRoots, chosen ?: WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
-                    .takeIf { loadedStamp != null || loadedContentDigest != null }
-            )
+            val target = if (externalFileStorageRoots == null) writable(file) else file
+            val version = chosen ?: WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
+                .takeIf { loadedStamp != null || loadedContentDigest != null }
+            // The system names the time less exactly than the direct path did; the content tells a change as well.
+            val expected = if (target === file || version?.digest == null) version else version.copy(stamp = null)
+            successful = write(target, content, externalFileStorageRoots, expected)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
@@ -3676,6 +3703,8 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
 
     @Throws(IOException::class)
     override fun run() = VaultTraceBatch().use { batch ->
+        // Asked before anything is copied; the traces belong to the direct path, so only the delete takes the other.
+        paths.forEach { writable(it) }
         val snapshot = VaultTraceSnapshot(paths)
         val notIts = mutableSetOf<String>()
         for ((index, path) in paths.withIndex()) {
@@ -3866,9 +3895,9 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
         var target = Paths.get(
             Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
         )
-        target.parent?.createDirectories()
+        target.parent?.let { writable(it).createDirectories() }
         // A kill during the copy must not leave a half file under the real name.
-        val part = ForeignCopyMove.partFile(target)
+        val part = writable(ForeignCopyMove.partFile(target))
         // A file or symlink already under that name is not ours: never cut, write through or delete it,
         // and never record it, or the cleanup after a kill would delete it.
         if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
@@ -3890,10 +3919,10 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                 // Before it gets its name, with which Android reads the date for the gallery.
                 putBackTime(kept, part)
                 target = Paths.get(Trash.restoreTarget(entry.originalPath) {
-                    File(it).exists() || isEditPlaceTaken(kept, it, File(part.toString()))
+                    File(it).exists() || isEditPlaceTaken(kept, it, File(VolumeAccess.directPath(part).toString()))
                 })
                 return LinuxCopyMove.withNameLock {
-                    part.moveTo(target, StandardCopyOption.ATOMIC_MOVE)
+                    part.moveTo(VolumeAccess.writablePath(target), StandardCopyOption.ATOMIC_MOVE)
                     target to (fileState(target) ?: throw NoSuchFileException(target.toString()))
                 }
             } catch (e: IOException) {

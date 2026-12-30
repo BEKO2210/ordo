@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -104,7 +105,9 @@ internal object VaultTraceJournal {
                 if (!sourceAvailable(path)) return false
                 if (!path.notExists(LinkOption.NOFOLLOW_LINKS)) throw IOException("Cannot confirm missing picture")
                 if (DuplicateStamp.read(file) == before) {
-                    Files.delete(file.toPath())
+                    val recipe = java8.nio.file.Paths.get(name)
+                    if (VolumeAccess.volumeOf(recipe) == null) Files.delete(file.toPath())
+                    else java8.nio.file.Files.delete(VolumeAccess.writablePath(recipe))
                     EditRecipeStore.invalidateLookup()
                 }
             }

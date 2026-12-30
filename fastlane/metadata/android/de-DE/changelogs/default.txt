@@ -1,5 +1,4 @@
-Ordo 1.4.2:
-• Kategorien: Einmal zurückwischen führt zur Startseite, egal welcher Startordner eingestellt ist
-• Server und andere Speicher direkt in der Liste entfernen, mit Rückgängig. Auf dem Server wird nichts gelöscht
-• Neues Bild für das Tempo bei Musik und Video
-• Suche: Der +-Knopf verdeckt das Menü nicht mehr
+Ordo 1.5.0:
+• Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Suche in deinen Texten, Markdown mit Vorschau, Zeilennummern und Farben für Code
+• Nicht gespeicherter Text geht nicht verloren: Ordo sichert ihn beim Tippen, auch bei einem Absturz, und zeigt ihn unter „Nicht gespeichert“
+• Vor dem Verschieben in den Tresor fragt Ordo nach solchem Text

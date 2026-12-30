@@ -29,6 +29,8 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.provider.linux.media.MediaScanner
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.ByteStringPath
 import me.zhanghai.android.files.provider.common.PathListDirectoryStream
@@ -305,6 +307,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         } catch (e: ResolverException) {
             throw e.toFileSystemException(path.toString())
         }
+        scanVolume(path, true)
     }
 
     override fun readSymbolicLink(link: Path): Path {
@@ -318,6 +321,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         target as? DocumentPath ?: throw ProviderMismatchException(target.toString())
         val copyOptions = options.toCopyOptions()
         DocumentCopyMove.copy(source, target, copyOptions)
+        scanVolume(target)
     }
 
     @Throws(IOException::class)
@@ -326,6 +330,14 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         target as? DocumentPath ?: throw ProviderMismatchException(target.toString())
         val copyOptions = options.toCopyOptions()
         DocumentCopyMove.move(source, target, copyOptions)
+        scanVolume(source, true)
+        scanVolume(target)
+    }
+
+    /** Android 7's own provider tells MediaStore only about written files, not about renamed and deleted ones. */
+    private fun scanVolume(path: Path, isDeleted: Boolean = false) {
+        val directPath = VolumeAccess.directPath(path)
+        if (directPath !== path) MediaScanner.scan(directPath.toFile(), isDeleted)
     }
 
     override fun isSameFile(path: Path, path2: Path): Boolean {

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.os.Parcelable
+import android.os.storage.StorageVolume
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -223,6 +224,8 @@ class FileListViewModel(
 
     // Keep the last complete folder and the search options across view recreation.
     var loadedPath: Path? = null
+    // The volume whose system question was shown; a refused one comes again only with a refresh.
+    var askedForVolume: StorageVolume? = null
     var searchShowsHidden: Boolean? = null
 
     val pasteStateLiveData: LiveData<PasteState> = _pasteStateLiveData

@@ -25,6 +25,7 @@ import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.util.withNameSuffix
@@ -153,7 +154,9 @@ object Trash {
     }
 
     fun canTrash(path: Path): Boolean =
-        path.isLinuxPath && realPath(path).toString().let { rootOf(it) != null && !isSystemTrash(it) }
+        path.isLinuxPath && realPath(path).toString().let { rootOf(it) != null && !isSystemTrash(it) } &&
+            // The trash moves files itself, which Android 7 to 10 forbid on an SD card.
+            VolumeAccess.volumeOf(path) == null
 
     fun deleteOffer(paths: Iterable<Path>): DeleteOffer =
         deleteOffer(isEnabled, isEnabled && paths.all(::canTrash), Settings.TRASH_OFFER_PERMANENT.valueCompat)

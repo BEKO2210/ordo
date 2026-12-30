@@ -1,5 +1,4 @@
-Ordo 1.4.2:
-• Categories: one swipe back leads home, whatever your default folder is
-• Remove servers and other storages right from the list, with Undo. Nothing on the server is deleted
-• A new picture for the speed in music and video
-• Search: the + button no longer covers the menu
+Ordo 1.5.0:
+• New: Ordo Text, an app of its own for notes, lists and code. Search inside your texts, Markdown with a preview, line numbers and colours for code
+• Text you have not saved is not lost: Ordo keeps it while you type, even after a crash, and lists it under “Not saved”
+• Files you keep in the vault ask about such text first
