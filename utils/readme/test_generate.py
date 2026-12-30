@@ -85,6 +85,23 @@ class GenerateTest(RepoFixture):
         for path, text in again.items():
             self.assertEqual(path.read_text(encoding='utf-8'), text)
 
+    def test_language_count_waits_for_last_approval(self):
+        for name in ('README.md', 'README.de.md', 'docs/KI-BEFEHLE.md', 'docs/en/KI-BEFEHLE.md',
+                     'docs/zh-CN/KI-BEFEHLE.md', 'docs/zh-TW/KI-BEFEHLE.md', 'utils/translations/quantities.txt'):
+            self.put(name, (REPO / name).read_text())
+        codes = [code for line in self.text('utils/translations/quantities.txt').splitlines()
+                 for code in line.split(':')[0].split()]
+        self.put('utils/translations/complete.txt', ' '.join(codes[:-1]))
+        self.assertEqual(len(generate.generate(self.root)), 2)
+        self.put('utils/translations/complete.txt', ' '.join(codes))
+        output = generate.generate(self.root)
+        self.assertEqual(len(output), 6)
+        for path, text in output.items():
+            self.assertIn('generated:interface-languages', text)
+            self.assertIn(str(len(codes) + 4), text.split('generated:interface-languages')[1].split('\n\n')[0])
+            path.write_text(text)
+        self.assertEqual(generate.generate(self.root), output)
+
     def test_missing_source_writes_nothing(self):
         (self.root / 'fastlane/metadata/android/de-DE/changelogs/default.txt').unlink()
         before = self.text('README.md')

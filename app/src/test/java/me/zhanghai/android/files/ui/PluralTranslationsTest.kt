@@ -11,24 +11,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.w3c.dom.Element
 
-/**
- * Google Play translates Ordo's texts into these languages on upload, but leaves `<plurals>` out: "3 files" stayed
- * English in an otherwise translated app. The plurals for them live in the repository.
- */
 class PluralTranslationsTest {
     private val res = File("src/main/res")
 
-    // Folder to the quantities its language tells apart.
-    private val languages = mapOf(
-        "values-bn" to setOf("one", "other"),
-        "values-es" to setOf("one", "many", "other"),
-        "values-fr" to setOf("one", "many", "other"),
-        "values-hi" to setOf("one", "other"),
-        "values-in" to setOf("other"),
-        "values-ja" to setOf("other"),
-        "values-pt" to setOf("one", "many", "other"),
-        "values-ru" to setOf("one", "few", "many", "other")
-    )
+    private val languages = TranslationLanguages.folders
 
     private fun plurals(folder: String): Map<String, Map<String, String>> =
         File(res, folder).listFiles { file -> file.extension == "xml" }!!.flatMap { file ->
