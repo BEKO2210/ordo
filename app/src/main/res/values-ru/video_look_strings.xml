@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Теперь голоса слышно лучше</string>
     <string name="video_look_understand_summary">Выделяет голоса и приглушает громкие сцены. Субтитры тоже помогают.</string>
     <string name="video_look_level_measured">Громкость этого фильма измерена и выравнивается</string>
-    <string name="video_look_curve_hint">Удерживайте точку и ведите её вверх или вниз</string>
-    <string name="video_look_isolate_summary">Отделяет на телефоне голоса от музыки и шумов и делает остальное тише. Для фильмов, не для музыки.</string>
+    <string name="video_look_curve_hint">Зажмите и тяните</string>
+    <string name="video_look_isolate_summary">Приглушает фон для речи в фильмах</string>
 </resources>

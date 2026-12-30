@@ -6,6 +6,7 @@
     <item android:id="@+id/action_export" android:icon="@drawable/image_editor_export_icon_24dp" android:title="@string/image_editor_export_copy" app:showAsAction="always" />
     <item android:id="@+id/action_save" android:title="@string/save" app:showAsAction="always|withText" />
     <item android:id="@+id/action_share" android:title="@string/share" app:showAsAction="never" />
+    <item android:id="@+id/action_clear_eraser" android:title="@string/image_editor_ai_clear" android:visible="false" app:showAsAction="never" />
     <item android:id="@+id/action_reset" android:title="@string/image_editor_reset_all" app:showAsAction="never" />
     <item android:id="@+id/action_panel_bottom" android:title="@string/image_editor_panel_bottom" android:checkable="true" android:visible="false" app:showAsAction="never" />
     <item android:id="@+id/action_copy_image_settings" android:title="@string/image_recipe_copy" app:showAsAction="never" />

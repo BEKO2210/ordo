@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Agora as vozes estão mais fáceis de ouvir</string>
     <string name="video_look_understand_summary">Destaca as vozes e suaviza as cenas altas. As legendas também ajudam.</string>
     <string name="video_look_level_measured">Este filme já foi medido e o volume é nivelado</string>
-    <string name="video_look_curve_hint">Segure um ponto e arraste para cima ou para baixo</string>
-    <string name="video_look_isolate_summary">Separa no celular as vozes da música e dos ruídos e abaixa o resto. Para filmes, não para música.</string>
+    <string name="video_look_curve_hint">Segure e suba ou desça</string>
+    <string name="video_look_isolate_summary">Atenua o fundo para ouvir as falas em filmes</string>
 </resources>

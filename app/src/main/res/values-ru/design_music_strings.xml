@@ -5,6 +5,6 @@
     <string name="music_playing_from">Из «%1$s»</string>
     <string name="music_play_on">Где играть</string>
     <string name="music_output_system">Наушники, Bluetooth, динамик</string>
-    <string name="music_curve_hint">Удержите точку и потяните</string>
+    <string name="music_curve_hint">Зажмите и тяните</string>
     <string name="music_tone_voices">Голоса</string>
 </resources>

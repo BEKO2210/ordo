@@ -252,7 +252,11 @@ class AnalysisDashboard(
             val (dot, name, bytes) = part
             val label = context.getString(name)
             val row = analysisRow(swatch(dot), label, size(bytes), StorageInsights.share(bytes, total),
-                context.getString(hint), action = context.getString(R.string.analysis_view),
+                context.getString(hint), compactHint = context.getString(when (hint) {
+                    R.string.analysis_usage_mine_hint -> R.string.analysis_mine_short
+                    R.string.analysis_usage_system_hint -> R.string.analysis_system_short
+                    else -> R.string.analysis_free_short
+                }), action = context.getString(R.string.analysis_view),
                 reserveAction = true, onClick = when (name) {
                     R.string.analysis_kind_mine -> ({
                         binding.overviewScroll.smoothScrollTo(0, binding.filesCard.top - dp(8))
@@ -318,6 +322,7 @@ class AnalysisDashboard(
         hint: String? = null,
         action: String? = null,
         reserveAction: Boolean = false,
+        compactHint: String? = null,
         onClick: (() -> Unit)? = null
     ): MaterialCardView = MaterialCardView(context).apply {
         radius = dp(13).toFloat()
@@ -342,7 +347,7 @@ class AnalysisDashboard(
                 orientation = LinearLayout.VERTICAL
                 addView(rowName(name, hint != null))
                 // The page explains itself without; TalkBack still says it.
-                if (hint != null && !(isNewDesign && leading !is ImageView)) addView(rowHint(hint))
+                if (hint != null && !(isNewDesign && leading !is ImageView)) addView(rowHint(compactHint ?: hint))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             // Value above its share in one right-aligned column: the name keeps the width it needs for whole words.
             // At least 80 dp keeps the figures aligned; "1.234 Ordner" or 150 % text may take more instead of "…".
@@ -391,9 +396,6 @@ class AnalysisDashboard(
     private fun rowHint(value: String) = label(value, primary = false).apply {
         TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
         breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
-        // Three: most languages need a third for what English says in two.
-        maxLines = if (isNewDesign) Int.MAX_VALUE else 3
-        ellipsize = TextUtils.TruncateAt.END
     }
 
     private fun rowFigure(value: String, primary: Boolean) = label(value, primary).apply {
@@ -639,6 +641,7 @@ class AnalysisDashboard(
             }
             val row = analysisRow(
                 if (isNewDesign) cleanupSign(type) else swatch(colors[type]?.let(::color)), name, value, hint = hint,
+                compactHint = if (type == "thumbnails") context.getString(R.string.analysis_thumbnails_short) else null,
                 action = context.getString(R.string.analysis_view), reserveAction = true
             ) { if (type == "trash") onShow(type) else onOpen(AnalysisPage.Cleanup(type)) }
             binding.cleanupList.addView(row.apply { rise(delay) })

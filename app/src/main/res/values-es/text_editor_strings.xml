@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Este paréntesis no encaja aquí</string>
     <string name="text_editor_tag_open">Falta la etiqueta final &lt;/%1$s&gt;</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; no tiene etiqueta inicial</string>
-    <string name="text_editor_rows_more">Aquí solo se muestran las primeras 2000 filas. Las tienes todas en «Texto».</string>
+    <string name="text_editor_rows_more">Primeras 2000 filas · Todas en «Texto»</string>
     <string name="text_editor_bold">Negrita</string>
     <string name="text_editor_heading">Título</string>
     <string name="text_editor_list">Lista</string>

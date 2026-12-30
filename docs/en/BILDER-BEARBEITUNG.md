@@ -93,6 +93,8 @@ There is no randomness and no parallel reduction. Order, float calculations, bil
 
 ## AI tools
 
+In the classic editor the photo stays in place when you switch between “Tap”, “Find subject” and “Remove object”. The painting tip disappears after the first stroke. Tap − or + to adjust the brush size, or hold to change it faster. On narrow screens, look for “Clear” in the More menu. The info button explains why the fast version is running or lets you select “Best quality” for object removal on supported devices. You can also remove downloaded models there after confirmation.
+
 The “AI” tool (#339) has four parts: “Tap” cuts out what is tapped (MobileSAM; each tap expands the selection), “Find subject” automatically cuts out the main subject (BiRefNet_lite on devices with at least 6 GB of memory, otherwise u2netp; the panel states which), “Remove object” fills a painted-over area (MI-GAN; “Best quality” with LaMa only on devices with 8 GB) and “Upscale ×4” (Real-ESRGAN `realesr-general-x4v3`). The models run with ONNX Runtime only on 64-bit devices, the small models with XNNPACK and BiRefNet_lite, LaMa and u2netp without it (u2netp does not load XNNPACK's layout conversion, ORT_FAIL on the Galaxy A15): XNNPACK's memory arena belongs to the entire process and releases only what a run explicitly returns (after BiRefNet, 4.6 GB remained allocated on the Tab S9 Ultra); on 32-bit devices, the tool says that it is unavailable.
 
 In the new design the picture stays in place while you paint, select or clear an area. “Remove” is visible from the start and becomes active after the first stroke. TalkBack reports whether an area is selected.

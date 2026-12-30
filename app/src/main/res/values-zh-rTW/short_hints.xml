@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">辨識主體</string>
+    <string name="image_editor_ai_erase_short">塗抹要移除的物件</string>
+    <string name="image_editor_ai_upscale_short">放大 4 倍，最高 3200 萬畫素</string>
+    <string name="image_editor_ai_fast">快速版</string>
+    <string name="ai_command_short">輸入或說出指令</string>
+    <string name="ai_setup_short">先確認方案</string>
+    <string name="ai_ram_short">記憶體不足</string>
+    <string name="ai_device_short">不支援此處理器</string>
+    <string name="ai_space_short">儲存空間不足</string>
+    <string name="home_customize_short">顯示或排序各區塊</string>
+    <string name="home_tiles_short">勾選後在首頁顯示</string>
+    <string name="open_with_short">勾選後用其他應用程式開啟</string>
+    <string name="page_storages_short">裝置、SD 卡和伺服器</string>
+    <string name="page_bookmarks_short">側邊選單中的資料夾</string>
+    <string name="analysis_mine_short">照片、檔案</string>
+    <string name="analysis_system_short">系統、應用程式</string>
+    <string name="analysis_free_short">存放新檔案</string>
+    <string name="analysis_thumbnails_short">可重新產生</string>
+    <string name="video_audio_sync_detail">如果口型和聲音對不上，請以 50 毫秒為步長調整聲音。Ordo 會為每個輸出裝置（如藍牙耳機）分別記住設定。</string>
+    <string name="video_sound_isolate_detail">裝置上的語音模型會將人聲與音樂和音效分離，並把其餘聲音降低 9 dB。適用於影片，不適用於音樂。</string>
+    <string name="headphones_virtual_surround_detail">5.1 和 7.1 聲音聽起來像揚聲器環繞在你周圍，而不是在腦中。僅限耳機，且僅在 Android 尚未啟用空間音訊時有效。音樂：從下一首起生效。</string>
+    <string name="headphones_calibration_detail">根據你的耳機調整「低音量完整音質」。如果耳機在低音量時就很響，請選擇「更大」。</string>
+    <string name="audio_sound_bit_perfect_detail">將每首歌曲原樣傳送到支援該功能的 USB DAC。執行期間，音效、音量均衡和限幅器會關閉。</string>
+</resources>

@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Stimmen sind jetzt besser zu hören</string>
     <string name="video_look_understand_summary">Hebt Stimmen hervor und dämpft laute Szenen. Untertitel helfen zusätzlich.</string>
     <string name="video_look_level_measured">Dieser Film ist gemessen, seine Lautstärke wird angeglichen</string>
-    <string name="video_look_curve_hint">Punkt gedrückt halten, dann hoch oder runter ziehen</string>
-    <string name="video_look_isolate_summary">Trennt Stimmen auf dem Handy von Musik und Geräuschen und macht den Rest leiser. Für Filme, nicht für Musik.</string>
+    <string name="video_look_curve_hint">Halten und ziehen</string>
+    <string name="video_look_isolate_summary">Macht Dialoge in Filmen klarer</string>
 </resources>

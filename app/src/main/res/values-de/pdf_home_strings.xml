@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="document_offer_icon">%1$s auf den Startbildschirm</string>
-    <string name="launcher_pdf_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen PDFs</string>
+    <string name="launcher_pdf_summary">App-Symbol direkt zu PDFs</string>
     <string name="pdf_all">Alle PDFs</string>
     <string name="pdf_continue">Weiterlesen</string>
     <string name="pdf_pinned">Angeheftet</string>

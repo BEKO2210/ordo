@@ -287,7 +287,7 @@ Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.
 
 KI-Befehle sind optional und funktionieren nach der Einrichtung offline. Du kannst das Modell im KI-Blatt wieder entfernen. [Befehle, Voraussetzungen und Tests im Detail](docs/KI-BEFEHLE.md).
 
-Auch der Bildeditor bietet lokale KI: Motiv freistellen, Objekte entfernen und ×4 hochskalieren auf 64-Bit-Geräten. Diese Werkzeuge laden beim ersten Einsatz eigene Modelle. Nach einem KI-Schritt erstellt „Speichern“ sofort eine Kopie und zeigt Vorschau, Name und Ordner. Du kannst die Kopie teilen, zur bisherigen Stelle in der Liste zurückkehren oder die Kopie ansehen. [Details zur Bild-KI](docs/BILDER-BEARBEITUNG.md).
+Auch der Bildeditor bietet lokale KI: Motiv freistellen, Objekte entfernen und ×4 hochskalieren auf 64-Bit-Geräten. Diese Werkzeuge laden beim ersten Einsatz eigene Modelle. Beim Wechsel der Auswahlwerkzeuge bleibt das Foto gleich groß. Mit − und + stellst du den Pinsel ein. Im klassischen Editor findest du Qualität und Modellverwaltung über die Info-Taste. Auch bei KI-Befehlen öffnet sie die ausführliche Erklärung. Nach einem KI-Schritt erstellt „Speichern“ sofort eine Kopie und zeigt Vorschau, Name und Ordner. Du kannst die Kopie teilen, zur bisherigen Stelle in der Liste zurückkehren oder die Kopie ansehen. [Details zur Bild-KI](docs/BILDER-BEARBEITUNG.md).
 
 ## Installation
 

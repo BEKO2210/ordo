@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Este parêntese não cabe aqui</string>
     <string name="text_editor_tag_open">Falta a tag final &lt;/%1$s&gt;</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; não tem tag inicial</string>
-    <string name="text_editor_rows_more">Aqui aparecem só as primeiras 2.000 linhas. Todas estão em “Texto”.</string>
+    <string name="text_editor_rows_more">2.000 linhas iniciais · Todas em “Texto”</string>
     <string name="text_editor_bold">Negrito</string>
     <string name="text_editor_heading">Título</string>
     <string name="text_editor_list">Lista</string>

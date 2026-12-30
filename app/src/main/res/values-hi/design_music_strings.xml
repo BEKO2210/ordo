@@ -5,6 +5,6 @@
     <string name="music_playing_from">“%1$s” से</string>
     <string name="music_play_on">यहाँ चलाएँ</string>
     <string name="music_output_system">हेडफ़ोन, Bluetooth, स्पीकर</string>
-    <string name="music_curve_hint">बिंदु को थोड़ी देर दबाएँ, फिर खींचें</string>
+    <string name="music_curve_hint">दबाकर खींचें</string>
     <string name="music_tone_voices">आवाज़ें</string>
 </resources>

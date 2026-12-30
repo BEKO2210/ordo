@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">現在人聲聽得更清楚了</string>
     <string name="video_look_understand_summary">突顯人聲，減弱吵鬧的場面。字幕也有幫助。</string>
     <string name="video_look_level_measured">此影片已測量，音量會被調勻</string>
-    <string name="video_look_curve_hint">按住一個點，然後向上或向下拖曳</string>
-    <string name="video_look_isolate_summary">在手機上把人聲與音樂和雜音分開，並調低其餘聲音。適合影片，不適合音樂。</string>
+    <string name="video_look_curve_hint">長按上下拖曳</string>
+    <string name="video_look_isolate_summary">降低電影背景音，凸顯對白</string>
 </resources>

@@ -58,7 +58,7 @@
     <plurals name="analysis_file_count">
         <item quantity="other">%,d 个文件</item>
     </plurals>
-    <string name="analysis_files_subtitle">点按圆环查看详情，点按某一行查看其中的文件</string>
+    <string name="analysis_files_subtitle">点圆环看详情，点行看文件</string>
     <string name="analysis_scan_walking">正在读取存储空间</string>
     <string name="analysis_scan_comparing">正在查找重复文件</string>
     <string name="analysis_chart_show_each">分别显示</string>

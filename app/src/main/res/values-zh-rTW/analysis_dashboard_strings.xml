@@ -58,7 +58,7 @@
     <plurals name="analysis_file_count">
         <item quantity="other">%,d 個檔案</item>
     </plurals>
-    <string name="analysis_files_subtitle">輕觸圓環檢視詳情，輕觸某一行檢視其中的檔案</string>
+    <string name="analysis_files_subtitle">點圓環看詳情，點選列查看檔案</string>
     <string name="analysis_scan_walking">正在讀取儲存空間</string>
     <string name="analysis_scan_comparing">正在尋找重複檔案</string>
     <string name="analysis_chart_show_each">分別顯示</string>

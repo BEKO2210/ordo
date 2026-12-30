@@ -36,6 +36,12 @@ und die Barrierefreiheit hängt an diesen Stufen. Ihr Verhältnis zueinander lie
 In jeder Zeile gibt es genau zwei Ebenen: Titel 16 sp (bodyLarge), Info-Text 12 sp (bodySmall, gedämpfte Farbe)
 direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentrennung ist aus; ein Wort wird nie geteilt.
 
+Kurze Anleitungen stehen bei normaler Schrift in einer Zeile. Bei größerer Schrift dürfen sie umbrechen.
+Im klassischen Bildeditor, bei KI-Befehlen, beim Anpassen der Startseite und bei der Wahl anderer Apps öffnet
+die Info-Taste zusätzliche Erklärungen. TalkBack kann diese direkt am Hinweis vorlesen. Unter kurzen Listen mit
+Speicherorten oder Lesezeichen steht im neuen Design eine Kurzfassung. Leere Listen behalten ihre Beispiele.
+Warnungen vor Datenverlust und Hinweise zum Datenschutz stehen weiterhin bei der jeweiligen Entscheidung.
+
 ## Titelleisten in beiden Designs
 
 Zurück und das ⋮-Menü haben denselben Abstand zum jeweiligen Rand wie in der Dateiliste.

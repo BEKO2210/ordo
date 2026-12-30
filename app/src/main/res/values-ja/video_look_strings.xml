@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">声が聞き取りやすくなりました</string>
     <string name="video_look_understand_summary">声を際立たせ、大きな音の場面を抑えます。字幕も役立ちます。</string>
     <string name="video_look_level_measured">この映画は測定済みで、音量をそろえています</string>
-    <string name="video_look_curve_hint">点を長押しして上下にドラッグします</string>
-    <string name="video_look_isolate_summary">スマートフォン上で声を音楽や物音から分け、残りを小さくします。映画向けで、音楽には向きません。</string>
+    <string name="video_look_curve_hint">長押しして上下に移動</string>
+    <string name="video_look_isolate_summary">映画の会話以外の音を抑えます</string>
 </resources>

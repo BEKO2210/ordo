@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Diese Klammer passt hier nicht</string>
     <string name="text_editor_tag_open">Das Ende-Tag &lt;/%1$s&gt; fehlt</string>
     <string name="text_editor_tag_close">Zu &lt;/%1$s&gt; fehlt der Anfang</string>
-    <string name="text_editor_rows_more">Hier stehen nur die ersten 2.000 Zeilen. Alle findest du unter „Text“.</string>
+    <string name="text_editor_rows_more">Erste 2.000 Zeilen · Alle unter „Text“</string>
     <string name="text_editor_bold">Fett</string>
     <string name="text_editor_heading">Überschrift</string>
     <string name="text_editor_list">Liste</string>
@@ -79,7 +79,7 @@
     <string name="text_home_new_name">Neue Notiz</string>
     <string name="text_home_discard_message">Was du geschrieben, aber nicht gespeichert hast, geht verloren. Die Datei selbst bleibt, wie sie ist.</string>
     <string name="navigation_text_subtitle">Notizen und Code</string>
-    <string name="launcher_text_summary">Eigenes Symbol in deiner App-Liste, direkt zu deinen Texten</string>
+    <string name="launcher_text_summary">App-Symbol direkt zu Texten</string>
     <string name="settings_text_wrap_summary">Aus: Lange Zeilen laufen zur Seite weiter</string>
     <string name="settings_text_remember">Bearbeitete Texte merken</string>
     <string name="settings_text_remember_summary">„Zuletzt bearbeitet“ führt dich zurück zu der Zeile, in der du warst. Versteckte Dateien und Dateien im Tresor stehen dort nie.</string>

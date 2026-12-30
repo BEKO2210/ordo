@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Suara orang kini lebih mudah didengar</string>
     <string name="video_look_understand_summary">Menonjolkan suara orang dan meredam adegan keras. Subtitel juga membantu.</string>
     <string name="video_look_level_measured">Film ini sudah diukur dan volumenya disesuaikan</string>
-    <string name="video_look_curve_hint">Tahan satu titik, lalu seret ke atas atau ke bawah</string>
-    <string name="video_look_isolate_summary">Memisahkan suara orang dari musik dan bising di ponsel, lalu mengecilkan sisanya. Untuk film, bukan untuk musik.</string>
+    <string name="video_look_curve_hint">Tahan, geser naik/turun</string>
+    <string name="video_look_isolate_summary">Redam latar agar dialog film jelas</string>
 </resources>

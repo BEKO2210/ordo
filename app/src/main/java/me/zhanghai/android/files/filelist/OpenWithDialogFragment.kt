@@ -17,6 +17,7 @@ import me.zhanghai.android.files.databinding.HomeTileChoiceRowBinding
 import me.zhanghai.android.files.home.reportChecked
 import me.zhanghai.android.files.home.setTileSign
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.showHint
 import me.zhanghai.android.files.util.valueCompat
 
 /**
@@ -29,7 +30,7 @@ class OpenWithDialogFragment : AppCompatDialogFragment() {
         val builder = MaterialAlertDialogBuilder(requireContext(), theme)
         val inflater = LayoutInflater.from(builder.context)
         val binding = HomeCustomizeDialogBinding.inflate(inflater)
-        binding.hint.setText(R.string.settings_open_in_other_apps_hint)
+        binding.hint.showHint(R.string.open_with_short, getString(R.string.settings_open_in_other_apps_hint))
         binding.tilesButton.isVisible = false
         val names = resources.getStringArray(R.array.settings_open_in_other_apps_entries)
         OpenWith.KINDS.forEachIndexed { index, kind ->

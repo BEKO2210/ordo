@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Ahora las voces se oyen mejor</string>
     <string name="video_look_understand_summary">Realza las voces y suaviza las escenas ruidosas. Los subtítulos también ayudan.</string>
     <string name="video_look_level_measured">Esta película ya está medida y su volumen se ajusta</string>
-    <string name="video_look_curve_hint">Mantén pulsado un punto y arrástralo hacia arriba o hacia abajo</string>
-    <string name="video_look_isolate_summary">Separa en el teléfono las voces de la música y los ruidos y baja el resto. Para películas, no para música.</string>
+    <string name="video_look_curve_hint">Mantén y sube o baja</string>
+    <string name="video_look_isolate_summary">Atenúa el fondo para oír el diálogo en cine</string>
 </resources>
