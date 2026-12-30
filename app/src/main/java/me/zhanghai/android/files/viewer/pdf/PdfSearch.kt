@@ -10,7 +10,9 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
 import java.text.NumberFormat
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,7 +35,8 @@ internal class PdfSearch(
     private val pageNow: () -> Int,
     /** What is found on the pages has changed; with a place, that one is to be shown. */
     private val onFound: (PdfHit?) -> Unit,
-    private val onOpenChange: (Boolean) -> Unit
+    private val onOpenChange: (Boolean) -> Unit,
+    private val textDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     @Parcelize
     class State(val query: String, val page: Int, val start: Int) : Parcelable
@@ -142,14 +145,18 @@ internal class PdfSearch(
             showCount()
             return
         }
-        job = scope.launch {
+        // A restored search has no typing delay and can finish before launch returns.
+        // Publish the job first so its completion cannot be overwritten with a finished job.
+        val running = scope.launch(start = CoroutineStart.LAZY) {
             delay(waitMs)
             val stops = pages.stops
             for (step in 0 until pages.count) {
                 if (pages.isReplaced) return@launch
                 val page = (fromPage + step) % pages.count
-                val found = withContext(Dispatchers.IO) {
-                    while (pages.isDrawing) delay(DRAWING_MS)
+                val found = withContext(textDispatcher) {
+                    // Give a queued draw a head start, but don't wait for an empty queue while scrolling.
+                    // PdfPages.text and draw still take the same lock.
+                    if (pages.isDrawing) delay(DRAWING_MS)
                     pages.text(page)?.let { text ->
                         val found = text.find(query, MAX_HITS - count).map {
                             PdfHit(page, it.first, text.Part(it.first, it.last + 1).rows().take(MAX_ROWS))
@@ -172,7 +179,9 @@ internal class PdfSearch(
             job = null
             showCount()
         }
+        job = running
         showCount()
+        running.start()
     }
 
     private fun add(page: Int, found: List<PdfHit>, from: Int) {

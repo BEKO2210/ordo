@@ -6,7 +6,7 @@ Ordo ships PDFium for this, the PDF engine of Chrome, without JavaScript. Pages 
 
 Tap the page to hide the bar; tap again or go back to bring it back. Press and hold a word to select text, and move the handles to change the selection within the page. Then copy it. Scanned pages without text say so. In the menu you can switch to continuous scrolling and open the contents, if the PDF has any. When you zoom in, the visible part is redrawn sharply, even on large plans. Links in the PDF lead to their page and back; before opening a web or email address, Ordo shows you where it leads and asks. “Find” shows how often a word occurs and jumps forward and back. Upper and lower case and accents make no difference.
 
-If a page fails to load, tap “Retry” on that page. For documents longer than 65,000 pages, Ordo shows a notice and opens only the first 65,000. Search covers those pages. If the drawing service repeatedly becomes unavailable, search stops and keeps the matches found so far.
+If a page fails to load, tap “Retry” on that page. For documents longer than 65,000 pages, Ordo shows a notice and opens only the first 65,000. Search covers those pages. You can turn pages while Ordo searches. When you rotate the screen, the search resumes from the current match. If the drawing service repeatedly becomes unavailable, search stops and keeps the matches found so far.
 
 When Ordo detects that an open file has changed or been replaced, it shows a notice, reloads the file and discards the selection, search and entered password. Detection depends on the information available from the storage provider. If you delete an open file, you may still be able to read it until you rotate the screen or reopen the document.
 

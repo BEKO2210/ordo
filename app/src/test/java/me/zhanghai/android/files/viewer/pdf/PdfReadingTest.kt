@@ -21,12 +21,16 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import java.nio.ByteBuffer
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.databinding.PdfFindBarBinding
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
@@ -36,6 +40,7 @@ import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import org.junit.After
@@ -64,6 +69,7 @@ open class PdfReadingTest {
     private val controllers = mutableListOf<ActivityController<PdfViewerActivity>>()
     private val application: Application get() = RuntimeEnvironment.getApplication()
     private val document = FakePdf()
+    private var vaultSession: Long? = null
     @Volatile private var brokenPage = -1
     /** By page; null is one that cannot be read. */
     private var texts: (Int) -> String? = { "Seite ${it + 1}\nEin Haus am See\nund noch ein Haus" }
@@ -83,6 +89,7 @@ open class PdfReadingTest {
     @After fun tearDown() {
         resetFakePdfService()
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
+        vaultSession?.let { VaultSession.lockIfCurrent(it) }
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
@@ -101,6 +108,8 @@ open class PdfReadingTest {
         val intent = Intent(application, PdfViewerActivity::class.java).setData(Uri.parse("content://$authority/Haus.pdf"))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         if (vault) {
+            // The test provider supplies the bytes, but the viewer still requires a live vault session.
+            if (vaultSession == null) vaultSession = VaultSession.unlock {}
             intent.putExtra("${application.packageName}.extra.PATH_URI", "content://$authority/Haus.pdf")
             FileListOrigin.stamp(intent)
         }
@@ -111,6 +120,7 @@ open class PdfReadingTest {
     private fun shown() = controllers.last().get().also { activity ->
         waitFor("the pages") { activity.findViewById<View>(R.id.darkButton).visibility == View.VISIBLE }
         settleLayout(activity)
+        assertFalse("a closing viewer cannot stand in for an open document", activity.isFinishing)
     }
 
     private fun recreate() = controllers.last().recreate().let { shown() }
@@ -687,7 +697,10 @@ open class PdfReadingTest {
             // A rotation keeps everything all the same.
             val next = recreate()
             assertEquals(where, 1, next.pager.currentItem)
-            waitFor("$where: the search") { "/" in next.count }
+            assertTrue(where, next.findBar.isShown)
+            assertEquals(where, "Haus am", next.findViewById<EditText>(R.id.findEdit).text.toString())
+            waitFor("$where: the search") { "…" !in next.count }
+            assertEquals(where, "2/5", next.count)
             waitFor("$where: the selection") { next.page().hasSelection }
             // And the end of the app only what was allowed to leave it.
             if (password == null) {
@@ -1010,6 +1023,31 @@ open class PdfReadingTest {
     }
 
     // Search
+
+    // Run the text step on the same dispatcher so a ready answer never suspends the restored search.
+    private fun restoreOneMatch(drawing: Boolean): TextView {
+        val activity = open()
+        val bar = PdfFindBarBinding.inflate(activity.layoutInflater)
+        val text = PdfText.read(4, ByteBuffer.allocateDirect(PDF_TEXT_BYTES).also { fakeText("Haus", it) })
+        val pages = io.mockk.mockk<PdfPages>(relaxed = true)
+        io.mockk.every { pages.count } returns 1
+        io.mockk.every { pages.isDrawing } returns drawing
+        io.mockk.every { pages.text(0) } returns text
+        val search = PdfSearch(bar, activity.lifecycleScope, pages, { 0 }, {}, {}, Dispatchers.Main.immediate)
+        search.restore(PdfSearch.State("Haus", 0, 0))
+        return bar.findCountText
+    }
+
+    @Test fun anImmediateAnswerAfterRotationLeavesTheFinalCount() {
+        assertEquals("1/1", restoreOneMatch(drawing = false).text.toString())
+    }
+
+    @Test fun aContinuousQueueOfDrawsStillLetsTheSearchReadText() {
+        val count = restoreOneMatch(drawing = true)
+        assertEquals("…", count.text.toString())
+        idle()
+        assertEquals("1/1", count.text.toString())
+    }
 
     private fun PdfViewerActivity.search(query: String) {
         findViewById<View>(R.id.searchButton).performClick()

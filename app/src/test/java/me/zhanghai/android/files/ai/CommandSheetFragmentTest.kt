@@ -178,9 +178,7 @@ class CommandSheetFragmentTest {
         assertTrue(File(root, "Download/notes.txt").exists())
         assertFalse(sheet.isAdded)
 
-        activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
-        waitFor("the undo") { pdfs.all { it.exists() } }
-        assertTrue(pdfs.none { File(root, "Documents/${it.name}").exists() })
+        undoFromTheSnackbar(*pdfs.toTypedArray())
     }
 
     /** The trash is off in these tests, and a copy needs none: its Undo must work all the same. */
@@ -205,10 +203,17 @@ class CommandSheetFragmentTest {
         assertTrue(pdf.exists())
     }
 
-    private fun undoFromTheSnackbar(pdf: File) {
+    private fun undoFromTheSnackbar(vararg pdfs: File) {
+        val done = context.resources.getQuantityString(R.plurals.ai_done_move, pdfs.size, pdfs.size)
+        assertEquals(done, snackbarText())
         activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
-        waitFor("the undo") { pdf.exists() }
-        assertFalse(File(root, "Documents/a.pdf").exists())
+        // moveFile reserves the old name with an empty file before renaming. Only the result follows undo().
+        waitFor("the undo result") { snackbarText()?.let { it != done } == true }
+        assertEquals(context.resources.getQuantityString(R.plurals.ai_undone, pdfs.size, pdfs.size), snackbarText())
+        for (pdf in pdfs) {
+            assertEquals("Download/${pdf.name}", pdf.readText())
+            assertFalse(File(root, "Documents/${pdf.name}").exists())
+        }
     }
 
     @Test
@@ -256,7 +261,6 @@ class CommandSheetFragmentTest {
         waitFor("the result on the turned screen") { snackbarText() != null }
         undoFromTheSnackbar(pdf)
         // taken: it does not come up once more
-        waitFor("the end of the message") { snackbarText() != context.resources.getQuantityString(R.plurals.ai_done_move, 1, 1) }
         controller.recreate()
         repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }
         assertEquals(null, snackbarText())
@@ -271,7 +275,7 @@ class CommandSheetFragmentTest {
 
         click(R.id.confirmButton)
         controller.pause()
-        waitFor("the move") { File(root, "Documents/a.pdf").exists() }
+        waitFor("the move") { !pdf.exists() && File(root, "Documents/a.pdf").exists() }
         // the message is ready by now, but nobody would see it
         repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); Thread.sleep(5) }
         assertEquals(null, snackbarText())

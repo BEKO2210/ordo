@@ -186,7 +186,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 - Suche nach Namen oder Text in Dateien
 - Ordner in eigenen Farben
 - Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
-- ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF und Text
+- ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht mit Suche für PDF und Text
 - Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
 - Papierkorb: 30 Tage wiederherstellbar
 - App-Verwaltung: APK sichern, deinstallieren

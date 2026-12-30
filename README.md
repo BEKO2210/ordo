@@ -185,7 +185,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 - Home screen with recent files, categories and storage at a glance
 - Search by name or text inside files
 - Copy, move, rename and share with speed and time remaining; rename many at once
-- Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text
+- Create and extract ZIP, TAR and 7z archives; built-in PDF and text viewers with search
 - Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
 - Trash: deleted files can be restored for 30 days
 - App manager: save an APK, uninstall
