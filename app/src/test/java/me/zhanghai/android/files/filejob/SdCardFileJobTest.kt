@@ -266,26 +266,28 @@ class SdCardFileJobTest : FileJobTestBase() {
         allow()
         provider.afterRename = { throw FileNotFoundException("Missing file for $it") }
         val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE) }
-        CopyFileJob(listOf(file("src/old.jpg", "new picture").path()), direct("DCIM")).runJobOk(prompts)
-        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "new picture"), tree(card))
-        RenameFileJob(direct("DCIM/old.jpg"), "renamed.jpg").runJobOk()
-        RenameFileJob(direct("DCIM"), "Photos").runJobOk()
-        assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(card))
+        file("DCIM/sub/a.jpg", "old", card)
+        CopyFileJob(listOf(file("src/a.jpg", "new picture").path()), direct("DCIM/sub")).runJobOk(prompts)
+        assertEquals(mapOf("a.jpg" to "new picture"), tree(File(card, "DCIM/sub")))
+        RenameFileJob(direct("DCIM/sub/a.jpg"), "renamed.jpg").runJobOk()
+        RenameFileJob(direct("DCIM/sub"), "Photos").runJobOk()
+        val photos = File(card, "DCIM/Photos")
+        assertEquals(mapOf("renamed.jpg" to "new picture"), tree(photos))
         clearVault()
         VaultSession.unlock {}
         try {
-            MoveToVaultJob(listOf(direct("Photos/renamed.jpg"))).runJobOk()
+            MoveToVaultJob(listOf(direct("DCIM/Photos/renamed.jpg"))).runJobOk()
             RestoreVaultJob(Vault.store.entries()).runJobOk()
             assertEquals(emptyList<Any>(), Vault.store.entries())
         } finally {
             VaultSession.lock()
             clearVault()
         }
-        assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(card))
+        assertEquals(mapOf("renamed.jpg" to "new picture"), tree(photos))
         val target = dir("target")
-        MoveFileJob(listOf(direct("Photos")), target.path()).runJobOk()
+        MoveFileJob(listOf(direct("DCIM/Photos")), target.path()).runJobOk()
         assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(target))
-        assertEquals(emptyMap<String, String>(), tree(card))
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
     }
 
     @Test
