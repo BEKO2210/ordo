@@ -158,9 +158,17 @@ Before the first open, the service records one baseline from `/proc/self/status`
 | Resident memory | `min(280 MiB, 96 MiB + 3 × B)` |
 | Virtual address space | `344 MiB`, whatever the page: Android loads libraries at random distances |
 
-These readings are from Android’s own PDF renderer, which Ordo used before PDFium. On 2026-12-29 the Galaxy Tab S9 Ultra (SM-X910, Android 16, 1848 × 2960) started at 152,904 KiB RSS and 7,377,168 KiB VmSize. RSS after sizing was 165,436 KiB. Drawing A4 reached 277,092 KiB RSS and 7,571,300 KiB VmSize before interruption. The increases were 121.3 and 189.6 MiB. Using the reported estimate of 22 MB per pixel buffer, subtracting the bitmap and shared mapping leaves about 79 and 148 MiB. Rounding each up to a multiple of 32 MiB gives the two working allowances. A third buffer's worth allows for temporary allocations. The debug log records the actual requested bytes for the next measurement.
+Measured on 2026-12-30 with `e2e/pdf-real.sh`, 26 real PDFs and five page turns in each, no stop, no unreadable page and no crash. “Before” is Android’s own renderer behind the same process and limits.
 
-The RSS ceiling leaves room for the working allowance plus two maximum buffers rounded up to 64 MiB each. The 256 MiB test stream fits below the address ceiling, so the resident budget and the deadline stop it. Both growth ceilings are under 10% of 3.6 GB. These are provisional budgets. Available memory varies with other processes and the [manual device check](../e2e/README.md#pdf-memory-check) is still required.
+| | Tab S9 Ultra, before | Tab S9 Ultra, PDFium | S21 Ultra, before | S21 Ultra, PDFium |
+| --- | --- | --- | --- | --- |
+| First page, median / maximum | 186 / 727 ms | 130 / 225 ms | 203 / 293 ms | 130 / 267 ms |
+| Slowest page of a file, maximum | 342 ms | 205 ms | 280 ms | 216 ms |
+| Highest resident memory of the process, median / maximum | 297 / 362 MiB | 226 / 295 MiB | 243 / 309 MiB | 201 / 282 MiB |
+
+These are totals of the process, its start included; the budget counts the growth from there. The first page is timed from the first request to the process.
+
+The budget was sized for the renderer before, which held a bitmap of its own beside the shared one. PDFium needs one buffer less. The limits stay as they are until the phone with 3.6 GB has been measured, see the [device check](../e2e/README.md#pdf-memory-check). The 256 MiB test stream fits below the address ceiling, so the resident budget and the deadline stop it. Both growth ceilings are under 10% of 3.6 GB. Available memory varies with other processes.
 
 JNI pins the hard `RLIMIT_AS` to starting VmSize plus 344 MiB or a stricter inherited limit. Each call sets and verifies the soft limit within that ceiling. Existing reservations can still become resident. The service checks growth in `RssAnon + RssShmem` when both counters are available at both readings, otherwise growth in `VmRSS`. Total RSS growth also has the 280 MiB cutoff. Checks run before and after each call and at 50 ms intervals during it. A short RSS spike can escape sampling. An independent timer enforces the deadline. The service kills itself on overrun. The client also bounds its wait, requests abort and unbinds. No fallback invokes the renderer in the app. `PdfiumTest` runs `ordopdf.c` with the Linux build of the same PDFium on the computer.
 
