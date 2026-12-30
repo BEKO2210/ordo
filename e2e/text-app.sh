@@ -116,5 +116,5 @@ check "leaving that leads back" eventually 6 on_home
 ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
 check "the menu leads to Ordo" ui has "Startseite|Home"
 ui tap "Startseite|Home" >/dev/null
-check "and Ordo opens" eventually 8 on home.
+check "and Ordo opens" eventually 8 on home.HomeActivity
 finish
