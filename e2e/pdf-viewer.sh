@@ -249,7 +249,8 @@ back 1
 check_or_abort "Back ends the search before it leaves" eval 'eventually 4 eval "! ui has findEdit" && on viewer.pdf.PdfViewerActivity'
 menu() { ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$1" 4 >/dev/null && ui tap "$1" >/dev/null; }
 menu "Inhalt|Contents"
-check "the contents list the chapter" ui wait "Third chapter" 4
+# A title of the document stands between two signs that keep its reading direction to itself (String.undisguised).
+check "the contents list the chapter" ui wait $'\xe2\x81\xa6Third chapter\xe2\x81\xa9' 4
 back 1
 menu "Fortlaufend scrollen|Scroll continuously"
 check "all pages lie below each other, still on page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5

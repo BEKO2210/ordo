@@ -353,5 +353,5 @@ in KiB, elapsed milliseconds from appStart to appAfter and outcome. Recovery is 
 marks can miss growth just before a kill. Time to disappearance includes polling delay and, on success, idle unbind.
 
 For every service PID including recovery, the script checks RSS growth up to 280 MiB and virtual growth up to
-344 MiB (VmPeak against starting VmSize). The app must keep its PID and grow by at most 16 MiB more than on
+344 MiB (VmSize, and VmPeak once it rises above its own starting value). The app must keep its PID and grow by at most 16 MiB more than on
 the normal run. See the [budget calculation](../docs/ARCHITECTURE.md).

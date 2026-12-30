@@ -67,8 +67,11 @@ def readings(log):
     return [Reading(phase, pid, *map(int, counters))
             for phase, pid, *counters in re.findall(pattern, log)]
 
-def peak_rss(rows):
-    return max(max(r.rss, r.hwm) for r in rows)
+def highest(rows, cold, now, mark):
+    # The kernel's marks begin with the fork: at the baseline they already hold what Android had mapped and given back
+    # before (A15: VmPeak 390 MiB above a flat VmSize). A mark only counts once it has risen after the baseline.
+    marks = [getattr(r, mark) for r in rows if getattr(r, mark) > getattr(cold, mark)]
+    return max([getattr(r, now) for r in rows] + marks)
 
 def probe(stage, base=None, normal_growth=None):
     summary.append([f"{stage} MiB" if stage else "A4", None, None, "-", "FEHLER"])
@@ -116,7 +119,7 @@ def probe(stage, base=None, normal_growth=None):
     check(all(r.pid == initial.pid for r in probe_rows), "ambiguous first service")
     after = next((r for r in app if r.phase == "appAfter"), None)
     check(after and "appEnd pid=" in recovery, "incomplete app measurements")
-    peak = peak_rss(probe_rows)
+    peak = highest(probe_rows, initial, "rss", "hwm")
     elapsed = after.time - app[0].time
     summary[-1][1:4] = initial.rss, peak, elapsed
     check(all(r.pid != pid for r in service), "renderer in app process")
@@ -124,8 +127,10 @@ def probe(stage, base=None, normal_growth=None):
         samples = [r for r in service if r.pid == child]
         cold = next((r for r in samples if r.phase == "start"), None)
         check(cold and cold.vm > 0 and cold.rss > 0, "missing service baseline")
-        high = peak_rss(samples)
-        virtual = max(max(r.vm, r.vm_peak) for r in samples)
+        print(f"pid={child} start VmSize={cold.vm} VmPeak={cold.vm_peak} VmRSS={cold.rss} VmHWM={cold.hwm}, "
+              f"end VmPeak={samples[-1].vm_peak} VmHWM={samples[-1].hwm} KiB")
+        high = highest(samples, cold, "rss", "hwm")
+        virtual = highest(samples, cold, "vm", "vm_peak")
         check(high - cold.rss <= MAX_RSS, "service RSS growth exceeds ceiling")
         check(virtual - cold.vm <= MAX_AS, "service address growth exceeds ceiling")
         print(f"pid={child} start to disappearance <= {gone[child] - cold.time} ms (includes idle unbind)")

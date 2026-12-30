@@ -531,7 +531,8 @@ class PdfGuardFixtures(unittest.TestCase):
                 self.assertLess(size, 1024)
 
     def run_probe(self, stage, success=True, failure="PdfStopped", omit=False, recovery=True,
-                  peak=277092, vm_peak=7571300, recovery_peak=310000, base="431", restart=True, app_growth=0):
+                  peak=277092, vm_peak=7571300, recovery_peak=310000, base="431", restart=True, app_growth=0,
+                  vm=7571300, before=None):
         import contextlib
         import io
         from pathlib import Path
@@ -561,8 +562,8 @@ class PdfGuardFixtures(unittest.TestCase):
 
         log = row(f"appStart-1-{stage}", 431)
         if not omit:
-            log += row("start", 432) + row("openBegin", 432) + row("sizeEnd", 432, rss=165436)
-            log += row("drawBegin", 432) + row("draw", 432, rss=277092, vm=7571300, hwm=peak, vmax=vm_peak)
+            log += row("start", 432, vmax=before) + row("openBegin", 432, vmax=before) + row("sizeEnd", 432, rss=165436, vmax=before)
+            log += row("drawBegin", 432, vmax=before) + row("draw", 432, rss=277092, vm=vm, hwm=peak, vmax=vm_peak)
         if not success:
             log += f"failure={failure}\n"
         log += row("appAfter", 431, t=1200, rss=152904 + app_growth)
@@ -595,6 +596,14 @@ class PdfGuardFixtures(unittest.TestCase):
                 self.run_probe(stage, success=False, restart=False)
         with self.assertRaisesRegex(SystemExit, "must stop"):
             self.run_probe(256)
+
+    def test_address_space_from_before_the_baseline_is_no_growth(self):
+        # Galaxy A15 and S21, 2026-12-30: VmPeak stood 390 and 683 MiB above VmSize all the time.
+        fork = 7377168 + 399116
+        self.assertEqual("gezeichnet", self.run_probe(0, before=fork, vm_peak=fork, restart=False)[-1])
+        for args in (dict(vm_peak=fork + 1), dict(vm_peak=fork, vm=7377168 + 344 * 1024 + 1)):
+            with self.assertRaisesRegex(SystemExit, "address growth"):
+                self.run_probe(0, before=fork, restart=False, **args)
 
     def test_growth_ceilings_pid_and_recovery_are_mandatory(self):
         for success in (True, False):
