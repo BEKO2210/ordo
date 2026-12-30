@@ -160,6 +160,8 @@ class SdCardFileJobTest : FileJobTestBase() {
         file("DCIM/old.jpg", "old", card)
         assertTrue(card.setWritable(false))
         assumeLocked(card.canWrite())
+        // Asked in the background too, while a test unlocks the folder to put something on the card.
+        VolumeAccess.canWrite = { it != card && it.canWrite() }
         insertVolume()
     }
 
@@ -172,6 +174,7 @@ class SdCardFileJobTest : FileJobTestBase() {
 
     @After
     fun removeCard() {
+        VolumeAccess.canWrite = File::canWrite
         unmockkObject(NioUtilsCompat)
         Settings.ROOT_STRATEGY.putValue(RootStrategy.AUTOMATIC)
         shadowOf(context.getSystemService(StorageManager::class.java)).resetStorageVolumeList()
@@ -247,6 +250,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         Settings.ROOT_STRATEGY.putValue(RootStrategy.AUTOMATIC)
         // What was found out stays until the card goes. Inserted again, it is looked at again.
         card.setWritable(true)
+        VolumeAccess.canWrite = File::canWrite
         shadowOf(context.getSystemService(StorageManager::class.java)).resetStorageVolumeList()
         reloadVolumes()
         insertVolume()

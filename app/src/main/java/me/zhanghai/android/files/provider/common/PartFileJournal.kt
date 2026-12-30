@@ -70,6 +70,11 @@ internal class PartFileJournal(
         return "${copy.key}$SEPARATOR$time$SEPARATOR$content"
     }
 
+    /** Whether the file at the target of [record] is a copy that broke off, for [removeShortDocument]. */
+    @Synchronized
+    internal fun hasShortDocument(record: String): Boolean =
+        read().any { it.startsWith(SHORT_DOCUMENT + record + SEPARATOR) }
+
     internal fun removeShortDocument(record: String, target: String): Boolean {
         val prefix = SHORT_DOCUMENT + record + SEPARATOR
         val stamp = synchronized(this) { read().singleOrNull { it.startsWith(prefix) } }
@@ -451,7 +456,7 @@ internal fun giveNameBack(home: Path, away: Path) {
     val name = home.fileName.toString()
     // The folder it came from may be deleted meanwhile: then it keeps its place and only gets its name.
     val folder = if ((home.parent as DocumentResolver.Path).let(DocumentResolver::isThere) == false) away.parent else home.parent
-    val free = Trash.restoreTarget("/$name") {
+    val free = Trash.restoreTarget("/$name", 2) {
         DocumentResolver.isThere(folder.resolve(it.drop(1)) as DocumentResolver.Path)
             ?: throw IOException("Cannot reach $folder")
     }

@@ -417,7 +417,7 @@ object Trash {
     private const val SUMMARY_KEY_PREFIX = "trash_summary_"
     private const val SUMMARY_MTIME_TICK_MILLIS = 2_000L
 
-    fun restoreTarget(originalPath: String, exists: (String) -> Boolean): String {
+    fun restoreTarget(originalPath: String, firstNumber: Int = 1, exists: (String) -> Boolean): String {
         if (!exists(originalPath)) {
             return originalPath
         }
@@ -425,7 +425,7 @@ object Trash {
         val name = originalPath.substringAfterLast('/')
         // A very long "extension" is part of the name: it can be cut.
         val dotIndex = name.lastIndexOf('.').takeIf { it > 0 && name.length - it <= 32 } ?: name.length
-        var number = 1
+        var number = firstNumber
         while (true) {
             val candidate = "$directory/${name.withNameSuffix(" ($number)", dotIndex)}"
             if (!exists(candidate)) {

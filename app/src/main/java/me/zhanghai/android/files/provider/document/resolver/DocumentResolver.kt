@@ -709,7 +709,7 @@ object DocumentResolver {
             cursor.moveToFirstOrThrow()
             if (FreshFileAttributes.required && path.displayName != null) {
                 val name = cursor.getString(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                if (name != null && name != path.displayName) throw FileInUseException(path.toString())
+                if (name != null && !isSameName(name, path.displayName!!, path.treeUri)) throw FileInUseException(path.toString())
             }
             return cursor
         } catch (e: Exception) {

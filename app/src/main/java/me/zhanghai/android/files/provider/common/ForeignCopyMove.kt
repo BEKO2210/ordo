@@ -895,10 +895,10 @@ internal object ForeignCopyMove {
             throw e
         }
         // As LinuxCopyMove.renamePartLocked: the old file first, then its record. A record is never kept for one that
-        // could not be deleted: it would put the old file back once the new one is deleted or moved away.
+        // could not be deleted: it would put the old file back once the new one is deleted or moved away. Only a
+        // document that is still there gets a name its owner can see, with the next start.
         deleteQuietly(backup)
-        // A document that is still there gets a name its owner can see, with the next start.
-        if (target.isDocumentPath && backup.notExists().not()) replaceJournal?.release(journalRecord)
+        if (target.isDocumentPath && !backup.notExists()) replaceJournal?.release(journalRecord)
         else replaceJournal?.forget(journalRecord)
         return result
     }
@@ -907,6 +907,10 @@ internal object ForeignCopyMove {
     private fun giveNameBack(target: Path, backup: Path, journalRecord: String, cause: Exception) {
         try {
             LinuxCopyMove.duringCleanup {
+                // A broken copy that could not be deleted has the name: the next start removes it first.
+                if (replaceJournal?.hasShortDocument(journalRecord) == true && !target.notExists()) {
+                    throw FileAlreadyExistsException(target.toString())
+                }
                 if (backup.exists()) giveNameBack(target, backup)
                 else if (!backup.notExists()) throw IOException("Cannot reach $backup")
             }

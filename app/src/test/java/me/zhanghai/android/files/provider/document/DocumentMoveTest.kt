@@ -914,7 +914,7 @@ class DocumentMoveTest {
         }
         provider.unknownSize = true
         provider.beforeDocumentQuery = {
-            if (".ordo-part" in it.name && it.exists()) {
+            if (".ordo-part" in it.name && it.length() > 0) {
                 provider.beforeDocumentQuery = {}
                 it.writeText("all")
             }
