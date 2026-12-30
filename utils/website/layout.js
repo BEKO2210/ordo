@@ -97,44 +97,28 @@ async () => {
   }
   const scenes = all('.stage,.map,.commands,.photos .pair,.portrait,.equalizer,.casting,.lockbox,' +
     '.dial,.test-path,.caught,.location,.capacity,.edit-tools input[name="edit-tool"]');
-  window.inspectScene = async (index, progress) => {
+  window.inspectScene = async index => {
     let el = scenes[index];
     const scene = el.matches('input') ? el.value : el.matches('.test-path') ? 'test-path' : el.classList[0];
     if (el.matches('input')) {
       el.click();
       el = all('.edit-panel').find(visible);
     }
-    let ratio, arrival;
-    if (el.matches('.portrait.live')) {
-      const stage = el.querySelector('.exposure');
-      const pin = rect(el).top + scrollY + el.clientTop + parseFloat(getComputedStyle(el).paddingTop)
-        - parseFloat(getComputedStyle(stage).top);
-      const distance = parseFloat(getComputedStyle(el, '::after').height);
-      scrollTo(0, pin + distance * progress);
-      await paint();
-      const photo = el.querySelector('.frame');
-      const ready = performance.now() + 3200;
-      while (!photo.style.transform && performance.now() < ready) await paint();
-      if (!progress) {
-        arrival = empty();
-        if (arrival > 35) issues.add('empty ground on arrival ' + scene);
-      }
-      while (rect(photo).width < photo.offsetWidth - 1 && performance.now() < ready) await paint();
-      const bounds = rect(stage);
-      ratio = Math.round(bounds.height / bounds.width * 1000) / 1000;
-      if (bounds.height > bounds.width * 1.25 + 1) issues.add('pin taller than 1.25 × width');
-      if (Math.abs(rect(photo).left + rect(photo).right - bounds.left - bounds.right) > 2)
-        issues.add('off-centre portrait');
-      if (bounds.top < -1 || bounds.bottom > innerHeight + 1) issues.add('pin outside viewport');
-    } else {
-      el.scrollIntoView({block:'center'});
-      await paint();
+    el.scrollIntoView({block:'center'});
+    await paint();
+    if (el.matches('.portrait')) {
+      const photo = el.querySelector('.lightbox');
+      const box = rect(photo), stage = rect(el.querySelector('.exposure'));
+      if (Math.abs(box.left + box.right - stage.left - stage.right) > 2) issues.add('off-centre portrait');
+      if ([el,...el.querySelectorAll('*')].some(item => getComputedStyle(item).position === 'sticky'))
+        issues.add('sticky portrait');
+      if (rect(el.querySelector('.playback')).height < 48) issues.add('small playback button');
     }
     await images();
     check(el);
     const ground = empty();
     if (ground > 35) issues.add('empty ground ' + scene);
-    return {scene, ground, arrival, ratio, issues: [...issues]};
+    return {scene, ground, issues: [...issues]};
   };
-  return {issues:[...issues], line, scenes:scenes.map(el => el.matches('.portrait.live'))};
+  return {issues:[...issues], line, scenes:scenes.length};
 }

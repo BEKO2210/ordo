@@ -79,7 +79,7 @@ def run(browser, width, before, names):
         for _ in range(count):
             page.mouse.wheel(0,120)
             page.wait_for_timeout(85)
-        page.wait_for_function('!!window.trace',timeout=15000)
+        page.wait_for_function('!!window.trace',timeout=20000)
         trace = page.evaluate('trace')
         data = summary(trace)
         print(width,scene,data,flush=True)
@@ -89,33 +89,21 @@ def run(browser, width, before, names):
     return traces
 
 
-def check_trace(width, name, trace):
+def check_trace(name, trace):
     report = trace['summary']
     if max(report['speed'], report['frameSpeed']) > 900:
         raise AssertionError(f"{name} exceeds 900 CSS px/s: {report}")
-    if name not in ('portrait', 'pass'):
-        return
     frames = trace['frames']
-    assert float(frames[-1][-1][2]) == 1.6 and frames[-1][-1][4] == 1, "Light failed to finish"
-    if width == 390:
-        frame = trace['names'].index('frame')
-        initial = frames[0][4][frame]
-        opening = next((row[0] for row in frames
-                        if row[4][frame][2] - row[4][frame][0] > initial[2] - initial[0] + .0005), None)
-        assert opening is not None and opening <= 80, f"Late first movement at {opening} ms"
-        if name == 'pass':
-            def pose(t):
-                return min(frames, key=lambda row: abs(row[0]-t))[-1]
-            assert 0 <= pose(1250)[0] < pose(1250)[1] <= 844, "First flick passed the print"
-            # Inspect the last visible frame, not the label after the face
-            # has passed or the final exposure reached off screen.
-            exit_index = next((i for i, row in enumerate(frames) if row[-1][3] <= 0), None)
-            assert exit_index, "Face never left the viewport"
-            t, *_, visible = frames[exit_index-1]
-            assert visible[4] >= .60, f"Face still dark at {t} ms ({visible[4]:.1%})"
-            assert pose(2550)[4] >= .60, "Insufficient light after two flicks"
-            assert pose(3850)[1] <= 0, "Third flick still caught in portrait"
-            return f"After two flicks {pose(2550)[4]:.1%}, last visible face centre at {t:.0f} ms, light {visible[4]:.1%}"
+    if name == 'portrait':
+        assert frames[-1][1] == frames[0][1], "Document moved during playback"
+        final = [t for t, *_, pose in frames if float(pose[2]) == 1.6 and pose[4] == 1]
+        assert final and final[-1]-final[0] >= 2400, "Result disappeared too soon"
+        assert frames[-1][-1][4] == 0, "No return to the original"
+    elif name == 'pass':
+        origin = frames[0][1] + frames[0][-1][0]
+        assert all(abs(row[1] + row[-1][0] - origin) < 1 for row in frames), "Photo stuck while scrolling"
+        assert frames[-1][-1][1] < 0, "One swipe should pass the photo"
+        assert not frames[-1][-1][3], "Animation still running outside the viewport"
 
 
 def check_sizes(browser):
@@ -131,7 +119,7 @@ def check_sizes(browser):
         speeds = page.evaluate(driver)
         ctx.close()
         print(w, h, speeds, flush=True)
-        assert speeds['files'] and speeds['door'] and (speeds['portrait'] or h < 540)
+        assert speeds['files'] and speeds['door'] and speeds['portrait']
         assert max(speeds.values()) <= min(900, h)
         results[f'{w}x{h}'] = speeds
     (SHOTS / 'speeds.json').write_text(json.dumps(results, indent=2))
@@ -162,9 +150,7 @@ def main():
             path.write_text(json.dumps(data))
             if not args.before:
                 for name, trace in measured.items():
-                    result = check_trace(width, name, trace)
-                    if result:
-                        print(result, flush=True)
+                    check_trace(name, trace)
         browser.close()
 
 
