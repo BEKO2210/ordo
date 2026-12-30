@@ -2,15 +2,57 @@
 // Which language a file is written in, by its name, and how its parts are coloured. Only the grammars come from CodeMirror's
 // language packages: no completions, no brackets or tags that are written by themselves.
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language"
+import { NodeType, Tree } from "@lezer/common"
 import { tags } from "@lezer/highlight"
 
-const mode = parser => StreamLanguage.define(parser)
+/** A line longer than this is no text a person wrote. The simple grammars take seconds for one, so it stays without colours. */
+const MAX_LINE = 10000
+
+const mode = parser => StreamLanguage.define({ ...parser, token(stream, state) {
+  if (stream.string.length <= MAX_LINE) return parser.token(stream, state)
+  stream.skipToEnd()
+  return null
+} })
+
+/** What the Markdown grammar reads: a line that is too long is an empty one to it. */
+const withoutLongLines = input => ({
+  length: input.length, lineChunks: input.lineChunks,
+  chunk(from) {
+    const text = input.chunk(from)
+    return text.length > MAX_LINE ? " ".repeat(text.length) : text
+  },
+  read: (from, to) => to - from > MAX_LINE ? " ".repeat(to - from) : input.read(from, to)
+})
+
+/**
+ * Some grammars call themselves for every bracket, and a file made for that breaks them. That must not take the text away: it stays,
+ * without colours.
+ */
+function guarded(language) {
+  const { parser } = language, create = parser.createParse.bind(parser)
+  parser.createParse = (input, fragments, ranges) => {
+    const parse = create(input, fragments, ranges)
+    return {
+      advance() {
+        try { return parse.advance() } catch (e) { return new Tree(NodeType.none, [], [], ranges[ranges.length - 1].to - ranges[0].from) }
+      },
+      stopAt(pos) { parse.stopAt(pos) },
+      get parsedPos() { return parse.parsedPos },
+      get stoppedAt() { return parse.stoppedAt }
+    }
+  }
+  return language
+}
+
 // The endings of file names, then what else a block of code in Markdown calls the language. Each is required on its first use:
 // setting up all of them takes longer than opening a file.
 const KNOWN = [
   ["md markdown mkd mdown", () => {
     const { markdown, markdownLanguage } = require("@codemirror/lang-markdown")
-    return markdown({ base: markdownLanguage, codeLanguages: byWord, addKeymap: false, completeHTMLTags: false }).language
+    const { language } = markdown({ base: markdownLanguage, codeLanguages: byWord, addKeymap: false, completeHTMLTags: false })
+    const { parser } = language, create = parser.createParse.bind(parser)
+    parser.createParse = (input, fragments, ranges) => create(withoutLongLines(input), fragments, ranges)
+    return language
   }],
   ["js mjs cjs jsx es6 javascript", () => require("@codemirror/lang-javascript").jsxLanguage],
   ["ts mts cts typescript", () => require("@codemirror/lang-javascript").typescriptLanguage],
@@ -43,7 +85,7 @@ const KNOWN = [
 ]
 const makers = new Map(KNOWN.flatMap(([words, make]) => {
   let made
-  return words.split(" ").map(word => [word, () => made ?? (made = make())])
+  return words.split(" ").map(word => [word, () => made ?? (made = guarded(make()))])
 }))
 const byWord = word => makers.get(word.toLowerCase())?.() ?? null
 

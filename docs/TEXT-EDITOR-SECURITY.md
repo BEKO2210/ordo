@@ -69,7 +69,12 @@ and the check for a file changed elsewhere work on it as they do without a page.
 - Unsaved text also outlives its editor. Whenever the editor goes to the background, the text goes into `text-drafts` in the app's own folder
   that no backup takes along (`TextDrafts`, one per file, written beside the old one and put in its place). It comes back when the file is opened again,
   from anywhere, says so, and goes only when it is saved or thrown away. It keeps what the file was then, so that saving asks if the file is another one
-  by now. A file with unsaved text does not move into the vault: the text would stay outside.
+  by now. A file with unsaved text does not move into the vault: the text would stay outside. That is checked before the copy and again once
+  the move has begun, from when on none is kept any more. A file renamed outside of Ordo is still known by its number on the disk or, if the old name is
+  gone, by its content.
+- Unsaved text and the last line go along when Ordo renames or moves the file or a folder above it, also into the trash and back; in the trash they are not
+  listed. Deleted for good, they go too. A file replaced by another app keeps its unsaved text, and saving asks first. Unsaved text has no end of its own: it
+  stays until it is saved, thrown away, or its file is deleted. Neither is part of an Android backup or a move to a new phone (`data_extraction_rules.xml`).
 - Nothing is remembered of a file in the vault, a hidden one, one on a server or in an archive, or one that another app handed over (`mayRemember`).
 - A draft that cannot be restored is said.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
@@ -85,7 +90,9 @@ JavaScript interface. The app checks type, offsets and length of each message. T
 **Colours.** The name of the file tells the language (`src/languages.js`). Only the grammars of CodeMirror's language packages are used, each set up on
 its first use: they colour, indent and match brackets, and write nothing by themselves but the closing bracket. Reading a text for its colours is cut
 into slices, so that a key in a file of 1 MB waits no longer than that; `test/page.html` measures it. The colours come from the app (`CodeColors.kt`),
-at least 4.5:1 on the paper and on a match; `CodeColorsTest` and `TextEditorBarsLookTest` check that. The keyboard corrects words only in notes and
+at least 4.5:1 on the paper and on a match; `CodeColorsTest` and `TextEditorBarsLookTest` check that. A grammar that breaks on a hostile file gives up its
+colours, not the text; the simple grammars and Markdown leave lines over 10,000 characters without colours (`languages.test.js` opens such files in every
+language). The keyboard corrects words only in notes and
 Markdown, never in a file with a language of its own.
 
 **Markdown preview** (`src/preview.js`). A Markdown file may come from anyone, HTML in it included.
@@ -94,10 +101,14 @@ Markdown, never in a file with a language of its own.
   attributes is made anew, node by node and never again as HTML. Scripts, styles, frames, forms, SVG and MathML go with all that is in them; no event
   handler, style, id or class of the file stays.
 - The result stands in a frame of its own with `sandbox="allow-same-origin"` and without `allow-scripts`, under the same policy.
-- Pictures: only a relative name without `..`; the app opens it only as a PNG, JPEG, GIF, WebP, BMP or AVIF of at most 32 MB whose real path lies in the
-  folder of the file or below it, never for a file of another app. Any other picture is shown as its description, and nothing is asked of the network.
-- Links: only `http`, `https`, `mailto` and places in the same text. A tap tells the app the address, the app shows it and asks, and only then the
-  address goes to the browser. Nothing is followed by itself.
+- Pictures: only a relative name without `..`, only for a file of the phone itself, never for one of another app. The app opens it, then looks where the opened
+  file truly lies (`/proc/self/fd`): that must be the folder of the text or below it, so a link leads nowhere else (`TextEditorPictures.kt`). At most 32 MB,
+  64 million pixels, and something the phone reads as a PNG, JPEG, GIF, WebP, BMP or AVIF. Any other picture is shown as its description, and nothing is
+  asked of the network.
+- Links: only `http`, `https`, `mailto` and places in the same text. A tap tells the app the address, the app asks first and names the host it truly leads to,
+  apart from the rest of the address; a host with letters beyond ASCII also by the name the network knows (`xn--…`). An address with signs that are not
+  seen, turn text around or are spaces, or with a `\`, is neither shown nor opened, in the page and again in the app; that is said. Nothing is followed by
+  itself.
 - A tap on a task changes one character of the text, and only if the text has as many tasks as the preview and this one is as it was shown. It is a
   change like one that was typed: it is reported, can be undone and has to be saved.
 - The text stays open behind the preview, with its cursor and what can be undone.

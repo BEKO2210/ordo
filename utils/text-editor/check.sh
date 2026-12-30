@@ -7,7 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 assets=../../app/src/main/assets/text-editor
 npm ci --ignore-scripts --no-audit --no-fund
-node --test
+# With as little room for calls in calls as an old phone has.
+node --stack-size=500 --test
 [ "${1:-}" = --write ] && { mkdir -p "$assets"; node build.mjs; test/page.sh; exit; }
 out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 node build.mjs "$out"

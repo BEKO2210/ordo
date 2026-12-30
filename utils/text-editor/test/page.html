@@ -202,6 +202,37 @@ async function run() {
   tap(inside("li.task")[0])
   await read("- [ ] a\n- [x] b\n")
 
+  // A box that is no task of the text: which one was tapped cannot be told any more, so nothing is written.
+  const confused = "- <input type=checkbox data-task> no task\n- [ ] a\n- [ ] b\n"
+  await open(confused, { ...md, view: "read" })
+  equal("one box too many", inside("input").length, 3)
+  tap(inside("li.task")[1])
+  await read(confused)
+  // What cannot be made is shown as it is written.
+  const { contentDocument } = document.querySelector("iframe"), { createElement } = contentDocument
+  contentDocument.createElement = () => { throw new Error("no") }
+  await open("# a **b**\n", { ...md, view: "read" })
+  contentDocument.createElement = createElement
+  equal("plain text instead", inside("body")[0].textContent, "# a **b**\n")
+  await read("# a **b**\n")
+
+  // An address that does not read as it is: neither shown nor followed, but said.
+  for (const sign of ["\u202e", "\u200b", "\u2066", "\u00ad", "\u2028", "&#9;", "\\\\"]) {
+    await open(`<a href="https://good.example.com${sign}@evil.example.com">x</a>\n`, { ...md, view: "read" })
+    equal("no address with " + escape(sign), inside("a[href]").length, 0)
+    tap(inside("a")[0])
+    equal("told without the address", (await next("link")).address, "")
+  }
+  messages.length = 0
+
+  // A file made to break the grammars still opens and takes a key.
+  for (const [label, text] of [["a.sh", "$" + "(".repeat(20000)], ["a.kt", "$" + "/*".repeat(20000)], ["a.yml", "- ".repeat(20000)],
+    ["a.json", "[".repeat(20000)], ["a.md", "`${".repeat(20000)], ["a.md", "[".repeat(9000) + "\n"]]) {
+    await open(text, { label })
+    act("insert", "x")
+    await read("x" + text)
+  }
+
   // A file from a stranger. Nothing of it runs, loads or leaves; what is not tapped is not followed.
   await open(evil, { ...md, view: "read" })
   equal("elements", inside("script, style:not([nonce]), iframe, object, embed, form, link, meta, base, svg, math, video, audio, source, button, textarea")

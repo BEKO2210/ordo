@@ -24,7 +24,7 @@ h1 { font-size: 1.7em } h2 { font-size: 1.4em } h3 { font-size: 1.2em } h4, h5, 
 p, ul, ol, pre, blockquote, table, dl, details { margin: 0 0 1em }
 li > ul, li > ol { margin: 0 }
 ul, ol { padding-inline-start: 1.6em }
-a[href] { color: var(--name) }
+a[href], a[data-unseen] { color: var(--name); text-decoration: underline }
 code, pre, kbd, samp { font-family: monospace; font-size: .92em }
 code, kbd { background: var(--shade); border-radius: 5px; padding: .1em .3em; -webkit-box-decoration-break: clone }
 pre { background: var(--shade); border-radius: 13px; overflow-x: auto; padding: 13px; direction: ltr; text-align: left }
@@ -55,6 +55,9 @@ export function pictureName(src) {
 /** As headings are linked to on the web: "## Zum Start!" is "#zum-start". */
 export const anchorOf = text => text.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M}_ -]/gu, "").replace(/ /g, "-")
 
+// Same as in TextEditorLinks.kt.
+const UNSEEN = /[\p{C}\p{Z}\\]/u
+
 /** Makes anew in [parent] what may be there of [nodes]. */
 function copyInto(parent, nodes) {
   const { ownerDocument } = parent
@@ -69,7 +72,11 @@ function copyInto(parent, nodes) {
     const element = ownerDocument.createElement(name)
     for (const { name, value } of Array.from(node.attributes)) if (ATTRIBUTES.has(name)) element.setAttribute(name, value)
     const address = node.getAttribute(name == "img" ? "src" : "href") ?? ""
-    if (name == "a" && /^(https?:|mailto:|#)/i.test(address)) element.setAttribute("href", address)
+    if (name == "a" && /^(https?:|mailto:|#)/i.test(address)) {
+      // Signs that are not seen, or turn the text around, make an address read like another one. It is only said that it is one.
+      if (UNSEEN.test(address)) element.dataset.unseen = ""
+      else element.setAttribute("href", address)
+    }
     if (name == "img") element.dataset.name = address
     if (name == "input") {
       if (!node.hasAttribute("data-task")) continue
@@ -108,6 +115,8 @@ export function createPreview({ parent, nonce, toggle, follow }) {
     if (link || target.matches("input")) event.preventDefault()
     if (link) {
       const address = link.getAttribute("href")
+      // The app has the words for it.
+      if (link.dataset.unseen != null) return follow("")
       if (!address) return
       if (address[0] != "#") return follow(address)
       let name = address.slice(1)
@@ -166,12 +175,17 @@ export function createPreview({ parent, nonce, toggle, follow }) {
       let next = 0
       const work = () => {
         const end = performance.now() + 50
-        while (next < nodes.length && performance.now() < end) copyInto(page, [nodes[next++]])
-        if (next < nodes.length) working = setTimeout(work)
-        else {
+        try {
+          while (next < nodes.length && performance.now() < end) copyInto(page, [nodes[next++]])
+          if (next < nodes.length) {
+            working = setTimeout(work)
+            return
+          }
           put(page, looks)
-          then()
+        } catch (e) {
+          inside.body.replaceChildren(text)
         }
+        then()
       }
       work()
     },

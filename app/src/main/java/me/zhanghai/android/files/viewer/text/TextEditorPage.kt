@@ -344,12 +344,9 @@ internal class TextEditorPage private constructor(
                 webView.destroy()
                 return null
             }
+            webView.settings.lockDown()
             webView.settings.apply {
                 javaScriptEnabled = true
-                blockNetworkLoads = true
-                allowFileAccess = false
-                allowContentAccess = false
-                setGeolocationEnabled(false)
                 cacheMode = WebSettings.LOAD_NO_CACHE
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 // The size comes from the app, already with the system's font size.
@@ -362,6 +359,15 @@ internal class TextEditorPage private constructor(
             }
         }
     }
+}
+
+/** Nothing of this is left to what a WebView does by itself. */
+internal fun WebSettings.lockDown() {
+    blockNetworkLoads = true
+    allowFileAccess = false
+    allowContentAccess = false
+    domStorageEnabled = false
+    setGeolocationEnabled(false)
 }
 
 // Same as "target" in utils/text-editor/build.mjs.

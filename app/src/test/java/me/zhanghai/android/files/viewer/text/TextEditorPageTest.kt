@@ -34,6 +34,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -467,42 +468,45 @@ class TextEditorPageTest {
             "https://appassets.androidplatform.net/", "content://com.android.contacts/contacts", "data:text/html,x"
         )) assertEquals(url, 403, answer(url).statusCode)
         assertTrue(client.shouldOverrideUrlLoading(webView, mockk<WebResourceRequest>(relaxed = true)))
-        webView.settings.run {
+        for (settings in listOf(webView.settings, WebView(activity).settings.apply {
+            // Said, not left to what a WebView starts with.
+            blockNetworkLoads = false
+            allowFileAccess = true
+            allowContentAccess = true
+            domStorageEnabled = true
+            lockDown()
+        })) settings.run {
             assertTrue(blockNetworkLoads)
             assertFalse(allowFileAccess || allowContentAccess || domStorageEnabled)
         }
     }
 
-    /** Only pictures, only from the folder of the file or below it, also behind a link out of it. */
+    /** The page asks for a picture by its name; which one it may have is up to TextEditorPicturesTest. */
     @Test
-    fun thePreviewShowsOnlyPicturesBesideTheFile() {
-        val folder = temp.newFolder("notes")
-        val file = File(folder, "a.md").apply { writeText("x") }
-        File(folder, "bild 1.PNG").writeText("eins")
-        File(folder, "unter").mkdir()
-        File(folder, "unter/b.jpg").writeText("zwei")
-        File(folder, "c.svg").writeText("svg")
-        File(folder, "large.png").let { java.io.RandomAccessFile(it, "rw").use { large -> large.setLength(33L shl 20) } }
-        temp.newFile("geheim.png").writeText("geheim")
-        java.nio.file.Files.createSymbolicLink(File(folder, "link.png").toPath(), File(temp.root, "geheim.png").toPath())
-        val webView = open(file).webView
-        fun answer(address: String): WebResourceResponse {
-            val request = mockk<WebResourceRequest>()
-            every { request.url } returns Uri.parse(address)
-            return shadowOf(webView).webViewClient.shouldInterceptRequest(webView, request)!!
+    fun aPictureIsGivenByItsNameAndAsNothingButAPicture() {
+        val asked = mutableListOf<String>()
+        mockkStatic(::pictureBeside)
+        try {
+            every { pictureBeside(any(), any()) } answers {
+                asked += secondArg<String>()
+                "eins".byteInputStream()
+            }
+            val webView = open(textFile("a.md", "x".toByteArray())).webView
+            fun answer(address: String): WebResourceResponse {
+                val request = mockk<WebResourceRequest>()
+                every { request.url } returns Uri.parse(address)
+                return shadowOf(webView).webViewClient.shouldInterceptRequest(webView, request)!!
+            }
+            val pictures = "https://appassets.androidplatform.net/picture/"
+            answer(pictures + "unter%2Fb%201.JPG").run { assertEquals(200 to "image/jpeg", statusCode to mimeType) }
+            assertEquals(listOf("unter/b 1.JPG"), asked)
+            for (name in listOf("a.md", "c.svg", "unter", "", "b.png/x", "b.html")) assertEquals(name, 403, answer(pictures + name).statusCode)
+            assertEquals(403, answer("http://appassets.androidplatform.net/picture/b.png").statusCode)
+            assertEquals(403, answer("https://example.org/picture/b.png").statusCode)
+            assertEquals(1, asked.size)
+        } finally {
+            unmockkStatic(::pictureBeside)
         }
-        val pictures = "https://appassets.androidplatform.net/picture/"
-        for ((name, text) in listOf("bild%201.PNG" to "eins", "unter%2Fb.jpg" to "zwei")) answer(pictures + name).let {
-            assertEquals(name, 200, it.statusCode)
-            assertTrue(it.mimeType, it.mimeType.startsWith("image/"))
-            assertEquals(text, it.data.reader().readText())
-        }
-        for (name in listOf("..%2Fgeheim.png", "unter%2F..%2F..%2Fgeheim.png", "%2Fetc%2Fhosts", Uri.encode(File(temp.root, "geheim.png").path),
-            "link.png", "a.md", "c.svg", "large.png", "unter", "fehlt.png", "", "bild%201.PNG/x")) {
-            assertEquals(name, 403, answer(pictures + name).statusCode)
-        }
-        assertEquals(403, answer("http://appassets.androidplatform.net/picture/bild%201.PNG").statusCode)
-        assertEquals(403, answer("https://example.org/picture/bild%201.PNG").statusCode)
     }
 
     /** Nothing opens by itself, and the address asked about is the one opened. */
@@ -513,12 +517,21 @@ class TextEditorPageTest {
             page.say("link") { put("address", address) }
             idle()
         }
-        for (address in listOf("javascript:alert(1)", "file:///sdcard/a", "content://x/y", "intent://x#Intent;end", "a.md", "")) {
+        for (address in listOf("javascript:alert(1)", "file:///sdcard/a", "content://x/y", "intent://x#Intent;end", "a.md")) {
             link(address)
             assertNull(address, dialogText)
         }
+        assertNull("those are no addresses for a browser", ShadowToast.getLatestToast())
+        // Signs that nobody sees and that make the address read like another one: neither shown nor opened, but said.
+        val unseen = listOf("\u202e", "\u2066", "\u200b", "\u200e", "\u00ad", "\u2028", "\n", " ", "\\").map { "https://good.example.com$it@evil.example.com" }
+        for (address in unseen + "") {
+            ShadowToast.reset()
+            link(address)
+            assertNull(address, dialogText)
+            assertEquals(address, activity.getString(R.string.text_editor_link_unseen), ShadowToast.getTextOfLatestToast())
+        }
         link("HTTPS://example.org/x?y=1")
-        assertEquals("HTTPS://example.org/x?y=1", dialogText)
+        assertEquals("Leads to example.org\n\nHTTPS://example.org/x?y=1", dialogText)
         val first = ShadowDialog.getLatestDialog()
         link("https://example.org/other")
         assertTrue("one question at a time", first === ShadowDialog.getLatestDialog())
@@ -530,6 +543,17 @@ class TextEditorPageTest {
             assertTrue(hasCategory(Intent.CATEGORY_BROWSABLE))
             assertNull(component)
         }
+    }
+
+    /** What is written before an "@" is no host, and a letter of another script shows in the name the network knows. */
+    @Test
+    fun aLinkNamesTheHostItTrulyLeadsTo() {
+        assertEquals("evil.example.com", TextLink.of("https://good.example.com@evil.example.com/x")!!.host)
+        assertEquals("evil.example.com", TextLink.of("https://good.example.com:443@evil.example.com:8080")!!.host)
+        assertEquals("xn--pple-43d.com (\u0430pple.com)", TextLink.of("https://\u0430pple.com/login")!!.host)
+        assertEquals("xn--mller-kva.de (m\u00fcller.de)", TextLink.of("https://m\u00fcller.de")!!.host)
+        assertNull(TextLink.of("mailto:a@example.org")!!.host)
+        for (address in listOf("https:", "https:///x", "http://", "tel:1", "example.org")) assertNull(address, TextLink.of(address))
     }
 
     @Test
@@ -1189,6 +1213,42 @@ class TextEditorPageTest {
         idleMainUntil { draftOf(file) == null }
         controllers.last().pause().stop().destroy()
         assertNull("saved: nothing is kept", draftOf(file))
+    }
+
+    /** "Save as": the new file has it, the old one keeps nothing of it. */
+    @Test
+    fun aTextSavedUnderAnotherNameLeavesNoDraftOfTheOldOne() = remembering {
+        val (page, saveAs) = draftWithoutItsFile()
+        val old = File(temp.root, "weg.txt")
+        controllers.last().pause().stop()
+        assertEquals("Preis 10", draftOf(old)!!.text)
+        controllers.last().start().resume()
+        val target = File(temp.root, "neu.txt")
+        saveAs(target)
+        runJobs {
+            page.listen()
+            target.isFile && target.readText() == "Preis 10"
+        }
+        idleMainUntil { draftOf(old) == null }
+        assertNull(draftOf(target))
+    }
+
+    /** From the moment a file moves into the vault no copy of its text is made any more; if it stays, there is one again. */
+    @Test
+    fun noDraftIsKeptOnTheWayIntoTheVault() = remembering {
+        val file = textFile("a.txt", "eins".toByteArray())
+        val draft = TextDraft("zwei", "UTF-8", 0, null, 0, null)
+        TextEditorActivity.prepareVaultMove(nio(file))
+        TextDrafts.keep(nio(file), draft)
+        assertNull(draftOf(file))
+        TextEditorActivity.finishVaultMove(nio(file), false)
+        // Asked for just before: it is found, and the move is refused.
+        TextDrafts.keep(nio(file), draft)
+        val refused = runCatching { TextEditorActivity.prepareVaultMove(nio(file)) }.exceptionOrNull()
+        assertTrue("$refused", refused is UnsavedTextException)
+        assertFalse("and is over", TextEditorActivity.isMovingIntoVault(nio(file)))
+        TextDrafts.forget(nio(file))
+        TextDrafts.drain()
     }
 
     @Test

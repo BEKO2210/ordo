@@ -12,9 +12,10 @@ import { buildSync } from "esbuild"
 const dir = mkdtempSync(join(tmpdir(), "ordo-text-"))
 buildSync({
   absWorkingDir: join(import.meta.dirname, ".."), outfile: join(dir, "languages.cjs"), bundle: true, format: "cjs", conditions: ["import"],
-  stdin: { contents: 'export * from "./src/languages.js"; export { highlightTree } from "@lezer/highlight"', resolveDir: join(import.meta.dirname, "..") }
+  stdin: { contents: 'export * from "./src/languages.js"; export { highlightTree } from "@lezer/highlight"; ' +
+    'export { EditorState } from "@codemirror/state"; export { ensureSyntaxTree } from "@codemirror/language"', resolveDir: join(import.meta.dirname, "..") }
 })
-const { codeStyle, highlightTree, isMarkdown, languageOf } = createRequire(import.meta.url)(join(dir, "languages.cjs"))
+const { codeStyle, EditorState, ensureSyntaxTree, highlightTree, isMarkdown, languageOf } = createRequire(import.meta.url)(join(dir, "languages.cjs"))
 rmSync(dir, { recursive: true })
 
 const colors = new Map(codeStyle.module.getRules().split("}").flatMap(rule =>
@@ -76,4 +77,21 @@ test("a name tells the language", () => {
   assert.ok(isMarkdown(languageOf("README.md")))
   for (const name of ["", "a", "a.", "a.txt", "a.log", "kt", "a.kt.bak", "a.constructor", "a.__proto__"]) assert.equal(languageOf(name), null, name)
   assert.ok(!isMarkdown(languageOf("a.txt")))
+})
+
+// A file made to break a grammar: signs that open something, thousands of times, on one line and on many. The text has to open and to
+// take a key; its colours may be missing.
+const openers = ["(", "[", "{", "<a>", "$(", "$((", "${", "`${", "\"${", "\"$(", "/*", "> ", "- ", "**", "![", "\\", "'", "\"", "<div><script>", "#{", "<?php (", "`",
+  "|", "@(", "? ", "x"]
+for (const name of Object.keys(samples)) test("a hostile file cannot keep the text away: " + name, () => {
+  for (const opener of openers) for (const [text, layout] of [[opener.repeat(5000), "one line"], [(opener + "\n").repeat(2000), "many"],
+    ["$" + opener.repeat(20000), "a very long one"], ["$" + opener.repeat(9990 / opener.length), "one that is just coloured"]]) {
+    const start = performance.now()
+    let state = EditorState.create({ doc: text, extensions: [languageOf(name)] })
+    state = state.update({ changes: { from: text.length, insert: "a" } }).state
+    const millis = performance.now() - start
+    assert.ok(millis < 1500, `${JSON.stringify(opener)} on ${layout}: ${millis} ms`)
+    // As it goes on reading behind the text. What the colours themselves fail at, CodeMirror gives up by itself (page.html).
+    ensureSyntaxTree(state, state.doc.length, name == "a.yml" ? 1500 : 30)
+  }
 })

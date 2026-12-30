@@ -9,12 +9,15 @@ import android.app.Dialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Outline
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.StrictMode
 import android.text.Selection
+import android.text.SpannableStringBuilder
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -26,6 +29,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
@@ -845,13 +849,24 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private var linkDialog: Dialog? = null
 
-    /** A link can say one address and lead to another: the true one is shown before anything is opened. */
+    /** A link can say one address and lead to another: where it truly leads is shown before anything is opened. */
     private fun askToOpen(address: String) {
-        val uri = Uri.parse(address)
-        if (uri.scheme?.lowercase() !in LINK_SCHEMES || linkDialog?.isShowing == true || isStateSaved) return
-        linkDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.text_editor_open_link).setMessage(address)
+        if (linkDialog?.isShowing == true || isStateSaved) return
+        val link = TextLink.of(address)
+        if (link == null) {
+            if (TextLink.isUnseen(address)) showToast(R.string.text_editor_link_unseen, Toast.LENGTH_LONG)
+            return
+        }
+        val message = SpannableStringBuilder()
+        link.host?.let { host ->
+            message.append(getString(R.string.text_editor_link_host, host)).append("\n\n")
+            message.setSpan(StyleSpan(Typeface.BOLD), 0, message.length, 0)
+            message.setSpan(RelativeSizeSpan(1.2f), 0, message.length, 0)
+        }
+        message.append(link.address)
+        linkDialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.text_editor_open_link).setMessage(message)
             .setPositiveButton(R.string.apps_open) { _, _ ->
-                startActivitySafe(uri.normalizeScheme().createViewIntent().addCategory(Intent.CATEGORY_BROWSABLE))
+                startActivitySafe(link.uri.createViewIntent().addCategory(Intent.CATEGORY_BROWSABLE))
             }
             .setNegativeButton(android.R.string.cancel, null).show()
     }
@@ -1159,7 +1174,6 @@ private val PROSE_TYPES = setOf("text/plain", "text/markdown")
 
 /** Same as in utils/text-editor/src/languages.js. */
 private val MARKDOWN_ENDINGS = setOf("md", "markdown", "mkd", "mdown")
-private val LINK_SCHEMES = setOf("http", "https", "mailto")
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_VIEW = "view"
@@ -1178,19 +1192,6 @@ internal val TextEditorDrafts = LargeDrafts("text-editor-drafts")
 
 /** Text from the vault leaves it neither into the cache nor into the saved state. */
 internal fun mayKeepUnsavedText(file: Path): Boolean = !VaultProvider.isVault(file)
-
-/** The picture [name] in the folder of [file] or below it, also behind links; null for any other and for one too large to show. */
-internal fun pictureBeside(file: Path, name: String): InputStream? = try {
-    val folder = file.parent?.takeIf { !file.isContentPath && !VaultProvider.isVault(file) }?.toRealPath()
-    val picture = folder?.resolve(name)?.toRealPath()
-    if (picture == null || !picture.startsWith(folder) || !picture.isRegularFile() || picture.size() > MAX_PICTURE_SIZE) null
-    else picture.newInputStream()
-} catch (e: Exception) {
-    Log.w("TextEditorFragment", "No picture beside the text", e)
-    null
-}
-
-private const val MAX_PICTURE_SIZE = 32L * 1024 * 1024
 
 /**
  * Save writes only text that was read: while loading or after a failed read the field holds no file
