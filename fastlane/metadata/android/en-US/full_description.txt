@@ -39,7 +39,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 • Move, copy, sort into subfolders or move to the trash, in English or German
 • The AI runs only on your phone; commands and file names never leave it.
 • Deleting always means the trash. System folders are protected.
-• AI commands need an arm64 phone (Armv8.2 dot product), at least 10 GB of RAM (phones sold with 12 GB), a one-time 2.6 GB download over Wi-Fi and about 5.7 GB free; then they work offline, and everything else runs from Android 7.
+• AI commands need an arm64 phone (Armv8.2 dot product), at least 8 GB of RAM, a one-time 1.2 to 2.6 GB download over Wi-Fi and about 3 to 5.7 GB free; then they work offline, and everything else runs from Android 7.
 
 Keep files safe
 • Vault: encrypted with AES-256-GCM, opened with your screen lock

@@ -39,7 +39,7 @@ Tapez ou dictez « Move all MP3s from Download to Music ». Ordo montre le pla
 • Déplacer, copier, trier en sous-dossiers ou jeter à la corbeille ; en anglais ou allemand
 • L’IA ne tourne que sur votre mobile ; commandes et noms de fichiers y restent.
 • Supprimer, c’est toujours la corbeille. Dossiers système protégés.
-• Commandes IA : mobile arm64 (Armv8.2 dot product), 10 Go de RAM minimum (mobiles vendus avec 12 Go), téléchargement unique de 2,6 Go en Wi-Fi et environ 5,7 Go libres requis ; ensuite hors ligne. Le reste fonctionne dès Android 7.
+• Commandes IA : mobile arm64 (Armv8.2 dot product), 8 Go de RAM minimum, téléchargement unique de 1,2 à 2,6 Go en Wi-Fi et environ 3 à 5,7 Go libres requis ; ensuite hors ligne. Le reste fonctionne dès Android 7.
 
 Protégez vos fichiers
 • Coffre-fort : chiffré AES-256-GCM, ouvert par le verrouillage d’écran

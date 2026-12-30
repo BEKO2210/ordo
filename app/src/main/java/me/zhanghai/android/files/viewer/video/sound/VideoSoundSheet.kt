@@ -23,6 +23,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ai.DeviceMemory
 import me.zhanghai.android.files.databinding.KlangSwitchRowBinding
 import me.zhanghai.android.files.databinding.VideoSoundSheetBinding
 import me.zhanghai.android.files.player.EqualizerPreset
@@ -347,9 +348,24 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
     }
 
     private fun confirmDownload() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        val context = requireContext()
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
             .setTitle(R.string.video_sound_isolate_confirm_title)
-            .setMessage(R.string.video_sound_isolate_confirm_message)
+        // The same words as every other AI in Ordo, before anything is downloaded.
+        val ram = DeviceMemory.info(context).totalMem
+        val free = context.filesDir.usableSpace
+        val needs = DeviceMemory.memoryLine(context, ram, DeviceMemory.SMALL_AI_RAM) + "\n" +
+            DeviceMemory.spaceLine(context, free, DialogModel.SIZE)
+        val missing = when {
+            ram < DeviceMemory.SMALL_AI_RAM -> DeviceMemory.tooLittle(context, ram, DeviceMemory.SMALL_AI_RAM)
+            free < DialogModel.SIZE -> getString(R.string.ai_download_no_space) + "\n\n" + needs
+            else -> null
+        }
+        if (missing != null) {
+            dialog.setMessage(missing).setPositiveButton(android.R.string.ok, null).show()
+            return
+        }
+        dialog.setMessage(getString(R.string.video_sound_isolate_confirm_message) + "\n\n" + needs)
             .setPositiveButton(R.string.video_sound_isolate_confirm_load) { _, _ ->
                 engine?.downloadIsolationModel()
                 if (_binding != null) renderIsolation()

@@ -106,7 +106,7 @@ measured yet; what a screen read costs (2.3 s for one `uiautomator dump`) is the
 **Not in the runner:** every suite is in the default list of `run.sh`, in its `--write` list, or in the `not_in_runner` list at
 the top of `run.sh`; `selftest.sh` fails for a suite in none of them. Not in the runner: `ai-guarded.sh` and `ai-real.sh`
 (need the pinned 4B model pushed from the host with `MODEL=` on an emulator with a debug build, minutes of CPU per
-answer), `monkey.sh` and `filejob-safety.sh` (only through `FARM_NIGHT=1 e2e/farm.sh` or `E2E_FILEJOB=1`; see Night above).
+answer), `ai-memory.sh` (measures a phone by hand, with `MODEL_2B=`, `ADAPTER_2B=` and `MODEL_4B=`; fills its memory), `monkey.sh` and `filejob-safety.sh` (only through `FARM_NIGHT=1 e2e/farm.sh` or `E2E_FILEJOB=1`; see Night above).
 `video-formats.sh` is lead-operated in `ONLY=` parts because the complete generated codec/quality matrix takes about
 an hour on a device.
 
@@ -227,6 +227,7 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 | `ai-show-guard.sh` | another app's explicit intent with the AI list's extras opens the normal file list, never Ordo's private folders; debug builds: the rules on the device (ICU regex) equal rules.py for all lab cases, and the net of Guarded/Tuned equals rules2.py/rules3.py for their fixtures | after 0.8.1 |
 | `ai-sheet-handle.sh` | AI command sheet drag handle is wrap_content (not a full-width focus band): at least 48 dp and at most a third of the sheet content width; works with or without a model | 16.11.2026 |
 | `ai-guarded.sh` | emulator + debug build, real 4B model (`MODEL=`): the net design Guarded (`DESIGN=guarded` through the debug activity, `DESIGN=default` with nothing picked, the app's own default as users get it; `DESIGN=tuned ADAPTER=` for Tuned): show by kind/time/size, content, exclusion, a filtered move preview, a delete with confirm, asks back, refusal, question, English, the five ai-real commands, prompt state of the new prompt; nothing changes without a confirm | 16.11.2026 |
+| `ai-memory.sh` | real phone + debug build, model files from the host: load time, time per command, PSS peak and VmHWM of each model, unloading when memory gets short and in the background, the message when too little memory is free; prints one `RESULT` line per model for the limits in `CommandModel` | 30.12.2026 |
 | `ai-show.sh` (`--write`, debug build) | without the model (DebugAiActivity): "show" opens the file list with what was understood, a question never deletes, a hint instead of a guess, storage and duplicate questions open the analysis, a delete keeps preview and confirm, a file replaced since the preview stays and is named | after 0.8.1 |
 | `no-midword-breaks.sh` (`--write`, debug build) | no visible text breaks inside a word (owner's rule after "Absp-ielen" on the Tab): with one silent test song it walks home, settings, the four music tabs, a folder and an album page, the player and its Sound sheet, the video player (locked, and its speed sheet; needs ffmpeg), and fails on every line `MidwordWatchProvider` logs; run it on a phone and a tablet | after 0.14.1 |
 | `player-seek.sh` (`--write`) | the player's wavy seek bar: a tap seeks to three quarters, a quick swipe and a vertical scroll over it never move the position, a finger held 400 ms and dragged seeks to three quarters, a double tap on the cover's right half jumps 10 s ahead (positions from `dumpsys media_session`) | after 0.14.1 |
@@ -293,8 +294,8 @@ it) and prints `first run: onboarding skipped`. A system dialog is never tapped,
 only ever cleared on an emulator (`first-run.sh`). To put an older build over a newer one, install it with `adb install -r -d`.
 
 The wand checks in `home-header.sh` and `header-position.sh` print `SKIP (not enough RAM for the model on this
-device)` instead of failing only when the device's MemTotal is below the model's 10 GB floor (`CommandModel.MIN_RAM`)
-and the sheet shows its setup page saying the AI can't run here. On a device with enough memory but no model yet,
+device)` instead of failing only when the device's MemTotal is below the model's 7 GB floor (`CommandModel.MIN_RAM_SMALL`)
+and the sheet shows its setup page saying how much memory the AI needs. On a device with enough memory but no model yet,
 the setup page offering the download is a PASS (the sheet opened, as it should). Any other screen is a FAIL.
 
 Rules for every test:

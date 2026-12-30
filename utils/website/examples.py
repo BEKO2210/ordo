@@ -167,7 +167,7 @@ def section_visual(p, index, body):
     if key == ("vault", 2):
         return p.shot("backup", "inset inset-restore") + body
     if key == ("offline", 0):
-        both = p.t("Mindestens 10 GB RAM", "At least 10 GB RAM")
+        both = p.t("Mindestens 8 GB RAM", "At least 8 GB RAM")
         return body + f'<div class="chip">{art("offline")}<span>Arm64 · Armv8.2 Dot Product<br>{both}</span></div>'
     if key in INSETS:
         name = INSETS[key]

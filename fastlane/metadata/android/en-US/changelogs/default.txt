@@ -1,8 +1,3 @@
-Ordo 1.5.0:
-• New: Ordo Text, an app of its own for notes, lists and code. Unsaved text is kept, even after a crash
-• Links: small files that open another folder or file
-• AI commands select more exactly and ask when a folder is unclear
-• One swipe back leads home from every category
-• Remove servers and storages right from the list
-• SD cards on Android 7 to 10 without root
-• A new picture for the speed in music and video
+Ordo 1.5.1:
+• AI commands now also work on phones with 8 GB of memory, with a smaller model that Ordo trained itself. It is quicker and takes half the space
+• Before a download Ordo says how much memory a function needs and how much your phone has

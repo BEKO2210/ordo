@@ -12,10 +12,10 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.5.0" src="https://img.shields.io/badge/release-1.5.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.5.1" src="https://img.shields.io/badge/release-1.5.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,225 tests" src="https://img.shields.io/badge/tests-5,225-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,235 tests" src="https://img.shields.io/badge/tests-5,235-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
@@ -27,14 +27,9 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/en/whats-new.html">What’s new</a> · <a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
 
 <!-- AUTO:new -->
-> **New in 1.5.0**
-> - New: Ordo Text, an app of its own for notes, lists and code. Unsaved text is kept, even after a crash
-> - Links: small files that open another folder or file
-> - AI commands select more exactly and ask when a folder is unclear
-> - One swipe back leads home from every category
-> - Remove servers and storages right from the list
-> - SD cards on Android 7 to 10 without root
-> - A new picture for the speed in music and video
+> **New in 1.5.1**
+> - AI commands now also work on phones with 8 GB of memory, with a smaller model that Ordo trained itself. It is quicker and takes half the space
+> - Before a download Ordo says how much memory a function needs and how much your phone has
 >
 > [All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)
 <!-- /AUTO:new -->
@@ -47,7 +42,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.5.0 · [all releases](https://github.com/BEKO2210/ordo/releases) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.5.1 · [all releases](https://github.com/BEKO2210/ordo/releases) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
@@ -61,7 +56,7 @@ A file manager must never lose a file. A large part of our tests checks exactly 
 
 | | |
 |---:|---|
-| **5,225** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
+| **5,235** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
 | **115** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
 | **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |
 | **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |
@@ -228,7 +223,7 @@ Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan 
 - Move, copy, sort into subfolders or move to the trash, in English or German
 - The AI runs only on your phone; commands and file names never leave it.
 - Deleting always means the trash. System folders are protected.
-- AI commands need an arm64 phone (Armv8.2 dot product), at least 10 GB of RAM (phones sold with 12 GB), a one-time 2.6 GB download over Wi-Fi and about 5.7 GB free; then they work offline, and everything else runs from Android 7.
+- AI commands need an arm64 phone (Armv8.2 dot product), at least 8 GB of RAM, a one-time 1.2 to 2.6 GB download over Wi-Fi and about 3 to 5.7 GB free; then they work offline, and everything else runs from Android 7.
 
 **Keep files safe**
 
@@ -281,11 +276,11 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 
 | AI command setup | Requirement |
 | --- | --- |
-| Model | Qwen3.5-4B, 4-bit (Q4_0), Apache-2.0 |
-| Download | about 2.6 GB, downloaded on setup; revision pinned and SHA-256 checked |
-| Device | 64-bit Arm with Armv8.2 dot-product support; at least 10.0 GB RAM |
-| Setup space | about 5.7 GB free for the download, verified private copy and reserve |
-| After setup | Model plus reserve: about 3.1 GB free space budget; the temporary download is removed |
+| Model | Qwen3.5-4B, 4-bit (Q4_0), Apache-2.0; on phones with less than 10 GB RAM Qwen3.5-2B with Ordo's own training, Apache-2.0 |
+| Download | about 2.6 GB, or about 1.2 GB for the smaller model, downloaded on setup; revision pinned and SHA-256 checked |
+| Device | 64-bit Arm with Armv8.2 dot-product support; at least 8 GB RAM, as on the box |
+| Setup space | about 5.7 GB (smaller model: 3.0 GB) free for the download, verified private copy and reserve |
+| After setup | Model plus reserve: about 3.1 GB free space budget (smaller model: 1.7 GB); the temporary download is removed |
 | Speed setting | **Turbo**, **Balanced** or **Gentle** in Settings › AI assistant |
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
@@ -334,7 +329,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 115 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 97 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 5225 tests in 739 test classes in `app/src/test`.
+Device tests: 115 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 97 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 5235 tests in 740 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

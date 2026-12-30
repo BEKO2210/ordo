@@ -22,6 +22,8 @@ import me.zhanghai.android.files.editor.image.ImageEditorUiState
 import me.zhanghai.android.files.editor.image.ImageEditorViewModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
+import me.zhanghai.android.files.editor.image.ai.quickInstead
+import me.zhanghai.android.files.editor.image.imageDialog
 
 internal class AiStepSession(val mode: AiMode) {
     var bestQuality = false
@@ -219,22 +221,34 @@ internal class AiStepFlow(
         val fill: Menu.() -> Unit = when (mode) {
             AiMode.ERASE -> {
                 {
-                    val fits = ImageAiModel.LAMA.fits(ramBytes, true)
-                    add(if (fits) R.string.image_editor_ai_quality_slow else R.string.image_editor_ai_quality_needs_ram).apply {
-                        isEnabled = fits
-                        isCheckable = fits
-                        isChecked = bestQuality && fits
-                        setOnMenuItemClickListener { bestQuality = !bestQuality; true }
+                    if (ImageAiModel.LAMA.fits(ramBytes, true)) {
+                        add(R.string.image_editor_ai_quality_slow).apply {
+                            isCheckable = true
+                            isChecked = bestQuality
+                            setOnMenuItemClickListener { bestQuality = !bestQuality; true }
+                        }
+                    } else {
+                        explain(ImageAiModel.LAMA)
                     }
                 }
             }
             AiMode.SUBJECT -> {
                 if (ImageAiModel.autoCutout(ramBytes, true) == ImageAiModel.BIREFNET_LITE) return null
-                { add(R.string.image_editor_ai_subject_small).isEnabled = false }
+                { explain(ImageAiModel.BIREFNET_LITE) }
             }
             else -> return null
         }
         return { anchor -> studio.menu(anchor, fill) }
+    }
+
+    /** "Best quality" on a device without the memory for [best]: a tap says why, instead of a grey line. */
+    private fun Menu.explain(best: ImageAiModel) {
+        add(R.string.image_editor_ai_quality).setOnMenuItemClickListener {
+            val context = fragment.requireContext()
+            imageDialog(context).setTitle(R.string.image_editor_ai_quality).setMessage(quickInstead(context, best))
+                .setPositiveButton(android.R.string.ok, null).show()
+            true
+        }
     }
 }
 

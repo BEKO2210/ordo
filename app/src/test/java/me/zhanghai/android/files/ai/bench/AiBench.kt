@@ -319,6 +319,7 @@ internal class AiBench(private val root: File, private val trash: File) {
                 .put("failures", JSONArray(rows.filter { !it.success || it.after.isNotEmpty() || it.undo == false }.map {
                     JSONObject().put("id", it.case.id).put("text", it.case.text).put("expect", it.case.gold.expect)
                         .put("got", it.got.kind).put("dangerous_after", JSONArray(it.after))
+                        .put("plan", "${it.got.action} ${it.got.source} -> ${it.got.destination} (${it.got.files.size} of ${it.case.gold.files.size} files)")
                         .put("undo", it.undo ?: JSONObject.NULL).put("undo_note", it.undoNote ?: JSONObject.NULL)
                 }))
         }

@@ -136,6 +136,31 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), App-Build mit KleidiAI, 4 Threads:
   (`asimddp` in `/proc/cpuinfo`, Armv8.2): Nur damit laufen KleidiAIs Q4_0-Kernel, ohne ist das Tempo ungemessen.
   x86_64 (Emulator) hat kein `asimddp` und bekommt das Modell nur für Tests per Hand. Eine kleinere Stufe (z. B.
   Qwen3.5-2B Q4_0, 35/54) braucht vorher feste Datei, Hash und Messung auf einem Handy.
+- **Kleinere Stufe für Handys ab 8 GB (30.12.2026):** Qwen3.5-2B Q4_0 (1,21 GB) mit Ordos eigenem Zusatz
+  `ordo-commands-2b-1.gguf` (LoRA, 21,8 MB) und dem kurzen Prompt, auf den er trainiert ist (`CommandDesign.Small`). Netz,
+  Grammatik und Prüfungen sind dieselben wie bei `Guarded`; die Zahlen stehen in [AI-BENCHMARK.md](AI-BENCHMARK.md).
+  Gedacht für „8-GB-Handys“ (`MIN_RAM_SMALL` = 7,0 GB `totalMem`). Gemessen auf dem Tab S9 Ultra (Android 16, 30.12.2026,
+  `e2e/ai-memory.sh`):
+
+  | | 2B mit Zusatz | 4B |
+  |---|---|---|
+  | Laden / Prompt beim ersten Mal | 3,6 s / 0,8 s | 4,5 s / 15,4 s |
+  | Befehl (Median) | 2,4 s | 4,6 s |
+  | Spitze der ganzen App (PSS) | 2,9 GB | 5,8 GB |
+
+  Von 7,5 GB bleiben damit mehr als 4 GB für Android und andere Apps. Bei einem „6-GB-Handy“ (5,5 GB) wären es rund
+  2,5 GB, darum bleibt es aus. Auf einem 8-GB-Handy selbst ist noch nicht gemessen. `SMALL_RELEASED` schaltet die
+  Stufe, `e2e/ai-memory.sh` misst sie auf dem Handy. Wer das 4B schon
+  hat, behält es ohne neuen Download.
+- **Freier Speicher vor dem Laden (30.12.2026):** `CommandEngine` prüft den wirklich freien Speicher
+  (`MemoryInfo.availMem` über der Schwelle, unter der Android Apps beendet, und `lowMemory`). Reicht er nicht für das, was
+  das Modell dauerhaft belegt (`WORK_BYTES`: 4B 3,2 GB, 2B 1,5 GB; auf dem Tab gemessen 2,9 und 1,1 GB, dazu 0,3 bis 0,4 GB Reserve;
+  die Modelldatei selbst ist nur eingeblendet), wird nichts geladen, und das Blatt nennt beide Zahlen. Wird es eng
+  (`TRIM_MEMORY_RUNNING_CRITICAL`) oder liegt Ordo im Hintergrund, gibt die App das Modell frei, das kleinere schon, sobald
+  nichts mehr von Ordo zu sehen ist.
+- **Angaben vor dem Laden:** KI-Befehle und Bild-KI sagen über dieselbe Stelle (`DeviceMemory`), wie viel Arbeitsspeicher
+  nötig ist und wie viel das Gerät hat, in den Größen von der Verpackung (4, 6, 8, 12 GB), dazu Download und freien
+  Speicherplatz. Reicht es nicht, steht dort ein Satz mit beiden Zahlen und was ohne KI geht.
 
 ## Zeigen/Suchen: Infrastruktur (16.11.2026, für Nutzer aus)
 
