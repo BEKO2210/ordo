@@ -12,10 +12,10 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.5.3" src="https://img.shields.io/badge/Version-1.5.3-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.6.0" src="https://img.shields.io/badge/Version-1.6.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5.275 Tests" src="https://img.shields.io/badge/Tests-5.275-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5.303 Tests" src="https://img.shields.io/badge/Tests-5.303-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="Keine Werbung, kein Tracking" src="https://img.shields.io/badge/Werbung%20%26%20Tracking-keine-2563EB">
   <img alt="KI auf dem Gerät" src="https://img.shields.io/badge/KI-auf%20dem%20Ger%C3%A4t-0E7490">
@@ -27,10 +27,13 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/neu.html">Was ist neu</a> · <a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
 
 <!-- AUTO:new -->
-> **Neu in 1.5.3**
-> - Unter Android 7 bis 10 kannst du Dateien auf SD-Karten sicherer verschieben, ersetzen und aus dem Papierkorb holen. Das gilt auch für „Beide behalten“.
-> - Nach einem Absturz oder dem Herausziehen der Karte findet Ordo beim nächsten Start mit Karte die beiseitegelegten Dateien wieder. Ist der Name schon belegt, bekommt die alte Datei einen Zusatz wie „(2)“.
-> - Bleibt beim Verschieben von einem Server unklar, ob das Original gelöscht wurde, behält Ordo die Kopie.
+> **Neu in 1.6.0**
+> - PDFs: Text kopieren, suchen, Vollbild, Inhaltsverzeichnis, Links und Passwort
+> - Ordo Text: aufgeräumte Startseite, „Text | Formatiert“, Code in Farbe mit Fehleranzeige, eigene Farbe
+> - Musik: nur ausgewählte Titel spielen, Warteschlange leeren
+> - Mehrere Videos nacheinander, mit Wiederholen
+> - Verknüpfungen öffnen die App, die du gewählt hast
+> - SD-Karten (Android 7–10) und Server: Dateien bleiben auch nach einem Abbruch erhalten
 >
 > [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
 <!-- /AUTO:new -->
@@ -43,7 +46,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.5.3 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.6.0 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
@@ -57,8 +60,8 @@ Ein Dateimanager darf nie eine Datei verlieren. Ein großer Teil unserer Tests p
 
 | | |
 |---:|---|
-| **5.275** | automatische Tests. [GitHub führt sie aus](https://github.com/BEKO2210/ordo/actions), bei jeder Änderung an der App |
-| **115** | Testskripte, die Ordo wie ein Mensch bedienen: tippen, wischen, kopieren, abbrechen, drehen |
+| **5.303** | automatische Tests. [GitHub führt sie aus](https://github.com/BEKO2210/ordo/actions), bei jeder Änderung an der App |
+| **116** | Testskripte, die Ordo wie ein Mensch bedienen: tippen, wischen, kopieren, abbrechen, drehen |
 | **3** | echte Geräte in unserer eigenen Testrunde: Galaxy A15, Galaxy S21 und Galaxy Tab S9 |
 | **3** | Arten echter Server für die Netzwerktests: SFTP, SMB und WebDAV |
 
@@ -225,7 +228,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 - Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
 - Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
 - Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-- Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 10 GB RAM (Handys mit 12 GB), einen einmaligen Download von rund 2,6 GB über WLAN und rund 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
+- Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 8 GB RAM, einen einmaligen Download von 1,2 bis 2,6 GB über WLAN und rund 3 bis 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
 
 **Dateien schützen**
 
@@ -325,7 +328,7 @@ Die APKs liegen unter `app/build/outputs/apk/`. `versionName` und der Standard-`
 <summary>Generiertes Testverzeichnis</summary>
 
 <!-- AUTO:tests -->
-Gerätetests: 115 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 97 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit-Tests: 5275 Tests in 739 Testklassen in `app/src/test`.
+Gerätetests: 116 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 98 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `play-selection`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit-Tests: 5303 Tests in 740 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

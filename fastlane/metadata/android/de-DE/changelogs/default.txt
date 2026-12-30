@@ -1,4 +1,7 @@
-Ordo 1.5.3
-• Unter Android 7 bis 10 kannst du Dateien auf SD-Karten sicherer verschieben, ersetzen und aus dem Papierkorb holen. Das gilt auch für „Beide behalten“.
-• Nach einem Absturz oder dem Herausziehen der Karte findet Ordo beim nächsten Start mit Karte die beiseitegelegten Dateien wieder. Ist der Name schon belegt, bekommt die alte Datei einen Zusatz wie „(2)“.
-• Bleibt beim Verschieben von einem Server unklar, ob das Original gelöscht wurde, behält Ordo die Kopie.
+Ordo 1.6.0:
+• PDFs: Text kopieren, suchen, Vollbild, Inhaltsverzeichnis, Links und Passwort
+• Ordo Text: aufgeräumte Startseite, „Text | Formatiert“, Code in Farbe mit Fehleranzeige, eigene Farbe
+• Musik: nur ausgewählte Titel spielen, Warteschlange leeren
+• Mehrere Videos nacheinander, mit Wiederholen
+• Verknüpfungen öffnen die App, die du gewählt hast
+• SD-Karten (Android 7–10) und Server: Dateien bleiben auch nach einem Abbruch erhalten

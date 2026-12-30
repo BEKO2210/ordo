@@ -225,8 +225,9 @@ object CastManager {
             val session = session
             if (local != null && session != null) {
                 val (transfer, shuffleOrder) = player.handBack()
-                session.player = local
+                // Keep the TV authoritative until replacing the phone's stale chapter has sent its callbacks.
                 transfer.setToPlayer(local)
+                session.player = local
                 // setMediaItems drew a new random order; put back the one the TV was playing.
                 val exoPlayer = (local as? ForwardingPlayer)?.wrappedPlayer as? ExoPlayer
                 if (shuffleOrder != null && exoPlayer != null && shuffleOrder.size == exoPlayer.mediaItemCount) {

@@ -15,18 +15,19 @@ GUIDES = {
             "sections": [
                 ("Was dein Handy braucht", [
                     "Für KI-Befehle brauchst du einen 64-Bit-Arm-Prozessor (arm64) mit Armv8.2-Dot-Product-Unterstützung, "
-                    "mindestens 10 GB RAM und rund 5,7 GB freien Speicher. Ordo prüft das bei der Einrichtung. "
-                    "Handys mit 12 GB RAM erfüllen in der Regel die Anforderung an den Arbeitsspeicher.",
+                    "mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) und rund 3 bis 5,7 GB freien Speicher. Ordo prüft das bei der Einrichtung, "
+                    "nennt dir die Zahlen für dein Handy und wählt das Sprachmodell, das hineinpasst.",
                     "Ordo selbst läuft ab Android 7.0. [Dateien, Bilder, Musik und Videos](media), Speicheranalyse, "
                     "Tresor und Sicherung kannst du auch ohne das Sprachmodell nutzen.",
                 ]),
-                ("Warum brauchst du 5,7 GB freien Speicher?", [
+                ("Warum brauchst du mehr Platz als der Download?", [
                     "Die KI-Befehle sind anfangs ausgeschaltet. Wenn du sie einrichtest, lädt Android einmal rund "
                     "2,6 GB von Hugging Face, standardmäßig nur über WLAN. Ordo nutzt eine feste Version von "
-                    "Qwen3.5-4B (4 Bit, Q4_0, Apache-2.0) und führt sie mit llama.cpp aus.",
+                    "Qwen3.5-4B (4 Bit, Q4_0, Apache-2.0) und führt sie mit llama.cpp aus. Handys mit weniger als "
+                    "10 GB RAM bekommen das kleinere Qwen3.5-2B mit Ordos eigenem Training, rund 1,2 GB.",
                     "Kurzzeitig liegen der Download und eine Kopie im privaten Speicher der App nebeneinander. "
                     "Ordo prüft die Kopie mit SHA-256 und entfernt die Download-Datei. Danach brauchst du für "
-                    "das Modell samt Reserve noch rund 3,1 GB.",
+                    "das Modell samt Reserve noch rund 3,1 GB, für das kleinere rund 1,7 GB.",
                 ]),
                 ("Was der Anbieter beim Download sieht", [
                     "Hugging Face sieht deine IP-Adresse. Ordo gibt Androids Download-Dienst die feste Modelladresse, "
@@ -77,18 +78,19 @@ GUIDES = {
             "sections": [
                 ("Check your phone", [
                     "AI commands need a 64-bit Arm processor (arm64) with Armv8.2 dot-product support, at least "
-                    "10 GB of RAM and about 5.7 GB of free storage. Ordo checks all three during setup. Phones "
-                    "sold with 12 GB of RAM usually meet the memory requirement.",
+                    "8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB) and about 3 to 5.7 GB of free storage. Ordo checks all three during setup, shows "
+                    "you the numbers for your phone and picks the language model that fits.",
                     "Ordo itself runs on Android 7.0 and up. You can [manage files, edit photos and play music "
                     "and videos](media), check storage, use the vault and make backups without the language model.",
                 ]),
                 ("Why setup needs more space than the download", [
                     "AI commands start out switched off. When you set them up, Android downloads about 2.6 GB "
                     "from Hugging Face, over Wi-Fi by default. Ordo runs a fixed version of Qwen3.5-4B "
-                    "(4-bit, Q4_0, Apache-2.0) with llama.cpp.",
+                    "(4-bit, Q4_0, Apache-2.0) with llama.cpp. Phones with less than 10 GB of RAM get the smaller "
+                    "Qwen3.5-2B with Ordo’s own training, about 1.2 GB.",
                     "For a short time, your phone holds both the download and a copy in Ordo’s private storage. "
                     "Ordo checks the copy with SHA-256 and removes the temporary download. Allow about 3.1 GB "
-                    "for the model and spare space after setup.",
+                    "for the model and spare space after setup, or about 1.7 GB for the smaller one.",
                 ]),
                 ("What the download reveals", [
                     "Hugging Face sees your IP address. Ordo gives Android’s download service the model URL, "
@@ -341,8 +343,8 @@ GUIDES = {
                     "Installiere Ordo über Google Play und erlaube den Dateizugriff. Öffne einen vertrauten Ordner, "
                     "suche nach einem Namen oder Text in einer Datei und probiere die Galerie und die Player aus. "
                     "Prüfe auch den Zugriff auf deine SD-Karte, deinen USB-Stick oder deinen Server.",
-                    "Für die Einrichtung der [Offline-KI](offline) brauchst du rund 5,7 GB freien Speicher. Darin "
-                    "ist der einmalige Download von Qwen3.5-4B (rund 2,6 GB) enthalten. Lade das Modell über WLAN "
+                    "Für die Einrichtung der [Offline-KI](offline) brauchst du rund 3 bis 5,7 GB freien Speicher. Darin "
+                    "ist der einmalige Download des Sprachmodells (1,2 bis 2,6 GB) enthalten. Lade das Modell über WLAN "
                     "und probiere einen [Befehl mit Vorschau und Rückgängig](ai) an einer Kopie aus.",
                 ]),
                 ("Dateien aus dem sicheren Ordner übernehmen", [
@@ -376,7 +378,7 @@ GUIDES = {
                  "Sicherer Ordner mit eigener PIN oder eigenem Muster. Für seinen Inhalt ist die Sicherung in Google Drive gesperrt."],
                 ["Netzwerk und TV", "FTP, SFTP, SMB und WebDAV, eingebauter FTP-Server, Chromecast und Google TV.",
                  "Quick Share für Android-Geräte und Chromebooks in der Nähe. FTP, SFTP, SMB und WebDAV werden auf den geprüften Seiten nicht erwähnt."],
-                ["Voraussetzungen", "Ab Android 7.0. Nur für KI-Befehle brauchst du arm64 mit Armv8.2-Dot-Product und mindestens 10 GB RAM.",
+                ["Voraussetzungen", "Ab Android 7.0. Nur für KI-Befehle brauchst du arm64 mit Armv8.2-Dot-Product und mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB).",
                  "[Ab Android 8.0](https://support.google.com/files/answer/9848742?hl=de)."],
                 ["Sprachen", "Deutsch, Englisch, Chinesisch (vereinfacht und traditionell), Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch, Russisch und Spanisch.",
                  "Auf den geprüften Seiten fehlt eine vollständige Sprachliste."],
@@ -423,8 +425,8 @@ GUIDES = {
                     "Install Ordo from Google Play and grant file access. Open a familiar folder, search for a name "
                     "or some text inside a file and try the gallery and media players. Check your SD card, USB drive "
                     "or server too if you use one regularly.",
-                    "For [offline AI](offline), allow about 5.7 GB of free storage for setup, including the one-time "
-                    "2.6 GB Qwen3.5-4B download. Download over Wi-Fi and use a copy of a file to "
+                    "For [offline AI](offline), allow about 3 to 5.7 GB of free storage for setup, including the one-time "
+                    "language model download (1.2 to 2.6 GB). Download over Wi-Fi and use a copy of a file to "
                     "[preview and undo a command](ai).",
                 ]),
                 ("Move your files out of Safe folder", [
@@ -456,7 +458,7 @@ GUIDES = {
                  "Safe folder has its own PIN or pattern. You can’t back up its contents to Google Drive."],
                 ["Network and TV", "FTP, SFTP, SMB and WebDAV, a built-in FTP server, Chromecast and Google TV.",
                  "Quick Share with nearby Android devices and Chromebooks. The pages reviewed don’t mention FTP, SFTP, SMB or WebDAV."],
-                ["Requirements", "Android 7.0 and up. AI commands need arm64 with Armv8.2 dot-product support and at least 10 GB of RAM.",
+                ["Requirements", "Android 7.0 and up. AI commands need arm64 with Armv8.2 dot-product support and at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB).",
                  "[Android 8.0 and up](https://support.google.com/files/answer/9848742?hl=en)."],
                 ["Languages", "English, German, Chinese (Simplified and Traditional), Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian and Spanish.",
                  "The pages reviewed don’t list all supported languages."],

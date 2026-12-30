@@ -927,11 +927,16 @@ class FileListFragmentTest {
     fun aTapOnALinkOpensTheFolderOnTopSoThatBackReturns() = withLinks {
         linkFile("a.ordolink", folder("Docs"))
         launch()
-        // Twice, before the first has found its target.
-        repeat(2) { assertTrue(row("a.ordolink").performClick()) }
+        // Twice, before the first has found its target: looking the row up again would let the first tap finish.
+        val link = row("a.ordolink")
+        repeat(2) { assertTrue(link.performClick()) }
         val opened = startedActivity()
         assertEquals(FileListActivity::class.java.name, opened.component!!.className)
         assertEquals(nio(File(rootDir, "Docs")), opened.extraPath)
+        // And once more, while the other screen is still coming up.
+        assertTrue(link.performClick())
+        // The link is read on another thread, which the main looper does not wait for.
+        Thread.sleep(500)
         settle()
         assertEquals("opened once", null, shadowOf(activity).nextStartedActivity)
         assertEquals(nio(rootDir), viewModel.currentPath)

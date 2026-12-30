@@ -136,6 +136,29 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), app build with KleidiAI, 4 threads:
   Dot Product (`asimddp` in `/proc/cpuinfo`, Armv8.2): KleidiAI's Q4_0 kernels only run with it; speed without it
   is unmeasured. x86_64 (emulator) has no `asimddp` and receives the model manually for tests only. A smaller tier
   (e.g. Qwen3.5-2B Q4_0, 35/54) first needs a fixed file, hash, and measurement on a phone.
+- **Smaller tier for phones from 8 GB (30.12.2026):** Qwen3.5-2B Q4_0 (1.21 GB) with Ordo's own add-on
+  `ordo-commands-2b-1.gguf` (LoRA, 21.8 MB) and the short prompt it was trained on (`CommandDesign.Small`). Net, grammar and
+  checks are the same as for `Guarded`; the numbers are in [AI-BENCHMARK.md](AI-BENCHMARK.md). Meant for "8 GB phones"
+  (`MIN_RAM_SMALL` = 7.0 GB `totalMem`). Measured on the Tab S9 Ultra (Android 16, 30.12.2026, `e2e/ai-memory.sh`):
+
+  | | 2B with the add-on | 4B |
+  |---|---|---|
+  | Loading / prompt the first time | 3.6 s / 0.8 s | 4.5 s / 15.4 s |
+  | One command (median) | 2.4 s | 4.6 s |
+  | Peak of the whole app (PSS) | 2.9 GB | 5.8 GB |
+
+  Of 7.5 GB that leaves more than 4 GB for Android and other apps. On a "6 GB phone" (5.5 GB) it would be about 2.5 GB, so
+  it stays off there. Not measured on an 8 GB phone itself yet. `SMALL_RELEASED` switches the tier,
+  `e2e/ai-memory.sh` measures it on a phone. Who already has the 4B keeps it without a new download.
+- **Free memory before loading (30.12.2026):** `CommandEngine` checks the memory that is really free
+  (`MemoryInfo.availMem` above the mark where Android closes apps, and `lowMemory`). If it is not enough for what the model
+  takes for good (`WORK_BYTES`: 4B 3.2 GB, 2B 1.5 GB; measured on the Tab 2.9 and 1.1 GB, plus 0.3 to 0.4 GB to spare; the model file
+  itself is only mapped), nothing is loaded and the sheet names both numbers. When memory gets short
+  (`TRIM_MEMORY_RUNNING_CRITICAL`) or Ordo is in the background, the app frees the model, the smaller one as soon as nothing
+  of Ordo shows.
+- **Said before the download:** AI commands and picture AI use the same place (`DeviceMemory`) to say how much memory is
+  needed and how much the device has, in the sizes on the box (4, 6, 8, 12 GB), with the download and the free storage. If
+  it is not enough, one sentence gives both numbers and what works without AI.
 
 ## Show/Search: infrastructure (16.11.2026, off for users)
 

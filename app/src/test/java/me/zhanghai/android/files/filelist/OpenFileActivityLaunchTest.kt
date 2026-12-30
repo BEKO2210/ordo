@@ -8,6 +8,11 @@ package me.zhanghai.android.files.filelist
 import android.content.Intent
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.ResolveInfo
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
@@ -40,6 +45,7 @@ import me.zhanghai.android.files.trash.TrashStorageTest
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.vault.fileShortcutId
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
@@ -58,6 +64,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
 
@@ -65,8 +72,8 @@ import org.robolectric.shadows.ShadowToast
 @RunWith(RobolectricTestRunner::class)
 class OpenFileActivityLaunchTest {
     private lateinit var root: String
-    private lateinit var controller: ActivityController<OpenFileActivity>
-    private val controllers = mutableListOf<ActivityController<OpenFileActivity>>()
+    private lateinit var controller: ActivityController<out OpenFileActivity>
+    private val controllers = mutableListOf<ActivityController<out OpenFileActivity>>()
 
     private val activity: OpenFileActivity
         get() = controller.get()
@@ -106,7 +113,11 @@ class OpenFileActivityLaunchTest {
         }
 
     private fun open(intent: Intent) {
-        controller = Robolectric.buildActivity(OpenFileActivity::class.java, intent).setup()
+        controller = if (intent.component?.className == OpenFileLaunchActivity::class.java.name) {
+            Robolectric.buildActivity(OpenFileLaunchActivity::class.java, intent).setup()
+        } else {
+            Robolectric.buildActivity(OpenFileActivity::class.java, intent).setup()
+        }
         controllers += controller
     }
 
@@ -207,6 +218,138 @@ class OpenFileActivityLaunchTest {
         assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
         assertNull(intent.extraPathUri)
+    }
+
+    /** Another app opens [file]'s type when Android is asked for it. */
+    @Suppress("DEPRECATION")
+    private fun installViewerFor(file: File, mimeType: String) {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).addResolveInfoForIntent(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(Paths.get(file.canonicalPath).fileProviderUri, mimeType),
+            ResolveInfo().apply {
+                activityInfo = ActivityInfo().apply {
+                    packageName = "com.example.viewer"
+                    name = "com.example.viewer.Main"
+                    applicationInfo = ApplicationInfo().apply { packageName = "com.example.viewer" }
+                }
+            }
+        )
+    }
+
+    /** A shortcut as the launcher keeps it, before or after migration. */
+    private fun pin(file: File, legacy: Boolean = false) {
+        val app = RuntimeEnvironment.getApplication()
+        val manager = app.getSystemService(ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        val path = Paths.get(file.path)
+        val intent = if (legacy) OpenFileActivity.createIntent(path, MimeType.ANY)
+            else OpenFileActivity.createShortcutIntent(path, MimeType.ANY)
+        assertTrue(manager.requestPinShortcut(
+            ShortcutInfo.Builder(app, fileShortcutId(path)).setShortLabel(file.name).setIntent(intent).build(), null
+        ))
+    }
+
+    /** What the launcher starts for the shortcut of [file]. */
+    private fun tapPin(file: File) {
+        val manager = RuntimeEnvironment.getApplication().getSystemService(ShortcutManager::class.java)
+        open(manager.pinnedShortcuts.single { it.id == fileShortcutId(Paths.get(file.path)) }.intent!!)
+        idleMainUntil { activity.isFinishing }
+    }
+
+    /** #629: the kind was given to other apps, the icon on the home screen still opened Ordo's viewer. */
+    @Test
+    @Config(sdk = [33])
+    fun aPinnedTransportStreamUsesItsVideoViewerEvenWithAnOldWindow() {
+        val file = shared("Download/pinned.ts")
+        file.writeBytes(ByteArray(3 * 188) { if (it % 188 == 0) 0x47 else 0 })
+        installViewerFor(file, "video/mp2t")
+        pin(file)
+        // Its window from before the choice must not come back instead.
+        val task = mockk<ActivityManager.AppTask>(relaxed = true)
+        every { task.taskInfo } returns ActivityManager.RecentTaskInfo().apply {
+            baseIntent = Intent().putExtra(ShortcutTasks.EXTRA_KEY, "file:${Paths.get(file.path).toUri()}")
+            numActivities = 1
+        }
+        shadowOf(RuntimeEnvironment.getApplication().getSystemService(ActivityManager::class.java))
+            .setAppTasks(listOf(task))
+        val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
+        try {
+            Settings.OPEN_IN_OTHER_APPS.putValue(setOf("VIDEO"))
+            tapPin(file)
+            val intent = started()!!
+            assertNull(intent.component)
+            assertEquals(Paths.get(file.canonicalPath).fileProviderUri, intent.data)
+            assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+            assertEquals(0, intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            // In the other app's own window, and without anything of Ordo's.
+            assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+            assertFalse(intent.hasExtra(ShortcutTasks.EXTRA_KEY))
+            assertNull(intent.extraPathUri)
+            verify(exactly = 0) { task.moveToFront() }
+        } finally {
+            Settings.OPEN_IN_OTHER_APPS.putValue(before)
+        }
+    }
+
+    @Test
+    @Config(sdk = [25])
+    fun aBroadcastShortcutCarriesNoProofAndCannotHandOutAFile() {
+        val file = shared("Download/legacy.docx")
+        val path = Paths.get(file.path)
+        val shortcut = OpenFileActivity.createShortcutIntent(path, MimeType.ANY)
+        assertEquals(OpenFileActivity::class.java.name, shortcut.component!!.className)
+        assertEquals(1, shortcut.extras!!.size())
+        assertEquals(path.toUri().toString(), shortcut.extraPathUri)
+        open(shortcut)
+        idleMainUntil { activity.isFinishing }
+        assertNull(started())
+    }
+
+    @Test
+    @Config(sdk = [26, 33])
+    fun onlyThePrivateTargetCanHandOutAPinnedFile() {
+        val file = shared("Download/pinned.docx")
+        val app = RuntimeEnvironment.getApplication()
+        val shortcut = OpenFileActivity.createShortcutIntent(Paths.get(file.path), MimeType.ANY)
+        assertFalse(app.packageManager.getActivityInfo(shortcut.component!!, 0).exported)
+        open(shortcut.setClass(app, OpenFileActivity::class.java))
+        idleMainUntil { activity.isFinishing }
+        assertNull(started())
+    }
+
+    @Test
+    @Config(sdk = [26, 33])
+    fun aShortcutFromAnOlderVersionStaysInOrdoUntilMigrated() {
+        val file = shared("Download/old.jpg")
+        installViewerFor(file, "image/jpeg")
+        pin(file, legacy = true)
+        val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
+        try {
+            Settings.OPEN_IN_OTHER_APPS.putValue(setOf("IMAGES"))
+            tapPin(file)
+            assertEquals(ImageViewerActivity::class.java.name, started()!!.component!!.className)
+
+            ShortcutTasks.migrateFilePins(RuntimeEnvironment.getApplication())
+            val manager = RuntimeEnvironment.getApplication().getSystemService(ShortcutManager::class.java)
+            assertEquals(file.name, manager.pinnedShortcuts.single().shortLabel)
+            tapPin(file)
+            assertNull(started()!!.component)
+        } finally {
+            Settings.OPEN_IN_OTHER_APPS.putValue(before)
+        }
+    }
+
+    /** A type Ordo has no viewer for: the shortcut said "not available", though a tap in the list opens it. */
+    @Test
+    @Config(sdk = [33])
+    fun aPinnedFileOrdoHasNoViewerForGoesToAnotherApp() {
+        val file = shared("Download/pinned.docx")
+        pin(file)
+        tapPin(file)
+        val intent = started()!!
+        assertNull(intent.component)
+        assertEquals(Paths.get(file.canonicalPath).fileProviderUri, intent.data)
     }
 
     @Test

@@ -33,20 +33,20 @@ a shell am start -W -n "$PKG/$DEBUG" --ez show_design false >/dev/null 2>&1
 a shell am start -W -n "$PKG/$DEBUG" --es design kr >/dev/null 2>&1
 reset_design() { a shell am start -n "$PKG/$DEBUG" --es design "''" >/dev/null 2>&1; }
 trap reset_design EXIT
-a shell "rm -rf $DIR; mkdir -p $DIR && dd if=/dev/zero of=$DIR/big_ordoe2e.mp4 bs=1024 count=2048 2>/dev/null &&
-    dd if=/dev/zero of=$DIR/small_ordoe2e.mp4 bs=1024 count=10 2>/dev/null && echo note > $DIR/keep_ordoe2e.txt"
+a shell "rm -rf $DIR; mkdir -p $DIR && dd if=/dev/zero of=$DIR/big_ordozeig.mp4 bs=1024 count=2048 2>/dev/null &&
+    dd if=/dev/zero of=$DIR/small_ordozeig.mp4 bs=1024 count=10 2>/dev/null && echo note > $DIR/keep_ordozeig.txt"
 
 # --- show: a list in the app's own style, nothing to confirm
-ask "zeig mir die ordoe2e videos größer als 1 mb" \
-    '{"action":"show","kinds":["video"],"larger_than":1,"size_unit":"mb","name_contains":"ordoe2e"}'
+ask "zeig mir die ordozeig videos größer als 1 mb" \
+    '{"action":"show","kinds":["video"],"larger_than":1,"size_unit":"mb","name_contains":"ordozeig"}'
 check "show opens the result list" wait_on filelist.FileListActivity 8
 check "the title names the kind" ui wait "Videos" 10
-check "the subtitle counts and says what was understood" eventually 8 on_screen "1 (Datei|file) · (mit „ordoe2e“ über 1 MB|with “ordoe2e” over 1 MB)"
+check "the subtitle counts and says what was understood" eventually 8 on_screen "1 (Datei|file) · (mit „ordozeig“ über 1 MB|with “ordozeig” over 1 MB)"
 # Waits with fresh reads: the rows can come after the title, and `ui has` may reuse the read `ui wait` made for it.
-check "the big video is listed" ui wait big_ordoe2e.mp4 10
-check "the small one is not" not_has small_ordoe2e.mp4
+check "the big video is listed" ui wait big_ordozeig.mp4 10
+check "the small one is not" not_has small_ordozeig.mp4
 shot ai-show-list
-ui longtap big_ordoe2e.mp4 >/dev/null 2>&1
+ui longtap big_ordozeig.mp4 >/dev/null 2>&1
 check "long press selects as usual" ui see selectionBar
 # CP-8: leave the list so its state is saved, kill the background process, then come back.
 # `am task focus` restores that task. Starting Home on top would cover a list that failed to close.
@@ -85,9 +85,9 @@ for line in sys.stdin:
 fi
 
 # --- a question never becomes a delete: the rules turn it into show
-ask "kann ich die ordoe2e videos löschen?" '{"action":"delete","source":"ordo-e2e-ai","kinds":["video"],"name_contains":"ordoe2e"}'
+ask "kann ich die ordozeig videos löschen?" '{"action":"delete","source":"ordo-e2e-ai","kinds":["video"],"name_contains":"ordozeig"}'
 check "a question shows a list instead of a delete" wait_on filelist.FileListActivity 8
-check "nothing was deleted" exists big_ordoe2e.mp4
+check "nothing was deleted" exists big_ordozeig.mp4
 back
 
 # --- something Ordo cannot know: a hint, never a plan
@@ -118,16 +118,16 @@ check "on its duplicates" ui wait "Duplikate|Duplicates" 120
 back; back
 
 # --- delete keeps preview + confirm, and a file replaced since the preview is left alone
-ask "lösche die ordoe2e videos im ordner ordo-e2e-ai" \
-    '{"action":"delete","source":"ordo-e2e-ai","kinds":["video"],"name_contains":"ordoe2e"}'
+ask "lösche die ordozeig videos im ordner ordo-e2e-ai" \
+    '{"action":"delete","source":"ordo-e2e-ai","kinds":["video"],"name_contains":"ordozeig"}'
 check "delete shows the preview with a confirm button" ui wait confirmButton 8
-check "nothing is deleted before the confirm" exists small_ordoe2e.mp4
-a shell "echo replaced >> $DIR/big_ordoe2e.mp4"; sleep 1
+check "nothing is deleted before the confirm" exists small_ordozeig.mp4
+a shell "echo replaced >> $DIR/big_ordozeig.mp4"; sleep 1
 ui tap confirmButton >/dev/null 2>&1; sleep 2
 check "the note names the changed file" on_screen "seit der Vorschau geändert|changed since the preview"
 shot ai-show-changed
-check "the replaced file is still there" exists big_ordoe2e.mp4
-check "the unchanged one went to the trash" not exists small_ordoe2e.mp4
+check "the replaced file is still there" exists big_ordozeig.mp4
+check "the unchanged one went to the trash" not exists small_ordozeig.mp4
 trash_drop ordo-e2e-ai   # trash files are named by entry id, not by their old name
 a shell "rm -rf $DIR /sdcard/ordo-e2e-ui.xml"
 finish

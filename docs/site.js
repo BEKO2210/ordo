@@ -119,13 +119,10 @@ function setup() {
   }
 
   // Wake interactive scenes once, just before arrival. Each controls its own
-  // finite animation, which may run only while visible in the foreground.
+  // animation, which may run only while visible in the foreground.
   if (!('IntersectionObserver' in window)) {
     document.querySelectorAll('.frame source, source[data-defer]').forEach(el => el.remove());
   } else {
-    if (matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)').matches) {
-      document.querySelector('[data-portrait]')?.classList.add('live');
-    }
     const visible = new Set();
     function activate(scene) {
       scene.classList.toggle('is-active', visible.has(scene) && !document.hidden);
@@ -144,7 +141,7 @@ function setup() {
         if (!isIntersecting) continue;
         nearby.unobserve(target);
         target.querySelectorAll('source[data-defer]').forEach(el => el.remove());
-        if (target.hasAttribute('data-portrait')) initPortrait(target);
+        if (target.hasAttribute('data-portrait')) { initPortrait(target); continue; }
         if (target.hasAttribute('data-commands')) initCommands(target);
         if (target.hasAttribute('data-tools')) initTools(target);
         if (target.hasAttribute('data-eq')) initEqualizer(target);
@@ -346,60 +343,30 @@ async function lightLayers(images, limit) {
   self.postMessage({depth, masks}, [depth]);
 }
 
-// Position is film time in ms. A millisecond of wall time can buy at most
-// one millisecond of film. Brake early enough to arrive at rest, including
-// when the scroll target changes direction. The beats ease separately.
-function follow(position, velocity, target, elapsed, ramp) {
-  // A new target can be inside the current braking distance, for example
-  // on a reversal. Decelerate first, without an instantaneous velocity reset.
-  if (Math.sign(target-position) === Math.sign(velocity) || position === target) {
-    const stop = position + velocity * Math.abs(velocity) * ramp / 2;
-    if ((stop - target) * velocity > 1e-8) {
-      const dt = Math.min(elapsed, Math.abs(velocity)*ramp);
-      const next = velocity - Math.sign(velocity) * dt/ramp;
-      return [position + (velocity + next)*dt/2, next];
-    }
-  }
-  const direction = Math.sign(target - position) || Math.sign(velocity);
-  const distance = Math.abs(target - position);
-  const speed = velocity * direction;
-  const acceleration = 1 / ramp;
-  const dv = acceleration * elapsed;
-  // Trapezoidal travel this frame + braking distance after this frame.
-  const safe = Math.sqrt(Math.max(0, dv*dv/4 + 2*acceleration*distance - dv*speed)) - dv/2;
-  const next = Math.max(speed - dv, Math.min(1, speed + dv, safe));
-  if (speed >= 0 && speed <= dv && distance <= dv*elapsed/2) return [target, 0];
-  const travel = (speed + next) * elapsed / 2;
-  if (travel >= distance && speed >= 0) return [target, 0];
-  return [position + direction * travel, direction * next];
-}
-
 function initPortrait(scene) {
   scene.classList.add('near');
   const get = selector => scene.querySelector(selector);
-  const frame = get('.frame'), after = get('.after'), ruler = get('.ruler');
+  const frame = get('.frame'), before = get('.before'), after = get('.after');
+  const ruler = get('.ruler'), button = get('.playback');
   const circle = get('.selection'), touch = get('.touchpoint'), roll = get('.album-strip');
   const label = get('.ruler b'), ticks = get('.ruler i');
   const steps = [...scene.querySelectorAll('.recipe li')];
-  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)');
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = (n, a, b) => { const x = clamp((n-a)/(b-a)); return x*x*(3-2*x); };
   const decimal = document.documentElement.lang === 'de' ? ',' : '.';
-  let layers = [], shade, depth, pending, width, height, travel, start, active;
-  let p, v = 0, target, last, raf, idle, manual, drag, held = false;
-  let opening, openSpeed = 0, openTarget, reverseOpen = 1;
-  let value, amount = 0, step, breath = 0, previousY, press, lastOpen;
-  let forward = true, reverseScale = 1, lastGesture, finishing = false;
-  const openEnd = tempo('open'), pause = tempo('breath');
+  const openEnd = tempo('open'), reflection = tempo('reflection');
   const selectStart = tempo('select-start'), selectEnd = selectStart + tempo('select');
-  const fadeEnd = selectEnd + tempo('circle-fade');
   const lightStart = tempo('light-start'), end = lightStart + tempo('light');
-  const ramp = tempo('touch'), reflection = tempo('reflection');
+  const fadeEnd = lightStart + tempo('circle-fade');
+  const returnStart = end + tempo('result'), duration = returnStart + tempo('return');
+  let layers = [], shade, depth, pending, lastOpen, lastAmount, step, drag, press;
+  let started = false, visible = false, held = false, paused = reduce.matches;
+  // Only the reduced-motion poster starts playback from the beginning.
+  let time = paused ? null : 0, last, raf, value;
 
   async function prepare() {
     // A soft patch of the original delays the eyes even without WebGL,
     // a worker or a cached response. Do not fetch a third photograph.
-    const before = get('.before');
     if (before.cloneNode && CSS.supports('mask-image', 'radial-gradient(black,transparent)')) {
       shade = before.cloneNode();
       shade.className = 'shade';
@@ -408,14 +375,13 @@ function initPortrait(scene) {
     }
     if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap || !CSS.supports('mask-size','cover') ||
         location.protocol === 'file:' || !document.createElement('canvas').getContext('bitmaprenderer')) return;
-    const images = [get('.before'), after];
+    const images = [before, after];
     await Promise.all(images.map(img => img.decode()));
     const worker = new Worker(script);
     worker.onmessage = ({data}) => {
       const maps = data.masks.map(url => { const img = new Image(); img.src = url; return img; });
       Promise.all(maps.map(img => img.decode())).then(() => {
         pending = data;
-        request();
       }).catch(() => data.depth.close());
     };
     worker.postMessage({sources: images.map(img => img.currentSrc),
@@ -442,187 +408,110 @@ function initPortrait(scene) {
     pending = null;
   }
 
-  function measure() {
-    height = frame.offsetHeight;
-    width = frame.offsetWidth;
-    lastGesture = undefined;
-    const pin = parseFloat(getComputedStyle(scene, '::after').height);
-    const top = parseFloat(getComputedStyle(get('.exposure')).top);
-    // Begin opening as the print enters.
-    const approach = Math.min(innerHeight * .82, pin * .5);
-    start = scene.getBoundingClientRect().top + scrollY + scene.clientTop +
-      parseFloat(getComputedStyle(scene).paddingTop) - top - approach;
-    travel = pin + approach;
-  }
-
-  function request() {
-    if ((active || finishing) && !document.hidden && !raf) raf = requestAnimationFrame(render);
-  }
-
-  function scroll() {
-    // Fractional momentum tails must not defer settling for seconds.
-    if (!active || Math.abs(previousY - scrollY) < .1) return;
-    const raw = clamp((scrollY - start) / travel);
-    const down = previousY == null ? forward : scrollY > previousY;
-    if (p == null) opening = p = raw === 1 ? end : 0;
-    if (down !== forward) {
-      forward = down;
-      if (!down) {
-        const from = clamp((previousY - start) / travel) || 1;
-        reverseScale = p / from;
-        reverseOpen = opening / from;
-      }
-    }
-    previousY = scrollY;
-    if (manual != null && !raw && !drag && !held) {
-      // Invert the light easing before handing the dial back to the film.
-      p = lightStart + (end-lightStart) * (.5 - Math.sin(Math.asin(1-2*amount)/3));
-      if (opening >= openEnd) {
-        opening = Math.max(openEnd, p);
-        openSpeed = 0;
-      }
-      manual = undefined;
-      v = 0;
-    }
-    if (manual != null) return;
-    clearTimeout(idle);
-    target = forward ? Math.max(p, raw*end) : Math.min(p, raw*reverseScale);
-    openTarget = forward ? Math.max(opening, raw*end) : Math.min(opening, raw*reverseOpen);
-    if (raw > 0 && raw < 1) {
-      idle = setTimeout(() => {
-        if (!active || manual != null) return;
-        // An early stop finishes the opening alone.
-        if (forward) target = raw < .2 && p <= selectStart ? selectStart : end;
-        else target = raw < .2 ? 0 : (p < lightStart ? selectStart : end);
-        openTarget = target === selectStart ? openEnd : target;
-        if (!forward) {
-          reverseScale = target / raw;
-          reverseOpen = openTarget / raw;
-        }
-        request();
-      }, pause);
-    }
-    request();
-  }
-
-  function render(now) {
-    raf = 0;
-    if ((!active && !finishing) || document.hidden) return;
-    const dt = Math.max(0, Math.min(34, last ? now-last : 1000/60));
-    last = now;
-    const interactive = manual != null || held;
-    if (!interactive && (p !== target || v)) {
-      [p,v] = follow(p, v, target, dt, ramp);
-      if (p !== target || v) request();
-    }
-    if ((!interactive || opening < openEnd) && (opening !== openTarget || openSpeed)) {
-      [opening,openSpeed] = follow(opening, openSpeed, openTarget, dt, ramp);
-      if (opening !== openTarget || openSpeed) request();
-    }
-    if (!raf) finishing = false;
-    const progress = manual != null && opening >= openEnd ? end : p;
-    const open = ease(opening, 0, openEnd);
-    const light = ease(progress, lightStart, end);
-    const to = held ? 0 : (manual ?? light);
-    const was = amount;
-    amount = to;
-    if (lastOpen !== open) {
+  function paint(t = time ?? end) {
+    const back = ease(t, returnStart, duration);
+    const open = ease(t, 0, openEnd) * (1-back);
+    const select = ease(t, selectStart, selectEnd);
+    const light = ease(t, lightStart, end) * (1-back);
+    const amount = held ? 0 : light;
+    if (open !== lastOpen) {
       lastOpen = open;
       frame.style.transform = 'scale(' + (.70 + .30*open) + ')';
       roll.style.transform = 'translateY(' + (-12*open) + 'px) scale(.78)';
       roll.style.opacity = 1 - ease(open, 0, .58);
     }
-    const gesture = Math.max(selectStart, Math.min(end, progress));
-    if (lastGesture !== gesture || interactive) {
-      lastGesture = gesture;
-      const select = ease(gesture, selectStart, selectEnd);
-      circle.style.opacity = interactive ? 0 : select * (1-ease(gesture,selectEnd,fadeEnd));
-      // Keep the fingertip near the cheek.
-      circle.style.transform = 'scale(' + (.64 + .36*select) + ')';
-      const finger = ease(select,0,.17) * (1-ease(select,.68,1));
-      touch.style.opacity = interactive ? 0 : finger;
-      const x = width * (.545 + .158 * select);
-      const y = height * (.30 + .19 * select);
-      touch.style.transform = `translate3d(${x}px,${y}px,0)`;
-    }
+    circle.style.opacity = held ? 0 : select * (1-ease(t, lightStart, fadeEnd));
+    circle.style.transform = 'scale(' + (.64 + .36*select) + ')';
+    touch.style.opacity = held ? 0 : ease(select,0,.17) * (1-ease(select,.68,1));
+    touch.style.transform = `translate(${select*100}%,${select*100}%)`;
+
     // A worker that finishes late joins at the next exact endpoint.
     const install = pending && (amount === 0 || amount === 1);
     if (install) installLayers();
-    if (install || value == null || amount !== was) {
+    if (install || amount !== lastAmount) {
+      lastAmount = amount;
       if (shade) shade.style.opacity = .76 * ease(amount,0,.4) * (1-ease(amount,.48,1));
       const n = layers.length + 1;
       layers.forEach((layer,i) => { layer.style.opacity = amount === 1 ? 0 : clamp(amount*n-i); });
       after.style.opacity = clamp(amount*n-n+1);
       ticks.style.transform = 'translateX(' + (-160*amount) + 'px)';
+      const display = (amount*1.6).toFixed(1);
+      if (display !== value) {
+        value = display;
+        label.textContent = (Number(value) ? '+' : '') + value.replace('.', decimal);
+        ruler.setAttribute('aria-valuenow', value);
+      }
     }
-    if (active && was < 1 && amount === 1 && !interactive) breath = now;
-    if (depth && breath) {
-      const phase = clamp((now-breath)/reflection);
-      const pulse = interactive || amount < 1 || phase === 1 ? 0 : Math.sin(Math.PI*phase)**2;
+    if (depth) {
+      const phase = ease(t, end, end + reflection);
+      const pulse = held || phase === 1 ? 0 : Math.sin(Math.PI*phase)**2;
       depth.style.opacity = pulse;
       depth.style.transform = !pulse ? 'none' : `translateX(${Math.sin(phase*Math.PI*4)*.35}px) scale(${1+.006*pulse})`;
-      if (phase < 1 && !interactive && amount === 1) request();
-      else breath = 0;
     }
-    const display = (amount*1.6).toFixed(1);
-    if (display !== value) {
-      value = display;
-      label.textContent = (Number(value) ? '+' : '') + value.replace('.', decimal);
-      ruler.setAttribute('aria-valuenow', value);
-    }
-    const current = progress <= selectStart ? 0 : progress < lightStart ? 1 : 2;
+    const current = t < selectStart ? 0 : t < lightStart ? 1 : 2;
     if (step !== current) {
       step = current;
       steps.forEach((el,i) => el.classList.toggle('lit', step === i));
     }
-    // Ignore time spent at rest.
-    if (!raf) last = 0;
+  }
+
+  function tick(now) {
+    if (last != null) time = (time + Math.min(now-last, 100)) % duration;
+    last = now;
+    paint();
+    raf = requestAnimationFrame(tick);
   }
 
   function refresh() {
-    active = motion.matches && scene.classList.contains('is-active');
-    scene.classList.toggle('live', motion.matches);
-    frame.tabIndex = motion.matches ? 0 : -1;
-    if (motion.matches) {
-      frame.setAttribute('role','button');
-      frame.setAttribute('aria-label', frame.dataset.label);
-    } else {
-      frame.removeAttribute('role');
-      frame.removeAttribute('aria-label');
-    }
-    if (!active) {
-      if (depth) depth.style.opacity = 0;
-      clearTimeout(press);
-      clearTimeout(idle);
+    const running = started && visible && !document.hidden && !paused && !held && before.complete && after.complete;
+    scene.classList.toggle('is-active', running);
+    if (running && !raf) raf = requestAnimationFrame(tick);
+    if (!running) {
       cancelAnimationFrame(raf);
-      raf = last = breath = 0;
-      held = false;
-      drag = undefined;
-      // Keep lighting the print as it leaves.
-      finishing = motion.matches && !document.hidden && manual == null &&
-        p != null && p !== end && scrollY >= start + travel;
-      if (finishing) { openTarget = target = end; request(); }
-      return;
+      raf = last = null;
     }
-    finishing = false;
-    measure();
-    // Scrolling while out of view decides the direction as well.
-    if (Math.abs(previousY - scrollY) < .1) previousY = undefined;
-    scroll();
-    request();
   }
 
+  function pause(stop) {
+    paused = stop;
+    button.textContent = stop ? button.dataset.play : button.dataset.pause;
+    paint();
+    refresh();
+  }
+  button.addEventListener('click', () => {
+    started = true;
+    time ??= 0;
+    pause(!paused);
+  });
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) {
+      time = null;
+      pause(true);
+    }
+  });
+
+  // Observe the fixed-size photo area, even when the instructions are taller
+  // than the viewport. Only the initial start needs half the photo in view.
+  new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .5) started = true;
+      visible = entry.isIntersecting;
+    }
+    refresh();
+  }, {threshold: [0, .5]}).observe(get('.lightbox'));
+  document.addEventListener('visibilitychange', refresh);
+  for (const img of [before, after]) img.addEventListener('load', refresh);
+
   function take(n) {
-    clearTimeout(idle);
-    // The dial overrides only the light.
-    if (opening < openEnd) openTarget = openEnd;
-    manual = clamp(n);
-    request();
+    // Invert the light easing so Play continues from the chosen exposure.
+    const fraction = .5 - Math.sin(Math.asin(1-2*clamp(n))/3);
+    time = lightStart + (end-lightStart) * fraction;
+    pause(true);
   }
   ruler.addEventListener('pointerdown', e => {
     if (e.button || !e.isPrimary) return;
     ruler.setPointerCapture(e.pointerId);
-    drag = {x:e.clientX, amount, moved:false};
+    drag = {x:e.clientX, amount:lastAmount, moved:false};
   });
   ruler.addEventListener('pointermove', e => {
     if (drag && e.isPrimary && (drag.moved || Math.abs(e.clientX - drag.x) > 3)) {
@@ -641,20 +530,28 @@ function initPortrait(scene) {
     const keys = {ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1, Home:-16, End:16, PageUp:4, PageDown:-4};
     if (Object.hasOwn(keys,e.key)) {
       e.preventDefault();
-      take((manual ?? amount) + keys[e.key]/16);
+      take(lastAmount + keys[e.key]/16);
     }
   });
   function hold() {
-    if (!active || held) return;
     held = true;
-    request();
+    paint();
+    refresh();
   }
-  function release() { clearTimeout(press); held = false; lastGesture = undefined; request(); }
+  function release() {
+    clearTimeout(press);
+    if (!held) return;
+    held = false;
+    paint();
+    refresh();
+  }
+  frame.tabIndex = 0;
+  frame.setAttribute('role','button');
+  frame.setAttribute('aria-label', frame.dataset.label);
   frame.addEventListener('pointerdown', e => {
-    if (e.isPrimary && !e.button && active && lastOpen === 1) {
+    if (e.isPrimary && !e.button) {
       frame.setPointerCapture(e.pointerId);
-      // A vertical swipe belongs to the page, including on the pinned photo.
-      if (e.pointerType === 'touch') press = setTimeout(hold, ramp * .75);
+      if (e.pointerType === 'touch') press = setTimeout(hold, tempo('touch') * .75);
       else hold();
     }
   });
@@ -663,13 +560,9 @@ function initPortrait(scene) {
   });
   for (const event of ['keyup', 'pointercancel', 'lostpointercapture', 'blur']) frame.addEventListener(event, release);
   frame.addEventListener('contextmenu', e => { if (held) e.preventDefault(); });
-  scene.addEventListener('scenechange', refresh);
-  motion.addEventListener('change', refresh);
-  window.addEventListener('scroll', scroll, {passive: true});
-  window.addEventListener('resize', () => { if (active) { measure(); previousY = undefined; scroll(); } });
   scene.querySelectorAll('.frame source').forEach(el => el.remove());
-  if (motion.matches) prepare().catch(() => {});
-  refresh();
+  prepare().catch(() => {});
+  pause(paused);
 }
 
 // The files and both sides of the folder share a clock. Undo can reverse even

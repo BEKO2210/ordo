@@ -79,6 +79,11 @@ abstract class NewDesignScreens {
         resetSnackbarManager()
     }
 
+    /** The memory Android reports: 3.7 GB is a phone sold with 4 GB. */
+    protected fun reportMemory(total: Long) = shadowOf(RuntimeEnvironment.getApplication()
+        .getSystemService(android.app.ActivityManager::class.java))
+        .setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply { totalMem = total })
+
     protected fun closeAll() {
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
         controllers.clear()

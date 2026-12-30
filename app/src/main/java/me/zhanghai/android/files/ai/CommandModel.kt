@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.ai
 
-import android.app.ActivityManager
 import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
@@ -52,11 +51,36 @@ object CommandModel {
     // The 4B was only measured on 12 GB devices (Tab S9 Ultra: 4.3 GB app PSS with Q4_K_M). totalMem of 12 GB devices lies
     // above 10 GB, of "8 GB" phones below, so smaller phones stay off until one is measured (docs/KI-BEFEHLE.md).
     const val MIN_RAM = 10_000_000_000L
+
+    // The smaller model: "8 GB" phones (totalMem about 7.5 GB). Its peak was 2.9 GB of PSS for the whole app on the Tab
+    // S9 Ultra (docs/KI-BEFEHLE.md); of 7.5 GB that leaves more than 4 GB for Android and the other apps, of a "6 GB" phone's 5.5 GB
+    // only 2, so those stay off until one is measured with e2e/ai-memory.sh (then 5_000_000_000L).
+    const val MIN_RAM_SMALL = 7_000_000_000L
+    // Measured with e2e/ai-memory.sh before it was turned on. False leaves the AI to devices from MIN_RAM on.
+    const val SMALL_RELEASED = true
+
+    // What loading takes for good: weights rearranged for the CPU, the context and the saved prompt. The model file itself is
+    // mapped, Android can drop those pages. Tab S9 Ultra, 30.12.2026 (e2e/ai-memory.sh): 2.9 GB and 1.1 GB of the app's own
+    // memory on top of the 0.4 GB it has without a model, plus 0.3 to 0.4 GB to spare.
+    internal const val WORK_BYTES = 3_200_000_000L
+    internal const val WORK_BYTES_SMALL = 1_500_000_000L
+
     const val SPARE_SPACE = 500_000_000L
     val MODEL = Part(FILE_NAME, SIZE, SHA256, URL)
 
+    /** Qwen3.5-2B (Apache-2.0), Q4_0 by unsloth, for phones below [MIN_RAM]; only together with [SMALL_ADAPTER]. */
+    val SMALL_MODEL = Part(
+        "qwen3.5-2b-q4_0.gguf", 1_214_873_856L, "cd70221bebaee0503e0f6717e174250cd7825aa88438b3aabec9ad55731d9bb1",
+        "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_0.gguf"
+    )
+    /** Ordo's own training on top of [SMALL_MODEL] (Apache-2.0). */
+    val SMALL_ADAPTER = Part(
+        "ordo-commands-2b-1.gguf", 21_837_312L, "32f44ebe4ab98feb07e516c4efe8c8196618e39cd8fb77ae32f45da2f0e9e2be",
+        "https://huggingface.co/Beko2210/ordo-models/resolve/dca3840d922cef04c2c965b00625a6611ad7499f/commands/ordo-commands-2b-1.gguf"
+    )
+
     /** The model first, then the design's adapter, if it has one. */
-    fun parts(design: CommandDesign): List<Part> = listOfNotNull(MODEL, design.adapter)
+    fun parts(design: CommandDesign): List<Part> = listOfNotNull(design.model, design.adapter)
 
     /** Bytes still to download for [design]: parts already complete on disk (copied or downloaded) do not count. */
     fun missingBytes(context: Context, design: CommandDesign): Long = parts(design)
@@ -69,9 +93,31 @@ object CommandModel {
         val ramBytes: Long, val freeBytes: Long, val is64Bit: Boolean, val dotProd: Boolean,
         val needBytes: Long = needBytes(listOf(MODEL))
     ) {
-        val ramOk get() = ramBytes >= MIN_RAM
+        val ramOk get() = ramBytes >= minRam
         val spaceOk get() = freeBytes >= needBytes + SPARE_SPACE
         val ok get() = ModelChoice.pick(ramBytes, is64Bit, dotProd) != ModelChoice.TOO_WEAK && spaceOk
+    }
+
+    /** The least memory any AI on this version runs with, for "needs at least". */
+    val minRam: Long get() = if (SMALL_RELEASED) MIN_RAM_SMALL else MIN_RAM
+
+    private val is64Bit get() = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty() && LlamaEngine.isSupported
+
+    private val dotProd
+        get() = try {
+            ModelChoice.hasDotProd(File("/proc/cpuinfo").readText())
+        } catch (e: Exception) {
+            false
+        }
+
+    /**
+     * Whether this device gets the smaller model. Who has the large one, from an earlier version or another limit, keeps it:
+     * no second download, and nothing deleted. Reads files, so off the main thread.
+     */
+    internal fun usesSmall(context: Context, small: Boolean = SMALL_RELEASED): Boolean {
+        val ram = DeviceMemory.info(context).totalMem
+        return small && ram < MIN_RAM && ModelChoice.pick(ram, is64Bit, dotProd, small) == ModelChoice.QWEN_2B &&
+            partState(context, MODEL).let { it == State.Missing || it is State.Failed }
     }
 
     sealed interface State {
@@ -94,24 +140,18 @@ object CommandModel {
         File(context.getExternalFilesDir("models") ?: File(context.filesDir, "models"), part.fileName)
 
     fun check(context: Context, design: CommandDesign): DeviceCheck {
-        val memory = ActivityManager.MemoryInfo()
-        context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
         val dirs = listOf(internalDir(context), downloadFile(context).parentFile!!).onEach { it.mkdirs() }
         val alreadyThere = parts(design).sumOf { file(context, it).length() + downloadFile(context, it).length() }
         return DeviceCheck(
-            ramBytes = memory.totalMem,
+            ramBytes = DeviceMemory.info(context).totalMem,
             // Both folders usually share one partition; the smaller free space is right either way.
             freeBytes = try {
                 dirs.minOf { StatFs(it.path).availableBytes } + alreadyThere
             } catch (e: IllegalArgumentException) {
                 0L
             },
-            is64Bit = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty() && LlamaEngine.isSupported,
-            dotProd = try {
-                ModelChoice.hasDotProd(File("/proc/cpuinfo").readText())
-            } catch (e: Exception) {
-                false
-            },
+            is64Bit = is64Bit,
+            dotProd = dotProd,
             needBytes = needBytes(parts(design))
         )
     }
@@ -154,7 +194,7 @@ object CommandModel {
 
     /** A failed download; "not found" (HTTP 404) only for an add-on such as an adapter, never for the model itself. */
     internal fun failed(part: Part, reason: Int) = State.Failed(
-        reason == DownloadManager.ERROR_INSUFFICIENT_SPACE, notFound = part != MODEL && reason == 404
+        reason == DownloadManager.ERROR_INSUFFICIENT_SPACE, notFound = part != MODEL && part != SMALL_MODEL && reason == 404
     )
 
     internal fun partState(context: Context, part: Part): State {

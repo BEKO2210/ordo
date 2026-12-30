@@ -20,17 +20,19 @@
   --green: #017469;
   --orange: #bc460f;
   --space: clamp(2.5rem, min(6vw, 6svh), 5.5rem);
-  /* One clock for CSS, the portrait follower and Web Animations. */
+  /* One clock for CSS, the portrait and Web Animations. */
   --full: 84px; --slim: 60px;
   --tempo-touch: 75ms;
   --tempo-enter: 850ms;
   --tempo-open: 1200ms;
   --tempo-breath: 250ms;
   --ease-path: cubic-bezier(.22, .8, .24, 1);
-  --tempo-select-start: 660ms;
+  --tempo-select-start: 2800ms;
   --tempo-select: 900ms;
-  --tempo-light-start: 1000ms;
-  --tempo-light: 2200ms;
+  --tempo-light-start: 6400ms;
+  --tempo-light: 2400ms;
+  --tempo-result: 2500ms;
+  --tempo-return: 1700ms;
   --tempo-circle-fade: 1100ms;
   --tempo-reflection: 1500ms;
   --tempo-auto: 1600ms;
@@ -980,13 +982,11 @@ main:has(.about) + footer { border-top: 1px solid var(--rule) }
 .portrait {
   --dawn: var(--paper); --dusk: #1b1422; --blue: #ffce99; --sun: #ffcb92;
   --column: min(52vw, 78svh, 52rem);
-  --photo: min(var(--column) * .93, 66svh, 960px);
-  --top: max(4svh, var(--slim) + 1rem, 50svh - var(--photo) * .666667);
-  --pin: clamp(1100px, 175svh, 1950px);
+  --photo: min(var(--column) * .93, 59svh, 960px);
+  scroll-margin-top: -13svh;
   display: grid; grid-template-columns: var(--column) min(36vw, 30rem);
   align-items: center; justify-content: center; column-gap: min(5vw, 6rem);
   overflow: clip; position: relative; color: #fff9f3; padding-block: 14svh;
-  scroll-margin-top: -10svh;
   background:
     linear-gradient(var(--dawn), transparent 13svh),
     linear-gradient(transparent calc(100% - 13svh), var(--dusk)),
@@ -994,8 +994,7 @@ main:has(.about) + footer { border-top: 1px solid var(--rule) }
 }
 .article-top.gallery .sample { mask-image: linear-gradient(black 80%, transparent) }
 .article-top + .portrait { --dawn: var(--tint); --dusk: var(--paper) }
-.print-track { min-width: 0 }
-.exposure { width: 100% }
+.exposure { position: relative; min-width: 0 }
 .recipe { position: relative }
 .recipe h2 { font-size: clamp(2rem, 3.8vw, 3.7rem); max-width: 15ch }
 .recipe ol {
@@ -1006,118 +1005,97 @@ main:has(.about) + footer { border-top: 1px solid var(--rule) }
 .recipe p, .meter p { font-size: .9rem; color: #f0d7ca }
 .recipe summary { font-size: .9rem; font-weight: 540; min-height: 44px; gap: .6em; color: var(--sun, #ffcb92); width: fit-content }
 .recipe summary:focus-visible, .ruler:focus-visible { outline-color: white }
-.lightbox { width: 100%; margin-inline: auto; position: relative; min-width: 0 }
-.frame {
-  display: grid; grid-template-columns: 1fr 1fr; position: relative; gap: 6px;
-  touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+.lightbox { width: var(--photo); margin-inline: auto; position: relative }
+.playback {
+  display: block; min-height: 48px; margin: .85rem auto 0; padding: .5rem 1.2rem;
+  font: inherit; font-size: .95rem; font-weight: 520; cursor: pointer;
+  background: #251a25; color: var(--sun); border: 1px solid currentColor; border-radius: 2rem;
 }
-.frame picture { min-width: 0 }
-.frame img { width: 100%; aspect-ratio: 3/4; pointer-events: none; border-radius: 1rem }
-.frame :is(canvas,svg) { position: absolute; top: 0; right: 0; width: calc(50% - 3px); pointer-events: none }
-.portrait:not(.live) .frame :is(canvas,.wash,.shade) { display: none }
-.portrait:not(.live) .frame :is(img,svg) { opacity: 1 !important; transform: none !important }
-.portrait:not(.live) .frame { transform: none !important }
+.playback:hover { background: #493039 }
+.portrait:not(.near) :is(.playback,.meter) { visibility: hidden }
 .frame:focus-visible { outline-offset: -5px; outline-color: white }
-.meter, .touchpoint, .album-strip { display: none }
+/* Only the neighbours need feathered edges. Keep the growing print
+   and its light layers out of this full-width compositing surface. */
+.neighbours {
+  position: absolute; inset: 0; pointer-events: none;
+  overflow: clip; mask-image: linear-gradient(90deg, transparent, black 3.5% 96.5%, transparent);
+}
+.frame {
+  position: relative; aspect-ratio: 3/4; border-radius: 1rem; overflow: hidden;
+  touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  box-shadow: 0 22px 65px -20px #12060dd9, 0 0 0 1px #fff3;
+}
+.frame[role="button"] { cursor: pointer }
+.frame :is(img,canvas,svg,.wash) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.frame :is(canvas,svg) { opacity: 0 }
+.frame .shade {
+  mask-image: radial-gradient(ellipse 10% 5.5% at 44.5% 28.1%, black, transparent),
+    radial-gradient(ellipse 10% 5.5% at 64.4% 26%, black, transparent);
+  opacity: 0;
+}
+.frame .wash { background-size: 100% 100%; mask-size: 100% 100%; pointer-events: none }
+.portrait.is-active .frame, .portrait.is-active .album-strip { will-change: transform }
+.portrait.is-active .frame :is(.after,.wash) { will-change: opacity }
+.frame svg { transform-origin: 54.5% 30% }
+.album-strip { transform: scale(.78); display: block; width: var(--photo); margin: auto; position: relative; aspect-ratio: 3/4 }
+.album-strip:before, .album-strip:after {
+  content: ""; position: absolute; inset: 0; background: center/cover; border-radius: 1.25rem;
+}
+.portrait.near .album-strip:before { transform: translateX(-103%); background-image: url("media/site/spots-after-720.webp") }
+.portrait.near .album-strip:after { transform: translateX(103%); background-image: url("media/site/object-after-960.webp") }
+.meter {
+  display: block; position: relative; margin-top: 1rem; width: min(100%, 26rem);
+  color: #fff; text-align: center; user-select: none; -webkit-user-select: none;
+}
+.ruler {
+  padding: .5rem .85rem 0; display: grid; grid-template-columns: 1fr auto; text-align: left;
+  align-items: baseline; font-size: .9rem; font-weight: 520; cursor: grab; touch-action: pan-y pinch-zoom;
+}
+.ruler:active { cursor: grabbing }
+.ruler b { text-align: right; min-width: 4.5em; color: var(--sun, #ffcb92); font-size: 1.1rem; font-weight: 550; font-variant-numeric: tabular-nums }
+.ruler div {
+  position: relative; height: 44px; overflow: hidden; grid-column: span 2;
+  mask-image: linear-gradient(to right, transparent, black 32% 68%, transparent);
+}
+.ruler div:after {
+  content: ""; position: absolute; left: 50%; top: 4px; translate: -50% 0;
+  border: 5px solid transparent; border-top: 7px solid var(--sun, #ffcb92);
+}
+.ruler i {
+  position: absolute; left: calc(50% - 200px); width: 600px; top: 13px; height: 16px;
+  background: linear-gradient(90deg, #fffe 1.5px, transparent 1.5px) 0 0 / 50px 16px repeat-x,
+    linear-gradient(90deg, #fff8 1px, transparent 1px) 0 4px / 10px 8px repeat-x;
+}
+.touchpoint { position: absolute; pointer-events: none; opacity: 0; top: 30%; left: 54.5%; width: 15.8%; height: 19% }
+.touchpoint::before {
+  content: ""; position: absolute; width: 21px; height: 21px;
+  border-radius: 50%; top: -10.5px; left: -10.5px; border: 1px solid #fffc;
+  background: #ffe9c81f; box-shadow: 0 0 0 5px #ffe4c422, 0 0 14px #ffa86145;
+}
+.meter p { margin: 0; line-height: 1.4; font-size: clamp(.78rem, 3.6vw, .9rem); text-wrap: balance }
+.recipe .lit { color: white; border-color: var(--sun) }
 @media (max-width: 759px), (max-aspect-ratio: 4/5) {
-  .portrait {
-    --photo: min(93vw, 47svh, 940px); --top: max(4svh, var(--slim) + 1rem);
-    grid-template-columns: 100%; padding-block: 10svh;
+  .portrait { --photo: min(93vw, 47svh, 940px); grid-template-columns: 100%; padding-block: 10svh; scroll-margin-top: -9svh }
+  .neighbours { mask-image: none }
+  .recipe { width: min(89%, 40rem); margin: clamp(16px, 3svh, 2rem) auto 0 }
+  .recipe h2 { max-width: none; font-size: clamp(1.48rem, 6.7vw, 2.45rem); text-align: center }
+  .meter { margin: .4rem auto 0 }
+  .recipe ol { margin: .65rem 0 1rem; font-size: clamp(1rem, 2.8vw, 1.35rem) }
+  .recipe li { margin-top: .65em }
+  @media (min-width: 760px) {
+    .recipe ol { font-size: clamp(1.2rem, 3.25vw, 1.4rem); line-height: 1.5 }
+    .recipe :is(summary,p) { font-size: 1rem }
+    .meter { width: 95% }
+    .ruler { font-size: 1.08rem }
   }
-  .recipe { width: min(89%, 40rem); margin: 2rem auto 0 }
-  .lightbox { max-width: min(94vw, 56rem) }
 }
-@media (max-width: 539px) and (orientation: portrait) {
-  .portrait { --pin: min(350svh, 2950px) }
-}
-@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
-  /* Image and copy have their own sticky boxes. They release together.
-     The track contributes only the height of the photo to the grid. */
-  .portrait.live { align-items: start }
-  .portrait.live::after { content: ""; height: var(--pin); grid-column: 1 / -1 }
-  .live .print-track { margin-bottom: calc(-1 * var(--pin)); overflow: clip }
-  .live .print-track::after { content: ""; display: block; height: var(--pin) }
-  .live .exposure, .live .recipe { position: sticky; top: var(--top) }
-  .live .recipe { min-height: calc(var(--photo) * 4 / 3); display: flex; flex-direction: column; justify-content: center }
-  .live .lightbox { width: var(--photo) }
-  /* Only the neighbours need feathered edges. Keep the growing print
-     and its light layers out of this full-width compositing surface. */
-  .live .neighbours {
-    position: absolute; inset: 0; pointer-events: none;
-    mask-image: linear-gradient(90deg, transparent, black 3.5% 96.5%, transparent);
-  }
-  .live .frame {
-    transform: scale(.7);
-    display: block; aspect-ratio: 3/4; cursor: pointer; border-radius: 1rem; overflow: hidden;
-    box-shadow: 0 22px 65px -20px #12060dd9, 0 0 0 1px #fff3;
-  }
-  .live .frame :is(img,canvas,svg,.wash) { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0 }
-  .live .frame :is(.after,canvas,svg) { opacity: 0 }
-  .live .frame .shade {
-    mask-image: radial-gradient(ellipse 10% 5.5% at 44.5% 28.1%, black, transparent),
-      radial-gradient(ellipse 10% 5.5% at 64.4% 26%, black, transparent);
-    opacity: 0;
-  }
-  .live .frame .wash { background-size: 100% 100%; mask-size: 100% 100%; pointer-events: none }
-  .live.is-active .frame, .live.is-active .album-strip { will-change: transform }
-  .live.is-active .frame :is(.after,.wash) { will-change: opacity }
-  .live .frame svg { transform-origin: 54.5% 30% }
-  .live .album-strip { transform: scale(.78); display: block; width: var(--photo); margin: auto; position: relative; aspect-ratio: 3/4 }
-  .album-strip:before, .album-strip:after {
-    content: ""; position: absolute; inset: 0; background: center/cover; border-radius: 1.25rem;
-  }
-  .live.near .album-strip:before { transform: translateX(-103%); background-image: url("media/site/spots-after-720.webp") }
-  .live.near .album-strip:after { transform: translateX(103%); background-image: url("media/site/object-after-960.webp") }
-  .live .meter {
-    display: block; position: relative; margin-top: 1rem; width: min(100%, 26rem);
-    color: #fff; text-align: center; user-select: none; -webkit-user-select: none;
-  }
-  .ruler {
-    padding: .5rem .85rem 0; display: grid; grid-template-columns: 1fr auto; text-align: left;
-    align-items: baseline; font-size: .9rem; font-weight: 520; cursor: grab; touch-action: pan-y pinch-zoom;
-  }
-  .ruler:active { cursor: grabbing }
-  .ruler b { text-align: right; min-width: 4.5em; color: var(--sun, #ffcb92); font-size: 1.1rem; font-weight: 550; font-variant-numeric: tabular-nums }
-  .ruler div {
-    position: relative; height: 44px; overflow: hidden; grid-column: span 2;
-    mask-image: linear-gradient(to right, transparent, black 32% 68%, transparent);
-  }
-  .ruler div:after {
-    content: ""; position: absolute; left: 50%; top: 4px; translate: -50% 0;
-    border: 5px solid transparent; border-top: 7px solid var(--sun, #ffcb92);
-  }
-  .ruler i {
-    position: absolute; left: calc(50% - 200px); width: 600px; top: 13px; height: 16px;
-    background: linear-gradient(90deg, #fffe 1.5px, transparent 1.5px) 0 0 / 50px 16px repeat-x,
-      linear-gradient(90deg, #fff8 1px, transparent 1px) 0 4px / 10px 8px repeat-x;
-  }
-  .touchpoint {
-    position: absolute; pointer-events: none; display: block; opacity: 0; width: 21px; height: 21px;
-    border-radius: 50%; top: -10.5px; left: -10.5px; border: 1px solid #fffc;
-    background: #ffe9c81f; box-shadow: 0 0 0 5px #ffe4c422, 0 0 14px #ffa86145;
-  }
-  .meter p { margin: 0; line-height: 1.4; font-size: clamp(.78rem, 3.6vw, .9rem); text-wrap: balance }
-  @media (max-aspect-ratio: 4/5), (max-width: 759px) {
-    .live .neighbours { mask-image: none }
-  }
-  .live .recipe li { transition: color var(--tempo-enter), border-color var(--tempo-enter) }
-  .live .recipe .lit { color: white; border-color: var(--sun, #ffcb92) }
-  @media (max-width: 759px), (max-aspect-ratio: 4/5) {
-    .live .recipe {
-      top: calc(var(--top) + var(--photo) * 4 / 3);
-      min-height: 0; margin-top: 0; padding-top: clamp(16px, 3svh, 2rem);
-    }
-    .live .recipe h2 { max-width: none; font-size: clamp(1.48rem, 6.7vw, 2.45rem); text-align: center }
-    .live .meter { margin: .4rem auto 0 }
-    .live .recipe ol { margin: .65rem 0 1rem; font-size: clamp(1rem, 2.8vw, 1.35rem) }
-    .live .recipe li { margin-top: .65em }
-    @media (min-width: 760px) {
-      .live .recipe ol { font-size: clamp(1.2rem, 3.25vw, 1.4rem); line-height: 1.5 }
-      .live .recipe :is(summary,p) { font-size: 1rem }
-      .live .meter { width: 95% }
-      .live .ruler { font-size: 1.08rem }
-    }
-  }
+@media (scripting: none) {
+  .playback, .meter { display: none }
+  .lightbox { width: 94% }
+  .frame { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; aspect-ratio: auto }
+  .frame picture { min-width: 0 }
+  .frame img { position: static; aspect-ratio: 3/4 }
+  .frame svg { left: auto; width: calc(50% - 3px); opacity: 1 }
 }
 
 /* Read the size of each group from the height of its stack. */

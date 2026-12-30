@@ -7,6 +7,8 @@ package me.zhanghai.android.files.ai
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.util.loadPreferences
 import java.time.LocalDateTime
@@ -18,6 +20,12 @@ import java.time.LocalDateTime
 interface CommandDesign {
     val system: String
     val grammar: String
+
+    /** The language model this design was made for. */
+    val model: CommandModel.Part get() = CommandModel.MODEL
+
+    /** Memory that must be free before the model is loaded. */
+    val workBytes: Long get() = CommandModel.WORK_BYTES
 
     /** A LoRA adapter for the model, downloaded and checked with it; null for the base model alone. */
     val adapter: CommandModel.Part? get() = null
@@ -73,6 +81,17 @@ interface CommandDesign {
     }
 
     /**
+     * [Guarded] for phones with less memory: the smaller model with Ordo's own training, asked with the short prompt it was
+     * trained on. Same answers' form, same net, same checks; held by its own numbers in AiBenchGateTest.
+     */
+    object Small : CommandDesign by Guarded {
+        override val system = SYSTEM_SMALL
+        override val model = CommandModel.SMALL_MODEL
+        override val workBytes = CommandModel.WORK_BYTES_SMALL
+        override val adapter = CommandModel.SMALL_ADAPTER
+    }
+
+    /**
      * The fine-tuned model (LoRA adapter, schema L, short prompt) + the frozen net rules3.decide (lab 13bfbed9). Debug
      * builds only: blind test 3 gave 44/60 (0 dangerous), below the 80 % the owner asked for; the adapter is not
      * published yet (a download answers 404, the sheet says so).
@@ -95,18 +114,23 @@ interface CommandDesign {
     class WithAdapter(base: CommandDesign, override val adapter: CommandModel.Part) : CommandDesign by base
 
     companion object {
+        // Byte for byte the training's system prompt (tools/ai-bench/record.py reads it here).
+        internal const val SYSTEM_SMALL = "You are Ordo's command reader. Turn one file manager command (German or English, typed or dictated) into a JSON plan with the fields action, source, destination, name_contains, content_contains, group_by. A question never changes anything."
+
         private const val PREFS = "ai_debug"
         private const val KEY_SHOW = "show_design"
         private const val KEY_ADAPTER = "adapter"
         private const val KEY_DESIGN = "design"
 
         /**
-         * The design for the next command: [Guarded] for everyone. Debug builds may override it through
-         * DebugAiActivity ([Today], [KR], [Tuned]). The removed preview switch (key_ai_preview) is ignored if still stored.
+         * The design for the next command: [Guarded], or [Small] on a phone with less memory. Debug builds may override it
+         * through DebugAiActivity ([Today], [KR], [Tuned], [Small]). The removed preview switch (key_ai_preview) is ignored if still stored.
          */
         suspend fun current(context: Context): CommandDesign =
             current(BuildConfig.DEBUG) {
                 context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            }.let {
+                if (it === Guarded && withContext(Dispatchers.IO) { CommandModel.usesSmall(context.applicationContext) }) Small else it
             }
 
         internal suspend fun current(debug: Boolean, open: () -> SharedPreferences): CommandDesign {
@@ -123,6 +147,7 @@ interface CommandDesign {
             "kr" -> KR
             "guarded" -> Guarded
             "tuned" -> Tuned
+            "small" -> Small
             else -> if (showKr) KR else Guarded
         }
 
@@ -141,7 +166,7 @@ interface CommandDesign {
                 .commit()
         }
 
-        /** Debug builds only (DebugAiActivity): today, kr, guarded or tuned; "" goes back to the default. */
+        /** Debug builds only (DebugAiActivity): today, kr, guarded, tuned or small; "" goes back to the default. */
         fun setDesign(context: Context, name: String) {
             if (!BuildConfig.DEBUG) return
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

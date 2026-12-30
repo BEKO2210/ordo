@@ -301,6 +301,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         )
         applyColors(colors)
         binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateArtworkSize() }
+        // Down, not away: the music plays on in the mini player of the list below.
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.actionCast) {
@@ -668,6 +669,9 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         if (!queueStarted && !intent.getBooleanExtra(EXTRA_RESUME, false)) return
         queueStarted = true
         if (player.mediaItemCount > 0) return
+        // The restored queue sheet still offers Undo after a rotation. Its empty queue is intentional.
+        if (AudioPlaybackService.canUndoClear.value == true &&
+            supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) != null) return
         val context = applicationContext
         lifecycleScope.launch {
             val items = withContext(Dispatchers.IO) {

@@ -1,4 +1,7 @@
-Ordo 1.5.3
-• On Android 7 to 10, it’s safer to move and replace files on SD cards, choose “Keep both” or restore files from the trash.
-• If Ordo crashes or you remove the card, Ordo finds files it set aside the next time it starts with the card inserted. If a name is taken, the older file gets a number such as “(2)”.
-• When you move a file from a server and it’s unclear whether the original was deleted, Ordo keeps the copy.
+Ordo 1.6.0:
+• PDFs: copy text, search, full screen, contents, links and passwords
+• Ordo Text: a tidier home, “Text | Formatted”, code in colour with mistakes marked, a colour of its own
+• Music: play only the songs you selected, clear the queue
+• Several videos in a row, with repeat
+• Shortcuts open the app you chose
+• SD cards (Android 7–10) and servers: files survive an interruption

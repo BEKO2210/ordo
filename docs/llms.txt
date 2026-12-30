@@ -7,7 +7,7 @@
 - Developer: Belkis Aslani. Ordo is based on Material Files by Hai Zhang.
 - Licence: GPL-3.0-or-later.
 - Price: free. No ads, in-app purchases or subscription; AI commands cost nothing.
-- Android: Android 7.0 and later. AI commands need a 64-bit Arm phone with Armv8.2 dot-product support and at least 10 GB RAM.
+- Android: Android 7.0 and later. AI commands need a 64-bit Arm phone with Armv8.2 dot-product support and at least 8 GB RAM.
 - Platform: Android app, distributed through Google Play; source code on GitHub.
 
 ## Available in 1.4.0
@@ -20,7 +20,7 @@
 - **Ordo Music:** songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember the position; queue, lock-screen controls, synced `.lrc` lyrics; 10-band equalizer, ReplayGain, R128, balance, mono, pitch-preserving speed, headphone correction, virtual surround and sleep timer; hi-res USB DAC output on Android 14 and later.
 - **Ordo Video.** Play local and network videos, resume, group episodes and cast to Chromecast or Google TV. The player supports adjustable subtitles, multiple audio tracks, chapters, adjustable speed, picture-in-picture, A-B repeat, a sleep timer, gestures, HDR conversion and software decoding of DivX, MPEG-2, VC-1 and 10-bit HEVC.
 - **Vault and backup:** AES-256-GCM vault opened with the device screen lock; backups as ZIP to USB or another chosen destination; password required for vault backups and optional for ordinary folders; restore never replaces existing files.
-- **Optional AI:** commands by typing or dictation in English or German; move, copy, tidy into subfolders, move to trash, find and show files; review the file list and confirm; undo afterwards. The model is Qwen3.5-4B, 4-bit Q4_0, about 2.6 GB with about 5.7 GB of free space needed for setup, downloaded once through Android's download service, with a pinned revision and SHA-256 check. After setup it works offline. Picture-editor AI (subject cut-out, object removal, ×4 upscaling) and video Dialogue isolation plus download their own optional models on first use.
+- **Optional AI:** commands by typing or dictation in English or German; move, copy, tidy into subfolders, move to trash, find and show files; review the file list and confirm; undo afterwards. The model is Qwen3.5-4B, 4-bit Q4_0, about 2.6 GB with about 5.7 GB of free space needed for setup; phones with less than 10 GB RAM get Qwen3.5-2B with Ordo's own training, about 1.2 GB with about 3 GB of free space. It is downloaded once through Android's download service, with a pinned revision and SHA-256 check. After setup it works offline. Picture-editor AI (subject cut-out, object removal, ×4 upscaling) and video Dialogue isolation plus download their own optional models on first use.
 - **Appearance:** new and classic styles, light, dark and true black, accent and folder colours, motion settings, optional separate launcher icons for Music, Video and Images.
 
 ## New in 1.4.0

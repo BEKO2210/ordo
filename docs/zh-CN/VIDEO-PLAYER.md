@@ -7,7 +7,9 @@
 
 ## 打开
 
-文件列表中的视频（`MimeType.isVideo`）会打开 `viewer/video/VideoPlayerActivity`。播放队列是同一文件夹内、按当前可见顺序排列、从所点视频开始的视频；超过 1000 个时只保留其周围的一个窗口（`audioQueue`，与音乐播放器相同）。队列不放在 Intent 里：`AudioQueueRequests` 在进程内保存，Intent 只带一个 token（与音乐共用同一类，未泛化：diff 更小）。token 在播放器关闭前一直有效，以便重建的 Activity 能找回；进程结束后只剩实例状态里的那一个视频。快捷方式（`OpenFileActivity`）会打开只含该视频的队列。压缩包里的视频仍通过 `FileJobService.open` 交给其他应用；“打开方式”仍会列出所有应用。
+文件列表中的视频（`MimeType.isVideo`）会打开 `viewer/video/VideoPlayerActivity`。播放队列是同一文件夹内、按当前可见顺序排列、从所点视频开始的视频；超过 1000 个时只保留其周围的一个窗口（`audioQueue`，与音乐播放器相同）。队列不放在 Intent 里：`AudioQueueRequests` 在进程内保存，Intent 只带一个 token（与音乐共用同一类，未泛化：diff 更小）。token 在播放器关闭前一直有效，以便重建的 Activity 能找回；进程结束后只剩实例状态里的那一个视频。快捷方式（`OpenFileLaunchActivity`）会打开只含该视频的队列；如果在“用其他应用打开”中勾选了视频，则打开那个应用（#629）。压缩包里的视频仍通过 `FileJobService.open` 交给其他应用；“打开方式”仍会列出所有应用。
+
+在 Android 8 及更高版本中，快捷方式会授予所选应用读取权限。旧快捷方式在 Android 更新前仍像 Android 7 一样在 Ordo 中打开。 进程结束后，所选视频中只保留当前视频，此时“全部循环”只会重复播放这一个视频。已保存的播放列表不受影响。
 
 该 Activity 对 `video/*` 导出。其他应用调用时，它只播放带有读权限的 `content://` URI，从不播放 Ordo 自有 Provider 的 URI；`file://` 与路径 extra 会被拒绝（提示后关闭）。`content://` 视频起初用 URI 最后一段作标题；Ordo 随后在后台向外部应用查询真实文件名（绝不在主线程，先保证当前视频在播，再收起界面），并写入 `MediaItem`，从而出现在标题栏、视频信息、通知与队列中。
 
@@ -30,6 +32,7 @@
 - **片尾**（机主意愿，19.11.2026）：默认不自动继续。画面停在最后一帧（`pauseAtEndOfMediaItems`），中间为“再看一遍”，若有则为“下一个视频”；中间按钮让位。控制栏上的前进/后退仍可手动使用。
 - **重复播放按钮**（`VideoRepeatMode`，在 `VideoFormatsTest` 中测试）：片尾停止（`repeat`，变暗）→ 重复播放此视频（`repeat_one`）→ 自动播放下一个（`playlist_play`，播完整个文件夹）→ 循环。
   对所有视频记住（SharedPreferences `video_settings`），TalkBack 有状态，短暂提示名称。重复单个视频时，即使播过片尾，其进度也不会被当作“看完”而清除。
+  对播放列表和多个所选视频（#633），按钮依次为：重复播放已关闭 → 全部循环 → 重复播放此视频；视频会依次播完，设置保持不变。
 - **设备不支持的格式：** 解码器无法启动时，Media3 往往只报 “Unexpected runtime error”（W90、Unisoc、Android 16、HEVC 10-Bit，19.11.2026）。因此提示会读原因链（`DecoderInitializationException`、`MediaCodecDecoderException`、`MediaCodec.CodecException`）和视频轨（MIME 类型、RFC-6381 codecs、位深），并准确说明“此设备无法播放该视频格式（HEVC 10-Bit）。”，附带“用其他应用打开”。
 - **无解码器的音轨**（W90 上 AC3 无声）：`onTracksChanged` 发现已选或唯一的音轨设备无法解码时，顶部会平静显示 6 s：“此设备不支持 Dolby Digital (AC3) 音轨。”（AC3、E-AC3、DTS、TrueHD、AC-4 带名称）。若有其他可播放音轨，会选中并在提示中说明。视频继续播放。自 FFmpeg 音频（下文）起，Ordo 自行解码 AC3、E-AC3、DTS、TrueHD；提示仍用于 AC-4 以及设备和 FFmpeg 都无法处理的内容。
 - **滑动手势**（阶段 4 提前，`VideoGestures`，在 `VideoGesturesTest` 中测试）：滑动须在 2× touch slop 之后才开始，且须沿明确轴向（|dy| > 2·|dx| 或反之）。左侧竖滑：仅本窗口亮度（`screenBrightness`，无需权限，至少 1 %，`onStop` 恢复系统值）；右侧竖滑：媒体音量 `setStreamVolume`，不显示系统滑块（固定音量时不可用）；高度 60 % 对应 0–100 %，0 与 100 % 有触感。横滑：预览“12:40 · +0:30”，全宽 = 2:30（mpv-android），不超过片长，松手才跳转；靠近开头向后滑会取消。静止 400 ms：松手前 2×，然后恢复先前速度。每个数值显示在提示胶囊中。与双击一样，不在系统手势区或顶部 5% 条带开始；锁定或 TalkBack 时不可用。尚不能单独关闭（计划 P4 目标 9）。

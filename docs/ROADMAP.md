@@ -288,6 +288,10 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#635 Website: the portrait edit plays by itself](https://github.com/BEKO2210/ordo/pull/635)
+- [\#634 Links: a quick second tap opens the target once](https://github.com/BEKO2210/ordo/pull/634)
+- [\#627 Ordo 1\.5\.1](https://github.com/BEKO2210/ordo/pull/627)
+- [\#628 CI: the Play upload runs the unit tests in parallel, next to the build](https://github.com/BEKO2210/ordo/pull/628)
 - [\#626 Ordo 1\.5\.0](https://github.com/BEKO2210/ordo/pull/626)
 - [\#624 Ordo 1\.4\.2](https://github.com/BEKO2210/ordo/pull/624)
 - [\#625 CI: device tests from e2e/ on GitHub's emulators, started by hand](https://github.com/BEKO2210/ordo/pull/625)
