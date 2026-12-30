@@ -1,7 +1,5 @@
 """German and English feature pages for Ordo."""
 
-from .content import NewIn140
-
 AREAS = {
     "gallery": {
         "de": {
@@ -16,26 +14,19 @@ AREAS = {
                 ("Die Fotos vom Urlaub wiederfinden", [
                     "Öffne auf der Startseite „Bilder“ und suche nach „Juli 2025“ oder „1.7.–10.7.2025“. "
                     "Die Zeitleiste richtet sich nach dem Aufnahmedatum. Fehlt es, zählt die letzte Änderung der Datei.",
-                    NewIn140(
-                        "Im neuen Design stehen große und kleine Bilder nebeneinander. Ein Hochformat kann über "
-                        "mehrere Zeilen reichen, ein Panorama über die ganze Breite. Beim Scrollen bleibt das Datum oben sichtbar."),
+                    "Im neuen Design stehen große und kleine Bilder nebeneinander. Ein Hochformat kann über "
+                    "mehrere Zeilen reichen, ein Panorama über die ganze Breite. Beim Scrollen bleibt das Datum oben sichtbar.",
                     "Du kannst auch einen Teil des Dateinamens eingeben. Weißt du noch, in welchem Ordner die "
                     "Bilder liegen? Unter „Alben“ hat jeder Bildordner sein eigenes Album.",
-                    NewIn140("Wenn du in der Zeitleiste keine Screenshots sehen möchtest, blende das Album in den Galerieeinstellungen aus."),
+                    "Wenn du in der Zeitleiste keine Screenshots sehen möchtest, blende das Album in den Galerieeinstellungen aus.",
                     "Private Bilder kannst du im [verschlüsselten Tresor](vault) ablegen.",
                 ]),
                 ("Das Foto zuschneiden und ein Gesicht aufhellen", [
-                    NewIn140(
-                        "Öffne ein Foto und tippe auf „Bearbeiten“. Unter „Zuschnitt“ ziehst du an einer Ecke "
-                        "oder Kante, um den Rahmen zu vergrößern oder zu verkleinern. Ziehe in der Mitte, um den "
-                        "Rahmen zu verschieben. Wählst du 1:1, bleibt der Ausschnitt quadratisch.",
-                        "Öffne ein Foto und tippe auf „Bearbeiten“. Unter „Zuschnitt“ legst du den Bildausschnitt "
-                        "fest, indem du an den Ecken ziehst."),
-                    NewIn140(
-                        "Wähle im neuen Design „Nur ein Teil“ und dann „Kreis“. Lege den Kreis über das Gesicht "
-                        "und erhöhe die Belichtung. Halte „Vorher“ gedrückt, um das Original zu sehen.",
-                        "Wähle unter „Bereich“ die Option „Radialer Verlauf“. Lege den Verlauf über das Gesicht "
-                        "und erhöhe die Belichtung."),
+                    "Öffne ein Foto und tippe auf „Bearbeiten“. Unter „Zuschnitt“ ziehst du an einer Ecke "
+                    "oder Kante, um den Rahmen zu vergrößern oder zu verkleinern. Ziehe in der Mitte, um den "
+                    "Rahmen zu verschieben. Wählst du 1:1, bleibt der Ausschnitt quadratisch.",
+                    "Wähle im neuen Design „Nur ein Teil“ und dann „Kreis“. Lege den Kreis über das Gesicht "
+                    "und erhöhe die Belichtung. Halte „Vorher“ gedrückt, um das Original zu sehen.",
                     "Für einen hellen Himmel eignet sich ein Verlauf. Mit dem Pinsel kannst du den Umriss selbst "
                     "zeichnen. Über Kurven und HSL stimmst du Kontrast und einzelne Farben im ganzen Bild ab.",
                 ]),
@@ -54,10 +45,8 @@ AREAS = {
                     "vorübergehende Kopien der bearbeiteten Fotos. Unbearbeitete Bilder gehen unverändert mit.",
                     "Mit „Original“ teilst du das vollständige Foto, auch die weggeschnittenen Teile. "
                     "Ordo speichert deine Änderungen getrennt vom Original.",
-                    NewIn140(
-                        "Willst du die bearbeitete Fassung als eigene Datei behalten? Wähle im neuen Editor "
-                        "„Kopie speichern“ oder beim Einfügen der Einstellungen „Auch als Kopien exportieren“.",
-                        "Willst du die bearbeitete Fassung als eigene Datei behalten? Wähle im Editor „Als Kopie exportieren“."),
+                    "Willst du die bearbeitete Fassung als eigene Datei behalten? Wähle im neuen Editor "
+                    "„Kopie speichern“ oder beim Einfügen der Einstellungen „Auch als Kopien exportieren“.",
                 ]),
             ],
             "faq": [
@@ -66,11 +55,9 @@ AREAS = {
                 ("Kann ich ein Foto direkt auf meinem Server bearbeiten?",
                  "Kopiere das Bild zuerst auf dein Gerät. Der Editor öffnet lokale Bilder. Das gilt auch für Fotos, die du aus einem Archiv entpackst."),
                 ("Wie entferne ich den Hintergrund?",
-                 NewIn140(
-                     "Wähle im neuen Editor unter „KI“ die Option „Hintergrund entfernen“. Tippe auf „Freisteller speichern“, um ein PNG mit transparentem Hintergrund zu erhalten. Du brauchst ein 64-Bit-Gerät und beim ersten Mal einen Modell-Download.",
-                     "Wähle im Editor unter „KI“ die Option „Motiv finden“. Tippe auf „Freisteller speichern“, um ein PNG mit transparentem Hintergrund zu erhalten. Du brauchst ein 64-Bit-Gerät und beim ersten Mal einen Modell-Download.")),
+                 "Wähle im neuen Editor unter „KI“ die Option „Hintergrund entfernen“. Tippe auf „Freisteller speichern“, um ein PNG mit transparentem Hintergrund zu erhalten. Du brauchst ein 64-Bit-Gerät und beim ersten Mal einen Modell-Download."),
                 ("Sind ausgeblendete Alben privat?",
-                 NewIn140("Die Galeriesuche findet die Fotos weiterhin. Auch im Dateimanager bleiben sie sichtbar. Für private Bilder gibt es den verschlüsselten Tresor.")),
+                 "Die Galeriesuche findet die Fotos weiterhin. Auch im Dateimanager bleiben sie sichtbar. Für private Bilder gibt es den verschlüsselten Tresor."),
             ],
         },
         "en": {
@@ -86,24 +73,19 @@ AREAS = {
                     "Open Images on the home screen and search for “July 2025” or “1.7.–10.7.2025” for the "
                     "first ten days of July. The timeline uses the date you took each photo. If that’s missing, "
                     "it uses the date the file last changed.",
-                    NewIn140(
-                        "In the New design, the timeline mixes large and small tiles. A portrait can span several "
-                        "rows and a panorama can fill the width of the screen. The date stays at the top as you scroll."),
+                    "In the New design, the timeline mixes large and small tiles. A portrait can span several "
+                    "rows and a panorama can fill the width of the screen. The date stays at the top as you scroll.",
                     "You can also search for part of a file name. If you remember the folder, open Albums. "
                     "Each folder of pictures has its own album.",
-                    NewIn140("To keep screenshots out of your timeline, hide their album in the gallery settings."),
+                    "To keep screenshots out of your timeline, hide their album in the gallery settings.",
                     "You can move private photos to the [encrypted vault](vault).",
                 ]),
                 ("Crop the photo and brighten a backlit face", [
-                    NewIn140(
-                        "Open a photo, tap Edit and choose Crop. Drag any corner or edge to resize the frame. "
-                        "Drag inside it to move the whole frame. For a square crop, choose 1:1 and the frame "
-                        "will stay square as you resize it.",
-                        "Open a photo, tap Edit and choose Crop. Drag the corners to frame the shot."),
-                    NewIn140(
-                        "In the New design, choose “Only a part”, then Circle. "
-                        "Position the circle over the face and raise the exposure. Press and hold Before to see the original.",
-                        "Under Local, choose Radial gradient. Place it over the face and raise the exposure."),
+                    "Open a photo, tap Edit and choose Crop. Drag any corner or edge to resize the frame. "
+                    "Drag inside it to move the whole frame. For a square crop, choose 1:1 and the frame "
+                    "will stay square as you resize it.",
+                    "In the New design, choose “Only a part”, then Circle. "
+                    "Position the circle over the face and raise the exposure. Press and hold Before to see the original.",
                     "Try a gradient to tone down a bright sky, or paint a more precise outline with the brush. "
                     "Curves and HSL let you fine-tune contrast and individual colours across the whole photo.",
                 ]),
@@ -122,10 +104,8 @@ AREAS = {
                     "of the edited pictures for sharing. Unedited photos go through unchanged.",
                     "Choose Original to send the full photo, including anything you cropped out. "
                     "Ordo saves your edits separately from the original.",
-                    NewIn140(
-                        "Want to keep the edited version as a separate file? Choose Save a copy in the new editor "
-                        "or “Also export as copies” when pasting settings onto a group of photos.",
-                        "Want to keep the edited version as a separate file? Choose Export a copy in the editor."),
+                    "Want to keep the edited version as a separate file? Choose Save a copy in the new editor "
+                    "or “Also export as copies” when pasting settings onto a group of photos.",
                 ]),
             ],
             "faq": [
@@ -134,25 +114,28 @@ AREAS = {
                 ("Can I edit a photo on my server?",
                  "Copy the picture to your device first. The editor works with local files. If the photo is inside an archive, extract it first."),
                 ("How do I remove the background?",
-                 NewIn140(
-                     "In the new editor, open AI and choose Remove background. Tap Save cut-out to create a PNG with a transparent background. You’ll need a 64-bit device and a one-time model download.",
-                     "In the editor, open AI and choose Find subject. Tap Save cut-out to create a PNG with a transparent background. You’ll need a 64-bit device and a one-time model download.")),
+                 "In the new editor, open AI and choose Remove background. Tap Save cut-out to create a PNG with a transparent background. You’ll need a 64-bit device and a one-time model download."),
                 ("Are hidden albums private?",
-                 NewIn140("The pictures still appear in gallery searches and in the file manager. Use the encrypted vault for private photos.")),
+                 "The pictures still appear in gallery searches and in the file manager. Use the encrypted vault for private photos."),
             ],
         },
     },
     "music": {
         "de": {
             "title": "Ordo Musik | Offline-Musikplayer für Android",
-            "description": "Höre MP3 und FLAC offline, erstelle Playlists und lies Songtexte im Takt. So stellst du den Equalizer ein und setzt Hörbücher an derselben Stelle fort.",
+            "description": "Spiele nur die ausgewählten Titel ab, leere die Warteschlange und hol sie wieder zurück. Höre MP3 und FLAC offline und passe den Klang an.",
             "heading": "Musik und Hörbücher offline hören",
             "intro": (
                 "Auf dem Heimweg läuft ein Album, abends noch ein Kapitel. Ordo Musik merkt sich deine Stelle "
                 "im Hörbuch, auch wenn du zwischendurch Musik hörst."
             ),
             "sections": [
-                ("Die eigene Musiksammlung öffnen", [
+                ("Nur die ausgewählten Titel abspielen", [
+                    "Halte in Ordo Musik einen Titel gedrückt, markiere die anderen und tippe auf „Abspielen“. "
+                    "Deine Auswahl ersetzt die Warteschlange. Der Pfeil nach unten bringt dich zurück zur Liste, "
+                    "während die Musik weiterläuft.",
+                    "„Warteschlange leeren“ stoppt die Musik und entfernt alle Titel aus der Liste. Solange die "
+                    "Warteschlange geöffnet ist, holst du sie mit „Rückgängig“ an derselben Stelle zurück.",
                     "Stöbere durch Alben und Interpreten oder öffne unter „Ordner“ die Sammlung, wie du sie "
                     "auf dem Handy oder der SD-Karte abgelegt hast. Du kannst direkt aus dem Dateimanager "
                     "einen Titel starten. Die übrigen Titel im Ordner kommen in der angezeigten Reihenfolge "
@@ -165,9 +148,8 @@ AREAS = {
                     "und dann auf „Neue Wiedergabeliste“. Ordo speichert die Liste als M3U8 in Music/Playlists.",
                     "Die Liste enthält die Pfade zu deinen Liedern. Löschst du die Liste, bleiben die Lieder "
                     "erhalten. Willst du beides mitnehmen, [sichere den Ordner mit den Listen und die Musikdateien](vault).",
-                    NewIn140(
-                        "Auch ein Konzertvideo kann auf die Liste. Markiere es in [Ordo Video](video) und wähle "
-                        "„Zur Musikliste hinzufügen…“. Ordo Musik spielt den Ton direkt aus der Videodatei ab."),
+                    "Auch ein Konzertvideo kann auf die Liste. Markiere es in [Ordo Video](video) und wähle "
+                    "„Zur Musikliste hinzufügen…“. Ordo Musik spielt den Ton direkt aus der Videodatei ab.",
                 ]),
                 ("Mit dem Liedtext zum Refrain springen", [
                     "Lege neben Abend.mp3 eine Datei namens Abend.lrc mit Zeitmarken. Tippe im Player auf "
@@ -196,14 +178,18 @@ AREAS = {
         },
         "en": {
             "title": "Ordo Music | Offline music player for Android",
-            "description": "Play MP3 and FLAC files offline, build playlists and follow synced lyrics. Adjust the equalizer and pick up where you left off in an audiobook.",
+            "description": "Play just the songs you select, clear the queue and bring it back with Undo. Listen to MP3 and FLAC offline and adjust the equalizer.",
             "heading": "Listen to music and audiobooks offline",
             "intro": (
                 "An album on the way home, one more chapter before bed. Ordo Music remembers your place in "
                 "each audiobook, even when you listen to music in between."
             ),
             "sections": [
-                ("Browse the music you own", [
+                ("Play just the songs you select", [
+                    "In Ordo Music, press and hold a song, select the others and tap Play. Your selection replaces "
+                    "the queue. Tap the down arrow to go back to the list while the music keeps playing.",
+                    "Clear queue stops playback and removes every track from the queue. While the queue is still "
+                    "open, tap Undo to get the songs back and pick up where you left off.",
                     "Browse by album or artist, or open Folders to see your music the way you arranged it on "
                     "your phone or SD card. Play a song from the file manager and Ordo queues the tracks in "
                     "that folder in the order you see them.",
@@ -215,9 +201,8 @@ AREAS = {
                     "New playlist. Ordo saves an M3U8 file in Music/Playlists.",
                     "The playlist stores the paths to your songs. Deleting the list leaves the songs in place. "
                     "To take both with you, [back up the playlist folder and the music files](vault).",
-                    NewIn140(
-                        "You can include a concert video too. Select it in [Ordo Video](video) and choose "
-                        "“Add to music playlist…”. Ordo Music plays the audio directly from the video file."),
+                    "You can include a concert video too. Select it in [Ordo Video](video) and choose "
+                    "“Add to music playlist…”. Ordo Music plays the audio directly from the video file.",
                 ]),
                 ("Jump to the chorus from the lyrics", [
                     "Put a file of timed lyrics called Evening.lrc in the same folder as Evening.mp3. Tap Lyrics "
@@ -248,10 +233,7 @@ AREAS = {
     "video": {
         "de": {
             "title": "Ordo Video | Android-Videoplayer mit Untertiteln und Cast",
-            "description": NewIn140(
-                "Erstelle Video-Playlists, höre Konzertvideos als Musik und sieh Filme vom Handy oder NAS mit Untertiteln auf Chromecast oder Google TV.",
-                "Spiele Filme vom Handy oder NAS auf Chromecast oder Google TV ab. Passe Untertitel an, wechsle die Tonspur und schau Serien weiter."),
-            "new_sections": (4,),
+            "description": "Spiele mehrere Videos nacheinander ab, wiederhole eines oder alle und speichere Video-Playlists. Sieh Filme mit Untertiteln auf Chromecast oder Google TV.",
             "heading": "Videos vom Handy auf den Fernseher",
             "intro": (
                 "Fang unterwegs eine Folge auf dem Handy an und schau sie zu Hause auf dem Fernseher zu Ende. "
@@ -271,8 +253,7 @@ AREAS = {
                     "Ordnernamen wie „Staffel 1“.",
                     "Tippe unter „Weiterschauen“ auf eine angefangene Folge, um an der letzten Stelle "
                     "einzusteigen. Nach einer abgeschlossenen Folge kann dort die nächste erscheinen.",
-                    NewIn140("Auf dem Handy kannst du das Tempo von halber bis dreifacher Geschwindigkeit einstellen.",
-                             "Auf dem Handy kannst du das Tempo von halber bis doppelter Geschwindigkeit einstellen."),
+                    "Auf dem Handy kannst du das Tempo von halber bis dreifacher Geschwindigkeit einstellen.",
                 ]),
                 ("Untertitel hinzufügen und die Tonspur wechseln", [
                     "Lege Film.de.srt neben Film.mkv und öffne „Untertitel“ im Player. Dort findest du "
@@ -288,9 +269,12 @@ AREAS = {
                     "Mit „Auf diesem Handy weiterschauen“ holst du den Film an der aktuellen Stelle zurück. "
                     "Er bleibt pausiert, bis du wieder auf Wiedergabe tippst.",
                 ]),
-                ("Eine Video-Playlist anlegen oder nur den Ton hören", [
-                    "Halte in der Videobibliothek ein lokales Video gedrückt und markiere weitere. "
-                    "Wähle im Menü „Zur Wiedergabeliste …“ und dann „Neue Wiedergabeliste“. Gib der Liste "
+                ("Mehrere Videos nacheinander abspielen", [
+                    "Halte in Ordo Video ein Video gedrückt und markiere weitere. Tippe auf „Abspielen“. "
+                    "Die Videos laufen nacheinander. Mit der Wiederholen-Taste wiederholst du alle Videos, "
+                    "nur das aktuelle oder schaltest die Wiederholung aus.",
+                    "Willst du die Auswahl für später behalten? Wähle für Videos auf deinem Gerät im Menü "
+                    "„Zur Wiedergabeliste …“ und dann „Neue Wiedergabeliste“. Gib der Liste "
                     "einen Namen. Ordo speichert sie als M3U8-Datei in Movies/Playlists.",
                     "Öffne unter „Wiedergabelisten“ deine Liste und wähle „Wiedergabeliste sortieren“. Ziehe "
                     "die Einträge in die gewünschte Reihenfolge und tippe auf „Speichern“. Mit „Zufällig“ "
@@ -313,10 +297,7 @@ AREAS = {
         },
         "en": {
             "title": "Ordo Video | Android video player with subtitles and Cast",
-            "description": NewIn140(
-                "Build video playlists, listen to concert videos as music and watch films from your phone or NAS with subtitles on Chromecast or Google TV.",
-                "Watch films from your phone or NAS on Chromecast or Google TV. Adjust subtitles, change audio tracks and pick up a series where you left off."),
-            "new_sections": (4,),
+            "description": "Play several videos in a row, repeat one or all and save video playlists. Watch films with subtitles on Chromecast or Google TV.",
             "heading": "Play videos from your phone on TV",
             "intro": (
                 "Start an episode on the train and finish it on the sofa. Ordo Video picks up at the same "
@@ -335,8 +316,7 @@ AREAS = {
                     "names such as “Season 1”.",
                     "Tap an unfinished episode under Continue watching to go straight to where you left off. "
                     "When you finish an episode, Ordo can suggest the next one there.",
-                    NewIn140("On your phone, you can adjust playback speed from 0.5× to 3×.",
-                             "On your phone, you can adjust playback speed from 0.5× to 2×."),
+                    "On your phone, you can adjust playback speed from 0.5× to 3×.",
                 ]),
                 ("Add subtitles and switch audio tracks", [
                     "Put Film.en.srt alongside Film.mkv, then open Subtitles in the player. You’ll also see "
@@ -352,9 +332,11 @@ AREAS = {
                     "Choose “Watch on this phone” to bring the film back to your phone at the same point. "
                     "It stays paused until you tap Play.",
                 ]),
-                ("Make a video playlist or listen to the audio", [
-                    "In Ordo Video, press and hold a video stored on your device, then select the others. "
-                    "Open the menu, choose “Add to playlist…” and tap New playlist. Give it a name. "
+                ("Play several videos in a row", [
+                    "In Ordo Video, press and hold a video, select the others and tap Play. They play one after "
+                    "another. Tap the repeat button to repeat the whole selection, repeat the current video or turn repeat off.",
+                    "Want to save the selection for later? For videos on your device, open the menu, "
+                    "choose “Add to playlist…” and tap New playlist. Give it a name. "
                     "Ordo saves it as an M3U8 file in Movies/Playlists.",
                     "Find your list under Playlists and choose Reorder playlist. Drag the videos into the "
                     "order you want and tap Save. To play them in a random order, tap Shuffle.",
@@ -425,7 +407,7 @@ AREAS = {
                 ("Kann ich mit „Verschiebe sie“ auf eine frühere Suche verweisen?",
                  "Ordo merkt sich frühere Aufträge nicht. Nenne die Dateien und Ordner im neuen Befehl erneut oder markiere die Treffer direkt in der Dateiliste."),
                 ("Welches Gerät brauche ich für KI-Befehle?",
-                 "Ordo prüft, ob dein Gerät einen 64-Bit-Arm-Prozessor mit Armv8.2-Dot-Product-Unterstützung und mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) hat. Für die Einrichtung brauchst du je nach Arbeitsspeicher rund 3 bis 5,7 GB freien Speicher. Nach dem einmaligen Download von 1,2 bis 2,6 GB laufen die Befehle offline."),
+                 "Ordo prüft, ob dein Gerät einen 64-Bit-Arm-Prozessor mit Armv8.2-Dot-Product-Unterstützung und mindestens 8 GB RAM hat. Für die Einrichtung brauchst du je nach Arbeitsspeicher rund 3 bis 5,7 GB freien Speicher. Nach dem einmaligen Download von 1,2 bis 2,6 GB laufen die Befehle offline."),
             ],
         },
         "en": {
@@ -476,7 +458,7 @@ AREAS = {
                 ("Can I say “Move them” after a search?",
                  "Ordo doesn’t remember earlier requests. Name the files and folders again in the new command or select the results directly in the file list."),
                 ("What kind of phone do I need for AI commands?",
-                 "Ordo checks for a 64-bit Arm processor with Armv8.2 dot-product support and at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB). You’ll need about 3 to 5.7 GB of free storage during setup, depending on your memory. After a one-time download of 1.2 to 2.6 GB, commands work offline."),
+                 "Ordo checks for a 64-bit Arm processor with Armv8.2 dot-product support and at least 8 GB of RAM. You’ll need about 3 to 5.7 GB of free storage during setup, depending on your memory. After a one-time download of 1.2 to 2.6 GB, commands work offline."),
             ],
         },
     },

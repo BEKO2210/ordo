@@ -56,16 +56,23 @@ def home(p):
 <div class="copy">
 <h2>{t("Was nimmt so viel Platz weg?", "Where did all that space go?")}</h2>
 <p>{t("Schau nach, welche Ordner den Speicher füllen. Ordo findet doppelte Dateien, große Videos und alte Downloads auf dem Handy, der SD-Karte oder dem USB-Stick.", "See which folders take up the most room. Find duplicate files, large videos and old downloads on your phone, SD card or USB drive.")}</p>
-<p>{p.release_label()}{t("Mit einem Tipp aufs Haus kommst du aus jedem Ordner zurück zur Startseite. Dort erkennst du deine letzten Dateien an den größeren Vorschaubildern im neuen Design.", "Tap the house in any folder to get back home. The new design gives you larger previews of your recent files.")}</p>
+<p>{t("Mit einem Tipp aufs Haus kommst du aus jedem Ordner zurück zur Startseite. Dort erkennst du deine letzten Dateien an den größeren Vorschaubildern im neuen Design.", "Tap the house in any folder to get back home. The new design gives you larger previews of your recent files.")}</p>
 {p.more("media", t("Dateien suchen und sortieren", "Find and organize files"))}
+</div></section>
+<section class="trust" id="pdf-text"><div class="wrap space">
+<div><h2>Ordo PDF</h2>
+<p>{t("Tippe auf eine PDF-Datei, um sie im Betrachter zu öffnen. Suche eine Adresse, halte ein Wort gedrückt und kopiere die ganze Zeile. Zum Lesen im Vollbild tippst du auf die Seite.", "Tap a PDF to open it in the viewer. Search for an address, press and hold a word, then select and copy the whole line. Tap the page to read in full screen.")}</p>
+<a class="more" href="{p.href('media')}#{t('dokumente','documents')}">{t("PDFs lesen und Notizen schreiben", "Read PDFs and write notes")}{icon("arrow")}</a></div>
+<div><h2>Ordo Text</h2>
+<p>{t("Füge die Adresse in deine Reisenotizen ein. Ordo Text ist eine eigene App für Notizen, Listen und Code. Sie sichert deinen Entwurf beim Tippen. Auch nach einem Absturz findest du ihn unter „Nicht gespeichert“.", "Paste the address into your travel notes. Ordo Text is a separate app for notes, lists and code. It saves your draft as you type. Even after a crash, you’ll find it under “Not saved”.")}</p></div>
 </div></section>
 <section class="ink" id="{t("ki","ai")}"><div class="wrap duo space command">
 <div class="copy">
 <h2>{t("Ein Satz für neun Fotos.", "Move nine photos in one sentence.")}</h2>
 <p>{t("Tippe oder diktiere einen Satz. Ordos KI zeigt dir die passenden Dateien. Prüfe die Liste und bestätige erst dann. Du kannst den Schritt rückgängig machen.", "Type a sentence or dictate it. Ordo’s AI shows you which files it found. Check the list before you confirm. You can undo the move.")}</p>
 {p.more("ai", t("So funktionieren KI-Befehle", "How AI commands work"))}
-<p class="small">{t("Optional. Du brauchst ein 64-Bit-Arm-Handy, mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) und einmal 1,2 bis 2,6 GB für den Download. Danach läuft die KI offline.", "Optional. You’ll need a 64-bit Arm phone, at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB) and a one-time download of 1.2 to 2.6 GB. After that, commands work offline.")} {p.link("offline", t("Alle Voraussetzungen", "Check phone requirements"))}</p>
-</div><div class="simulation">{commands(bool(p.i))}{p.design_label()}</div>
+<p class="small">{t("Optional. Du brauchst ein 64-Bit-Arm-Handy, mindestens 8 GB RAM und einmal 1,2 bis 2,6 GB für den Download. Danach läuft die KI offline.", "Optional. You’ll need a 64-bit Arm phone, at least 8 GB of RAM and a one-time download of 1.2 to 2.6 GB. After that, commands work offline.")} {p.link("offline", t("Alle Voraussetzungen", "Check phone requirements"))}</p>
+</div><div class="simulation">{commands(bool(p.i))}</div>
 </div></section>
 <section class="wrap space photos" id="{t("bilder","photos")}">
 <div class="copy">
@@ -75,7 +82,7 @@ def home(p):
 {p.more("gallery")}
 <a class="more" href="{p.href('gallery')}#{t('werkzeuge','tools')}">{t("Was die KI mit Fotos macht", "See what AI can do with photos")}{icon("arrow")}</a>
 </div>
-<div class="pair">{p.shot("gallery")}{p.shot("editor-curves")}{p.design_label()}</div>
+<div class="pair">{p.shot("gallery")}{p.shot("editor-curves")}</div>
 </section>
 {portrait(p)}
 <div class="theatre"><div class="wrap space">
@@ -83,14 +90,14 @@ def home(p):
 {equalizer(p)}
 <div class="copy">
 <h2>{t("Vom ersten Takt bis zum letzten Kapitel.", "From the first beat to the last chapter.")}</h2>
-<p>{t("Spiel ein Album aus deiner Sammlung ab. Lies den Songtext im Takt mit oder passe den Klang an deine Kopfhörer an. Beim Hörbuch merkt sich Ordo, wo du aufgehört hast.", "Play an album from your collection. Follow the lyrics in time or tune the sound for your headphones. Switch to an audiobook and pick up where you left off.")}</p>
+<p>{t("Markiere deine Lieblingslieder und tippe auf „Abspielen“. Ordo spielt nur die ausgewählten Titel. Lies den Liedtext im Takt mit oder passe den Klang an deine Kopfhörer an. Beim Hörbuch merkt sich Ordo deine Stelle.", "Select your favourite songs and tap Play. Ordo plays just those tracks. Follow the lyrics in time or tune the sound for your headphones. For audiobooks, Ordo remembers where you left off.")}</p>
 {p.more("music", t("Ordo Musik entdecken", "Explore Ordo Music"))}
 </div></section>
 <section class="cinema" id="video">
 <div class="copy">
 <h2>{t("Auf dem Handy anfangen. Am TV weiterschauen.", "Start on your phone. Finish on your TV.")}</h2>
 <p>{t("Öffne einen Film vom Handy oder Heimserver. Wähle die Tonspur, passe Untertitel an und schau über Chromecast oder Google TV an derselben Stelle weiter.", "Play a film from your phone or home server. Pick a soundtrack, adjust subtitles and carry on where you left off on Chromecast or Google TV.")}</p>
-<p>{p.release_label()}{t("Stell Konzertvideos in einer Playlist zusammen. Unterwegs kannst du die Liste auch als Musik hören.", "Make a playlist of concert videos. On the way home, listen to the same set in the music player.")}</p>
+<p>{t("Wähle mehrere Videos aus und spiele sie nacheinander ab. Du kannst ein Video oder die ganze Auswahl wiederholen.", "Select several videos to play them in a row. Repeat one video or the whole selection.")}</p>
 {p.more("video", t("Videos auf den TV bringen", "Play and cast videos"))}
 </div>{television(p)}</section>
 </div></div>

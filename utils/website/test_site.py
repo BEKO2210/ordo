@@ -127,7 +127,6 @@ class SiteTest(unittest.TestCase):
                 self.assertIn(check.BASE + site.ROUTES[entry["area"]][i],
                               {urljoin(url, href) for href in links})
 
-    @patch.object(site, "RELEASED", "1.4.0")
     def test_all_clips_then_disable(self):
         for entry in self.entries:
             self.install(entry)
@@ -140,33 +139,6 @@ class SiteTest(unittest.TestCase):
             self.assert_publication([])
         self.assertEqual(self.entries, site.available_videos(self.docs))
 
-    @patch.object(site, "RELEASED", "1.3.10")
-    def test_clips_before_launch_label_the_feature_or_the_design(self):
-        expected = []
-        for entry in self.entries:
-            self.install(entry)
-            video = dict(entry)
-            for lang, label in (("de", "Mit 1.4.0"), ("en", "Coming with 1.4.0")):
-                title, desc = entry[lang]
-                if entry["slug"] not in {"crop", "show-in-folder", "home-from-anywhere",
-                                         "gallery-bento", "video-playlist", "pdf"}:
-                    label = "Design · " + label
-                video[lang] = [title, f"{label}. {desc}"]
-            expected.append(video)
-        self.assert_publication(expected)
-        for i, lang in enumerate(site.LANGS):
-            proof = (self.docs / site.ROUTES["proof"][i]).read_text(encoding="utf-8")
-            for video in expected:
-                clip = proof.split(f'<article id="{video["slug"]}">', 1)[1].split("</article>", 1)[0]
-                label, description = video[lang][1].split(". ", 1)
-                if label.startswith("Design"):
-                    self.assertNotIn("release-label", clip)
-                    self.assertIn("preview-note", proof)
-                else:
-                    self.assertIn(f">{label}</small>", clip)
-                self.assertIn(f"<p>{description}</p>", clip)
-
-    @patch.object(site, "RELEASED", "1.4.0")
     def test_only_complete_nonempty_pairs_then_withdraw_last_clip(self):
         ready, incomplete = self.entries[:2]
         self.install(ready)
@@ -181,80 +153,38 @@ class SiteTest(unittest.TestCase):
         (self.media / (ready["slug"] + ".webp")).unlink()
         self.assert_publication([])
 
-    def test_switch_updates_pages_metadata_and_llms_together(self):
-        for released in ("1.3.10", "1.4.0"):
-            with self.subTest(released=released), patch.object(site, "RELEASED", released):
-                self.assert_publication([])
-                self.assert_release_summary(released)
-                for i, lang in enumerate(site.LANGS):
-                    with self.subTest(lang=lang):
-                        self.assert_released_pages(released, i)
+    def test_current_features_and_no_preview_labels(self):
+        self.generate()
+        for i, lang in enumerate(site.LANGS):
+            pages = {}
+            for key, paths in site.ROUTES.items():
+                if key == "proof":
+                    continue
+                page = self.docs / paths[i]
+                if key == "home":
+                    page /= "index.html"
+                html = page.read_text(encoding="utf-8")
+                self.assertNotRegex(html, r"release-label|preview-note|(?:Mit|Kommt mit|Coming with) [0-9]+\.")
+                pages[key] = html
 
-    def assert_release_summary(self, released):
-        preview = released == "1.3.10"
-        llms = (self.docs / "llms.txt").read_text(encoding="utf-8")
-        self.assertIn(f"## Ordo {released} on Google Play", llms)
-        heading = "## Coming with 1.4.0" if preview else "## New in 1.4.0"
-        current, updates = llms.split(heading)
-        self.assertIn("Edited or Original", current)
-        for term in ("larger previews", "large and small tiles", "move it", "One tap on Home",
-                     "scrolls gently", "video playlists", "Play as music", "dark pages", "3×"):
-            self.assertNotIn(term, current)
-            self.assertIn(term, updates)
-        if not preview:
-            self.assertNotIn("Coming with", llms)
-
-    def assert_released_pages(self, released, i):
-        preview = released == "1.3.10"
-        label = ("Mit 1.4.0", "Coming with 1.4.0")[i]
-        heads, bodies = {}, {}
-        for key in site.ROUTES:
-            if key == "proof":
-                continue
-            page = self.docs / site.ROUTES[key][i]
-            if page.is_dir():
-                page /= "index.html"
-            html = page.read_text(encoding="utf-8")
-            heads[key], bodies[key] = html.split("</head>", 1)
-            self.assertNotIn("NewIn140(", html)
-            if preview and key in ("home", "alternative", "privacy", "imprint", "tests", "about"):
-                self.assertNotIn("1.4.0", heads[key])
-            elif preview:
-                self.assertRegex(heads[key], rf'<meta property="og:image:alt" content="[^"]*\(Design · {re.escape(label)}\)">')
-                self.assertEqual(1, heads[key].count("1.4.0"))
-            else:
-                self.assertNotIn("release-label", html)
-                self.assertNotIn(label, html)
-
-        home = self.docs / site.ROUTES["home"][i] / "index.html"
-        graph = json.loads(RenderedPage(home).structured[0])["@graph"]
-        app, = [v for v in graph if v["@type"] == "SoftwareApplication"]
-        self.assertEqual(released, app["softwareVersion"])
-        self.assertIn(("Version ", "version ")[i] + released, bodies["home"])
-        self.assertIn(released, heads["news"])
-        self.assertEqual(released, re.search(r'<h3 class="num">([^<]+)', bodies["news"]).group(1))
-        self.assertEqual(not preview, ("Video-Playlists", "video playlists")[i] in heads["video"])
-        self.assertIn("Movies/Playlists", bodies["video"])
-        if preview:
-            for text in (("Mit einem Tipp aufs Haus", "Tap the house")[i],
-                         ("Stell Konzertvideos", "Make a playlist of concert videos")[i]):
-                self.assertIn(f'<small class="release-label">{label}</small> {text}', bodies["home"])
-            self.assertIn('class="preview-note"', bodies["home"])
-            self.assertNotIn('design-label', bodies["home"])
-            self.assertIn(f'<section id="part-5"><small class="release-label">{label}</small>', bodies["video"])
-            self.assertRegex(bodies["video"], f'<a href="#part-5">[^<]*<small class="release-label">{re.escape(label)}</small>\\s*</a>')
-
-        self.assertEqual(preview, ("Radialer Verlauf", "Radial gradient")[i] in bodies["gallery"])
-        for text in (heads["gallery"], bodies["gallery"]):
-            self.assertEqual(not preview, ("ausgeblendete Alben", "hidden albums")[i] in text)
-            self.assertEqual(preview, ("Motiv finden", "Find subject")[i] in text)
-        self.assertIn(("Im Ordner zeigen", "Show in folder")[i], bodies["media"])
-        for text in (("scrollt sanft", "scrolls gently"), ("große und kleine Kacheln", "large and small tiles"),
-                     ("Kanten des Rahmens", "resize the crop frame"), ("Als Musik abspielen", "Play as music"),
-                     ("dunkle Seiten", "dark pages")):
-            self.assertEqual(not preview, text[i] in bodies["media"], text)
-        self.assertEqual(not preview, ("Videos auch als Musik", "Play videos as music")[i] in bodies["alternative"])
-        self.assertEqual(not preview, ("Zur Musikliste hinzufügen", "Add to music playlist")[i] in bodies["music"])
+            for key in ("home", "media"):
+                self.assertIn("Ordo Text", pages[key])
+                self.assertIn("Ordo PDF", pages[key])
+            self.assertIn(("Betrachter Ordo PDF", "Ordo PDF viewer")[i], pages["media"])
+            self.assertIn(("Nicht gespeichert", "Not saved")[i], pages["media"])
+            self.assertIn(("Warteschlange leeren", "Clear queue")[i], pages["music"])
+            self.assertIn(("nur die ausgewählten Titel", "just those tracks")[i], pages["home"])
+            self.assertIn(("nacheinander", "in a row")[i], pages["video"])
+            self.assertIn("Movies/Playlists", pages["video"])
+            for text in pages["gallery"].split("</head>"):
+                self.assertIn(("ausgeblendete Alben", "hidden albums")[i], text)
+                self.assertNotIn(("Motiv finden", "Find subject")[i], text)
+            for pair in (("Im Ordner zeigen", "Show in folder"), ("scrollt sanft", "scrolls gently"),
+                         ("große und kleine Kacheln", "large and small tiles"), ("Kanten des Rahmens", "resize the crop frame"),
+                         ("Als Musik abspielen", "Play as music"), ("dunkle Seiten", "dark pages")):
+                self.assertIn(pair[i], pages["media"])
+            self.assertIn(("Videos auch als Musik", "Play videos as music")[i], pages["alternative"])
+            self.assertIn(("Zur Musikliste hinzufügen", "Add to music playlist")[i], pages["music"])
 
     def test_check_reports_stale_output_without_writing(self):
         self.generate()
