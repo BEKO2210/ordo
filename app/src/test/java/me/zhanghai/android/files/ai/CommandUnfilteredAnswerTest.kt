@@ -182,6 +182,46 @@ class CommandUnfilteredAnswerTest {
         assertTrue("only $carried of ${carried + asked} carried out", carried > 3 * asked)
     }
 
+    /** Screenshots and voice messages as the exception are the ones that stay, not the ones meant, and nothing to ask about. */
+    @Test
+    fun anExceptionForScreenshotsOrVoiceMessagesStaysAnException() {
+        for (name in listOf("Screenshot_20260301.png", "PTT-20260301-WA0001.opus")) file("Ablage/$name")
+        val all = File(root, "Ablage").list()!!.toSet()
+        val pictures = setOf("foto.jpg", "Screenshot_20260301.png")
+        val audio = setOf("lied.mp3", "PTT-20260301-WA0001.opus")
+        val wrong = mutableListOf<String>()
+        fun check(text: String, action: String, allowed: Set<String>, needed: Set<String>) {
+            val got = preview(text, answer(action, "Ablage", if (action == "delete") "" else "Documents"))?.second
+            // a delete with "ohne", "without" or "not" is asked back as every delete with a negation (CommandCheck)
+            if (got == null && action == "delete" && Regex("ohne|without|not ").containsMatchIn(text)) return
+            if (got == null || !allowed.containsAll(got) || !got.containsAll(needed)) wrong += "$text: $got"
+        }
+        for ((spared, words) in listOf(
+            pictures to listOf("außer Screenshots" to "except screenshots", "außer den Screenshots" to "except for the screenshots",
+                "außer Bildschirmfotos" to "without the screenshots", "ohne die Screenshots" to "but not the screenshots",
+                "bis auf die Screenshots" to "other than screenshots", "außer PDFs und Screenshots" to "except PDFs and screenshots"),
+            audio to listOf("außer Sprachnachrichten" to "except voice messages", "außer den Sprachnachrichten" to "except the voice notes",
+                "ohne die Sprachmemos" to "without voice memos", "bis auf die Sprachnachrichten" to "but not the voice messages"),
+        )) for ((de, en) in words) {
+            val kept = if ("PDF" in de) spared + setOf("telekom_rechnung.pdf", "handbuch.pdf") else spared
+            for (text in listOf("Lösche alles in Ablage $de", "Lösche alle Dateien $de in Ablage", "Delete everything in Ablage $en", "Delete all files $en in Ablage")) {
+                check(text, "delete", all - kept, all - kept)
+            }
+            for (text in listOf("Verschiebe alle Dateien $de aus Ablage nach Documents", "Move all files $en from Ablage to Documents")) {
+                check(text, "move", all - kept, all - kept)
+            }
+            // a copy leaves the photos out as little as it can: only what is called a screenshot
+            for (text in listOf("Kopiere alle Dateien $de aus Ablage nach Documents", "Copy all files $en from Ablage to Documents")) {
+                check(text, "copy", all - kept + (if (spared === pictures) setOf("foto.jpg") else emptySet()),
+                    all - kept + (if (spared === pictures) setOf("foto.jpg") else emptySet()))
+            }
+        }
+        for (text in listOf("Lösche alle Bilder in Ablage außer Screenshots", "Delete all pictures in Ablage except screenshots")) {
+            check(text, "delete", setOf("foto.jpg"), setOf("foto.jpg"))
+        }
+        assertTrue("${wrong.size} wrong:\n" + wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
     /** Two folders that read the same: which one is meant is the user's to say; the whole path says it. */
     @Test
     fun aTwinOfTheFolderIsAskedAbout() {

@@ -158,13 +158,25 @@ internal object CommandNetPlan {
 
     /**
      * The net takes "screenshots" for pictures and "voice messages" for audio or for nothing: right in their own folders, but in
-     * Download every photo would go. There only what is called a screenshot counts, and a voice message is asked about.
+     * Download every photo would go. There only what is called a screenshot counts, and a voice message is asked about. As an
+     * exception ("außer Screenshots") the net's wide reading spares more than said, which is right for a delete or a move; a
+     * copy would leave the photos out without a word, so there only what is called a screenshot stays behind.
      */
     private fun onlyThatKind(said: String, outcome: NetOutcome, count: (CommandPlan) -> Int): NetOutcome {
         val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
         if (plan.action !in setOf("move", "copy", "delete")) return outcome
-        val rest = listOf(plan.source, plan.destination).map { it.substringAfterLast('/') }.filter { it.isNotEmpty() }
+        val all = listOf(plan.source, plan.destination).map { it.substringAfterLast('/') }.filter { it.isNotEmpty() }
             .fold(said) { t, name -> t.replace(name, " ", ignoreCase = true) }
+        val spared = SPARED.find(all)?.value.orEmpty()
+        val sparedWord = (SCREENSHOTS.find(spared) ?: VOICE.find(spared))?.value
+        val rest = if (sparedWord == null) all else SPARED.replace(all, " ")
+        val none = plan.kinds.any { it in plan.excludeKinds }  // "all pictures except screenshots"
+        if (sparedWord != null && (plan.action == "copy" || none)) {
+            val named = plan.copy(excludeKinds = plan.excludeKinds - "image", excludeTerms = plan.excludeTerms + "screenshot")
+            if (SCREENSHOTS.containsMatchIn(spared) && !PICTURES.containsMatchIn(SCREENSHOTS.replace(spared, "")) &&
+                count(named) < count(named.copy(excludeTerms = plan.excludeTerms))) return outcome.copy(plan = named)
+            if (none) return NetOutcome.Ask("uncovered", listOf(sparedWord))
+        }
         val place = plan.source.lowercase()
         SCREENSHOTS.find(rest)?.takeIf { !SCREENSHOTS.containsMatchIn(place) && !SCREENSHOTS.containsMatchIn((plan.nameTerms + plan.textTerms).joinToString(" ")) }?.let {
             val named = plan.copy(nameTerms = plan.nameTerms + "screenshot")
@@ -174,6 +186,12 @@ internal object CommandNetPlan {
         return outcome
     }
 
+    /** An exception up to the screenshots or voice messages in it: "außer PDFs und den Screenshots". */
+    private val SPARED = Regex(
+        CommandNetLexicon.EXCL + "\\s+(?:(?:for|the|my|all|any|den|die|der|das|meine[nr]?|allen?|\\S+?(?:,| und| oder| and| or))\\s+)*" +
+            "(?:(?:screenshot|bildschirmfoto)s?|(?:sprach|voice)[ -]?(?:nachricht|message|memo|note|notiz)\\p{L}*)", RegexOption.IGNORE_CASE
+    )
+    private val PICTURES = Regex("foto|photo|bild|picture|image", RegexOption.IGNORE_CASE)
     private val SCREENSHOTS = Regex("(?:screenshot|bildschirmfoto)s?", RegexOption.IGNORE_CASE)
     private val VOICE = Regex("(?:sprach|voice)[ -]?(?:nachricht|message|memo|note|notiz)\\p{L}*", RegexOption.IGNORE_CASE)
     private val VOICE_PLACE = listOf("whatsapp audio", "whatsapp voice", "voice", "sprach", "recording", "aufnahme")
@@ -471,7 +489,10 @@ internal object CommandNetPlan {
      * net gets the words it reads that way ("the last 30 days"); a folder of that name keeps its name.
      */
     private fun rolling(text: String, folders: List<String>): String {
-        val year = outsideFolders(text, folders, YEAR_START) { m -> if (m.value.startsWith("seit", true)) "aus diesem Jahr" else "from this year" }
+        // The net knows this word for the folder, not for the files in it, and the English one for a place, not as an exception.
+        val screens = outsideFolders(text, folders, SCREEN_PHOTO) { "Screenshots" }
+            .let { t -> outsideFolders(t, folders, SPARED_VOICE) { it.groupValues[1] + "Sprachnachrichten" } }
+        val year = outsideFolders(screens, folders, YEAR_START) { m -> if (m.value.startsWith("seit", true)) "aus diesem Jahr" else "from this year" }
         val plain = outsideFolders(year, folders, POSSESSIVE) { m -> m.groupValues[1] + m.groupValues[2] }
         // The net reads "vor 2026" as the year 2026, "nach 2025" as 2025, "vor mehr als 3 Wochen" as nothing and "up to 5 MB" as
         // 5 MB and more: a delete took exactly the files to keep. Said in the words it reads right. "nach 2025" is a time
@@ -521,6 +542,11 @@ internal object CommandNetPlan {
         RegexOption.IGNORE_CASE
     )
 
+    private val SPARED_VOICE = Regex(
+        "((?<!\\p{L})(?:except(?: for)?|excluding|other than|apart from|but not|without)(?: (?:the|my|all|any|\\S+?(?:,| and| or)))* )voice ?(?:message|note|memo)s?(?!\\p{L})",
+        RegexOption.IGNORE_CASE
+    )
+    private val SCREEN_PHOTO = Regex("(?<!\\p{L})bildschirmfotos?(?!\\p{L})", RegexOption.IGNORE_CASE)
     private val BEFORE_YEAR = Regex("(?<!\\p{L})vor (?:dem Jahr )?((?:19|20)\\d\\d)(?![\\p{L}\\d.])", RegexOption.IGNORE_CASE)
     private val AFTER_YEAR = Regex("(?<!\\p{L})nach (?:dem Jahr )?((?:19|20)\\d\\d)(?![\\p{L}\\d.])", RegexOption.IGNORE_CASE)
     private val GOES_TO = Regex("(?<!\\p{L})\\p{L}*(?:schieb|kopier|pack|beweg|tu|räum|sortier|ordne|leg)\\p{L}*", RegexOption.IGNORE_CASE)
