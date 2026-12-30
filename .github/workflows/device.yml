@@ -149,7 +149,7 @@ jobs:
           while sleep 10; do timeout 20 adb -s emulator-5554 exec-out screencap -p > "$OUT/screen/$(date +%H%M%S).png"; done &
           set -o pipefail; code=0
           timeout 2400 "e2e/$SCRIPT.sh" emulator-5554 2>&1 | tee "$OUT/$SCRIPT.log" || code=${PIPESTATUS[0]}
-          kill $!
+          kill $! || true
           # A script that does not fit this Android version says SKIP and ends well: nothing was tested then.
           [ "$code" != 0 ] || grep -q '^PASS' "$OUT/$SCRIPT.log" || { echo "::error::Nothing was tested"; code=1; }
           exit "$code"

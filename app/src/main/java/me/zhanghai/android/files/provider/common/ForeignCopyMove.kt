@@ -177,6 +177,7 @@ internal object ForeignCopyMove {
             }
             InPlaceWriteJournal.withReservation(source) {
                 var canRollBack = false
+                var isTried = false
                 try {
                     val recycled = LinuxCopyMove.withLocalNameLock(source) {
                         val current = FileSnapshot.read(source)
@@ -189,6 +190,7 @@ internal object ForeignCopyMove {
                             else matchesMoveSource(source, sourceState, current, target, published, staged.verifiedSize)
                         canRollBack = true
                         if (!unchanged) throw FileInUseException(source.toString())
+                        isTried = true
                         source.delete()
                         null
                     }
@@ -204,7 +206,7 @@ internal object ForeignCopyMove {
                 } catch (e: Exception) {
                     if (canRollBack && targetWasFree && (e is IOException || e is UnsupportedOperationException)) {
                         removeCopyIfSafe(source, target, published, e, sourceUnchanged = {
-                            sourceState.sameIdentity(source, FileSnapshot.read(source))
+                            sourceState.isStill(source, FileSnapshot.read(source), isTried && e !is AccessDeniedException)
                         })
                     }
                     throw e
@@ -354,8 +356,8 @@ internal object ForeignCopyMove {
 
     /** Capture the published name before checking or attempting to delete the source. */
     internal fun rollbackFor(
-        source: Path, target: Path, first: FileSnapshot?, sourceUnchanged: () -> Boolean = { true },
-        read: () -> BasicFileAttributes
+        source: Path, target: Path, first: FileSnapshot?,
+        readSource: () -> FileSnapshot = { FileSnapshot.read(source) }, read: () -> BasicFileAttributes
     ): Rollback {
         transfer.remove()
         val written = first?.let { it.verifiedSize ?: throw FileInUseException(source.toString()) }
@@ -366,7 +368,9 @@ internal object ForeignCopyMove {
             published.checkIdentity(target, snapshot())
         }
         return Rollback(target, published, ::snapshot) { cause ->
-            removeCopyIfSafe(source, target, published, cause, sourceUnchanged, ::snapshot)
+            removeCopyIfSafe(source, target, published, cause, {
+                first != null && first.isStill(source, readSource(), cause !is AccessDeniedException)
+            }, ::snapshot)
         }
     }
 

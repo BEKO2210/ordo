@@ -552,6 +552,8 @@ class DocumentMoveTest {
             .readAttributes(java8.nio.file.attribute.BasicFileAttributes::class.java)
         for (isRefused in listOf(false, true)) for (isSameServer in listOf(false, true)) {
             source.writeText("copied")
+            server.beforeDelete = {}
+            server.afterDelete = {}
             val target = File(if (isSameServer) directory else inner, "$isRefused.txt")
             val failure = if (isRefused) java8.nio.file.AccessDeniedException(source.path) else IOException("Connection lost")
             if (isSameServer) {

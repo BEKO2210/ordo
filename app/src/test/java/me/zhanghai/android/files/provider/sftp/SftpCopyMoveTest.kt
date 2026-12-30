@@ -152,7 +152,7 @@ class SftpCopyMoveTest {
     }
 
     @Test(timeout = 10_000)
-    fun aChangedSourceIsKeptAndItsStaleCopyIsRemoved() {
+    fun aChangedSourceIsKeptAndSoIsItsCopy() {
         var size = 3L
         every { Client.lstat(source) } answers {
             FileAttributes.Builder().withType(FileMode.Type.REGULAR).withPermissions(0x1a4).withSize(size).build()
@@ -182,6 +182,7 @@ class SftpCopyMoveTest {
         assertThrows(FileInUseException::class.java) { SftpCopyMove.move(source, target, replace) }
 
         verify(exactly = 0) { Client.remove(source) }
-        verify(exactly = 1) { target.fileSystem.provider().delete(target) }
+        // The path is all the server knows: this may be another file, and the copy the last one of the first.
+        verify(exactly = 0) { target.fileSystem.provider().delete(target) }
     }
 }

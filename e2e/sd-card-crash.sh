@@ -62,7 +62,7 @@ case $3 in
         kill -STOP "$pid"
         cd /
         sm unmount "$6" &
-        while grep -q "$1" /proc/mounts || grep -q "/mnt/media_rw/${1#/mnt/media_rw/}" /proc/mounts || grep -q "${7}" /proc/mounts; do
+        while grep -q "$7" /proc/mounts; do
             kill -CONT "$pid" 2>/dev/null; sleep 0.01; kill -STOP "$pid" 2>/dev/null; sleep 0.2
             [ "$(date +%s)" -lt "$5" ] || break
         done
