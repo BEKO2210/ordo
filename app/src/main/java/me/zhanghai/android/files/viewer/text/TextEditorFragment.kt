@@ -185,7 +185,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
             launch { viewModel.takenDraft.collect { takeDraft() } }
-            launch { viewModel.isTaking.collect { onLocked(it) } }
+            launch { viewModel.isTaking.collect { applyLock() } }
             launch { viewModel.offeredDrafts.collect { offerDrafts(it) } }
             launch {
                 viewModel.draftNotice.collect { notice ->
@@ -702,8 +702,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun takeDraft() {
         if (viewModel.textState.value is DataState.Loading) return
         val draft = viewModel.takenDraft.value ?: return
-        putText(draft.text)
+        // First: the page is opened with the text as it may be written on from now.
         viewModel.onDraftTaken()
+        putText(draft.text)
         showToast(R.string.text_editor_draft_back)
         // Without its file nothing was shown yet.
         if (!isTextShown) showText(true)
@@ -732,26 +733,29 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
             check(1)
         }
-        fun choose(entry: TextDrafts.Entry?) = binding.textEdit.run { viewModel.choose(entry, text.toString(), selectionEnd) }
+        fun choose(entry: TextDrafts.Entry?) {
+            binding.textEdit.run { viewModel.choose(entry, text.toString(), selectionEnd) }
+            // It may have ended at once.
+            applyLock()
+        }
         // Neither is lost, whatever the answer.
         draftDialog = MaterialAlertDialogBuilder(context).setTitle(R.string.text_editor_unsaved).setMessage(R.string.text_editor_draft_ask)
             .setView(NestedScrollView(context).apply { addView(choices) }).setCancelable(false)
             .setPositiveButton(R.string.text_editor_draft_show) { _, _ ->
-                onLocked(true)
+                val chosen = drafts[choices.checkedRadioButtonId - 1].entry
+                viewModel.isTaking.value = true
+                applyLock()
                 // What was typed before that counts, whether the page still answers or not.
-                page?.read { choose(drafts[choices.checkedRadioButtonId - 1].entry) } ?: choose(drafts[choices.checkedRadioButtonId - 1].entry)
+                page?.read { choose(chosen) } ?: choose(chosen)
             }
             .setNegativeButton(R.string.text_editor_draft_file) { _, _ -> choose(null) }.show()
     }
 
     /** While a draft is on its way into the window nothing can be typed that it would replace. */
-    private fun onLocked(isLocked: Boolean) {
-        this.isLocked = isLocked
-        binding.textEdit.isEnabled = !isLocked
+    private fun applyLock() {
+        binding.textEdit.isEnabled = !viewModel.isTaking.value
         page?.setLook(pageLook())
     }
-
-    private var isLocked = false
 
     /** It was moved or renamed, or saved under another name. */
     private fun onFileChanged() {
@@ -886,7 +890,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val fileName = file.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
             .put("prose", isProse)
-            .put("readOnly", args.readOnly || isLocked).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
+            .put("readOnly", args.readOnly || viewModel.isTaking.value).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
             .put("numbers", Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat).put("wrap", Settings.TEXT_EDITOR_WRAP.valueCompat)
             .put("size", (field.textSize / density).toDouble()).put("top", (field.paddingTop / density).toDouble())
             .put("edge", TEXT_EDGE_DP).put("left", (gestureLeft / density).toDouble()).put("right", (gestureRight / density).toDouble())

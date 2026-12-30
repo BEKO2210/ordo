@@ -1332,6 +1332,10 @@ class TextEditorPageTest {
             assertEquals(activity.getString(R.string.text_editor_draft_ask), dialogText)
             (ShadowDialog.getLatestDialog() as AlertDialog).getButton(if (wanted) AlertDialog.BUTTON_POSITIVE else AlertDialog.BUTTON_NEGATIVE).performClick()
             idleMainUntil { again.listen().text == if (wanted) "eins zwei" else "ganz neu" }
+            idle()
+            again.listen()
+            val looks = again.sent.filter { it.has("look") }.map { it.getJSONObject("look").getBoolean("readOnly") }
+            assertEquals("locked meanwhile, and free again: $looks", wanted to false, (true in looks) to looks.last())
             assertEquals("eins zwei", draftOf(file)!!.text)
             // What is typed into the file is a draft of its own.
             if (!wanted) again.type(0, 0, "x")

@@ -560,7 +560,8 @@ internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolea
 internal class TextTooLargeException : IOException()
 
 private fun lineAt(text: String, line: Int): String =
-    text.substring(lineStart(text, line)).trimStart().lineSequence().first().ifEmpty { text.trim().lineSequence().first() }.take(60)
+    text.substring(lineStart(text, line)).trimStart().lineSequence().first().ifEmpty { text.trim().lineSequence().first() }
+        .let { if (it.length > 60) it.take(59) + "…" else it }
 
 /** Counted from 0. */
 internal fun lineOf(text: String, cursor: Int): Int = lineCount(text.substring(0, cursor.coerceIn(0, text.length))) - 1
