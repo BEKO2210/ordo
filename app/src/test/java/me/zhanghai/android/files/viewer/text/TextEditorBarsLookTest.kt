@@ -44,6 +44,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 
 /** The bars around the text editor's page on every device. The page itself is empty here: Robolectric draws no WebView. */
 class TextEditorBarsLookTest : NewDesignScreens() {
@@ -93,6 +94,25 @@ class TextEditorBarsLookTest : NewDesignScreens() {
             val activity = open()
             shoot(activity, "text-find", look)
             assertHeights(activity, look)
+        }
+    }
+
+    /** Two texts were typed into other versions of the file: which one, or the file? */
+    @Test
+    fun theQuestionAboutUnsavedTextFitsEveryDevice() {
+        onEach { look ->
+            val file = temp.newFile()
+            val name = nameOf(Paths.get(URI.create("nio-test://${file.absolutePath}")))
+            for (i in 0..1) TextDrafts.keep("$i") { TextDraft(TextOrigin(name, null, null, 0, null), "UTF-8", 40 * i, "alt $i") }
+            val activity = open(file, find = false)
+            idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+            val dialog = ShadowDialog.getLatestDialog()
+            try {
+                shoot(activity, "text-draft-question", look, checkNotNull(dialog.window))
+            } finally {
+                dialog.dismiss()
+                for (i in 0..1) TextDrafts.forget("$i")
+            }
         }
     }
 

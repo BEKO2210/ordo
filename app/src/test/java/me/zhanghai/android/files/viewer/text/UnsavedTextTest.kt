@@ -167,6 +167,24 @@ class UnsavedTextTest : KillTestBase() {
         }
     }
 
+    /** It is not lost if another window takes it, but it is not that one's either. */
+    @Test
+    fun f01_theTextOfAnOpenWindowIsLeftToItAndSaid() {
+        val file = text("a.txt", "eins")
+        val first = open(file)
+        first.type("eins und mehr")
+        first.leave()
+        val second = launch(file)
+        idleMainUntil { second.field?.isShown == true }
+        assertEquals("eins", second.shown)
+        assertEquals(application.getString(R.string.text_editor_draft_more), ShadowToast.getTextOfLatestToast())
+        second.discard()
+        first.comeBack()
+        assertEquals("eins und mehr", first.shown)
+        first.end()
+        assertEquals("eins und mehr", open(file).shown)
+    }
+
     @Test
     fun f02_backWhileTheFileIsReadKeepsTheDraft() {
         val file = text("a.txt", "eins")
