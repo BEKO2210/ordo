@@ -1323,6 +1323,11 @@
     <string name="file_job_reason_read_only">Impossible d’enregistrer ici, cet emplacement est en lecture seule. Choisissez-en un autre.</string>
     <string name="file_job_reason_access">L’accès n’est pas autorisé ici. Choisissez un autre emplacement ou vérifiez les autorisations de l’application ou du serveur.</string>
     <string name="file_job_reason_gone">Cet élément n’est plus là. Le fichier ou le dossier a été déplacé ou supprimé entre-temps.</string>
+    <string name="file_job_reason_server_removed">Ce serveur n’est plus dans Ordo. Ajoutez-le de nouveau pour l’ouvrir.</string>
+    <string name="storage_remove_title_format">Retirer « %1$s » ?</string>
+    <string name="storage_remove_server_message">Ordo oublie l’adresse et les identifiants. Rien n’est supprimé sur le serveur.</string>
+    <string name="storage_remove_folder_message">Ordo oublie ce dossier. Le dossier et ses fichiers restent où ils sont.</string>
+    <string name="storage_removed_format">« %1$s » retiré</string>
     <string name="file_job_reason_connection">La connexion a été perdue. Vérifiez le Wi-Fi et le serveur, puis réessayez.</string>
     <string name="file_job_reason_unknown">L’opération a échoué. Réessayez.</string>
     <string name="archive_open_text">Voir le contenu sans l’extraire</string>

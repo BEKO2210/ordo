@@ -56,6 +56,14 @@ object Storages {
         disconnectLater(storage)
     }
 
+    /** Puts a removed storage back where it was. */
+    fun restore(storage: Storage, index: Int) {
+        val storages = Settings.STORAGES.loaded().toMutableList()
+        if (storages.any { it.id == storage.id }) return
+        storages.add(index.coerceIn(0, storages.size), storage)
+        Settings.STORAGES.putValue(storages)
+    }
+
     // Callers are on the main thread, and closing a connection talks to the server.
     @OptIn(DelicateCoroutinesApi::class)
     private fun disconnectLater(storage: Storage) {

@@ -1325,6 +1325,11 @@
     <string name="file_job_reason_read_only">Tidak ada yang dapat disimpan di sini, lokasi ini hanya baca. Pilih lokasi lain.</string>
     <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
     <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
+    <string name="file_job_reason_server_removed">Server ini sudah tidak ada di Ordo. Tambahkan lagi untuk membukanya.</string>
+    <string name="storage_remove_title_format">Hapus “%1$s” dari Ordo?</string>
+    <string name="storage_remove_server_message">Ordo melupakan alamat dan data masuk. Tidak ada yang dihapus di server.</string>
+    <string name="storage_remove_folder_message">Ordo melupakan folder ini. Folder dan berkas di dalamnya tetap di tempatnya.</string>
+    <string name="storage_removed_format">“%1$s” dihapus dari Ordo</string>
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
     <string name="file_job_reason_unknown">Tidak berhasil. Coba lagi.</string>
     <string name="archive_open_text">Lihat isinya tanpa mengekstrak</string>

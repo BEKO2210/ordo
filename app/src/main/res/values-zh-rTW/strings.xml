@@ -440,6 +440,10 @@
     <string name="storage_file_system_root_title">根目錄</string>
     <string name="storage_list_title">儲存空間</string>
     <string name="storage_list_empty">無儲存空間</string>
+    <string name="storage_remove_title_format">移除「%1$s」？</string>
+    <string name="storage_remove_server_message">Ordo 會忘記位址和登入資訊。伺服器上的內容不會被刪除。</string>
+    <string name="storage_remove_folder_message">Ordo 會忘記此資料夾。資料夾及其中的檔案保持原樣。</string>
+    <string name="storage_removed_format">已移除「%1$s」</string>
     <string name="storage_add_storage_title">新增儲存空間</string>
     <string name="storage_add_storage_document_tree">外部儲存空間</string>
     <string name="storage_add_storage_ftp_server">FTP 伺服器</string>
@@ -1282,6 +1286,7 @@
     <string name="file_job_reason_read_only">此位置為唯讀，無法儲存。請選擇其他位置。</string>
     <string name="file_job_reason_access">此處不允許存取。請選擇其他位置，或檢查應用程式或伺服器的權限。</string>
     <string name="file_job_reason_gone">已不存在。該檔案或資料夾已被移動或刪除。</string>
+    <string name="file_job_reason_server_removed">此伺服器已不在 Ordo 中。請重新新增後再開啟。</string>
     <string name="file_job_reason_connection">連線已中斷。請檢查 Wi-Fi 和伺服器，然後再試一次。</string>
     <string name="file_job_reason_unknown">操作未成功，請再試一次。</string>
     <string name="archive_open_text">無需解壓縮即可查看內容</string>

@@ -1323,6 +1323,11 @@
     <string name="file_job_reason_read_only">No se puede guardar nada aquí; esta ubicación es de solo lectura. Elige otra.</string>
     <string name="file_job_reason_access">No se permite el acceso aquí. Elige otra ubicación o comprueba los permisos de la app o del servidor.</string>
     <string name="file_job_reason_gone">Ya no está ahí. El archivo o la carpeta se movió o eliminó mientras tanto.</string>
+    <string name="file_job_reason_server_removed">Este servidor ya no está en Ordo. Vuelve a añadirlo para abrirlo.</string>
+    <string name="storage_remove_title_format">¿Quitar “%1$s”?</string>
+    <string name="storage_remove_server_message">Ordo olvida la dirección y los datos de acceso. En el servidor no se elimina nada.</string>
+    <string name="storage_remove_folder_message">Ordo olvida esta carpeta. La carpeta y sus archivos se quedan donde están.</string>
+    <string name="storage_removed_format">“%1$s” se ha quitado</string>
     <string name="file_job_reason_connection">Se perdió la conexión. Comprueba la conexión Wi-Fi y el servidor e inténtalo de nuevo.</string>
     <string name="file_job_reason_unknown">No ha funcionado. Inténtalo de nuevo.</string>
     <string name="archive_open_text">Ver el contenido sin extraerlo</string>

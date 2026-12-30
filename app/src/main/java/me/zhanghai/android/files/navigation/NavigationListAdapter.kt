@@ -23,6 +23,7 @@ import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
 import androidx.core.widget.TextViewCompat
@@ -263,7 +264,11 @@ class NavigationListAdapter(
                     return
                 }
                 binding.itemLayout.setOnClickListener { item.onClick(listener) }
-                binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
+                binding.itemLayout.setOnLongClickListener { item.onLongClick(it, listener) }
+                ViewCompat.replaceAccessibilityAction(
+                    binding.itemLayout, AccessibilityActionCompat.ACTION_LONG_CLICK,
+                    item.longClickLabelRes?.let { binding.itemLayout.context.getString(it) }, null
+                )
                 binding.iconImage.bindFolderIcon(
                     item.folderIconPath, item.folderIconPath != null,
                     if (item.tintsIcon) viewAttributes.itemIconTint else null, asGlyph = true

@@ -588,6 +588,10 @@
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Storage</string>
     <string name="storage_list_empty">No storage</string>
+    <string name="storage_remove_title_format">Remove “%1$s”?</string>
+    <string name="storage_remove_server_message">Ordo forgets the address and the sign-in details. Nothing is deleted on the server.</string>
+    <string name="storage_remove_folder_message">Ordo forgets this folder. The folder and its files stay where they are.</string>
+    <string name="storage_removed_format">“%1$s” removed</string>
     <string name="storage_add_storage_title">Add storage</string>
     <string name="storage_add_storage_android_data" translatable="false">Android/data</string>
     <string name="storage_add_storage_android_obb" translatable="false">Android/obb</string>
@@ -1492,6 +1496,7 @@
     <string name="file_job_reason_read_only">Nothing can be saved here, this place is read-only. Choose another one.</string>
     <string name="file_job_reason_access">Access isn’t allowed here. Choose another place, or check the permissions of the app or the server.</string>
     <string name="file_job_reason_gone">This is no longer there. The file or folder was moved or deleted meanwhile.</string>
+    <string name="file_job_reason_server_removed">This server is no longer in Ordo. Add it again to open it.</string>
     <string name="file_job_reason_connection">The connection was lost. Check the Wi-Fi and the server, then try again.</string>
     <string name="file_job_reason_unknown">This didn’t work. Try again.</string>
     <string name="archive_open_text">See what is inside without extracting it</string>
