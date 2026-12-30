@@ -34,7 +34,8 @@ internal fun jvmFileKey(file: File): Any? =
 
 class CommandRunnerTest {
 
-    @Test(timeout = 9000)
+    // Usually 2 s, but it writes and deletes 2,048 files: a GitHub runner with a slow disk needed more than 9 s.
+    @Test(timeout = 60_000)
     fun copyAndMoveUndoPreserveEachFile() {
         val run = runner()
         draws(12616, generate = { legalName().toByteArray() }) { input ->

@@ -109,7 +109,7 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
   <img src="docs/screenshots/en/new/editor-ai.png" width="30%" alt="Editor: AI tools on the device">
 </p>
 
-[Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md)
+[Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md) · [Watch a backlit portrait edit](https://beko2210.github.io/ordo/en/photos.html#backlight)
 
 ### See where the space went.
 

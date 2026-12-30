@@ -109,7 +109,7 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
   <img src="docs/screenshots/de/new/editor-ai.png" width="30%" alt="Editor: KI-Werkzeuge auf dem Gerät">
 </p>
 
-[Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md)
+[Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md) · [Demo zur Bearbeitung eines Gegenlichtporträts](https://beko2210.github.io/ordo/bilder.html#gegenlicht)
 
 ### Sehen, wo der Platz bleibt.
 
