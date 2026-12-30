@@ -315,7 +315,9 @@ die App: In der Vorschau steht nie eine Datei, die der Befehl ausschließt. Das 
 trafen und die kein Befehl im Bench gezeigt hatte: „delete the text files“, „some files“, „die Datei“ nahmen den ganzen Ordner,
 „Dateien vor 2026“ die aus 2026, „up to 5 MB“ alles ab 5 MB, „Screenshots in Download“ jedes Bild. Jetzt stimmt die Auswahl,
 oder die App fragt. Ordner mit Binde- oder Unterstrich im Namen findet das Netz jetzt; liest sich ein zweiter Ordner
-genauso („Ordo E2E AI“ neben „ordo-e2e-ai“), fragt es, bis der ganze Pfad dasteht. Alle 1 006 Ergebnisse des Bench blieben gleich.
+genauso („Ordo E2E AI“ neben „ordo-e2e-ai“), fragt es, bis der ganze Pfad dasteht. „Außer Screenshots“
+und „außer Sprachnachrichten“ bleiben Ausnahmen: Beim Löschen und Verschieben bleiben dann alle Bilder bzw. alle Tondateien liegen,
+beim Kopieren fehlen nur Bilder, die „Screenshot“ heißen. Alle 1 006 Ergebnisse des Bench blieben gleich.
 
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.

@@ -96,7 +96,8 @@ measure() {
     a logcat -c; a shell am send-trim-memory "$PKG" RUNNING_CRITICAL
     check "$label: the model is unloaded when memory gets short" wait_log "model unloaded" 60
     echo "  $(log | grep -oE 'model unloaded.*' | tail -1); process $(pid)"
-    # Some screens load pictures meanwhile: look for half a minute before calling it a leak, and say what it is made of.
+    # The log's numbers right after unloading still count the freed memory (Tab S9 Ultra, 30.12.2026: 2726 -> 2714 MB, 3 s
+    # later 141 MB), so only what is there later counts. Screens may load pictures meanwhile: half a minute, then it is a leak.
     local gone=; for i in 3 6 9 12 15 18 21 24 27 30; do
         sleep 3; echo "  after about $i s: PSS $(mb "$(pss)") MB, anonymous $(mb "$(status_kb RssAnon)") MB, file pages $(mb "$(status_kb RssFile)") MB"
         [ "$(status_kb RssAnon)" -lt 1000000 ] && { gone=1; break; }
