@@ -146,8 +146,10 @@ class PdfPasswordDialogFragment : AppCompatDialogFragment(), SecretDialog {
             binding.passwordLayout.error = getString(R.string.file_action_archive_password_error_empty)
             return
         }
-        dismiss()
-        (requireActivity() as Listener).onPassword(password)
+        val listener = requireActivity() as Listener
+        // At once: the answer may come before a dismissal that waits for its turn, and the next question would find this one.
+        if (parentFragmentManager.isStateSaved) dismissAllowingStateLoss() else dismissNow()
+        listener.onPassword(password)
     }
 
     /** Without the password there is nothing to see here. */

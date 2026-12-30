@@ -741,6 +741,16 @@ open class PdfReadingTest {
         assertEquals(emptyList<java.io.File>(), stored.toList())
     }
 
+    /** The answer comes from a coroutine, which may overtake a fragment that only means to go: then nobody asked again. */
+    @Test fun theQuestionIsGoneBeforeThePasswordIsTried() {
+        document.password = "geheim"
+        launchLocked()
+        val dialog = passwordDialog
+        dialog.findViewById<EditText>(R.id.passwordEdit)!!.setText("falsch")
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        assertEquals(null, controllers.last().get().supportFragmentManager.findFragmentByTag("pdf_password"))
+    }
+
     @Test fun withoutThePasswordTheScreenCloses() {
         document.password = "geheim"
         val controller = Robolectric.buildActivity(PdfViewerActivity::class.java, Intent(application, PdfViewerActivity::class.java)
