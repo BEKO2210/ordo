@@ -8,7 +8,7 @@
 <resources>
     <string name="file_type_name_unknown">Arquivo</string>
     <string name="file_type_name_apk">Pacote do Android</string>
-    <string name="file_type_name_archive">Arquivo %1$s</string>
+    <string name="file_type_name_archive">Arquivo compactado %1$s</string>
     <string name="file_type_name_audio">Áudio %1$s</string>
     <string name="file_type_name_calendar">Calendário %1$s</string>
     <string name="file_type_name_certificate">Certificado %1$s</string>

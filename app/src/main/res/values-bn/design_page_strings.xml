@@ -3,7 +3,7 @@
 <!-- The pages of the new design (design/Page.kt). -->
 <resources>
     <string name="page_settings_appearance">রং, ডার্ক মোড, ভাষা</string>
-    <string name="page_settings_launcher_icons">অ্যাপ আইকন ও তাদের রং</string>
+    <string name="page_settings_launcher_icons">অ্যাপ আইকন ও সেগুলোর রং</string>
     <string name="page_settings_storage">অবস্থান ও বুকমার্ক</string>
     <string name="page_settings_trash">মোছা ফাইল কতদিন থাকে</string>
     <string name="page_form_address">ঠিকানা</string>
@@ -12,8 +12,8 @@
     <string name="page_form_login">সাইন-ইন</string>
     <string name="page_form_more">আরও</string>
     <string name="page_form_connect">সংযোগ করুন</string>
-    <string name="page_form_save_unchecked">যাচাই ছাড়া সংরক্ষণ করুন</string>
+    <string name="page_form_save_unchecked">যাচাই ছাড়া সেভ করুন</string>
     <string name="page_storages_hint">Ordo যা খুলতে পারে তার সবই এখানে: আপনার ডিভাইস, SD কার্ড ও সার্ভার, যেমন বাড়ির NAS।</string>
     <string name="page_bookmarks_hint">যে ফোল্ডারগুলো প্রায়ই লাগে, যেমন বিল। সেগুলো সাইড মেনুতে দেখা যায়।</string>
-    <string name="text_editor_unsaved">সংরক্ষিত হয়নি</string>
+    <string name="text_editor_unsaved">সেভ করা হয়নি</string>
 </resources>

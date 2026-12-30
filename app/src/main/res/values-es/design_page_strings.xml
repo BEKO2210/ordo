@@ -5,7 +5,7 @@
     <string name="page_settings_appearance">Colores, modo oscuro, idioma</string>
     <string name="page_settings_launcher_icons">Iconos de las apps y sus colores</string>
     <string name="page_settings_storage">Ubicaciones y marcadores</string>
-    <string name="page_settings_trash">Cuánto se guarda lo eliminado</string>
+    <string name="page_settings_trash">Cuánto tiempo se guardan los archivos eliminados</string>
     <string name="page_form_address">Dirección</string>
     <string name="page_form_host">Dirección del servidor</string>
     <string name="page_form_sign_in_with">Iniciar sesión con</string>

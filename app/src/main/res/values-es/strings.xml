@@ -31,7 +31,7 @@
     <string name="refresh">Actualizar</string>
     <string name="reload">Recargar</string>
     <string name="remove">Quitar</string>
-    <string name="rename">Renombrar</string>
+    <string name="rename">Cambiar nombre</string>
     <string name="replace">Reemplazar</string>
     <string name="reset">Restablecer</string>
     <string name="retry">Reintentar</string>
@@ -48,7 +48,7 @@
     <string name="view">Ver</string>
 
     <!-- android.R.string.app_not_found -->
-    <string name="activity_not_found">No se ha encontrado ninguna aplicación que pueda realizar esta acción</string>
+    <string name="activity_not_found">No se ha encontrado ninguna app que pueda realizar esta acción</string>
     <string name="open_settings">Abrir ajustes</string>
     <string name="shortcut_created">Acceso directo creado</string>
 
@@ -58,16 +58,16 @@
         <item quantity="other">%1$,d bytes</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">La aplicación necesita poder administrar todos los archivos. Permite el acceso en el siguiente ajuste del sistema.</string>
+    <string name="all_files_access_rationale_message">La app necesita poder administrar todos los archivos. Permite el acceso en el siguiente ajuste del sistema.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">La aplicación necesita permiso para acceder a los archivos. Presiona “PERMITIR” en el diálogo del sistema.</string>
-    <string name="storage_permission_permanently_denied_message">La aplicación necesita permiso para acceder a los archivos. Concede el permiso de “Almacenamiento” en los ajustes del sistema.</string>
+    <string name="storage_permission_rationale_message">La app necesita permiso para acceder a los archivos. Presiona “PERMITIR” en el diálogo del sistema.</string>
+    <string name="storage_permission_permanently_denied_message">La app necesita permiso para acceder a los archivos. Concede el permiso de “Almacenamiento” en los ajustes del sistema.</string>
     <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">La aplicación necesita permiso para mostrar notificaciones sobre las operaciones en archivos. Presiona “Permitir” en el diálogo del sistema a continuación.</string>
-    <string name="notification_permission_permanently_denied_message">La aplicación necesita permiso para mostrar notificaciones sobre las operaciones en archivos. Concede el permiso de “Notificaciones” en los ajustes del sistema.</string>
+    <string name="notification_permission_rationale_message">La app necesita permiso para mostrar notificaciones sobre las operaciones en archivos. Presiona “Permitir” en el diálogo del sistema a continuación.</string>
+    <string name="notification_permission_permanently_denied_message">La app necesita permiso para mostrar notificaciones sobre las operaciones en archivos. Concede el permiso de “Notificaciones” en los ajustes del sistema.</string>
 
     <string name="notification_channel_background_activity_start_name">Acciones en segundo plano</string>
-    <string name="notification_channel_background_activity_start_description">Realiza acciones mientras la aplicación está en segundo plano</string>
+    <string name="notification_channel_background_activity_start_description">Realiza acciones mientras la app está en segundo plano</string>
     <string name="notification_channel_file_job_name">Operaciones de archivos</string>
     <string name="notification_channel_file_job_description">Muestra y controla las operaciones de archivos</string>
     <string name="notification_channel_ftp_server_name">Servidor FTP</string>
@@ -78,114 +78,114 @@
     <string name="file_action_archive_password_error_empty">La contraseña no puede estar vacía</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
-        <item quantity="one">Preparando para comprimir %1$,d archivos (%2$s)</item>
-        <item quantity="many">Preparándose para comprimir %1$,d archivos (%2$s)</item>
+        <item quantity="one">Preparando para comprimir %1$,d archivo (%2$s)</item>
+        <item quantity="many">Preparando para comprimir %1$,d archivos (%2$s)</item>
         <item quantity="other">Preparando para comprimir %1$,d archivos (%2$s)</item>
     </plurals>
     <string name="file_job_archive_notification_title_one_format">Comprimiendo “%1$s” en “%2$s”</string>
     <plurals name="file_job_archive_notification_title_multiple_format">
-        <item quantity="one">Comprimiendo %1$,d archivos en \"%2$s\"</item>
-        <item quantity="many">Comprimiendo %1$,d archivos en \"%2$s\"</item>
+        <item quantity="one">Comprimiendo %1$,d archivo en “%2$s”</item>
+        <item quantity="many">Comprimiendo %1$,d archivos en “%2$s”</item>
         <item quantity="other">Comprimiendo %1$,d archivos en “%2$s”</item>
     </plurals>
     <plurals name="file_job_copy_scan_notification_title_format">
-        <item quantity="one">Preparando para copiar %1$,d archivos (%2$s)</item>
-        <item quantity="many">Preparándose para copiar %1$,d archivos (%2$s)</item>
+        <item quantity="one">Preparando para copiar %1$,d archivo (%2$s)</item>
+        <item quantity="many">Preparando para copiar %1$,d archivos (%2$s)</item>
         <item quantity="other">Preparando para copiar %1$,d archivos (%2$s)</item>
     </plurals>
     <string name="file_job_copy_notification_title_one_format">Copiando “%1$s” a “%2$s”</string>
     <plurals name="file_job_copy_notification_title_multiple_format">
-        <item quantity="one">Copiando %1$,d archivos a \"%2$s\"</item>
-        <item quantity="many">Copiando %1$,d archivos a \"%2$s\"</item>
+        <item quantity="one">Copiando %1$,d archivo a “%2$s”</item>
+        <item quantity="many">Copiando %1$,d archivos a “%2$s”</item>
         <item quantity="other">Copiando %1$,d archivos a “%2$s”</item>
     </plurals>
     <plurals name="file_job_extract_scan_notification_title_format">
-        <item quantity="one">Preparando para extraer %1$,d archivos (%2$s)</item>
+        <item quantity="one">Preparando para extraer %1$,d archivo (%2$s)</item>
         <item quantity="many">Preparando para extraer %1$,d archivos (%2$s)</item>
         <item quantity="other">Preparando para extraer %1$,d archivos (%2$s)</item>
     </plurals>
     <string name="file_job_extract_notification_title_one_format">Extrayendo “%1$s” a “%2$s”</string>
     <plurals name="file_job_extract_notification_title_multiple_format">
-        <item quantity="one">Extrayendo %1$,d archivos a \"%2$s\"</item>
-        <item quantity="many">Extrayendo %1$,d archivos a \"%2$s\"</item>
+        <item quantity="one">Extrayendo %1$,d archivo a “%2$s”</item>
+        <item quantity="many">Extrayendo %1$,d archivos a “%2$s”</item>
         <item quantity="other">Extrayendo %1$,d archivos a “%2$s”</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
-        <item quantity="one">Preparando para mover %1$,d archivos (%2$s)</item>
+        <item quantity="one">Preparando para mover %1$,d archivo (%2$s)</item>
         <item quantity="many">Preparando para mover %1$,d archivos (%2$s)</item>
         <item quantity="other">Preparando para mover %1$,d archivos (%2$s)</item>
     </plurals>
     <string name="file_job_move_notification_title_one_format">Moviendo “%1$s” a “%2$s”</string>
     <plurals name="file_job_move_notification_title_multiple_format">
-        <item quantity="one">Moviendo %1$,d archivos a \"%2$s\"</item>
-        <item quantity="many">Moviendo %1$,d archivos a \"%2$s\"</item>
+        <item quantity="one">Moviendo %1$,d archivo a “%2$s”</item>
+        <item quantity="many">Moviendo %1$,d archivos a “%2$s”</item>
         <item quantity="other">Moviendo %1$,d archivos a “%2$s”</item>
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
     <plurals name="file_job_delete_scan_notification_title_format">
-        <item quantity="one">Preparando para eliminar %1$,d archivos</item>
+        <item quantity="one">Preparando para eliminar %1$,d archivo</item>
         <item quantity="many">Preparando para eliminar %1$,d archivos</item>
         <item quantity="other">Preparando para eliminar %1$,d archivos</item>
     </plurals>
     <string name="file_job_delete_notification_title_one_format">Eliminando “%1$s”</string>
     <plurals name="file_job_delete_notification_title_multiple_format">
-        <item quantity="one">Eliminando %1$,d archivos</item>
+        <item quantity="one">Eliminando %1$,d archivo</item>
         <item quantity="many">Eliminando %1$,d archivos</item>
         <item quantity="other">Eliminando %1$,d archivos</item>
     </plurals>
     <plurals name="file_job_set_owner_scan_notification_title_format">
-        <item quantity="one">Preparando para cambiar el propietario de %1$,d archivos</item>
+        <item quantity="one">Preparando para cambiar el propietario de %1$,d archivo</item>
         <item quantity="many">Preparando para cambiar el propietario de %1$,d archivos</item>
         <item quantity="other">Preparando para cambiar el propietario de %1$,d archivos</item>
     </plurals>
     <string name="file_job_set_owner_notification_title_one_format">Cambiando el propietario de “%1$s”</string>
     <plurals name="file_job_set_owner_notification_title_multiple_format">
-        <item quantity="one">Cambiando el propietario de %1$,d archivos</item>
+        <item quantity="one">Cambiando el propietario de %1$,d archivo</item>
         <item quantity="many">Cambiando el propietario de %1$,d archivos</item>
         <item quantity="other">Cambiando el propietario de %1$,d archivos</item>
     </plurals>
     <plurals name="file_job_set_group_scan_notification_title_format">
-        <item quantity="one">Preparando para cambiar el grupo de %1$,d archivos</item>
+        <item quantity="one">Preparando para cambiar el grupo de %1$,d archivo</item>
         <item quantity="many">Preparando para cambiar el grupo de %1$,d archivos</item>
         <item quantity="other">Preparando para cambiar el grupo de %1$,d archivos</item>
     </plurals>
     <string name="file_job_set_group_notification_title_one_format">Cambiando el grupo de “%1$s”</string>
     <plurals name="file_job_set_group_notification_title_multiple_format">
-        <item quantity="one">Cambiando el grupo de %1$,d archivos</item>
+        <item quantity="one">Cambiando el grupo de %1$,d archivo</item>
         <item quantity="many">Cambiando el grupo de %1$,d archivos</item>
         <item quantity="other">Cambiando el grupo de %1$,d archivos</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
-        <item quantity="one">Preparando para cambiar el modo de %1$,d archivos</item>
+        <item quantity="one">Preparando para cambiar el modo de %1$,d archivo</item>
         <item quantity="many">Preparando para cambiar el modo de %1$,d archivos</item>
         <item quantity="other">Preparando para cambiar el modo de %1$,d archivos</item>
     </plurals>
     <string name="file_job_set_mode_notification_title_one_format">Cambiando el modo de “%1$s”</string>
     <plurals name="file_job_set_mode_notification_title_multiple_format">
-        <item quantity="one">Cambiando el modo de %1$,d archivos</item>
+        <item quantity="one">Cambiando el modo de %1$,d archivo</item>
         <item quantity="many">Cambiando el modo de %1$,d archivos</item>
         <item quantity="other">Cambiando el modo de %1$,d archivos</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
-        <item quantity="one">Preparándose para cambiar el contexto de SELinux de %1$,d archivos</item>
-        <item quantity="many">Preparándose para cambiar el contexto de SELinux de %1$,d archivos</item>
+        <item quantity="one">Preparando para cambiar el contexto de SELinux de %1$,d archivo</item>
+        <item quantity="many">Preparando para cambiar el contexto de SELinux de %1$,d archivos</item>
         <item quantity="other">Preparando para cambiar el contexto de SELinux de %1$,d archivos</item>
     </plurals>
-    <string name="file_job_set_selinux_context_notification_title_one_format">Cambiando el contexto SELinux de “%1$s”</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">Cambiando el contexto de SELinux de “%1$s”</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
-        <item quantity="one">Cambiando el contexto de SELinux de %1$,d archivos</item>
+        <item quantity="one">Cambiando el contexto de SELinux de %1$,d archivo</item>
         <item quantity="many">Cambiando el contexto de SELinux de %1$,d archivos</item>
         <item quantity="other">Cambiando el contexto de SELinux de %1$,d archivos</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
-        <item quantity="one">Preparándose para restaurar el contexto de SELinux de %1$,d archivos</item>
-        <item quantity="many">Preparándose para restaurar el contexto de SELinux de %1$,d archivos</item>
+        <item quantity="one">Preparando para restaurar el contexto de SELinux de %1$,d archivo</item>
+        <item quantity="many">Preparando para restaurar el contexto de SELinux de %1$,d archivos</item>
         <item quantity="other">Preparando para restaurar el contexto de SELinux de %1$,d archivos</item>
     </plurals>
     <string name="file_job_restore_selinux_context_notification_title_one_format">Restaurando el contexto de SELinux de “%1$s”</string>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
-        <item quantity="one">Restaurando el contexto de SELinux de %1$,d archivos</item>
+        <item quantity="one">Restaurando el contexto de SELinux de %1$,d archivo</item>
         <item quantity="many">Restaurando el contexto de SELinux de %1$,d archivos</item>
         <item quantity="other">Restaurando el contexto de SELinux de %1$,d archivos</item>
     </plurals>
@@ -220,19 +220,19 @@
     <string name="file_job_extract_error_title_format">Error al extraer “%1$s”</string>
     <string name="file_job_extract_error_message_format">Se produjo un error al extraer el archivo en “%1$s”.\n%2$s</string>
     <string name="file_job_move_error_title_format">Error al mover “%1$s”</string>
-    <string name="file_job_move_error_message_format">Se produjo un error al mover el archivo en “%1$s”.\n%2$s</string>
+    <string name="file_job_move_error_message_format">Se produjo un error al mover el archivo a “%1$s”.\n%2$s</string>
     <string name="file_job_delete_error_title">Error al eliminar</string>
     <string name="file_job_delete_error_message_format">Se produjo un error al eliminar “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Error al renombrar “%1$s”</string>
-    <string name="file_job_rename_error_message_format">Se produjo un error al renombrar “%1$s”.\n%2$s</string>
+    <string name="file_job_rename_error_title_format">Error al cambiar el nombre de “%1$s”</string>
+    <string name="file_job_rename_error_message_format">Se produjo un error al cambiar el nombre del archivo a “%1$s”.\n%2$s</string>
     <string name="file_job_set_owner_error_title_format">Error al cambiar el propietario de “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Se produjo un error al cambiar el propietario de “%1$s”.\n%2$s</string>
+    <string name="file_job_set_owner_error_message_format">Se produjo un error al cambiar el propietario a “%1$s”.\n%2$s</string>
     <string name="file_job_set_group_error_title_format">Error al cambiar el grupo de “%1$s”</string>
-    <string name="file_job_set_group_error_message_format">Se produjo un error al cambiar el grupo de “%1$s”.\n%2$s</string>
+    <string name="file_job_set_group_error_message_format">Se produjo un error al cambiar el grupo a “%1$s”.\n%2$s</string>
     <string name="file_job_set_mode_error_title_format">Error al cambiar el modo de “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Se produjo un error al cambiar el modo de “%1$s”.\n%2$s</string>
+    <string name="file_job_set_mode_error_message_format">Se produjo un error al cambiar el modo a “%1$s”.\n%2$s</string>
     <string name="file_job_set_selinux_context_error_title_format">Error al cambiar el contexto de SELinux de “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Se produjo un error al cambiar el contexto de SELinux de “%1$s”.\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_message_format">Se produjo un error al cambiar el contexto de SELinux a “%1$s”.\n%2$s</string>
     <string name="file_job_restore_selinux_context_error_title">Error al restaurar el contexto de SELinux</string>
     <string name="file_job_restore_selinux_context_error_message_format">Se produjo un error al restaurar el contexto de SELinux de “%1$s”.\n%2$s</string>
     <string name="file_job_write_error_title">Error al escribir</string>
@@ -249,33 +249,33 @@
     <string name="file_open_as_type_text">Texto</string>
     <string name="file_open_as_type_image">Imagen</string>
     <string name="file_open_as_type_audio">Audio</string>
-    <string name="file_open_as_type_video">Video</string>
+    <string name="file_open_as_type_video">Vídeo</string>
     <string name="file_open_as_type_directory">Carpeta</string>
     <string name="file_open_as_type_any">Otro</string>
-    <string name="file_install_apk_from_background_title_format">“%1$s” está listo para ser instalado</string>
-    <string name="file_install_apk_from_background_text">Presiona para instalar</string>
-    <string name="file_open_from_background_title_format">“%1$s” está listo para ser abierto</string>
-    <string name="file_open_from_background_text">Presiona para abrir</string>
+    <string name="file_install_apk_from_background_title_format">“%1$s” está listo para instalar</string>
+    <string name="file_install_apk_from_background_text">Toca para instalar</string>
+    <string name="file_open_from_background_title_format">“%1$s” está listo para abrir</string>
+    <string name="file_open_from_background_text">Toca para abrir</string>
     <string name="file_name_error_empty">El nombre de archivo no puede estar vacío</string>
     <string name="file_name_error_invalid">Nombre de archivo no válido</string>
     <string name="file_name_error_already_exists">Ya existe un archivo con este nombre</string>
     <string name="file_replace_message_format">¿Reemplazar “%1$s”?</string>
     <string name="file_delete_message_file_format">¿Eliminar “%1$s”?</string>
-    <string name="file_delete_message_directory_format">¿Eliminar carpeta “%1$s” y su contenido?</string>
+    <string name="file_delete_message_directory_format">¿Eliminar la carpeta “%1$s” y su contenido? También se eliminarán los archivos ocultos de esta carpeta.</string>
     <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">¿Añadir %1$,d archivo?</item>
+        <item quantity="one">¿Eliminar %1$,d archivo?</item>
         <item quantity="many">¿Eliminar %1$,d archivos?</item>
         <item quantity="other">¿Eliminar %1$,d archivos?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">¿Eliminar %1$,d carpeta junto con su contenido?</item>
-        <item quantity="many">¿Eliminar %1$,d carpetas junto con su contenido?</item>
-        <item quantity="other">¿Eliminar %1$,d carpetas junto con su contenido?</item>
+        <item quantity="one">¿Eliminar %1$,d carpeta y su contenido? También se eliminarán los archivos ocultos de esta carpeta.</item>
+        <item quantity="many">¿Eliminar %1$,d carpetas y su contenido? También se eliminarán los archivos ocultos de estas carpetas.</item>
+        <item quantity="other">¿Eliminar %1$,d carpetas y su contenido? También se eliminarán los archivos ocultos de estas carpetas.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">¿Eliminar %1$,d elemento?</item>
-        <item quantity="many">¿Eliminar %1$,d elementos?</item>
-        <item quantity="other">¿Eliminar %1$,d elementos?</item>
+        <item quantity="one">¿Eliminar %1$,d elemento? También se eliminarán los archivos ocultos de estas carpetas.</item>
+        <item quantity="many">¿Eliminar %1$,d elementos? También se eliminarán los archivos ocultos de estas carpetas.</item>
+        <item quantity="other">¿Eliminar %1$,d elementos? También se eliminarán los archivos ocultos de estas carpetas.</item>
     </plurals>
     <string name="file_create_archive_title">Crear archivo comprimido</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -320,7 +320,7 @@
     <string name="file_list_action_sort_by_last_modified">Última modificación</string>
     <string name="file_list_action_sort_order_ascending">Ascendente</string>
     <string name="file_list_action_sort_directories_first">Carpetas primero</string>
-    <string name="file_list_action_view_sort_path_specific">Sólo para esta carpeta</string>
+    <string name="file_list_action_view_sort_path_specific">Solo para esta carpeta</string>
     <string name="file_list_action_new_task">Nueva ventana</string>
     <string name="file_list_action_navigate_up">Subir</string>
     <string name="file_list_action_navigate_to">Ir a</string>
@@ -353,13 +353,13 @@
     <string name="file_properties_basic_type">Tipo</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Enlace a %1$s (%2$s)</string>
-    <string name="file_properties_basic_symbolic_link_target">Objetivo de enlace</string>
+    <string name="file_properties_basic_symbolic_link_target">Destino del enlace</string>
     <string name="file_properties_basic_size">Tamaño</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Contenido</string>
     <plurals name="file_properties_basic_contents_format">
-        <item quantity="one">%1$,d artículo, con un tamaño %2$s</item>
-        <item quantity="many">%1$,d artículos, en total%2$s</item>
+        <item quantity="one">%1$,d elemento, con un tamaño de %2$s</item>
+        <item quantity="many">%1$,d elementos, en total %2$s</item>
         <item quantity="other">%1$,d elementos, en total %2$s</item>
     </plurals>
     <string name="file_properties_basic_last_modification_time">Última modificación</string>
@@ -424,8 +424,8 @@
     <string name="file_properties_audio">Audio</string>
     <string name="file_properties_media_title">Título</string>
     <string name="file_properties_audio_artist">Artista</string>
-    <string name="file_properties_audio_album">Album</string>
-    <string name="file_properties_audio_album_artist">Artista del album</string>
+    <string name="file_properties_audio_album">Álbum</string>
+    <string name="file_properties_audio_album_artist">Artista del álbum</string>
     <string name="file_properties_audio_composer">Compositor</string>
     <string name="file_properties_audio_disc_number">Disco</string>
     <string name="file_properties_audio_track_number">Pista</string>
@@ -436,21 +436,21 @@
     <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
     <string name="file_properties_audio_sample_rate">Tasa de muestreo</string>
     <string name="file_properties_audio_sample_rate_format">%1$d Hz</string>
-    <string name="file_properties_video">Video</string>
+    <string name="file_properties_video">Vídeo</string>
     <string name="file_properties_apk">APK</string>
     <string name="file_properties_apk_label">Nombre</string>
     <string name="file_properties_apk_package_name">Nombre del paquete</string>
     <string name="file_properties_apk_version">Versión</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
     <string name="file_properties_apk_min_sdk_version">Versión mínima del sistema</string>
-    <string name="file_properties_apk_target_sdk_version">Versión destino del sistema</string>
+    <string name="file_properties_apk_target_sdk_version">Versión de destino del sistema</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
     <string name="file_properties_apk_requested_permissions">Permisos</string>
     <string name="file_properties_apk_requested_permissions_zero">No se requieren permisos</string>
     <plurals name="file_properties_apk_requested_permissions_positive_format">
-        <item quantity="one">No se requieren permisos</item>
-        <item quantity="many">%1$,d permisos requeridos</item>
-        <item quantity="other">%1$,d permisos requeridos</item>
+        <item quantity="one">%1$,d permiso solicitado</item>
+        <item quantity="many">%1$,d permisos solicitados</item>
+        <item quantity="other">%1$,d permisos solicitados</item>
     </plurals>
     <string name="file_properties_apk_signature_digests">Firmas</string>
     <string name="file_properties_apk_signature_digests_empty">Sin firmas válidas</string>
@@ -470,7 +470,7 @@
     <string name="storage_add_storage_sftp_server">Servidor SFTP</string>
     <string name="storage_add_storage_smb_server">Servidor SMB</string>
     <string name="storage_add_storage_webdav_server">Servidor WebDAV</string>
-    <string name="storage_edit_device_storage_title">Editar dispositivo de almacenamiento</string>
+    <string name="storage_edit_device_storage_title">Editar almacenamiento del dispositivo</string>
     <string name="storage_edit_device_storage_name">Nombre</string>
     <string name="storage_edit_device_storage_path">Ruta</string>
     <string name="storage_add_external_storage_shortcut_title">Añadir acceso directo a almacenamiento externo</string>
@@ -478,7 +478,7 @@
     <string name="storage_edit_external_storage_shortcut_root_id">Volumen de almacenamiento</string>
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Ingresa un volumen de almacenamiento</string>
     <string name="storage_edit_external_storage_shortcut_path">Ruta</string>
-    <string name="storage_add_document_tree_title">Agregar almacenamiento externo</string>
+    <string name="storage_add_document_tree_title">Añadir almacenamiento externo</string>
     <string name="storage_edit_document_tree_title">Editar almacenamiento externo</string>
     <string name="storage_edit_document_tree_name">Nombre</string>
     <string name="storage_edit_document_tree_uri">URI</string>
@@ -567,7 +567,7 @@
     <string name="storage_edit_webdav_server_title_edit">Editar servidor WebDAV</string>
     <string name="storage_edit_webdav_server_title_add">Añadir servidor WebDAV</string>
     <string name="storage_edit_webdav_server_host">Nombre de host</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Ingrese un nombre de host</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Introduce un nombre de host</string>
     <string name="storage_edit_webdav_server_host_error_invalid">Nombre de host no válido</string>
     <string name="storage_edit_webdav_server_port">Puerto</string>
     <string name="storage_edit_webdav_server_port_error_invalid">Puerto no válido</string>
@@ -590,8 +590,8 @@
     <string name="storage_edit_webdav_server_connect_and_add">Conectar y añadir</string>
     <string name="storage_edit_webdav_server_add">Añadir</string>
 
-    <string name="navigation_storage_subtitle_format">%1$s libre de %2$s</string>
-    <string name="navigation_add_storage">Agregar almacenamiento…</string>
+    <string name="navigation_storage_subtitle_format">%1$s libres de %2$s</string>
+    <string name="navigation_add_storage">Añadir almacenamiento…</string>
     <string name="navigation_standard_directory_alarms">Alarmas</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">Documentos</string>
@@ -605,7 +605,7 @@
     <string name="navigation_standard_directory_qq">QQ</string>
     <string name="navigation_standard_directory_tim">TIM</string>
     <string name="navigation_standard_directory_wechat">WeChat</string>
-    <string name="navigation_edit_bookmark_directory_title">Carpeta favorita</string>
+    <string name="navigation_edit_bookmark_directory_title">Marcador</string>
     <string name="navigation_edit_bookmark_directory_name">Nombre</string>
     <string name="navigation_edit_bookmark_directory_path">Ruta</string>
     <string name="archive_viewer_title">Visor de archivos comprimidos</string>
@@ -636,7 +636,7 @@
     <string name="ftp_server_add_tile_result_already_added">“Servidor FTP” ya está en Ajustes rápidos</string>
     <string name="ftp_server_add_tile_result_error">Error al añadir “Servidor FTP” a Ajustes rápidos</string>
     <string name="ftp_server_configuration_title">Configuración</string>
-    <string name="ftp_server_anonymous_login_title">Ingreso anónimo</string>
+    <string name="ftp_server_anonymous_login_title">Acceso anónimo</string>
     <string name="ftp_server_username_title">Nombre de usuario</string>
     <string name="ftp_server_password_title">Contraseña</string>
     <string name="ftp_server_port_title">Puerto</string>
@@ -646,7 +646,7 @@
     <string name="settings_interface_title">Interfaz</string>
     <string name="settings_locale_title">Idioma</string>
     <string name="settings_theme_color_title">Color de tema</string>
-    <string name="settings_theme_color_summary">Color que aparece más frecuentemente en la aplicación</string>
+    <string name="settings_theme_color_summary">Color que aparece más frecuentemente en la app</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">Tema oscuro</string>
     <string-array name="settings_night_mode_entries">
@@ -670,18 +670,18 @@
     <string name="settings_standard_directories_title">Carpetas estándar</string>
     <string name="settings_standard_directories_summary_empty">Ninguna carpeta estándar habilitada</string>
     <string name="settings_bookmark_directory_screenshots">Capturas de pantalla</string>
-    <string name="settings_bookmark_directories_title">Carpetas favoritas</string>
-    <string name="settings_bookmark_directories_summary_empty">Sin carpetas favoritas</string>
+    <string name="settings_bookmark_directories_title">Marcadores</string>
+    <string name="settings_bookmark_directories_summary_empty">Sin marcadores</string>
     <string name="settings_root_strategy_title">Modo de acceso root</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Tienes %1$,d operaciones de archivo ejecutándose y cambiar el modo de acceso administrativo puede causar errores inesperados. ¿Estás seguro que quieres cambiarlo ahora?</item>
-        <item quantity="many">Tienes %1$,d operaciones de archivo ejecutándose y cambiar el modo de acceso administrativo puede causar errores inesperados. ¿Estás seguro que quieres cambiarlo ahora?</item>
-        <item quantity="other">Hay %1$,d operaciones de archivo ejecutándose y cambiar el modo de acceso administrativo puede causar errores inesperados. ¿Seguro que quieres cambiarlo ahora?</item>
+        <item quantity="one">Hay %1$,d operación de archivo en curso. Cambiar ahora el modo de acceso root puede provocar errores inesperados. ¿Quieres cambiarlo de todos modos?</item>
+        <item quantity="many">Hay %1$,d operaciones de archivo en curso. Cambiar ahora el modo de acceso root puede provocar errores inesperados. ¿Quieres cambiarlo de todos modos?</item>
+        <item quantity="other">Hay %1$,d operaciones de archivo en curso. Cambiar ahora el modo de acceso root puede provocar errores inesperados. ¿Quieres cambiarlo de todos modos?</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
-        <item>Sólo acceso normal</item>
+        <item>Solo acceso normal</item>
         <item>Automático</item>
-        <item>Sólo acceso administrativo</item>
+        <item>Solo acceso root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Codificación de nombres en archivos comprimidos</string>
     <string name="settings_open_apk_default_action_title">Al abrir un paquete de Android</string>

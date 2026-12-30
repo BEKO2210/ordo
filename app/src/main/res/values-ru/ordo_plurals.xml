@@ -44,10 +44,10 @@
         <item quantity="other">Старше %d года</item>
     </plurals>
     <plurals name="ai_large_delete_title">
-        <item quantity="one">Переместить %d файл в корзину?</item>
-        <item quantity="few">Переместить %d файла в корзину?</item>
-        <item quantity="many">Переместить %d файлов в корзину?</item>
-        <item quantity="other">Переместить %d файла в корзину?</item>
+        <item quantity="one">Точно переместить %d файл в корзину?</item>
+        <item quantity="few">Точно переместить %d файла в корзину?</item>
+        <item quantity="many">Точно переместить %d файлов в корзину?</item>
+        <item quantity="other">Точно переместить %d файла в корзину?</item>
     </plurals>
     <plurals name="ai_done_move">
         <item quantity="one">%d файл перемещён</item>
@@ -200,10 +200,10 @@
         <item quantity="other">Только самые новые: %d</item>
     </plurals>
     <plurals name="ai_changed">
-        <item quantity="one">Изменено после предпросмотра и не затронуто: %d</item>
-        <item quantity="few">Изменено после предпросмотра и не затронуто: %d</item>
-        <item quantity="many">Изменено после предпросмотра и не затронуто: %d</item>
-        <item quantity="other">Изменено после предпросмотра и не затронуто: %d</item>
+        <item quantity="one">Пропущено файлов, изменившихся после предпросмотра: %d</item>
+        <item quantity="few">Пропущено файлов, изменившихся после предпросмотра: %d</item>
+        <item quantity="many">Пропущено файлов, изменившихся после предпросмотра: %d</item>
+        <item quantity="other">Пропущено файлов, изменившихся после предпросмотра: %d</item>
     </plurals>
     <plurals name="analysis_suggestion_detail">
         <item quantity="one">%1$,d файл · %2$s</item>
@@ -236,10 +236,10 @@
         <item quantity="other">файла</item>
     </plurals>
     <plurals name="analysis_chart_small_types">
-        <item quantity="one">ещё %d мелкий тип</item>
-        <item quantity="few">ещё %d мелких типа</item>
-        <item quantity="many">ещё %d мелких типов</item>
-        <item quantity="other">ещё %d мелких типа</item>
+        <item quantity="one">Ещё %d тип файлов меньшего объёма</item>
+        <item quantity="few">Ещё %d типа файлов меньшего объёма</item>
+        <item quantity="many">Ещё %d типов файлов меньшего объёма</item>
+        <item quantity="other">Ещё %d типа файлов меньшего объёма</item>
     </plurals>
     <plurals name="analysis_trash_folders_message_format">
         <item quantity="one">Переместить %1$d пустую папку в корзину?</item>
@@ -314,10 +314,10 @@
         <item quantity="other">В резервную копию добавлено %1$d файла (%2$s)</item>
     </plurals>
     <plurals name="backup_done_skipped_format">
-        <item quantity="one">Не удалось добавить в резервную копию %1$d файл, он отсутствует:\n%2$s</item>
-        <item quantity="few">Не удалось добавить в резервную копию %1$d файла, они отсутствуют:\n%2$s</item>
-        <item quantity="many">Не удалось добавить в резервную копию %1$d файлов, они отсутствуют:\n%2$s</item>
-        <item quantity="other">Не удалось добавить в резервную копию %1$d файла, они отсутствуют:\n%2$s</item>
+        <item quantity="one">Не удалось включить в резервную копию %1$d файл:\n%2$s</item>
+        <item quantity="few">Не удалось включить в резервную копию %1$d файла:\n%2$s</item>
+        <item quantity="many">Не удалось включить в резервную копию %1$d файлов:\n%2$s</item>
+        <item quantity="other">Не удалось включить в резервную копию %1$d файла:\n%2$s</item>
     </plurals>
     <plurals name="restore_preview_files_format">
         <item quantity="one">%1$d файл · %2$s</item>
@@ -332,10 +332,10 @@
         <item quantity="other">В резервной копии есть ещё %1$d файла сейфа. Они пропущены, так как сейф не был разблокирован. Восстановите копию ещё раз и разблокируйте сейф, чтобы вернуть их.</item>
     </plurals>
     <plurals name="restore_vault_preview_format">
-        <item quantity="one">В резервной копии есть ещё %1$d файл сейфа. Он вернётся в сейф в зашифрованном для этого устройства виде. Сначала Ordo предложит разблокировать сейф. Можно восстановить и только остальные файлы.</item>
-        <item quantity="few">В резервной копии есть ещё %1$d файла сейфа. Они вернутся в сейф в зашифрованном для этого устройства виде. Сначала Ordo предложит разблокировать сейф. Можно восстановить и только остальные файлы.</item>
-        <item quantity="many">В резервной копии есть ещё %1$d файлов сейфа. Они вернутся в сейф в зашифрованном для этого устройства виде. Сначала Ordo предложит разблокировать сейф. Можно восстановить и только остальные файлы.</item>
-        <item quantity="other">В резервной копии есть ещё %1$d файла сейфа. Они вернутся в сейф в зашифрованном для этого устройства виде. Сначала Ordo предложит разблокировать сейф. Можно восстановить и только остальные файлы.</item>
+        <item quantity="one">В резервной копии есть ещё %1$d файл сейфа. Он будет зашифрован для этого устройства и возвращён в сейф. Сначала Ordo предложит разблокировать сейф. Можно также восстановить только остальные файлы.</item>
+        <item quantity="few">В резервной копии есть ещё %1$d файла сейфа. Они будут зашифрованы для этого устройства и возвращены в сейф. Сначала Ordo предложит разблокировать сейф. Можно также восстановить только остальные файлы.</item>
+        <item quantity="many">В резервной копии есть ещё %1$d файлов сейфа. Они будут зашифрованы для этого устройства и возвращены в сейф. Сначала Ordo предложит разблокировать сейф. Можно также восстановить только остальные файлы.</item>
+        <item quantity="other">В резервной копии есть ещё %1$d файла сейфа. Они будут зашифрованы для этого устройства и возвращены в сейф. Сначала Ordo предложит разблокировать сейф. Можно также восстановить только остальные файлы.</item>
     </plurals>
     <plurals name="restore_vault_done_format">
         <item quantity="one">%1$d файл снова в сейфе.</item>
@@ -410,10 +410,10 @@
         <item quantity="other">%1$,d файла извлечено.</item>
     </plurals>
     <plurals name="file_job_done_archived_format">
-        <item quantity="one">%1$,d файл сжат.</item>
-        <item quantity="few">%1$,d файла сжато.</item>
-        <item quantity="many">%1$,d файлов сжато.</item>
-        <item quantity="other">%1$,d файла сжато.</item>
+        <item quantity="one">%1$,d файл добавлен в архив.</item>
+        <item quantity="few">%1$,d файла добавлено в архив.</item>
+        <item quantity="many">%1$,d файлов добавлено в архив.</item>
+        <item quantity="other">%1$,d файла добавлено в архив.</item>
     </plurals>
     <plurals name="file_job_done_skipped_format">
         <item quantity="one">Пропущено: %1$,d.</item>
@@ -470,16 +470,16 @@
         <item quantity="other">%1$s → Android сводит до %2$d канала</item>
     </plurals>
     <plurals name="video_signal_pacing_even_format">
-        <item quantity="one">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальная синхронизация на кадр, %5$d кадров)</item>
-        <item quantity="few">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальные синхронизации на кадр, %5$d кадров)</item>
-        <item quantity="many">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальных синхронизаций на кадр, %5$d кадров)</item>
-        <item quantity="other">%1$s при %2$s Hz: %3$s равномерно (%4$d вертикальной синхронизации на кадр, %5$d кадров)</item>
+        <item quantity="one">%1$s при %2$s Гц: равномерность %3$s (интервалов VSync на кадр: %4$d, кадров: %5$d)</item>
+        <item quantity="few">%1$s при %2$s Гц: равномерность %3$s (интервалов VSync на кадр: %4$d, кадров: %5$d)</item>
+        <item quantity="many">%1$s при %2$s Гц: равномерность %3$s (интервалов VSync на кадр: %4$d, кадров: %5$d)</item>
+        <item quantity="other">%1$s при %2$s Гц: равномерность %3$s (интервалов VSync на кадр: %4$d, кадров: %5$d)</item>
     </plurals>
     <plurals name="video_meter_audio_format">
-        <item quantity="one">%1$s мс · %2$s мс, буфер за последнюю секунду: %3$d</item>
-        <item quantity="few">%1$s мс · %2$s мс, буфера за последнюю секунду: %3$d</item>
+        <item quantity="one">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</item>
+        <item quantity="few">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</item>
         <item quantity="many">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</item>
-        <item quantity="other">%1$s мс · %2$s мс, буфера за последнюю секунду: %3$d</item>
+        <item quantity="other">%1$s мс · %2$s мс, буферов за последнюю секунду: %3$d</item>
     </plurals>
     <plurals name="duplicate_permanent_many">
         <item quantity="one">Удалить %1$d копию навсегда?</item>
@@ -512,7 +512,7 @@
         <item quantity="other">Удалено %1$d копий. В каждой группе останется одна.</item>
     </plurals>
     <plurals name="duplicate_deleted_mixed">
-        <item quantity="one">Удалена %1$d копия, из них %2$d навсегда. В каждой группе останется одна.</item>
+        <item quantity="one">Удалена %1$d копия. Удалено навсегда: %2$d. В каждой группе останется одна.</item>
         <item quantity="few">Удалены %1$d копии, из них %2$d навсегда. В каждой группе останется одна.</item>
         <item quantity="many">Удалено %1$d копий, из них %2$d навсегда. В каждой группе останется одна.</item>
         <item quantity="other">Удалено %1$d копий, из них %2$d навсегда. В каждой группе останется одна.</item>

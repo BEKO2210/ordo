@@ -2,13 +2,13 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
 <resources>
-    <string name="video_look_also_started">Aussi commencés</string>
+    <string name="video_look_also_started">Déjà commencés</string>
     <string name="video_look_lock">Verrouiller</string>
     <string name="video_look_rotate">Pivoter</string>
     <string name="video_look_voices_summary">Rend les voix plus fortes que la musique et les bruits</string>
     <string name="video_look_voices_state">Les voix sont maintenant plus faciles à entendre</string>
     <string name="video_look_understand_summary">Met les voix en avant et adoucit les scènes bruyantes. Les sous-titres aident aussi.</string>
     <string name="video_look_level_measured">Ce film a été mesuré et son volume est ajusté</string>
-    <string name="video_look_curve_hint">Maintenez un point, puis glissez-le vers le haut ou le bas</string>
+    <string name="video_look_curve_hint">Maintenez le doigt sur un point, puis faites-le glisser vers le haut ou le bas</string>
     <string name="video_look_isolate_summary">Sépare sur le téléphone les voix de la musique et des bruits, puis baisse le reste. Pour les films, pas pour la musique.</string>
 </resources>
