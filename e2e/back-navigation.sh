@@ -70,10 +70,19 @@ if scroll_to analyzeButton 8 scrollView && ui tap analyzeButton >/dev/null 2>&1 
 else
     fail "analysis opens"
 fi
+# The search bar floats over the bottom of the page: a tile below it is on screen, but a tap there opens the search.
+above_search() {
+    local bar i
+    bar=$(ui bounds searchCard | awk 'NR == 1 { print $2 }')
+    for i in 1 2 3; do
+        [ "$(ui bounds "$1" nameText | awk 'NR == 1 { print $4 }')" -lt "${bar:-99999}" ] && return 0
+        swipe_up; sleep 1
+    done
+    return 1
+}
 for tile in "Bilder|Images" Videos Audio "Dokumente|Documents" Downloads APKs "Archive|Archives" Apps "Papierkorb|Trash"; do
     launch
-    # The page must have come to rest: a tap during the last pixels of the scroll hit the search instead (S21).
-    scroll_to "$tile" 8 scrollView && sleep 1 && ui tap "$tile" nameText >/dev/null 2>&1 ||
+    scroll_to "$tile" 8 scrollView && above_search "$tile" && ui tap "$tile" nameText >/dev/null 2>&1 ||
         { echo "SKIP ${tile##*|}: no such tile (hidden in the settings?)"; continue; }
     eventually 6 eval '! on home.HomeActivity' || { fail "${tile##*|} opens"; continue; }
     sleep 3; guard # deliberate: the page loads, which must not cost another back
