@@ -16,6 +16,9 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import java.io.File
 import java.time.Duration
+import java8.nio.file.Paths
+import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicMiniPlayerBinding
 import me.zhanghai.android.files.player.AudioPlaybackService
@@ -125,6 +128,26 @@ class MiniPlayerSessionTest {
         val activity = activityController.get()
         return MiniPlayer(activity, activity.lifecycleScope, views, closable, lookup, { saved }) { shown += it }
             .also { players += it; it.start() }
+    }
+
+    @Test
+    fun vaultMoveAdvancesThePlayingMiniPlayerAfterRename() {
+        val path = Paths.get(wav.path)
+        val changed = path.resolveSibling("new.wav")
+        val session = sessionPlayer()
+        // The provider supplies real WAV data. The queue uses Ordo's path as its media ID.
+        val first = AudioPlaybackService.mediaItem("content://$AUTHORITY/secret.wav", "Secret")
+            .buildUpon().setMediaId(path.toUri().toString()).build()
+        session.setMediaItems(listOf(first, AudioPlaybackService.mediaItem("content://$AUTHORITY/other.wav", "Other")))
+        session.prepare()
+        session.play()
+        miniPlayer(closable = true)
+        waitFor("first song") { session.isPlaying && views.miniTitle.text.toString() == "Secret" }
+        TextMemory.moved(path, changed)
+        VaultTraces(changed).remove()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, session.mediaItemCount)
+        waitFor("next song") { session.isPlaying && views.miniTitle.text.toString() == "Other" }
     }
 
     @Test

@@ -25,6 +25,8 @@ import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.settings.SwatchRowsLayout
+import me.zhanghai.android.files.settings.bindFolderColorSwatches
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -113,6 +115,38 @@ class AccentPageTest : NewDesignScreens() {
             assertTrue("$name: room for a finger $steps", steps.all { it >= 50 * density - 1 } && cells.all { it.height() >= 48 * density })
         }
         return lines.map { it.size }
+    }
+
+    @Test
+    fun themeFolderDotMatchesTheDrawnFolderForEveryAccent() {
+        val values = RuntimeEnvironment.getApplication().resources.getStringArray(R.array.pref_entry_values_accent)
+        for (mode in listOf("night", "notnight")) for (design in listOf("golden", "classic")) for (value in values) {
+            RuntimeEnvironment.setQualifiers("de-w412dp-h915dp-port-$mode-420dpi")
+            Settings.DESIGN.putValue(design)
+            Settings.ACCENT.putValue(value)
+            val activity = open()
+            val row = SwatchRowsLayout(activity)
+            fun folder(seed: Int?) = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888).also {
+                val drawable = if (design == "golden") FolderDrawable(activity, FolderLook.of(activity, seed), null)
+                    else requireNotNull(activity.getDrawable(R.drawable.file_directory_icon)).mutate()
+                drawable.setBounds(0, 0, 100, 100)
+                drawable.draw(Canvas(it))
+            }
+            val actual = folder(null)
+            for (perFolder in listOf(false, true)) {
+                bindFolderColorSwatches(row, FolderColor.BLUE, perFolder) {}
+                val dot = (row.getChildAt(0) as ViewGroup).getChildAt(0)
+                dot.layout(0, 0, 100, 100)
+                val picture = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
+                dot.draw(Canvas(picture))
+                val pixel = picture.getPixel(50, 50)
+                val label = "$mode $design $value perFolder=$perFolder"
+                // The new folder shades its base colour. The same seed must reproduce every pixel.
+                if (design == "golden") assertTrue(label, actual.sameAs(folder(pixel)))
+                else assertEquals(label, actual.getPixel(25, 24), pixel)
+            }
+            closeAll()
+        }
     }
 
     @Test

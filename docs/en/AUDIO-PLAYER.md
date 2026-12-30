@@ -4,6 +4,8 @@
 
 Status: 16 November 2026. This status describes the code, not a device test.
 
+Moving a track to the vault removes it from the live queue, the saved queue and the copy kept for Undo. This also works after a rename in Ordo, in the mini player and when casting to a TV. A new queue does not inherit an earlier rename when another track now uses the same path.
+
 Ordo opens audio from the normal file list in its own player if ExoPlayer can play the format (MP3, AAC/M4A, Ogg/Opus/Vorbis, FLAC, WAV, Matroska/WebM audio, 3GP/AMR). Playlists (`.m3u`), MIDI, and WMA still go to other apps. The queue contains the audio files from the same folder in the currently visible order and starts with the tapped track; if the folder contains more than 1000 files, it is a window of 1000 around the tapped track. Tracks in archives are handled through `FileJobService.open` as before: they are extracted to the cache and played as a single track. Shortcuts open a queue containing only that track, or the other app if the kind is ticked under “Open with other apps” (#629). Files in the vault deliberately retain the previous behavior of opening in another app: background playback could not be allowed to outlive the vault lock.
 
 On Android 8 and later a shortcut gives the chosen app read access. Until Android updates older shortcuts, they still open in Ordo as on Android 7.

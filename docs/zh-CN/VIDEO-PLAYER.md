@@ -52,7 +52,7 @@
 
 与 Ordo Musik 相同：`BuiltInApp.VIDEO` 与 `launcher.VideoAlias`（蓝色手写体）及 `utils/launcher-icon-colors.py` 的七种颜色；Manifest 中所有别名默认关闭，仅在“设置 › 内置应用”下开关打开。图标：Material Symbols `play_circle`（填充，比例 0,62 与音乐音符相同，由 codex 选定）在同一色块上，并作为单色图层。`VideoLauncherActivity` 在独立任务中运行（`taskAffinity` `me.zhanghai.android.files.video`，`documentLaunchMode=intoExisting`）；播放器留在其中。
 
-媒体库：顶部“继续观看”（`VideoResumeStore` 记住的位置，最近观看在前，最多 20，横向卡片行带进度条和“剩余 0:41”），其下为 MediaStore 的“所有视频”（所有存储，仅存在文件，隐藏文件仅在“显示隐藏文件”时），最新在前，网格 16:9 预览与角落时长；无预览（损坏文件）时中间显示平静的视频图标。相机文件名及其他明显由机器生成的标题（`VID_`、`PXL_`、`IMG_`、`MVIMG_`、三星 `JJJJMMTT_hhmmss`、`lv_<数字>_<yyyyMMddHHmmss>`、`grok_video_…`、Screenrecorder、WhatsApp Video / `VID-…-WA…`）按时间命名，例如设备语言下的“18. Nov. · 14:19”——名称里有时间戳则用名称，否则用文件时间；人能手打的标题保持原样。TalkBack 另报真实名。列表上下 55 dp 软淡出，与音乐媒体库相同。标签行按文件夹筛选（按最新视频排序；两个以上文件夹时显示）。列宽约 180 dp，至少两列；600 dp 起与音乐媒体库内容同宽（`musicContentWidthDp`）。预览来自平台（Android 10 起 `ContentResolver.loadThumbnail`，更早 `ThumbnailUtils.createVideoThumbnail`），进内存缓存。无存储权限时与音乐相同的请求与按钮；无视频时平静提示。单击以该视频所在文件夹（按名称排序）为队列播放；从“继续观看”进入时播放器直接跳到位置（`EXTRA_RESUME`，仅与 Ordo 的 token 同时有效）。无 Android 逻辑在 `VideoLibrary`，在 `VideoLibraryTest` 中测试。
+媒体库：顶部“继续观看”（`VideoResumeStore` 记住的位置，最近观看在前，最多 20，横向卡片行带进度条和“剩余 0:41”），其下为 MediaStore 的“所有视频”（所有存储，仅存在文件，隐藏文件仅在“显示隐藏文件”时），最新在前，网格 16:9 预览与角落时长；无预览（损坏文件）时中间显示平静的视频图标。相机文件名及其他明显由机器生成的标题（`VID_`、`PXL_`、`IMG_`、`MVIMG_`、三星 `JJJJMMTT_hhmmss`、`lv_<数字>_<yyyyMMddHHmmss>`、`grok_video_…`、Screenrecorder、WhatsApp Video / `VID-…-WA…`）按时间命名，例如设备语言下的“18. Nov. · 14:19”——名称里有时间戳则用名称，否则用文件时间；人能手打的标题保持原样。TalkBack 另报真实名。列表上下 55 dp 软淡出，与音乐媒体库相同。标签行按文件夹筛选（与文件列表一样按名称自然排序，不受视频排序影响；两个以上文件夹时显示）。列宽约 180 dp，至少两列；600 dp 起与音乐媒体库内容同宽（`musicContentWidthDp`）。预览来自平台（Android 10 起 `ContentResolver.loadThumbnail`，更早 `ThumbnailUtils.createVideoThumbnail`），进内存缓存。无存储权限时与音乐相同的请求与按钮；无视频时平静提示。单击以该视频所在文件夹（按名称排序）为队列播放；从“继续观看”进入时播放器直接跳到位置（`EXTRA_RESUME`，仅与 Ordo 的 token 同时有效）。无 Android 逻辑在 `VideoLibrary`，在 `VideoLibraryTest` 中测试。
 
 ## 剧集、已观看、搜索、选择（媒体库 Pro）
 
@@ -79,6 +79,8 @@ ID、手势和设置相同。
 
 保险库中的视频（保险库已解锁）在 Ordo 播放器中打开，保险库内视频为队列。
 `vault/VaultVideos` 通过 Tink 的 `newSeekableDecryptingChannel`（`VaultStore.openSeekable`）作为 Media3 `DataSource` 流式传输：分段在内存解密，磁盘上无明文（图片、PDF 等同样经 `vault/VaultProvider` 读取）。播放器只能读已解锁保险库放行的条目；锁定（含后台 2 分钟后）与进程结束会撤销授权。保险库视频没有记住的位置、已观看标记、预览，也不会出现在媒体库（MediaStore 看不到保险库）；播放器界面为 `FLAG_SECURE`（不可截屏，“最近任务”预览为空），无“用其他应用打开”。离开播放器即关闭（与保险库上锁一致）；因此保险库视频不会后台出声、通知或画中画。文件名不出保险库：媒体项 ID 为 `ordo-vault:///<id>`，标题“保险库视频”，无封面，格式仅以 MIME 表示；MediaSession、锁屏、通知监听与蓝牙仅见这些（测试 `VaultVideosTest`）。Ordo 在移入前为影片记住的内容（位置、已观看标记、字幕与画面选择）会加密后一并存入保险库，影片恢复到原位置时一并恢复。如果影片正在播放（例如仅后台播放声音），则播放下一个；没有下一个时播放器关闭。
+
+将视频移入保险库时，Ordo 会从打开的播放队列中移除该视频。即使之前在 Ordo 中改过名，或正在使用画中画或投屏到电视，也同样适用。如果原路径已被其他文件占用，将文件移入保险库时，Ordo 会同时检查原路径和视频的新名称。
 
 ## 设备测试
 

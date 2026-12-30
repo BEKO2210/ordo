@@ -267,6 +267,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         val sort = VideoPrefs.sort(Settings.VIDEO_SORT.valueCompat)
         val hiddenFolders = Settings.VIDEO_HIDDEN_FOLDERS.valueCompat
+        val cameraName = look?.folderName("DCIM") ?: "DCIM"
         // An older answer must not come after a newer one.
         loadJob?.cancel()
         loadJob = lifecycleScope.launch {
@@ -283,7 +284,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
                 val collator = Collator.getInstance()
                 val loaded = VideoLibrary(
                     queryVideos(context), showHiddenFiles, collator, sort, hiddenFolders,
-                    getString(R.string.home_storage_internal), getString(R.string.backup_target_sd)
+                    getString(R.string.home_storage_internal), getString(R.string.backup_target_sd), cameraName
                 )
                 val entries = VideoResumeStore(context).readAll()
                 val resumed = loaded.continueWatching(entries, Int.MAX_VALUE)
@@ -427,7 +428,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
     }
 
     /**
-     * "All", one chip per folder (newest video first) and "Network" when there are bookmarked server folders; hidden
+     * "All", one chip per folder (by name) and "Network" when there are bookmarked server folders; hidden
      * when there is nothing to choose.
      */
     private fun renderFolders(folders: List<VideoFolder>, hasNetwork: Boolean) {

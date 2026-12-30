@@ -21,6 +21,7 @@ import io.mockk.unmockkObject
 import io.mockk.verify
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.player.cast.CastManager
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -31,6 +32,7 @@ import me.zhanghai.android.files.viewer.video.background.VideoBackgroundPrefs
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoPlaybackService
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
+import me.zhanghai.android.files.viewer.text.TextMemory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -202,6 +204,99 @@ class VideoPlayerScreenTest {
         // Nothing comes after it: the player closes, as after deleting the last film.
         goIntoTheVault("c.mp4")
 
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun vaultMoveAlsoShortensAStoppedPlayersPendingQueue() {
+        val first = Paths.get(temp.newFile("first.mp4").path)
+        val next = Paths.get(temp.newFile("next.mp4").path)
+        val request = intent().also { VideoPlayerActivity.putExtras(it, listOf(first, next), 0) }
+        val controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, request).create()
+        controllers += controller
+        VaultTraces(first).remove()
+        idle()
+        val screen = controller.start().resume().visible().get()
+        waitFor("the pending player") { screen.player() != null }
+        assertEquals(1, screen.player()!!.mediaItemCount)
+        assertEquals(next.toUri().toString(), screen.player()!!.currentMediaItem!!.mediaId)
+    }
+
+    @Test
+    fun vaultMoveRemovesTheOldMediaIdAfterTwoRenames() {
+        val activity = launchFilms("private.mp4", "next.mp4")
+        val player = activity.player()!!
+        activity.onPictureInPictureModeChanged(true, activity.resources.configuration)
+        val original = Paths.get(temp.root.path, "private.mp4")
+        val renamed = original.resolveSibling("new.mp4")
+        val final = renamed.resolveSibling("final.mp4")
+        TextMemory.moved(original, renamed)
+        TextMemory.moved(renamed, final)
+        VaultTraces(final).remove()
+        idle()
+        assertEquals(1, player.mediaItemCount)
+        assertTrue(player.currentMediaItem!!.mediaId.endsWith("next.mp4"))
+        assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameBackRemovesTheFilmAndKeepsTheNextOne() {
+        val player = launchFilms("a.mp4", "next.mp4").player()!!
+        val a = Paths.get(temp.root.path, "a.mp4")
+        val b = a.resolveSibling("b.mp4")
+        TextMemory.moved(a, b)
+        TextMemory.moved(b, a)
+        VaultTraces(a).remove()
+        idle()
+        assertEquals(1, player.mediaItemCount)
+        assertTrue(player.currentMediaItem!!.mediaId.endsWith("next.mp4"))
+    }
+
+    @Test
+    fun vaultRenameReusedPathCannotHideAQueuedFilm() {
+        val player = launchFilms("a.mp4", "next.mp4").player()!!
+        val a = Paths.get(temp.root.path, "a.mp4")
+        val b = a.resolveSibling("b.mp4")
+        val item = player.currentMediaItem!!
+        TextMemory.moved(a, b)
+        // The decoder holds A (now B). A new film at A has the same ID.
+        player.addMediaItem(item.buildUpon().build())
+        VaultTraces(a).remove()
+        idle()
+        assertEquals(1, player.mediaItemCount)
+        assertTrue(player.currentMediaItem!!.mediaId.endsWith("next.mp4"))
+    }
+
+    @Test
+    fun vaultRenameRemovedFilmCannotClaimItsReplacement() {
+        val player = launchFilms("a.mp4", "next.mp4").player()!!
+        val a = Paths.get(temp.root.path, "a.mp4")
+        val b = a.resolveSibling("b.mp4")
+        val item = player.currentMediaItem!!
+        TextMemory.moved(a, b)
+        player.removeMediaItem(0)
+        idle()
+        player.addMediaItem(item.buildUpon().build())
+        VaultTraces(b).remove()
+        idle()
+        assertEquals(2, player.mediaItemCount)
+        assertEquals(a.toUri().toString(), player.getMediaItemAt(1).mediaId)
+    }
+
+    @Test
+    fun vaultMoveEndsOnlyTheAffectedStreamAndEmptiesTheLastPlayerImmediately() {
+        val activity = launchFilms("stream.mp4")
+        val player = activity.player()!!
+        val cast = activity.castController
+        cast.castMediaId = player.currentMediaItem!!.mediaId
+        cast.phase = CastManager.Phase.CASTING
+        VaultTraces(Paths.get(temp.newFile("other.mp4").path)).remove()
+        idle()
+        assertTrue(cast.isCasting)
+        VaultTraces(Paths.get(temp.root.path, "stream.mp4")).remove()
+        idle()
+        assertFalse(cast.isCasting)
+        assertEquals(0, player.mediaItemCount)
         assertTrue(activity.isFinishing)
     }
 

@@ -11,6 +11,8 @@ lädt, bleibt die Kachel eine ruhige Oberfläche; schlägt das Laden fehl (fehle
 zeigt dieselbe abgerundete Kachel ein zentriertes `broken_image`-Symbol in `onSurfaceVariant`, mit TalkBack-Hinweis
 **Vorschau nicht verfügbar**, ohne Dateinamen-Text in der Kachel.
 
+Verschiebst du ein Bild in den Tresor, schließt Ordo alle Bildansichten, die es enthalten. Das gilt auch, wenn du das Bild in den Details oder in der Dateiliste umbenannt und ihm anschließend wieder seinen ursprünglichen Namen gegeben hast.
+
 ## Zeitachse
 
 - Maßgeblich ist `DATE_TAKEN`. Fehlt der Wert oder ist er `0`, verwendet die Galerie

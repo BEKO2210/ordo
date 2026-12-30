@@ -38,6 +38,7 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -54,6 +55,8 @@ import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.viewer.text.TextMemory
+import me.zhanghai.android.files.vault.VaultTraces
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -143,6 +146,22 @@ open class ImageViewerScreenTest {
             .findViewHolderForAdapterPosition(position))?.itemView
 
     private fun latestDialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
+
+    @Test
+    fun vaultMoveClosesEveryViewerOfARenamedPicture() {
+        val secret = picture("secret.png")
+        val other = picture("other.png")
+        val first = launchPictures(secret)
+        val second = launchPictures(other, secret, position = 1)
+        val unrelated = launchPictures(other)
+        val renamed = nio(secret).resolveSibling("new.png")
+        TextMemory.moved(nio(secret), renamed)
+        VaultTraces(renamed).remove()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(first.isFinishing)
+        assertTrue(second.isFinishing)
+        assertFalse(unrelated.isFinishing)
+    }
 
     @Test
     fun vaultDetailsProtectTheWindowAndShowCoordinatesWithoutAMapAction() {
@@ -555,6 +574,98 @@ open class ImageViewerScreenTest {
     private fun android.app.Dialog.renameTo(base: String) {
         findViewById<TextView>(R.id.nameEdit).text = base
         nameLayout().findViewById<View>(com.google.android.material.R.id.text_input_end_icon).performClick()
+    }
+
+    private fun ImageViewerActivity.renamePicture(base: String): File {
+        (detailsSheet()?.dialog ?: openDetails()).renameTo(base)
+        val result = File(temp.root, "$base.png")
+        waitFor("renamed to ${result.name}") { title == result.name && result.exists() }
+        return result
+    }
+
+    private fun File.renameInList(name: String): File {
+        FileJobService.rename(nio(this), name, RuntimeEnvironment.getApplication())
+        runStartedFileJobs()
+        return File(temp.root, name).also { assertTrue(it.exists()) }
+    }
+
+    private fun vault(file: File) {
+        val traces = VaultTraces(nio(file))
+        assertTrue(file.delete())
+        traces.remove()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun vaultRenameBackInDetailsClosesBothViewers() {
+        val a = picture("a.png")
+        val second = launchPictures(a)
+        val first = launchPictures(a)
+        first.renamePicture("b")
+        vault(first.renamePicture("a"))
+        assertTrue(first.isFinishing)
+        assertTrue(second.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameBackInFileListClosesBothViewers() {
+        val a = picture("a.png")
+        val first = launchPictures(a)
+        val second = launchPictures(a)
+        vault(a.renameInList("b.png").renameInList("a.png"))
+        assertTrue(first.isFinishing)
+        assertTrue(second.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameInFileListAlsoChecksThePathTheViewerCanReload() {
+        val a = picture("a.png")
+        val original = launchPictures(a)
+        val b = a.renameInList("b.png")
+        val onlyB = launchPictures(b)
+        val fresh = picture("a.png")
+        val replacement = launchPictures(fresh)
+        vault(fresh)
+        // The original still has A in its list and could reload it after a rotation.
+        assertTrue(original.isFinishing)
+        assertTrue(replacement.isFinishing)
+        assertFalse(onlyB.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameChainAcrossWindowsLeavesTheReplacementAlone() {
+        val a = picture("a.png")
+        val second = launchPictures(a)
+        val first = launchPictures(a)
+        val b = first.renamePicture("b")
+        val replacement = launchPictures(picture("a.png"))
+        vault(b.renameInList("c.png"))
+        assertTrue(first.isFinishing)
+        assertTrue(second.isFinishing)
+        assertFalse(replacement.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameThenCopyAtTheOldNameClosesTheViewerContainingTheCopy() {
+        val first = launchPictures(picture("a.png"))
+        val b = first.renamePicture("b")
+        val onlyB = launchPictures(b)
+        val copy = picture("a.png")
+        val fragment = first.supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>().single()
+        ViewModelProvider(fragment)[ImageViewerPathsViewModel::class.java].showCopy(nio(b), nio(copy))
+        waitFor("the copy") { first.pager()!!.adapter!!.itemCount == 2 }
+        vault(copy)
+        assertTrue(first.isFinishing)
+        assertFalse(onlyB.isFinishing)
+    }
+
+    @Test
+    fun vaultRenameBackInDetailsForgetsTheIntermediateName() {
+        val first = launchPictures(picture("a.png"))
+        first.renamePicture("b")
+        first.renamePicture("a")
+        vault(picture("b.png"))
+        assertFalse(first.isFinishing)
     }
 
     @Test

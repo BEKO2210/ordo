@@ -72,6 +72,22 @@ class CastFileServerTest {
     }
 
     @Test
+    fun replacingATrackAlsoCutsOffAnAlreadyOpenStream() {
+        val old = CastFileServer.Source(data.size.toLong(), "audio/mpeg", open = {
+            object : ByteArrayInputStream(data) {
+                override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
+                    val count = super.read(bytes, offset, length)
+                    server.serveAll(emptyList())
+                    return count
+                }
+            }
+        })
+        val url = server.serve(old, null).first
+        assertEquals(0, request(url).body.size)
+        assertEquals("404 Not Found", request(url).status)
+    }
+
+    @Test
     fun servesRanges() {
         val (url, _) = server.serve(source, null)
         val middle = request(url, range = "bytes=100-199")

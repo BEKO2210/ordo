@@ -142,7 +142,7 @@ internal object VaultTraceJournal {
                             retry.add(record)
                             continue
                         }
-                        batch.deleted(path, video)
+                        batch.vaulted(path, video)
                         pending.add(record)
                     }
                     else -> throw IOException("Cannot check vault source")
@@ -182,7 +182,7 @@ internal class VaultTraceBatch : Closeable {
                 when {
                     deleted -> moved(file, retryEdits) { traces.remove(it) }
                     // A server can lose the reply even though the file is gone.
-                    gone -> moved(file, retryEdits) { it.deleted(path, traces.video) }
+                    gone -> moved(file, retryEdits) { it.vaulted(path, traces.video) }
                     else -> VaultTraceJournal.finish(listOf(file), path.exists(LinkOption.NOFOLLOW_LINKS))
                 }
             }

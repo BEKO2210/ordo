@@ -242,7 +242,7 @@ class FolderDrawable(context: Context, private val look: FolderLook, @DrawableRe
 }
 
 /** The colours of a folder made from one; every folder in it shares these. */
-class FolderLook private constructor(@ColorInt seed: Int, night: Boolean, val density: Float) {
+class FolderLook private constructor(@ColorInt val seed: Int, night: Boolean, val density: Float) {
     val back: Paint
     val front: Paint
     val sheen = Paint(Paint.ANTI_ALIAS_FLAG)

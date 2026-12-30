@@ -28,6 +28,7 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
@@ -49,6 +50,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
@@ -254,9 +256,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
             if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
             val current = player ?: return
+            val ids = (0 until current.mediaItemCount).map { current.getMediaItemAt(it).mediaId }
+            mediaWindow.names.retain(ids.asSequence())
             AudioQueueRequests.update(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) { request ->
-                AudioQueueRequests.Request(emptyList(), current.currentMediaItemIndex,
-                    (0 until current.mediaItemCount).map { current.getMediaItemAt(it).mediaId },
+                AudioQueueRequests.Request(emptyList(), current.currentMediaItemIndex, ids,
                     request.playlist, current.shuffleModeEnabled)
             }
         }
@@ -343,6 +346,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
+    private val mediaWindow by viewModels<MediaWindow>()
+    private var pendingQueue: LaunchQueue? = null
     private val deleteModel by viewModels<ViewerDeleteViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -375,6 +380,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             finish()
             return
         }
+        pendingQueue = queue
+        openPlayers += this
         // "Picture format at start" from the settings; a recreated screen keeps what the button chose.
         resizeMode = savedInstanceState?.getInt(STATE_RESIZE_MODE)
             ?: when (Settings.VIDEO_RESIZE.valueCompat) {
@@ -417,7 +424,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             val pictureAdjustStore = pictureAdjustLoad.await()
             // A stopped screen must not begin playback when its preferences finish loading.
             lifecycle.withStarted {
-                createPlayer(queue, savedInstanceState, network, delayStore, subtitleStore, pictureAdjustStore)
+                val pending = pendingQueue ?: return@withStarted
+                pendingQueue = null
+                createPlayer(pending, savedInstanceState, network, delayStore, subtitleStore, pictureAdjustStore)
                 pendingPlayerState = null
             }
         }
@@ -527,7 +536,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         savedInstanceState?.getLongArray(STATE_SLEEP)?.takeIf { it.size == 3 }?.let {
             background?.sleepTimer?.restore(it[0].toInt(), it[1], it[2] == 1L)
         }
-        openPlayers += this
         startTracking(player.currentMediaItem)
         player.currentMediaItem?.let { offerResume(it, showPill = savedInstanceState == null || resumeUndecided) }
         updateUi(player)
@@ -1710,22 +1718,43 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     /** The file went into the vault: its place is not saved again, and the player goes on as after a delete. */
-    private fun letGo(mediaIds: Set<String>) {
+    private fun letGo(paths: Set<String>) {
+        val mediaIds = mediaWindow.names.matching(paths)
+        pendingQueue?.let { queue ->
+            val left = queue.items.filterNot { it.mediaId in mediaIds }
+            if (left.size == queue.items.size) return
+            mediaWindow.names.forget(mediaIds)
+            dropFromQueueRequest(mediaIds)
+            val index = queue.items.take(queue.startIndex).count { it.mediaId !in mediaIds }
+            val removed = queue.items[queue.startIndex].mediaId in mediaIds
+            pendingQueue = if (index in left.indices) LaunchQueue(left, index, if (removed) 0L else queue.positionMs) else null
+            if (pendingQueue == null) finish()
+            return
+        }
+        castSession?.forget(mediaIds)
         for (id in resumeKeys.keys.filter { it in mediaIds }) {
             val key = resumeKeys.remove(id) ?: continue
             resumeStore.forget(key)
             VideoShelves.watchedKeyFromResumeKey(key)?.let { watchedStore.set(listOf(it), false) }
         }
         val player = player ?: return
-        if (player.currentMediaItem?.mediaId in mediaIds && !player.hasNextMediaItem()) {
-            finish()
-            return
+        if ((0 until player.mediaItemCount).none { player.getMediaItemAt(it).mediaId in mediaIds }) return
+        val currentRemoved = player.currentMediaItem?.mediaId in mediaIds
+        if (currentRemoved) {
+            seekPro?.hidePreview()
+            binding.playerView.findViewById<View>(androidx.media3.ui.R.id.exo_shutter)?.visibility = View.VISIBLE
+        }
+        val close = currentRemoved && !player.hasNextMediaItem()
+        if (close) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            binding.root.visibility = View.INVISIBLE
+            player.stop()
         }
         dropFromQueueRequest(mediaIds)
         for (index in player.mediaItemCount - 1 downTo 0) {
             if (player.getMediaItemAt(index).mediaId in mediaIds) player.removeMediaItem(index)
         }
-        if (player.mediaItemCount == 0) finish()
+        if (close || player.mediaItemCount == 0) finish()
     }
 
     /** Keeps the token's queue in line with the live playlist so a recreate does not bring a deleted film back. */
@@ -1771,9 +1800,18 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Only used on the main thread, from onCreate to onDestroy.
         private val openPlayers = mutableSetOf<VideoPlayerActivity>()
 
+        internal fun follow(from: String, to: String) {
+            for (screen in openPlayers) {
+                val ids = screen.player?.let { player ->
+                    (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
+                } ?: screen.pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
+                screen.mediaWindow.names.follow(ids, from, to)
+            }
+        }
+
         /** Takes the film with this path URI, which went into the vault, out of every open player. */
         fun forget(pathUris: Set<String>) {
-            Handler(Looper.getMainLooper()).post { openPlayers.toList().forEach { it.letGo(pathUris) } }
+            MediaWindow.dispatch { openPlayers.toList().forEach { it.letGo(pathUris) } }
         }
 
         private const val EXTRA_QUEUE_TOKEN = "me.zhanghai.android.files.viewer.video.extra.QUEUE_TOKEN"

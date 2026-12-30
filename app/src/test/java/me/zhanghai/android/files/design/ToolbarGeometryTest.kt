@@ -235,6 +235,8 @@ class ToolbarGeometryTest : NewDesignScreens() {
             })
             screen<ImageEditorActivity>(ImageEditorActivity.createIntent(app, Paths.get(picture.path)))
             screen<MusicTagEditorActivity>(MusicTagEditorActivity.createIntent(app, listOf(File(root, "Lied.mp3").path))) {
+                // The missing fixture finishes loading with a notice and hides Save. Only then expose it for measurement.
+                idleMainUntil { findViewById<View>(R.id.notice).isVisible }
                 findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSave).isVisible = true
             }
             checkMusic()

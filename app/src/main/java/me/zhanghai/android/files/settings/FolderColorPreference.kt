@@ -15,7 +15,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.RadioButton
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.use
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -24,6 +23,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.AccentPreferenceBinding
+import me.zhanghai.android.files.design.FolderLook
 import me.zhanghai.android.files.file.FolderColor
 import me.zhanghai.android.files.file.folderIconTint
 import me.zhanghai.android.files.util.getColorByAttr
@@ -78,7 +78,7 @@ internal fun bindFolderColorSwatches(
     val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
     val ringColor = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
     val themeTint = ColorStateList.valueOf(
-        if (Settings.isNewDesign) ContextCompat.getColor(context, R.color.file_icon_grey)
+        if (Settings.isNewDesign) FolderLook.of(context, null).seed
         else context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
     )
     FolderColor.entries.forEach { color ->

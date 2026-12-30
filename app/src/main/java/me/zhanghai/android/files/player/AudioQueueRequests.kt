@@ -5,9 +5,12 @@
 
 package me.zhanghai.android.files.player
 
+import java.net.URI
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.Path
+import java8.nio.file.Paths
+import me.zhanghai.android.files.viewer.Renamed
 
 /**
  * The queue Ordo's own screens hand to a player. AudioPlayerActivity and VideoPlayerActivity are exported, so the
@@ -32,6 +35,27 @@ object AudioQueueRequests {
     fun update(token: String?, transform: (Request) -> Request) {
         if (token == null) return
         pending.computeIfPresent(token) { _, request -> transform(request) }
+    }
+
+    /** The path list may still be waiting for a controller. Running video queues maintain their own URI lists. */
+    internal fun follow(from: String, to: String) {
+        for (token in pending.keys) update(token) { request ->
+            val paths = request.paths.map { path ->
+                val moved = Renamed.of(path.toUri().toString(), from, to) as? Renamed.To
+                if (moved == null) path else Paths.get(URI.create(moved.name))
+            }
+            if (paths == request.paths) request else Request(paths, request.startIndex, request.uris,
+                request.playlist, request.shuffle, request.shuffleOrder)
+        }
+    }
+
+    internal fun forget(uris: Set<String>) {
+        for (token in pending.keys) update(token) { request ->
+            val kept = request.paths.indices.filter { request.paths[it].toUri().toString() !in uris }
+            if (kept.size == request.paths.size) return@update request
+            val start = kept.count { it < request.startIndex }.coerceAtMost(kept.lastIndex.coerceAtLeast(0))
+            Request(kept.map(request.paths::get), start, request.uris, request.playlist, request.shuffle)
+        }
     }
 
     /** The player has taken the queue over (or is gone for good): the token is void. */

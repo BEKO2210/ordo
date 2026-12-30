@@ -242,6 +242,13 @@ class VideoCastSession(
 
     override fun disconnect() = end(stopReceiver = true)
 
+    /** Cut off an open stream before waiting for the TV to acknowledge the stop. */
+    internal fun forget(ids: Set<String>) {
+        if (castMediaId !in ids) return
+        server?.serveAll(emptyList())
+        release()
+    }
+
     /** The player screen goes away: the TV stops too (nothing would be left to control it). */
     fun release() {
         end(stopReceiver = true, handBack = false)

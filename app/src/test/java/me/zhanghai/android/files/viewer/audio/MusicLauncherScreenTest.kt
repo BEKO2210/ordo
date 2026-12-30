@@ -17,6 +17,9 @@ import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import java.time.Duration
+import java8.nio.file.Paths
+import me.zhanghai.android.files.player.PlaybackStateStore
+import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -171,6 +174,20 @@ class MusicLauncherScreenTest {
     private fun MusicLauncherActivity.selectTab(index: Int) {
         findViewById<TabLayout>(R.id.tabs).getTabAt(index)!!.select()
         idle()
+    }
+
+    @Test
+    fun vaultMoveClearsThePausedMiniPlayerEvenBeforeMediaStoreNotifies() {
+        val path = Paths.get(temp.root.path, "Musik/Album/01.mp3")
+        val store = PlaybackStateStore(RuntimeEnvironment.getApplication())
+        store.writeQueue(listOf(path.toUri().toString()))
+        val activity = launch()
+        val saved = MusicLauncherActivity::class.java.getDeclaredField("saved").apply { isAccessible = true }
+        waitFor("saved queue") { saved.get(activity) != null }
+        VaultTraces(path).remove()
+        idle()
+        assertEquals(null, store.read())
+        assertEquals(null, saved.get(activity))
     }
 
     @Test
