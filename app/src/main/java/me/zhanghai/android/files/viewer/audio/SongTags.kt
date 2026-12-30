@@ -21,7 +21,6 @@ import org.jaudiotagger.tag.id3.valuepair.ImageFormats
 import org.jaudiotagger.tag.images.ArtworkFactory
 import org.jaudiotagger.tag.reference.ID3V2Version
 import org.jaudiotagger.tag.reference.PictureTypes
-import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
@@ -262,7 +261,7 @@ object SongTagIo {
 
     // The tags are written with java.io, which an SD card before Android 11 only allows for reading.
     private fun partDirectory(file: File, own: File): File =
-        if (VolumeAccess.volumeOf(Paths.get(file.path)) == null) file.parentFile!! else own.also { it.mkdirs() }
+        if (VolumeAccess.volumeOf(file) == null) file.parentFile!! else own.also { it.mkdirs() }
 
     /**
      * Puts [temp] in [file]'s place. The original is renamed aside first, never overwritten by a rename: on Android's
@@ -273,11 +272,11 @@ object SongTagIo {
     private fun replace(file: File, temp: File, checkCurrent: () -> Unit) {
         temp.sync()
         checkCurrent()
-        val target = VolumeAccess.writablePath(Paths.get(file.path))
-        if (target.isDocumentPath) {
+        if (VolumeAccess.volumeOf(file) != null) {
             // A whole copy beside the song first, then the names change, and back when that fails (ForeignCopyMove).
             try {
-                Paths.get(temp.path).copyTo(target, StandardCopyOption.REPLACE_EXISTING)
+                Paths.get(temp.path)
+                    .copyTo(VolumeAccess.writablePath(Paths.get(file.path)), StandardCopyOption.REPLACE_EXISTING)
             } catch (e: IOException) {
                 throw ReplaceException("Could not replace $file: ${e.message}", originalInPlace = file.exists())
                     .apply { initCause(e) }

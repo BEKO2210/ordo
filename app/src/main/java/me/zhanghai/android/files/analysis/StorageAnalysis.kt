@@ -16,7 +16,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
-import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.editor.image.ImageFileUnits
@@ -167,11 +166,10 @@ object StorageAnalysis {
 
     /** Deletes the folder only if it is still empty: File.delete never removes a folder with something inside. */
     fun deleteIfStillEmpty(path: String): Boolean {
-        val writable = VolumeAccess.writablePath(Paths.get(path))
         if (!isStillEmpty(path)) return false
-        if (!writable.isDocumentPath) return File(path).delete()
+        if (VolumeAccess.volumeOf(File(path)) == null) return File(path).delete()
         // Refuses a folder that filled up meanwhile, see DocumentFileSystemProvider.
-        writable.delete()
+        VolumeAccess.writablePath(Paths.get(path)).delete()
         return true
     }
 

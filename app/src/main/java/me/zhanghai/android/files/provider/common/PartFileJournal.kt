@@ -322,7 +322,7 @@ internal inline fun <T> withPartFile(directory: File, extension: String = "tmp",
 }
 
 /** Whether [part] is gone from an SD card that only the system may change (VolumeAccess). */
-internal fun deleteThroughSystem(part: File): Boolean =
+internal fun deleteThroughSystem(part: File): Boolean = VolumeAccess.volumeOf(part) != null &&
     VolumeAccess.systemPath(Paths.get(part.path))?.let { runCatching { it.delete() }.isSuccess } == true
 
 /**

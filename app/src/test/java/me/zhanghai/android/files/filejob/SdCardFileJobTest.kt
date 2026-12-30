@@ -73,6 +73,7 @@ import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.storage.VolumeAccessDialogActivity
 import me.zhanghai.android.files.storage.VolumeAccessRequiredException
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.startJournalsAgain
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
@@ -151,7 +152,8 @@ class SdCardFileJobTest : FileJobTestBase() {
         ).get()
         provider.root = storage
         provider.afterOpenWrite = { written += it.name }
-        provider.onDelete = { deleted += it.name }
+        // A folder steps aside before it goes, see DocumentFileSystemProvider.deleteDirectory().
+        provider.onDelete = { deleted += if (it.name.endsWith(".ORD") && it.isDirectory) renamed.lastOrNull() ?: it.name else it.name }
         provider.afterRename = { renamed += it.name }
         file("DCIM/old.jpg", "old", card)
         assertTrue(card.setWritable(false))
@@ -630,6 +632,7 @@ class SdCardFileJobTest : FileJobTestBase() {
     @Config(sdk = [28, 29])
     fun aCopyOnTheCardGoesAndComesBackThroughTheSystem() {
         allow()
+        startJournalsAgain()
         val content = "the same content ".repeat(100)
         file("DCIM/one.txt", content, card)
         file("DCIM/two.txt", content, card)
@@ -674,7 +677,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         assertEquals(1, analysis().apply { runJob() }.failures)
         assertFalse(ProviderFtpFile(direct("DCIM/empty"), Paths.get("DCIM/empty"), user).delete())
         assertTrue(folder.isDirectory)
-        provider.beforeRename = { File(folder, "photo.jpg").writeText("photo") }
+        provider.beforeRename = { if (it == folder) File(folder, "photo.jpg").writeText("photo") }
         val job = analysis()
         job.runJob()
         assertEquals(emptySet<String>(), job.removed)
@@ -694,7 +697,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         val song = File(card, "DCIM/song.mp3")
         javaClass.getResourceAsStream("/tags/song.mp3")!!.use { input -> song.outputStream().use { input.copyTo(it) } }
         val before = song.readBytes()
-        val backup = SongTagIo.write(song, TagChanges(mapOf(TagField.TITLE to "New")), dir("backups"))
+        val backup = SongTagIo.write(song, TagChanges(mapOf(TagField.TITLE to "New")), File(context.cacheDir, "tag-backups"))
         assertEquals("New", SongTagIo.read(song)[TagField.TITLE])
         assertTrue("$written", written.isNotEmpty())
         assertFalse("song.mp3" in written)
@@ -705,7 +708,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         // A card that breaks down keeps the song as it was.
         provider.failWrites = true
         assertThrows(IOException::class.java) {
-            SongTagIo.write(song, TagChanges(mapOf(TagField.TITLE to "Lost")), dir("backups"))
+            SongTagIo.write(song, TagChanges(mapOf(TagField.TITLE to "Lost")), File(context.cacheDir, "tag-backups"))
         }
         assertArrayEquals(before, song.readBytes())
     }

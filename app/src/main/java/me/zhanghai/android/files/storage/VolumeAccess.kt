@@ -82,10 +82,12 @@ object VolumeAccess {
     }
 
     /** The volume [path] lies on when Ordo can only change it through the system; null for every other path. */
-    fun volumeOf(path: Path): StorageVolume? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || !path.isLinuxPath ||
+    fun volumeOf(path: Path): StorageVolume? = if (path.isLinuxPath) volumeOf(path.toFile()) else null
+
+    fun volumeOf(path: File): StorageVolume? {
+        if (Build.VERSION.SDK_INT !in Build.VERSION_CODES.N until Build.VERSION_CODES.R ||
             Settings.ROOT_STRATEGY.valueCompat == RootStrategy.ALWAYS) return null
-        val file = path.toFile().normalize()
+        val file = path.normalize()
         val volume = StorageVolumeListLiveData.valueCompat
             .find { !it.isPrimaryCompat && file.startsWith(it.pathFileCompat) } ?: return null
         val directory = volume.pathFileCompat
