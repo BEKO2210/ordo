@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d soubor · %2$s</item>
+        <item quantity="few">%1$d soubory · %2$s</item>
+        <item quantity="many">%1$d souboru · %2$s</item>
+        <item quantity="other">%1$d souborů · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Zobrazit %1$d soubor</item>
+        <item quantity="few">Zobrazit všechny %1$d soubory</item>
+        <item quantity="many">Zobrazit celý seznam (%1$d souboru)</item>
+        <item quantity="other">Zobrazit všech %1$d souborů</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Dotčený soubor (%1$d)</item>
+        <item quantity="few">Dotčené soubory (%1$d)</item>
+        <item quantity="many">Dotčené soubory (%1$d)</item>
+        <item quantity="other">Dotčené soubory (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Starší než %d den</item>
+        <item quantity="few">Starší než %d dny</item>
+        <item quantity="many">Starší než %d dne</item>
+        <item quantity="other">Starší než %d dní</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Starší než %d týden</item>
+        <item quantity="few">Starší než %d týdny</item>
+        <item quantity="many">Starší než %d týdne</item>
+        <item quantity="other">Starší než %d týdnů</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Starší než %d měsíc</item>
+        <item quantity="few">Starší než %d měsíce</item>
+        <item quantity="many">Starší než %d měsíce</item>
+        <item quantity="other">Starší než %d měsíců</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Starší než %d rok</item>
+        <item quantity="few">Starší než %d roky</item>
+        <item quantity="many">Starší než %d roku</item>
+        <item quantity="other">Starší než %d let</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Opravdu přesunout %d soubor do koše?</item>
+        <item quantity="few">Opravdu přesunout %d soubory do koše?</item>
+        <item quantity="many">Opravdu přesunout %d souboru do koše?</item>
+        <item quantity="other">Opravdu přesunout %d souborů do koše?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">Přesunut %d soubor</item>
+        <item quantity="few">Přesunuty %d soubory</item>
+        <item quantity="many">Přesunuto %d souboru</item>
+        <item quantity="other">Přesunuto %d souborů</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">Zkopírován %d soubor</item>
+        <item quantity="few">Zkopírovány %d soubory</item>
+        <item quantity="many">Zkopírováno %d souboru</item>
+        <item quantity="other">Zkopírováno %d souborů</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">Do koše přesunut %d soubor</item>
+        <item quantity="few">Do koše přesunuty %d soubory</item>
+        <item quantity="many">Do koše přesunuto %d souboru</item>
+        <item quantity="other">Do koše přesunuto %d souborů</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">Roztříděn %d soubor</item>
+        <item quantity="few">Roztříděny %d soubory</item>
+        <item quantity="many">Roztříděno %d souboru</item>
+        <item quantity="other">Roztříděno %d souborů</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="few">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="few">%d s</item>
+        <item quantity="many">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">Vynecháno: %d</item>
+        <item quantity="few">Vynecháno: %d</item>
+        <item quantity="many">Vynecháno: %d</item>
+        <item quantity="other">Vynecháno: %d</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">Vrácen %d soubor</item>
+        <item quantity="few">Vráceny %d soubory</item>
+        <item quantity="many">Vráceno %d souboru</item>
+        <item quantity="other">Vráceno %d souborů</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">od včerejška</item>
+        <item quantity="few">za poslední %d dny</item>
+        <item quantity="many">za posledních %d dne</item>
+        <item quantity="other">za posledních %d dní</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">za poslední týden</item>
+        <item quantity="few">za poslední %d týdny</item>
+        <item quantity="many">za posledních %d týdne</item>
+        <item quantity="other">za posledních %d týdnů</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">za poslední měsíc</item>
+        <item quantity="few">za poslední %d měsíce</item>
+        <item quantity="many">za posledních %d měsíce</item>
+        <item quantity="other">za posledních %d měsíců</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">za poslední rok</item>
+        <item quantity="few">za poslední %d roky</item>
+        <item quantity="many">za posledních %d roku</item>
+        <item quantity="other">za posledních %d let</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">starší než %d den</item>
+        <item quantity="few">starší než %d dny</item>
+        <item quantity="many">starší než %d dne</item>
+        <item quantity="other">starší než %d dní</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">starší než %d týden</item>
+        <item quantity="few">starší než %d týdny</item>
+        <item quantity="many">starší než %d týdne</item>
+        <item quantity="other">starší než %d týdnů</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">starší než %d měsíc</item>
+        <item quantity="few">starší než %d měsíce</item>
+        <item quantity="many">starší než %d měsíce</item>
+        <item quantity="other">starší než %d měsíců</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">starší než %d rok</item>
+        <item quantity="few">starší než %d roky</item>
+        <item quantity="many">starší než %d roku</item>
+        <item quantity="other">starší než %d let</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">první soubor</item>
+        <item quantity="few">první %d soubory</item>
+        <item quantity="many">prvních %d souboru</item>
+        <item quantity="other">prvních %d souborů</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Změněno za poslední den</item>
+        <item quantity="few">Změněno za poslední %d dny</item>
+        <item quantity="many">Změněno za posledních %d dne</item>
+        <item quantity="other">Změněno za posledních %d dní</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Změněno za poslední týden</item>
+        <item quantity="few">Změněno za poslední %d týdny</item>
+        <item quantity="many">Změněno za posledních %d týdne</item>
+        <item quantity="other">Změněno za posledních %d týdnů</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Změněno za poslední měsíc</item>
+        <item quantity="few">Změněno za poslední %d měsíce</item>
+        <item quantity="many">Změněno za posledních %d měsíce</item>
+        <item quantity="other">Změněno za posledních %d měsíců</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Změněno za poslední rok</item>
+        <item quantity="few">Změněno za poslední %d roky</item>
+        <item quantity="many">Změněno za posledních %d roku</item>
+        <item quantity="other">Změněno za posledních %d let</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Jen největší soubor</item>
+        <item quantity="few">Jen %d největší soubory</item>
+        <item quantity="many">Jen %d největšího souboru</item>
+        <item quantity="other">Jen %d největších souborů</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Jen nejstarší soubor</item>
+        <item quantity="few">Jen %d nejstarší soubory</item>
+        <item quantity="many">Jen %d nejstaršího souboru</item>
+        <item quantity="other">Jen %d nejstarších souborů</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Jen nejmenší soubor</item>
+        <item quantity="few">Jen %d nejmenší soubory</item>
+        <item quantity="many">Jen %d nejmenšího souboru</item>
+        <item quantity="other">Jen %d nejmenších souborů</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Jen nejnovější soubor</item>
+        <item quantity="few">Jen %d nejnovější soubory</item>
+        <item quantity="many">Jen %d nejnovějšího souboru</item>
+        <item quantity="other">Jen %d nejnovějších souborů</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d soubor se od náhledu změnil, proto byl vynechán</item>
+        <item quantity="few">%d soubory se od náhledu změnily, proto byly vynechány</item>
+        <item quantity="many">%d souboru se od náhledu změnilo, proto bylo vynecháno</item>
+        <item quantity="other">%d souborů se od náhledu změnilo, proto bylo vynecháno</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d soubor · %2$s</item>
+        <item quantity="few">%1$,d soubory · %2$s</item>
+        <item quantity="many">%1$,d souboru · %2$s</item>
+        <item quantity="other">%1$,d souborů · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d další složka</item>
+        <item quantity="few">%d další složky</item>
+        <item quantity="many">%d další složky</item>
+        <item quantity="other">%d dalších složek</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d složka</item>
+        <item quantity="few">%,d složky</item>
+        <item quantity="many">%,d složky</item>
+        <item quantity="other">%,d složek</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d soubor</item>
+        <item quantity="few">%,d soubory</item>
+        <item quantity="many">%,d souboru</item>
+        <item quantity="other">%,d souborů</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">soubor</item>
+        <item quantity="few">soubory</item>
+        <item quantity="many">souboru</item>
+        <item quantity="other">souborů</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d méně zastoupený typ</item>
+        <item quantity="few">%d méně zastoupené typy</item>
+        <item quantity="many">%d méně zastoupeného typu</item>
+        <item quantity="other">%d méně zastoupených typů</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Přesunout %1$d prázdnou složku do koše?</item>
+        <item quantity="few">Přesunout %1$d prázdné složky do koše?</item>
+        <item quantity="many">Přesunout %1$d prázdné složky do koše?</item>
+        <item quantity="other">Přesunout %1$d prázdných složek do koše?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Trvale smazat %1$d prázdnou složku? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="few">Trvale smazat %1$d prázdné složky? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="many">Trvale smazat %1$d prázdné složky? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="other">Trvale smazat %1$d prázdných složek? Tuto akci nelze vrátit zpět.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d skladba</item>
+        <item quantity="few">%d skladby</item>
+        <item quantity="many">%d skladby</item>
+        <item quantity="other">%d skladeb</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">Vybráno: %d</item>
+        <item quantity="few">Vybráno: %d</item>
+        <item quantity="many">Vybráno: %d</item>
+        <item quantity="other">Vybráno: %d</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">Nalezena %d položka nastavení</item>
+        <item quantity="few">Nalezeny %d položky nastavení</item>
+        <item quantity="many">Nalezeno %d položky nastavení</item>
+        <item quantity="other">Nalezeno %d položek nastavení</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d skrytá položka</item>
+        <item quantity="few">%1$,d skryté položky</item>
+        <item quantity="many">%1$,d skryté položky</item>
+        <item quantity="other">%1$,d skrytých položek</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">V seznamu skryta %1$,d položka</item>
+        <item quantity="few">V seznamu skryty %1$,d položky</item>
+        <item quantity="many">V seznamu skryto %1$,d položky</item>
+        <item quantity="other">V seznamu skryto %1$,d položek</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d položka</item>
+        <item quantity="few">%1$,d položky</item>
+        <item quantity="many">%1$,d položky</item>
+        <item quantity="other">%1$,d položek</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d obrázek</item>
+        <item quantity="few">%1$d obrázky</item>
+        <item quantity="many">%1$d obrázku</item>
+        <item quantity="other">%1$d obrázků</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Před %1$d rokem</item>
+        <item quantity="few">Před %1$d lety</item>
+        <item quantity="many">Před %1$d roku</item>
+        <item quantity="other">Před %1$d lety</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="few">%1$d · %2$s</item>
+        <item quantity="many">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d soubor se zašifruje a odebere z původní složky. Poté bude pouze v trezoru v tomto zařízení. Obnovte ho před odinstalováním aplikace Ordo.</item>
+        <item quantity="few">%1$d soubory se zašifrují a odeberou z původních složek. Poté budou pouze v trezoru v tomto zařízení. Obnovte je před odinstalováním aplikace Ordo.</item>
+        <item quantity="many">%1$d souboru se zašifruje a odebere z původních složek. Poté budou soubory pouze v trezoru v tomto zařízení. Obnovte je před odinstalováním aplikace Ordo.</item>
+        <item quantity="other">%1$d souborů se zašifruje a odebere z původních složek. Poté budou soubory pouze v trezoru v tomto zařízení. Obnovte je před odinstalováním aplikace Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d soubor, pouze s heslem</item>
+        <item quantity="few">%1$d soubory, pouze s heslem</item>
+        <item quantity="many">%1$d souboru, pouze s heslem</item>
+        <item quantity="other">%1$d souborů, pouze s heslem</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">Zálohován %1$d soubor (%2$s)</item>
+        <item quantity="few">Zálohovány %1$d soubory (%2$s)</item>
+        <item quantity="many">Zálohováno %1$d souboru (%2$s)</item>
+        <item quantity="other">Zálohováno %1$d souborů (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d soubor se nepodařilo zálohovat a v záloze chybí:\n%2$s</item>
+        <item quantity="few">%1$d soubory se nepodařilo zálohovat a v záloze chybí:\n%2$s</item>
+        <item quantity="many">%1$d souboru se nepodařilo zálohovat a v záloze chybí:\n%2$s</item>
+        <item quantity="other">%1$d souborů se nepodařilo zálohovat a v záloze chybí:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d soubor · %2$s</item>
+        <item quantity="few">%1$d soubory · %2$s</item>
+        <item quantity="many">%1$d souboru · %2$s</item>
+        <item quantity="other">%1$d souborů · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Záloha obsahuje také %1$d soubor z trezoru. Byl vynechán, protože trezor nebyl odemčen. Obnovte zálohu znovu a odemkněte trezor, aby se soubor obnovil.</item>
+        <item quantity="few">Záloha obsahuje také %1$d soubory z trezoru. Byly vynechány, protože trezor nebyl odemčen. Obnovte zálohu znovu a odemkněte trezor, aby se soubory obnovily.</item>
+        <item quantity="many">Záloha obsahuje také %1$d souboru z trezoru. Soubory byly vynechány, protože trezor nebyl odemčen. Obnovte zálohu znovu a odemkněte trezor, aby se soubory obnovily.</item>
+        <item quantity="other">Záloha obsahuje také %1$d souborů z trezoru. Byly vynechány, protože trezor nebyl odemčen. Obnovte zálohu znovu a odemkněte trezor, aby se soubory obnovily.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Záloha obsahuje také %1$d soubor z trezoru. Vrátí se do trezoru zašifrovaný pro toto zařízení. Ordo vás nejprve požádá o odemčení trezoru. Můžete také obnovit jen ostatní soubory.</item>
+        <item quantity="few">Záloha obsahuje také %1$d soubory z trezoru. Vrátí se do trezoru zašifrované pro toto zařízení. Ordo vás nejprve požádá o odemčení trezoru. Můžete také obnovit jen ostatní soubory.</item>
+        <item quantity="many">Záloha obsahuje také %1$d souboru z trezoru. Soubory se vrátí do trezoru zašifrované pro toto zařízení. Ordo vás nejprve požádá o odemčení trezoru. Můžete také obnovit jen ostatní soubory.</item>
+        <item quantity="other">Záloha obsahuje také %1$d souborů z trezoru. Vrátí se do trezoru zašifrované pro toto zařízení. Ordo vás nejprve požádá o odemčení trezoru. Můžete také obnovit jen ostatní soubory.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">Do trezoru byl obnoven %1$d soubor.</item>
+        <item quantity="few">Do trezoru byly obnoveny %1$d soubory.</item>
+        <item quantity="many">Do trezoru bylo obnoveno %1$d souboru.</item>
+        <item quantity="other">Do trezoru bylo obnoveno %1$d souborů.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Přesunout %1$d položku do koše?</item>
+        <item quantity="few">Přesunout %1$d položky do koše?</item>
+        <item quantity="many">Přesunout %1$d položky do koše?</item>
+        <item quantity="other">Přesunout %1$d položek do koše?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Trvale smazat %1$d položku? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="few">Trvale smazat %1$d položky? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="many">Trvale smazat %1$d položky? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="other">Trvale smazat %1$d položek? Tuto akci nelze vrátit zpět.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Trvale smazat %1$d položku v koši? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="few">Trvale smazat všechny %1$d položky v koši? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="many">Trvale smazat všech %1$d položky v koši? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="other">Trvale smazat všech %1$d položek v koši? Tuto akci nelze vrátit zpět.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d soubor byl obnoven pod novým názvem, protože původní název byl již obsazen.</item>
+        <item quantity="few">%1$d soubory byly obnoveny pod novými názvy, protože původní názvy byly již obsazené.</item>
+        <item quantity="many">%1$d souboru bylo obnoveno pod novými názvy, protože původní názvy byly již obsazené.</item>
+        <item quantity="other">%1$d souborů bylo obnoveno pod novými názvy, protože původní názvy byly již obsazené.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopie · lze uvolnit %2$s</item>
+        <item quantity="few">%1$d kopie · lze uvolnit %2$s</item>
+        <item quantity="many">%1$d kopie · lze uvolnit %2$s</item>
+        <item quantity="other">%1$d kopií · lze uvolnit %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Přesunout %1$d soubor (%2$s) do koše?</item>
+        <item quantity="few">Přesunout %1$d soubory (%2$s) do koše?</item>
+        <item quantity="many">Přesunout %1$d souboru (%2$s) do koše?</item>
+        <item quantity="other">Přesunout %1$d souborů (%2$s) do koše?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Trvale smazat %1$d soubor (%2$s)? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="few">Trvale smazat %1$d soubory (%2$s)? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="many">Trvale smazat %1$d souboru (%2$s)? Tuto akci nelze vrátit zpět.</item>
+        <item quantity="other">Trvale smazat %1$d souborů (%2$s)? Tuto akci nelze vrátit zpět.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d aplikace</item>
+        <item quantity="few">%1$d aplikace</item>
+        <item quantity="many">%1$d aplikace</item>
+        <item quantity="other">%1$d aplikací</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d výsledek</item>
+        <item quantity="few">%1$d výsledky</item>
+        <item quantity="many">%1$d výsledku</item>
+        <item quantity="other">%1$d výsledků</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">Zkopírován %1$,d soubor.</item>
+        <item quantity="few">Zkopírovány %1$,d soubory.</item>
+        <item quantity="many">Zkopírováno %1$,d souboru.</item>
+        <item quantity="other">Zkopírováno %1$,d souborů.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">Přesunut %1$,d soubor.</item>
+        <item quantity="few">Přesunuty %1$,d soubory.</item>
+        <item quantity="many">Přesunuto %1$,d souboru.</item>
+        <item quantity="other">Přesunuto %1$,d souborů.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">Rozbalen %1$,d soubor.</item>
+        <item quantity="few">Rozbaleny %1$,d soubory.</item>
+        <item quantity="many">Rozbaleno %1$,d souboru.</item>
+        <item quantity="other">Rozbaleno %1$,d souborů.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">Zabalen %1$,d soubor.</item>
+        <item quantity="few">Zabaleny %1$,d soubory.</item>
+        <item quantity="many">Zabaleno %1$,d souboru.</item>
+        <item quantity="other">Zabaleno %1$,d souborů.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">Přeskočeno: %1$,d.</item>
+        <item quantity="few">Přeskočeno: %1$,d.</item>
+        <item quantity="many">Přeskočeno: %1$,d.</item>
+        <item quantity="other">Přeskočeno: %1$,d.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">Upraven %1$,d název kvůli nepovoleným znakům v cílovém umístění.</item>
+        <item quantity="few">Upraveny %1$,d názvy kvůli nepovoleným znakům v cílovém umístění.</item>
+        <item quantity="many">Upraveno %1$,d názvu kvůli nepovoleným znakům v cílovém umístění.</item>
+        <item quantity="other">Upraveno %1$,d názvů kvůli nepovoleným znakům v cílovém umístění.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Trvale smazat %1$d kopii?</item>
+        <item quantity="few">Trvale smazat %1$d kopie?</item>
+        <item quantity="many">Trvale smazat %1$d kopie?</item>
+        <item quantity="other">Trvale smazat %1$d kopií?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Přesunout %1$d kopii do koše?</item>
+        <item quantity="few">Přesunout %1$d kopie do koše?</item>
+        <item quantity="many">Přesunout %1$d kopie do koše?</item>
+        <item quantity="other">Přesunout %1$d kopií do koše?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Smazat %1$d kopii?</item>
+        <item quantity="few">Smazat %1$d kopie?</item>
+        <item quantity="many">Smazat %1$d kopie?</item>
+        <item quantity="other">Smazat %1$d kopií?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">a %1$d další</item>
+        <item quantity="few">a %1$d další</item>
+        <item quantity="many">a %1$d další</item>
+        <item quantity="other">a %1$d dalších</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">Smazána %1$d kopie. V každé skupině zůstává jedna.</item>
+        <item quantity="few">Smazány %1$d kopie. V každé skupině zůstává jedna.</item>
+        <item quantity="many">Smazáno %1$d kopie. V každé skupině zůstává jedna.</item>
+        <item quantity="other">Smazáno %1$d kopií. V každé skupině zůstává jedna.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">Smazána %1$d kopie, z toho %2$d trvale. V každé skupině zůstává jedna.</item>
+        <item quantity="few">Smazány %1$d kopie, z toho %2$d trvale. V každé skupině zůstává jedna.</item>
+        <item quantity="many">Smazáno %1$d kopie, z toho %2$d trvale. V každé skupině zůstává jedna.</item>
+        <item quantity="other">Smazáno %1$d kopií, z toho %2$d trvale. V každé skupině zůstává jedna.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d text</item>
+        <item quantity="few">%d texty</item>
+        <item quantity="many">%d textu</item>
+        <item quantity="other">%d textů</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d položka přesunuta do koše</item>
+        <item quantity="few">%1$d položky přesunuty do koše</item>
+        <item quantity="many">%1$d položky přesunuto do koše</item>
+        <item quantity="other">%1$d položek přesunuto do koše</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d řada</item>
+        <item quantity="few">%1$d řady</item>
+        <item quantity="many">%1$d řady</item>
+        <item quantity="other">%1$d řad</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d díl</item>
+        <item quantity="few">%1$d díly</item>
+        <item quantity="many">%1$d dílu</item>
+        <item quantity="other">%1$d dílů</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">Vybráno: %1$d</item>
+        <item quantity="few">Vybráno: %1$d</item>
+        <item quantity="many">Vybráno: %1$d</item>
+        <item quantity="other">Vybráno: %1$d</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Přesunout %1$d video do koše?</item>
+        <item quantity="few">Přesunout %1$d videa do koše?</item>
+        <item quantity="many">Přesunout %1$d videa do koše?</item>
+        <item quantity="other">Přesunout %1$d videí do koše?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Smazat %1$d video?</item>
+        <item quantity="few">Smazat %1$d videa?</item>
+        <item quantity="many">Smazat %1$d videa?</item>
+        <item quantity="other">Smazat %1$d videí?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android slučuje zvuk do %2$d kanálu</item>
+        <item quantity="few">%1$s → Android slučuje zvuk do %2$d kanálů</item>
+        <item quantity="many">%1$s → Android slučuje zvuk do %2$d kanálu</item>
+        <item quantity="other">%1$s → Android slučuje zvuk do %2$d kanálů</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s při %2$s Hz: rovnoměrné časování u %3$s snímků (vsync na snímek: %4$d, počet snímků: %5$d)</item>
+        <item quantity="few">%1$s při %2$s Hz: rovnoměrné časování u %3$s snímků (vsync na snímek: %4$d, počet snímků: %5$d)</item>
+        <item quantity="many">%1$s při %2$s Hz: rovnoměrné časování u %3$s snímků (vsync na snímek: %4$d, počet snímků: %5$d)</item>
+        <item quantity="other">%1$s při %2$s Hz: rovnoměrné časování u %3$s snímků (vsync na snímek: %4$d, počet snímků: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer za poslední sekundu</item>
+        <item quantity="few">%1$s ms · %2$s ms, %3$d buffery za poslední sekundu</item>
+        <item quantity="many">%1$s ms · %2$s ms, %3$d bufferu za poslední sekundu</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d bufferů za poslední sekundu</item>
+    </plurals>
+</resources>

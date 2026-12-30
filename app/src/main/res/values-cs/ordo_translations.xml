@@ -1,0 +1,2189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Od %1$s</string>
+    <string name="about_developer_role">Vývojář · GitHub</string>
+    <string name="ai_open">Zadejte příkaz pro Ordo</string>
+    <string name="ai_title">Co má Ordo udělat?</string>
+    <string name="ai_subtitle">Napište nebo nadiktujte příkaz. Ordo vám vše ukáže před provedením změn.</string>
+    <string name="ai_hint">např. MP3s from Download to Music</string>
+    <string name="ai_send">Odeslat</string>
+    <string-array name="ai_thinking">
+        <item>Čtení příkazu…</item>
+        <item>Plánování kroků…</item>
+        <item>Téměř hotovo…</item>
+    </string-array>
+    <string name="ai_finding_files">Hledání souborů…</string>
+    <string name="ai_action_move">Přesunout</string>
+    <string name="ai_action_copy">Kopírovat</string>
+    <string name="ai_action_delete">Přesunout do koše</string>
+    <string name="ai_action_organize">Uspořádat</string>
+    <string name="ai_route_from_to">Z %1$s do %2$s</string>
+    <string name="ai_route_from">Z %1$s</string>
+    <string name="ai_route_by_type">Roztřídit %1$s do složek podle typu</string>
+    <string name="ai_route_by_month">Roztřídit %1$s do složek podle měsíce</string>
+    <string name="ai_internal_storage">Interní úložiště</string>
+    <string name="ai_note_trash">Přesune se do koše, odkud jej lze obnovit po dobu %d dní.</string>
+    <string name="ai_note_trash_never">Přesune se do koše a zůstane tam, dokud jej nevysypete.</string>
+    <string name="ai_note_new_folder">Vytvoří se složka „%s“.</string>
+    <string name="ai_edit">Změnit</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Název obsahuje „%s“</string>
+    <string name="ai_filter_larger">Větší než %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Pouze nadbytečné kopie (originál zůstane)</string>
+    <string name="ai_large_delete_text">Z %1$s, celkem %2$s. Jde o rozsáhlé mazání. Ujistěte se, že to opravdu chcete.</string>
+    <string name="ai_kind_audio">Zvuk</string>
+    <string name="ai_kind_video">Videa</string>
+    <string name="ai_kind_image">Obrázky</string>
+    <string name="ai_kind_document">Dokumenty</string>
+    <string name="ai_kind_archive">Archivy</string>
+    <string name="ai_kind_other">Ostatní</string>
+    <string name="ai_ask_source">Kterou složku máte na mysli?</string>
+    <string name="ai_ask_destination">Kam chcete soubory umístit?</string>
+    <string name="ai_ask_text">Vyberte složku nebo ji doplňte do příkazu.</string>
+    <string name="ai_refused_unsupported_title">To Ordo zatím neumí</string>
+    <string name="ai_refused_unsupported_text">Ordo umí soubory přesouvat, kopírovat, třídit a přesouvat do koše.</string>
+    <string name="ai_refused_delete_title">Raději se nejdřív zeptáme</string>
+    <string name="ai_refused_delete_text">Chcete smazat soubory? Uveďte to v příkazu, např. „Delete …“.</string>
+    <string name="ai_refused_protected_title">Tato složka je chráněná</string>
+    <string name="ai_refused_protected_text">Systémové a skryté složky i fotografie z fotoaparátu zůstanou beze změny. Pokud máte na mysli fotografie z fotoaparátu, výslovně to uveďte.</string>
+    <string name="ai_refused_trash_off_title">Koš je vypnutý</string>
+    <string name="ai_refused_trash_off_text">Ordo maže soubory pouze přesunem do koše. Nejdříve jej zapněte v nastavení.</string>
+    <string name="ai_no_files_title">Žádné odpovídající soubory</string>
+    <string name="ai_no_files_text">V %s nejsou žádné soubory odpovídající příkazu.</string>
+    <string name="ai_undo">Zpět</string>
+    <string name="ai_setup_title">Nastavit Ordo AI</string>
+    <string name="ai_setup_subtitle">Zadávejte příkazy vlastními slovy. Ordo z nich vytvoří plán, který potvrdíte.</string>
+    <string name="ai_setup_privacy">Vše probíhá přímo v telefonu. Vaše soubory ani příkazy nikdy neopustí zařízení.</string>
+    <string name="ai_check_ram">Paměť: %1$s (potřeba %2$s)</string>
+    <string name="ai_check_space">Volné místo: %1$s (potřeba %2$s)</string>
+    <string name="ai_needs_more_memory">Zařízení má %1$s operační paměti (RAM), ale je potřeba alespoň %2$s.</string>
+    <string name="ai_needs_instead">Vyhledávání, třídění a úklid souborů v Ordo fungují i bez AI.</string>
+    <string name="ai_needs_free_memory">Momentálně je volných jen %1$s paměti a AI potřebuje přibližně %2$s. Zavřete ostatní aplikace a zkuste to znovu.</string>
+    <string name="ai_check_device_ok">64bitový procesor</string>
+    <string name="ai_check_device_bad">Vyžaduje 64bitový procesor</string>
+    <string name="ai_check_device_old">Vyžaduje novější procesor</string>
+    <string name="ai_setup_download">Stáhnout AI přes Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Na tomto telefonu nelze spustit Ordo AI</string>
+    <string name="ai_setup_retry">Zkusit stáhnout znovu</string>
+    <string name="ai_download_progress">%1$s z %2$s · %3$d %% · pokračuje na pozadí</string>
+    <string name="ai_download_paused">Pozastaveno – čeká se na připojení</string>
+    <string name="ai_download_failed">Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="ai_verifying">Kontrola stažených dat…</string>
+    <string name="ai_verify_failed">Stažená data byla poškozená a byla smazána. Zkuste to znovu.</string>
+    <string name="ai_ready">Připraveno. Zadejte první příkaz.</string>
+    <string name="ai_starting">Spouštění AI…</string>
+    <string name="ai_start_failed_title">AI se nepodařilo spustit</string>
+    <string name="ai_start_failed_text">Uvolněte paměť zavřením ostatních aplikací a zkuste to znovu.</string>
+    <string name="ai_retry">Zkusit znovu</string>
+    <string name="ai_phase_download">Krok 2 ze 3 · Stahování</string>
+    <string name="ai_phase_verify">Krok 3 ze 3 · Kontrola bezpečnosti</string>
+    <string name="ai_phase_ready">Připraveno</string>
+    <string name="ai_download_progress_rate">%1$s z %2$s · %3$s/s · zbývá %4$s</string>
+    <string name="ai_download_starting">Připojování…</string>
+    <string name="ai_running">Ordo provádí naplánované akce…</string>
+    <string name="ai_interrupted_title">Poslední příkaz byl přerušen</string>
+    <string name="ai_interrupted_text">Některé soubory už mohou být přesunuté nebo zkopírované. Před opětovným spuštěním příkazu zkontrolujte složky.</string>
+    <string name="ai_ask_which">Tento název má více složek. Kterou máte na mysli?</string>
+    <string name="ai_check_passed">splněno</string>
+    <string name="ai_check_failed">nesplněno</string>
+    <string name="ai_download_no_space">Nedostatek volného místa. Uvolněte místo a zkuste to znovu.</string>
+    <string name="ai_download_waiting_wifi">Čeká se na Wi-Fi</string>
+    <string name="ai_mobile_data">Stáhnout přes mobilní data</string>
+    <string name="ai_remove_title">Odebrat model AI</string>
+    <string name="ai_remove_text">Uvolní se %s. Model můžete kdykoli znovu stáhnout.</string>
+    <string name="ai_remove_confirm">Odebrat</string>
+    <string name="ai_removed">Model AI odebrán</string>
+    <string name="ai_show_files">Soubory</string>
+    <string name="ai_show_extension">Soubory s příponou %s</string>
+    <string name="ai_show_larger">nad %1$d %2$s</string>
+    <string name="ai_show_today">z dneška</string>
+    <string name="ai_show_named">s názvem „%s“</string>
+    <string name="ai_show_word">obsahující „%s“</string>
+    <string name="ai_show_in">ve složce %s</string>
+    <string name="ai_show_largest_first">od největších</string>
+    <string name="ai_show_newest_first">od nejnovějších</string>
+    <string name="ai_show_text_note">Soubory PDF a Office lze zatím vyhledávat pouze podle názvu.</string>
+    <string name="ai_show_capped">Příliš mnoho souborů. Ordo ukončilo hledání předčasně a zobrazuje jen část výsledků.</string>
+    <string name="ai_hint_title">To Ordo zatím nedokáže zjistit</string>
+    <string name="ai_hint_opened">Nevím, kdy jste soubor naposledy otevřeli. Mohu zobrazit soubory, které se už měsíc nezměnily.</string>
+    <string name="ai_hint_opened_action">Zobrazit nezměněné soubory</string>
+    <string name="ai_hint_work">Nevím, které soubory používáte k práci. Zadejte slovo z názvu nebo textu, třeba název firmy.</string>
+    <string name="ai_hint_conversation">Předchozí příkazy si zatím nepamatuji. Upřesněte, které soubory máte na mysli.</string>
+    <string name="ai_hint_searched">Neuchovávám historii vyhledávání. Zadejte slovo z názvu souboru.</string>
+    <string name="ai_hint_habit">Zatím se neumím učit z vašich návyků. Upřesněte způsob třídění, třeba podle typu nebo měsíce.</string>
+    <string name="ai_hint_dismiss">Klepnutím zadejte nový příkaz</string>
+    <string name="ai_filter_word">Obsahuje „%s“</string>
+    <string name="ai_filter_today">Změněno dnes</string>
+    <string name="ai_net_ask_title">Upřesnění příkazu</string>
+    <string name="ai_net_ask_refine">Upravte příkaz výše a odešlete ho znovu.</string>
+    <string name="ai_net_ask_model">Které soubory máte na mysli? Uveďte třeba složku nebo časové období.</string>
+    <string name="ai_net_ask_no_source">Kterou složku mám použít? Uveďte ji například jako „from Download“.</string>
+    <string name="ai_net_ask_no_dest">Kam chcete soubory umístit? Uveďte složku, například „to Documents“.</string>
+    <string name="ai_net_ask_ambiguous_folder">Odpovídá více složek: %1$s. Kterou máte na mysli?</string>
+    <string name="ai_net_ask_unknown_folder">Složku s názvem „%1$s“ nemohu najít. Jak se přesně jmenuje?</string>
+    <string name="ai_net_ask_uncovered">Co myslíte výrazem „%1$s“? Pokud je v názvu souboru, zadejte „with %1$s in the name“.</string>
+    <string name="ai_net_ask_no_reading">Pro výraz „%1$s“ nemohu najít žádný soubor. Je v názvu souboru? Jinak uveďte složku nebo časové období.</string>
+    <string name="ai_net_ask_without">Pokračovat bez %1$s</string>
+    <string name="ai_net_left_out">Vynecháno: %1$s. Zkontrolujte soubory.</string>
+    <string name="ai_net_ask_exception">Mají některé soubory zůstat beze změny? Rozumím tomu jen s výrazem „except“, například „Delete all PDFs in Download except Invoice“.</string>
+    <string name="ai_net_ask_vague_time">Co pro vás znamená „%1$s“? Upřesněte to, například „older than a year“.</string>
+    <string name="ai_net_ask_vague_size">Jakou velikost myslíte výrazem „%1$s“? Například „larger than 100 MB“.</string>
+    <string name="ai_net_refuse_memory">Nepamatuji si předchozí příkazy ani hledání. Upřesněte, které soubory máte na mysli.</string>
+    <string name="ai_net_refuse_archive">Soubory zatím nedokážu komprimovat do ZIP ani rozbalovat.</string>
+    <string name="ai_net_refuse_convert">Soubory nedokážu převádět ani slučovat.</string>
+    <string name="ai_net_refuse_rename">Příkazem zatím nedokážu přejmenovat soubory. Podržte soubor a zvolte „Přejmenovat“.</string>
+    <string name="ai_net_refuse_share">Příkazem nedokážu sdílet ani odesílat soubory. Podržte soubor a zvolte „Sdílet“.</string>
+    <string name="ai_net_refuse_open">Příkazem nedokážu soubory otevírat, přehrávat ani tisknout. Mohu soubor zobrazit a pak na něj stačí klepnout.</string>
+    <string name="ai_net_refuse_restore">Příkazem nedokážu obnovit soubory. Smazané soubory jsou v Koši, odkud je můžete obnovit.</string>
+    <string name="ai_net_refuse_edit">Soubory nedokážu upravovat.</string>
+    <string name="ai_show_between">%1$s až %2$s</string>
+    <string name="ai_show_since">od %1$s</string>
+    <string name="ai_show_until">do %1$s</string>
+    <string name="ai_show_min_size">od %1$s</string>
+    <string name="ai_show_max_size">až %1$s</string>
+    <string name="ai_show_terms">s „%1$s“</string>
+    <string name="ai_show_without">bez %1$s</string>
+    <string name="ai_show_oldest_first">od nejstarších</string>
+    <string name="ai_show_smallest_first">od nejmenších</string>
+    <string name="ai_download_not_published">Doplněk pro příkazy AI zatím není k dispozici. Bude dostupný v některé z dalších aktualizací.</string>
+    <string name="ai_net_none">Ordo umí soubory vyhledat, zobrazit, přesunout, zkopírovat, roztřídit i vyhodit do koše.</string>
+    <string name="ai_net_quoted">„%1$s“</string>
+    <string name="ai_net_dropped">Nenašel jsem nic, co by obsahovalo všechny výrazy %1$s, proto jsem hledal jen %2$s.</string>
+    <string name="ai_net_dropped_all">Pro %1$s jsem nic nenašel, proto zobrazuji všechny ostatní odpovídající výsledky.</string>
+    <string name="ai_net_count_warning">Zadali jste počet %1$d, ale našel jsem %2$d. Pečlivě zkontrolujte seznam.</string>
+    <string name="ai_net_and">" a "</string>
+    <string name="analysis_usage_title">Úložiště</string>
+    <string name="analysis_usage_subtitle">%1$s z %2$s</string>
+    <string name="analysis_usage_center_label">využito</string>
+    <string name="analysis_kind_image">Obrázky</string>
+    <string name="analysis_kind_audio">Zvuk</string>
+    <string name="analysis_kind_document">Dokumenty</string>
+    <string name="analysis_kind_video">Videa</string>
+    <string name="analysis_kind_apps">Soubory APK</string>
+    <string name="analysis_kind_other">Ostatní soubory</string>
+    <string name="analysis_kind_system">Systém a data aplikací</string>
+    <string name="analysis_kind_free">Volné místo</string>
+    <string name="analysis_cleanup_title">Možnosti čištění</string>
+    <string name="analysis_cleanup_headline">Lze bezpečně uvolnit %s</string>
+    <string name="analysis_cleanup_none">Není co čistit – máte uklizeno.</string>
+    <string name="analysis_cleanup_duplicates">Duplicity</string>
+    <string name="analysis_cleanup_large">Velké soubory</string>
+    <string name="analysis_cleanup_old">Beze změny 6 měsíců</string>
+    <string name="analysis_cleanup_apks">Soubory APK</string>
+    <string name="analysis_cleanup_trash">Koš</string>
+    <string name="analysis_cleanup_thumbnails">Mezipaměť miniatur</string>
+    <string name="analysis_cleanup_thumbnails_hint">Galerie je v případě potřeby vytvoří znovu</string>
+    <string name="analysis_cleanup_system_trash">Koš Androidu</string>
+    <string name="analysis_cleanup_system_trash_hint">Smazáno v jiných aplikacích. Android koš vyprázdní po 30 dnech.</string>
+    <string name="analysis_cleanup_empty_folders">Prázdné složky</string>
+    <string name="analysis_view">Zobrazit</string>
+    <string name="analysis_suggestions_title">Návrhy</string>
+    <string name="analysis_suggestion_old_downloads">Stažené soubory starší než 6 měsíců</string>
+    <string name="analysis_suggestion_download_apks">Soubory APK ve složce „Download“</string>
+    <string name="analysis_preview">Náhled</string>
+    <string name="analysis_treemap_title">Co zabírá místo</string>
+    <string name="analysis_treemap_subtitle">Největší složky – klepnutím složku otevřete</string>
+    <string name="analysis_growth_title">Nová data za měsíc</string>
+    <string name="analysis_growth_subtitle">Průměrně %1$s měsíčně · tento měsíc %2$s</string>
+    <string name="analysis_kind_mine">Vaše soubory</string>
+    <string name="analysis_cleanup_safe_none">Před smazáním tyto soubory zkontrolujte.</string>
+    <string name="analysis_cleanup_review">Ke kontrole</string>
+    <string name="analysis_folder_apps">Soubory aplikací (%s)</string>
+    <string name="analysis_folder_hidden">%s (skrytá)</string>
+    <string name="analysis_usage_mine_hint">Fotky, videa, hudba, stažené i další soubory, které si ukládáte</string>
+    <string name="analysis_usage_system_hint">Samotný Android, vaše aplikace a jejich data</string>
+    <string name="analysis_usage_free_hint">Místo pro nové fotky, aplikace a aktualizace</string>
+    <string name="analysis_open_folder">Otevřít v seznamu souborů</string>
+    <string name="analysis_share_of_files">%s vašich souborů</string>
+    <string name="analysis_share_of_folder">%1$s z %2$s</string>
+    <string name="analysis_files_subtitle">Klepnutím na kruh zobrazíte podrobnosti, klepnutím na řádek příslušné soubory</string>
+    <string name="analysis_scan_walking">Procházím úložiště</string>
+    <string name="analysis_scan_comparing">Hledám duplicity</string>
+    <string name="analysis_chart_show_each">Zobrazit jednotlivě</string>
+    <string name="analysis_chart_all_types">Všechny typy</string>
+    <string name="analysis_tile_loose">Samostatné soubory</string>
+    <string name="analysis_tile_direct">Soubory v %s</string>
+    <string name="analysis_map_hint">Klepnutím na dlaždici zobrazíte podrobnosti</string>
+    <string name="cast_title">Přehrát na televizi</string>
+    <string name="cast_searching">Hledám televize a reproduktory v této síti Wi-Fi…</string>
+    <string name="cast_none_found">Zatím nebyla nalezena žádná televize. Telefon a televize musí být ve stejné síti Wi-Fi.</string>
+    <string name="cast_this_phone">Tento telefon</string>
+    <string name="cast_this_phone_summary">Přehrává se zde</string>
+    <string name="cast_connecting">Připojování…</string>
+    <string name="cast_playing_here">Právě se přehrává</string>
+    <string name="cast_stop">Ukončit přenos</string>
+    <string name="cast_chip">Přehrává se na %1$s</string>
+    <string name="cast_chip_connecting">Připojování k %1$s…</string>
+    <string name="cast_privacy">Ordo do této televize odesílá přehrávanou skladbu, obrázek obalu, pokud je k dispozici, a název skladby (nebo název souboru, pokud název skladby chybí). Pokud soubor obsahuje údaje o interpretovi, albu a čísle skladby, odešle je také. Pouze do této televize a jen během přehrávání.</string>
+    <string name="cast_effects_note">Zvukové efekty fungují pouze na tomto telefonu.</string>
+    <string name="cast_error_connect">Nepodařilo se připojit k %1$s.</string>
+    <string name="cast_error_identity">%1$s nedokázalo prokázat, že jde o pravé zařízení Cast. Ordo se proto nepřipojilo.</string>
+    <string name="cast_changed_title">Je to opravdu %1$s?</string>
+    <string name="cast_changed_message">%1$s se hlásí jako jiné zařízení než minule. Připojte se, pouze pokud jste ho vyměnili nebo resetovali.</string>
+    <string name="cast_changed_connect">Přesto připojit</string>
+    <string name="cast_unfamiliar">Jiné zařízení než minule</string>
+    <string name="cast_error_lost">Spojení s %1$s bylo přerušeno. Přehrávání hudby je zde pozastaveno.</string>
+    <string name="music_recently_added">Nedávno přidané</string>
+    <string name="music_playing_from">Z alba „%1$s“</string>
+    <string name="music_play_on">Přehrávat na</string>
+    <string name="music_output_system">Sluchátka, Bluetooth, reproduktor</string>
+    <string name="music_curve_hint">Krátce podržte bod a poté ho přetáhněte</string>
+    <string name="music_tone_voices">Hlasy</string>
+    <string name="page_settings_appearance">Barvy, tmavý režim, jazyk</string>
+    <string name="page_settings_launcher_icons">Ikony aplikace a jejich barvy</string>
+    <string name="page_settings_storage">Umístění a záložky</string>
+    <string name="page_settings_trash">Doba uchování smazaných souborů</string>
+    <string name="page_form_address">Adresa</string>
+    <string name="page_form_host">Adresa serveru</string>
+    <string name="page_form_sign_in_with">Přihlásit se pomocí</string>
+    <string name="page_form_login">Přihlášení</string>
+    <string name="page_form_more">Další</string>
+    <string name="page_form_connect">Připojit</string>
+    <string name="page_form_save_unchecked">Uložit bez ověření</string>
+    <string name="page_storages_hint">Vše, co může Ordo otevřít: vaše zařízení, SD karty a servery, například domácí NAS.</string>
+    <string name="page_bookmarks_hint">Složky, které často potřebujete, například Faktury. Zobrazí se v postranní nabídce.</string>
+    <string name="text_editor_unsaved">Neuloženo</string>
+    <string name="settings_pictures_start">Úvodní zobrazení</string>
+    <string name="settings_pictures_start_last">Poslední zobrazení</string>
+    <string name="settings_pictures_size">Velikost obrázků</string>
+    <string name="settings_pictures_size_small">Malá</string>
+    <string name="settings_pictures_size_normal">Normální</string>
+    <string name="settings_pictures_size_large">Velká</string>
+    <string name="settings_pictures_hidden">Skrytá alba</string>
+    <string name="settings_pictures_hide">Skrýt alba</string>
+    <string name="settings_pictures_hidden_none">Všechna alba jsou zobrazena</string>
+    <string name="settings_pictures_hidden_count">Skrytá alba: %1$d</string>
+    <string name="settings_pictures_show_again">Klepnutím znovu zobrazíte album</string>
+    <string name="settings_pictures_hide_hint">Zaškrtnutá alba se nezobrazí na časové ose ani v seznamu alb. Nic se nesmaže. Obrázky stále najdete pomocí vyhledávání, správce souborů i jiných aplikací.</string>
+    <string name="gallery_all_hidden">Všechna alba jsou skrytá. Znovu je můžete zobrazit v nastavení.</string>
+    <string name="settings_pictures_export">Exportované kopie</string>
+    <string name="settings_pictures_strip_on">Kopie neobsahuje údaje o místě pořízení ani fotoaparátu</string>
+    <string name="settings_pictures_strip_off">Kopie zachovává údaje o poloze a fotoaparátu</string>
+    <string name="headphones_title">Sluchátka</string>
+    <string name="headphones_entry_summary">Vypnuto · virtuální prostorový zvuk, plný zvuk při nízké hlasitosti, korekce sluchátek</string>
+    <string name="headphones_open">Otevřít nastavení sluchátek</string>
+    <string name="headphones_virtual_surround">Virtuální prostorový zvuk</string>
+    <string name="headphones_virtual_surround_summary">Zvuk 5.1 a 7.1 působí, jako by vycházel z reproduktorů kolem vás, ne z vaší hlavy. Funguje pouze se sluchátky, pokud Android sám nezpracovává prostorový zvuk. U hudby se projeví od další skladby.</string>
+    <string name="headphones_virtual_surround_format">Virtuální prostorový zvuk: zvuk %1$s zní jako z reproduktorů kolem vás</string>
+    <string name="headphones_calibration_title">Jak hlasitě hrají vaše sluchátka?</string>
+    <string name="headphones_calibration_summary">Přizpůsobí funkci „Plný zvuk při nízké hlasitosti“ vašim sluchátkům. Pokud hrají hlasitě i při nízkém nastavení hlasitosti, vyberte „Hlasitější“.</string>
+    <string name="headphones_calibration_quieter">Tišší</string>
+    <string name="headphones_calibration_normal">Normální</string>
+    <string name="headphones_calibration_louder">Hlasitější</string>
+    <string name="headphones_correction_title">Korekce sluchátek</string>
+    <string name="headphones_correction_summary">Vyrovnává zvuk vašeho modelu podle měření AutoEq. Funguje pouze s připojenými sluchátky.</string>
+    <string name="headphones_correction_search">Vyhledat model, např. HD 650</string>
+    <string name="headphones_correction_off">Vypnout korekci</string>
+    <string name="headphones_correction_state">Korekce: %1$s</string>
+    <string name="headphones_correction_source">Autor měření: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, vybráno</string>
+    <string name="headphones_correction_none">Žádný model nenalezen</string>
+    <string name="headphones_correction_more">Zobrazeno %1$d z %2$d. Zadejte více znaků pro upřesnění.</string>
+    <string name="headphones_correction_count">Počet modelů: %1$d</string>
+    <string name="home_storage_open">Otevřít</string>
+    <string name="home_storage_analyze">Analyzovat</string>
+    <string name="image_editor_title">Upravit obrázek</string>
+    <string name="image_editor_crop">Ořez a otočení</string>
+    <string name="image_editor_crop_tool">Oříznout</string>
+    <string name="image_editor_light">Světlo</string>
+    <string name="image_editor_color">Barva</string>
+    <string name="image_editor_heal">Retuš</string>
+    <string name="image_editor_heal_description">Přetřete místo, které chcete odstranit</string>
+    <string name="image_editor_heal_limit_reached">Retušovat lze až 64 míst.</string>
+    <string name="image_editor_curves">Křivky</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Filtry</string>
+    <string name="image_editor_strength">Intenzita</string>
+    <string name="image_editor_import_lut">Importovat</string>
+    <string name="image_editor_lut_import_error">Tento filtr .cube se nepodařilo importovat.</string>
+    <string name="image_editor_brush_point_budget_reached">Další tahy štětcem už nelze přidat.</string>
+    <string name="image_editor_look_warm">Teplý</string>
+    <string name="image_editor_look_cool">Studený</string>
+    <string name="image_editor_look_faded">Vybledlý</string>
+    <string name="image_editor_look_contrast">Kontrast+</string>
+    <string name="image_editor_look_mono">Černobílý</string>
+    <string name="image_editor_look_film">Film</string>
+    <string name="image_editor_look_none">Žádný</string>
+    <string name="image_editor_save_look">Uložit filtr</string>
+    <string name="image_editor_look_name">Název</string>
+    <string name="image_editor_look_saved">Filtr uložen</string>
+    <string name="image_editor_look_save_error">Filtr se nepodařilo uložit.</string>
+    <string name="image_editor_look_options">Přejmenovat nebo smazat</string>
+    <string name="image_editor_look_delete_confirm">Smazat filtr „%1$s“?</string>
+    <string name="image_editor_exposure">Expozice</string>
+    <string name="image_editor_contrast">Kontrast</string>
+    <string name="image_editor_levels">Úrovně</string>
+    <string name="image_editor_temperature">Teplota</string>
+    <string name="image_editor_tint">Barevný posun</string>
+    <string name="image_editor_saturation">Sytost</string>
+    <string name="image_editor_vibrance">Živost</string>
+    <string name="image_editor_hue">Odstín</string>
+    <string name="image_editor_lightness">Světlost</string>
+    <string name="image_editor_straighten">Narovnat</string>
+    <string name="image_editor_rotate">Otočit o 90°</string>
+    <string name="image_editor_flip">Převrátit</string>
+    <string name="image_editor_free">Volný</string>
+    <string name="image_editor_original">Původní</string>
+    <string name="image_editor_compare">Porovnat před a po úpravách</string>
+    <string name="image_editor_edited">Upravený</string>
+    <string name="image_editor_undo">Zpět</string>
+    <string name="image_editor_redo">Znovu</string>
+    <string name="image_editor_reset_all">Resetovat vše</string>
+    <string name="image_editor_panel_bottom">Panel dole</string>
+    <string name="image_editor_tools">Nástroje</string>
+    <string name="image_editor_export_copy">Exportovat kopii</string>
+    <string name="image_editor_leave_title">Uložit změny?</string>
+    <string name="image_editor_cancel">Zrušit</string>
+    <string name="image_editor_open">Otevřít</string>
+    <string name="image_editor_exporting">Export obrázku</string>
+    <string name="image_export_format">Formát</string>
+    <string name="image_export_auto">Automaticky (PNG pro obrázky PNG a obrázky s průhledností, jinak JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Velikost</string>
+    <string name="image_export_original_size">Původní velikost</string>
+    <string name="image_export_long_edge_4096">Delší strana 4096 px</string>
+    <string name="image_export_long_edge_2048">Delší strana 2048 px</string>
+    <string name="image_export_long_edge_1080">Delší strana 1080 px</string>
+    <string name="image_export_strip_metadata">Odstranit údaje o poloze a fotoaparátu</string>
+    <string name="image_editor_exported">Kopie exportována</string>
+    <string name="image_editor_error">Obrázek se nepodařilo upravit.</string>
+    <string name="image_editor_source_missing">Obrázek již neexistuje. Rozpracované úpravy zůstanou v editoru, ale nelze je uložit.</string>
+    <string name="image_editor_decrease">Snížit %1$s</string>
+    <string name="image_editor_increase">Zvýšit %1$s</string>
+    <string name="image_editor_hsl_range">Rozsah odstínů kolem %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Některé uložené úpravy nelze zobrazit.</string>
+    <string name="image_recipe_copy">Kopírovat nastavení</string>
+    <string name="image_recipe_paste">Vložit nastavení</string>
+    <string name="image_recipe_include_crop_rotation">Použít ořez a otočení</string>
+    <string name="image_recipe_export_copies">Také exportovat jako kopie</string>
+    <string name="image_recipe_paste_dialog_title">Vložit nastavení</string>
+    <string name="image_recipe_copied">Nastavení zkopírováno</string>
+    <string name="image_recipe_copy_error">Nastavení se nepodařilo zkopírovat</string>
+    <string name="image_recipe_batch_progress_title">Použití nastavení na obrázky</string>
+    <string name="image_recipe_batch_progress_format">Obrázky: %1$d z %2$d</string>
+    <string name="image_recipe_batch_result_title">Nastavení obrázků použito</string>
+    <string name="image_recipe_batch_result_summary">Hotovo: %1$d, přeskočeno: %2$d, nezdařilo se: %3$d</string>
+    <string name="image_recipe_read_error">Obrázek nelze načíst</string>
+    <string name="image_recipe_decode_error">Obrázek nelze otevřít</string>
+    <string name="image_recipe_saved_unreadable">Uloženou úpravu nelze načíst</string>
+    <string name="image_editor_draft_unreadable">Některé neuložené změny se nepodařilo obnovit.</string>
+    <string name="image_recipe_export_failed">Nastavení použito, kopii se nepodařilo exportovat: %1$s</string>
+    <string name="image_editor_highlights">Světla</string>
+    <string name="image_editor_shadows">Stíny</string>
+    <string name="image_editor_whites">Bílé</string>
+    <string name="image_editor_blacks">Černé</string>
+    <string name="image_editor_effects">Efekty</string>
+    <string name="image_editor_vignette">Vinětace</string>
+    <string name="image_editor_grain">Zrnitost</string>
+    <string name="image_editor_sharpen">Doostření</string>
+    <string name="image_editor_vignette_midpoint">Středový bod</string>
+    <string name="image_editor_vignette_feather">Měkkost okrajů</string>
+    <string name="image_editor_grain_size">Velikost zrna</string>
+    <string name="image_editor_sharpen_radius">Poloměr</string>
+    <string name="image_editor_sharpen_masking">Maskování</string>
+    <string name="image_editor_detail">Detail</string>
+    <string name="image_editor_noise_luminance">Redukce šumu</string>
+    <string name="image_editor_noise_color">Redukce barevného šumu</string>
+    <string name="image_editor_grading">Tónování barev</string>
+    <string name="image_editor_midtones">Střední tóny</string>
+    <string name="image_editor_grading_balance">Vyvážení</string>
+    <string name="image_editor_grading_blend">Prolnutí</string>
+    <string name="image_editor_clarity">Zřetelnost</string>
+    <string name="image_editor_texture">Textura</string>
+    <string name="image_editor_dehaze">Odstranění oparu</string>
+    <string name="image_editor_whole_picture">Celý obrázek</string>
+    <string name="image_editor_layer_opacity">Krytí</string>
+    <string name="image_editor_layer_hide">Skrýt</string>
+    <string name="image_editor_layer_show">Zobrazit</string>
+    <string name="image_editor_layer_hidden">Skrytá</string>
+    <string name="image_editor_layer_up">Posunout nahoru</string>
+    <string name="image_editor_layer_down">Posunout dolů</string>
+    <string name="image_editor_auto">Automaticky</string>
+    <string name="image_editor_histogram">Histogram</string>
+    <string name="image_editor_highlights_clipped">Přepaly ve světlech: %1$s</string>
+    <string name="image_editor_shadows_clipped">Slité stíny: %1$s</string>
+    <string name="image_viewer_share_which">Kterou verzi sdílet?</string>
+    <string name="image_viewer_share_preparing">Příprava upraveného obrázku</string>
+    <string name="image_viewer_share_edited_error">Upravený obrázek se nepodařilo sdílet.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">Vybrat klepnutím</string>
+    <string name="image_editor_ai_subject">Najít hlavní objekt</string>
+    <string name="image_editor_ai_erase">Odstranit objekt</string>
+    <string name="image_editor_ai_upscale">Zvětšit ×4</string>
+    <string name="image_editor_ai_tap_hint">Klepněte na to, co chcete ponechat. Každé klepnutí rozšíří výběr.</string>
+    <string name="image_editor_ai_subject_hint">Najde hlavní objekt na obrázku.</string>
+    <string name="image_editor_ai_quick_instead">Zde se použije rychlá verze.</string>
+    <string name="image_editor_ai_erase_hint">Přetřete to, co má zmizet.</string>
+    <string name="image_editor_ai_quality">Nejvyšší kvalita</string>
+    <string name="image_editor_ai_upscale_hint">Zvětší obrázek 4×, až na 32 megapixelů.</string>
+    <string name="image_editor_ai_save_cutout">Vyříznout</string>
+    <string name="image_editor_ai_clear">Zrušit výběr</string>
+    <string name="image_editor_ai_erase_run">Odstranit</string>
+    <string name="image_editor_ai_upscale_run">Zvětšit</string>
+    <string name="image_editor_ai_saving_cutout">Vyřezávání objektu</string>
+    <string name="image_editor_ai_failed">Nástroj AI nedokončil úpravu. Váš obrázek se nezměnil.</string>
+    <string name="image_editor_object_removed">Objekt odstraněn</string>
+    <string name="image_editor_background_removed">Pozadí odstraněno</string>
+    <string name="image_editor_cut_out">Objekt vyříznut</string>
+    <string name="image_editor_enlarged">Obrázek zvětšen</string>
+    <string name="image_editor_save_new_picture">Uloží nový obrázek. Originál zůstane beze změny.</string>
+    <string name="image_editor_picture_saved">Uloženo jako nový obrázek. Originál zůstal beze změny.</string>
+    <string name="image_editor_selection_empty">Zatím nic nevybráno</string>
+    <string name="image_editor_selection_ready">Oblast vybrána</string>
+    <string name="image_editor_ai_erasing">Odstraňování objektu</string>
+    <string name="image_editor_ai_upscaling">Zvětšování</string>
+    <string name="image_editor_ai_unsupported">AI pro úpravu obrázků vyžaduje 64bitové zařízení.</string>
+    <string name="image_editor_ai_download">Stáhnout (%1$s)</string>
+    <string name="image_editor_ai_download_text">Model (%1$s) se stáhne pouze jednou a poté běží v tomto zařízení. Váš obrázek zařízení nikdy neopustí.</string>
+    <string name="image_editor_ai_download_progress">%1$s z %2$s</string>
+    <string name="image_editor_ai_download_not_found">Model momentálně není dostupný. Zkuste to později.</string>
+    <string name="image_editor_ai_remove_models">Odebrat modely AI (%1$s)</string>
+    <string name="image_viewer_details">Podrobnosti</string>
+    <string name="image_viewer_details_lens">Objektiv</string>
+    <string name="image_viewer_details_exposure">Expozice</string>
+    <string name="image_viewer_details_show_on_map">Zobrazit na mapě</string>
+    <string name="image_export_too_large">Obrázek je příliš velký pro export v původní velikosti. Zvolte menší velikost.</string>
+    <string name="image_editor_ai_studio">Nástroje AI</string>
+    <string name="image_editor_ai_studio_text">Vše probíhá ve vašem zařízení</string>
+    <string name="image_editor_ai_card_cutout">Odstranit pozadí</string>
+    <string name="image_editor_ai_card_cutout_text">Zůstane jen hlavní objekt</string>
+    <string name="image_editor_ai_card_erase_text">Stačí objekt přetřít</string>
+    <string name="image_editor_ai_card_upscale_text">Více pixelů, více detailů</string>
+    <string name="image_editor_ai_card_auto">Automaticky vylepšit</string>
+    <string name="image_editor_ai_card_auto_text">Světlo a kontrast</string>
+    <string name="image_editor_ai_card_heal_text">Stačí jedno klepnutí</string>
+    <string name="image_editor_ai_card_download">Jednorázové stažení %1$s</string>
+    <string name="image_editor_reset_value">Obnovit výchozí hodnotu</string>
+    <string name="image_editor_ai_card_tap">Vyříznout</string>
+    <string name="image_editor_ai_mobile_data">Stáhnout přes mobilní data</string>
+    <string name="image_editor_ai_card_tap_text">Klepněte na to, co má zůstat</string>
+    <string name="image_editor_show_clipping">Zobrazit přepaly a slité stíny</string>
+    <string name="image_editor_crop_corner_top_left">Levý horní roh výřezu</string>
+    <string name="image_editor_crop_corner_top_right">Pravý horní roh výřezu</string>
+    <string name="image_editor_crop_corner_bottom_right">Pravý dolní roh výřezu</string>
+    <string name="image_editor_crop_corner_bottom_left">Levý dolní roh výřezu</string>
+    <string name="image_editor_crop_edge_top">Horní okraj výřezu</string>
+    <string name="image_editor_crop_edge_right">Pravý okraj výřezu</string>
+    <string name="image_editor_crop_edge_bottom">Dolní okraj výřezu</string>
+    <string name="image_editor_crop_edge_left">Levý okraj výřezu</string>
+    <string name="image_editor_crop_move">Posunout rámeček ořezu</string>
+    <string name="image_editor_before">Před</string>
+    <string name="image_editor_after">Po</string>
+    <string name="image_editor_hue_red">Červená</string>
+    <string name="image_editor_hue_orange">Oranžová</string>
+    <string name="image_editor_hue_lime">Limetková</string>
+    <string name="image_editor_hue_green">Zelená</string>
+    <string name="image_editor_hue_cyan">Azurová</string>
+    <string name="image_editor_hue_blue">Modrá</string>
+    <string name="image_editor_hue_violet">Fialová</string>
+    <string name="image_editor_hue_pink">Růžová</string>
+    <string name="image_editor_tool_filter">Filtry</string>
+    <string name="image_editor_tool_spots">Odstranit skvrny</string>
+    <string name="image_editor_tool_part">Jen část</string>
+    <string name="image_editor_tool_colors">Barvy</string>
+    <string name="image_editor_tool_tint">Barevný tón</string>
+    <string name="image_editor_hint_erase">Přetřete to, co chcete odstranit</string>
+    <string name="image_editor_hint_tap">Klepněte na to, co má zůstat</string>
+    <string name="image_editor_hint_heal">Klepněte na skvrnu</string>
+    <string name="image_editor_hint_curves">Táhněte křivku nahoru pro zesvětlení, dolů pro ztmavení</string>
+    <string name="image_editor_hint_area">Tažením přesunete oblast, tažením bodu změníte její velikost</string>
+    <string name="image_editor_hint_area_brush">Přetřete část, kterou chcete upravit</string>
+    <string name="image_editor_ai_quality_slow">Nejvyšší kvalita (trvá déle)</string>
+    <string name="image_editor_ai_finding">Hledání hlavního objektu…</string>
+    <string name="image_editor_area_title">Kterou část chcete upravit?</string>
+    <string name="image_editor_area_gradient">Přechod</string>
+    <string name="image_editor_area_gradient_example">např. obloha</string>
+    <string name="image_editor_area_circle">Kruh</string>
+    <string name="image_editor_area_circle_example">např. obličej</string>
+    <string name="image_editor_area_brush_example">vlastní výběr štětcem</string>
+    <string name="image_editor_area_more">Další oblast</string>
+    <string name="image_editor_area_show">Zobrazit oblast</string>
+    <string name="image_editor_channel_all">Všechny</string>
+    <string name="image_editor_turn">Otočit</string>
+    <string name="image_editor_save_copy">Uložit kopii</string>
+    <string name="legal_title">Právní informace a soukromí</string>
+    <string name="legal_imprint_title">Právní informace</string>
+    <string name="legal_privacy_title">Zásady ochrany osobních údajů</string>
+    <string-array name="legal_imprint_titles">
+        <item>Poskytovatel (§ 5 DDG, Německo)</item>
+        <item>Kontakt</item>
+        <item>Osoba odpovědná za obsah</item>
+        <item>Otevřený zdrojový kód a odpovědnost</item>
+        <item>Řešení sporů</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nNěmecko</item>
+        <item>E-mail: belkis.aslani@gmail.com\nTelefon: +49 176 81462526</item>
+        <item>Belkis Aslani, adresa uvedená výše.</item>
+        <item>Ordo je svobodný software s otevřeným zdrojovým kódem. Aplikace je vydána pod licencí GNU General Public License verze 3 nebo novější. Poskytuje se bez záruky v rozsahu povoleném zákonem.\n\nZdrojový kód: https://github.com/BEKO2210/ordo\n\nOrdo vychází z aplikace „Material Files“ od Hai Zhanga.</item>
+        <item>Neúčastním se řízení o řešení sporů před orgánem pro mimosoudní řešení spotřebitelských sporů a nemám tuto povinnost.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Stručně</item>
+        <item>Správce osobních údajů</item>
+        <item>Oprávnění</item>
+        <item>Data ve vašem zařízení</item>
+        <item>Trezor</item>
+        <item>Záloha</item>
+        <item>Vaše vlastní servery</item>
+        <item>Příkazy AI</item>
+        <item>Google Play</item>
+        <item>Web</item>
+        <item>Kontakt e-mailem</item>
+        <item>Vaše práva</item>
+        <item>Poslední aktualizace</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo neobsahuje reklamy, nesleduje vás, nevyužívá analytické nástroje a neposílá mi vaše soubory. Vaše soubory zůstávají ve vašem zařízení, pokud je nepřehráváte na televizoru, neposíláte na server, který jste nastavili, nebo nenecháte zapnutý vestavěný server FTP. Ordo samo nenavazuje síťové připojení. Připojuje se pouze na váš pokyn: k serveru, který jste nastavili; prostřednictvím vestavěného serveru FTP, dokud jej necháte zapnutý, aby si jiné zařízení ve vaší síti mohlo stáhnout soubory; při hledání počítačů ve vaší síti Wi-Fi dotazováním každé adresy v domácí síti na dostupnost sdílené složky; při otevření funkce „Přehrát na televizi“ vyhledáním televizoru ve vaší síti Wi-Fi a teprve po jeho výběru odesláním skladby nebo videa, obalu nebo titulků a názvu do tohoto televizoru (u skladby také interpreta, alba a čísla stopy, pokud je soubor obsahuje; pokud soubor nemá název skladby či videa, použije se název souboru; žádné další soubory se neodesílají). Přenos souborů není šifrovaný a probíhá pouze ve vaší domácí síti. Pokud nastavíte příkazy AI, Ordo jednorázově stáhne jazykový model. Pokud v přehrávači videa u funkce Pokročilé oddělení dialogů klepnete na „Stáhnout“, jednorázově stáhne malý model pro zpracování řeči. Při stahování tohoto modelu se odesílají také údaje o připojení přidané systémem Android, včetně verze Androidu a modelu telefonu. Server vidí vaši IP adresu. Pokud klepnete na možnost ohodnotit aplikaci, sdílet ji nebo odeslat zpětnou vazbu, Ordo otevře obchod s aplikacemi, nabídku sdílení nebo stránku na GitHubu. Zpětná vazba již obsahuje verzi aplikace, výrobce a model telefonu a verzi Androidu. Neobsahuje žádné názvy souborů. Pokud u fotografie nebo videa s údaji o poloze klepnete na „Zobrazit adresu“, Ordo se dotáže služby pro zjišťování adres ve vašem zařízení.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nNěmecko\nE-mail: belkis.aslani@gmail.com</item>
+        <item>Ordo žádá pouze o oprávnění potřebná pro správu souborů:\n\n• Přístup ke všem souborům: zobrazování, kopírování, přesouvání, přejmenovávání a mazání souborů.\n• Zobrazení nainstalovaných aplikací: přehled aplikací a otevírání souborů ve vhodné aplikaci.\n• Instalace a odinstalace aplikací: pouze na váš pokyn v Ordo.\n• Internet a stav Wi-Fi: pro vámi nastavené servery, vestavěný server FTP, hledání počítačů ve vaší síti Wi-Fi, funkci „Přehrát na televizi“, jednorázové stažení modelu AI a volitelného modelu pro zpracování řeči v přehrávači videa.\n• Oznámení a služba na pozadí: delší úlohy mohou pokračovat a zobrazovat průběh. Stejný typ služby zajišťuje pokračování přehrávání hudby, přehrávání zvuku po opuštění videa a provoz serveru FTP.\n• Nastavení zvuku: přenos hudby do zvukového zařízení USB beze změn.\n• Otisk prstu nebo zámek obrazovky: ověření provádí Android. Ordo se dozví pouze výsledek ověření.\n• Zástupci: pouze když přidáte zástupce na plochu.</item>
+        <item>Ordo ukládá data pouze do vašeho zařízení: nastavení, záložky a přihlašovací údaje k serverům, které jste nastavili. Smazané soubory zůstávají ve složce „.OrdoTrash“ na stejném úložišti, obvykle po dobu 30 dnů.\n\nOrdo žádná z těchto dat neposílá mně ani nikomu jinému. Ordo je vyloučeno ze zálohování systému Android: nastavení, přihlašovací údaje ani trezor se nikdy neukládají do vašeho účtu Google ani se při přenosu dat nepřenášejí do nového telefonu.\n\nPři odinstalaci Ordo Android smaže data aplikace v zařízení.\n\nVe vlastnostech fotografie nebo videa s údaji o poloze Ordo nejprve zobrazí pouze souřadnice. Adresu vyhledá až po klepnutí na „Zobrazit adresu“. Ordo se poté dotáže služby pro zjišťování adres ve vašem zařízení, která souřadnice obvykle odešle společnosti Google. Ordo samo souřadnice neukládá ani neodesílá.</item>
+        <item>Ordo šifruje soubory v trezoru pomocí AES-256 a uchovává je v chráněném úložišti aplikace. Klíč zůstává v úložišti klíčů vašeho zařízení a nikdy je neopustí.\n\nPři přesunu souboru do trezoru si Ordo uchovává jeho původní umístění v zašifrované podobě, dokud neodstraní stopy mimo trezor: historii přehrávání, položky seznamů skladeb a náhledy uložené v mezipaměti. Pokud se aplikace mezitím ukončí, pokračuje při dalším spuštění.\n\nDůležité: Pokud Ordo odinstalujete nebo smažete data aplikace, o soubory v trezoru přijdete. Nejdříve je přesuňte mimo trezor nebo zálohujte.</item>
+        <item>Záloha je soubor ZIP v umístění, které si zvolíte, například na jednotce USB. Pokud chcete, Ordo ji zašifruje vaším heslem (AES-256). Ordo heslo neukládá.\n\nPokud zvolíte cloudové úložiště, například Google Drive, soubor přenese aplikace daného poskytovatele. Platí zásady ochrany osobních údajů tohoto poskytovatele.</item>
+        <item>Pokud nastavíte server (FTP, SFTP, SMB nebo WebDAV), Ordo se k němu připojuje přímo. Provozovatel serveru vidí vaši IP adresu a soubory, které přenášíte. FTP, SMB a server WebDAV zadaný pomocí běžné nešifrované webové adresy mohou fungovat bez šifrování. Nikdo další se na přenosu nepodílí.\n\nVestavěný server FTP běží pouze po dobu, kdy jej máte zapnutý. Během této doby si jiné zařízení ve vaší síti může stáhnout soubory. Přenos není šifrovaný.\n\nPokud hledáte počítače ve své síti Wi-Fi, Ordo se dotazuje každé adresy v domácí síti na dostupnost sdílené složky. Při hledání se neodesílají žádné soubory. Žádné údaje z hledání mi nejsou odesílány.\n\nKdyž otevřete funkci „Přehrát na televizi“, Ordo hledá televizor ve vaší síti Wi-Fi, ale zatím se k žádnému nepřipojuje. Po výběru televizor obdrží přehrávanou skladbu nebo video, obal nebo titulky a název. U skladby obdrží také interpreta, album a číslo stopy, pokud je soubor obsahuje. Pokud soubor nemá název skladby či videa, použije se název souboru. Žádné další soubory se neodesílají. Přenos probíhá pouze do vybraného televizoru a pouze během přehrávání. Televizor také dostává informace o změnách hlasitosti. Přenos souborů probíhá pouze ve vaší domácí síti a není šifrovaný. Žádné z těchto údajů mi nejsou odesílány.</item>
+        <item>Příkazy AI jsou vypnuté, dokud je nenastavíte. Ordo poté prostřednictvím služby Androidu pro stahování jednorázově stáhne z Hugging Face (Hugging Face, Inc., USA) jazykový model Qwen3.5-4B (asi 2,6 GB) nebo na telefonech s menší pamětí menší model Qwen3.5-2B dotrénovaný pro Ordo (asi 1,2 GB). Hugging Face vidí vaši IP adresu za účelem doručení souboru (čl. 6 odst. 1 písm. f) GDPR): https://huggingface.co/privacy\n\nOrdo samo určuje pouze konkrétní soubor, název stahování „Ordo KI“, zda je povoleno stahování přes mobilní data, a cílovou složku ve vašem zařízení. Nepřidává názvy vašich souborů, vaše příkazy ani údaje o účtu. Služba Androidu pro stahování přidává vlastní údaje o připojení, které Ordo nenastavuje. Poté AI běží pouze ve vašem zařízení. Vaše příkazy a názvy souborů je nikdy neopustí. Model můžete kdykoli odebrat na panelu AI.\n\nNástroj AI v editoru obrázků funguje stejně a je také vypnutý, dokud jej nepoužijete. Každý jeho model se jednorázově stáhne z vlastního úložiště modelů Ordo na Hugging Face při prvním použití příslušné části nástroje a po vašem potvrzení. Vaše obrázky se nikdy neodesílají. Modely běží pouze ve vašem zařízení. Kdykoli je můžete odebrat v nástroji AI.\n\nFunkce Pokročilé oddělení dialogů v přehrávači videa je vypnutá, dokud neklepnete na „Stáhnout“ a nepotvrdíte stažení. Ordo poté jednorázově stáhne malý model pro zpracování řeči (asi 8 MB) z GitHubu (GitHub, Inc., USA). GitHub vidí vaši IP adresu za účelem doručení souboru (čl. 6 odst. 1 písm. f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo žádá o tento konkrétní soubor. Nepřidává názvy vašich souborů, vaše příkazy ani údaje o účtu. Android přidává běžné údaje o připojení, včetně verze Androidu a modelu telefonu. GitHub může požadavek přesměrovat a Ordo se tímto přesměrováním řídí. Nebylo zjišťováno, který server poté odpovídá. Model následně běží pouze ve vašem zařízení.</item>
+        <item>Když si stáhnete Ordo z Google Play, Google zpracovává údaje podle vlastních pravidel: https://policies.google.com/privacy\n\nGoogle mi poskytuje pouze souhrnné údaje, například o instalacích a pádech aplikace, pokud jste jejich hlášení v Androidu povolili. Z těchto údajů nemohu nikoho identifikovat.</item>
+        <item>Web Ordo je hostován na GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Při otevření webu GitHub zpracovává technické údaje, například vaši IP adresu, za účelem zpřístupnění a ochrany webu. Právním základem je čl. 6 odst. 1 písm. f) GDPR. GitHub zpracovává údaje také v USA a opírá se o rámec EU–USA pro ochranu osobních údajů a standardní smluvní doložky.\n\nWeb neukládá žádné soubory cookie a nenačítá žádný obsah od jiných poskytovatelů.\n\nVíce informací: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Pokud mi napíšete e-mail, zpracovávám vaši e-mailovou adresu a zprávu, za účelem odpovědi (čl. 6 odst. 1 písm. f) GDPR). Po vyřízení vašeho požadavku je smažu. Mým poskytovatelem e-mailu je Proton AG ve Švýcarsku.\n\nPokud se Ordo neočekávaně ukončí, při dalším spuštění se jednou zeptá, zda chcete odeslat hlášení o pádu. Teprve po klepnutí na Odeslat se otevře vaše e-mailová aplikace s hlášením obsahujícím verzi aplikace, model telefonu, verzi Androidu, čas a technické podrobnosti o chybě. Žádné soubory se nepřikládají. Hlášení si můžete nejprve přečíst. Chybové zprávy, které mohou obsahovat názvy souborů, jsou vynechány. Jakmile se rozhodnete, Ordo hlášení smaže. Pokud dotaz v nastavení vypnete, Ordo smaže čekající hlášení a žádná nová neukládá.</item>
+        <item>Máte právo na přístup k údajům (čl. 15 GDPR), opravu (čl. 16), výmaz (čl. 17), omezení zpracování (čl. 18), přenositelnost údajů (čl. 20) a vznesení námitky (čl. 21). Chcete-li tato práva uplatnit, napište mi e-mail.\n\nMůžete také podat stížnost u dozorového úřadu (čl. 77 GDPR). Příslušným úřadem je zemský pověřenec pro ochranu osobních údajů a svobodu informací Bádenska-Württemberska: https://www.baden-wuerttemberg.datenschutz.de\n\nProtože mi Ordo neposílá žádné údaje, nemám k dispozici žádné vaše údaje z aplikace.</item>
+        <item>6. prosince 2026. Tento text aktualizuji při změnách aplikace. Závazné je německé znění.</item>
+    </string-array>
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_next">Další</string>
+    <string name="onboarding_start">Začít</string>
+    <string name="onboarding_allow">Povolit přístup</string>
+    <string name="onboarding_page">Stránka %1$d z %2$d</string>
+    <string name="onboarding_welcome_title">Vítejte v Ordo</string>
+    <string name="onboarding_access_title">Přístup k vašim souborům</string>
+    <string name="onboarding_access_done">Přístup povolen. Vše je připraveno.</string>
+    <string name="tour_welcome_text">Vaše soubory v dokonalém pořádku.</string>
+    <string name="tour_look_title">Vyberte si vzhled</string>
+    <string name="tour_look_text">Kdykoli ho můžete změnit v Nastavení.</string>
+    <string name="tour_pictures_title">Fotky, které zazáří</string>
+    <string name="tour_pictures_text">Světlo, barvy a filtry jediným klepnutím. Originál zůstane beze změny.</string>
+    <string name="tour_before">Před</string>
+    <string name="tour_after">Po</string>
+    <string name="tour_music_title">Vaše hudba, váš zvuk</string>
+    <string name="tour_music_text">Přehrávejte skladby s ekvalizérem a texty písní.</string>
+    <string name="tour_command_title">Stačí říct, co chcete</string>
+    <string name="tour_command_text">Ordo vám nejdřív ukáže plán a provede ho po vašem potvrzení.</string>
+    <string name="tour_command_note">Vyžaduje telefon s 12 GB operační paměti a jednorázové stažení 2,6 GB.</string>
+    <string name="tour_vault_title">Soukromí zůstává soukromím</string>
+    <string name="tour_vault_text">Trezor šifruje vaše soubory a lze ho otevřít pouze pomocí zámku obrazovky.</string>
+    <string name="tour_access_why">Ordo potřebuje přístup, aby mohlo zobrazovat, třídit a chránit vaše soubory.</string>
+    <string name="tour_access_private">Vše zůstává ve vašem telefonu. Bez účtu, reklam a sledování.</string>
+    <string name="tour_access_row">Povolit správu všech souborů</string>
+    <string name="tour_access_switch">Android otevře nastavení. Zapněte přepínač a vraťte se zpět.</string>
+    <string name="tour_access_dialog">Android vás požádá o povolení jen jednou.</string>
+    <string name="tour_access_denied">Bez přístupu nemůže Ordo zobrazit žádné soubory. Přístup můžete kdykoli povolit.</string>
+    <string name="tour_ready_title">Vše je připraveno</string>
+    <string name="tour_ready_text">Užijte si Ordo.</string>
+    <string name="settings_tour_title">Spustit prohlídku</string>
+    <string name="settings_tour_summary">Seznamte se s Ordo za půl minuty</string>
+    <string name="settings_group_general">Obecné</string>
+    <string name="settings_group_files">Soubory</string>
+    <string name="settings_group_more">Další</string>
+    <string name="settings_section_appearance">Vzhled</string>
+    <string name="settings_section_appearance_summary">Barva zvýraznění, tmavý režim, vyhledávací lišta, animace, jazyk</string>
+    <string name="settings_section_ai">AI asistent</string>
+    <string name="settings_section_ai_summary">Rychlost a jazykový model v zařízení</string>
+    <string name="settings_section_files">Soubory a zobrazení</string>
+    <string name="settings_section_files_summary">Úvodní obrazovka, názvy souborů, archivy, APK</string>
+    <string name="settings_section_storage">Úložiště a složky</string>
+    <string name="settings_section_storage_summary">Seznam úložišť, standardní složky, záložky</string>
+    <string name="settings_section_trash_summary">Dočasně uchovávat smazané soubory</string>
+    <string name="settings_link_ftp_server_summary">Sdílejte soubory přes svou Wi-Fi</string>
+    <string name="settings_link_legal_summary">Zásady ochrany osobních údajů a licence</string>
+    <string name="settings_about_summary">Verze %1$s</string>
+    <string name="settings_wallpaper_colors_title">Barvy tapety</string>
+    <string name="settings_wallpaper_colors_summary">Používat barvy tapety místo barev Ordo</string>
+    <string name="settings_accent_title">Barva zvýraznění</string>
+    <string-array name="settings_accent_entries">
+        <item>Polární záře</item>
+        <item>Azurová</item>
+        <item>Modrá</item>
+        <item>Fialová</item>
+        <item>Fuchsiová</item>
+        <item>Růžová</item>
+        <item>Rubínová</item>
+        <item>Oranžová</item>
+        <item>Jantarová</item>
+        <item>Limetková</item>
+        <item>Mátová</item>
+        <item>Tyrkysová</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Vlastní barva</string>
+    <string name="settings_accent_custom_summary">Vyberte libovolnou barvu\u00A0zvýraznění</string>
+    <string name="settings_accent_custom_note">Ordo upraví jas, aby text zůstal\u00A0čitelný.</string>
+    <string name="settings_accent_custom_hex">Hexadecimální kód</string>
+    <string name="settings_accent_custom_hex_helper">Šest znaků, například\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Zadejte šest znaků (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Použít barvu</string>
+    <string name="settings_accent_custom_swatch">%1$s, dvojice %2$d z %3$d</string>
+    <string name="settings_accent_custom_source">Barevné dvojice od Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Červená</item>
+        <item>Oranžová</item>
+        <item>Žlutá</item>
+        <item>Limetková</item>
+        <item>Zelená</item>
+        <item>Modrozelená</item>
+        <item>Azurová</item>
+        <item>Modrá</item>
+        <item>Indigová</item>
+        <item>Fialová</item>
+        <item>Purpurová</item>
+        <item>Růžová</item>
+    </string-array>
+    <string name="settings_design_title">Design</string>
+    <string-array name="settings_design_entries">
+        <item>Nový – barevný a přehledný</item>
+        <item>Klasický – decentní a jednoduchý</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Vyhledávací lišta na ploše</string>
+    <string name="settings_home_customize_summary">Změna pořadí, zobrazení a skrytí sekcí</string>
+    <string name="settings_home_tiles_title">Dlaždice na ploše</string>
+    <string name="settings_home_tiles_summary">Zobrazeno %1$d z %2$d</string>
+    <string name="settings_home_tiles_keep_one">Na ploše musí zůstat alespoň jedna dlaždice</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Nahoře</item>
+        <item>Dole – v dosahu palce</item>
+    </string-array>
+    <string name="settings_motion_title">Animace</string>
+    <string-array name="settings_motion_entries">
+        <item>Plné – všechny efekty</item>
+        <item>Jemné – pouze přechody</item>
+        <item>Vypnuto</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Rychlost</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – nejrychlejší, déle v pohotovosti</item>
+        <item>Vyvážená</item>
+        <item>Úsporná – pomalejší, telefon se méně zahřívá</item>
+    </string-array>
+    <string name="settings_ai_model_title">Jazykový model v zařízení</string>
+    <string name="settings_ai_model_ready">Připraven · %1$s v tomto zařízení</string>
+    <string name="settings_ai_model_missing">Zatím nenastaveno. Klepnutím spustíte nastavení</string>
+    <string name="settings_ai_model_downloading">Stahování… %1$d %%</string>
+    <string name="settings_ai_model_verifying">Kontrola stažených dat…</string>
+    <string name="settings_ai_model_failed">Nastavení bylo přerušeno. Klepnutím to zkusíte znovu</string>
+    <string name="settings_ai_privacy_summary">Ordo zpracovává vaše příkazy přímo v tomto zařízení. Nikam je neodesílá.</string>
+    <string name="settings_section_launcher_icons">Vestavěné aplikace</string>
+    <string name="settings_section_launcher_icons_summary">Samostatné ikony vestavěných aplikací a jejich barvy</string>
+    <string name="launcher_icons_info">Ordo nikdy samo žádnou ikonu neaktivuje.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Přehrávač a knihovna</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Vlastní ikona v seznamu aplikací s přímým přístupem k hudební knihovně</string>
+    <string name="launcher_video_summary">Vlastní ikona v seznamu aplikací s přímým přístupem ke všem videím</string>
+    <string name="launcher_images_summary">Vlastní ikona v seznamu aplikací s přímým přístupem k obrázkům a editoru</string>
+    <string name="launcher_coming_soon">Jakmile bude aplikace připravena</string>
+    <string name="launcher_soon_title">Již brzy</string>
+    <string name="launcher_icon_enabled_message">„%1$s“ je zapnuto. Zobrazení ikony může chvíli trvat.</string>
+    <string name="launcher_icon_disabled_message">„%1$s“ je vypnuto. Ikona zmizí, jakmile spouštěč obnoví zobrazení.</string>
+    <string name="launcher_icon_failed">Ikonu se nepodařilo změnit.</string>
+    <string name="launcher_colors_title">Barvy ikon</string>
+    <string name="launcher_color_description">Barva ikony: %1$s</string>
+    <string name="launcher_color_off_summary">Použije se po zapnutí ikony</string>
+    <string name="launcher_color_pending_summary">Změní se, jakmile opustíte Ordo</string>
+    <string name="launcher_color_changed_message">„%1$s“ má nyní barvu ikony %2$s. Změna na ploše může chvíli trvat. Na některých zařízeních je nutné ikonu znovu umístit.</string>
+    <string name="launcher_color_saved_message">Uloženo. „%1$s“ získá po zapnutí barvu ikony %2$s.</string>
+    <string name="launcher_color_blue">Modrá</string>
+    <string name="launcher_color_teal">Tyrkysová</string>
+    <string name="launcher_color_green">Zelená</string>
+    <string name="launcher_color_amber">Jantarová</string>
+    <string name="launcher_color_red">Červená</string>
+    <string name="launcher_color_pink">Růžová</string>
+    <string name="launcher_color_violet">Fialová</string>
+    <string name="launcher_color_graphite">Grafitová</string>
+    <string name="launcher_music_start_title">Hudba</string>
+    <string name="music_tab_songs">Skladby</string>
+    <string name="music_tab_albums">Alba</string>
+    <string name="music_tab_artists">Interpreti</string>
+    <string name="music_tab_folders">Složky</string>
+    <string name="music_shuffle_all">Přehrát vše náhodně (%1$d)</string>
+    <string name="music_shuffle">Náhodně</string>
+    <string name="music_unknown_album">Neznámé album</string>
+    <string name="music_search_hint">Hledat hudbu</string>
+    <string name="music_empty">Zatím nebyla nalezena žádná hudba. Uložte skladby například do složky Music nebo Download a zobrazí se zde.</string>
+    <string name="music_no_results">Pro „%1$s“ nebyly nalezeny žádné výsledky</string>
+    <string name="music_access_message">Povolte přístup k úložišti, aby Ordo mohlo najít vaši hudbu.</string>
+    <string name="music_play_next">Přehrát jako další</string>
+    <string name="music_add_to_queue">Přidat do fronty</string>
+    <string name="music_show_file">Zobrazit ve složce</string>
+    <string name="music_more_options">Další možnosti pro %1$s</string>
+    <string name="music_has_lyrics">Text skladby je k dispozici</string>
+    <string name="music_added_next">Přehraje se jako další</string>
+    <string name="music_added_to_queue">Přidáno do fronty</string>
+    <string name="music_nav_library">Knihovna</string>
+    <string name="music_nav_recent">Naposledy přehrané</string>
+    <string name="music_nav_most">Nejhranější</string>
+    <string name="music_nav_files">Přejít do správce souborů</string>
+    <string name="music_history_empty">Zatím jste nic nepřehráli. Zde se zobrazí hudba, kterou posloucháte.</string>
+    <string name="music_edit_tags">Upravit údaje</string>
+    <string name="music_edit_tags_all">Upravit vše</string>
+    <string name="music_tag_change_cover">Změnit obal</string>
+    <string name="music_tag_remove_cover">Odebrat</string>
+    <string name="music_tag_edit_copy">Upravit kopii</string>
+    <string name="music_tag_save">Uložit</string>
+    <string name="music_tag_title">Název</string>
+    <string name="music_tag_artist">Interpret</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Interpret alba</string>
+    <string name="music_tag_track">Číslo skladby</string>
+    <string name="music_tag_track_total">z</string>
+    <string name="music_tag_disc">Disk</string>
+    <string name="music_tag_year">Rok</string>
+    <string name="music_tag_genre">Žánr</string>
+    <string name="music_tag_lyrics">Text skladby</string>
+    <string name="music_tag_several">Více různých hodnot</string>
+    <string name="music_tag_error_year">Čtyři číslice, např. 2026</string>
+    <string name="music_tag_error_number">Číslo od 1 do 999</string>
+    <string name="music_tag_error_track">Vyšší než počet skladeb</string>
+    <string name="music_tag_readonly_format">Ordo zatím neumí zapisovat údaje do souborů %1$s, takže si je zde můžete pouze prohlédnout. Úpravy jsou dostupné pro MP3, FLAC, Ogg Vorbis a M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo nemá oprávnění upravit tento soubor v jeho aktuálním umístění (například na nepřístupné kartě SD nebo v chráněné složce). Můžete upravit kopii ve složce Music.</string>
+    <string name="music_tag_readonly_android">Úprava údajů o hudbě vyžaduje Android 8 nebo novější.</string>
+    <string name="music_tag_preview_title">Uložit tyto změny?</string>
+    <string name="music_tag_preview_files">Počet souborů: %1$d</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">prázdné</string>
+    <string name="music_tag_preview_cover_new">Obal: nový obrázek</string>
+    <string name="music_tag_preview_cover_removed">Obal: odebrán</string>
+    <string name="music_tag_nothing_changed">Žádné změny.</string>
+    <string name="music_tag_saving">Ukládání…</string>
+    <string name="music_tag_saved">Údaje uloženy</string>
+    <string name="music_tag_undo">Zpět</string>
+    <string name="music_tag_undone">Původní údaje obnoveny</string>
+    <string name="music_tag_failed">Uložení se nezdařilo, soubor zůstal beze změny: %1$s</string>
+    <string name="music_tag_restore_error">Zálohu se nepodařilo obnovit</string>
+    <string name="music_tag_cover_too_large">Obrázek je větší než 10 MB. Vyberte menší.</string>
+    <string name="music_tag_read_failed">Ordo nedokázalo přečíst údaje o souboru.</string>
+    <string name="music_nav_favorites">Oblíbené</string>
+    <string name="music_nav_playlists">Playlisty</string>
+    <string name="music_favorite_add">Přidat do oblíbených</string>
+    <string name="music_favorite_remove">Odebrat z oblíbených</string>
+    <string name="music_favorite_added">Přidáno do oblíbených</string>
+    <string name="music_favorite_removed">Odebráno z oblíbených</string>
+    <string name="music_playlist_add">Přidat do playlistu…</string>
+    <string name="music_playlist_new">Nový playlist</string>
+    <string name="music_playlist_name">Název</string>
+    <string name="music_playlist_added">Přidáno do playlistu „%1$s“</string>
+    <string name="music_playlist_remove">Odebrat z playlistu</string>
+    <string name="music_playlist_delete">Smazat playlist</string>
+    <string name="music_playlist_delete_confirm">Smazat playlist „%1$s“? Samotné skladby zůstanou zachovány.</string>
+    <string name="music_playlist_failed">Playlist se nepodařilo uložit.</string>
+    <string name="music_playlists_empty">Zatím žádné playlisty. Playlist vytvoříte přes ⋮ u skladby nebo podržením skladby a výběrem dalších.</string>
+    <string name="music_favorites_empty">Zatím žádné oblíbené skladby. Klepněte na srdíčko v přehrávači nebo použijte ⋮ u skladby.</string>
+    <string name="music_selection_close">Ukončit výběr</string>
+    <string name="music_now_playing">Právě hraje: %1$s, %2$s. Otevře přehrávač</string>
+    <string name="music_mini_player_close">Zastavit přehrávání</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Knihovna</string>
+    <string name="settings_music_extra_folders_title">Další složky s hudbou</string>
+    <string name="settings_music_extra_folders_none">Žádné další složky</string>
+    <string name="settings_music_extra_folders_add">Přidat složku</string>
+    <string name="settings_music_extra_folders_remove">Odebrat</string>
+    <string name="settings_music_extra_folders_remove_named">Odebrat %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Vyberte složku v tomto zařízení nebo na připojeném úložišti</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Stejná jako v Ordo</string>
+    <string name="settings_app_accent_title">Barva</string>
+    <string name="settings_music_cover_colors_title">Barvy podle obalu</string>
+    <string name="settings_music_cover_colors_on">Přehrávač i minipřehrávač přebírají barvu obalu přehrávané skladby</string>
+    <string name="settings_music_cover_colors_off">Přehrávač používá zvýrazňující barvu vybranou níže</string>
+    <string name="settings_music_preview_cover">Minipřehrávač v barvách obalu přehrávané skladby</string>
+    <string name="settings_music_preview_accent">Minipřehrávač ve vybrané zvýrazňující barvě</string>
+    <string name="settings_music_icon_colors_title">Barva ikony Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Barva samostatné ikony na ploše</string>
+    <string name="settings_music_effects_title">Vizuální efekty</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maximální (mírně vyšší spotřeba baterie)</item>
+        <item>Vyvážené</item>
+        <item>Úsporné (šetří baterii)</item>
+    </string-array>
+    <string name="settings_rate_title">Ohodnotit Ordo</string>
+    <string name="settings_rate_summary">Hodnocení na Google Play pomůže ostatním najít Ordo</string>
+    <string name="settings_share_title">Sdílet Ordo</string>
+    <string name="settings_share_summary">Poslat odkaz přátelům</string>
+    <string name="settings_share_text">Používám Ordo, bezplatný správce souborů bez reklam a sledování: %1$s</string>
+    <string name="settings_feedback_title">Poslat zpětnou vazbu nebo nahlásit chybu</string>
+    <string name="settings_feedback_summary">Veřejně na GitHubu, pouze s verzí aplikace a typem zařízení</string>
+    <string name="settings_feedback_body">Co se stalo nebo co byste si přáli?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Líbí se vám Ordo? Hodnocení ho pomůže najít i ostatním.</string>
+    <string name="rate_hint_action">Ohodnotit</string>
+    <string name="settings_search_hint">Hledat v nastavení</string>
+    <string name="settings_search_empty">Nenalezeno žádné\u00A0nastavení</string>
+    <string name="launcher_navigation_title">V postranní nabídce</string>
+    <string name="launcher_navigation_summary">Výběr vestavěných aplikací v postranní nabídce</string>
+    <string name="launcher_navigation_none">Žádné</string>
+    <string name="navigation_images_subtitle">Galerie a editor</string>
+    <string name="settings_offer_crash_reports_title">Nabízet hlášení o pádu</string>
+    <string name="settings_offer_crash_reports_summary">Po neočekávaném ukončení se Ordo jednou zeptá, zda chcete odeslat hlášení e-mailem. Bez vašeho klepnutí se nic neodešle.</string>
+    <string name="crash_report_title">Ordo se neočekávaně ukončilo</string>
+    <string name="crash_report_message">Odeslat hlášení? Obsahuje verzi aplikace, model telefonu, verzi Androidu a podrobnosti o chybě. Neobsahuje žádné soubory. Před odesláním e-mailem si ho můžete přečíst.</string>
+    <string name="crash_report_show">Zobrazit hlášení</string>
+    <string name="crash_report_send">Odeslat</string>
+    <string name="crash_report_not_now">Teď ne</string>
+    <string name="crash_report_never">Už se neptat</string>
+    <string name="crash_report_subject">Hlášení o pádu Ordo</string>
+    <string name="settings_open_in_other_apps_title">Otevírat v jiných aplikacích</string>
+    <string name="settings_open_in_other_apps_hint">Soubory zaškrtnutých typů se po klepnutí otevřou v aplikaci, kterou vyberete v Androidu. Ostatní otevírá přímo Ordo. Volba „Otevřít v“ v nabídce souboru vždy nabízí obě možnosti.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Obrázky</item>
+        <item>Hudba</item>
+        <item>Videa</item>
+        <item>PDF</item>
+        <item>Textové soubory</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo otevírá všechny soubory přímo</string>
+    <string name="settings_open_in_other_apps_some">V jiných aplikacích: %1$s</string>
+    <string name="playlist_reorder">Změnit pořadí v playlistu</string>
+    <string name="playlist_saved">Playlist uložen</string>
+    <string name="playlist_deleted">Playlist smazán</string>
+    <string name="playlist_removed">Odebráno z playlistu</string>
+    <string name="playlist_delete_confirm">Smazat playlist „%1$s“? Samotné soubory zůstanou zachovány.</string>
+    <string name="playlist_empty">Zatím žádné playlisty.</string>
+    <string name="video_play_as_music">Přehrát jako hudbu</string>
+    <string name="video_add_to_music_playlist">Přidat do hudebního playlistu…</string>
+    <string name="video_no_audio">„%1$s“ nemá zvukovou stopu.</string>
+    <string name="too_many_files">Příliš mnoho souborů najednou. Vyberte jich méně.</string>
+    <string name="file_open_unavailable">Tento soubor již není dostupný</string>
+    <string name="file_list_pick_private">Soukromé soubory Ordo nelze sdílet s jinými aplikacemi</string>
+    <string name="file_list_folder_gone">Tato složka již neexistuje</string>
+    <string name="file_job_write_notification_title">Zápis</string>
+    <string name="file_job_cannot_replace_type_message">Soubor nemůže nahradit složku a složka nemůže nahradit soubor.</string>
+    <string name="file_job_read_error_message_format">Soubor „%1$s“ nelze přečíst.\n%2$s</string>
+    <string name="file_job_write_changed_title">Soubor se změnil</string>
+    <string name="file_job_write_changed_message_format">Jiná aplikace soubor „%1$s“ po otevření změnila nebo odstranila. Nahradit jej upravenou verzí?</string>
+    <string name="file_share_from_background_title_format">Soubor „%1$s“ je připraven ke sdílení</string>
+    <string name="file_share_from_background_text">Klepněte pro sdílení</string>
+    <string name="file_list_action_create_link">Odkaz</string>
+    <string name="file_create_link_title">Nový odkaz</string>
+    <string name="file_list_title_link_target">Cíl odkazu</string>
+    <string name="link_target_not_allowed">Na toto místo nelze vytvořit odkaz.</string>
+    <string name="link_missing_title">Cíl nenalezen</string>
+    <string name="link_missing_message">Složka nebo soubor, na který odkaz vede, už na původním místě není. Položka mohla být přesunuta, přejmenována nebo smazána.</string>
+    <string name="link_unreachable_title">Server není dostupný</string>
+    <string name="link_unreachable_message">Server, na který odkaz vede, momentálně neodpovídá. Zkuste to později nebo vyberte nový cíl.</string>
+    <string name="link_broken_title">Odkaz nelze otevřít</string>
+    <string name="link_broken_message">Tento odkaz je poškozený nebo vede na místo, které Ordo pomocí odkazů neotevírá.</string>
+    <string name="link_choose_target">Vybrat nový cíl</string>
+    <string name="link_confirm_title">Otevřít tento soubor?</string>
+    <string name="link_confirm_message_format">Tento odkaz vede na soubor, který se otevře v jiné aplikaci nebo v instalátoru.\n\nSoubor: %1$s\nUmístění: %2$s</string>
+    <string name="file_list_empty_hidden_only">Pouze skryté položky</string>
+    <string name="file_list_action_size_small">Malá</string>
+    <string name="file_list_action_size_medium">Střední</string>
+    <string name="file_list_action_size_large">Velká</string>
+    <string name="file_list_action_hide_from_view">Skrýt v seznamu</string>
+    <string name="file_list_action_unhide_from_view">Znovu zobrazit v seznamu</string>
+    <string name="file_list_hide_from_view_limit_message">Seznam skrytých položek je plný (5 000 položek). Nic nebylo skryto.</string>
+    <string name="colour_world_title">Svět barev</string>
+    <string name="colour_world_ordo">Barvy Ordo</string>
+    <string name="colour_world_number">Č. %1$s</string>
+    <string name="colour_world_text">Jedna z milionu kombinací. Na každé je bílý text dobře čitelný.</string>
+    <string name="colour_world_shuffle">Náhodná kombinace</string>
+    <string name="colour_world_back">Zpět na předchozí</string>
+    <string name="colour_world_apply">Použít</string>
+    <string name="colour_world_enter">Zadat číslo</string>
+    <string name="colour_world_enter_hint">1 až 1 000 000, stejně jako v Combo Studio</string>
+    <string name="colour_world_number_description">Svět barev %1$s, klepnutím zadejte číslo</string>
+    <string name="file_list_view_title">Zobrazení</string>
+    <string name="file_list_sort_title">Řadit podle</string>
+    <string name="file_list_sort_chip_format">Řazení: %1$s</string>
+    <string name="file_list_view_chip_format">Zobrazení: %1$s</string>
+    <string name="file_list_error_title">Tuto složku nelze zobrazit</string>
+    <string name="file_list_empty_title">Místo pro něco nového</string>
+    <string name="file_list_empty_text">Vytvořte zde něco nového nebo sem přesuňte soubory.</string>
+    <string name="file_list_empty_create">Vytvořit soubor nebo složku</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Nepřidávat oprávnění „Spuštění“ souborům uvnitř</string>
+    <string name="file_properties_permission_recursive">Použít i na soubory uvnitř</string>
+    <string name="file_properties_media_address_show">Zobrazit adresu</string>
+    <string name="file_properties_media_address_hint">Využívá službu vyhledávání adres v zařízení, obvykle od Googlu. Souřadnice se odešlou až po klepnutí.</string>
+    <string name="file_properties_media_address_loading">Vyhledávání adresy…</string>
+    <string name="file_properties_media_address_failed">Adresu se nepodařilo najít. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="file_properties_media_address_unavailable">Toto zařízení nemá službu vyhledávání adres.</string>
+    <string name="file_properties_checksum_compare_match_format">Shoduje se s kontrolním součtem %1$s</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Shoduje se se začátkem kontrolního součtu %1$s</string>
+    <string name="storage_remove_title_format">Odebrat „%1$s“?</string>
+    <string name="storage_remove_server_message">Ordo zapomene adresu a přihlašovací údaje. Na serveru se nic nesmaže.</string>
+    <string name="storage_remove_folder_message">Ordo zapomene tuto složku. Složka i její soubory zůstanou na svém místě.</string>
+    <string name="storage_removed_format">„%1$s“ odebráno</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Svazek úložiště</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Zadejte svazek úložiště</string>
+    <string name="storage_add_document_tree_permission_failed">Oprávnění k přístupu k této složce se nepodařilo uložit.</string>
+    <string name="extract_open_with_title">Rozbalit</string>
+    <string name="extract_open_with_error">Tento archiv nelze přečíst</string>
+    <string name="extract_open_with_copying">Kopírování archivu</string>
+    <string name="extract_open_with_no_space">Nedostatek volného místa pro rozbalení archivu</string>
+    <string name="text_editor_external_refused">Ordo otevírá pouze soubory ze sdíleného úložiště nebo obsah sdílený jinou aplikací.</string>
+    <string name="music_tag_discard">Zahodit neuložené změny údajů o skladbě?</string>
+    <string name="music_tag_changed">Skladba se změnila. Zkopírujte své změny, znovu otevřete skladbu a zkuste to znovu.</string>
+    <string name="text_editor_lossy_save_message">Některé znaky v tomto souboru nelze uložit ve zvoleném kódování. Při uložení budou nahrazeny a soubor se může poškodit.</string>
+    <string name="text_editor_encode_failed">V tomto kódování nelze text uložit. Vyberte jiné kódování a uložte text znovu.</string>
+    <string name="text_editor_save_anyway">Přesto uložit</string>
+    <string name="settings_show_home_on_start_title">Zobrazit plochu při spuštění</string>
+    <string name="home_title">Plocha</string>
+    <string name="home_recent">Nedávné soubory</string>
+    <string name="documents_root_summary">Vaše záložky</string>
+    <string name="documents_recent_summary">Nedávno použité v Ordo</string>
+    <string name="home_recent_empty">Žádné nedávné soubory</string>
+    <string name="home_recent_file_actions">Akce pro soubor %1$s</string>
+    <string name="file_action_show_in_folder">Zobrazit ve složce</string>
+    <string name="home_recent_move">Přesunout</string>
+    <string name="home_categories">Kategorie</string>
+    <string name="home_storage">Úložiště</string>
+    <string name="home_quick_access">Rychlý přístup</string>
+    <string name="home_quick_access_actions">Akce rychlého přístupu pro %1$s</string>
+    <string name="home_quick_access_remove">Odebrat z rychlého přístupu</string>
+    <string name="home_quick_access_removed">%1$s již není v rychlém přístupu. Složka i její soubory zůstaly beze změny.</string>
+    <string name="home_permission_message">Povolte přístup k úložišti, aby se zobrazily vaše soubory, kategorie a využití úložiště.</string>
+    <string name="home_permission_action">Povolit přístup</string>
+    <string name="home_category_images">Obrázky</string>
+    <string name="home_screenshots">Snímky obrazovky</string>
+    <string name="gallery_today">Dnes</string>
+    <string name="gallery_yesterday">Včera</string>
+    <string name="gallery_timeline">Časová osa</string>
+    <string name="gallery_albums">Alba</string>
+    <string name="gallery_memories">Vzpomínky</string>
+    <string name="gallery_search_hint">Název nebo datum</string>
+    <string name="gallery_no_results">Žádné odpovídající obrázky</string>
+    <string name="gallery_show_as_list">Zobrazit jako seznam</string>
+    <string name="gallery_empty">Zatím žádné obrázky</string>
+    <string name="gallery_permission_message">Povolte přístup k úložišti, aby se zobrazily vaše obrázky.</string>
+    <string name="gallery_load_error">Obrázky se nepodařilo načíst.</string>
+    <string name="gallery_selected">Vybráno</string>
+    <string name="gallery_thumbnail_unavailable">Náhled není k dispozici</string>
+    <string name="home_category_videos">Videa</string>
+    <string name="home_category_audio">Zvuk</string>
+    <string name="home_category_documents">Dokumenty</string>
+    <string name="home_category_downloads">Stažené soubory</string>
+    <string name="home_category_apks">Soubory APK</string>
+    <string name="home_category_archives">Archivy</string>
+    <string name="home_storage_free">%1$s volných</string>
+    <string name="home_storage_other">Ostatní</string>
+    <string name="home_storage_used">%1$s využito</string>
+    <string name="home_storage_of">z %1$s · %2$s</string>
+    <string name="home_storage_summary">Využito %1$s z %2$s</string>
+    <string name="navigation_vault">Trezor</string>
+    <string name="vault_title">Trezor</string>
+    <string name="vault_locked_title">Trezor je zamčený</string>
+    <string name="vault_locked_message">Odemkněte ho otiskem prstu nebo zámkem obrazovky a zobrazte své soubory.</string>
+    <string name="vault_unlock_action">Odemknout trezor</string>
+    <string name="vault_lock_action">Zamknout trezor</string>
+    <string name="vault_prompt_title">Odemknout trezor</string>
+    <string name="vault_no_screen_lock_title">Nejprve nastavte zámek obrazovky</string>
+    <string name="vault_no_screen_lock_message">Trezor chrání vaše soubory pomocí zámku obrazovky. Nastavte PIN, gesto nebo otisk prstu, abyste ho mohli používat.</string>
+    <string name="vault_open_settings_action">Otevřít nastavení zabezpečení</string>
+    <string name="vault_empty">V trezoru zatím nejsou žádné soubory.\nVyberte soubory a klepnutím na „Přesunout do trezoru“ je zabezpečte.</string>
+    <string name="vault_notice">Soubory v trezoru jsou pouze v tomto zařízení. Obnovte je před odinstalováním aplikace Ordo nebo vymazáním jejích dat, jinak o ně přijdete.</string>
+    <string name="vault_item_description_format">Přidáno %1$s · %2$s\nZ %3$s</string>
+    <string name="vault_recovered_file_name">Obnovený soubor</string>
+    <string name="vault_item_recovered_description_format">Přidáno %1$s · %2$s\nChybí název a původní složka. Soubor se obnoví do složky Download.</string>
+    <string name="vault_damaged_file_name">Poškozený soubor</string>
+    <string name="vault_item_damaged_description_format">Přidáno %1$s · %2$s\nNelze obnovit. Tento soubor můžete pouze smazat.</string>
+    <string name="vault_restore_damaged_skipped">Ostatní soubory se obnovují. Poškozené soubory zůstanou v trezoru.</string>
+    <string name="vault_pdf_android7_unsupported">V této verzi Androidu nelze otevírat PDF v trezoru.</string>
+    <string name="vault_move_action">Přesunout do trezoru</string>
+    <string name="vault_move_title">Přesunout do trezoru?</string>
+    <string name="vault_move_confirm_action">Přesunout</string>
+    <string name="vault_error_message">Trezor se nepodařilo otevřít. Restartujte zařízení a zkuste to znovu.</string>
+    <string name="vault_key_lost_message">Klíč k tomuto trezoru se ztratil, například po přeinstalaci aplikace nebo resetování zabezpečeného úložiště zařízení. Soubory v trezoru už nelze otevřít. Pokud máte soubory v záloze, můžete je z ní obnovit.</string>
+    <string name="file_job_vault_move_notification_title">Přesouvání do trezoru</string>
+    <string name="file_job_vault_restore_notification_title">Obnovování z trezoru</string>
+    <string name="file_job_vault_error_title">Chyba při přesouvání do trezoru</string>
+    <string name="file_job_vault_error_message_format">U položky „%1$s“ došlo k chybě.\n%2$s</string>
+    <string name="home_vault_summary_short">Šifrováno</string>
+    <string name="home_cloud">Cloud</string>
+    <string name="home_cloud_summary_short">Otevřít aplikace</string>
+    <string name="home_cloud_title">Cloudové aplikace</string>
+    <string name="home_cloud_note">Ordo pouze otevře aplikaci. K vašim souborům v\u00A0cloudu nemá přístup.</string>
+    <string name="home_cloud_empty">Ordo v tomto zařízení nenašlo žádnou cloudovou aplikaci. Rozpoznává Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive a Box. Jakmile některou z nich nainstalujete, zobrazí se zde.</string>
+    <string name="home_vault_summary">Chráněno zámkem obrazovky</string>
+    <string name="navigation_backup">Záloha</string>
+    <string name="backup_title">Záloha</string>
+    <string name="home_backup_summary">Zálohování na USB disk nebo do cloudu</string>
+    <string name="backup_target_title">Kam uložit zálohu?</string>
+    <string name="backup_target_usb">USB disk</string>
+    <string name="backup_target_usb_waiting">Připojte USB disk. Automaticky se zde zobrazí.</string>
+    <string name="backup_target_usb_connected_format">Připojeno · %1$s volných</string>
+    <string name="backup_target_usb_connected">Připojeno. Vyberete ho v dalším kroku.</string>
+    <string name="backup_target_sd">Karta SD</string>
+    <string name="backup_target_sd_summary_format">V tomto zařízení · %1$s volných. USB disk je bezpečnější, protože se uchovává odděleně od telefonu.</string>
+    <string name="backup_target_other">Google Drive nebo jiné umístění</string>
+    <string name="backup_target_other_summary">Místo vyberete v dalším kroku</string>
+    <string name="backup_target_usb_missing_error">USB disk zatím nebyl nalezen. Připojte ho nebo vyberte jiné místo.</string>
+    <string name="backup_content_title">Co zálohovat?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Přidat složku</string>
+    <string name="backup_remove_folder_format">Odebrat %1$s ze seznamu</string>
+    <string name="backup_folder_removed">Složka odebrána. Její soubory zůstávají beze změny.</string>
+    <string name="backup_folder_unavailable">Nedostupná</string>
+    <string name="backup_folder_unavailable_error">Vybraná složka není dostupná. Znovu připojte její úložiště nebo zrušte její výběr.</string>
+    <string name="backup_folder_removed_undo">Zpět</string>
+    <string name="backup_add_folder_error">Tuto složku nelze zálohovat. Vyberte složku v zařízení.</string>
+    <string name="backup_content_empty_error">Vyberte alespoň jednu složku.</string>
+    <string name="backup_protection_title">Ochrana</string>
+    <string name="backup_encrypt">Šifrovat heslem</string>
+    <string name="backup_encrypt_summary">Zálohu můžete otevřít jen vy</string>
+    <string name="backup_encrypt_vault_summary">Nutné pro trezor. Jeho vlastní šifrování zůstává v tomto zařízení. V záloze ho chrání pouze toto heslo.</string>
+    <string name="backup_password_hint">Heslo</string>
+    <string name="backup_password_repeat_hint">Zopakujte heslo</string>
+    <string name="backup_password_short_error">Heslo musí mít alespoň 8 znaků.</string>
+    <string name="backup_password_short_vault_error">Při zálohování trezoru musí mít heslo alespoň 12 znaků. Je tak mnohem těžší ho uhodnout.</string>
+    <string name="backup_password_mismatch_error">Hesla se neshodují.</string>
+    <string name="backup_password_notice">Heslo si dobře zapamatujte. Bez něj zálohu nikdo neotevře, ani vy. Názvy souborů zůstávají čitelné.</string>
+    <string name="backup_start_action">Zálohovat nyní</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Odemkněte trezor pro zálohování</string>
+    <string name="backup_notification_title">Probíhá zálohování</string>
+    <string name="backup_running_title">Zálohování…</string>
+    <string name="backup_counting">Počítání souborů…</string>
+    <string name="backup_running_notice">Zálohování pokračuje i po opuštění aplikace Ordo. USB disk odpojte až po dokončení.</string>
+    <string name="backup_cancel_action">Zrušit zálohování</string>
+    <string name="backup_done_toast">Zálohování dokončeno</string>
+    <string name="backup_done_restore_hint">Z této obrazovky můžete zálohu kdykoli obnovit.</string>
+    <string name="backup_done_action">Hotovo</string>
+    <string name="backup_failed_title">Zálohování nedokončeno</string>
+    <string name="backup_failed_empty">Ve vybraných složkách nejsou žádné soubory.</string>
+    <string name="backup_failed_large">Záloha je větší než 4 GB. Mnoho USB disků tak velké soubory nepodporuje. Vyberte méně složek nebo jiné místo.</string>
+    <string name="backup_failed_name_taken">Záloha nebo jiný soubor s tímto názvem již existuje. Vyberte nový název souboru.</string>
+    <string name="backup_failed_message">Zkontrolujte, zda je USB disk stále připojený a má dostatek volného místa. Pak to zkuste znovu.</string>
+    <string name="backup_failed_space_format">Nedostatek místa. Záloha vyžaduje %1$s, ale volných je jen %2$s. Vyberte méně složek nebo jiné místo.</string>
+    <string name="backup_failed_read_format">Soubor „%1$s“ se nepodařilo celý přečíst, proto bylo zálohování zastaveno. Zkontrolujte soubor nebo vynechte jeho složku a zkuste to znovu.</string>
+    <string name="backup_failed_target_gone">Soubor zálohy chybí, je prázdný nebo byl změněn. Zkontrolujte cílové umístění a zkuste to znovu.</string>
+    <string name="backup_retry_action">Zkusit znovu</string>
+    <string name="file_job_timeout_title">Úloha zastavena</string>
+    <string name="file_job_timeout_message">Android zastavil úlohu po 6 hodinách běhu na pozadí. Spusťte ji znovu a nechte mezitím aplikaci Ordo otevřenou.</string>
+    <string name="restore_section_title">Obnovit zálohu</string>
+    <string name="restore_choose_title">Vybrat zálohu ZIP</string>
+    <string name="restore_choose_summary">Než Ordo zapíše první soubor, zkontroluje zálohu a ukáže, co se stane</string>
+    <string name="restore_checking_title">Kontrola zálohy…</string>
+    <string name="restore_checking_message">Před zahájením zápisu se kontrolují všechny soubory.</string>
+    <string name="restore_password_title">Je vyžadováno heslo</string>
+    <string name="restore_password_message">Tato záloha je šifrovaná. Zadejte její heslo, aby ji Ordo mohlo zkontrolovat.</string>
+    <string name="restore_password_action">Zkontrolovat zálohu</string>
+    <string name="restore_password_empty_error">Zadejte heslo zálohy.</string>
+    <string name="restore_preview_title">Připraveno k obnovení</string>
+    <string name="restore_preview_destination_format">Soubory se vrátí do původních složek v umístění %1$s.</string>
+    <string name="restore_conflict_rule">Existující soubory se nikdy nepřepisují. Soubor se stejnou cestou a stejným obsahem se přeskočí. Pokud se obsah liší, přidá se k názvu obnoveného souboru před příponu „(restored)“.</string>
+    <string name="restore_without_vault_message">Obnovit ostatní soubory bez souborů z trezoru?</string>
+    <string name="restore_without_vault_action">Obnovit bez souborů z trezoru</string>
+    <string name="restore_vault_prompt_title">Odemkněte trezor pro obnovení</string>
+    <string name="restore_confirm_action">Obnovit nyní</string>
+    <string name="restore_choose_another_action">Vybrat jinou zálohu</string>
+    <string name="restore_cancel_action">Zrušit obnovení</string>
+    <string name="restore_running_title">Obnovování…</string>
+    <string name="restore_running_notice">Obnovování pokračuje i po opuštění aplikace Ordo. Existující soubory se nepřepisují.</string>
+    <string name="restore_notification_title">Probíhá obnovování</string>
+    <string name="restore_done_title">Obnovení dokončeno</string>
+    <string name="restore_done_with_problems_title">Obnovení dokončeno s chybami</string>
+    <string name="restore_counts_format">Obnoveno: %1$d · Přeskočeno: %2$d · Nezdařilo se: %3$d</string>
+    <string name="restore_done_detail">Přeskočené soubory již existovaly na stejném místě se stejným obsahem.</string>
+    <string name="restore_done_failed_detail">Některé soubory se nepodařilo zapsat. Zkontrolujte volné místo a zkuste zálohu obnovit znovu.</string>
+    <string name="restore_failed_title">Obnovení zastaveno</string>
+    <string name="restore_retry_password_action">Zadat heslo znovu</string>
+    <string name="restore_error_wrong_password">Tímto heslem se zálohu nepodařilo otevřít. Obnovování bylo zastaveno a žádné další soubory nebyly zapsány.</string>
+    <string name="restore_error_corrupt_archive">Záloha je poškozená nebo neúplná. Obnovování bylo zastaveno a žádné další soubory nebyly zapsány.</string>
+    <string name="restore_error_unsafe_archive">Ordo zastavilo obnovu, protože záloha obsahuje potenciálně nebezpečný soubor.</string>
+    <string name="restore_error_read_archive">Ordo nemohlo zálohu přečíst. Zkontrolujte, zda je stále dostupná, a zkuste to znovu.</string>
+    <string name="restore_error_write">Soubor se nepodařilo obnovit. Obnovování bylo zastaveno. Již obnovené soubory zůstávají na svém místě a existující soubory nebyly přepsány. Zkontrolujte volné místo a zkuste to znovu.</string>
+    <string name="restore_error_changed_archive">Záloha se po kontrole v aplikaci Ordo změnila. Obnovování bylo zastaveno a žádné další soubory nebyly zapsány.</string>
+    <string name="restore_error_empty">Tato záloha neobsahuje žádné soubory k obnovení.</string>
+    <string name="restore_error_vault_only">Tato záloha obsahuje pouze soubory z trezoru. Nelze je bezpečně obnovit, protože záloha neobsahuje dostatek informací k rekonstrukci trezoru.</string>
+    <string name="restore_error_cancelled">Obnovení bylo zrušeno. Již zapsané soubory zůstanou na místě.</string>
+    <string name="navigation_trash">Koš</string>
+    <string name="trash_title">Koš</string>
+    <string name="trash_empty">Koš je prázdný</string>
+    <string name="trash_empty_retention_days">Smazané soubory zde zůstanou %1$d dní a poté se trvale smažou.</string>
+    <string name="trash_empty_retention_never">Smazané soubory zde zůstanou, dokud nevysypete koš.</string>
+    <string name="trash_selected_format">Vybráno: %1$d</string>
+    <string name="trash_item_description_format">Smazáno %1$s · %2$s\nZ umístění %3$s</string>
+    <string name="trash_restore_action">Obnovit</string>
+    <string name="trash_move_action">Přesunout do koše</string>
+    <string name="trash_delete_permanently_action">Trvale smazat</string>
+    <string name="trash_empty_action">Vysypat koš</string>
+    <string name="trash_move_message_one_format">Přesunout „%1$s“ do koše?</string>
+    <string name="trash_move_message_directory_format">Přesunout složku „%1$s“ i s obsahem do koše?</string>
+    <string name="trash_move_message_directory_hidden_format">Přesunout složku „%1$s“ do koše včetně případných skrytých souborů?</string>
+    <string name="trash_move_hidden_contents">Přesunou se i skryté soubory ve složkách.</string>
+    <string name="trash_not_supported_message">Tyto soubory nelze přesunout do koše a budou trvale smazány.</string>
+    <string name="file_job_trash_error_title">Chyba při přesunu do koše</string>
+    <string name="file_job_restore_trash_error_title">Chyba při obnovení</string>
+    <string name="file_job_restore_error_message_format">Při obnovení „%1$s“ došlo k chybě.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">„%1$s“ zde již existuje. Obnoveno jako „%2$s“.</string>
+    <string name="settings_trash_title">Koš</string>
+    <string name="settings_trash_enabled_title">Přesouvat smazané soubory do koše</string>
+    <string name="settings_trash_enabled_summary">Soubory z interního úložiště a karet SD lze obnovit</string>
+    <string name="settings_trash_offer_permanent_title">Nabízet možnost „Trvale smazat“</string>
+    <string name="settings_trash_offer_permanent_summary">Zobrazovat tlačítko pro smazání bez přesunu do koše</string>
+    <string name="settings_trash_retention_title">Automaticky vysypávat koš</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Po 7 dnech</item>
+        <item>Po 30 dnech</item>
+        <item>Po 90 dnech</item>
+        <item>Nikdy</item>
+    </string-array>
+    <string name="navigation_analysis">Analýza úložiště</string>
+    <string name="analysis_title">Analýza úložiště</string>
+    <string name="analysis_tab_folders">Složky</string>
+    <string name="analysis_empty">Nic nenalezeno</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Vybráno: %1$d · %2$s</string>
+    <string name="analysis_delete">Smazat</string>
+    <string name="analysis_select_all_but_newest">Vybrat nadbytečné kopie</string>
+    <string name="duplicate_rule">Jedna kopie vždy zůstane.</string>
+    <string name="analysis_interrupted_deletion">Aplikace Ordo se zavřela dříve, než mohla zobrazit výsledek čištění. Některé soubory mohly být trvale smazány. Zkontrolujte složky a koš. Možnost „Zpět“ již není dostupná.</string>
+    <string name="duplicate_only">Jediná kopie – zůstane</string>
+    <string name="duplicate_kept">Ponechat</string>
+    <string name="analysis_installed_apks">APK s již nainstalovanou stejnou nebo novější verzí</string>
+    <string name="analysis_permanent">trvalé smazání</string>
+    <string name="analysis_removed">Trvale smazáno: %1$d</string>
+    <string name="analysis_skipped">Přeskočeno. Položka se změnila nebo se ji nepodařilo ověřit. Spusťte kontrolu znovu.</string>
+    <string name="analysis_trash_space">Místo se uvolní až po vysypání koše. Otevřete Možnosti čištění › Koš.</string>
+    <string name="duplicate_in">%1$s ve složce %2$s</string>
+    <string name="duplicate_away">Odstranit: %1$s</string>
+    <string name="duplicate_stays">Ponechat: %1$s</string>
+    <string name="duplicate_unsafe">Skupina přeskočena. Soubor chybí, změnil se nebo nelze ověřit, že jde o samostatnou totožnou kopii. Spusťte kontrolu znovu.</string>
+    <string name="duplicate_failed">Některé soubory se nepodařilo odstranit.</string>
+    <string name="duplicate_which">Označení „Ponechat“ ukazuje, která kopie zůstane.</string>
+    <string name="duplicate_remove">Odstranit</string>
+    <string name="duplicate_permanent">Trvale smazat tuto kopii?</string>
+    <string name="duplicate_trash">Přesunout tuto kopii do koše?</string>
+    <string name="duplicate_undo_brief">Možnost „Zpět“ je dostupná jen krátce.</string>
+    <string name="duplicate_space">Místo se uvolní až po vysypání koše.</string>
+    <string name="duplicate_deleted">Kopie smazána. %1$s zůstává ve složce %2$s.</string>
+    <string name="analysis_trash_undo">Soubory můžete z koše obnovit tlačítkem „Zpět“ jen po krátkou dobu.</string>
+    <string name="duplicate_last_warning">Vybrali jste všechny známé kopie včetně poslední. %1$s</string>
+    <string name="duplicate_checking">Kontrola duplicit…</string>
+    <string name="analysis_cancelled">Operace zrušena.</string>
+    <string name="analysis_deleting">Odstraňování souborů…</string>
+    <string name="duplicate_undo_failed">Některé kopie se nepodařilo obnovit. Zkontrolujte složky.</string>
+    <string name="analysis_scan_failed">Analýza zastavena: úložiště již nelze číst.</string>
+    <string name="analysis_choose_storage">Vybrat úložiště</string>
+    <string name="analysis_rescan">Zkontrolovat znovu</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · zbývá %3$s</string>
+    <string name="file_list_action_search_content">Hledat v obsahu souborů</string>
+    <string name="file_list_action_search_regex">Regulární výraz</string>
+    <string name="navigation_apps">Aplikace</string>
+    <string name="apps_title">Aplikace</string>
+    <string name="apps_empty">Nenalezeny žádné aplikace</string>
+    <string name="apps_search_hint">Hledat aplikace</string>
+    <string name="apps_show_system">Zobrazit systémové aplikace</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Otevřít</string>
+    <string name="apps_info">Informace o aplikaci</string>
+    <string name="apps_backup">Uložit APK</string>
+    <string name="apps_uninstall">Odinstalovat</string>
+    <string name="apps_backup_done">APK uloženo</string>
+    <string name="apps_backup_failed">APK se nepodařilo uložit</string>
+    <string name="file_list_paste_action_move_here">Přesunout sem</string>
+    <string name="file_list_paste_action_copy_here">Kopírovat sem</string>
+    <string name="home_storage_internal">Interní úložiště</string>
+    <string name="storage_volume_usb">USB disk</string>
+    <string name="storage_volume_sd">Karta SD</string>
+    <string name="storage_access_title">Povolte přístup k tomuto úložišti</string>
+    <string name="storage_access_message_format">Android chrání „%1$s“, proto Ordo potřebuje jednorázové povolení. Na další obrazovce zvolte „%1$s“ a klepněte na „Vybrat“ nebo „Povolit“.</string>
+    <string name="storage_access_continue">Pokračovat</string>
+    <string name="storage_access_wrong_format">Nebylo vybráno úložiště „%1$s“. V nabídce vyberte přímo „%1$s“, ne složku v tomto úložišti.</string>
+    <string name="file_action_copy_to">Kopírovat do…</string>
+    <string name="file_action_move_to">Přesunout do…</string>
+    <string name="file_list_selection_more">Další</string>
+    <string name="batch_rename_title_format">Přejmenovat položky (%1$d)</string>
+    <string name="batch_rename_pattern_hint">Nový název ({n} = číslo)</string>
+    <string name="batch_rename_default_pattern">Soubor_{n}</string>
+    <string name="pdf_viewer_title">Prohlížeč PDF</string>
+    <string name="pdf_viewer_page_format">Strana %1$d z %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo na tomto zařízení nemůže bezpečně otevřít PDF. Soubor se neotevřel.</string>
+    <string name="pdf_viewer_stopped">Ordo přerušilo otevírání PDF. Otevření může vyžadovat příliš mnoho paměti nebo trvat příliš dlouho.</string>
+    <string name="pdf_viewer_error">PDF nelze otevřít. Může být poškozené nebo chráněné heslem.</string>
+    <string name="pdf_viewer_page_error_format">Stranu %1$d nelze zobrazit. Může být poškozená nebo příliš velká.</string>
+    <string name="pdf_viewer_go_to_page">Přejít na stranu</string>
+    <string name="pdf_viewer_page_label">Strana</string>
+    <string name="pdf_viewer_page_count_format">z %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Zadejte číslo strany od 1 do %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Pokračování na straně %1$d</string>
+    <string name="pdf_viewer_dark">Tmavý režim</string>
+    <string name="pdf_viewer_dark_pages">Tmavé stránky</string>
+    <string name="pdf_viewer_no_text">Na této straně není žádný text k výběru. Může jít o sken.</string>
+    <string name="pdf_viewer_text_error">Text této strany nelze přečíst.</string>
+    <string name="pdf_viewer_find_no_text">V PDF není žádný text. Může jít o sken.</string>
+    <string name="pdf_viewer_find_gaps">Nenalezeno. Některé strany nelze prohledat.</string>
+    <string name="pdf_viewer_match_format">Výsledek %1$d z %2$d</string>
+    <string name="pdf_viewer_toggle_bars">zobrazit nebo skrýt lištu</string>
+    <string name="pdf_viewer_continuous">Plynulé posouvání</string>
+    <string name="pdf_viewer_outline">Obsah</string>
+    <string name="pdf_viewer_back_to_page_format">Zpět na stranu %1$d</string>
+    <string name="pdf_viewer_link_title">Otevřít tento odkaz?</string>
+    <string name="pdf_viewer_link_message_format">Odkaz vede na %1$s.\n\nÚplná adresa: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Otevře e-mailovou aplikaci se zprávou pro %1$s.</string>
+    <string name="pdf_viewer_password_message">PDF je chráněné heslem. Ordo heslo neukládá.</string>
+    <string name="pdf_viewer_password_wrong">Nesprávné heslo. Zkuste to znovu.</string>
+    <string name="pdf_viewer_find_gave_up">Vyhledávání bylo přerušeno. Ordo nemohlo přečíst několik stran.</string>
+    <string name="pdf_viewer_replaced">PDF se změnilo. Načítá se znovu.</string>
+    <string name="pdf_viewer_limit">K dispozici jsou pouze strany 1 až %1$,d.</string>
+    <string name="pdf_viewer_no_access">Ordo už nemá oprávnění číst tento soubor. Otevřete ho znovu z původní aplikace.</string>
+    <string name="home_customize_recent">Nedávné soubory</string>
+    <string name="home_recent_view_grid">Mřížka</string>
+    <string name="home_recent_view_row">Vodorovně</string>
+    <string name="home_recent_view_hidden">Skrýt</string>
+    <string name="home_customize_title">Přizpůsobit plochu</string>
+    <string name="home_customize_hint">Přepínači zobrazíte nebo skryjete sekce, šipkami změníte pořadí. Změny se projeví ihned.</string>
+    <string name="home_customize_tiles_button">Vybrat dlaždice kategorií</string>
+    <string name="home_customize_reset_done">Obnoveno výchozí nastavení plochy</string>
+    <string name="home_customize_tiles">Dlaždice kategorií</string>
+    <string name="home_customize_move_up">Posunout „%1$s“ nahoru</string>
+    <string name="home_customize_move_down">Posunout „%1$s“ dolů</string>
+    <string name="home_customize_move">Posunout „%1$s“</string>
+    <string name="home_customize_moved">„%1$s“ je nyní na pozici %2$d z %3$d</string>
+    <string name="home_customize_shown">zobrazeno</string>
+    <string name="home_customize_hidden">skryto</string>
+    <string name="home_tiles_hint">Zaškrtnuté dlaždice se zobrazují na ploše.</string>
+    <string name="home_tile_analysis">Analýza úložiště</string>
+    <string name="home_tile_analysis_short">Analýza</string>
+    <string name="home_search_hint">Hledat soubory</string>
+    <string name="home_show_quick_access">Zobrazit rychlý přístup</string>
+    <string name="drag_handle_description">Přetažením změníte pořadí</string>
+    <string name="audio_player_title">Hudební přehrávač</string>
+    <string name="audio_player_unknown_title">Neznámý název</string>
+    <string name="audio_player_unknown_artist">Neznámý interpret</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Přehrát</string>
+    <string name="audio_player_pause">Pozastavit</string>
+    <string name="audio_player_previous">Předchozí</string>
+    <string name="audio_player_next">Další</string>
+    <string name="audio_player_shuffle">Náhodné přehrávání</string>
+    <string name="audio_player_shuffle_on">Náhodné přehrávání zapnuto</string>
+    <string name="audio_player_shuffle_off">Náhodné přehrávání vypnuto</string>
+    <string name="audio_player_repeat">Opakování</string>
+    <string name="audio_player_repeat_off">Bez opakování</string>
+    <string name="audio_player_repeat_all">Opakovat vše</string>
+    <string name="audio_player_repeat_one">Opakovat skladbu</string>
+    <string name="audio_player_position">Pozice</string>
+    <string name="music_queue">Fronta</string>
+    <string name="music_queue_next">Následuje · %1$d</string>
+    <string name="music_queue_move_up">Posunout nahoru</string>
+    <string name="music_queue_move_down">Posunout dolů</string>
+    <string name="music_queue_remove">Odebrat z fronty</string>
+    <string name="music_queue_limit">Přehraje se pouze prvních %1$d vybraných skladeb.</string>
+    <string name="music_queue_clear">Vyprázdnit frontu</string>
+    <string name="music_queue_cleared">Fronta vyprázdněna</string>
+    <string name="music_lyrics">Text skladby</string>
+    <string name="music_lyrics_close">Zavřít text skladby</string>
+    <string name="music_lyrics_jump">Přeskočit sem</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s z %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">V režimu bit-perfect nelze měnit tempo</string>
+    <string name="audio_player_external_refused">Ordo přehrává z jiných aplikací pouze sdílené zvukové soubory.</string>
+    <string name="audio_player_error">Skladbu se nepodařilo přehrát.</string>
+    <string name="audio_player_connection_error">Přehrávač se nepodařilo otevřít.</string>
+    <string name="music_resume_notice">Pokračuje od %1$s</string>
+    <string name="music_resume_from_start">Od začátku</string>
+    <string name="audio_sound_title">Zvuk</string>
+    <string name="audio_sound_checking">Kontrola zvukových efektů…</string>
+    <string name="audio_sound_equalizer">Ekvalizér</string>
+    <string name="audio_sound_curve_hint">Podržte ovládací bod 150 ms a poté ho přetáhněte.</string>
+    <string name="audio_sound_fine_tune">Jemné doladění</string>
+    <string name="audio_sound_collapsed">Sbaleno</string>
+    <string name="audio_sound_expanded">Rozbaleno</string>
+    <string name="audio_sound_fine_tune_collapsed">Jemné doladění sbaleno</string>
+    <string name="audio_sound_fine_tune_expanded">Jemné doladění rozbaleno</string>
+    <string name="audio_sound_off">Vypnuto</string>
+    <string name="audio_sound_pre_gain">Vstupní zesílení</string>
+    <string name="audio_sound_bass_boost">Zesílení basů</string>
+    <string name="audio_sound_effects_heading">Efekty</string>
+    <string name="audio_sound_bass_summary">Zvýrazní nízké frekvence</string>
+    <string name="audio_sound_strength">Intenzita</string>
+    <string name="audio_sound_normalization_heading">Hlasitost</string>
+    <string name="audio_sound_normalization">Vyrovnání hlasitosti</string>
+    <string name="audio_sound_normalization_summary">Značky ReplayGain / R128 nebo jednorázové měření u souborů bez nich</string>
+    <string name="audio_sound_normalization_preamp">Předzesílení</string>
+    <string name="audio_sound_playback_heading">Přehrávání</string>
+    <string name="audio_output_title">Přehrát na…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Přeskakovat ticho</string>
+    <string name="audio_sound_skip_silence_summary">Přeskakuje tiché pasáže</string>
+    <string name="audio_sound_mono">Monofonní zvuk</string>
+    <string name="audio_sound_mono_summary">Sloučí oba kanály</string>
+    <string name="audio_sound_balance">Vyvážení</string>
+    <string name="audio_sound_balance_recenter">Vrátit na střed</string>
+    <string name="audio_sound_balance_center">Střed</string>
+    <string name="audio_sound_balance_left">L %1$d %%</string>
+    <string name="audio_sound_balance_right">P %1$d %%</string>
+    <string name="audio_sound_focus_title">Při přehrávání zvuku v jiných aplikacích</string>
+    <string name="audio_sound_focus_summary">Zvolte, co se stane, když jiná aplikace přehrává zvuk</string>
+    <string name="audio_sound_focus_duck">Snížit hlasitost Ordo</string>
+    <string name="audio_sound_focus_pause">Pozastavit Ordo</string>
+    <string name="audio_sound_resume_headphones">Pokračovat po připojení sluchátek</string>
+    <string name="audio_sound_headphones_summary">Po připojení obnoví pozastavené přehrávání</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect přes USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Odesílá každou skladbu beze změny do kompatibilního USB DAC. Zvukové efekty, vyrovnání hlasitosti a omezovač jsou přitom&#160;vypnuté.</string>
+    <string name="audio_sound_bypassed">Bit-perfect přes USB DAC – u této skladby se vynechávají úpravy zvuku</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC neumí tuto skladbu přehrát beze změny, proto se přehraje běžným způsobem se všemi nastaveními zvuku.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Hardwarové zpracování zvuku</string>
+    <string name="audio_sound_sleep_heading">Časovač vypnutí</string>
+    <string name="audio_sound_sleep_summary">Pozastaví přehrávání po uplynutí nastavené doby nebo na konci skladby</string>
+    <string name="audio_sleep_off">Vypnuto</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Konec skladby</string>
+    <string name="audio_sound_decrease">Snížit %1$s</string>
+    <string name="audio_sound_increase">Zvýšit %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Ekvalizér není na tomto zařízení dostupný</string>
+    <string name="audio_preset_flat">Bez korekcí</string>
+    <string name="audio_preset_bass">Basy</string>
+    <string name="audio_preset_treble">Výšky</string>
+    <string name="audio_preset_vocal">Vokály</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Klasická hudba</string>
+    <string name="audio_preset_night">Noc</string>
+    <string name="audio_preset_custom">Vlastní</string>
+    <string name="audio_sound_presets">Předvolby</string>
+    <string name="audio_sound_status_custom">Vlastní nastavení</string>
+    <string name="audio_sound_curve_off">Ekvalizér je vypnutý</string>
+    <string name="audio_sound_reset">Resetovat</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f decibelu</string>
+    <string name="audio_frequency_hz_spoken">Frekvence v hertzích: %1$d</string>
+    <string name="audio_frequency_khz_spoken">Frekvence v kilohertzích: %1$d</string>
+    <string name="audio_sound_unavailable_row">%1$s: na tomto zařízení není k dispozici</string>
+    <string name="audio_sound_speed_hint">Výška tónu se nemění</string>
+    <string name="audio_sound_speed_fine">Jemné nastavení (0,05×)</string>
+    <string name="audio_sleep_remaining">Zbývá %1$d min</string>
+    <string name="audio_sleep_until_end">Do konce skladby</string>
+    <string name="audio_sleep_cancel">Zrušit časovač vypnutí</string>
+    <string name="audio_sound_focus_pause_short">Pozastavit</string>
+    <string name="audio_sound_focus_duck_short">Ztišit</string>
+    <string name="audio_sound_balance_picture">Vyvážení mezi levým a pravým reproduktorem</string>
+    <string name="audio_sound_crossfeed">Akustika místnosti ve sluchátkách</string>
+    <string name="audio_sound_crossfeed_summary">Vytváří dojem, že hudba zní před vámi místo uvnitř hlavy. Pouze pro sluchátka.</string>
+    <string name="audio_sound_width">Šířka sterea</string>
+    <string name="audio_sound_width_summary">0 % mono, 100 % původní stereo, 150 % široké stereo</string>
+    <string name="audio_sound_reverb">Dozvuk</string>
+    <string name="audio_sound_reverb_summary">Napodobuje zvuk v místnosti</string>
+    <string name="audio_sound_reverb_mix">Míra dozvuku</string>
+    <string name="audio_reverb_room">Místnost</string>
+    <string name="audio_reverb_studio">Studio</string>
+    <string name="audio_reverb_club">Klub</string>
+    <string name="audio_reverb_hall">Koncertní sál</string>
+    <string name="audio_sound_warmth">Teplý analogový zvuk</string>
+    <string name="audio_sound_warmth_summary">Jemně zaobluje špičky jako magnetofonový pás nebo elektronky</string>
+    <string name="audio_sound_clarity">Čistota zvuku</string>
+    <string name="audio_sound_clarity_summary">Zvýrazňuje tiché detaily bez přebuzení</string>
+    <string name="audio_sound_level">Intenzita</string>
+    <string name="audio_sound_level_light">Nízká</string>
+    <string name="audio_sound_level_medium">Střední</string>
+    <string name="audio_sound_level_strong">Vysoká</string>
+    <string name="audio_sound_on">Zapnuto</string>
+    <string name="audio_sound_mono_greyed">Vypnuto při zapnutém monofonním zvuku</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Konec skladby</string>
+    <string name="audio_sound_highs">Doplnění chybějících výšek</string>
+    <string name="audio_sound_highs_summary">U silně komprimovaných souborů jemně doplňuje výšky pouze nad mezní frekvencí</string>
+    <string name="audio_sound_highs_found">Zjištěna mezní frekvence %1$.1f kHz, výšky nad ní doplněny</string>
+    <string name="audio_sound_highs_none">Žádné výšky nechybí, nic se nedoplňuje</string>
+    <string name="audio_sound_quiet">Plný zvuk při nízké hlasitosti</string>
+    <string name="audio_sound_quiet_summary">Při nízké hlasitosti jemně zvýrazňuje basy a výšky</string>
+    <string name="audio_sound_quiet_value">zesílení basů až o +%1$d dB při této hlasitosti</string>
+    <string name="settings_folder_color_title">Barva složek</string>
+    <string name="folder_color_theme">Barva motivu</string>
+    <string name="folder_color_yellow">Žlutá</string>
+    <string name="folder_color_orange">Oranžová</string>
+    <string name="folder_color_red">Červená</string>
+    <string name="folder_color_pink">Růžová</string>
+    <string name="folder_color_purple">Fialová</string>
+    <string name="folder_color_blue">Modrá</string>
+    <string name="folder_color_teal">Tyrkysová</string>
+    <string name="folder_color_green">Zelená</string>
+    <string name="folder_color_lime">Limetková</string>
+    <string name="folder_color_description">Barva složky: %1$s</string>
+    <string name="folder_color_default">Výchozí</string>
+    <string name="image_editor_local">Místní úpravy</string>
+    <string name="image_editor_local_number">Místní úprava %1$d</string>
+    <string name="image_editor_linear_gradient">Lineární přechod</string>
+    <string name="image_editor_radial_gradient">Kruhový přechod</string>
+    <string name="image_editor_brush">Štětec</string>
+    <string name="image_editor_brush_size">Velikost štětce</string>
+    <string name="image_editor_softness">Měkkost okrajů</string>
+    <string name="image_editor_eraser">Guma</string>
+    <string name="image_editor_show_mask">Zobrazit masku</string>
+    <string name="image_editor_invert">Invertovat</string>
+    <string name="image_editor_delete_local">Smazat místní úpravu</string>
+    <string name="image_editor_add_local">Přidat místní úpravu</string>
+    <string name="image_editor_add_local_hint">Přidejte místní úpravu pro vybrané části obrázku</string>
+    <string name="image_editor_local_deleted">Místní úprava smazána</string>
+    <string name="image_editor_more_local_options">Další možnosti místní úpravy</string>
+    <string name="image_editor_paint">Malovat</string>
+    <string name="image_editor_erase">Mazat</string>
+    <string name="image_editor_state_on">Zapnuto</string>
+    <string name="image_editor_state_off">Vypnuto</string>
+    <string name="image_editor_local_pin">Místní úprava %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Místní úprava %1$d, %2$s, vybráno</string>
+    <string name="settings_terminal_app_title">Aplikace terminálu</string>
+    <string name="terminal_app_ask">Vždy se zeptat</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Vždy používat tuto aplikaci</string>
+    <string name="terminal_chooser_open">Otevřít</string>
+    <string name="termux_permission_title">Povolit příkazy Termuxu</string>
+    <string name="termux_permission_message">Ordo potřebuje oprávnění ke spuštění relace Termuxu v této složce.</string>
+    <string name="termux_permission_settings_message">V nastavení aplikace povolte aplikaci Ordo spouštět příkazy Termuxu a vraťte se sem.</string>
+    <string name="termux_permission_required">Bez oprávnění ke spouštění příkazů nelze Termux otevřít.</string>
+    <string name="termux_error_external_apps_title">Termux blokuje Ordo</string>
+    <string name="termux_error_external_apps_message">Termux zatím nepřijímá příkazy z jiných aplikací. Vložte tento řádek jednou do Termuxu a zkuste to znovu.</string>
+    <string name="termux_error_storage_title">Termux nemůže otevřít tuto složku</string>
+    <string name="termux_error_storage_message">Termux zatím nemá přístup k vašim souborům. Vložte tento příkaz do Termuxu, povolte přístup a zkuste to znovu.</string>
+    <string name="termux_error_not_installed_title">Termux nebyl nalezen</string>
+    <string name="termux_error_not_installed_message">Nainstalujte Termux z F-Droidu nebo GitHubu. Verze z Obchodu Play je pro Ordo příliš stará.</string>
+    <string name="termux_error_other_title">Termux nemohl otevřít tuto složku</string>
+    <string name="termux_error_copy_and_open">Zkopírovat a otevřít Termux</string>
+    <string name="termux_error_get_termux">Získat Termux</string>
+    <string name="termux_error_copied">Příkaz zkopírován</string>
+    <string name="file_job_space_title">Nedostatek místa</string>
+    <string name="file_job_space_message_format">Je potřeba %1$s, ale volných je jen %2$s. Nejdříve něco smažte nebo vyberte jiné umístění.</string>
+    <string name="file_job_space_try">Přesto to zkusit</string>
+    <string name="file_job_interrupted_title_format">Kopírování do „%1$s“ bylo přerušeno</string>
+    <string name="file_job_interrupted_message">Některé soubory tam chybí. Ponechte si originály a začněte znovu.</string>
+    <string name="file_job_older_version_title_format">Existuje starší verze „%1$s“</string>
+    <string name="file_job_older_version_message_format">Po přerušení zůstala starší verze ve stejné složce pod názvem „%1$s“. Soubory s názvem začínajícím tečkou se zobrazují jen při zapnutém zobrazení skrytých souborů. Porovnejte obě verze a nepotřebnou smažte.</string>
+    <string name="file_job_reason_root">Tato složka patří systému Android. Lze ji otevřít pouze na zařízení s přístupem root.</string>
+    <string name="file_job_reason_pending_replacement">Ordo nemůže bezpečně dokončit nahrazení tohoto souboru. Před přesunem do trezoru zkontrolujte obě verze.</string>
+    <string name="vault_open_other_app">Povolit jiné aplikaci číst tento soubor z trezoru?</string>
+    <string name="file_job_reason_in_use">Do tohoto souboru stále zapisuje jiná aplikace. Počkejte na dokončení a zkuste to znovu.</string>
+    <string name="file_job_reason_name">Tento název zde není povolen. Přejmenujte soubor a zkuste to znovu.</string>
+    <string name="file_job_reason_full">Úložiště je plné. Uvolněte místo a zkuste to znovu.</string>
+    <string name="file_job_reason_too_big">Soubor je větší než 4 GB. Disk je naformátován jako FAT32 a tak velké soubory nelze uložit.</string>
+    <string name="file_job_reason_drive">Disk neodpovídá. Zkontrolujte, zda je stále připojený, a zkuste to znovu.</string>
+    <string name="file_job_reason_read_only">Sem nelze nic uložit, toto umístění je jen pro čtení. Vyberte jiné.</string>
+    <string name="file_job_reason_access">Přístup zde není povolen. Vyberte jiné umístění nebo zkontrolujte oprávnění aplikace či serveru.</string>
+    <string name="file_job_reason_gone">Soubor nebo složka už zde není. Mezitím došlo k přesunu nebo smazání.</string>
+    <string name="file_job_reason_server_removed">Tento server už v Ordo není. Chcete-li ho otevřít, znovu ho přidejte.</string>
+    <string name="file_job_reason_connection">Spojení bylo přerušeno. Zkontrolujte Wi-Fi a server a zkuste to znovu.</string>
+    <string name="file_job_reason_unknown">Operace se nezdařila. Zkuste to znovu.</string>
+    <string name="archive_open_text">Zobrazit obsah bez rozbalení</string>
+    <string name="archive_extract">Rozbalit</string>
+    <string name="archive_extract_text">Rozbalit soubory do složky</string>
+    <string name="file_job_write_recovery_kept_format">Původní soubor zůstal uložen v %1$s. Ordo nemohlo dokončit jeho obnovení. Otevřete tuto složku a obnovte kopii.</string>
+    <string name="image_unit_incomplete">Některé úpravy obrázků se nepodařilo přenést nebo odstranit. Zdrojové soubory mohly zůstat zachovány. Než cokoli smažete, zkontrolujte zdrojové i cílové umístění.</string>
+    <string name="image_unit_replace_failed">Stávající obrázek a jeho úpravu se nepodařilo bezpečně zachovat. Nahrazování bylo zastaveno.</string>
+    <string name="navigation_home">Domů</string>
+    <string name="file_list_show_in_folder_hidden">Tento soubor je skrytý. Chcete-li ho zobrazit, zapněte možnost „Zobrazit skryté soubory“.</string>
+    <string name="ftp_password_copied">Heslo zkopírováno</string>
+    <string name="ftp_password_unavailable">Heslo FTP nelze načíst. Zkuste to později nebo nastavte nové heslo.</string>
+    <string name="server_credentials_not_saved">Nastavení serveru se nepodařilo bezpečně uložit. Po restartování aplikace se mohou změny ztratit.</string>
+    <string name="text_editor_page_lost">Editor přestal reagovat. Zkontrolujte text níže a znovu ho uložte.</string>
+    <string name="text_editor_find">Najít a nahradit</string>
+    <string name="text_editor_find_hint">Najít</string>
+    <string name="text_editor_replace_hint">Nahradit čím</string>
+    <string name="text_editor_replace_all">Nahradit vše</string>
+    <string name="text_editor_match_case">Rozlišovat velikost písmen</string>
+    <string name="text_editor_whole_word">Celé slovo</string>
+    <string name="text_editor_next_match">Další výskyt</string>
+    <string name="text_editor_previous_match">Předchozí výskyt</string>
+    <string name="text_editor_no_match">Žádná shoda</string>
+    <string name="text_editor_bad_expression">Neplatný výraz</string>
+    <string name="text_editor_go_to_line">Přejít na řádek</string>
+    <string name="text_editor_line">Řádek</string>
+    <string name="text_editor_line_numbers">Čísla řádků</string>
+    <string name="text_editor_wrap">Zalamovat řádky</string>
+    <string name="text_editor_text_size">Velikost textu</string>
+    <string name="text_editor_indent">Zvětšit odsazení</string>
+    <string name="text_editor_outdent">Zmenšit odsazení</string>
+    <string name="text_editor_draft_lost">Neuložený text z tohoto okna už není k dispozici. Byl uložen či zahozen v jiném okně nebo se ho nepodařilo zachovat. Než budete pokračovat, zkontrolujte soubor.</string>
+    <string name="text_editor_plain">Text</string>
+    <string name="text_editor_formatted">Formátovaný text</string>
+    <string name="text_editor_beside">Text a formátované zobrazení vedle sebe</string>
+    <string name="text_editor_italic">Kurzíva</string>
+    <string name="text_editor_quote">Citace</string>
+    <string name="text_editor_rule">Oddělovač</string>
+    <string name="text_editor_code_block">Blok kódu</string>
+    <string name="text_editor_brackets">Závorky</string>
+    <string name="text_editor_comment">Komentář</string>
+    <string name="text_editor_signs">Znaky</string>
+    <string name="text_editor_bigger">Zvětšit</string>
+    <string name="text_editor_smaller">Zmenšit</string>
+    <string name="text_editor_wrong">Něco tu není v pořádku</string>
+    <string name="text_editor_bracket_open">K této závorce chybí uzavírací závorka</string>
+    <string name="text_editor_bracket_close">Tato závorka sem nepatří</string>
+    <string name="text_editor_tag_open">Chybí koncová značka &lt;/%1$s&gt;</string>
+    <string name="text_editor_tag_close">Značka &lt;/%1$s&gt; nemá počáteční značku</string>
+    <string name="text_editor_rows_more">Zde se zobrazuje jen prvních 2 000 řádků. Všechny najdete v zobrazení „Text“.</string>
+    <string name="text_editor_bold">Tučné</string>
+    <string name="text_editor_heading">Nadpis</string>
+    <string name="text_editor_list">Seznam</string>
+    <string name="text_editor_task">Úkol</string>
+    <string name="text_editor_link">Odkaz</string>
+    <string name="text_editor_table">Tabulka</string>
+    <string name="text_editor_open_link">Otevřít tento odkaz?</string>
+    <string name="text_editor_draft_back">Neuložené změny byly obnoveny</string>
+    <string name="text_editor_draft_ask">K tomuto souboru existuje neuložený text a soubor se mezitím mohl změnit. Ať zvolíte cokoli, nic se nesmaže. Text najdete v Ordo Text v části „Neuloženo“.</string>
+    <string name="text_editor_draft_show">Zobrazit neuložený text</string>
+    <string name="text_editor_draft_file">Aktuální soubor</string>
+    <string name="text_editor_draft_more">K tomuto souboru existuje další neuložený text. Najdete ho v Ordo Text v části „Neuloženo“.</string>
+    <string name="text_editor_draft_failed">Neuložený text se nepodařilo bezpečně uchovat. Než editor opustíte, uložte soubor.</string>
+    <string name="text_editor_draft_older">Poslední změny se nepodařilo uchovat. Toto je starší verze neuloženého textu.</string>
+    <string name="text_editor_size_limit">Ordo Text ukládá texty do velikosti 1 MB. Tento text se blíží limitu nebo ho překračuje. Nic se neztratilo. Zkraťte text nebo přesuňte jeho část do jiného souboru.</string>
+    <string name="text_editor_draft_not_its">Patří jinam</string>
+    <string name="text_editor_drafts_left">Další texty, o kterých je třeba rozhodnout: %1$d</string>
+    <string name="text_editor_draft_undeleted">Neuložený text se nepodařilo smazat. Zůstává v části „Neuloženo“.</string>
+    <string name="text_home_notes">Poznámky</string>
+    <string name="text_home_code">Kód</string>
+    <string name="text_home_code_contents">Kód, data a protokoly</string>
+    <string name="text_open_ordo">Otevřít Ordo</string>
+    <string name="text_home_no_notes">Zatím žádné poznámky</string>
+    <string name="text_home_no_code">Žádné soubory s kódem, daty ani protokoly</string>
+    <string name="text_home_no_folders">Žádné složky s texty</string>
+    <string name="text_home_all">Vše</string>
+    <string name="text_home_all_texts">Všechny texty</string>
+    <string name="text_home_show_all">Zobrazit vše</string>
+    <string name="text_home_less">Zobrazit méně</string>
+    <string name="text_home_descending">Sestupně</string>
+    <string name="text_home_folders">Složky</string>
+    <string name="text_home_edited">Naposledy upravené</string>
+    <string name="text_home_line">Řádek %1$s</string>
+    <string name="text_home_access">Povolte přístup k úložišti, aby Ordo mohlo najít vaše texty.</string>
+    <string name="text_home_empty">V tomto zařízení zatím nejsou žádné texty. Klepnutím na plus můžete jeden napsat.</string>
+    <string name="text_home_search_hint">Hledat v názvech a textech</string>
+    <string name="text_home_new">Nový text</string>
+    <string name="text_home_new_name">Nová poznámka</string>
+    <string name="text_home_discard_message">Neuložený text se ztratí. Samotný soubor zůstane beze změny.</string>
+    <string name="navigation_text_subtitle">Poznámky a kód</string>
+    <string name="launcher_text_summary">Vlastní ikona v seznamu aplikací pro přímý přístup k textům</string>
+    <string name="settings_text_wrap_summary">Vypnuto: dlouhé řádky pokračují mimo obrazovku</string>
+    <string name="settings_text_remember">Pamatovat si upravené texty</string>
+    <string name="settings_text_remember_summary">Položky v části „Naposledy upravené“ vás vrátí na řádek, kde jste skončili. Skryté soubory ani soubory v trezoru se zde nikdy nezobrazují.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text uchovává neuložený text, který patří nebo může patřit k tomuto souboru. Uložte ho nebo zahoďte a zkuste to znovu.</string>
+    <string name="text_editor_link_unseen">Odkaz se neotevře, protože jeho adresa skrývá cíl.</string>
+    <string name="text_editor_link_host">Vede na %1$s</string>
+    <string name="trash_undo_action">Zpět</string>
+    <string name="video_settings_background">Pokračovat v přehrávání na pozadí</string>
+    <string-array name="video_settings_background_entries">
+        <item>Vypnuto</item>
+        <item>Pouze zvuk</item>
+    </string-array>
+    <string name="video_settings_pip">Obraz v obraze</string>
+    <string name="video_settings_pip_summary">Při přechodu na plochu se video dál přehrává v malém okně</string>
+    <string name="video_settings_back_pip">Při návratu zpět přehrávat v malém okně</string>
+    <string name="video_settings_back_pip_summary">Při návratu zpět se video dál přehrává v malém okně</string>
+    <string name="video_settings_back_pip_unsupported">Nedostupné: zařízení nepodporuje obraz v obraze</string>
+    <string name="video_settings_back_pip_denied">Nedostupné: obraz v obraze je pro Ordo v nastavení systému vypnutý</string>
+    <string name="video_background_channel">Přehrávání videa</string>
+    <string name="video_player_pip">Obraz v obraze</string>
+    <string name="video_player_sleep_timer">Časovač vypnutí</string>
+    <string name="video_sleep_off">Vypnuto</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Konec videa</string>
+    <string name="video_sleep_remaining_format">Zastaví se za %1$d min</string>
+    <string name="video_sleep_remaining_end">Zastaví se na konci tohoto videa</string>
+    <string name="video_sleep_set_format">Video se zastaví za %1$d min.</string>
+    <string name="video_sleep_set_end">Video se zastaví na konci.</string>
+    <string name="video_sleep_cancelled">Časovač vypnutí je vypnutý.</string>
+    <string name="video_library_series">Seriály</string>
+    <string name="video_library_films">Filmy</string>
+    <string name="video_library_recent">Nedávno přidané</string>
+    <string name="video_library_season_format">%1$d. řada</string>
+    <string name="video_library_episode_format">%1$d. díl</string>
+    <string name="video_library_next_episode_format">Následuje · S%1$d E%2$d</string>
+    <string name="video_library_next_episode_description_format">Další díl: %1$d. řada, %2$d. díl</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Zhlédnuté</string>
+    <string name="video_library_unwatched">Nezhlédnuté</string>
+    <string name="video_library_unwatched_only">Pouze nezhlédnuté</string>
+    <string name="video_library_search">Hledat</string>
+    <string name="video_library_search_hint">Videa, složky, seriály</string>
+    <string name="video_library_results">Výsledky</string>
+    <string name="video_library_no_results">Vašemu hledání neodpovídají žádná videa.</string>
+    <string name="video_library_no_unwatched">Všechna videa zde už máte zhlédnutá.</string>
+    <string name="video_library_select">Vybrat</string>
+    <string name="video_library_vault_title">Video v trezoru</string>
+    <string name="video_library_deselect">Zrušit výběr</string>
+    <string name="video_library_selected">Vybráno</string>
+    <string name="video_library_close_selection">Ukončit výběr</string>
+    <string name="video_library_play_selection">Přehrát</string>
+    <string name="video_library_mark_watched">Označit jako zhlédnuté</string>
+    <string name="video_library_mark_unwatched">Označit jako nezhlédnuté</string>
+    <string name="video_library_share">Sdílet</string>
+    <string name="video_library_trash">Přesunout do koše</string>
+    <string name="video_library_delete">Smazat</string>
+    <string name="video_library_trash_message">Videa můžete obnovit z koše aplikace Ordo.</string>
+    <string name="video_library_delete_message">Koš je vypnutý. Smazání nelze vrátit zpět.</string>
+    <string name="video_look_also_started">Další rozkoukané</string>
+    <string name="video_look_lock">Zamknout</string>
+    <string name="video_look_rotate">Otočit</string>
+    <string name="video_look_voices_summary">Zesiluje hlasy oproti hudbě a hluku</string>
+    <string name="video_look_voices_state">Hlasy jsou nyní lépe slyšet</string>
+    <string name="video_look_understand_summary">Zesiluje hlasy a tlumí hlasité scény. Pomáhají i titulky.</string>
+    <string name="video_look_level_measured">Hlasitost filmu byla změřena a vyrovnána</string>
+    <string name="video_look_curve_hint">Podržte bod a přetáhněte ho nahoru nebo dolů</string>
+    <string name="video_look_isolate_summary">Přímo v telefonu odděluje hlasy od hudby a hluku a tlumí ostatní zvuky. Pro filmy, nikoli pro hudbu.</string>
+    <string name="video_network_buffering_format">Načítání … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Připojení přerušeno. Obnovování připojení …</string>
+    <string name="video_network_error_unreachable">Server je nedostupný. Ordo to zkusí znovu, jakmile se obnoví připojení k síti.</string>
+    <string name="video_network_error_missing">Toto video už na serveru není.</string>
+    <string name="video_library_network">Síť</string>
+    <string name="video_library_network_empty">Ve složkách serveru uložených v záložkách nejsou žádná videa.</string>
+    <string name="video_cast_privacy">Ordo odesílá do této televize video, jeho název a případné titulky. Pouze do této televize a jen během přehrávání.</string>
+    <string name="video_cast_no_screen">%1$s nemá obrazovku. Vyberte televizi.</string>
+    <string name="video_cast_format_unsupported">Televize neumí přehrávat videa ve formátu %1$s. Podporují MP4, WebM a MKV.</string>
+    <string name="video_cast_error_format">Televize toto video nepřehraje. Zkuste jiný formát nebo ho sledujte zde.</string>
+    <string name="video_cast_error_lost">Spojení se zařízením %1$s bylo přerušeno. Video je zde pozastavené.</string>
+    <string name="video_cast_watch_here">Sledovat v telefonu</string>
+    <string name="video_cast_loading">Načítání na televizi…</string>
+    <string name="video_cast_paused">Pozastaveno</string>
+    <string name="video_cast_subtitles">Titulky</string>
+    <string name="video_cast_volume_format">Hlasitost %1$d %%</string>
+    <string name="video_cast_volume_down">Tišeji</string>
+    <string name="video_cast_volume_up">Hlasitěji</string>
+    <string name="video_cast_continues_here">%1$s Přehrávání pokračuje zde.</string>
+    <string name="video_settings_cat_picture">Obraz</string>
+    <string name="video_settings_frame_rate">Přizpůsobit obnovovací frekvenci videu</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Vypnuto</item>
+        <item>Pouze bez výpadku obrazu</item>
+        <item>Vždy (obrazovka může na chvíli zhasnout)</item>
+    </string-array>
+    <string name="video_settings_picture">Vylepšení obrazu</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Vypnuto</item>
+        <item>Vyvážené</item>
+        <item>Maximální</item>
+    </string-array>
+    <string name="video_settings_hdr">Zobrazení HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automaticky</item>
+        <item>Vypnuto (převádí Android)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR v Ordo pro tuto obrazovku: naměřený špičkový jas %2$s nitů, cílový %3$s nitů</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR v Ordo pro tuto obrazovku: měření špičkového jasu, cílový jas %2$s nitů</string>
+    <string name="video_signal_stages_hdr">Pouze převod HDR na SDR (křivka BT.2408, příloha 5, špičkový jas měřený pro každou scénu)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, převod na SDR zajišťuje Android: převod v Ordo byl příliš pomalý (%2$s ms na snímek, limit %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Převod HDR je na tomto zařízení příliš pomalý. Video převádí Android.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Vylepšení obrazu</string>
+    <string name="video_picture_on">Vylepšení obrazu zapnuto</string>
+    <string name="video_picture_off">Vylepšení obrazu vypnuto</string>
+    <string name="video_picture_on_idle_format">Vylepšení obrazu zapnuto, zde se nepoužívá: %1$s</string>
+    <string name="video_picture_too_slow_notice">Vylepšení obrazu pozastaveno: zařízení u tohoto videa nestíhá vylepšovat obraz.</string>
+    <string name="video_software_slow_notice">Toto video se dekóduje softwarově a na tomto zařízení se může trhat.</string>
+    <string name="video_picture_off_no_video">zatím bez obrazu</string>
+    <string name="video_picture_off_hdr">HDR video</string>
+    <string name="video_picture_off_drm">chráněné video</string>
+    <string name="video_picture_off_software">softwarové dekódování potřebuje veškerý výkon</string>
+    <string name="video_picture_off_setting">vypnuto v nastavení</string>
+    <string name="video_picture_off_switched">vypnuto</string>
+    <string name="video_picture_off_too_slow">zařízení nestíhalo</string>
+    <string name="video_picture_off_not_smaller">video není menší než obrazovka</string>
+    <string name="video_picture_off_failed">grafický čip úpravu nezvládl</string>
+    <string name="video_signal_title">Cesta signálu</string>
+    <string name="video_signal_picture">Obraz</string>
+    <string name="video_signal_sound">Zvuk</string>
+    <string name="video_signal_decoder">Dekodér</string>
+    <string name="video_signal_codec">Formát</string>
+    <string name="video_signal_resolution">Rozlišení</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Snímková frekvence</string>
+    <string name="video_signal_enhancement">Vylepšení</string>
+    <string name="video_signal_dropped">Vynechané snímky</string>
+    <string name="video_signal_result">Výsledek</string>
+    <string name="video_signal_sound_stages">Zpracování zvuku</string>
+    <string name="video_signal_output">Výstup</string>
+    <string name="video_signal_sample_rate">Vzorkovací frekvence</string>
+    <string name="video_signal_channels">Kanály</string>
+    <string name="video_signal_hardware_format">Hardwarové · %1$s</string>
+    <string name="video_signal_software_format">Softwarové, vyšší spotřeba baterie · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Softwarové dekódování (FFmpeg), čip tento formát nepodporuje · %1$s</string>
+    <string name="video_signal_passthrough">Žádné: datový tok se předává zařízení beze změny</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, rozlišení upravuje obrazovka</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s pomocí Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, pixel za pixelem</string>
+    <string name="video_signal_sdr">Ne (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, přímé zobrazení na obrazovce</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android převádí na SDR pro tuto obrazovku (mapování tónů)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · obrazovka %2$s Hz · přizpůsobení: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">neznámá · obrazovka %1$s Hz · přizpůsobení: %2$s</string>
+    <string name="video_signal_stages_balanced">Zvýšení rozlišení (Lanczos 3), doostření (CAS), potlačení pruhování, rozptyl barev · vyvážené</string>
+    <string name="video_signal_stages_max">Zvýšení rozlišení (Lanczos 3), doostření (CAS), potlačení pruhování, rozptyl barev · maximální</string>
+    <string name="video_signal_off_format">Vypnuto: %1$s</string>
+    <string name="video_signal_untouched">Beze změny</string>
+    <string name="video_signal_changed_format">Upraveno: %1$s</string>
+    <string name="video_signal_change_enhanced">vylepšení obrazu</string>
+    <string name="video_signal_change_tone_mapped">převod HDR na SDR</string>
+    <string name="video_signal_change_stages">zpracování zvuku</string>
+    <string name="video_signal_change_speed">rychlost</string>
+    <string name="video_signal_change_resampled">změna vzorkovací frekvence</string>
+    <string name="video_signal_change_downmixed">sloučení do menšího počtu kanálů</string>
+    <string name="video_signal_change_spatialized">prostorový zvuk</string>
+    <string name="video_signal_none">Žádné</string>
+    <string name="video_signal_speed_format">Rychlost %1$s, výška tónu zachována</string>
+    <string name="video_signal_rate_same_format">%1$s, beze změny</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (převod)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → prostorový zvuk systému</string>
+    <string name="video_signal_device_speaker">Reproduktor telefonu</string>
+    <string name="video_signal_device_wired">Kabelová sluchátka</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">Zvuk přes USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Jiné zařízení</string>
+    <string name="video_signal_bit_perfect">bit-perfect</string>
+    <string name="video_signal_offload">offload (dekódování ve zvukovém čipu)</string>
+    <string name="video_signal_waiting">Čeká se na přehrávání</string>
+    <string name="video_info_signal_path">Cesta signálu</string>
+    <string name="video_settings_ambient_gamma">Přizpůsobit gamu okolnímu světlu (experimentální)</string>
+    <string name="video_settings_ambient_gamma_summary">Zesvětluje střední tóny v dobře osvětlených místnostech (ITU-R BT.2390), pouze při aktivním vylepšení obrazu</string>
+    <string name="video_signal_pacing">Časování snímků</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s při %2$s Hz: pulldown %3$d:%4$d u %5$s snímků, dlouhé snímky: %6$s (očekáváno %7$s, počet snímků: %8$d)</string>
+    <string name="video_signal_pacing_measuring">Měření …</string>
+    <string name="video_signal_ambient">Okolní světlo</string>
+    <string name="video_signal_ambient_format">%1$s lx → gama %2$s (referenční %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, funguje pouze při aktivním vylepšení obrazu</string>
+    <string name="video_picture_adjust_menu">Upravit obraz</string>
+    <string name="video_picture_adjust_title">Obraz</string>
+    <string name="video_picture_adjust_brightness">Jas</string>
+    <string name="video_picture_adjust_contrast">Kontrast</string>
+    <string name="video_picture_adjust_saturation">Sytost</string>
+    <string name="video_picture_adjust_temperature">Teplota barev</string>
+    <string name="video_picture_adjust_sharpness">Ostrost</string>
+    <string name="video_picture_adjust_less_format">Snížit hodnotu: %1$s</string>
+    <string name="video_picture_adjust_more_format">Zvýšit hodnotu: %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Resetovat</string>
+    <string name="video_picture_adjust_unavailable">Není dostupné pro HDR ani chráněná videa.</string>
+    <string name="video_picture_adjust_not_remembered">Změny se projeví ihned, ale pro toto video se neuloží.</string>
+    <string name="video_picture_deinterlace">Odstranit prokládání</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automaticky</item>
+        <item>Zapnuto</item>
+        <item>Vypnuto</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Video je prokládané. Automatický režim odstraní prokládání.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Video má celé snímky. Automatický režim je ponechá beze změny.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Soubor neuvádí, zda je video prokládané. Pokud při pohybu vidíte hřebínkový efekt, zapněte odstranění prokládání.</string>
+    <string name="video_settings_upscaler">Zvětšování obrazu</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standardní (Lanczos)</item>
+        <item>Detail plus: film</item>
+        <item>Detail plus: animace</item>
+        <item>Automaticky</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Detail plus funguje přímo v zařízení při zvětšení od 1,5×. Pokud je příliš pomalý, převezme zvětšování Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 zvětšuje obraz ostře a rychle na každém zařízení.</item>
+        <item>Malá neuronová síť obnovuje jemné detaily filmů a seriálů. Zvyšuje spotřebu baterie.</item>
+        <item>Neuronová síť pro čisté linie a jednolité barvy. Zvyšuje spotřebu baterie.</item>
+        <item>Volí podle videa: Detail plus na dostatečně rychlém zařízení, režim animace pro anime, jinak Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Detail plus pozastaven. Zařízení nestíhá zpracovávat toto video. Zvětšování přebírá Lanczos.</string>
+    <string name="video_signal_upscaler">Zvětšování obrazu</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, poté Lanczos 3</string>
+    <string name="video_signal_upscaler_film">film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">animace (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus při zvětšení od 1,5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Detail plus byl na tomto zařízení příliš pomalý)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detail plus vyžaduje OpenGL ES 3 s podporou textur typu float)</string>
+    <string name="video_signal_upscaler_auto_free_format">rezerva %1$s ms</string>
+    <string name="video_signal_upscaler_auto_measuring">probíhá měření času</string>
+    <string name="video_signal_upscaler_auto_film_format">Automaticky: Detail plus (film), důvod: %1$s → %2$s, %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automaticky: Detail plus (animace), důvod: rozpoznáno anime, %1$s → %2$s, %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automaticky: Detail plus (film), protože bylo rozpoznáno anime, ale neuronová síť pro animace je zde příliš pomalá (%1$s → %2$s, %3$s)</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automaticky: Lanczos 3 během měření výkonu Detail plus na pozadí</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automaticky: Lanczos 3, protože Detail plus by potřeboval %1$s ms (cílový čas %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automaticky: Lanczos 3, protože Detail plus byl příliš pomalý</string>
+    <string name="video_signal_upscaler_auto_small_format">Automaticky: Lanczos 3, protože zvětšení je pouze %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automaticky: Lanczos 3 kvůli HDR, ochraně proti kopírování nebo vypnutému vylepšování obrazu</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automaticky: Lanczos 3, protože zařízení nepodporuje OpenGL ES 3 s texturami typu float</string>
+    <string name="video_meter_title">Měření</string>
+    <string name="video_meter_off">Vypnuto. Klepnutím spustíte měření.</string>
+    <string name="video_meter_on">Probíhá měření. Klepnutím ho zastavíte.</string>
+    <string name="video_meter_expanded">rozbaleno</string>
+    <string name="video_meter_collapsed">sbaleno</string>
+    <string name="video_meter_timer">Měření času</string>
+    <string name="video_meter_timer_gpu">Časovač GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Měření času na CPU pomocí glFinish (zařízení nemá časovač GPU)</string>
+    <string name="video_meter_timer_none">Neprobíhá žádná fáze zpracování obrazu</string>
+    <string name="video_meter_gpu">Čas GPU na snímek (průměr · maximum)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Vylepšení</string>
+    <string name="video_meter_no_gpu">Zatím žádné hodnoty</string>
+    <string name="video_meter_dropped">Vynechané snímky od začátku</string>
+    <string name="video_meter_headroom">Tepelná rezerva</string>
+    <string name="video_meter_headroom_format">%1$s (při 1,00 zařízení omezuje výkon)</string>
+    <string name="video_meter_headroom_unknown">Vyžaduje Android 11</string>
+    <string name="video_meter_audio">Čas zpracování zvukového bufferu (průměr · maximum)</string>
+    <string name="video_meter_audio_idle">Žádné buffery za poslední sekundu</string>
+    <string name="video_meter_underruns">Výpadky zvuku</string>
+    <string name="video_meter_duration">Doba měření</string>
+    <string name="video_meter_share">Sdílet jako CSV</string>
+    <string name="video_player_title">Přehrávač videa</string>
+    <string name="video_player_back">Zpět</string>
+    <string name="video_player_play">Přehrát</string>
+    <string name="video_player_pause">Pozastavit</string>
+    <string name="video_player_rewind">O 10 sekund zpět</string>
+    <string name="video_player_forward">O 10 sekund vpřed</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Pozice</string>
+    <string name="video_player_progress_format">%1$s z %2$s</string>
+    <string name="video_player_show_remaining">Zobrazit zbývající čas</string>
+    <string name="video_player_show_elapsed">Zobrazit uplynulý čas</string>
+    <string name="video_player_show_controls">Zobrazit ovládací prvky</string>
+    <string name="video_player_previous">Předchozí video</string>
+    <string name="video_player_next">Další video</string>
+    <string name="video_player_speed">Rychlost</string>
+    <string name="video_player_speed_title">Rychlost přehrávání</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Formát obrazu</string>
+    <string name="video_player_resize_fit">Přizpůsobit</string>
+    <string name="video_player_resize_fill">Vyplnit</string>
+    <string name="video_player_resize_stretch">Roztáhnout</string>
+    <string name="video_player_rotate">Otočit obrazovku</string>
+    <string name="video_player_lock">Uzamknout ovládání</string>
+    <string name="video_player_locked">Uzamčeno</string>
+    <string name="video_player_unlock">Odemknout</string>
+    <string name="video_player_unlock_hint">Podržením odemknete</string>
+    <string name="video_player_resume_format">Pokračovat od %1$s</string>
+    <string name="video_player_open_with">Otevřít v jiné aplikaci</string>
+    <string name="video_player_file_info">Informace o videu</string>
+    <string name="video_player_external_refused">Ordo přehrává z jiných aplikací pouze sdílená videa.</string>
+    <string name="video_player_error_format">Ordo tento formát videa nedokáže přehrát.</string>
+    <string name="video_player_error_damaged">Soubor je zřejmě poškozený nebo neúplný.</string>
+    <string name="video_player_error_read">Ordo nemůže tento soubor přečíst.</string>
+    <string name="video_player_error">Video se nepodařilo přehrát.</string>
+    <string name="video_player_brightness_format">Jas %1$d %%</string>
+    <string name="video_player_volume_format">Hlasitost %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Opakování</string>
+    <string name="video_player_repeat_stop">Zastavit na konci</string>
+    <string name="video_player_repeat_one">Opakovat toto video</string>
+    <string name="video_player_repeat_next">Automaticky přehrát další</string>
+    <string name="video_player_watch_again">Přehrát znovu</string>
+    <string name="video_player_error_device_format">Toto zařízení nepodporuje formát videa (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10bitový</string>
+    <string name="video_player_audio_unsupported_format">Zvuková stopa %1$s není na tomto zařízení podporována.</string>
+    <string name="video_player_audio_switched_format">Zvuková stopa %1$s není na tomto zařízení podporována. Přehrává se jiná zvuková stopa.</string>
+    <string name="video_settings_cat_playback">Přehrávání</string>
+    <string name="video_settings_cat_gestures">Gesta</string>
+    <string name="video_settings_cat_sound">Zvuk</string>
+    <string name="video_settings_cat_library">Knihovna</string>
+    <string name="video_settings_cat_privacy">Soukromí</string>
+    <string name="video_settings_end">Na konci videa</string>
+    <string name="video_settings_resume">Pokračování v přehrávání</string>
+    <string name="video_settings_speed">Výchozí rychlost</string>
+    <string name="video_settings_jump">Přeskočení dvojitým klepnutím</string>
+    <string name="video_settings_resize">Výchozí formát obrazu</string>
+    <string name="video_settings_orientation">Orientace</string>
+    <string name="video_settings_keep_screen_on">Ponechat obrazovku zapnutou</string>
+    <string name="video_settings_keep_screen_on_summary">Během přehrávání videa</string>
+    <string name="video_settings_g_brightness">Změna jasu přejetím</string>
+    <string name="video_settings_g_brightness_summary">Nahoru a dolů v levé polovině</string>
+    <string name="video_settings_g_volume">Změna hlasitosti přejetím</string>
+    <string name="video_settings_g_volume_summary">Nahoru a dolů v pravé polovině</string>
+    <string name="video_settings_g_seek">Posun přehrávání přejetím</string>
+    <string name="video_settings_g_seek_summary">Do stran, posun po zvednutí prstu</string>
+    <string name="video_settings_g_double_tap">Přeskočení dvojitým klepnutím</string>
+    <string name="video_settings_g_double_tap_summary">Vlevo zpět, vpravo vpřed</string>
+    <string name="video_settings_g_hold">Zrychlení přidržením</string>
+    <string name="video_settings_g_hold_summary">Rychlejší přehrávání, dokud držíte prst na obraze</string>
+    <string name="video_settings_hold_speed">Rychlost při přidržení</string>
+    <string name="video_settings_remember_brightness">Pamatovat si jas</string>
+    <string name="video_settings_remember_brightness_summary">Další video použije jas naposledy nastavený přejetím</string>
+    <string name="video_settings_audio_language">Preferovaný jazyk zvuku</string>
+    <string name="video_settings_sort">Seřadit podle</string>
+    <string name="video_settings_view">Zobrazení</string>
+    <string name="video_settings_show_continue">Zobrazovat „Pokračovat ve sledování“</string>
+    <string name="video_settings_show_continue_summary">V horní části knihovny</string>
+    <string name="video_settings_camera_names">Čitelné názvy videí z kamery</string>
+    <string name="video_settings_camera_names_summary">„VID_20261118_141941“ se zobrazí jako datum a čas</string>
+    <string name="video_settings_hidden_folders">Skryté složky</string>
+    <string name="video_settings_hidden_folders_none">Žádné</string>
+    <string name="video_settings_clear_history">Vymazat „Pokračovat ve sledování“</string>
+    <string name="video_settings_clear_history_summary">Zapomenout pozice přehrávání všech videí</string>
+    <string name="video_settings_clear_history_confirm">Zapomenout pozice přehrávání všech videí?</string>
+    <string name="video_settings_clear_history_action">Vymazat</string>
+    <string name="video_settings_clear_history_done">Sekce „Pokračovat ve sledování“ je prázdná.</string>
+    <string name="video_settings_no_history">Nepamatovat si pozice přehrávání</string>
+    <string name="video_settings_no_history_summary">Videa se vždy přehrávají od začátku</string>
+    <string-array name="video_settings_end_entries">
+        <item>Zastavit na konci</item>
+        <item>Opakovat toto video</item>
+        <item>Automaticky přehrát další</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Zeptat se</item>
+        <item>Vždy automaticky</item>
+        <item>Nikdy</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normální)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Přizpůsobit</item>
+        <item>Vyplnit</item>
+        <item>Roztáhnout</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Podle videa</item>
+        <item>Podle systému</item>
+        <item>Vždy na šířku</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Jazyk zařízení</item>
+        <item>Původní jazyk</item>
+        <item>Němčina</item>
+        <item>Angličtina</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Nejnovější</item>
+        <item>Název</item>
+        <item>Velikost</item>
+        <item>Délka</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Mřížka</item>
+        <item>Seznam</item>
+    </string-array>
+    <string name="video_player_seek_back_n">Zpět o %1$d s</string>
+    <string name="video_player_seek_ahead_n">Vpřed o %1$d s</string>
+    <string name="video_info_title">Informace o videu</string>
+    <string name="video_info_name">Název</string>
+    <string name="video_info_file_name">Název souboru</string>
+    <string name="video_info_duration">Délka</string>
+    <string name="video_info_resolution">Rozlišení</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Kodek videa</string>
+    <string name="video_info_bitrate">Datový tok</string>
+    <string name="video_info_audio">Zvukové stopy</string>
+    <string name="video_info_subtitles">Titulky</string>
+    <string name="video_info_size">Velikost</string>
+    <string name="video_info_folder">Složka</string>
+    <string name="video_info_recorded">Datum pořízení</string>
+    <string name="video_info_yes">Ano</string>
+    <string name="video_info_no">Ne</string>
+    <string name="video_info_none">Žádné</string>
+    <string name="video_info_copied">Zkopírováno</string>
+    <string name="video_info_not_playable">na tomto zařízení nelze přehrát</string>
+    <string name="video_info_all_details">Všechny podrobnosti o souboru</string>
+    <string name="video_library_continue">Pokračovat ve sledování</string>
+    <string name="video_library_all">Vše</string>
+    <string name="video_library_all_videos">Všechna videa</string>
+    <string name="video_library_folders">Složky</string>
+    <string name="video_library_left_format">Zbývá %1$s</string>
+    <string name="video_library_empty">Zatím nebyla nalezena žádná videa. Uložte videa do složky Movies, DCIM nebo Download a zobrazí se zde.</string>
+    <string name="video_library_access_message">Povolte přístup k úložišti, aby Ordo mohlo najít vaše videa.</string>
+    <string name="video_more_button">Další možnosti</string>
+    <string name="video_more_title">Další</string>
+    <string name="video_more_picture_sound">Obraz a zvuk</string>
+    <string name="video_more_playback">Přehrávání</string>
+    <string name="video_more_file">Soubor</string>
+    <string name="video_seek_chapters">Kapitoly</string>
+    <string name="video_seek_chapter_untitled">Kapitola %1$d</string>
+    <string name="video_seek_chapter_current">Právě se přehrává</string>
+    <string name="video_seek_frame_mode">Snímek po snímku</string>
+    <string name="video_seek_frame_back">Předchozí snímek</string>
+    <string name="video_seek_frame_ahead">Další snímek</string>
+    <string name="video_seek_frame_close">Ukončit krokování snímků</string>
+    <string name="video_seek_frame_format">Snímek %1$d</string>
+    <string name="video_seek_ab_set_a">Nastavit začátek smyčky (A)</string>
+    <string name="video_seek_ab_set_b">Nastavit konec smyčky (B)</string>
+    <string name="video_seek_ab_clear">Ukončit smyčku A–B</string>
+    <string name="video_seek_ab_a_format">Bod A v čase %1$s. Nyní nastavte B.</string>
+    <string name="video_seek_ab_looping_format">Smyčka %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Smyčka A–B ukončena</string>
+    <string name="video_seek_ab_too_short">Nastavte bod B o něco dál od bodu A</string>
+    <string name="video_seek_snapshot">Uložit snímek</string>
+    <string name="video_seek_snapshot_saved">Snímek uložen do Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Otevřít</string>
+    <string name="video_seek_snapshot_failed">Snímek se nepodařilo uložit</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Přiblížení %1$s. Klepnutím obnovíte původní velikost.</string>
+    <string name="video_sound_menu">Zvuk</string>
+    <string name="video_sound_own_settings">Pouze pro videa – zvuk hudby se nezmění</string>
+    <string name="video_sound_dialog">Zřetelné dialogy</string>
+    <string name="video_sound_dialog_summary">Hlasy budou o 10 LU (Mírné) nebo 15 LU (Výrazné) hlasitější než hudba a hluk</string>
+    <string name="video_sound_dialog_light">Mírné · 10 LU</string>
+    <string name="video_sound_dialog_strong">Výrazné · 15 LU</string>
+    <string name="video_sound_dialog_state">Hlasy jsou nyní o %1$s LU hlasitější než ostatní zvuky (předtím: %2$s LU)</string>
+    <string name="video_sound_understand">Lepší srozumitelnost dialogů</string>
+    <string name="video_sound_understand_summary">Jedním klepnutím zapnete noční režim a nastavíte hlasy o 15 LU nad úroveň ostatních zvuků. Pomohou i titulky.</string>
+    <string name="loudness_target_original">Původní · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Na cestách · −16 LUFS</string>
+    <string name="video_sound_level_measured">Cíl %1$s LUFS · tento film %2$s LUFS</string>
+    <string name="video_sound_night">Noční režim</string>
+    <string name="video_sound_night_summary">Ztlumí hlasité scény a zesílí tichou řeč</string>
+    <string name="video_sound_bass_summary">Výraznější basy pro malé reproduktory</string>
+    <string name="video_sound_surround_format">Mix Ordo: zvuk %1$s se míchá pro dva reproduktory tak, aby hlasy zůstaly srozumitelné</string>
+    <string name="video_sound_spatial_held_back_format">Mix Ordo: pokud jsou zapnuté Zřetelné dialogy, noční režim nebo monofonní zvuk, zvuk %1$s míchá Ordo a systémový prostorový zvuk se nepoužije</string>
+    <string name="video_sound_spatial_format">Systémový prostorový zvuk: zvuk %1$s se předává Androidu beze změny</string>
+    <string name="video_sound_level">Vyrovnat hlasitost</string>
+    <string name="video_sound_level_summary">Jednou změří hlasitost každého filmu na pozadí, aby se tiché i hlasité filmy přehrávaly stejně hlasitě</string>
+    <string name="video_audio_track_menu">Zvuková stopa</string>
+    <string name="video_audio_track_title">Zvuková stopa</string>
+    <string name="video_audio_track_unknown_language">Stopa %1$d</string>
+    <string name="video_audio_track_channels">Počet kanálů: %1$d</string>
+    <string name="video_audio_track_unplayable">na tomto zařízení nelze přehrát</string>
+    <string name="video_audio_track_none">Toto video nemá zvukovou stopu.</string>
+    <string name="video_audio_sync">Synchronizace zvuku</string>
+    <string name="video_audio_sync_summary">Pokud pohyby rtů neodpovídají řeči, posuňte zvuk po 50 ms. Ordo si nastavení zapamatuje pro každý zvukový výstup, například vaše Bluetooth sluchátka.</string>
+    <string name="video_audio_sync_zero">Bez posunu (0 ms)</string>
+    <string name="video_audio_sync_later">Zvuk o %1$d ms později</string>
+    <string name="video_audio_sync_earlier">Zvuk o %1$d ms dříve</string>
+    <string name="video_audio_sync_earlier_button">Zvuk dříve</string>
+    <string name="video_audio_sync_later_button">Zvuk později</string>
+    <string name="video_audio_sync_device">Platí pro: %1$s</string>
+    <string name="video_audio_sync_speaker">reproduktor zařízení</string>
+    <string name="video_audio_sync_unknown_device">tento výstup</string>
+    <string name="video_audio_sync_reset">Resetovat</string>
+    <string name="video_sound_balance_left_button">Více vlevo</string>
+    <string name="video_sound_balance_right_button">Více vpravo</string>
+    <string name="video_signal_stage_downmix">Mix Ordo do sterea</string>
+    <string name="video_sound_isolate">Pokročilé oddělení dialogů</string>
+    <string name="video_sound_isolate_summary">Model řeči v zařízení oddělí hlasy od hudby a efektů a ostatní zvuky ztlumí o 9\u00A0dB. Určeno pro filmy, nikoli pro hudbu.</string>
+    <string name="video_sound_isolate_downloading">Stahování modelu… %1$d %%</string>
+    <string name="video_sound_isolate_failed">Model se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="video_sound_isolate_idle">Funguje pouze se zvukem o frekvenci 48 kHz. Tento film se přehrává beze změny.</string>
+    <string name="video_sound_isolate_note">Ve výchozím nastavení vypnuto. Při prvním zapnutí vás Ordo požádá o souhlas s jednorázovým stažením modelu z GitHubu (8\u00A0MB, DeepFilterNet3, MIT nebo Apache 2.0). Poté funguje offline.</string>
+    <string name="video_sound_isolate_confirm_title">Stáhnout model řeči?</string>
+    <string name="video_sound_isolate_confirm_message">Pokročilé oddělení dialogů vyžaduje model DeepFilterNet3 (8\u00A0MB, MIT nebo Apache 2.0). Ordo jej jednou stáhne z GitHubu. Poté funguje offline na tomto zařízení. Lze kombinovat s funkcí Zřetelné dialogy.</string>
+    <string name="video_sound_isolate_confirm_load">Stáhnout</string>
+    <string name="video_subtitles_title">Titulky</string>
+    <string name="video_subtitles_off">Vypnuto</string>
+    <string name="video_subtitles_load">Načíst titulky…</string>
+    <string name="video_subtitles_forced">vynucené</string>
+    <string name="video_subtitles_track_format">Stopa %1$d</string>
+    <string name="video_subtitles_delay">Posun titulků</string>
+    <string name="video_subtitles_earlier_format">Zobrazit o %1$s dříve</string>
+    <string name="video_subtitles_later_format">Zobrazit o %1$s později</string>
+    <string name="video_subtitles_delay_text_only">Posun funguje pouze u textových titulků.</string>
+    <string name="video_subtitles_charset">Kódování znaků</string>
+    <string name="video_subtitles_charset_auto_format">Automaticky (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Západoevropské (Windows-1252)</item>
+        <item>Západoevropské (ISO-8859-15)</item>
+        <item>Středoevropské (Windows-1250)</item>
+        <item>Cyrilice (Windows-1251)</item>
+        <item>Řecké (Windows-1253)</item>
+        <item>Turecké (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Velikost</string>
+    <string name="video_subtitles_size_smaller">Menší</string>
+    <string name="video_subtitles_size_larger">Větší</string>
+    <string name="video_subtitles_style">Styl titulků</string>
+    <string name="video_subtitles_style_system">Podle systému</string>
+    <string name="video_subtitles_style_system_summary">Nastavení titulků v Androidu (Přístupnost › Titulky)</string>
+    <string name="video_subtitles_style_file">Styl ze souboru</string>
+    <string name="video_subtitles_style_file_summary">Soubory ASS a SSA zachovají vlastní barvy, písma a velikosti</string>
+    <string name="video_subtitles_style_reset">Obnovit styl</string>
+    <string name="video_subtitles_preview_text">Pozdrav z Kolína nad Rýnem –\ntakto vypadají titulky.</string>
+    <string name="video_subtitles_preview_description">Náhled titulků na světlém a tmavém obrazu</string>
+    <string name="video_subtitles_font">Písmo</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Výchozí</item>
+        <item>Středně tučné</item>
+        <item>Zúžené</item>
+        <item>Patkové</item>
+    </string-array>
+    <string name="video_subtitles_position">Výška</string>
+    <string name="video_subtitles_position_summary">Vzdálenost od spodního okraje obrazu</string>
+    <string name="video_subtitles_position_lower">Níže</string>
+    <string name="video_subtitles_position_higher">Výše</string>
+    <string name="video_subtitles_background">Okraj</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Obrys</item>
+        <item>Stín</item>
+        <item>Podklad</item>
+    </string-array>
+    <string name="video_subtitles_color">Barva</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Bílá</item>
+        <item>Žlutá</item>
+        <item>Azurová</item>
+        <item>Zelená</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Tato stopa obsahuje obrázky, takže změna velikosti ani barvy nemá žádný účinek.</string>
+    <string name="video_subtitles_not_subtitle">Tento soubor neobsahuje titulky ve formátu SRT, VTT, ASS, SSA ani TTML.</string>
+    <string name="video_subtitles_read_error">Titulky se nepodařilo načíst.</string>
+    <string name="video_subtitles_too_large">Soubor s titulky je příliš velký.</string>
+    <string name="video_settings_cat_subtitles">Titulky</string>
+    <string name="video_settings_subtitle_language">Preferovaný jazyk titulků</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Jazyk zařízení</item>
+        <item>Němčina</item>
+        <item>Angličtina</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Automatické titulky</string>
+    <string name="video_settings_subtitles_auto_summary">Pokud je zvuk v jiném jazyce, zapnou se titulky ve vašem jazyce. Přednost mají titulky ze souboru ve stejné složce, poté titulky ve videu.</string>
+    <string name="video_settings_subtitle_reading">Usnadnění čtení</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Vypnuto</item>
+        <item>Normální (17 znaků za sekundu)</item>
+        <item>Pomalé (13 znaků za sekundu)</item>
+        <item>Rychlé (20 znaků za sekundu)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Krátce zpomalit při rychlých titulcích</string>
+    <string name="video_settings_subtitle_slow_down_summary">Pokud řádek titulků překročí nastavenou rychlost čtení, video se přehrává rychlostí 0,9×. Výška tónu se nemění.</string>
+    <string name="video_settings_subtitle_sounds">Zobrazit popisy zvuků</string>
+    <string name="video_settings_subtitle_sounds_summary">Poznámky v souborech s titulky, např. [HUDBA] nebo (BOUCHNUTÍ DVEŘÍ)</string>
+    <string name="video_settings_subtitle_speaker_colors">Barevně odlišit jména mluvčích</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Každé jméno mluvčího, např. ANNA:, má vlastní barvu (žlutou, azurovou nebo zelenou)</string>
+</resources>

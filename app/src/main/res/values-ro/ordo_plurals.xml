@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d fișier · %2$s</item>
+        <item quantity="few">%1$d fișiere · %2$s</item>
+        <item quantity="other">%1$d de fișiere · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Afișează %1$d fișier</item>
+        <item quantity="few">Afișează toate cele %1$d fișiere</item>
+        <item quantity="other">Afișează toate cele %1$d de fișiere</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Fișier afectat (%1$d)</item>
+        <item quantity="few">Fișiere afectate (%1$d)</item>
+        <item quantity="other">Fișiere afectate (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Mai vechi de %d zi</item>
+        <item quantity="few">Mai vechi de %d zile</item>
+        <item quantity="other">Mai vechi de %d de zile</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Mai vechi de %d săptămână</item>
+        <item quantity="few">Mai vechi de %d săptămâni</item>
+        <item quantity="other">Mai vechi de %d de săptămâni</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Mai vechi de %d lună</item>
+        <item quantity="few">Mai vechi de %d luni</item>
+        <item quantity="other">Mai vechi de %d de luni</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Mai vechi de %d an</item>
+        <item quantity="few">Mai vechi de %d ani</item>
+        <item quantity="other">Mai vechi de %d de ani</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Sigur muți %d fișier în coșul de gunoi?</item>
+        <item quantity="few">Sigur muți %d fișiere în coșul de gunoi?</item>
+        <item quantity="other">Sigur muți %d de fișiere în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d fișier mutat</item>
+        <item quantity="few">%d fișiere mutate</item>
+        <item quantity="other">%d de fișiere mutate</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d fișier copiat</item>
+        <item quantity="few">%d fișiere copiate</item>
+        <item quantity="other">%d de fișiere copiate</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d fișier mutat în coșul de gunoi</item>
+        <item quantity="few">%d fișiere mutate în coșul de gunoi</item>
+        <item quantity="other">%d de fișiere mutate în coșul de gunoi</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d fișier sortat</item>
+        <item quantity="few">%d fișiere sortate</item>
+        <item quantity="other">%d de fișiere sortate</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="few">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="few">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d omis</item>
+        <item quantity="few">%d omise</item>
+        <item quantity="other">%d omise</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d fișier pus la loc</item>
+        <item quantity="few">%d fișiere puse la loc</item>
+        <item quantity="other">%d de fișiere puse la loc</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">de ieri</item>
+        <item quantity="few">din ultimele %d zile</item>
+        <item quantity="other">din ultimele %d de zile</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">din ultima săptămână</item>
+        <item quantity="few">din ultimele %d săptămâni</item>
+        <item quantity="other">din ultimele %d de săptămâni</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">din ultima lună</item>
+        <item quantity="few">din ultimele %d luni</item>
+        <item quantity="other">din ultimele %d de luni</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">din ultimul an</item>
+        <item quantity="few">din ultimii %d ani</item>
+        <item quantity="other">din ultimii %d de ani</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">mai vechi de %d zi</item>
+        <item quantity="few">mai vechi de %d zile</item>
+        <item quantity="other">mai vechi de %d de zile</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">mai vechi de %d săptămână</item>
+        <item quantity="few">mai vechi de %d săptămâni</item>
+        <item quantity="other">mai vechi de %d de săptămâni</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">mai vechi de %d lună</item>
+        <item quantity="few">mai vechi de %d luni</item>
+        <item quantity="other">mai vechi de %d de luni</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">mai vechi de %d an</item>
+        <item quantity="few">mai vechi de %d ani</item>
+        <item quantity="other">mai vechi de %d de ani</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">primul fișier</item>
+        <item quantity="few">primele %d fișiere</item>
+        <item quantity="other">primele %d de fișiere</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Modificate în ultima zi</item>
+        <item quantity="few">Modificate în ultimele %d zile</item>
+        <item quantity="other">Modificate în ultimele %d de zile</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Modificate în ultima săptămână</item>
+        <item quantity="few">Modificate în ultimele %d săptămâni</item>
+        <item quantity="other">Modificate în ultimele %d de săptămâni</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Modificate în ultima lună</item>
+        <item quantity="few">Modificate în ultimele %d luni</item>
+        <item quantity="other">Modificate în ultimele %d de luni</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Modificate în ultimul an</item>
+        <item quantity="few">Modificate în ultimii %d ani</item>
+        <item quantity="other">Modificate în ultimii %d de ani</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Doar cel mai mare</item>
+        <item quantity="few">Doar cele mai mari %d fișiere</item>
+        <item quantity="other">Doar cele mai mari %d de fișiere</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Doar cel mai vechi</item>
+        <item quantity="few">Doar cele mai vechi %d fișiere</item>
+        <item quantity="other">Doar cele mai vechi %d de fișiere</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Doar cel mai mic</item>
+        <item quantity="few">Doar cele mai mici %d fișiere</item>
+        <item quantity="other">Doar cele mai mici %d de fișiere</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Doar cel mai nou</item>
+        <item quantity="few">Doar cele mai noi %d fișiere</item>
+        <item quantity="other">Doar cele mai noi %d de fișiere</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d fișier modificat după previzualizare și lăsat intact</item>
+        <item quantity="few">%d fișiere modificate după previzualizare și lăsate intacte</item>
+        <item quantity="other">%d de fișiere modificate după previzualizare și lăsate intacte</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d fișier · %2$s</item>
+        <item quantity="few">%1$,d fișiere · %2$s</item>
+        <item quantity="other">%1$,d de fișiere · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">Încă %d dosar</item>
+        <item quantity="few">Încă %d dosare</item>
+        <item quantity="other">Încă %d de dosare</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d dosar</item>
+        <item quantity="few">%,d dosare</item>
+        <item quantity="other">%,d de dosare</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d fișier</item>
+        <item quantity="few">%,d fișiere</item>
+        <item quantity="other">%,d de fișiere</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">fișier</item>
+        <item quantity="few">fișiere</item>
+        <item quantity="other">de fișiere</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d tip cu pondere mai mică</item>
+        <item quantity="few">%d tipuri cu pondere mai mică</item>
+        <item quantity="other">%d de tipuri cu pondere mai mică</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Muți %1$d dosar gol în coșul de gunoi?</item>
+        <item quantity="few">Muți %1$d dosare goale în coșul de gunoi?</item>
+        <item quantity="other">Muți %1$d de dosare goale în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Ștergi definitiv %1$d dosar gol? Acțiunea nu poate fi anulată.</item>
+        <item quantity="few">Ștergi definitiv %1$d dosare goale? Acțiunea nu poate fi anulată.</item>
+        <item quantity="other">Ștergi definitiv %1$d de dosare goale? Acțiunea nu poate fi anulată.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d melodie</item>
+        <item quantity="few">%d melodii</item>
+        <item quantity="other">%d de melodii</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d selectată</item>
+        <item quantity="few">%d selectate</item>
+        <item quantity="other">%d selectate</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d setare găsită</item>
+        <item quantity="few">%d setări găsite</item>
+        <item quantity="other">%d de setări găsite</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Selectează un fișier</item>
+        <item quantity="few">Selectează fișiere</item>
+        <item quantity="other">Selectează fișiere</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Selectează un dosar</item>
+        <item quantity="few">Selectează dosare</item>
+        <item quantity="other">Selectează dosare</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d element ascuns</item>
+        <item quantity="few">%1$,d elemente ascunse</item>
+        <item quantity="other">%1$,d de elemente ascunse</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d element ascuns din listă</item>
+        <item quantity="few">%1$,d elemente ascunse din listă</item>
+        <item quantity="other">%1$,d de elemente ascunse din listă</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d element</item>
+        <item quantity="few">%1$,d elemente</item>
+        <item quantity="other">%1$,d de elemente</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d imagine</item>
+        <item quantity="few">%1$d imagini</item>
+        <item quantity="other">%1$d de imagini</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Acum %1$d an</item>
+        <item quantity="few">Acum %1$d ani</item>
+        <item quantity="other">Acum %1$d de ani</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="few">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d fișier va fi criptat și eliminat din dosarul său. Va exista apoi doar în seiful de pe acest dispozitiv. Restaurează-l înainte de a dezinstala Ordo.</item>
+        <item quantity="few">%1$d fișiere vor fi criptate și eliminate din dosarele lor. Vor exista apoi doar în seiful de pe acest dispozitiv. Restaurează-le înainte de a dezinstala Ordo.</item>
+        <item quantity="other">%1$d de fișiere vor fi criptate și eliminate din dosarele lor. Vor exista apoi doar în seiful de pe acest dispozitiv. Restaurează-le înainte de a dezinstala Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d fișier, doar cu parolă</item>
+        <item quantity="few">%1$d fișiere, doar cu parolă</item>
+        <item quantity="other">%1$d de fișiere, doar cu parolă</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d fișier salvat în copia de rezervă (%2$s)</item>
+        <item quantity="few">%1$d fișiere salvate în copia de rezervă (%2$s)</item>
+        <item quantity="other">%1$d de fișiere salvate în copia de rezervă (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d fișier nu a putut fi salvat și lipsește din copia de rezervă:\n%2$s</item>
+        <item quantity="few">%1$d fișiere nu au putut fi salvate și lipsesc din copia de rezervă:\n%2$s</item>
+        <item quantity="other">%1$d de fișiere nu au putut fi salvate și lipsesc din copia de rezervă:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d fișier · %2$s</item>
+        <item quantity="few">%1$d fișiere · %2$s</item>
+        <item quantity="other">%1$d de fișiere · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Copia de rezervă conține și %1$d fișier din seif. A fost omis deoarece seiful nu a fost deblocat. Restaurează din nou copia de rezervă și deblochează seiful pentru a-l recupera.</item>
+        <item quantity="few">Copia de rezervă conține și %1$d fișiere din seif. Au fost omise deoarece seiful nu a fost deblocat. Restaurează din nou copia de rezervă și deblochează seiful pentru a le recupera.</item>
+        <item quantity="other">Copia de rezervă conține și %1$d de fișiere din seif. Au fost omise deoarece seiful nu a fost deblocat. Restaurează din nou copia de rezervă și deblochează seiful pentru a le recupera.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Copia de rezervă conține și %1$d fișier din seif. Acesta va reveni în seif, criptat pentru acest dispozitiv. Ordo îți cere mai întâi să deblochezi seiful. Poți restaura și doar celelalte fișiere.</item>
+        <item quantity="few">Copia de rezervă conține și %1$d fișiere din seif. Acestea vor reveni în seif, criptate pentru acest dispozitiv. Ordo îți cere mai întâi să deblochezi seiful. Poți restaura și doar celelalte fișiere.</item>
+        <item quantity="other">Copia de rezervă conține și %1$d de fișiere din seif. Acestea vor reveni în seif, criptate pentru acest dispozitiv. Ordo îți cere mai întâi să deblochezi seiful. Poți restaura și doar celelalte fișiere.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d fișier a revenit în seif.</item>
+        <item quantity="few">%1$d fișiere au revenit în seif.</item>
+        <item quantity="other">%1$d de fișiere au revenit în seif.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Muți %1$d element în coșul de gunoi?</item>
+        <item quantity="few">Muți %1$d elemente în coșul de gunoi?</item>
+        <item quantity="other">Muți %1$d de elemente în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Ștergi definitiv %1$d element? Acțiunea nu poate fi anulată.</item>
+        <item quantity="few">Ștergi definitiv %1$d elemente? Acțiunea nu poate fi anulată.</item>
+        <item quantity="other">Ștergi definitiv %1$d de elemente? Acțiunea nu poate fi anulată.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Ștergi definitiv %1$d element din coșul de gunoi? Acțiunea nu poate fi anulată.</item>
+        <item quantity="few">Ștergi definitiv toate cele %1$d elemente din coșul de gunoi? Acțiunea nu poate fi anulată.</item>
+        <item quantity="other">Ștergi definitiv toate cele %1$d de elemente din coșul de gunoi? Acțiunea nu poate fi anulată.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d fișier a fost restaurat sub un nume nou, deoarece numele inițial era deja folosit.</item>
+        <item quantity="few">%1$d fișiere au fost restaurate sub nume noi, deoarece numele inițiale erau deja folosite.</item>
+        <item quantity="other">%1$d de fișiere au fost restaurate sub nume noi, deoarece numele inițiale erau deja folosite.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d copie · poți elibera %2$s</item>
+        <item quantity="few">%1$d copii · poți elibera %2$s</item>
+        <item quantity="other">%1$d de copii · poți elibera %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Muți %1$d fișier (%2$s) în coșul de gunoi?</item>
+        <item quantity="few">Muți %1$d fișiere (%2$s) în coșul de gunoi?</item>
+        <item quantity="other">Muți %1$d de fișiere (%2$s) în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Ștergi definitiv %1$d fișier (%2$s)? Nu poți anula această acțiune.</item>
+        <item quantity="few">Ștergi definitiv %1$d fișiere (%2$s)? Nu poți anula această acțiune.</item>
+        <item quantity="other">Ștergi definitiv %1$d de fișiere (%2$s)? Nu poți anula această acțiune.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d aplicație</item>
+        <item quantity="few">%1$d aplicații</item>
+        <item quantity="other">%1$d de aplicații</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d rezultat</item>
+        <item quantity="few">%1$d rezultate</item>
+        <item quantity="other">%1$d de rezultate</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d fișier copiat.</item>
+        <item quantity="few">%1$,d fișiere copiate.</item>
+        <item quantity="other">%1$,d de fișiere copiate.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d fișier mutat.</item>
+        <item quantity="few">%1$,d fișiere mutate.</item>
+        <item quantity="other">%1$,d de fișiere mutate.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d fișier extras.</item>
+        <item quantity="few">%1$,d fișiere extrase.</item>
+        <item quantity="other">%1$,d de fișiere extrase.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d fișier arhivat.</item>
+        <item quantity="few">%1$,d fișiere arhivate.</item>
+        <item quantity="other">%1$,d de fișiere arhivate.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d element omis.</item>
+        <item quantity="few">%1$,d elemente omise.</item>
+        <item quantity="other">%1$,d de elemente omise.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d nume adaptat, deoarece unele caractere nu sunt permise acolo.</item>
+        <item quantity="few">%1$,d nume adaptate, deoarece unele caractere nu sunt permise acolo.</item>
+        <item quantity="other">%1$,d de nume adaptate, deoarece unele caractere nu sunt permise acolo.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Ștergi definitiv %1$d copie?</item>
+        <item quantity="few">Ștergi definitiv %1$d copii?</item>
+        <item quantity="other">Ștergi definitiv %1$d de copii?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Muți %1$d copie în coșul de gunoi?</item>
+        <item quantity="few">Muți %1$d copii în coșul de gunoi?</item>
+        <item quantity="other">Muți %1$d de copii în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Ștergi %1$d copie?</item>
+        <item quantity="few">Ștergi %1$d copii?</item>
+        <item quantity="other">Ștergi %1$d de copii?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">și încă %1$d</item>
+        <item quantity="few">și încă %1$d</item>
+        <item quantity="other">și încă %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d copie ștearsă. Rămâne câte una în fiecare grup.</item>
+        <item quantity="few">%1$d copii șterse. Rămâne câte una în fiecare grup.</item>
+        <item quantity="other">%1$d de copii șterse. Rămâne câte una în fiecare grup.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d copie ștearsă, dintre care %2$d definitiv. Rămâne câte una în fiecare grup.</item>
+        <item quantity="few">%1$d copii șterse, dintre care %2$d definitiv. Rămâne câte una în fiecare grup.</item>
+        <item quantity="other">%1$d de copii șterse, dintre care %2$d definitiv. Rămâne câte una în fiecare grup.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d text</item>
+        <item quantity="few">%d texte</item>
+        <item quantity="other">%d de texte</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d element mutat în coșul de gunoi</item>
+        <item quantity="few">%1$d elemente mutate în coșul de gunoi</item>
+        <item quantity="other">%1$d de elemente mutate în coșul de gunoi</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="few">%1$d sezoane</item>
+        <item quantity="other">%1$d de sezoane</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d episod</item>
+        <item quantity="few">%1$d episoade</item>
+        <item quantity="other">%1$d de episoade</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d selectat</item>
+        <item quantity="few">%1$d selectate</item>
+        <item quantity="other">%1$d selectate</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Muți %1$d videoclip în coșul de gunoi?</item>
+        <item quantity="few">Muți %1$d videoclipuri în coșul de gunoi?</item>
+        <item quantity="other">Muți %1$d de videoclipuri în coșul de gunoi?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Ștergi %1$d videoclip?</item>
+        <item quantity="few">Ștergi %1$d videoclipuri?</item>
+        <item quantity="other">Ștergi %1$d de videoclipuri?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android reduce numărul de canale la %2$d</item>
+        <item quantity="few">%1$s → Android reduce numărul de canale la %2$d</item>
+        <item quantity="other">%1$s → Android reduce numărul de canale la %2$d</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s la %2$s Hz: ritm uniform pentru %3$s dintre cadre (%4$d vsync/cadru, total cadre: %5$d)</item>
+        <item quantity="few">%1$s la %2$s Hz: ritm uniform pentru %3$s dintre cadre (%4$d vsync/cadru, total cadre: %5$d)</item>
+        <item quantity="other">%1$s la %2$s Hz: ritm uniform pentru %3$s dintre cadre (%4$d vsync/cadru, total cadre: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer în ultima secundă</item>
+        <item quantity="few">%1$s ms · %2$s ms, %3$d buffere în ultima secundă</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d de buffere în ultima secundă</item>
+    </plurals>
+</resources>

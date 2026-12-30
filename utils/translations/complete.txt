@@ -1,3 +1,4 @@
 bn es fr hi id ja pt ru
 tr it pl ko
 nl uk ar vi
+pt-rPT cs ro el

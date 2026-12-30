@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">από %1$s</string>
+    <string name="about_developer_role">Προγραμματιστής · GitHub</string>
+    <string name="ai_open">Δώστε μια εντολή στο Ordo</string>
+    <string name="ai_title">Τι θέλετε να κάνει το Ordo;</string>
+    <string name="ai_subtitle">Πληκτρολογήστε ή υπαγορεύστε μια εντολή. Το Ordo σάς δείχνει τα πάντα πριν γίνει οποιαδήποτε αλλαγή.</string>
+    <string name="ai_hint">π.χ. MP3s from Download to Music</string>
+    <string name="ai_send">Αποστολή</string>
+    <string-array name="ai_thinking">
+        <item>Ανάγνωση εντολής…</item>
+        <item>Σχεδιασμός βημάτων…</item>
+        <item>Σχεδόν έτοιμο…</item>
+    </string-array>
+    <string name="ai_finding_files">Εύρεση αρχείων…</string>
+    <string name="ai_action_move">Μετακίνηση</string>
+    <string name="ai_action_copy">Αντιγραφή</string>
+    <string name="ai_action_delete">Μεταφορά στον κάδο</string>
+    <string name="ai_action_organize">Τακτοποίηση</string>
+    <string name="ai_route_from_to">Από %1$s σε %2$s</string>
+    <string name="ai_route_from">Από %1$s</string>
+    <string name="ai_route_by_type">Ταξινόμηση του %1$s σε φακέλους ανά τύπο</string>
+    <string name="ai_route_by_month">Ταξινόμηση του %1$s σε φακέλους ανά μήνα</string>
+    <string name="ai_internal_storage">Εσωτερικός χώρος αποθήκευσης</string>
+    <string name="ai_note_trash">Μεταφέρεται στον κάδο και μπορεί να επαναφερθεί εντός %d ημερών.</string>
+    <string name="ai_note_trash_never">Μεταφέρεται στον κάδο και παραμένει εκεί μέχρι να τον αδειάσετε.</string>
+    <string name="ai_note_new_folder">Θα δημιουργηθεί ο φάκελος «%s».</string>
+    <string name="ai_edit">Αλλαγή</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Το όνομα περιέχει «%s»</string>
+    <string name="ai_filter_larger">Μεγαλύτερα από %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Μόνο τα επιπλέον αντίγραφα (διατηρείται το πρωτότυπο)</string>
+    <string name="ai_large_delete_text">Από %1$s, συνολικά %2$s. Πρόκειται για διαγραφή μεγάλου όγκου δεδομένων. Βεβαιωθείτε ότι αυτό θέλετε.</string>
+    <string name="ai_kind_audio">Ήχος</string>
+    <string name="ai_kind_video">Βίντεο</string>
+    <string name="ai_kind_image">Εικόνες</string>
+    <string name="ai_kind_document">Έγγραφα</string>
+    <string name="ai_kind_archive">Συμπιεσμένα αρχεία</string>
+    <string name="ai_kind_other">Άλλα</string>
+    <string name="ai_ask_source">Ποιον φάκελο εννοείτε;</string>
+    <string name="ai_ask_destination">Ποιος είναι ο φάκελος προορισμού;</string>
+    <string name="ai_ask_text">Επιλέξτε έναν φάκελο ή προσθέστε τον στην εντολή σας.</string>
+    <string name="ai_refused_unsupported_title">Το Ordo δεν μπορεί ακόμη να το κάνει αυτό</string>
+    <string name="ai_refused_unsupported_text">Το Ordo μπορεί να μετακινεί, να αντιγράφει, να τακτοποιεί και να μεταφέρει αρχεία στον κάδο.</string>
+    <string name="ai_refused_delete_title">Καλύτερα να σας ρωτήσουμε πρώτα</string>
+    <string name="ai_refused_delete_text">Θέλετε να διαγράψετε αρχεία; Δηλώστε το ρητά, π.χ. «Delete …».</string>
+    <string name="ai_refused_protected_title">Αυτός ο φάκελος προστατεύεται</string>
+    <string name="ai_refused_protected_text">Οι φάκελοι συστήματος, οι κρυφοί φάκελοι και οι φωτογραφίες της κάμεράς σας παραμένουν ανέπαφα. Αναφέρετε ρητά την κάμερα αν την εννοείτε.</string>
+    <string name="ai_refused_trash_off_title">Ο κάδος είναι απενεργοποιημένος</string>
+    <string name="ai_refused_trash_off_text">Το Ordo διαγράφει αρχεία μόνο μεταφέροντάς τα στον κάδο. Ενεργοποιήστε τον πρώτα στις ρυθμίσεις.</string>
+    <string name="ai_no_files_title">Δεν βρέθηκαν αρχεία που ταιριάζουν</string>
+    <string name="ai_no_files_text">Κανένα αρχείο στο %s δεν αντιστοιχεί στην εντολή σας.</string>
+    <string name="ai_undo">Αναίρεση</string>
+    <string name="ai_setup_title">Ρύθμιση του Ordo AI</string>
+    <string name="ai_setup_subtitle">Δώστε εντολές με δικά σας λόγια. Το Ordo δημιουργεί ένα σχέδιο ενεργειών που εγκρίνετε εσείς.</string>
+    <string name="ai_setup_privacy">Λειτουργεί εξ ολοκλήρου στο τηλέφωνό σας. Τα αρχεία και οι εντολές σας δεν φεύγουν ποτέ από τη συσκευή.</string>
+    <string name="ai_check_ram">Μνήμη: %1$s (απαιτούνται %2$s)</string>
+    <string name="ai_check_space">Ελεύθερος χώρος: %1$s (απαιτούνται %2$s)</string>
+    <string name="ai_needs_more_memory">Η συσκευή σας διαθέτει %1$s μνήμης (RAM), αλλά απαιτούνται τουλάχιστον %2$s.</string>
+    <string name="ai_needs_instead">Η εύρεση, η ταξινόμηση και η εκκαθάριση αρχείων στο Ordo λειτουργούν και χωρίς AI.</string>
+    <string name="ai_needs_free_memory">Αυτή τη στιγμή υπάρχουν μόνο %1$s ελεύθερης μνήμης και το AI χρειάζεται περίπου %2$s. Κλείστε άλλες εφαρμογές και δοκιμάστε ξανά.</string>
+    <string name="ai_check_device_ok">Επεξεργαστής 64-bit</string>
+    <string name="ai_check_device_bad">Απαιτείται επεξεργαστής 64-bit</string>
+    <string name="ai_check_device_old">Απαιτείται νεότερος επεξεργαστής</string>
+    <string name="ai_setup_download">Λήψη AI μέσω Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Αυτό το τηλέφωνο δεν υποστηρίζει το Ordo AI</string>
+    <string name="ai_setup_retry">Επανάληψη λήψης</string>
+    <string name="ai_download_progress">%1$s από %2$s · %3$d %% · συνεχίζεται στο παρασκήνιο</string>
+    <string name="ai_download_paused">Σε παύση – αναμονή σύνδεσης</string>
+    <string name="ai_download_failed">Η λήψη διακόπηκε. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
+    <string name="ai_verifying">Έλεγχος λήψης…</string>
+    <string name="ai_verify_failed">Τα δεδομένα λήψης ήταν κατεστραμμένα και διαγράφηκαν. Δοκιμάστε ξανά.</string>
+    <string name="ai_ready">Όλα έτοιμα. Δώστε την πρώτη σας εντολή.</string>
+    <string name="ai_starting">Εκκίνηση του AI…</string>
+    <string name="ai_start_failed_title">Αποτυχία εκκίνησης του AI</string>
+    <string name="ai_start_failed_text">Κλείστε άλλες εφαρμογές για να ελευθερώσετε μνήμη και δοκιμάστε ξανά.</string>
+    <string name="ai_retry">Νέα προσπάθεια</string>
+    <string name="ai_phase_download">Βήμα 2 από 3 · Λήψη</string>
+    <string name="ai_phase_verify">Βήμα 3 από 3 · Έλεγχος ασφαλείας</string>
+    <string name="ai_phase_ready">Έτοιμο</string>
+    <string name="ai_download_progress_rate">%1$s από %2$s · %3$s/s · χρόνος που απομένει: %4$s</string>
+    <string name="ai_download_starting">Σύνδεση…</string>
+    <string name="ai_running">Το Ordo εκτελεί το σχέδιο…</string>
+    <string name="ai_interrupted_title">Η τελευταία εντολή διακόπηκε</string>
+    <string name="ai_interrupted_text">Ορισμένα αρχεία ενδέχεται να έχουν ήδη μετακινηθεί ή αντιγραφεί. Ελέγξτε τους φακέλους πριν εκτελέσετε ξανά μια εντολή.</string>
+    <string name="ai_ask_which">Υπάρχουν πολλοί φάκελοι με αυτό το όνομα. Ποιον εννοείτε;</string>
+    <string name="ai_check_passed">πληρούται</string>
+    <string name="ai_check_failed">δεν πληρούται</string>
+    <string name="ai_download_no_space">Ανεπαρκής ελεύθερος χώρος. Ελευθερώστε χώρο και δοκιμάστε ξανά.</string>
+    <string name="ai_download_waiting_wifi">Αναμονή για Wi-Fi</string>
+    <string name="ai_mobile_data">Λήψη μέσω δεδομένων κινητής</string>
+    <string name="ai_remove_title">Αφαίρεση μοντέλου AI</string>
+    <string name="ai_remove_text">Θα ελευθερωθούν %s. Μπορείτε να το κατεβάσετε ξανά ανά πάσα στιγμή.</string>
+    <string name="ai_remove_confirm">Αφαίρεση</string>
+    <string name="ai_removed">Το μοντέλο AI αφαιρέθηκε</string>
+    <string name="ai_show_files">Αρχεία</string>
+    <string name="ai_show_extension">Αρχεία %s</string>
+    <string name="ai_show_larger">πάνω από %1$d %2$s</string>
+    <string name="ai_show_today">από σήμερα</string>
+    <string name="ai_show_named">με όνομα «%s»</string>
+    <string name="ai_show_word">με «%s»</string>
+    <string name="ai_show_in">στον φάκελο %s</string>
+    <string name="ai_show_largest_first">πρώτα τα μεγαλύτερα</string>
+    <string name="ai_show_newest_first">πρώτα τα νεότερα</string>
+    <string name="ai_show_text_note">Προς το παρόν, η αναζήτηση σε αρχεία PDF και Office γίνεται μόνο βάσει ονόματος.</string>
+    <string name="ai_show_capped">Υπάρχουν πολλά αρχεία. Το Ordo διέκοψε την αναζήτηση και εμφανίζει μόνο μέρος των αποτελεσμάτων.</string>
+    <string name="ai_hint_title">Το Ordo δεν μπορεί ακόμη να το γνωρίζει</string>
+    <string name="ai_hint_opened">Δεν μπορώ να δω πότε ανοίξατε ένα αρχείο για τελευταία φορά. Μπορώ να σας δείξω αρχεία που δεν έχουν αλλάξει εδώ και έναν μήνα.</string>
+    <string name="ai_hint_opened_action">Εμφάνιση αμετάβλητων αρχείων</string>
+    <string name="ai_hint_work">Δεν γνωρίζω ποια αρχεία αφορούν την εργασία σας. Πείτε μου μια λέξη από το όνομα ή το κείμενο, π.χ. την επωνυμία της εταιρείας.</string>
+    <string name="ai_hint_conversation">Δεν θυμάμαι ακόμη προηγούμενες εντολές. Πείτε μου ακριβώς ποια αρχεία εννοείτε.</string>
+    <string name="ai_hint_searched">Δεν διατηρώ ιστορικό αναζητήσεων. Πείτε μου μια λέξη από το όνομα του αρχείου.</string>
+    <string name="ai_hint_habit">Δεν μαθαίνω ακόμη τις συνήθειές σας. Πείτε μου πώς να ταξινομήσω τα αρχεία, π.χ. κατά τύπο ή μήνα.</string>
+    <string name="ai_hint_dismiss">Πατήστε για νέα εντολή</string>
+    <string name="ai_filter_word">Περιέχει «%s»</string>
+    <string name="ai_filter_today">Τροποποίηση σήμερα</string>
+    <string name="ai_net_ask_title">Μια διευκρίνιση</string>
+    <string name="ai_net_ask_refine">Τροποποιήστε την παραπάνω εντολή και στείλτε την ξανά.</string>
+    <string name="ai_net_ask_model">Ποια αρχεία εννοείτε; Προσδιορίστε, για παράδειγμα, τον φάκελο ή μια χρονική περίοδο.</string>
+    <string name="ai_net_ask_no_source">Ποιον φάκελο να χρησιμοποιήσω; Αναφέρετε το όνομά του, π.χ. «from Download».</string>
+    <string name="ai_net_ask_no_dest">Ποιος είναι ο φάκελος προορισμού; Γράψτε, π.χ., «to Documents».</string>
+    <string name="ai_net_ask_ambiguous_folder">Βρέθηκαν αρκετοί φάκελοι που ταιριάζουν: %1$s. Ποιον εννοείτε;</string>
+    <string name="ai_net_ask_unknown_folder">Δεν βρίσκω φάκελο με όνομα «%1$s». Πώς ονομάζεται ακριβώς;</string>
+    <string name="ai_net_ask_uncovered">Τι εννοείτε με το «%1$s»; Αν περιλαμβάνεται στο όνομα του αρχείου, γράψτε «with %1$s in the name».</string>
+    <string name="ai_net_ask_no_reading">Δεν βρίσκω κανένα αρχείο για το «%1$s». Περιλαμβάνεται στο όνομα του αρχείου; Διαφορετικά, προσδιορίστε τον φάκελο ή μια χρονική περίοδο.</string>
+    <string name="ai_net_ask_without">Συνέχεια χωρίς %1$s</string>
+    <string name="ai_net_left_out">Παρέλειψα το %1$s. Ελέγξτε τα αρχεία.</string>
+    <string name="ai_net_ask_exception">Θέλετε να μείνουν ορισμένα αρχεία ως έχουν; Καταλαβαίνω την εξαίρεση μόνο με τη λέξη «except», π.χ. «Delete all PDFs in Download except Invoice».</string>
+    <string name="ai_net_ask_vague_time">Τι εννοείτε με το «%1$s»; Προσδιορίστε το, π.χ. «older than a year».</string>
+    <string name="ai_net_ask_vague_size">Τι μέγεθος εννοείτε με το «%1$s»; Γράψτε, π.χ., «larger than 100 MB».</string>
+    <string name="ai_net_refuse_memory">Δεν θυμάμαι προηγούμενες εντολές ή αναζητήσεις. Πείτε μου ακριβώς ποια αρχεία εννοείτε.</string>
+    <string name="ai_net_refuse_archive">Δεν μπορώ ακόμη να συμπιέσω ή να αποσυμπιέσω αρχεία.</string>
+    <string name="ai_net_refuse_convert">Δεν μπορώ να μετατρέψω ή να συγχωνεύσω αρχεία.</string>
+    <string name="ai_net_refuse_rename">Δεν μπορώ ακόμη να μετονομάσω αρχεία μέσω εντολής. Πατήστε παρατεταμένα το αρχείο και επιλέξτε «Μετονομασία».</string>
+    <string name="ai_net_refuse_share">Δεν μπορώ να κάνω κοινή χρήση ή αποστολή αρχείων μέσω εντολής. Πατήστε παρατεταμένα το αρχείο και επιλέξτε «Κοινή χρήση».</string>
+    <string name="ai_net_refuse_open">Δεν μπορώ να ανοίξω, να αναπαραγάγω ή να εκτυπώσω αρχεία μέσω εντολής. Μπορώ να σας δείξω το αρχείο και αρκεί να το πατήσετε.</string>
+    <string name="ai_net_refuse_restore">Δεν μπορώ να επαναφέρω αρχεία μέσω εντολής. Όσα διαγράψατε βρίσκονται στον Κάδο, όπου μπορείτε να τα επαναφέρετε.</string>
+    <string name="ai_net_refuse_edit">Δεν μπορώ να επεξεργαστώ αρχεία.</string>
+    <string name="ai_show_between">%1$s έως %2$s</string>
+    <string name="ai_show_since">από %1$s</string>
+    <string name="ai_show_until">έως %1$s</string>
+    <string name="ai_show_min_size">από %1$s</string>
+    <string name="ai_show_max_size">έως %1$s</string>
+    <string name="ai_show_terms">με «%1$s»</string>
+    <string name="ai_show_without">χωρίς %1$s</string>
+    <string name="ai_show_oldest_first">πρώτα τα παλαιότερα</string>
+    <string name="ai_show_smallest_first">πρώτα τα μικρότερα</string>
+    <string name="ai_download_not_published">Το πρόσθετο για εντολές AI δεν είναι ακόμη διαθέσιμο. Θα κυκλοφορήσει σε μελλοντική ενημέρωση.</string>
+    <string name="ai_net_none">Το Ordo μπορεί να βρίσκει, να εμφανίζει, να μετακινεί, να αντιγράφει, να τακτοποιεί και να μεταφέρει αρχεία στον κάδο.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">Δεν βρήκα τίποτα με όλους τους όρους %1$s, οπότε αναζήτησα μόνο %2$s.</string>
+    <string name="ai_net_dropped_all">Δεν βρήκα τίποτα για %1$s, οπότε εμφανίζω όλα τα υπόλοιπα αποτελέσματα που ταιριάζουν.</string>
+    <string name="ai_net_count_warning">Ζητήσατε %1$d, αλλά βρήκα %2$d. Ελέγξτε προσεκτικά τη λίστα.</string>
+    <string name="ai_net_and">" και "</string>
+    <string name="analysis_usage_title">Χώρος αποθήκευσης</string>
+    <string name="analysis_usage_subtitle">%1$s από %2$s</string>
+    <string name="analysis_usage_center_label">σε χρήση</string>
+    <string name="analysis_kind_image">Εικόνες</string>
+    <string name="analysis_kind_audio">Ήχος</string>
+    <string name="analysis_kind_document">Έγγραφα</string>
+    <string name="analysis_kind_video">Βίντεο</string>
+    <string name="analysis_kind_apps">Αρχεία APK</string>
+    <string name="analysis_kind_other">Άλλα αρχεία</string>
+    <string name="analysis_kind_system">Σύστημα &amp; δεδομένα εφαρμογών</string>
+    <string name="analysis_kind_free">Ελεύθερος χώρος</string>
+    <string name="analysis_cleanup_title">Δυνατότητες εκκαθάρισης</string>
+    <string name="analysis_cleanup_headline">Μπορείτε να ελευθερώσετε %s με ασφάλεια</string>
+    <string name="analysis_cleanup_none">Δεν χρειάζεται εκκαθάριση. Όλα τακτοποιημένα!</string>
+    <string name="analysis_cleanup_duplicates">Διπλότυπα</string>
+    <string name="analysis_cleanup_large">Μεγάλα αρχεία</string>
+    <string name="analysis_cleanup_old">Αμετάβλητα για 6 μήνες</string>
+    <string name="analysis_cleanup_apks">Αρχεία APK</string>
+    <string name="analysis_cleanup_trash">Κάδος</string>
+    <string name="analysis_cleanup_thumbnails">Προσωρινή μνήμη μικρογραφιών</string>
+    <string name="analysis_cleanup_thumbnails_hint">Η συλλογή σας τις δημιουργεί ξανά όταν χρειάζεται</string>
+    <string name="analysis_cleanup_system_trash">Κάδος Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Διαγράφηκαν σε άλλες εφαρμογές. Το Android αδειάζει τον κάδο μετά από 30 ημέρες</string>
+    <string name="analysis_cleanup_empty_folders">Κενοί φάκελοι</string>
+    <string name="analysis_view">Προβολή</string>
+    <string name="analysis_suggestions_title">Προτάσεις</string>
+    <string name="analysis_suggestion_old_downloads">Λήψεις παλαιότερες από 6 μήνες</string>
+    <string name="analysis_suggestion_download_apks">Αρχεία APK στο «Download»</string>
+    <string name="analysis_preview">Προεπισκόπηση</string>
+    <string name="analysis_treemap_title">Κατανομή χώρου</string>
+    <string name="analysis_treemap_subtitle">Μεγαλύτεροι φάκελοι – πατήστε έναν για να τον ανοίξετε</string>
+    <string name="analysis_growth_title">Νέα αρχεία ανά μήνα</string>
+    <string name="analysis_growth_subtitle">Μέσος όρος %1$s τον μήνα · %2$s αυτόν τον μήνα</string>
+    <string name="analysis_kind_mine">Τα αρχεία σας</string>
+    <string name="analysis_cleanup_safe_none">Ελέγξτε αυτά τα αρχεία πριν τα διαγράψετε.</string>
+    <string name="analysis_cleanup_review">Για έλεγχο</string>
+    <string name="analysis_folder_apps">Αρχεία εφαρμογών (%s)</string>
+    <string name="analysis_folder_hidden">%s (κρυφός)</string>
+    <string name="analysis_usage_mine_hint">Φωτογραφίες, βίντεο, μουσική, λήψεις και όλα όσα αποθηκεύετε εσείς</string>
+    <string name="analysis_usage_system_hint">Το Android, οι εφαρμογές σας και τα δεδομένα τους</string>
+    <string name="analysis_usage_free_hint">Χώρος για νέες φωτογραφίες, εφαρμογές και ενημερώσεις</string>
+    <string name="analysis_open_folder">Άνοιγμα στη λίστα αρχείων</string>
+    <string name="analysis_share_of_files">%s των αρχείων σας</string>
+    <string name="analysis_share_of_folder">%1$s από %2$s</string>
+    <string name="analysis_files_subtitle">Πατήστε τον δακτύλιο για λεπτομέρειες ή μια γραμμή για τα αρχεία της</string>
+    <string name="analysis_scan_walking">Ανάγνωση χώρου αποθήκευσης</string>
+    <string name="analysis_scan_comparing">Αναζήτηση διπλοτύπων</string>
+    <string name="analysis_chart_show_each">Ξεχωριστή προβολή</string>
+    <string name="analysis_chart_all_types">Όλοι οι τύποι</string>
+    <string name="analysis_tile_loose">Μεμονωμένα αρχεία</string>
+    <string name="analysis_tile_direct">Αρχεία στο %s</string>
+    <string name="analysis_map_hint">Πατήστε ένα πλακίδιο για λεπτομέρειες</string>
+    <string name="cast_title">Αναπαραγωγή σε τηλεόραση</string>
+    <string name="cast_searching">Αναζήτηση τηλεοράσεων και ηχείων στο δίκτυο Wi-Fi…</string>
+    <string name="cast_none_found">Δεν βρέθηκε ακόμη τηλεόραση. Το τηλέφωνο και η τηλεόρασή σας πρέπει να είναι στο ίδιο δίκτυο Wi-Fi.</string>
+    <string name="cast_this_phone">Αυτό το τηλέφωνο</string>
+    <string name="cast_this_phone_summary">Αναπαραγωγή εδώ</string>
+    <string name="cast_connecting">Σύνδεση…</string>
+    <string name="cast_playing_here">Σε αναπαραγωγή</string>
+    <string name="cast_stop">Διακοπή μετάδοσης</string>
+    <string name="cast_chip">Αναπαραγωγή στο %1$s</string>
+    <string name="cast_chip_connecting">Σύνδεση με %1$s…</string>
+    <string name="cast_privacy">Το Ordo στέλνει σε αυτή την τηλεόραση το τραγούδι που αναπαράγεται, το εξώφυλλό του, αν υπάρχει, και τον τίτλο (ή το όνομα του αρχείου αν δεν υπάρχει τίτλος), καθώς και τον καλλιτέχνη, το άλμπουμ και τον αριθμό κομματιού, εφόσον περιλαμβάνονται στο αρχείο. Μόνο σε αυτή την τηλεόραση και μόνο κατά την αναπαραγωγή.</string>
+    <string name="cast_effects_note">Τα ηχητικά εφέ λειτουργούν μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="cast_error_connect">Αδυναμία σύνδεσης με %1$s.</string>
+    <string name="cast_error_identity">Η συσκευή %1$s δεν μπόρεσε να αποδείξει ότι είναι γνήσια συσκευή Cast, οπότε το Ordo δεν συνδέθηκε.</string>
+    <string name="cast_changed_title">Είναι πράγματι η συσκευή %1$s;</string>
+    <string name="cast_changed_message">Η συσκευή %1$s εμφανίζεται ως διαφορετική από την προηγούμενη φορά. Συνδεθείτε μόνο εάν την αντικαταστήσατε ή την επαναφέρατε.</string>
+    <string name="cast_changed_connect">Σύνδεση παρ’ όλα αυτά</string>
+    <string name="cast_unfamiliar">Διαφορετική συσκευή από πριν</string>
+    <string name="cast_error_lost">Η σύνδεση με τη συσκευή %1$s χάθηκε. Η μουσική σας είναι τώρα σε παύση σε αυτό το τηλέφωνο.</string>
+    <string name="music_recently_added">Πρόσφατες προσθήκες</string>
+    <string name="music_playing_from">Από «%1$s»</string>
+    <string name="music_play_on">Αναπαραγωγή σε</string>
+    <string name="music_output_system">Ακουστικά, Bluetooth, ηχείο</string>
+    <string name="music_curve_hint">Κρατήστε πατημένο ένα σημείο για λίγο και σύρετέ το</string>
+    <string name="music_tone_voices">Φωνές</string>
+    <string name="page_settings_appearance">Χρώματα, σκούρο θέμα, γλώσσα</string>
+    <string name="page_settings_launcher_icons">Εικονίδια εφαρμογής και χρώματα</string>
+    <string name="page_settings_storage">Τοποθεσίες και σελιδοδείκτες</string>
+    <string name="page_settings_trash">Διάρκεια διατήρησης διαγραμμένων αρχείων</string>
+    <string name="page_form_address">Διεύθυνση</string>
+    <string name="page_form_host">Διεύθυνση διακομιστή</string>
+    <string name="page_form_sign_in_with">Σύνδεση μέσω</string>
+    <string name="page_form_login">Στοιχεία σύνδεσης</string>
+    <string name="page_form_more">Περισσότερα</string>
+    <string name="page_form_connect">Σύνδεση</string>
+    <string name="page_form_save_unchecked">Αποθήκευση χωρίς έλεγχο</string>
+    <string name="page_storages_hint">Εδώ θα βρείτε όλα όσα μπορεί να ανοίξει το Ordo: τη συσκευή σας, κάρτες SD και διακομιστές, όπως το NAS του σπιτιού σας.</string>
+    <string name="page_bookmarks_hint">Φάκελοι που χρειάζεστε συχνά, π.χ. Τιμολόγια. Εμφανίζονται στο πλευρικό μενού.</string>
+    <string name="text_editor_unsaved">Μη αποθηκευμένο</string>
+    <string name="settings_pictures_start">Έναρξη με</string>
+    <string name="settings_pictures_start_last">Τελευταία προβολή</string>
+    <string name="settings_pictures_size">Μέγεθος εικόνων</string>
+    <string name="settings_pictures_size_small">Μικρό</string>
+    <string name="settings_pictures_size_normal">Κανονικό</string>
+    <string name="settings_pictures_size_large">Μεγάλο</string>
+    <string name="settings_pictures_hidden">Κρυφά άλμπουμ</string>
+    <string name="settings_pictures_hide">Απόκρυψη άλμπουμ</string>
+    <string name="settings_pictures_hidden_none">Εμφανίζονται όλα τα άλμπουμ</string>
+    <string name="settings_pictures_hidden_count">Κρυφά: %1$d</string>
+    <string name="settings_pictures_show_again">Πατήστε για επανεμφάνιση</string>
+    <string name="settings_pictures_hide_hint">Τα επιλεγμένα άλμπουμ αποκρύπτονται από το χρονολόγιο και τη λίστα άλμπουμ. Δεν διαγράφεται τίποτα: οι εικόνες παραμένουν διαθέσιμες στην αναζήτηση, στη διαχείριση αρχείων και σε άλλες εφαρμογές.</string>
+    <string name="gallery_all_hidden">Όλα τα άλμπουμ είναι κρυφά. Μπορείτε να τα εμφανίσετε ξανά στις ρυθμίσεις.</string>
+    <string name="settings_pictures_export">Εξαγόμενα αντίγραφα</string>
+    <string name="settings_pictures_strip_on">Το αντίγραφο δεν περιέχει στοιχεία για την τοποθεσία και τη συσκευή λήψης</string>
+    <string name="settings_pictures_strip_off">Το αντίγραφο διατηρεί τα στοιχεία τοποθεσίας και κάμερας</string>
+    <string name="headphones_title">Ακουστικά</string>
+    <string name="headphones_entry_summary">Ανενεργό · Εικονικός ήχος surround, πλούσιος ήχος σε χαμηλή ένταση, διόρθωση ακουστικών</string>
+    <string name="headphones_open">Άνοιγμα ρυθμίσεων ακουστικών</string>
+    <string name="headphones_virtual_surround">Εικονικός ήχος surround</string>
+    <string name="headphones_virtual_surround_summary">Ο ήχος 5.1 και 7.1 ακούγεται σαν να προέρχεται από ηχεία γύρω σας και όχι μέσα από το κεφάλι σας. Μόνο με ακουστικά και εφόσον το Android δεν εφαρμόζει ήδη χωρικό ήχο. Στη μουσική: από το επόμενο κομμάτι.</string>
+    <string name="headphones_virtual_surround_format">Εικονικός ήχος surround: ο ήχος %1$s ακούγεται σαν να προέρχεται από ηχεία γύρω σας</string>
+    <string name="headphones_calibration_title">Πόσο δυνατά παίζουν τα ακουστικά σας;</string>
+    <string name="headphones_calibration_summary">Προσαρμόζει τη λειτουργία «Πλούσιος ήχος σε χαμηλή ένταση» στα ακουστικά σας. Επιλέξτε «Πιο δυνατά» αν ακούγονται δυνατά ακόμη και σε χαμηλή ένταση.</string>
+    <string name="headphones_calibration_quieter">Πιο σιγά</string>
+    <string name="headphones_calibration_normal">Κανονικά</string>
+    <string name="headphones_calibration_louder">Πιο δυνατά</string>
+    <string name="headphones_correction_title">Διόρθωση ακουστικών</string>
+    <string name="headphones_correction_summary">Εξισορροπεί τον ήχο του μοντέλου σας βάσει μετρήσεων του AutoEq. Λειτουργεί μόνο με συνδεδεμένα ακουστικά.</string>
+    <string name="headphones_correction_search">Αναζήτηση μοντέλου, π.χ. HD 650</string>
+    <string name="headphones_correction_off">Απενεργοποίηση διόρθωσης</string>
+    <string name="headphones_correction_state">Διόρθωση: %1$s</string>
+    <string name="headphones_correction_source">Μετρήσεις από %1$s</string>
+    <string name="headphones_correction_selected">%1$s, επιλεγμένο</string>
+    <string name="headphones_correction_none">Δεν βρέθηκε μοντέλο</string>
+    <string name="headphones_correction_more">Εμφανίζονται %1$d από %2$d. Πληκτρολογήστε περισσότερους χαρακτήρες για λιγότερα αποτελέσματα.</string>
+    <string name="headphones_correction_count">%1$d μοντέλα</string>
+    <string name="home_storage_open">Άνοιγμα</string>
+    <string name="home_storage_analyze">Ανάλυση</string>
+    <string name="image_editor_title">Επεξεργασία εικόνας</string>
+    <string name="image_editor_crop">Περικοπή και περιστροφή</string>
+    <string name="image_editor_crop_tool">Περικοπή</string>
+    <string name="image_editor_light">Φως</string>
+    <string name="image_editor_color">Χρώμα</string>
+    <string name="image_editor_heal">Ρετούς</string>
+    <string name="image_editor_heal_description">Περάστε το πινέλο πάνω από μια ατέλεια για να την αφαιρέσετε</string>
+    <string name="image_editor_heal_limit_reached">Μπορείτε να διορθώσετε έως 64 ατέλειες.</string>
+    <string name="image_editor_curves">Καμπύλες</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Στιλ</string>
+    <string name="image_editor_strength">Ένταση</string>
+    <string name="image_editor_import_lut">Εισαγωγή</string>
+    <string name="image_editor_lut_import_error">Δεν ήταν δυνατή η εισαγωγή αυτού του στιλ .cube.</string>
+    <string name="image_editor_brush_point_budget_reached">Δεν χωρούν άλλες πινελιές εδώ.</string>
+    <string name="image_editor_look_warm">Θερμό</string>
+    <string name="image_editor_look_cool">Ψυχρό</string>
+    <string name="image_editor_look_faded">Ξεθωριασμένο</string>
+    <string name="image_editor_look_contrast">Αντίθεση+</string>
+    <string name="image_editor_look_mono">Ασπρόμαυρο</string>
+    <string name="image_editor_look_film">Φιλμ</string>
+    <string name="image_editor_look_none">Κανένα</string>
+    <string name="image_editor_save_look">Αποθήκευση στιλ</string>
+    <string name="image_editor_look_name">Όνομα</string>
+    <string name="image_editor_look_saved">Το στιλ αποθηκεύτηκε</string>
+    <string name="image_editor_look_save_error">Δεν ήταν δυνατή η αποθήκευση του στιλ.</string>
+    <string name="image_editor_look_options">Μετονομασία ή διαγραφή</string>
+    <string name="image_editor_look_delete_confirm">Διαγραφή του στιλ «%1$s»;</string>
+    <string name="image_editor_exposure">Έκθεση</string>
+    <string name="image_editor_contrast">Αντίθεση</string>
+    <string name="image_editor_levels">Επίπεδα</string>
+    <string name="image_editor_temperature">Θερμοκρασία</string>
+    <string name="image_editor_tint">Χρωματική χροιά</string>
+    <string name="image_editor_saturation">Κορεσμός</string>
+    <string name="image_editor_vibrance">Ζωντάνια</string>
+    <string name="image_editor_hue">Απόχρωση</string>
+    <string name="image_editor_lightness">Φωτεινότητα</string>
+    <string name="image_editor_straighten">Ευθυγράμμιση</string>
+    <string name="image_editor_rotate">Περιστροφή 90°</string>
+    <string name="image_editor_flip">Αναστροφή</string>
+    <string name="image_editor_free">Ελεύθερο</string>
+    <string name="image_editor_original">Αρχικό</string>
+    <string name="image_editor_compare">Σύγκριση πριν και μετά</string>
+    <string name="image_editor_edited">Επεξεργασμένο</string>
+    <string name="image_editor_undo">Αναίρεση</string>
+    <string name="image_editor_redo">Επανάληψη</string>
+    <string name="image_editor_reset_all">Επαναφορά όλων</string>
+    <string name="image_editor_panel_bottom">Πίνακας στο κάτω μέρος</string>
+    <string name="image_editor_tools">Εργαλεία</string>
+    <string name="image_editor_export_copy">Εξαγωγή αντιγράφου</string>
+    <string name="image_editor_leave_title">Αποθήκευση αλλαγών;</string>
+    <string name="image_editor_cancel">Ακύρωση</string>
+    <string name="image_editor_open">Άνοιγμα</string>
+    <string name="image_editor_exporting">Εξαγωγή εικόνας</string>
+    <string name="image_export_format">Μορφή</string>
+    <string name="image_export_auto">Αυτόματα (PNG για εικόνες PNG και εικόνες με διαφάνεια, αλλιώς JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Μέγεθος</string>
+    <string name="image_export_original_size">Αρχικό μέγεθος</string>
+    <string name="image_export_long_edge_4096">Μεγάλη πλευρά 4096 px</string>
+    <string name="image_export_long_edge_2048">Μεγάλη πλευρά 2048 px</string>
+    <string name="image_export_long_edge_1080">Μεγάλη πλευρά 1080 px</string>
+    <string name="image_export_strip_metadata">Αφαίρεση στοιχείων τοποθεσίας και κάμερας</string>
+    <string name="image_editor_exported">Το αντίγραφο εξήχθη</string>
+    <string name="image_editor_error">Δεν ήταν δυνατή η επεξεργασία της εικόνας.</string>
+    <string name="image_editor_source_missing">Η εικόνα δεν υπάρχει πλέον. Οι αλλαγές σας παραμένουν στην οθόνη επεξεργασίας, αλλά δεν μπορούν να αποθηκευτούν.</string>
+    <string name="image_editor_decrease">Μείωση: %1$s</string>
+    <string name="image_editor_increase">Αύξηση: %1$s</string>
+    <string name="image_editor_hsl_range">Εύρος απόχρωσης στις %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Ορισμένες αποθηκευμένες αλλαγές δεν μπορούν να εμφανιστούν.</string>
+    <string name="image_recipe_copy">Αντιγραφή ρυθμίσεων</string>
+    <string name="image_recipe_paste">Επικόλληση ρυθμίσεων</string>
+    <string name="image_recipe_include_crop_rotation">Εφαρμογή περικοπής και περιστροφής</string>
+    <string name="image_recipe_export_copies">Εξαγωγή και ως αντίγραφα</string>
+    <string name="image_recipe_paste_dialog_title">Επικόλληση ρυθμίσεων</string>
+    <string name="image_recipe_copied">Οι ρυθμίσεις αντιγράφηκαν</string>
+    <string name="image_recipe_copy_error">Αποτυχία αντιγραφής ρυθμίσεων</string>
+    <string name="image_recipe_batch_progress_title">Εφαρμογή ρυθμίσεων εικόνας</string>
+    <string name="image_recipe_batch_progress_format">%1$d από %2$d εικόνες</string>
+    <string name="image_recipe_batch_result_title">Οι ρυθμίσεις εικόνας εφαρμόστηκαν</string>
+    <string name="image_recipe_batch_result_summary">Ολοκληρώθηκαν: %1$d, παραλείφθηκαν: %2$d, απέτυχαν: %3$d</string>
+    <string name="image_recipe_read_error">Αδυναμία ανάγνωσης εικόνας</string>
+    <string name="image_recipe_decode_error">Αδυναμία ανοίγματος εικόνας</string>
+    <string name="image_recipe_saved_unreadable">Δεν είναι δυνατή η ανάγνωση των αποθηκευμένων αλλαγών</string>
+    <string name="image_editor_draft_unreadable">Δεν ήταν δυνατή η επαναφορά ορισμένων μη αποθηκευμένων αλλαγών.</string>
+    <string name="image_recipe_export_failed">Οι ρυθμίσεις εφαρμόστηκαν, αλλά το αντίγραφο δεν εξήχθη: %1$s</string>
+    <string name="image_editor_highlights">Φωτεινοί τόνοι</string>
+    <string name="image_editor_shadows">Σκιές</string>
+    <string name="image_editor_whites">Λευκά</string>
+    <string name="image_editor_blacks">Μαύρα</string>
+    <string name="image_editor_effects">Εφέ</string>
+    <string name="image_editor_vignette">Βινιέτα</string>
+    <string name="image_editor_grain">Κόκκος</string>
+    <string name="image_editor_sharpen">Όξυνση</string>
+    <string name="image_editor_vignette_midpoint">Μέσο σημείο</string>
+    <string name="image_editor_vignette_feather">Ομαλή μετάβαση</string>
+    <string name="image_editor_grain_size">Μέγεθος κόκκου</string>
+    <string name="image_editor_sharpen_radius">Ακτίνα</string>
+    <string name="image_editor_sharpen_masking">Μάσκα</string>
+    <string name="image_editor_detail">Λεπτομέρεια</string>
+    <string name="image_editor_noise_luminance">Μείωση θορύβου</string>
+    <string name="image_editor_noise_color">Μείωση χρωματικού θορύβου</string>
+    <string name="image_editor_grading">Χρωματική διαβάθμιση</string>
+    <string name="image_editor_midtones">Μεσαίοι τόνοι</string>
+    <string name="image_editor_grading_balance">Ισορροπία</string>
+    <string name="image_editor_grading_blend">Ανάμειξη</string>
+    <string name="image_editor_clarity">Ευκρίνεια</string>
+    <string name="image_editor_texture">Υφή</string>
+    <string name="image_editor_dehaze">Αφαίρεση ομίχλης</string>
+    <string name="image_editor_whole_picture">Ολόκληρη η εικόνα</string>
+    <string name="image_editor_layer_opacity">Αδιαφάνεια</string>
+    <string name="image_editor_layer_hide">Απόκρυψη</string>
+    <string name="image_editor_layer_show">Εμφάνιση</string>
+    <string name="image_editor_layer_hidden">Κρυφό</string>
+    <string name="image_editor_layer_up">Μετακίνηση προς τα πάνω</string>
+    <string name="image_editor_layer_down">Μετακίνηση προς τα κάτω</string>
+    <string name="image_editor_auto">Αυτόματο</string>
+    <string name="image_editor_histogram">Ιστόγραμμα</string>
+    <string name="image_editor_highlights_clipped">Αποκοπή φωτεινών τόνων: %1$s</string>
+    <string name="image_editor_shadows_clipped">Αποκοπή σκιών: %1$s</string>
+    <string name="image_viewer_share_which">Ποια έκδοση θέλετε να κοινοποιήσετε;</string>
+    <string name="image_viewer_share_preparing">Προετοιμασία επεξεργασμένης εικόνας</string>
+    <string name="image_viewer_share_edited_error">Δεν ήταν δυνατή η κοινή χρήση της επεξεργασμένης εικόνας.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">Επιλογή με πάτημα</string>
+    <string name="image_editor_ai_subject">Εντοπισμός θέματος</string>
+    <string name="image_editor_ai_erase">Αφαίρεση αντικειμένου</string>
+    <string name="image_editor_ai_upscale">Μεγέθυνση ×4</string>
+    <string name="image_editor_ai_tap_hint">Πατήστε ό,τι θέλετε να διατηρήσετε. Κάθε πάτημα επεκτείνει την επιλογή.</string>
+    <string name="image_editor_ai_subject_hint">Εντοπίζει το κύριο θέμα της εικόνας.</string>
+    <string name="image_editor_ai_quick_instead">Εδώ χρησιμοποιείται η γρήγορη έκδοση.</string>
+    <string name="image_editor_ai_erase_hint">Καλύψτε με το πινέλο ό,τι θέλετε να αφαιρέσετε.</string>
+    <string name="image_editor_ai_quality">Μέγιστη ποιότητα</string>
+    <string name="image_editor_ai_upscale_hint">Μεγεθύνει την εικόνα 4×, έως 32 megapixel.</string>
+    <string name="image_editor_ai_save_cutout">Απομόνωση</string>
+    <string name="image_editor_ai_clear">Εκκαθάριση</string>
+    <string name="image_editor_ai_erase_run">Αφαίρεση</string>
+    <string name="image_editor_ai_upscale_run">Μεγέθυνση</string>
+    <string name="image_editor_ai_saving_cutout">Απομόνωση σε εξέλιξη</string>
+    <string name="image_editor_ai_failed">Το εργαλείο AI δεν ολοκλήρωσε την επεξεργασία. Η εικόνα σας παραμένει αμετάβλητη.</string>
+    <string name="image_editor_object_removed">Το αντικείμενο αφαιρέθηκε</string>
+    <string name="image_editor_background_removed">Το φόντο αφαιρέθηκε</string>
+    <string name="image_editor_cut_out">Το θέμα απομονώθηκε</string>
+    <string name="image_editor_enlarged">Η εικόνα μεγεθύνθηκε</string>
+    <string name="image_editor_save_new_picture">Αποθηκεύει μια νέα εικόνα. Η αρχική παραμένει αμετάβλητη.</string>
+    <string name="image_editor_picture_saved">Αποθηκεύτηκε ως νέα εικόνα. Η αρχική παραμένει αμετάβλητη.</string>
+    <string name="image_editor_selection_empty">Δεν έχει γίνει ακόμη επιλογή</string>
+    <string name="image_editor_selection_ready">Η περιοχή επιλέχθηκε</string>
+    <string name="image_editor_ai_erasing">Αφαίρεση αντικειμένου</string>
+    <string name="image_editor_ai_upscaling">Μεγέθυνση σε εξέλιξη</string>
+    <string name="image_editor_ai_unsupported">Τα εργαλεία AI για εικόνες απαιτούν συσκευή 64 bit.</string>
+    <string name="image_editor_ai_download">Λήψη (%1$s)</string>
+    <string name="image_editor_ai_download_text">Το μοντέλο (%1$s) λαμβάνεται μία φορά και στη συνέχεια εκτελείται στη συσκευή σας. Η εικόνα σας δεν φεύγει ποτέ από αυτήν.</string>
+    <string name="image_editor_ai_download_progress">%1$s από %2$s</string>
+    <string name="image_editor_ai_download_not_found">Το μοντέλο δεν είναι διαθέσιμο αυτήν τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="image_editor_ai_remove_models">Αφαίρεση μοντέλων AI (%1$s)</string>
+    <string name="image_viewer_details">Λεπτομέρειες</string>
+    <string name="image_viewer_details_lens">Φακός</string>
+    <string name="image_viewer_details_exposure">Έκθεση</string>
+    <string name="image_viewer_details_show_on_map">Εμφάνιση στον χάρτη</string>
+    <string name="image_export_too_large">Η εικόνα είναι πολύ μεγάλη για εξαγωγή στο αρχικό της μέγεθος. Επιλέξτε μικρότερο μέγεθος.</string>
+    <string name="image_editor_ai_studio">Εργαλεία AI</string>
+    <string name="image_editor_ai_studio_text">Όλα γίνονται στη συσκευή σας</string>
+    <string name="image_editor_ai_card_cutout">Αφαίρεση φόντου</string>
+    <string name="image_editor_ai_card_cutout_text">Παραμένει μόνο το θέμα</string>
+    <string name="image_editor_ai_card_erase_text">Καλύψτε το με το πινέλο</string>
+    <string name="image_editor_ai_card_upscale_text">Περισσότερα pixel, περισσότερες λεπτομέρειες</string>
+    <string name="image_editor_ai_card_auto">Αυτόματη βελτίωση</string>
+    <string name="image_editor_ai_card_auto_text">Φωτισμός και αντίθεση</string>
+    <string name="image_editor_ai_card_heal_text">Αρκεί ένα πάτημα</string>
+    <string name="image_editor_ai_card_download">Εφάπαξ λήψη %1$s</string>
+    <string name="image_editor_reset_value">Επαναφορά τιμής</string>
+    <string name="image_editor_ai_card_tap">Απομόνωση</string>
+    <string name="image_editor_ai_mobile_data">Λήψη μέσω δεδομένων κινητής</string>
+    <string name="image_editor_ai_card_tap_text">Πατήστε ό,τι θέλετε να διατηρήσετε</string>
+    <string name="image_editor_show_clipping">Εμφάνιση αποκοπής τόνων</string>
+    <string name="image_editor_crop_corner_top_left">Πάνω αριστερή γωνία περικοπής</string>
+    <string name="image_editor_crop_corner_top_right">Πάνω δεξιά γωνία περικοπής</string>
+    <string name="image_editor_crop_corner_bottom_right">Κάτω δεξιά γωνία περικοπής</string>
+    <string name="image_editor_crop_corner_bottom_left">Κάτω αριστερή γωνία περικοπής</string>
+    <string name="image_editor_crop_edge_top">Πάνω άκρη περικοπής</string>
+    <string name="image_editor_crop_edge_right">Δεξιά άκρη περικοπής</string>
+    <string name="image_editor_crop_edge_bottom">Κάτω άκρη περικοπής</string>
+    <string name="image_editor_crop_edge_left">Αριστερή άκρη περικοπής</string>
+    <string name="image_editor_crop_move">Μετακίνηση πλαισίου περικοπής</string>
+    <string name="image_editor_before">Πριν</string>
+    <string name="image_editor_after">Μετά</string>
+    <string name="image_editor_hue_red">Κόκκινο</string>
+    <string name="image_editor_hue_orange">Πορτοκαλί</string>
+    <string name="image_editor_hue_lime">Λαχανί</string>
+    <string name="image_editor_hue_green">Πράσινο</string>
+    <string name="image_editor_hue_cyan">Κυανό</string>
+    <string name="image_editor_hue_blue">Μπλε</string>
+    <string name="image_editor_hue_violet">Μοβ</string>
+    <string name="image_editor_hue_pink">Ροζ</string>
+    <string name="image_editor_tool_filter">Φίλτρα</string>
+    <string name="image_editor_tool_spots">Αφαίρεση κηλίδων</string>
+    <string name="image_editor_tool_part">Τμήμα εικόνας</string>
+    <string name="image_editor_tool_colors">Χρώματα</string>
+    <string name="image_editor_tool_tint">Χρωματικός τόνος</string>
+    <string name="image_editor_hint_erase">Καλύψτε με το πινέλο ό,τι θέλετε να αφαιρέσετε</string>
+    <string name="image_editor_hint_tap">Πατήστε ό,τι θέλετε να παραμείνει</string>
+    <string name="image_editor_hint_heal">Πατήστε μια κηλίδα</string>
+    <string name="image_editor_hint_curves">Σύρετε τη γραμμή προς τα πάνω για περισσότερο φως ή προς τα κάτω για λιγότερο</string>
+    <string name="image_editor_hint_area">Σύρετε για μετακίνηση ή τραβήξτε ένα σημείο για αλλαγή μεγέθους</string>
+    <string name="image_editor_hint_area_brush">Καλύψτε με το πινέλο το τμήμα που θέλετε να αλλάξετε</string>
+    <string name="image_editor_ai_quality_slow">Μέγιστη ποιότητα (αργεί περισσότερο)</string>
+    <string name="image_editor_ai_finding">Εντοπισμός θέματος …</string>
+    <string name="image_editor_area_title">Ποιο τμήμα θέλετε να αλλάξετε;</string>
+    <string name="image_editor_area_gradient">Διαβάθμιση</string>
+    <string name="image_editor_area_gradient_example">π.χ. ουρανός</string>
+    <string name="image_editor_area_circle">Κύκλος</string>
+    <string name="image_editor_area_circle_example">π.χ. πρόσωπο</string>
+    <string name="image_editor_area_brush_example">επιλέξτε το με το πινέλο</string>
+    <string name="image_editor_area_more">Άλλη περιοχή</string>
+    <string name="image_editor_area_show">Εμφάνιση περιοχής</string>
+    <string name="image_editor_channel_all">Όλα</string>
+    <string name="image_editor_turn">Περιστροφή</string>
+    <string name="image_editor_save_copy">Αποθήκευση αντιγράφου</string>
+    <string name="legal_title">Νομικά στοιχεία &amp; απόρρητο</string>
+    <string name="legal_imprint_title">Νομικά στοιχεία</string>
+    <string name="legal_privacy_title">Πολιτική απορρήτου</string>
+    <string-array name="legal_imprint_titles">
+        <item>Πάροχος (§ 5 DDG, Γερμανία)</item>
+        <item>Επικοινωνία</item>
+        <item>Υπεύθυνος περιεχομένου</item>
+        <item>Ανοιχτός κώδικας και ευθύνη</item>
+        <item>Επίλυση διαφορών</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nΓερμανία</item>
+        <item>Email: belkis.aslani@gmail.com\nΤηλέφωνο: +49 176 81462526</item>
+        <item>Belkis Aslani, στην παραπάνω διεύθυνση.</item>
+        <item>Το Ordo είναι ελεύθερο λογισμικό ανοιχτού κώδικα. Η εφαρμογή διατίθεται με τη Γενική Άδεια Δημόσιας Χρήσης GNU (GNU GPL), έκδοση 3 ή νεότερη. Παρέχεται χωρίς εγγύηση, στον βαθμό που επιτρέπει ο νόμος.\n\nΠηγαίος κώδικας: https://github.com/BEKO2210/ordo\n\nΤο Ordo βασίζεται στο «Material Files» του Hai Zhang.</item>
+        <item>Δεν συμμετέχω σε διαδικασίες επίλυσης διαφορών ενώπιον φορέα διαιτησίας καταναλωτικών διαφορών και δεν υποχρεούμαι να συμμετάσχω.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Συνοπτικά</item>
+        <item>Υπεύθυνος επεξεργασίας</item>
+        <item>Δικαιώματα εφαρμογής</item>
+        <item>Δεδομένα στη συσκευή σας</item>
+        <item>Θησαυροφυλάκιο</item>
+        <item>Αντίγραφο ασφαλείας</item>
+        <item>Οι διακομιστές σας</item>
+        <item>Εντολές AI</item>
+        <item>Google Play</item>
+        <item>Ιστότοπος</item>
+        <item>Επικοινωνία μέσω email</item>
+        <item>Τα δικαιώματά σας</item>
+        <item>Τελευταία ενημέρωση</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Το Ordo δεν έχει διαφημίσεις, δεν παρακολουθεί τη δραστηριότητά σας, δεν συλλέγει στατιστικά χρήσης και δεν μου στέλνει τα αρχεία σας. Τα αρχεία σας παραμένουν στη συσκευή σας, εκτός αν αναπαράγετε κάποιο σε τηλεόραση, το στείλετε σε διακομιστή που έχετε ρυθμίσει ή αφήσετε ενεργό τον ενσωματωμένο διακομιστή FTP. Το Ordo δεν ανοίγει από μόνο του συνδέσεις δικτύου. Συνδέεται μόνο όταν το ζητήσετε: με διακομιστή που έχετε ρυθμίσει· μέσω του ενσωματωμένου διακομιστή FTP όσο τον αφήνετε ενεργό, ώστε άλλη συσκευή στο δίκτυό σας να μπορεί να λαμβάνει αρχεία· όταν αναζητάτε υπολογιστές στο Wi-Fi σας, ελέγχοντας κάθε διεύθυνση του οικιακού δικτύου σας για την ύπαρξη κοινόχρηστου φακέλου· όταν ανοίγετε την επιλογή «Αναπαραγωγή σε τηλεόραση», αναζητώντας τηλεόραση στο Wi-Fi σας και, μόνο αφού επιλέξετε μία, στέλνοντάς της το τραγούδι ή το βίντεο, το εξώφυλλο ή τους υπότιτλούς του και τον τίτλο (για τραγούδια, επίσης τον καλλιτέχνη, το άλμπουμ και τον αριθμό κομματιού, εφόσον περιλαμβάνονται στο αρχείο· αν το αρχείο δεν έχει τίτλο, χρησιμοποιείται το όνομα του αρχείου· κανένα άλλο αρχείο). Η μεταφορά αρχείων δεν κρυπτογραφείται και περιορίζεται στο οικιακό σας δίκτυο. Αν ρυθμίσετε τις εντολές AI, γίνεται μία λήψη του γλωσσικού μοντέλου και, αν πατήσετε «Φόρτωση» στην επιλογή «Ενισχυμένη απομόνωση διαλόγων» του προγράμματος αναπαραγωγής βίντεο, γίνεται μία λήψη ενός μικρού μοντέλου ομιλίας. Κατά τη λήψη αυτού του μοντέλου αποστέλλονται επίσης τα στοιχεία σύνδεσης που προσθέτει το Android, μεταξύ των οποίων η έκδοση Android και το μοντέλο του τηλεφώνου, ενώ ο διακομιστής βλέπει τη διεύθυνση IP σας. Αν πατήσετε για να αξιολογήσετε την εφαρμογή, να την κοινοποιήσετε ή να στείλετε σχόλια, το Ordo ανοίγει το κατάστημα, το μενού κοινής χρήσης ή μια σελίδα GitHub. Στα σχόλια περιλαμβάνονται ήδη η έκδοση της εφαρμογής, ο κατασκευαστής και το μοντέλο του τηλεφώνου και η έκδοση Android, χωρίς ονόματα αρχείων. Αν πατήσετε «Εμφάνιση διεύθυνσης» σε φωτογραφία ή βίντεο που περιέχει στοιχεία τοποθεσίας, το Ordo απευθύνεται στην υπηρεσία εύρεσης διευθύνσεων της συσκευής σας.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nΓερμανία\nEmail: belkis.aslani@gmail.com</item>
+        <item>Το Ordo ζητά μόνο τα δικαιώματα που χρειάζεται ένας διαχειριστής αρχείων:\n\n• Πρόσβαση σε όλα τα αρχεία: εμφάνιση, αντιγραφή, μετακίνηση, μετονομασία και διαγραφή αρχείων.\n• Προβολή εγκατεστημένων εφαρμογών: εμφάνιση της λίστας εφαρμογών και άνοιγμα αρχείων με την κατάλληλη εφαρμογή.\n• Εγκατάσταση και κατάργηση εφαρμογών: μόνο όταν ξεκινάτε τη διαδικασία στο Ordo.\n• Διαδίκτυο και κατάσταση Wi-Fi: για τους διακομιστές που ρυθμίζετε, τον ενσωματωμένο διακομιστή FTP, την αναζήτηση υπολογιστών στο Wi-Fi σας, την αναπαραγωγή σε τηλεόραση, την εφάπαξ λήψη του μοντέλου AI και το προαιρετικό μοντέλο ομιλίας στο πρόγραμμα αναπαραγωγής βίντεο.\n• Ειδοποιήσεις και υπηρεσία παρασκηνίου: οι χρονοβόρες εργασίες συνεχίζονται και εμφανίζεται η πρόοδός τους. Ο ίδιος τύπος υπηρεσίας συνεχίζει την αναπαραγωγή μουσικής, την αναπαραγωγή του ήχου ενός βίντεο όταν αποχωρείτε από αυτό και τη λειτουργία του διακομιστή FTP.\n• Ρυθμίσεις ήχου: για την αναπαραγωγή μουσικής χωρίς αλλοιώσεις μέσω συσκευής ήχου USB.\n• Δακτυλικό αποτύπωμα ή κλείδωμα οθόνης: το Android κάνει τον έλεγχο. Το Ordo ενημερώνεται μόνο για το αν ο έλεγχος ήταν επιτυχής.\n• Συντομεύσεις: μόνο όταν προσθέτετε κάποια στην αρχική οθόνη σας.</item>
+        <item>Το Ordo αποθηκεύει δεδομένα μόνο στη συσκευή σας: τις ρυθμίσεις, τους σελιδοδείκτες και τα στοιχεία σύνδεσης των διακομιστών που έχετε ρυθμίσει. Τα διαγραμμένα αρχεία παραμένουν στον φάκελο «.OrdoTrash» στον ίδιο χώρο αποθήκευσης, συνήθως για 30 ημέρες.\n\nΤο Ordo δεν στέλνει κανένα από αυτά τα δεδομένα σε εμένα ή σε οποιονδήποτε άλλο. Το Ordo εξαιρείται από τα αντίγραφα ασφαλείας του Android: οι ρυθμίσεις, τα στοιχεία σύνδεσης και το θησαυροφυλάκιο δεν μεταφέρονται ποτέ στον λογαριασμό Google σας ή σε νέο τηλέφωνο κατά τη μεταφορά δεδομένων.\n\nΌταν καταργείτε την εγκατάσταση του Ordo, το Android διαγράφει τα δεδομένα της εφαρμογής από τη συσκευή.\n\nΣτις ιδιότητες φωτογραφίας ή βίντεο που περιέχει στοιχεία τοποθεσίας, το Ordo αρχικά εμφανίζει μόνο τις συντεταγμένες. Αναζητά τη διεύθυνση μόνο όταν πατήσετε «Εμφάνιση διεύθυνσης». Τότε το Ordo απευθύνεται στην υπηρεσία εύρεσης διευθύνσεων της συσκευής σας, η οποία συνήθως στέλνει τις συντεταγμένες στην Google. Το ίδιο το Ordo δεν τις αποθηκεύει ούτε τις στέλνει.</item>
+        <item>Το Ordo κρυπτογραφεί τα αρχεία στο θησαυροφυλάκιο με AES-256 και τα διατηρεί στον προστατευμένο χώρο αποθήκευσης της εφαρμογής. Το κλειδί παραμένει στον χώρο αποθήκευσης κλειδιών της συσκευής σας και δεν μεταφέρεται ποτέ εκτός αυτού.\n\nΌταν μετακινείτε ένα αρχείο στο θησαυροφυλάκιο, το Ordo διατηρεί κρυπτογραφημένη την προηγούμενη θέση του μέχρι να αφαιρέσει τα ίχνη του εκτός θησαυροφυλακίου: το ιστορικό αναπαραγωγής, τις καταχωρίσεις σε λίστες αναπαραγωγής και τις προσωρινά αποθηκευμένες προεπισκοπήσεις. Αν στο μεταξύ κλείσει η εφαρμογή, η διαδικασία συνεχίζεται στην επόμενη εκκίνηση.\n\nΣημαντικό: Αν καταργήσετε την εγκατάσταση του Ordo ή διαγράψετε τα δεδομένα της εφαρμογής, τα αρχεία στο θησαυροφυλάκιο χάνονται. Μετακινήστε τα εκτός θησαυροφυλακίου ή δημιουργήστε πρώτα αντίγραφο ασφαλείας.</item>
+        <item>Το αντίγραφο ασφαλείας είναι ένα αρχείο ZIP στη θέση που επιλέγετε, για παράδειγμα σε μονάδα USB. Αν θέλετε, το Ordo το κρυπτογραφεί με τον κωδικό πρόσβασής σας (AES-256). Το Ordo δεν αποθηκεύει τον κωδικό πρόσβασης.\n\nΑν επιλέξετε χώρο αποθήκευσης στο cloud, όπως το Google Drive, η εφαρμογή του παρόχου μεταφέρει το αρχείο. Ισχύει η πολιτική απορρήτου του παρόχου.</item>
+        <item>Όταν ρυθμίζετε έναν διακομιστή (FTP, SFTP, SMB ή WebDAV), το Ordo συνδέεται απευθείας με αυτόν. Ο διαχειριστής του διακομιστή βλέπει τη διεύθυνση IP σας και τα αρχεία που μεταφέρετε. Το FTP, ένας διακομιστής WebDAV που καταχωρίζετε με διεύθυνση HTTP και το SMB μπορούν να λειτουργούν χωρίς κρυπτογράφηση. Δεν εμπλέκεται κανένα τρίτο μέρος.\n\nΟ ενσωματωμένος διακομιστής FTP λειτουργεί μόνο όσο τον έχετε ενεργό. Όσο είναι ενεργός, άλλη συσκευή στο δίκτυό σας μπορεί να λαμβάνει αρχεία και η μεταφορά αυτή δεν κρυπτογραφείται.\n\nΑν αναζητήσετε υπολογιστές στο Wi-Fi σας, το Ordo ελέγχει κάθε διεύθυνση του οικιακού δικτύου σας για την ύπαρξη κοινόχρηστου φακέλου. Κατά την αναζήτηση δεν αποστέλλονται αρχεία. Κανένα στοιχείο της αναζήτησης δεν αποστέλλεται σε εμένα.\n\nΌταν ανοίγετε την επιλογή «Αναπαραγωγή σε τηλεόραση», το Ordo αναζητά τηλεοράσεις στο Wi-Fi σας χωρίς να συνδέεται ακόμη με κάποια. Αφού επιλέξετε μία, η τηλεόραση λαμβάνει το τραγούδι ή το βίντεο που αναπαράγεται, το εξώφυλλο ή τους υπότιτλούς του και τον τίτλο. Για τα τραγούδια λαμβάνει επίσης τον καλλιτέχνη, το άλμπουμ και τον αριθμό κομματιού, εφόσον περιλαμβάνονται στο αρχείο. Αν το αρχείο δεν έχει τίτλο, χρησιμοποιείται το όνομα του αρχείου. Δεν αποστέλλονται άλλα αρχεία και η αποστολή γίνεται μόνο στη συγκεκριμένη τηλεόραση, όσο διαρκεί η αναπαραγωγή. Όταν αλλάζετε την ένταση, η τηλεόραση λαμβάνει και τη νέα τιμή. Η μεταφορά αρχείων περιορίζεται στο οικιακό σας δίκτυο και δεν κρυπτογραφείται. Κανένα από αυτά τα δεδομένα δεν αποστέλλεται σε εμένα.</item>
+        <item>Οι εντολές AI είναι ανενεργές μέχρι να τις ρυθμίσετε. Το Ordo ζητά τότε από την υπηρεσία λήψεων του Android να πραγματοποιήσει μία λήψη του γλωσσικού μοντέλου Qwen3.5-4B (περίπου 2,6 GB) ή, σε τηλέφωνα με λιγότερη μνήμη, του μικρότερου Qwen3.5-2B με ειδική εκπαίδευση από το Ordo (περίπου 1,2 GB), από το Hugging Face (Hugging Face, Inc., ΗΠΑ). Το Hugging Face βλέπει τη διεύθυνση IP σας για να παραδώσει το αρχείο (άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ): https://huggingface.co/privacy\n\nΤο ίδιο το Ordo προσδιορίζει το συγκεκριμένο αρχείο, τον τίτλο λήψης «Ordo KI», αν επιτρέπεται η χρήση δεδομένων κινητής τηλεφωνίας και τον φάκελο στη συσκευή σας. Δεν προσθέτει τα ονόματα των αρχείων σας, τις εντολές σας ή κάποιον λογαριασμό. Η υπηρεσία λήψεων του Android προσθέτει τα δικά της στοιχεία σύνδεσης, τα οποία δεν καθορίζει το Ordo. Στη συνέχεια, το AI λειτουργεί μόνο στη συσκευή σας. Οι εντολές σας και τα ονόματα των αρχείων σας δεν μεταφέρονται ποτέ εκτός αυτής. Μπορείτε να αφαιρέσετε το μοντέλο από τον πίνακα AI ανά πάσα στιγμή.\n\nΤο εργαλείο AI στον επεξεργαστή εικόνων λειτουργεί με τον ίδιο τρόπο και παραμένει επίσης ανενεργό μέχρι να το χρησιμοποιήσετε: κάθε μοντέλο λαμβάνεται μία φορά από το αποθετήριο μοντέλων του Ordo στο Hugging Face, όταν χρησιμοποιείτε για πρώτη φορά την αντίστοιχη λειτουργία του εργαλείου και επιβεβαιώνετε τη λήψη. Οι εικόνες σας δεν μεταφορτώνονται ποτέ. Τα μοντέλα λειτουργούν μόνο στη συσκευή σας. Μπορείτε να τα αφαιρέσετε από το εργαλείο AI ανά πάσα στιγμή.\n\nΗ επιλογή «Ενισχυμένη απομόνωση διαλόγων» στο πρόγραμμα αναπαραγωγής βίντεο παραμένει ανενεργή μέχρι να πατήσετε «Φόρτωση» και να επιβεβαιώσετε. Το Ordo πραγματοποιεί τότε μία λήψη ενός μικρού μοντέλου ομιλίας (περίπου 8 MB) από το GitHub (GitHub, Inc., ΗΠΑ). Το GitHub βλέπει τη διεύθυνση IP σας για να παραδώσει το αρχείο (άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nΤο Ordo ζητά το συγκεκριμένο αρχείο. Δεν προσθέτει τα ονόματα των αρχείων σας, τις εντολές σας ή κάποιον λογαριασμό. Το Android προσθέτει τα συνήθη στοιχεία σύνδεσης, μεταξύ των οποίων η έκδοση Android και το μοντέλο του τηλεφώνου. Το GitHub ενδέχεται να ανακατευθύνει το αίτημα και το Ordo ακολουθεί την ανακατεύθυνση. Δεν έγινε μέτρηση για να διαπιστωθεί ποιος διακομιστής απαντά τότε. Στη συνέχεια, το μοντέλο λειτουργεί μόνο στη συσκευή σας.</item>
+        <item>Όταν λαμβάνετε το Ordo από το Google Play, η Google επεξεργάζεται δεδομένα σύμφωνα με τους δικούς της κανόνες: https://policies.google.com/privacy\n\nΗ Google μου παρέχει μόνο συγκεντρωτικά στοιχεία, όπως τον αριθμό εγκαταστάσεων και αναφορές σφαλμάτων, εφόσον έχετε επιτρέψει τις αναφορές στο Android. Δεν μπορώ να ταυτοποιήσω κανέναν από αυτά τα στοιχεία.</item>
+        <item>Ο ιστότοπος του Ordo φιλοξενείται στο GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, ΗΠΑ). Όταν τον ανοίγετε, το GitHub επεξεργάζεται τεχνικά δεδομένα, όπως τη διεύθυνση IP σας, για την παροχή και την προστασία του ιστοτόπου. Η νομική βάση είναι το άρθρο 6 παρ. 1 στοιχ. στ΄ του ΓΚΠΔ. Το GitHub επεξεργάζεται δεδομένα και στις ΗΠΑ και βασίζεται στο Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ και στις τυποποιημένες συμβατικές ρήτρες.\n\nΟ ιστότοπος δεν τοποθετεί cookies και δεν φορτώνει τίποτα από άλλους παρόχους.\n\nΠερισσότερα: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Όταν μου στέλνετε email, επεξεργάζομαι τη διεύθυνση και το μήνυμά σας για να σας απαντήσω (άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ). Τα διαγράφω μόλις διευθετηθεί το αίτημά σας. Ο πάροχος email μου είναι η Proton AG στην Ελβετία.\n\nΑν το Ordo τερματιστεί απροσδόκητα, σας ρωτά μία φορά στην επόμενη εκκίνηση αν θέλετε να στείλετε αναφορά σφάλματος. Μόνο αν πατήσετε «Αποστολή» ανοίγει η εφαρμογή email σας με την αναφορά: την έκδοση της εφαρμογής, το μοντέλο του τηλεφώνου, την έκδοση Android, την ώρα και τις τεχνικές λεπτομέρειες του σφάλματος, χωρίς αρχεία. Μπορείτε πρώτα να διαβάσετε την αναφορά. Τα μηνύματα σφάλματος, που ενδέχεται να περιέχουν ονόματα αρχείων, παραλείπονται και το Ordo διαγράφει την αναφορά μόλις αποφασίσετε. Αν απενεργοποιήσετε την ερώτηση στις ρυθμίσεις, το Ordo διαγράφει τις εκκρεμείς αναφορές και δεν αποθηκεύει νέες.</item>
+        <item>Έχετε δικαίωμα πρόσβασης (άρθρο 15 ΓΚΠΔ), διόρθωσης (άρθρο 16), διαγραφής (άρθρο 17), περιορισμού της επεξεργασίας (άρθρο 18), φορητότητας των δεδομένων (άρθρο 20) και εναντίωσης (άρθρο 21). Για να τα ασκήσετε, στείλτε μου email.\n\nΜπορείτε επίσης να υποβάλετε καταγγελία σε εποπτική αρχή (άρθρο 77 ΓΚΠΔ). Η αρμόδια για εμένα αρχή είναι ο Επίτροπος Προστασίας Δεδομένων και Ελευθερίας της Πληροφόρησης του κρατιδίου της Βάδης-Βυρτεμβέργης: https://www.baden-wuerttemberg.datenschutz.de\n\nΕπειδή το Ordo δεν μου στέλνει δεδομένα, δεν διατηρώ δεδομένα για εσάς που προέρχονται από την εφαρμογή.</item>
+        <item>6 Δεκεμβρίου 2026. Ενημερώνω το παρόν κείμενο όταν αλλάζει η εφαρμογή. Νομικά δεσμευτική είναι η γερμανική έκδοση.</item>
+    </string-array>
+    <string name="onboarding_skip">Παράλειψη</string>
+    <string name="onboarding_next">Επόμενο</string>
+    <string name="onboarding_start">Έναρξη</string>
+    <string name="onboarding_allow">Παροχή πρόσβασης</string>
+    <string name="onboarding_page">Σελίδα %1$d από %2$d</string>
+    <string name="onboarding_welcome_title">Καλώς ήρθατε στο Ordo</string>
+    <string name="onboarding_access_title">Πρόσβαση στα αρχεία σας</string>
+    <string name="onboarding_access_done">Η πρόσβαση επιτράπηκε. Όλα είναι έτοιμα.</string>
+    <string name="tour_welcome_text">Τα αρχεία σας, όμορφα οργανωμένα.</string>
+    <string name="tour_look_title">Επιλέξτε την εμφάνιση</string>
+    <string name="tour_look_text">Μπορείτε να την αλλάξετε ανά πάσα στιγμή στις Ρυθμίσεις.</string>
+    <string name="tour_pictures_title">Φωτογραφίες που ξεχωρίζουν</string>
+    <string name="tour_pictures_text">Φωτισμός, χρώματα και στιλ με ένα πάτημα. Η πρωτότυπη εικόνα μένει ανέπαφη.</string>
+    <string name="tour_before">Πριν</string>
+    <string name="tour_after">Μετά</string>
+    <string name="tour_music_title">Η μουσική σας, ο ήχος σας</string>
+    <string name="tour_music_text">Ακούστε τα τραγούδια σας με ισοσταθμιστή και στίχους.</string>
+    <string name="tour_command_title">Πείτε απλώς τι θέλετε</string>
+    <string name="tour_command_text">Το Ordo σάς δείχνει πρώτα το σχέδιο και ξεκινά μόλις το εγκρίνετε.</string>
+    <string name="tour_command_note">Απαιτείται κινητό με 12 GB μνήμης και εφάπαξ λήψη 2,6 GB.</string>
+    <string name="tour_vault_title">Τα προσωπικά σας μένουν απόρρητα</string>
+    <string name="tour_vault_text">Το Θησαυροφυλάκιο κρυπτογραφεί τα αρχεία σας και ανοίγει μόνο με το κλείδωμα οθόνης.</string>
+    <string name="tour_access_why">Το Ordo χρειάζεται πρόσβαση για την εμφάνιση, οργάνωση και προστασία των αρχείων σας.</string>
+    <string name="tour_access_private">Όλα μένουν στο κινητό σας, χωρίς λογαριασμό, διαφημίσεις ή παρακολούθηση.</string>
+    <string name="tour_access_row">Να επιτρέπεται η διαχείριση όλων των αρχείων</string>
+    <string name="tour_access_switch">Το Android ανοίγει μια σελίδα. Ενεργοποιήστε τον διακόπτη και επιστρέψτε.</string>
+    <string name="tour_access_dialog">Το Android ζητά την άδειά σας μία φορά.</string>
+    <string name="tour_access_denied">Χωρίς πρόσβαση, το Ordo δεν μπορεί να εμφανίσει αρχεία. Μπορείτε να την επιτρέψετε ανά πάσα στιγμή.</string>
+    <string name="tour_ready_title">Όλα έτοιμα</string>
+    <string name="tour_ready_text">Απολαύστε το Ordo.</string>
+    <string name="settings_tour_title">Ξενάγηση</string>
+    <string name="settings_tour_summary">Γνωρίστε το Ordo σε μισό λεπτό</string>
+    <string name="settings_group_general">Γενικά</string>
+    <string name="settings_group_files">Αρχεία</string>
+    <string name="settings_group_more">Περισσότερα</string>
+    <string name="settings_section_appearance">Εμφάνιση</string>
+    <string name="settings_section_appearance_summary">Χρώμα έμφασης, σκοτεινή λειτουργία, γραμμή αναζήτησης, κινούμενα εφέ, γλώσσα</string>
+    <string name="settings_section_ai">Βοηθός AI</string>
+    <string name="settings_section_ai_summary">Ταχύτητα και τοπικό γλωσσικό μοντέλο</string>
+    <string name="settings_section_files">Αρχεία και προβολή</string>
+    <string name="settings_section_files_summary">Οθόνη εκκίνησης, ονόματα αρχείων, συμπιεσμένα αρχεία, APK</string>
+    <string name="settings_section_storage">Χώρος αποθήκευσης και φάκελοι</string>
+    <string name="settings_section_storage_summary">Λίστα χώρων αποθήκευσης, τυπικοί φάκελοι, σελιδοδείκτες</string>
+    <string name="settings_section_trash_summary">Προσωρινή διατήρηση διαγραμμένων αρχείων</string>
+    <string name="settings_link_ftp_server_summary">Κοινή χρήση αρχείων μέσω Wi-Fi</string>
+    <string name="settings_link_legal_summary">Πολιτική απορρήτου και άδειες χρήσης</string>
+    <string name="settings_about_summary">Έκδοση %1$s</string>
+    <string name="settings_wallpaper_colors_title">Χρώματα ταπετσαρίας</string>
+    <string name="settings_wallpaper_colors_summary">Χρήση των χρωμάτων της ταπετσαρίας αντί των χρωμάτων του Ordo</string>
+    <string name="settings_accent_title">Χρώμα έμφασης</string>
+    <string-array name="settings_accent_entries">
+        <item>Σέλας</item>
+        <item>Γαλάζιο</item>
+        <item>Μπλε</item>
+        <item>Βιολετί</item>
+        <item>Φούξια</item>
+        <item>Ροζ</item>
+        <item>Ρουμπινί</item>
+        <item>Πορτοκαλί</item>
+        <item>Κεχριμπαρί</item>
+        <item>Λαχανί</item>
+        <item>Μέντα</item>
+        <item>Τιρκουάζ</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Προσαρμοσμένο χρώμα</string>
+    <string name="settings_accent_custom_summary">Επιλέξτε όποιο χρώμα θέλετε ως χρώμα\u00A0έμφασης</string>
+    <string name="settings_accent_custom_note">Το Ordo προσαρμόζει τη φωτεινότητα ώστε το κείμενο να παραμένει\u00A0ευανάγνωστο.</string>
+    <string name="settings_accent_custom_hex">Κωδικός HEX</string>
+    <string name="settings_accent_custom_hex_helper">Έξι χαρακτήρες, π.χ.\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Εισαγάγετε έξι χαρακτήρες (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Χρήση χρώματος</string>
+    <string name="settings_accent_custom_swatch">%1$s, ζεύγος %2$d από %3$d</string>
+    <string name="settings_accent_custom_source">Χρωματικά ζεύγη από το Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Κόκκινο</item>
+        <item>Πορτοκαλί</item>
+        <item>Κίτρινο</item>
+        <item>Λαχανί</item>
+        <item>Πράσινο</item>
+        <item>Πετρόλ</item>
+        <item>Κυανό</item>
+        <item>Μπλε</item>
+        <item>Λουλακί</item>
+        <item>Βιολετί</item>
+        <item>Ματζέντα</item>
+        <item>Ροζ</item>
+    </string-array>
+    <string name="settings_design_title">Σχεδιασμός</string>
+    <string-array name="settings_design_entries">
+        <item>Νέος: πολύχρωμος και ευκρινής</item>
+        <item>Κλασικός: ήρεμος και λιτός</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Γραμμή αναζήτησης αρχικής οθόνης</string>
+    <string name="settings_home_customize_summary">Σειρά, εμφάνιση ή απόκρυψη ενοτήτων</string>
+    <string name="settings_home_tiles_title">Πλακίδια αρχικής οθόνης</string>
+    <string name="settings_home_tiles_summary">Εμφανίζονται %1$d από %2$d</string>
+    <string name="settings_home_tiles_keep_one">Τουλάχιστον ένα πλακίδιο παραμένει στην αρχική οθόνη</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Επάνω</item>
+        <item>Κάτω – εύκολη πρόσβαση με τον αντίχειρα</item>
+    </string-array>
+    <string name="settings_motion_title">Κινούμενα εφέ</string>
+    <string-array name="settings_motion_entries">
+        <item>Πλήρη – όλα τα εφέ</item>
+        <item>Διακριτικά – μόνο μεταβάσεις</item>
+        <item>Ανενεργά</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Ταχύτητα</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – μέγιστη ταχύτητα, παραμένει σε ετοιμότητα για περισσότερη ώρα</item>
+        <item>Ισορροπημένη</item>
+        <item>Ήπια – πιο αργή, το κινητό θερμαίνεται λιγότερο</item>
+    </string-array>
+    <string name="settings_ai_model_title">Τοπικό γλωσσικό μοντέλο</string>
+    <string name="settings_ai_model_ready">Έτοιμο · %1$s στη συσκευή</string>
+    <string name="settings_ai_model_missing">Δεν έχει ρυθμιστεί ακόμη. Πατήστε για ρύθμιση</string>
+    <string name="settings_ai_model_downloading">Λήψη … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Έλεγχος λήψης …</string>
+    <string name="settings_ai_model_failed">Η ρύθμιση διακόπηκε. Πατήστε για νέα προσπάθεια</string>
+    <string name="settings_ai_privacy_summary">Το Ordo κατανοεί τις εντολές σας στη συσκευή. Δεν τις αποστέλλει ποτέ πουθενά.</string>
+    <string name="settings_section_launcher_icons">Ενσωματωμένες εφαρμογές</string>
+    <string name="settings_section_launcher_icons_summary">Ξεχωριστά εικονίδια για τις ενσωματωμένες εφαρμογές και χρώματα εικονιδίων</string>
+    <string name="launcher_icons_info">Το Ordo δεν ενεργοποιεί ποτέ εικονίδια αυτόματα.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Πρόγραμμα αναπαραγωγής και βιβλιοθήκη</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Ξεχωριστό εικονίδιο στη λίστα εφαρμογών για άμεση πρόσβαση στη μουσική βιβλιοθήκη σας</string>
+    <string name="launcher_video_summary">Ξεχωριστό εικονίδιο στη λίστα εφαρμογών για άμεση πρόσβαση σε όλα τα βίντεό σας</string>
+    <string name="launcher_images_summary">Ξεχωριστό εικονίδιο στη λίστα εφαρμογών για άμεση πρόσβαση στις εικόνες σας και στο πρόγραμμα επεξεργασίας</string>
+    <string name="launcher_coming_soon">Μόλις είναι έτοιμη η εφαρμογή</string>
+    <string name="launcher_soon_title">Προσεχώς</string>
+    <string name="launcher_icon_enabled_message">Το «%1$s» ενεργοποιήθηκε. Το εικονίδιο μπορεί να αργήσει λίγο να εμφανιστεί στη λίστα εφαρμογών.</string>
+    <string name="launcher_icon_disabled_message">Το «%1$s» απενεργοποιήθηκε. Το εικονίδιο θα εξαφανιστεί μόλις ανανεωθεί η λίστα εφαρμογών.</string>
+    <string name="launcher_icon_failed">Δεν ήταν δυνατή η αλλαγή του εικονιδίου.</string>
+    <string name="launcher_colors_title">Χρώματα εικονιδίων</string>
+    <string name="launcher_color_description">Χρώμα εικονιδίου %1$s</string>
+    <string name="launcher_color_off_summary">Εφαρμόζεται μόλις ενεργοποιήσετε το εικονίδιο</string>
+    <string name="launcher_color_pending_summary">Αλλάζει μόλις βγείτε από το Ordo</string>
+    <string name="launcher_color_changed_message">Το εικονίδιο «%1$s» έχει πλέον χρώμα %2$s. Η αρχική οθόνη μπορεί να αργήσει λίγο να ενημερωθεί. Ίσως χρειαστεί να τοποθετήσετε ξανά το εικονίδιο.</string>
+    <string name="launcher_color_saved_message">Αποθηκεύτηκε. Το εικονίδιο «%1$s» θα έχει χρώμα %2$s όταν το ενεργοποιήσετε.</string>
+    <string name="launcher_color_blue">Μπλε</string>
+    <string name="launcher_color_teal">Πετρόλ</string>
+    <string name="launcher_color_green">Πράσινο</string>
+    <string name="launcher_color_amber">Κεχριμπαρί</string>
+    <string name="launcher_color_red">Κόκκινο</string>
+    <string name="launcher_color_pink">Ροζ</string>
+    <string name="launcher_color_violet">Μοβ</string>
+    <string name="launcher_color_graphite">Ανθρακί</string>
+    <string name="launcher_music_start_title">Μουσική</string>
+    <string name="music_tab_songs">Τραγούδια</string>
+    <string name="music_tab_albums">Άλμπουμ</string>
+    <string name="music_tab_artists">Καλλιτέχνες</string>
+    <string name="music_tab_folders">Φάκελοι</string>
+    <string name="music_shuffle_all">Τυχαία αναπαραγωγή όλων (%1$d)</string>
+    <string name="music_shuffle">Τυχαία αναπαραγωγή</string>
+    <string name="music_unknown_album">Άγνωστο άλμπουμ</string>
+    <string name="music_search_hint">Αναζήτηση μουσικής</string>
+    <string name="music_empty">Δεν βρέθηκε ακόμη μουσική. Προσθέστε τραγούδια σε έναν φάκελο όπως ο Music ή ο Download για να εμφανιστούν εδώ.</string>
+    <string name="music_no_results">Κανένα αποτέλεσμα για «%1$s»</string>
+    <string name="music_access_message">Επιτρέψτε την πρόσβαση στον χώρο αποθήκευσης ώστε το Ordo να εντοπίσει τη μουσική σας.</string>
+    <string name="music_play_next">Αναπαραγωγή αμέσως μετά</string>
+    <string name="music_add_to_queue">Προσθήκη στην ουρά</string>
+    <string name="music_show_file">Εμφάνιση στον φάκελο</string>
+    <string name="music_more_options">Περισσότερες επιλογές για %1$s</string>
+    <string name="music_has_lyrics">Διαθέσιμοι στίχοι</string>
+    <string name="music_added_next">Θα αναπαραχθεί αμέσως μετά</string>
+    <string name="music_added_to_queue">Προστέθηκε στην ουρά</string>
+    <string name="music_nav_library">Βιβλιοθήκη</string>
+    <string name="music_nav_recent">Πρόσφατες ακροάσεις</string>
+    <string name="music_nav_most">Συχνότερες ακροάσεις</string>
+    <string name="music_nav_files">Μετάβαση στη διαχείριση αρχείων</string>
+    <string name="music_history_empty">Δεν έχετε ακούσει ακόμα κάτι. Η μουσική που ακούτε θα εμφανίζεται εδώ.</string>
+    <string name="music_edit_tags">Επεξεργασία στοιχείων</string>
+    <string name="music_edit_tags_all">Επεξεργασία όλων</string>
+    <string name="music_tag_change_cover">Αλλαγή εξωφύλλου</string>
+    <string name="music_tag_remove_cover">Αφαίρεση</string>
+    <string name="music_tag_edit_copy">Επεξεργασία αντιγράφου</string>
+    <string name="music_tag_save">Αποθήκευση</string>
+    <string name="music_tag_title">Τίτλος</string>
+    <string name="music_tag_artist">Καλλιτέχνης</string>
+    <string name="music_tag_album">Άλμπουμ</string>
+    <string name="music_tag_album_artist">Καλλιτέχνης άλμπουμ</string>
+    <string name="music_tag_track">Κομμάτι</string>
+    <string name="music_tag_track_total">από</string>
+    <string name="music_tag_disc">Δίσκος</string>
+    <string name="music_tag_year">Έτος</string>
+    <string name="music_tag_genre">Είδος</string>
+    <string name="music_tag_lyrics">Στίχοι</string>
+    <string name="music_tag_several">Διαφορετικές τιμές</string>
+    <string name="music_tag_error_year">Τέσσερα ψηφία, π.χ. 2026</string>
+    <string name="music_tag_error_number">Αριθμός από 1 έως 999</string>
+    <string name="music_tag_error_track">Μεγαλύτερος από τον αριθμό κομματιών</string>
+    <string name="music_tag_readonly_format">Το Ordo δεν μπορεί ακόμη να τροποποιήσει τα στοιχεία των αρχείων %1$s. Μπορείτε μόνο να τα δείτε εδώ. Η επεξεργασία υποστηρίζεται για MP3, FLAC, Ogg Vorbis και M4A.</string>
+    <string name="music_tag_readonly_storage">Το Ordo δεν έχει δικαίωμα τροποποίησης του αρχείου στην τρέχουσα θέση του (π.χ. σε κάρτα SD χωρίς δικαίωμα πρόσβασης ή σε προστατευμένο φάκελο). Μπορείτε να επεξεργαστείτε ένα αντίγραφο στον φάκελο Music.</string>
+    <string name="music_tag_readonly_android">Η επεξεργασία στοιχείων μουσικής απαιτεί Android 8 ή νεότερο.</string>
+    <string name="music_tag_preview_title">Αποθήκευση των αλλαγών;</string>
+    <string name="music_tag_preview_files">Σε %1$d αρχεία</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">κενό</string>
+    <string name="music_tag_preview_cover_new">Εξώφυλλο: νέα εικόνα</string>
+    <string name="music_tag_preview_cover_removed">Εξώφυλλο: αφαιρέθηκε</string>
+    <string name="music_tag_nothing_changed">Δεν έγινε καμία αλλαγή.</string>
+    <string name="music_tag_saving">Αποθήκευση…</string>
+    <string name="music_tag_saved">Τα στοιχεία αποθηκεύτηκαν</string>
+    <string name="music_tag_undo">Αναίρεση</string>
+    <string name="music_tag_undone">Τα προηγούμενα στοιχεία επανήλθαν</string>
+    <string name="music_tag_failed">Η αποθήκευση απέτυχε, το αρχείο παραμένει αμετάβλητο: %1$s</string>
+    <string name="music_tag_restore_error">Δεν ήταν δυνατή η επαναφορά του αντιγράφου ασφαλείας</string>
+    <string name="music_tag_cover_too_large">Η εικόνα υπερβαίνει τα 10 MB. Επιλέξτε μια μικρότερη.</string>
+    <string name="music_tag_read_failed">Το Ordo δεν μπόρεσε να διαβάσει τις πληροφορίες του αρχείου.</string>
+    <string name="music_nav_favorites">Αγαπημένα</string>
+    <string name="music_nav_playlists">Λίστες αναπαραγωγής</string>
+    <string name="music_favorite_add">Προσθήκη στα αγαπημένα</string>
+    <string name="music_favorite_remove">Αφαίρεση από τα αγαπημένα</string>
+    <string name="music_favorite_added">Προστέθηκε στα αγαπημένα</string>
+    <string name="music_favorite_removed">Αφαιρέθηκε από τα αγαπημένα</string>
+    <string name="music_playlist_add">Προσθήκη σε λίστα αναπαραγωγής…</string>
+    <string name="music_playlist_new">Νέα λίστα αναπαραγωγής</string>
+    <string name="music_playlist_name">Όνομα</string>
+    <string name="music_playlist_added">Προστέθηκε στη λίστα «%1$s»</string>
+    <string name="music_playlist_remove">Αφαίρεση από τη λίστα αναπαραγωγής</string>
+    <string name="music_playlist_delete">Διαγραφή λίστας αναπαραγωγής</string>
+    <string name="music_playlist_delete_confirm">Να διαγραφεί η λίστα «%1$s»; Τα τραγούδια διατηρούνται.</string>
+    <string name="music_playlist_failed">Δεν ήταν δυνατή η αποθήκευση της λίστας αναπαραγωγής.</string>
+    <string name="music_playlists_empty">Δεν υπάρχουν ακόμα λίστες αναπαραγωγής. Για να δημιουργήσετε μία, πατήστε ⋮ σε ένα τραγούδι ή πατήστε παρατεταμένα ένα τραγούδι για να επιλέξετε περισσότερα.</string>
+    <string name="music_favorites_empty">Δεν υπάρχουν ακόμα αγαπημένα. Πατήστε την καρδιά στο πρόγραμμα αναπαραγωγής ή το ⋮ σε ένα τραγούδι.</string>
+    <string name="music_selection_close">Λήξη επιλογής</string>
+    <string name="music_now_playing">Αναπαράγεται τώρα: %1$s, %2$s. Ανοίγει το πρόγραμμα αναπαραγωγής</string>
+    <string name="music_mini_player_close">Διακοπή αναπαραγωγής</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Βιβλιοθήκη</string>
+    <string name="settings_music_extra_folders_title">Πρόσθετοι φάκελοι μουσικής</string>
+    <string name="settings_music_extra_folders_none">Κανένας πρόσθετος φάκελος</string>
+    <string name="settings_music_extra_folders_add">Προσθήκη φακέλου</string>
+    <string name="settings_music_extra_folders_remove">Αφαίρεση</string>
+    <string name="settings_music_extra_folders_remove_named">Αφαίρεση του φακέλου %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Επιλέξτε έναν φάκελο στη συσκευή σας ή σε συνδεδεμένο μέσο αποθήκευσης</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Ίδιο με το Ordo</string>
+    <string name="settings_app_accent_title">Χρώμα</string>
+    <string name="settings_music_cover_colors_title">Χρώματα εξωφύλλου</string>
+    <string name="settings_music_cover_colors_on">Το πλήρες και το μίνι πρόγραμμα αναπαραγωγής παίρνουν το χρώμα του εξωφύλλου του τρέχοντος κομματιού</string>
+    <string name="settings_music_cover_colors_off">Το πρόγραμμα αναπαραγωγής χρησιμοποιεί το χρώμα έμφασης που επιλέγετε παρακάτω</string>
+    <string name="settings_music_preview_cover">Το μίνι πρόγραμμα αναπαραγωγής στα χρώματα του τρέχοντος εξωφύλλου</string>
+    <string name="settings_music_preview_accent">Το μίνι πρόγραμμα αναπαραγωγής στο επιλεγμένο χρώμα έμφασης</string>
+    <string name="settings_music_icon_colors_title">Χρώμα εικονιδίου Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Το χρώμα του δικού του εικονιδίου στην αρχική οθόνη</string>
+    <string name="settings_music_effects_title">Οπτικά εφέ</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Μέγιστα (λίγο μεγαλύτερη κατανάλωση μπαταρίας)</item>
+        <item>Ισορροπημένα</item>
+        <item>Οικονομικά (χαμηλή κατανάλωση μπαταρίας)</item>
+    </string-array>
+    <string name="settings_rate_title">Αξιολόγηση του Ordo</string>
+    <string name="settings_rate_summary">Στο Google Play – βοηθάτε άλλους να βρουν το Ordo</string>
+    <string name="settings_share_title">Κοινή χρήση του Ordo</string>
+    <string name="settings_share_summary">Στείλτε τον σύνδεσμο σε φίλους</string>
+    <string name="settings_share_text">Χρησιμοποιώ το Ordo, έναν δωρεάν διαχειριστή αρχείων χωρίς διαφημίσεις ή παρακολούθηση: %1$s</string>
+    <string name="settings_feedback_title">Σχόλια ή αναφορά σφάλματος</string>
+    <string name="settings_feedback_summary">Δημόσια στο GitHub, με μόνα στοιχεία την έκδοση της εφαρμογής και τον τύπο συσκευής</string>
+    <string name="settings_feedback_body">Τι συνέβη ή τι θα θέλατε;\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Σας αρέσει το Ordo; Η αξιολόγησή σας βοηθά άλλους να το βρουν.</string>
+    <string name="rate_hint_action">Αξιολόγηση</string>
+    <string name="settings_search_hint">Αναζήτηση ρυθμίσεων</string>
+    <string name="settings_search_empty">Δεν βρέθηκαν\u00A0ρυθμίσεις</string>
+    <string name="launcher_navigation_title">Στο πλαϊνό μενού</string>
+    <string name="launcher_navigation_summary">Ποιες ενσωματωμένες εφαρμογές εμφανίζονται στο πλαϊνό μενού</string>
+    <string name="launcher_navigation_none">Καμία</string>
+    <string name="navigation_images_subtitle">Συλλογή και επεξεργασία εικόνων</string>
+    <string name="settings_offer_crash_reports_title">Πρόταση αποστολής αναφοράς σφάλματος</string>
+    <string name="settings_offer_crash_reports_summary">Αν το Ordo κλείσει απροσδόκητα, σας ρωτά μία φορά αν θέλετε να στείλετε αναφορά μέσω email. Η αποστολή γίνεται μόνο με δική σας ενέργεια.</string>
+    <string name="crash_report_title">Το Ordo έκλεισε απροσδόκητα</string>
+    <string name="crash_report_message">Να σταλεί αναφορά; Περιέχει την έκδοση της εφαρμογής, το μοντέλο του τηλεφώνου, την έκδοση Android και λεπτομέρειες του σφάλματος, χωρίς αρχεία. Μπορείτε να τη διαβάσετε πριν την αποστείλετε μέσω email.</string>
+    <string name="crash_report_show">Προβολή αναφοράς</string>
+    <string name="crash_report_send">Αποστολή</string>
+    <string name="crash_report_not_now">Όχι τώρα</string>
+    <string name="crash_report_never">Να μην εμφανιστεί ξανά</string>
+    <string name="crash_report_subject">Αναφορά σφάλματος Ordo</string>
+    <string name="settings_open_in_other_apps_title">Άνοιγμα με άλλες εφαρμογές</string>
+    <string name="settings_open_in_other_apps_hint">Όταν πατάτε ένα αρχείο επιλεγμένου τύπου, ανοίγει με την εφαρμογή που επιλέγετε στο Android. Το Ordo ανοίγει μόνο του όλα τα υπόλοιπα. Η επιλογή «Άνοιγμα με» στο μενού αρχείου προσφέρει πάντα και τις δύο δυνατότητες.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Εικόνες</item>
+        <item>Μουσική</item>
+        <item>Βίντεο</item>
+        <item>PDF</item>
+        <item>Αρχεία κειμένου</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Το Ordo ανοίγει μόνο του όλα τα αρχεία</string>
+    <string name="settings_open_in_other_apps_some">Άνοιγμα με άλλες εφαρμογές: %1$s</string>
+    <string name="playlist_reorder">Αλλαγή σειράς λίστας αναπαραγωγής</string>
+    <string name="playlist_saved">Η λίστα αναπαραγωγής αποθηκεύτηκε</string>
+    <string name="playlist_deleted">Η λίστα αναπαραγωγής διαγράφηκε</string>
+    <string name="playlist_removed">Αφαιρέθηκε από τη λίστα αναπαραγωγής</string>
+    <string name="playlist_delete_confirm">Να διαγραφεί η λίστα «%1$s»; Τα αρχεία διατηρούνται.</string>
+    <string name="playlist_empty">Δεν υπάρχουν ακόμα λίστες αναπαραγωγής.</string>
+    <string name="video_play_as_music">Αναπαραγωγή ως μουσική</string>
+    <string name="video_add_to_music_playlist">Προσθήκη σε λίστα αναπαραγωγής μουσικής…</string>
+    <string name="video_no_audio">Το «%1$s» δεν έχει κομμάτι ήχου.</string>
+    <string name="too_many_files">Πάρα πολλά αρχεία ταυτόχρονα. Επιλέξτε λιγότερα.</string>
+    <string name="file_open_unavailable">Το αρχείο δεν είναι πλέον διαθέσιμο</string>
+    <string name="file_list_pick_private">Δεν είναι δυνατή η κοινή χρήση των ιδιωτικών αρχείων του Ordo με άλλες εφαρμογές</string>
+    <string name="file_list_folder_gone">Αυτός ο φάκελος δεν υπάρχει πλέον</string>
+    <string name="file_job_write_notification_title">Εγγραφή</string>
+    <string name="file_job_cannot_replace_type_message">Ένα αρχείο δεν μπορεί να αντικαταστήσει έναν φάκελο και ένας φάκελος δεν μπορεί να αντικαταστήσει ένα αρχείο.</string>
+    <string name="file_job_read_error_message_format">Δεν είναι δυνατή η ανάγνωση του αρχείου «%1$s».\n%2$s</string>
+    <string name="file_job_write_changed_title">Το αρχείο άλλαξε</string>
+    <string name="file_job_write_changed_message_format">Μια άλλη εφαρμογή άλλαξε ή αφαίρεσε το αρχείο «%1$s» μετά το άνοιγμά του. Να αντικατασταθεί με την τροποποιημένη έκδοση;</string>
+    <string name="file_share_from_background_title_format">Το «%1$s» είναι έτοιμο για κοινή χρήση</string>
+    <string name="file_share_from_background_text">Πατήστε για κοινή χρήση</string>
+    <string name="file_list_action_create_link">Σύνδεσμος</string>
+    <string name="file_create_link_title">Νέος σύνδεσμος</string>
+    <string name="file_list_title_link_target">Προορισμός συνδέσμου</string>
+    <string name="link_target_not_allowed">Δεν επιτρέπεται σύνδεσμος προς αυτήν τη θέση.</string>
+    <string name="link_missing_title">Ο προορισμός δεν βρέθηκε</string>
+    <string name="link_missing_message">Ο φάκελος ή το αρχείο στο οποίο οδηγεί ο σύνδεσμος δεν βρίσκεται εκεί. Ενδέχεται να έχει μετακινηθεί, μετονομαστεί ή διαγραφεί.</string>
+    <string name="link_unreachable_title">Μη διαθέσιμος διακομιστής</string>
+    <string name="link_unreachable_message">Ο διακομιστής στον οποίο οδηγεί ο σύνδεσμος δεν αποκρίνεται αυτήν τη στιγμή. Δοκιμάστε ξανά αργότερα ή επιλέξτε νέο προορισμό.</string>
+    <string name="link_broken_title">Αδυναμία ανοίγματος συνδέσμου</string>
+    <string name="link_broken_message">Ο σύνδεσμος είναι κατεστραμμένος ή οδηγεί σε θέση που το Ordo δεν ανοίγει μέσω συνδέσμων.</string>
+    <string name="link_choose_target">Επιλογή νέου προορισμού</string>
+    <string name="link_confirm_title">Άνοιγμα αυτού του αρχείου;</string>
+    <string name="link_confirm_message_format">Ο σύνδεσμος οδηγεί σε αρχείο που ανοίγει σε άλλη εφαρμογή ή στην εφαρμογή εγκατάστασης.\n\nΑρχείο: %1$s\nΘέση: %2$s</string>
+    <string name="file_list_empty_hidden_only">Μόνο κρυφά στοιχεία</string>
+    <string name="file_list_action_size_small">Μικρό</string>
+    <string name="file_list_action_size_medium">Μεσαίο</string>
+    <string name="file_list_action_size_large">Μεγάλο</string>
+    <string name="file_list_action_hide_from_view">Απόκρυψη από τη λίστα</string>
+    <string name="file_list_action_unhide_from_view">Επανεμφάνιση στη λίστα</string>
+    <string name="file_list_hide_from_view_limit_message">Η λίστα απόκρυψης είναι πλήρης (5.000 καταχωρίσεις). Δεν αποκρύφθηκε τίποτα.</string>
+    <string name="colour_world_title">Χρωματικός κόσμος</string>
+    <string name="colour_world_ordo">Χρώματα Ordo</string>
+    <string name="colour_world_number">Αρ. %1$s</string>
+    <string name="colour_world_text">Ένα από 1.000.000. Το λευκό κείμενο είναι ευανάγνωστο σε όλα.</string>
+    <string name="colour_world_shuffle">Τυχαία επιλογή</string>
+    <string name="colour_world_back">Προηγούμενο χρώμα</string>
+    <string name="colour_world_apply">Χρήση</string>
+    <string name="colour_world_enter">Εισαγωγή αριθμού</string>
+    <string name="colour_world_enter_hint">1 έως 1.000.000, όπως στο Combo Studio</string>
+    <string name="colour_world_number_description">Χρωματικός κόσμος %1$s, πατήστε για εισαγωγή αριθμού</string>
+    <string name="file_list_view_title">Προβολή</string>
+    <string name="file_list_sort_title">Ταξινόμηση κατά</string>
+    <string name="file_list_sort_chip_format">Ταξινόμηση: %1$s</string>
+    <string name="file_list_view_chip_format">Προβολή: %1$s</string>
+    <string name="file_list_error_title">Αδυναμία προβολής φακέλου</string>
+    <string name="file_list_empty_title">Χώρος για κάτι νέο</string>
+    <string name="file_list_empty_text">Δημιουργήστε κάτι εδώ ή μετακινήστε αρχεία σε αυτόν τον φάκελο.</string>
+    <string name="file_list_empty_create">Δημιουργία αρχείου ή φακέλου</string>
+    <string name="file_properties_media_address_show">Εμφάνιση διεύθυνσης</string>
+    <string name="file_properties_media_address_hint">Χρησιμοποιείται η υπηρεσία εύρεσης διευθύνσεων της συσκευής σας, συνήθως της Google. Οι συντεταγμένες αποστέλλονται μόνο όταν πατήσετε.</string>
+    <string name="file_properties_media_address_loading">Αναζήτηση διεύθυνσης…</string>
+    <string name="file_properties_media_address_failed">Δεν βρέθηκε διεύθυνση αυτήν τη στιγμή. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="file_properties_media_address_unavailable">Η συσκευή δεν διαθέτει υπηρεσία εύρεσης διευθύνσεων.</string>
+    <string name="storage_remove_title_format">Αφαίρεση του «%1$s»;</string>
+    <string name="storage_remove_server_message">Το Ordo αφαιρεί τη διεύθυνση και τα στοιχεία σύνδεσης. Δεν διαγράφεται τίποτα από τον διακομιστή.</string>
+    <string name="storage_remove_folder_message">Το Ordo αφαιρεί τον φάκελο από τη λίστα του. Ο φάκελος και τα αρχεία του παραμένουν στη θέση τους.</string>
+    <string name="storage_removed_format">Αφαιρέθηκε το «%1$s»</string>
+    <string name="storage_add_document_tree_permission_failed">Δεν ήταν δυνατή η αποθήκευση της άδειας πρόσβασης σε αυτόν τον φάκελο.</string>
+    <string name="extract_open_with_title">Εξαγωγή</string>
+    <string name="extract_open_with_error">Αδυναμία ανάγνωσης του συμπιεσμένου αρχείου</string>
+    <string name="extract_open_with_copying">Αντιγραφή συμπιεσμένου αρχείου</string>
+    <string name="extract_open_with_no_space">Ανεπαρκής ελεύθερος χώρος για εξαγωγή του συμπιεσμένου αρχείου</string>
+    <string name="text_editor_external_refused">Το Ordo ανοίγει μόνο αρχεία από τον κοινόχρηστο χώρο αποθήκευσης ή περιεχόμενο που κοινοποιεί άλλη εφαρμογή.</string>
+    <string name="music_tag_discard">Απόρριψη μη αποθηκευμένων αλλαγών στα στοιχεία του τραγουδιού;</string>
+    <string name="music_tag_changed">Ένα τραγούδι άλλαξε. Αντιγράψτε τις αλλαγές σας, ανοίξτε ξανά το τραγούδι και δοκιμάστε πάλι.</string>
+    <string name="text_editor_lossy_save_message">Ορισμένοι χαρακτήρες του αρχείου δεν μπορούν να αποθηκευτούν με την επιλεγμένη κωδικοποίηση. Αν αποθηκεύσετε το αρχείο, οι χαρακτήρες αυτοί θα αντικατασταθούν και το αρχείο μπορεί να αλλοιωθεί.</string>
+    <string name="text_editor_encode_failed">Δεν είναι δυνατή η αποθήκευση του κειμένου με αυτήν την κωδικοποίηση. Επιλέξτε άλλη κωδικοποίηση και αποθηκεύστε ξανά.</string>
+    <string name="text_editor_save_anyway">Αποθήκευση παρ’ όλα αυτά</string>
+    <string name="settings_show_home_on_start_title">Εμφάνιση αρχικής οθόνης κατά την εκκίνηση</string>
+    <string name="home_title">Αρχική</string>
+    <string name="home_recent">Πρόσφατα αρχεία</string>
+    <string name="documents_root_summary">Οι σελιδοδείκτες σας</string>
+    <string name="documents_recent_summary">Πρόσφατη χρήση στο Ordo</string>
+    <string name="home_recent_empty">Δεν υπάρχουν πρόσφατα αρχεία</string>
+    <string name="home_recent_file_actions">Ενέργειες αρχείου για το %1$s</string>
+    <string name="file_action_show_in_folder">Εμφάνιση στον φάκελο</string>
+    <string name="home_recent_move">Μετακίνηση</string>
+    <string name="home_categories">Κατηγορίες</string>
+    <string name="home_storage">Χώρος αποθήκευσης</string>
+    <string name="home_quick_access">Γρήγορη πρόσβαση</string>
+    <string name="home_quick_access_actions">Ενέργειες γρήγορης πρόσβασης για το %1$s</string>
+    <string name="home_quick_access_remove">Αφαίρεση από τη γρήγορη πρόσβαση</string>
+    <string name="home_quick_access_removed">Το %1$s αφαιρέθηκε από τη γρήγορη πρόσβαση. Ο φάκελος και τα αρχεία του παραμένουν αμετάβλητα.</string>
+    <string name="home_permission_message">Επιτρέψτε την πρόσβαση στον χώρο αποθήκευσης για να δείτε τα αρχεία, τις κατηγορίες και τη χρήση του χώρου.</string>
+    <string name="home_permission_action">Παροχή πρόσβασης</string>
+    <string name="home_category_images">Εικόνες</string>
+    <string name="home_screenshots">Στιγμιότυπα οθόνης</string>
+    <string name="gallery_today">Σήμερα</string>
+    <string name="gallery_yesterday">Χθες</string>
+    <string name="gallery_timeline">Χρονολόγιο</string>
+    <string name="gallery_albums">Άλμπουμ</string>
+    <string name="gallery_memories">Αναμνήσεις</string>
+    <string name="gallery_search_hint">Όνομα ή ημερομηνία</string>
+    <string name="gallery_no_results">Δεν βρέθηκαν εικόνες που να ταιριάζουν</string>
+    <string name="gallery_show_as_list">Προβολή σε λίστα</string>
+    <string name="gallery_empty">Δεν υπάρχουν ακόμη εικόνες</string>
+    <string name="gallery_permission_message">Επιτρέψτε την πρόσβαση στον χώρο αποθήκευσης για να δείτε τις εικόνες σας.</string>
+    <string name="gallery_load_error">Δεν ήταν δυνατή η φόρτωση των εικόνων.</string>
+    <string name="gallery_selected">Επιλεγμένα</string>
+    <string name="gallery_thumbnail_unavailable">Μη διαθέσιμη προεπισκόπηση</string>
+    <string name="home_category_videos">Βίντεο</string>
+    <string name="home_category_audio">Ήχος</string>
+    <string name="home_category_documents">Έγγραφα</string>
+    <string name="home_category_downloads">Λήψεις</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">Συμπιεσμένα αρχεία</string>
+    <string name="home_storage_free">%1$s διαθέσιμα</string>
+    <string name="home_storage_other">Άλλα</string>
+    <string name="home_storage_used">%1$s σε χρήση</string>
+    <string name="home_storage_of">από %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s από %2$s σε χρήση</string>
+    <string name="navigation_vault">Θησαυροφυλάκιο</string>
+    <string name="vault_title">Θησαυροφυλάκιο</string>
+    <string name="vault_locked_title">Το θησαυροφυλάκιο είναι κλειδωμένο</string>
+    <string name="vault_locked_message">Ξεκλειδώστε το με το δακτυλικό αποτύπωμα ή το κλείδωμα οθόνης για να δείτε τα αρχεία σας.</string>
+    <string name="vault_unlock_action">Ξεκλείδωμα θησαυροφυλακίου</string>
+    <string name="vault_lock_action">Κλείδωμα θησαυροφυλακίου</string>
+    <string name="vault_prompt_title">Ξεκλείδωμα θησαυροφυλακίου</string>
+    <string name="vault_no_screen_lock_title">Ρυθμίστε πρώτα το κλείδωμα οθόνης</string>
+    <string name="vault_no_screen_lock_message">Το θησαυροφυλάκιο προστατεύει τα αρχεία σας με το κλείδωμα οθόνης. Ρυθμίστε ένα PIN, μοτίβο ή δακτυλικό αποτύπωμα για να το χρησιμοποιήσετε.</string>
+    <string name="vault_open_settings_action">Ρυθμίσεις ασφαλείας</string>
+    <string name="vault_empty">Δεν υπάρχουν ακόμη αρχεία στο θησαυροφυλάκιο.\nΕπιλέξτε αρχεία και πατήστε «Μετακίνηση στο θησαυροφυλάκιο» για να τα προστατεύσετε.</string>
+    <string name="vault_notice">Τα αρχεία του θησαυροφυλακίου υπάρχουν μόνο σε αυτή τη συσκευή. Επαναφέρετέ τα πριν απεγκαταστήσετε το Ordo ή διαγράψετε τα δεδομένα του, διαφορετικά θα χαθούν.</string>
+    <string name="vault_item_description_format">Προστέθηκε %1$s · %2$s\nΑπό %3$s</string>
+    <string name="vault_recovered_file_name">Ανακτημένο αρχείο</string>
+    <string name="vault_item_recovered_description_format">Προστέθηκε %1$s · %2$s\nΛείπουν το όνομα και ο φάκελος. Η επαναφορά το τοποθετεί στον φάκελο Download.</string>
+    <string name="vault_damaged_file_name">Κατεστραμμένο αρχείο</string>
+    <string name="vault_item_damaged_description_format">Προστέθηκε %1$s · %2$s\nΔεν μπορεί να επαναφερθεί. Μπορείτε μόνο να το διαγράψετε.</string>
+    <string name="vault_restore_damaged_skipped">Τα υπόλοιπα αρχεία επαναφέρονται. Τα κατεστραμμένα αρχεία παραμένουν στο θησαυροφυλάκιο.</string>
+    <string name="vault_pdf_android7_unsupported">Τα PDF στο θησαυροφυλάκιο δεν ανοίγουν σε αυτή την έκδοση Android.</string>
+    <string name="vault_move_action">Μετακίνηση στο θησαυροφυλάκιο</string>
+    <string name="vault_move_title">Μετακίνηση στο θησαυροφυλάκιο;</string>
+    <string name="vault_move_confirm_action">Μετακίνηση</string>
+    <string name="vault_error_message">Δεν ήταν δυνατό το άνοιγμα του θησαυροφυλακίου. Επανεκκινήστε τη συσκευή και δοκιμάστε ξανά.</string>
+    <string name="vault_key_lost_message">Το κλειδί αυτού του θησαυροφυλακίου έχει χαθεί, π.χ. μετά από επανεγκατάσταση ή επαναφορά του ασφαλούς χώρου αποθήκευσης της συσκευής. Τα αρχεία του δεν μπορούν πλέον να ανοιχτούν. Όσα έχουν αποθηκευτεί σε αντίγραφο ασφαλείας μπορούν να επαναφερθούν από αυτό.</string>
+    <string name="file_job_vault_move_notification_title">Μετακίνηση στο θησαυροφυλάκιο</string>
+    <string name="file_job_vault_restore_notification_title">Επαναφορά από το θησαυροφυλάκιο</string>
+    <string name="file_job_vault_error_title">Σφάλμα μετακίνησης στο θησαυροφυλάκιο</string>
+    <string name="file_job_vault_error_message_format">Παρουσιάστηκε σφάλμα με το «%1$s».\n%2$s</string>
+    <string name="home_vault_summary_short">Κρυπτογραφημένα</string>
+    <string name="home_cloud">Cloud</string>
+    <string name="home_cloud_summary_short">Άνοιγμα εφαρμογών</string>
+    <string name="home_cloud_title">Εφαρμογές cloud</string>
+    <string name="home_cloud_note">Το Ordo απλώς ανοίγει την εφαρμογή. Δεν έχει πρόσβαση στα αρχεία σας στο\u00A0cloud.</string>
+    <string name="home_cloud_empty">Το Ordo δεν βρήκε εφαρμογές cloud σε αυτή τη συσκευή. Αναγνωρίζει τα Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive και Box. Μόλις εγκαταστήσετε μία από αυτές, θα εμφανιστεί\u00A0εδώ.</string>
+    <string name="home_vault_summary">Προστασία με το κλείδωμα οθόνης</string>
+    <string name="navigation_backup">Αντίγραφο ασφαλείας</string>
+    <string name="backup_title">Αντίγραφο ασφαλείας</string>
+    <string name="home_backup_summary">Αντίγραφο ασφαλείας σε USB ή cloud</string>
+    <string name="backup_target_title">Πού να αποθηκευτεί;</string>
+    <string name="backup_target_usb">Μονάδα USB</string>
+    <string name="backup_target_usb_waiting">Συνδέστε μια μονάδα USB. Θα εμφανιστεί αυτόματα εδώ.</string>
+    <string name="backup_target_usb_connected_format">Συνδεδεμένη · %1$s διαθέσιμα</string>
+    <string name="backup_target_usb_connected">Συνδεδεμένη. Επιλέξτε την στο επόμενο βήμα.</string>
+    <string name="backup_target_sd">Κάρτα SD</string>
+    <string name="backup_target_sd_summary_format">Σε αυτή τη συσκευή · %1$s διαθέσιμα. Μια μονάδα USB είναι ασφαλέστερη, καθώς φυλάσσεται χωριστά από το τηλέφωνο.</string>
+    <string name="backup_target_other">Google Drive ή άλλη τοποθεσία</string>
+    <string name="backup_target_other_summary">Επιλέξτε την τοποθεσία στο επόμενο βήμα</string>
+    <string name="backup_target_usb_missing_error">Δεν βρέθηκε ακόμη μονάδα USB. Συνδέστε μία ή επιλέξτε άλλη τοποθεσία.</string>
+    <string name="backup_content_title">Τι να συμπεριληφθεί στο αντίγραφο ασφαλείας;</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Προσθήκη φακέλου</string>
+    <string name="backup_remove_folder_format">Αφαίρεση του «%1$s» από τη λίστα</string>
+    <string name="backup_folder_removed">Ο φάκελος αφαιρέθηκε. Τα αρχεία του παραμένουν ως έχουν.</string>
+    <string name="backup_folder_unavailable">Μη διαθέσιμος</string>
+    <string name="backup_folder_unavailable_error">Ένας επιλεγμένος φάκελος δεν είναι διαθέσιμος. Επανασυνδέστε το μέσο αποθήκευσής του ή καταργήστε την επιλογή του.</string>
+    <string name="backup_folder_removed_undo">Αναίρεση</string>
+    <string name="backup_add_folder_error">Δεν είναι δυνατή η δημιουργία αντιγράφου ασφαλείας αυτού του φακέλου. Επιλέξτε έναν φάκελο στη συσκευή σας.</string>
+    <string name="backup_content_empty_error">Επιλέξτε τουλάχιστον έναν φάκελο.</string>
+    <string name="backup_protection_title">Προστασία</string>
+    <string name="backup_encrypt">Κρυπτογράφηση με κωδικό πρόσβασης</string>
+    <string name="backup_encrypt_summary">Μόνο εσείς μπορείτε να ανοίξετε το αντίγραφο ασφαλείας</string>
+    <string name="backup_encrypt_vault_summary">Απαραίτητο για το θησαυροφυλάκιο: η δική του κρυπτογράφηση παραμένει σε αυτή τη συσκευή. Στο αντίγραφο ασφαλείας προστατεύεται μόνο από αυτόν τον κωδικό.</string>
+    <string name="backup_password_hint">Κωδικός πρόσβασης</string>
+    <string name="backup_password_repeat_hint">Επανάληψη κωδικού</string>
+    <string name="backup_password_short_error">Ο κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες.</string>
+    <string name="backup_password_short_vault_error">Αν το αντίγραφο ασφαλείας περιλαμβάνει το θησαυροφυλάκιο, ο κωδικός πρέπει να έχει τουλάχιστον 12 χαρακτήρες. Έτσι είναι πολύ πιο δύσκολο να τον μαντέψει κανείς.</string>
+    <string name="backup_password_mismatch_error">Οι κωδικοί δεν ταιριάζουν.</string>
+    <string name="backup_password_notice">Να θυμάστε καλά τον κωδικό. Χωρίς αυτόν κανείς δεν μπορεί να ανοίξει το αντίγραφο ασφαλείας, ούτε εσείς. Τα ονόματα των αρχείων παραμένουν αναγνώσιμα.</string>
+    <string name="backup_start_action">Δημιουργία αντιγράφου τώρα</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Ξεκλείδωμα θησαυροφυλακίου για το αντίγραφο ασφαλείας</string>
+    <string name="backup_notification_title">Δημιουργία αντιγράφου ασφαλείας σε εξέλιξη</string>
+    <string name="backup_running_title">Δημιουργία αντιγράφου ασφαλείας …</string>
+    <string name="backup_counting">Καταμέτρηση αρχείων …</string>
+    <string name="backup_running_notice">Η δημιουργία αντιγράφου ασφαλείας συνεχίζεται όταν βγείτε από το Ordo. Αποσυνδέστε τη μονάδα USB μόνο μετά την ολοκλήρωση.</string>
+    <string name="backup_cancel_action">Ακύρωση αντιγράφου ασφαλείας</string>
+    <string name="backup_done_toast">Το αντίγραφο ασφαλείας ολοκληρώθηκε</string>
+    <string name="backup_done_restore_hint">Μπορείτε να επαναφέρετε αυτό το αντίγραφο ασφαλείας από αυτή την οθόνη όποτε χρειαστεί.</string>
+    <string name="backup_done_action">Τέλος</string>
+    <string name="backup_failed_title">Μη ολοκληρωμένο αντίγραφο ασφαλείας</string>
+    <string name="backup_failed_empty">Δεν υπάρχουν αρχεία στους επιλεγμένους φακέλους.</string>
+    <string name="backup_failed_large">Το αντίγραφο ασφαλείας υπερβαίνει τα 4 GB. Πολλές μονάδες USB δεν υποστηρίζουν τόσο μεγάλα αρχεία. Επιλέξτε λιγότερους φακέλους ή άλλη θέση.</string>
+    <string name="backup_failed_name_taken">Υπάρχει ήδη αντίγραφο ασφαλείας ή άλλο αρχείο με αυτό το όνομα. Επιλέξτε νέο όνομα αρχείου.</string>
+    <string name="backup_failed_message">Ελέγξτε αν η μονάδα USB παραμένει συνδεδεμένη και έχει αρκετό χώρο. Δοκιμάστε ξανά.</string>
+    <string name="backup_failed_space_format">Δεν υπάρχει αρκετός χώρος. Το αντίγραφο ασφαλείας χρειάζεται %1$s, αλλά είναι διαθέσιμα μόνο %2$s. Επιλέξτε λιγότερους φακέλους ή άλλη θέση.</string>
+    <string name="backup_failed_read_format">Δεν ήταν δυνατή η πλήρης ανάγνωση του αρχείου «%1$s» και η δημιουργία αντιγράφου ασφαλείας διακόπηκε. Ελέγξτε το αρχείο ή εξαιρέστε τον φάκελό του και δοκιμάστε ξανά.</string>
+    <string name="backup_failed_target_gone">Το αρχείο αντιγράφου ασφαλείας λείπει, είναι κενό ή έχει τροποποιηθεί. Ελέγξτε τον προορισμό και δοκιμάστε ξανά.</string>
+    <string name="backup_retry_action">Νέα προσπάθεια</string>
+    <string name="file_job_timeout_title">Η εργασία διακόπηκε</string>
+    <string name="file_job_timeout_message">Το Android διέκοψε την εργασία μετά από 6 ώρες στο παρασκήνιο. Ξεκινήστε την ξανά και διατηρήστε το Ordo ανοιχτό στο μεταξύ.</string>
+    <string name="restore_section_title">Επαναφορά αντιγράφου ασφαλείας</string>
+    <string name="restore_choose_title">Επιλογή αντιγράφου ασφαλείας ZIP</string>
+    <string name="restore_choose_summary">Το Ordo το ελέγχει και δείχνει τι θα συμβεί πριν από την εγγραφή οποιουδήποτε αρχείου</string>
+    <string name="restore_checking_title">Έλεγχος αντιγράφου ασφαλείας …</string>
+    <string name="restore_checking_message">Ελέγχονται όλα τα αρχεία πριν από οποιαδήποτε εγγραφή.</string>
+    <string name="restore_password_title">Απαιτείται κωδικός πρόσβασης</string>
+    <string name="restore_password_message">Αυτό το αντίγραφο ασφαλείας είναι κρυπτογραφημένο. Εισαγάγετε τον κωδικό του για να το ελέγξει το Ordo.</string>
+    <string name="restore_password_action">Έλεγχος αντιγράφου ασφαλείας</string>
+    <string name="restore_password_empty_error">Εισαγάγετε τον κωδικό του αντιγράφου ασφαλείας.</string>
+    <string name="restore_preview_title">Έτοιμο για επαναφορά</string>
+    <string name="restore_preview_destination_format">Τα αρχεία επανέρχονται στους αρχικούς τους φακέλους στο %1$s.</string>
+    <string name="restore_conflict_rule">Τα υπάρχοντα αρχεία δεν αντικαθίστανται ποτέ. Αν στην ίδια διαδρομή υπάρχει ήδη αρχείο με το ίδιο περιεχόμενο, το αρχείο του αντιγράφου ασφαλείας παραλείπεται. Αν το περιεχόμενο διαφέρει, στο όνομα του αρχείου που επαναφέρεται προστίθεται «(restored)» πριν από την επέκτασή του.</string>
+    <string name="restore_without_vault_message">Να επαναφερθούν μόνο τα αρχεία εκτός θησαυροφυλακίου;</string>
+    <string name="restore_without_vault_action">Επαναφορά χωρίς αρχεία θησαυροφυλακίου</string>
+    <string name="restore_vault_prompt_title">Ξεκλείδωμα θησαυροφυλακίου για την επαναφορά</string>
+    <string name="restore_confirm_action">Επαναφορά τώρα</string>
+    <string name="restore_choose_another_action">Επιλογή άλλου</string>
+    <string name="restore_cancel_action">Ακύρωση επαναφοράς</string>
+    <string name="restore_running_title">Επαναφορά …</string>
+    <string name="restore_running_notice">Η επαναφορά συνεχίζεται όταν βγείτε από το Ordo. Τα υπάρχοντα αρχεία δεν αντικαθίστανται.</string>
+    <string name="restore_notification_title">Επαναφορά σε εξέλιξη</string>
+    <string name="restore_done_title">Η επαναφορά ολοκληρώθηκε</string>
+    <string name="restore_done_with_problems_title">Η επαναφορά ολοκληρώθηκε με προβλήματα</string>
+    <string name="restore_counts_format">%1$d επαναφορές · %2$d παραλείψεις · %3$d αποτυχίες</string>
+    <string name="restore_done_detail">Τα αρχεία που παραλείφθηκαν υπήρχαν ήδη στην ίδια διαδρομή με το ίδιο περιεχόμενο.</string>
+    <string name="restore_done_failed_detail">Δεν ήταν δυνατή η εγγραφή ορισμένων αρχείων. Ελέγξτε τον ελεύθερο χώρο και δοκιμάστε ξανά την επαναφορά.</string>
+    <string name="restore_failed_title">Η επαναφορά διακόπηκε</string>
+    <string name="restore_retry_password_action">Εισαγωγή κωδικού ξανά</string>
+    <string name="restore_error_wrong_password">Ο κωδικός δεν άνοιξε το αντίγραφο ασφαλείας. Η επαναφορά διακόπηκε και δεν έγινε εγγραφή άλλων αρχείων.</string>
+    <string name="restore_error_corrupt_archive">Το αντίγραφο ασφαλείας είναι κατεστραμμένο ή ελλιπές. Η επαναφορά διακόπηκε και δεν έγινε εγγραφή άλλων αρχείων.</string>
+    <string name="restore_error_unsafe_archive">Το Ordo διέκοψε την επαναφορά επειδή το αντίγραφο ασφαλείας περιέχει ένα ενδεχομένως επικίνδυνο αρχείο.</string>
+    <string name="restore_error_read_archive">Το Ordo δεν μπόρεσε να διαβάσει αυτό το αντίγραφο ασφαλείας. Βεβαιωθείτε ότι παραμένει διαθέσιμο και δοκιμάστε ξανά.</string>
+    <string name="restore_error_write">Δεν ήταν δυνατή η επαναφορά ενός αρχείου. Η επαναφορά διακόπηκε. Τα αρχεία που επαναφέρθηκαν παραμένουν στη θέση τους και τα υπάρχοντα αρχεία δεν αντικαταστάθηκαν. Ελέγξτε τον ελεύθερο χώρο και δοκιμάστε ξανά.</string>
+    <string name="restore_error_changed_archive">Το αντίγραφο ασφαλείας τροποποιήθηκε μετά τον έλεγχο από το Ordo. Η επαναφορά διακόπηκε και δεν έγινε εγγραφή άλλων αρχείων.</string>
+    <string name="restore_error_empty">Αυτό το αντίγραφο ασφαλείας δεν περιέχει αρχεία προς επαναφορά.</string>
+    <string name="restore_error_vault_only">Αυτό το αντίγραφο ασφαλείας περιέχει μόνο αρχεία του θησαυροφυλακίου. Δεν μπορούν να επαναφερθούν με ασφάλεια, επειδή το αντίγραφο δεν περιέχει αρκετές πληροφορίες για την αναδημιουργία του θησαυροφυλακίου.</string>
+    <string name="restore_error_cancelled">Η επαναφορά ακυρώθηκε. Τα αρχεία που έχουν ήδη εγγραφεί παραμένουν στη θέση τους.</string>
+    <string name="navigation_trash">Κάδος</string>
+    <string name="trash_title">Κάδος</string>
+    <string name="trash_empty">Ο κάδος είναι άδειος</string>
+    <string name="trash_empty_retention_days">Τα διαγραμμένα αρχεία παραμένουν εδώ για %1$d ημέρες και μετά διαγράφονται οριστικά.</string>
+    <string name="trash_empty_retention_never">Τα διαγραμμένα αρχεία παραμένουν εδώ μέχρι να αδειάσετε τον κάδο.</string>
+    <string name="trash_selected_format">Επιλεγμένα: %1$d</string>
+    <string name="trash_item_description_format">Διαγραφή: %1$s · %2$s\nΑπό %3$s</string>
+    <string name="trash_restore_action">Επαναφορά</string>
+    <string name="trash_move_action">Μεταφορά στον κάδο</string>
+    <string name="trash_delete_permanently_action">Οριστική διαγραφή</string>
+    <string name="trash_empty_action">Άδειασμα κάδου</string>
+    <string name="trash_move_message_one_format">Να μεταφερθεί το «%1$s» στον κάδο;</string>
+    <string name="trash_move_message_directory_format">Να μεταφερθεί ο φάκελος «%1$s» μαζί με τα περιεχόμενά του στον κάδο;</string>
+    <string name="trash_move_message_directory_hidden_format">Να μεταφερθεί ο φάκελος «%1$s» στον κάδο, μαζί με τυχόν κρυφά αρχεία;</string>
+    <string name="trash_move_hidden_contents">Θα μεταφερθούν και τα κρυφά αρχεία των φακέλων.</string>
+    <string name="trash_not_supported_message">Αυτά τα αρχεία δεν μπορούν να μεταφερθούν στον κάδο και θα διαγραφούν οριστικά.</string>
+    <string name="file_job_trash_error_title">Σφάλμα μεταφοράς στον κάδο</string>
+    <string name="file_job_restore_trash_error_title">Σφάλμα επαναφοράς</string>
+    <string name="file_job_restore_error_message_format">Σφάλμα κατά την επαναφορά του «%1$s».\n%2$s</string>
+    <string name="file_job_restore_renamed_format">Το «%1$s» υπάρχει ήδη εδώ. Επαναφέρθηκε ως «%2$s».</string>
+    <string name="settings_trash_title">Κάδος</string>
+    <string name="settings_trash_enabled_title">Μεταφορά διαγραμμένων αρχείων στον κάδο</string>
+    <string name="settings_trash_enabled_summary">Δυνατότητα επαναφοράς αρχείων από τον εσωτερικό χώρο αποθήκευσης και τις κάρτες SD</string>
+    <string name="settings_trash_offer_permanent_title">Επιλογή «Οριστική διαγραφή»</string>
+    <string name="settings_trash_offer_permanent_summary">Εμφάνιση κουμπιού για διαγραφή χωρίς μεταφορά στον κάδο</string>
+    <string name="settings_trash_retention_title">Αυτόματο άδειασμα κάδου</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Μετά από 7 ημέρες</item>
+        <item>Μετά από 30 ημέρες</item>
+        <item>Μετά από 90 ημέρες</item>
+        <item>Ποτέ</item>
+    </string-array>
+    <string name="navigation_analysis">Ανάλυση χώρου αποθήκευσης</string>
+    <string name="analysis_title">Ανάλυση χώρου αποθήκευσης</string>
+    <string name="analysis_tab_folders">Φάκελοι</string>
+    <string name="analysis_empty">Δεν βρέθηκε τίποτα εδώ</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Επιλεγμένα: %1$d · %2$s</string>
+    <string name="analysis_delete">Διαγραφή</string>
+    <string name="analysis_select_all_but_newest">Επιλογή περιττών αντιγράφων</string>
+    <string name="duplicate_rule">Ένα αντίγραφο διατηρείται πάντα.</string>
+    <string name="analysis_interrupted_deletion">Το Ordo έκλεισε πριν εμφανίσει το αποτέλεσμα της εκκαθάρισης. Ορισμένα αρχεία ενδέχεται να έχουν διαγραφεί οριστικά. Ελέγξτε τους φακέλους και τον κάδο. Η Αναίρεση δεν είναι πλέον διαθέσιμη.</string>
+    <string name="duplicate_only">Μοναδικό αντίγραφο, διατηρείται</string>
+    <string name="duplicate_kept">Διατήρηση</string>
+    <string name="analysis_installed_apks">APK για τα οποία έχει εγκατασταθεί η ίδια ή νεότερη έκδοση</string>
+    <string name="analysis_permanent">οριστική διαγραφή</string>
+    <string name="analysis_removed">Διαγράφηκαν οριστικά: %1$d</string>
+    <string name="analysis_skipped">Το στοιχείο παραλείφθηκε. Άλλαξε ή δεν ήταν δυνατή η επαλήθευσή του. Σαρώστε ξανά.</string>
+    <string name="analysis_trash_space">Ο χώρος ελευθερώνεται μόνο όταν αδειάσετε τον κάδο. Ανοίξτε «Δυνατότητες εκκαθάρισης» › «Κάδος».</string>
+    <string name="duplicate_in">%1$s σε %2$s</string>
+    <string name="duplicate_away">Αφαίρεση: %1$s</string>
+    <string name="duplicate_stays">Διατήρηση: %1$s</string>
+    <string name="duplicate_unsafe">Η ομάδα παραλείφθηκε. Ένα αρχείο λείπει, έχει αλλάξει ή δεν μπορεί να επαληθευτεί ως ξεχωριστό πανομοιότυπο αντίγραφο. Σαρώστε ξανά.</string>
+    <string name="duplicate_failed">Δεν ήταν δυνατή η αφαίρεση ορισμένων αρχείων.</string>
+    <string name="duplicate_which">Η ένδειξη «Διατήρηση» δείχνει ποιο αντίγραφο παραμένει.</string>
+    <string name="duplicate_remove">Αφαίρεση</string>
+    <string name="duplicate_permanent">Να διαγραφεί οριστικά αυτό το αντίγραφο;</string>
+    <string name="duplicate_trash">Να μεταφερθεί αυτό το αντίγραφο στον κάδο;</string>
+    <string name="duplicate_undo_brief">Η Αναίρεση είναι διαθέσιμη μόνο για λίγο.</string>
+    <string name="duplicate_space">Ο χώρος ελευθερώνεται μόνο όταν αδειάσετε τον κάδο.</string>
+    <string name="duplicate_deleted">Το αντίγραφο διαγράφηκε. Το %1$s παραμένει στο %2$s.</string>
+    <string name="analysis_trash_undo">Η Αναίρεση είναι διαθέσιμη για λίγο, για επαναφορά αρχείων από τον κάδο.</string>
+    <string name="duplicate_last_warning">Η επιλογή σας περιλαμβάνει όλα τα γνωστά αντίγραφα, ακόμη και το τελευταίο. %1$s</string>
+    <string name="duplicate_checking">Έλεγχος διπλότυπων αρχείων…</string>
+    <string name="analysis_cancelled">Η ενέργεια ακυρώθηκε.</string>
+    <string name="analysis_deleting">Αφαίρεση αρχείων…</string>
+    <string name="duplicate_undo_failed">Δεν ήταν δυνατή η επαναφορά ορισμένων αντιγράφων. Ελέγξτε τους φακέλους.</string>
+    <string name="analysis_scan_failed">Η ανάλυση διακόπηκε: δεν είναι πλέον δυνατή η ανάγνωση του χώρου αποθήκευσης.</string>
+    <string name="analysis_choose_storage">Επιλογή χώρου αποθήκευσης</string>
+    <string name="analysis_rescan">Νέα σάρωση</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · χρόνος που απομένει: %3$s</string>
+    <string name="file_list_action_search_content">Αναζήτηση στα περιεχόμενα αρχείων</string>
+    <string name="file_list_action_search_regex">Κανονική έκφραση</string>
+    <string name="navigation_apps">Εφαρμογές</string>
+    <string name="apps_title">Εφαρμογές</string>
+    <string name="apps_empty">Δεν βρέθηκαν εφαρμογές</string>
+    <string name="apps_search_hint">Αναζήτηση εφαρμογών</string>
+    <string name="apps_show_system">Εμφάνιση εφαρμογών συστήματος</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Άνοιγμα</string>
+    <string name="apps_info">Πληροφορίες εφαρμογής</string>
+    <string name="apps_backup">Αποθήκευση APK</string>
+    <string name="apps_uninstall">Κατάργηση εγκατάστασης</string>
+    <string name="apps_backup_done">Το APK αποθηκεύτηκε</string>
+    <string name="apps_backup_failed">Δεν ήταν δυνατή η αποθήκευση του APK</string>
+    <string name="file_list_paste_action_move_here">Μετακίνηση εδώ</string>
+    <string name="file_list_paste_action_copy_here">Αντιγραφή εδώ</string>
+    <string name="home_storage_internal">Εσωτερικός χώρος αποθήκευσης</string>
+    <string name="storage_volume_usb">Μονάδα USB</string>
+    <string name="storage_volume_sd">Κάρτα SD</string>
+    <string name="storage_access_title">Άδεια πρόσβασης σε αυτόν τον χώρο αποθήκευσης</string>
+    <string name="storage_access_message_format">Το Android προστατεύει το «%1$s», οπότε το Ordo χρειάζεται την άδειά σας μία φορά. Στην επόμενη οθόνη, επιλέξτε «%1$s» και πατήστε «Επιλογή» ή «Να επιτρέπεται».</string>
+    <string name="storage_access_continue">Συνέχεια</string>
+    <string name="storage_access_wrong_format">Δεν επιλέξατε το «%1$s». Επιλέξτε το ίδιο το «%1$s» από το μενού και όχι κάποιον φάκελό του.</string>
+    <string name="file_action_copy_to">Αντιγραφή σε…</string>
+    <string name="file_action_move_to">Μετακίνηση σε…</string>
+    <string name="file_list_selection_more">Περισσότερα</string>
+    <string name="batch_rename_title_format">Μετονομασία %1$d στοιχείων</string>
+    <string name="batch_rename_pattern_hint">Νέο όνομα ({n} = αριθμός)</string>
+    <string name="batch_rename_default_pattern">Αρχείο_{n}</string>
+    <string name="pdf_viewer_title">Προβολή PDF</string>
+    <string name="pdf_viewer_page_format">Σελίδα %1$d από %2$d</string>
+    <string name="pdf_viewer_unavailable">Το Ordo δεν μπορεί να ανοίξει αρχεία PDF με ασφάλεια σε αυτή τη συσκευή. Το αρχείο δεν άνοιξε.</string>
+    <string name="pdf_viewer_stopped">Το Ordo διέκοψε το άνοιγμα αυτού του PDF. Ίσως απαιτεί υπερβολική μνήμη ή χρόνο.</string>
+    <string name="pdf_viewer_error">Δεν είναι δυνατό το άνοιγμα αυτού του PDF. Ίσως είναι κατεστραμμένο ή προστατεύεται με κωδικό πρόσβασης.</string>
+    <string name="pdf_viewer_page_error_format">Δεν είναι δυνατή η προβολή της σελίδας %1$d. Ίσως είναι κατεστραμμένη ή πολύ μεγάλη.</string>
+    <string name="pdf_viewer_go_to_page">Μετάβαση σε σελίδα</string>
+    <string name="pdf_viewer_page_label">Σελίδα</string>
+    <string name="pdf_viewer_page_count_format">από %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Εισαγάγετε έναν αριθμό σελίδας από 1 έως %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Συνέχεια από τη σελίδα %1$d</string>
+    <string name="pdf_viewer_dark">Σκούρο</string>
+    <string name="pdf_viewer_dark_pages">Σκούρες σελίδες</string>
+    <string name="pdf_viewer_no_text">Αυτή η σελίδα δεν έχει κείμενο που μπορείτε να επιλέξετε. Ίσως είναι σαρωμένη.</string>
+    <string name="pdf_viewer_text_error">Δεν είναι δυνατή η ανάγνωση του κειμένου αυτής της σελίδας.</string>
+    <string name="pdf_viewer_find_no_text">Δεν υπάρχει κείμενο σε αυτό το PDF. Ίσως είναι σαρωμένο.</string>
+    <string name="pdf_viewer_find_gaps">Δεν βρέθηκε. Δεν είναι δυνατή η αναζήτηση σε ορισμένες σελίδες.</string>
+    <string name="pdf_viewer_match_format">Αποτέλεσμα %1$d από %2$d</string>
+    <string name="pdf_viewer_toggle_bars">εμφάνιση ή απόκρυψη της γραμμής</string>
+    <string name="pdf_viewer_continuous">Συνεχής κύλιση</string>
+    <string name="pdf_viewer_outline">Περιεχόμενα</string>
+    <string name="pdf_viewer_back_to_page_format">Επιστροφή στη σελίδα %1$d</string>
+    <string name="pdf_viewer_link_title">Άνοιγμα αυτού του συνδέσμου;</string>
+    <string name="pdf_viewer_link_message_format">Οδηγεί στο %1$s.\n\nΠλήρης διεύθυνση: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Ανοίγει την εφαρμογή email με ένα μήνυμα προς %1$s.</string>
+    <string name="pdf_viewer_password_message">Αυτό το PDF προστατεύεται με κωδικό πρόσβασης. Το Ordo δεν αποθηκεύει τον κωδικό.</string>
+    <string name="pdf_viewer_password_wrong">Λάθος κωδικός. Δοκιμάστε ξανά.</string>
+    <string name="pdf_viewer_find_gave_up">Η αναζήτηση διακόπηκε. Το Ordo δεν μπόρεσε να διαβάσει αρκετές σελίδες.</string>
+    <string name="pdf_viewer_replaced">Το PDF άλλαξε. Γίνεται επαναφόρτωση.</string>
+    <string name="pdf_viewer_limit">Είναι διαθέσιμες μόνο οι πρώτες %1$,d σελίδες.</string>
+    <string name="pdf_viewer_no_access">Το Ordo δεν έχει πλέον άδεια ανάγνωσης αυτού του αρχείου. Ανοίξτε το ξανά από την εφαρμογή προέλευσής του.</string>
+    <string name="home_customize_recent">Πρόσφατα αρχεία</string>
+    <string name="home_recent_view_grid">Πλέγμα</string>
+    <string name="home_recent_view_row">Οριζόντια</string>
+    <string name="home_recent_view_hidden">Απόκρυψη</string>
+    <string name="home_customize_title">Προσαρμογή αρχικής οθόνης</string>
+    <string name="home_customize_hint">Οι διακόπτες εμφανίζουν ή αποκρύπτουν ενότητες και τα βέλη αλλάζουν τη σειρά. Οι αλλαγές εφαρμόζονται αμέσως.</string>
+    <string name="home_customize_tiles_button">Επιλογή πλακιδίων κατηγοριών</string>
+    <string name="home_customize_reset_done">Η αρχική οθόνη επανήλθε</string>
+    <string name="home_customize_tiles">Πλακίδια κατηγοριών</string>
+    <string name="home_customize_move_up">Μετακίνηση «%1$s» προς τα πάνω</string>
+    <string name="home_customize_move_down">Μετακίνηση «%1$s» προς τα κάτω</string>
+    <string name="home_customize_move">Μετακίνηση «%1$s»</string>
+    <string name="home_customize_moved">«%1$s» – θέση %2$d από %3$d</string>
+    <string name="home_customize_shown">εμφανίζεται</string>
+    <string name="home_customize_hidden">αποκρύπτεται</string>
+    <string name="home_tiles_hint">Τα επιλεγμένα πλακίδια εμφανίζονται στην αρχική οθόνη.</string>
+    <string name="home_tile_analysis">Ανάλυση χώρου αποθήκευσης</string>
+    <string name="home_tile_analysis_short">Ανάλυση</string>
+    <string name="home_search_hint">Αναζήτηση αρχείων</string>
+    <string name="home_show_quick_access">Εμφάνιση γρήγορης πρόσβασης</string>
+    <string name="drag_handle_description">Σύρετε για αλλαγή σειράς</string>
+    <string name="audio_player_title">Αναπαραγωγή μουσικής</string>
+    <string name="audio_player_unknown_title">Άγνωστος τίτλος</string>
+    <string name="audio_player_unknown_artist">Άγνωστος καλλιτέχνης</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Αναπαραγωγή</string>
+    <string name="audio_player_pause">Παύση</string>
+    <string name="audio_player_previous">Προηγούμενο</string>
+    <string name="audio_player_next">Επόμενο</string>
+    <string name="audio_player_shuffle">Τυχαία σειρά</string>
+    <string name="audio_player_shuffle_on">Τυχαία σειρά ενεργή</string>
+    <string name="audio_player_shuffle_off">Τυχαία σειρά ανενεργή</string>
+    <string name="audio_player_repeat">Επανάληψη</string>
+    <string name="audio_player_repeat_off">Χωρίς επανάληψη</string>
+    <string name="audio_player_repeat_all">Επανάληψη όλων</string>
+    <string name="audio_player_repeat_one">Επανάληψη τραγουδιού</string>
+    <string name="audio_player_position">Θέση αναπαραγωγής</string>
+    <string name="music_queue">Ουρά αναπαραγωγής</string>
+    <string name="music_queue_next">Ακολουθούν · %1$d</string>
+    <string name="music_queue_move_up">Μετακίνηση προς τα πάνω</string>
+    <string name="music_queue_move_down">Μετακίνηση προς τα κάτω</string>
+    <string name="music_queue_remove">Αφαίρεση από την ουρά</string>
+    <string name="music_queue_limit">Θα αναπαραχθούν μόνο τα πρώτα %1$d επιλεγμένα τραγούδια.</string>
+    <string name="music_queue_clear">Εκκαθάριση ουράς</string>
+    <string name="music_queue_cleared">Η ουρά άδειασε</string>
+    <string name="music_lyrics">Στίχοι</string>
+    <string name="music_lyrics_close">Κλείσιμο στίχων</string>
+    <string name="music_lyrics_jump">Μετάβαση εδώ</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s από %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Η αλλαγή ταχύτητας είναι ανενεργή σε αναπαραγωγή bit-perfect</string>
+    <string name="audio_player_external_refused">Το Ordo αναπαράγει μόνο ήχο που κοινοποιείται από άλλες εφαρμογές.</string>
+    <string name="audio_player_error">Δεν ήταν δυνατή η αναπαραγωγή του τραγουδιού.</string>
+    <string name="audio_player_connection_error">Δεν ήταν δυνατό το άνοιγμα του προγράμματος αναπαραγωγής.</string>
+    <string name="music_resume_notice">Συνέχεια στο %1$s</string>
+    <string name="music_resume_from_start">Από την αρχή</string>
+    <string name="audio_sound_title">Ήχος</string>
+    <string name="audio_sound_checking">Έλεγχος ηχητικών εφέ…</string>
+    <string name="audio_sound_equalizer">Ισοσταθμιστής</string>
+    <string name="audio_sound_curve_hint">Κρατήστε πατημένο ένα σημείο ελέγχου για 150 ms και σύρετέ το.</string>
+    <string name="audio_sound_fine_tune">Μικρορυθμίσεις</string>
+    <string name="audio_sound_collapsed">Συμπτυγμένο</string>
+    <string name="audio_sound_expanded">Αναπτυγμένο</string>
+    <string name="audio_sound_fine_tune_collapsed">Συμπτυγμένες μικρορυθμίσεις</string>
+    <string name="audio_sound_fine_tune_expanded">Αναπτυγμένες μικρορυθμίσεις</string>
+    <string name="audio_sound_off">Ανενεργό</string>
+    <string name="audio_sound_pre_gain">Κέρδος εισόδου</string>
+    <string name="audio_sound_bass_boost">Ενίσχυση μπάσων</string>
+    <string name="audio_sound_effects_heading">Εφέ</string>
+    <string name="audio_sound_bass_summary">Ενισχύει τις χαμηλές συχνότητες</string>
+    <string name="audio_sound_strength">Ένταση εφέ</string>
+    <string name="audio_sound_normalization_heading">Ένταση</string>
+    <string name="audio_sound_normalization">Εξομάλυνση έντασης</string>
+    <string name="audio_sound_normalization_summary">Ετικέτες ReplayGain / R128 ή μία μέτρηση ανά αρχείο χωρίς ετικέτες</string>
+    <string name="audio_sound_normalization_preamp">Προενίσχυση</string>
+    <string name="audio_sound_playback_heading">Αναπαραγωγή</string>
+    <string name="audio_output_title">Αναπαραγωγή σε…</string>
+    <string name="audio_sound_speed">Ρυθμός</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Παράλειψη σιωπής</string>
+    <string name="audio_sound_skip_silence_summary">Παρακάμπτει τα σημεία χαμηλής έντασης</string>
+    <string name="audio_sound_mono">Μονοφωνικός ήχος</string>
+    <string name="audio_sound_mono_summary">Συνδυάζει τα δύο κανάλια</string>
+    <string name="audio_sound_balance">Ισορροπία</string>
+    <string name="audio_sound_balance_recenter">Επαναφορά στο κέντρο</string>
+    <string name="audio_sound_balance_center">Κέντρο</string>
+    <string name="audio_sound_balance_left">Αρ. %1$d %%</string>
+    <string name="audio_sound_balance_right">Δεξ. %1$d %%</string>
+    <string name="audio_sound_focus_title">Όταν άλλες εφαρμογές αναπαράγουν ήχο</string>
+    <string name="audio_sound_focus_summary">Επιλέξτε τι συμβαίνει όταν αναπαράγει ήχο άλλη εφαρμογή</string>
+    <string name="audio_sound_focus_duck">Μείωση έντασης Ordo</string>
+    <string name="audio_sound_focus_pause">Παύση Ordo</string>
+    <string name="audio_sound_resume_headphones">Συνέχιση κατά τη σύνδεση ακουστικών</string>
+    <string name="audio_sound_headphones_summary">Με τη σύνδεση ακουστικών συνεχίζεται η αναπαραγωγή που ήταν σε παύση</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect σε USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Στέλνει κάθε τραγούδι χωρίς αλλοιώσεις σε συμβατό USB DAC. Όσο είναι ενεργό, τα ηχητικά εφέ, η εξομάλυνση έντασης και ο περιοριστής είναι&#160;ανενεργά.</string>
+    <string name="audio_sound_bypassed">Bit-perfect σε USB DAC – παράκαμψη ρυθμίσεων ήχου για αυτό το τραγούδι</string>
+    <string name="audio_sound_bit_perfect_song_not">Το DAC δεν μπορεί να αναπαραγάγει αυτό το τραγούδι χωρίς αλλοιώσεις, οπότε αναπαράγεται κανονικά με όλες τις ρυθμίσεις ήχου.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Offload</string>
+    <string name="audio_sound_sleep_heading">Χρονοδιακόπτης ύπνου</string>
+    <string name="audio_sound_sleep_summary">Παύση μετά από καθορισμένο χρόνο ή στο τέλος του κομματιού</string>
+    <string name="audio_sleep_off">Ανενεργό</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Τέλος κομματιού</string>
+    <string name="audio_sound_decrease">Μείωση %1$s</string>
+    <string name="audio_sound_increase">Αύξηση %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Ο ισοσταθμιστής δεν είναι διαθέσιμος σε αυτήν τη συσκευή</string>
+    <string name="audio_preset_flat">Ουδέτερο</string>
+    <string name="audio_preset_bass">Μπάσα</string>
+    <string name="audio_preset_treble">Πρίμα</string>
+    <string name="audio_preset_vocal">Φωνητικά</string>
+    <string name="audio_preset_rock">Ροκ</string>
+    <string name="audio_preset_pop">Ποπ</string>
+    <string name="audio_preset_jazz">Τζαζ</string>
+    <string name="audio_preset_classical">Κλασική</string>
+    <string name="audio_preset_night">Νύχτα</string>
+    <string name="audio_preset_custom">Προσαρμοσμένο</string>
+    <string name="audio_sound_presets">Προεπιλογές</string>
+    <string name="audio_sound_status_custom">Προσαρμοσμένη ρύθμιση</string>
+    <string name="audio_sound_curve_off">Ο ισοσταθμιστής είναι ανενεργός</string>
+    <string name="audio_sound_reset">Επαναφορά</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f ντεσιμπέλ</string>
+    <string name="audio_frequency_hz_spoken">%1$d χερτζ</string>
+    <string name="audio_frequency_khz_spoken">%1$d κιλοχέρτζ</string>
+    <string name="audio_sound_unavailable_row">%1$s: μη διαθέσιμο στη συσκευή σας</string>
+    <string name="audio_sound_speed_hint">Το τονικό ύψος παραμένει ίδιο</string>
+    <string name="audio_sound_speed_fine">Μικρορύθμιση (0.05×)</string>
+    <string name="audio_sleep_remaining">Χρόνος που απομένει: %1$d λεπ.</string>
+    <string name="audio_sleep_until_end">Μέχρι το τέλος του κομματιού</string>
+    <string name="audio_sleep_cancel">Ακύρωση χρονοδιακόπτη ύπνου</string>
+    <string name="audio_sound_focus_pause_short">Παύση</string>
+    <string name="audio_sound_focus_duck_short">Χαμηλότερη ένταση</string>
+    <string name="audio_sound_balance_picture">Ισορροπία: από το αριστερό στο δεξί ηχείο</string>
+    <string name="audio_sound_crossfeed">Ήχος δωματίου για ακουστικά</string>
+    <string name="audio_sound_crossfeed_summary">Δίνει την αίσθηση ότι η μουσική ακούγεται μπροστά σας. Μόνο για ακουστικά.</string>
+    <string name="audio_sound_width">Στερεοφωνικό εύρος</string>
+    <string name="audio_sound_width_summary">0 % μονοφωνικός ήχος, 100 % αρχικός ήχος, 150 % διευρυμένος ήχος</string>
+    <string name="audio_sound_reverb">Αντήχηση</string>
+    <string name="audio_sound_reverb_summary">Δίνει στη μουσική την αίσθηση φυσικού χώρου</string>
+    <string name="audio_sound_reverb_mix">Μίξη αντήχησης</string>
+    <string name="audio_reverb_room">Δωμάτιο</string>
+    <string name="audio_reverb_studio">Στούντιο</string>
+    <string name="audio_reverb_club">Κλαμπ</string>
+    <string name="audio_reverb_hall">Αίθουσα συναυλιών</string>
+    <string name="audio_sound_warmth">Αναλογική ζεστασιά</string>
+    <string name="audio_sound_warmth_summary">Εξομαλύνει απαλά τις κορυφές, όπως η μαγνητοταινία ή οι λυχνίες</string>
+    <string name="audio_sound_clarity">Καθαρότητα</string>
+    <string name="audio_sound_clarity_summary">Αναδεικνύει τις λεπτομέρειες χαμηλής έντασης χωρίς υπερφόρτωση</string>
+    <string name="audio_sound_level">Επίπεδο</string>
+    <string name="audio_sound_level_light">Ήπιο</string>
+    <string name="audio_sound_level_medium">Μέτριο</string>
+    <string name="audio_sound_level_strong">Έντονο</string>
+    <string name="audio_sound_on">Ενεργό</string>
+    <string name="audio_sound_mono_greyed">Ανενεργό όσο είναι ενεργός ο μονοφωνικός ήχος</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Τέλος κομματιού</string>
+    <string name="audio_sound_highs">Αναπλήρωση υψηλών συχνοτήτων</string>
+    <string name="audio_sound_highs_summary">Αναπληρώνει διακριτικά τις υψηλές συχνότητες σε αρχεία με έντονη συμπίεση, μόνο πάνω από τη συχνότητα αποκοπής</string>
+    <string name="audio_sound_highs_found">Εντοπίστηκε αποκοπή στα %1$.1f kHz. Αναπληρώθηκαν οι υψηλότερες συχνότητες</string>
+    <string name="audio_sound_highs_none">Δεν λείπουν υψηλές συχνότητες και δεν προστίθεται τίποτα</string>
+    <string name="audio_sound_quiet">Πλήρης ήχος σε χαμηλή ένταση</string>
+    <string name="audio_sound_quiet_summary">Ενισχύει απαλά τα μπάσα και τα πρίμα σε χαμηλή ένταση</string>
+    <string name="audio_sound_quiet_value">έως +%1$d dB στα μπάσα σε αυτή την ένταση</string>
+    <string name="settings_folder_color_title">Χρώμα φακέλου</string>
+    <string name="folder_color_theme">Χρώμα θέματος</string>
+    <string name="folder_color_yellow">Κίτρινο</string>
+    <string name="folder_color_orange">Πορτοκαλί</string>
+    <string name="folder_color_red">Κόκκινο</string>
+    <string name="folder_color_pink">Ροζ</string>
+    <string name="folder_color_purple">Μοβ</string>
+    <string name="folder_color_blue">Μπλε</string>
+    <string name="folder_color_teal">Πετρόλ</string>
+    <string name="folder_color_green">Πράσινο</string>
+    <string name="folder_color_lime">Λαχανί</string>
+    <string name="folder_color_description">Χρώμα φακέλου: %1$s</string>
+    <string name="folder_color_default">Προεπιλογή</string>
+    <string name="image_editor_local">Τοπική ρύθμιση</string>
+    <string name="image_editor_local_number">Τοπική ρύθμιση %1$d</string>
+    <string name="image_editor_linear_gradient">Γραμμική διαβάθμιση</string>
+    <string name="image_editor_radial_gradient">Ακτινική διαβάθμιση</string>
+    <string name="image_editor_brush">Πινέλο</string>
+    <string name="image_editor_brush_size">Μέγεθος πινέλου</string>
+    <string name="image_editor_softness">Απαλότητα</string>
+    <string name="image_editor_eraser">Γόμα</string>
+    <string name="image_editor_show_mask">Εμφάνιση μάσκας</string>
+    <string name="image_editor_invert">Αντιστροφή</string>
+    <string name="image_editor_delete_local">Διαγραφή τοπικής ρύθμισης</string>
+    <string name="image_editor_add_local">Προσθήκη τοπικής ρύθμισης</string>
+    <string name="image_editor_add_local_hint">Προσθέστε μια τοπική ρύθμιση για να επεξεργαστείτε συγκεκριμένα σημεία της εικόνας</string>
+    <string name="image_editor_local_deleted">Η τοπική ρύθμιση διαγράφηκε</string>
+    <string name="image_editor_more_local_options">Περισσότερες επιλογές τοπικής ρύθμισης</string>
+    <string name="image_editor_paint">Ζωγραφική</string>
+    <string name="image_editor_erase">Σβήσιμο</string>
+    <string name="image_editor_state_on">Ενεργό</string>
+    <string name="image_editor_state_off">Ανενεργό</string>
+    <string name="image_editor_local_pin">Τοπική ρύθμιση %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Τοπική ρύθμιση %1$d, %2$s, επιλεγμένη</string>
+    <string name="settings_terminal_app_title">Εφαρμογή τερματικού</string>
+    <string name="terminal_app_ask">Ερώτηση κάθε φορά</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Πάντα με αυτή την εφαρμογή</string>
+    <string name="terminal_chooser_open">Άνοιγμα</string>
+    <string name="termux_permission_title">Άδεια εκτέλεσης εντολών Termux</string>
+    <string name="termux_permission_message">Το Ordo χρειάζεται άδεια για να ξεκινήσει μια συνεδρία Termux σε αυτόν τον φάκελο.</string>
+    <string name="termux_permission_settings_message">Στις ρυθμίσεις της εφαρμογής, επιτρέψτε στο Ordo να εκτελεί εντολές Termux και επιστρέψτε εδώ.</string>
+    <string name="termux_permission_required">Το Termux δεν μπορεί να ανοίξει χωρίς άδεια εκτέλεσης εντολών.</string>
+    <string name="termux_error_external_apps_title">Το Termux αποκλείει το Ordo</string>
+    <string name="termux_error_external_apps_message">Το Termux δεν δέχεται ακόμη εντολές από άλλες εφαρμογές. Επικολλήστε αυτή τη γραμμή μία φορά στο Termux και δοκιμάστε ξανά.</string>
+    <string name="termux_error_storage_title">Το Termux δεν μπορεί να ανοίξει αυτόν τον φάκελο</string>
+    <string name="termux_error_storage_message">Το Termux δεν έχει ακόμη πρόσβαση στα αρχεία σας. Επικολλήστε αυτή την εντολή στο Termux, επιτρέψτε την πρόσβαση και δοκιμάστε ξανά.</string>
+    <string name="termux_error_not_installed_title">Το Termux δεν βρέθηκε</string>
+    <string name="termux_error_not_installed_message">Εγκαταστήστε το Termux από το F-Droid ή το GitHub. Η έκδοση του Play Store είναι πολύ παλιά για να λειτουργήσει με το Ordo.</string>
+    <string name="termux_error_other_title">Το Termux δεν μπόρεσε να ανοίξει τον φάκελο</string>
+    <string name="termux_error_copy_and_open">Αντιγραφή και άνοιγμα Termux</string>
+    <string name="termux_error_get_termux">Λήψη Termux</string>
+    <string name="termux_error_copied">Η εντολή αντιγράφηκε</string>
+    <string name="file_job_space_title">Ανεπαρκής χώρος</string>
+    <string name="file_job_space_message_format">Απαιτούνται %1$s, αλλά είναι διαθέσιμα μόνο %2$s. Διαγράψτε κάτι πρώτα ή επιλέξτε άλλη τοποθεσία.</string>
+    <string name="file_job_space_try">Δοκιμή παρ’ όλα αυτά</string>
+    <string name="file_job_interrupted_title_format">Η αντιγραφή στο «%1$s» διακόπηκε</string>
+    <string name="file_job_interrupted_message">Ορισμένα αρχεία λείπουν από εκεί. Κρατήστε τα πρωτότυπα και ξεκινήστε ξανά.</string>
+    <string name="file_job_older_version_title_format">Υπάρχει παλαιότερη έκδοση του «%1$s»</string>
+    <string name="file_job_older_version_message_format">Μετά από διακοπή, η παλαιότερη έκδοση παρέμεινε στον ίδιο φάκελο με το όνομα «%1$s». Τα αρχεία που αρχίζουν με τελεία εμφανίζονται μόνο αν είναι ενεργή η εμφάνιση κρυφών αρχείων. Συγκρίνετε τις δύο εκδόσεις και διαγράψτε αυτή που δεν χρειάζεστε.</string>
+    <string name="file_job_reason_root">Αυτός ο φάκελος ανήκει στο ίδιο το Android. Μπορεί να ανοίξει μόνο σε συσκευή με πρόσβαση root.</string>
+    <string name="file_job_reason_pending_replacement">Το Ordo δεν μπορεί να ολοκληρώσει με ασφάλεια την αντικατάσταση αυτού του αρχείου. Ελέγξτε και τις δύο εκδόσεις πριν το μετακινήσετε στο θησαυροφυλάκιο.</string>
+    <string name="vault_open_other_app">Να επιτραπεί σε άλλη εφαρμογή να διαβάσει αυτό το αρχείο από το θησαυροφυλάκιο;</string>
+    <string name="file_job_reason_in_use">Μια άλλη εφαρμογή εξακολουθεί να γράφει σε αυτό το αρχείο. Περιμένετε να ολοκληρωθεί η εγγραφή και δοκιμάστε ξανά.</string>
+    <string name="file_job_reason_name">Αυτό το όνομα δεν επιτρέπεται εκεί. Μετονομάστε το αρχείο και δοκιμάστε ξανά.</string>
+    <string name="file_job_reason_full">Ο χώρος αποθήκευσης έχει γεμίσει. Ελευθερώστε λίγο χώρο και δοκιμάστε ξανά.</string>
+    <string name="file_job_reason_too_big">Το αρχείο υπερβαίνει τα 4 GB. Αυτή η μονάδα δεν υποστηρίζει τόσο μεγάλα αρχεία, επειδή έχει διαμορφωθεί σε FAT32.</string>
+    <string name="file_job_reason_drive">Η μονάδα δεν αποκρίνεται. Ελέγξτε αν παραμένει συνδεδεμένη και δοκιμάστε ξανά.</string>
+    <string name="file_job_reason_read_only">Αυτή η τοποθεσία είναι μόνο για ανάγνωση και δεν επιτρέπει αποθήκευση. Επιλέξτε άλλη.</string>
+    <string name="file_job_reason_access">Δεν επιτρέπεται η πρόσβαση εδώ. Επιλέξτε άλλη τοποθεσία ή ελέγξτε τα δικαιώματα της εφαρμογής ή του διακομιστή.</string>
+    <string name="file_job_reason_gone">Το αρχείο ή ο φάκελος δεν βρίσκεται πλέον εκεί. Στο μεταξύ μετακινήθηκε ή διαγράφηκε.</string>
+    <string name="file_job_reason_server_removed">Αυτός ο διακομιστής δεν υπάρχει πλέον στο Ordo. Προσθέστε τον ξανά για να τον ανοίξετε.</string>
+    <string name="file_job_reason_connection">Η σύνδεση διακόπηκε. Ελέγξτε το Wi-Fi και τον διακομιστή και δοκιμάστε ξανά.</string>
+    <string name="file_job_reason_unknown">Η ενέργεια απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="archive_open_text">Προβολή περιεχομένων χωρίς εξαγωγή</string>
+    <string name="archive_extract">Εξαγωγή</string>
+    <string name="archive_extract_text">Εξαγωγή αρχείων σε φάκελο</string>
+    <string name="file_job_write_recovery_kept_format">Το αρχικό αρχείο διατηρήθηκε στη θέση %1$s. Το Ordo δεν μπόρεσε να ολοκληρώσει την επαναφορά του. Ανοίξτε αυτόν τον φάκελο για να ανακτήσετε το αντίγραφο.</string>
+    <string name="image_unit_incomplete">Ορισμένες επεξεργασίες εικόνων δεν ήταν δυνατό να μεταφερθούν ή να αφαιρεθούν. Τα αρχεία προέλευσης ενδέχεται να έχουν διατηρηθεί. Ελέγξτε την προέλευση και τον προορισμό πριν διαγράψετε οτιδήποτε.</string>
+    <string name="image_unit_replace_failed">Η υπάρχουσα εικόνα και η επεξεργασία της δεν μπορούσαν να διατηρηθούν με ασφάλεια. Η αντικατάσταση διακόπηκε.</string>
+    <string name="navigation_home">Αρχική</string>
+    <string name="file_list_show_in_folder_hidden">Αυτό το αρχείο είναι κρυφό. Ενεργοποιήστε την «Εμφάνιση κρυφών αρχείων» για να το δείτε.</string>
+    <string name="ftp_password_copied">Ο κωδικός αντιγράφηκε</string>
+    <string name="ftp_password_unavailable">Αδυναμία ανάγνωσης του κωδικού FTP. Δοκιμάστε ξανά αργότερα ή ορίστε νέο κωδικό.</string>
+    <string name="server_credentials_not_saved">Δεν ήταν δυνατή η ασφαλής αποθήκευση των ρυθμίσεων του διακομιστή. Οι αλλαγές ενδέχεται να χαθούν κατά την επανεκκίνηση της εφαρμογής.</string>
+    <string name="text_editor_page_lost">Το πρόγραμμα επεξεργασίας σταμάτησε να αποκρίνεται. Ελέγξτε το κείμενό σας παρακάτω και αποθηκεύστε το ξανά.</string>
+    <string name="text_editor_find">Εύρεση και αντικατάσταση</string>
+    <string name="text_editor_find_hint">Εύρεση</string>
+    <string name="text_editor_replace_hint">Αντικατάσταση με</string>
+    <string name="text_editor_replace_all">Αντικατάσταση όλων</string>
+    <string name="text_editor_match_case">Διάκριση πεζών-κεφαλαίων</string>
+    <string name="text_editor_whole_word">Ολόκληρη λέξη</string>
+    <string name="text_editor_next_match">Επόμενο αποτέλεσμα</string>
+    <string name="text_editor_previous_match">Προηγούμενο αποτέλεσμα</string>
+    <string name="text_editor_no_match">Κανένα αποτέλεσμα</string>
+    <string name="text_editor_bad_expression">Μη έγκυρη έκφραση</string>
+    <string name="text_editor_go_to_line">Μετάβαση σε γραμμή</string>
+    <string name="text_editor_line">Γραμμή</string>
+    <string name="text_editor_line_numbers">Αριθμοί γραμμών</string>
+    <string name="text_editor_wrap">Αναδίπλωση γραμμών</string>
+    <string name="text_editor_text_size">Μέγεθος κειμένου</string>
+    <string name="text_editor_indent">Αύξηση εσοχής</string>
+    <string name="text_editor_outdent">Μείωση εσοχής</string>
+    <string name="text_editor_draft_lost">Το μη αποθηκευμένο κείμενο αυτού του παραθύρου δεν είναι πλέον διαθέσιμο. Αποθηκεύτηκε ή απορρίφθηκε σε άλλο παράθυρο ή δεν ήταν δυνατό να διατηρηθεί. Ελέγξτε το αρχείο πριν συνεχίσετε.</string>
+    <string name="text_editor_plain">Κείμενο</string>
+    <string name="text_editor_formatted">Μορφοποιημένο</string>
+    <string name="text_editor_beside">Κείμενο και μορφοποιημένη προβολή δίπλα δίπλα</string>
+    <string name="text_editor_italic">Πλάγια</string>
+    <string name="text_editor_quote">Παράθεση</string>
+    <string name="text_editor_rule">Διαχωριστικό</string>
+    <string name="text_editor_code_block">Τμήμα κώδικα</string>
+    <string name="text_editor_brackets">Αγκύλες</string>
+    <string name="text_editor_comment">Σχόλιο</string>
+    <string name="text_editor_signs">Χαρακτήρες</string>
+    <string name="text_editor_bigger">Μεγαλύτερο</string>
+    <string name="text_editor_smaller">Μικρότερο</string>
+    <string name="text_editor_wrong">Κάτι δεν είναι σωστό εδώ</string>
+    <string name="text_editor_bracket_open">Λείπει η αντίστοιχη αγκύλη κλεισίματος</string>
+    <string name="text_editor_bracket_close">Αυτή η αγκύλη δεν ταιριάζει εδώ</string>
+    <string name="text_editor_tag_open">Λείπει η ετικέτα κλεισίματος &lt;/%1$s&gt;</string>
+    <string name="text_editor_tag_close">Η &lt;/%1$s&gt; δεν έχει ετικέτα ανοίγματος</string>
+    <string name="text_editor_rows_more">Εδώ εμφανίζονται μόνο οι πρώτες 2.000 γραμμές. Θα τις βρείτε όλες στην ενότητα «Κείμενο».</string>
+    <string name="text_editor_bold">Έντονα</string>
+    <string name="text_editor_heading">Επικεφαλίδα</string>
+    <string name="text_editor_list">Λίστα</string>
+    <string name="text_editor_task">Εργασία</string>
+    <string name="text_editor_link">Σύνδεσμος</string>
+    <string name="text_editor_table">Πίνακας</string>
+    <string name="text_editor_open_link">Άνοιγμα αυτού του συνδέσμου;</string>
+    <string name="text_editor_draft_back">Οι μη αποθηκευμένες αλλαγές σας επανήλθαν</string>
+    <string name="text_editor_draft_ask">Υπάρχει μη αποθηκευμένο κείμενο για αυτό το αρχείο και το αρχείο ενδέχεται να έχει αλλάξει από τότε. Όποια επιλογή κι αν κάνετε, τίποτα δεν διαγράφεται. Θα βρείτε το κείμενο στο Ordo Text, στην ενότητα «Μη αποθηκευμένο».</string>
+    <string name="text_editor_draft_show">Εμφάνιση μη αποθηκευμένου κειμένου</string>
+    <string name="text_editor_draft_file">Τρέχον αρχείο</string>
+    <string name="text_editor_draft_more">Υπάρχει επιπλέον μη αποθηκευμένο κείμενο για αυτό το αρχείο. Θα το βρείτε στο Ordo Text, στην ενότητα «Μη αποθηκευμένο».</string>
+    <string name="text_editor_draft_failed">Δεν ήταν δυνατό να διατηρηθεί με ασφάλεια το μη αποθηκευμένο κείμενό σας. Αποθηκεύστε το αρχείο πριν φύγετε.</string>
+    <string name="text_editor_draft_older">Οι τελευταίες αλλαγές σας δεν διατηρήθηκαν. Αυτή είναι μια παλαιότερη έκδοση του μη αποθηκευμένου κειμένου σας.</string>
+    <string name="text_editor_size_limit">Το Ordo Text αποθηκεύει κείμενα έως 1 MB και αυτό το κείμενο πλησιάζει ή υπερβαίνει το όριο. Τίποτα δεν χάνεται. Μειώστε το μέγεθός του ή μεταφέρετε ένα μέρος του σε άλλο αρχείο.</string>
+    <string name="text_editor_draft_not_its">Ανήκει αλλού</string>
+    <string name="text_editor_drafts_left">Άλλα κείμενα που απαιτούν επιλογή: %1$d</string>
+    <string name="text_editor_draft_undeleted">Δεν ήταν δυνατή η διαγραφή του μη αποθηκευμένου κειμένου. Παραμένει στην ενότητα «Μη αποθηκευμένο».</string>
+    <string name="text_home_notes">Σημειώσεις</string>
+    <string name="text_home_code">Κώδικας</string>
+    <string name="text_home_code_contents">Κώδικας, δεδομένα και καταγραφές</string>
+    <string name="text_open_ordo">Άνοιγμα Ordo</string>
+    <string name="text_home_no_notes">Δεν υπάρχουν ακόμη σημειώσεις</string>
+    <string name="text_home_no_code">Δεν υπάρχουν αρχεία κώδικα, δεδομένων ή καταγραφών</string>
+    <string name="text_home_no_folders">Δεν υπάρχουν φάκελοι με κείμενα</string>
+    <string name="text_home_all">Όλα</string>
+    <string name="text_home_all_texts">Όλα τα κείμενα</string>
+    <string name="text_home_show_all">Εμφάνιση όλων</string>
+    <string name="text_home_less">Εμφάνιση λιγότερων</string>
+    <string name="text_home_descending">Φθίνουσα σειρά</string>
+    <string name="text_home_folders">Φάκελοι</string>
+    <string name="text_home_edited">Τελευταία επεξεργασία</string>
+    <string name="text_home_line">Γραμμή %1$s</string>
+    <string name="text_home_access">Επιτρέψτε την πρόσβαση στον χώρο αποθήκευσης για να βρίσκει το Ordo τα κείμενά σας.</string>
+    <string name="text_home_empty">Δεν υπάρχουν ακόμη κείμενα στη συσκευή σας. Πατήστε το + για να γράψετε ένα.</string>
+    <string name="text_home_search_hint">Αναζήτηση ονομάτων και κειμένων</string>
+    <string name="text_home_new">Νέο κείμενο</string>
+    <string name="text_home_new_name">Νέα σημείωση</string>
+    <string name="text_home_discard_message">Όσα γράψατε και δεν αποθηκεύσατε θα χαθούν. Το αρχείο παραμένει ως έχει.</string>
+    <string name="navigation_text_subtitle">Σημειώσεις και κώδικας</string>
+    <string name="launcher_text_summary">Ξεχωριστό εικονίδιο στη λίστα εφαρμογών για άμεση πρόσβαση στα κείμενά σας</string>
+    <string name="settings_text_wrap_summary">Ανενεργό: οι μεγάλες γραμμές εκτείνονται εκτός οθόνης</string>
+    <string name="settings_text_remember">Απομνημόνευση επεξεργασμένων κειμένων</string>
+    <string name="settings_text_remember_summary">Η «Τελευταία επεξεργασία» σάς επιστρέφει στη γραμμή όπου σταματήσατε. Τα κρυφά αρχεία και τα αρχεία του θησαυροφυλακίου δεν εμφανίζονται ποτέ.</string>
+    <string name="file_job_reason_unsaved_text">Το Ordo Text έχει μη αποθηκευμένο κείμενο που ανήκει ή ενδέχεται να ανήκει σε αυτό το αρχείο. Αποθηκεύστε ή απορρίψτε το και δοκιμάστε ξανά.</string>
+    <string name="text_editor_link_unseen">Ο σύνδεσμος δεν ανοίγει, επειδή η διεύθυνσή του αποκρύπτει τον προορισμό.</string>
+    <string name="text_editor_link_host">Οδηγεί στο %1$s</string>
+    <string name="trash_undo_action">Αναίρεση</string>
+    <string name="video_settings_background">Αναπαραγωγή στο παρασκήνιο</string>
+    <string-array name="video_settings_background_entries">
+        <item>Ανενεργό</item>
+        <item>Μόνο ήχος</item>
+    </string-array>
+    <string name="video_settings_pip">Εικόνα σε εικόνα</string>
+    <string name="video_settings_pip_summary">Κατά τη μετάβαση στην αρχική οθόνη, το βίντεο συνεχίζει να παίζει σε μικρό παράθυρο</string>
+    <string name="video_settings_back_pip">Αναπαραγωγή σε μικρό παράθυρο με πάτημα του «Πίσω»</string>
+    <string name="video_settings_back_pip_summary">Όταν πατάτε Πίσω, το βίντεο συνεχίζει να παίζει σε μικρό παράθυρο</string>
+    <string name="video_settings_back_pip_unsupported">Μη διαθέσιμο: η συσκευή δεν υποστηρίζει εικόνα σε εικόνα</string>
+    <string name="video_settings_back_pip_denied">Μη διαθέσιμο: η εικόνα σε εικόνα είναι απενεργοποιημένη για το Ordo στις ρυθμίσεις συστήματος</string>
+    <string name="video_background_channel">Αναπαραγωγή βίντεο</string>
+    <string name="video_player_pip">Εικόνα σε εικόνα</string>
+    <string name="video_player_sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <string name="video_sleep_off">Ανενεργός</string>
+    <string name="video_sleep_minutes_format">%1$d λεπ.</string>
+    <string name="video_sleep_end_of_video">Τέλος βίντεο</string>
+    <string name="video_sleep_remaining_format">Διακοπή σε %1$d λεπ.</string>
+    <string name="video_sleep_remaining_end">Διακοπή στο τέλος του βίντεο</string>
+    <string name="video_sleep_set_format">Το βίντεο θα σταματήσει σε %1$d λεπ.</string>
+    <string name="video_sleep_set_end">Η αναπαραγωγή θα σταματήσει στο τέλος του βίντεο.</string>
+    <string name="video_sleep_cancelled">Ο χρονοδιακόπτης ύπνου απενεργοποιήθηκε.</string>
+    <string name="video_library_series">Σειρές</string>
+    <string name="video_library_films">Ταινίες</string>
+    <string name="video_library_recent">Πρόσφατες προσθήκες</string>
+    <string name="video_library_season_format">Σεζόν %1$d</string>
+    <string name="video_library_episode_format">Επεισόδιο %1$d</string>
+    <string name="video_library_next_episode_format">Επόμενο · Σ%1$d Ε%2$d</string>
+    <string name="video_library_next_episode_description_format">Επόμενο επεισόδιο: σεζόν %1$d, επεισόδιο %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Προβλήθηκαν</string>
+    <string name="video_library_unwatched">Δεν προβλήθηκαν</string>
+    <string name="video_library_unwatched_only">Μόνο όσα δεν προβλήθηκαν</string>
+    <string name="video_library_search">Αναζήτηση</string>
+    <string name="video_library_search_hint">Βίντεο, φάκελοι, σειρές</string>
+    <string name="video_library_results">Αποτελέσματα</string>
+    <string name="video_library_no_results">Δεν βρέθηκαν βίντεο για την αναζήτησή σας.</string>
+    <string name="video_library_no_unwatched">Έχετε παρακολουθήσει όλα τα βίντεο εδώ.</string>
+    <string name="video_library_select">Επιλογή</string>
+    <string name="video_library_vault_title">Βίντεο θησαυροφυλακίου</string>
+    <string name="video_library_deselect">Κατάργηση επιλογής</string>
+    <string name="video_library_selected">Επιλεγμένα</string>
+    <string name="video_library_close_selection">Κλείσιμο επιλογής</string>
+    <string name="video_library_play_selection">Αναπαραγωγή</string>
+    <string name="video_library_mark_watched">Σήμανση ως «Προβλήθηκαν»</string>
+    <string name="video_library_mark_unwatched">Σήμανση ως «Δεν προβλήθηκαν»</string>
+    <string name="video_library_share">Κοινή χρήση</string>
+    <string name="video_library_trash">Μεταφορά στον κάδο</string>
+    <string name="video_library_delete">Διαγραφή</string>
+    <string name="video_library_trash_message">Μπορείτε να τα επαναφέρετε από τον κάδο του Ordo.</string>
+    <string name="video_library_delete_message">Ο κάδος είναι απενεργοποιημένος, επομένως η διαγραφή δεν μπορεί να αναιρεθεί.</string>
+    <string name="video_look_also_started">Άλλα που έχετε ξεκινήσει</string>
+    <string name="video_look_lock">Κλείδωμα</string>
+    <string name="video_look_rotate">Περιστροφή</string>
+    <string name="video_look_voices_summary">Ενισχύει τις φωνές σε σχέση με τη μουσική και τους θορύβους</string>
+    <string name="video_look_voices_state">Οι φωνές ακούγονται πλέον πιο καθαρά</string>
+    <string name="video_look_understand_summary">Ενισχύει τις φωνές και μειώνει την ένταση στις σκηνές με δυνατό ήχο. Βοηθούν και οι υπότιτλοι.</string>
+    <string name="video_look_level_measured">Η ένταση της ταινίας έχει μετρηθεί και εξομαλυνθεί</string>
+    <string name="video_look_curve_hint">Κρατήστε πατημένο ένα σημείο και σύρετέ το πάνω ή κάτω</string>
+    <string name="video_look_isolate_summary">Διαχωρίζει τις φωνές από τη μουσική και τους θορύβους στο τηλέφωνό σας και χαμηλώνει τους υπόλοιπους ήχους. Για ταινίες, όχι για μουσική.</string>
+    <string name="video_network_buffering_format">Φόρτωση … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Η σύνδεση διακόπηκε. Επανασύνδεση …</string>
+    <string name="video_network_error_unreachable">Ο διακομιστής δεν είναι προσβάσιμος. Το Ordo θα δοκιμάσει ξανά μόλις επανέλθει το δίκτυο.</string>
+    <string name="video_network_error_missing">Αυτό το βίντεο δεν υπάρχει πλέον στον διακομιστή.</string>
+    <string name="video_library_network">Δίκτυο</string>
+    <string name="video_library_network_empty">Δεν υπάρχουν βίντεο στους φακέλους διακομιστών που έχετε προσθέσει στους σελιδοδείκτες.</string>
+    <string name="video_cast_privacy">Το Ordo στέλνει το βίντεο, τους υπότιτλους (αν υπάρχουν) και τον τίτλο του μόνο σε αυτή την τηλεόραση και μόνο κατά την αναπαραγωγή.</string>
+    <string name="video_cast_no_screen">Η συσκευή %1$s δεν διαθέτει οθόνη. Επιλέξτε τηλεόραση.</string>
+    <string name="video_cast_format_unsupported">Οι τηλεοράσεις δεν υποστηρίζουν βίντεο %1$s. Υποστηρίζονται MP4, WebM και MKV.</string>
+    <string name="video_cast_error_format">Η τηλεόραση δεν μπορεί να αναπαραγάγει αυτό το βίντεο. Δοκιμάστε άλλη μορφή ή παρακολουθήστε το εδώ.</string>
+    <string name="video_cast_error_lost">Η σύνδεση με τη συσκευή %1$s χάθηκε. Το βίντεο είναι σε παύση σε αυτό το τηλέφωνο.</string>
+    <string name="video_cast_watch_here">Προβολή σε αυτό το τηλέφωνο</string>
+    <string name="video_cast_loading">Φόρτωση στην τηλεόραση …</string>
+    <string name="video_cast_paused">Σε παύση</string>
+    <string name="video_cast_subtitles">Υπότιτλοι</string>
+    <string name="video_cast_volume_format">Ένταση %1$d %%</string>
+    <string name="video_cast_volume_down">Μείωση έντασης</string>
+    <string name="video_cast_volume_up">Αύξηση έντασης</string>
+    <string name="video_cast_continues_here">%1$s Η αναπαραγωγή συνεχίζεται εδώ.</string>
+    <string name="video_settings_cat_picture">Εικόνα</string>
+    <string name="video_settings_frame_rate">Αντιστοίχιση ρυθμού καρέ</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Ανενεργή</item>
+        <item>Μόνο χωρίς διακοπή</item>
+        <item>Πάντα (η οθόνη ενδέχεται να μαυρίσει στιγμιαία)</item>
+    </string-array>
+    <string name="video_settings_picture">Βελτίωση εικόνας</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Ανενεργή</item>
+        <item>Ισορροπημένη</item>
+        <item>Μέγιστη</item>
+    </string-array>
+    <string name="video_settings_hdr">Προβολή HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Αυτόματα</item>
+        <item>Ανενεργή (μετατροπή από το Android)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR από το Ordo για αυτή την οθόνη: μετρημένη μέγιστη φωτεινότητα %2$s nits, στόχος %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR από το Ordo για αυτή την οθόνη: μέτρηση μέγιστης φωτεινότητας, στόχος %2$s nits</string>
+    <string name="video_signal_stages_hdr">Μόνο HDR σε SDR (καμπύλη BT.2408, παράρτημα 5, μέτρηση μέγιστης φωτεινότητας ανά σκηνή)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, μετατροπή σε SDR από το Android: η μετατροπή του Ordo ήταν πολύ αργή εδώ (%2$s ms ανά καρέ, όριο %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Η μετατροπή HDR είναι πολύ αργή σε αυτή τη συσκευή. Το Android αναλαμβάνει τη μετατροπή του βίντεο.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Βελτίωση εικόνας</string>
+    <string name="video_picture_on">Βελτίωση εικόνας ενεργή</string>
+    <string name="video_picture_off">Βελτίωση εικόνας ανενεργή</string>
+    <string name="video_picture_on_idle_format">Βελτίωση εικόνας ενεργή, αλλά δεν εφαρμόζεται εδώ: %1$s</string>
+    <string name="video_picture_too_slow_notice">Η βελτίωση εικόνας διακόπηκε προσωρινά: η συσκευή δεν μπορεί να την εκτελέσει αρκετά γρήγορα σε αυτό το βίντεο.</string>
+    <string name="video_software_slow_notice">Αυτό το βίντεο αποκωδικοποιείται μέσω λογισμικού και ενδέχεται να παρουσιάζει κολλήματα σε αυτή τη συσκευή.</string>
+    <string name="video_picture_off_no_video">δεν υπάρχει ακόμη εικόνα</string>
+    <string name="video_picture_off_hdr">βίντεο HDR</string>
+    <string name="video_picture_off_drm">προστατευμένο βίντεο</string>
+    <string name="video_picture_off_software">η αποκωδικοποίηση μέσω λογισμικού απαιτεί όλη την επεξεργαστική ισχύ</string>
+    <string name="video_picture_off_setting">απενεργοποιημένη στις ρυθμίσεις</string>
+    <string name="video_picture_off_switched">απενεργοποιημένη</string>
+    <string name="video_picture_off_too_slow">η συσκευή δεν μπόρεσε να ανταποκριθεί</string>
+    <string name="video_picture_off_not_smaller">το βίντεο δεν είναι μικρότερο από την οθόνη</string>
+    <string name="video_picture_off_failed">ο επεξεργαστής γραφικών δεν μπόρεσε να εκτελέσει τη βελτίωση</string>
+    <string name="video_signal_title">Διαδρομή σήματος</string>
+    <string name="video_signal_picture">Εικόνα</string>
+    <string name="video_signal_sound">Ήχος</string>
+    <string name="video_signal_decoder">Αποκωδικοποιητής</string>
+    <string name="video_signal_codec">Μορφή</string>
+    <string name="video_signal_resolution">Ανάλυση</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Ρυθμός καρέ</string>
+    <string name="video_signal_enhancement">Βελτίωση</string>
+    <string name="video_signal_dropped">Χαμένα καρέ</string>
+    <string name="video_signal_result">Αποτέλεσμα</string>
+    <string name="video_signal_sound_stages">Στάδια επεξεργασίας ήχου</string>
+    <string name="video_signal_output">Έξοδος</string>
+    <string name="video_signal_sample_rate">Ρυθμός δειγματοληψίας</string>
+    <string name="video_signal_channels">Κανάλια</string>
+    <string name="video_signal_hardware_format">Μέσω υλικού · %1$s</string>
+    <string name="video_signal_software_format">Μέσω λογισμικού, αυξημένη κατανάλωση μπαταρίας · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Αποκωδικοποίηση μέσω λογισμικού (FFmpeg), επειδή το τσιπ δεν υποστηρίζει αυτή τη μορφή · %1$s</string>
+    <string name="video_signal_passthrough">Χωρίς επεξεργασία: η ροή μεταδίδεται αναλλοίωτη στη συσκευή</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, με κλιμάκωση από την οθόνη</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s με Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, αντιστοίχιση ανά pixel</string>
+    <string name="video_signal_sdr">Όχι (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, απευθείας προβολή από την οθόνη</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, το Android το μετατρέπει σε SDR για αυτή την οθόνη (αντιστοίχιση τόνων)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · οθόνη %2$s Hz · αντιστοίχιση: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">άγνωστος · οθόνη %1$s Hz · αντιστοίχιση: %2$s</string>
+    <string name="video_signal_stages_balanced">Αύξηση ανάλυσης (Lanczos 3), όξυνση (CAS), εξομάλυνση χρωματικών διαβαθμίσεων, dithering · ισορροπημένη</string>
+    <string name="video_signal_stages_max">Αύξηση ανάλυσης (Lanczos 3), όξυνση (CAS), εξομάλυνση χρωματικών διαβαθμίσεων, dithering · μέγιστη</string>
+    <string name="video_signal_off_format">Ανενεργό: %1$s</string>
+    <string name="video_signal_untouched">Χωρίς αλλαγές</string>
+    <string name="video_signal_changed_format">Με αλλαγές: %1$s</string>
+    <string name="video_signal_change_enhanced">βελτίωση εικόνας</string>
+    <string name="video_signal_change_tone_mapped">μετατροπή HDR σε SDR</string>
+    <string name="video_signal_change_stages">στάδια επεξεργασίας ήχου</string>
+    <string name="video_signal_change_speed">ταχύτητα</string>
+    <string name="video_signal_change_resampled">μετατροπή ρυθμού δειγματοληψίας</string>
+    <string name="video_signal_change_downmixed">μίξη σε λιγότερα κανάλια</string>
+    <string name="video_signal_change_spatialized">χωρικός ήχος</string>
+    <string name="video_signal_none">Κανένα</string>
+    <string name="video_signal_speed_format">Ταχύτητα %1$s, διατήρηση τονικού ύψους</string>
+    <string name="video_signal_rate_same_format">%1$s, χωρίς αλλαγή</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (μετατροπή)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → χωρικός ήχος συστήματος</string>
+    <string name="video_signal_device_speaker">Ηχείο τηλεφώνου</string>
+    <string name="video_signal_device_wired">Ενσύρματα ακουστικά</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">Ήχος USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Άλλη συσκευή</string>
+    <string name="video_signal_bit_perfect">bit-perfect</string>
+    <string name="video_signal_offload">offload (αποκωδικοποίηση στο τσιπ ήχου)</string>
+    <string name="video_signal_waiting">Αναμονή αναπαραγωγής</string>
+    <string name="video_info_signal_path">Διαδρομή σήματος</string>
+    <string name="video_settings_ambient_gamma">Προσαρμογή γάμμα στον φωτισμό χώρου (πειραματική)</string>
+    <string name="video_settings_ambient_gamma_summary">Φωτίζει τους μεσαίους τόνους σε φωτεινούς χώρους (ITU-R BT.2390), μόνο κατά τη βελτίωση εικόνας</string>
+    <string name="video_signal_pacing">Χρονισμός καρέ</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s στα %2$s Hz: pulldown %3$d:%4$d στο %5$s των καρέ, %6$s μεγάλης διάρκειας (αναμενόμενο %7$s, %8$d καρέ)</string>
+    <string name="video_signal_pacing_measuring">Μέτρηση …</string>
+    <string name="video_signal_ambient">Φωτισμός χώρου</string>
+    <string name="video_signal_ambient_format">%1$s lx → γάμμα %2$s (τιμή αναφοράς %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, λειτουργεί μόνο κατά τη βελτίωση εικόνας</string>
+    <string name="video_picture_adjust_menu">Ρύθμιση εικόνας</string>
+    <string name="video_picture_adjust_title">Εικόνα</string>
+    <string name="video_picture_adjust_brightness">Φωτεινότητα</string>
+    <string name="video_picture_adjust_contrast">Αντίθεση</string>
+    <string name="video_picture_adjust_saturation">Κορεσμός</string>
+    <string name="video_picture_adjust_temperature">Θερμοκρασία χρώματος</string>
+    <string name="video_picture_adjust_sharpness">Ευκρίνεια</string>
+    <string name="video_picture_adjust_less_format">%1$s: μείωση</string>
+    <string name="video_picture_adjust_more_format">%1$s: αύξηση</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Επαναφορά</string>
+    <string name="video_picture_adjust_unavailable">Δεν είναι διαθέσιμη για βίντεο HDR ή προστατευμένα βίντεο.</string>
+    <string name="video_picture_adjust_not_remembered">Οι αλλαγές ισχύουν τώρα, αλλά δεν αποθηκεύονται για αυτό το βίντεο.</string>
+    <string name="video_picture_deinterlace">Απόπλεξη</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Αυτόματα</item>
+        <item>Ενεργή</item>
+        <item>Ανενεργή</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Αυτό το βίντεο έχει πεπλεγμένη σάρωση. Η αυτόματη λειτουργία την αφαιρεί.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Αυτό το βίντεο έχει πλήρη καρέ. Η αυτόματη λειτουργία τα αφήνει αναλλοίωτα.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Το αρχείο δεν αναφέρει αν έχει πεπλεγμένη σάρωση. Ενεργοποιήστε την απόπλεξη αν βλέπετε οδοντωτές γραμμές κατά την κίνηση.</string>
+    <string name="video_settings_upscaler">Αύξηση ανάλυσης</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Τυπική (Lanczos)</item>
+        <item>Detail plus: ταινίες</item>
+        <item>Detail plus: κινούμενα σχέδια</item>
+        <item>Αυτόματα</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Το Detail plus λειτουργεί μόνο στη συσκευή, από μεγέθυνση 1,5× και πάνω. Αν η επεξεργασία γίνει πολύ αργή, χρησιμοποιείται το Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Το Lanczos 3 προσφέρει γρήγορη μεγέθυνση με ευκρίνεια σε κάθε συσκευή.</item>
+        <item>Ένα μικρό νευρωνικό δίκτυο ανακτά λεπτομέρειες σε ταινίες και σειρές. Καταναλώνει περισσότερη μπαταρία.</item>
+        <item>Νευρωνικό δίκτυο για καθαρές γραμμές και ομοιόμορφα χρώματα. Καταναλώνει περισσότερη μπαταρία.</item>
+        <item>Επιλέγει ανά βίντεο: Detail plus αν η συσκευή είναι αρκετά γρήγορη (λειτουργία για κινούμενα σχέδια στην περίπτωση anime), διαφορετικά Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Το Detail plus τέθηκε σε παύση: η συσκευή δεν προλαβαίνει την επεξεργασία του βίντεο. Η μεγέθυνση γίνεται με Lanczos.</string>
+    <string name="video_signal_upscaler">Αύξηση ανάλυσης</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, μετά Lanczos 3</string>
+    <string name="video_signal_upscaler_film">ταινίες (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">κινούμενα σχέδια (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus από μεγέθυνση 1,5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (το Detail plus ήταν πολύ αργό στη συσκευή)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (το Detail plus απαιτεί OpenGL ES 3 με υφές κινητής υποδιαστολής)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms διαθέσιμα</string>
+    <string name="video_signal_upscaler_auto_measuring">μέτρηση χρόνου σε εξέλιξη</string>
+    <string name="video_signal_upscaler_auto_film_format">Αυτόματα: Detail plus για ταινίες, επειδή %1$s → %2$s και %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Αυτόματα: Detail plus για κινούμενα σχέδια, επειδή εντοπίστηκε anime, %1$s → %2$s και %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Αυτόματα: Detail plus για ταινίες, επειδή εντοπίστηκε anime αλλά το νευρωνικό δίκτυο για κινούμενα σχέδια είναι πολύ αργό στη συσκευή, %1$s → %2$s και %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Αυτόματα: Lanczos 3 όσο μετριέται η απόδοση του Detail plus στο παρασκήνιο</string>
+    <string name="video_signal_upscaler_auto_slow_format">Αυτόματα: Lanczos 3, επειδή το Detail plus θα απαιτούσε %1$s ms στη συσκευή (στόχος %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Αυτόματα: Lanczos 3, επειδή το Detail plus ήταν πολύ αργό στη συσκευή</string>
+    <string name="video_signal_upscaler_auto_small_format">Αυτόματα: Lanczos 3, επειδή η μεγέθυνση είναι μόνο %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Αυτόματα: Lanczos 3, λόγω HDR, προστασίας αντιγραφής ή απενεργοποιημένης βελτίωσης εικόνας</string>
+    <string name="video_signal_upscaler_auto_unsupported">Αυτόματα: Lanczos 3, επειδή η συσκευή δεν υποστηρίζει OpenGL ES 3 με υφές κινητής υποδιαστολής</string>
+    <string name="video_meter_title">Μετρήσεις</string>
+    <string name="video_meter_off">Ανενεργές. Πατήστε για έναρξη μέτρησης.</string>
+    <string name="video_meter_on">Μέτρηση σε εξέλιξη. Πατήστε για διακοπή.</string>
+    <string name="video_meter_expanded">σε ανεπτυγμένη μορφή</string>
+    <string name="video_meter_collapsed">σε συνεπτυγμένη μορφή</string>
+    <string name="video_meter_timer">Χρονομέτρηση</string>
+    <string name="video_meter_timer_gpu">Χρονόμετρο GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Χρονόμετρο CPU με glFinish (η συσκευή δεν διαθέτει χρονόμετρο GPU)</string>
+    <string name="video_meter_timer_none">Δεν εκτελείται επεξεργασία εικόνας</string>
+    <string name="video_meter_gpu">Χρόνος GPU ανά καρέ (μέσος · μέγιστος)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Βελτίωση</string>
+    <string name="video_meter_no_gpu">Δεν υπάρχουν ακόμη τιμές</string>
+    <string name="video_meter_dropped">Χαμένα καρέ από την έναρξη</string>
+    <string name="video_meter_headroom">Θερμικό περιθώριο</string>
+    <string name="video_meter_headroom_format">%1$s (η συσκευή περιορίζει την απόδοση στο 1,00)</string>
+    <string name="video_meter_headroom_unknown">Απαιτείται Android 11</string>
+    <string name="video_meter_audio">Επεξεργασία ήχου ανά buffer (μέση · μέγιστη διάρκεια)</string>
+    <string name="video_meter_audio_idle">Κανένα buffer το τελευταίο δευτερόλεπτο</string>
+    <string name="video_meter_underruns">Ελλείψεις δεδομένων ήχου</string>
+    <string name="video_meter_duration">Διάρκεια μέτρησης</string>
+    <string name="video_meter_share">Κοινή χρήση ως CSV</string>
+    <string name="video_player_title">Πρόγραμμα αναπαραγωγής βίντεο</string>
+    <string name="video_player_back">Πίσω</string>
+    <string name="video_player_play">Αναπαραγωγή</string>
+    <string name="video_player_pause">Παύση</string>
+    <string name="video_player_rewind">10 δευτερόλεπτα πίσω</string>
+    <string name="video_player_forward">10 δευτερόλεπτα μπροστά</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Θέση</string>
+    <string name="video_player_progress_format">%1$s από %2$s</string>
+    <string name="video_player_show_remaining">Εμφάνιση υπολειπόμενου χρόνου</string>
+    <string name="video_player_show_elapsed">Εμφάνιση χρόνου που έχει παρέλθει</string>
+    <string name="video_player_show_controls">Εμφάνιση χειριστηρίων</string>
+    <string name="video_player_previous">Προηγούμενο βίντεο</string>
+    <string name="video_player_next">Επόμενο βίντεο</string>
+    <string name="video_player_speed">Ταχύτητα</string>
+    <string name="video_player_speed_title">Ταχύτητα αναπαραγωγής</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Μορφή εικόνας</string>
+    <string name="video_player_resize_fit">Προσαρμογή</string>
+    <string name="video_player_resize_fill">Πλήρωση οθόνης</string>
+    <string name="video_player_resize_stretch">Τέντωμα</string>
+    <string name="video_player_rotate">Περιστροφή οθόνης</string>
+    <string name="video_player_lock">Κλείδωμα χειριστηρίων</string>
+    <string name="video_player_locked">Κλειδωμένο</string>
+    <string name="video_player_unlock">Ξεκλείδωμα</string>
+    <string name="video_player_unlock_hint">Πατήστε παρατεταμένα για ξεκλείδωμα</string>
+    <string name="video_player_resume_format">Συνέχιση από %1$s</string>
+    <string name="video_player_open_with">Άνοιγμα με άλλη εφαρμογή</string>
+    <string name="video_player_file_info">Πληροφορίες βίντεο</string>
+    <string name="video_player_external_refused">Το Ordo αναπαράγει μόνο βίντεο που κοινοποιούνται από άλλες εφαρμογές.</string>
+    <string name="video_player_error_format">Το Ordo δεν μπορεί να αναπαραγάγει αυτή τη μορφή βίντεο.</string>
+    <string name="video_player_error_damaged">Το αρχείο φαίνεται να είναι κατεστραμμένο ή ελλιπές.</string>
+    <string name="video_player_error_read">Το Ordo δεν μπορεί να διαβάσει αυτό το αρχείο.</string>
+    <string name="video_player_error">Δεν ήταν δυνατή η αναπαραγωγή του βίντεο.</string>
+    <string name="video_player_brightness_format">Φωτεινότητα %1$d %%</string>
+    <string name="video_player_volume_format">Ένταση %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Επανάληψη</string>
+    <string name="video_player_repeat_stop">Διακοπή στο τέλος</string>
+    <string name="video_player_repeat_one">Επανάληψη βίντεο</string>
+    <string name="video_player_repeat_next">Αυτόματη αναπαραγωγή επόμενου βίντεο</string>
+    <string name="video_player_watch_again">Προβολή ξανά</string>
+    <string name="video_player_error_device_format">Η συσκευή δεν μπορεί να αναπαραγάγει αυτή τη μορφή βίντεο (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">Το κομμάτι ήχου %1$s δεν υποστηρίζεται σε αυτή τη συσκευή.</string>
+    <string name="video_player_audio_switched_format">Το κομμάτι ήχου %1$s δεν υποστηρίζεται σε αυτή τη συσκευή. Αναπαράγεται άλλο κομμάτι ήχου.</string>
+    <string name="video_settings_cat_playback">Αναπαραγωγή</string>
+    <string name="video_settings_cat_gestures">Χειρονομίες</string>
+    <string name="video_settings_cat_sound">Ήχος</string>
+    <string name="video_settings_cat_library">Βιβλιοθήκη</string>
+    <string name="video_settings_cat_privacy">Απόρρητο</string>
+    <string name="video_settings_end">Στο τέλος</string>
+    <string name="video_settings_resume">Συνέχιση</string>
+    <string name="video_settings_speed">Προεπιλεγμένη ταχύτητα</string>
+    <string name="video_settings_jump">Μετάβαση με διπλό πάτημα</string>
+    <string name="video_settings_resize">Μορφή εικόνας κατά την έναρξη</string>
+    <string name="video_settings_orientation">Προσανατολισμός</string>
+    <string name="video_settings_keep_screen_on">Διατήρηση ενεργής οθόνης</string>
+    <string name="video_settings_keep_screen_on_summary">Κατά την αναπαραγωγή βίντεο</string>
+    <string name="video_settings_g_brightness">Σύρσιμο για ρύθμιση φωτεινότητας</string>
+    <string name="video_settings_g_brightness_summary">Πάνω και κάτω στο αριστερό μισό</string>
+    <string name="video_settings_g_volume">Σύρσιμο για ρύθμιση έντασης</string>
+    <string name="video_settings_g_volume_summary">Πάνω και κάτω στο δεξί μισό</string>
+    <string name="video_settings_g_seek">Σύρσιμο για αλλαγή θέσης αναπαραγωγής</string>
+    <string name="video_settings_g_seek_summary">Οριζόντια, με αλλαγή θέσης μόλις σηκώσετε το δάχτυλο</string>
+    <string name="video_settings_g_double_tap">Διπλό άγγιγμα για μεταπήδηση</string>
+    <string name="video_settings_g_double_tap_summary">Αριστερά προς τα πίσω, δεξιά προς τα εμπρός</string>
+    <string name="video_settings_g_hold">Παρατεταμένο άγγιγμα για επιτάχυνση</string>
+    <string name="video_settings_g_hold_summary">Ταχύτερη αναπαραγωγή όσο αγγίζετε την εικόνα</string>
+    <string name="video_settings_hold_speed">Ταχύτητα με παρατεταμένο άγγιγμα</string>
+    <string name="video_settings_remember_brightness">Απομνημόνευση φωτεινότητας</string>
+    <string name="video_settings_remember_brightness_summary">Το επόμενο βίντεο ξεκινά με την τελευταία φωτεινότητα που ρυθμίσατε με σύρσιμο</string>
+    <string name="video_settings_audio_language">Προτιμώμενη γλώσσα ήχου</string>
+    <string name="video_settings_sort">Ταξινόμηση κατά</string>
+    <string name="video_settings_view">Προβολή</string>
+    <string name="video_settings_show_continue">Εμφάνιση «Συνέχιση παρακολούθησης»</string>
+    <string name="video_settings_show_continue_summary">Στο επάνω μέρος της βιβλιοθήκης</string>
+    <string name="video_settings_camera_names">Ευανάγνωστα ονόματα βίντεο κάμερας</string>
+    <string name="video_settings_camera_names_summary">Το «VID_20261118_141941» εμφανίζεται ως ημερομηνία και ώρα</string>
+    <string name="video_settings_hidden_folders">Κρυφοί φάκελοι</string>
+    <string name="video_settings_hidden_folders_none">Κανένας</string>
+    <string name="video_settings_clear_history">Εκκαθάριση «Συνέχιση παρακολούθησης»</string>
+    <string name="video_settings_clear_history_summary">Διαγραφή των σημείων συνέχισης όλων των βίντεο</string>
+    <string name="video_settings_clear_history_confirm">Να διαγραφούν τα σημεία συνέχισης όλων των βίντεο;</string>
+    <string name="video_settings_clear_history_action">Εκκαθάριση</string>
+    <string name="video_settings_clear_history_done">Η «Συνέχιση παρακολούθησης» είναι κενή.</string>
+    <string name="video_settings_no_history">Χωρίς απομνημόνευση θέσης</string>
+    <string name="video_settings_no_history_summary">Τα βίντεο ξεκινούν πάντα από την αρχή</string>
+    <string-array name="video_settings_end_entries">
+        <item>Διακοπή στο τέλος</item>
+        <item>Επανάληψη βίντεο</item>
+        <item>Αυτόματη αναπαραγωγή επόμενου βίντεο</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Ερώτηση</item>
+        <item>Πάντα αυτόματα</item>
+        <item>Ποτέ</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (κανονική)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Προσαρμογή</item>
+        <item>Πλήρωση</item>
+        <item>Τέντωμα</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Όπως το βίντεο</item>
+        <item>Όπως το σύστημα</item>
+        <item>Πάντα οριζόντια</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Γλώσσα συσκευής</item>
+        <item>Πρωτότυπη</item>
+        <item>Γερμανικά</item>
+        <item>Αγγλικά</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Νεότερα</item>
+        <item>Όνομα</item>
+        <item>Μέγεθος</item>
+        <item>Διάρκεια</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Πλέγμα</item>
+        <item>Λίστα</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d δευτ. πίσω</string>
+    <string name="video_player_seek_ahead_n">%1$d δευτ. μπροστά</string>
+    <string name="video_info_title">Πληροφορίες βίντεο</string>
+    <string name="video_info_name">Τίτλος</string>
+    <string name="video_info_file_name">Όνομα αρχείου</string>
+    <string name="video_info_duration">Διάρκεια</string>
+    <string name="video_info_resolution">Ανάλυση</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Κωδικοποιητής βίντεο</string>
+    <string name="video_info_bitrate">Ρυθμός bit</string>
+    <string name="video_info_audio">Κομμάτια ήχου</string>
+    <string name="video_info_subtitles">Υπότιτλοι</string>
+    <string name="video_info_size">Μέγεθος</string>
+    <string name="video_info_folder">Φάκελος</string>
+    <string name="video_info_recorded">Ημερομηνία εγγραφής</string>
+    <string name="video_info_yes">Ναι</string>
+    <string name="video_info_no">Όχι</string>
+    <string name="video_info_none">Κανένα</string>
+    <string name="video_info_copied">Αντιγράφηκε</string>
+    <string name="video_info_not_playable">δεν αναπαράγεται σε αυτή τη συσκευή</string>
+    <string name="video_info_all_details">Όλες οι λεπτομέρειες αρχείου</string>
+    <string name="video_library_continue">Συνέχιση παρακολούθησης</string>
+    <string name="video_library_all">Όλα</string>
+    <string name="video_library_all_videos">Όλα τα βίντεο</string>
+    <string name="video_library_folders">Φάκελοι</string>
+    <string name="video_library_left_format">Απομένουν %1$s</string>
+    <string name="video_library_empty">Δεν βρέθηκαν βίντεο. Τοποθετήστε βίντεο σε έναν φάκελο όπως Movies, DCIM ή Download για να εμφανιστούν εδώ.</string>
+    <string name="video_library_access_message">Επιτρέψτε την πρόσβαση στον χώρο αποθήκευσης ώστε το Ordo να βρίσκει τα βίντεό σας.</string>
+    <string name="video_more_button">Περισσότερες επιλογές</string>
+    <string name="video_more_title">Περισσότερα</string>
+    <string name="video_more_picture_sound">Εικόνα και ήχος</string>
+    <string name="video_more_playback">Αναπαραγωγή</string>
+    <string name="video_more_file">Αρχείο</string>
+    <string name="video_seek_chapters">Κεφάλαια</string>
+    <string name="video_seek_chapter_untitled">Κεφάλαιο %1$d</string>
+    <string name="video_seek_chapter_current">Τρέχουσα αναπαραγωγή</string>
+    <string name="video_seek_frame_mode">Καρέ προς καρέ</string>
+    <string name="video_seek_frame_back">Προηγούμενο καρέ</string>
+    <string name="video_seek_frame_ahead">Επόμενο καρέ</string>
+    <string name="video_seek_frame_close">Έξοδος από την προβολή καρέ προς καρέ</string>
+    <string name="video_seek_frame_format">Καρέ %1$d</string>
+    <string name="video_seek_ab_set_a">Έναρξη επανάληψης (A)</string>
+    <string name="video_seek_ab_set_b">Τέλος επανάληψης (B)</string>
+    <string name="video_seek_ab_clear">Τερματισμός επανάληψης A-B</string>
+    <string name="video_seek_ab_a_format">A στο %1$s. Ορίστε τώρα το B.</string>
+    <string name="video_seek_ab_looping_format">Επανάληψη %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Η επανάληψη A-B τερματίστηκε</string>
+    <string name="video_seek_ab_too_short">Ορίστε το B λίγο πιο μακριά από το A</string>
+    <string name="video_seek_snapshot">Αποθήκευση καρέ</string>
+    <string name="video_seek_snapshot_saved">Το καρέ αποθηκεύτηκε στο Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Άνοιγμα</string>
+    <string name="video_seek_snapshot_failed">Αδυναμία αποθήκευσης του καρέ</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Ζουμ %1$s. Πατήστε για επαναφορά.</string>
+    <string name="video_sound_menu">Ήχος</string>
+    <string name="video_sound_own_settings">Μόνο για βίντεο – ο ήχος της μουσικής σας παραμένει αμετάβλητος</string>
+    <string name="video_sound_dialog">Καθαροί διάλογοι</string>
+    <string name="video_sound_dialog_summary">Ρυθμίζει τις φωνές 10 LU (Ήπια) ή 15 LU (Ισχυρή) πάνω από τη μουσική και τον θόρυβο</string>
+    <string name="video_sound_dialog_light">Ήπια · 10 LU</string>
+    <string name="video_sound_dialog_strong">Ισχυρή · 15 LU</string>
+    <string name="video_sound_dialog_state">Φωνές %1$s LU πάνω από τους υπόλοιπους ήχους (πριν: %2$s LU)</string>
+    <string name="video_sound_understand">Καλύτερη ακρόαση διαλόγων</string>
+    <string name="video_sound_understand_summary">Φωνές 15 LU πάνω από τους υπόλοιπους ήχους και νυχτερινή λειτουργία με ένα πάτημα. Βοηθούν και οι υπότιτλοι.</string>
+    <string name="loudness_target_original">Αρχική · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Εν κινήσει · −16 LUFS</string>
+    <string name="video_sound_level_measured">Στόχος %1$s LUFS · ταινία %2$s LUFS</string>
+    <string name="video_sound_night">Νυχτερινή λειτουργία</string>
+    <string name="video_sound_night_summary">Μειώνει την ένταση των δυνατών σκηνών και ενισχύει τη χαμηλόφωνη ομιλία</string>
+    <string name="video_sound_bass_summary">Περισσότερα μπάσα για μικρά ηχεία</string>
+    <string name="video_sound_surround_format">Μίξη Ordo: ο ήχος %1$s προσαρμόζεται σε δύο ηχεία, με καθαρές φωνές</string>
+    <string name="video_sound_spatial_held_back_format">Μίξη Ordo: το Ordo αναλαμβάνει τη μίξη του ήχου %1$s αντί του χωρικού ήχου του συστήματος, όσο είναι ενεργή η λειτουργία «Καθαροί διάλογοι» ή η νυχτερινή λειτουργία ή είναι ενεργός ο μονοφωνικός ήχος</string>
+    <string name="video_sound_spatial_format">Χωρικός ήχος συστήματος: ο ήχος %1$s μεταβιβάζεται στο Android χωρίς αλλαγές</string>
+    <string name="video_sound_level">Εξομάλυνση έντασης</string>
+    <string name="video_sound_level_summary">Μετρά την ένταση κάθε ταινίας μία φορά στο παρασκήνιο, ώστε όλες οι ταινίες να ακούγονται εξίσου δυνατά</string>
+    <string name="video_audio_track_menu">Κομμάτι ήχου</string>
+    <string name="video_audio_track_title">Κομμάτι ήχου</string>
+    <string name="video_audio_track_unknown_language">Κομμάτι %1$d</string>
+    <string name="video_audio_track_channels">%1$d κανάλια</string>
+    <string name="video_audio_track_unplayable">δεν αναπαράγεται σε αυτή τη συσκευή</string>
+    <string name="video_audio_track_none">Αυτό το βίντεο δεν έχει κομμάτι ήχου.</string>
+    <string name="video_audio_sync">Συγχρονισμός ήχου</string>
+    <string name="video_audio_sync_summary">Αν οι κινήσεις των χειλιών δεν ταιριάζουν με τη φωνή, μετατοπίστε τον ήχο ανά 50 ms. Το Ordo θυμάται τη ρύθμιση για κάθε έξοδο ήχου, όπως τα ακουστικά Bluetooth.</string>
+    <string name="video_audio_sync_zero">Συγχρονισμένος (0 ms)</string>
+    <string name="video_audio_sync_later">Ήχος %1$d ms αργότερα</string>
+    <string name="video_audio_sync_earlier">Ήχος %1$d ms νωρίτερα</string>
+    <string name="video_audio_sync_earlier_button">Ήχος νωρίτερα</string>
+    <string name="video_audio_sync_later_button">Ήχος αργότερα</string>
+    <string name="video_audio_sync_device">Ισχύει για: %1$s</string>
+    <string name="video_audio_sync_speaker">ηχείο συσκευής</string>
+    <string name="video_audio_sync_unknown_device">αυτή η έξοδος</string>
+    <string name="video_audio_sync_reset">Επαναφορά</string>
+    <string name="video_sound_balance_left_button">Πιο αριστερά</string>
+    <string name="video_sound_balance_right_button">Πιο δεξιά</string>
+    <string name="video_signal_stage_downmix">Στερεοφωνική μίξη Ordo</string>
+    <string name="video_sound_isolate">Ενισχυμένη απομόνωση διαλόγων</string>
+    <string name="video_sound_isolate_summary">Ένα μοντέλο ομιλίας στη συσκευή διαχωρίζει τις φωνές από τη μουσική και τα εφέ και μειώνει την ένταση των υπόλοιπων ήχων κατά 9\u00A0dB. Μόνο για ταινίες, όχι για μουσική.</string>
+    <string name="video_sound_isolate_downloading">Φόρτωση μοντέλου… %1$d %%</string>
+    <string name="video_sound_isolate_failed">Αδυναμία φόρτωσης του μοντέλου. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
+    <string name="video_sound_isolate_idle">Λειτουργεί μόνο με ήχο 48 kHz. Η ταινία αναπαράγεται χωρίς αλλαγές στον ήχο.</string>
+    <string name="video_sound_isolate_note">Ανενεργή από προεπιλογή. Κατά την πρώτη ενεργοποίηση, το Ordo ζητά την άδειά σας για εφάπαξ λήψη του μοντέλου από το GitHub (8\u00A0MB, DeepFilterNet3, MIT ή Apache 2.0). Στη συνέχεια λειτουργεί εκτός σύνδεσης.</string>
+    <string name="video_sound_isolate_confirm_title">Φόρτωση μοντέλου ομιλίας;</string>
+    <string name="video_sound_isolate_confirm_message">Η ενισχυμένη απομόνωση διαλόγων απαιτεί το μοντέλο DeepFilterNet3 (8\u00A0MB, MIT ή Apache 2.0). Το Ordo το κατεβάζει μία φορά από το GitHub και στη συνέχεια το εκτελεί εκτός σύνδεσης στη συσκευή σας. Λειτουργεί σε συνδυασμό με τους «Καθαρούς διαλόγους».</string>
+    <string name="video_sound_isolate_confirm_load">Φόρτωση</string>
+    <string name="video_subtitles_title">Υπότιτλοι</string>
+    <string name="video_subtitles_off">Ανενεργοί</string>
+    <string name="video_subtitles_load">Φόρτωση υποτίτλων…</string>
+    <string name="video_subtitles_forced">υποχρεωτικοί</string>
+    <string name="video_subtitles_track_format">Κομμάτι %1$d</string>
+    <string name="video_subtitles_delay">Καθυστέρηση</string>
+    <string name="video_subtitles_earlier_format">Εμφάνιση %1$s νωρίτερα</string>
+    <string name="video_subtitles_later_format">Εμφάνιση %1$s αργότερα</string>
+    <string name="video_subtitles_delay_text_only">Η χρονική μετατόπιση υποστηρίζεται μόνο για υπότιτλους κειμένου.</string>
+    <string name="video_subtitles_charset">Κωδικοποίηση χαρακτήρων</string>
+    <string name="video_subtitles_charset_auto_format">Αυτόματη (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Δυτικοευρωπαϊκή (Windows-1252)</item>
+        <item>Δυτικοευρωπαϊκή (ISO-8859-15)</item>
+        <item>Κεντροευρωπαϊκή (Windows-1250)</item>
+        <item>Κυριλλική (Windows-1251)</item>
+        <item>Ελληνική (Windows-1253)</item>
+        <item>Τουρκική (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Μέγεθος</string>
+    <string name="video_subtitles_size_smaller">Μικρότερο</string>
+    <string name="video_subtitles_size_larger">Μεγαλύτερο</string>
+    <string name="video_subtitles_style">Στιλ υποτίτλων</string>
+    <string name="video_subtitles_style_system">Σύμφωνα με το σύστημα</string>
+    <string name="video_subtitles_style_system_summary">Ρυθμίσεις υποτίτλων Android (Προσβασιμότητα › Υπότιτλοι)</string>
+    <string name="video_subtitles_style_file">Στιλ αρχείου</string>
+    <string name="video_subtitles_style_file_summary">Τα αρχεία ASS και SSA διατηρούν τα δικά τους χρώματα, γραμματοσειρές και μεγέθη</string>
+    <string name="video_subtitles_style_reset">Επαναφορά στιλ</string>
+    <string name="video_subtitles_preview_text">Χαιρετισμούς από την Κολωνία –\nέτσι εμφανίζονται οι υπότιτλοι.</string>
+    <string name="video_subtitles_preview_description">Προεπισκόπηση υποτίτλων σε μία φωτεινή και μία σκοτεινή εικόνα</string>
+    <string name="video_subtitles_font">Γραμματοσειρά</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Τυπική</item>
+        <item>Μεσαίου πάχους</item>
+        <item>Στενή</item>
+        <item>Με πατούρες</item>
+    </string-array>
+    <string name="video_subtitles_position">Ύψος</string>
+    <string name="video_subtitles_position_summary">Απόσταση από το κάτω άκρο της εικόνας</string>
+    <string name="video_subtitles_position_lower">Χαμηλότερα</string>
+    <string name="video_subtitles_position_higher">Ψηλότερα</string>
+    <string name="video_subtitles_background">Περίγραμμα</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Περίγραμμα</item>
+        <item>Σκιά</item>
+        <item>Πλαίσιο</item>
+    </string-array>
+    <string name="video_subtitles_color">Χρώμα</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Λευκό</item>
+        <item>Κίτρινο</item>
+        <item>Κυανό</item>
+        <item>Πράσινο</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Αυτό το κομμάτι αποτελείται από εικόνες, επομένως οι ρυθμίσεις μεγέθους και χρώματος δεν το επηρεάζουν.</string>
+    <string name="video_subtitles_not_subtitle">Αυτό δεν είναι αρχείο υποτίτλων (SRT, VTT, ASS, SSA ή TTML).</string>
+    <string name="video_subtitles_read_error">Αδυναμία ανάγνωσης υποτίτλων.</string>
+    <string name="video_subtitles_too_large">Το αρχείο υποτίτλων είναι πολύ μεγάλο.</string>
+    <string name="video_settings_cat_subtitles">Υπότιτλοι</string>
+    <string name="video_settings_subtitle_language">Προτιμώμενη γλώσσα υποτίτλων</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Γλώσσα συσκευής</item>
+        <item>Γερμανικά</item>
+        <item>Αγγλικά</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Αυτόματη εμφάνιση υποτίτλων</string>
+    <string name="video_settings_subtitles_auto_summary">Όταν ο ήχος είναι σε άλλη γλώσσα, εμφανίζονται υπότιτλοι στη γλώσσα σας. Προτιμάται το αρχείο υποτίτλων στον ίδιο φάκελο με το βίντεο και έπειτα οι ενσωματωμένοι υπότιτλοι.</string>
+    <string name="video_settings_subtitle_reading">Βοήθημα ανάγνωσης</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Ανενεργό</item>
+        <item>Κανονικά (17 χαρακτήρες ανά δευτερόλεπτο)</item>
+        <item>Αργά (13 χαρακτήρες ανά δευτερόλεπτο)</item>
+        <item>Γρήγορα (20 χαρακτήρες ανά δευτερόλεπτο)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Προσωρινή επιβράδυνση για γρήγορους υπότιτλους</string>
+    <string name="video_settings_subtitle_slow_down_summary">Όταν η ταχύτητα εμφάνισης μιας γραμμής υποτίτλων υπερβαίνει το όριο του βοηθήματος ανάγνωσης, το βίντεο αναπαράγεται σε ταχύτητα 0,9×. Το τονικό ύψος του ήχου παραμένει σταθερό.</string>
+    <string name="video_settings_subtitle_sounds">Εμφάνιση περιγραφών ήχων</string>
+    <string name="video_settings_subtitle_sounds_summary">Ενδείξεις όπως [ΜΟΥΣΙΚΗ] ή (Η ΠΟΡΤΑ ΚΛΕΙΝΕΙ ΜΕ ΠΑΤΑΓΟ) στα αρχεία υποτίτλων</string>
+    <string name="video_settings_subtitle_speaker_colors">Χρωματισμός ονομάτων ομιλητών</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Κάθε όνομα ομιλητή, όπως ΑΝΝΑ:, εμφανίζεται με το δικό του χρώμα (κίτρινο, κυανό, πράσινο)</string>
+</resources>

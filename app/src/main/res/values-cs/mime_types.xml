@@ -19,13 +19,13 @@
     <string name="file_type_name_ebook">%1$s e-kniha</string>
     <string name="file_type_name_email">%1$s e-mailová zpráva</string>
     <string name="file_type_name_font">%1$s font</string>
-    <string name="file_type_name_generic">%1$s soubor </string>
+    <string name="file_type_name_generic">%1$s soubor</string>
     <string name="file_type_name_image">%1$s obrázek</string>
     <string name="file_type_name_pdf">Dokument PDF</string>
     <string name="file_type_name_presentation">%1$s prezentace</string>
     <string name="file_type_name_spreadsheet">%1$s tabulka</string>
     <string name="file_type_name_text">%1$s dokument</string>
-    <string name="file_type_name_text_plain">Prostý textový dokument</string>
+    <string name="file_type_name_text_plain">Dokument ve formátu prostého textu</string>
     <string name="file_type_name_video">%1$s video</string>
     <string name="file_type_name_word">Dokument Word</string>
     <string name="file_type_name_powerpoint">Prezentace PowerPoint</string>
@@ -35,5 +35,5 @@
     <string name="file_type_name_posix_fifo">Roura</string>
     <string name="file_type_name_posix_symbolic_link">Odkaz</string>
     <string name="file_type_name_posix_socket">Soket</string>
-    <string name="file_type_name_posix_symbolic_link_broken">Odkaz (rozbitý)</string>
+    <string name="file_type_name_posix_symbolic_link_broken">Odkaz (nefunkční)</string>
 </resources>
