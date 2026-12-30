@@ -13,7 +13,8 @@ Seitenleiste der Startseite und die Analyse öffnen die Dateiliste direkt auf ei
    nicht zur Wurzel des Speichers.
 
 Kategorien (Bilder, Videos, … auf der Startseite) sind keine Ordner: Ein Ordner darin öffnet einen eigenen Bildschirm,
-Zurück schließt ihn.
+Zurück schließt ihn. Die Kategorie selbst liegt auf dem Startordner, ohne ihn zu zeigen: Ein Zurück darin schließt sie,
+statt den Pfad des Startordners hochzugehen (#621: lag er zwei Ebenen unter dem Speicher, brauchte es drei).
 
 ## Umsetzung
 
@@ -26,6 +27,6 @@ Zurück schließt ihn.
 ## Tests
 
 - Unit: `BackFromEntryFolderTest` (Reihenfolge der Observer wie im Fragment, zwei Ebenen hinein und zurück),
-  `BackNavigationTest` (die Entscheidung allein).
+  `BackNavigationTest` (die Entscheidung allein), `CategoryBackTest` (jede Kachel, beide Designs, ein Zurück).
 - Gerät: `e2e/back-from-quick-access.sh` (`--write`, legt nur `Pictures/ordo-e2e-back` an und löscht es wieder),
-  `e2e/back-navigation.sh` (Speicher und Analyse in einem Schritt zurück zur Startseite).
+  `e2e/back-navigation.sh` (Speicher, Analyse und jede Kachel in einem Schritt zurück zur Startseite).

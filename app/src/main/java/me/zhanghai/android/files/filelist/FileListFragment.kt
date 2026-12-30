@@ -558,7 +558,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         if (backStopPath == null && argsPath != null && args.intent.action == Intent.ACTION_VIEW) {
                             backStopPath = viewModel.currentPath
                         }
-                        callback.isEnabled = shouldBackNavigateUp(
+                        // A category or AI list only lies on the default folder: walking up there reloaded it (#621).
+                        callback.isEnabled = !isVirtualList && shouldBackNavigateUp(
                             viewModel.canNavigateUpBreadcrumb, viewModel.currentPath, backStopPath
                         )
                     }
